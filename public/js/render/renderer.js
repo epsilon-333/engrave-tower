@@ -1228,7 +1228,7 @@ export class Renderer {
     const w0 = img.width * sc * sx, h0 = img.height * sc * sy;
     if (def.elite || e.champion) { g.fillStyle = e.outline ? hexA(e.outline, 0.16 + 0.08 * Math.sin(w.t * 4)) : `rgba(255,60,40,${0.18 + 0.1 * Math.sin(w.t * 4)})`; ellipse(g, e.x, e.y + 3, w0 * 0.55, w0 * 0.2); } // 숨은 스승은 종족 색
     else if (e.affix) { g.fillStyle = hexA(AFFIXES[e.affix].color, 0.25 + 0.1 * Math.sin(w.t * 5)); ellipse(g, e.x, e.y + 3, w0 * 0.5, w0 * 0.18); }
-    if (fuse) { g.fillStyle = `rgba(255,120,60,${0.25 + 0.25 * Math.sin(w.t * 30)})`; disc(g, e.x, e.y, def.boom?.r || 30); }
+    if (fuse) { const R = def.boom?.r || 30, fl = 0.5 + 0.5 * Math.sin(w.t * 30); this.dfill(e.x, e.y, R, R * 0.62, '#ff6a2a', 0.18 + 0.16 * fl); this.dline(e.x, e.y, R, R * 0.62, `rgba(255,${190 + 50 * fl | 0},140,0.95)`, w.t * 12, 3, 2); } // 폭탄의 터질 자리: 맨 원 대신 다른 예고처럼 점묘 + 도는 점선 테두리 (깜빡인다)
     const ip = e.introT > 0 ? introPose(this, w, e) : this.digPose(w, e, dt); // 보스 등장: 떨어져 내린다 · 솟는다 · 모인다 / 땅 파고들기 · 튀어나오기
     this.shadow(e.x, e.y + 3, Math.max(5, img.width * sc * 0.32) * (ip ? Math.max(0.2, ip.shadow) : 1));
     if (art.ghost) g.globalAlpha = 0.65 + 0.15 * Math.sin(w.t * 3 + e.phase);
@@ -2727,12 +2727,12 @@ export class Renderer {
     g.save(); g.globalCompositeOperation = 'lighter';
     if (r >= 10 && g.ditherEllipse) { // 기본 도형 금지: 매끈한 빛 원 대신 들쭉날쭉한 가장자리의 점묘 빛 세 겹 (자리마다 모양이 다르다)
       // 렉 줄이기: 같은 크기 · 색 · 밝기 · 바둑판 자리의 빛은 한 번 그려 둔 작은 그림을 다시 쓴다 (빛 하나에 그림판 세 번 → drawImage 한 번)
-      const X = Math.round(x), Y = Math.round(y), Rq = Math.round(r), aq = Math.max(1, Math.min(8, Math.round(a * 8))), key = `${Rq}|${color}|${aq}|${X & 3}|${Y & 3}`;
+      const X = Math.round(x), Y = Math.round(y), st = r < 24 ? 1 : r < 60 ? 2 : 4, Rq = Math.round(r / st) * st, aq = Math.max(1, Math.min(8, Math.round(a * 8))), key = `${Rq}|${color}|${aq}`; // 크기는 2~4칸 단위 · 자리는 묻지 않는다 (커지고 옅어지는 빛이 화면마다 새 그림을 만들던 렉)
       let spr = GLOW_SPR.get(key);
       if (!spr) {
         const C = Rq + 6, cv = document.createElement('canvas'); cv.width = cv.height = C * 2; const pg = new PixelCtx(cv.getContext('2d'));
-        pg.globalCompositeOperation = 'lighter'; pg.translate(C - X, C - Y);
-        for (const [kr, d] of [[1, 0.05], [0.62, 0.09], [0.3, 0.16]]) pg.ditherEllipse(X, Y, Rq * kr, Rq * kr * 0.9, color, Math.min(0.35, d * aq / 8));
+        pg.globalCompositeOperation = 'lighter';
+        for (const [kr, d] of [[1, 0.05], [0.62, 0.09], [0.3, 0.16]]) pg.ditherEllipse(C, C, Rq * kr, Rq * kr * 0.9, color, Math.min(0.35, d * aq / 8));
         spr = { cv, C }; GLOW_SPR.set(key, spr); if (GLOW_SPR.size > 500) GLOW_SPR.delete(GLOW_SPR.keys().next().value);
       }
       g.drawImage(spr.cv, X - spr.C, Y - spr.C);
@@ -3013,13 +3013,10 @@ export class Renderer {
       return;
     }
     if (o.kind === 'portal') {
-      // 귀환 포탈: 빛나는 원
-      for (let i = 0; i < 5; i++) {
-        const k = 1 - i / 5;
-        g.fillStyle = i % 2 ? hexA(o.color, 0.35 + 0.15 * Math.sin(t * 4 + i)) : hexA('#ffffff', 0.15 + 0.1 * Math.sin(t * 3 - i));
-        ellipse(g, o.x, o.y, 14 * k, 7 * k);
-      }
-      for (let i = 0; i < 3; i++) { const ph = (t * 0.8 + i / 3) % 1; g.fillStyle = hexA(o.color, 1 - ph); g.fillRect(Math.round(o.x - 6 + i * 6), Math.round(o.y - ph * 22), 1, 3); }
+      // 귀환 포탈: 바닥에 둘러친 돌 고리 (돌 틈 · 빛나는 글자 돌 셋) + 안에서 도는 도트 소용돌이. 색 · 장면마다 한 번 그려 다시 쓴다
+      const img = portalSprite(o.color || '#7ac4ff', Math.floor(t * 10) % 12);
+      g.drawImage(img, Math.round(o.x - img.width / 2), Math.round(o.y - img.height / 2));
+      for (let i = 0; i < 3; i++) { const ph = (t * 0.8 + i / 3) % 1; g.fillStyle = hexA(o.color, 1 - ph); g.fillRect(Math.round(o.x - 6 + i * 6), Math.round(o.y - ph * 22), 1, 2); }
       o._top = o.y - 16;
       return;
     }
@@ -3468,6 +3465,33 @@ function drawStoryItem(g, id, x, y) {
   else if (id === 'glowMoss') { P('#0d0b10', -3, -3, 7, 6); P('#3a9a6a', -2, -2, 5, 4); P('#7affc8', -1, -2, 2, 2); P('#e8fff4', 1, 0, 1, 1); }
   else if (id === 'rustyKey') { P('#0d0b10', -4, -3, 9, 6); P('#d0a868', -3, -2, 3, 3); P('#d0a868', 0, -1, 4, 1); P('#d0a868', 3, 0, 1, 1); P('#3a2a18', -2, -1, 1, 1); }
   else { P('#0d0b10', -3, -4, 6, 8); P('#9affd8', -2, -3, 4, 6); P('#ffffff', -1, -2, 1, 2); }
+}
+// 포탈 그림: 돌 고리 + 소용돌이 (32×18 · 12장면 · 색마다)
+const PORTAL_SPR = new Map();
+function portalSprite(col, f) {
+  const key = col + f; let cv = PORTAL_SPR.get(key); if (cv) return cv;
+  const W = 32, H = 18; cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+  const cx = cv.getContext('2d'), img = cx.createImageData(W, H), D = img.data;
+  const c = [1, 3, 5].map((i) => parseInt(col.slice(i, i + 2), 16)), mix = (u, v, k) => u.map((x, i) => Math.round(x + (v[i] - x) * k));
+  const deep = mix([14, 12, 28], c, 0.25), white = [240, 250, 255], B4 = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
+  const put = (x, y, C) => { const o = (y * W + x) * 4; D[o] = C[0]; D[o + 1] = C[1]; D[o + 2] = C[2]; D[o + 3] = 255; };
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const dx = (x + 0.5 - W / 2) / 14.5, dy = (y + 0.5 - H / 2) / 7.5, d = Math.hypot(dx, dy), a = Math.atan2(dy, dx), th = B4[(y & 3) * 4 + (x & 3)] / 16;
+    if (d > 1.04 + 0.04 * Math.sin(a * 11)) continue;
+    if (d > 0.78) { // 돌 고리: 열 개의 돌 · 돌 틈은 짙게 · 위쪽(먼 쪽)은 어둡고 아래는 밝다 · 돌 셋엔 빛나는 글자
+      const seg = ((a + Math.PI) / (Math.PI * 2)) * 10, si = Math.floor(seg), u = seg - si;
+      if (u < 0.09 || d > 1.0) { put(x, y, [28, 26, 36]); continue; }
+      const sh = 0.45 + 0.35 * Math.sin(a) + (d < 0.84 ? -0.15 : 0.1);
+      const rune = si % 3 === 1 && Math.abs(u - 0.5) < 0.16 && Math.abs(d - 0.9) < 0.07;
+      put(x, y, rune ? mix(c, white, 0.35 + 0.3 * Math.sin((f / 12) * Math.PI * 2 + si)) : mix([58, 56, 70], [150, 148, 160], Math.max(0, Math.min(1, sh + (th - 0.5) * 0.2))));
+      continue;
+    }
+    // 소용돌이: 팔 세 개가 돌며 가운데로 빨려 든다 (가운데는 밝다)
+    const v = ((a / (Math.PI * 2)) * 3 + d * 2.2 + f / 12) % 1, arm = Math.abs(((v + 1) % 1) - 0.5) * 2; // 0 = 팔 가운데
+    const lit = Math.max(0, 1 - arm * 1.6) * (0.5 + 0.5 * (1 - d)) + (d < 0.22 ? 0.6 : 0);
+    put(x, y, lit + (th - 0.5) * 0.35 > 0.75 ? mix(c, white, 0.6) : lit + (th - 0.5) * 0.35 > 0.32 ? c : mix(deep, c, 0.25 * (1 - d)));
+  }
+  cx.putImageData(img, 0, 0); PORTAL_SPR.set(key, cv); return cv;
 }
 export function disc(g, cx, cy, r) { g.beginPath(); g.arc(cx, cy, Math.max(0.5, r), 0, Math.PI * 2); g.fill(); }
 // 효과(mods) → 사람이 읽는 글

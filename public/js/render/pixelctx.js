@@ -247,11 +247,12 @@ export class PixelCtx {
   ditherEllipse(x, y, rx, ry, color, density) {
     if (!(density > 0.01)) return;
     const m = this.m;
-    raggedSpans(m[0] * x + m[2] * y + m[4], m[1] * x + m[3] * y + m[5], Math.abs(rx * m[0]), Math.abs(ry * m[3]));
-    this.ditherSpans(color, density);
+    const X = m[0] * x + m[2] * y + m[4], Y = m[1] * x + m[3] * y + m[5], RX = Math.abs(rx * m[0]), RY = Math.abs(ry * m[3]);
+    raggedSpans(X, Y, RX, RY);
+    this.ditherSpans(color, density, RX > 2 && RY > 1 ? [X, Y, 1 / RX, 1 / RY] : null); // 고른 점묘 덩어리 대신 가운데는 짙고 가장자리로 갈수록 성겨진다
   }
   ditherPoly(pts, color, density) { if (!(density > 0.01)) return; SN = 0; polySpans([pts.map(([x, y]) => this.P(x, y))], false, false); this.ditherSpans(color, density); }
-  ditherSpans(color, density) {
+  ditherSpans(color, density, fall) {
     if (!SN) return;
     const [xa, ya, xb, yb] = this.spanBox(), W = xb - xa, Hh = yb - ya + 1;
     if (W <= 0 || Hh <= 0 || W * Hh > 1200000) { SN = 0; return; }
@@ -260,7 +261,9 @@ export class PixelCtx {
     for (let j = 0; j < SN * 3; j += 3) {
       const y = SB[j], by = BAYER4[(((y - oy) % 4) + 4) % 4];
       for (let x = SB[j + 1]; x < SB[j + 2]; x++) {
-        if (by[(((x - ox) % 4) + 4) % 4] >= density) continue;
+        let dd = density;
+        if (fall) { const u = (x - fall[0]) * fall[2], v = (y - fall[1]) * fall[3], q = u * u + v * v; dd = density * Math.min(1.7, 1.9 * (1 - q)) * (0.8 + 0.4 * (((x * 73856093) ^ (y * 19349663)) & 7) / 7); } // 가장자리로 갈수록 옅게 (자리마다 조금씩 흔들어 둥근 띠가 보이지 않게)
+        if (by[(((x - ox) % 4) + 4) % 4] >= dd) continue;
         const i = ((y - ya) * SW + (x - xa)) * 4; d[i] = r; d[i + 1] = g2; d[i + 2] = b2; d[i + 3] = A;
       }
     }

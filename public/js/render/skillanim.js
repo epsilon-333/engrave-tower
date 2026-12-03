@@ -76,6 +76,7 @@ export class SkillAnims {
     if (fx === 'burst' && el === 'arcane') return this.add('runeBurst', { x, y, r, col: ELEM_COL[el] });
     if (fx === 'burst') return this.add('explosion', { x, y, r, col: ELEM_COL[el] || '#ffc040', fire: el === 'fire' });
     if (fx === 'ice' || fx === 'shatter' || fx === 'zero' || fx === 'crystal') return this.add('iceSpikes', { x, y, r, big: fx === 'zero' || big });
+    if (fx === 'pillar' && el === 'fire') { this.groundSlam(x, y, r, 'fire', big); return this.add('explosion', { x, y, r: r * 0.8, big, col: ELEM_COL.fire, fire: true }); } // 불길과 함께 내리꽂힘 (비상 · 화염 기둥): 빛기둥 대신 땅이 갈라지며 불이 터진다
     if (fx === 'holy' || fx === 'pillar') return this.add('lightPillar', { x, y, r, col: fx === 'holy' ? '#fff0a0' : ELEM_COL[el] || '#fff0a0' });
     if (fx === 'doom' || fx === 'corpse') return this.add('portal', { x, y, r });
     if (fx === 'spikes' || fx === 'vines') return this.add('vines', { x, y, r, col: el === 'phys' ? '#c8b088' : '#5fbf4a' });
