@@ -51,6 +51,7 @@ import { monsterStage, placeKey, STAGE_KILLS } from '../data/codex.js';
 
 export { TILE };
 export const DT = 1 / 60;
+export const SHIELD_DECAY = 0.01; // 보호막: 1초에 최대 체력 1%씩 줄어든다 (2026-12-03 사용자)
 // 플레이어에게 걸리는 상태이상의 길이(초)
 const PLAYER_STATUS_DUR = { burn: 3, poison: 4, bleed: 3, chill: 2, curse: 4, shock: 2 };
 // 스킬 예비 동작(초): 이만큼 몸을 움직인 뒤 효과가 나간다
@@ -840,6 +841,10 @@ export class World {
     p.healBank = Math.min(d.maxHp * 0.05, (p.healBank ?? 0) + d.maxHp * 0.03 * DT); // 1초에 최대 체력 3%까지 (쌓아 둘 수 있는 몫 5%)
     if (p.markT > 0) p.markT -= DT;
     if (d.regen) this.heal(d.maxHp * d.regen * rgMul * DT, 'regen');
+    if (d.supRegen) this.heal(d.maxHp * d.supRegen * DT, 'support'); // 지원 각인 「재생」
+    if (p.hot) { this.heal(d.maxHp * p.hot.rate * DT, 'support'); if ((p.hot.t -= DT) <= 0) p.hot = null; } // 「치유의 손」
+    if (p.purifyT > 0) p.purifyT -= DT;
+    if (p.shield > 0) p.shield = Math.max(0, p.shield - d.maxHp * SHIELD_DECAY * DT); // 보호막은 1초에 최대 체력 1%씩 줄어든다 (2026-12-03)
     { const rg = this.modAdd('regen'); if (rg && p.hp < d.maxHp) this.heal(d.maxHp * rg * rgMul * DT, 'regen'); } // 음식: 초당 최대 체력의 몇 %
     // 종족 자원: 시간 회복, 전투 밖 감소
     const R = this.raceRes;
@@ -2055,6 +2060,7 @@ export class World {
         continue;
       }
       if (z.kind === 'sanctuary' && Math.hypot(p.x - z.x, p.y - z.y) < z.r) this.heal(this.d.maxHp * 0.012 * DT, 'skill');
+      if (z.kind === 'healSpring') { if (Math.hypot(p.x - z.x, p.y - z.y) < z.r) this.heal(this.d.maxHp * z.pct * DT, 'support'); for (const m of this.mates()) if (Math.hypot(m.x - z.x, m.y - z.y) < z.r) this.healMate(m, m.maxHp * z.pct * DT); continue; } // 「회복의 샘」
       if (z.tick > 0) continue;
       z.tick = 0.5;
       if (z.kind === 'sanctuary') continue;
@@ -2459,6 +2465,7 @@ export class World {
       const more = p.lsT === this.t; p.lsT = this.t; // 한 번 휘둘러 여러 적을 맞히면 두 번째 적부터는 범위 공격처럼 약하게
       if (ls > 0) this.heal(Math.min(dmg * ls * LIFESTEAL_PER * (opt.src === 'aoe' || more ? 0.35 : 1), d.maxHp * 0.025), 'steal'); // 범위 공격 흡혈은 약하게, 한 번에 최대 체력 2.5%까지
     }
+    if (d.lifeLink && dmg > 0 && opt.src !== 'dot') { const v = Math.min(dmg * d.lifeLink, d.maxHp * 0.02); this.heal(v, 'steal'); for (const m of this.mates()) this.healMate(m, Math.min(dmg * d.lifeLink, m.maxHp * 0.02)); } // 지원 각인 「생명 연결」: 한 대에 최대 2%
     // 상시 반사(def.reflect)는 없앴다 (2026-11-25) — 반사는 예고 있는 기술(반사 방패 mirrorT · 가시 세움 thornsT)만
     if (e.hp <= 0 && !e.puppet) this.killEnemy(e);
     return dmg;
@@ -2609,13 +2616,17 @@ export class World {
     if (tr.every) { tr.n = (tr.n || 0) + 1; return tr.n % tr.every === 0; }
     return this.rng.chance(tr.chance ?? 1);
   }
+  // 동료(용병): 지원 각인이 함께 닿는다 (sim/mercs.js가 채운다 · 없으면 빈 목록)
+  mates() { return this.mercs ? this.mercs.filter((m) => !m.down && m.hp > 0) : []; }
+  healMate(m, v) { if (m.down || !(v > 0)) return; m.hp = Math.min(m.maxHp, m.hp + v); }
+
   heal(amount, kind) {
     const p = this.player, d = this.d;
     if (amount <= 0 || this.state === 'dead' || this.f.has('noHeal') || this.f.has('bloodHunger') || this.player.down) return; // 피를 먹는 칼(깨어나기 전): 회복 막힘
     if (this.pvp) amount *= PVP.heal; // 대전: 회복 절반
-    amount *= d.healMul ?? 1; // 서약 「메마른 샘」
+    amount *= (d.healMul ?? 1) * (1 + (d.healTaken || 0)); // 서약 「메마른 샘」 · 지원 각인 「치유 강화」
     // 물약 · 샘 말고는 회복이 1초에 최대 체력 3%씩만 들어온다 (한꺼번에 쌓아 둘 수 있는 몫은 5%). 회복 수치는 적힌 그대로 (숨은 배율 없음)
-    if (!this.pvp && kind !== 'potion' && kind !== 'spring' && kind !== 'room') {
+    if (!this.pvp && kind !== 'potion' && kind !== 'spring' && kind !== 'room' && kind !== 'support') { // support: 지원 각인 (회복이 그 각인의 몫)
       const bank = (p.healBank ??= d.maxHp * 0.05);
       amount = Math.min(amount, bank); p.healBank = bank - amount;
     }
@@ -2744,7 +2755,7 @@ export class World {
   }
 
   applyPlayerStatus(kind, power) {
-    if (this.f.has('statusImmune') || this.mode === 'plaza') return;
+    if (this.f.has('statusImmune') || this.mode === 'plaza' || this.player.purifyT > 0) return; // 「정화」 뒤 잠깐
     if (kind === 'poison' && this.f.has('venomImmune')) return; // 만독불침
     if (RACE_IMMUNE[this.b.race]?.includes(kind)) return;
     if (this.f.has('immune_' + kind)) return; // 면역 각인 (data/passives.js) // 언데드: 독 · 저주 · 출혈 · 용족: 화상 · 냉기

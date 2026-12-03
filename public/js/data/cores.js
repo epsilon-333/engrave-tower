@@ -32,8 +32,9 @@ export const CORE_FROM = {};
 export const MONSTER_CORES = {};
 {
   const add = (eid, mid) => { CORE_FROM[eid] = mid; (MONSTER_CORES[mid] ||= []).push(eid); };
-  // 1) 몬스터 부산물 각인: 그 몬스터
+  // 1) 몬스터 부산물 각인: 그 몬스터 · 떨굴 몬스터를 정해 둔 각인(coreFrom · 지원 각인)
   for (const p of PART_LIST) if (ENGRAVINGS[p.eng]) add(p.eng, p.ids[0]);
+  for (const [id, e] of Object.entries(ENGRAVINGS)) if (e.coreFrom && !CORE_FROM[id] && MONSTERS[e.coreFrom]) add(id, coreOwner(e.coreFrom));
   // 2) 나머지(문양 · 패시브 · 자원 각인): 재료 잔향을 주는 몬스터 중 핵이 가장 적은 몬스터 (센 각인은 정예 · 보스에게 먼저)
   const echoMons = {};
   for (const [mid, d] of Object.entries(MONSTERS)) {

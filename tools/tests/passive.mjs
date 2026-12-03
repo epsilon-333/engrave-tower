@@ -10,7 +10,7 @@ let fails = 0;
 const ok = (v, m) => { if (!v) { fails++; console.log('FAIL', m); } };
 
 // 1) 수 · 스킬 없음 · 재료
-const po = Object.entries(ENGRAVINGS).filter(([, e]) => e.passiveOnly);
+const po = Object.entries(ENGRAVINGS).filter(([, e]) => e.passiveOnly && !e.supEng); // 지원 각인의 패시브(data/supporteng.js)는 따로 센다
 ok(po.length >= 60 && po.length <= 90, `패시브 각인 60~90 (${po.length})`);
 for (const [id, e] of po) {
   ok(!ENGRAVING_SKILLS[id], `${e.name}: 스킬 없음`);

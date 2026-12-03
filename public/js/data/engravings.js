@@ -3,6 +3,7 @@ import { MONSTERS } from './monsters.js';
 import { registerSkillEngravings } from './skillengs.js';
 import { registerHiddenEngravings } from './hidden.js';
 import { registerResEngravings } from './resengs.js';
+import { registerSupEngravings } from './supporteng.js';
 import { retuneRecipes } from './recipes.js';
 import { registerPassiveEngravings } from './passives.js';
 import { ECHOES } from './monsters.js';
@@ -723,6 +724,7 @@ registerPartEngravings(ENGRAVINGS, MONSTERS);
 registerSkillEngravings(ENGRAVINGS); // 각인이 없던 스킬마다 각인 하나 (data/skillengs.js)
 registerHiddenEngravings(ENGRAVINGS); // 숨은 각인 (data/hidden.js)
 registerResEngravings(ENGRAVINGS); // 자원 각인 (data/resengs.js)
+registerSupEngravings(ENGRAVINGS); // 지원 각인 (data/supporteng.js)
 registerPassiveEngravings(ENGRAVINGS); // 패시브 각인 (data/passives.js)
 retuneRecipes(ENGRAVINGS, ECHOES); // 재료(잔향)를 규칙으로 다시 정한다 (data/recipes.js)
 

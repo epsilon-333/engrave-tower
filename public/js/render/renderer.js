@@ -622,6 +622,13 @@ export class Renderer {
         for (let i = 0; i < 3; i++) this.parts.push({ x: z.x + (Math.random() - 0.5) * z.r * 1.8, y: z.y + (Math.random() - 0.5) * z.r * 1.1, vx: 0, vy: -50 - Math.random() * 40, t: 0.5, max: 0.5, color: Math.random() < 0.5 ? '#ff7a2a' : '#ffd040', g: -40 });
         continue;
       }
+      if (z.kind === 'healSpring') { // 회복의 샘: 푸른 초록 점묘 물빛 · 도는 점선 물결 · 솟는 물방울 도트
+        dfill(z.x, z.y, z.r, z.r * 0.6, '#5ad8b0', 0.22 * k); dfill(z.x, z.y, z.r * 0.55, z.r * 0.33, '#bff8e0', 0.18 * k);
+        dline(z.x, z.y, z.r, z.r * 0.6, hexA('#9dffd8', 0.8 * k), -w.t * 4, 3, 2);
+        dline(z.x, z.y, z.r * (0.45 + 0.4 * ((w.t * 0.8) % 1)), z.r * 0.6 * (0.45 + 0.4 * ((w.t * 0.8) % 1)), hexA('#e0fff4', 0.5 * k * (1 - ((w.t * 0.8) % 1))), w.t * 3, 2, 3); // 퍼지는 물결
+        if (Math.random() < 0.35) this.parts.push({ x: z.x + (Math.random() - 0.5) * z.r * 1.5, y: z.y + (Math.random() - 0.5) * z.r * 0.8, vx: 0, vy: -26 - Math.random() * 14, t: 0.7, max: 0.7, color: Math.random() < 0.5 ? '#9dffd8' : '#e8fff6', g: -4 });
+        continue;
+      }
       if (z.kind === 'sanctuary') { // 성역: 금빛 점묘 · 도는 점선 테두리
         dfill(z.x, z.y, z.r, z.r * 0.6, '#ffe68c', 0.2 * k);
         dline(z.x, z.y, z.r, z.r * 0.6, hexA('#fff0b0', 0.85 * k), w.t * 5, 4, 2);

@@ -3,6 +3,7 @@ import { registerPartSkills } from './monsterparts.js';
 import { registerSkillEngravingSkills } from './skillengs.js';
 import { registerHiddenSkills } from './hidden.js';
 import { registerResSkills } from './resengs.js';
+import { registerSupSkills } from './supporteng.js';
 import { stripPassiveSkills } from './passives.js';
 import { registerOrigSkills } from './origskills.js';
 import { ENGRAVINGS as ENG_ALL } from './engravings.js';
@@ -607,6 +608,7 @@ registerPartSkills(ENGRAVING_SKILLS); // 몬스터 부산물 각인의 스킬
 registerSkillEngravingSkills(ENGRAVING_SKILLS); // 스킬 각인
 registerHiddenSkills(SKILLS, ENGRAVING_SKILLS); // 숨은 각인의 스킬 (data/hidden.js)
 registerResSkills(SKILLS, ENGRAVING_SKILLS); // 자원 각인의 스킬 (data/resengs.js)
+registerSupSkills(SKILLS, ENGRAVING_SKILLS); // 지원 각인의 스킬 (data/supporteng.js)
 stripPassiveSkills(ENGRAVING_SKILLS); // 패시브 각인은 스킬이 없다 (data/passives.js)
 
 // 궁극기는 그 종족만: 다른 종족이 궁극기 각인을 새기면 같은 계열의 마무리 기술을 쓴다

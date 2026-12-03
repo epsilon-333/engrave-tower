@@ -508,6 +508,27 @@ export const SkillMethods = {
         this.emit({ t: 'summonFx', x: kx, y: ky - 24, kind: 'spiritKing', elem, big: true });
         break;
       }
+      // ── 지원 각인 (data/supporteng.js) ──
+      case 'supHeal': { // 바로 회복 · over면 그 시간 동안 나눠서 (회복 한도와 상관없이)
+        if (op.over) { p.hot = { t: op.over, rate: op.pct / op.over }; } else this.heal(this.d.maxHp * op.pct, 'support');
+        if (op.allies || !op.over) for (const m of this.mates()) { if (op.over) m.hot = { t: op.over, rate: op.pct / op.over }; else this.healMate(m, m.maxHp * op.pct); }
+        this.emit({ t: 'buff', x: p.x, y: p.y, color: '#9dffb0' });
+        this.emit({ t: 'text', x: p.x, y: p.y - 26, text: op.over ? '치유' : '응급 처치', color: '#9dffb0' });
+        break;
+      }
+      case 'supSpring': { const c = this.groundPoint ? this.groundPoint(p.x, p.y + 2) : { x: p.x, y: p.y + 2 }; this.zones.push({ kind: 'healSpring', x: c.x, y: c.y, r: op.r, t: op.dur, max: op.dur, tick: 0, pct: op.pct }); this.emit({ t: 'zoneFx', x: c.x, y: c.y, r: op.r, kind: 'healSpring' }); break; }
+      case 'purify': {
+        p.st = {}; p.purifyT = op.dur;
+        for (const m of this.mates()) { m.st = {}; m.purifyT = op.dur; }
+        this.emit({ t: 'buff', x: p.x, y: p.y, color: '#fff6a0' }); this.emit({ t: 'text', x: p.x, y: p.y - 26, text: '정화', color: '#fff6a0' });
+        break;
+      }
+      case 'supShield': {
+        p.shield = Math.min(this.d.maxHp * 0.6, p.shield + this.d.maxHp * op.v);
+        if (op.allies) for (const m of this.mates()) m.shield = Math.min(m.maxHp * 0.6, (m.shield || 0) + m.maxHp * op.v * op.allies);
+        this.emit({ t: 'buff', x: p.x, y: p.y, color: '#bfe0ff', bubble: true });
+        break;
+      }
       case 'shield': {
         p.shield = Math.min(this.d.maxHp * 0.6, p.shield + this.d.maxHp * op.v);
         this.emit({ t: 'buff', x: p.x, y: p.y, color: '#ffb066', bubble: true });
