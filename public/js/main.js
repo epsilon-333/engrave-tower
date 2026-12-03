@@ -4,13 +4,13 @@ import { World, DT, overworldBase } from './sim/world.js';
 import { SEABED_ZONE, seabedMap } from './data/maps/seabed.js';
 import { ARENA_ZONE, ARENA_SETS, buildArena, spawnArenaSet, DUEL_ZONE, buildDuelArena } from './data/maps/arena.js';
 import { computeBuild, fitEngravings, SLOTS } from './sim/build.js';
-import { Renderer } from './render/renderer.js';
+import { Renderer, CORE_COL } from './render/renderer.js';
 import { loadAssets, sprite, frames } from './render/assets.js';
 import { Hub, renderRaceSelect } from './ui/hub.js';
 import { createIntro, makeStage, TITLE_BG } from './intro/intro.js';
 import { dreamScenes } from './intro/dream.js';
 import { padState, applyPad, padMenu } from './gamepad.js';
-import { LAB, newSave, newLife, loadSave, writeSave, clearSave, toLoadout, applyRun, refreshQuests, progressQuests, setSaveHook, syncLevel, grantClassEngravings, grantRaceSkills, grantRaceMats, raceSkills, classEngravingFor, setStaleHook, onLocalSave, isStale } from './save.js';
+import { grantDailyRaceCore, LAB, newSave, newLife, loadSave, writeSave, clearSave, toLoadout, applyRun, refreshQuests, progressQuests, setSaveHook, syncLevel, grantClassEngravings, grantRaceSkills, grantRaceMats, raceSkills, classEngravingFor, setStaleHook, onLocalSave, isStale } from './save.js';
 import { JOURNALS, newStory } from './data/story.js';
 import { codexPoints } from './data/codex.js';
 import { TILE, generateField } from './sim/mapgen.js';
@@ -43,6 +43,7 @@ import { spiritIconURL } from './render/spirits.js';
 import { getAutoAim, setAutoAim, getNpcAttack, setNpcAttack, opts, setOpt, KEY_ACTIONS, keyFor, keyLabel, logicalKey, bindKey, resetKeys } from './settings.js';
 import { witness, opinionText } from './sim/npclife.js';
 import { ENGRAVINGS } from './data/engravings.js';
+import { gainCore, coreName, coreMul, migrateCores, isRaceCore } from './data/cores.js';
 import { RACE_ART } from './data/art.js';
 import { unlockAudio, sfx, startMusic, stopMusic, getVolume, setVolume } from './audio.js';
 import { setupTouch, isTouch } from './touch.js';
@@ -56,7 +57,7 @@ import { econOf, econTick, planCaravan, deliver, caravanLost, taxArrived, taxLos
 import { ENG_STEP, ENG_MAX } from './sim/build.js';
 import { createClimb } from './ui/climb.js';
 import { grantHidden, setHiddenSource } from './sim/hidden.js';
-import { HIDDEN_BY_ID, TEACHERS, HIDDEN_COUNTS, HIDDEN } from './data/hidden.js';
+import { HIDDEN_BY_ID, TEACHERS, HIDDEN_COUNTS, HIDDEN, hiddenEngId } from './data/hidden.js';
 import { JOURNEY, journeyNow, rewardText as journeyReward, GIVERS } from './data/journey.js';
 import { oathScore, newClimbSave, newRun } from './data/climb.js';
 import { createTutorial, createGuide, tutFlags, ctlText } from './ui/tutorial.js';
@@ -755,9 +756,9 @@ function claimJourney() {
     if (r.potion) { bagAdd(lifeOf(), r.potion, 1); sum.potion = r.potion; }
     if (r.firstMats) { // 첫 각인: 종족의 처음 스킬 각인을 새길 재료를 준다 (새기는 것은 여정 2)
       const sk = raceSkills(save.race).find((id) => SKILLS[id] && (SKILLS[id].unlock || 1) <= 1), eid = sk && classEngravingFor(sk);
-      if (eid) { (save.flags ||= {}).firstEng = eid; (save.classEng ||= {})[sk] = eid; for (const [k, n] of Object.entries(ENGRAVINGS[eid].recipe || {})) { save.echoes[k] = (save.echoes[k] || 0) + n; ((save.codex ||= {}).echoes ||= {})[k] ||= 1; } sum.names = [...(sum.names || []), `${ENGRAVINGS[eid].name} 재료`]; sum.firstMats = true; }
+      if (eid) { (save.flags ||= {}).firstEng = eid; (save.classEng ||= {})[sk] = eid; (save.engUnlocked ||= {})[eid] = 1; gainCore(save, eid); sum.names = [...(sum.names || []), coreName(eid)]; sum.firstMats = true; }
     }
-    if (r.mats) { const eid = grantRaceMats(save, r.mats, world.b.cls); if (eid) sum.names = [...(sum.names || []), `${ENGRAVINGS[eid].name} 재료`]; } // 종족 스킬 각인 재료 (공명 제단에서 새긴다)
+    if (r.mats) { const eid = grantRaceMats(save, r.mats, world.b.cls); if (eid) sum.names = [...(sum.names || []), coreName(eid)]; } // 종족의 핵 (공명 제단에서 끼운다)
     if (r.skill) { const got = grantRaceSkills(save, r.skill); if (got.length) { sum.skill = (sum.skill || 0) + got.length; if (r.skill === 'ult') sum.ult = 1; sum.names = [...(sum.names || []), ...got.map((e) => ENGRAVINGS[e]?.name)]; } } // 종족 스킬 각인
     titles.push(J.step.title);
     const wasFollowing = save.follow === J.step.id;
@@ -1165,9 +1166,10 @@ function migrateSave(sv) {
   sv.story ||= newStory(); sv.story.items ||= {}; sv.story.flags ||= {};
   sv.codex ||= {}; sv.codex.kills ||= {}; sv.codex.places ||= {}; sv.codex.journals ||= {}; sv.codex.lore ||= [];
   sv.sanctum ||= {}; sv.relics ||= {}; sv.relicSrc ||= {}; sv.shards ||= {}; sv.reinforce ||= {};
+  { const g = migrateCores(sv, (ex) => (ex.startsWith('hx_') ? hiddenEngId(ex.slice(3)) : null)); if (g) sv.migrateNote = `각인이 「핵」으로 바뀌었다 · 남은 잔향은 금화 ${g}로 바꿨다`; } // 핵 (2026-12-03)
   { // 같은 각인은 하나만: 여러 개 가졌으면 하나만 남기고 나머지는 재료(잔향)로 돌려준다 · 두 칸에 끼워져 있으면 둘째 칸을 뺀다
     sv.owned ||= {}; sv.echoes ||= {}; sv.slots ||= {};
-    for (const [id, n] of Object.entries(sv.owned)) if (n > 1 && ENGRAVINGS[id]) { for (const [eid, k] of Object.entries(ENGRAVINGS[id].recipe || {})) sv.echoes[eid] = (sv.echoes[eid] || 0) + k * (n - 1); sv.owned[id] = 1; }
+    for (const [id, n] of Object.entries(sv.owned)) if (n > 1 && ENGRAVINGS[id]) sv.owned[id] = 1;
     const seenE = new Set(); for (const k of Object.keys(sv.slots)) { const id = sv.slots[k]; if (!id) continue; if (seenE.has(id)) delete sv.slots[k]; else seenE.add(id); }
     // 같은 스킬을 주는 각인은 스킬 칸에 하나만: 겹친 둘째는 패시브 칸으로(비어 있으면), 아니면 뺀다
     const seenS = new Set();
@@ -1638,6 +1640,8 @@ function claimSanctQuest(race) {
   save.gold += d.reward.gold;
   for (const [id, n] of Object.entries(d.reward.goods || {})) save.bag[id] = (save.bag[id] || 0) + n;
   if (q.id === 'daily') st.dailyDay = today(); else st.step++;
+  let coreTxt = '';
+  if (q.id === 'daily' && race === save.race) { const r = grantDailyRaceCore(save); if (r) coreTxt = ` · ${coreName(r.eid)}${r.isNew ? ' (새 각인)' : r.gold ? ` → 금화 ${r.gold}` : ` ${r.lv}단계`}`; } // 내 종족 성지의 일일 의뢰: 종족의 핵 하나
   st.cur = null;
   world.syncQuestThings?.();
   addAff(race, d.reward.aff);
@@ -1645,7 +1649,7 @@ function claimSanctQuest(race) {
   for (const r of al) addAff(r, ALLY_AFF);
   writeSave(save); cloudSaveNow(save);
   save.questsDone = (save.questsDone || 0) + 1; checkCcMissions(); // CC 기술 미션
-  renderer.banner = { text: `의뢰 완료 · ${d.title}`, sub: `골드 +${d.reward.gold} · 친밀도 +${d.reward.aff}${al.length ? ` · 소문이 퍼졌다: ${al.map((r) => SANCTUMS[r].name).join(' · ')} +${ALLY_AFF}` : ''}${Object.keys(d.reward.goods || {}).length ? ' · ' + Object.entries(d.reward.goods).map(([id, n]) => `${GOODS[id]?.name} ${n}`).join(' · ') : ''}`, t: 3.4, color: SANCTUMS[race].color };
+  renderer.banner = { text: `의뢰 완료 · ${d.title}`, sub: `골드 +${d.reward.gold}${coreTxt} · 친밀도 +${d.reward.aff}${al.length ? ` · 소문이 퍼졌다: ${al.map((r) => SANCTUMS[r].name).join(' · ')} +${ALLY_AFF}` : ''}${Object.keys(d.reward.goods || {}).length ? ' · ' + Object.entries(d.reward.goods).map(([id, n]) => `${GOODS[id]?.name} ${n}`).join(' · ') : ''}`, t: 3.4, color: SANCTUMS[race].color };
   sfx('levelup', { vol: 0.6 });
 }
 // 친밀도: 오를 때마다 단계 보상
@@ -1750,7 +1754,7 @@ function bankWorld(ow) {
 function restAndSave() {
   const res = bankWorld(world);
   writeSave(save); cloudSaveNow(save);
-  renderer.banner = { text: '모닥불 곁에서 쉬었다', sub: `체력 회복 · 잔향 ${Object.values(res.kept).reduce((a, b) => a + b, 0)}개와 골드 ${res.gold}를 저장했다`, t: 3.2, color: '#ffd88a' };
+  renderer.banner = { text: '모닥불 곁에서 쉬었다', sub: `체력 회복 · 골드 ${res.gold}를 저장했다 (핵은 주울 때 이미 내 것)`, t: 3.2, color: '#ffd88a' };
   sfx('levelup', { vol: 0.5 });
 }
 // 잠: 침대에서 저녁 5시 ~ 새벽 5시. 아침 6시에 일어나고, 물 준 작물이 한 단계 자라고, '개운함'이 붙는다
@@ -1845,7 +1849,7 @@ function enterZone(id, depth = 0, carry = null) {
   // 찜한 각인에 아직 모자란 잔향 (필드 화면에 표시)
   const need = {};
   for (const gid of save.goals || []) { const e = ENGRAVINGS[gid]; if (e) for (const [eid, n] of Object.entries(e.recipe)) need[eid] = (need[eid] || 0) + n; }
-  world.goalNeeds = Object.entries(need).map(([id, n]) => ({ id, need: n, have: save.echoes[id] || 0 })).filter((g) => g.have < g.need);
+  world.goalNeeds = []; // 핵 (2026-12-03): 모을 재료가 없다
   renderer.setWorld(world);
   if (depth) renderer.banner = { text: `${z.name} · 지하 ${depth + 1}층`, sub: '더 강한 적, 더 많은 보상. 계단은 가장 깊은 곳에 있다.', t: 3.2, color: '#ff9a7a' };
   startMusic(id);
@@ -2003,12 +2007,12 @@ function endRun(kind) {
   cloudSaveNow(save);
   const done = (save.quests || []).filter((q) => q.done).length;
   const title = { clear: '무사히 귀환했다', retreat: '긴급 귀환', dead: '쓰러졌다…' }[kind];
-  const echoes = Object.entries(res.kept).map(([id, n]) => `<span class="echo" style="--c:${ECHOES[id].color}">◇ ${ECHOES[id].name} ×${n}</span>`).join('') || '<span class="muted">얻은 잔향 없음</span>';
+  const echoes = Object.entries(res.kept).map(([id, n]) => `<span class="echo" style="--c:${ECHOES[id].color}">◇ ${ECHOES[id].name} ×${n}</span>`).join('') || '';
   world.state = 'over';
   sfx(kind === 'dead' ? 'error' : 'levelup', { vol: 0.6 });
   showModal(`
     <h2>${title}</h2>
-    <p class="muted">${kind === 'clear' ? '잔향을 모두 가져왔다.' : kind === 'retreat' ? '잔향의 70%만 지켰다.' : '잔향의 절반을 잃었다.'}${bank && kind !== 'clear' ? ' (야영지에 맡긴 몫은 지켰다)' : ''}${world.depth ? ` · 도달: 지하 ${world.depth + 1}층` : ''}</p>
+    <p class="muted">${kind === 'clear' ? '골드를 모두 가져왔다.' : kind === 'retreat' ? '골드의 70%만 지켰다.' : '골드의 절반을 잃었다.'} 핵은 잃지 않는다.${bank && kind !== 'clear' ? ' (야영지에 맡긴 몫은 지켰다)' : ''}${world.depth ? ` · 도달: 지하 ${world.depth + 1}층` : ''}</p>
     <div class="echoes">${echoes}</div>
     <p>골드 +${res.gold} · 도감 +${Math.max(0, codexPoints(save) - (world.codexStart ?? codexPoints(save)))}점 · 상자 ${world.loot.chests}개 · 탐험 ${Math.round(world.exploredPct() * 100)}%</p>
     ${res.ups ? `<p class="lvup">레벨 업! Lv ${save.level} · 스탯 포인트 +${res.ups}</p>` : ''}
@@ -2351,6 +2355,14 @@ function handleSignals() {
     else if (s.t === 'relic') { gainRelic(s.race, s.rid); }
     else if (s.t === 'dungeonClear') { const r = dungeonCleared(save, s); if (r) { if (renderer.banner?.t > 2.5) renderer.note(`${r.text} · ${r.sub}`, '#ffd76a'); else renderer.banner = { text: r.text, sub: r.sub, t: 4, color: '#ffd76a' }; sfx('levelup', { vol: 0.6 }); writeSave(save); } }
     else if (s.t === 'shard') { gainShard(s.race); }
+    else if (s.t === 'core') { // 핵: 처음이면 그 각인 · 있으면 한 단계 강해진다 · 최대면 금화
+      const r = gainCore(save, s.eid); if (r) {
+        const E = ENGRAVINGS[s.eid], col = CORE_COL[E.grade]?.[1] || '#ffffff';
+        if (r.isNew) renderer.banner = { text: coreName(s.eid), sub: `새 각인 「${E.name}」 · 공명 제단에서 끼운다`, t: 3, color: col };
+        else renderer.note(r.gold ? `${coreName(s.eid)} · 이미 최고 단계 · 금화 ${r.gold}` : `${coreName(s.eid)} · 「${E.name}」 ${r.lv}단계 (+${Math.round((coreMul(r.lv) - 1) * 100)}%)`, col);
+        writeSave(save);
+      }
+    }
     else if (s.t === 'towerWeapon') { // 탑의 무기 100종: 처음이면 가방으로, 이미 있으면 금화로 바꿔 준다
       const it = ITEMS[s.id];
       (save.towerGot ||= {})[s.id] = 1;
@@ -2391,8 +2403,8 @@ function handleSignals() {
       return;
     } else if (s.t === 'descend') {
       showModal(`<h2>아래층으로 내려갈까요?</h2>
-        <p>지하 ${world.depth + 2}층: 적이 더 강하고, 경험치·골드·잔향이 더 많이 나옵니다.</p>
-        <p class="muted">모은 잔향은 그대로 · 귀환: 귀환 포탈 · 긴급 귀환</p>
+        <p>지하 ${world.depth + 2}층: 적이 더 강하고, 경험치·골드가 더 많이 나오고 핵이 더 잘 떨어진다.</p>
+        <p class="muted">주운 핵은 그대로 · 귀환: 귀환 포탈 · 긴급 귀환</p>
         <button id="goDown">내려간다</button><button data-close class="ghost">아직 아니다</button>`);
       document.getElementById('goDown').onclick = () => {
         overlay.hidden = true;

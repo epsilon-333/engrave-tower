@@ -1,4 +1,5 @@
 // 저장 데이터 (지금은 브라우저 저장, 나중에 서버 계정으로 옮길 수 있게 순수 JSON)
+import { gainCore } from './data/cores.js';
 import { spiritLevel } from './data/spirits.js';
 import { pointsAt } from './data/races.js';
 import { codexPoints, levelFor } from './data/codex.js';
@@ -16,7 +17,7 @@ const KEY = LAB ? 'engrave-tower-lab-v1' : 'engrave-tower-save-v1';
 export function newSave(race) {
   return {
     v: 1, gated: 1, race, level: 1, xp: 0, points: 0, alloc: {}, gold: 30, // gated: 탑을 올라 지역 · 체계를 해방한다 (data/unlocks.js)
-    echoes: {}, owned: {}, slots: {}, items: ['rustySword', 'bareHands'], gear: { weapon: 'rustySword' },
+    echoes: {}, owned: {}, coreLv: {}, cores: 1, slots: {}, items: ['rustySword', 'bareHands'], gear: { weapon: 'rustySword' },
     codex: { kills: {}, echoes: {}, reactions: {}, condSeen: {}, places: {}, journals: {}, lore: [] },
     story: newStory(),
     runs: 0, seed: (Date.now() % 1e9) | 0,
@@ -80,7 +81,7 @@ export function clearSave() {
 }
 
 export function toLoadout(s) {
-  return { bloodAwake: !!s.hidden?.bloodBlade, race: s.race, level: s.level, alloc: s.alloc, engravings: s.slots, gear: s.gear, skills: s.skills, cls: s.cls, engLv: s.engLv, sanctum: s.sanctum, reinforce: s.reinforce, learned: s.learned, abilities: s.abilities, spirit: s.race === 'elf' && s.spirits?.main ? { /* 정령은 엘프만 */ id: s.spirits.main, star: s.spirits.owned?.[s.spirits.main]?.star || 1, lv: spiritLevel(s.spirits.owned?.[s.spirits.main]?.xp) } : null, spirits2: s.cls === 'spiritcaller' ? (s.spirits?.extra || []).filter((id) => s.spirits.owned?.[id] && id !== s.spirits.main).slice(0, 2).map((id) => ({ id, star: s.spirits.owned[id].star || 1, lv: spiritLevel(s.spirits.owned[id].xp) })) : [], train: Object.fromEntries(Object.entries(s.story?.sanct || {}).map(([r, v]) => [r, v.train || 0])) };
+  return { bloodAwake: !!s.hidden?.bloodBlade, race: s.race, level: s.level, alloc: s.alloc, engravings: s.slots, gear: s.gear, skills: s.skills, cls: s.cls, engLv: s.engLv, coreLv: s.coreLv, sanctum: s.sanctum, reinforce: s.reinforce, learned: s.learned, abilities: s.abilities, spirit: s.race === 'elf' && s.spirits?.main ? { /* 정령은 엘프만 */ id: s.spirits.main, star: s.spirits.owned?.[s.spirits.main]?.star || 1, lv: spiritLevel(s.spirits.owned?.[s.spirits.main]?.xp) } : null, spirits2: s.cls === 'spiritcaller' ? (s.spirits?.extra || []).filter((id) => s.spirits.owned?.[id] && id !== s.spirits.main).slice(0, 2).map((id) => ({ id, star: s.spirits.owned[id].star || 1, lv: spiritLevel(s.spirits.owned[id].xp) })) : [], train: Object.fromEntries(Object.entries(s.story?.sanct || {}).map(([r, v]) => [r, v.train || 0])) };
 }
 
 // 사냥 결과 반영. keep = 잔향 보존 비율
@@ -151,16 +152,24 @@ export function grantRaceSkills(s, n) {
   return got;
 }
 
-// 여정 보상: 종족 스킬 각인 하나를 새길 재료 (열리는 레벨 차례로 · 'ult'면 그 갈래의 궁극기). 고른 각인은 적어 둬서 다시 고르지 않는다
+// 종족 스킬의 핵 (2026-12-03): 성지 일일 의뢰가 이 종족 스킬 각인의 핵을 하나씩 준다 (없는 것부터 · 다 있으면 낮은 단계부터)
+export const raceCoreIds = (race) => [...new Set(raceSkills(race).map(classEngravingFor).filter(Boolean))].sort();
+export function grantDailyRaceCore(s, rnd = Math.random) {
+  const L = raceCoreIds(s.race); if (!L.length) return null;
+  const miss = L.filter((e) => !(s.owned?.[e] > 0)), pool = miss.length ? miss : L.filter((e) => (s.coreLv?.[e] || 1) < 5);
+  const P = pool.length ? pool : L, eid = P[Math.floor(rnd() * P.length) % P.length];
+  return gainCore(s, eid);
+}
+// 여정 보상: 종족 스킬 각인 하나의 핵(「종족의 핵」) (열리는 레벨 차례로 · 'ult'면 그 갈래의 궁극기). 고른 각인은 적어 둬서 다시 고르지 않는다
 export function grantRaceMats(s, kind, cls) {
-  s.classEng ||= {}; s.echoes ||= {};
+  s.classEng ||= {};
   let list = raceSkills(s.race).filter((sk) => SKILLS[sk] && !s.classEng[sk] && (kind === 'ult' ? SKILLS[sk].ult : !SKILLS[sk].ult)).sort((a, b) => (SKILLS[a].unlock || 1) - (SKILLS[b].unlock || 1));
   if (kind === 'ult' && cls) list = list.sort((a, b) => (CLASSES[cls]?.skills.includes(b) ? 1 : 0) - (CLASSES[cls]?.skills.includes(a) ? 1 : 0));
   const sk = list[0]; if (!sk) return null;
   const eid = classEngravingFor(sk); if (!eid) return null;
   s.classEng[sk] = eid;
   (s.engUnlocked ||= {})[eid] = 1; // 여정으로 받은 각인은 제단에서 잠금 해제 (몬스터를 아직 못 만났어도 보인다)
-  for (const [k, n] of Object.entries(ENGRAVINGS[eid].recipe || {})) { s.echoes[k] = (s.echoes[k] || 0) + n; ((s.codex ||= {}).echoes ||= {})[k] ||= 1; } // 받은 재료는 이름을 안다
+  gainCore(s, eid); // 핵 (2026-12-03): 재료가 아니라 종족의 핵을 바로 준다
   return eid;
 }
 
@@ -174,7 +183,7 @@ export function refreshQuests(s, seedBump = 0) {
   let guard = 0;
   while (s.quests.length < 3 && guard++ < 50) {
     const z = zones[Math.floor(rnd() * zones.length)];
-    const kind = ['kill', 'kill', 'echo', 'chest', 'explore'][Math.floor(rnd() * 5)];
+    const kind = ['kill', 'kill', 'kill', 'chest', 'explore'][Math.floor(rnd() * 5)]; // 잔향 모으기 의뢰는 없앴다 (2026-12-03 핵)
     const f = z.floor;
     let q;
     if (kind === 'kill') { const m = z.pool[Math.floor(rnd() * z.pool.length)]; q = { kind, zone: z.id, target: m, n: 6 + Math.floor(rnd() * 6), text: `${MONSTERS[m].name} 처치` }; }

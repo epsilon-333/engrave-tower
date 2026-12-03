@@ -1,5 +1,6 @@
 // 빌드 계산: 로드아웃(종족·레벨·배분·각인·장비) → 최종 스탯, 파생 수치, 플래그, 트리거.
 // DOM을 쓰지 않는 순수 함수라 서버에서도 그대로 돌릴 수 있다.
+import { coreMul } from '../data/cores.js';
 import { BASE_STATS, SPECIAL_INFO, AWAKENINGS, EXTREME, eff } from '../data/stats.js';
 import { allSanctums, trainStats } from '../data/sanctums.js';
 import { RACES, RACE_MIGRATE, RACE_FX } from '../data/races.js';
@@ -47,7 +48,7 @@ export function computeBuild(lo) {
   const sources = [];
   for (const s of SLOTS) {
     const id = lo.engravings?.[s];
-    if (id && ENGRAVINGS[id]) { const elv = lo.engLv?.[id] || 0; sources.push({ kind: 'engraving', id, def: ENGRAVINGS[id], mul: (1 + ENG_STEP * elv) , elv }); } // 패시브 각인으로 바뀐 각인: 스킬 몫만큼 ×1.3 (data/passives.js) // 용의 둥지에서 강화한 각인: 단계마다 +12%
+    if (id && ENGRAVINGS[id]) { const elv = lo.engLv?.[id] || 0; sources.push({ kind: 'engraving', id, def: ENGRAVINGS[id], mul: (1 + ENG_STEP * elv) * coreMul(lo.coreLv?.[id]), elv }); } // 핵 단계마다 +8% (data/cores.js) // 패시브 각인으로 바뀐 각인: 스킬 몫만큼 ×1.3 (data/passives.js) // 용의 둥지에서 강화한 각인: 단계마다 +12%
   }
   // 탑 등반에서 새긴 각인: 부하를 차지하지 않는다 · 연마 단계마다 +12% (몸에 새긴 각인과 같은 것이면 겹친다)
   for (const re of lo.runEng || []) if (ENGRAVINGS[re.id]) sources.push({ kind: 'engraving', run: true, id: re.id, def: ENGRAVINGS[re.id], mul: 1 + ENG_STEP * (re.lv || 0), elv: re.lv || 0 });
@@ -318,12 +319,12 @@ export function offWeaponPower(it) {
 
 // 빌드 코드 (온라인 공유/고스트 대전용)
 export function encodeLoadout(lo) {
-  const json = JSON.stringify({ r: lo.race, l: lo.level, a: lo.alloc, e: lo.engravings, g: lo.gear, k: lo.skills, c: lo.cls, n: lo.engLv });
+  const json = JSON.stringify({ r: lo.race, l: lo.level, a: lo.alloc, e: lo.engravings, g: lo.gear, k: lo.skills, c: lo.cls, n: lo.engLv, o: lo.coreLv });
   return btoa(unescape(encodeURIComponent(json)));
 }
 export function decodeLoadout(code) {
   const o = JSON.parse(decodeURIComponent(escape(atob(code.trim()))));
-  return { race: o.r, level: o.l, alloc: o.a || {}, engravings: o.e || {}, gear: o.g || {}, skills: o.k, cls: o.c, engLv: o.n || {} };
+  return { race: o.r, level: o.l, alloc: o.a || {}, engravings: o.e || {}, gear: o.g || {}, skills: o.k, cls: o.c, engLv: o.n || {}, coreLv: o.o || {} };
 }
 
 // 부하 한도를 넘으면(예전 저장) 뒤 칸(패시브 → F → R …)부터 뺀다. 뺀 각인 이름들을 돌려준다

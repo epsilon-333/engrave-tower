@@ -1,6 +1,7 @@
 // 숨은 각인 (data/hidden.js): 조건 검사 · 패시브 효과 · 얻기
 // HiddenMethods 는 World.prototype 에 붙는다 (sim/world.js 끝) — 메서드 안의 this 는 World
 // 등반 전체를 봐야 하는 위업(질풍 · 검귀 · 반역자)은 climbFeats 로 ui/climb.js 가 층을 깰 때 검사한다
+import { gainCore } from '../data/cores.js';
 import { HIDDEN_BY_ID, hiddenEcho, hiddenEngId } from '../data/hidden.js';
 import { OATHS } from '../data/climb.js';
 import { SLOTS } from './build.js';
@@ -238,7 +239,7 @@ export function climbFeats(r, w, f, kind) {
   return out;
 }
 
-// 얻기: 증표(잔향) 하나 · 칭호. 이미 얻었으면 false
+// 얻기: 그 숨은 각인의 핵 · 칭호. 이미 얻었으면 false
 export function grantHidden(s, id) {
   const h = HIDDEN_BY_ID[id]; if (!h) return false;
   s.hidden ||= {};
@@ -246,7 +247,7 @@ export function grantHidden(s, id) {
   s.hidden[id] = Date.now();
   s.echoes ||= {}; s.codex ||= {}; s.codex.echoes ||= {};
   const ex = hiddenEcho(id);
-  if (!(s.owned?.[hiddenEngId(id)] > 0)) s.echoes[ex] = (s.echoes[ex] || 0) + 1;
+  gainCore(s, hiddenEngId(id)); // 핵 (2026-12-03): 증표 대신 그 숨은 각인의 핵을 바로 받는다
   s.codex.echoes[ex] = (s.codex.echoes[ex] || 0) + 1;
   (s.titles ||= []).includes(h.title) || s.titles.push(h.title);
   s.title ||= h.title;

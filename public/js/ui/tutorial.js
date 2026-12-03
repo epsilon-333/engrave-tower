@@ -118,11 +118,11 @@ function tipsOf(touch) {
     { id: 'pickup', t: 7,
       when: (w) => w.state === 'play' && (w.drops || []).some((d) => Math.hypot(d.x - w.player.x, d.y - w.player.y) < 140),
       text: () => '떨어진 것: <em>걸어가면</em> 줍는다',
-      more: '반짝이는 것이 잔향(몬스터 부산물)',
+      more: '빛나는 결정은 몬스터의 핵(드물다)',
       done: () => false },
     { id: 'echo', t: 10,
-      when: (w, s) => w.state === 'play' && Object.values(s.echoes || {}).some((n) => n > 0),
-      text: () => '첫 <em>잔향</em>! → 공명 제단에서 각인',
+      when: (w, s) => w.state === 'play' && Object.keys(s.coreLv || {}).length > 1,
+      text: () => '새 <em>핵</em>! → 공명 제단에서 끼우기',
       more: '각인 = 스킬',
       done: () => false },
     { id: 'talk', t: 9,
@@ -240,8 +240,8 @@ export function createTutorial(ctx) {
 // 창 안 구조는 건드리지 않고 위에 덮는다. g: data-guide 이름(있으면 우선) · sel: 없으면 찾을 선택자 — 둘 다 없으면 그 단계는 조용히 건너뛴다
 const GUIDES = {
   'tab:altar': [
-    { g: 'altar-list', sel: '#engList', text: '각인 목록 · 누르면 재료가 보인다' },
-    { g: 'altar-detail', sel: '.eng-detail', text: '재료가 차면 <em>새기기</em>' },
+    { g: 'altar-list', sel: '#engList', text: '가진 핵 목록 · 누르면 자세히' },
+    { g: 'altar-detail', sel: '.eng-detail', text: '<em>장착</em>으로 칸에 끼운다' },
     { g: 'altar-slots', sel: '.slots', text: '끼운 칸 = <em>Q E R F</em> 스킬' },
   ],
   'tab:skills': [
@@ -265,7 +265,7 @@ const GUIDES = {
   'tab:cook': [ { text: '<em>요리</em> = 탑 안 유일한 회복' } ],
   'tab:storage': [ { text: '가방에서 넘치는 것을 맡긴다' } ],
   'tab:quest': [ { text: '의뢰 받기 → 해내고 → <em>보상 받기</em>' } ],
-  'tab:where': [ { text: '잔향 · 재료가 나오는 곳 찾기' } ],
+  'tab:where': [ { text: '재료 · 몬스터가 있는 곳 찾기' } ],
   quest: [
     { g: 'journey', sel: '.jlist', text: '맨 위 = 지금 할 일 · <em>따라가기</em>' },
   ],
@@ -395,10 +395,10 @@ export function createGuide(ctx) {
 }
 
 // ───── 첫 각인 새기기 안내 (2026-11-25) ─────
-// 사냥을 알리기 → 재료 → 루네 → 제단 → 목록에서 그 각인 → 재료 → 새기기 → 장착 → 창 닫기 → 스킬 써 보기.
+// 사냥을 알리기 → 핵 받음 → 루네 → 제단 → 목록에서 그 각인 → 장착 → 창 닫기 → 스킬 써 보기. (2026-12-03 핵: 재료 · 새기기 단계는 없다)
 // 건너뛸 수 없고 그 동작을 해야 넘어간다 (창 안내 끄기 save.guideOff 와 상관없이). 상태는 저장(s.firstEngTut: ack · seenMats · used · done)과 지금 창만 보고 정한다
 export const firstEngState = { phase: null };
-const ALTAR_PHASES = new Set(['select', 'full', 'engrave', 'equip', 'close']);
+const ALTAR_PHASES = new Set(['select', 'equip', 'close']);
 // ui: { panel: 지금 열린 창 이름('tab:altar' …) · altarSel: 제단에서 고른 각인 · used: 스킬을 써 봤나 }
 export function firstEngPhase(s, ui = {}) {
   if (!s?.npcJourney || s.firstEngTut?.done) return null;
@@ -407,13 +407,11 @@ export function firstEngPhase(s, ui = {}) {
   if (!eid || !ENGRAVINGS[eid]) return J?.step.id === 'hunt' && J.stage === 'report' ? 'report' : null;
   const altar = ui.panel === 'tab:altar';
   if (!T.ack) return 'mats';
-  if (!((s.owned?.[eid] || 0) > 0)) {
-    if (!altar) return J?.step.id === 'altarEng' && J.stage === 'talk' ? 'rune' : 'open';
-    if (ui.altarSel !== eid) return 'select';
-    return T.seenMats ? 'engrave' : 'full';
-  }
   const slot = SLOTS.slice(0, 4).find((k) => s.slots?.[k] === eid);
-  if (!slot) return altar ? 'equip' : 'open';
+  if (!slot) {
+    if (!altar) return J?.step.id === 'altarEng' && J.stage === 'talk' ? 'rune' : 'open';
+    return ui.altarSel !== eid ? 'select' : 'equip';
+  }
   if (T.used || ui.used) return 'done';
   return ui.panel ? 'close' : 'use';
 }
@@ -426,12 +424,10 @@ function firstEngSpec(phase, s, touch) {
   const G = touch ? '확인' : keyName('KeyG');
   switch (phase) {
     case 'report': return { text: `<em>「?」</em> 촌장에게 ${kc(G)} 알리기` };
-    case 'mats': return { text: `${nm} 재료를 받았다!`, btn: '확인', act: 'ack' };
+    case 'mats': return { text: `종족의 핵 · ${nm}을 받았다!`, btn: '확인', act: 'ack' };
     case 'rune': return { text: `<em>「!」</em> 루네에게 ${kc(G)} → 화살표` };
     case 'open': return { text: `공명 제단 · 루네 앞 ${kc(G)}` };
     case 'select': return { sel: `[data-act="aselect"][data-id="${eid}"]`, text: `목록에서 ${nm} 누르기` };
-    case 'full': return { sel: '[data-guide="altar-recipe"]', text: '재료 <em>◆</em> 다 찼다', btn: '다음', act: 'seenMats' };
-    case 'engrave': return { sel: '[data-guide="altar-engrave"]', text: '<em>「새기기」</em> 누르기' };
     case 'equip': return { sel: '[data-guide="altar-equip"]', text: '<em>「장착」</em> 누르기' };
     case 'close': return { sel: '[data-guide="hub-close"]', text: `창 닫기 ${kc(touch ? '✕' : 'Esc')}` };
     case 'use': return { text: `${kc(key)} ${sk ? `「${sk.name}」` : '스킬'} 써 보기` };
@@ -445,6 +441,6 @@ export function tutTexts(touch = false) {
   for (const d of [...steps(t), ...tipsOf(t)]) out.push(d.text());
   for (const g of Object.values(GUIDES)) for (const st of g) out.push(st.text);
   const s = { flags: { firstEng: Object.keys(ENGRAVINGS)[0] }, race: 'human', slots: {} };
-  for (const ph of ['report', 'mats', 'rune', 'open', 'select', 'full', 'engrave', 'equip', 'close', 'use']) out.push(firstEngSpec(ph, s, touch).text);
+  for (const ph of ['report', 'mats', 'rune', 'open', 'select', 'equip', 'close', 'use']) out.push(firstEngSpec(ph, s, touch).text);
   return out;
 }

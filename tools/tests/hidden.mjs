@@ -127,8 +127,8 @@ ok(feats(50, 'lord', {}, {}, { oath: maxOath }).includes('rebel') && !feats(50, 
 // 7) 얻기
 {
   const s = { echoes: {}, owned: {}, codex: { echoes: {} } };
-  ok(grantHidden(s, 'gale') && s.echoes[hiddenEcho('gale')] === 1 && s.titles.includes('질풍') && s.title === '질풍', '얻으면 증표 · 칭호');
-  ok(!grantHidden(s, 'gale') && s.echoes[hiddenEcho('gale')] === 1, '두 번은 안 준다');
+  ok(grantHidden(s, 'gale') && s.owned[hiddenEngId('gale')] === 1 && s.titles.includes('질풍') && s.title === '질풍', '얻으면 핵 · 칭호');
+  ok(!grantHidden(s, 'gale') && s.coreLv[hiddenEngId('gale')] === 1, '두 번은 안 준다');
 }
 
 // 8) 금기 · 스승 · 그림자 · 전설

@@ -184,6 +184,7 @@ export const EnemyAiMethods = {
         if (!this.climb && (fromHome > 420 || e.leashT > 3)) { e.state = 'return'; e.mv = null; }
       }
       if (e.holdT > 0) { e.holdT -= DT; e.moving = false; continue; } // 레이저를 겨누는 중: 멈춰 선다
+      if (e.state === 'chase' && !e.hidden && this.monCoreTick(e, p, dist, frozen)) { e.moving = false; e.kbx *= 0.85; e.kby *= 0.85; continue; } // 자기 핵의 스킬 (sim/moncores.js)
       if (e.trait && e.state === 'chase' && this.traitTick(e, p, dist, frozen)) { e.kbx *= 0.85; e.kby *= 0.85; continue; } // 몬스터 특성 (sim/montraits.js)
       if (e.state === 'chase' && this.enemyMove(e, p, dist, frozen)) { e.kbx *= 0.85; e.kby *= 0.85; continue; } // 몬스터 기술 (연속 베기 · 뛰어들기 · 부채꼴 · 장판 · 회복 · 순간이동)
 

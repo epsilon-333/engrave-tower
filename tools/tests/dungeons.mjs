@@ -1,5 +1,6 @@
 // 탑 밖 던전 (2026-11-23): 던전마다 그곳에서만 사는 우두머리 · 그 부산물로 새기는 각인 · 던전 레벨 · 정복 신호
 import { DUNGEONS } from '../../public/js/data/dungeons.js';
+const { MONSTER_CORES, coreOwner, rollCore } = await import(new URL('../../public/js/data/cores.js', import.meta.url).href);
 import { ENTRANCES } from '../../public/js/data/maps/overworld.js';
 import { LABY_ZONE, PALACE_ZONE, buildLabyrinth } from '../../public/js/data/maps/interiors.js';
 import { MONSTERS, ZONES, ECHOES } from '../../public/js/data/monsters.js';
@@ -38,9 +39,9 @@ for (const id of ['plainsHole', 'crypt', 'labyrinth']) {
   if (!boss || boss.defId !== DUNGEONS[id].boss) { fail(`${id}: 우두머리가 없다`); continue; }
   if (boss.lv !== DUNGEONS[id].lv + 2 || (mob && mob.lv !== DUNGEONS[id].lv)) fail(`${id}: 레벨 우두머리 ${boss.lv} · 몬스터 ${mob?.lv} (던전 ${DUNGEONS[id].lv})`);
   boss.hp = 0; w.killEnemy(boss);
-  const sig = w.signals.find((s) => s.t === 'dungeonClear'), parts = w.drops.filter((d) => d.kind === 'echo' && d.id === MONSTERS[boss.defId].part).length;
+  const sig = w.signals.find((s) => s.t === 'dungeonClear'), cs = MONSTER_CORES[coreOwner(boss.defId)] || [], parts = cs.length && rollCore(boss.defId, 'boss', () => 0) ? 1 : 0; // 핵 (2026-12-03): 우두머리는 자기 핵을 25%로
   if (!sig || sig.id !== id) fail(`${id}: 정복 신호가 없다`);
-  if (parts < 1) fail(`${id}: 부산물이 떨어지지 않았다`);
+  if (parts < 1) fail(`${id}: 우두머리의 핵이 없다`);
   console.log(`${id}: 우두머리 Lv ${boss.lv} · 몬스터 Lv ${mob?.lv} · 부산물 ${parts}개 · 신호 ${sig?.t}`);
 }
 // 정복 기록 · 처음 보상 (두 번째부터는 돈 없음)

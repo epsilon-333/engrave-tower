@@ -3,6 +3,9 @@
 
 import { opts } from '../settings.js';
 import { TILE } from '../sim/mapgen.js';
+import { ENGRAVINGS } from '../data/engravings.js';
+import { CORE_COL } from './renderer.js';
+import { coreName } from '../data/cores.js';
 import { GOODS, FISH, ARTIFACTS } from '../data/goods.js';
 import { SANCTUMS } from '../data/sanctums.js';
 import { G } from '../data/maps/overworld.js';
@@ -175,6 +178,12 @@ export const EventMethods = {
           this.burst(ev.x, ev.y, ECHOES[ev.id].color, 10, 50);
           sfx('echo', { vol: 0.6 });
           break;
+        case 'coreGet': { // 핵: 등급 색 불똥 · 이름은 머리 위에 (드물어서)
+          const gr = ENGRAVINGS[ev.eid]?.grade || 1, col = CORE_COL[gr][1];
+          this.burst(ev.x, ev.y - 6, col, 14 + gr * 3, 60); this.sparkBurst(ev.x, ev.y - 8, CORE_COL[gr][2], 4 + gr);
+          sfx(gr >= 3 ? 'levelup' : 'echo', { vol: 0.6, rate: gr >= 4 ? 0.8 : 1.2 });
+          break;
+        }
         case 'pickup': this.sparkBurst(ev.x, ev.y - 4, '#ffcf3a', 3); sfx('coin', { vol: 0.35, rate: 1.2 }); break;
         case 'shake': this.shake = Math.max(this.shake, ev.v); break;
         case 'telegraph': this.fx.push({ k: 'tele', ...ev, t: 0.6, max: 0.6 }); break;

@@ -17,7 +17,7 @@ import { WORLD_ZONE, ENTRANCES } from '../data/maps/overworld.js';
 import { LABY_ZONE, PALACE_ZONE } from '../data/maps/interiors.js';
 import { computeBuild, encodeLoadout, decodeLoadout, SLOTS, SLOT_KEYS, fitEngravings, twoHandBonus, weaponFamily, FAMILY_NAME } from '../sim/build.js';
 import { condText, evalCond } from '../sim/conditions.js';
-import { toLoadout, writeSave, refreshQuests, claimQuest, grantClassEngravings, raceSkills } from '../save.js';
+import { toLoadout, writeSave, refreshQuests, claimQuest, grantClassEngravings, raceSkills, classEngravingFor } from '../save.js';
 import { sfx } from '../audio.js';
 import { iconURL } from '../render/icons.js';
 import { sprite } from '../render/assets.js';
@@ -45,12 +45,18 @@ import { whereTab } from './where.js';
 import { storageTab, cookTab, craftTab, learnTab, homeClick } from './home.js';
 
 import { markLinks, PASSIVE_LINK_TEXT } from '../data/passives.js';
+import { MONSTER_CORES, coreOwner, CORE_FROM, CORE_LV_MAX, CORE_LV_K, coreMul, coreName, isRaceCore } from '../data/cores.js';
 const $ = (sel, root = document) => root.querySelector(sel);
-// 얻는 법을 아는 각인만 제단 목록에 나온다 (2026-11-25 · 미확인 ???는 보이지 않는다): 가졌거나 · 재료를 하나라도 만났거나(도감) · 재료를 가지고 있거나
+// 제단 목록에는 가진 핵만 나온다 (2026-12-03 핵: 몬스터가 떨군 핵을 주워야 그 각인이 생긴다)
 export function engKnown(id, s) {
   const e = ENGRAVINGS[id]; if (!e) return false;
-  if ((s.owned?.[id] || 0) > 0 || s.engUnlocked?.[id] || Object.values(s.slots || {}).includes(id)) return true;
-  return Object.keys(e.recipe || {}).some((r) => s.codex?.echoes?.[r] || (s.echoes?.[r] || 0) > 0);
+  return (s.owned?.[id] || 0) > 0 || !!s.engUnlocked?.[id] || Object.values(s.slots || {}).includes(id);
+}
+// 핵 한 줄: 이름 · 단계 · 어디서 떨어지나
+export function coreLine(id, s) {
+  const lv = s.coreLv?.[id] || 1, m = CORE_FROM[id], mk = m && (s.codex?.kills?.[m] || 0) > 0;
+  const src = isRaceCore(id) ? '여정 · 종족 성지 일일 의뢰' : ENGRAVINGS[id]?.hidden ? '숨은 조건' : m && MONSTERS[m] ? `${mk ? MONSTERS[m].name : '???'}${mk ? ` · ${whereText(m, 2)}` : ''}` : '';
+  return { lv, src, bonus: Math.round((coreMul(lv) - 1) * 100) };
 }
 
 // 이 각인과 같은 스킬을 주는 각인이 끼워진 스킬 칸 (없으면 null) · skip: 견주지 않을 칸
@@ -197,10 +203,9 @@ export class Hub {
       </div>`;
     }).join('');
 
-    const echoSpan = ([id, n]) => `<span class="echo" style="--c:${ECHOES[id].color}">◇ ${ECHOES[id].name} <b>${n}</b></span>`;
-    const haveE = Object.entries(s.echoes).filter(([id, n]) => n > 0 && ECHOES[id]);
-    const echoInv = haveE.length ? `${haveE.filter(([id]) => !ECHOES[id].part).map(echoSpan).join('') || '<span class="muted">계열 잔향 없음</span>'}
-      <div class="muted" style="margin-top:4px">몬스터 부산물</div>${haveE.filter(([id]) => ECHOES[id].part).map(echoSpan).join('') || '<span class="muted">없음</span>'}` : '<span class="muted">잔향 없음</span>';
+    const ownedIds = Object.keys(s.owned || {}).filter((id) => s.owned[id] > 0 && ENGRAVINGS[id]);
+    const lvSum = ownedIds.reduce((a, id) => a + ((s.coreLv?.[id] || 1) - 1), 0);
+    const echoInv = `<span class="muted">가진 핵 <b>${ownedIds.length}</b> · 강화 ${lvSum}단계 · 몬스터가 드물게 떨군다(보통 3% · 정예 10% · 보스 25%) · 같은 핵을 또 얻으면 한 단계 강해진다(최대 ${CORE_LV_MAX} · 단계마다 +${Math.round(CORE_LV_K * 100)}%)</span>`;
 
     const zonesOf = (id) => [...new Set(Object.keys(ENGRAVINGS[id].recipe).map(zoneOfEcho))];
     // 그 계열의 잔향을 주는 몬스터가 사는 바깥 세계의 던전들
@@ -214,11 +219,11 @@ export class Hub {
       if (filter === 'all') return true;
       if (filter === 'goal') return (s.goals || []).includes(id);
       if (filter === 'mine') return (s.owned[id] || 0) > 0 || Object.values(s.slots || {}).includes(id) || (s.climb?.run?.eng || []).some((x) => x.id === id); // 내가 얻은 각인 (보유 · 장착 · 지금 등반에서 새긴 것)
-      if (filter === 'ready') return Object.entries(e.recipe).every(([eid, n]) => (s.echoes[eid] || 0) >= n) || (s.owned[id] || 0) > 0;
+      if (filter === 'ready') return (s.coreLv?.[id] || 1) < CORE_LV_MAX;
       return !!ftags && e.tags.some((t) => ftags.includes(t));
     };
     const clsBtns = RACE_CLASSES(s.race).filter((c) => CLASS_TAGS[c]).sort((a2, c2) => (c2 === b.cls) - (a2 === b.cls)).map((c) => [`cls:${c}`, c === b.cls ? `내 갈래 · ${CLASSES[c].name}` : CLASSES[c].name]);
-    const filterBar = `<div class="filters">${[...clsBtns, ['all', '전체'], ['mine', `내 각인 ${Object.values(s.owned || {}).filter((n) => n > 0).length}`], ['goal', '★ 찜'], ['ready', '새길 수 있음']]
+    const filterBar = `<div class="filters">${[...clsBtns, ['all', '전체'], ['mine', `내 각인 ${Object.values(s.owned || {}).filter((n) => n > 0).length}`], ['ready', '더 강해질 수 있음']]
       .map(([k, n]) => `<button class="sm ${filter === k ? 'on' : ''}" data-act="filter" data-id="${k}">${n}</button>`).join('')}</div>
       ${ftags ? `<p class="muted">${CLASSES[fcls].name}에게 잘 맞는 각인 · 핵심 태그 ${ftags.map((t) => `<span class="tag" style="--c:${TAGS[t].color}">${TAGS[t].name}</span>`).join(' ')}</p>` : ''}`;
     const goalHtml = this.goalPanel(s);
@@ -233,7 +238,7 @@ export class Hub {
     let groups = '';
     // 숨은 각인: 얻은(증표를 가진 · 새긴) 것만 보이고 나머지는 보이지 않는다 (2026-11-25 · data/hidden.js)
     {
-      const got = HIDDEN.filter((h) => (s.hidden || {})[h.id] || (s.owned[hiddenEngId(h.id)] || 0) > 0 || (s.echoes[hiddenEcho(h.id)] || 0) > 0);
+      const got = HIDDEN.filter((h) => (s.owned[hiddenEngId(h.id)] || 0) > 0);
       if (got.length) groups += `<h4>숨은 각인 <small>${got.length}</small></h4><div class="cards eng-rows">${got.map((h) => row(hiddenEngId(h.id))).join('')}</div>`;
     }
     if (view === 'mon') {
@@ -241,12 +246,10 @@ export class Hub {
       // 몬스터 각인: 그 몬스터를 처음 만나는 곳으로 묶는다 (바깥 지역 · 던전 · 각인의 탑 · 레이드)
       const homeOf = (mid) => { const L = monsterWhere(mid); const f = L.find((x) => x.kind === 'field') || L.find((x) => x.kind === 'dungeon') || L.find((x) => x.kind === 'tower') || L.find((x) => x.kind === 'raid'); return f || { kind: 'etc', name: '그 밖의 곳' }; };
       const KORD = { field: 0, dungeon: 1, tower: 2, raid: 3, etc: 4 };
-      const monIds = Object.keys(ENGRAVINGS).filter((id) => ENGRAVINGS[id].from && passAll(id));
-      const homes = {}; for (const id of monIds) { const h = homeOf(ENGRAVINGS[id].from), key = h.kind === 'tower' ? '각인의 탑 (탑 전용)' : h.kind === 'field' ? `${h.name} (Lv ${h.lv[0]}~${h.lv[1]})` : h.name; (homes[key] ||= { k: KORD[h.kind], lv: h.lv?.[0] || 0, ids: [] }).ids.push(id); }
-      groups += Object.entries(homes).sort((x, y) => x[1].k - y[1].k || x[1].lv - y[1].lv).map(([name, h]) => block(`몬스터 각인 · ${name}`, '', byGrade(h.ids))).join('');
-      const glyph = Object.keys(ENGRAVINGS).filter((id) => !ENGRAVINGS[id].from && passAll(id));
-      groups += ZONES.map((z) => block(`문양 각인 · ${z.name} 계열`, placesOf(z.id), byGrade(glyph.filter((id) => { const zs = zonesOf(id); return zs.length === 1 && zs[0] === z.id; })))).join('');
-      groups += block('문양 각인 · 혼합', '여러 지역의 잔향', byGrade(glyph.filter((id) => zonesOf(id).length > 1)));
+      const monIds = Object.keys(ENGRAVINGS).filter((id) => CORE_FROM[id] && passAll(id));
+      const homes = {}; for (const id of monIds) { const h = homeOf(CORE_FROM[id]), key = h.kind === 'tower' ? '각인의 탑 (탑 전용)' : h.kind === 'field' ? `${h.name} (Lv ${h.lv[0]}~${h.lv[1]})` : h.name; (homes[key] ||= { k: KORD[h.kind], lv: h.lv?.[0] || 0, ids: [] }).ids.push(id); }
+      groups += Object.entries(homes).sort((x, y) => x[1].k - y[1].k || x[1].lv - y[1].lv).map(([name, h]) => block(`핵 · ${name}`, '', byGrade(h.ids))).join('');
+      groups = block('종족의 핵', '여정 · 종족 성지 일일 의뢰', byGrade(Object.keys(ENGRAVINGS).filter((id) => isRaceCore(id) && passAll(id)))) + groups;
     } else if (view === 'tag') {
       groups = Object.entries(TAGS).map(([t, T]) => block(`<span class="tag" style="--c:${T.color}">${T.name}</span>`, T.tiers.map((x) => `${x.n}개: ${x.text}`).join(' / '), byGrade(Object.keys(ENGRAVINGS).filter((id) => passAll(id) && ENGRAVINGS[id].tags.includes(t))))).join('')
         + block('태그 없음', '', byGrade(Object.keys(ENGRAVINGS).filter((id) => passAll(id) && !ENGRAVINGS[id].tags.length)));
@@ -261,11 +264,11 @@ export class Hub {
       <section class="panel">
         <h3>각인 <small>부하 <b>${b.load} / ${b.derived.loadCap}</b></small>${help('Q · E · R · F 칸: 그 각인의 스킬과 패시브. 마지막 칸: 패시브만. 부하 한도는 25 + 레벨 15마다 1.')}</h3>
         <div class="slots" data-guide="altar-slots">${slotHtml}</div>
-        <h4>보유 잔향</h4><div class="echoes" data-guide="altar-mats">${echoInv}</div>
+        <div class="echoes" data-guide="altar-mats">${echoInv}</div>
       </section>
       ${skillsFold}
       <section class="panel">
-        <h3>각인 목록${help('★로 찜하면 필요한 재료와 사냥터가 표시된다.')}</h3>
+        <h3>각인 목록${help('가진 핵만 보인다. 몬스터를 쓰러뜨리면 그 몬스터의 핵이 드물게 떨어진다.')}</h3>
         ${filterBar}
         <div class="filters eng-search" data-guide="altar-search"><input id="engSearch" type="search" placeholder="각인 이름 · 스킬 이름 · 몬스터 · 효과로 찾기" value="${esc(this.altarQ || '')}" style="flex:1;min-width:14em"> <span id="engCount" class="muted"></span></div>
         <details class="more-filters" ${this.altarMore ? 'open' : ''}><summary>거르기 · 정리 <small>${[this.altarQ && '검색', grade && '등급', (this.altarWeapon || 'all') !== 'all' && '무기', view === 'tag' && '태그별'].filter(Boolean).join(' · ') || '전체 보기'}</small></summary>
@@ -323,6 +326,7 @@ export class Hub {
   }
 
   goalPanel(s) {
+    return ''; // 핵 (2026-12-03): 모아야 할 재료가 없다
     const goals = (s.goals || []).filter((id) => ENGRAVINGS[id]);
     if (!goals.length) return '';
     const need = {};
@@ -363,7 +367,7 @@ export class Hub {
   engSearchText(id, s, unknown = false) {
     const e = ENGRAVINGS[id], sk = SKILLS[engravingSkillFor(id, s.race)];
     const parts = [e.name, GRADES[e.grade].name, ...engravingWeapons(id).map((c) => WCAT_NAME[c] || c), ...e.tags.map((t) => TAGS[t]?.name || t), ...e.effects.map((x) => x.text || ''), ...Object.keys(e.stats || {}).map((k) => (STAT_INFO[k] || SPECIAL_INFO[k])?.name || k), sk?.name || '', sk?.role || '', sk?.ult ? '궁극' : ''];
-    if (!unknown) parts.push(e.from && MONSTERS[e.from] ? MONSTERS[e.from].name : '', ...Object.keys(e.recipe).map((r) => ECHOES[r]?.name || ''), sk?.desc || '');
+    if (!unknown) parts.push(CORE_FROM[id] && MONSTERS[CORE_FROM[id]] && s.codex?.kills?.[CORE_FROM[id]] ? MONSTERS[CORE_FROM[id]].name : '', '핵', sk?.desc || '');
     const t = parts.join(' ').toLowerCase();
     return t + ' ' + t.replace(/\s+/g, ''); // 띄어쓰기 없이 쳐도 찾는다 (「고블린탐욕」 · 「할퀴고빠지기」)
   }
@@ -379,26 +383,21 @@ export class Hub {
   // 목록 한 줄: 등급 색 · 이름(모르면 ???) · 태그 · 스킬 · 재료 준비 여부
   engravingRow(id, s) {
     const e = ENGRAVINGS[id], known = engKnown(id, s);
-    const can = Object.entries(e.recipe).every(([eid, n]) => (s.echoes[eid] || 0) >= n), owned = s.owned[id] || 0;
+    const owned = s.owned[id] || 0, lv = s.coreLv?.[id] || 1;
     const sk = SKILLS[engravingSkillFor(id, s.race)], goal = (s.goals || []).includes(id);
     return `<button class="eng-row ${this.altarSel === id ? 'on' : ''} ${known ? '' : 'unknown'}" data-act="aselect" data-id="${id}" data-q="${esc(this.engSearchText(id, s, !known))}" style="--g:${GRADES[e.grade].color}">
       <span class="er-name">${goal ? '★ ' : ''}${esc(e.name)}${known ? '' : ' <small class="muted">미확인</small>'}</span>
       <span class="er-tags">${e.tags.map((t) => `<i style="--c:${TAGS[t]?.color}">${TAGS[t]?.name || t}</i>`).join('')}</span>
       <span class="er-skill">${sk ? esc(sk.name) : e.passiveOnly ? '<i class="muted">패시브 각인</i>' : ''}</span>
-      <span class="er-state">${owned ? `<b class="ok">보유 ${owned}</b>` : can ? '<b class="ok">새길 수 있음</b>' : ''}</span></button>`;
+      <span class="er-state">${owned ? `<b class="ok">${'◆'.repeat(lv)}${'◇'.repeat(CORE_LV_MAX - lv)}</b>` : ''}</span></button>`;
   }
   engravingCard(id, s, b) {
     const e = ENGRAVINGS[id];
     const known = engKnown(id, s);
     const owned = s.owned[id] || 0;
     const equipped = Object.values(s.slots).filter((x) => x === id).length;
-    const can = Object.entries(e.recipe).every(([eid, n]) => (s.echoes[eid] || 0) >= n);
-    const recipe = Object.entries(e.recipe).map(([eid, n]) => {
-      const have = s.echoes[eid] || 0;
-      const nm = s.codex.echoes[eid] ? ECHOES[eid].name : '???';
-      const src = echoSources(eid).filter((m) => (s.codex.kills?.[m] || 0) > 0).map((m) => `${MONSTERS[m].name}: ${whereText(m, 3)}`).join(' / ') || '도감 「각인 재료」에서 찾기';
-      return `<span class="rq ${have >= n ? 'ok' : ''}" style="--c:${ECHOES[eid].color}" title="${esc(src)}">◆ ${nm} ${have}/${n}</span>`;
-    }).join('');
+    const CL = coreLine(id, s);
+    const recipe = `<span class="rq ok" style="--c:${GRADES[e.grade].color}">◆ ${esc(coreName(id))} · ${CL.lv}/${CORE_LV_MAX}단계${CL.bonus ? ` (능력치 · 효과 +${CL.bonus}%)` : ''}</span>${CL.src ? ` <span class="muted">떨어지는 곳: ${esc(CL.src)}</span>` : ''}`;
     if (!known) {
       return `<div class="card unknown" data-q="${esc(this.engSearchText(id, s, true))}"><div class="c-head"><b>${esc(e.name)} <small class="muted">미확인</small></b><span class="grade" style="--g:${GRADES[e.grade].color}">${GRADES[e.grade].name}</span></div>
         <div class="c-meta">각인</div><div class="recipe">${recipe}</div></div>`;
@@ -421,7 +420,7 @@ export class Hub {
     const linkTxt = ML?.parts.length ? `${ML.parts.join(' · ')} → ${ML.ids.filter((x) => ENGRAVINGS[x]).map((x) => ENGRAVINGS[x].name).join(' · ')}` : e.passiveOnly && PASSIVE_LINK_TEXT[id] ? `어울리는 것: ${PASSIVE_LINK_TEXT[id]}` : '';
     const linkLine = (linkTxt ? `<div class="c-meta">🔗 ${esc(linkTxt)}</div>` : '') + (e.passiveOnly ? `<div class="c-meta"><b style="color:#9fd8c8">패시브 각인</b> · 스킬 없이 효과만 · 패시브 칸에 먼저 끼운다</div>` : '');
     const hd = e.hidden && HIDDEN.find((h) => h.id === e.hidden), hiddenLine = hd ? `<div class="c-meta" style="color:${hd.color}"><b>숨은 각인 · 칭호 「${esc(hd.title)}」</b> · ${esc(hd.cond)}</div>` : '';
-    const fromLine = e.from && MONSTERS[e.from] ? `<div class="c-meta">${s.codex.kills?.[e.from] ? MONSTERS[e.from].name : '???'}의 부산물로 새긴다</div>` : '';
+    const fromLine = '';
     return `<div class="card ${goal ? 'goal' : ''}" data-q="${esc(this.engSearchText(id, s))}" style="--g:${GRADES[e.grade].color}">
       <div class="c-head"><b>${e.name}</b><span><button class="star ${goal ? 'on' : ''}" data-act="goal" data-id="${id}" title="목표로 찜">★</button> <span class="grade">${GRADES[e.grade].name}</span></span></div>
       <div class="c-meta">${(() => { const sk = engravingSkillFor(id, s.race), orig = ENGRAVING_SKILLS[id]; return sk ? `<b style="color:#f0c878">스킬: ${SKILLS[sk].name}</b>${sk !== orig ? ` <small class="muted">(궁극기 「${SKILLS[orig].name}」는 그 종족만)</small>` : ''} · ` : ''; })()}부하 ${e.load} · ${e.tags.map((t) => `<span class="tag" style="--c:${TAGS[t].color}">${TAGS[t].name}</span>`).join(' ')}</div>
@@ -434,9 +433,8 @@ export class Hub {
       <div class="recipe" data-guide="altar-recipe">${recipe}</div>
       ${prev}
       <div class="c-act">
-        <button class="sm" data-act="craft" data-guide="altar-engrave" data-id="${id}" ${can && !owned ? '' : 'disabled'}>${owned ? '이미 있음' : '새기기'}</button>
         <button class="sm" data-act="equipE" data-guide="altar-equip" data-id="${id}" ${canEquip ? '' : 'disabled'}>장착</button>
-        <span class="muted">보유 ${owned}</span>
+        <span class="muted">${owned ? `핵 ${CL.lv}단계` : '핵 없음'}</span>
       </div>
     </div>`;
   }
@@ -510,7 +508,7 @@ export class Hub {
           <button data-act="hunt" data-id="${z.id}">바로 들어가기</button>
         </div>`;
       }).join('')}</div>
-      <p class="muted">가져오는 잔향: 귀환 포탈 100% · 긴급 귀환 70% · 사망 50%</p></section>`;
+      <p class="muted">가져오는 골드: 귀환 포탈 100% · 긴급 귀환 70% · 사망 50% · 핵은 주울 때 바로 내 것</p></section>`;
   }
 
   // ───── 도감 ─────
@@ -521,7 +519,7 @@ export class Hub {
     const head = `<div class="codex-head" data-guide="codex-score">
       <div><b>도감 점수 ${pts}</b> · 다음 레벨까지 ${lv.need - lv.into}점 <span class="bar"><i style="width:${(lv.into / lv.need) * 100}%"></i></span></div>
       
-      <nav class="codex-nav">${[['monsters', `몬스터 ${tot.monsters.done}/${tot.monsters.all}`], ['places', `장소 ${tot.places.done}/${tot.places.all}`], ['records', `기록 ${tot.records.done}/${tot.records.all}`], ['people', `사람 ${tot.people.done}/${tot.people.all}`], ['fish', `물고기 ${tot.fish.done}/${tot.fish.all}`], ['artifacts', `유물 ${tot.artifacts.done}/${tot.artifacts.all}`], ['mats', '각인 재료'], ['etc', '원소 반응 · 태그']]
+      <nav class="codex-nav">${[['monsters', `몬스터 ${tot.monsters.done}/${tot.monsters.all}`], ['places', `장소 ${tot.places.done}/${tot.places.all}`], ['records', `기록 ${tot.records.done}/${tot.records.all}`], ['people', `사람 ${tot.people.done}/${tot.people.all}`], ['fish', `물고기 ${tot.fish.done}/${tot.fish.all}`], ['artifacts', `유물 ${tot.artifacts.done}/${tot.artifacts.all}`], ['mats', '핵'], ['etc', '원소 반응 · 태그']]
         .map(([k, n]) => `<button class="sm ${sec === k ? 'on' : 'ghost'}" data-act="codexSec" data-id="${k}">${n}</button>`).join('')}</nav></div>`;
     let body = '';
     if (sec === 'monsters') {
@@ -533,10 +531,10 @@ export class Hub {
           const stars = '★'.repeat(st) + '☆'.repeat(Math.max(0, STAGE_MAX - st));
           const next = st < STAGE_MAX ? ` · 다음 단계까지 ${STAGE_KILLS[st] - n}마리` : ` · <b>완성</b> · 다음 1점까지 ${Math.max(200, (Math.floor(n / 100) + 1) * 100) - n}마리`;
           const info = [`HP ${m.hp} · ${m.type === 'mag' ? '마법' : '물리'} 공격 ${m.atk}`];
-          if (st >= 2) info.push(`물리 저항 ${m.pres} / 마법 저항 ${m.mres}${m.status ? ` · ${({ burn: '화상', poison: '중독', bleed: '출혈', chill: '냉기' })[m.status]}을 건다` : ''}`, `떨어뜨림: ${[m.echo && ECHOES[m.echo.id]?.name, ...dropsOf(id)].filter(Boolean).join(', ')}`);
+          if (st >= 2) info.push(`물리 저항 ${m.pres} / 마법 저항 ${m.mres}${m.status ? ` · ${({ burn: '화상', poison: '중독', bleed: '출혈', chill: '냉기' })[m.status]}을 건다` : ''}`, `떨어뜨림: ${[(MONSTER_CORES[coreOwner(id)] || []).length ? `핵 ${(MONSTER_CORES[coreOwner(id)] || []).length}종` : '', ...dropsOf(id)].filter(Boolean).join(', ')}`);
           else info.push('<span class="muted">5마리를 잡으면 약점과 떨어뜨리는 것이 기록된다</span>');
           info.push(`사는 곳: ${whereText(id, 5)}${towerOnly(id) ? ' <b style="color:#f0c878">(탑 전용)</b>' : ''}`);
-          if (m.part) { const engs = Object.keys(ENGRAVINGS).filter((eid) => ENGRAVINGS[eid].recipe[m.part]); info.push(`부산물: ${ECHOES[m.part].name}${engs.length ? ` → 각인 ${engs.map((eid) => `「${ENGRAVINGS[eid].name}」`).join(' ')}` : ''}`); }
+          { const cs = MONSTER_CORES[coreOwner(id)] || []; if (cs.length) info.push(`핵: ${cs.map((eid) => (s.owned?.[eid] > 0 ? `「${ENGRAVINGS[eid].name}」` : '???')).join(' ')}`); }
           return `<div class="li ${st >= STAGE_MAX ? 'on' : ''}"><b>${m.name}</b> <span class="stars">${stars}</span> <small>처치 ${n}${next}</small><br><small>${info.join('<br>')}</small></div>`;
         }).join('')}</div>`;
       }).join('');
@@ -552,19 +550,18 @@ export class Hub {
         <h4>고대 석판</h4><div class="list">${(c.lore || []).map((t) => `<div class="li lore">${esc(t)}</div>`).join('') || '<div class="li off">아직 읽은 석판이 없다</div>'}</div>
         <h4>가지고 있는 이야기 물건</h4><div class="list">${Object.entries(items).filter(([, n]) => n > 0).map(([id, n]) => `<div class="li"><b style="color:${STORY_ITEMS[id].color}">${STORY_ITEMS[id].name}</b>${n > 1 ? ` ×${n}` : ''} <small>${STORY_ITEMS[id].desc}</small></div>`).join('') || '<div class="li off">없음</div>'}</div>`;
     } else if (sec === 'mats') {
-      // 각인 재료: 계열 잔향 · 몬스터 부산물마다 어느 몬스터가 · 어디서 남기는지, 어느 각인에 쓰이는지 (만난 몬스터만 이름이 보인다)
+      // 핵 (2026-12-03): 만난 몬스터마다 떨구는 핵 · 가진 것은 이름과 단계 (모르는 것은 ???)
       const seenM = (id) => (c.kills?.[id] || 0) > 0;
-      const row = (eid) => {
-        const E = ECHOES[eid], srcs = echoSources(eid), known = s.codex.echoes?.[eid] || srcs.some(seenM);
-        const uses = Object.keys(ENGRAVINGS).filter((k) => ENGRAVINGS[k].recipe[eid]);
-        if (!known) return `<div class="li off">??? <small>아직 모르는 재료 · 각인 ${uses.length}개에 쓰인다</small></div>`;
-        const where = srcs.map((id) => seenM(id) ? `<b>${MONSTERS[id].name}</b>: ${whereText(id, 4)}${towerOnly(id) ? ' <b style="color:#f0c878">(탑 전용)</b>' : ''}` : `??? <small class="muted">(${whereText(id, 2)})</small>`);
-        return `<div class="li ${s.echoes?.[eid] ? 'on' : ''}"><b style="color:${E.color}">◆ ${E.name}</b> <small>가진 것 ${s.echoes?.[eid] || 0}</small><br><small>${where.join('<br>')}</small><br><small class="muted">쓰는 각인: ${uses.slice(0, 8).map((k) => ENGRAVINGS[k].name).join(' · ')}${uses.length > 8 ? ` 외 ${uses.length - 8}개` : ''}</small></div>`;
+      const mons = Object.keys(MONSTER_CORES).filter((m) => MONSTERS[m]);
+      const row = (m) => {
+        const cs = MONSTER_CORES[m], got = cs.filter((eid) => s.owned?.[eid] > 0).length;
+        if (!seenM(m)) return `<div class="li off mini" title="아직 만나지 못했다">??? <small>핵 ${cs.length}종</small></div>`;
+        return `<div class="li ${got === cs.length ? 'on' : ''}"><b>${MONSTERS[m].name}</b> <small>${got}/${cs.length} · ${whereText(m, 2)}</small><br><small>${cs.map((eid) => (s.owned?.[eid] > 0 ? `<b style="color:${GRADES[ENGRAVINGS[eid].grade].color}">${ENGRAVINGS[eid].name}</b> ${s.coreLv?.[eid] || 1}단계` : `??? <span class="muted">(${GRADES[ENGRAVINGS[eid].grade].name})</span>`)).join(' · ')}</small></div>`;
       };
-      const fams = Object.keys(ECHOES).filter((k) => !ECHOES[k].part && !ECHOES[k].hidden), parts = Object.keys(ECHOES).filter((k) => ECHOES[k].part);
+      const race = [...new Set(raceSkills(s.race).map(classEngravingFor).filter((id) => id && isRaceCore(id)))];
       body = `
-        <h4>계열 잔향 <small>${fams.length}종</small></h4><div class="list">${fams.map(row).join('')}</div>
-        <h4>몬스터 부산물 <small>${parts.length}종</small></h4><div class="list">${parts.map(row).join('')}</div>`;
+        <h4>몬스터의 핵 <small>${mons.length}종 · 보통 3% · 정예 10% · 보스 25%</small></h4><div class="list">${mons.map(row).join('')}</div>
+        <h4>종족의 핵 <small>여정 · 종족 성지 일일 의뢰</small></h4><div class="list">${race.map((id) => (s.owned?.[id] > 0 ? `<div class="li on"><b>${ENGRAVINGS[id].name}</b> <small>${s.coreLv?.[id] || 1}단계</small></div>` : '<div class="li off mini">???</div>')).join('') || '<div class="li off">없음</div>'}</div>`;
     } else if (sec === 'fish') {
       body = fishCodex(s);
     } else if (sec === 'artifacts') {

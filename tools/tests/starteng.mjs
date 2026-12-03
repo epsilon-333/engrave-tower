@@ -1,4 +1,4 @@
-// 종족 시작 각인 (2026-11-25): 여정 1 보상(grantRaceMats(s, 1))이 그 종족의 시작 각인 재료를 주고 · 바로 새길 수 있고 · 그 각인은 원래 종족 스킬을 준다
+// 종족 시작 각인 (2026-11-25): 여정 1 보상(grantRaceMats(s, 1))이 그 종족의 시작 각인 핵을 바로 주고 · 그 각인은 원래 종족 스킬을 준다
 const root = process.argv[2] || new URL('../../public/js', import.meta.url).href;
 const { newSave, grantRaceMats } = await import(root + '/save.js');
 const { RACES } = await import(root + '/data/races.js');
@@ -17,7 +17,7 @@ for (const race of Object.keys(RACES)) {
   ok(s.engUnlocked?.[eid], `${race}: 받은 각인은 제단에서 잠금 해제`);
   if (!eid) continue;
   const e = ENGRAVINGS[eid];
-  ok(Object.entries(e.recipe).every(([r, k]) => (s.echoes[r] || 0) >= k), `${race}: 재료로 바로 새길 수 있다`);
+  ok((s.owned[eid] || 0) > 0 && s.coreLv[eid] === 1, `${race}: 종족의 핵을 바로 가진다`);
   ok(SKILLS[ENGRAVING_SKILLS[eid]], `${race}: ${eid}는 스킬을 준다`);
   n++;
 }
@@ -41,8 +41,7 @@ ok(n >= 8, `종족 수 ${n}`);
   ok(P({}) === 'rune', '루네에게'); s.jAccept.altarEng = 1;
   ok(P({}) === 'open', '제단 열기');
   ok(P({ panel: 'tab:altar' }) === 'select', '목록에서 고르기');
-  ok(P({ panel: 'tab:altar', altarSel: eid }) === 'full', '재료 강조'); s.firstEngTut.seenMats = 1;
-  ok(P({ panel: 'tab:altar', altarSel: eid }) === 'engrave', '새기기'); s.owned[eid] = 1;
+  ok((s.owned[eid] || 0) > 0, '종족의 핵은 받는 순간 가진 각인');
   ok(P({ panel: 'tab:altar', altarSel: eid }) === 'equip', '장착'); s.slots.head = eid;
   ok(P({ panel: 'tab:altar' }) === 'close', '창 닫기');
   ok(P({}) === 'use', '스킬 써 보기');

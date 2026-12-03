@@ -34,6 +34,8 @@ export const SKILL_TSTAT = {
   colossus: [['vit', 30, 12], ['pres', 30, 12]], extinction: [['vit', 30, 10], ['str', 20, 10]], wordScale: [['spi', 15, 6]], spiritEmpower: [['spi', 20, 8]],
 };
 import { createRng } from './rng.js';
+import { rollCore } from '../data/cores.js';
+import { DUNGEON_BOSSES } from '../data/dungeons.js';
 import { TILE, T_FLOOR, T_WALL, T_LIQUID, T_CRACK, T_BUILD, T_GATE, T_DEEP, generateField } from './mapgen.js';
 import { buildOverworld, G, WORLD_ZONE, BIOME_LIST, ENTRANCES } from '../data/maps/overworld.js';
 import { BIOME_SANCTUM, SANCTUMS, SANCT_LIFE, sanctQuestDef, FIND_NAME, trainSpec } from '../data/sanctums.js';
@@ -81,6 +83,7 @@ import { TraitMethods } from './montraits.js';
 import { HiddenMethods } from './hidden.js';
 import { ResMethods } from './resource.js';
 import { TeacherSkillMethods } from './teacherskills.js';
+import { MonCoreMethods } from './moncores.js';
 import { OrigMethods } from './origrun.js';
 import { TeacherMethods } from './teacher.js';
 // 레벨 lv의 기준 캐릭터(스탯 60% 공격 · 40% 체력)가 1레벨보다 몇 배 세게 때리고 · 몇 배 버티나 → 바깥 몬스터가 지역 레벨만큼 그대로 따라 세진다
@@ -796,8 +799,7 @@ export class World {
           this.milestones.add(ms);
           const gold = ms * this.zone.floor;
           for (let i = 0; i < 4; i++) this.spawnDrop(p.x, p.y, 'gold', null, Math.ceil(gold / 4));
-          const ids = this.zone.pool.map((id) => MONSTERS[id].echo.id);
-          for (let i = 0; i < (ms === 100 ? 4 : 2); i++) this.spawnDrop(p.x, p.y, 'echo', this.rng.pick(ids));
+          if (ms === 100) { const c = rollCore(this.rng.pick(this.zone.pool), 'boss', () => this.rng.range(0, 1)); if (c) this.spawnDrop(p.x, p.y, 'core', c); } // 다 둘러보면 이 지역 몬스터의 핵 하나 (25%)
           this.emit({ t: 'banner', text: `탐험 ${ms}% 달성!`, color: '#8fd0ff' });
         }
       }
@@ -1422,10 +1424,7 @@ export class World {
           this.emit({ t: 'death', x, y, color: '#ff6060', big: false });
         }
       }
-      const ids = [...this.zone.pool.map((m) => MONSTERS[m].echo.id)];
-      const n = (o.rich ? this.rng.int(5, 7) : this.rng.int(2, 3)) + (o.trap ? 3 : 0);
-      for (let i = 0; i < n; i++) this.spawnDrop(o.x, o.y, 'echo', this.rng.pick(ids));
-      if (o.rich && this.rng.chance(0.35)) this.spawnDrop(o.x, o.y, 'echo', MONSTERS[this.zone.elite].echo.id);
+      if (this.zone?.pool?.length) { const c = rollCore(o.rich && this.zone.elite ? this.zone.elite : this.rng.pick(this.zone.pool), o.rich ? 'boss' : 'elite', () => this.rng.range(0, 1)); if (c) this.spawnDrop(o.x, o.y, 'core', c); } // 상자: 이 지역 몬스터의 핵이 가끔
       const gold = this.climb ? Math.round((o.rich ? 2 : 1) * (22 + this.climb.f * 3)) : Math.round(((o.rich ? 40 : 12) * this.zone.floor + this.rng.int(0, 10)) * 0.55); // 탑: 탑 금화
       for (let i = 0; i < 5; i++) this.spawnDrop(o.x, o.y, 'gold', null, Math.ceil(gold / 5));
       return;
@@ -3013,17 +3012,17 @@ export class World {
     if (e.affix && AFFIXES[e.affix].deathCloud) this.addCloud(e.x, e.y, 36, e.atk * 0.3, 3, 'e');
     const gold = Math.round(def.gold * d.goldMul * bonus * 0.55 * (e.rewardMul || 1)); // 돈은 쉽게 벌리지 않는다
     if (gold > 0) for (let i = 0, n = def.treasure || e.champion ? 6 : 1; i < n; i++) this.spawnDrop(e.x, e.y, 'gold', null, Math.ceil(gold / n));
-    const echoTries = e.champion ? 3 : def.treasure ? 3 : e.affix ? 2 : 1;
-    for (let i = 0; i < echoTries; i++) if (this.rng.chance(Math.min(1, def.echo.rate * (1 + 0.25 * this.depth)))) this.spawnDrop(e.x, e.y, 'echo', e.champion || def.treasure ? this.rng.pick(this.zone.pool.map((m) => MONSTERS[m].echo.id)) : def.echo.id);
-    if (e.champion && this.rng.chance(0.3)) this.spawnDrop(e.x, e.y, 'echo', MONSTERS[this.zone.elite].echo.id);
-    if (def.part && this.rng.chance(Math.min(1, def.echo.rate * 0.7 * (1 + 0.25 * this.depth) * (e.champion || def.elite ? 2 : 1)))) this.spawnDrop(e.x, e.y, 'echo', def.part); // 개체마다 다른 부산물
+    if (!this.practice && !e.summoned && !def.townsfolk) { // 핵 (2026-12-03): 잔향 대신 낮은 확률로 그 몬스터의 핵 하나
+      const rank = e.lair || def.boss || (this.tower && e === this.tower.boss) || DUNGEON_BOSSES[e.defId] ? 'boss' : e.champion || def.elite || def.treasure ? 'elite' : 'normal';
+      const c = rollCore(e.defId, rank, () => this.rng.range(0, 1) / ((1 + Math.max(0, this.modAdd('luck') || 0)) * (1 + 0.25 * (this.depth || 0))));
+      if (c) this.spawnDrop(e.x, e.y, 'core', c);
+    }
     if (this.tower && !e.summoned) { // 탑: 이름 붙은 무기가 아주 드물게 떨어진다 (드물게)
       const boss = e === this.tower.boss, rnd = () => this.rng.range(0, 1);
       const ch = boss ? (this.climb?.kind === 'lord' ? 0.125 : 0.06) : def.elite || e.champion ? 0.0125 : 0.0015; // 보통 0.15% · 정예 1.25% · 수호자 6% · 주인 12.5%
       if (this.rng.chance(ch)) this.spawnDrop(e.x, e.y, 'tweapon', rnd() < 0.45 ? rollTowerGear(this.tower.f, rnd) : rollTowerWeapon(this.tower.f, rnd)); // 45%는 방어구 · 장신구 · 왼손
       if (boss && this.climb?.kind === 'lord' && this.rng.chance(0.05)) this.spawnDrop(e.x, e.y, 'tweapon', 'bloodEater'); // 숨은 각인 「혈귀」의 칼: 층의 주인이 드물게 (5%)
     }
-    if (def.condEcho && def.condEcho.when === 'burning' && st.burn && this.rng.chance(def.condEcho.rate)) this.spawnDrop(e.x, e.y, 'echo', def.condEcho.id);
     if (def.onDeath?.cloud) { const c = def.onDeath.cloud, x = e.x, y = e.y; this.emit({ t: 'telegraphCircle', x, y, r: c.r, dur: 0.6 }); this.delayed.push({ t: 0.6, run: () => this.addCloud(x, y, c.r, c.dps, c.dur, 'e') }); } // 독구름은 0.6초 예고 뒤에 피어난다 (쓰러뜨린 근접이 피할 틈)
     if (def.onDeath?.blast) { const b = def.onDeath.blast, x = e.x, y = e.y; this.emit({ t: 'telegraphCircle', x, y, r: b.r, dur: 0.7 }); this.emit({ t: 'text', x, y: y - 20, text: '증기가 샌다!', color: '#f0e8d8' }); this.delayed.push({ t: 0.7, run: () => { this.enemyArea(e, x, y, b.r, e.atk * b.mul, 'mag', null); this.emit({ t: 'skillAoe', x, y, r: b.r, fx: 'burst' }); } }); } // 증기 골렘: 쓰러지면 0.7초 뒤 터진다
     if (this.life && !this.practice) {
@@ -3351,6 +3350,9 @@ export class World {
           const n = this.story.items[dr.id] = (this.story.items[dr.id] || 0) + 1;
           this.emit({ t: 'storyItem', id: dr.id, n, max: STORY_ITEMS[dr.id].max, x: p.x, y: p.y });
           this.signals.push({ t: 'save' });
+        } else if (dr.kind === 'core') { // 핵은 줍는 순간 내 것 (죽어도 잃지 않는다)
+          this.signals.push({ t: 'core', eid: dr.id });
+          this.emit({ t: 'coreGet', eid: dr.id, x: p.x, y: p.y });
         } else {
           this.loot.echoes[dr.id] = (this.loot.echoes[dr.id] || 0) + 1;
           this.emit({ t: 'echo', id: dr.id, x: p.x, y: p.y });
@@ -3517,4 +3519,4 @@ export function distToSeg(px, py, x1, y1, x2, y2) {
 export { ECHOES, T_FLOOR, T_WALL, T_LIQUID, T_CRACK, T_BUILD, T_GATE, T_DEEP };
 
 // 나눠 둔 메서드를 World 에 붙인다
-Object.assign(World.prototype, OrigMethods, EnemyAiMethods, SkillMethods, AllyMethods, TraitMethods, HiddenMethods, TeacherMethods, ResMethods, TeacherSkillMethods);
+Object.assign(World.prototype, OrigMethods, EnemyAiMethods, SkillMethods, AllyMethods, TraitMethods, HiddenMethods, TeacherMethods, ResMethods, TeacherSkillMethods, MonCoreMethods);

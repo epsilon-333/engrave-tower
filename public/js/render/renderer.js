@@ -1,5 +1,6 @@
 // 캔버스 렌더러: world 상태를 읽어서 그리기만 한다 (게임 로직 없음)
 // 화면 크기에 맞춰 정수 배율(S)로 도트를 키우고, 글씨는 실제 해상도로 따로 그린다.
+import { ENGRAVINGS } from '../data/engravings.js';
 import { hexA } from './color.js';
 import { drawWarps } from './warpfx.js';
 import { WCOMBO } from '../data/wcombo.js';
@@ -2751,6 +2752,9 @@ export class Renderer {
     if (dr.kind === 'gold') {
       const img = sprite(frames('coin', 'idle')[Math.floor(w.t * 10 + dr.x) % 4]);
       if (img) g.drawImage(img, Math.round(dr.x - 3), Math.round(dr.y - 4 + bob));
+    } else if (dr.kind === 'core') { // 핵: 등급 색의 작은 결정이 떠서 돈다 (외곽선 도트 그림)
+      const gr = ENGRAVINGS[dr.id]?.grade || 1, img = coreSprite(gr, Math.floor(w.t * 8 + dr.x) % 6);
+      g.drawImage(img, Math.round(dr.x - 5), Math.round(dr.y - 14 + bob * 1.5));
     } else if (dr.kind === 'good') { // 캐고 · 벤 물건: 작은 아이콘이 통통 튄다
       const ic = iconCanvas(dr.id), x = Math.round(dr.x), y = Math.round(dr.y - 6 + bob);
       g.drawImage(ic, x - 6, y - 6, 12, 12);
@@ -3492,6 +3496,21 @@ function portalSprite(col, f) {
     put(x, y, lit + (th - 0.5) * 0.35 > 0.75 ? mix(c, white, 0.6) : lit + (th - 0.5) * 0.35 > 0.32 ? c : mix(deep, c, 0.25 * (1 - d)));
   }
   cx.putImageData(img, 0, 0); PORTAL_SPR.set(key, cv); return cv;
+}
+// 핵 결정 (10×12 · 6장면: 빛이 결을 따라 위로 지나간다)
+export const CORE_COL = { 1: ['#3a3640', '#b8b0c8', '#e8e4f0'], 2: ['#1e3a22', '#5ac86a', '#c8ffb0'], 3: ['#18284a', '#4a8aff', '#bfe0ff'], 4: ['#2e1840', '#b060f0', '#f0c8ff'], 5: ['#4a2a08', '#ffb030', '#fff0a0'] };
+const CORE_SPR = {};
+export function coreSprite(gr, f) {
+  const key = gr + '|' + f; if (CORE_SPR[key]) return CORE_SPR[key];
+  const c = document.createElement('canvas'); c.width = 10; c.height = 12; const x = c.getContext('2d');
+  const [dk, md, lt] = CORE_COL[gr] || CORE_COL[1];
+  const rows = [[4, 5], [3, 6], [2, 7], [2, 7], [1, 8], [1, 8], [1, 8], [2, 7], [2, 7], [3, 6], [4, 5]]; // 육각 결정
+  const px = (X, Y, col) => { x.fillStyle = col; x.fillRect(X, Y, 1, 1); };
+  rows.forEach(([a, b], y) => { for (let X = a; X <= b; X++) px(X, y, X === a || X === b || y === 0 || y === rows.length - 1 ? dk : X < 5 ? md : (X + y) % 3 ? md : dk); });
+  for (let y = 1; y < 10; y++) px(4, y, y % 2 ? lt : md); // 가운데 결
+  const gy = 9 - f * 1.6; for (let X = 2; X <= 7; X++) { const Y = Math.round(gy + (X - 2) * 0.5); if (Y > 0 && Y < 10 && rows[Y] && X > rows[Y][0] && X < rows[Y][1]) px(X, Y, lt); } // 지나가는 빛
+  px(3, 2, '#ffffff'); if (gr >= 4) { px(0, 3 + (f % 3), lt); px(9, 7 - (f % 3), lt); } // 높은 등급은 곁에 반짝이
+  return (CORE_SPR[key] = c);
 }
 export function disc(g, cx, cy, r) { g.beginPath(); g.arc(cx, cy, Math.max(0.5, r), 0, Math.PI * 2); g.fill(); }
 // 효과(mods) → 사람이 읽는 글

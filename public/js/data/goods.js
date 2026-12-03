@@ -329,8 +329,8 @@ export const FORGE = [
   { id: 'obsidianBlade', mats: { obsidian: 8, ironOre: 4, coal: 4 }, gold: 260 },
   { id: 'starTome', mats: { manaCrystal: 4, starflower: 2, hardwood: 2 }, gold: 300 },
 ];
-// 장비 강화 (최대 10단계). 인덱스 = 올릴 단계 - 1 · rate: 성공 확률 · echoes: 몬스터 부산물(잔향) — 탑 구역마다의 몬스터에게서
-// 실패하면 단계는 그대로, 코인은 잃고 광석 · 몬스터 부산물은 반(올림)을 돌려받는다
+// 장비 강화 (최대 10단계). 인덱스 = 올릴 단계 - 1 · rate: 성공 확률 · (2026-12-03 핵: 잔향이 없어져 몬스터 부산물 대신 금화 ×1.3)
+// 실패하면 단계는 그대로, 코인은 잃고 광석은 반(올림)을 돌려받는다
 // 무기: 단계마다 모든 피해 +6% · 갑옷: 그 장비의 능력치 +10% 와 받는 피해 -2% · 왼손 · 장신구: 그 장비의 능력치 +10%
 export const REINFORCE = [
   { mats: { copperOre: 4, coal: 1 }, gold: 80, rate: 0.9 },
@@ -338,11 +338,11 @@ export const REINFORCE = [
   { mats: { silverOre: 5, coal: 3 }, gold: 450, rate: 0.8 },
   { mats: { goldOre: 4, coal: 4 }, gold: 1000, rate: 0.7 },
   { mats: { manaCrystal: 4, obsidian: 2 }, gold: 1500, rate: 0.6 },
-  { mats: { obsidian: 3, coal: 6 }, echoes: { goo: 12, rust: 12 }, gold: 3000, rate: 0.5 },
-  { mats: { obsidian: 4, coal: 8 }, echoes: { venom: 12, blood: 12 }, gold: 4500, rate: 0.4 },
-  { mats: { manaCrystal: 4, obsidian: 4 }, echoes: { ember: 12, magma: 12 }, gold: 6000, rate: 0.3 },
-  { mats: { manaCrystal: 6, obsidian: 5 }, echoes: { frost: 12, mirror: 12 }, gold: 7500, rate: 0.2 },
-  { mats: { manaCrystal: 8, obsidian: 6 }, echoes: { soul: 12, bone: 12, grave: 1 }, gold: 10000, rate: 0.1 },
+  { mats: { obsidian: 3, coal: 6 }, gold: 3900, rate: 0.5 },
+  { mats: { obsidian: 4, coal: 8 }, gold: 5850, rate: 0.4 },
+  { mats: { manaCrystal: 4, obsidian: 4 }, gold: 7800, rate: 0.3 },
+  { mats: { manaCrystal: 6, obsidian: 5 }, gold: 9750, rate: 0.2 },
+  { mats: { manaCrystal: 8, obsidian: 6 }, gold: 13000, rate: 0.1 },
 ];
 export const REINFORCE_MAX = 10;
 // 강화는 장비 낱개마다 따로 붙는다 (save.reinforce[낱개 아이디] · 같은 장비 둘은 'id' · 'id#2', data/items.js addItem)
