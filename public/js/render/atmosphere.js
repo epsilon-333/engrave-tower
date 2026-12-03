@@ -13,54 +13,55 @@ import { GLOW, hexA, fogSprites, disc } from './renderer.js';
 
 export const AtmosMethods = {
   // 연막: 뭉게뭉게 피어오르는 잿빛 연기 (반쯤 비쳐서 안이 보인다)
-  // 덩이마다 원을 겹쳐 찍지 않고, 작은 그림판 하나에 연기 덩이들을 「밀도」로 합쳐 도트 한 칸씩 칠한다:
-  // 들쭉날쭉한 외곽(각도마다 반지름이 출렁인다) · 짙은 테 · 덩이 사이의 말린 골 · 위는 밝고 아래는 그늘 · 성긴 알갱이
+  // 덩이들을 작은 그림판 하나에 「밀도」로 합쳐 도트 한 칸씩 칠한다. 외곽선은 없다: 가운데는 짙고 바깥으로 갈수록 도트가 성겨지며 옅어진다(바둑판 디더).
+  // 시간: 처음엔 작게 터졌다가 점점 넓게 퍼지고(퍼질수록 엷어진다), 끝날 무렵엔 가장자리부터 엷어지며 사라진다
   drawSmoke(w, dt) {
     const g = this.g, t = w.t;
+    const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
     for (const z of w.zones || []) {
       if (z.kind !== 'smoke') continue;
-      const life = z.t / z.max, inA = Math.min(1, (z.max - z.t) / 0.35), outA = Math.min(1, z.t / 0.8), a = inA * outA;
-      z.puffs ||= Array.from({ length: 11 }, (_, i) => ({ a: (i / 11) * Math.PI * 2 + Math.random() * 0.5, d: 0.15 + Math.random() * 0.6, r: 0.34 + Math.random() * 0.22, ph: Math.random() * 6, lob: 4 + (i % 3) }));
-      const grow = 0.75 + 0.25 * Math.min(1, (z.max - z.t) / 0.6);
-      const W = Math.ceil(z.r * 3) + 8, H = Math.ceil(z.r * 2) + 8, ox = Math.round(z.x - W / 2), oy = Math.round(z.y - 8 - H / 2);
+      const life = z.t / z.max, el = z.max - z.t;
+      z.puffs ||= Array.from({ length: 12 }, (_, i) => ({ a: (i / 12) * Math.PI * 2 + Math.random() * 0.5, d: 0.1 + Math.random() * 0.6, r: 0.32 + Math.random() * 0.22, ph: Math.random() * 6, lob: 4 + (i % 3) }));
+      const spread = 0.3 + 0.75 * (1 - Math.exp(-el / 0.9)) + 0.04 * el; // 터진 뒤 빠르게 퍼지다 천천히 계속 번진다
+      const thin = Math.min(1, el / 0.12) * Math.min(1, z.t / 1.6) * (1.05 - 0.3 * Math.min(1, el / 3)); // 퍼질수록 엷어지고 끝 1.6초 동안 사라진다
+      const W = Math.ceil(z.r * 3.4) + 8, H = Math.ceil(z.r * 2.3) + 8, ox = Math.round(z.x - W / 2), oy = Math.round(z.y - 8 - H / 2);
       const cv = (z.smokeCv ||= document.createElement('canvas'));
       if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; z.smokeImg = null; }
-      // 그림판은 두 화면에 한 번만 다시 칠한다 (연기는 천천히 움직인다)
+      // 그림판은 세 화면에 한 번만 다시 칠한다 (연기는 천천히 움직인다)
       if (!z.smokeImg || (z.smokeN = (z.smokeN || 0) + 1) % 3 === 0) {
         const cx = cv.getContext('2d'), img = (z.smokeImg ||= cx.createImageData(W, H)), D = img.data; D.fill(0);
-        const N = W * H; if (!z.sF || z.sF.length !== N) { z.sF = new Float32Array(N); z.sB = new Float32Array(N); z.sH = new Float32Array(N); z.sI = new Int8Array(N); }
-        const fMax = z.sF, fBest = z.sB, behind = z.sH, bi = z.sI; fMax.fill(0); fBest.fill(0); behind.fill(0); bi.fill(-1);
+        const N = W * H; if (!z.sF || z.sF.length !== N) { z.sF = new Float32Array(N); z.sI = new Int8Array(N); }
+        const fSum = z.sF, bi = z.sI; fSum.fill(0); bi.fill(-1);
         const P = z.puffs.map((pf) => {
           const rot = pf.a + t * 0.08;
-          return { x: z.x - ox + Math.cos(rot) * z.r * pf.d * grow, y: z.y - 8 - oy + Math.sin(rot) * z.r * pf.d * 0.55 * grow + Math.sin(t * 0.7 + pf.ph) * 2,
-            r: z.r * pf.r * grow * (1 + 0.08 * Math.sin(t * 0.9 + pf.ph)), ph: pf.ph + t * 0.6, lob: pf.lob };
-        }).sort((u, v) => u.y - v.y); // 뒤(화면 위) 덩이부터 · 앞 덩이가 덮는다
+          return { x: z.x - ox + Math.cos(rot) * z.r * pf.d * spread * 0.95, y: z.y - 8 - oy + Math.sin(rot) * z.r * pf.d * 0.55 * spread * 0.95 + Math.sin(t * 0.7 + pf.ph) * 2 - el * 1.5,
+            r: z.r * pf.r * (0.55 + 0.5 * spread) * (1 + 0.08 * Math.sin(t * 0.9 + pf.ph)), ph: pf.ph + t * 0.6, lob: pf.lob };
+        }).sort((u, v) => u.y - v.y); // 뒤(화면 위) 덩이부터 · 앞 덩이가 덮는다 (그늘은 앞 덩이 기준)
         const RT = new Float32Array(32);
         P.forEach((q, qi) => {
-          for (let b = 0; b < 32; b++) { const th = (b / 32) * Math.PI * 2 - Math.PI; RT[b] = q.r * (1 + 0.1 * Math.sin(th * q.lob + q.ph) + 0.04 * Math.sin(th * 9 - q.ph * 1.7)); } // 들쭉날쭉한 외곽 (각도 32칸)
-          const R = q.r * 1.15, x0 = Math.max(0, Math.floor(q.x - R)), x1 = Math.min(W - 1, Math.ceil(q.x + R)), y0 = Math.max(0, Math.floor(q.y - R / 1.35)), y1 = Math.min(H - 1, Math.ceil(q.y + R / 1.35));
+          for (let b = 0; b < 32; b++) { const th = (b / 32) * Math.PI * 2 - Math.PI; RT[b] = q.r * (1 + 0.12 * Math.sin(th * q.lob + q.ph) + 0.05 * Math.sin(th * 9 - q.ph * 1.7)); }
+          const R = q.r * 1.2, x0 = Math.max(0, Math.floor(q.x - R)), x1 = Math.min(W - 1, Math.ceil(q.x + R)), y0 = Math.max(0, Math.floor(q.y - R / 1.35)), y1 = Math.min(H - 1, Math.ceil(q.y + R / 1.35));
           for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
             const dx = x - q.x, dy = (y - q.y) * 1.35, d = Math.sqrt(dx * dx + dy * dy);
             const f = 1 - d / RT[((Math.atan2(dy, dx) + Math.PI) / (Math.PI * 2) * 32 | 0) & 31];
             if (f <= 0) continue;
-            const k = y * W + x; behind[k] = fMax[k]; if (f > fMax[k]) fMax[k] = f; fBest[k] = f; bi[k] = qi;
+            const k = y * W + x; fSum[k] += f; if (f > 0.08) bi[k] = qi;
           }
         });
-        const COL = [[46, 46, 56], [78, 80, 94], [110, 112, 128], [146, 148, 162], [188, 190, 202]];
+        const COL = [[74, 76, 88], [104, 106, 120], [136, 138, 152], [172, 174, 188]];
         for (let k = 0; k < N; k++) {
-          if (bi[k] < 0) continue;
-          const x = k % W, y = (k / W) | 0, best = P[bi[k]], fb = fBest[k];
-          const ny = (y - best.y) / best.r, nx = (x - best.x) / best.r;
-          let c;
-          if (fMax[k] < 0.1) c = 0; // 바깥 짙은 테
-          else if (fb < 0.045 && behind[k] > 0.12 && ny < 0.2) c = 1; // 앞 덩이의 윗가장자리: 뒤 덩이 위로 말린 줄 (비늘 구름) · 1도트로 얇게 (두꺼우면 줄이 겹쳐 보인다)
-          else { const l = ny + nx * 0.3; c = l < -0.55 ? 4 : l < -0.18 ? 3 : l < 0.4 ? 2 : 1; if (c === 4 && fb < 0.22) c = 3; } // 덩이마다 위 · 왼쪽은 밝고 아래로 그늘
-          if (c >= 2 && ((x * 7 + y * 13 + (best.ph * 3 | 0)) % 23 === 0)) c -= 1; // 성긴 알갱이
-          const o = k * 4, C = COL[c]; D[o] = C[0]; D[o + 1] = C[1]; D[o + 2] = C[2]; D[o + 3] = c === 0 ? 200 : 255;
+          if (fSum[k] <= 0) continue;
+          const x = k % W, y = (k / W) | 0;
+          const dens = Math.min(1, fSum[k] * 1.5) * thin; // 짙기: 덩이가 겹친 가운데는 짙고 바깥은 옅다
+          if (dens * 16 <= BAYER[(y & 3) * 4 + (x & 3)] * 0.85) continue; // 옅은 곳은 도트가 성기게 (외곽선 없이 흩어진다)
+          let c = 1;
+          if (bi[k] >= 0) { const q = P[bi[k]], l = (y - q.y) / q.r + (x - q.x) / q.r * 0.3 + (BAYER[(y & 3) * 4 + (x & 3)] / 16 - 0.5) * 0.35; c = l < -0.5 ? 3 : l < -0.12 ? 2 : l < 0.45 ? 1 : 0; } // 덩이마다 위 · 왼쪽은 밝고 아래는 그늘 · 경계는 디더로 섞는다 (줄무늬 없이)
+          if (c >= 1 && ((x * 7 + y * 13) % 29 === 0)) c -= 1; // 성긴 알갱이
+          const o = k * 4, C = COL[c]; D[o] = C[0]; D[o + 1] = C[1]; D[o + 2] = C[2]; D[o + 3] = Math.round(120 + 135 * Math.min(1, dens));
         }
         cx.putImageData(img, 0, 0);
       }
-      g.globalAlpha = 0.6 * a; g.drawImage(cv, ox, oy); g.globalAlpha = 1;
+      g.globalAlpha = 0.75; g.drawImage(cv, ox, oy); g.globalAlpha = 1;
       if (dt > 0 && Math.random() < 0.5 * life) this.parts.push({ x: z.x + (Math.random() - 0.5) * z.r * 1.4, y: z.y - 4 + (Math.random() - 0.5) * z.r * 0.7, vx: (Math.random() - 0.5) * 6, vy: -6 - Math.random() * 6, t: 1.6, max: 1.6, color: '#c8cad4', g: -1, steam: true });
     }
   },
