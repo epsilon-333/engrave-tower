@@ -301,8 +301,8 @@ export const TeacherMethods = {
     }
     return true;
   },
-  // 내 움직임을 읽고 t초 뒤 자리를 앞질러 노린다 (대마도사)
-  trialLead(t) { const Tr = this.trial, p = this.player, v = Tr.pv || { x: 0, y: 0 }; const x = p.x + v.x * t, y = p.y + v.y * t; return this.blocked(x, y, 4) ? { x: p.x, y: p.y } : { x, y }; },
+  // 내 움직임을 읽고 t초 뒤 자리를 앞질러 노린다 (대마도사) · maxD: 예측 거리 상한 (원은 반지름의 60% — 예고 원이 지금 내 자리와 겹치게)
+  trialLead(t, maxD = Infinity) { const Tr = this.trial, p = this.player, v = Tr.pv || { x: 0, y: 0 }; let dx = v.x * t, dy = v.y * t; const d = Math.hypot(dx, dy); if (d > maxD) { dx *= maxD / d; dy *= maxD / d; } const x = p.x + dx, y = p.y + dy; return this.blocked(x, y, 4) ? { x: p.x, y: p.y } : { x, y }; },
   // 언데드의 저주 (나에게): 중첩마다 스승에게 받는 피해 +2% · 스승에게 주는 피해 -3% · 6초 (최대 10중첩)
   addPlayerCurse(n) {
     const Tr = this.trial, p = this.player, c = Tr.pCurse && Tr.pCurse.until > this.t ? Tr.pCurse.n : 0;
@@ -509,9 +509,9 @@ export const TeacherMethods = {
         const aa = Math.atan2(e.y - p.y, e.x - p.x) + Tr.strafe * 0.6; this.stepToward(e, p.x + Math.cos(aa) * 130, p.y + Math.sin(aa) * 130, 75);
         if (Tr.t <= 0) {
           Tr.s = 'cast'; Tr.t = 3.2; Tr.castT0 = this.t; e.moving = false; this.trialSay(e, '주문을 왼다…', '#c8a8ff'); // 주문은 두 배 느리게 (2026-11-19)
-          for (const dt of [0.3, 1.5, 2.7]) this.tsLater(dt, () => { if (Tr.s !== 'cast') return; const L = this.trialLead(1.2); this.trialStrike(e, L.x, L.y, 1.2, 45, 0.08, 'burst'); });
+          for (const dt of [0.3, 1.5, 2.7]) this.tsLater(dt, () => { if (Tr.s !== 'cast') return; const L = this.trialLead(1.2, 27); this.trialStrike(e, L.x, L.y, 1.2, 45, 0.08, 'burst'); });
         }
-      } else if (Tr.s === 'cast') { e.moving = false; if (Tr.t <= 0) { Tr.s = 'move'; Tr.t = 1.3; const L = this.trialLead(1.6); this.trialStrike(e, L.x, L.y, 1.6, 60, TR.hit, 'burst'); } }
+      } else if (Tr.s === 'cast') { e.moving = false; if (Tr.t <= 0) { Tr.s = 'move'; Tr.t = 1.3; const L = this.trialLead(1.6, 36); this.trialStrike(e, L.x, L.y, 1.6, 60, TR.hit, 'burst'); } }
       else Tr.s = 'move';
     } else if (f === 'scythe') { // 첫 번째 망자: 둘레를 돌다가 닿을 때만 낫을 크게 휘두른다
       for (const b of Tr.bodies) { b.ang = (b.ang ?? Math.atan2(b.y - p.y, b.x - p.x)) + DT * 0.7; if (!b.tatk) this.stepToward(b, p.x + Math.cos(b.ang) * 44, p.y + Math.sin(b.ang) * 30, 90); }

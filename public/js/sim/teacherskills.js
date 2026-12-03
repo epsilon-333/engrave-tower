@@ -30,13 +30,13 @@ export const TEACHER_SKILLS = {
     S('warCry', '전투 함성', 15, 0, 999, ({ w, Tr, e }) => w.tsPower(Tr, e, 5, '전투 함성')),
   ],
   magic: [
-    S('flameBurst', '화염 작렬', 4, 0, 260, ({ w, e }) => { const L = w.trialLead(0.6); w.tsCircle(e, L.x, L.y, { r: 51, k: 0.1, wind: 0.6, elem: 'fire', fx: 'burst' }); }),
+    S('flameBurst', '화염 작렬', 4, 0, 260, ({ w, e }) => { const L = w.trialLead(0.6, 30); w.tsCircle(e, L.x, L.y, { r: 51, k: 0.1, wind: 0.6, elem: 'fire', fx: 'burst' }); }),
     S('frostChain', '서리 사슬', 6, 0, 230, ({ w, e, a }) => w.tsRays(e, [a], { len: 230, w: 16, k: 0.08, wind: 0.45, fx: 'arrowBeam', tele: true, slow: 1.2, elem: 'ice' })),
-    S('lightningChain', '번개 사슬', 6, 0, 260, ({ w, e }) => { const L = w.trialLead(0.4); w.tsCircle(e, L.x, L.y, { r: 42, k: 0.08, wind: 0.4, elem: 'lightning', fx: 'burst' }); w.tsLater(0.45, () => { const L2 = w.trialLead(0.35); w.tsCircle(e, L2.x, L2.y, { r: 42, k: 0.08, wind: 0.35, elem: 'lightning', fx: 'burst' }); }); }),
+    S('lightningChain', '번개 사슬', 6, 0, 260, ({ w, e }) => { const L = w.trialLead(0.4, 25); w.tsCircle(e, L.x, L.y, { r: 42, k: 0.08, wind: 0.4, elem: 'lightning', fx: 'burst' }); w.tsLater(0.45, () => { const L2 = w.trialLead(0.35, 25); w.tsCircle(e, L2.x, L2.y, { r: 42, k: 0.08, wind: 0.35, elem: 'lightning', fx: 'burst' }); }); }),
     S('blinkBlast', '점멸', 7, 0, 70, ({ w, e }) => { const x = e.x, y = e.y; w.trialBlink(e, 110); w.tsCircle(e, x, y, { r: 78, k: 0.08, wind: 0.3, elem: 'arcane', fx: 'burst' }); }),
     S('slowField', '시간 감속장', 12, 0, 260, ({ w, Tr, p }) => w.tsZone(Tr, p.x, p.y, { r: 93, dur: 6, slow: true, color: '#9fd8ff' })),
-    S('grandFireball', '거대 화염구', 14, 0, 300, ({ w, e }) => { const L = w.trialLead(1.0); w.tsCircle(e, L.x, L.y, { r: 120, k: 0.24, wind: 1.4, elem: 'fire', fx: 'meteor', shake: 6 }); }),
-    S('meteor', '메테오', 12, 0, 330, ({ w, Tr, e }) => { for (let i = 0; i < 3; i++) w.tsLater(i * 0.45, () => { const L = w.trialLead(1.1); w.tsCircle(e, L.x, L.y, { r: 66, k: 0.12, wind: 1.1, elem: 'fire', fx: 'meteor', shake: 4 }); }); Tr.t = 1.4; }), // 메테오 셋이 내 갈 길에 떨어진다
+    S('grandFireball', '거대 화염구', 14, 0, 300, ({ w, e }) => { const L = w.trialLead(1.0, 72); w.tsCircle(e, L.x, L.y, { r: 120, k: 0.24, wind: 1.4, elem: 'fire', fx: 'meteor', shake: 6 }); }),
+    S('meteor', '메테오', 12, 0, 330, ({ w, Tr, e }) => { for (let i = 0; i < 3; i++) w.tsLater(i * 0.45, () => { const L = w.trialLead(1.1, 40); w.tsCircle(e, L.x, L.y, { r: 66, k: 0.12, wind: 1.1, elem: 'fire', fx: 'meteor', shake: 4 }); }); Tr.t = 1.4; }), // 메테오 셋이 내 갈 길에 떨어진다
   ],
   scythe: [
     S('skeletons', '해골 병사', 10, 0, 999, ({ w, Tr, e }) => w.tsSummon(Tr, e)),
@@ -170,7 +170,7 @@ export const TeacherSkillMethods = {
   // 원: 예고 원 → wind초 뒤에 터진다
   tsCircle(e, x, y, o) {
     const Tr = this.trial; o = { ...o, wind: o.wind * TELE_K / Math.pow(Tr.lvK || 1, 0.25) * (Tr.fam === 'magic' ? 2 : 1) }; // 마법 스승의 주문은 두 배 느리게
-    { const p = this.player; if (o.wind > 0.05 && Math.hypot(x - p.x, y - p.y) < 4) { const L = this.trialLead(o.wind * 0.7); x = L.x; y = L.y; } } // 내 자리를 노린 원은 내가 갈 자리로
+    { const p = this.player; if (o.wind > 0.05 && Math.hypot(x - p.x, y - p.y) < 4) { const L = this.trialLead(o.wind * 0.7, o.r * 0.6); x = L.x; y = L.y; } } // 내 자리를 노린 원은 내가 갈 자리로
     if (o.wind > 0.05) this.emit({ t: 'telegraphCircle', x, y, r: o.r, dur: o.wind });
     if (o.windup) this.emit({ t: 'windup', id: e.id });
     this.tsLater(o.wind, () => {
