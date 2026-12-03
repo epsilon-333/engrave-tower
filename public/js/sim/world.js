@@ -85,6 +85,7 @@ import { HiddenMethods } from './hidden.js';
 import { ResMethods } from './resource.js';
 import { TeacherSkillMethods } from './teacherskills.js';
 import { MonCoreMethods } from './moncores.js';
+import { MercMethods } from './mercs.js';
 import { OrigMethods } from './origrun.js';
 import { TeacherMethods } from './teacher.js';
 // 레벨 lv의 기준 캐릭터(스탯 60% 공격 · 40% 체력)가 1레벨보다 몇 배 세게 때리고 · 몇 배 버티나 → 바깥 몬스터가 지역 레벨만큼 그대로 따라 세진다
@@ -2465,7 +2466,7 @@ export class World {
       const more = p.lsT === this.t; p.lsT = this.t; // 한 번 휘둘러 여러 적을 맞히면 두 번째 적부터는 범위 공격처럼 약하게
       if (ls > 0) this.heal(Math.min(dmg * ls * LIFESTEAL_PER * (opt.src === 'aoe' || more ? 0.35 : 1), d.maxHp * 0.025), 'steal'); // 범위 공격 흡혈은 약하게, 한 번에 최대 체력 2.5%까지
     }
-    if (d.lifeLink && dmg > 0 && opt.src !== 'dot') { const v = Math.min(dmg * d.lifeLink, d.maxHp * 0.02); this.heal(v, 'steal'); for (const m of this.mates()) this.healMate(m, Math.min(dmg * d.lifeLink, m.maxHp * 0.02)); } // 지원 각인 「생명 연결」: 한 대에 최대 2%
+    if (d.lifeLink && dmg > 0 && opt.src !== 'dot' && opt.src !== 'merc') { const v = Math.min(dmg * d.lifeLink, d.maxHp * 0.02); this.heal(v, 'steal'); for (const m of this.mates()) this.healMate(m, Math.min(dmg * d.lifeLink, m.maxHp * 0.02)); } // 지원 각인 「생명 연결」: 한 대에 최대 2%
     // 상시 반사(def.reflect)는 없앴다 (2026-11-25) — 반사는 예고 있는 기술(반사 방패 mirrorT · 가시 세움 thornsT)만
     if (e.hp <= 0 && !e.puppet) this.killEnemy(e);
     return dmg;
@@ -2617,7 +2618,7 @@ export class World {
     return this.rng.chance(tr.chance ?? 1);
   }
   // 동료(용병): 지원 각인이 함께 닿는다 (sim/mercs.js가 채운다 · 없으면 빈 목록)
-  mates() { return this.mercs ? this.mercs.filter((m) => !m.down && m.hp > 0) : []; }
+  mates() { return this.allies.filter((a) => a.kind === 'merc' && a.hp > 0); }
   healMate(m, v) { if (m.down || !(v > 0)) return; m.hp = Math.min(m.maxHp, m.hp + v); }
 
   heal(amount, kind) {
@@ -2642,6 +2643,7 @@ export class World {
     const p = this.player, d = this.d, f = this.f;
     this.hurtLanded = false; // 이번 공격이 정말 맞았나 (회피 · 막기 · 무적이면 false) — 밀려남 같은 몸 효과는 맞았을 때만
     if (attacker?.def?.name && this.climb) this.climb.lastBy = attacker.champion || attacker.def.name; // 등반 결산: 누구에게 쓰러졌나
+    if (this.coTgt?.kind === 'merc') { this.mercHurt(this.coTgt, amount, type); return; } // 용병이 맞았다 (sim/mercs.js)
     if (this.coTgt?.kind) { const al = this.coTgt; if (al.shield1) { al.shield1 = false; this.emit({ t: 'text', x: al.x, y: al.y - 16, text: '막음', color: '#bfe8ff' }); } else { al.hp -= amount * (al.tauntT > 0 ? 0.7 : 1); this.emit({ t: 'allyHurt', x: al.x, y: al.y, v: amount }); } return; } // 소환체가 맞았다
     if (this.coTgt) { this.coHurtMate(this.coTgt, amount, type, attacker, opt); return; } // 파티 탑 (방장): 이 적이 노린 건 동료
     if (this.state !== 'play' || this.mode === 'plaza' || this.practice || p.down) return;
@@ -2842,6 +2844,7 @@ export class World {
     }
     if (id === 'royalGuard' && this.infamy > 0) { const k = Math.min(100, this.infamy); e.hp = e.maxHp = Math.round(e.maxHp * (1 + 0.02 * k)); e.atk *= 1 + 0.01 * k; } // 악명이 높을수록 경비병이 강해진다 (악명 1마다 체력 +2% · 공격 +1%, 100까지)
     this.traitInit(e); // 몬스터 특성 (sim/montraits.js)
+    if (this.mercHpMul && !e.mercScaled) { e.mercScaled = true; e.maxHp *= this.mercHpMul; e.hp *= this.mercHpMul; } // 용병과 함께: 적 체력 ×(1 + 0.6 × 용병 수)
     return e;
   }
 
@@ -3530,4 +3533,4 @@ export function distToSeg(px, py, x1, y1, x2, y2) {
 export { ECHOES, T_FLOOR, T_WALL, T_LIQUID, T_CRACK, T_BUILD, T_GATE, T_DEEP };
 
 // 나눠 둔 메서드를 World 에 붙인다
-Object.assign(World.prototype, OrigMethods, EnemyAiMethods, SkillMethods, AllyMethods, TraitMethods, HiddenMethods, TeacherMethods, ResMethods, TeacherSkillMethods, MonCoreMethods);
+Object.assign(World.prototype, OrigMethods, EnemyAiMethods, SkillMethods, AllyMethods, TraitMethods, HiddenMethods, TeacherMethods, ResMethods, TeacherSkillMethods, MonCoreMethods, MercMethods);

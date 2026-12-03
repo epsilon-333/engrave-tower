@@ -362,9 +362,10 @@ export function buildOverworld(zone) {
     objects.push({ kind: 'hiddenWay', id: 'noktIn_' + id, ...at(best.x, best.y), label, reusable: true });
     hidden[id] = best; safe.push({ x: best.x, y: best.y, r: 5 });
   };
-  hiddenWay('well', 'brokenWell', B.ruins, 168, 154, '무너진 우물을 살펴본다');
-  hiddenWay('sewer', 'sewerGrate', bio(capital.sewer.x, capital.sewer.y), capital.sewer.x, capital.sewer.y, '녹슨 하수구 철창을 살펴본다');
-  hiddenWay('mine', 'oldMine', B.wasteland, 384, 202, '버려진 광산 입구를 살펴본다');
+  // 녹트 하벤(녹타리스)으로 가는 숨은 길 셋은 없앴다 (2026-12-03 · 왕도는 길드 · 용병소가 있는 곳) — 다시 열려면 아래 셋을 되살린다
+  // hiddenWay('well', 'brokenWell', B.ruins, 168, 154, '무너진 우물을 살펴본다');
+  // hiddenWay('sewer', 'sewerGrate', bio(capital.sewer.x, capital.sewer.y), capital.sewer.x, capital.sewer.y, '녹슨 하수구 철창을 살펴본다');
+  // hiddenWay('mine', 'oldMine', B.wasteland, 384, 202, '버려진 광산 입구를 살펴본다');
 
   harbor('portS', V.x, V.y + 16, 0, 1);
   harbor('portE', BIOMES[B.mistcoast].x + 10, BIOMES[B.mistcoast].y, 1, 0);

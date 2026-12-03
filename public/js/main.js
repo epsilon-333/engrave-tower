@@ -56,6 +56,8 @@ import { SHIPS, cargoCap, GUILD_RANKS, guildRank } from './data/trade.js';
 import { econOf, econTick, planCaravan, deliver, caravanLost, taxArrived, taxLost, marketGossip, TOWNS } from './data/econ.js';
 import { ENG_STEP, ENG_MAX } from './sim/build.js';
 import { createClimb } from './ui/climb.js';
+import { showGuild, showMercs, guildParty, guildOnCleared, pickMercCores } from './ui/guild.js';
+import { mercRoster, ROLES as MERC_ROLES } from './data/guild.js';
 import { grantHidden, setHiddenSource } from './sim/hidden.js';
 import { HIDDEN_BY_ID, TEACHERS, HIDDEN_COUNTS, HIDDEN, hiddenEngId } from './data/hidden.js';
 import { JOURNEY, journeyNow, rewardText as journeyReward, GIVERS } from './data/journey.js';
@@ -813,6 +815,7 @@ function journeyTarget(to) {
 }
 // 탑 등반 (본편): 화면과 흐름은 ui/climb.js
 const climbUi = createClimb({
+  partyMercs: () => guildParty(save), // 길드 용병 (ui/guild.js)
   locked: (sys) => !isOpen(save, 'systems', sys), // 해방되지 않은 체계 (서약)
   save: () => save, world: () => world,
   setWorld: (w, co) => {
@@ -833,7 +836,7 @@ const climbUi = createClimb({
   beforeClimb: () => { if (world?.zone?.id === 'world') { save.zoneMemory ||= {}; save.zoneMemory.world = world.exportMemory(); } },
   partyLeader: () => isPartyLeader() && net.party.members.length > 1,
   awardHidden: (id) => awardHidden(id),
-  onEvent: (k, d) => { journeyEvent(k, d); if (k === 'cleared' && coRun?.role === 'host') netSend({ t: 'co', k: 'cclear', f: d.f }); if (k === 'cleared') { if (world?.player?.down) world.coRevive?.(0.3); checkCcMissions(); } },
+  onEvent: (k, d) => { journeyEvent(k, d); if (k === 'cleared' && coRun?.role === 'host') netSend({ t: 'co', k: 'cclear', f: d.f }); if (k === 'cleared') { if (world?.player?.down) world.coRevive?.(0.3); checkCcMissions(); const gt = guildOnCleared(save, save.run, d.f, d.kind); if (gt) { renderer.note(gt, '#ffd76a'); writeSave(save); } } },
 });
 
 setHiddenSource(() => save?.hidden || {}); // 이미 얻은 숨은 각인 (전설 몬스터 · 그림자는 다시 나오지 않는다)
@@ -3680,6 +3683,7 @@ function chronicleTalk() {
     <div class="actions"><button data-close>돌아선다</button></div>`);
 }
 function arcTalk(id) {
+  if (id === 'cap_guild' || id === 'cap_merc') { const gctx = { save, showModal, hideModal, writeSave, banner: (b) => (renderer.banner = b), sfx, overlay, today }; (id === 'cap_guild' ? showGuild : showMercs)(gctx); return true; } // 길드 회관 · 용병소 (정치 잠금과 상관없이)
   if (id.startsWith('cap_')) { capitalTalk(id); return true; }
   if (id === 'pol_recruiter') { if (!lockedMsg('systems', 'politics')) recruiterTalk(); return true; }
   if (id === 'chronicle') { chronicleTalk(); return true; }
@@ -3860,6 +3864,16 @@ if (LAB) window.__lab = {
     save.run.f = f - 1; climbUi.enterFloor('fight');
   },
   zone(id) { if (!save) return; enterZone(id); },
+  // 용병과 함께 f층 (길드 레벨 4 · 오늘의 용병소에서 포지션이 다른 n명)
+  mercTower(f, n) {
+    if (!save) return;
+    const R = mercRoster(save.seed || 1, 1, save.level || 1, pickMercCores), pick = [];
+    for (const role of ['tank', 'support', 'ranged', 'melee']) { const used = new Set(pick.map((x) => x.id)); const m = R.find((x) => x.role === role && !used.has(x.id)) || R.find((x) => !used.has(x.id)); if (m) pick.push({ ...m, role, weapon: m.role === role ? m.weapon : MERC_ROLES[role].weapons[0], off: MERC_ROLES[role].off || null }); }
+    save.guild = { lv: 4, merit: 999, members: pick.map(({ price, hired, ...m }) => ({ ...m, lv: save.level, xp: 0 })), party: pick.slice(0, n).map((m) => m.id) };
+    save.run = newRun({ startF: 1, seed: (Math.random() * 1e9) >>> 0, oath: (save.climb || {}).oath });
+    save.run.mercs = guildParty(save); save.run.f = f - 1; climbUi.enterFloor('fight');
+  },
+  guild(id) { if (!save) return; const gctx = { save, showModal, hideModal, writeSave, banner: (b) => (renderer.banner = b), sfx, overlay, today }; if (!save.guild) save.guild = { lv: 2, merit: 40, members: [], party: [] }; (id === 'cap_guild' ? showGuild : showMercs)(gctx); },
   dungeon(id) { if (!save) return; const en = overworldBase().objects.find((o) => o.kind === 'entrance' && o.id === id); curInterior = { id, x: en?.x || 0, y: en?.y || 0 }; enterInterior(id); }, // 탑 밖 던전 (data/dungeons.js)
   practice() { if (!save) return; practice.useSave = true; enterPractice(); },
   home() { if (!save) return; enterWorld(null, false); },

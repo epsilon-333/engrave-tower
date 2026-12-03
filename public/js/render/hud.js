@@ -53,6 +53,7 @@ export const HudMethods = {
     for (const e of w.enemies) if (e.affix && !e.champion && e._top != null && ((this.hpShow.get(e.id) ?? 0) > w.t || Math.hypot(e.x - w.player.x, e.y - w.player.y) < 60)) { // 강화 개체 이름: 맞은 직후 · 가까이 왔을 때만
       this.text(`${AFFIXES[e.affix].name} ${e.def.name}`, this.sx(e.x), this.sy(e._top - 8), Math.max(1, u - 1), AFFIXES[e.affix].color, 'center', true);
     }
+    for (const al of w.allies) if (al.kind === 'merc' && al._top != null) this.text(al.name.split(' ')[0], this.sx(al.x), this.sy(al._top - 2), Math.max(1, u - 1), al.color || '#ffffff', 'center', true); // 용병 이름 (성은 빼고 짧게)
     for (const e of w.enemies) if ((e.def.elite || e.champion) && e !== this.hudBoss && e._top != null && Math.abs(e.x - w.player.x) < 260 && Math.abs(e.y - w.player.y) < 160) {
       this.text(`${e.lv ? `Lv ${e.lv} ` : ''}${e.champion || e.def.name}`, this.sx(e.x), this.sy(e._top - 8), u, '#ff9a8a', 'center', true, true);
     }

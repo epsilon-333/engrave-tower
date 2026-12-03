@@ -148,7 +148,7 @@ export const EnemyAiMethods = {
           e.moving = tl > e.r + 8;
           if (!frozen && tl < e.r + 14 && e.atkCd <= 0) {
             e.atkCd = def.elite ? 1.3 : 1.1;
-            if (al.shield1) { al.shield1 = false; this.emit({ t: 'text', x: al.x, y: al.y - 16, text: '막음', color: '#bfe8ff' }); } else al.hp -= e.atk * (al.tauntT > 0 ? 0.7 : 1); // 되살린 영혼: 첫 한 대는 보호막
+            if (al.shield1) { al.shield1 = false; this.emit({ t: 'text', x: al.x, y: al.y - 16, text: '막음', color: '#bfe8ff' }); } else if (al.kind === 'merc') this.mercHurt(al, e.atk * (al.tauntT > 0 ? 0.7 : 1), def.type || 'phys'); else al.hp -= e.atk * (al.tauntT > 0 ? 0.7 : 1); // 되살린 영혼: 첫 한 대는 보호막
             this.emit({ t: 'allyHurt', x: al.x, y: al.y, v: e.atk });
             this.emit({ t: 'strike', x: e.x, y: e.y, ang: Math.atan2(ty, tx), r: e.r + 10, id: e.id });
           }

@@ -1,0 +1,76 @@
+// 길드 · 용병 (2026-12-03, data/guild.js · sim/mercs.js · ui/guild.js): 명부 · 값 · 포지션 AI · 적 체력 배율 · 쓰러짐 · 층 넘기 · 길드 상자
+const root = new URL('../../public/js', import.meta.url).href;
+const { World } = await import(root + '/sim/world.js');
+const { computeBuild } = await import(root + '/sim/build.js');
+const { ZONES } = await import(root + '/data/monsters.js');
+const { generateField } = await import(root + '/sim/mapgen.js');
+const { GUILD, ROLES, mercRoster, mercPrice, guildLv } = await import(root + '/data/guild.js');
+const { pickMercCores, guildParty, guildOnCleared } = await import(root + '/ui/guild.js');
+const { mercBuild, mercSkills } = await import(root + '/sim/mercs.js');
+const { newSave } = await import(root + '/save.js');
+const { ENGRAVINGS } = await import(root + '/data/engravings.js');
+let fails = 0;
+const ok = (v, m) => { if (!v) { fails++; console.log('FAIL', m); } };
+
+// 1) 오늘의 용병 여섯: 같은 날엔 같은 얼굴 · 레벨 ±10 · 포지션 넷이 다 나온다(며칠 모아서) · 레벨이 높을수록 비싸다
+const R1 = mercRoster(7, 3, 30, pickMercCores), R2 = mercRoster(7, 3, 30, pickMercCores);
+ok(R1.length === 6 && JSON.stringify(R1) === JSON.stringify(R2), '같은 날 같은 명단');
+ok(R1.every((m) => Math.abs(m.lv - 30) <= 10), '레벨 ±10');
+ok(R1.every((m) => m.cores.length >= 2 && m.cores.length <= 4 && m.cores.every((c) => ENGRAVINGS[c])), '핵 2~4');
+ok(R1.filter((m) => m.role === 'support').every((m) => m.cores.some((c) => ENGRAVINGS[c].supEng)), '지원은 지원 각인을 가진다');
+const roles = new Set(); for (let d = 1; d < 8; d++) for (const m of mercRoster(7, d, 30, pickMercCores)) roles.add(m.role);
+ok(roles.size === 4, `포지션 넷 (${[...roles]})`);
+ok(mercPrice(50) > mercPrice(20) && mercPrice(20) > mercPrice(5), '값은 레벨을 따른다');
+for (const m of R1) { const b = mercBuild(m); ok(b.derived.maxHp > 100 && Math.max(b.derived.physAtk, b.derived.magAtk) > 10, `${m.name}: 능력치`); }
+
+// 2) 길드 레벨 · 함께 오르는 수
+const s = newSave('orc'); s.level = 30; s.guild = { lv: 2, merit: 0, members: R1.slice(0, 4).map((m) => ({ ...m, xp: 0 })), party: R1.slice(0, 4).map((m) => m.id) };
+ok(guildLv(s).party === 2 && guildParty(s).length === 2, '길드 레벨 2 = 함께 둘');
+
+// 3) 세계에서: 적 체력 ×(1 + 0.6n) · 포지션마다 움직임 · 적을 때린다 · 지원이 회복한다
+const zone = ZONES[0], map = generateField(zone, 3, 0, null);
+const mk = () => new World({ build: computeBuild({ race: 'orc', level: 30, alloc: { vit: 30, str: 20 }, engravings: {}, gear: {} }), mode: 'field', zone, zoneId: zone.id, seed: 3, map });
+{
+  const w = mk(), p = w.player; w.enemies = [];
+  const foes = []; for (let i = 0; i < 4; i++) { const e = w.makeEnemy(zone.pool[0], p.x + 70 + i * 10, p.y + (i - 2) * 10); w.applyLevel?.(e, 28); w.enemies.push(e); foes.push(e); }
+  const hp0 = foes[0].maxHp;
+  const team = [R1.find((m) => m.role === 'tank') || { ...R1[0], role: 'tank' }, { ...R1[1], role: 'support', cores: ['supWard', ...R1[1].cores.slice(0, 1)] }].map((m) => ({ ...m, hpFrac: 1 }));
+  w.addMercs(team);
+  ok(Math.abs(foes[0].maxHp / hp0 - (1 + GUILD.hpPerMerc * 2)) < 1e-6, `적 체력 ×${(foes[0].maxHp / hp0).toFixed(2)}`);
+  const late = w.makeEnemy(zone.pool[0], p.x + 300, p.y); ok(late.mercScaled, '나중에 나온 적도 단단해진다');
+  const ms = w.mercList(); ok(ms.length === 2, '용병 둘이 섰다');
+  p.hp = w.d.maxHp * 0.4; p.healBank = w.d.maxHp;
+  const tot0 = foes.reduce((a, e) => a + e.hp, 0); let taunted = false;
+  for (let i = 0; i < 60 * 8; i++) { w.step({ moveX: 0, moveY: 0 }); w.events.length = 0; if (foes.some((e) => e.taunt?.kind === 'merc')) taunted = true; p.hp = Math.min(p.hp, w.d.maxHp * 0.6); }
+  const tot1 = foes.reduce((a, e) => a + Math.max(0, e.hp), 0);
+  ok(tot1 < tot0, `용병이 적을 때렸다 (${Math.round(tot0)} → ${Math.round(tot1)})`);
+  ok(taunted, '방패가 적을 끌었다');
+  const tank = w.mercList().find((a) => a.role === 'tank');
+  ok(!tank || foes.every((e) => e.dead) || Math.min(...foes.filter((e) => !e.dead).map((e) => Math.hypot(e.x - tank.x, e.y - tank.y))) < 60, '방패는 적에게 붙는다');
+  // 층 넘기 · 쓰러짐
+  const snap = w.mercSnapshot(team); ok(snap.length === 2 && snap.every((m) => m.hpFrac > 0), '층 넘기 기록');
+  const a = w.mercList()[0]; w.mercHurt(a, a.maxHp * 10, 'phys'); w.step({ moveX: 0, moveY: 0 });
+  const snap2 = w.mercSnapshot(team); ok(snap2.filter((m) => m.down).length === 1, '쓰러진 용병은 그 등반에서 빠진다');
+  const w2 = mk(); w2.addMercs(snap2); ok(w2.mercList().length === 1, '다음 층엔 남은 하나만');
+}
+// 4) 원거리: 거리를 둔다
+{
+  const w = mk(), p = w.player; w.enemies = [];
+  const e = w.makeEnemy(zone.pool[0], p.x + 40, p.y); e.hp = e.maxHp = 1e7; e.atk = 0; w.enemies.push(e);
+  w.addMercs([{ ...R1[0], role: 'ranged', weapon: 'huntBow', off: null, hpFrac: 1 }]);
+  for (let i = 0; i < 60 * 4; i++) { w.step({ moveX: 0, moveY: 0 }); w.events.length = 0; }
+  const r = w.mercList()[0], d = Math.hypot(r.x - e.x, r.y - e.y);
+  ok(d > 70, `원거리는 거리를 둔다 (${Math.round(d)})`); ok(e.hp < 1e7 * e.maxHp / 1e7, '원거리가 맞혔다');
+}
+// 5) 핵 스킬 모양
+{ const sk = mercSkills({ cores: Object.keys(ENGRAVINGS).filter((k) => ENGRAVINGS[k].supEng).slice(0, 3) }); ok(sk.length && sk.every((x) => x.shape === 'sup'), '지원 각인 스킬 = 지원 행동'); }
+// 6) 층을 깨면: 공적 · 경험 · 주인이면 길드 상자
+{
+  const s2 = newSave('orc'); s2.level = 30; s2.gold = 0; s2.guild = { lv: 1, merit: 0, members: [{ ...R1[0], lv: 30, xp: 0 }], party: [R1[0].id] };
+  const run = { mercs: [{ ...R1[0], down: false }] };
+  guildOnCleared(s2, run, 3, 'fight'); ok(s2.guild.merit === 1 && s2.guild.members[0].xp === 1, '공적 · 경험');
+  const t = guildOnCleared(s2, run, 10, 'lord'); ok(s2.gold >= GUILD.chestGold(10) && /길드 상자/.test(t), `길드 상자 (${t})`);
+  ok(guildOnCleared(s2, { mercs: [{ ...R1[0], down: true }] }, 11, 'fight') === null, '용병이 다 쓰러졌으면 없음');
+}
+console.log(fails ? `FAIL ${fails}` : 'ALL OK');
+process.exit(fails ? 1 : 0);

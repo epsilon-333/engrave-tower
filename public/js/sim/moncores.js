@@ -7,7 +7,7 @@ import { DT } from './world.js';
 import { MONSTER_CORES, coreOwner } from '../data/cores.js';
 import { ENGRAVING_SKILLS, SKILLS } from '../data/skills.js';
 
-const SHAPE_OF = {
+export const SHAPE_OF = {
   dash: 'dash', blink: 'dash', claws: 'dash', bite: 'dash', charge: 'dash', pounce: 'dash',
   arrow: 'ray', bolt: 'ray', dart: 'ray', throw: 'ray', wind: 'ray', ice: 'ray', beam: 'ray', lance: 'ray',
   rune: 'circle', meteor: 'circle', skyfall: 'circle', doom: 'circle', burst: 'circle', splash: 'circle', holy: 'circle', fog: 'circle', trap: 'circle', bubble: 'circle',

@@ -59,6 +59,7 @@ ${SLOTS.map((sl) => `<div class="row"><label>${SLOT_NAME[sl] || sl}</label><sele
 <h2>3. 탑 · 보스와 대결</h2>
 <div class="row"><label>층</label><input type="number" id="floor" min="1" max="${CLIMB_TOP}" value="5" style="width:64px"><button class="go" data-a="tower">이 층으로</button></div>
 <div class="row">${bossFloors.map((f) => `<button data-a="tower" data-v="${f}" title="${esc(actOf(f).name)}">${f}층 ${KIND_LABEL[floorKind(f)]}</button>`).join('')}</div>
+<div class="row"><label>용병</label><select id="mercN">${[0, 1, 2, 3, 4].map((n) => `<option value="${n}">${n ? n + '명과 함께' : '혼자'}</option>`).join('')}</select><button data-a="mercTower">위 층을 용병과 오르기</button><button data-a="guild">길드 회관</button><button data-a="mercs">용병소</button></div>
 <div class="muted">세린의 일지 층(금 간 벽 너머):</div>
 <div class="row">${Object.keys(SERIN_FLOORS).map((f) => `<button data-a="tower" data-v="${f}">${f}층</button>`).join('')}</div>
 
@@ -96,12 +97,15 @@ const A = {
   trial: (v) => { if (needSave()) { lab().trial(v); toast('스승의 방'); } },
   tower: (v) => { if (!needSave()) return; const f = +(v || selVal('floor')); lab().tower(f); toast(`탑 ${f}층`); },
   zone: () => { if (needSave()) lab().zone(selVal('zone')); },
+  mercTower: () => { if (!needSave()) return; const f = +selVal('floor'), n = +selVal('mercN'); lab().mercTower(f, n); toast(`탑 ${f}층 · 용병 ${n}`); },
+  guild: () => { if (needSave()) lab().guild('cap_guild'); },
+  mercs: () => { if (needSave()) lab().guild('cap_merc'); },
   dungeon: () => { if (needSave()) { lab().dungeon(selVal('dungeon')); toast('던전'); } },
   practice: () => { if (needSave()) lab().practice(); },
   dream: () => { lab().dream(selVal('race')); toast('새 게임'); },
   spawn: () => { if (needSave()) lab().spawn(selVal('mon'), +selVal('monN') || 1); },
 };
-const SCENES = new Set(['build', 'home', 'trial', 'tower', 'zone', 'dungeon', 'practice', 'dream']); // 장면이 열리면 패널을 접어 화면을 가리지 않게
+const SCENES = new Set(['build', 'home', 'trial', 'tower', 'mercTower', 'guild', 'mercs', 'zone', 'dungeon', 'practice', 'dream']); // 장면이 열리면 패널을 접어 화면을 가리지 않게
 root.addEventListener('click', (e) => { const b = e.target.closest('button[data-a]'); if (!b) return; e.preventDefault(); const a = b.dataset.a; A[a]?.(b.dataset.v); if (SCENES.has(a) && !root.classList.contains('min')) A.min(); b.blur(); });
 // 키보드로 꾸미는 중에 게임이 키를 가져가지 않게
 root.addEventListener('keydown', (e) => e.stopPropagation());

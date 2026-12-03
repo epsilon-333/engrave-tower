@@ -39,5 +39,5 @@ console.log('pit result', res, 'state', w.state);
 if (!res || w.state !== 'play') ok = false;
 const ow = buildOverworld(WORLD_ZONE);
 console.log('hidden ways', Object.keys(ow.hidden || {}).join(','), ow.objects.filter((o) => o.kind === 'hiddenWay').length, '| rumor npc', !!ow.objects.find((o) => o.id === 'rumor_village'));
-if (Object.keys(ow.hidden || {}).length !== 3) ok = false;
+if (Object.keys(ow.hidden || {}).length !== 0) ok = false; // 녹트 하벤으로 가는 길은 없앴다 (2026-12-03)
 console.log(ok ? 'NOKT OK' : 'NOKT FAIL');

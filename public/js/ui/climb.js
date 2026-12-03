@@ -65,6 +65,7 @@ export function createClimb(ctx) {
     const c = CS();
     if (!climbStarts(c.lords).includes(startF) && !co) startF = 1;
     S().run = newRun({ startF, seed: co?.seed ?? ((Math.random() * 1e9) >>> 0), oath: c.oath });
+    if (!co) S().run.mercs = ctx.partyMercs?.() || []; // 길드 용병 (data/guild.js · sim/mercs.js)
     ctx.beforeClimb?.();
     enterFloor('fight', co ? { role: co.role, host: co.host } : null);
   }
@@ -95,6 +96,7 @@ export function createClimb(ctx) {
     w.codexStart = same ? prev.codexStart : ctx.codexNow();
     w.player.hp = Math.max(1, Math.round((r.hpFrac ?? 1) * w.d.maxHp));
     if (r.res != null) w.player.res = r.res;
+    if (r.mercs?.length) w.addMercs(r.mercs, ctx.mercHpPer ?? 0.6); // 함께 오르는 용병 (쓰러진 용병은 빠진다)
     ctx.setWorld(w, co);
     const rec = recLevel(f), low = S().level < rec;
     const MOD = FLOOR_MODS[w.climb.mod];
@@ -139,6 +141,7 @@ export function createClimb(ctx) {
     }
     if (s.t === 'climbDoor') {
       r.hpFrac = Math.max(0.05, w.player.hp / w.d.maxHp); r.res = w.player.res; r.time += w.tower?.t || 0;
+      if (r.mercs?.length) r.mercs = w.mercSnapshot(r.mercs);
       ctx.onDoor?.(s.next);
       enterFloor(s.next);
       return true;

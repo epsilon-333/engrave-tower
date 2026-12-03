@@ -2407,6 +2407,22 @@ export class Renderer {
     }
   }
 
+  // 용병 (sim/mercs.js): 플레이어와 같은 종족 그림 · 같은 자세 · 같은 무기 동작 (heldFighter) · 발밑 포지션 색 · 머리 위 이름 · 체력 막대
+  drawMerc(w, al) {
+    const g = this.g, art = RACE_ART[al.race] || RACE_ART.knight;
+    const name = this.animFrame(art.base, al.moving ? 'run' : 'idle', w.t + (al.id % 7) * 0.13, al.moving ? 10 : 6);
+    const img = sprite(name, art.tint || '', al.hitFlash > 0 ? true : false, (al.dir || 1) < 0); if (!img) return;
+    this.shadow(al.x, al.y + 6, 6);
+    if (g.ditherEllipse) g.ditherEllipse(al.x, al.y + 6, 8, 3, al.color || '#ffffff', 0.45); // 발밑 포지션 색 (점묘)
+    al.phase ||= 0;
+    if (ITEMS[al.held.id]) this.heldFighter(w, al, img, name, 1); else g.drawImage(img, Math.round(al.x - img.width / 2), Math.round(al.y + 7 - img.height));
+    if (al.shield > 0) { g.fillStyle = hexA('#bfe0ff', 0.5); for (let i = 0; i < 6; i++) { const a = w.t * 2 + i * 1.05; g.fillRect(Math.round(al.x + Math.cos(a) * 8), Math.round(al.y - 6 + Math.sin(a) * 9), 1, 1); } } // 보호막: 몸 둘레 도트 반짝이
+    const top = al.y - img.height + 4, bw = 16, k = Math.max(0, al.hp / al.maxHp);
+    g.fillStyle = 'rgba(10,10,16,0.8)'; g.fillRect(Math.round(al.x - bw / 2) - 1, Math.round(top - 4), bw + 2, 3);
+    g.fillStyle = k > 0.5 ? '#6ad86a' : k > 0.25 ? '#e8c84a' : '#e85a4a'; g.fillRect(Math.round(al.x - bw / 2), Math.round(top - 3), Math.round(bw * k), 1);
+    if (al.shield > 0) { g.fillStyle = '#bfe0ff'; g.fillRect(Math.round(al.x - bw / 2), Math.round(top - 2), Math.round(bw * Math.min(1, al.shield / al.maxHp)), 1); }
+    al._top = top - 4; // 이름은 HUD가 화면 글씨로 (render/hud.js)
+  }
   drawAlly(w, al) {
     const g = this.g, fade = Math.min(1, al.perm ? 1 : al.t / 0.5, (al.age ?? (al.max - al.t)) / 0.3 + 0.2);
     if (al.kind === 'orbitAxe' && al.orig) { this.drawOrigSaw(g, al, fade); return; }
@@ -2417,6 +2433,7 @@ export class Renderer {
       return;
     }
     if (al.kind === 'spiritKing') { this.drawSpiritKing(w, al, fade); return; }
+    if (al.kind === 'merc') { this.drawMerc(w, al); return; }
     if (al.whelp) { // 아기 용: 작은 붉은 용이 파닥거리며 따라온다
       const x = Math.round(al.x), y = Math.round(al.y + Math.sin(w.t * 6) * 2), f = Math.sin(w.t * 18) > 0, d = w.player.x < al.x ? -1 : 1;
       g.fillStyle = 'rgba(0,0,0,0.25)'; ellipse(g, x, al.y + 14, 6, 2);

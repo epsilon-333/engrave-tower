@@ -106,6 +106,9 @@ export function buildCapital(c) {
   prop('scaffold', 293, 270, 7, 3);
   for (const [lx, ly] of [[290, 268], [302, 268]]) prop('lampPost', lx, ly, 1, 1);
   npc('cap_herald', 'cap_herald', 296, 275, '전령 피에르와 이야기 · 포고문 · 처형');
+  // 길드 회관 · 용병소 (2026-12-03): 처형장 광장 양쪽 (ui/guild.js)
+  npc('cap_guild', 'guildMaster', 287, 272, '길드 회관 · 길드장 오르벤과 이야기');
+  npc('cap_merc', 'mercCaptain', 307, 272, '용병소 · 용병 대장 하르크와 이야기');
   npc('cap_folk4', 'cap_folk4', 290, 278, '구경꾼 노인 하스와 이야기');
   npc('cap_folk5', 'cap_folk5', 302, 279, '구경꾼 리스와 이야기');
   npc('cap_beggar', 'cap_beggar', 312, 285, '거지 노인과 이야기');

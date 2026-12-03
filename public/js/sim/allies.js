@@ -13,6 +13,7 @@ export const AllyMethods = {
       if (!al.perm) al.t -= DT; // 사령술사의 부하는 쓰러질 때까지
       al.age = (al.age || 0) + DT;
       al.cd -= DT * (p.buffs.fusion && al.kind === 'spirit' ? 2 : 1);
+      if (al.kind === 'merc') { if (al.hp > 0) this.mercTick(al); continue; } // 용병 (sim/mercs.js)
       const near = (r) => { let best = null, bd = r; for (const e of this.enemies) { if (!this.targetable(e)) continue; const dd = Math.hypot(e.x - al.x, e.y - al.y); if (dd < bd) { bd = dd; best = e; } } return best; };
       if (al.kind === 'orbitAxe') {
         al.phase += DT * 7;
