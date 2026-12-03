@@ -55,7 +55,7 @@ export const CLASS_LOOK = {
 };
 // 가시를 정말 쓰는 스킬 (가시는 이것들만) + 시공 스킬(다른 작업 중 · 그대로 둔다)
 export const KEEP_SPIKE = new Set(['glacialSpikes', 'absoluteZero', 'iceComet', 'blizzard', 'vineSnare', 'timeStop', 'singularity', 'gravityCollapse']);
-const HANDS_OFF = new Set(['timeStop', 'slowField', 'singularity', 'gravityCollapse', 'blinkBlast', 'rewind', 'arcaneBarrage', 'hVoidStrike']);
+const HANDS_OFF = new Set(['timeStop', 'slowField', 'singularity', 'gravityCollapse', 'blinkBlast', 'rewind', 'arcaneBarrage', 'hVoidStrike', 'smokeBomb']); // 연막탄: 연기 스킬이라 독 갈래 그림(독 웅덩이 · 거품)을 붙이지 않는다
 const SPIKY = /thorn|spike|spine|vine|bramble|caltrop|icicle|glacier|bone/i;
 
 const CLS_OF = {};
