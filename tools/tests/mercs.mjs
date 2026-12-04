@@ -5,7 +5,7 @@ const { computeBuild } = await import(root + '/sim/build.js');
 const { ZONES } = await import(root + '/data/monsters.js');
 const { generateField } = await import(root + '/sim/mapgen.js');
 const { GUILD, ROLES, mercRoster, mercPrice, guildLv } = await import(root + '/data/guild.js');
-const { pickMercCores, guildParty, guildOnCleared } = await import(root + '/ui/guild.js');
+const { pickMercCores, guildParty, guildOnCleared, guildActivity } = await import(root + '/ui/guild.js');
 const { mercBuild, mercSkills } = await import(root + '/sim/mercs.js');
 const { newSave } = await import(root + '/save.js');
 const { ENGRAVINGS } = await import(root + '/data/engravings.js');
@@ -68,9 +68,14 @@ const mk = () => new World({ build: computeBuild({ race: 'orc', level: 30, alloc
 {
   const s2 = newSave('orc'); s2.level = 30; s2.gold = 0; s2.guild = { lv: 1, merit: 0, members: [{ ...R1[0], lv: 30, xp: 0 }], party: [R1[0].id] };
   const run = { mercs: [{ ...R1[0], down: false }] };
-  guildOnCleared(s2, run, 3, 'fight'); ok(s2.guild.merit === 1 && s2.guild.members[0].xp === 1, '공적 · 경험');
+  guildOnCleared(s2, run, 3, 'fight'); ok(s2.guild.merit === GUILD.fame.floor * GUILD.fame.mercK && s2.guild.members[0].xp === 1, `명성 · 경험 (${s2.guild.merit})`);
   const t = guildOnCleared(s2, run, 10, 'lord'); ok(s2.gold >= GUILD.chestGold(10) && /길드 상자/.test(t), `길드 상자 (${t})`);
-  ok(guildOnCleared(s2, { mercs: [{ ...R1[0], down: true }] }, 11, 'fight') === null, '용병이 다 쓰러졌으면 없음');
+  const m0 = s2.guild.merit, gold0 = s2.gold;
+  guildOnCleared(s2, { mercs: [{ ...R1[0], down: true }] }, 20, 'lord'); ok(s2.guild.merit === m0 + GUILD.fame.lord && s2.gold === gold0, '용병 없이도 명성은 쌓이고 · 상자는 없다');
+  // 명성 기준을 넘으면 알린다 · 등급 올리기는 회관에서 금화로
+  const s3 = newSave('orc'); s3.guild = { lv: 1, merit: GUILD.levels[1].merit - 1, members: [], party: [] };
+  ok(/2등급/.test(guildActivity(s3, 'dungeon') || ''), '명성이 기준을 넘으면 알림');
+  ok(guildActivity(s3, 'daily') === null, '한 번만 알린다');
 }
 console.log(fails ? `FAIL ${fails}` : 'ALL OK');
 process.exit(fails ? 1 : 0);

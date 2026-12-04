@@ -1431,7 +1431,7 @@ export class World {
         }
       }
       if (this.zone?.pool?.length) { const c = rollCore(o.rich && this.zone.elite ? this.zone.elite : this.rng.pick(this.zone.pool), o.rich ? 'boss' : 'elite', () => this.rng.range(0, 1)); if (c) this.spawnDrop(o.x, o.y, 'core', c); } // 상자: 이 지역 몬스터의 핵이 가끔
-      const gold = this.climb ? Math.round((o.rich ? 2 : 1) * (22 + this.climb.f * 3)) : Math.round(((o.rich ? 40 : 12) * this.zone.floor + this.rng.int(0, 10)) * 0.55); // 탑: 탑 금화
+      const gold = this.climb ? Math.round((o.rich ? 2 : 1) * (22 + this.climb.f * 3)) : Math.round((o.rich ? 40 : 12) * this.zone.floor + this.rng.int(0, 10)); // 탑: 탑 금화 · 바깥 상자도 ×1 (2026-12-04)
       for (let i = 0; i < 5; i++) this.spawnDrop(o.x, o.y, 'gold', null, Math.ceil(gold / 5));
       return;
     }
@@ -3024,7 +3024,7 @@ export class World {
       for (let i = 0; i < n; i++) this.spawnDrop(e.x, e.y, 'shard', sr);
     }
     if (e.affix && AFFIXES[e.affix].deathCloud) this.addCloud(e.x, e.y, 36, e.atk * 0.3, 3, 'e');
-    const gold = Math.round(def.gold * d.goldMul * bonus * 0.55 * (e.rewardMul || 1)); // 돈은 쉽게 벌리지 않는다
+    const gold = Math.round(def.gold * d.goldMul * bonus * (e.rewardMul || 1)); // 처치 금화 ×1 (2026-12-04 · 예전 ×0.55) — 대신 물건 값을 올렸다(PRICE_K, data/goods.js)
     if (gold > 0) for (let i = 0, n = def.treasure || e.champion ? 6 : 1; i < n; i++) this.spawnDrop(e.x, e.y, 'gold', null, Math.ceil(gold / n));
     if (!this.practice && !e.summoned && !def.townsfolk) { // 핵 (2026-12-03): 잔향 대신 낮은 확률로 그 몬스터의 핵 하나
       const rank = e.lair || def.boss || (this.tower && e === this.tower.boss) || DUNGEON_BOSSES[e.defId] ? 'boss' : e.champion || def.elite || def.treasure ? 'elite' : 'normal';

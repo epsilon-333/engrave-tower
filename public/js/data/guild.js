@@ -1,6 +1,8 @@
 // 길드 · 용병 (2026-12-03 · docs/NEXT.md 3)
-// - 왕도에서 길드를 세운다(금화). 길드 레벨 1~4 = 함께 오르는 용병 1~4명. 레벨은 금화 + 길드 공적(용병과 함께 깬 층)으로 올린다
-// - 용병소: 매일 여섯 명이 온다(내 레벨 ±10). 레벨이 높을수록 비싸다. 데려오면 길드 명부에 남고, 함께 오르면 레벨이 오른다
+// - 왕도에서 길드를 세운다(금화). 길드 등급 1~4 = 함께 오르는 용병 1~4명
+// - 길드 명성 (2026-12-04 · 사용자): 길드가 있으면 활동할 때마다 쌓인다(탑 층 · 수호자 · 주인 · 던전 정복 · 성지 일일 의뢰 · 용병과 함께면 더).
+//   명성이 다음 등급의 기준을 넘으면 왕도 길드 회관에서 금화를 내고 등급을 올린다 (저장 키는 예전 그대로 guild.merit)
+// - 용병은 길드 회관에서 뽑고(매일 여섯 명 · 내 레벨 ±10 · 레벨이 높을수록 비싸다) 계약을 해지한다. 함께 오르면 레벨이 오른다
 // - 포지션 넷: 방패(적을 끌어 붙잡는다) · 근접(소환체 · 가까운 적부터) · 원거리(멀리서 쏜다) · 지원(회복 · 보호막)
 // - 용병과 함께 오르면 적이 단단해진다: 체력 ×(1 + 0.6 × 용병 수) — 머릿수로 밀어붙이지 못하게
 // - 층의 주인(10층마다)을 용병과 함께 쓰러뜨리면 길드 상자: 금화 + 그 구역 몬스터의 핵(50%)
@@ -10,17 +12,24 @@ import { RACES } from './races.js';
 
 export const GUILD = {
   foundCost: 3000,
-  levels: [ // 길드 레벨마다: 함께 오르는 용병 수 · 올리는 값(금화 · 공적) · 명부(데리고 있을 수 있는 용병 수)
+  levels: [ // 길드 등급마다: 함께 오르는 용병 수 · 올리는 값(금화 · 명성 기준) · 명부(데리고 있을 수 있는 용병 수)
     { lv: 1, party: 1, roster: 3 },
-    { lv: 2, party: 2, roster: 4, gold: 6000, merit: 30 },
-    { lv: 3, party: 3, roster: 6, gold: 15000, merit: 100 },
-    { lv: 4, party: 4, roster: 8, gold: 40000, merit: 250 },
+    { lv: 2, party: 2, roster: 4, gold: 5000, merit: 60 },
+    { lv: 3, party: 3, roster: 6, gold: 15000, merit: 200 },
+    { lv: 4, party: 4, roster: 8, gold: 40000, merit: 500 },
   ],
-  meritFloor: 1, meritLord: 5, // 용병과 함께 깬 층 하나 · 주인 하나
+  fame: { floor: 1, guardian: 3, lord: 8, dungeon: 5, daily: 3, mercK: 2 }, // 명성: 층 · 수호자 · 주인 · 던전 정복 · 성지 일일 의뢰 (용병과 함께 깬 층은 ×2)
   hpPerMerc: 0.6,
   chestGold: (f) => 60 * f,
   chestCoreRate: 0.5,
 };
+// 명성 더하기: 다음 등급의 기준을 막 넘었으면 알릴 글
+export function addFame(s, n) {
+  const g = s.guild; if (!g || !(n > 0)) return null;
+  const nx = GUILD.levels[guildLv(s).lv], before = g.merit || 0;
+  g.merit = before + n;
+  return nx && before < nx.merit && g.merit >= nx.merit ? `길드 명성 ${g.merit} — 왕도 길드 회관에서 ${nx.lv}등급으로 올릴 수 있다` : null;
+}
 export const guildLv = (s) => GUILD.levels[Math.max(0, Math.min(3, (s.guild?.lv || 1) - 1))];
 
 export const ROLES = {
@@ -34,7 +43,7 @@ export const ROLE_LIST = Object.keys(ROLES);
 const FIRST = ['아린', '브람', '세오', '도윤', '카이', '레아', '모르', '하넬', '이브', '로칸', '유나', '테오', '미르', '산하', '가렌', '벨라', '오웬', '지안', '라온', '케일', '단', '루', '나비', '토르'];
 const LAST = ['바람손', '철갑', '은빛', '잿날', '한줄기', '붉은매', '돌방패', '새벽', '긴그림자', '가시덤불', '푸른창', '외눈'];
 
-export const mercPrice = (lv) => Math.round(40 * Math.pow(Math.max(1, lv), 1.6) / 10) * 10;
+export const mercPrice = (lv) => Math.round(10 * Math.pow(Math.max(1, lv), 1.6) / 10) * 10;
 export const mercXpNeed = (lv) => 3 + Math.floor(lv / 5); // 함께 깬 층 수
 export const MERC_CORES = { min: 2, max: 4 };
 

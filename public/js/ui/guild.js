@@ -1,7 +1,7 @@
-// 길드 회관 · 용병소 (왕도 · 2026-12-03 · data/guild.js · sim/mercs.js)
+// 길드 회관(명부 · 용병 뽑기 · 계약 해지 · 등급 올리기) · 용병소 NPC도 같은 뽑기 화면 (왕도 · 2026-12-03 · data/guild.js · sim/mercs.js)
 // ctx: { save, showModal, hideModal, writeSave, banner, sfx, overlay, today }
 import { esc } from '../text.js';
-import { GUILD, guildLv, ROLES, ROLE_LIST, mercRoster, mercXpNeed, raceName, mercPrice } from '../data/guild.js';
+import { GUILD, guildLv, ROLES, ROLE_LIST, mercRoster, mercXpNeed, raceName, mercPrice, addFame } from '../data/guild.js';
 import { ENGRAVINGS } from '../data/engravings.js';
 import { ENGRAVING_SKILLS, SKILLS } from '../data/skills.js';
 import { ITEMS } from '../data/items.js';
@@ -30,27 +30,33 @@ export function guildParty(s) {
   const n = guildLv(s).party;
   return (g.party || []).map((id) => mercById(s, id)).filter(Boolean).slice(0, n).map((m) => ({ ...m, hpFrac: 1, down: false }));
 }
-// 층을 깼다: 공적 · 용병 경험 · 주인이면 길드 상자. 돌려주는 것: 알릴 글 (없으면 null)
+// 층을 깼다: 길드 명성(길드만 있으면 · 용병과 함께면 ×2) · 용병 경험 · 용병과 주인을 쓰러뜨리면 길드 상자. 돌려주는 것: 알릴 글 (없으면 null)
 export function guildOnCleared(s, run, f, kind) {
-  const g = G(s), alive = (run?.mercs || []).filter((m) => !m.down);
-  if (!g || !alive.length) return null;
-  g.merit = (g.merit || 0) + GUILD.meritFloor + (kind === 'lord' ? GUILD.meritLord : 0);
-  const ups = [];
-  for (const sm of alive) {
-    const m = mercById(s, sm.id); if (!m) continue;
-    m.xp = (m.xp || 0) + 1;
-    while (m.xp >= mercXpNeed(m.lv) && m.lv < Math.max(10, (s.level || 1) + 10)) { m.xp -= mercXpNeed(m.lv); m.lv++; ups.push(m.name); }
+  const g = G(s); if (!g) return null;
+  const alive = (run?.mercs || []).filter((m) => !m.down), F = GUILD.fame;
+  const fame = (kind === 'lord' ? F.lord : kind === 'guardian' ? F.guardian : F.floor) * (alive.length ? F.mercK : 1);
+  const msg = [], up = addFame(s, fame);
+  if (alive.length) {
+    const ups = [];
+    for (const sm of alive) {
+      const m = mercById(s, sm.id); if (!m) continue;
+      m.xp = (m.xp || 0) + 1;
+      while (m.xp >= mercXpNeed(m.lv) && m.lv < Math.max(10, (s.level || 1) + 10)) { m.xp -= mercXpNeed(m.lv); m.lv++; ups.push(m.name); }
+    }
+    if (kind === 'lord') { // 길드 상자
+      const gold = GUILD.chestGold(f); s.gold = (s.gold || 0) + gold;
+      const zone = ALL_ZONES.find((z) => z.id === actOf(f).zone), mon = zone?.pool?.length ? zone.pool[Math.floor(Math.random() * zone.pool.length)] : null;
+      const c = mon && Math.random() < GUILD.chestCoreRate ? rollCore(mon, 'boss', () => 0) : null;
+      const r = c ? gainCore(s, c) : null;
+      msg.push(`길드 상자 · 금화 ${gold}${r ? ` · ${coreName(c)}${r.isNew ? ' (새 각인)' : r.gold ? '' : ` ${r.lv}단계`}` : ''}`);
+    }
+    if (ups.length) msg.push(`용병 레벨 업: ${[...new Set(ups)].join(' · ')}`);
   }
-  let text = ups.length ? `용병 레벨 업: ${[...new Set(ups)].join(' · ')}` : '';
-  if (kind === 'lord') { // 길드 상자
-    const gold = GUILD.chestGold(f); s.gold = (s.gold || 0) + gold;
-    const zone = ALL_ZONES.find((z) => z.id === actOf(f).zone), mon = zone?.pool?.length ? zone.pool[Math.floor(Math.random() * zone.pool.length)] : null;
-    const c = mon && Math.random() < GUILD.chestCoreRate ? rollCore(mon, 'boss', () => 0) : null;
-    const r = c ? gainCore(s, c) : null;
-    text = `길드 상자 · 금화 ${gold}${r ? ` · ${coreName(c)}${r.isNew ? ' (새 각인)' : r.gold ? '' : ` ${r.lv}단계`}` : ''}${text ? ' · ' + text : ''}`;
-  }
-  return text || null;
+  if (up) msg.push(up);
+  return msg.length ? msg.join(' · ') : null;
 }
+// 탑 밖 활동의 명성 (던전 정복 · 성지 일일 의뢰): 알릴 글 (없으면 null)
+export const guildActivity = (s, kind) => addFame(s, GUILD.fame[kind] || 0);
 
 const coreChip = (id) => { const e = ENGRAVINGS[id], sk = SKILLS[ENGRAVING_SKILLS[id]]; return e ? `<span class="tag" style="--c:#c8b8ff">${esc(e.name)}${sk ? ` · ${esc(sk.name)}` : ''}</span>` : ''; };
 function mercCard(m, s, btns) {
@@ -62,26 +68,37 @@ function mercCard(m, s, btns) {
     <div class="c-meta muted">${R.desc}</div><div class="c-act">${btns}</div></div>`;
 }
 
+const fameBar = (cur, need) => `<span style="display:inline-block;width:120px;height:6px;background:#2a2630;vertical-align:middle;margin:0 6px"><span style="display:block;height:100%;width:${Math.min(100, (cur / need) * 100)}%;background:#ffd76a"></span></span>`;
+const TABS = (on) => `<div class="actions" style="justify-content:flex-start">${[['list', '명부'], ['hire', '용병 뽑기']].map(([k, n]) => `<button class="sm ${on === k ? '' : 'ghost'}" data-gtab="${k}">${n}</button>`).join(' ')}</div>`;
+function bindTabs(ctx) { ctx.overlay.querySelectorAll('[data-gtab]').forEach((b) => (b.onclick = () => (b.dataset.gtab === 'hire' ? showMercs : showGuild)(ctx))); }
+
 export function showGuild(ctx) {
   const { save: s } = ctx, g = G(s);
   if (!g) {
-    ctx.showModal(`<h2>길드 회관</h2><p>"혼자서는 탑의 위층을 넘기 어렵지. 길드를 세우면 용병소의 용병들과 함께 오를 수 있다네."</p>
-      <ul><li>길드 레벨 1: 용병 1명과 함께 · 명부 3명</li><li>레벨이 오를수록 함께 오르는 용병이 늘어난다 (최대 4명)</li><li>용병과 함께 층의 주인을 쓰러뜨리면 길드 상자 (금화 · 핵)</li><li class="muted">함께 오르면 적이 단단해진다: 체력 ×(1 + 0.6 × 용병 수)</li></ul>
+    ctx.showModal(`<h2>길드 회관</h2><p>"혼자서는 탑의 위층을 넘기 어렵지. 길드를 세우면 용병을 뽑아 함께 오를 수 있다네."</p>
+      <ul><li>길드 1등급: 용병 1명과 함께 · 명부 3명</li><li>길드로 활동하면 명성이 쌓인다 (탑 층 · 수호자 · 주인 · 던전 정복 · 성지 일일 의뢰 · 용병과 함께 깬 층은 두 배)</li><li>명성이 기준을 넘으면 여기서 금화를 내고 등급을 올린다 (최대 4등급 · 용병 4명)</li><li>용병과 함께 층의 주인을 쓰러뜨리면 길드 상자 (금화 · 핵)</li><li class="muted">함께 오르면 적이 단단해진다: 체력 ×(1 + 0.6 × 용병 수)</li></ul>
       <div class="actions"><button id="gFound" ${s.gold >= GUILD.foundCost ? '' : 'disabled'}>길드를 세운다 (◆ ${GUILD.foundCost})</button><button data-close class="ghost">돌아간다</button></div>`);
-    document.getElementById('gFound')?.addEventListener('click', () => { s.gold -= GUILD.foundCost; s.guild = { lv: 1, merit: 0, members: [], party: [] }; ctx.writeSave(s); ctx.sfx('levelup', { vol: 0.6 }); ctx.banner({ text: '길드를 세웠다', sub: '용병소에서 용병을 데려오자', t: 3, color: '#ffd76a' }); showGuild(ctx); });
+    document.getElementById('gFound')?.addEventListener('click', () => { if (s.gold < GUILD.foundCost) return; s.gold -= GUILD.foundCost; s.guild = { lv: 1, merit: 0, members: [], party: [] }; ctx.writeSave(s); ctx.sfx('levelup', { vol: 0.6 }); ctx.banner({ text: '길드를 세웠다', sub: '「용병 뽑기」에서 용병과 계약하자', t: 3, color: '#ffd76a' }); showMercs(ctx); });
     return;
   }
-  const L = guildLv(s), next = GUILD.levels[L.lv], party = new Set(g.party || []);
-  const rows = g.members.map((m) => mercCard(m, s, `<button class="sm ${party.has(m.id) ? 'on' : ''}" data-gparty="${m.id}">${party.has(m.id) ? '함께 오른다 ✓' : '함께 오르기'}</button><button class="sm ghost" data-ggift="${m.id}">선물</button><button class="sm ghost" data-gfire="${m.id}">내보내기</button>`)).join('');
-  ctx.showModal(`<h2>길드 회관 <small>길드 레벨 ${L.lv}</small></h2>
-    <p class="muted">함께 오르는 용병 ${party.size} / ${L.party} · 명부 ${g.members.length} / ${L.roster} · 공적 ${g.merit || 0}</p>
-    ${next ? `<p>다음 레벨 ${next.lv}: 함께 ${next.party}명 · 명부 ${next.roster}명 — ◆ ${next.gold} · 공적 ${next.merit} <button class="sm" id="gUp" ${s.gold >= next.gold && (g.merit || 0) >= next.merit ? '' : 'disabled'}>올린다</button></p>` : '<p class="muted">길드 레벨이 가장 높다</p>'}
-    <div class="cards">${rows || '<p class="muted">아직 용병이 없다. 시장 옆 용병소에서 데려오자.</p>'}</div>
+  const L = guildLv(s), next = GUILD.levels[L.lv], party = new Set(g.party || []), fame = g.merit || 0;
+  const rows = g.members.map((m) => mercCard(m, s, `<button class="sm ${party.has(m.id) ? 'on' : ''}" data-gparty="${m.id}">${party.has(m.id) ? '함께 오른다 ✓' : '함께 오르기'}</button><button class="sm ghost" data-ggift="${m.id}">선물</button><button class="sm ghost" data-gfire="${m.id}">계약 해지</button>`)).join('');
+  const canUp = !!next && fame >= next.merit && s.gold >= next.gold;
+  ctx.showModal(`<h2>길드 회관 <small>길드 ${L.lv}등급</small></h2>${TABS('list')}
+    <p class="muted">함께 오르는 용병 ${party.size} / ${L.party} · 명부 ${g.members.length} / ${L.roster} · 보유 ◆ ${s.gold}</p>
+    ${next ? `<p>명성 ${fame} ${fameBar(fame, next.merit)} ${next.merit} — ${fame >= next.merit ? `<b class="ok">${next.lv}등급으로 올릴 수 있다</b>` : '활동해서 명성을 쌓자'}<br><small class="muted">${next.lv}등급: 함께 ${next.party}명 · 명부 ${next.roster}명</small> <button class="sm" id="gUp" ${canUp ? '' : 'disabled'}>등급 올리기 (◆ ${next.gold})</button></p>` : `<p class="muted">명성 ${fame} · 길드 등급이 가장 높다</p>`}
+    <div class="cards">${rows || '<p class="muted">아직 용병이 없다. 「용병 뽑기」에서 계약하자.</p>'}</div>
     <div class="actions"><button data-close class="ghost">돌아간다</button></div>`);
+  bindTabs(ctx);
   const $$ = (q) => ctx.overlay.querySelectorAll(q);
-  document.getElementById('gUp')?.addEventListener('click', () => { s.gold -= next.gold; g.lv = next.lv; ctx.writeSave(s); ctx.sfx('levelup', { vol: 0.6 }); showGuild(ctx); });
+  document.getElementById('gUp')?.addEventListener('click', () => { if (!canUp) return; s.gold -= next.gold; g.lv = next.lv; ctx.writeSave(s); ctx.sfx('levelup', { vol: 0.6 }); ctx.banner({ text: `길드 ${next.lv}등급`, sub: `함께 오르는 용병 ${next.party}명 · 명부 ${next.roster}명`, t: 3, color: '#ffd76a' }); showGuild(ctx); });
   $$('[data-gparty]').forEach((b) => (b.onclick = () => { const id = b.dataset.gparty; g.party = (g.party || []).filter((x) => mercById(s, x)); if (g.party.includes(id)) g.party = g.party.filter((x) => x !== id); else { if (g.party.length >= L.party) g.party.shift(); g.party.push(id); } ctx.writeSave(s); showGuild(ctx); }));
-  $$('[data-gfire]').forEach((b) => (b.onclick = () => { const id = b.dataset.gfire; g.members = g.members.filter((m) => m.id !== id); g.party = (g.party || []).filter((x) => x !== id); ctx.writeSave(s); showGuild(ctx); }));
+  $$('[data-gfire]').forEach((b) => (b.onclick = () => { // 계약 해지: 한 번 더 눌러야 (계약금은 돌아오지 않는다)
+    const id = b.dataset.gfire, m = mercById(s, id); if (!m) return;
+    if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = '정말 해지? (계약금은 돌아오지 않는다)'; b.classList.remove('ghost'); return; }
+    g.members = g.members.filter((x) => x.id !== id); g.party = (g.party || []).filter((x) => x !== id);
+    ctx.writeSave(s); ctx.banner({ text: `${m.name} 계약 해지`, sub: '명부에서 빠졌다', t: 2.5, color: '#c8b8a8' }); showGuild(ctx);
+  }));
   $$('[data-ggift]').forEach((b) => (b.onclick = () => showGift(ctx, b.dataset.ggift)));
 }
 
@@ -105,18 +122,20 @@ function showGift(ctx, mid) {
 
 export function showMercs(ctx) {
   const s = ctx.save, g = G(s), day = ctx.today();
-  if (!g) { ctx.showModal(`<h2>용병소</h2><p>"용병은 길드에만 붙는다. 길드 회관에서 길드부터 세우시오."</p><div class="actions"><button data-close>알았다</button></div>`); return; }
+  if (!g) return showGuild(ctx); // 용병은 길드에서 뽑는다
   if (s.mercDay !== day || !s.mercRoster) { s.mercDay = day; s.mercRoster = mercRoster(s.seed || 1, day, s.level || 1, pickMercCores); }
   const L = guildLv(s), full = g.members.length >= L.roster;
-  const rows = s.mercRoster.map((m) => mercCard(m, s, m.hired ? '<span class="muted">데려왔다</span>' : `<button class="sm" data-hire="${m.id}" ${!full && s.gold >= m.price ? '' : 'disabled'}>데려온다 (◆ ${m.price})</button>`)).join('');
-  ctx.showModal(`<h2>용병소 <small>오늘 온 용병 여섯</small></h2><p class="muted">레벨이 높을수록 비싸다 · 하루가 지나면 새 얼굴 · 명부 ${g.members.length} / ${L.roster}${full ? ' (가득 참 · 길드 레벨을 올리거나 내보내자)' : ''} · 보유 ◆ ${s.gold}</p>
+  for (const m of s.mercRoster) m.price = mercPrice(m.lv); // 값을 바꿨을 때 오늘 명단도 따라간다
+  const rows = s.mercRoster.map((m) => mercCard(m, s, m.hired ? '<span class="muted">계약했다</span>' : `<button class="sm" data-hire="${m.id}" ${!full && s.gold >= m.price ? '' : 'disabled'}>계약한다 (◆ ${m.price})</button>`)).join('');
+  ctx.showModal(`<h2>길드 회관 <small>용병 뽑기 · 오늘 온 용병 여섯</small></h2>${TABS('hire')}<p class="muted">레벨이 높을수록 비싸다 · 하루가 지나면 새 얼굴 · 명부 ${g.members.length} / ${L.roster}${full ? ' (가득 참 · 등급을 올리거나 계약을 해지하자)' : ''} · 보유 ◆ ${s.gold}</p>
     <div class="cards">${rows}</div><div class="actions"><button data-close class="ghost">돌아간다</button></div>`);
+  bindTabs(ctx);
   ctx.overlay.querySelectorAll('[data-hire]').forEach((b) => (b.onclick = () => {
     const m = s.mercRoster.find((x) => x.id === b.dataset.hire); if (!m || m.hired || s.gold < m.price || g.members.length >= L.roster) return;
     s.gold -= m.price; m.hired = true;
     const { price, hired, ...keep } = m; g.members.push({ ...keep, xp: 0 });
     if ((g.party || []).length < L.party) (g.party ||= []).push(m.id);
-    ctx.writeSave(s); ctx.sfx('coin', { vol: 0.5 }); ctx.banner({ text: `${m.name} 합류`, sub: `${ROLES[m.role].name} · Lv ${m.lv} · 길드 회관에서 함께 오를 용병을 고른다`, t: 3, color: ROLES[m.role].color });
+    ctx.writeSave(s); ctx.sfx('coin', { vol: 0.5 }); ctx.banner({ text: `${m.name} 합류`, sub: `${ROLES[m.role].name} · Lv ${m.lv} · 「명부」에서 함께 오를 용병을 고른다`, t: 3, color: ROLES[m.role].color });
     showMercs(ctx);
   }));
 }

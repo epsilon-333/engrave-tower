@@ -56,7 +56,7 @@ import { SHIPS, cargoCap, GUILD_RANKS, guildRank } from './data/trade.js';
 import { econOf, econTick, planCaravan, deliver, caravanLost, taxArrived, taxLost, marketGossip, TOWNS } from './data/econ.js';
 import { ENG_STEP, ENG_MAX } from './sim/build.js';
 import { createClimb } from './ui/climb.js';
-import { showGuild, showMercs, guildParty, guildOnCleared, pickMercCores } from './ui/guild.js';
+import { showGuild, showMercs, guildParty, guildOnCleared, guildActivity, pickMercCores } from './ui/guild.js';
 import { mercRoster, ROLES as MERC_ROLES } from './data/guild.js';
 import { grantHidden, setHiddenSource } from './sim/hidden.js';
 import { HIDDEN_BY_ID, TEACHERS, HIDDEN_COUNTS, HIDDEN, hiddenEngId } from './data/hidden.js';
@@ -1645,6 +1645,7 @@ function claimSanctQuest(race) {
   if (q.id === 'daily') st.dailyDay = today(); else st.step++;
   let coreTxt = '';
   if (q.id === 'daily' && race === save.race) { const r = grantDailyRaceCore(save); if (r) coreTxt = ` · ${coreName(r.eid)}${r.isNew ? ' (새 각인)' : r.gold ? ` → 금화 ${r.gold}` : ` ${r.lv}단계`}`; } // 내 종족 성지의 일일 의뢰: 종족의 핵 하나
+  if (q.id === 'daily') { const ft = guildActivity(save, 'daily'); if (ft) renderer.note(ft, '#ffd76a'); } // 길드 명성
   st.cur = null;
   world.syncQuestThings?.();
   addAff(race, d.reward.aff);
@@ -2356,7 +2357,7 @@ function handleSignals() {
     }
     else if (s.t === 'waypoint') { showWaypoints(s.id); return; }
     else if (s.t === 'relic') { gainRelic(s.race, s.rid); }
-    else if (s.t === 'dungeonClear') { const r = dungeonCleared(save, s); if (r) { if (renderer.banner?.t > 2.5) renderer.note(`${r.text} · ${r.sub}`, '#ffd76a'); else renderer.banner = { text: r.text, sub: r.sub, t: 4, color: '#ffd76a' }; sfx('levelup', { vol: 0.6 }); writeSave(save); } }
+    else if (s.t === 'dungeonClear') { const r = dungeonCleared(save, s); if (r) { const ft = guildActivity(save, 'dungeon'); if (ft) r.sub += ` · ${ft}`; if (renderer.banner?.t > 2.5) renderer.note(`${r.text} · ${r.sub}`, '#ffd76a'); else renderer.banner = { text: r.text, sub: r.sub, t: 4, color: '#ffd76a' }; sfx('levelup', { vol: 0.6 }); writeSave(save); } }
     else if (s.t === 'shard') { gainShard(s.race); }
     else if (s.t === 'core') { // 핵: 처음이면 그 각인 · 있으면 한 단계 강해진다 · 최대면 금화
       const r = gainCore(save, s.eid); if (r) {

@@ -529,7 +529,7 @@ export function handFit(def, b) {
 export const CROSS_STAT = { spell: 'mag', shoot: 'agi', throw: 'agi' };
 export function crossReq(def) {
   const stat = CROSS_STAT[def.kind] || (def.scale === 'mag' ? 'mag' : def.scale === 'dex' ? 'agi' : 'str');
-  return { stat, need: def.ult ? 50 : 30, full: def.ult ? 70 : 50, aff: 2, gold: (def.ult ? 900 : 250) + (def.unlock || 1) * 50 };
+  return { stat, need: def.ult ? 50 : 30, full: def.ult ? 70 : 50, aff: 2, gold: Math.round(((def.ult ? 900 : 250) + (def.unlock || 1) * 50) * 1.5) }; // ×1.5 (2026-12-04 · 처치 금화 ×1)
 }
 // 다른 종족의 스킬은 능력치가 '온전' 기준에 못 미치면 85% 힘
 export const crossMul = (def, b) => { if (!def?.race || def.race === b.race || def.scroll) return 1; const r = crossReq(def); return (b.stats?.[r.stat] || 0) >= r.full ? 1 : 0.85; };

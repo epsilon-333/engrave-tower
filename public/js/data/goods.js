@@ -6,7 +6,7 @@ export const GOOD_CATS = { food: '요리', ore: '광석 · 돌', gem: '보석', 
 
 // ── 가방: 물건 종류마다 한 칸 (같은 물건은 몇 개든 한 칸). 잡화점에서 칸을 늘린다 ──
 export const BAG_START = 30;
-export const BAG_UPGRADES = [[40, 400], [50, 1200], [60, 3000], [80, 8000]]; // [늘어난 칸, 골드]
+export const BAG_UPGRADES = [[40, 600], [50, 1800], [60, 4500], [80, 12000]]; // [늘어난 칸, 골드] (2026-12-04 ×1.5)
 export const bagUsed = (bag) => { let n = 0; for (const k in bag) if (bag[k] > 0) n++; return n; };
 export const bagFits = (life, id) => (life.bag[id] || 0) > 0 || bagUsed(life.bag) < (life.cap || BAG_START);
 export function bagAdd(life, id, n = 1) { if (!bagFits(life, id)) return false; life.bag[id] = (life.bag[id] || 0) + n; return true; }
@@ -61,9 +61,9 @@ export const GOODS = {
   scroll_haste: { name: '바람의 주문서', cat: 'scroll', price: 35, desc: '읽으면 3분 동안 이동 속도 +25%.', use: { kind: 'buff', buff: 'scrollHaste', t: 180, mods: { moveSpeed: 1.25 }, color: '#bfffd0', name: '바람의 주문서' }, icon: { t: 'scroll', c: ['#3ab878'] } },
   scroll_reveal: { name: '탐색 주문서', cat: 'scroll', price: 60, desc: '읽으면 지금 있는 던전 층의 지도가 모두 드러난다. 바깥 세계에서는 둘레의 넓은 땅이 드러난다.', use: { kind: 'reveal' }, icon: { t: 'scroll', c: ['#c83a3a'] } },
   // ── 물약 (가방에서 '마시기' · Z로 빨리 마시기 · 한 번 마시면 8초 뒤에 다시) ──
-  potion1: { name: '체력 포션', cat: 'potion', price: 20, desc: '마시면 체력을 30% 되찾는다.', use: { kind: 'potion', heal: 0.3 }, icon: { t: 'potion', c: ['#e04a4a'] } },
-  potion2: { name: '상급 체력 포션', cat: 'potion', price: 60, desc: '마시면 체력을 55% 되찾는다.', use: { kind: 'potion', heal: 0.55 }, icon: { t: 'potion', c: ['#d8306a'], k: 2 } },
-  potion3: { name: '최상급 체력 포션', cat: 'potion', price: 150, desc: '마시면 체력을 모두 되찾는다.', use: { kind: 'potion', heal: 1 }, icon: { t: 'potion', c: ['#f0c040'], k: 3 } },
+  potion1: { name: '체력 포션', cat: 'potion', price: 30, desc: '마시면 체력을 30% 되찾는다.', use: { kind: 'potion', heal: 0.3 }, icon: { t: 'potion', c: ['#e04a4a'] } },
+  potion2: { name: '상급 체력 포션', cat: 'potion', price: 90, desc: '마시면 체력을 55% 되찾는다.', use: { kind: 'potion', heal: 0.55 }, icon: { t: 'potion', c: ['#d8306a'], k: 2 } },
+  potion3: { name: '최상급 체력 포션', cat: 'potion', price: 220, desc: '마시면 체력을 모두 되찾는다.', use: { kind: 'potion', heal: 1 }, icon: { t: 'potion', c: ['#f0c040'], k: 3 } },
 };
 
 // ── 물고기: 사는 물(water) · 지역(biome, 없으면 어디든) · 잘 걸리는 정도(w) · 크기(cm) · 값 ──
@@ -345,6 +345,9 @@ export const REINFORCE = [
   { mats: { manaCrystal: 8, obsidian: 6 }, gold: 13000, rate: 0.1 },
 ];
 export const REINFORCE_MAX = 10;
+// 금화 값 ×1.5 (2026-12-04 · 처치 금화를 ×0.55 → ×1로 올렸다): 강화 · 대장간 · 도구 올리기
+export const PRICE_K = 1.5;
+for (const r of [...REINFORCE, ...FORGE, ...Object.values(TOOL_UPGRADE), ROD4]) if (r?.gold) r.gold = Math.round(r.gold * PRICE_K / 10) * 10;
 // 강화는 장비 낱개마다 따로 붙는다 (save.reinforce[낱개 아이디] · 같은 장비 둘은 'id' · 'id#2', data/items.js addItem)
 export const rfKey = (gear, slot) => gear?.[slot];
 export const REINFORCE_STEP = 0.06, REINFORCE_ARMOR = 0.02, REINFORCE_GEAR = 0.1; // 무기 피해 · 갑옷 받는 피해 · 왼손 · 장신구 능력치 (단계마다)
