@@ -12,6 +12,7 @@ function load(id) {
 }
 
 let seedN = 1;
+const HEAVY = { 'shadow/shadow-tendrils': 2, 'explosions/small-explosion': 4, 'lightning/lightning-strike': 4 }; // 한꺼번에 살아 있을 수 있는 수
 export class PxFx {
   constructor() { this.list = []; }
   // id: pixelfx 이펙트 · x, y: 세계 좌표(이펙트의 기준점) · o: { palette, flip, angle, scale, speed, max(초), ...이펙트 옵션 }
@@ -22,10 +23,11 @@ export class PxFx {
     const { scale = 1, sy = 1, speed = 1, max, floor = 46, rot = 0, sortY, ...opts } = o; // rot: 화면에 얹을 때 돌린다 (이펙트 틀 안에서 돌리면 틀 밖으로 나간 부분이 잘린다)
     delete opts.angle; delete opts.flip;
     for (const k of Object.keys(opts)) if (opts[k] === undefined) delete opts[k]; // 빈 값이 이펙트의 기본값(팔레트 등)을 덮지 않게
+    const cap = HEAVY[id]; if (cap && this.list.reduce((n, q) => n + (q.id === id), 0) >= cap) return false; // 무거운 이펙트는 한꺼번에 몇 개까지만 (촉수 여럿이 겹치면 스킬을 쓸 때 화면이 멈췄다)
     const fx = createFx(mod, { ...opts, x: ox, y: oy, seed: opts.seed ?? (seedN = (seedN * 1103515245 + 12345) >>> 0) % 100000 });
     const frame = createFrame(w, h), cv = document.createElement('canvas'); cv.width = w; cv.height = h;
     const ctx = cv.getContext('2d'), img = ctx.createImageData(w, h);
-    const e = { fx, frame, cv, ctx, img, x, y, ox, oy, w, h, scale, sy, speed, floor, rot, sortY, t: 0, max: max ?? mod.meta.duration ?? 2 };
+    const e = { id, big: w * h > 20000, fx, frame, cv, ctx, img, x, y, ox, oy, w, h, scale, sy, speed, floor, rot, sortY, t: 0, max: max ?? mod.meta.duration ?? 2 };
     this.list.push(e);
     if (this.list.length > 18) this.list.shift(); // 한꺼번에 너무 많으면 어지럽고 느리다 — 가장 오래된 것부터 뺀다
     return e;
@@ -37,7 +39,7 @@ export class PxFx {
     for (let i = 0; i < n; i++) {
       const e = this.list[(first + i) % n];
       e.t += dt * e.speed;
-      try { e.fx.update(dt * e.speed); if ((e.drawnT != null && e.t - e.drawnT < every) || (i > 0 && performance.now() - t0 > 1.6)) continue; /* 새 이펙트도 시간이 넘치면 다음 프레임에 처음 그린다 */ e.drawnT = e.t; clearFrame(e.frame); e.fx.draw(e.frame); } catch (err) { e.keep = -1; e.max = 0; console.warn('pixelfx', err?.message); continue; } // 이펙트 하나가 잘못돼도 게임은 멈추지 않는다
+      try { e.fx.update(dt * e.speed); if ((e.drawnT != null && e.t - e.drawnT < (e.big ? Math.max(every, 1 / 20) : every)) || (i > 0 && performance.now() - t0 > 1.6)) continue; /* 새 이펙트도 시간이 넘치면 다음 프레임에 처음 그린다 */ e.drawnT = e.t; clearFrame(e.frame); e.fx.draw(e.frame); } catch (err) { e.keep = -1; e.max = 0; console.warn('pixelfx', err?.message); continue; } // 이펙트 하나가 잘못돼도 게임은 멈추지 않는다
       composite(e.frame, e.img.data, null);
       if (e.floor) { // pixelfx는 옆에서 본 그림이라 땅(기준선)을 따라 먼지 · 그을음이 길게 깔린다 → 위에서 보는 이 게임에서는 막대처럼 보여서 기준선 근처의 멀리 뻗은 부분을 지운다
         const D = e.img.data, y0 = Math.max(0, e.oy - 10), y1 = Math.min(e.h, e.oy + 8), xl = e.ox - e.floor, xr = e.ox + e.floor;

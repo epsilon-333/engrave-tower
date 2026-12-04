@@ -67,7 +67,7 @@ export class SkillAnims {
     if (fx === 'meteor' || (fx === 'burst' && (el === 'fire' || !el) && r >= 30)) return this.add('explosion', { x, y, r, big, col: el ? ELEM_COL[el] : '#ffc040', fire: el === 'fire' || fx === 'meteor' });
     if (fx === 'burst' && el === 'lightning') return this.add('lightning', { x, y, r });
     if (fx === 'burst' && el === 'ice') { if (big) this.add('shardBurst', { x, y, r, col: '#e8f4ff', max: 0.7 }); return this.add('iceSpikes', { x, y, r, big }); }
-    if (fx === 'burst' && el === 'dark') return this.add('portal', { x, y, r });
+    if (fx === 'burst' && el === 'dark') return this.list.filter((a) => a.type === 'portal').length >= 2 || this.add('portal', { x, y, r });
     if (fx === 'burst' && el === 'forest') return this.add('vines', { x, y, r, col: '#5fbf4a' });
     if (fx === 'burst' && el === 'poison') { this.add('cloud', { x, y, r, max: 1.4 }); return this.add('explosion', { x, y, r: r * 0.7, col: ELEM_COL.poison }); } // 독: 터지며 웅덩이 · 안개가 남는다
     if (fx === 'burst' && el === 'holy') return this.add('lightPillar', { x, y, r, col: ELEM_COL.holy });
@@ -78,7 +78,7 @@ export class SkillAnims {
     if (fx === 'ice' || fx === 'shatter' || fx === 'zero' || fx === 'crystal') return this.add('iceSpikes', { x, y, r, big: fx === 'zero' || big });
     if (fx === 'pillar' && el === 'fire') { this.groundSlam(x, y, r, 'fire', big); return this.add('explosion', { x, y, r: r * 0.8, big, col: ELEM_COL.fire, fire: true }); } // 불길과 함께 내리꽂힘 (비상 · 화염 기둥): 빛기둥 대신 땅이 갈라지며 불이 터진다
     if (fx === 'holy' || fx === 'pillar') return this.add('lightPillar', { x, y, r, col: fx === 'holy' ? '#fff0a0' : ELEM_COL[el] || '#fff0a0' });
-    if (fx === 'doom' || fx === 'corpse') return this.add('portal', { x, y, r });
+    if (fx === 'doom' || fx === 'corpse') return this.list.filter((a) => a.type === 'portal').length >= 2 || this.add('portal', { x, y, r }); // 촉수 문도 둘까지
     if (fx === 'spikes' || fx === 'vines') return this.add('vines', { x, y, r, col: el === 'phys' ? '#c8b088' : '#5fbf4a' });
     if (fx === 'rain') return this.add('arrowRain', { x, y, r, col: ELEM_COL[el] || '#e8dcc8' });
     if (fx === 'lightRain') return this.add('lightRain', { x, y, r }); // 천궁: 화살이 빛줄기로 떨어진다
@@ -119,17 +119,24 @@ export class SkillAnims {
     else if (fx === 'shatter' || fx === 'ice' || fx === 'zero') this.add('meteorFall', { x: ev.x, y: ev.y, r: ev.r, max: ev.dur, col: '#9fe3ff', ice: true });
     else if (fx === 'holy') this.add('pillarCharge', { x: ev.x, y: ev.y, r: ev.r, max: ev.dur });
   }
+  // 어둠 폭발 · 파멸 · 시체: 큰 것만 촉수(한꺼번에 둘까지 · pxbridge HEAVY) · 작은 것(적 하나에 붙는 것 · lite)과 넘친 것은 가벼운 먹빛 터짐
+  // (2026-12-04 · 촉수가 적마다 겹쳐 쌓이면 스킬을 쓸 때 화면이 멈췄다)
+  darkBurst(P, ev, x, y, big) {
+    if (!ev.lite && (ev.r || 0) >= 30 && P.add('shadow/shadow-tendrils', x, y, { max: 2.2, scale: big ? 1.15 : 1 })) return true;
+    const R = this.r, r = Math.max(10, Math.min(60, ev.r || 20));
+    if (R.origFx) { R.origFx({ s: 'burst', x, y, r: r * 0.8, n: 10, pal: 'curse', tier: 3, dur: 0.4 }); R.origFx({ s: 'splat', x, y: y + 3, r: r * 0.6, pal: 'ink', tier: 3, dur: 0.6 }); return true; }
+    return false;
+  }
   pxAoe(ev) { // 범위 스킬 → pixelfx
     const fx = ev.fx, el = ev.elem, x = ev.x, y = ev.y, big = !!ev.ult || (ev.r || 0) >= 70, pl = this.r.world?.player;
     const pal = PAL[el], self = !!pl && Math.hypot(x - pl.x, y - pl.y) < 8; // 내 몸에서 터지는 것은 몸 뒤에 (촉수 · 폭발이 내 몸을 덮지 않게)
     const P = self ? { add: (id, x2, y2, o = {}) => this.px.add(id, x2, y2, { sortY: y2 - 6, ...o }) } : this.px;
     if (fx === 'meteor' || (fx === 'burst' && (el === 'fire' || !el))) return P.add('explosions/small-explosion', x, y, { max: big ? 3 : 2.2, stone: '#4a4038' }); // 연기 · 돌은 잿빛 (기본값은 보랏빛이라 땅과 어긋났다)
     if (fx === 'burst' && el === 'lightning') return P.add('lightning/lightning-strike', x, y, { max: 1.6 });
-    if (fx === 'burst' && el === 'dark') return P.add('shadow/shadow-tendrils', x, y, { max: 2.2, scale: big ? 1.15 : 1 }); // 큰 것도 촉수 (dark-explosion은 몸 둘레에 커다란 점선 고리를 그렸다)
+    if ((fx === 'burst' && el === 'dark') || fx === 'doom' || fx === 'corpse') return this.darkBurst(P, ev, x, y, big); // 큰 것도 촉수 (dark-explosion은 몸 둘레에 커다란 점선 고리를 그렸다)
     if (fx === 'burst' && (el === 'ice' || el === 'forest' || el === 'poison' || el === 'holy' || el === 'wind' || el === 'phys')) return false; // 성질마다 제 모양 (mana-burst는 어떤 성질이든 같은 비전 고리로 보였다) → onAoe의 얼음 가시 · 덩굴 · 독 · 빛기둥 · 바람 · 땅 울림
     if (fx === 'burst') return false; // 비전 · 그 밖: mana-burst(보랏빛 마법진 고리) 대신 onAoe의 비전 균열(runeBurst)
     // 얼음 (zero · burst ice): frost-nova는 옆에서 본 그림이라 가로 한 줄 결정 + 타원 고리로 보였다 → 아래의 직접 그린 얼음 가시 (빛기둥도 직접 그린 쪽 · 사용자 판단)
-    if (fx === 'doom' || fx === 'corpse') return P.add('shadow/shadow-tendrils', x, y, { max: 2.2, scale: big ? 1.15 : 1 });
     if (fx === 'spikes' || fx === 'vines') return P.add('nature/earth-spike', x, y, { palette: el === 'phys' ? undefined : PAL.forest, max: 2.2 });
     // 독 안개 (fog): poison-cloud는 옆에서 본 그림이라 바닥선을 따라 긴 가로 띠로 깔렸다 → 아래의 직접 그린 독 웅덩이 · 안개 (drawMiasma)
     if (fx === 'implode' || fx === 'timestop') return P.add('explosions/implosion', x, y, { palette: pal || PAL.arcane, sy: GROUND });
