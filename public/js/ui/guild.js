@@ -1,7 +1,7 @@
 // 길드 회관(명부 · 용병 뽑기 · 계약 해지 · 등급 올리기) · 용병소 NPC도 같은 뽑기 화면 (왕도 · 2026-12-03 · data/guild.js · sim/mercs.js)
 // ctx: { save, showModal, hideModal, writeSave, banner, sfx, overlay, today }
 import { esc } from '../text.js';
-import { GUILD, guildLv, ROLES, ROLE_LIST, mercRoster, mercXpNeed, raceName, mercPrice, addFame } from '../data/guild.js';
+import { GUILD, guildLv, ROLES, ROLE_LIST, mercRoster, mercXpNeed, raceName, mercPrice, addFame, fameTier } from '../data/guild.js';
 import { ENGRAVINGS } from '../data/engravings.js';
 import { ENGRAVING_SKILLS, SKILLS } from '../data/skills.js';
 import { ITEMS } from '../data/items.js';
@@ -34,7 +34,7 @@ export function guildParty(s) {
 export function guildOnCleared(s, run, f, kind) {
   const g = G(s); if (!g) return null;
   const alive = (run?.mercs || []).filter((m) => !m.down), F = GUILD.fame;
-  const fame = (kind === 'lord' ? F.lord : kind === 'guardian' ? F.guardian : F.floor) * (alive.length ? F.mercK : 1);
+  const fame = (kind === 'lord' ? F.lord : kind === 'guardian' ? F.guardian : F.floor) * fameTier(f) * (alive.length ? F.mercK : 1); // 난이도(층)를 따른다
   const msg = [], up = addFame(s, fame);
   if (alive.length) {
     const ups = [];
@@ -55,8 +55,8 @@ export function guildOnCleared(s, run, f, kind) {
   if (up) msg.push(up);
   return msg.length ? msg.join(' · ') : null;
 }
-// 탑 밖 활동의 명성 (던전 정복 · 성지 일일 의뢰): 알릴 글 (없으면 null)
-export const guildActivity = (s, kind) => addFame(s, GUILD.fame[kind] || 0);
+// 탑 밖 활동의 명성 (던전 정복 · 성지 일일 의뢰): lv = 그 일의 레벨 (없으면 내 레벨) · 알릴 글 (없으면 null)
+export const guildActivity = (s, kind, lv) => addFame(s, (GUILD.fame[kind] || 0) * fameTier(lv ?? s.level));
 
 const coreChip = (id) => { const e = ENGRAVINGS[id], sk = SKILLS[ENGRAVING_SKILLS[id]]; return e ? `<span class="tag" style="--c:#c8b8ff">${esc(e.name)}${sk ? ` · ${esc(sk.name)}` : ''}</span>` : ''; };
 function mercCard(m, s, btns) {

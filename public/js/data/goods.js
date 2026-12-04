@@ -61,9 +61,9 @@ export const GOODS = {
   scroll_haste: { name: '바람의 주문서', cat: 'scroll', price: 35, desc: '읽으면 3분 동안 이동 속도 +25%.', use: { kind: 'buff', buff: 'scrollHaste', t: 180, mods: { moveSpeed: 1.25 }, color: '#bfffd0', name: '바람의 주문서' }, icon: { t: 'scroll', c: ['#3ab878'] } },
   scroll_reveal: { name: '탐색 주문서', cat: 'scroll', price: 60, desc: '읽으면 지금 있는 던전 층의 지도가 모두 드러난다. 바깥 세계에서는 둘레의 넓은 땅이 드러난다.', use: { kind: 'reveal' }, icon: { t: 'scroll', c: ['#c83a3a'] } },
   // ── 물약 (가방에서 '마시기' · Z로 빨리 마시기 · 한 번 마시면 8초 뒤에 다시) ──
-  potion1: { name: '체력 포션', cat: 'potion', price: 30, desc: '마시면 체력을 30% 되찾는다.', use: { kind: 'potion', heal: 0.3 }, icon: { t: 'potion', c: ['#e04a4a'] } },
-  potion2: { name: '상급 체력 포션', cat: 'potion', price: 90, desc: '마시면 체력을 55% 되찾는다.', use: { kind: 'potion', heal: 0.55 }, icon: { t: 'potion', c: ['#d8306a'], k: 2 } },
-  potion3: { name: '최상급 체력 포션', cat: 'potion', price: 220, desc: '마시면 체력을 모두 되찾는다.', use: { kind: 'potion', heal: 1 }, icon: { t: 'potion', c: ['#f0c040'], k: 3 } },
+  potion1: { name: '체력 포션', cat: 'potion', price: 20, buy: 50, desc: '마시면 체력을 30% 되찾는다.', use: { kind: 'potion', heal: 0.3 }, icon: { t: 'potion', c: ['#e04a4a'] } },
+  potion2: { name: '상급 체력 포션', cat: 'potion', price: 60, buy: 500, desc: '마시면 체력을 55% 되찾는다.', use: { kind: 'potion', heal: 0.55 }, icon: { t: 'potion', c: ['#d8306a'], k: 2 } },
+  potion3: { name: '최상급 체력 포션', cat: 'potion', price: 150, buy: 1000, desc: '마시면 체력을 모두 되찾는다.', use: { kind: 'potion', heal: 1 }, icon: { t: 'potion', c: ['#f0c040'], k: 3 } },
 };
 
 // ── 물고기: 사는 물(water) · 지역(biome, 없으면 어디든) · 잘 걸리는 정도(w) · 크기(cm) · 값 ──
@@ -355,7 +355,8 @@ export const REINFORCE_STEP = 0.06, REINFORCE_ARMOR = 0.02, REINFORCE_GEAR = 0.1
 // ── 잡화점: 파는 것 · 시세 (1시간마다 종류별로 값이 오르내리고, 두 가지는 인기 상품 ×1.8) ──
 export const SHOP_STOCK = ['potion1', 'potion2', 'potion3', 'turnipSeed', 'wheatSeed', 'carrotSeed', 'potatoSeed', 'strawberrySeed', 'pumpkinSeed', 'worm'];
 export const SCROLL_SHOP = ['scroll_breath', 'scroll_return', 'scroll_teleport', 'scroll_light', 'scroll_haste', 'scroll_reveal']; // 마탑에서 판다
-export const buyPrice = (id) => (GOODS[id].cat === 'seed' ? Math.round(CROPS[GOODS[id].crop].seedPrice * 1.5) : Math.max(3, GOODS[id].price * 3));
+// 사는 값: buy가 있으면 그대로 (포션 50 · 500 · 1000, 2026-12-04 사용자) · 씨앗 · 그 밖은 원래 값 ×3
+export const buyPrice = (id) => (GOODS[id].buy ? GOODS[id].buy : GOODS[id].cat === 'seed' ? Math.round(CROPS[GOODS[id].crop].seedPrice * 1.5) : Math.max(3, GOODS[id].price * 3));
 const SELL_CATS = ['ore', 'gem', 'wood', 'forage', 'dig', 'fish', 'crop', 'junk', 'bait', 'seed'];
 export function market(now = Date.now()) {
   const win = Math.floor(now / 3600000);

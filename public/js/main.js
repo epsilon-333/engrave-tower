@@ -65,6 +65,7 @@ import { oathScore, newClimbSave, newRun } from './data/climb.js';
 import { createTutorial, createGuide, tutFlags, ctlText } from './ui/tutorial.js';
 import { lockText, SYSTEM_NAME, makeLocks, openedBetween, towerBest, isOpen } from './data/unlocks.js';
 import { dungeonZone, dungeonCardHtml, dungeonCleared, dungeonLoot } from './ui/dungeons.js';
+import { DUNGEONS } from './data/dungeons.js';
 // 디버그 핸들: 내 컴퓨터(localhost)나 주소에 ?debug 가 있을 때만 (배포판에서 콘솔 치트가 쉽지 않게)
 // 해방되지 않은 체계를 열려고 하면 안내하고 true (data/unlocks.js)
 function lockedMsg(kind, id) {
@@ -1645,7 +1646,7 @@ function claimSanctQuest(race) {
   if (q.id === 'daily') st.dailyDay = today(); else st.step++;
   let coreTxt = '';
   if (q.id === 'daily' && race === save.race) { const r = grantDailyRaceCore(save); if (r) coreTxt = ` · ${coreName(r.eid)}${r.isNew ? ' (새 각인)' : r.gold ? ` → 금화 ${r.gold}` : ` ${r.lv}단계`}`; } // 내 종족 성지의 일일 의뢰: 종족의 핵 하나
-  if (q.id === 'daily') { const ft = guildActivity(save, 'daily'); if (ft) renderer.note(ft, '#ffd76a'); } // 길드 명성
+  if (q.id === 'daily') { const ft = guildActivity(save, 'daily', save.level); if (ft) renderer.note(ft, '#ffd76a'); } // 길드 명성
   st.cur = null;
   world.syncQuestThings?.();
   addAff(race, d.reward.aff);
@@ -2357,7 +2358,7 @@ function handleSignals() {
     }
     else if (s.t === 'waypoint') { showWaypoints(s.id); return; }
     else if (s.t === 'relic') { gainRelic(s.race, s.rid); }
-    else if (s.t === 'dungeonClear') { const r = dungeonCleared(save, s); if (r) { const ft = guildActivity(save, 'dungeon'); if (ft) r.sub += ` · ${ft}`; if (renderer.banner?.t > 2.5) renderer.note(`${r.text} · ${r.sub}`, '#ffd76a'); else renderer.banner = { text: r.text, sub: r.sub, t: 4, color: '#ffd76a' }; sfx('levelup', { vol: 0.6 }); writeSave(save); } }
+    else if (s.t === 'dungeonClear') { const r = dungeonCleared(save, s); if (r) { const ft = guildActivity(save, 'dungeon', (DUNGEONS[s.id]?.lv || 1) + 2 * (s.depth || 0)); if (ft) r.sub += ` · ${ft}`; if (renderer.banner?.t > 2.5) renderer.note(`${r.text} · ${r.sub}`, '#ffd76a'); else renderer.banner = { text: r.text, sub: r.sub, t: 4, color: '#ffd76a' }; sfx('levelup', { vol: 0.6 }); writeSave(save); } }
     else if (s.t === 'shard') { gainShard(s.race); }
     else if (s.t === 'core') { // 핵: 처음이면 그 각인 · 있으면 한 단계 강해진다 · 최대면 금화
       const r = gainCore(save, s.eid); if (r) {

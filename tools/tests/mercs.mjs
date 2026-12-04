@@ -71,7 +71,8 @@ const mk = () => new World({ build: computeBuild({ race: 'orc', level: 30, alloc
   guildOnCleared(s2, run, 3, 'fight'); ok(s2.guild.merit === GUILD.fame.floor * GUILD.fame.mercK && s2.guild.members[0].xp === 1, `명성 · 경험 (${s2.guild.merit})`);
   const t = guildOnCleared(s2, run, 10, 'lord'); ok(s2.gold >= GUILD.chestGold(10) && /길드 상자/.test(t), `길드 상자 (${t})`);
   const m0 = s2.guild.merit, gold0 = s2.gold;
-  guildOnCleared(s2, { mercs: [{ ...R1[0], down: true }] }, 20, 'lord'); ok(s2.guild.merit === m0 + GUILD.fame.lord && s2.gold === gold0, '용병 없이도 명성은 쌓이고 · 상자는 없다');
+  guildOnCleared(s2, { mercs: [{ ...R1[0], down: true }] }, 20, 'lord'); ok(s2.guild.merit === m0 + GUILD.fame.lord * 2 && s2.gold === gold0, '용병 없이도 명성은 쌓이고(20층 = 2단계) · 상자는 없다');
+  { const a = newSave('orc'); a.guild = { lv: 1, merit: 0, members: [], party: [] }; guildOnCleared(a, null, 3, 'fight'); const one = a.guild.merit; guildOnCleared(a, null, 47, 'fight'); ok(a.guild.merit - one === 5 * one, `50층대는 1층대의 다섯 배 (${one} → ${a.guild.merit - one})`); }
   // 명성 기준을 넘으면 알린다 · 등급 올리기는 회관에서 금화로
   const s3 = newSave('orc'); s3.guild = { lv: 1, merit: GUILD.levels[1].merit - 1, members: [], party: [] };
   ok(/2등급/.test(guildActivity(s3, 'dungeon') || ''), '명성이 기준을 넘으면 알림');

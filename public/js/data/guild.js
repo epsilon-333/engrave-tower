@@ -14,15 +14,19 @@ export const GUILD = {
   foundCost: 3000,
   levels: [ // 길드 등급마다: 함께 오르는 용병 수 · 올리는 값(금화 · 명성 기준) · 명부(데리고 있을 수 있는 용병 수)
     { lv: 1, party: 1, roster: 3 },
-    { lv: 2, party: 2, roster: 4, gold: 5000, merit: 60 },
-    { lv: 3, party: 3, roster: 6, gold: 15000, merit: 200 },
-    { lv: 4, party: 4, roster: 8, gold: 40000, merit: 500 },
+    { lv: 2, party: 2, roster: 4, gold: 5000, merit: 80 },
+    { lv: 3, party: 3, roster: 6, gold: 15000, merit: 400 },
+    { lv: 4, party: 4, roster: 8, gold: 40000, merit: 1200 },
   ],
-  fame: { floor: 1, guardian: 3, lord: 8, dungeon: 5, daily: 3, mercK: 2 }, // 명성: 층 · 수호자 · 주인 · 던전 정복 · 성지 일일 의뢰 (용병과 함께 깬 층은 ×2)
+  // 명성: 층 · 수호자 · 주인 · 던전 정복 · 성지 일일 의뢰 (용병과 함께 깬 층은 ×2)
+  // 난이도를 따른다 (2026-12-04 · 사용자): 그 일의 레벨 10마다 한 단계 — 탑은 층 · 던전은 던전 레벨(+지하 한 층마다 2) · 의뢰는 내 레벨 (fameTier)
+  //   MMO의 평판 · 기여도처럼 어려운 일일수록 많이: 1~10층 한 바퀴 약 20 · 41~50층 약 100
+  fame: { floor: 1, guardian: 3, lord: 8, dungeon: 5, daily: 3, mercK: 2 },
   hpPerMerc: 0.6,
   chestGold: (f) => 60 * f,
   chestCoreRate: 0.5,
 };
+export const fameTier = (lv) => 1 + Math.floor(Math.max(0, (lv || 1) - 1) / 10); // 1~10 → 1 · 41~50 → 5
 // 명성 더하기: 다음 등급의 기준을 막 넘었으면 알릴 글
 export function addFame(s, n) {
   const g = s.guild; if (!g || !(n > 0)) return null;
