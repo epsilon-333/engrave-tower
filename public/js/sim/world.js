@@ -446,6 +446,11 @@ export class World {
   }
 
   emit(e) {
+    if (this.mercN && (e.t === 'telegraphCircle' || e.t === 'telegraph' || e.t === 'lineTele') && !e.mine) { // 용병이 피할 예고 (sim/mercs.js mercDodge)
+      const end = this.t + (e.dur || 0.7);
+      if (e.t === 'telegraphCircle') (this.mercDanger ||= []).push({ c: true, x: e.x, y: e.y, r: e.r || 30, inner: e.inner || 0, end });
+      else { const x1 = e.x1 ?? e.x, y1 = e.y1 ?? e.y, x2 = e.x2 ?? e.x + (e.dx || 0) * (e.len || 120), y2 = e.y2 ?? e.y + (e.dy || 0) * (e.len || 120); (this.mercDanger ||= []).push({ c: false, x1, y1, x2, y2, w: (e.w || 10) + 4, end }); }
+    }
     if (e.t === 'death' && e.defId && !e.look) { // 쓰러진 몸이 살아 있을 때와 같은 모습이도록 (색 · 크기 · 종족 모습)
       const o = this.enemies.find((q) => q.dead && q.defId === e.defId && q.x === e.x && q.y === e.y);
       if (o) e.look = { tintX: o.tintX || '', scale: o.scale || 1, mirrorRace: o.mirrorRace, raceLook: o.raceLook };

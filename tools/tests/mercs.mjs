@@ -78,5 +78,21 @@ const mk = () => new World({ build: computeBuild({ race: 'orc', level: 30, alloc
   ok(/2등급/.test(guildActivity(s3, 'dungeon') || ''), '명성이 기준을 넘으면 알림');
   ok(guildActivity(s3, 'daily') === null, '한 번만 알린다');
 }
+// 7) 움직임: 한 프레임에 튀지 않는다(예전 속도 버그 · 지지직 · 순간이동) · 먼저 다가간다 · 예고 원 안에 서 있으면 밖으로 피한다
+{
+  const w = mk(), p = w.player; w.enemies = [];
+  const e = w.makeEnemy(zone.pool[0], p.x + 90, p.y); e.atk = 0; w.enemies.push(e);
+  w.addMercs([{ ...R1[0], role: 'melee', hpFrac: 1 }]);
+  const a = w.mercList()[0]; let maxStep = 0, px = a.x, py = a.y;
+  for (let i = 0; i < 90; i++) { w.step({ moveX: 0, moveY: 0 }); w.events.length = 0; maxStep = Math.max(maxStep, Math.hypot(a.x - px, a.y - py)); px = a.x; py = a.y; }
+  ok(maxStep < 6, `한 프레임 이동 ${maxStep.toFixed(1)} (순간이동 없음)`);
+  ok(e.dead || Math.hypot(a.x - e.x, a.y - e.y) < 50, '먼저 적에게 다가간다');
+  w.emit({ t: 'telegraphCircle', x: a.x, y: a.y, r: 30, dur: 1 });
+  const x0 = a.x, y0 = a.y; for (let i = 0; i < 40; i++) { w.step({ moveX: 0, moveY: 0 }); w.events.length = 0; }
+  ok(Math.hypot(a.x - x0, a.y - y0) >= 34, `예고 원에서 피했다 (${Math.round(Math.hypot(a.x - x0, a.y - y0))})`);
+}
+// 8) 예전 온라인 길드 { id, name, rank }가 save.guild에 있어도 터지지 않는다
+{ const o = { guild: { id: 'g1', name: '옛길드', rank: 'member' }, gold: 5000, level: 20 };
+  ok(guildParty(o).length === 0 && guildOnCleared(o, null, 5, 'fight') === null && guildActivity(o, 'daily') === null, '예전 온라인 길드: 용병 길드 없음으로 본다'); }
 console.log(fails ? `FAIL ${fails}` : 'ALL OK');
 process.exit(fails ? 1 : 0);

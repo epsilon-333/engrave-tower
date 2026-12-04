@@ -38,12 +38,13 @@ export const MercMethods = {
       const b = mercBuild(m), d = b.derived, R = ROLES[m.role] || ROLES.melee;
       const ang = Math.PI * (0.6 + i * 0.27), x = p.x + Math.cos(ang) * 22, y = p.y + Math.sin(ang) * 14;
       const mag = m.role === 'support' || (d.magAtk > d.physAtk);
+      // 이동 속도: moveSpeed는 배율이 아니라 실제 속도(약 80) — 예전엔 62를 곱해 한 프레임에 수십 칸씩 튀었다 (지지직 · 순간이동 · 분열 버그, 2026-12-04)
       const al = {
         id: this.nextId++, kind: 'merc', perm: true, t: 1e9, max: 1e9, mid: m.id, name: m.name, race: m.race, role: m.role, lv: m.lv, color: R.color,
         x: this.blocked(x, y, 5) ? p.x : x, y: this.blocked(x, y, 5) ? p.y : y, r: 6, dir: 1, moving: false,
         maxHp: d.maxHp, hp: Math.max(1, d.maxHp * (m.hpFrac ?? 1)), shield: 0, st: {},
         atk: (mag ? d.magAtk : Math.max(d.physAtk, d.dexAtk || 0)) * (d.dmgMul || 1), type: mag ? 'mag' : 'phys',
-        dr: { phys: d.physDR || 0, mag: d.magDR || 0 }, speed: 62 * (d.moveSpeed || 1), period: R.period / Math.max(0.5, d.atkSpeed || 1), range: R.range,
+        dr: { phys: d.physDR || 0, mag: d.magDR || 0 }, speed: (d.moveSpeed || 80) * 0.95, period: R.period / Math.max(0.5, d.atkSpeed || 1), range: R.range,
         atkCd: 0.5 + i * 0.2, skills: mercSkills(m), skCd: 2 + i, tauntCd: 1.5, healCd: 1, shieldCd: 3,
         held: { id: m.weapon, toward: 0, swingT: 0, swingMax: 0 }, raceLook: m.race,
       };
@@ -77,6 +78,12 @@ export const MercMethods = {
     if (al.tauntT > 0) al.tauntT -= DT;
     for (const k of ['atkCd', 'skCd', 'tauntCd', 'healCd', 'shieldCd']) al[k] -= DT;
     const H = al.held; if (H.swingT > 0) H.swingT = Math.max(0, H.swingT - DT);
+    if (al.dashT > 0) { // 돌진: 순간이동하지 않고 0.18초 동안 달려 들어간다
+      al.dashT -= DT; const nx = al.x + al.dashV.x * DT, ny = al.y + al.dashV.y * DT;
+      if (!this.blocked(nx, ny, 4)) { al.x = nx; al.y = ny; } else al.dashT = 0;
+      al.moving = true; if (al.dashT <= 0) al.dashDone?.(); return;
+    }
+    if (this.mercDodge(al)) return; // 예고가 보이면 먼저 피한다
     if (al.busyT > 0) { al.busyT -= DT; al.moving = false; return; }
     const ok = (e) => this.targetable(e);
     const nearest = (x, y, r, f = () => true) => { let best = null, bd = r; for (const e of this.enemies) { if (!ok(e) || !f(e)) continue; const d = Math.hypot(e.x - x, e.y - y); if (d < bd) { bd = d; best = e; } } return best; };
@@ -98,9 +105,10 @@ export const MercMethods = {
     }
     // 고를 적: 근접은 소환체 먼저 · 방패는 나를 노리는 적 · 나머지는 내 둘레의 가까운 적
     let tgt = null;
-    if (al.role === 'melee') tgt = nearest(p.x, p.y, 220, (e) => e.summoned) || nearest(al.x, al.y, 200);
-    else if (al.role === 'tank') tgt = nearest(p.x, p.y, 200, (e) => e.tgt === p) || nearest(p.x, p.y, 220);
-    else tgt = nearest(al.x, al.y, 260);
+    // 먼저 나선다: 내가 싸움을 시작하지 않아도 둘레(내 곁 300 · 제 곁 240)의 적에게 간다
+    if (al.role === 'melee') tgt = nearest(p.x, p.y, 260, (e) => e.summoned) || nearest(al.x, al.y, 240) || nearest(p.x, p.y, 300);
+    else if (al.role === 'tank') tgt = nearest(p.x, p.y, 220, (e) => e.tgt === p) || nearest(al.x, al.y, 240) || nearest(p.x, p.y, 300);
+    else tgt = nearest(al.x, al.y, 280) || nearest(p.x, p.y, 300);
     // 도발 (방패): 둘레의 적이 4초 동안 이 용병을 노린다
     if (al.role === 'tank' && al.tauntCd <= 0 && tgt && Math.hypot(tgt.x - al.x, tgt.y - al.y) < 90) {
       al.tauntCd = 8; al.tauntT = 4; let n = 0;
@@ -117,9 +125,13 @@ export const MercMethods = {
       if (d < al.range * 0.55 || d > al.range) { gx = tgt.x + dx / d * k; gy = tgt.y + dy / d * k; want = 8; } else { gx = al.x; gy = al.y; want = 99; }
     } else { gx = tgt.x; gy = tgt.y; want = al.range - 2 + (tgt.r || 6); }
     const mx = gx - al.x, my = gy - al.y, md = Math.hypot(mx, my);
-    if (md > want) { const sp = al.speed * (md > 120 ? 1.6 : 1) * DT; const nx = al.x + mx / md * sp, ny = al.y + my / md * sp; if (!this.blocked(nx, al.y, 4)) al.x = nx; if (!this.blocked(al.x, ny, 4)) al.y = ny; al.moving = true; if (Math.abs(mx) > 0.5) al.dir = mx > 0 ? 1 : -1; }
-    else al.moving = false;
-    if (Math.hypot(p.x - al.x, p.y - al.y) > 420) { al.x = p.x; al.y = p.y; } // 너무 떨어지면 곁으로 (길을 잃지 않게)
+    // 다른 용병과 겹치지 않게 살짝 비켜선다
+    let sx = 0, sy = 0; for (const o of this.mercList()) { if (o === al || o.hp <= 0) continue; const ox = al.x - o.x, oy = al.y - o.y, od = Math.hypot(ox, oy); if (od > 0.01 && od < 14) { sx += ox / od * (14 - od); sy += oy / od * (14 - od); } }
+    if (sx || sy) { const nx = al.x + sx * 4 * DT, ny = al.y + sy * 4 * DT; if (!this.blocked(nx, ny, 4)) { al.x = nx; al.y = ny; } }
+    // 넘치게 가지 않는다 (제자리에서 떨리지 않게)
+    if (md > want) { const sp = Math.min(md - want, al.speed * (md > 120 ? 1.5 : 1) * DT); const nx = al.x + mx / md * sp, ny = al.y + my / md * sp; if (this.mercInDanger(nx, ny)) { al.moving = false; } else { if (!this.blocked(nx, al.y, 4)) al.x = nx; if (!this.blocked(al.x, ny, 4)) al.y = ny; al.moving = true; al.moveHold = 0.25; if (Math.abs(mx) > 0.5 && md > want + 4) al.dir = mx > 0 ? 1 : -1; } }
+    else al.moving = (al.moveHold = (al.moveHold || 0) - DT) > 0; // 잠깐 멈췄다 다시 걷는 사이엔 걷기 그림을 이어 간다 (달리기 ↔ 서기 깜빡임 없이)
+    if (Math.hypot(p.x - al.x, p.y - al.y) > 560) { al.x = p.x; al.y = p.y; this.emit({ t: 'buff', x: al.x, y: al.y, color: al.color }); } // 아주 멀리 떨어져 길을 잃으면 곁으로 (화면 밖에서)
     // 평타
     if (tgt && al.atkCd <= 0) {
       const d = Math.hypot(tgt.x - al.x, tgt.y - al.y), reach = al.range + (tgt.r || 6);
@@ -131,14 +143,42 @@ export const MercMethods = {
           this.projs.push({ owner: 'p', x: al.x, y: al.y - 6, vx: dx * sp, vy: dy * sp, life: d / sp + 0.25, dmg: al.atk, type: al.type, pierce: 0, hit: new Set(), color: al.role === 'support' ? '#9dffd8' : '#e8e0c8', kind: al.role === 'support' ? 'skill' : 'arrow', noTrigger: true, merc: true,
             skillHit: (e) => this.damageEnemy(e, al.atk, al.type, { src: 'merc' }) });
           this.emit({ t: 'shoot', x: al.x, y: al.y, ang, type: al.type });
-        } else {
-          this.damageEnemy(tgt, al.atk, al.type, { src: 'merc' });
-          this.emit({ t: 'allyHit', x: tgt.x, y: tgt.y, kind: 'merc' });
+        } else { // 근접: 휘두르기(좌우 번갈아) → 칼이 지나가는 순간에 맞는다
+          H.swingAng = ang; H.swingDir = (H.swingDir || 1) * -1; H.atkPeriod = al.period;
+          this.emit({ t: 'swing', x: al.x, y: al.y, ang, range: al.range + 6, arc: 1.6, type: al.type, dir: H.swingDir, dur: H.swingMax });
+          const e0 = tgt; this.delayed.push({ t: H.swingMax * 0.45, run: () => { if (al.hp <= 0 || e0.dead || Math.hypot(e0.x - al.x, e0.y - al.y) > reach + 10) return; this.damageEnemy(e0, al.atk, al.type, { src: 'merc' }); this.emit({ t: 'allyHit', x: e0.x, y: e0.y, kind: 'merc' }); } });
         }
       }
     }
   },
 
+  // 예고(원 · 선) 안에 서 있으면 밖으로 달려 나간다 · true면 피하는 중
+  mercInDanger(x, y) { // 이 자리가 아직 터지지 않은 예고 안인가 (피한 뒤 다시 걸어 들어가지 않게)
+    for (const z of this.mercDanger || []) {
+      if (z.end <= this.t) continue;
+      if (z.c) { const d = Math.hypot(x - z.x, y - z.y); if (d < z.r + 6 && !(z.inner && d < z.inner)) return true; }
+      else { const vx = z.x2 - z.x1, vy = z.y2 - z.y1, L2 = vx * vx + vy * vy || 1, t = Math.max(0, Math.min(1, ((x - z.x1) * vx + (y - z.y1) * vy) / L2)); if (Math.hypot(x - (z.x1 + vx * t), y - (z.y1 + vy * t)) < z.w + 6) return true; }
+    }
+    return false;
+  },
+  mercDodge(al) {
+    const L = this.mercDanger; if (!L?.length) return false;
+    if (this.mercDangerT !== this.t) { this.mercDangerT = this.t; this.mercDanger = L.filter((z) => z.end > this.t); }
+    let ex = 0, ey = 0;
+    for (const z of this.mercDanger) {
+      if (z.c) { let ox = al.x - z.x, oy = al.y - z.y, d = Math.hypot(ox, oy); if (z.inner && d < z.inner) continue; if (d < z.r + 6) { if (d < 0.5) { const a = (al.id * 2.4) % (Math.PI * 2); ox = Math.cos(a); oy = Math.sin(a); d = 1; } ex += ox / d; ey += oy / d; } } // 한가운데면 저마다 다른 쪽으로
+      else { const vx = z.x2 - z.x1, vy = z.y2 - z.y1, L2 = vx * vx + vy * vy || 1, t = Math.max(0, Math.min(1, ((al.x - z.x1) * vx + (al.y - z.y1) * vy) / L2)), px = z.x1 + vx * t, py = z.y1 + vy * t, d = Math.hypot(al.x - px, al.y - py);
+        if (d < z.w + 6) { let nx = al.x - px, ny = al.y - py; if (d < 0.5) { nx = -vy; ny = vx; } const n = Math.hypot(nx, ny) || 1; ex += nx / n; ey += ny / n; } }
+    }
+    if (!ex && !ey) return false;
+    const sp = al.speed * 1.4 * DT, a0 = Math.atan2(ey, ex);
+    for (const da of [0, 0.6, -0.6, 1.2, -1.2, 1.8, -1.8, Math.PI]) { // 벽에 막히면 옆으로 비껴 나간다
+      const nx = al.x + Math.cos(a0 + da) * sp, ny = al.y + Math.sin(a0 + da) * sp;
+      if (!this.blocked(nx, ny, 4)) { al.x = nx; al.y = ny; break; }
+    }
+    al.moving = true; if (Math.abs(ex) > 0.1) al.dir = ex > 0 ? 1 : -1;
+    return true;
+  },
   // 용병 핵 스킬 (몬스터판 모양을 적에게) · true면 쓰는 중
   mercSkill(al, S, tgt) {
     const [a, b] = MERC_K.skillCd, k = al.atk * MERC_K.skill, el = S.elem, type = el && el !== 'phys' ? 'mag' : al.type, d = Math.hypot(tgt.x - al.x, tgt.y - al.y);
@@ -172,10 +212,14 @@ export const MercMethods = {
       al.busyT = 0.35; return true;
     }
     // 돌진: 적까지 뚫고 들어가 친다
-    const x0 = al.x, y0 = al.y, len = Math.min(150, d + 20);
-    for (let i = 1; i <= 10; i++) { const nx = x0 + dx * len * i / 10, ny = y0 + dy * len * i / 10; if (this.blocked(nx, ny, 4)) break; al.x = nx; al.y = ny; }
-    this.emit({ t: 'swing', x: al.x, y: al.y, ang, range: 30, arc: 0.6, type, dir: 1, dur: 0.14, thrust: true });
-    for (const e of this.enemiesNear((x0 + al.x) / 2, (y0 + al.y) / 2, len / 2 + 6)) this.damageEnemy(e, k, type, { src: 'merc' });
-    al.busyT = 0.3; return true;
+    const x0 = al.x, y0 = al.y, len = Math.min(150, d + 20), T = 0.18;
+    al.dashT = T; al.dashV = { x: dx * len / T, y: dy * len / T }; H.dash = true;
+    al.dashDone = () => {
+      H.dash = false; al.dashDone = null;
+      this.emit({ t: 'swing', x: al.x, y: al.y, ang, range: 30, arc: 0.6, type, dir: 1, dur: 0.14, thrust: true });
+      for (const e of this.enemiesNear((x0 + al.x) / 2, (y0 + al.y) / 2, Math.hypot(al.x - x0, al.y - y0) / 2 + 10)) this.damageEnemy(e, k, type, { src: 'merc' });
+      al.busyT = 0.25;
+    };
+    return true;
   },
 };
