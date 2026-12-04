@@ -29,7 +29,7 @@ export const GUILD = {
 export const fameTier = (lv) => 1 + Math.floor(Math.max(0, (lv || 1) - 1) / 10); // 1~10 → 1 · 41~50 → 5
 // 명성 더하기: 다음 등급의 기준을 막 넘었으면 알릴 글
 export function addFame(s, n) {
-  const g = s.guild; if (!g || !(n > 0)) return null;
+  const g = s.guild; if (!g || !Array.isArray(g.members) || !(n > 0)) return null;
   const nx = GUILD.levels[guildLv(s).lv], before = g.merit || 0;
   g.merit = before + n;
   return nx && before < nx.merit && g.merit >= nx.merit ? `길드 명성 ${g.merit} — 왕도 길드 회관에서 ${nx.lv}등급으로 올릴 수 있다` : null;

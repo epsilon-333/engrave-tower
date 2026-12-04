@@ -22,7 +22,7 @@ export function pickMercCores(role, race, n, rnd) {
   return out;
 }
 
-const G = (s) => s.guild;
+const G = (s) => (s.guild && Array.isArray(s.guild.members) ? s.guild : null); // 용병 길드만 (온라인 길드 { id, name }는 netGuild)
 export const mercById = (s, id) => G(s)?.members.find((m) => m.id === id);
 // 이번 등반에 데려갈 용병 (명부의 「함께」 표시 · 길드 레벨만큼)
 export function guildParty(s) {

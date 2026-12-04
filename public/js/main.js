@@ -86,7 +86,7 @@ const renderer = new Renderer(canvas);
 const hub = new Hub(panelEl, () => save, (zone) => { closePanel(); if (zone === '__practice') enterPractice(); else enterZone(zone); }, resetGame, closePanel);
 hub.getWorld = () => world;
 // ───── 온라인: 바깥 세계에서 다른 사람이 보이고, 채팅하고, 결투하고, 파티 · 길드를 맺는다 ─────
-const onlineInfo = () => ({ name: cloud.name || `${RACES[save.race]?.name || ''} 여행자`, race: save.race, cls: save.cls, weapon: save.gear?.weapon, lv: save.level, uid: save.uid, guild: save.guild || null, adminKey: (() => { try { return localStorage.getItem('adminKey') || ''; } catch { return ''; } })() });
+const onlineInfo = () => ({ name: cloud.name || `${RACES[save.race]?.name || ''} 여행자`, race: save.race, cls: save.cls, weapon: save.gear?.weapon, lv: save.level, uid: save.uid, guild: save.netGuild || null, adminKey: (() => { try { return localStorage.getItem('adminKey') || ''; } catch { return ''; } })() });
 function goOnline() { if (isClaudePage() || !save) return; netConnect(onlineInfo); }
 // 채팅 창 (Enter로 열고 보낸다)
 const chatEl = document.createElement('div');
@@ -330,7 +330,7 @@ onNet('party', (m) => {
 });
 onNet('guild', (m) => {
   const g = m.id ? { id: m.id, name: m.name, rank: m.members.find((x) => x.me)?.rank || 'member' } : null;
-  if (JSON.stringify(g) !== JSON.stringify(save.guild || null)) { save.guild = g; writeSave(save); }
+  if (JSON.stringify(g) !== JSON.stringify(save.netGuild || null)) { save.netGuild = g; writeSave(save); } // 온라인 길드는 netGuild (save.guild는 용병 길드 · 2026-12-04 겹쳐서 났던 버그)
   if (!m.id && m.why) renderer.banner = { text: '길드', sub: m.why, t: 2.2, color: '#c8b8a0' };
   refreshSocial();
 });
@@ -1170,6 +1170,7 @@ function migrateSave(sv) {
   sv.story ||= newStory(); sv.story.items ||= {}; sv.story.flags ||= {};
   sv.codex ||= {}; sv.codex.kills ||= {}; sv.codex.places ||= {}; sv.codex.journals ||= {}; sv.codex.lore ||= [];
   sv.sanctum ||= {}; sv.relics ||= {}; sv.relicSrc ||= {}; sv.shards ||= {}; sv.reinforce ||= {};
+  if (sv.guild && !Array.isArray(sv.guild.members)) { if (sv.guild.id) sv.netGuild = sv.guild; sv.guild = null; } // 예전 온라인 길드 { id, name, rank }가 용병 길드 자리에 있었다
   { const g = migrateCores(sv, (ex) => (ex.startsWith('hx_') ? hiddenEngId(ex.slice(3)) : null)); if (g) sv.migrateNote = `각인이 「핵」으로 바뀌었다 · 남은 잔향은 금화 ${g}로 바꿨다`; } // 핵 (2026-12-03)
   { // 같은 각인은 하나만: 여러 개 가졌으면 하나만 남기고 나머지는 재료(잔향)로 돌려준다 · 두 칸에 끼워져 있으면 둘째 칸을 뺀다
     sv.owned ||= {}; sv.echoes ||= {}; sv.slots ||= {};
@@ -3875,7 +3876,7 @@ if (LAB) window.__lab = {
     save.run = newRun({ startF: 1, seed: (Math.random() * 1e9) >>> 0, oath: (save.climb || {}).oath });
     save.run.mercs = guildParty(save); save.run.f = f - 1; climbUi.enterFloor('fight');
   },
-  guild(id) { if (!save) return; const gctx = { save, showModal, hideModal, writeSave, banner: (b) => (renderer.banner = b), sfx, overlay, today }; if (!save.guild) save.guild = { lv: 2, merit: 40, members: [], party: [] }; (id === 'cap_guild' ? showGuild : showMercs)(gctx); },
+  guild(id) { if (!save) return; const gctx = { save, showModal, hideModal, writeSave, banner: (b) => (renderer.banner = b), sfx, overlay, today }; if (!Array.isArray(save.guild?.members)) save.guild = { lv: 2, merit: 40, members: [], party: [] }; (id === 'cap_guild' ? showGuild : showMercs)(gctx); },
   dungeon(id) { if (!save) return; const en = overworldBase().objects.find((o) => o.kind === 'entrance' && o.id === id); curInterior = { id, x: en?.x || 0, y: en?.y || 0 }; enterInterior(id); }, // 탑 밖 던전 (data/dungeons.js)
   practice() { if (!save) return; practice.useSave = true; enterPractice(); },
   home() { if (!save) return; enterWorld(null, false); },
