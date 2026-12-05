@@ -9,6 +9,10 @@ import { SPIRITS } from '../data/spirits.js';
 import { LEARN, TABLET_BIOME_NAME } from '../data/learn.js';
 import { RACES } from '../data/races.js';
 import { iconURL } from '../render/icons.js';
+import { ENGRAVINGS } from '../data/engravings.js';
+import { GRADES } from '../data/stats.js';
+import { CORE_LV_MAX, coreBag, ensureBag, coreCount, mergeCore, sellCore, coreSellGold, coreName } from '../data/cores.js';
+import { openTiers, tierName, tierText } from '../data/coreasc.js';
 
 const ico = (key, cls = '') => `<img class="gi ${cls}" src="${iconURL(key)}" alt="">`;
 const cap = (s) => s.bagCap || BAG_START;
@@ -80,7 +84,7 @@ export function cookTab(s, ui) {
 
 // ───── 무기 만들기 (집 작업대: 나무 · 돌 · 뼈 / 대장간: 모든 재료) ─────
 export function craftTab(s, ui) {
-  const forge = ui.station === 'shop';
+  const forge = true; // 작업대가 모든 재료를 다룬다 (2026-12-05 · 무기 만들기는 작업대에서만)
   const cs = ui.craft ||= { type: 'sword', mat: 'wood', parts: [] };
   const T = WTYPES[cs.type];
   const mats = T.mats.filter((m) => forge || WMATS[m].bench);
@@ -97,7 +101,7 @@ export function craftTab(s, ui) {
   const crafted = s.items.filter((id) => ITEMS[id]?.crafted);
   const own = crafted.map((id) => { const c = ITEMS[id], eq = s.gear?.weapon === id; return `<div class="trow r3"><span><b${c.rarityColor ? ` style="color:${c.rarityColor}"` : ''}>${c.name}</b><small>${WCAT_NAME[c.cat]} · 피해 ×${c.weapon.mul} · 속도 ${c.weapon.speed}${c.lines.length ? ' · ' + c.lines.join(' · ') : ''}</small></span>
     <button class="sm" data-act="equipG" data-id="${id}" data-slot="weapon" ${eq ? 'disabled' : ''}>${eq ? '장착 중' : '장착'}</button><button class="sm ghost" data-act="scrap" data-id="${id}" ${eq ? 'disabled' : ''}>버리기</button></div>`; }).join('');
-  return `<section class="panel"><h3>${forge ? '대장간 · 무기 만들기' : '작업대 · 무기 만들기'} <small>${forge ? '모든 재료를 다룬다' : '나무 · 돌 · 뼈 · 단단한 나무만 (광석 · 수정은 대장간에서)'}</small></h3>
+  return `<section class="panel"><h3>작업대 · 무기 만들기</h3>
       <h4>종류</h4><div class="chips">${types}</div><p class="muted">${T.desc} · 스킬 갈래: <b>${WCAT_NAME[T.cat]}</b></p>
       <h4>재료</h4><div class="chips">${matBtns}</div>
       <h4>몬스터 부산물 <small>2개까지 · 그 몬스터를 닮은 능력이 붙는다. 같은 것 둘은 능력이 깊어지고, 서로 다른 둘이 맞물리면 조합 능력</small></h4>
@@ -131,6 +135,22 @@ export function learnTab(s, ui, b) {
 
 
 // ───── 버튼 처리 (처리했으면 true) ─────
+// 작업대 · 핵 합치기 (2026-12-05): 같은 핵 · 같은 단계 둘 → 한 단계 위 · 하나 → 금화 · 다음 단계 능력은 보여 주지 않는다
+export function fuseTab(s, ui) {
+  const only = ui.fuseOnly ?? true;
+  const ids = Object.keys(s.owned || {}).filter((id) => s.owned[id] > 0 && ENGRAVINGS[id]);
+  for (const id of ids) ensureBag(s, id);
+  const canMerge = (id) => coreBag(s, id).some((n, l) => l >= 1 && l < CORE_LV_MAX && n >= 2);
+  const list = ids.filter((id) => !only || canMerge(id) || coreCount(s, id) > 1).sort((a, b) => canMerge(b) - canMerge(a) || (s.coreLv?.[b] || 1) - (s.coreLv?.[a] || 1) || ENGRAVINGS[b].grade - ENGRAVINGS[a].grade);
+  const rows = list.map((id) => {
+    const E = ENGRAVINGS[id], lv = s.coreLv?.[id] || 1, b = coreBag(s, id), last = coreCount(s, id) <= 1;
+    const chips = [1, 2, 3, 4, 5].filter((l) => b[l] > 0).map((l) => `<span class="fuse-lv lv${l}"><b>${l}단계</b> ×${b[l]}${l < CORE_LV_MAX ? ` <button class="sm" data-act="fuseM" data-id="${id}" data-n="${l}" ${b[l] >= 2 ? '' : 'disabled'}>합치기</button>` : ''} <button class="sm ghost" data-act="fuseS" data-id="${id}" data-n="${l}" ${last ? 'disabled' : ''}>◆${coreSellGold(id, l)}</button></span>`).join('');
+    const tiers = openTiers(id, lv).filter((P) => P.lv >= 2).map((P) => `<div class="fuse-tier"><b>${P.lv}</b> ${esc(tierName(P))} <small>${esc(tierText(P))}</small></div>`).join('');
+    return `<div class="fuse-row"><div class="fuse-head"><b style="color:${GRADES[E.grade]?.color || '#fff'}">${esc(E.name)}</b> <small>${esc(coreName(id))} · ${lv}단계</small></div><div class="fuse-chips">${chips}</div>${tiers}</div>`;
+  }).join('') || '<p class="muted">합칠 핵이 없다</p>';
+  return `<section class="panel"><h3>작업대 · 핵 합치기 <small>같은 단계 둘 → 한 단계 위</small> <button class="sm ${only ? 'on' : 'ghost'}" data-act="fuseOnly">여분 있는 것만</button></h3>${rows}</section>`;
+}
+
 export function homeClick(hub, act, t) {
   const s = hub.s, id = t.dataset.id, n = +t.dataset.n || 1;
   s.bag ||= {}; s.chest ||= {};
@@ -182,6 +202,15 @@ export function homeClick(hub, act, t) {
       if (nx && s.gold >= nx[1]) { s.gold -= nx[1]; s.bagCap = nx[0]; hub.toast(`가방이 ${nx[0]}칸으로 늘었다!`); }
       return true;
     }
+    case 'fuseOnly': hub.fuseOnly = !(hub.fuseOnly ?? true); return true;
+    case 'fuseM': {
+      const r = mergeCore(s, id, n); if (!r) return true;
+      const E = ENGRAVINGS[id], P = r.top === r.lv && r.lv >= 2 ? openTiers(id, r.lv).find((x) => x.lv === r.lv) : null;
+      hub.toast(P ? `「${E.name}」 ${r.lv}단계 · ${tierName(P)}` : `${r.lv}단계 핵이 되었다`);
+      hub.fuseFx = { id, lv: r.lv, t: performance.now() };
+      return true;
+    }
+    case 'fuseS': { const g = sellCore(s, id, n); if (g) hub.toast(`금화 ${g}`); return true; }
     case 'cType': hub.craft = { ...(hub.craft || {}), type: id, parts: hub.craft?.parts || [] }; return true;
     case 'cMat': hub.craft.mat = id; return true;
     case 'cPart': { const c = hub.craft; if (c.parts.length < 2) c.parts.push(id); return true; }

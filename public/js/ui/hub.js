@@ -53,9 +53,10 @@ import { skillScale, weaponStat, SKILL_PERKS, WEAPON_PERKS, CLASS_STATS } from '
 import { bagTab, tradeTab, forgeTab, lifeClick, fishCodex, artifactCodex } from './life.js';
 import { whereTab } from './where.js';
 import { mountGearPreview } from './gearpreview.js';
-import { storageTab, cookTab, craftTab, learnTab, homeClick } from './home.js';
+import { storageTab, cookTab, craftTab, fuseTab, learnTab, homeClick } from './home.js';
 
 import { markLinks, PASSIVE_LINK_TEXT } from '../data/passives.js';
+import { openTiers, tierName, tierText } from '../data/coreasc.js';
 import { MONSTER_CORES, coreOwner, CORE_FROM, CORE_LV_MAX, CORE_LV_K, coreMul, coreName, isRaceCore } from '../data/cores.js';
 const $ = (sel, root = document) => root.querySelector(sel);
 // 제단 목록에는 가진 핵만 나온다 (2026-12-03 핵: 몬스터가 떨군 핵을 주워야 그 각인이 생긴다)
@@ -101,11 +102,11 @@ export class Hub {
     const s = this.s, b = computeBuild(toLoadout(s));
     this.b = b;
     // 그 집(시설)에서 연 창이면 그 시설의 탭 + 언제나 쓸 수 있는 탭(캐릭터 · 가방 · 도감)만 보인다
-    const tabs = [['char', '캐릭터'], ['skills', '스킬'], ['gear', '장비'], ['where', '어디서 얻나'], ['altar', '공명 제단'], ['shop', '대장간'], ['forge', '제작'], ['craft', '무기 만들기'], ['trade', '잡화점'], ['learn', '기술 배우기'], ['cook', '부엌'], ['storage', '보관함'], ['quest', '의뢰'], ['hunt', '관문 정보'], ['bag', '가방'], ['codex', '도감']]
+    const tabs = [['char', '캐릭터'], ['skills', '스킬'], ['gear', '장비'], ['where', '어디서 얻나'], ['altar', '공명 제단'], ['shop', '대장간'], ['forge', '제작'], ['craft', '무기 만들기'], ['fuse', '핵 합치기'], ['trade', '잡화점'], ['learn', '기술 배우기'], ['cook', '부엌'], ['storage', '보관함'], ['quest', '의뢰'], ['hunt', '관문 정보'], ['bag', '가방'], ['codex', '도감']]
       .filter(([k]) => !this.allowed || this.allowed.includes(k));
     if (!tabs.some(([k]) => k === this.tab)) this.tab = tabs[0][0];
     // 왼쪽 세로 탭 (묶음별): 나 · 세계 · 시설 — 시설 탭은 그 시설에서 열었을 때만 보인다
-    const GROUPS = [['나', ['char', 'skills', 'gear', 'bag', 'altar']], ['세계', ['codex', 'quest', 'where', 'hunt']], ['시설', ['shop', 'forge', 'craft', 'trade', 'learn', 'cook', 'storage']]];
+    const GROUPS = [['나', ['char', 'skills', 'gear', 'bag', 'altar']], ['세계', ['codex', 'quest', 'where', 'hunt']], ['시설', ['shop', 'forge', 'craft', 'fuse', 'trade', 'learn', 'cook', 'storage']]];
     const tabName = Object.fromEntries(tabs);
     const dot = (k) => `${k === 'char' && s.points ? ` <b class="dot" title="나눌 스탯 포인트 ${s.points}점">${s.points}</b>` : ''}${k === 'quest' && (s.quests || []).some((q) => q.done) ? ' <b class="dot" title="보상을 받을 의뢰가 있다">!</b>' : ''}`;
     const rail = GROUPS.map(([gname, ks]) => { const list = ks.filter((k) => tabName[k]); return list.length ? `<div class="rail-g"><div class="rail-h">${gname}</div>${list.map((k) => `<button data-tab="${k}" class="${this.tab === k ? 'on' : ''}">${tabName[k]}${dot(k)}</button>`).join('')}</div>` : ''; }).join('');
@@ -128,6 +129,7 @@ export class Hub {
   tab_storage(s) { return storageTab(s); }
   tab_cook(s) { return cookTab(s, this); }
   tab_craft(s) { return craftTab(s, this); }
+  tab_fuse(s) { return fuseTab(s, this); }
   tab_learn(s, b) { return learnTab(s, this, b); }
   tab_skills(s, b) { return this.skillPanel(s, b); } // 스킬 (K): 제단에 가지 않아도 Q · E · R · F 를 본다
   tab_trade(s) { return tradeTab(s); }
@@ -408,7 +410,7 @@ export class Hub {
     const owned = s.owned[id] || 0;
     const equipped = Object.values(s.slots).filter((x) => x === id).length;
     const CL = coreLine(id, s);
-    const recipe = `<span class="rq ok" style="--c:${GRADES[e.grade].color}">◆ ${esc(coreName(id))} · ${CL.lv}/${CORE_LV_MAX}단계${CL.bonus ? ` (능력치 · 효과 +${CL.bonus}%)` : ''}</span>${CL.src ? ` <span class="muted">떨어지는 곳: ${esc(CL.src)}</span>` : ''}`;
+    const recipe = `<span class="rq ok" style="--c:${GRADES[e.grade].color}">◆ ${esc(coreName(id))} · ${CL.lv}단계</span>${CL.src ? ` <span class="muted">떨어지는 곳: ${esc(CL.src)}</span>` : ''}${owned ? openTiers(id, CL.lv).map((P) => `<div class="fuse-tier"><b>${P.lv}</b> ${esc(tierName(P))} <small>${esc(tierText(P))}</small></div>`).join('') : ''}`; // 핵 단계 능력: 열린 것만 (다음 단계는 보이지 않는다)
     if (!known) {
       return `<div class="card unknown" data-q="${esc(this.engSearchText(id, s, true))}"><div class="c-head"><b>${esc(e.name)} <small class="muted">미확인</small></b><span class="grade" style="--g:${GRADES[e.grade].color}">${GRADES[e.grade].name}</span></div>
         <div class="c-meta">각인</div><div class="recipe">${recipe}</div></div>`;

@@ -1,7 +1,9 @@
 // 핵 (2026-12-03): 각인을 잔향으로 새기지 않는다. 몬스터가 낮은 확률로 「핵」을 떨구고, 핵을 끼우면 그 각인이 된다.
 // - 핵 하나는 한 몬스터(같은 종의 탑 · 던전 판 포함)에서만 나온다. 핵 이름 = 「<몬스터>의 핵」
 // - 보통 몬스터는 핵 하나 · 정예 · 보스는 여럿 (CORE_CAP)
-// - 한 번에 최대 하나 떨어진다 · 이미 있는 핵이 또 나오면 그 핵이 한 단계 강해진다(최대 CORE_LV_MAX · 단계마다 수치 +8%)
+// - 한 번에 최대 하나 떨어진다 · 핵은 언제나 1단계 낱개로 가방(s.coreBag)에 쌓인다 (2026-12-05)
+// - 작업대에서 같은 핵 · 같은 단계 둘을 합치면 한 단계 위 하나 (최대 5 · 5단계에 1단계 16개) · 하나를 넣으면 금화
+// - 각인은 가진 그 핵 중 가장 높은 단계로 쓴다 · 단계마다 눈에 보이는 능력이 열린다 (data/coreasc.js · 수치만 오르는 +8%는 없앴다)
 // - 몬스터 주제가 없는 종족 스킬 각인(스킬을 주는 시작 · 레벨 각인)은 「종족의 핵」: 여정 보상과 종족 성지 일일 의뢰로만 얻는다
 // - 종족 성지 일일 의뢰는 그 종족 스킬 각인의 핵 하나를 준다 (몬스터가 떨구는 것이어도) — raceCoreIds(save.js)
 // - 숨은 각인은 조건을 채우면 그 핵을 바로 받는다
@@ -12,7 +14,7 @@ import { PART_LIST } from './monsterparts.js';
 import { DUNGEON_BOSSES } from './dungeons.js';
 
 export const CORE_LV_MAX = 5;
-export const CORE_LV_K = 0.08; // 단계마다 능력치 · 효과 수치 +8%
+export const CORE_LV_K = 0; // (예전 단계마다 +8% · 2026-12-05 단계 능력으로 바꿈)
 export const coreMul = (lv) => 1 + CORE_LV_K * (Math.max(1, Math.min(CORE_LV_MAX, lv || 1)) - 1);
 // 떨어질 확률: 보통 3% · 정예 · 이름난 적 10% · 수호자 · 주인 · 던전 우두머리 25%
 export const CORE_RATE = { normal: 0.03, elite: 0.1, boss: 0.25 };
@@ -65,16 +67,43 @@ export function rollCore(mid, rank, rnd) {
   return list[Math.floor(rnd() * list.length) % list.length];
 }
 
-// 핵을 얻는다: 처음이면 가진 것으로 · 있으면 한 단계 강화 · 최대면 금화로. 돌려주는 것: { eid, lv, isNew, gold }
+// 핵 가방: bag[lv] = 그 단계 핵의 수 (1~5) · 각인 단계 = 가진 핵 중 가장 높은 단계
+export const coreBag = (s, eid) => { s.coreBag ||= {}; const b = (s.coreBag[eid] ||= [0, 0, 0, 0, 0, 0]); return b; };
+export const ensureBag = (s, eid) => { if (s.owned?.[eid] > 0 && !coreCount(s, eid)) coreBag(s, eid)[Math.max(1, Math.min(CORE_LV_MAX, s.coreLv?.[eid] || 1))] = 1; }; // 핵 없이 가진 각인(여정 · 체험실이 바로 준 것): 그 단계 핵 하나
+export const coreCount = (s, eid) => (s.coreBag?.[eid] || []).reduce((a, n) => a + (n || 0), 0);
+function syncCore(s, eid) {
+  const b = coreBag(s, eid); let top = 0; for (let l = CORE_LV_MAX; l >= 1; l--) if (b[l] > 0) { top = l; break; }
+  s.owned ||= {}; s.coreLv ||= {};
+  if (top) { s.owned[eid] = 1; s.coreLv[eid] = top; } else { delete s.owned[eid]; delete s.coreLv[eid]; }
+  return top;
+}
+// 핵을 얻는다: 언제나 1단계 낱개. 돌려주는 것: { eid, lv: 지금 각인 단계, isNew, n1: 가방의 1단계 수 }
 export const CORE_GOLD = (grade) => 40 * grade * grade;
+export const coreSellGold = (eid, lv) => CORE_GOLD(ENGRAVINGS[eid]?.grade || 1) * 2 ** ((lv || 1) - 1);
 export function gainCore(s, eid) {
   if (!ENGRAVINGS[eid]) return null;
-  s.owned ||= {}; s.coreLv ||= {};
-  if (!((s.owned[eid] || 0) > 0)) { s.owned[eid] = 1; s.coreLv[eid] = 1; ((s.codex ||= {}).cores ||= {})[eid] = 1; (s.newEng ||= []).push(eid); return { eid, lv: 1, isNew: true, gold: 0 }; }
-  const lv = s.coreLv[eid] || 1;
-  if (lv >= CORE_LV_MAX) { const g = CORE_GOLD(ENGRAVINGS[eid].grade); s.gold = (s.gold || 0) + g; return { eid, lv, isNew: false, gold: g }; }
-  s.coreLv[eid] = lv + 1;
-  return { eid, lv: lv + 1, isNew: false, gold: 0 };
+  migrateBag(s); ensureBag(s, eid);
+  const isNew = !(coreCount(s, eid) > 0);
+  coreBag(s, eid)[1]++;
+  if (isNew) { ((s.codex ||= {}).cores ||= {})[eid] = 1; (s.newEng ||= []).push(eid); }
+  return { eid, lv: syncCore(s, eid), isNew, gold: 0, n1: s.coreBag[eid][1] };
+}
+// 작업대: 같은 단계 둘 → 한 단계 위 하나
+export function mergeCore(s, eid, lv) {
+  ensureBag(s, eid); const b = coreBag(s, eid); if (!(lv >= 1 && lv < CORE_LV_MAX && b[lv] >= 2)) return null;
+  b[lv] -= 2; b[lv + 1]++; const top = syncCore(s, eid);
+  return { eid, lv: lv + 1, top, opened: lv + 1 > (s.coreSeen?.[eid] || 1) };
+}
+// 작업대: 하나 → 금화 (마지막 하나는 팔 수 없다)
+export function sellCore(s, eid, lv) {
+  ensureBag(s, eid); const b = coreBag(s, eid); if (!(b[lv] >= 1) || coreCount(s, eid) <= 1) return 0;
+  b[lv]--; syncCore(s, eid); const g = coreSellGold(eid, lv); s.gold = (s.gold || 0) + g; return g;
+}
+// 예전 저장: 가진 각인마다 그 단계 핵 하나
+export function migrateBag(s) {
+  if (s.coreBag) return;
+  s.coreBag = {};
+  for (const [id, n] of Object.entries(s.owned || {})) if (n > 0 && ENGRAVINGS[id]) coreBag(s, id)[Math.max(1, Math.min(CORE_LV_MAX, s.coreLv?.[id] || 1))] = 1;
 }
 
 // 예전 저장 옮기기: 남은 잔향 · 부산물 · 증표는 금화로(증표는 그 숨은 각인의 핵으로) · 가진 각인은 1단계 핵

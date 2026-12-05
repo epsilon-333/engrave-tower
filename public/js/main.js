@@ -43,7 +43,7 @@ import { spiritIconURL } from './render/spirits.js';
 import { getAutoAim, setAutoAim, getNpcAttack, setNpcAttack, opts, setOpt, KEY_ACTIONS, keyFor, keyLabel, logicalKey, bindKey, resetKeys } from './settings.js';
 import { witness, opinionText } from './sim/npclife.js';
 import { ENGRAVINGS } from './data/engravings.js';
-import { gainCore, coreName, coreMul, migrateCores, isRaceCore } from './data/cores.js';
+import { gainCore, coreName, coreMul, migrateCores, isRaceCore, migrateBag } from './data/cores.js';
 import { RACE_ART } from './data/art.js';
 import { unlockAudio, sfx, startMusic, stopMusic, getVolume, setVolume } from './audio.js';
 import { setupTouch, isTouch } from './touch.js';
@@ -1173,6 +1173,7 @@ function migrateSave(sv) {
   sv.sanctum ||= {}; sv.relics ||= {}; sv.relicSrc ||= {}; sv.shards ||= {}; sv.reinforce ||= {};
   if (sv.guild && !Array.isArray(sv.guild.members)) { if (sv.guild.id) sv.netGuild = sv.guild; sv.guild = null; } // 예전 온라인 길드 { id, name, rank }가 용병 길드 자리에 있었다
   { const g = migrateCores(sv, (ex) => (ex.startsWith('hx_') ? hiddenEngId(ex.slice(3)) : null)); if (g) sv.migrateNote = `각인이 「핵」으로 바뀌었다 · 남은 잔향은 금화 ${g}로 바꿨다`; } // 핵 (2026-12-03)
+  migrateBag(sv); // 핵 가방 (2026-12-05 · 작업대에서 합치기)
   { // 같은 각인은 하나만: 여러 개 가졌으면 하나만 남기고 나머지는 재료(잔향)로 돌려준다 · 두 칸에 끼워져 있으면 둘째 칸을 뺀다
     sv.owned ||= {}; sv.echoes ||= {}; sv.slots ||= {};
     for (const [id, n] of Object.entries(sv.owned)) if (n > 1 && ENGRAVINGS[id]) sv.owned[id] = 1;
@@ -1959,7 +1960,7 @@ function showTutorial() {
 // ───── 패널 (마을 시설) ─────
 // 그 시설(집)에서 열면 그 시설의 탭까지, 키로 열면 캐릭터 · 가방 · 도감만
 const ALWAYS_TABS = ['char', 'skills', 'gear', 'where', 'bag', 'codex'];
-const STATION_TABS = { altar: ['altar'], shop: ['shop', 'forge', 'craft'], forge: ['forge', 'shop', 'craft'], codex: ['codex', 'learn'], char: ['char', 'learn'], quest: ['quest'], trade: ['trade'], hunt: ['hunt'], cook: ['cook', 'storage'], storage: ['storage', 'cook'], craft: ['craft', 'storage'] };
+const STATION_TABS = { altar: ['altar'], shop: ['shop', 'forge'], forge: ['forge', 'shop'], codex: ['codex', 'learn'], char: ['char', 'learn'], quest: ['quest'], trade: ['trade'], hunt: ['hunt'], cook: ['cook', 'storage'], storage: ['storage', 'cook'], craft: ['craft', 'fuse', 'storage'] };
 function openPanel(tab, fromStation = false) {
   touch?.reset();
   tutFlags.panel = true;
@@ -2366,7 +2367,7 @@ function handleSignals() {
       const r = gainCore(save, s.eid); if (r) {
         const E = ENGRAVINGS[s.eid], col = CORE_COL[E.grade]?.[1] || '#ffffff';
         if (r.isNew) renderer.banner = { text: coreName(s.eid), sub: `새 각인 「${E.name}」 · 공명 제단에서 끼운다`, t: 3, color: col };
-        else renderer.note(r.gold ? `${coreName(s.eid)} · 이미 최고 단계 · 금화 ${r.gold}` : `${coreName(s.eid)} · 「${E.name}」 ${r.lv}단계 (+${Math.round((coreMul(r.lv) - 1) * 100)}%)`, col);
+        else renderer.note(`${coreName(s.eid)} · 1단계 ${r.n1}개${r.n1 >= 2 ? ' · 작업대에서 합칠 수 있다' : ''}`, col);
         writeSave(save);
       }
     }
@@ -3859,9 +3860,10 @@ if (LAB) window.__lab = {
     save.owned = {}; for (const id of Object.keys(ENGRAVINGS)) save.owned[id] = 5;
     if (cfg.hidden) for (const h of HIDDEN) grantHidden(save, h.id);
     save.slots = {}; for (const [sl, id] of Object.entries(cfg.slots || {})) if (id && ENGRAVINGS[id]) save.slots[sl] = id;
-    save.owTutorial = 1; save.lifeIntro = 1;
+    { const lv = Math.max(1, Math.min(5, +cfg.coreLv || 1)); save.coreLv = {}; save.coreBag = {}; for (const id of Object.keys(save.owned)) { save.coreLv[id] = 1; save.coreBag[id] = [0, 1, 0, 0, 0, 0]; } for (const id of Object.values(save.slots)) { save.coreLv[id] = lv; save.coreBag[id] = [0, 3, 1, 1, 1, 0]; save.coreBag[id][lv] += 1; } } // 핵 단계 (끼운 핵) · 작업대에서 합쳐 볼 여분 save.lifeIntro = 1;
     refreshQuests(save); writeSave(save); titleEl.hidden = true; closePanel?.(); enterWorld(null, false);
   },
+  bench() { if (!save) return; openPanel('craft', true); hub.tab = 'fuse'; hub.render(); }, // 작업대 · 핵 합치기
   dream(race) { startAs(race); }, // 새 게임: 꿈 → 내 집 → 촌장 (처음 시작하는 사람이 보는 그대로)
   trial(fam) { if (!save) return; climbUi.startTrial(fam); },
   tower(f) { // f층 앞에 바로 선다

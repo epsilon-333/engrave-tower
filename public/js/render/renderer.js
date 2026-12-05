@@ -2444,6 +2444,14 @@ export class Renderer {
   }
   drawAlly(w, al) {
     const g = this.g, fade = Math.min(1, al.perm ? 1 : al.t / 0.5, (al.age ?? (al.max - al.t)) / 0.3 + 0.2);
+    if (al.kind === 'perkFx') { // 핵 단계 능력 (sim/coreperks.js): 도는 것 · 생명 구슬 · 폭탄 — 독창 스킬 탄 그림을 빌린다
+      const P = al.P, tang = al.perk === 'orbitP' ? al.phase + Math.PI / 2 : al.age * 6;
+      const skin = al.perk === 'orb' ? 'wisp' : al.perk === 'bomb' ? 'glob' : P.skin;
+      g.save(); g.globalAlpha = Math.min(1, fade + 0.3);
+      if (al.perk === 'bomb' && Math.floor(al.age * (al.age > 0.8 ? 14 : 6)) % 2) g.filter = 'brightness(1.8)';
+      this.drawOrigProj({ x: al.x, y: al.y - (al.perk === 'bomb' ? 2 : 0), vx: Math.cos(tang), vy: Math.sin(tang), oskin: skin, opal: al.perk === 'orb' ? (P.pal === 'blood' ? 'blood' : 'poison') : P.pal });
+      g.restore(); return;
+    }
     if (al.kind === 'orbitAxe' && al.orig) { this.drawOrigSaw(g, al, fade); return; }
     if (al.kind === 'orbitAxe') {
       const img = sprite('weapon_throwing_axe');

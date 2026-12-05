@@ -12,6 +12,7 @@ export const AllyMethods = {
     for (const al of this.allies) {
       if (!al.perm) al.t -= DT; // 사령술사의 부하는 쓰러질 때까지
       al.age = (al.age || 0) + DT;
+      if (al.kind === 'perkFx') { this.perkAllyTick(al); continue; } // 핵 단계 능력: 도는 것 · 구슬 · 폭탄 (sim/coreperks.js)
       al.cd -= DT * (p.buffs.fusion && al.kind === 'spirit' ? 2 : 1);
       if (al.kind === 'merc') { if (al.hp > 0) this.mercTick(al); continue; } // 용병 (sim/mercs.js)
       const near = (r) => { let best = null, bd = r; for (const e of this.enemies) { if (!this.targetable(e)) continue; const dd = Math.hypot(e.x - al.x, e.y - al.y); if (dd < bd) { bd = dd; best = e; } } return best; };
@@ -159,6 +160,7 @@ export const AllyMethods = {
       if (al.t <= 0 && al.mref) { const i = this.minions.indexOf(al.mref); if (i >= 0) this.minions.splice(i, 1); } // 쓰러진 부하는 사라진다
       if (al.t <= 0) this.emit({ t: 'summonFx', x: al.x, y: al.y, kind: al.kind, elem: al.elem, out: true });
     }
+    for (const a of this.allies) if (a.cpBoom && !a.cpBoomed && (a.t <= 0 || (a.maxHp > 0 && a.hp <= 0))) { a.cpBoomed = 1; this.cpBlast(a.cpBoom, a.x, a.y, 34, a.cpBoom.mul, true); } // 핵 5단계 「군세」: 쓰러질 때 터진다
     this.allies = this.allies.filter((a) => a.t > 0);
   },
 

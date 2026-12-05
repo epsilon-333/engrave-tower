@@ -12,10 +12,15 @@ import { emptyEngSlots } from './hidden.js';
 import { DT, MOTION_DUR, SKILL_TSTAT, SPIRIT_DMG_ELEM, SPIRIT_OPS, STATUS_COLOR, WINDUP, distToSeg } from './world.js';
 
 // 무기 능력(우클릭)의 몸 동작: [동작, 시간] (장비 창 미리보기도 쓴다)
+// 핵 5단계 「메아리」: 스킬 범위를 키운 사본 (반지름 · 길이 · 폭)
+const SZ_KEYS = ['r', 'r2', 'len', 'w', 'width', 'radius', 'range'];
+function scaleOp(op, k) { const o = { ...op, _sz: 1 }; for (const key of SZ_KEYS) if (typeof o[key] === 'number') o[key] *= k; if (Array.isArray(o.rs)) o.rs = o.rs.map((v) => v * k); return o; }
 export const WEAPON_MOTION = { slam: ['overhead', 0.5], dashStab: ['thrust', 0.3], whirl: ['spin', 1.2], volley: ['shoot', 0.35], rain: ['aim', 0.45], axeStorm: ['spin', 0.4], boomStorm: ['spin', 0.4], knifeFan: ['spin', 0.4], lash: ['lash', 0.7], flurry: ['flurry', 0.65], frostRing: ['castBig', 0.45], poisonPool: ['cast', 0.35], meteor: ['castBig', 0.6], nova: ['castBig', 0.45] };
 
 export const SkillMethods = {
   runOp(op, ctx) {
+    if (ctx.sizeK && !op._sz) op = scaleOp(op, ctx.sizeK); // 핵 5단계: 스킬 범위 ×1.3
+    if (op.op === 'summon' && (ctx.moreSum || ctx.sumScale) && !op._sm) op = { ...op, _sm: 1, n: (op.n || 1) + (ctx.moreSum || 0), max: op.max ? op.max + (ctx.moreSum || 0) : op.max, mul: (op.mul || 0) * (ctx.sumScale || 1) };
     const p = this.player;
     if (ctx.auto) {
       if (ctx.target && !ctx.target.dead) this.faceTo(ctx.target.x, ctx.target.y);
@@ -233,7 +238,7 @@ export const SkillMethods = {
           const hp = op.kind === 'skeleton' ? this.d.maxHp * 0.35 : op.kind === 'lich' ? this.d.maxHp * 0.8 : op.kind === 'lichMage' ? this.d.maxHp * 0.6 : op.kind === 'grasper' ? this.d.maxHp * 0.3 : 0, atk = ctx.atk * op.mul * (op.scaleRes ? ctx.resMul : 1) * ctx.bonus;
           if (op.perm && hp > 0) { const m = { kind: op.kind, maxHp: hp, atk, r: op.kind === 'lich' ? 8 : 6, scale: op.kind === 'lichMage' ? 1.25 : 1, sk: ctx.id }; this.minions.push(m); this.spawnMinion(m, p.x + Math.cos(a) * 16, p.y + Math.sin(a) * 16, i); }
           else this.allies.push({ id: this.nextId++, kind: op.kind, perm: !!op.perm, elem, hp, maxHp: hp, x: p.x + Math.cos(a) * 16, y: p.y + Math.sin(a) * 16, t: op.dur, max: op.dur,
-            atk, cd: 0.3 + i * 0.2, phase: a, dir: 1, sk: ctx.id });
+            atk, cd: 0.3 + i * 0.2, phase: a, dir: 1, sk: ctx.id, scale: ctx.sumScale || undefined, cpBoom: ctx.sumBoom || undefined });
           this.emit({ t: 'summonFx', x: p.x + Math.cos(a) * 16, y: p.y + Math.sin(a) * 16, kind: op.kind, elem, big: op.kind === 'spiritKing' || op.kind === 'lich' });
         }
         break;
@@ -774,6 +779,8 @@ export const SkillMethods = {
     const ctxBal = this.skillBalOff === id ? 1 : SKILL_BAL[id] ?? 1; // 각인 등급 보정 (tools/skillbal.mjs)
     const ctx = { bal: ctxBal, def, id, spent, elem, bonus: bonus * boost * fit * cross * ctxBal * (sc?.dmg ?? 1), // SKILL_BAL: 종족 스킬 밸런스 보정
       fit, hand: hf.hand, atk: this.skillAtk(def.scale), resMul: 1 + spent / 100, charge: lvl, slot: opt.slot, tier: this._tier };
+    if (opt.echo) ctx.bonus *= opt.echo; // 핵 5단계 「메아리」
+    if (!opt.weapon) this.corePerkCast(id, ctx, def, opt); // 핵 단계 능력 (sim/coreperks.js)
     if (hf.hand === 'off') p.offShowT = this.t + Math.max(0.6, (def.cast || 0) + 0.5); else if (!opt.weapon) p.offShowT = 0; // 왼손 장비로 쓰는 스킬: 그동안만 왼손 장비가 보인다
     if (fit < 0.95 && fit > 0) this.emit({ t: 'text', x: p.x, y: p.y - 26, text: `무기가 맞지 않다 · 피해 ${Math.round(fit * 100)}%`, color: '#c8b8a0' });
     if (this.autoAim) {
@@ -827,6 +834,7 @@ export const SkillMethods = {
     if (MK) for (const st of MK.scale) mul *= 1 + MARK_SCALE_PER * Math.max(0, this.s[st] || 0); // scale:<스탯>: 1점마다 +1%
     const type = ctx.def.scale === 'mag' || (ctx.elem && ctx.elem !== 'phys') ? 'mag' : 'phys';
     if (mul > 0) this.hitEnemy(e, ctx.atk * mul, type, true, false, { elem: ctx.elem, pen: op.pen, skill: true, forceCrit: !!MK?.crit });
+    if (ctx.cpList && mul > 0) this.corePerkSkillHit(e, ctx); // 핵 단계 능력: 이 스킬이 맞혔다 · 쓰러뜨렸다
     if (e.dead) return true;
     const status = ctx.elem && ELEM[ctx.elem]?.status;
     if (status && op.stacks) this.applyStatus(e, status, op.stacks);
@@ -871,6 +879,7 @@ export const SkillMethods = {
   },
   doAction0(a, target, pos) {
     const d = this.d, s = this.s;
+    if (a.perk) return this.corePerk(a.perk, target, pos); // 핵 단계 능력 (sim/coreperks.js)
     if (a.buff) { // 잠깐 강해진다 (무기 · 각인 효과)
       const p = this.player, B = a.buff, prev = p.buffs[B.id];
       p.buffs[B.id] = { t: B.dur, max: B.dur, mods: B.stack && prev ? Object.fromEntries(Object.entries(B.mods).map(([k, v]) => [k, Math.min(B.cap?.[k] ?? 9, (prev.mods[k] || 1) * v)])) : B.mods, color: B.color, name: B.name };

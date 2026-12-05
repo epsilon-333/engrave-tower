@@ -47,6 +47,7 @@ root.innerHTML = `
 <div class="row"><label>왼손</label><select id="off"><option value="">(자동)</option>${offs.map(([id, it]) => `<option value="${id}">${esc(it.name)}</option>`).join('')}</select></div>
 <div class="row"><label>세트</label><select id="preset">${Object.entries(PRESETS).map(([k, v]) => `<option value="${k}">${esc(v[0])}</option>`).join('')}</select></div>
 ${SLOTS.map((sl) => `<div class="row"><label>${SLOT_NAME[sl] || sl}</label><select data-slot="${sl}"><option value="">(비움)</option>${engBySlot(sl).map(([id, e]) => `<option value="${id}">★${e.grade} ${esc(e.name)}${e.passiveOnly ? " · 패시브" : ""}</option>`).join('')}</select></div>`).join('')}
+<div class="row"><label>핵 단계</label><select id="coreLv">${[1, 2, 3, 4, 5].map((l) => `<option value="${l}">끼운 핵 ${l}단계</option>`).join('')}</select><button data-a="bench">작업대</button></div>
 <label class="chk"><input type="checkbox" id="allHidden"> 숨은 각인 24개 전부 얻은 상태</label>
 <div class="muted" id="cur"></div>
 <div class="row"><button class="go" data-a="build">이 캐릭터로 마을에 서기</button><button data-a="home">마을로</button></div>
@@ -81,7 +82,7 @@ ${SLOTS.map((sl) => `<div class="row"><label>${SLOT_NAME[sl] || sl}</label><sele
 const selVal = (id) => $('#' + id).value;
 const fillSlots = (m) => { for (const el of root.querySelectorAll('[data-slot]')) el.value = m[el.dataset.slot] || ''; };
 $('#preset').onchange = () => { const k = selVal('preset'); fillSlots(k === 'hidden' ? hiddenSlots() : PRESETS[k][1]); if (k === 'hidden') $('#allHidden').checked = true; };
-const cfg = () => ({ race: selVal('race'), level: +selVal('level'), weapon: selVal('weapon'), off: selVal('off') || null, hidden: $('#allHidden').checked, slots: Object.fromEntries([...root.querySelectorAll('[data-slot]')].map((el) => [el.dataset.slot, el.value])) });
+const cfg = () => ({ race: selVal('race'), level: +selVal('level'), coreLv: +selVal('coreLv') || 1, weapon: selVal('weapon'), off: selVal('off') || null, hidden: $('#allHidden').checked, slots: Object.fromEntries([...root.querySelectorAll('[data-slot]')].map((el) => [el.dataset.slot, el.value])) });
 // 장면 버튼을 누를 때: 캐릭터가 없거나 위에서 고른 설정(종족 · 레벨 · 무기 · 각인)이 지금 캐릭터와 다르면 새로 만든 뒤 연다
 let built = null;
 const status = () => { const el = $('#cur'); if (!el) return; const c = built; el.textContent = c ? `지금 캐릭터: ${RACES[c.race]?.name || c.race} · Lv ${c.level} · ${ITEMS[c.weapon]?.name || '종족 기본 무기'}` : '아직 캐릭터가 없어요 (장면 버튼을 누르면 위 설정으로 만들어요)'; };
@@ -100,12 +101,13 @@ const A = {
   mercTower: () => { if (!needSave()) return; const f = +selVal('floor'), n = +selVal('mercN'); lab().mercTower(f, n); toast(`탑 ${f}층 · 용병 ${n}`); },
   guild: () => { if (needSave()) lab().guild('cap_guild'); },
   mercs: () => { if (needSave()) lab().guild('cap_merc'); },
+  bench: () => { if (needSave()) lab().bench(); },
   dungeon: () => { if (needSave()) { lab().dungeon(selVal('dungeon')); toast('던전'); } },
   practice: () => { if (needSave()) lab().practice(); },
   dream: () => { lab().dream(selVal('race')); toast('새 게임'); },
   spawn: () => { if (needSave()) lab().spawn(selVal('mon'), +selVal('monN') || 1); },
 };
-const SCENES = new Set(['build', 'home', 'trial', 'tower', 'mercTower', 'guild', 'mercs', 'zone', 'dungeon', 'practice', 'dream']); // 장면이 열리면 패널을 접어 화면을 가리지 않게
+const SCENES = new Set(['build', 'home', 'trial', 'tower', 'mercTower', 'guild', 'mercs', 'bench', 'zone', 'dungeon', 'practice', 'dream']); // 장면이 열리면 패널을 접어 화면을 가리지 않게
 root.addEventListener('click', (e) => { const b = e.target.closest('button[data-a]'); if (!b) return; e.preventDefault(); const a = b.dataset.a; A[a]?.(b.dataset.v); if (SCENES.has(a) && !root.classList.contains('min')) A.min(); b.blur(); });
 // 키보드로 꾸미는 중에 게임이 키를 가져가지 않게
 root.addEventListener('keydown', (e) => e.stopPropagation());

@@ -1,6 +1,7 @@
 // 빌드 계산: 로드아웃(종족·레벨·배분·각인·장비) → 최종 스탯, 파생 수치, 플래그, 트리거.
 // DOM을 쓰지 않는 순수 함수라 서버에서도 그대로 돌릴 수 있다.
 import { coreMul } from '../data/cores.js';
+import { openTiers, AW } from '../data/coreasc.js';
 import { BASE_STATS, SPECIAL_INFO, AWAKENINGS, EXTREME, eff } from '../data/stats.js';
 import { allSanctums, trainStats } from '../data/sanctums.js';
 import { RACES, RACE_MIGRATE, RACE_FX } from '../data/races.js';
@@ -210,6 +211,19 @@ export function computeBuild(lo) {
     else if (e.type === 'flag') flags.add(e.flag);
     else if (e.type === 'on') triggers[e.event].push(e);
   }
+  // 핵 단계 능력 (data/coreasc.js · sim/coreperks.js): 2단계부터 열린 것 · 5단계면 아래 단계 능력 ×AW
+  const corePerks = [];
+  for (const s of SLOTS) {
+    const id = lo.engravings?.[s], lv = lo.coreLv?.[id] || 1; if (!id || !ENGRAVINGS[id] || lv < 2) continue;
+    const sk = engravingSkillFor(id, lo.race);
+    for (const T of openTiers(id, lv)) {
+      const P = { ...T, key: `${id}:${T.lv}:${lv}`, eid: id };
+      if (lv >= 5 && T.lv < 5) { if (P.mul) P.mul = Math.round(P.mul * AW * 100) / 100; if (P.n) P.n = Math.ceil(P.n * 1.5); if (P.r) P.r = Math.round(P.r * 1.2); if (P.v) P.v = Math.min(0.8, P.v * 1.3); P.aw = true; }
+      if (['cast', 'skHit', 'skKill'].includes(P.on)) { if (!sk) continue; P.sk = sk; corePerks.push(P); }
+      else if (triggers[P.on]) triggers[P.on].push({ type: 'on', event: P.on, cd: P.cd || undefined, action: { perk: P } });
+      else corePerks.push(P);
+    }
+  }
   for (const [k, v] of Object.entries(ADDITIVE)) if (v) d[k] = (d[k] ?? 1) * Math.max(0.1, 1 + v);
   d.maxHp = Math.round(d.maxHp);
   d.physPen += d.sensePen; d.magPen += d.sensePen;
@@ -278,7 +292,7 @@ export function computeBuild(lo) {
   // 무기 계열의 스탯 계수 · 개방 (평타 · 무기 기술 피해, 80 이상 공격 속도)
   const wScale = weaponScale({ weaponItem: ITEMS[weaponId], stats });
   d.atkSpeed *= wScale.spd;
-  return { innateSkills, lo, statSrc, wScale, race: lo.race, level: lo.level || 1, stats, derived: d, flags, triggers, tags, synergies, awakenings, notes, load, overload, extreme, weapon: ITEMS[weaponId].weapon, weaponId, weaponItem: ITEMS[weaponId], wcat, hands, spirit: lo.spirit?.id ? lo.spirit : null, spirits2: lo.spirits2 || [], /* 정령사: 함께하는 정령 둘 더 */ offId: offA?.id || null, offItem, offIsWeapon: !!offSrc, cls, skills, available, abilities: lo.abilities || {} };
+  return { innateSkills, lo, statSrc, wScale, race: lo.race, level: lo.level || 1, stats, derived: d, flags, triggers, tags, synergies, awakenings, notes, load, overload, extreme, weapon: ITEMS[weaponId].weapon, weaponId, weaponItem: ITEMS[weaponId], wcat, hands, spirit: lo.spirit?.id ? lo.spirit : null, spirits2: lo.spirits2 || [], /* 정령사: 함께하는 정령 둘 더 */ corePerks, offId: offA?.id || null, offItem, offIsWeapon: !!offSrc, cls, skills, available, abilities: lo.abilities || {} };
 }
 
 // 무기 계열: 마법(마도서 · 완드 · 보주 · 인형) / 단검(민첩 칼) / 검 / 도끼 / 둔기 / 던지기 / 채찍

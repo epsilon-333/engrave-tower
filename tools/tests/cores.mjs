@@ -27,19 +27,17 @@ for (const z of ZONES) for (const m of [...z.pool, z.elite].filter(Boolean)) ok(
   ok(rollCore(m, 'boss', () => 0.2) && !rollCore(m, 'elite', () => 0.2), '보스 25% · 정예 10%');
 }
 
-// 3) 얻기 · 강화 · 금화
+// 3) 얻기: 언제나 1단계 낱개 (합치기 · 금화는 작업대 — tools/tests/coreasc.mjs) · 단계가 오르면 능력치가 아니라 단계 능력이 붙는다
 {
   const s = newSave('orc'), eid = Object.keys(CORE_FROM)[5];
   let r = gainCore(s, eid); ok(r.isNew && s.owned[eid] === 1 && s.coreLv[eid] === 1, '처음 얻음');
-  for (let i = 2; i <= CORE_LV_MAX; i++) { r = gainCore(s, eid); ok(!r.isNew && r.lv === i, `${i}단계`); }
-  const g0 = s.gold; r = gainCore(s, eid); ok(r.gold > 0 && s.gold === g0 + r.gold && s.coreLv[eid] === CORE_LV_MAX, '최고 단계면 금화');
-  ok(Math.abs(coreMul(5) - 1.32) < 1e-9, '5단계 +32%');
-  // 단계가 능력치에 붙는다
-  const id = Object.keys(ENGRAVINGS).find((k) => Object.values(ENGRAVINGS[k].stats || {}).some((v) => v >= 4) && CORE_FROM[k]);
-  const st = Object.keys(ENGRAVINGS[id].stats).find((k) => ENGRAVINGS[id].stats[k] >= 4);
+  r = gainCore(s, eid); ok(!r.isNew && r.lv === 1 && r.n1 === 2, '또 얻으면 1단계 둘');
+  ok(coreMul(5) === 1, '단계는 능력치를 키우지 않는다');
+  const id = Object.keys(ENGRAVINGS).find((k) => CORE_FROM[k] && !ENGRAVINGS[k].passiveOnly === false);
   const lo = (lv) => ({ ...toLoadout({ ...s, slots: { head: id }, coreLv: { [id]: lv } }) });
   const b1 = computeBuild(lo(1)), b5 = computeBuild(lo(5));
-  ok(b5.stats[st] > b1.stats[st], `${id} 5단계 ${st} ${b1.stats[st]} → ${b5.stats[st]}`);
+  const n5 = b5.corePerks.length + Object.values(b5.triggers).flat().length, n1 = b1.corePerks.length + Object.values(b1.triggers).flat().length;
+  ok(n5 >= n1 + 3, `${id} 5단계: 단계 능력이 붙는다 (${n1} → ${n5})`);
 }
 
 // 4) 종족 성지 일일 의뢰: 종족 스킬의 핵

@@ -86,6 +86,7 @@ import { ResMethods } from './resource.js';
 import { TeacherSkillMethods } from './teacherskills.js';
 import { MonCoreMethods } from './moncores.js';
 import { MercMethods } from './mercs.js';
+import { CorePerkMethods } from './coreperks.js';
 import { OrigMethods } from './origrun.js';
 import { TeacherMethods } from './teacher.js';
 // 레벨 lv의 기준 캐릭터(스탯 60% 공격 · 40% 체력)가 1레벨보다 몇 배 세게 때리고 · 몇 배 버티나 → 바깥 몬스터가 지역 레벨만큼 그대로 따라 세진다
@@ -763,7 +764,7 @@ export class World {
     if (this.happenT === undefined || (this.happenT -= DT) <= 0) { this.happenT = 0.25; this.updateHappenings(); }
     updateNpcLife(this, DT);
     if (this.pit?.e?.dead) { this.signals.push({ t: 'pitWon', bet: this.pit.bet, tier: this.pit.tier }); this.pit = null; }
-    this.updateZones(); this.updateOoze();
+    this.updateZones(); this.updateOoze(); this.updateCorePerks();
     this.updateFlow();
     this.updateEnemies();
     if (this.climb) this.updateClimb();
@@ -2727,6 +2728,7 @@ export class World {
     if (p.buffs.steadfast) { p.stored += dmg; p.storedT = 6; }
     if (p.buffs.scales && attacker && !attacker.dead) this.applyStatus(attacker, 'burn', 2);
     if (p.buffs.iceArmor && attacker && !attacker.dead) this.applyStatus(attacker, 'chill', 3);
+    if (p.cpPlates?.n) dmg = this.corePerkTaken(dmg); // 핵 단계 능력 「갑각」
     let absorbed = 0;
     if (p.shield > 0) { absorbed = Math.min(p.shield, dmg); p.shield -= absorbed; dmg -= absorbed; }
     p.hp -= dmg; p.hitFlash = 0.15;
@@ -2783,6 +2785,7 @@ export class World {
     const p = this.player;
     if (p.hp > 0 || this.state !== 'play') return;
     if (this.trial && !this.trial.done) return this.trialDown(); // 스승의 방: 쓰러지면 실패 (죽지는 않는다)
+    if (!p.skyDead && this.corePerkLethal?.()) return; // 핵 단계 능력 「죽은 척」
     if (!p.skyDead && this.f.has('lichRise') && !(this.climb ? this.climb.run.lichUsed : this.lichUsed)) { // 숨은 각인 「리치」: 탑은 한 등반에 한 번 · 바깥은 나갈 때마다 한 번
       if (this.climb) this.climb.run.lichUsed = true; else this.lichUsed = true;
       p.hp = 1; p.invuln = 3; p.buffs.hLich = { t: 10, max: 10, mods: { dmgMul: 2 }, color: '#c45cff', name: '리치' };
@@ -3545,4 +3548,4 @@ export function distToSeg(px, py, x1, y1, x2, y2) {
 export { ECHOES, T_FLOOR, T_WALL, T_LIQUID, T_CRACK, T_BUILD, T_GATE, T_DEEP };
 
 // 나눠 둔 메서드를 World 에 붙인다
-Object.assign(World.prototype, OrigMethods, EnemyAiMethods, SkillMethods, AllyMethods, TraitMethods, HiddenMethods, TeacherMethods, ResMethods, TeacherSkillMethods, MonCoreMethods, MercMethods);
+Object.assign(World.prototype, OrigMethods, EnemyAiMethods, SkillMethods, AllyMethods, TraitMethods, HiddenMethods, TeacherMethods, ResMethods, TeacherSkillMethods, MonCoreMethods, MercMethods, CorePerkMethods);
