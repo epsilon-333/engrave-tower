@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>각인의 탑 · UI 시안 다섯</title>
+<style>
+@font-face { font-family: Galmuri11; font-weight: 400; src: url('assets/fonts/Galmuri11.woff2') format('woff2'); }
+@font-face { font-family: Galmuri11; font-weight: 700; src: url('assets/fonts/Galmuri11-Bold.woff2') format('woff2'); }
+@font-face { font-family: Galmuri14; src: url('assets/fonts/Galmuri14.woff2') format('woff2'); }
+* { box-sizing: border-box; }
+body { margin: 0; background: #17151a; color: #ece6da; font-family: Galmuri11, sans-serif; font-size: 15px; line-height: 1.6; -webkit-font-smoothing: none; }
+main { max-width: 1180px; margin: 0 auto; padding: 32px 20px 80px; }
+h1 { font-family: Galmuri14, Galmuri11; font-size: 32px; margin: 0 0 4px; color: #ffd36a; }
+.lead { color: #bdb4a4; }
+.toc { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 8px; margin: 16px 0 0; padding: 0; list-style: none; }
+.toc li { padding: 8px 12px; background: #221f26; border-left: 4px solid var(--c); font-size: 13px; }
+.toc b { display: block; font-size: 15px; } .toc a { color: inherit; text-decoration: none; }
+section.theme { margin-top: 64px; }
+.thead { display: flex; gap: 14px; align-items: baseline; flex-wrap: wrap; border-bottom: 2px solid #2e2a33; padding-bottom: 8px; margin-bottom: 14px; }
+.thead .no { font-family: Galmuri14; font-size: 30px; color: var(--c); }
+.thead h2 { margin: 0; font-size: 24px; color: #fff; }
+.thead .ref { font-size: 13px; color: #9a9188; }
+.desc { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 24px; font-size: 13px; color: #cfc6b6; margin: 0 0 14px; }
+.desc div b { color: var(--c); }
+.row { display: grid; grid-template-columns: 1fr; gap: 34px; margin-top: 34px; }
+.small { font-size: 12px; } .dim { opacity: .65; }
+.up { color: #3fbf5f; } .down { color: #e0485a; }
+
+/* ───────── 공용 배치 (모든 시안이 같다 · 겉모습만 다르다) ───────── */
+.screen { position: relative; aspect-ratio: 16 / 9; overflow: hidden; outline: 2px solid #000; }
+.screen img.bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; image-rendering: pixelated; }
+.floor { position: absolute; left: 50%; top: 10px; transform: translateX(-50%); text-align: center; padding: 3px 18px 4px; font-weight: 700; white-space: nowrap; }
+.floor small { display: block; font-size: 11px; font-weight: 400; margin-top: -3px; opacity: .8; }
+.who { position: absolute; left: 12px; top: 12px; display: flex; gap: 10px; align-items: center; padding: 7px 12px 7px 7px; }
+.face { width: 52px; height: 52px; display: grid; place-items: center; font-size: 26px; position: relative; flex: none; }
+.face .lv { position: absolute; bottom: -8px; left: 50%; transform: translateX(-50%); font-size: 11px; padding: 0 5px; white-space: nowrap; }
+.bars { width: 190px; }
+.bar { height: 12px; position: relative; margin-bottom: 5px; } .bar i { display: block; height: 100%; }
+.bar span { position: absolute; right: 4px; top: 50%; transform: translateY(-50%); font-size: 10px; line-height: 1; color: #fff; text-shadow: 1px 1px 0 #000, -1px -1px 0 #000; }
+.chips { display: flex; gap: 3px; } .chips span { font-size: 10px; padding: 0 5px; }
+.pals { position: absolute; left: 12px; top: 100px; display: flex; flex-direction: column; gap: 5px; }
+.pal { display: flex; gap: 6px; align-items: center; padding: 3px 8px 3px 3px; font-size: 11px; }
+.pal .pf { width: 24px; height: 24px; display: grid; place-items: center; font-size: 13px; }
+.pal .hb { width: 70px; height: 5px; margin-top: 2px; } .pal .hb i { display: block; height: 100%; }
+.map { position: absolute; right: 12px; top: 12px; width: 150px; padding: 5px; }
+.map .in { height: 96px; position: relative; overflow: hidden; }
+.map .isl { position: absolute; inset: 14px 22px 12px 18px; clip-path: polygon(10% 20%, 40% 0, 80% 10%, 100% 50%, 85% 90%, 40% 100%, 0 70%); }
+.map .me { position: absolute; left: 50%; top: 48%; transform: translate(-50%, -50%); font-size: 12px; }
+.map .cap { display: flex; justify-content: space-between; font-size: 11px; padding: 4px 2px 0; }
+.note { position: absolute; right: 12px; top: 164px; width: 200px; padding: 8px 10px; font-size: 12px; line-height: 1.5; }
+.note s { opacity: .55; }
+.skbar { position: absolute; left: 50%; bottom: 10px; transform: translateX(-50%); display: flex; gap: 6px; align-items: flex-end; padding: 6px 10px; }
+.sk { position: relative; width: 48px; height: 48px; display: grid; place-items: center; font-size: 22px; overflow: hidden; }
+.sk.s { width: 38px; height: 38px; font-size: 17px; }
+.sk .k { position: absolute; left: 3px; top: 1px; font-size: 10px; line-height: 1.2; }
+.sk .c { position: absolute; right: 3px; bottom: 1px; font-size: 10px; line-height: 1.2; }
+.sk .cd { position: absolute; inset: 0; background: conic-gradient(rgba(0,0,0,.6) 0 var(--p), transparent var(--p)); }
+.sk .cdn { position: absolute; inset: 0; display: grid; place-items: center; font-size: 15px; font-weight: 700; color: #fff; text-shadow: 1px 1px 0 #000; }
+.sk.empty { opacity: .55; font-size: 16px; }
+.vsep { width: 2px; height: 34px; margin: 0 3px 7px; }
+.pop { position: absolute; font-weight: 700; }
+.get { position: absolute; left: 12px; bottom: 76px; display: flex; flex-direction: column; gap: 4px; }
+.get div { padding: 2px 10px 2px 4px; font-size: 12px; display: flex; gap: 6px; align-items: center; }
+
+.win { position: relative; padding: 16px; }
+.ttl { font-weight: 700; font-size: 17px; margin-bottom: 12px; }
+.tabs { display: flex; gap: 4px; margin-bottom: 12px; flex-wrap: wrap; } .tabs span { padding: 4px 12px; font-size: 13px; }
+.equip { display: grid; grid-template-columns: auto 1fr 260px; gap: 18px; align-items: start; }
+.doll { display: grid; grid-template-columns: 50px 104px 50px; gap: 8px; align-items: center; justify-items: center; }
+.stage { grid-row: span 3; width: 100px; height: 166px; display: grid; place-items: center; text-align: center; font-size: 11px; }
+.stage b { font-size: 38px; display: block; font-weight: 400; }
+.slot { position: relative; width: 50px; height: 50px; display: grid; place-items: center; font-size: 21px; }
+.slot .n { position: absolute; right: 4px; bottom: 0; font-size: 10px; color: #fff; text-shadow: 1px 1px 0 #000, -1px -1px 0 #000; }
+.slot.g2 { --gc: #6fd08a; } .slot.g3 { --gc: #6ab4ff; } .slot.g4 { --gc: #b98aff; } .slot.g5 { --gc: #ffb43a; }
+.stat { display: flex; justify-content: space-between; padding: 3px 8px; margin-bottom: 3px; font-size: 13px; }
+.inv { display: grid; grid-template-columns: repeat(7, 50px); gap: 6px; margin-top: 10px; }
+.tip { padding: 12px; font-size: 13px; }
+.tip .hd { display: flex; gap: 8px; align-items: center; } .tip .hd .slot { width: 40px; height: 40px; font-size: 18px; }
+.tip h4 { margin: 0; font-size: 15px; } .tip .kind { font-size: 11px; opacity: .7; }
+.tip hr { border: 0; border-top: 1px dashed currentColor; opacity: .3; margin: 7px 0; }
+.kc { display: inline-block; padding: 0 5px; font-size: 11px; margin: 0 2px; }
+.btn { display: inline-block; font: inherit; font-weight: 700; padding: 3px 14px; cursor: pointer; font-size: 13px; }
+.shop { display: grid; grid-template-columns: 170px 1fr; gap: 18px; align-items: start; }
+.shk { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.portrait { width: 140px; height: 140px; display: grid; place-items: center; font-size: 58px; }
+.bubble { padding: 8px 12px; font-size: 13px; margin-bottom: 12px; }
+.cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.mc { padding: 10px; } .mc .top { display: flex; gap: 8px; align-items: center; }
+.mc .av { width: 42px; height: 42px; display: grid; place-items: center; font-size: 21px; flex: none; }
+.mc b { font-size: 14px; } .mc .role { font-size: 10px; padding: 0 6px; margin-left: 4px; }
+.mc .lv { font-size: 12px; opacity: .7; }
+.mc .holes { display: flex; gap: 5px; margin-top: 8px; } .mc .holes span { width: 22px; height: 22px; display: grid; place-items: center; font-size: 9px; }
+.mc .bot { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; } .mc .coin { font-weight: 700; }
+.ask { margin-top: 70px; padding: 18px 22px; background: #221f26; border-left: 4px solid #ffd36a; }
+
+/* ═════════ 1. 양피지 모험 일지 ═════════ */
+.t1 { --ink: #4a2c14; --red: #a8322a; --pa: #ecdcb4; --pa2: #d9c59a; }
+.t1 .panel { color: var(--ink); background: radial-gradient(circle at 18% 25%, rgba(140,90,40,.16), transparent 42%), radial-gradient(circle at 85% 80%, rgba(140,90,40,.14), transparent 45%), var(--pa);
+  box-shadow: inset 0 0 0 2px var(--ink), inset 0 0 0 5px var(--pa), inset 0 0 0 6px rgba(74,44,20,.55), 3px 4px 0 rgba(0,0,0,.35); }
+.t1 .win { padding: 22px 24px; }
+.t1 .ttl { text-align: center; font-family: Galmuri14; font-size: 20px; letter-spacing: 2px; border-bottom: 3px double var(--ink); padding-bottom: 4px; }
+.t1 .ttl::before { content: '❦ '; color: var(--red); } .t1 .ttl::after { content: ' ❦'; color: var(--red); }
+.t1 .slot, .t1 .sk, .t1 .face, .t1 .pf, .t1 .av, .t1 .holes span, .t1 .stage, .t1 .portrait { background: rgba(255,250,230,.55); box-shadow: inset 0 0 0 2px var(--ink); color: var(--ink); }
+.t1 .slot[class*=g] { box-shadow: inset 0 0 0 2px var(--ink), inset 0 0 0 4px var(--gc); }
+.t1 .holes span { border-radius: 50%; box-shadow: inset 0 0 0 2px rgba(74,44,20,.5); }
+.t1 .bar, .t1 .hb { background: var(--pa2); box-shadow: 0 0 0 2px var(--ink); }
+.t1 .hp i, .t1 .hb i { background: repeating-linear-gradient(-45deg, #b23a2e 0 3px, #8e2a20 3px 5px); }
+.t1 .mp i { background: repeating-linear-gradient(-45deg, #3a6aa8 0 3px, #2a4f80 3px 5px); }
+.t1 .btn { color: #fff3d8; background: radial-gradient(circle at 40% 35%, #d65a48, #a8322a 70%); box-shadow: inset 0 0 0 2px #5e1a12, 2px 2px 0 rgba(0,0,0,.3); border-radius: 12px 4px 12px 4px; }
+.t1 .btn.ghost { background: var(--pa2); color: var(--ink); box-shadow: inset 0 0 0 2px var(--ink); }
+.t1 .face .lv, .t1 .role, .t1 .chips span { background: var(--red); color: #fff3d8; }
+.t1 .tabs span { background: var(--pa2); box-shadow: inset 0 0 0 2px var(--ink); color: var(--ink); }
+.t1 .tabs span.on { background: var(--ink); color: var(--pa); }
+.t1 .stat { border-bottom: 1px dotted rgba(74,44,20,.4); }
+.t1 .floor { font-family: Galmuri14; } .t1 .note { transform: rotate(-1.2deg); } .t1 .note b { color: var(--red); }
+.t1 .map .in { background: #d6bd85; box-shadow: inset 0 0 0 2px var(--ink); } .t1 .map .isl { background: #b39a62; } .t1 .map .me { color: var(--red); }
+.t1 .vsep { background: rgba(74,44,20,.4); }
+.t1 .sk .k, .t1 .sk .c { color: var(--ink); font-weight: 700; }
+.t1 .pop { color: #fff6dc; text-shadow: 2px 2px 0 var(--ink), -1px -1px 0 var(--ink), 1px -1px 0 var(--ink), -1px 1px 0 var(--ink); } .t1 .pop.big { color: #ffcf5a; font-size: 22px; font-family: Galmuri14; }
+.t1 .kc { background: #fff8e4; box-shadow: inset 0 0 0 1px var(--ink); }
+.t1 .tip h4 { color: #6a3ab0; } .t1 .bubble { font-style: italic; }
+.t1 .mc.pick { box-shadow: inset 0 0 0 2px var(--ink), inset 0 0 0 5px #e8b04a, 3px 4px 0 rgba(0,0,0,.35); }
+
+/* ═════════ 2. 마법 수정 ═════════ */
+.t2 { --cy: #7ff4ff; --mg: #ff5ca8; }
+.t2 .panel { color: #d8f4ff; background: linear-gradient(160deg, rgba(34,44,100,.9), rgba(10,14,42,.92));
+  box-shadow: inset 0 0 0 1px var(--cy), inset 0 0 18px rgba(110,240,255,.18), 0 0 10px rgba(110,240,255,.4); }
+.t2 .win::before { content: ''; position: absolute; inset: 5px; border: 1px solid rgba(127,244,255,.22); pointer-events: none; }
+.t2 .win::after { content: ''; position: absolute; inset: -3px; pointer-events: none;
+  background: linear-gradient(var(--cy), var(--cy)) 0 0/16px 2px no-repeat, linear-gradient(var(--cy), var(--cy)) 0 0/2px 16px no-repeat,
+  linear-gradient(var(--cy), var(--cy)) 100% 100%/16px 2px no-repeat, linear-gradient(var(--cy), var(--cy)) 100% 100%/2px 16px no-repeat; }
+.t2 .ttl { color: #b8fbff; letter-spacing: 4px; text-shadow: 0 0 8px #3ff; font-size: 15px; } .t2 .ttl::before { content: '◇ '; }
+.t2 .slot, .t2 .av, .t2 .pf { clip-path: polygon(25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%, 0 50%); background: linear-gradient(rgba(127,244,255,.35), rgba(127,244,255,.08)); }
+.t2 .slot { width: 56px; } .t2 .slot[class*=g] { background: linear-gradient(var(--gc), rgba(10,14,42,.6) 70%); }
+.t2 .face { background: linear-gradient(rgba(127,244,255,.35), rgba(127,244,255,.08)); box-shadow: inset 0 0 0 1px var(--cy), 0 0 8px rgba(110,240,255,.5); }
+.t2 .stage, .t2 .portrait { background: radial-gradient(circle at 50% 60%, rgba(127,244,255,.25), transparent 65%); box-shadow: inset 0 0 0 1px rgba(127,244,255,.4); }
+.t2 .sk { background: rgba(127,244,255,.07); box-shadow: inset 0 0 0 1px rgba(127,244,255,.6); }
+.t2 .sk.ready { box-shadow: inset 0 0 0 1px #fff, inset 0 0 12px rgba(127,244,255,.7), 0 0 8px rgba(127,244,255,.8); animation: glow 1.4s ease-in-out infinite; }
+@keyframes glow { 50% { box-shadow: inset 0 0 0 1px #fff, inset 0 0 4px rgba(127,244,255,.3), 0 0 2px rgba(127,244,255,.3); } }
+.t2 .sk .k, .t2 .sk .c { color: #b8fbff; }
+.t2 .bar, .t2 .hb { background: rgba(0,0,0,.55); box-shadow: 0 0 0 1px rgba(127,244,255,.5); height: 9px; }
+.t2 .hp i, .t2 .hb i { background: linear-gradient(90deg, #c0205e, var(--mg)); box-shadow: 0 0 6px var(--mg); }
+.t2 .mp i { background: linear-gradient(90deg, #1f9fd0, var(--cy)); box-shadow: 0 0 6px var(--cy); }
+.t2 .btn { color: #dffcff; background: rgba(127,244,255,.1); box-shadow: inset 0 0 0 1px var(--cy), 0 0 8px rgba(110,240,255,.5); text-shadow: 0 0 6px #3ff; }
+.t2 .btn.ghost { opacity: .55; }
+.t2 .face .lv, .t2 .role, .t2 .chips span { color: #0a0e2a; background: var(--cy); }
+.t2 .holes span { clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); background: rgba(127,244,255,.25); color: #b8fbff; }
+.t2 .tabs span { color: #7d93c0; } .t2 .tabs span.on { color: #fff; box-shadow: inset 0 -2px 0 var(--cy); text-shadow: 0 0 6px #3ff; }
+.t2 .stat { border-bottom: 1px solid rgba(127,244,255,.12); }
+.t2 .map .in { background: #08143a; } .t2 .map .isl { background: rgba(127,244,255,.28); } .t2 .map .me { color: var(--mg); }
+.t2 .vsep { background: rgba(127,244,255,.35); }
+.t2 .note b, .t2 .floor { color: #b8fbff; text-shadow: 0 0 6px #3ff; }
+.t2 .pop { color: #fff; text-shadow: 0 0 6px #3ff, 1px 1px 0 #000; } .t2 .pop.big { color: #ffb0d6; text-shadow: 0 0 8px var(--mg), 1px 1px 0 #000; font-size: 22px; }
+.t2 .kc { color: #0a0e2a; background: #b8fbff; } .t2 .tip h4 { color: #d6b8ff; text-shadow: 0 0 6px #a6f; }
+.t2 .mc.pick { box-shadow: inset 0 0 0 2px #fff, inset 0 0 18px rgba(110,240,255,.4), 0 0 16px rgba(110,240,255,.8); }
+
+/* ═════════ 3. 고전 RPG 창 ═════════ */
+.t3 .panel { color: #fff; text-shadow: 2px 2px 0 #0a0f30; border-radius: 7px; background: linear-gradient(#3550d8, #121f72 85%);
+  box-shadow: 0 0 0 2px #0a0f30, inset 0 0 0 2px #0a0f30, inset 0 0 0 4px #f4f4ff, inset 0 0 0 6px #7a8ae8, 3px 3px 0 2px rgba(0,0,0,.3); }
+.t3 .win { padding: 18px 20px; }
+.t3 .ttl { color: #ffe066; }
+.t3 .slot, .t3 .sk, .t3 .face, .t3 .pf, .t3 .av, .t3 .holes span, .t3 .stage, .t3 .portrait { background: #0d1650; box-shadow: inset 0 0 0 2px #7a8ae8; border-radius: 4px; }
+.t3 .slot[class*=g] { box-shadow: inset 0 0 0 2px var(--gc); }
+.t3 .bar, .t3 .hb { background: #0a0f30; height: 8px; border-radius: 2px; box-shadow: 0 0 0 1px #f4f4ff; }
+.t3 .hp i, .t3 .hb i { background: linear-gradient(#a8ff98, #2fae4a); } .t3 .mp i { background: linear-gradient(#a8dcff, #2f7ae0); }
+.t3 .bar span { top: -9px; right: 0; transform: none; }
+.t3 .bars .lbl { font-size: 10px; color: #ffe066; }
+.t3 .btn { color: #fff; background: none; padding: 0 8px; text-shadow: 2px 2px 0 #0a0f30; }
+.t3 .btn::before { content: '▶ '; color: #ffe066; animation: blink .8s steps(1) infinite; }
+.t3 .btn.ghost { color: #8090c8; } .t3 .btn.ghost::before { content: '  '; white-space: pre; }
+@keyframes blink { 50% { opacity: 0; } }
+.t3 .face .lv, .t3 .role, .t3 .chips span { background: #ffe066; color: #0a0f30; text-shadow: none; border-radius: 2px; }
+.t3 .tabs span { color: #8090c8; } .t3 .tabs span.on { color: #fff; } .t3 .tabs span.on::before { content: '▶ '; color: #ffe066; }
+.t3 .stat span:first-child { color: #9fb2ff; }
+.t3 .map .in { background: #1a3a8a; border-radius: 3px; } .t3 .map .isl { background: #4fb05a; } .t3 .map .me { color: #ffe066; }
+.t3 .vsep { background: #7a8ae8; }
+.t3 .note b { color: #ffe066; }
+.t3 .pop { color: #fff; text-shadow: 2px 2px 0 #0a0f30, -1px -1px 0 #0a0f30; } .t3 .pop.big { color: #ffe066; font-size: 22px; }
+.t3 .kc { background: #f4f4ff; color: #0a0f30; text-shadow: none; border-radius: 2px; } .t3 .tip h4 { color: #c9a4ff; }
+.t3 .sk .k, .t3 .sk .c { color: #fff; text-shadow: 1px 1px 0 #000; }
+.t3 .mc.pick { box-shadow: 0 0 0 2px #0a0f30, inset 0 0 0 2px #0a0f30, inset 0 0 0 4px #ffe066, inset 0 0 0 6px #b89a2a; }
+
+/* ═════════ 4. 만화 컷 ═════════ */
+.t4 { --k: #111; --y: #ffe500; --r: #ff3b3b; }
+.t4 .panel { color: var(--k); font-weight: 700; background: radial-gradient(rgba(0,0,0,.13) 1.1px, transparent 1.5px) 0 0/6px 6px, #fffbe8; box-shadow: 0 0 0 3px var(--k), 5px 5px 0 var(--k); }
+.t4 .win { padding: 30px 20px 18px; margin-top: 16px; }
+.t4 .ttl { position: absolute; top: -18px; left: 18px; background: var(--r); color: #fff; padding: 3px 18px; font-size: 18px; transform: skewX(-12deg) rotate(-2deg); box-shadow: 0 0 0 3px var(--k), 4px 4px 0 var(--k); }
+.t4 .slot, .t4 .sk, .t4 .face, .t4 .pf, .t4 .av, .t4 .holes span, .t4 .stage, .t4 .portrait { background: #fff; box-shadow: 0 0 0 3px var(--k); }
+.t4 .slot[class*=g] { background: radial-gradient(rgba(0,0,0,.18) 1.1px, transparent 1.5px) 0 0/5px 5px, var(--gc); }
+.t4 .sk { box-shadow: 0 0 0 3px var(--k), 3px 3px 0 var(--k); }
+.t4 .bar, .t4 .hb { background: #fff; box-shadow: 0 0 0 3px var(--k); transform: skewX(-18deg); height: 13px; } .t4 .hb { height: 6px; box-shadow: 0 0 0 2px var(--k); }
+.t4 .hp i, .t4 .hb i { background: var(--r); } .t4 .mp i { background: #2f8bff; }
+.t4 .btn { background: var(--y); color: var(--k); box-shadow: 0 0 0 3px var(--k), 3px 3px 0 var(--k); transform: skewX(-10deg); }
+.t4 .btn.ghost { background: #ddd; }
+.t4 .face { background: var(--y); } .t4 .face .lv, .t4 .role, .t4 .chips span { background: var(--k); color: var(--y); }
+.t4 .tabs span { background: #fff; box-shadow: 0 0 0 3px var(--k); transform: skewX(-10deg); } .t4 .tabs span.on { background: var(--k); color: var(--y); }
+.t4 .stat { border-bottom: 2px solid var(--k); } .t4 .floor { transform: translateX(-50%) skewX(-10deg); background: var(--y); }
+.t4 .note { background: var(--y); transform: rotate(2deg); } .t4 .note b { color: var(--r); }
+.t4 .map .in { background: radial-gradient(rgba(0,0,0,.15) 1px, transparent 1.4px) 0 0/5px 5px, #9fe4ff; box-shadow: 0 0 0 2px var(--k); } .t4 .map .isl { background: #7fd36a; } .t4 .map .me { color: var(--r); }
+.t4 .vsep { background: var(--k); }
+.t4 .pop { color: var(--y); font-size: 18px; text-shadow: 3px 3px 0 var(--k), -2px -2px 0 var(--k), 2px -2px 0 var(--k), -2px 2px 0 var(--k); }
+.t4 .pop.big { color: #fff; font-size: 20px; padding: 18px 22px; background: var(--r); text-shadow: 2px 2px 0 var(--k); transform: rotate(-8deg);
+  clip-path: polygon(50% 0, 60% 28%, 92% 10%, 74% 40%, 100% 55%, 70% 64%, 82% 96%, 52% 74%, 28% 100%, 30% 68%, 0 70%, 24% 48%, 4% 18%, 38% 28%); }
+.t4 .kc { background: var(--k); color: #fff; } .t4 .tip h4 { color: #7a2fe0; }
+.t4 .bubble { border-radius: 50% / 40%; padding: 14px 22px; }
+.t4 .mc.pick { transform: rotate(-2deg) translateY(-4px); box-shadow: 0 0 0 3px var(--k), 0 0 0 7px var(--y), 7px 9px 0 var(--k); }
+.t4 .sk .k, .t4 .sk .c { color: var(--k); }
+
+/* ═════════ 5. 깔끔한 반투명 ═════════ */
+.t5 { --au: #e8c46a; }
+.t5 .panel { color: #e8e6e0; background: rgba(12,14,18,.74); box-shadow: inset 0 0 0 1px rgba(255,255,255,.12); backdrop-filter: blur(3px); }
+.t5 .win { padding: 20px 22px; }
+.t5 .ttl { font-size: 12px; letter-spacing: 4px; color: var(--au); border-bottom: 1px solid rgba(255,255,255,.1); padding-bottom: 8px; font-weight: 400; }
+.t5 .slot, .t5 .sk, .t5 .face, .t5 .pf, .t5 .av, .t5 .holes span, .t5 .stage, .t5 .portrait { background: rgba(255,255,255,.04); box-shadow: inset 0 0 0 1px rgba(255,255,255,.14); }
+.t5 .slot[class*=g] { box-shadow: inset 0 0 0 1px rgba(255,255,255,.14), inset 0 -3px 0 var(--gc); }
+.t5 .sk.ready { box-shadow: inset 0 0 0 1px var(--au); }
+.t5 .bar, .t5 .hb { background: rgba(255,255,255,.12); height: 5px; margin-bottom: 9px; }
+.t5 .hp i, .t5 .hb i { background: #e45a5a; } .t5 .mp i { background: #5aa8e4; }
+.t5 .bar span { top: -11px; transform: none; text-shadow: none; color: #aaa; }
+.t5 .bars { padding-top: 10px; }
+.t5 .btn { background: var(--au); color: #111; font-weight: 400; } .t5 .btn.ghost { background: none; color: #999; box-shadow: inset 0 0 0 1px rgba(255,255,255,.2); }
+.t5 .face .lv, .t5 .role, .t5 .chips span { background: rgba(255,255,255,.1); color: #ddd; }
+.t5 .tabs span { color: #777; } .t5 .tabs span.on { color: #fff; box-shadow: inset 0 -2px 0 var(--au); }
+.t5 .stat { border-bottom: 1px solid rgba(255,255,255,.06); } .t5 .stat b { font-weight: 400; }
+.t5 .map .in { background: #1a2a24; } .t5 .map .isl { background: #3a6a4a; } .t5 .map .me { color: var(--au); }
+.t5 .vsep { background: rgba(255,255,255,.1); }
+.t5 .note b, .t5 .floor { color: var(--au); } .t5 .floor { font-weight: 400; letter-spacing: 2px; }
+.t5 .pop { color: #fff; text-shadow: 1px 1px 0 rgba(0,0,0,.8); } .t5 .pop.big { color: var(--au); font-size: 20px; }
+.t5 .kc { box-shadow: inset 0 0 0 1px rgba(255,255,255,.3); } .t5 .tip h4 { color: #c9a4ff; font-weight: 400; }
+.t5 .sk .k, .t5 .sk .c { color: #bbb; }
+.t5 .mc.pick { box-shadow: inset 0 0 0 1px var(--au); }
+</style>
+</head>
+<body>
+<main>
+<h1>각인의 탑 · UI 시안 다섯</h1>
+<p class="lead">2026-12-05 · 앞의 두 시안(<a style="color:#ffd36a" href="ui-proposal.html">돌판 + 금빛</a> · <a style="color:#ffd36a" href="ui-proposal-cute.html">나무 틀 + 크림 종이</a>)에 더해 다섯 가지. 배치 · 내용은 모두 같고(싸움 화면 · 나 · 장비 · 길드 회관) <b>겉모습만</b> 다릅니다 — 같은 화면을 나란히 견줘 보시라고. 아이콘은 자리만 잡은 기호(실제로는 도트로 그린다).</p>
+<ul class="toc" id="toc"></ul>
+<div id="themes"></div>
+<div class="ask"><b>정해 주실 것</b>
+  <ul class="small"><li>일곱 가지(돌판 · 귀여운 쪽 · 아래 다섯) 중 마음에 드는 것 하나, 또는 둘을 섞기(예: 「1번 틀에 5번 싸움 화면」).</li>
+  <li>정해 주시면 공용 형식(틀 · 색 · 글씨 · 단추)부터 바꿔서 실제 게임 화면으로 열어 드립니다.</li></ul></div>
+</main>
+<script>
+const THEMES = [
+  { c: '#d9a35a', name: '양피지 모험 일지', ref: '모험가의 지도책 · 손으로 그린 일지 (Inkle 류 · 지도 게임들)', look: '바랜 종이 얼룩 · 잉크 두 줄 테 · ❦ 장식 · 붉은 밀랍 단추 · 빗금 친 체력', fit: '탐험 · 세린의 일지 · 도감과 잘 맞는다. 글이 많은 창이 읽기 좋다', con: '싸움 화면에선 종이가 눈에 띄어 조금 무겁다' },
+  { c: '#7ff4ff', name: '마법 수정', ref: '마법 · SF 판타지 (룬 빛 유리판)', look: '깊은 남색 유리 · 빛나는 청록 테 · 모서리 꺾쇠 · 육각 칸 · 마름모 핵 구멍', fit: '각인 · 핵 · 공명 제단이라는 이 게임의 중심과 가장 잘 맞는다. 쓸 수 있는 스킬이 빛난다', con: '빛이 많으면 화면이 번잡 · 마을 · 농사엔 차갑다' },
+  { c: '#6a8aff', name: '고전 RPG 창', ref: '90년대 콘솔 RPG의 파란 창', look: '파란 그라데이션 · 흰 테 두 줄 · 깜빡이는 ▶ 커서 · 노란 강조', fit: '누구나 바로 읽는다 · 그리기 쉽고 휴대폰에서도 또렷하다', con: '익숙한 만큼 「이 게임만의 것」은 약하다' },
+  { c: '#ffe500', name: '만화 컷', ref: '굵은 선 만화 · 스타일리시 액션', look: '굵은 검정 테 + 그림자 · 망점 · 비스듬한 제목 띠 · 터지는 별 모양 큰 피해', fit: '싸움 · 콤보 · 연타가 시원하게 보인다. 용병 카드가 캐릭터처럼 산다', con: '도트 게임 화면과 겹치면 시끄러울 수 있다 · 진지한 이야기엔 가볍다' },
+  { c: '#e8c46a', name: '깔끔한 반투명', ref: '요즘 인디 · 액션 게임의 얇은 판', look: '반투명 어두운 판 · 1칸 선 · 금색 한 가지 · 장식 없음 · 얇은 막대', fit: '게임 화면을 가장 덜 가린다 · 렉도 가장 적다 · 정보가 깔끔', con: '개성이 적어 밋밋하게 느낄 수 있다' },
+];
+const sk = (k, ic, c, extra = '') => `<div class="sk ${extra}"><span class="k">${k}</span>${ic}${c ? `<span class="c">${c}</span>` : ''}</div>`;
+const hud = () => `<div class="screen"><img class="bg" src="assets/ui-proposal/clean_tower.jpg" alt="">
+  <div class="floor panel">13층 · 독늪<small>남은 적 15</small></div>
+  <div class="who panel"><div class="face">🐊<span class="lv">Lv 50</span></div><div class="bars">
+    <div class="bar hp"><i style="width:70%"></i><span>1121 / 1601</span></div><div class="bar mp"><i style="width:62%"></i><span>62</span></div>
+    <div class="chips"><span>⚔ 힘</span><span>🛡 막</span><span>☠ 독</span></div></div></div>
+  <div class="pals"><div class="pal panel"><span class="pf">🛡</span><div>아린<div class="hb"><i style="width:80%"></i></div></div></div><div class="pal panel"><span class="pf">✚</span><div>레아<div class="hb"><i style="width:45%"></i></div></div></div></div>
+  <div class="map panel"><div class="in"><div class="isl"></div><span class="me">◆</span></div><div class="cap"><span>☾ 오후 9:00</span><b>⦿ 99,999</b></div></div>
+  <div class="note panel"><b>첫 핵 끼우기</b><br>공명 제단에서 핵을 끼운다<br><s>사냥 5마리</s> ✓</div>
+  <span class="pop" style="left:76%;top:31%">2103</span><span class="pop big" style="left:27%;top:11%">4211!!</span>
+  <div class="get"><div class="panel"><span>💎</span>진흙 잠복자의 핵 · 새 각인!</div><div class="panel"><span>🪙</span>금화 +30</div></div>
+  <div class="skbar panel">${sk('Space', '💨', '', 's')}<div class="vsep"></div>${sk('Q', '🔥', 12, 'ready')}
+    <div class="sk"><span class="k">E</span>❄<span class="c">20</span><div class="cd" style="--p:62%"></div><div class="cdn">3.1</div></div>
+    ${sk('R', '⚡', 30, 'ready')}${sk('F', '＋', '', 'empty')}<div class="vsep"></div>${sk('우클릭', '🗡', '', 's')}${sk('1', '🧪', 5, 's')}${sk('2', '🍖', 2, 's')}</div></div>`;
+const menu = () => `<div class="win panel"><div class="ttl">나 · 장비</div>
+  <div class="tabs"><span class="on">나</span><span>각인 ●</span><span>여정</span><span>도감</span><span>설정</span></div>
+  <div class="equip"><div class="doll"><div class="slot g3">⛑</div><div class="stage"><div><b>🐊</b>내 캐릭터<br>(움직이는 모습)</div></div><div class="slot g2">💍</div>
+    <div class="slot g4">🗡</div><div class="slot">🛡</div><div class="slot g2">👕</div><div class="slot">👢</div></div>
+  <div><div class="stat"><span>❤ 체력</span><b>1601 <span class="up">▲120</span></b></div><div class="stat"><span>⚔ 물리 공격</span><b>153 <span class="up">▲18</span></b></div>
+    <div class="stat"><span>» 공격 속도</span><b>×1.55 <span class="down">▼0.10</span></b></div><div class="stat"><span>✦ 치명타</span><b>19%</b></div><div class="stat"><span>◈ 각인 부하</span><b>18 / 28</b></div>
+    <div class="inv"><div class="slot g2">🗡</div><div class="slot g3">🏹</div><div class="slot">🪓</div><div class="slot g2">🧪<span class="n">5</span></div><div class="slot">🐟<span class="n">3</span></div><div class="slot">🪵<span class="n">12</span></div><div class="slot g5">👑</div></div></div>
+  <div class="tip panel"><div class="hd"><div class="slot g4">🗡</div><div><h4>그림자 송곳니</h4><div class="kind">4등급 · 단검 · 쌍검</div></div></div>
+    <hr><div>물리 공격 <b>+42</b> <span class="up">(▲18)</span></div><div>공격 속도 <b>×1.45</b> <span class="down">(▼0.10)</span></div><hr><div>급습 피해 +20%</div>
+    <hr><div class="small dim">「그림자 길드가 처음 벼린 칼」</div><div class="small" style="margin-top:6px"><span class="kc">좌클릭</span>끼우기 <span class="kc">우클릭</span>버리기</div></div></div></div>`;
+const card = (av, n, role, info, coin, ok, pick) => `<div class="mc panel${pick ? ' pick' : ''}"><div class="top"><div class="av">${av}</div><div><b>${n}</b><span class="role">${role}</span><div class="lv">${info}</div></div></div>
+  <div class="holes"><span>핵</span><span>핵</span><span>핵</span><span>핵</span></div><div class="bot"><span class="coin">🪙 ${coin}</span><span class="btn${ok ? '' : ' ghost'}">${ok ? '계약' : '돈 부족'}</span></div></div>`;
+const guild = () => `<div class="win panel"><div class="ttl">왕도 · 길드 회관</div><div class="shop"><div class="shk"><div class="portrait">🧔</div><span class="btn ghost">오르벤 · 길드장</span></div>
+  <div><div class="bubble panel">「오늘 회관에 들른 풋내기가 여섯이네. 데리고 오르면 금방 자네 사람이 될 걸세.」</div>
+  <div class="cards">${card('🛡', '아린', '방패', '오크 · Lv 4', 90, 1, 1)}${card('✚', '레아', '지원', '엘프 · Lv 2', 30, 1)}${card('🏹', '카이', '원거리', '인간 · Lv 6', 180, 0)}</div></div></div></div>`;
+document.getElementById('toc').innerHTML = THEMES.map((t, i) => `<li style="--c:${t.c}"><a href="#t${i + 1}"><b>${i + 1}. ${t.name}</b>${t.look.split(' · ').slice(0, 2).join(' · ')}</a></li>`).join('');
+document.getElementById('themes').innerHTML = THEMES.map((t, i) => `<section class="theme t${i + 1}" id="t${i + 1}" style="--c:${t.c}">
+  <div class="thead"><span class="no">${i + 1}</span><h2>${t.name}</h2><span class="ref">${t.ref}</span></div>
+  <div class="desc"><div><b>모습</b> — ${t.look}</div><div><b>잘 맞는 곳</b> — ${t.fit}</div><div></div><div><b>걱정</b> — ${t.con}</div></div>
+  ${hud()}<div class="row">${menu()}${guild()}</div></section>`).join('');
+</script>
+</body>
+</html>
