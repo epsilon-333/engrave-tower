@@ -1,7 +1,4 @@
 [
-"No mount (tame one at the Great Nest",
-"Deserter Bruno",
-"Search Scroll",
 "Greedy Tongue",
 "Explore",
 "Exploration rate achieved",
@@ -215,7 +212,6 @@
 "Calm",
 "Plains",
 "Composure",
-"Basic attack (left-click",
 "Basic attack · weapon skill damage +15",
 "One basic attack",
 "Basic attack arrows bounce to a nearby enemy up to twice on hit (damage 70 per bounce",
@@ -398,5 +394,9 @@
 "Calls harpies",
 "Harpy feather",
 "Harpy's Wingbeat",
-"Haha"
+"Haha",
+"Slaughterer",
+"Scholar's Ring",
+"Advance a step at a time, slamming down three times (70% · 70% · 120% within 40 ahead). Enemies hit all three times are stunned 1s",
+"Defeat the Lord of Floor 10 without taking a single hit"
 ]

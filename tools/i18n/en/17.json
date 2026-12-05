@@ -1,7 +1,4 @@
 [
-"30% chance on kill: for 8s Strength +4",
-"30% chance on kill: the spot is crushed and bursts",
-"30% chance on kill: poison cloud",
 "30% chance on kill: flames burst",
 "30% chance on kill for a flame burst (damage 100",
 "30% chance on kill: a pillar of light strikes",
@@ -398,5 +395,8 @@
 "Lit brazier",
 "Projectile",
 "Mount",
-"Mount: raptor · V · move ×1.75 · dismount when attacking or hit hard"
+"Mount: raptor · V · move ×1.75 · dismount when attacking or hit hard",
+"No mount (tame one at the Great Nest",
+"Deserter Bruno",
+"Search Scroll"
 ]

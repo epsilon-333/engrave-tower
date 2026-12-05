@@ -458,10 +458,10 @@ export class Hub {
   // ───── 상점 ─────
   tab_shop(s, b, ownedOnly = false) {
     const gear = s.gear, twoHand = weaponHands(ITEMS[gear.weapon]) >= 2;
-    const gearSlot = ([k, n]) => `<div class="slot ${gear[k] ? 'filled' : ''} ${k === 'off' && twoHand && gear.off ? 'resting' : ''}"><div class="sl-name">${n}</div>${gear[k] && ITEMS[gear[k]] ? `<div class="sl-e">${gearIco(gear[k])}${ITEMS[gear[k]].name}</div>${k === 'off' && twoHand ? '<div class="muted">양손 무기라 쉬는 중</div>' : ''}${k !== 'weapon' ? `<button class="sm ghost" data-act="unequipG" data-slot="${k}">빼기</button>` : ''}` : `<div class="sl-e sl-empty"><img class="gear-ico" src="${iconURL('gear:' + ({ off: 'shieldIco', armor: 'helm', acc1: 'ring', acc2: 'ring', weapon: 'ring' })[k])}" alt=""><span class="muted">${k === 'off' && twoHand ? '양손 무기라 비움' : '비어 있음'}</span></div>`}</div>`;
+    const gearSlot = ([k, n]) => `<div class="slot ${gear[k] ? 'filled' : ''} ${k === 'off' && twoHand && gear.off ? 'resting' : ''}"><div class="sl-name">${n}</div>${gear[k] && ITEMS[gear[k]] ? `<div class="sl-e">${gearIco(gear[k])}${ITEMS[gear[k]].name}</div>${k !== 'weapon' ? `<button class="sm ghost" data-act="unequipG" data-slot="${k}">빼기</button>` : ''}` : `<div class="sl-e sl-empty"><img class="gear-ico" src="${iconURL('gear:' + ({ off: 'shieldIco', armor: 'helm', acc1: 'ring', acc2: 'ring', weapon: 'ring' })[k])}" alt=""><span class="muted">비어 있음</span></div>`}</div>`;
     // 장비 칸을 캐릭터 둘레에: 왼쪽 무기 · 왼손 / 가운데 걷고 치는 내 캐릭터 / 오른쪽 방어구 · 장신구 둘
     const gearRow = `<div class="gear-doll"><div class="gd-col">${[['weapon', '무기'], ['off', '왼손']].map(gearSlot).join('')}</div>
-      <div class="gd-mid"><canvas class="gp-cv" width="288" height="208"></canvas><div class="gp-cap"></div></div>
+      <div class="gd-mid"><canvas class="gp-cv" width="288" height="208"></canvas></div>
       <div class="gd-col">${[['armor', '방어구'], ['acc1', '장신구 1'], ['acc2', '장신구 2']].map(gearSlot).join('')}</div></div>`;
     const card = (id) => {
       const it = ITEMS[id], has = s.items.includes(id);

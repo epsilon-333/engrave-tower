@@ -1,5 +1,4 @@
 [
-"Cast",
 "Casting",
 "Cancel cast",
 "Corpse Explosion",
@@ -306,8 +305,6 @@
 "Double Axe",
 "Both hands",
 "Two-handed weapon: damage +12",
-"Empty (two-handed weapon)",
-"Resting due to a two-handed weapon",
 "Holding a two-handed weapon",
 "Two-handed twin swords: attack speed +15",
 "Two-handed ranged weapon: damage +8",
@@ -398,5 +395,8 @@
 "Ice ogre's ice core",
 "Ice Ogre's Fist",
 "Ice Current",
-"Ice Ooze"
+"Ice Ooze",
+"Ice shard",
+"Ice Shard Whip",
+"Ice Shard Whirlwind"
 ]

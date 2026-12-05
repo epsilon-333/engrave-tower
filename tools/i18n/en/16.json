@@ -1,7 +1,4 @@
 [
-"Vines spring up where you aim, binding 1.4s",
-"Poison rain falls four times where you aim. 2 poison stacks each",
-"Shooting stars fall four times where you aim",
 "A fire pillar where you aim. 3 burn stacks",
 "Fire arrows pour down three times where you aim",
 "A strike of light where you aim. 1s stun",
@@ -398,5 +395,8 @@
 "25% chance on kill: spore cloud",
 "25% chance on kill: blood spikes",
 "30% chance on kill: for 3s attack speed +12",
-"30% chance on kill: for 4s attack speed +15"
+"30% chance on kill: for 4s attack speed +15",
+"30% chance on kill: for 8s Strength +4",
+"30% chance on kill: the spot is crushed and bursts",
+"30% chance on kill: poison cloud"
 ]

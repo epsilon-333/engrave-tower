@@ -1,7 +1,4 @@
 [
-"Damage on lava -70% · no lava burns",
-"Lava Curtain",
-"Lava eel",
 "Lava Skin",
 "Lava needs a fire fishing rod",
 "Fishes even in lava · 5 fishing lines",
@@ -398,5 +395,8 @@
 " days ago",
 "One-Hit Kill",
 "Normal",
-"Flash"
+"Flash",
+"Pause",
+"Eclipse",
+"Eclipse Orb"
 ]

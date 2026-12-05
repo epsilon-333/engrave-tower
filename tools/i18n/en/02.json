@@ -62,7 +62,6 @@
 "Hand over and report",
 "Bet",
 "Reel in",
-"Walk",
 "Kick and Roll",
 "Caught",
 "Bounty ◆",
@@ -398,5 +397,6 @@
 "Cult",
 "Cult Shadow Apostle",
 "Cult High Priest",
-"Cult Priest"
+"Cult Priest",
+"Cultist"
 ]

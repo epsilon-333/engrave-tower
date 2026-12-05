@@ -1,7 +1,4 @@
 [
-"Pause",
-"Eclipse",
-"Eclipse Orb",
 "Rising Skeleton",
 "Volley",
 "A strong arrow that pierces every enemy in a line. Spirit power +8",
@@ -398,5 +395,8 @@
 "Controls · help",
 "Aim",
 "Charges in the aim direction, stabbing enemies in the path (invulnerable while charging",
-"A giant pillar of light where you aim. 1.5s stun"
+"A giant pillar of light where you aim. 1.5s stun",
+"Vines spring up where you aim, binding 1.4s",
+"Poison rain falls four times where you aim. 2 poison stacks each",
+"Shooting stars fall four times where you aim"
 ]

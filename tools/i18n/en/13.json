@@ -1,7 +1,4 @@
 [
-"Ice shard",
-"Ice Shard Whip",
-"Ice Shard Whirlwind",
 "Ice Fist",
 "Ice shamans call blizzards to veil the Mage Tower's starlight. Defeat 8 ice shamans, frost slugs and snow ambushers in the snowfield",
 "Ice Shard",
@@ -398,5 +395,8 @@
 "Lava Heart Hammer",
 "Lava Ogre",
 "Lava ogre's hardened lava",
-"Stepping in lava pools burns. Dodge beams beside the warning line"
+"Stepping in lava pools burns. Dodge beams beside the warning line",
+"Damage on lava -70% · no lava burns",
+"Lava Curtain",
+"Lava eel"
 ]
