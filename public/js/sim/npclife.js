@@ -183,15 +183,22 @@ const doneWith = (o, min) => { const N = o.need, a = o.act;
   if (o.doing === 'work') { if (o.role === 'post' && !o.goal && o.doT % 9 < 0.02 && o.doT > 1) { const a = rnd(o.seed, Math.floor(o.doT)) * Math.PI * 2; o.goal = { x: o.home.x + Math.cos(a) * 16, y: o.home.y + Math.sin(a) * 8, then: 'work' }; } return o.role === 'post' ? o.doT > 90 + o.trait.diligent * 90 : o.doT > 25 + o.trait.diligent * 40; } // 가게 사람은 오래 일하고 · 가게 앞을 오가며 · 잠깐 쉰다
   return o.doT > 6 && !o.goal && a !== 'walk'; };
 
-export function updateNpcLife(w, DT) {
+export function updateNpcLife(w, DT0) {
+  const DT = DT0;
+  w.npcTick = ((w.npcTick || 0) + 1) & 3;
   if (!w.npcInit) initNpcLife(w); // 집 안 · 광장 같은 곳도 처음 한 번
   w.lateT = (w.lateT || 0) - DT; if (w.lateT <= 0) { w.lateT = 2; if (w.objects.some((o) => isPerson(o) && !o.home && o.leaving == null)) initNpcLife(w); } // 나중에 놓인 사람(왕도 고위 관계자 · 모병관 등)도
   const p = w.player, min = w.clock?.min ?? 720;
   w.decayT = (w.decayT || 0) + DT;
   if (w.decayT >= 1) { const k = w.decayT; w.decayT = 0; for (const o of w.objects) if (o.mem && o.mem.op) { const d = Math.min(Math.abs(o.mem.op), k / 90); o.mem.op -= Math.sign(o.mem.op) * d; } } // 시간이 지나면 아주 조금씩 보통으로 돌아온다 (게임 1시간 ≈ 0.7)
   updateCoach(w, DT, min);
+  let li = 0;
   for (const o of w.objects) {
     if (!isPerson(o) || !o.home || o.leaving != null || o.gone) continue;
+    // 멀리 있는 사람(화면 밖)은 네 번에 한 번 · 네 배 시간으로 산다 (바깥 세계엔 주민이 수백이라 매번 다 돌리면 렉)
+    const far = Math.abs(o.x - p.x) > 640 || Math.abs(o.y - p.y) > 480;
+    if (far && ((li++ & 3) !== w.npcTick)) continue;
+    const DT = far ? DT0 * 4 : DT0;
     if (o.knockedUntil) { if (w.t < o.knockedUntil) continue; o.knockedUntil = 0; o.away = false; o.x = o.home.x; o.y = o.home.y; o.label = o.label0 || o.label; o.reusable = true; } // 기절했다 돌아온다
     if (o.hostile) { const e = o.hostile; if (e.dead) { o.hostile = null; continue; } o.x = e.x; o.y = e.y; o.act = 'fight'; o.face = e.dir; if (Math.hypot(e.x - p.x, e.y - p.y) > 420) calmDown(w, o); continue; }
     if (o.riding) { o.x = o.riding.x; o.y = o.riding.y; continue; }

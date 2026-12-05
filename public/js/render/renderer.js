@@ -534,6 +534,21 @@ export class Renderer {
     const np = this.parts.length, nf = this.fx.length;
     try { return this.drawFrame(w, dt); } finally { if (this.parts.length > np) this.parts.length = np; if (this.fx.length > nf) this.fx.length = nf; }
   }
+  // 지도 소품(나무 · 집 · 바위 …)을 512칸 판에 나눠 둔다: 바깥 세계는 소품이 수천 개라 매 장면 모두 훑으면 렉이 난다
+  propsIn(props, x0, y0, x1, y1) {
+    const C = 512;
+    let ix = this.propIx;
+    if (!ix || ix.props !== props || ix.n !== props.length) {
+      const cells = new Map();
+      props.forEach((pr, i) => { const px = (pr.x + pr.w / 2) * TILE, py = (pr.y + pr.h) * TILE, k = Math.floor(px / C) * 4096 + Math.floor(py / C); let a = cells.get(k); if (!a) cells.set(k, (a = [])); a.push(i); });
+      ix = this.propIx = { props, n: props.length, cells };
+    }
+    const out = [], idx = [];
+    for (let gx = Math.floor(x0 / C); gx <= Math.floor(x1 / C); gx++) for (let gy = Math.floor(y0 / C); gy <= Math.floor(y1 / C); gy++) { const a = ix.cells.get(gx * 4096 + gy); if (a) for (const i of a) idx.push(i); }
+    idx.sort((a, b) => a - b); // 원래 순서 그대로 (같은 y에서 겹쳐 그리는 순서가 바뀌지 않게)
+    for (const i of idx) out.push(props[i]);
+    return out;
+  }
   drawFrame(w, dt) {
     if (this.calmQueue?.length && !this.banner && !this.inCombat(w)) this.banner = this.calmQueue.shift();
     const main = this.mainG, S = this.S, VW = this.VW, VH = this.VH;
@@ -568,7 +583,11 @@ export class Renderer {
     this.worldTf(g);
     g.imageSmoothingEnabled = false;
     if (w.map.outdoor) { this.drawChunks(w, cx, cy); this.drawOutdoorLife(w, cx, cy); if (w.farmRect && w.life) for (const [key, pl] of Object.entries(w.life.farm)) { const [fx, fy] = key.split(',').map(Number); drawSoil(g, fx, fy, !!pl.wateredAt, w.t); } }
-    else g.drawImage(this.mapCanvasNight && (this.nightK || 0) > 0.42 ? this.mapCanvasNight : this.mapCanvas, 0, 0);
+    else { // 보이는 곳만 잘라 그린다 (큰 맵 그림 전체를 매 장면 넘기지 않게)
+      const mc = this.mapCanvasNight && (this.nightK || 0) > 0.42 ? this.mapCanvasNight : this.mapCanvas;
+      const sx = Math.max(0, cx - 2), sy = Math.max(0, cy - 2), sw = Math.min(mc.width - sx, VW + 4), sh = Math.min(mc.height - sy, VH + 4);
+      if (sw > 0 && sh > 0) g.drawImage(mc, sx, sy, sw, sh, sx, sy, sw, sh);
+    }
     this.drawLiquidAnim(w, cx, cy);
     if (w.climb) drawTowerFloor(this, w, g, cx, cy); // 톱니 띠 · 별자리 · 시계 문자판 · 하늘 · 바뀔 칸 예고
     if (w.map.ship) this.drawSailing(w);
@@ -703,7 +722,7 @@ export class Renderer {
     list.push({ p, y: p.y });
     for (const rp of w.remotes || []) if (vis(rp.x, rp.y)) list.push({ rp, y: rp.y }); // 온라인: 같은 지도의 다른 사람
     for (const al of w.allies || []) list.push({ al, y: al.y });
-    if (w.map.props) for (const pr of w.map.props) { const px = (pr.x + pr.w / 2) * TILE, py = (pr.y + pr.h) * TILE, big = pr.kind !== 'tree' && pr.kind !== 'well' && pr.kind !== 'house'; if (pr.big ? Math.abs(px - (cx + VW / 2)) < VW / 2 + 240 && py > cy - 40 && py < cy + VH + 460 : big ? Math.abs(px - (cx + VW / 2)) < VW / 2 + 140 && py > cy - 40 && py < cy + VH + 260 : vis(px, py - 40)) list.push({ prop: pr, y: FLAT_PROP.has(pr.kind) ? -1e9 + 2 : py - 2 }); }
+    if (w.map.props) for (const pr of this.propsIn(w.map.props, cx - 260, cy - 60, cx + VW + 260, cy + VH + 480)) { const px = (pr.x + pr.w / 2) * TILE, py = (pr.y + pr.h) * TILE, big = pr.kind !== 'tree' && pr.kind !== 'well' && pr.kind !== 'house'; if (pr.big ? Math.abs(px - (cx + VW / 2)) < VW / 2 + 240 && py > cy - 40 && py < cy + VH + 460 : big ? Math.abs(px - (cx + VW / 2)) < VW / 2 + 140 && py > cy - 40 && py < cy + VH + 260 : vis(px, py - 40)) list.push({ prop: pr, y: FLAT_PROP.has(pr.kind) ? -1e9 + 2 : py - 2 }); }
     if (w.map.plaza) for (const d of w.map.wallDeco) list.push({ wd: d, y: -1e9 + 1 });
     if (w.farmRect && w.life) for (const [key, pl] of Object.entries(w.life.farm)) if (pl.crop) { const [fx, fy] = key.split(',').map(Number); if (vis(fx * TILE + 8, fy * TILE + 8)) list.push({ crop: { x: fx, y: fy, pl }, y: fy * TILE + 13 }); }
     this.anims.px.update(dt); for (const pe of this.anims.px.list) list.push({ pxe: pe, y: (pe.sortY ?? pe.y) + 2 }); // 스킬 이펙트(pixelfx)도 같은 줄에: 앞에 선 건물이 가린다

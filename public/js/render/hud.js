@@ -381,7 +381,7 @@ export const HudMethods = {
     const J = this.journey, u = this.u, tu = Math.max(1, u - 1), g = this.g;
     g.font = `bold ${11 * u}px ${FONT}`;
     const tw = Math.max(130 * u, g.measureText(J.title).width + 16 * u);
-    const fight = w.enemies?.some((e) => !e.dead && !e.npcRef && e.def.ai !== 'dummy' && !e.hidden && Math.hypot(e.x - w.player.x, e.y - w.player.y) < 280) || w.t - (w.player.lastFight ?? -99) < 3; // 싸우는 중에는 세계를 덜 가리게 접는다
+    const fight = w.enemies?.some((e) => Math.abs(e.x - w.player.x) < 280 && Math.abs(e.y - w.player.y) < 280 && !e.dead && !e.npcRef && e.def.ai !== 'dummy' && !e.hidden && Math.hypot(e.x - w.player.x, e.y - w.player.y) < 280) || w.t - (w.player.lastFight ?? -99) < 3; // 싸우는 중에는 세계를 덜 가리게 접는다
     if (right != null) x = right - tw; // 오른쪽 맞춤 (미니맵 아래)
     g.font = `${11 * tu}px ${FONT}`;
     const hint = J.hint || '', lines = [];
@@ -577,6 +577,7 @@ export const HudMethods = {
     const dot = (x, y, c, r = 1.5) => { const tx = x / TILE - ox, ty = y / TILE - oy; if (tx < 0 || ty < 0 || tx * s > mw || ty * s > mh) return; g.fillStyle = c; g.fillRect(Math.round(mx + tx * s - r * u), Math.round(my + ty * s - r * u), r * 2 * u, r * 2 * u); };
     const seen = (x, y) => w.explored[Math.floor(y / TILE) * w.tw + Math.floor(x / TILE)];
     for (const o of w.objects) {
+      { const tx = o.x / TILE - ox, ty = o.y / TILE - oy; if (tx < 0 || ty < 0 || tx * s > mw || ty * s > mh) continue; } // 작은 지도 밖은 바로 넘긴다
       if (o.kind === 'questThing') { if (Math.floor(w.t * 3) % 2 === 0) dot(o.x, o.y, '#ffe040', 2.2); continue; }
       if (!seen(o.x, o.y)) continue;
       if (o.kind === 'portal') dot(o.x, o.y, o.color, 2);

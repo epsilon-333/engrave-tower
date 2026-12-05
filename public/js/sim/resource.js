@@ -7,7 +7,7 @@ export const ResMethods = {
   // 보스와 싸우는 중: 가까이(깨어 있는) 보스가 있다
   bossFight() {
     const p = this.player;
-    for (const e of this.enemies) if (!e.dead && (e.def?.boss || e.lair || e === this.tower?.boss) && !e.training && Math.hypot(e.x - p.x, e.y - p.y) < 420) return true;
+    for (const e of this.enemies) if (Math.abs(e.x - p.x) < 420 && Math.abs(e.y - p.y) < 420 && !e.dead && (e.def?.boss || e.lair || e === this.tower?.boss) && !e.training && Math.hypot(e.x - p.x, e.y - p.y) < 420) return true;
     return false;
   },
   resTick() {

@@ -120,7 +120,7 @@ export const AtmosMethods = {
         else if (o.kind === 'node' && !o.depleted && (o.type === 'crystal' || o.type === 'obsidian')) light(o.x, o.y - 6, 28, o.type === 'crystal' ? '#c0a0ff' : '#ff8a5a', 0.45 * L);
         else if (o.kind === 'station') light(o.x, o.y - 8, 34, '#ffd890', 0.35 * L);
       }
-      if (w.map.props) for (const pr of w.map.props) {
+      if (w.map.props) for (const pr of this.propsIn(w.map.props, cx - 220, cy - 220, cx + VW + 220, cy + VH + 220)) {
         const px = (pr.x + pr.w / 2) * TILE, py = (pr.y + pr.h) * TILE;
         if (!inView(px, py, 220)) continue;
         if (pr.kind.startsWith('house_')) { light(pr.x * TILE + 16, py - 22, 34, '#ffc870', 0.7 * L); light((pr.x + pr.w) * TILE - 16, py - 22, 34, '#ffc870', 0.7 * L); }

@@ -1752,7 +1752,7 @@ function bankWorld(ow) {
   const res = applyRun(save, ow.loot, 1, ow.discovered);
   save.zoneMemory.world = ow.exportMemory();
   save.codex.lore = [...new Set([...(save.codex.lore || []), ...ow.loot.lores])];
-  progressQuests(save, { zone: 'world', kills: ow.loot.kills, kept: res.kept, chests: ow.loot.chests, explored: ow.exploredPct() });
+  progressQuests(save, { zone: 'world', kills: ow.loot.kills, kept: res.kept, chests: ow.loot.chests, explored: ow.exploredPct(true) });
   ow.loot = { echoes: {}, gold: 0, xp: 0, kills: {}, chests: 0, lores: [], banked: null };
   ow.questReady = (save.quests || []).some((q) => q.done);
   return res;
@@ -2007,7 +2007,7 @@ function endRun(kind) {
   const memKey = world.zone.key ? memKeyOf(world.zone.key) : world.zone.id;
   if (!world.tower && !world.raid) (save.zoneMemory ||= {})[memKey] = world.depth ? world.rootMemory || save.zoneMemory[memKey] : world.exportMemory(); // 탑의 층은 기억하지 않는다
   save.codex.lore = [...new Set([...(save.codex.lore || []), ...world.loot.lores])];
-  progressQuests(save, { zone: world.zone.id, kills: world.loot.kills, kept: res.kept, chests: world.loot.chests, explored: world.exploredPct() });
+  progressQuests(save, { zone: world.zone.id, kills: world.loot.kills, kept: res.kept, chests: world.loot.chests, explored: world.exploredPct(true) });
   refreshQuests(save);
   writeSave(save);
   cloudSaveNow(save);
@@ -2020,7 +2020,7 @@ function endRun(kind) {
     <h2>${title}</h2>
     <p class="muted">${kind === 'clear' ? '골드를 모두 가져왔다.' : kind === 'retreat' ? '골드의 70%만 지켰다.' : '골드의 절반을 잃었다.'} 핵은 잃지 않는다.${bank && kind !== 'clear' ? ' (야영지에 맡긴 몫은 지켰다)' : ''}${world.depth ? ` · 도달: 지하 ${world.depth + 1}층` : ''}</p>
     <div class="echoes">${echoes}</div>
-    <p>골드 +${res.gold} · 도감 +${Math.max(0, codexPoints(save) - (world.codexStart ?? codexPoints(save)))}점 · 상자 ${world.loot.chests}개 · 탐험 ${Math.round(world.exploredPct() * 100)}%</p>
+    <p>골드 +${res.gold} · 도감 +${Math.max(0, codexPoints(save) - (world.codexStart ?? codexPoints(save)))}점 · 상자 ${world.loot.chests}개 · 탐험 ${Math.round(world.exploredPct(true) * 100)}%</p>
     ${res.ups ? `<p class="lvup">레벨 업! Lv ${save.level} · 스탯 포인트 +${res.ups}</p>` : ''}
     ${world.discovered.size ? '<p class="lvup">새 원소 반응을 서고에 기록했다.</p>' : ''}
     ${done ? `<p class="lvup">끝낸 의뢰 ${done}개 · 게시판에서 보상</p>` : ''}
@@ -3719,17 +3719,19 @@ function reportError(err) {
 addEventListener('error', (e) => reportError(e.error || e.message));
 addEventListener('unhandledrejection', (e) => reportError(e.reason));
 // 그림 보간: 세계는 1초에 60번 움직이지만 120 · 144Hz 화면은 그보다 자주 그린다 → 지난 틱과 이번 틱 사이 위치로 그려 덜컥이지 않게
-const lerpList = (w) => [w.player, ...w.enemies, ...(w.projs || [])];
-function snapPrev(w) { for (const e of lerpList(w)) if (e) { e._px = e.x; e._py = e.y; } }
+// 바깥 세계는 몬스터가 수백이라 배열을 새로 만들지 않고 차례로 훑는다
+const eachLerp = (w, f) => { f(w.player); for (const e of w.enemies) f(e); for (const q of w.projs || []) f(q); };
+function snapPrev(w) { eachLerp(w, (e) => { if (e) { e._px = e.x; e._py = e.y; } }); }
 function lerpIn(w, a) {
   if (a >= 0.999) return null;
   const done = [];
-  for (const e of lerpList(w)) {
-    if (!e || e._px == null) continue;
+  eachLerp(w, (e) => {
+    if (!e || e._px == null) return;
     const dx = e.x - e._px, dy = e.y - e._py;
-    if (dx * dx + dy * dy > 48 * 48) continue; // 순간이동 · 문 지나기는 보간하지 않는다
+    if (dx === 0 && dy === 0) return; // 서 있는 것(화면 밖에서 멈춘 몬스터)은 그대로
+    if (dx * dx + dy * dy > 48 * 48) return; // 순간이동 · 문 지나기는 보간하지 않는다
     done.push([e, e.x, e.y]); e.x = e._px + dx * a; e.y = e._py + dy * a;
-  }
+  });
   return done;
 }
 function lerpOut(list) { for (const [e, x, y] of list) { e.x = x; e.y = y; } }

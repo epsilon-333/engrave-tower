@@ -102,7 +102,7 @@ function heldItem(g, h, x, y, face, t) {
 function hitProp(w, pt) { // 그 자리의 소품을 흔든다 (과녁 · 북 · 모루 …)
   const tx = Math.floor(pt.x / TILE), ty = Math.floor(pt.y / TILE);
   const pr = w.map.props?.find((p) => p.x === tx && p.y === ty);
-  if (pr) pr.hitT = 0.4;
+  if (pr) { pr.hitT = 0.4; (w.map.hitProps ||= new Set()).add(pr); } // 흔들리는 소품만 따로 (매 장면 소품 수천 개를 훑지 않게)
   return pr;
 }
 function clash(r, o, face) { const x = o.x + face * 12, y = o.y - 12; for (let i = 0; i < 5; i++) { const a = Math.random() * Math.PI * 2; r.parts.push({ x, y, vx: Math.cos(a) * 60, vy: Math.sin(a) * 60 - 20, t: 0.22, max: 0.22, color: Math.random() < 0.5 ? '#fff4d0' : '#ffd27a', g: 200, glow: true, size: 1 }); } }
@@ -127,7 +127,7 @@ export function drawVfx(r, w, dt) {
     }
   }
   r.vfx = list.filter((v) => !v.done);
-  for (const pr of w.map.props || []) if (pr.hitT > 0) pr.hitT = Math.max(0, pr.hitT - dt);
+  if (w.map.hitProps) for (const pr of w.map.hitProps) { pr.hitT = Math.max(0, (pr.hitT || 0) - dt); if (!pr.hitT) w.map.hitProps.delete(pr); }
 }
 
 // ───── 날아다니는 것들: 성지 둘레 (가까이 있을 때만) ─────

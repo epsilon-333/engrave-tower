@@ -721,7 +721,11 @@ export class World {
     if (force) this.revealed.push(-1);
   }
 
-  exploredPct() {
+  exploredPct(fresh) { // 큰 바깥 세계는 칸이 백만 개 가까이라 3초에 한 번만 센다 (HUD · 이정표가 함께 쓴다)
+    if (!fresh && this._pctAt !== undefined && this.t - this._pctAt < 3 && this._pctAt <= this.t) return this._pctV;
+    this._pctAt = this.t; return (this._pctV = this.countExplored());
+  }
+  countExplored() {
     let open = 0, seen = 0;
     for (let i = 0; i < this.tiles.length; i++) if (this.tiles[i] !== T_WALL) { open++; if (this.explored[i]) seen++; }
     return open ? seen / open : 0;
@@ -981,9 +985,11 @@ export class World {
     // 상호작용 대상
     this.near = null;
     let bd = 1e9;
+    const nearR = Math.max(240, this.d.senseR || 30); // 닿는 거리(reach 최대 172) · 숨은 상자 감지보다 넉넉히
     for (const o of this.objects) {
       if (o.opened && !o.reusable) continue;
       if (o.noPrompt || o.riding || o.away || o.hostile) continue; // 기절 · 마차 안 · 화난 NPC에게는 말을 걸 수 없다
+      if (Math.abs(o.x - p.x) > nearR || Math.abs(o.y - p.y) > nearR) continue; // 멀리 있는 것은 셈하지 않는다 (바깥 세계엔 물건이 천 개 넘게)
       const dd = Math.hypot(o.x - p.x, o.y - p.y);
       if (o.hidden && !o.found) { if (dd < (this.d.senseR || 30)) { o.found = true; this.emit({ t: 'text', x: o.x, y: o.y - 18, text: '숨겨진 상자를 찾았다!', color: '#ffe8a0' }); this.emit({ t: 'ring', x: o.x, y: o.y, r: 22, color: '#ffe8a0' }); } else continue; }
       if (dd < (o.reach || 26) && dd < bd) { bd = dd; this.near = o; } // 계산대 너머의 주인처럼 멀리서도 닿는 것은 reach

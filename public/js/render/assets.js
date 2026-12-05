@@ -36,7 +36,15 @@ export async function loadAssets() {
 }
 
 // 애니메이션 프레임 이름 목록: base_idle_anim_f0.. / base_run_anim_f0.. / base_anim_f0..
+const FRAMES = new Map(); // 매 장면 몬스터마다 이름 줄을 새로 만들지 않게 (그림을 다 불러온 뒤에만 기억한다)
 export function frames(base, kind) {
+  const fk = base + '|' + kind;
+  const hit = FRAMES.get(fk); if (hit) return hit;
+  const r = framesOf(base, kind);
+  if (r.length > 1 || atlas[r[0]]) FRAMES.set(fk, r);
+  return r;
+}
+function framesOf(base, kind) {
   for (const key of [`${base}_${kind}_anim`, `${base}_idle_anim`, `${base}_anim`]) {
     if (atlas[key + '_f0']) {
       const out = [];
