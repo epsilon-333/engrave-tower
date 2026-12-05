@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>각인의 탑 · UI 형식 제안 (귀여운 쪽)</title>
+<style>
+@font-face { font-family: Galmuri11; font-weight: 400; src: url('assets/fonts/Galmuri11.woff2') format('woff2'); }
+@font-face { font-family: Galmuri11; font-weight: 700; src: url('assets/fonts/Galmuri11-Bold.woff2') format('woff2'); }
+@font-face { font-family: Galmuri14; src: url('assets/fonts/Galmuri14.woff2') format('woff2'); }
+:root {
+  /* 귀여운 쪽: 나무 · 천 · 크림 종이 + 파스텔 다섯 · 외곽선은 검정이 아니라 짙은 밤색 */
+  --line: #3b2418; --wood0: #6b4026; --wood1: #8a5530; --wood2: #b07440; --wood3: #d39a5c;
+  --cream: #fff3dc; --cream2: #f6e2bd; --cream3: #e8c995; --text: #4a2e1e; --dim: #9a7558;
+  --mint: #7fdcb4; --peach: #ffa98a; --sky: #8cc8ff; --lilac: #c9a4ff; --sun: #ffd25a; --berry: #ff6f7d;
+  --g1: #b9ad9c; --g2: #6fd08a; --g3: #6ab4ff; --g4: #b98aff; --g5: #ffb43a;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: #2a1b14; color: var(--cream); font-family: Galmuri11, sans-serif; font-size: 15px; line-height: 1.6; -webkit-font-smoothing: none;
+  background-image: radial-gradient(rgba(255,220,170,.05) 1px, transparent 1px); background-size: 6px 6px; }
+main { max-width: 1180px; margin: 0 auto; padding: 32px 20px 80px; }
+h1 { font-family: Galmuri14, Galmuri11; font-size: 34px; color: var(--sun); margin: 0 0 4px; text-shadow: 3px 3px 0 var(--line); }
+h2 { font-size: 22px; color: var(--sun); margin: 52px 0 16px; text-shadow: 2px 2px 0 var(--line); }
+.lead { color: #e8cfa8; } .dim { color: var(--dim); } .small { font-size: 13px; }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; } @media (max-width: 860px) { .grid2 { grid-template-columns: 1fr; } }
+a { color: var(--sky); }
+
+/* 모서리를 도트로 깎은 둥근 네모 (2칸 계단) */
+.round { clip-path: polygon(0 6px, 2px 6px, 2px 4px, 4px 4px, 4px 2px, 6px 2px, 6px 0, calc(100% - 6px) 0, calc(100% - 6px) 2px, calc(100% - 4px) 2px, calc(100% - 4px) 4px, calc(100% - 2px) 4px, calc(100% - 2px) 6px, 100% 6px,
+  100% calc(100% - 6px), calc(100% - 2px) calc(100% - 6px), calc(100% - 2px) calc(100% - 4px), calc(100% - 4px) calc(100% - 4px), calc(100% - 4px) calc(100% - 2px), calc(100% - 6px) calc(100% - 2px), calc(100% - 6px) 100%,
+  6px 100%, 6px calc(100% - 2px), 4px calc(100% - 2px), 4px calc(100% - 4px), 2px calc(100% - 4px), 2px calc(100% - 6px), 0 calc(100% - 6px)); }
+
+/* ─── 뼈대: 나무 틀 + 크림 종이 (모든 창) ─── */
+.board { position: relative; padding: 10px; background: var(--wood1);
+  background-image: repeating-linear-gradient(0deg, transparent 0 7px, rgba(0,0,0,.08) 7px 8px), linear-gradient(var(--wood2), var(--wood1)); }
+.board::before { content: ''; position: absolute; inset: 0; box-shadow: inset 0 0 0 3px var(--line), inset 0 3px 0 3px var(--wood3), inset 0 -3px 0 3px var(--wood0); pointer-events: none; }
+.paper { background: var(--cream); color: var(--text); padding: 14px 16px; position: relative;
+  box-shadow: inset 0 0 0 3px var(--line), inset 0 -4px 0 3px var(--cream3);
+  background-image: radial-gradient(rgba(160,110,60,.10) 1px, transparent 1px); background-size: 4px 4px; }
+.paper .dim { color: var(--dim); }
+.ribbon { position: absolute; top: -16px; left: 50%; transform: translateX(-50%); white-space: nowrap; padding: 3px 22px 5px; font-weight: 700; font-size: 16px; color: #fff;
+  background: var(--berry); box-shadow: inset 0 0 0 3px var(--line), inset 0 -4px 0 3px #d84a5c; text-shadow: 2px 2px 0 var(--line); z-index: 2; }
+.ribbon::before, .ribbon::after { content: ''; position: absolute; top: 8px; width: 14px; height: 22px; background: #d84a5c; box-shadow: inset 0 0 0 3px var(--line); z-index: -1; clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 75%, 0 100%); }
+.ribbon::before { left: -10px; } .ribbon::after { right: -10px; }
+.stitch { position: absolute; inset: 8px; border: 2px dashed rgba(122,78,44,.35); pointer-events: none; }
+.btn { display: inline-block; font: inherit; font-weight: 700; color: var(--line); background: var(--sun); padding: 4px 16px 6px; cursor: pointer; border: 0;
+  box-shadow: inset 0 0 0 3px var(--line), inset 0 -5px 0 3px #e0a832, inset 0 3px 0 3px #fff0a8; transition: transform .08s cubic-bezier(.3,1.8,.6,1); }
+.btn:hover { transform: translateY(-2px) scale(1.04); } .btn:active { transform: translateY(2px) scale(.97); }
+.btn.mint { background: var(--mint); box-shadow: inset 0 0 0 3px var(--line), inset 0 -5px 0 3px #4fb48a, inset 0 3px 0 3px #c4ffe4; }
+.btn.ghost { background: var(--cream2); box-shadow: inset 0 0 0 3px var(--line), inset 0 -5px 0 3px var(--cream3); }
+.slot { position: relative; width: 52px; height: 52px; display: grid; place-items: center; font-size: 22px; background: var(--cream2);
+  box-shadow: inset 0 0 0 3px var(--line), inset 0 4px 0 3px var(--cream3); }
+.slot.g2 { background: #dff6e4; box-shadow: inset 0 0 0 3px var(--line), inset 0 0 0 5px var(--g2); } .slot.g3 { background: #e2efff; box-shadow: inset 0 0 0 3px var(--line), inset 0 0 0 5px var(--g3); }
+.slot.g4 { background: #f0e6ff; box-shadow: inset 0 0 0 3px var(--line), inset 0 0 0 5px var(--g4); } .slot.g5 { background: #fff1d4; box-shadow: inset 0 0 0 3px var(--line), inset 0 0 0 5px var(--g5); }
+.slot .n { position: absolute; right: 4px; bottom: 1px; font-size: 11px; color: #fff; text-shadow: 1px 1px 0 var(--line), -1px -1px 0 var(--line), 1px -1px 0 var(--line), -1px 1px 0 var(--line); }
+.slot .new { position: absolute; top: -5px; right: -5px; width: 16px; height: 16px; background: var(--berry); color: #fff; font-size: 10px; display: grid; place-items: center; box-shadow: inset 0 0 0 2px var(--line); }
+.bob { animation: bob 1.2s steps(4) infinite; } @keyframes bob { 50% { transform: translateY(-3px); } }
+.wig { animation: wig 2s steps(2) infinite; } @keyframes wig { 0%, 80% { transform: rotate(0); } 90% { transform: rotate(-8deg); } }
+
+/* ─── HUD ─── */
+.screen { position: relative; aspect-ratio: 16 / 9; overflow: hidden; box-shadow: 0 0 0 3px var(--line); }
+.screen .bgimg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; image-rendering: pixelated; }
+.who { position: absolute; left: 12px; top: 12px; display: flex; gap: 8px; align-items: center; padding: 6px 12px 6px 6px; background: var(--cream);
+  box-shadow: inset 0 0 0 3px var(--line), inset 0 -4px 0 3px var(--cream3); }
+.face { width: 54px; height: 54px; background: var(--mint); box-shadow: inset 0 0 0 3px var(--line), inset 0 -5px 0 3px #4fb48a; display: grid; place-items: center; font-size: 26px; position: relative; }
+.face .lv { position: absolute; bottom: -8px; left: 50%; transform: translateX(-50%); padding: 0 6px; font-size: 11px; color: #fff; background: var(--berry); box-shadow: inset 0 0 0 2px var(--line); white-space: nowrap; }
+.hearts { display: flex; gap: 1px; font-size: 17px; letter-spacing: -1px; } .hearts .e { filter: grayscale(1) brightness(1.6); opacity: .55; }
+.hpnum { font-size: 11px; color: var(--dim); margin-left: 4px; align-self: center; }
+.pips { display: flex; gap: 3px; margin-top: 3px; } .pips i { width: 12px; height: 8px; background: var(--sky); box-shadow: inset 0 0 0 2px var(--line); } .pips i.e { background: var(--cream3); }
+.chips { display: flex; gap: 3px; margin-top: 4px; } .chips span { font-size: 10px; padding: 0 5px; color: var(--text); background: var(--cream2); box-shadow: inset 0 0 0 2px var(--line); }
+.pals { position: absolute; left: 12px; top: 96px; display: flex; flex-direction: column; gap: 6px; }
+.pal { display: flex; gap: 6px; align-items: center; padding: 3px 8px 3px 3px; background: rgba(255,243,220,.92); box-shadow: inset 0 0 0 2px var(--line); color: var(--text); font-size: 11px; }
+.pal .pf { width: 24px; height: 24px; background: var(--pc); box-shadow: inset 0 0 0 2px var(--line); display: grid; place-items: center; font-size: 13px; }
+.pal .hb { width: 70px; height: 6px; background: var(--cream3); box-shadow: 0 0 0 1px var(--line); } .pal .hb i { display: block; height: 100%; background: var(--berry); }
+.map { position: absolute; right: 12px; top: 12px; width: 150px; padding: 6px; background: var(--wood1); box-shadow: inset 0 0 0 3px var(--line), inset 0 3px 0 3px var(--wood3); }
+.map .in { height: 100px; background: #9fd6f2; position: relative; overflow: hidden; box-shadow: inset 0 0 0 2px var(--line); }
+.map .isl { position: absolute; inset: 14px 22px 12px 18px; background: #8fd16a; box-shadow: inset 0 0 0 2px #4f9a3a; clip-path: polygon(10% 20%, 40% 0, 80% 10%, 100% 50%, 85% 90%, 40% 100%, 0 70%); }
+.map .me { position: absolute; left: 50%; top: 48%; font-size: 13px; transform: translate(-50%, -50%); }
+.map .cap { display: flex; justify-content: space-between; font-size: 11px; color: var(--cream); padding: 4px 2px 0; text-shadow: 1px 1px 0 var(--line); } .map .cap b { color: var(--sun); }
+.note { position: absolute; right: 12px; top: 168px; width: 200px; background: var(--cream); color: var(--text); padding: 8px 10px; font-size: 12px; transform: rotate(1.5deg);
+  box-shadow: inset 0 0 0 2px var(--line), 3px 3px 0 rgba(0,0,0,.25); }
+.note::before { content: ''; position: absolute; top: -6px; left: 50%; width: 30px; height: 12px; margin-left: -15px; background: rgba(255,210,90,.85); box-shadow: inset 0 0 0 2px var(--line); transform: rotate(-4deg); }
+.note b { color: var(--berry); } .note s { color: var(--dim); }
+.floor { position: absolute; left: 50%; top: 10px; transform: translateX(-50%); padding: 2px 18px 4px; color: #fff; font-weight: 700; background: var(--wood1); text-align: center;
+  box-shadow: inset 0 0 0 3px var(--line), inset 0 -4px 0 3px var(--wood0), inset 0 3px 0 3px var(--wood3); text-shadow: 2px 2px 0 var(--line); }
+.floor small { display: block; font-size: 11px; font-weight: 400; color: var(--cream2); margin-top: -3px; }
+.bar-bottom { position: absolute; left: 50%; bottom: 10px; transform: translateX(-50%); display: flex; gap: 6px; align-items: flex-end; padding: 6px 10px; background: var(--wood1);
+  box-shadow: inset 0 0 0 3px var(--line), inset 0 3px 0 3px var(--wood3), inset 0 -3px 0 3px var(--wood0); }
+.sk { position: relative; width: 50px; height: 50px; display: grid; place-items: center; font-size: 24px; background: var(--sc, var(--cream2)); box-shadow: inset 0 0 0 3px var(--line), inset 0 -5px 0 3px rgba(0,0,0,.18); overflow: hidden; }
+.sk .k { position: absolute; left: 3px; top: 1px; font-size: 11px; color: #fff; text-shadow: 1px 1px 0 var(--line), -1px -1px 0 var(--line), 1px -1px 0 var(--line), -1px 1px 0 var(--line); }
+.sk .c { position: absolute; right: 3px; bottom: 1px; font-size: 10px; color: #fff; text-shadow: 1px 1px 0 var(--line), -1px -1px 0 var(--line); }
+.sk .cd { position: absolute; inset: 3px; background: conic-gradient(rgba(59,36,24,.62) 0 var(--p), transparent var(--p)); }
+.sk .cdn { position: absolute; inset: 0; display: grid; place-items: center; font-size: 16px; font-weight: 700; color: #fff; text-shadow: 2px 2px 0 var(--line); }
+.sk.ready { animation: ready 1s steps(2) infinite; } @keyframes ready { 50% { transform: translateY(-2px); } }
+.sk.empty { background: var(--cream3); opacity: .7; font-size: 18px; color: var(--dim); }
+.sk.small { width: 40px; height: 40px; font-size: 18px; }
+.vsep { width: 3px; height: 36px; background: var(--wood0); margin: 0 3px 7px; }
+.pop { position: absolute; font-weight: 700; color: #fff; text-shadow: 2px 2px 0 var(--line), -1px -1px 0 var(--line), 1px -1px 0 var(--line), -1px 1px 0 var(--line); }
+.pop.big { font-size: 22px; color: var(--sun); transform: rotate(-6deg); }
+.get { position: absolute; left: 12px; bottom: 80px; display: flex; flex-direction: column; gap: 5px; }
+.get div { display: flex; align-items: center; gap: 6px; padding: 2px 10px 2px 4px; font-size: 12px; color: var(--text); background: var(--cream); box-shadow: inset 0 0 0 2px var(--line); }
+.get div span { font-size: 15px; }
+
+/* ─── 메뉴 ─── */
+.tabs { display: flex; gap: 4px; margin: 0 0 -3px 10px; position: relative; z-index: 1; }
+.tabs span { padding: 5px 14px 6px; font-size: 13px; font-weight: 700; color: var(--text); background: var(--cream3); box-shadow: inset 0 0 0 3px var(--line); display: flex; gap: 6px; align-items: center; }
+.tabs span.on { background: var(--cream); padding-bottom: 9px; margin-top: -3px; box-shadow: inset 3px 3px 0 0 var(--line), inset -3px 0 0 0 var(--line); }
+.tabs span .dot { width: 8px; height: 8px; background: var(--berry); box-shadow: 0 0 0 2px var(--line); }
+.equip { display: grid; grid-template-columns: auto 1fr auto; gap: 20px; align-items: start; }
+.doll { display: grid; grid-template-columns: 52px 120px 52px; gap: 8px; align-items: center; justify-items: center; }
+.stage { grid-row: span 3; width: 116px; height: 176px; display: grid; place-items: center; font-size: 12px; color: var(--dim); text-align: center;
+  background: radial-gradient(ellipse at 50% 88%, #c9eab0 0 30%, transparent 31%), linear-gradient(#cfeaff, #fff3dc); box-shadow: inset 0 0 0 3px var(--line); }
+.stat { display: flex; justify-content: space-between; align-items: center; padding: 3px 8px; margin-bottom: 4px; font-size: 13px; background: var(--cream2); box-shadow: inset 0 0 0 2px var(--cream3); }
+.stat b { font-size: 14px; } .up { color: #2f9a4e; } .down { color: #d4424e; }
+.stat .ic { width: 18px; display: inline-block; }
+.inv { display: grid; grid-template-columns: repeat(7, 52px); gap: 6px; margin-top: 10px; }
+.tip { width: 270px; background: var(--cream); color: var(--text); padding: 12px; font-size: 13px; position: relative; box-shadow: inset 0 0 0 3px var(--line), inset 0 0 0 6px var(--g4), 4px 4px 0 rgba(0,0,0,.3); }
+.tip .hd { display: flex; gap: 8px; align-items: center; } .tip .hd .slot { width: 40px; height: 40px; font-size: 18px; }
+.tip h4 { margin: 0; font-size: 16px; color: #7a4fd0; } .tip .kind { font-size: 11px; color: var(--dim); }
+.tip hr { border: 0; border-top: 2px dotted var(--cream3); margin: 6px 0; }
+.tip .tag { display: inline-block; font-size: 11px; padding: 0 6px; color: #fff; background: var(--lilac); box-shadow: inset 0 0 0 2px var(--line); }
+.kc { display: inline-block; min-width: 18px; padding: 0 5px; font-size: 11px; text-align: center; background: #fff; color: var(--line); box-shadow: inset 0 0 0 2px var(--line), inset 0 -3px 0 2px var(--cream3); margin: 0 2px; }
+
+/* ─── 장소 창 (가게 · 길드) ─── */
+.shop { display: grid; grid-template-columns: 200px 1fr; gap: 18px; align-items: start; }
+.shk { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.shk .portrait { width: 150px; height: 150px; display: grid; place-items: center; font-size: 60px; background: linear-gradient(#ffe2c4, #ffc79e); box-shadow: inset 0 0 0 3px var(--line), inset 0 -6px 0 3px #f0a070; }
+.bubble { position: relative; background: #fff; color: var(--text); padding: 8px 12px; font-size: 13px; box-shadow: inset 0 0 0 3px var(--line); }
+.bubble::after { content: ''; position: absolute; top: -10px; left: 30px; width: 16px; height: 12px; background: var(--line); clip-path: polygon(0 100%, 50% 0, 100% 100%); }
+.cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.mc { background: var(--cream); color: var(--text); padding: 10px; position: relative; box-shadow: inset 0 0 0 3px var(--line), inset 0 -4px 0 3px var(--cream3); }
+.mc .top { display: flex; gap: 8px; align-items: center; }
+.mc .av { width: 44px; height: 44px; display: grid; place-items: center; font-size: 22px; background: var(--rc); box-shadow: inset 0 0 0 3px var(--line), inset 0 -4px 0 3px rgba(0,0,0,.15); }
+.mc b { font-size: 14px; } .mc .role { font-size: 10px; color: #fff; background: var(--rc); padding: 0 6px; box-shadow: inset 0 0 0 2px var(--line); text-shadow: 1px 1px 0 var(--line); }
+.mc .lv { font-size: 12px; color: var(--dim); }
+.mc .holes { display: flex; gap: 5px; margin-top: 8px; } .mc .holes span { width: 22px; height: 22px; background: var(--cream3); box-shadow: inset 0 0 0 2px var(--line); display: grid; place-items: center; font-size: 10px; color: var(--dim); }
+.mc .bot { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; } .mc .coin { font-weight: 700; color: #c88a18; }
+.mc.pick { transform: translateY(-4px) rotate(-1deg); box-shadow: inset 0 0 0 3px var(--line), inset 0 0 0 6px var(--sun), 4px 6px 0 rgba(0,0,0,.3); }
+
+/* ─── 일시정지 ─── */
+.pause { display: grid; grid-template-columns: 230px 1fr; gap: 18px; }
+.menu-list div { margin-bottom: 6px; padding: 6px 14px; font-weight: 700; color: var(--text); background: var(--cream2); box-shadow: inset 0 0 0 3px var(--line), inset 0 -4px 0 3px var(--cream3); display: flex; gap: 8px; }
+.menu-list div.on { background: var(--sun); box-shadow: inset 0 0 0 3px var(--line), inset 0 -4px 0 3px #e0a832; transform: translateX(6px); }
+.journal { background: #fffaf0; color: var(--text); padding: 14px 18px; position: relative; box-shadow: inset 0 0 0 3px var(--line);
+  background-image: repeating-linear-gradient(transparent 0 23px, #e6d4b4 23px 24px); line-height: 24px; }
+.journal::before { content: ''; position: absolute; left: 34px; top: 0; bottom: 0; width: 2px; background: rgba(255,111,125,.45); }
+.journal .pin { position: absolute; top: -8px; right: 18px; font-size: 20px; }
+
+.compare { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.compare figure { margin: 0; } .compare img { width: 100%; display: block; box-shadow: 0 0 0 3px var(--line); }
+.compare figcaption { font-size: 13px; color: #e8cfa8; margin-top: 6px; }
+.rules li { margin-bottom: 6px; color: var(--cream); }
+.ask { margin-top: 40px; }
+</style>
+</head>
+<body>
+<main>
+<h1>각인의 탑 · 귀여운 쪽 시안</h1>
+<p class="lead">2026-12-05 · 앞서 보여 드린 <a href="ui-proposal.html">「새긴 돌판 + 금빛」</a>과 같은 배치 · 같은 규칙(가운데 비우기 · 그림 먼저 · 툴팁 · 다섯 곳으로 묶기)이고, <b>겉모습만</b> 나무 · 천 · 크림 종이 · 파스텔로 바꿨습니다. 아이콘은 자리만 잡은 기호(실제로는 도트로 그린다).</p>
+
+<h2>겉모습 규칙 — 「나무 틀과 크림 종이」</h2>
+<div class="grid2">
+  <div class="board"><div class="paper"><div class="stitch"></div><b>나무 틀 + 크림 종이</b><p class="small dim" style="margin:6px 0 0">모든 창의 뼈대 · 결이 있는 나무 테 · 안은 따뜻한 종이 · 바느질 점선 · 모서리는 도트로 깎아 둥글게</p></div></div>
+  <div style="display:flex;flex-direction:column;gap:10px">
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><span class="btn">계약하기</span><span class="btn mint">끼우기</span><span class="btn ghost">돌아간다</span></div>
+    <div style="display:flex;gap:8px"><div class="slot">🍎</div><div class="slot g2">🗡<span class="new">!</span></div><div class="slot g3">🏹</div><div class="slot g4">💎</div><div class="slot g5 bob">👑</div></div>
+    <div class="small" style="color:#e8cfa8">외곽선은 검정 대신 <b>짙은 밤색</b> · 단추는 누르면 통통 튄다 · 좋은 등급일수록 칸이 살짝 들썩</div>
+  </div>
+</div>
+<ul class="rules small">
+  <li><b>색</b> — 나무 밤색 네 단계 · 크림 세 단계 · 파스텔 여섯(민트 · 복숭아 · 하늘 · 라일락 · 해 · 딸기) · 등급 다섯 색은 그대로(바탕만 연하게).</li>
+  <li><b>체력은 하트, 자원은 알약 칸</b> — 숫자는 작게 옆에. 하트 하나 = 최대 체력 10%.</li>
+  <li><b>움직임</b> — 단추는 눌릴 때 찌그러졌다 튀고, 창은 아래에서 통 하고 올라오고, 쓸 수 있는 스킬은 살짝 들썩인다.</li>
+  <li><b>장소 창</b> — 주인 얼굴 크게 + 말풍선 + 물건 카드. 여정은 메모지 · 일지는 줄 공책.</li>
+</ul>
+
+<h2>싸움 화면 (HUD)</h2>
+<div class="screen">
+  <img class="bgimg" src="assets/ui-proposal/clean_tower.jpg" alt="">
+  <div class="floor">13층 · 독늪<small>남은 적 15</small></div>
+  <div class="who">
+    <div class="face">🐊<span class="lv">Lv 50</span></div>
+    <div>
+      <div class="hearts">❤️❤️❤️❤️❤️❤️❤️<span class="e">❤️❤️❤️</span><span class="hpnum">1121</span></div>
+      <div class="pips"><i></i><i></i><i></i><i></i><i></i><i class="e"></i><i class="e"></i><i class="e"></i></div>
+      <div class="chips"><span>⚔ 힘</span><span>🛡 막</span><span style="background:#ffd2d6">☠ 독</span></div>
+    </div>
+  </div>
+  <div class="pals">
+    <div class="pal" style="--pc:#8cc8ff"><span class="pf">🛡</span><div>아린<div class="hb"><i style="width:80%"></i></div></div></div>
+    <div class="pal" style="--pc:#7fdcb4"><span class="pf">✚</span><div>레아<div class="hb"><i style="width:45%"></i></div></div></div>
+  </div>
+  <div class="map"><div class="in"><div class="isl"></div><span class="me">⭐</span></div><div class="cap"><span>☾ 오후 9:00</span><b>◆ 99,999</b></div></div>
+  <div class="note"><b>✎ 첫 핵 끼우기</b><br>공명 제단에서 핵을 끼운다<br><s>사냥 5마리</s> ✓</div>
+  <span class="pop" style="left:76%;top:31%">2103</span><span class="pop big" style="left:28%;top:12%">4211!!</span>
+  <div class="get"><div><span>💎</span>진흙 잠복자의 핵 · 새 각인!</div><div><span>🪙</span>금화 +30</div></div>
+  <div class="bar-bottom">
+    <div class="sk small" style="--sc:#cfeaff"><span class="k">Space</span>💨</div>
+    <div class="vsep"></div>
+    <div class="sk ready" style="--sc:#ffc9b5"><span class="k">Q</span>🔥<span class="c">12</span></div>
+    <div class="sk" style="--sc:#cfe6ff"><span class="k">E</span>❄<span class="c">20</span><div class="cd" style="--p:62%"></div><div class="cdn">3.1</div></div>
+    <div class="sk ready" style="--sc:#e6d6ff"><span class="k">R</span>⚡<span class="c">30</span></div>
+    <div class="sk empty"><span class="k">F</span>＋</div>
+    <div class="vsep"></div>
+    <div class="sk small" style="--sc:#fff1c4"><span class="k">우클릭</span>🗡</div>
+    <div class="sk small" style="--sc:#ffd2d6">🧪<span class="c">5</span></div>
+    <div class="sk small" style="--sc:#ffe7c4">🍖<span class="c">2</span></div>
+  </div>
+</div>
+
+<h2>메뉴 (나 · 장비)</h2>
+<div class="board" style="padding:14px">
+  <div class="tabs"><span class="on">🎒 나</span><span>💎 각인 <i class="dot"></i></span><span>📜 여정</span><span>📖 도감</span><span>⚙ 설정</span></div>
+  <div class="paper">
+    <div class="equip">
+      <div class="doll">
+        <div class="slot g3">⛑</div><div class="stage"><div><span class="bob" style="display:inline-block;font-size:40px">🐊</span><br>내 캐릭터<br>(움직이는 모습)</div></div><div class="slot g2">💍</div>
+        <div class="slot g4">🗡<span class="new">!</span></div><div class="slot">🛡</div>
+        <div class="slot g2">👕</div><div class="slot">👢</div>
+      </div>
+      <div>
+        <div class="stat"><span><span class="ic">❤️</span>체력</span><b>1601 <span class="up">▲120</span></b></div>
+        <div class="stat"><span><span class="ic">⚔</span>물리 공격</span><b>153 <span class="up">▲18</span></b></div>
+        <div class="stat"><span><span class="ic">💨</span>공격 속도</span><b>×1.55 <span class="down">▼0.10</span></b></div>
+        <div class="stat"><span><span class="ic">✨</span>치명타</span><b>19%</b></div>
+        <div class="stat"><span><span class="ic">💎</span>각인 부하</span><b>18 / 28</b></div>
+        <div class="inv"><div class="slot g2">🗡</div><div class="slot g3">🏹</div><div class="slot">🪓</div><div class="slot g2">🧪<span class="n">5</span></div><div class="slot">🐟<span class="n">3</span></div><div class="slot">🪵<span class="n">12</span></div><div class="slot"></div></div>
+      </div>
+      <div class="tip">
+        <div class="hd"><div class="slot g4">🗡</div><div><h4>그림자 송곳니</h4><div class="kind">4등급 · 단검 · 쌍검</div></div></div>
+        <hr><div>물리 공격 <b>+42</b> <span class="up">(▲18)</span></div><div>공격 속도 <b>×1.45</b> <span class="down">(▼0.10)</span></div>
+        <hr><span class="tag">급습 피해 +20%</span>
+        <hr><div class="small dim">「그림자 길드가 처음 벼린 칼」</div>
+        <div class="small" style="margin-top:6px"><span class="kc">좌클릭</span>끼우기 <span class="kc">우클릭</span>버리기</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<h2>장소 창 (길드 회관 · 가게 · 대장간)</h2>
+<div class="board" style="padding:14px"><span class="ribbon">왕도 · 길드 회관</span>
+  <div class="paper" style="padding-top:22px">
+    <div class="shop">
+      <div class="shk"><div class="portrait wig">🧔</div><div class="btn ghost" style="font-size:13px">오르벤 · 길드장</div></div>
+      <div>
+        <div class="bubble">「오늘 회관에 들른 풋내기가 여섯이네. 데리고 오르면 금방 자네 사람이 될 걸세!」</div>
+        <div class="cards" style="margin-top:14px">
+          <div class="mc pick" style="--rc:#8cc8ff"><div class="top"><div class="av">🛡</div><div><b>아린</b> <span class="role">방패</span><div class="lv">오크 · Lv 4</div></div></div><div class="holes"><span>핵</span><span>핵</span><span>핵</span><span>핵</span></div><div class="bot"><span class="coin">🪙 90</span><span class="btn" style="font-size:13px">계약!</span></div></div>
+          <div class="mc" style="--rc:#7fdcb4"><div class="top"><div class="av">✚</div><div><b>레아</b> <span class="role">지원</span><div class="lv">엘프 · Lv 2</div></div></div><div class="holes"><span>핵</span><span>핵</span><span>핵</span><span>핵</span></div><div class="bot"><span class="coin">🪙 30</span><span class="btn" style="font-size:13px">계약!</span></div></div>
+          <div class="mc" style="--rc:#ffa98a"><div class="top"><div class="av">🏹</div><div><b>카이</b> <span class="role">원거리</span><div class="lv">인간 · Lv 6</div></div></div><div class="holes"><span>핵</span><span>핵</span><span>핵</span><span>핵</span></div><div class="bot"><span class="coin">🪙 180</span><span class="btn ghost" style="font-size:13px">돈 부족</span></div></div>
+        </div>
+        <p class="small dim" style="margin:10px 0 0">빈 구멍 넷 = 내가 나눠 줄 핵 자리 · 고른 카드는 살짝 들려 기울어진다</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<h2>일시정지 · 일지</h2>
+<div class="board" style="padding:14px"><span class="ribbon">잠깐 쉬기</span>
+  <div class="pause" style="margin-top:12px">
+    <div class="menu-list"><div class="on">▶ 계속하기</div><div>🎒 나</div><div>💎 각인</div><div>📜 여정</div><div>⚙ 설정</div><div>🏠 저장하고 나가기</div></div>
+    <div class="journal"><span class="pin">📌</span><div style="padding-left:28px"><b>이번 등반</b> — 13층 · 독늪 · 38분<br>쓰러뜨린 적 214 · 얻은 핵 3 · 금화 2,180<br><span class="dim">「독늪의 거인은 숨을 들이쉰 뒤 오물을 던진다.」 — 낡은 일지 7</span></div></div>
+  </div>
+</div>
+
+<h2>두 시안 나란히</h2>
+<div class="compare">
+  <figure><img src="assets/ui-proposal/cmp_stone.jpg" alt=""><figcaption>새긴 돌판 + 금빛 — 탑 · 각인의 무게감, 어둡고 묵직하다 (디아블로 · 다키스트 던전 쪽)</figcaption></figure>
+  <figure><img src="assets/ui-proposal/cmp_cute.jpg" alt=""><figcaption>나무 틀 + 크림 종이 — 밝고 따뜻하다, 생활 · 용병 키우기와 잘 맞는다 (스타듀 밸리 · 문라이터 · 컬트 오브 더 램 쪽)</figcaption></figure>
+</div>
+
+<div class="board ask"><div class="paper"><b>정해 주실 것</b>
+  <ul class="small"><li>어느 쪽으로 갈까요? <b>돌판</b> · <b>귀여운 쪽</b> · 또는 <b>섞기</b>(바깥 세계 · 마을 · 상점은 귀여운 쪽, 탑 안 · 보스 · 제단은 돌판)</li><li>정해 주시면 공용 형식(틀 · 색 · 글씨 · 단추)부터 바꿔서 실제 게임 화면으로 보여 드립니다.</li></ul>
+</div></div>
+</main>
+</body>
+</html>
