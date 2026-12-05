@@ -3860,7 +3860,8 @@ if (LAB) window.__lab = {
     save.owned = {}; for (const id of Object.keys(ENGRAVINGS)) save.owned[id] = 5;
     if (cfg.hidden) for (const h of HIDDEN) grantHidden(save, h.id);
     save.slots = {}; for (const [sl, id] of Object.entries(cfg.slots || {})) if (id && ENGRAVINGS[id]) save.slots[sl] = id;
-    { const lv = Math.max(1, Math.min(5, +cfg.coreLv || 1)); save.coreLv = {}; save.coreBag = {}; for (const id of Object.keys(save.owned)) { save.coreLv[id] = 1; save.coreBag[id] = [0, 1, 0, 0, 0, 0]; } for (const id of Object.values(save.slots)) { save.coreLv[id] = lv; save.coreBag[id] = [0, 3, 1, 1, 1, 0]; save.coreBag[id][lv] += 1; } } // 핵 단계 (끼운 핵) · 작업대에서 합쳐 볼 여분 save.lifeIntro = 1;
+    { const lv = Math.max(1, Math.min(5, +cfg.coreLv || 1)); save.coreLv = {}; save.coreBag = {}; for (const id of Object.keys(save.owned)) { save.coreLv[id] = 1; save.coreBag[id] = [0, 1, 0, 0, 0, 0]; } for (const id of Object.values(save.slots)) { save.coreLv[id] = lv; save.coreBag[id] = [0, 3, 1, 1, 1, 0]; save.coreBag[id][lv] += 1; } } // 핵 단계 (끼운 핵) · 작업대에서 합쳐 볼 여분
+    save.owTutorial = 1; save.lifeIntro = 1;
     refreshQuests(save); writeSave(save); titleEl.hidden = true; closePanel?.(); enterWorld(null, false);
   },
   bench() { if (!save) return; openPanel('craft', true); hub.tab = 'fuse'; hub.render(); }, // 작업대 · 핵 합치기
