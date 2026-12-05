@@ -34,6 +34,7 @@ tpl.push(
   ['공격력 {0}%', '{0}% attack'], ['공격력 {0}%/초', '{0}% attack/s'], ['2~4단계 ×{0}', 'stages 2–4 ×{0}'],
   ['{0}초 숨는다', 'hide for {0}s'], ['다음 한 방 피해 ×{0}', 'next hit damage ×{0}'], ['{0} 꽃이 피어 체력 {1}', '{0} flowers bloom, healing {1}'],
   ['부하 {0}', 'Load {0}'],
+  ['내가 선 자리에 덫을 놓는다. 밟은 적은 공격력 {0}% 피해를 받고 {1}초 묶이며 독 {2}중첩. 최대 {3}개. 그림자 {4}.', 'Places a trap where you stand. Enemies stepping on it take {0}% attack damage, are bound {1}s and get {2} poison stacks. Max {3}. Shadow {4}.'],
   ['{0}층의 주인', 'Lord of F{0}'], ['{0}층의 수호자', 'Guardian of F{0}'],
 );
 fs.writeFileSync(path.join(ROOT, 'js/i18n.js'), `const DICT = ${JSON.stringify(dict)};
