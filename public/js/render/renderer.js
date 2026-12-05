@@ -2229,20 +2229,24 @@ export class Renderer {
       const X = Math.round(hx + dir * 1), Y = Math.round(hy + 3);
       g.save(); g.translate(X, Y);
       if (P.open) {
-        // 옆에서 본 펼친 책 (2026-12-05): 얼굴 앞에 세워 들고 읽는다 — 바깥(바라보는 쪽)은 표지 · 얼굴 쪽은 책장 (예전엔 책장을 보는 사람에게 펼쳐 보였다)
-        const s = dir, flip = (t * 5) % 1, px = (x, y, c) => { g.fillStyle = c; g.fillRect(x, y, 1, 1); };
+        // 펼친 책 (2026-12-05): 옆에서 본 모습 · 책장은 읽는 내 얼굴 쪽으로 활짝 벌어지고(〈 모양) 책등은 바깥 · 주문 중엔 책장이 위에서 아래로 넘어간다
+        const s = dir, flip = (t * 4) % 1, px = (x, y, c) => { g.fillStyle = c; g.fillRect(x, y, 1, 1); };
         const cover = (x, y) => g.drawImage(img, 2, Math.floor(img.height / 2) + 2, 1, 1, x, y, 1, 1);
-        g.restore(); g.save(); g.translate(Math.round(bx + s * 5 * gs), Math.round(by - 5 * gs)); // 얼굴 앞 · 몸에 붙여 (돌리면 도트가 번져서 돌리지 않는다)
-        for (let y = -5; y <= 4; y++) { px(s * 3, y, '#16121c'); cover(s * 2, y); cover(s * 1, y); px(0, y, y % 2 ? '#f4ecd8' : '#d8ccb0'); px(-s, y, '#c8b898'); px(-s * 2, y, '#16121c'); } // 표지 두 칸 · 책장 두 칸
-        for (let x = -2; x <= 3; x++) { px(s * x, -6, '#16121c'); px(s * x, 5, '#16121c'); }
-        px(-s * 2, -7, '#f4ecd8'); px(-s * 3, -7, '#16121c'); px(-s * 2, -8, '#16121c'); // 얼굴 쪽으로 살짝 벌어진 책장
-        if (P.glow > 0.2 || p.castT > 0) { const yy = -5 + Math.floor(flip * 10); px(-s, yy, '#ffffff'); } // 넘어가는 책장
+        g.restore(); g.save(); g.translate(Math.round(bx + s * 4 * gs), Math.round(by - 4 * gs));
+        const N = 7, upY = (k) => -Math.round(k * 0.95), dnY = (k) => Math.round(k * 0.75); // 책등에서 k칸: 위 표지 · 아래 표지
+        for (let k = 0; k <= N; k++) {
+          const x = s * (N - k), u = upY(k), d = dnY(k);
+          px(x, u - 1, '#16121c'); cover(x, u); px(x, d + 1, '#16121c'); cover(x, d); // 표지 + 외곽선
+          for (let y = u + 1; y < d; y++) px(x, y, k === N ? '#d8ccb0' : (y - u) % 2 ? '#f4ecd8' : '#ddd0b4'); // 책장 (겹친 결)
+        }
+        px(s * (N + 1), 0, '#16121c'); // 책등
+        if (P.glow > 0.2 || p.castT > 0) { const yy = (k) => Math.round(upY(k) + (dnY(k) - upY(k)) * flip); for (let k = 1; k < N; k++) px(s * (N - k), yy(k), '#ffffff'); } // 넘어가는 책장
         g.restore();
         if ((P.glow > 0.3 || p.castT > 0) && Math.random() < 0.18) this.parts.push({ x: X - s * 2 + (Math.random() - 0.5) * 4, y: Y - 6, vx: (Math.random() - 0.5) * 10, vy: -22, t: 0.45, max: 0.45, color: this.castColor(w, p), g: 0, glow: true, size: 1 });
-        this.fistAt(w, bx + s * 6 * gs, by - 1 * gs);
+        this.fistAt(w, bx + s * 11 * gs, by - 4 * gs); this.fistAt(w, bx + s * 5 * gs, by + 2 * gs);
         return true;
       }
-      g.rotate(dir > 0 ? 0.2 : -0.2); g.drawImage(img, -Math.round(img.width / 2), -Math.round(img.height / 2)); g.restore();
+      g.drawImage(img, -Math.round(img.width / 2), -Math.round(img.height / 2)); g.restore(); // 돌리면 도트가 번진다
       this.fistAt(w, hx, hy + 3);
       return true;
     }
