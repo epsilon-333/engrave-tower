@@ -2229,16 +2229,17 @@ export class Renderer {
       const X = Math.round(hx + dir * 1), Y = Math.round(hy + 3);
       g.save(); g.translate(X, Y);
       if (P.open) {
-        const flip = (t * 5) % 1;
-        g.fillStyle = '#16121c'; g.fillRect(-7, -5, 14, 8);
-        g.drawImage(img, 1, 1, 2, img.height - 2, -7, -4, 1, 6); g.drawImage(img, img.width - 3, 1, 2, img.height - 2, 6, -4, 1, 6); // 앞뒤 표지
-        g.fillStyle = '#f4ecd8'; g.fillRect(-6, -4, 5, 6); g.fillRect(1, -4, 5, 6);
-        g.fillStyle = '#c8b898'; g.fillRect(-1, -4, 2, 6);
-        g.fillStyle = '#8a7a6a'; for (let k = 0; k < 2; k++) { g.fillRect(-5, -2 + k * 2, 3, 1); g.fillRect(2, -2 + k * 2, 3, 1); }
-        if (P.glow > 0.2 || p.castT > 0) { const fx = flip < 0.6 ? Math.round(-5 + flip / 0.6 * 10) : 5; g.fillStyle = '#ffffff'; g.fillRect(fx, -5, 1, 7); }
+        // 옆에서 본 펼친 책 (2026-12-05): 얼굴 앞에 세워 들고 읽는다 — 바깥(바라보는 쪽)은 표지 · 얼굴 쪽은 책장 (예전엔 책장을 보는 사람에게 펼쳐 보였다)
+        const s = dir, flip = (t * 5) % 1, px = (x, y, c) => { g.fillStyle = c; g.fillRect(x, y, 1, 1); };
+        const cover = (x, y) => g.drawImage(img, 2, Math.floor(img.height / 2) + 2, 1, 1, x, y, 1, 1);
+        g.restore(); g.save(); g.translate(Math.round(bx + s * 5 * gs), Math.round(by - 5 * gs)); // 얼굴 앞 · 몸에 붙여 (돌리면 도트가 번져서 돌리지 않는다)
+        for (let y = -5; y <= 4; y++) { px(s * 3, y, '#16121c'); cover(s * 2, y); cover(s * 1, y); px(0, y, y % 2 ? '#f4ecd8' : '#d8ccb0'); px(-s, y, '#c8b898'); px(-s * 2, y, '#16121c'); } // 표지 두 칸 · 책장 두 칸
+        for (let x = -2; x <= 3; x++) { px(s * x, -6, '#16121c'); px(s * x, 5, '#16121c'); }
+        px(-s * 2, -7, '#f4ecd8'); px(-s * 3, -7, '#16121c'); px(-s * 2, -8, '#16121c'); // 얼굴 쪽으로 살짝 벌어진 책장
+        if (P.glow > 0.2 || p.castT > 0) { const yy = -5 + Math.floor(flip * 10); px(-s, yy, '#ffffff'); } // 넘어가는 책장
         g.restore();
-        if ((P.glow > 0.3 || p.castT > 0) && Math.random() < 0.18) this.parts.push({ x: X + (Math.random() - 0.5) * 10, y: Y - 5, vx: (Math.random() - 0.5) * 10, vy: -22, t: 0.45, max: 0.45, color: this.castColor(w, p), g: 0, glow: true, size: 1 });
-        this.fistAt(w, X - 7, Y); this.fistAt(w, X + 7, Y);
+        if ((P.glow > 0.3 || p.castT > 0) && Math.random() < 0.18) this.parts.push({ x: X - s * 2 + (Math.random() - 0.5) * 4, y: Y - 6, vx: (Math.random() - 0.5) * 10, vy: -22, t: 0.45, max: 0.45, color: this.castColor(w, p), g: 0, glow: true, size: 1 });
+        this.fistAt(w, bx + s * 6 * gs, by - 1 * gs);
         return true;
       }
       g.rotate(dir > 0 ? 0.2 : -0.2); g.drawImage(img, -Math.round(img.width / 2), -Math.round(img.height / 2)); g.restore();
