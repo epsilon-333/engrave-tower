@@ -109,13 +109,52 @@ export const HudMethods = {
     body.forEach((l, i) => this.text(l, x + 6 * u, y + 18 * u + i * lh + lh / 2, tu, i === body.length - 1 && left ? '#b8b0c8' : '#e8e0f0', 'left', false));
   },
 
+  // 판 (2026-12-05 · 「나무 판 · 놋쇠 모서리」 · 시안 ui-proposal-pixel.html 2번): 밤색 선 · 나무 테 · 어두운 가죽 안쪽
+  // 큰 판은 네 모서리에 놋쇠 쇠붙이 + 못, 얇은 판(이름표 · 줄 · 칸)은 놋쇠 꺾쇠. 테는 판 바깥으로 둘러 안쪽 자리는 그대로
   panel(x, y, w, h) {
     const g = this.g, b = this.u;
-    // 귀여운 겉모습 (2026-12-05): 크림 종이 + 짙은 밤색 테 · 아래는 그늘 · 모서리 한 칸을 깎아 둥글게
-    g.fillStyle = '#3b2418'; g.fillRect(x - b, y, w + 2 * b, h); g.fillRect(x, y - b, w, h + 2 * b);
-    g.fillStyle = 'rgba(255,243,220,0.95)'; g.fillRect(x, y, w, h);
-    g.fillStyle = '#fffaf0'; g.fillRect(x + b, y, w - 2 * b, b);
-    g.fillStyle = '#e8c995'; g.fillRect(x, y + h - Math.min(2 * b, Math.max(b, h / 6)), w, Math.min(2 * b, Math.max(b, h / 6)));
+    x = Math.round(x); y = Math.round(y); w = Math.round(w); h = Math.round(h);
+    const big = w >= 40 * b && h >= 30 * b, t = big ? 3 * b : 2 * b; // 테 두께
+    const X = x - t, Y = y - t, W = w + 2 * t, H = h + 2 * t;
+    g.fillStyle = '#1a110a'; g.fillRect(X, Y, W, H);
+    g.fillStyle = '#6a4428'; g.fillRect(X + b, Y + b, W - 2 * b, H - 2 * b);
+    if (big) { g.fillStyle = '#5e3c22'; for (let i = X + 2 * b; i < X + W - 2 * b; i += 4 * b) { g.fillRect(i, Y + 2 * b, 2 * b, b); g.fillRect(i + b, Y + H - 3 * b, 2 * b, b); } for (let i = Y + 2 * b; i < Y + H - 2 * b; i += 4 * b) { g.fillRect(X + 2 * b, i, b, 2 * b); g.fillRect(X + W - 3 * b, i, b, 2 * b); } }
+    g.fillStyle = '#9a6a3e'; g.fillRect(X + b, Y + b, W - 2 * b, b);
+    g.fillStyle = '#3e2814'; g.fillRect(X + b, Y + H - 2 * b, W - 2 * b, b);
+    g.fillStyle = '#1a110a'; g.fillRect(x - b, y - b, w + 2 * b, h + 2 * b);
+    g.fillStyle = 'rgba(30,22,14,0.94)'; g.fillRect(x, y, w, h);
+    if (big) { // 놋쇠 쇠붙이 + 못
+      for (const [cx, cy] of [[X, Y], [X + W - 6 * b, Y], [X, Y + H - 6 * b], [X + W - 6 * b, Y + H - 6 * b]]) {
+        g.fillStyle = '#1a110a'; g.fillRect(cx, cy, 6 * b, 6 * b);
+        g.fillStyle = '#c8902e'; g.fillRect(cx + b, cy + b, 4 * b, 4 * b);
+        g.fillStyle = '#f0c860'; g.fillRect(cx + b, cy + b, 4 * b, b);
+        g.fillStyle = '#8a5c1c'; g.fillRect(cx + b, cy + 4 * b, 4 * b, b); g.fillRect(cx + 3 * b, cy + 3 * b, b, b);
+        g.fillStyle = '#fff0b0'; g.fillRect(cx + 2 * b, cy + 2 * b, b, b);
+      }
+    } else { // 놋쇠 꺾쇠
+      const L = Math.min(4 * b, Math.floor(Math.min(W, H) / 3));
+      for (const [cx, cy, sx, sy] of [[X, Y, 1, 1], [X + W - b, Y, -1, 1], [X, Y + H - b, 1, -1], [X + W - b, Y + H - b, -1, -1]]) {
+        g.fillStyle = '#e0a840'; g.fillRect(sx > 0 ? cx : cx - L + b, cy, L, b); g.fillRect(cx, sy > 0 ? cy : cy - L + b, b, L);
+        g.fillStyle = '#8a5c1c'; g.fillRect(sx > 0 ? cx + b : cx - L + b, cy + sy * b, L - b, b); g.fillRect(cx + sx * b, sy > 0 ? cy + b : cy - L + b, b, L - b);
+      }
+    }
+  },
+  // 칸 (스킬 · 물약 · 초상화): 밤색 선 · 나무 테 한 칸 · 어두운 안쪽 · 위에 밝은 줄
+  slotBox(x, y, w, h, fill) {
+    const g = this.g, b = this.u;
+    x = Math.round(x); y = Math.round(y); w = Math.round(w); h = Math.round(h);
+    g.fillStyle = '#1a110a'; g.fillRect(x - b, y - b, w + 2 * b, h + 2 * b);
+    g.fillStyle = '#5e3c22'; g.fillRect(x, y, w, h);
+    g.fillStyle = '#8a5c34'; g.fillRect(x, y, w, b);
+    g.fillStyle = fill || '#221812'; g.fillRect(x + b, y + b, w - 2 * b, h - 2 * b);
+  },
+  // 막대 테: 밤색 선 + 놋쇠 (체력 · 자원)
+  brassBar(x, y, w, h) {
+    const g = this.g, b = this.u;
+    g.fillStyle = '#1a110a'; g.fillRect(x - 2 * b, y - 2 * b, w + 4 * b, h + 4 * b);
+    g.fillStyle = '#c8902e'; g.fillRect(x - b, y - b, w + 2 * b, h + 2 * b);
+    g.fillStyle = '#f0c860'; g.fillRect(x - b, y - b, w + 2 * b, b);
+    g.fillStyle = '#1a110a'; g.fillRect(x, y, w, h);
   },
 
   drawHud(w, dt) {
@@ -137,36 +176,34 @@ export const HudMethods = {
     GR.hp = { x: fx, y: fy, w: pw + 6 * u + bw, h: frameH };
     // 초상화 + 체력
     this.panel(fx, fy, pw, pw);
-    g.fillStyle = '#7fdcb4'; g.fillRect(fx, fy, pw, pw); g.fillStyle = '#4fb48a'; g.fillRect(fx, fy + pw - 2 * u, pw, 2 * u); g.fillStyle = '#c4ffe4'; g.fillRect(fx + u, fy, pw - 2 * u, u);
     const art = RACE_ART[w.b.race];
     const face = sprite(frames(art.base, 'idle')[0], art.tint || '');
     if (face) { g.imageSmoothingEnabled = false; const fs = Math.floor((pw - 4 * u) / 16); g.drawImage(face, Math.round((face.width - 16) / 2), face.height - 24, 16, 16, fx + (pw - 16 * fs) / 2, fy + (pw - 16 * fs) / 2, 16 * fs, 16 * fs); }
-    { const lv = `Lv ${w.b.level ?? ''}`; g.font = `${11 * Math.max(1, u - 1)}px ${FONT}`; const lw = g.measureText(lv).width + 6 * u, lx = Math.round(fx + pw / 2 - lw / 2), ly = Math.round(fy + pw - 3 * u);
-      g.fillStyle = '#3b2418'; g.fillRect(lx - u, ly - u, lw + 2 * u, 8 * u + 2 * u); g.fillStyle = '#ff6f7d'; g.fillRect(lx, ly, lw, 8 * u); this.text(lv, lx + lw / 2, ly + 4 * u, Math.max(1, u - 1), '#ffffff', 'center', true); }
     const bx = fx + pw + 6 * u, m0 = fy;
-    // 체력: 하트가 아니라 막대 (사용자 · 2026-12-05) — 딸기빛 두 겹 + 위 반짝 줄 + 깎인 체력은 크림빛으로 잠깐 남는다
-    this.panel(bx, m0, bw, bh);
-    const hpK = Math.max(0, Math.min(1, p.hp / d.maxHp)), iw = bw - 2 * u, ih = bh - 2 * u;
-    this.hpLag = Math.max(hpK, (this.hpLag ?? hpK) - (hpK < (this.hpLag ?? 0) ? 0.6 : 99) * (dt || 0.016)); if (this.hpLag < hpK) this.hpLag = hpK;
-    g.fillStyle = '#e8c995'; g.fillRect(bx + u, m0 + u, iw, ih);
-    g.fillStyle = '#fff3dc'; g.fillRect(bx + u, m0 + u, iw * this.hpLag, ih);
-    const low = hpK < 0.3 && Math.floor(w.t * 3) % 2;
-    g.fillStyle = low ? '#ff8a96' : '#ff6f7d'; g.fillRect(bx + u, m0 + u, iw * hpK, ih);
-    g.fillStyle = low ? '#ff6f7d' : '#e04a5c'; g.fillRect(bx + u, m0 + u + Math.ceil(ih / 2), iw * hpK, Math.floor(ih / 2));
-    g.fillStyle = '#ffc0c6'; g.fillRect(bx + 2 * u, m0 + u, Math.max(0, iw * hpK - 2 * u), u);
+    // 체력 막대 (시안 2번): 놋쇠 테 · 어두운 홈 · 두 겹 빨강 + 위 밝은 줄 · 10% 눈금 · 깎인 몫은 종이색으로 잠깐 남는다
+    this.brassBar(bx, m0, bw, bh);
+    const hpK = Math.max(0, Math.min(1, p.hp / d.maxHp));
+    this.hpLag = Math.max(hpK, Math.min(1, (this.hpLag ?? hpK) - 0.6 * (dt || 0.016)));
+    g.fillStyle = '#1c0c0c'; g.fillRect(bx, m0, bw, bh);
+    g.fillStyle = '#e8d6b0'; g.fillRect(bx, m0, bw * this.hpLag, bh);
+    const blink = hpK < 0.3 && Math.floor(w.t * 3) % 2;
+    g.fillStyle = blink ? '#e8504c' : '#c83c38'; g.fillRect(bx, m0, bw * hpK, bh);
+    g.fillStyle = blink ? '#c83c38' : '#9c2a2a'; g.fillRect(bx, m0 + Math.ceil(bh / 2), bw * hpK, Math.floor(bh / 2));
+    g.fillStyle = '#ff8a70'; g.fillRect(bx, m0, bw * hpK, u);
+    g.fillStyle = 'rgba(0,0,0,0.35)'; for (let i = 1; i < 10; i++) g.fillRect(Math.round(bx + bw * i / 10), m0 + Math.ceil(bh / 2), u, Math.floor(bh / 2));
     if (p.shield > 0) { g.fillStyle = '#a8d8ff'; g.fillRect(bx + u, m0 + bh - 3 * u, (bw - 2 * u) * Math.min(1, p.shield / d.maxHp), 2 * u); }
     this.text(`${Math.ceil(p.hp)} / ${d.maxHp}`, desk ? bx + bw - 4 * u : bx + bw / 2, m0 + bh / 2, Math.max(1, u - 1), '#ffffff', desk ? 'right' : 'center'); // 글씨가 막대(높이 9~10u)보다 크면 위아래로 삐져나왔다 (모바일)
     // 종족 자원 게이지
     let ry = m0 + bh + 3 * u;
     if (R) {
-      // 자원: 알약 칸 열 개 (한 칸 = 10) · 채워지는 칸은 차는 만큼
-      const k = Math.max(0, Math.min(1, p.res / 100)), N = 10, pg = u, pwid = (bw - (N - 1) * pg) / N, full = k >= 1 && Math.floor(w.t * 4) % 2;
-      for (let i = 0; i < N; i++) {
-        const px = Math.round(bx + i * (pwid + pg)), pw2 = Math.round(bx + (i + 1) * (pwid + pg) - pg) - px, f = Math.max(0, Math.min(1, k * N - i));
-        g.fillStyle = '#3b2418'; g.fillRect(px, ry, pw2, gh);
-        g.fillStyle = '#e8c995'; g.fillRect(px + u, ry + u, pw2 - 2 * u, gh - 2 * u);
-        if (f > 0) { g.fillStyle = full ? '#ffffff' : R.color; g.fillRect(px + u, ry + u, Math.round((pw2 - 2 * u) * f), gh - 2 * u); g.fillStyle = 'rgba(255,255,255,0.45)'; g.fillRect(px + u, ry + u, Math.round((pw2 - 2 * u) * f), u); }
-      }
+      ry += u; this.brassBar(bx, ry, bw, gh);
+      g.fillStyle = '#101418'; g.fillRect(bx + u, ry + u, bw - 2 * u, gh - 2 * u);
+      g.globalAlpha = 0.22; g.fillStyle = R.color; g.fillRect(bx + u, ry + u, bw - 2 * u, gh - 2 * u); g.globalAlpha = 1; // 비어 있어도 막대가 보이게 (자원이 있다는 것을 알 수 있게)
+      const k = Math.max(0, Math.min(1, p.res / 100));
+      g.fillStyle = R.color; g.fillRect(bx + u, ry + u, (bw - 2 * u) * k, gh - 2 * u);
+      g.fillStyle = 'rgba(255,255,255,0.3)'; g.fillRect(bx + u, ry + u, (bw - 2 * u) * k, u);
+      for (const t of [0.25, 0.5, 0.75]) { g.fillStyle = 'rgba(0,0,0,0.45)'; g.fillRect(bx + u + (bw - 2 * u) * t, ry + u, u, gh - 2 * u); }
+      if (k >= 1 && Math.floor(w.t * 4) % 2) { g.fillStyle = 'rgba(255,255,255,0.25)'; g.fillRect(bx + u, ry + u, bw - 2 * u, gh - 2 * u); }
       this.text(`${R.name} ${Math.floor(p.res)}`, bx + bw + 4 * u, ry + gh / 2, Math.max(1, u - 1), R.color, 'left'); // 얇은 막대: 이름 · 수치는 막대 오른쪽에 (모바일도 · 막대 안에 쓰면 글씨가 삐져나왔다)
       ry += gh + 2 * u;
       if (w.b.race === 'undead') { this.text(`거둔 영혼 ${p.souls.length} / 10`, bx, ry + 5 * u, Math.max(1, u - 1), '#7ae8ff'); ry += 10 * u; }
@@ -216,7 +253,7 @@ export const HudMethods = {
       g.font = `${11 * u}px ${FONT}`;
       const tw2 = g.measureText(hint).width + 20 * u;
       const vv = Math.max(2, u), hy0 = H - 32 * vv - 26 * u; // 스킬바 위로
-      this.panel((W - tw2) / 2, hy0 - 8 * u, tw2, 16 * u);
+      g.fillStyle = 'rgba(13,11,16,0.7)'; g.fillRect((W - tw2) / 2, hy0 - 8 * u, tw2, 16 * u);
       this.text(hint, W / 2, hy0, u, '#dcd2c6', 'center', false);
     }
 
@@ -374,7 +411,7 @@ export const HudMethods = {
         const rc = this.rightCol, top = bY - 22 * u;
         if (rc && top < rc.bottom + 6 * u && W / 2 + bw / 2 > rc.x - 28 * u) { const room = rc.x - 20 * u; [t1, bw] = fit(room); bx = room / 2 + 4 * u; }
         ts = t1;
-        const a0 = g.globalAlpha; g.globalAlpha = a0 * 0.55; g.fillStyle = '#3b2418'; g.fillRect(Math.round(bx - bw / 2), Math.round(top), Math.round(bw), Math.round(bh)); g.globalAlpha = a0;
+        const a0 = g.globalAlpha; g.globalAlpha = a0 * 0.55; g.fillStyle = '#0c0a0b'; g.fillRect(Math.round(bx - bw / 2), Math.round(top), Math.round(bw), Math.round(bh)); g.globalAlpha = a0;
       }
       this.text(this.banner.text, bx, bY, ts, this.banner.color, 'center', true, true);
       if (this.banner.sub) this.text(this.banner.sub, bx, bY + 26 * u, u, '#dcd2c6', 'center');
@@ -424,7 +461,7 @@ export const HudMethods = {
     if (sx > m && sx < W - m && sy > m && sy < H - m) { // 보이는 곳: 위에서 통통 튀는 표시
       if (!bounce) return;
       const by = sy - 46 * u + Math.sin(performance.now() / 180) * 3 * u;
-      g.fillStyle = '#3b2418'; g.beginPath(); g.moveTo(sx - 7 * u, by - 2 * u); g.lineTo(sx + 7 * u, by - 2 * u); g.lineTo(sx, by + 8 * u); g.closePath(); g.fill();
+      g.fillStyle = '#0c0a0b'; g.beginPath(); g.moveTo(sx - 7 * u, by - 2 * u); g.lineTo(sx + 7 * u, by - 2 * u); g.lineTo(sx, by + 8 * u); g.closePath(); g.fill();
       g.fillStyle = color; g.beginPath(); g.moveTo(sx - 5 * u, by - u); g.lineTo(sx + 5 * u, by - u); g.lineTo(sx, by + 6 * u); g.closePath(); g.fill();
       return;
     }
@@ -432,7 +469,7 @@ export const HudMethods = {
     const k = Math.min((W - ml - mr) / 2 / Math.max(1e-3, Math.abs(Math.cos(ang))), (H - mt - mb) / 2 / Math.max(1e-3, Math.abs(Math.sin(ang))));
     const ax = cx + Math.cos(ang) * k, ay = cy + Math.sin(ang) * k;
     g.save(); g.translate(ax, ay); g.rotate(ang);
-    g.fillStyle = '#3b2418'; g.beginPath(); g.moveTo(14 * u, 0); g.lineTo(-6 * u, -10 * u); g.lineTo(-2 * u, 0); g.lineTo(-6 * u, 10 * u); g.closePath(); g.fill();
+    g.fillStyle = '#0c0a0b'; g.beginPath(); g.moveTo(14 * u, 0); g.lineTo(-6 * u, -10 * u); g.lineTo(-2 * u, 0); g.lineTo(-6 * u, 10 * u); g.closePath(); g.fill();
     g.fillStyle = color; g.beginPath(); g.moveTo(11 * u, 0); g.lineTo(-4 * u, -7 * u); g.lineTo(-1 * u, 0); g.lineTo(-4 * u, 7 * u); g.closePath(); g.fill();
     g.restore();
     const lx = ax - Math.cos(ang) * 22 * u, ly = ay - Math.sin(ang) * 18 * u;
@@ -458,7 +495,7 @@ export const HudMethods = {
     else { g.fillStyle = '#f0f0ff'; g.beginPath(); g.arc(bx, byy, 2 * u, 0, Math.PI * 2); g.fill(); g.fillStyle = `rgb(${Math.min(255, r * 0.55 + 40) | 0},${Math.min(255, gg * 0.62 + 50) | 0},${Math.min(255, b * 0.8 + 50) | 0})`; g.beginPath(); g.arc(bx + u, byy - 0.6 * u, 1.7 * u, 0, Math.PI * 2); g.fill(); if (dk > 0.6) { g.fillStyle = '#ffffff'; g.fillRect(ox - 3 * u, oy - 3 * u, u, u); g.fillRect(ox + 2 * u, oy - 4 * u, u, u); } }
     g.fillStyle = '#3a5a2a'; g.fillRect(ox - R, oy + 2 * u, R * 2, R); // 땅
     g.restore();
-    g.strokeStyle = '#3b2418'; g.lineWidth = u; g.beginPath(); g.arc(ox, oy, R, 0, Math.PI * 2); g.stroke();
+    g.strokeStyle = '#0c0a0b'; g.lineWidth = u; g.beginPath(); g.arc(ox, oy, R, 0, Math.PI * 2); g.stroke();
     this.text(`${c.day}일 · ${clockText(c)}`, x + 8 * u + R * 2 + 36 * u, oy, u, dk > 0.6 ? '#c8d0ff' : '#f6dfae', 'center');
   },
 
@@ -487,7 +524,7 @@ export const HudMethods = {
       const qx = x0 - box - gap, n = w.life?.bag?.[qf] || 0;
       this.panel(qx, y0, box, box);
       if (n > 0) { g.imageSmoothingEnabled = false; const ic = iconCanvas(qf), s2 = Math.floor((box - 4 * u) / 16); g.drawImage(ic, Math.round(qx + (box - 16 * s2) / 2), Math.round(y0 + (box - 16 * s2) / 2), 16 * s2, 16 * s2); this.text(String(n), qx + box - 3 * v, y0 + box - 5 * v, Math.max(1, u - 1), '#ffffff', 'right'); }
-      else { g.fillStyle = 'rgba(232,201,149,0.7)'; g.fillRect(qx + u, y0 + u, box - 2 * u, box - 2 * u); }
+      else { g.fillStyle = 'rgba(0,0,0,0.5)'; g.fillRect(qx + u, y0 + u, box - 2 * u, box - 2 * u); }
       this.text('H', qx + 4 * v, y0 + 5 * v, Math.max(1, u - 1), '#f6dfae', 'left', true, true);
     }
     // 물약 (Z): 가진 물약 수 · 다시 마실 때까지
@@ -511,7 +548,7 @@ export const HudMethods = {
       if (!id) { // 빈 칸: 각인이 없으면 스킬도 없다 (아무것도 채우지 않는다)
         if (touch) return;
         this.cooldownBox(x, y0, box, 1, keys[i], '', null, 0);
-        g.fillStyle = 'rgba(232,201,149,0.7)'; g.fillRect(x + u, y0 + u, box - 2 * u, box - 2 * u);
+        g.fillStyle = 'rgba(8,6,10,0.62)'; g.fillRect(x + u, y0 + u, box - 2 * u, box - 2 * u);
         return;
       }
       const sk = SKILLS[id];
@@ -520,7 +557,7 @@ export const HudMethods = {
       const need = sk.costAll ? sk.costAll.min : gradeCost(sk, w.skillTier(id)) * (w.d.costMul || 1);
       const lack = need > p.res;
       this.cooldownBox(x, y0, box, k, keys[i], '', ROLE_COLOR[sk.role], cd, sk);
-      if (lack && k >= 1) { g.fillStyle = 'rgba(255,111,125,0.35)'; g.fillRect(x + u, y0 + u, box - 2 * u, box - 2 * u); }
+      if (lack && k >= 1) { g.fillStyle = 'rgba(40,0,0,0.4)'; g.fillRect(x + u, y0 + u, box - 2 * u, box - 2 * u); }
       if (!touch) this.text(this.fitName(sk.name, box * 1.3, Math.max(1, u - 1)), x + box / 2, y0 + box + 7 * v, Math.max(1, u - 1), lack ? '#e88a78' : '#dcd2c6', 'center'); // 한 줄 · 작은 글씨 (이웃 칸과 겹치지 않게)
       if (need && !touch && !(cd > 0.05)) this.text(String(need), x + box - 2 * v, y0 + box - 5 * v, Math.max(1, u - 1), lack ? '#e88a78' : RACES[w.b.race].res.color, 'right'); // 자원 비용은 오른쪽 아래 (왼쪽 위 키 글자와 붙어 「Q15」로 읽히던 것) · 재사용 중엔 그 자리에 남은 초
     });
@@ -537,17 +574,17 @@ export const HudMethods = {
   skillGlyph(x, y, s, sk) {
     const G = ROLE_GLYPH[sk.role] || ROLE_GLYPH['공격'], g = this.g, px = Math.max(1, Math.floor(s / 11)), ox = Math.round(x + (s - 7 * px) / 2), oy = Math.round(y + (s - 7 * px) / 2) - px;
     const col = ELEM[sk.elem]?.color || ROLE_COLOR[sk.role] || '#ede4d8';
-    for (let r = 0; r < 7; r++) for (let c = 0; c < 7; c++) if (G[r][c] !== '.') { g.fillStyle = '#3b2418'; g.fillRect(ox + c * px + px, oy + r * px + px, px, px); }
+    for (let r = 0; r < 7; r++) for (let c = 0; c < 7; c++) if (G[r][c] !== '.') { g.fillStyle = '#0c0a0b'; g.fillRect(ox + c * px + px, oy + r * px + px, px, px); }
     for (let r = 0; r < 7; r++) for (let c = 0; c < 7; c++) { const ch = G[r][c]; if (ch === '.') continue; g.fillStyle = ch === '#' ? col : '#ffffff'; g.fillRect(ox + c * px, oy + r * px, px, px); }
   },
   // 스킬 칸: 기다리는 동안은 어둡게 덮고 남은 초를 크게, 다 차면 금빛 테두리
   cooldownBox(x, y, s, k, key, label, border, rem = 0, sk = null) {
     const g = this.g, u = this.u;
-    this.panel(x, y, s, s);
+    this.slotBox(x, y, s, s);
     if (sk) this.skillGlyph(x, y, s, sk);
     if (border) { g.fillStyle = border; g.fillRect(x, y + s - 2 * u, s, 2 * u); }
     if (k < 1) {
-      g.fillStyle = 'rgba(59,36,24,0.66)';
+      g.fillStyle = 'rgba(0,0,0,0.74)';
       g.beginPath(); g.moveTo(x + s / 2, y + s / 2);
       g.arc(x + s / 2, y + s / 2, s * 0.7, -Math.PI / 2 + k * Math.PI * 2, Math.PI * 1.5); g.closePath();
       g.save(); g.beginPath(); g.rect(x + u, y + u, s - 2 * u, s - 2 * u); g.clip();
@@ -555,14 +592,13 @@ export const HudMethods = {
       g.restore();
       if (rem > 0.05) { // 남은 시간: 칸 가운데 크게, 키 이름은 왼쪽 위에 작게
         if (sk) { g.save(); g.globalAlpha = 0.4; this.skillGlyph(x, y, s, sk); g.restore(); } // 재사용 중에도 그림이 흐리게 보이게
-        g.fillStyle = 'rgba(59,36,24,0.75)'; g.fillRect(x + u, y + s - 10 * u, s - 2 * u, 9 * u);
+        g.fillStyle = 'rgba(8,6,12,0.7)'; g.fillRect(x + u, y + s - 10 * u, s - 2 * u, 9 * u);
         this.text(rem >= 3 ? String(Math.ceil(rem)) : rem.toFixed(1), x + s / 2, y + s - 5 * u, Math.max(1, u - 1), '#ffffff', 'center', true, true); // 남은 시간은 칸 아래쪽에 작게 (그림을 가리지 않게)
         this.text(key, x + 3 * u, y + 5 * u, Math.max(1, u - 1), '#a89a8f', 'left', true, true);
         return;
       }
     } else {
-      g.fillStyle = 'rgba(255,210,90,0.28)'; g.fillRect(x + u, y + u, s - 2 * u, s - 2 * u);
-      g.strokeStyle = '#ffd25a'; g.lineWidth = 2 * u; g.strokeRect(x + 2 * u, y + 2 * u, s - 4 * u, s - 4 * u);
+      g.fillStyle = '#f0b848'; g.fillRect(x + u, y + u, s - 2 * u, u); // 쓸 수 있다: 위에 놋쇠 줄 (시안 2번)
     }
     if (sk) this.text(key, x + 3 * u, y + 5 * u, Math.max(1, u - 1), k >= 1 ? '#f6dfae' : '#8c8079', 'left', true, true); // 그림이 있으면 키는 왼쪽 위에 작게
     else this.text(key, x + s / 2, y + s / 2, key.length > 1 ? Math.max(1, u - 1) || 1 : u, k >= 1 ? '#f6dfae' : '#8c8079', 'center', true, true);
@@ -713,9 +749,9 @@ export const HudMethods = {
     for (let i = this.notes.length - 1; i >= 0; i--) {
       const n = this.notes[i]; n.t -= dt;
       const a = Math.max(0, Math.min(1, n.t)), tw = g.measureText(n.text).width;
-      g.globalAlpha = a; this.panel(6 * u, Math.round(y - 7 * u), Math.round(tw + 14 * u), 14 * u); // 크림 쪽지 (귀여운 겉모습)
-      g.fillStyle = n.color; g.fillRect(6 * u, Math.round(y - 7 * u), 2 * u, 14 * u); // 왼쪽 색 줄
-      this.text(n.text, 13 * u, y, u, n.color, 'left', false);
+      g.globalAlpha = a * 0.6; g.fillStyle = '#0c0a0b'; g.fillRect(6 * u, Math.round(y - 7 * u), Math.round(tw + 12 * u), 14 * u);
+      g.fillStyle = n.color; g.globalAlpha = a; g.fillRect(6 * u, Math.round(y - 7 * u), Math.max(1, u), 14 * u); // 왼쪽 색 줄
+      this.text(n.text, 12 * u, y, u, n.color, 'left', true);
       y -= 16 * u;
     }
     this.g.globalAlpha = 1;

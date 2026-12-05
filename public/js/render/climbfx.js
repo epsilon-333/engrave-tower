@@ -61,10 +61,6 @@ export function drawClimbHud(R, w, topY) {
   const act = actOf(C.f);
   // 위 가운데
   const big = C.kind === 'guardian' || C.kind === 'lord';
-  { // 층 이름표: 크림 종이 판 (귀여운 겉모습)
-    g.font = `bold ${11 * u}px Galmuri11, sans-serif`; const M0 = FLOOR_MODS[C.mod]; let pw = g.measureText(`각인의 탑 ${C.f}층 · ${act.name}`).width + 24 * u; if (M0) { g.font = `${11 * tu}px Galmuri11, sans-serif`; pw = Math.max(pw, g.measureText(`${M0.name} · ${M0.text}`).width + 20 * u); } const rows = (!big || C.phase !== 'fight') ? (FLOOR_MODS[C.mod] ? 3 : 2) : 1;
-    R.panel(Math.round(W / 2 - pw / 2), Math.round(topY - 9 * u), Math.round(pw), Math.round(rows === 1 ? 18 * u : rows === 2 ? 31 * u : 44 * u));
-  }
   R.text(`각인의 탑 ${C.f}층 · ${act.name}`, W / 2, topY, u, act.color, 'center', true, true);
   if (!big || C.phase !== 'fight') {
     let sub = '', col = '#e8dcc0';

@@ -3475,7 +3475,6 @@ export class Renderer {
   }
   text(s, x, y, n, color, align = 'left', outline = true, bold = false) { // 한 번 그린 글씨(외곽선 포함)는 그림으로 저장해 다시 쓴다 (렉: 글씨마다 9번 쓰던 것)
     if (s == null || s === '') return;
-    if (!outline) color = paperInk(color); // 귀여운 겉모습: 판이 크림 종이라 외곽선 없는 밝은 글씨는 같은 빛깔의 짙은 글씨로
     const key = `${s}|${n}|${color}|${outline ? 1 : 0}|${bold ? 1 : 0}`;
     let c = TEXT_CACHE.get(key);
     if (!c) {
@@ -3484,7 +3483,7 @@ export class Renderer {
       c = document.createElement('canvas'); c.width = Math.max(1, w); c.height = h;
       const q = c.getContext('2d'); q.font = font; q.textAlign = 'left'; q.textBaseline = 'middle';
       const cx = o + 1, cy = Math.round(h / 2);
-      if (outline) { q.fillStyle = '#3b2418'; for (const [dx, dy] of [[-o, 0], [o, 0], [0, -o], [0, o], [-o, -o], [o, o], [-o, o], [o, -o]]) q.fillText(s, cx + dx, cy + dy); }
+      if (outline) { q.fillStyle = '#0c0a0b'; for (const [dx, dy] of [[-o, 0], [o, 0], [0, -o], [0, o], [-o, -o], [o, o], [-o, o], [o, -o]]) q.fillText(s, cx + dx, cy + dy); }
       q.fillStyle = color; q.fillText(s, cx, cy);
       c._ox = cx; c._oy = cy; c._tw = w - o * 2 - 2;
       if (TEXT_CACHE.size > 800) TEXT_CACHE.delete(TEXT_CACHE.keys().next().value);
@@ -3498,22 +3497,6 @@ export class Renderer {
 
 }
 
-// 밝은 글씨 → 크림 종이 위에서 읽히는 짙은 글씨 (빛깔은 그대로 · 무채색은 밤색)
-const INK_MEMO = new Map();
-export function paperInk(c) {
-  if (typeof c !== 'string' || c[0] !== '#' || (c.length !== 7 && c.length !== 4)) return c;
-  let o = INK_MEMO.get(c); if (o) return o;
-  let h = c.slice(1); if (h.length === 3) h = [...h].map((x) => x + x).join('');
-  const [r, g, b] = [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16) / 255), mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2;
-  if (l <= 0.55) o = c;
-  else {
-    let hu = 0, sa = 0; if (mx !== mn) { const d = mx - mn; sa = l > 0.5 ? d / (2 - mx - mn) : d / (mx + mn); hu = (mx === r ? (g - b) / d + (g < b ? 6 : 0) : mx === g ? (b - r) / d + 2 : (r - g) / d + 4) * 60; }
-    const [H, S, L] = sa < 0.25 ? [22, 0.38, Math.max(0.2, Math.min(0.5, 1.08 - l))] : [hu, Math.max(sa, 0.55), 0.34];
-    const k = (n) => (n + H / 30) % 12, a = S * Math.min(L, 1 - L), f = (n) => L - a * Math.max(-1, Math.min(k(n) - 3, 9 - k(n), 1));
-    o = '#' + [0, 8, 4].map((n) => Math.round(f(n) * 255).toString(16).padStart(2, '0')).join('');
-  }
-  INK_MEMO.set(c, o); return o;
-}
 export function fmt(v) { return v >= 1 ? String(Math.round(v)) : v.toFixed(1); }
 // 펼친 일지 (읽은 것은 어둡게)
 function drawBook(g, x, y, read) {

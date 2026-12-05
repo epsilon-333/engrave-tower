@@ -124,6 +124,10 @@ const THEMES = [
       rect(g, x + U, y + U, w - 2 * U, U, '#9a6a3e'); rect(g, x + U, y + h - 2 * U, w - 2 * U, U, '#3e2814');
       rect(g, x + 3 * U, y + 3 * U, w - 6 * U, h - 6 * U, '#1a110a');
       rect(g, x + 4 * U, y + 4 * U, w - 8 * U, h - 8 * U, inner === 'paper' ? '#2e2218' : 'rgba(30,22,14,0.93)');
+      if (h < 44 || w < 44) { // 얇은 판 (동료 이름표 · 얻은 것 줄): 점 박힌 쇠붙이 대신 놋쇠 꺾쇠
+        for (const [cx, cy, sx, sy] of [[x, y, 1, 1], [x + w - U, y, -1, 1], [x, y + h - U, 1, -1], [x + w - U, y + h - U, -1, -1]]) { const L = 5 * U; rect(g, sx > 0 ? cx : cx - L + U, cy, L, U, '#e0a840'); rect(g, cx, sy > 0 ? cy : cy - L + U, U, L, '#e0a840'); rect(g, sx > 0 ? cx + U : cx - L + U, cy + sy * U, L - U, U, '#8a5c1c'); rect(g, cx + sx * U, sy > 0 ? cy + U : cy - L + U, U, L - U, '#8a5c1c'); }
+        return;
+      }
       for (const [cx, cy] of [[x, y], [x + w - 6 * U, y], [x, y + h - 6 * U], [x + w - 6 * U, y + h - 6 * U]]) { // 놋쇠 모서리
         rect(g, cx, cy, 6 * U, 6 * U, '#1a110a'); rect(g, cx + U, cy + U, 4 * U, 4 * U, '#c8902e'); rect(g, cx + U, cy + U, 4 * U, U, '#f0c860'); rect(g, cx + U, cy + 4 * U, 4 * U, U, '#8a5c1c'); rect(g, cx + 2 * U, cy + 2 * U, 2 * U, 2 * U, '#fff0b0'); rect(g, cx + 3 * U, cy + 3 * U, U, U, '#8a5c1c');
       }
