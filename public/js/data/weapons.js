@@ -434,7 +434,7 @@ for (const [id, x] of Object.entries(TOWER_WEAPONS)) {
   const fx = x.fx || [];
   ITEMS[id] = {
     name: x.name, slot: 'weapon', price: 0, towerWeapon: true, tier: x.t, rarity: x.r, rarityColor: R.color, cat: T.cat, hands: T.hands, base: x.base, weapon, stats, tags: x.tags || [],
-    effects: fx, art: { ...T.art, s: x.s || T.art.s, tint: x.tint || '', glow: R.glow }, desc: x.lore,
+    effects: fx, art: { ...T.art, s: x.s || T.art.s, tint: x.tint || '', tintKey: Object.keys(TINT).find((k) => TINT[k] === x.tint), glow: R.glow }, desc: x.lore,
     lines: [`${R.name} · ${x.t}단계 (${x.t * 10 - 9}~${x.t * 10}층) · 위력 ×${weapon.mul}`, ...fx.map((f) => f.text)],
   };
   const sk = x.sk;

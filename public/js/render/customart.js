@@ -129,6 +129,20 @@ const WHIP_PAL = { K: '#1a1410', w: '#a07a52', b: '#6a4a2a', B: '#4a3018', G: '#
 const TOME = ['.KKKKKKKK.', 'KRRRRRRRpK', 'KRgRRRRgpK', 'KRRRGGRRpK', 'KRRGRRGRpK', 'KRRRGGRRpK', 'KRgRRRRgpK', 'KRRRRRRRpK', 'KRRRRRRRpK', 'KrrrrrrrpK', '.KKKKKKKK.'];
 const TOME_PAL = { K: '#16141c', R: '#7a3a8a', r: '#5a2a6a', g: '#e8c060', G: '#ffe08a', p: '#f4ecd8' };
 
+// 보주 (구슬 아이콘 · 손에 들면 renderer가 따로 그린다) · 너클 (주먹 장갑 아이콘): 쇠 · 유리는 무채색으로 그려 재질 색으로 칠한다 (data/wpnmat.js)
+const ORB = ['...KKK...', '..KwWAK..', '.KwWAABK.', '.KWAABBK.', '.KAABBCK.', '..KBBCK..', '...KKK...', '..KgKgK..', '.KgGGGgK.', '..KKhKK..', '...KhK...', '...KKK...'];
+const ORB_PAL = { K: '#16121c', w: '#ffffff', W: '#e6eaf0', A: '#b4bcc8', B: '#7a8394', C: '#4a5060', g: '#8a6a2a', G: '#c89a3a', h: '#6a4428' };
+const KNUCKLE = ['.KKKKKK..', 'KAWAWAWK.', 'KBABABAKK', 'KBBBBBBAK', 'KhhhhhKBK', '.KhHHhKK.', '..KKKK...'];
+const KNUCKLE_PAL = { K: '#16121c', W: '#eef2f6', A: '#b4bcc8', B: '#7a8394', h: '#6a4428', H: '#8a5a32' };
+
+// 채찍 아이콘 (감은 줄 + 손잡이 · 손에 든 채찍은 renderer가 줄을 따로 그린다)
+const WHIP_ICON = ['...KKKKK....', '.KKAAAAAKK..', 'KAWKKKKKBAK.', 'KAK.....KBK.', 'KAK.KKK.KBK.', 'KAKKABBKKBK.', 'KBAABKKBBCK.', '.KKKKKBCKK..', '.....KBK....', '....KGGK....', '...KhhK.....', '..KhHK......', '..KKK.......'];
+const WHIP_ICON_PAL = { K: '#16121c', W: '#eef2f6', A: '#b4bcc8', B: '#7a8394', C: '#4a5060', G: '#c89a3a', h: '#5a3a20', H: '#8a5a32' };
+
+// 큰 망치 (0x72 큰 망치는 머리가 손잡이보다 작아 보여서 다시 그림): 쇠는 무채색 → 재질 색
+const MAUL = ['KKKKKKKKKKK', 'KWWAAAAABBK', 'KWAAAAABBCK', 'KAAAAABBBCK', 'KABBBBBBCCK', 'KKKKGGGKKKK', '....KGK....', ...Array(5).fill(0).flatMap(() => ['....KhK....', '....KHK....']), '....KhK....', '....KGK....', '....KhK....', '....KhK....', '....KGK....', '.....K.....'];
+const MAUL_PAL = { K: '#16121c', W: '#eef2f6', A: '#b4bcc8', B: '#7a8394', C: '#4a5060', G: '#c89a3a', h: '#5a3a20', H: '#8a5a32' };
+
 function paint(rows, pal) {
   const c = document.createElement('canvas');
   c.width = rows[0].length; c.height = rows.length;
@@ -191,7 +205,7 @@ export function registerCustomArt(atlas) {
   atlas.weapon_dragon_spear = { x: 0, y: 0, w: sp.width, h: sp.height, src: sp };
   const gs = paint(GREATSWORD, GREATSWORD_PAL);
   atlas.weapon_greatsword = { x: 0, y: 0, w: gs.width, h: gs.height, src: gs };
-  for (const [name, rows, pal] of [['cw_halberd', HALBERD, HALBERD_PAL], ['cw_scythe', SCYTHE, SCYTHE_PAL], ['cw_crossbow', CROSSBOW, CROSSBOW_PAL], ['cw_boomerang', BOOMERANG, BOOMERANG_PAL], ['cw_whip', WHIP, WHIP_PAL], ['cw_tome', TOME, TOME_PAL]]) {
+  for (const [name, rows, pal] of [['cw_halberd', HALBERD, HALBERD_PAL], ['cw_scythe', SCYTHE, SCYTHE_PAL], ['cw_crossbow', CROSSBOW, CROSSBOW_PAL], ['cw_boomerang', BOOMERANG, BOOMERANG_PAL], ['cw_whip', WHIP, WHIP_PAL], ['cw_tome', TOME, TOME_PAL], ['cw_orb', ORB, ORB_PAL], ['cw_knuckle', KNUCKLE, KNUCKLE_PAL], ['cw_whip_icon', WHIP_ICON, WHIP_ICON_PAL], ['cw_maul', MAUL, MAUL_PAL]]) {
     const c = paint(rows, pal); atlas[name] = { x: 0, y: 0, w: c.width, h: c.height, src: c };
   }
 }

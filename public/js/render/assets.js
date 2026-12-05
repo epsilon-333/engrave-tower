@@ -1,3 +1,4 @@
+import { recolorMat } from '../data/wpnmat.js';
 // 에셋 로더: 0x72 DungeonTileset II (CC0) 시트 + 좌표 목록
 // sprite(name, opts) → 색조·피격 흰색·좌우반전 처리된 캔버스 (캐시)
 export const atlas = {};
@@ -67,9 +68,11 @@ export function sprite(name, tint = '', flash = false, flip = false) {
   const g = c.getContext('2d');
   g.imageSmoothingEnabled = false;
   if (flip) { g.translate(a.w, 0); g.scale(-1, 1); }
-  if (tint) g.filter = tint;
+  const mat = tint.startsWith('mat:') ? tint.slice(4) : null; // 무기 재질 (data/wpnmat.js)
+  if (tint && !mat) g.filter = tint;
   g.drawImage(a.src || sheet, a.x, a.y, a.w, a.h, 0, 0, a.w, a.h);
   g.filter = 'none';
+  if (mat) recolorMat(g, a.w, a.h, mat);
   if (flash) {
     g.setTransform(1, 0, 0, 1, 0, 0);
     g.globalCompositeOperation = 'source-atop';

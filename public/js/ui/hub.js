@@ -34,7 +34,7 @@ function gearIco(id) {
         let x0 = im.width, y0 = im.height, x1 = -1, y1 = -1;
         for (let y = 0; y < im.height; y++) for (let x = 0; x < im.width; x++) if (d[(y * im.width + x) * 4 + 3] > 20) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
         if (x1 < 0) return im; const t = document.createElement('canvas'); t.width = x1 - x0 + 1; t.height = y1 - y0 + 1; t.getContext('2d').drawImage(im, -x0, -y0); return t; };
-      const raw = sprite(weaponArt(id, ITEMS).s, weaponArt(id, ITEMS).tint || ''), img = raw && trim(raw);
+      const wa = weaponArt(id, ITEMS), raw = sprite(wa.whip ? 'cw_whip_icon' : wa.s, wa.tint || ''), img = raw && trim(raw);
       if (img) { // 가늘고 긴 무기는 비스듬히 눕혀 (RPG 아이콘처럼 칸을 채운다) · 1배로 돌린 뒤 정수 배율로 키운다
         const long = img.height > img.width * 1.8, D = long ? Math.ceil((img.width + img.height) / Math.SQRT2) + 2 : Math.max(img.width, img.height);
         const r = document.createElement('canvas'); r.width = r.height = D; const rg = r.getContext('2d'); rg.imageSmoothingEnabled = false;
@@ -458,7 +458,7 @@ export class Hub {
   // ───── 상점 ─────
   tab_shop(s, b, ownedOnly = false) {
     const gear = s.gear, twoHand = weaponHands(ITEMS[gear.weapon]) >= 2;
-    const gearSlot = ([k, n]) => `<div class="slot ${gear[k] ? 'filled' : ''} ${k === 'off' && twoHand && gear.off ? 'resting' : ''}"><div class="sl-name">${n}</div>${gear[k] && ITEMS[gear[k]] ? `<div class="sl-e">${gearIco(gear[k])}${ITEMS[gear[k]].name}</div>${k !== 'weapon' ? `<button class="sm ghost" data-act="unequipG" data-slot="${k}">빼기</button>` : ''}` : `<div class="sl-e sl-empty"><img class="gear-ico" src="${iconURL('gear:' + ({ off: 'shieldIco', armor: 'helm', acc1: 'ring', acc2: 'ring', weapon: 'ring' })[k])}" alt=""><span class="muted">비어 있음</span></div>`}</div>`;
+    const gearSlot = ([k, n]) => `<div class="slot ${gear[k] ? 'filled' : ''} ${k === 'off' && twoHand && gear.off ? 'resting' : ''}"><div class="sl-name">${n}</div>${gear[k] && ITEMS[gear[k]] ? `<div class="sl-e">${gearIco(gear[k])}${ITEMS[gear[k]].name}</div><button class="sm ghost" data-act="unequipG" data-slot="${k}">빼기</button>` : `<div class="sl-e sl-empty">${k === 'weapon' ? gearIco('bareHands') : `<img class="gear-ico" src="${iconURL('gear:' + ({ off: 'shieldIco', armor: 'helm', acc1: 'ring', acc2: 'ring' })[k])}" alt="">`}<span class="muted">${k === 'weapon' ? '맨손' : '비어 있음'}</span></div>`}</div>`;
     // 장비 칸을 캐릭터 둘레에: 왼쪽 무기 · 왼손 / 가운데 걷고 치는 내 캐릭터 / 오른쪽 방어구 · 장신구 둘
     const gearRow = `<div class="gear-doll"><div class="gd-col">${[['weapon', '무기'], ['off', '왼손']].map(gearSlot).join('')}</div>
       <div class="gd-mid"><canvas class="gp-cv" width="288" height="208"></canvas></div>
@@ -479,7 +479,7 @@ export class Hub {
       return `<div class="card ${has ? 'owned' : ''}"><div class="c-head"><b>${it.name}</b>${it.tags.map((t) => `<span class="tag" style="--c:${TAGS[t].color}">${TAGS[t].name}</span>`).join(' ')}</div>
         ${it.bdesc ? `<div class="c-meta" style="color:#f0c878">${it.bdesc}</div>` : ''}${w}${req}<div class="c-stats">${stats || '&nbsp;'}</div><ul class="c-eff">${effs}</ul>${prev}<div class="c-act">${btn}</div></div>`;
     };
-    const idsOf = (sl) => [...Object.keys(ITEMS), ...(s.items || []).filter((id) => id.includes('#') && ITEMS[id])].filter((id) => /* 같은 장비의 둘째 낱개('id#2')도 */ ITEMS[id].slot === sl && (!ownedOnly || s.items.includes(id)) && (!ITEMS[id].cls || CLASSES[ITEMS[id].cls].race === s.race) && (!ITEMS[id].starter && id !== 'rustySword' || s.items.includes(id)) && (!ITEMS[id].treasure && !ITEMS[id].forged  && !ITEMS[id].towerWeapon && !ITEMS[id].towerGear && !ITEMS[id].crafted && !ITEMS[id].lootWeapon || s.items.includes(id))).sort((a, b) => (ITEMS[b].cls === s.cls) - (ITEMS[a].cls === s.cls));
+    const idsOf = (sl) => [...Object.keys(ITEMS), ...(s.items || []).filter((id) => id.includes('#') && ITEMS[id])].filter((id) => id !== 'bareHands' && /* 맨손은 무기가 아니다 (무기 칸이 비면 맨손) · 같은 장비의 둘째 낱개('id#2')도 */ ITEMS[id].slot === sl && (!ownedOnly || s.items.includes(id)) && (!ITEMS[id].cls || CLASSES[ITEMS[id].cls].race === s.race) && (!ITEMS[id].starter && id !== 'rustySword' || s.items.includes(id)) && (!ITEMS[id].treasure && !ITEMS[id].forged  && !ITEMS[id].towerWeapon && !ITEMS[id].towerGear && !ITEMS[id].crafted && !ITEMS[id].lootWeapon || s.items.includes(id))).sort((a, b) => (ITEMS[b].cls === s.cls) - (ITEMS[a].cls === s.cls));
     // 두 단: 왼쪽 한 줄 목록(가진 것 · 장착 중 표시, 부위 · 무기 종류 · 등급 거르기), 오른쪽 고른 장비의 카드와 비교
     const slotF = this.gearSlot || 'weapon', catF = this.gearCat || 'all', rarF = this.gearRar ?? -1;
     const RC = ['#c8c0d0', '#5ab0ff', '#c070ff', '#ffb030', '#ff4a6a'];

@@ -58,7 +58,7 @@ export function sourcesOf(id) {
 }
 
 export function whereTab(s, q = '') {
-  const all = [...Object.keys(GOODS).filter((id) => !id.startsWith('dish:')).map((id) => [id, GOODS[id].name, '물건']), ...Object.keys(ITEMS).filter((id) => !ITEMS[id].starter && id !== 'rustySword').map((id) => [id, ITEMS[id].name, '장비'])];
+  const all = [...Object.keys(GOODS).filter((id) => !id.startsWith('dish:')).map((id) => [id, GOODS[id].name, '물건']), ...Object.keys(ITEMS).filter((id) => !ITEMS[id].starter && id !== 'rustySword' && id !== 'bareHands').map((id) => [id, ITEMS[id].name, '장비'])];
   const key = q.trim();
   const hits = key ? all.filter(([, n]) => n.includes(key)) : all.filter(([id]) => (s.bag?.[id] || 0) > 0 || (s.goals || []).includes(id)).slice(0, 30);
   const rows = hits.slice(0, 40).map(([id, n, kind]) => {

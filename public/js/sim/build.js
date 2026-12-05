@@ -238,8 +238,8 @@ export function computeBuild(lo) {
   const overload = load > d.loadCap; // 장착할 때 막는다 (예전 저장이 넘치면 뒤 칸부터 빠진다: fitEngravings · 뺀 각인은 가진 채로 남는다)
   if (overload) notes.push({ kind: 'warn', text: `부하 ${load}/${d.loadCap}: 한도를 넘었다 · 각인 하나를 빼야 한다` });
 
-  const wid = lo.gear?.weapon && ITEMS[lo.gear.weapon] ? lo.gear.weapon : 'rustySword';
-  const weaponId = disabled.has(wid) ? 'rustySword' : wid;
+  const wid = lo.gear?.weapon && ITEMS[lo.gear.weapon] ? lo.gear.weapon : 'bareHands'; // 무기가 없으면 맨손
+  const weaponId = disabled.has(wid) ? 'bareHands' : wid;
   const wpn = ITEMS[weaponId].weapon;
   if (wpn.crit) d.crit = Math.min(0.9, d.crit + wpn.crit * (flags.has('oneShot') ? PASSIVE_FX.oneShotCrit : 1));
   if (wpn.critDmg) d.critDmg += wpn.critDmg;

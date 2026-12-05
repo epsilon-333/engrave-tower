@@ -1,5 +1,6 @@
 // 캔버스 렌더러: world 상태를 읽어서 그리기만 한다 (게임 로직 없음)
 // 화면 크기에 맞춰 정수 배율(S)로 도트를 키우고, 글씨는 실제 해상도로 따로 그린다.
+import { MATS, matGlow } from '../data/wpnmat.js';
 import { ENGRAVINGS } from '../data/engravings.js';
 import { hexA } from './color.js';
 import { drawWarps } from './warpfx.js';
@@ -2194,7 +2195,7 @@ export class Renderer {
     }
     g.fillStyle = '#16121c'; g.fillRect(Math.round(x) - 2, Math.round(y) - 2, 4, 4); g.fillStyle = skin; g.fillRect(Math.round(x) - 1, Math.round(y) - 1, 2, 2);
   }
-  fistMetal(wa) { const t = wa.tint || ''; return wa.metal || (t.startsWith('sepia(1) saturate(2.3)') ? '#d0763a' : t.includes('brightness(0.42)') ? '#5a4a6a' : t.includes('grayscale(0.85)') ? '#e0e4ee' : t.includes('grayscale(1)') ? '#8a8a86' : t.includes('saturate(3)') ? '#f0c040' : t.includes('sepia(0.35)') ? '#e8e0cc' : '#b8c0cc'); }
+  fistMetal(wa) { const t = wa.tint || ''; return wa.metal || (wa.mat ? MATS[wa.mat]?.[3] : null) || (t.startsWith('sepia(1) saturate(2.3)') ? '#d0763a' : t.includes('brightness(0.42)') ? '#5a4a6a' : t.includes('grayscale(0.85)') ? '#e0e4ee' : t.includes('grayscale(1)') ? '#8a8a86' : t.includes('saturate(3)') ? '#f0c040' : t.includes('sepia(0.35)') ? '#e8e0cc' : '#b8c0cc'); }
   drawSpecialWeapon(w, p, P, wa, bx, by, hx, hy, ang, gs) {
     const g = this.g, dir = p.dir, t = w.t;
     const metal = this.fistMetal(wa);
@@ -2210,7 +2211,7 @@ export class Renderer {
     }
     if (P.kind === 'orb') { // 마법 구슬: 손바닥 위에 떠서 천천히 돈다
       const ox = Math.round(hx), oy = Math.round(hy - 3), r = 3.4 * gs, tn = wa.tint || '';
-      const col = tn.includes('hue-rotate(150deg)') ? '#5ac8f0' : tn.includes('saturate(3)') ? '#f0b830' : tn.includes('brightness(0.42)') ? '#7a4ac8' : tn.includes('hue-rotate(-40deg)') ? '#f06a7a' : tn.includes('grayscale(1)') ? '#7a8a9a' : '#8a9ad8';
+      const col = wa.mat ? matGlow(wa.mat) : tn.includes('hue-rotate(150deg)') ? '#5ac8f0' : tn.includes('saturate(3)') ? '#f0b830' : tn.includes('brightness(0.42)') ? '#7a4ac8' : tn.includes('hue-rotate(-40deg)') ? '#f06a7a' : tn.includes('grayscale(1)') ? '#7a8a9a' : '#8a9ad8';
       g.save(); g.globalCompositeOperation = 'lighter';
       const gr = g.createRadialGradient(ox, oy, 0, ox, oy, r * 2.6); gr.addColorStop(0, hexA(col, 0.22 + 0.4 * (P.glow || 0))); gr.addColorStop(1, hexA(col, 0));
       g.fillStyle = gr; g.fillRect(ox - r * 2.6, oy - r * 2.6, r * 5.2, r * 5.2); g.restore();

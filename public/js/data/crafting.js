@@ -203,7 +203,7 @@ export function craftItem(rec) {
   const name = rec.name || `${L ? L.name + ' · ' : ''}${adj ? adj + ' ' : ''}${M.name} ${T.name}`;
   return {
     name, slot: 'weapon', price: 0, crafted: true, cat: T.cat, hands: CRAFT_HANDS[rec.type] || 1, weapon: w, stats, tags: [], effects: effects.map((e) => ({ ...e, text: '' })),
-    lines: L ? [`${rec.loot.f}층에서 얻음 · 위력 ×${(lootPower(rec.loot.f) * L.mul).toFixed(2)}`, ...lines] : lines, art: { ...T.art, tint: M.tint, glow: L?.glow }, rec, desc: T.desc, rarity: L ? rec.loot.r : null, rarityColor: L?.color,
+    lines: L ? [`${rec.loot.f}층에서 얻음 · 위력 ×${(lootPower(rec.loot.f) * L.mul).toFixed(2)}`, ...lines] : lines, art: { ...T.art, tint: M.tint, tintKey: rec.mat, glow: L?.glow }, rec, desc: T.desc, rarity: L ? rec.loot.r : 1, rarityColor: L?.color,
   };
 }
 // 저장에 남은 만든 무기를 장비 목록에 올린다

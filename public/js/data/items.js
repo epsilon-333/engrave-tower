@@ -243,3 +243,12 @@ export const STYLES = {
   mirror: { name: '거울 수호자', desc: '맞을수록 적이 죽는 반사 탱커', tags: ['reflect', 'giant', 'slime'], weapon: 'knightSword', stats: ['pres', 'mres'], races: { knight: 2 } },
 };
 
+
+// 모든 무기에 등급 (2026-12-05 · 보이는 등급과 색 · 힘은 무기 mul 그대로): 처음 무기 · 녹슨 것 일반 / 상점 · 쇠붙이 희귀 / 갈래 상위 무기 · 비싼 것 · 귀한 재료 영웅
+{
+  const HERO_FORGED = new Set(['crystalStaff', 'coralTrident', 'obsidianBlade', 'starTome']), BASIC_FORGED = new Set(['copperDagger', 'copperSword', 'huntersBow']);
+  for (const [id, it] of Object.entries(ITEM_DEFS)) {
+    if (!it.weapon || it.rarity != null) continue;
+    it.rarity = it.forged ? (HERO_FORGED.has(id) ? 2 : BASIC_FORGED.has(id) ? 0 : 1) : (it.price || 0) >= 780 ? 2 : (it.price || 0) > 0 ? 1 : 0;
+  }
+}

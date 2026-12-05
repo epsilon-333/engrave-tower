@@ -363,7 +363,7 @@ onNet('tradeOffer', (m) => { if (!trade) return; trade.theirs = m.offer; trade.m
 onNet('tradeConfirm', (m) => { if (!trade) return; trade.theirOk = true; tradeCheck(); });
 onNet('tradeCancel', () => { if (!trade) return; trade = null; if (modal) hideModal(); renderer.banner = { text: '교환이 취소됐다', t: 2, color: '#c8b8a0' }; });
 onNet('tradeDone', () => {});
-const tradeable = () => ({ goods: Object.entries(save.bag || {}).filter(([id, n]) => n > 0 && GOODS[id]), items: (save.items || []).filter((id) => ITEMS[id] && !Object.values(save.gear || {}).includes(id) && id !== 'rustySword' && !ITEMS[id].starter && !save.bound?.[id]) }); // 운영자 보상은 교환할 수 없다
+const tradeable = () => ({ goods: Object.entries(save.bag || {}).filter(([id, n]) => n > 0 && GOODS[id]), items: (save.items || []).filter((id) => ITEMS[id] && !Object.values(save.gear || {}).includes(id) && id !== 'rustySword' && id !== 'bareHands' && !ITEMS[id].starter && !save.bound?.[id]) }); // 운영자 보상은 교환할 수 없다
 const offerText = (o) => [o.gold ? `◆ ${o.gold} 골드` : '', ...Object.entries(o.goods || {}).filter(([, n]) => n > 0).map(([id, n]) => `${GOODS[id]?.name || id} ×${n}`), ...(o.items || []).map((id) => `${ITEMS[id]?.name || id}${o.rf?.[id] ? ` +${o.rf[id]}` : ''}`)].filter(Boolean);
 function sendOffer() { trade.myOk = false; trade.theirOk = false; trade.mine.rf = Object.fromEntries(trade.mine.items.map((id) => [id, save.reinforce?.[id] || 0])); netSend({ t: 'tradeOffer', offer: trade.mine }); showTrade(); } // 강화 단계도 함께 넘어간다
 function showTrade() {
@@ -1157,7 +1157,7 @@ function migrateSave(sv) {
   sv.items = (sv.items || []).filter((id) => ITEMS[id]);
   if (!sv.items.includes('rustySword')) sv.items.push('rustySword');
   if (!sv.items.includes('bareHands')) sv.items.push('bareHands'); // 맨손: 누구나 늘 가진다
-  if (!sv.gear?.weapon || !ITEMS[sv.gear.weapon]) sv.gear = { ...(sv.gear || {}), weapon: 'rustySword' };
+  sv.gear = { ...(sv.gear || {}) }; if (sv.gear.weapon === 'bareHands' || (sv.gear.weapon && !ITEMS[sv.gear.weapon])) delete sv.gear.weapon; // 무기 칸이 비면 맨손
   for (const k of Object.keys(sv.gear)) if (sv.gear[k] && !ITEMS[sv.gear[k]]) delete sv.gear[k];
   if (!sv.cls || CLASSES[sv.cls]?.race !== sv.race) {
     sv.cls = RACE_CLASSES(sv.race)[0];

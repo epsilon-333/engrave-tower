@@ -1,3 +1,4 @@
+import { matFor } from './wpnmat.js';
 import { HIDDEN_ART } from './hidden.js';
 import { registerDungeonArt } from './dungeons.js';
 // 데이터 ↔ 스프라이트 연결 (렌더 전용). tint 는 CSS filter
@@ -249,7 +250,20 @@ export const NPC_ART = {
 };
 
 // 무기 그림: 직접 만든 무기는 장비 정보(art)에 그림이 들어 있다
-export const weaponArt = (id, ITEMS) => WEAPON_ART[id] || WEAPON_ART[String(id).split('#')[0]] || ITEMS?.[id]?.art || WEAPON_ART.rustySword; // 'id#2': 같은 장비의 둘째 낱개
+const rawWeaponArt = (id, ITEMS) => WEAPON_ART[id] || WEAPON_ART[String(id).split('#')[0]] || ITEMS?.[id]?.art || WEAPON_ART.rustySword; // 'id#2': 같은 장비의 둘째 낱개
+// 그림 모양 바로잡기: 마도서는 책 · 보주는 구슬 · 너클은 주먹 (예전엔 지팡이 · 가시 몽둥이 그림을 빌려 썼다)
+const SHAPE_FIX = { tome: { s: 'cw_tome', tome: true }, orb: { s: 'cw_orb', orb: true }, fist: { s: 'cw_knuckle', fist: true } };
+const ORB_IDS = new Set(['triOrb', 'elderHeartstone']);
+const WA_CACHE = new Map();
+// 재질(data/wpnmat.js): 형광으로 물드는 CSS 틴트 대신 쇠 · 손잡이 · 보석을 가려 재질 색으로 칠한다 (tint 'mat:<재질>')
+export const weaponArt = (id, ITEMS) => {
+  const a = rawWeaponArt(id, ITEMS); let c = WA_CACHE.get(a); if (c) return c;
+  const it = ITEMS?.[id] || ITEMS?.[String(id).split('#')[0]], cat = it?.weapon && (it.cat || it.weapon.cat);
+  const base = String(id).split('#')[0], fix = ORB_IDS.has(base) ? SHAPE_FIX.orb : a.fist || a.orb || a.tome ? null : SHAPE_FIX[cat === 'fist' ? 'fist' : cat === 'tome' ? 'tome' : ''] || null;
+  const mat = matFor(base, { ...a, ...(fix || {}) });
+  c = { ...a, ...(a.s === 'weapon_big_hammer' ? { s: 'cw_maul' } : {}), ...(fix || {}), ...(mat ? { mat, tint: 'mat:' + mat } : {}) };
+  WA_CACHE.set(a, c); return c;
+};
 export const WEAPON_ART = {
   boneKnuckle: { s: 'weapon_baton_with_spikes', tint: 'sepia(0.6) brightness(1.2)' },
   predatorFang: { s: 'weapon_saw_sword', tint: 'hue-rotate(-30deg) saturate(1.4)' },
@@ -306,7 +320,7 @@ export const WEAPON_ART = {
   dagger: { s: 'weapon_knife' },
   battleAxe: { s: 'weapon_axe' },
   tome: { s: 'weapon_red_magic_staff' },
-  rotDagger: { s: 'weapon_cleaver', tint: 'hue-rotate(80deg) saturate(1.5)' },
+  rotDagger: { s: 'weapon_knife', tint: 'hue-rotate(80deg) saturate(1.5)' },
   riftGreatsword: { s: 'weapon_lavish_sword', great: true },
   frostWand: { s: 'weapon_green_magic_staff', tint: 'hue-rotate(110deg) saturate(1.4)' },
   // 대장간에서 만든 장비
