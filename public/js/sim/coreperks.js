@@ -55,6 +55,7 @@ export const CorePerkMethods = {
     if (this.cpZones?.length) {
       for (const z of this.cpZones) {
         if (z.on) { if (!AT(z.on)) z.t = 0; else { z.x = z.on.x; z.y = z.on.y; } }
+        if (z.follow) { z.x = p.x; z.y = p.y; } // 폭풍: 나를 따라온다 (예전엔 도는 구슬이 있을 때만 따라왔다)
         z.t -= DT; z.tick -= DT; if (z.tick > 0) continue; z.tick = 0.5;
         if (z.rain) { const a = this.rng.range(0, Math.PI * 2), d = this.rng.range(0, z.r); const x = z.x + Math.cos(a) * d, y = z.y + Math.sin(a) * d * 0.7; this.emit({ t: 'ofx', s: z.P.k === 'storm' ? 'rock' : 'rays', pal: z.P.pal, x, y, r: 10, h: 40, tier: z.P.lv }); }
         for (const e of this.enemiesNear(z.x, z.y, z.r)) this.cpDmg(z.P, e, z.mul * 0.5, true);
@@ -108,7 +109,7 @@ export const CorePerkMethods = {
         const a0 = this.rng.range(0, Math.PI * 2);
         for (let i = 0; i < n; i++) this.cpShot(P, x, y - 4, a0 + (i / n) * Math.PI * 2, 220, 110, P.mul, { skin: P.k === 'coin' ? 'shard' : null, skip: tg ? [tg.id] : null });
         this.cpF(P, 'rays', { x, y: y - 4, r: 14, n });
-        if (P.k === 'coin') { this.s.gold = (this.s.gold || 0) + n; this.emit({ t: 'text', x, y: y - 20, text: `+${n}`, color: '#f0c040' }); }
+        if (P.k === 'coin') { this.loot.gold += n; /* 예전엔 this.s(빌드 능력치)에 더해 금화가 들어오지 않았다 */ this.emit({ t: 'text', x, y: y - 20, text: `+${n}`, color: '#f0c040' }); }
         break;
       }
       case 'blast': this.cpBlast(P, x, y, P.r, P.mul); break;
@@ -208,6 +209,5 @@ export const CorePerkMethods = {
       al.phase += DT * (al.P.k === 'ring' ? 2.6 : 3.4); al.x = p.x + Math.cos(al.phase) * al.r; al.y = p.y - 5 + Math.sin(al.phase) * al.r * 0.7;
       for (const e of this.enemiesNear(al.x, al.y, 9)) { if ((al.hitCd[e.id] || 0) > this.t) continue; al.hitCd[e.id] = this.t + 0.5; this.cpDmg(al.P, e, al.P.mul); this.emit({ t: 'ofx', s: 'rays', pal: al.P.pal, x: e.x, y: e.y - 6, r: 8, n: 4, tier: 2 }); }
     }
-    for (const z of this.cpZones || []) if (z.follow) { z.x = p.x; z.y = p.y; }
   },
 };

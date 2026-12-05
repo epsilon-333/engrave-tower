@@ -215,7 +215,7 @@ export function homeClick(hub, act, t) {
     }
     case 'storeCat': { let c = 0; for (const [gid, k] of Object.entries(s.bag)) if (k > 0 && (GOODS[gid] || registerDish(gid))?.cat === id) { s.chest[gid] = (s.chest[gid] || 0) + k; s.bag[gid] = 0; c += k; } hub.toast(`${c}개를 보관함에 넣었다`); return true; }
     case 'potIn': { const pot = hub.pot ||= []; if (pot.length < 5) pot.push(id); return true; }
-    case 'potOut': { hub.pot?.splice(n, 1); return true; }
+    case 'potOut': { hub.pot?.splice(+t.dataset.n, 1); return true; } // 첫 칸(0)을 누르면 둘째가 빠지던 것 (n 은 0 → 1)
     case 'cook': {
       const pot = hub.pot || [], pv = cookPreview(pot);
       if (!pv) return true;
@@ -268,7 +268,7 @@ export function homeClick(hub, act, t) {
     case 'cType': hub.craft = { ...(hub.craft || {}), type: id, parts: hub.craft?.parts || [] }; return true;
     case 'cMat': hub.craft.mat = id; return true;
     case 'cPart': { const c = hub.craft; if (c.parts.length < 2) c.parts.push(id); return true; }
-    case 'cPartOut': hub.craft.parts.splice(n, 1); return true;
+    case 'cPartOut': hub.craft.parts.splice(+t.dataset.n, 1); return true; // 첫 칸(0) 그대로
     case 'craftW': {
       const c = hub.craft, cost = craftCost(c.type, c.mat, c.parts);
       if (!(s.gold >= cost.gold && Object.entries(cost.mats).every(([gid, k]) => (s.bag[gid] || 0) >= k))) return true;
