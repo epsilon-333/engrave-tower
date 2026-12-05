@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>각인의 탑 · UI 시안 (게임 도트에 맞춘 것)</title>
+<style>
+@font-face { font-family: Galmuri11; font-weight: 400; src: url('assets/fonts/Galmuri11.woff2') format('woff2'); }
+@font-face { font-family: Galmuri11; font-weight: 700; src: url('assets/fonts/Galmuri11-Bold.woff2') format('woff2'); }
+@font-face { font-family: Galmuri14; src: url('assets/fonts/Galmuri14.woff2') format('woff2'); }
+* { box-sizing: border-box; }
+body { margin: 0; background: #12110d; color: #e6dcc6; font-family: Galmuri11, sans-serif; font-size: 15px; line-height: 1.65; -webkit-font-smoothing: none; }
+main { max-width: 1300px; margin: 0 auto; padding: 30px 10px 80px; }
+h1 { font-family: Galmuri14, Galmuri11; font-size: 30px; color: #e8b85a; margin: 0 0 6px; }
+h2 { font-size: 22px; margin: 0; color: #fff; }
+.lead { color: #b9ae98; max-width: 980px; }
+.rules { color: #cfc4ac; font-size: 14px; max-width: 980px; } .rules b { color: #e8b85a; }
+section { margin-top: 56px; }
+.head { display: flex; gap: 12px; align-items: baseline; border-bottom: 2px solid #2c2a20; padding-bottom: 6px; margin-bottom: 10px; }
+.head .no { font-family: Galmuri14; font-size: 28px; color: var(--c); }
+.desc { font-size: 14px; color: #cfc4ac; margin: 0 0 12px; } .desc b { color: var(--c); }
+canvas { display: block; width: 100%; max-width: 1280px; image-rendering: pixelated; margin: 0 auto 14px; box-shadow: 0 0 0 2px #000; }
+.ask { margin-top: 60px; padding: 16px 20px; background: #1d1b15; border-left: 4px solid #e8b85a; }
+</style>
+</head>
+<body>
+<main>
+<h1>각인의 탑 · UI 시안 — 게임 도트에 맞춘 세 가지</h1>
+<p class="lead">2026-12-05 · 앞의 시안들은 이모지 아이콘 · 매끈한 웹 상자라 게임 그림과 따로 놀았습니다. 이번엔 <b>게임 안에서 실제로 쓰는 것만</b>으로 그렸습니다 — 아래 화면은 모두 이 게임의 그림 코드가 직접 그린 것입니다.</p>
+<ul class="rules">
+  <li><b>아이콘 = 게임 도트</b>: 물약 · 물고기 · 장비는 게임의 아이템 그림, 무기는 손에 드는 그 무기 그림, 스킬 칸은 게임의 7×7 스킬 문양, 사람 · 캐릭터는 걷는 그 그림. 이모지 없음.</li>
+  <li><b>테두리도 도트</b>: 모든 테두리 · 모서리 · 막대를 게임 HUD와 같은 2칸 도트 눈금으로 찍는다(둥근 웹 상자 · 그림자 흐림 없음).</li>
+  <li><b>색은 게임 타일에서</b>: 던전 돌의 회갈색 · 이끼 초록 · 횃불 호박색 · 낡은 종이색. 밝은 파스텔 없음 — 화면 그림보다 튀지 않게.</li>
+  <li>배치는 지금 게임 그대로(체력은 왼쪽 아래 · 스킬은 아래 가운데 · 지도는 오른쪽 위) — 바꾸는 건 <b>겉모습</b>만.</li>
+</ul>
+<div id="out"></div>
+<div class="ask"><b>정해 주실 것</b> — 1 · 2 · 3 중 하나(또는 「2의 테두리에 1의 종이 창」처럼 섞기). 정해지면 그 결로 게임 전체(HUD · 큰 창 · 장소 창 · 일시정지)를 바꿔서 띄워 드립니다.</div>
+</main>
+<script type="module">
+import { loadAssets, sprite, frames } from './js/render/assets.js';
+import { iconCanvas } from './js/render/icons.js';
+import { weaponArt, RACE_ART } from './js/data/art.js';
+import { ITEMS } from './js/data/items.js';
+import { ROLE_GLYPH } from './js/render/renderer.js';
+
+await Promise.all([loadAssets(), document.fonts.load('11px Galmuri11'), document.fonts.load('bold 11px Galmuri11'), document.fonts.load('14px Galmuri14')]);
+const bg = await new Promise((r) => { const i = new Image(); i.onload = () => r(i); i.src = 'assets/ui-proposal/clean_tower.jpg'; });
+const U = 2; // HUD 한 도트 = 화면 2칸 (게임과 같다)
+const R = (v) => Math.round(v / U) * U;
+
+// ── 공용 그리기 ──
+function txt(g, s, x, y, { size = 11, color = '#eedec2', bold = false, align = 'left', outline = '#14110c', ow = 1 } = {}) {
+  g.font = `${bold ? 'bold ' : ''}${size}px Galmuri11`; g.textBaseline = 'middle'; g.textAlign = align;
+  if (outline) { g.fillStyle = outline; for (const [dx, dy] of [[-ow, 0], [ow, 0], [0, -ow], [0, ow], [-ow, -ow], [ow, ow], [-ow, ow], [ow, -ow]]) g.fillText(s, x + dx, y + dy); }
+  g.fillStyle = color; g.fillText(s, x, y);
+}
+const rect = (g, x, y, w, h, c) => { g.fillStyle = c; g.fillRect(R(x), R(y), R(w), R(h)); };
+function img(g, cv, x, y, k) { if (!cv) return; g.imageSmoothingEnabled = false; g.drawImage(cv, Math.round(x), Math.round(y), cv.width * k, cv.height * k); }
+const icon = (k) => iconCanvas(k);
+function weaponCv(id) { const a = weaponArt(id, ITEMS); return sprite(a.s, a.tint || ''); }
+function charCv(base, tint = '') { return sprite(frames(base, 'idle')[0], tint); }
+function glyph(g, x, y, s, role, col) { // 게임 스킬 칸 문양 그대로
+  const G = ROLE_GLYPH[role] || ROLE_GLYPH['공격'], px = Math.max(2, Math.floor(s / 11)), ox = Math.round(x + (s - 7 * px) / 2), oy = Math.round(y + (s - 7 * px) / 2) - px;
+  for (let r = 0; r < 7; r++) for (let c = 0; c < 7; c++) if (G[r][c] !== '.') { g.fillStyle = '#0c0a08'; g.fillRect(ox + c * px + px, oy + r * px + px, px, px); }
+  for (let r = 0; r < 7; r++) for (let c = 0; c < 7; c++) { const ch = G[r][c]; if (ch === '.') continue; g.fillStyle = ch === '#' ? col : '#ffffff'; g.fillRect(ox + c * px, oy + r * px, px, px); }
+}
+// 섬 모양 작은 지도 (도트)
+function miniMap(g, x, y, w, h, T) {
+  rect(g, x, y, w, h, T.mapSea);
+  const cx = x + w / 2, cy = y + h / 2;
+  for (let yy = 0; yy < h; yy += U) for (let xx = 0; xx < w; xx += U) {
+    const dx = (x + xx - cx) / (w * 0.38), dy = (y + yy - cy) / (h * 0.34), n = Math.sin(xx * 0.21) * 0.08 + Math.cos(yy * 0.17) * 0.08;
+    const d = dx * dx + dy * dy;
+    if (d < 0.72 + n) rect(g, x + xx, y + yy, U, U, d < 0.5 + n ? T.mapLand : T.mapShore);
+    if (d < 0.08 + n * 0.2 && (xx + yy) % 8 === 0) rect(g, x + xx, y + yy, U, U, T.mapRoad);
+  }
+  rect(g, cx - 2, cy - 2, 4, 4, '#ffffff'); rect(g, cx + 18, cy - 10, 4, 4, '#e84a3a');
+}
+// 체력 막대: 테두리 · 홈 · 두 줄 빨강 + 위 밝은 줄 · 10% 눈금
+function hpBar(g, x, y, w, h, k, T, lag = 0) {
+  T.barFrame(g, x, y, w, h);
+  const ix = x + 2 * U, iy = y + 2 * U, iw = w - 4 * U, ih = h - 4 * U;
+  rect(g, ix, iy, iw, ih, '#1c0c0c');
+  if (lag) rect(g, ix, iy, iw * (k + lag), ih, '#e8d6b0');
+  rect(g, ix, iy, iw * k, ih, '#c83c38'); rect(g, ix, iy + ih / 2, iw * k, ih / 2, '#9c2a2a'); rect(g, ix, iy, iw * k, U, '#ff8a70');
+  for (let i = 1; i < 10; i++) rect(g, ix + iw * i / 10, iy + ih / 2, U, ih / 2, 'rgba(0,0,0,0.35)');
+}
+function resBar(g, x, y, w, h, k, col, T) {
+  T.barFrame(g, x, y, w, h);
+  const ix = x + 2 * U, iy = y + 2 * U, iw = w - 4 * U, ih = h - 4 * U;
+  rect(g, ix, iy, iw, ih, '#101418'); rect(g, ix, iy, iw * k, ih, col); rect(g, ix, iy, iw * k, U, 'rgba(255,255,255,0.35)');
+  for (const t of [0.25, 0.5, 0.75]) rect(g, ix + iw * t, iy, U, ih, 'rgba(0,0,0,0.45)');
+}
+
+// ── 세 가지 결 ──
+const THEMES = [
+  {
+    no: 1, c: '#a8b878', name: '이끼 낀 돌판', sub: '던전 벽돌 그대로 · 위에 이끼',
+    desc: '<b>모습</b> — 탑 · 던전 벽과 같은 회갈색 돌을 깎은 판, 윗변에 이끼 도트 몇 점, 모서리는 한 칸 깎음. 글이 많은 창 안쪽은 낡은 종이. <b>어울림</b> — 탑 · 던전 화면에서 가장 자연스럽다. 판 자체가 배경 타일처럼 보여 튀지 않는다.',
+    text: '#eedec2', dim: '#a89c84', accent: '#e8b85a', paperText: '#3a2f24', paperDim: '#7a6a52', mapSea: '#2a3a3a', mapLand: '#5d7a3a', mapShore: '#8a8a5a', mapRoad: '#a89a7a',
+    panel(g, x, y, w, h, inner = 'dark') {
+      rect(g, x, y + U, w, h - 2 * U, '#14110c'); rect(g, x + U, y, w - 2 * U, h, '#14110c'); // 바깥 선 · 모서리 깎기
+      rect(g, x + U, y + U, w - 2 * U, h - 2 * U, '#5c5648');
+      rect(g, x + U, y + U, w - 2 * U, U, '#8f8774'); rect(g, x + U, y + U, U, h - 2 * U, '#7a725e');
+      rect(g, x + U, y + h - 2 * U, w - 2 * U, U, '#3a352a'); rect(g, x + w - 2 * U, y + U, U, h - 2 * U, '#3a352a');
+      for (let i = 0; i < w - 6 * U; i += 13 * U) rect(g, x + 3 * U + i + ((i / U) % 5) * U, y + 3 * U + ((i / U) % 3) * U * 2, 2 * U, U, '#4e483c'); // 돌결
+      rect(g, x + 3 * U, y + 3 * U, w - 6 * U, h - 6 * U, inner === 'paper' ? '#e2d3b2' : 'rgba(26,24,18,0.92)');
+      if (inner === 'paper') { rect(g, x + 3 * U, y + 3 * U, w - 6 * U, U, '#c8b690'); rect(g, x + 3 * U, y + h - 4 * U, w - 6 * U, U, '#f0e4c8'); }
+      const moss = [[0.08, 3], [0.22, 2], [0.5, 4], [0.71, 2], [0.88, 3]];
+      for (const [f, n] of moss) { if (w < 60 && f > 0.3) continue; const mx = x + R(w * f); for (let i = 0; i < n; i++) rect(g, mx + i * U, y - (i % 2) * U, U, U * (1 + (i % 2)), i % 2 ? '#7aa848' : '#4f7a30'); rect(g, mx - U, y + U, (n + 1) * U, U, '#3f6a28'); }
+    },
+    slot(g, x, y, s, h, fill) { if (typeof h !== 'number') { fill = h; h = s; } rect(g, x, y, s, h, '#14110c'); rect(g, x + U, y + U, s - 2 * U, h - 2 * U, '#4a4538'); rect(g, x + 2 * U, y + 2 * U, s - 4 * U, h - 4 * U, fill || '#24211a'); rect(g, x + 2 * U, y + 2 * U, s - 4 * U, U, 'rgba(0,0,0,0.4)'); },
+    barFrame(g, x, y, w, h) { rect(g, x, y, w, h, '#14110c'); rect(g, x + U, y + U, w - 2 * U, h - 2 * U, '#6a6250'); },
+    tab(g, x, y, w, h, on) { this.slot(g, x, y, w, h); if (on) { rect(g, x + 2 * U, y + 2 * U, w - 4 * U, h - 4 * U, '#5c5648'); rect(g, x + 2 * U, y + h - 3 * U, w - 4 * U, U, '#e8b85a'); } },
+  },
+  {
+    no: 2, c: '#e0a848', name: '나무 판 · 놋쇠 모서리', sub: '마을 집 · 수레 · 간판의 나무 그대로',
+    desc: '<b>모습</b> — 마을 집 벽 · 수레와 같은 짙은 나무 판에 결 도트, 네 모서리에 놋쇠 쇠붙이와 못. 안쪽은 어두운 가죽색. <b>어울림</b> — 바깥 · 마을 · 가게 · 길드에서 가장 따뜻하고 모험가 짐 같은 느낌. 탑 안에서도 횃불빛과 맞는다.',
+    text: '#f0e0c0', dim: '#b09878', accent: '#f0b848', paperText: '#f0e0c0', paperDim: '#b09878', mapSea: '#2a3448', mapLand: '#6a8a3a', mapShore: '#b09a62', mapRoad: '#8a6a48',
+    panel(g, x, y, w, h, inner = 'dark') {
+      rect(g, x, y, w, h, '#1a110a');
+      rect(g, x + U, y + U, w - 2 * U, h - 2 * U, '#6a4428');
+      for (let yy = y + 2 * U; yy < y + h - 2 * U; yy += 3 * U) rect(g, x + U, yy, w - 2 * U, U, (yy / U) % 2 ? '#5e3c22' : '#734a2c');
+      rect(g, x + U, y + U, w - 2 * U, U, '#9a6a3e'); rect(g, x + U, y + h - 2 * U, w - 2 * U, U, '#3e2814');
+      rect(g, x + 3 * U, y + 3 * U, w - 6 * U, h - 6 * U, '#1a110a');
+      rect(g, x + 4 * U, y + 4 * U, w - 8 * U, h - 8 * U, inner === 'paper' ? '#2e2218' : 'rgba(30,22,14,0.93)');
+      for (const [cx, cy] of [[x, y], [x + w - 6 * U, y], [x, y + h - 6 * U], [x + w - 6 * U, y + h - 6 * U]]) { // 놋쇠 모서리
+        rect(g, cx, cy, 6 * U, 6 * U, '#1a110a'); rect(g, cx + U, cy + U, 4 * U, 4 * U, '#c8902e'); rect(g, cx + U, cy + U, 4 * U, U, '#f0c860'); rect(g, cx + U, cy + 4 * U, 4 * U, U, '#8a5c1c'); rect(g, cx + 2 * U, cy + 2 * U, 2 * U, 2 * U, '#fff0b0'); rect(g, cx + 3 * U, cy + 3 * U, U, U, '#8a5c1c');
+      }
+    },
+    slot(g, x, y, s, h, fill) { if (typeof h !== 'number') { fill = h; h = s; } rect(g, x, y, s, h, '#1a110a'); rect(g, x + U, y + U, s - 2 * U, h - 2 * U, '#5e3c22'); rect(g, x + 2 * U, y + 2 * U, s - 4 * U, h - 4 * U, fill || '#221812'); rect(g, x + U, y + U, s - 2 * U, U, '#8a5c34'); },
+    barFrame(g, x, y, w, h) { rect(g, x, y, w, h, '#1a110a'); rect(g, x + U, y + U, w - 2 * U, h - 2 * U, '#c8902e'); rect(g, x + U, y + U, w - 2 * U, U, '#f0c860'); },
+    tab(g, x, y, w, h, on) { this.slot(g, x, y, w, h, on ? '#4a3220' : undefined); if (on) rect(g, x + 2 * U, y + h - 3 * U, w - 4 * U, U, '#f0b848'); },
+  },
+  {
+    no: 3, c: '#9ab0c8', name: '그림자 판 · 얇은 도트 테', sub: '화면을 가장 덜 가린다',
+    desc: '<b>모습</b> — 반투명한 어둠 판에 한 칸짜리 테, 네 모서리만 꺾쇠로 또렷하게. 장식은 없고 강조색은 호박색 하나. <b>어울림</b> — 그림을 가장 덜 가려 싸움이 잘 보인다. 대신 판 자체의 개성은 가장 적다.',
+    text: '#eedec2', dim: '#9a9488', accent: '#e8b85a', paperText: '#eedec2', paperDim: '#9a9488', mapSea: '#1a2230', mapLand: '#4a6a3a', mapShore: '#7a7a5a', mapRoad: '#9a8a6a',
+    panel(g, x, y, w, h) {
+      rect(g, x, y, w, h, 'rgba(12,11,8,0.78)');
+      rect(g, x, y, w, U, 'rgba(238,222,194,0.22)'); rect(g, x, y + h - U, w, U, 'rgba(238,222,194,0.22)'); rect(g, x, y, U, h, 'rgba(238,222,194,0.22)'); rect(g, x + w - U, y, U, h, 'rgba(238,222,194,0.22)');
+      const c = '#d8c8a0', L = 5 * U;
+      for (const [cx, cy, sx, sy] of [[x, y, 1, 1], [x + w - U, y, -1, 1], [x, y + h - U, 1, -1], [x + w - U, y + h - U, -1, -1]]) { rect(g, sx > 0 ? cx : cx - L + U, cy, L, U, c); rect(g, cx, sy > 0 ? cy : cy - L + U, U, L, c); }
+    },
+    slot(g, x, y, s, h, fill) { if (typeof h !== 'number') { fill = h; h = s; } rect(g, x, y, s, h, fill ? fill : 'rgba(12,11,8,0.8)'); if (fill) rect(g, x, y, s, h, 'rgba(12,11,8,0.55)'); for (const [a, b, c, d] of [[x, y, s, U], [x, y + h - U, s, U], [x, y, U, h], [x + s - U, y, U, h]]) rect(g, a, b, c, d, 'rgba(238,222,194,0.3)'); },
+    barFrame(g, x, y, w, h) { rect(g, x, y, w, h, 'rgba(238,222,194,0.35)'); rect(g, x + U, y + U, w - 2 * U, h - 2 * U, '#0c0b08'); },
+    tab(g, x, y, w, h, on) { rect(g, x, y, w, h, on ? 'rgba(232,184,90,0.18)' : 'rgba(12,11,8,0.6)'); if (on) rect(g, x, y + h - U, w, U, '#e8b85a'); },
+  },
+];
+
+// ── 싸움 화면 ──
+function drawHud(T) {
+  const c = document.createElement('canvas'); c.width = 1280; c.height = 720; const g = c.getContext('2d');
+  g.imageSmoothingEnabled = false; g.drawImage(bg, 0, 0, 1280, 720);
+  // 왼쪽 아래: 초상 + 체력 + 자원
+  const fx = 20, fy = 720 - 98;
+  T.panel(g, fx, fy, 64, 64);
+  img(g, charCv('lizard_m', 'hue-rotate(-40deg) saturate(1.3)'), fx + 8, fy - 4, 3);
+  txt(g, 'Lv 50', fx + 32, fy + 76, { color: T.accent, bold: true, align: 'center' });
+  hpBar(g, fx + 74, fy + 6, 240, 22, 0.7, T, 0.08);
+  txt(g, '1121 / 1601', fx + 322, fy + 17, { size: 11 });
+  resBar(g, fx + 74, fy + 32, 200, 14, 0.62, '#e8823a', T);
+  txt(g, '본능 62', fx + 282, fy + 39, { color: '#f0a060' });
+  // 상태 (작은 도트 칸 + 글)
+  let sx = fx + 74; for (const [n, col] of [['힘', '#e8823a'], ['막기', '#8ab8e8'], ['중독', '#8ad85a']]) { T.slot(g, sx, fy + 52, 16); rect(g, sx + 6, fy + 58, 4, 4, col); txt(g, n, sx + 20, fy + 60, { size: 11, color: col }); sx += 20 + g.measureText(n).width + 12; }
+  // 용병 (체력 덩어리 위)
+  let my = fy - 70;
+  for (const [nm, base, tint, k, col] of [['아린', 'orc_warrior', '', 0.8, '#7ab0ff'], ['레아', 'elf_m', '', 0.45, '#9dffd8']]) {
+    T.panel(g, fx, my, 150, 30);
+    T.slot(g, fx + 4, my + 4, 22, '#2a2820'); { const ch = charCv(base, tint); g.save(); g.beginPath(); g.rect(fx + 6, my + 6, 18, 18); g.clip(); img(g, ch, fx + 15 - ch.width * 0.75, my + 1, 1.5); g.restore(); }
+    txt(g, nm, fx + 32, my + 11, { color: col });
+    rect(g, fx + 32, my + 20, 108, 6, '#14110c'); rect(g, fx + 34, my + 22, 104 * k, 2, '#c83c38');
+    my += 34;
+  }
+  // 위 가운데: 층
+  T.panel(g, 640 - 110, 12, 220, 44);
+  txt(g, '13층 · 독늪', 640, 28, { size: 14, bold: true, color: T.accent, align: 'center' });
+  txt(g, '남은 적 15', 640, 44, { color: T.dim, align: 'center' });
+  // 오른쪽 위: 지도 + 시계 · 골드
+  T.panel(g, 1280 - 196, 12, 180, 150);
+  miniMap(g, 1280 - 186, 22, 160, 104, T);
+  txt(g, '1일 · 오후 9:00', 1280 - 184, 142, { color: T.dim });
+  img(g, sprite('coin_anim_f0'), 1280 - 92, 136, 2); txt(g, '99,999', 1280 - 26, 142, { color: T.accent, align: 'right', bold: true });
+  // 여정
+  T.panel(g, 1280 - 266, 172, 250, 66, 'paper');
+  txt(g, '여정 2 / 36', 1280 - 254, 188, { color: T.paperDim, outline: T.no === 1 ? null : '#14110c' });
+  txt(g, '첫 핵 끼우기', 1280 - 254, 204, { color: T.no === 1 ? '#8a3a1a' : T.accent, bold: true, size: 13, outline: T.no === 1 ? null : '#14110c' });
+  txt(g, '공명 제단에서 핵을 끼운다', 1280 - 254, 222, { color: T.paperText, outline: T.no === 1 ? null : '#14110c' });
+  // 아래 가운데: 스킬
+  const sz = 46, gap = 8, keys = ['Space', 'Q', 'E', 'R', 'F', '우클릭'], roles = [null, ['공격', '#ff7a3a'], ['제어', '#8ad8ff'], ['광역', '#ffe14a'], null, null];
+  const total = keys.length * sz + (keys.length - 1) * gap + 2 * (sz + gap), x0 = 640 - total / 2 + 130, y0 = 720 - sz - 22;
+  keys.forEach((k, i) => {
+    const x = x0 + i * (sz + gap);
+    T.slot(g, x, y0, sz, i >= 1 && i <= 3 ? '#2c2820' : null);
+    if (roles[i]) glyph(g, x, y0, sz, roles[i][0], roles[i][1]);
+    else if (i === 0) img(g, icon('gear:ring') && null, 0, 0, 1);
+    if (i === 5) img(g, weaponCv('spear'), x + 8, y0 + 4, 1.5);
+    if (i === 4) txt(g, '+', x + sz / 2, y0 + sz / 2, { size: 22, color: T.dim, align: 'center', outline: null });
+    if (i === 2) { g.fillStyle = 'rgba(0,0,0,0.6)'; g.fillRect(x + 4, y0 + 4, sz - 8, (sz - 8) * 0.62); txt(g, '3.1', x + sz / 2, y0 + sz / 2, { bold: true, align: 'center', size: 14 }); }
+    if (i === 1 || i === 3) { rect(g, x + 2, y0 + 2, sz - 4, 2, T.accent); }
+    txt(g, k, x + 4, y0 + 9, { size: k.length > 1 ? 9 : 11, color: T.text });
+    if (i >= 1 && i <= 3) txt(g, String([12, 20, 30][i - 1]), x + sz - 4, y0 + sz - 8, { size: 9, color: '#f0a060', align: 'right' });
+    if (i === 0) txt(g, '»', x + sz / 2, y0 + sz / 2 + 2, { size: 20, color: '#8ab8e8', align: 'center' });
+  });
+  const px = x0 + keys.length * (sz + gap) + 8;
+  for (const [ic, n, key] of [['potion1', 5, 'Z'], ['dish:stew', 2, 'H']]) { T.slot(g, px + (ic === 'potion1' ? 0 : 42), y0 + 8, 38); img(g, icon(ic), px + (ic === 'potion1' ? 0 : 42) + 3, y0 + 11, 2); txt(g, key, px + (ic === 'potion1' ? 0 : 42) + 4, y0 + 15, { size: 9 }); txt(g, String(n), px + (ic === 'potion1' ? 0 : 42) + 34, y0 + 39, { size: 11, align: 'right' }); }
+  // 얻은 것 (왼쪽, 아이콘 + 글)
+  let ly = 300;
+  for (const [ic, s, col] of [['riftCore', '진흙 잠복자의 핵 · 새 각인!', '#c9a4ff'], ['catfish', '메기 ×1', T.text], ['herb', '약초 ×2', T.text]]) {
+    T.panel(g, 20, ly, 230, 26); img(g, icon(ic), 25, ly + 1, 1.5); txt(g, s, 54, ly + 13, { color: col }); ly += 30;
+  }
+  // 피해 숫자
+  txt(g, '2103', 980, 330, { size: 16, bold: true, ow: 2 }); txt(g, '4211!', 360, 120, { size: 22, bold: true, color: '#ffd84a', ow: 2 });
+  return c;
+}
+
+// ── 큰 창 (나 · 장비) ──
+function drawMenu(T) {
+  const c = document.createElement('canvas'); c.width = 1280; c.height = 470; const g = c.getContext('2d');
+  g.imageSmoothingEnabled = false; g.drawImage(bg, 0, 0, 1280, 720); rect(g, 0, 0, 1280, 470, 'rgba(10,9,6,0.72)');
+  const X = 40, Y = 20, W = 1200, H = 430;
+  T.panel(g, X, Y, W, H, 'paper');
+  const pt = T.no === 1 ? T.paperText : T.text, pd = T.no === 1 ? T.paperDim : T.dim, ol = T.no === 1 ? null : '#14110c';
+  // 탭
+  let tx = X + 20; for (const [n, on] of [['캐릭터', 0], ['장비', 1], ['스킬', 0], ['가방', 0], ['공명 제단', 0], ['도감', 0], ['여정', 0]]) { g.font = '13px Galmuri11'; const tw = g.measureText(n).width + 28; T.tab(g, tx, Y + 16, tw, 30, on); txt(g, n, tx + tw / 2, Y + 31, { size: 13, color: on ? T.accent : T.text, align: 'center', bold: !!on }); tx += tw + 6; }
+  txt(g, '공룡 수인 · Lv 50', X + W - 150, Y + 31, { color: pd, outline: ol, align: 'right' }); img(g, sprite('coin_anim_f0'), X + W - 120, Y + 24, 2); txt(g, '99,999', X + W - 24, Y + 31, { color: T.accent, align: 'right', bold: true, outline: ol || '#14110c' });
+  // 인형 + 칸
+  const cx = X + 40, cy = Y + 70;
+  T.slot(g, cx + 70, cy, 140, 210, T.no === 1 ? '#cdbd98' : null);
+  { const ch = charCv('lizard_m', 'hue-rotate(-40deg) saturate(1.3)'); img(g, ch, cx + 70 + (140 - ch.width * 5) / 2, cy + 30, 5); }
+  const slots = [[cx, cy, 'gear:helm', '머리'], [cx, cy + 72, null, '무기', 'spear'], [cx, cy + 144, 'gear:ring', '반지'], [cx + 220, cy, 'gear:ring', '목걸이'], [cx + 220, cy + 72, 'gear:shieldIco', '왼손'], [cx + 220, cy + 144, 'gear:helm', '몸']];
+  for (const [x, y, ic, lab, wp] of slots) { T.slot(g, x, y, 60, wp ? '#3a2a4a' : null); if (wp) img(g, weaponCv(wp), x + 16, y + 4, 2); else img(g, icon(ic), x + 14, y + 12, 2); txt(g, lab, x + 30, y + 66, { size: 9, color: pd, align: 'center', outline: ol }); }
+  // 능력치
+  const sx = X + 360; let sy = Y + 80;
+  for (const [n, v, d] of [['체력', '1601', '▲120'], ['물리 공격', '153', '▲18'], ['공격 속도', '×1.55', '▼0.10'], ['치명타', '19%', ''], ['회피', '25%', ''], ['각인 부하', '18 / 28', '']]) {
+    txt(g, n, sx, sy, { color: pd, outline: ol }); txt(g, v, sx + 260, sy, { color: pt, bold: true, align: 'right', outline: ol }); if (d) txt(g, d, sx + 268, sy, { color: d[0] === '▲' ? '#5ab83a' : '#e05a4a', outline: ol });
+    rect(g, sx, sy + 12, 320, U, T.no === 1 ? 'rgba(58,47,36,0.2)' : 'rgba(238,222,194,0.08)'); sy += 30;
+  }
+  // 가방 줄
+  const inv = [['wp', 'knightSword'], ['wp', 'huntBow'], ['wp', 'battleAxe'], ['ic', 'potion1', 5], ['ic', 'catfish', 3], ['ic', 'wood', 12], ['ic', 'herb', 4], ['ic', 'iceCore', 1]];
+  inv.forEach(([t, id, n], i) => { const x = sx + i * 50, y = Y + 270; T.slot(g, x, y, 46); if (t === 'wp') img(g, weaponCv(id), x + 12, y + 2, 1.5); else img(g, icon(id), x + 7, y + 7, 2); if (n) txt(g, String(n), x + 42, y + 38, { size: 11, align: 'right' }); });
+  txt(g, '가방 8 / 30', sx, Y + 340, { color: pd, outline: ol });
+  // 툴팁 (무기)
+  const kx = X + 790, ky = Y + 70;
+  T.panel(g, kx, ky, 380, 250);
+  T.slot(g, kx + 16, ky + 16, 56, '#3a2a4a'); img(g, weaponCv('spear'), kx + 30, ky + 18, 2);
+  txt(g, '이끼 송곳니 창', kx + 84, ky + 32, { size: 15, bold: true, color: '#c9a4ff' }); txt(g, '4등급 · 창', kx + 84, ky + 54, { color: T.dim });
+  rect(g, kx + 16, ky + 84, 348, U, 'rgba(238,222,194,0.15)');
+  txt(g, '물리 공격 +42', kx + 16, ky + 102); txt(g, '(▲18)', kx + 130, ky + 102, { color: '#5ab83a' });
+  txt(g, '공격 속도 ×1.45', kx + 16, ky + 124); txt(g, '(▼0.10)', kx + 146, ky + 124, { color: '#e05a4a' });
+  txt(g, '돌진 찌르기 피해 +20%', kx + 16, ky + 150, { color: T.accent });
+  rect(g, kx + 16, ky + 170, 348, U, 'rgba(238,222,194,0.15)');
+  txt(g, '「늪지기들이 쓰던 창. 끝에 이끼가 낀다」', kx + 16, ky + 190, { color: T.dim });
+  T.slot(g, kx + 16, ky + 212, 56, 22); txt(g, '좌클릭', kx + 44, ky + 223, { size: 9, align: 'center' }); txt(g, '끼우기', kx + 80, ky + 223);
+  T.slot(g, kx + 140, ky + 212, 56, 22); txt(g, '우클릭', kx + 168, ky + 223, { size: 9, align: 'center' }); txt(g, '버리기', kx + 204, ky + 223);
+  return c;
+}
+
+// ── 장소 창 (길드 회관) ──
+function drawShop(T) {
+  const c = document.createElement('canvas'); c.width = 1280; c.height = 400; const g = c.getContext('2d');
+  g.imageSmoothingEnabled = false; g.drawImage(bg, 0, -200, 1280, 720); rect(g, 0, 0, 1280, 400, 'rgba(10,9,6,0.72)');
+  const X = 140, Y = 20, W = 1000, H = 360;
+  T.panel(g, X, Y, W, H);
+  txt(g, '왕도 · 길드 회관', X + W / 2, Y + 30, { size: 16, bold: true, color: T.accent, align: 'center' });
+  // 주인
+  T.slot(g, X + 24, Y + 60, 150, 170, '#2a2820');
+  const npc = charCv('p_board') || charCv('knight_m'); img(g, npc, X + 24 + (150 - npc.width * 5) / 2, Y + 70, 5);
+  txt(g, '오르벤 · 길드장', X + 99, Y + 248, { color: T.dim, align: 'center' });
+  // 말
+  T.panel(g, X + 196, Y + 60, 780, 44, T.no === 1 ? 'paper' : 'dark');
+  txt(g, '「오늘 회관에 들른 풋내기가 여섯이네. 데리고 오르면 금방 자네 사람이 될 걸세.」', X + 214, Y + 82, { color: T.no === 1 ? T.paperText : T.text, outline: T.no === 1 ? null : '#14110c' });
+  // 용병 카드
+  [['아린', '방패', '오크 · Lv 4', 'orc_warrior', '#7ab0ff', 90, 'knightSword'], ['레아', '지원', '엘프 · Lv 2', 'elf_m', '#9dffd8', 30, 'mossStaff'], ['카이', '원거리', '인간 · Lv 6', 'knight_m', '#9ae06a', 180, 'huntBow']].forEach(([n, role, info, base, col, price, wp], i) => {
+    const x = X + 196 + i * 264, y = Y + 120;
+    T.panel(g, x, y, 252, 210);
+    T.slot(g, x + 14, y + 16, 64, 64, '#2a2820'); img(g, charCv(base), x + 22, y + 10, 3);
+    txt(g, n, x + 90, y + 28, { size: 14, bold: true }); txt(g, role, x + 90 + g.measureText(n).width + 14, y + 28, { color: col });
+    txt(g, info, x + 90, y + 50, { color: T.dim });
+    img(g, weaponCv(wp), x + 90, y + 58, 1);
+    txt(g, '핵 자리', x + 14, y + 100, { color: T.dim, size: 11 });
+    for (let k = 0; k < 4; k++) T.slot(g, x + 14 + k * 34, y + 112, 28);
+    img(g, sprite('coin_anim_f0'), x + 14, y + 166, 2); txt(g, String(price), x + 32, y + 172, { bold: true, color: T.accent });
+    T.slot(g, x + 150, y + 158, 88, 30, price <= 100 ? '#4a3a1a' : null); txt(g, price <= 100 ? '계약' : '돈 부족', x + 194, y + 173, { align: 'center', color: price <= 100 ? T.accent : T.dim, bold: true });
+  });
+  return c;
+}
+
+const out = document.getElementById('out');
+for (const T of THEMES) {
+  const s = document.createElement('section'); s.style.setProperty('--c', T.c);
+  s.innerHTML = `<div class="head"><span class="no">${T.no}</span><h2>${T.name}</h2><span class="desc" style="margin:0">${T.sub}</span></div><p class="desc">${T.desc}</p>`;
+  for (const f of [drawHud, drawMenu, drawShop]) s.appendChild(f(T));
+  out.appendChild(s);
+}
+document.body.dataset.ready = '1';
+</script>
+</body>
+</html>
