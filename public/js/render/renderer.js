@@ -2229,21 +2229,21 @@ export class Renderer {
       const X = Math.round(hx + dir * 1), Y = Math.round(hy + 3);
       g.save(); g.translate(X, Y);
       if (P.open) {
-        // 펼친 책 (2026-12-05): 옆에서 본 모습 · 책장은 읽는 내 얼굴 쪽으로 활짝 벌어지고(〈 모양) 책등은 바깥 · 주문 중엔 책장이 위에서 아래로 넘어간다
+        // 펼친 책 (2026-12-05): 가슴 앞에 두 손으로 받쳐 든 펼친 책을 뒤에서 본 모습 — 책장은 마법사 쪽이라 우리에겐 양쪽 표지가 나비 모양으로 보이고(가운데 책등이 낮다) 위로 책장 끝이 살짝 · 주문 중엔 넘어가는 책장이 위로 솟는다
         const s = dir, flip = (t * 4) % 1, px = (x, y, c) => { g.fillStyle = c; g.fillRect(x, y, 1, 1); };
-        const cover = (x, y) => g.drawImage(img, 2, Math.floor(img.height / 2) + 2, 1, 1, x, y, 1, 1);
-        g.restore(); g.save(); g.translate(Math.round(bx + s * 4 * gs), Math.round(by - 4 * gs));
-        const N = 7, upY = (k) => -Math.round(k * 0.95), dnY = (k) => Math.round(k * 0.75); // 책등에서 k칸: 위 표지 · 아래 표지
-        for (let k = 0; k <= N; k++) {
-          const x = s * (N - k), u = upY(k), d = dnY(k);
-          px(x, u - 1, '#16121c'); cover(x, u); px(x, d + 1, '#16121c'); cover(x, d); // 표지 + 외곽선
-          for (let y = u + 1; y < d; y++) px(x, y, k === N ? '#d8ccb0' : (y - u) % 2 ? '#f4ecd8' : '#ddd0b4'); // 책장 (겹친 결)
+        const cv = (x, y, dark) => g.drawImage(img, 1, dark ? img.height - 2 : 4, 1, 1, x, y, 1, 1); // 표지 색 (아래는 그늘)
+        g.restore(); g.save(); g.translate(Math.round(bx + s * 10 * gs), Math.round(by + 1 * gs));
+        const top = (k) => -Math.round(k * 0.5); // 책등에서 k칸: 바깥이 높다
+        for (const side of [-1, 1]) for (let k = 0; k <= 6; k++) {
+          const x = side * k + (side > 0 ? 0 : -1), y0 = top(k) - 3, y1 = top(k) + 2;
+          px(x, y0 - 2, '#16121c'); px(x, y0 - 1, k === 6 || k === 0 ? '#16121c' : '#f4ecd8'); px(x, y1 + 1, '#16121c'); // 위로 보이는 책장 끝 · 외곽선
+          for (let y = y0; y <= y1; y++) if (k === 6) px(x, y, '#16121c'); else if (k === 0) px(x, y, '#16121c'); else cv(x, y, y === y1);
+          if (k >= 2 && k <= 4) px(x, y0 + 2, '#e8c060'); // 표지 금장 한 줄
         }
-        px(s * (N + 1), 0, '#16121c'); // 책등
-        if (P.glow > 0.2 || p.castT > 0) { const yy = (k) => Math.round(upY(k) + (dnY(k) - upY(k)) * flip); for (let k = 1; k < N; k++) px(s * (N - k), yy(k), '#ffffff'); } // 넘어가는 책장
+        if (P.glow > 0.2 || p.castT > 0) { const k = Math.round(6 - flip * 12), side = k >= 0 ? 1 : -1, kk = Math.abs(k), x = side * kk + (side > 0 ? 0 : -1), lift = Math.round(Math.sin(flip * Math.PI) * 3); for (let i = 0; i <= lift; i++) px(x, top(kk) - 5 - i, '#ffffff'); } // 넘어가는 책장
         g.restore();
         if ((P.glow > 0.3 || p.castT > 0) && Math.random() < 0.18) this.parts.push({ x: X - s * 2 + (Math.random() - 0.5) * 4, y: Y - 6, vx: (Math.random() - 0.5) * 10, vy: -22, t: 0.45, max: 0.45, color: this.castColor(w, p), g: 0, glow: true, size: 1 });
-        this.fistAt(w, bx + s * 11 * gs, by - 4 * gs); this.fistAt(w, bx + s * 5 * gs, by + 2 * gs);
+        this.fistAt(w, bx + s * 10 * gs - 6 * gs, by + 5 * gs); this.fistAt(w, bx + s * 10 * gs + 6 * gs, by + 5 * gs);
         return true;
       }
       g.drawImage(img, -Math.round(img.width / 2), -Math.round(img.height / 2)); g.restore(); // 돌리면 도트가 번진다
