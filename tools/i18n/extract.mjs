@@ -4,9 +4,11 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 export const ROOT = fileURLToPath(new URL('../../public/', import.meta.url));
+// 개발용 페이지(체험실 · 시안 · 그림 보기)는 플레이어가 보지 않으니 번역하지 않는다 (2026-12-05)
+const DEV_ONLY = /^(lab\.html|lab\.js|lab_art\.html|bossview\.html|characters\.html|ui-proposal.*\.html)$/;
 export function files() {
   const out = [];
-  (function walk(d) { for (const f of fs.readdirSync(d)) { const p = path.join(d, f); if (f === 'vendor' || f === 'compare-fx' || f === 'i18n.js') continue; if (fs.statSync(p).isDirectory()) walk(p); else if (/\.(js|html)$/.test(f)) out.push(p); } })(ROOT);
+  (function walk(d) { for (const f of fs.readdirSync(d)) { const p = path.join(d, f); if (f === 'vendor' || f === 'compare-fx' || f === 'i18n.js' || DEV_ONLY.test(f)) continue; if (fs.statSync(p).isDirectory()) walk(p); else if (/\.(js|html)$/.test(f)) out.push(p); } })(ROOT);
   return out;
 }
 const HANGUL = /[가-힣]/;

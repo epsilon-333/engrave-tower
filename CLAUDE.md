@@ -14,6 +14,12 @@
 ## 이어서 할 일
 - **새 대화를 시작하면 `docs/NEXT.md`부터 읽고 위에서부터 이어서 한다** (남은 일 · 사용자가 정한 새 컨셉: 길드 · 용병 · 지원 각인 · 핵 체계).
 
+## 영어 (2026-12-05 · 사용자: 해외에 판다)
+- **영어가 기본 언어다. 오타 · 오역 없이 완벽해야 한다.** 게임 코드는 한국어 그대로 두고 화면에 나가는 글만 바꾼다(`public/js/i18n.js`, 언어는 설정 · 처음엔 브라우저 언어).
+- 게임 글을 고치거나 더하면 같은 날 번역까지: `node tools/i18n/sync.mjs`(새 조각은 `tools/i18n/en/*.json` · `tpl_en.json`에 빈 칸으로) → 빈 칸을 채운다 → `node tools/i18n/build.mjs` → `node tools/i18n/check.mjs tools/i18n/ko.json`(한글 남음 2 = 언어 고르기 글만)
+- 용어는 하나로: 각인 Engraving · 핵 Core · 공명 제단 Resonance Altar · 단계 Stage · 등급 Grade · 부하(각인) Load · 수호자 Guardian · 주인 Lord · 용병 Mercenary · 명부 Roster · 명성 Fame · 여정 Journey · 스승의 방 The Master's Room · 숨은 각인 Hidden Engraving · 대가 Cost · 냉기 Chill. 이름(각인 · 스킬 · 몬스터 · 물건)은 Title Case. 숫자는 「150% attack」 · 「for 2s」
+- 이어 붙인 글은 런타임이 ` · ` 마디 · 줄마다 따로 번역한다. 코드가 함수로 붙인 글(조사 `jo` · `${nm}면역`)은 뽑히지 않으니 `build.mjs`의 손 조각 · 손 틀에 넣는다. 캔버스에서 글을 자르거나 줄을 나눌 때는 번역한 뒤에(`window.__tr`)
+
 ## 방향
 - **2026-11-01: 2D(main · `public/index.html`, `public/js/`)에 집중한다.** 아래 3D 계획은 보류 (3D 파일은 지금 저장소에 없다).
 - **2026-11-03 확정 고리**: 탐험(몬스터 지대 찾기) → 사냥(몬스터 부산물) → 공명 제단에서 각인 → 탑 등반. 종족 성지에서 수련 · 일일 의뢰. 농사 · 낚시 · 요리는 남긴다(요리 = 탑 안 회복).

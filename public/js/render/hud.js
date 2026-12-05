@@ -97,7 +97,7 @@ export const HudMethods = {
     if (!tp) return;
     const tu = Math.max(1, u - 1), lh = 12 * tu, maxW = 190 * u;
     g.font = `${11 * tu}px ${FONT}`;
-    const wrap = (str) => { const out = []; let line = ''; for (const word of str.split(' ')) { const t = line ? line + ' ' + word : word; if (g.measureText(t).width > maxW && line) { out.push(line); line = word; } else line = t; } if (line) out.push(line); return out; };
+    const wrap = (str) => { const out = []; let line = ''; if (window.__tr) str = window.__tr(str); for (const word of str.split(' ')) { const t = line ? line + ' ' + word : word; if (g.measureText(t).width > maxW && line) { out.push(line); line = word; } else line = t; } if (line) out.push(line); return out; };
     const body = tp.lines.flatMap(wrap);
     const left = tp.left == null ? null : tp.left >= 60 ? `남은 시간 ${Math.ceil(tp.left / 60)}분` : `남은 시간 ${tp.left.toFixed(1)}초`;
     if (left) body.push(left);
@@ -446,7 +446,7 @@ export const HudMethods = {
     const fight = w.enemies?.some((e) => Math.abs(e.x - w.player.x) < 280 && Math.abs(e.y - w.player.y) < 280 && !e.dead && !e.npcRef && e.def.ai !== 'dummy' && !e.hidden && Math.hypot(e.x - w.player.x, e.y - w.player.y) < 280) || w.t - (w.player.lastFight ?? -99) < 3; // 싸우는 중에는 세계를 덜 가리게 접는다
     if (right != null) x = right - tw; // 오른쪽 맞춤 (미니맵 아래)
     g.font = `${11 * tu}px ${FONT}`;
-    const hint = J.hint || '', lines = [];
+    const hint = window.__tr ? window.__tr(J.hint || '') : J.hint || '', lines = []; // 영어: 번역한 뒤에 줄을 나눈다
     let line = '';
     for (const word of hint.split(' ')) { const t2 = line ? line + ' ' + word : word; if (g.measureText(t2).width > tw - 14 * u && line) { lines.push(line); line = word; } else line = t2; }
     if (line) lines.push(line);

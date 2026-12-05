@@ -40,7 +40,7 @@
   const esc = (t) => t.replace(/[.*+?^$()|[\]\\]/g, '\\$&');
   // 자리 하나의 모양: 바로 뒤가 다른 자리면 비어도 되고, 뒤에 조사가 아닌 한글(분 · 층 · 개 …)이 붙으면 숫자처럼 한글로 끝나지 않는 것만 (「광분」을 「광 + 분」으로 읽지 않게)
   const PART_RE = /^(\(으\)|이\(가\)|을\(를\)|과\(와\)|은\(는\)|의|을|를|이|가|에|와|과|로|은|는|도|만|에서|에게|까지|부터|처럼|보다)/;
-  const slotRe = (next, inner) => (next === '' && inner ? '(.*?)' : /^[가-힣]/.test(next) && !PART_RE.test(next) ? '(.*?[^가-힣])' : '(.+?)');
+  const slotRe = (next, inner) => (next === '' && inner ? '(.*?)' : /^[가-힣]/.test(next) && !PART_RE.test(next) ? '(\\S*?[^가-힣\\s])' : '(.+?)'); // 단위(개 · 초 · 층)가 붙는 자리는 숫자처럼 띄어쓰기 없는 것만
   const tpls = (typeof TPL !== 'undefined' ? TPL : []).map(([k, v]) => {
     const lit = k.replace(/\{\d+\}/g, ''), order = [...k.matchAll(/\{(\d+)\}/g)].map((m) => +m[1]);
     return { re: new RegExp('^' + k.split(/\{\d+\}/).map((p, i, all) => (i ? slotRe(p, i < all.length - 1) : '') + esc(p)).join('') + '$'), order, v, lit: lit.length, need: lit.match(/[가-힣]+/)?.[0] || '' };
@@ -62,8 +62,19 @@
     if (typeof s !== 'string' || !HANGUL.test(s)) return s;
     const hit = cache.get(s); if (hit !== undefined) return hit;
     const whole = s.trim();
-    let done = DICT[whole] != null ? DICT[whole] : fromTpl(whole); // 문장 통째로 · 문장 틀로 먼저
+    let done = DICT[whole] != null ? DICT[whole] : whole.includes('\n') ? whole.split('\n').map((l) => tr(l)).join('\n') : fromTpl(whole); // 문장 통째로 · 여러 줄이면 줄마다 · 문장 틀로 먼저
     if (done != null && hangulN(done)) { const p = pieces(s); if (hangulN(p) < hangulN(done)) done = null; } // 틀이 한글을 더 남기면 조각 번역으로
+    if (done == null && whole.includes(' · ')) { // 「맞히면 · 적을 2초 가둔다 · 공격력 139%」처럼 이어 붙인 글: 마디마다 틀 · 조각으로
+      const sg = whole.split(' · '), out = []; // 가장 긴 마디 묶음부터: 「적이 2초 돌이 되고 · 풀릴 때 부서진다」는 한 덩이로 번역돼 있다
+      for (let i = 0; i < sg.length;) {
+        let j = sg.length, v = null;
+        for (; j > i + 1; j--) { const c = sg.slice(i, j).join(' · '); const t = DICT[c] != null ? DICT[c] : fromTpl(c); if (t != null && !hangulN(t)) { v = t; break; } }
+        if (v == null) { v = tr(sg[i]); j = i + 1; }
+        out.push(v); i = j;
+      }
+      const seg = out.join(' · ');
+      if (hangulN(seg) <= hangulN(pieces(whole))) done = seg;
+    }
     if (done != null) { const r = s.replace(whole, done); cache.set(s, r); cache.set(r, r); return r; }
     const r = pieces(s);
     if (cache.size > 20000) cache.clear();
@@ -77,7 +88,8 @@
       const [k, isKey] = parts[j]; if (!isKey) { out += k; continue; }
       let v = DICT[k];
       const nextCh = parts[j + 1]?.[0]?.[0] || '';
-      if (v && /^[\w(「◆"]/.test(v) && word(out[out.length - 1])) v = ' ' + v; // 한국어는 붙여 쓰던 자리 → 영어는 한 칸
+      const unit = /\d$/.test(out) && /^(s|F|x|th|st|nd|rd|cm|m)(?![a-z])/.test(v); // 3초 → 3s · 10층 → 10F (숫자에 붙는 단위는 띄우지 않는다)
+      if (v && !unit && /^[\w(「◆"]/.test(v) && word(out[out.length - 1])) v = ' ' + v; // 한국어는 붙여 쓰던 자리 → 영어는 한 칸
       if (v && /[\w)」.!?…]$/.test(v) && /[\w「(◆가-힣]/.test(nextCh)) v += ' ';
       out += v;
     }

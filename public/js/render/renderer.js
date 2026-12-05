@@ -3475,6 +3475,7 @@ export class Renderer {
   // 칸 아래 이름: 칸 너비에 맞게. 넘치면 낱말 단위로 줄이고(「할퀴고 빠지기」 → 「할퀴고」), 그래도 넘치면 글자를 줄인다
   fitName(name, maxW, n) {
     const g = this.g; g.font = `${11 * n}px ${FONT}`;
+    if (window.__tr) name = window.__tr(name); // 영어: 번역한 뒤에 줄인다 (한국어를 자른 조각은 번역되지 않는다)
     if (g.measureText(name).width <= maxW) return name;
     const words = name.split(' '); let out = words[0];
     for (let i = 1; i < words.length && g.measureText(out + ' ' + words[i]).width <= maxW; i++) out += ' ' + words[i];
