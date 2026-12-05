@@ -23,25 +23,36 @@ import { iconURL } from '../render/icons.js';
 import { sprite } from '../render/assets.js';
 import { weaponArt } from '../data/art.js';
 // 장비 칸 그림: 무기는 게임 속 무기 그림 그대로, 나머지는 도트 아이콘
-const gearIcoCache = new Map();
+const gearIcoCache = new Map(), gearIcoSize = new Map();
 function gearIco(id) {
   const it = ITEMS[id]; if (!it) return '';
   let url = gearIcoCache.get(id);
   if (!url) {
     if (it.weapon) {
-      const wa = weaponArt(id, ITEMS), img = sprite(wa.s, wa.tint || '');
-      if (img) { const c = document.createElement('canvas'), k = Math.max(1, Math.floor(30 / Math.max(img.width, img.height))); c.width = c.height = 32; const g = c.getContext('2d'); g.imageSmoothingEnabled = false; g.drawImage(img, Math.round((32 - img.width * k) / 2), Math.round((32 - img.height * k) / 2), img.width * k, img.height * k); url = c.toDataURL(); }
+      const trim = (im) => { // 빈 여백을 잘라 낸 그림 (아이콘이 작아지지 않게)
+        const d = im.getContext ? im.getContext('2d').getImageData(0, 0, im.width, im.height).data : null; if (!d) return im;
+        let x0 = im.width, y0 = im.height, x1 = -1, y1 = -1;
+        for (let y = 0; y < im.height; y++) for (let x = 0; x < im.width; x++) if (d[(y * im.width + x) * 4 + 3] > 20) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+        if (x1 < 0) return im; const t = document.createElement('canvas'); t.width = x1 - x0 + 1; t.height = y1 - y0 + 1; t.getContext('2d').drawImage(im, -x0, -y0); return t; };
+      const raw = sprite(weaponArt(id, ITEMS).s, weaponArt(id, ITEMS).tint || ''), img = raw && trim(raw);
+      if (img) { // 가늘고 긴 무기는 비스듬히 눕혀 (RPG 아이콘처럼 칸을 채운다) · 1배로 돌린 뒤 정수 배율로 키운다
+        const long = img.height > img.width * 1.8, D = long ? Math.ceil((img.width + img.height) / Math.SQRT2) + 2 : Math.max(img.width, img.height);
+        const r = document.createElement('canvas'); r.width = r.height = D; const rg = r.getContext('2d'); rg.imageSmoothingEnabled = false;
+        rg.translate(D / 2, D / 2); if (long) rg.rotate(Math.PI / 4); rg.drawImage(img, -Math.round(img.width / 2), -Math.round(img.height / 2));
+        url = r.toDataURL(); gearIcoSize.set(id, D); } // 도트 그대로: 화면에서 정수 배율로 (gear-ico 크기)
     } else url = iconURL('gear:' + (it.slot === 'armor' ? 'helm' : it.slot === 'off' ? (it.offCurse ? 'doll' : it.off?.shield ? 'shieldIco' : 'mirror') : 'ring'));
     if (!url) return '';
     gearIcoCache.set(id, url);
   }
-  return `<img class="gear-ico" src="${url}" alt="">`;
+  const D = gearIcoSize.get(id); // 무기 그림: 도트 한 칸 = 화면 2칸 (칸보다 크면 1칸)
+  return `<img class="gear-ico" src="${url}" alt=""${D ? ` style="--px:${D}px"` : ''}>`;
 }
 import { costTxt, gradeCost, engravingSkillFor, KIND_NAME, SKILLS, ROLE_COLOR, ENGRAVING_SKILLS, CLASSES, RACE_CLASSES, CLASS_TAGS } from '../data/skills.js';
 import { getAutoAim, setAutoAim } from '../settings.js';
 import { skillScale, weaponStat, SKILL_PERKS, WEAPON_PERKS, CLASS_STATS } from '../data/statscale.js';
 import { bagTab, tradeTab, forgeTab, lifeClick, fishCodex, artifactCodex } from './life.js';
 import { whereTab } from './where.js';
+import { mountGearPreview } from './gearpreview.js';
 import { storageTab, cookTab, craftTab, learnTab, homeClick } from './home.js';
 
 import { markLinks, PASSIVE_LINK_TEXT } from '../data/passives.js';
@@ -108,6 +119,7 @@ export class Hub {
       <div class="hub-wrap"><nav class="rail" data-guide="hub-tabs">${rail}</nav>
       <main class="hub-body">${this['tab_' + this.tab](s, b)}</main></div>
       <div id="toast"></div>`;
+    if (this.tab === 'gear' || this.tab === 'shop') mountGearPreview(this.root, this.renderer, s);
     if (this.tab === 'altar') { this.applyEngSearch(); const fd = this.root.querySelector('details.alt-skills'); if (fd) fd.ontoggle = () => (this.altarSkills = fd.open); }
   }
 
@@ -181,11 +193,10 @@ export class Hub {
         <div class="list">${b.synergies.map((x) => `<div class="li ${x.on ? 'on' : 'off'}"><span class="tag" style="--c:${TAGS[x.tag].color}">${TAGS[x.tag].name} ${x.n}/${x.need}</span> ${x.text}</div>`).join('') || '<div class="muted">없음</div>'}</div>
         <h4>조건 효과</h4>
         <div class="list">${b.notes.map((n) => `<div class="li ${n.kind}">${esc(n.text)}</div>`).join('') || '<div class="muted">없음</div>'}</div>
-        <details class="code-wrap"><summary>빌드 코드 (친구와 나누기 · 비교하기)</summary>
+        <details class="code-wrap"><summary>빌드 코드</summary>
         <div class="code-row"><input id="buildCode" value="${encodeLoadout(toLoadout(s))}" readonly><button class="sm" data-act="copyCode">복사</button></div>
         <div class="code-row"><input id="peekCode" placeholder="다른 빌드 코드 붙여 넣기"><button class="sm" data-act="peek">보기</button></div>
         <div id="peekOut"></div></details>
-        <p class="muted">처음부터 다시 시작하려면: Esc → 설정 → 처음부터 다시 시작</p>
       </section>
     </div>`;
   }
@@ -198,14 +209,14 @@ export class Hub {
       const i = SLOTS.indexOf(sl), passive = i === 4, sk = e && !passive && SKILLS[engravingSkillFor(id, s.race)];
       const mv = e ? `${i > 0 ? `<button class="sm ghost" data-act="moveE" data-slot="${sl}" data-id="-1" title="앞 칸과 바꾸기">◀</button>` : ''}${i < 4 ? `<button class="sm ghost" data-act="moveE" data-slot="${sl}" data-id="1" title="뒤 칸과 바꾸기">▶</button>` : ''}` : '';
       return `<div class="slot ${e ? 'filled' : ''} ${passive ? 'passive' : ''}" ${e ? `style="--g:${GRADES[e.grade].color}"` : ''}>
-        <div class="sl-name"><b class="sl-key">${SLOT_KEYS[i]}</b> ${passive ? '효과만 (스킬 없음)' : '스킬 + 패시브'}</div>
+        <div class="sl-name"><b class="sl-key">${passive ? '' : SLOT_KEYS[i]}</b> ${passive ? '패시브' : ''}</div>
         ${e ? `<div class="sl-e">${e.name}</div><div class="sl-meta">부하 ${e.load}${sk ? ` · 스킬 「${sk.name}」` : e.passiveOnly ? ' · 패시브 각인' : passive ? ' · 스킬 없음' : ''}</div><div>${mv}<button class="sm ghost" data-act="unequipE" data-slot="${sl}">빼기</button></div>` : '<div class="muted">비어 있음</div>'}
       </div>`;
     }).join('');
 
     const ownedIds = Object.keys(s.owned || {}).filter((id) => s.owned[id] > 0 && ENGRAVINGS[id]);
     const lvSum = ownedIds.reduce((a, id) => a + ((s.coreLv?.[id] || 1) - 1), 0);
-    const echoInv = `<span class="muted">가진 핵 <b>${ownedIds.length}</b> · 강화 ${lvSum}단계 · 몬스터가 드물게 떨군다(보통 3% · 정예 10% · 보스 25%) · 같은 핵을 또 얻으면 한 단계 강해진다(최대 ${CORE_LV_MAX} · 단계마다 +${Math.round(CORE_LV_K * 100)}%)</span>`;
+    const echoInv = `<span class="muted">가진 핵 <b>${ownedIds.length}</b> · 강화 ${lvSum}단계${help(`몬스터가 드물게 떨군다 (보통 3% · 정예 10% · 보스 25%). 같은 핵을 또 얻으면 한 단계 강해진다 (최대 ${CORE_LV_MAX} · 단계마다 +${Math.round(CORE_LV_K * 100)}%).`)}</span>`;
 
     const zonesOf = (id) => [...new Set(Object.keys(ENGRAVINGS[id].recipe).map(zoneOfEcho))];
     // 그 계열의 잔향을 주는 몬스터가 사는 바깥 세계의 던전들
@@ -289,12 +300,12 @@ export class Hub {
     const all = raceSkills(s.race).filter((id) => SKILLS[id]).sort((x, y) => (SKILLS[x].unlock || 1) - (SKILLS[y].unlock || 1)).map((id) => [id, SKILLS[id]]); // 종족 스킬 (예전 두 클래스의 것 모두)
     const sn = (k) => STAT_INFO[k]?.name || k;
     // 스탯 계수: 이 스킬이 따라가는 스탯 · 지금 배율 · 개방
-    const scaleLine = (id) => { const sc = skillScale(id, b); return `<div class="sk-scale">${sn(sc.stat)} 계수 <b>×${sc.dmg.toFixed(2)}</b> <small>(${sn(sc.stat)} ${Math.round(sc.v)} · 1마다 +0.6%)</small> ${SKILL_PERKS.map((pk) => `<span class="${sc.v >= pk.at ? 'on' : ''}">${sn(sc.stat)} ${pk.at}: ${pk.text}</span>`).join(' ')}</div>`; };
+    const scaleLine = (id) => { const sc = skillScale(id, b); return `<div class="sk-scale">${sn(sc.stat)} <b>×${sc.dmg.toFixed(2)}</b>${help(`${sn(sc.stat)} ${Math.round(sc.v)} · 1마다 +0.6%. ` + SKILL_PERKS.map((pk) => `${sn(sc.stat)} ${pk.at}: ${pk.text}${sc.v >= pk.at ? ' (켜짐)' : ''}`).join(' · '))}</div>`; };
     const card = (id, sk, locked) => {
       const i = b.skills.indexOf(id), on = i >= 0;
       const cost = sk.costAll ? `${resName} ${sk.costAll.min}+ 전부` : sk.cost ? `${resName} ${costTxt(sk, ENGRAVINGS[s.classEng?.[id]]?.grade)}` : sk.gain ? `${resName} +${sk.gain}` : '';
       const eid = s.classEng?.[id], has = eid && (s.owned?.[eid] || 0) > 0;
-      const btn = on ? '<span class="ok">끼우고 있다</span>' : has ? `<span class="muted">각인 「${ENGRAVINGS[eid]?.name || ''}」 · 공명 제단에서 끼운다</span>` : `<span class="muted">${sk.ult ? '여정 「레벨 20」 보상' : '여정 보상'}으로 받는다</span>`;
+      const btn = on ? '<span class="ok">끼우고 있다</span>' : has ? '<span class="muted">가짐</span>' : '';
       return `<div class="skc ${on ? 'on' : ''} ${locked ? 'locked' : ''}" style="--c:${ROLE_COLOR[sk.role]}">
         <div class="c-head"><b>${on ? `[${keys[i]}] ` : ''}${sk.name}</b><span class="role">${sk.role}</span></div>
         <div class="muted">재사용 ${sk.cd}초${cost ? ' · ' + cost : ''}${sk.cast ? ` · 시전 ${sk.cast}초` : ''}</div>
@@ -307,12 +318,12 @@ export class Hub {
     const wsk = WEAPON_SKILLS[b.weapon.skill];
     let wcard = '';
     if (wsk) {
-      const wbtn = '<span class="muted">우클릭(모바일은 「무기」 버튼)으로 언제나 사용</span>';
+      const wbtn = '';
       const ws = b.wScale, wst = weaponStat(b.weaponItem);
-      wcard = `<div class="skc on" style="--c:#aab0c0"><div class="c-head"><b>[우클릭] ${wsk.name}</b><span class="role">무기</span></div><div class="c-sum">${esc(wsk.desc || '')}</div><div class="sk-scale">평타 · 무기 기술: ${sn(wst)} 계수 <b>×${(ws?.dmg || 1).toFixed(2)}</b> ${WEAPON_PERKS.map((pk) => `<span class="${(ws?.v || 0) >= pk.at ? 'on' : ''}">${sn(wst)} ${pk.at}: ${pk.text}</span>`).join(' ')}</div><div class="c-act">${wbtn}</div></div>`;
+      wcard = `<div class="skc on" style="--c:#aab0c0"><div class="c-head"><b>[우클릭] ${wsk.name}</b><span class="role">무기</span></div><div class="c-sum">${esc(wsk.desc || '')}</div><div class="sk-scale">${sn(wst)} <b>×${(ws?.dmg || 1).toFixed(2)}</b>${help(WEAPON_PERKS.map((pk) => `${sn(wst)} ${pk.at}: ${pk.text}${(ws?.v || 0) >= pk.at ? ' (켜짐)' : ''}`).join(' · '))}</div></div>`;
     }
     const auto = getAutoAim();
-    const now = SLOT_KEYS.slice(0, 4).map((k, i) => { const id = b.skills[i], sk = id && SKILLS[id]; return `<div class="skc ${sk ? 'on' : 'empty'}" style="--c:${sk ? ROLE_COLOR[sk.role] : '#5a5068'}"><div class="c-head"><b>[${k}] ${sk ? sk.name : '비어 있음'}</b>${sk ? `<span class="role">${sk.role}</span>` : ''}</div><div class="c-sum">${sk ? esc(sk.desc) : '공명 제단에서 각인을 넣으면 스킬이 생긴다'}</div>${sk ? scaleLine(id) : ''}</div>`; }).join('');
+    const now = SLOT_KEYS.slice(0, 4).map((k, i) => { const id = b.skills[i], sk = id && SKILLS[id]; return `<div class="skc ${sk ? 'on' : 'empty'}" style="--c:${sk ? ROLE_COLOR[sk.role] : '#5a5068'}"><div class="c-head"><b>[${k}] ${sk ? sk.name : '비어 있음'}</b>${sk ? `<span class="role">${sk.role}</span>` : ''}</div><div class="c-sum">${sk ? esc(sk.desc) : ''}</div>${sk ? scaleLine(id) : ''}</div>`; }).join('');
     return `<section class="panel">
       <h3>스킬${help('Q · E · R · F 칸에 끼운 각인의 스킬이 나간다. 종족 스킬 각인은 여정을 마치면 받는다 (궁극기는 레벨 20).')}</h3>
       <div class="skill-tools">
@@ -320,7 +331,7 @@ export class Hub {
         <button class="sm" data-act="practice">연습장</button>
       </div>
       <div class="skill-row" data-guide="skill-slots">${now}${wcard}</div>
-      <h4>${RACES[s.race].name} 스킬 <small class="muted">여정을 마치면 각인으로 받는다 · 섞어서 끼운다</small></h4>
+      <h4>${RACES[s.race].name} 스킬 </h4>
       <div class="skill-row" data-guide="skill-race">${race}</div>
     </section>`;
   }
@@ -445,12 +456,15 @@ export class Hub {
   // ───── 상점 ─────
   tab_shop(s, b, ownedOnly = false) {
     const gear = s.gear, twoHand = weaponHands(ITEMS[gear.weapon]) >= 2;
-    const gearRow = [['weapon', '무기 (오른손)'], ['off', '왼손'], ['armor', '방어구'], ['acc1', '장신구 1'], ['acc2', '장신구 2']]
-      .map(([k, n]) => `<div class="slot ${gear[k] ? 'filled' : ''} ${k === 'off' && twoHand && gear.off ? 'resting' : ''}"><div class="sl-name">${n}</div>${gear[k] && ITEMS[gear[k]] ? `<div class="sl-e">${gearIco(gear[k])}${ITEMS[gear[k]].name}</div>${k === 'off' && twoHand ? '<div class="muted">양손 무기라 쉬는 중</div>' : ''}${k !== 'weapon' ? `<button class="sm ghost" data-act="unequipG" data-slot="${k}">빼기</button>` : ''}` : `<div class="muted">${k === 'off' && twoHand ? '양손 무기라 비움' : '비어 있음'}</div>`}</div>`).join('');
+    const gearSlot = ([k, n]) => `<div class="slot ${gear[k] ? 'filled' : ''} ${k === 'off' && twoHand && gear.off ? 'resting' : ''}"><div class="sl-name">${n}</div>${gear[k] && ITEMS[gear[k]] ? `<div class="sl-e">${gearIco(gear[k])}${ITEMS[gear[k]].name}</div>${k === 'off' && twoHand ? '<div class="muted">양손 무기라 쉬는 중</div>' : ''}${k !== 'weapon' ? `<button class="sm ghost" data-act="unequipG" data-slot="${k}">빼기</button>` : ''}` : `<div class="sl-e sl-empty"><img class="gear-ico" src="${iconURL('gear:' + ({ off: 'shieldIco', armor: 'helm', acc1: 'ring', acc2: 'ring', weapon: 'ring' })[k])}" alt=""><span class="muted">${k === 'off' && twoHand ? '양손 무기라 비움' : '비어 있음'}</span></div>`}</div>`;
+    // 장비 칸을 캐릭터 둘레에: 왼쪽 무기 · 왼손 / 가운데 걷고 치는 내 캐릭터 / 오른쪽 방어구 · 장신구 둘
+    const gearRow = `<div class="gear-doll"><div class="gd-col">${[['weapon', '무기'], ['off', '왼손']].map(gearSlot).join('')}</div>
+      <div class="gd-mid"><canvas class="gp-cv" width="288" height="208"></canvas><div class="gp-cap"></div></div>
+      <div class="gd-col">${[['armor', '방어구'], ['acc1', '장신구 1'], ['acc2', '장신구 2']].map(gearSlot).join('')}</div></div>`;
     const card = (id) => {
       const it = ITEMS[id], has = s.items.includes(id);
       const stats = Object.entries(it.stats).map(([k, v]) => `${(STAT_INFO[k] || SPECIAL_INFO[k]).name} ${v > 0 ? '+' : ''}${v}`).join(', ');
-      const w = it.weapon ? `<div class="c-meta"><b>${weaponHands(it) >= 2 ? `양손 · ${twoHandBonus(id, it).text.replace(/^[^:]+: /, '')}` : `한손 · 왼손에 도구나 ${FAMILY_NAME[weaponFamily(it)] || '무기'}를 함께 든다`}</b> · ${w2t(it.weapon, s.race)}</div>` : it.off ? `<div class="c-meta"><b>왼손</b> · ${esc(it.odesc || '')} · 한손 무기와 함께 들 때만</div>` : '';
+      const w = it.weapon ? `<div class="c-meta"><b>${weaponHands(it) >= 2 ? `양손 · ${twoHandBonus(id, it).text.replace(/^[^:]+: /, '')}` : '한손'}</b> · ${w2t(it.weapon, s.race)}</div>` : it.off ? `<div class="c-meta"><b>왼손</b> · ${esc(it.odesc || '')}</div>` : '';
       const req = it.req ? `<div class="c-meta warn">착용 조건: ${Object.entries(it.req).map(([k, v]) => `${STAT_INFO[k].name} ${v}`).join(', ')}</div>` : '';
       const effs = (it.effects || []).map((x) => `<li>${x.when ? `<em>[${esc(condText(x.when))}]</em> ` : ''}${esc(x.text)}</li>`).join('');
       const equipped = Object.values(gear).includes(id);
@@ -482,7 +496,7 @@ export class Hub {
       ${slotF === 'weapon' ? `<div class="filters"><span class="muted">종류 </span>${chip('gcat', 'all', catF, '전체')}${cats.map((c) => chip('gcat', c, catF, WCAT_NAME[c] || c)).join('')}</div>` : ''}
       <div class="filters"><span class="muted">등급 </span>${chip('grar', '-1', String(rarF), '전체')}${['일반', '희귀', '영웅', '전설', '신화'].map((n, i) => chip('grar', String(i), String(rarF), n)).join('')}</div>`;
     return `
-      <section class="panel"><h3>장착 장비 <small>${s.race === 'dwarf' ? '드워프: 장비 스탯 ×1.5' : ''}</small></h3><div class="slots" data-guide="gear-slots">${gearRow}</div>
+      <section class="panel"><h3>장착 장비 <small>${s.race === 'dwarf' ? '드워프: 장비 스탯 ×1.5' : ''}</small></h3><div data-guide="gear-slots">${gearRow}</div>
         ${b.notes.filter((n) => /^양손|둘:|^쌍/.test(n.text)).map((n) => `<p class="up">◇ ${esc(n.text)}</p>`).join('') || ''}</section>
       <section class="panel"><h3>${ownedOnly ? '내 장비' : '대장간'}</h3>
         ${gearFilters}
@@ -754,7 +768,7 @@ const TERMS = {
   각성: '스탯이 30 · 50 · 70 · 90 · 110 …을 넘으면 켜지는 능력. 싸우는 중 잠깐 오른 스탯으로도 켜진다.', 치명타: '피해가 크게 늘어나는 공격 (감각 · 장비로 확률이 오른다).',
   연쇄: '각인이 일으킨 일(폭발 · 보호막 · 각성 …)이 다른 각인을 다시 깨운다. 단계 제한 없음.', 회피: '공격을 완전히 피한다.', 궁극: '그 종족만 쓰는 가장 센 기술.',
 };
-const help = (t) => ` <span class="help" data-tip="${t}">?</span>`; // 설명은 ? 말풍선 안으로 (제목 옆에 길게 늘어놓지 않는다)
+const help = (t) => ` <span class="help" data-tip="${String(t).replace(/"/g, "&quot;")}">?</span>`; // 설명은 ? 말풍선 안으로 (제목 옆에 길게 늘어놓지 않는다)
 const TERM_RE = new RegExp(`(${Object.keys(TERMS).join('|')})`, 'g');
 const termify = (html) => html.replace(TERM_RE, (w) => `<span class="term" data-tip="${TERMS[w]}">${w}</span>`);
 
@@ -785,7 +799,8 @@ function zoneOfEcho(eid) {
 // 무기 설명: 우클릭 무기 능력 · (마법사만) 한 번 쏠 때 드는 마력 · 근접/원거리 성질
 function w2t(w, race) {
   const sk = WEAPON_SKILLS[w.skill];
-  return `${sk ? `우클릭: ${sk.name} (${sk.desc}) · ` : ''}${w.mana && race === 'wizard' ? `한 발에 마력 ${w.mana} · ` : ''}${w.kind === 'melee' ? '근접 (받는 피해 -20%, 적중 시 적 공격 끊기)' : '원거리 (쏘는 동안 이동 -35%, 근거리 피해 -30%, 먼 거리 +10%)'} · ${w.dmg === 'phys' ? '물리' : '마법'} · 피해 ×${w.mul} · 속도 ${w.speed}${w.count ? ` · ${w.count}발` : ''}${w.pierce ? ` · 관통 ${w.pierce}` : ''}`;
+  // 한 줄 숫자만 · 풀이는 ? 안으로 (다른 게임의 장비 카드처럼)
+  return `피해 ×${w.mul} · 속도 ${w.speed} · ${w.kind === 'melee' ? '근접' : '원거리'}${help(w.kind === 'melee' ? '근접: 받는 피해 -20% · 적중 시 적 공격 끊기' : '원거리: 쏘는 동안 이동 -35% · 근거리 피해 -30% · 먼 거리 +10%')} · ${w.dmg === 'phys' ? '물리' : '마법'}${w.mana && race === 'wizard' ? ` · 한 발에 마력 ${w.mana}` : ''}${sk ? `<br>우클릭 <b>${sk.name}</b>${help(sk.desc)}` : ''}${w.count ? ` · ${w.count}발` : ''}${w.pierce ? ` · 관통 ${w.pierce}` : ''}`;
 }
 
 // 종족 선택 화면

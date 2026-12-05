@@ -63,28 +63,6 @@ function steps(touch) {
     { id: 'chief',
       text: T(() => `<em>「!」</em> 촌장에게 ${K('KeyG')} 말 걸기`, `<em>「!」</em> 촌장에게 ${kc('확인')} 말 걸기`),
       done: (w, t, c) => { const s = c.save(); return !s.npcJourney || !!s.jAccept?.hunt || !!s.journey?.hunt; } },
-    { id: 'attack',
-      text: T(() => `${kc('좌클릭')} 허수아비 치기`, `${kc('오른쪽 조이스틱')} 허수아비 치기`),
-      more: '마우스 쪽으로 휘두른다',
-      setup: (w, t) => {
-        const at = w.openSpot(w.player.x, w.player.y), e = w.makeEnemy('dummy', at.x, at.y);
-        e.home = { x: e.x, y: e.y }; e.tut = true; w.enemies.push(e);
-        t.dummy = e; t.hp = e.hp; t.hits = 0;
-      },
-      done: (w, t) => { if (!t.dummy) return true; if (t.dummy.hp < t.hp) { t.hits++; t.hp = t.dummy.hp; } return t.hits >= 3; },
-      count: (w, t) => `${Math.min(3, t.hits || 0)} / 3` },
-    { id: 'weapon',
-      text: T(() => `${kc('우클릭')} 무기 능력 써 보기`, `${kc('무기')} 무기 능력 써 보기`),
-      more: '각인이 없어도 쓸 수 있다',
-      done: (w) => w.player.skillCd > 0 || !!w.player.charging },
-    { id: 'dash',
-      text: T(() => `${K('Space')} 구르기 · 구를 땐 안 맞는다`, `${kc('대시')} 구르기 · 구를 땐 안 맞는다`),
-      more: '빨간 예고를 보면 구르자',
-      done: (w, t) => w.player.dashCharges < t.dash0 },
-    { id: 'quest',
-      text: T(() => `${K('KeyJ')} 퀘스트 창 열기`, `${kc('≡')} → <em>퀘스트</em> 열기`),
-      more: '지금 할 일 · 「따라가기」(노란 화살표)',
-      done: () => tutFlags.quest },
   ];
 }
 
@@ -92,7 +70,21 @@ function steps(touch) {
 function tipsOf(touch) {
   const T = (pc, mobile) => () => (touch() ? mobile : pc());
   const sp = () => kc(touch() ? '대시' : keyName('Space'));
+  const near = (w, r) => (w.enemies || []).some((e) => !e.dead && !e.npcRef && !e.hidden && e.def?.ai !== 'dummy' && Math.hypot(e.x - w.player.x, e.y - w.player.y) < r);
   return [
+    // 싸움 조작은 연습 목록이 아니라 처음 그 순간에 (다른 게임처럼: 적이 다가오면 공격 키 · 예고가 깔리면 구르기 키)
+    { id: 'attack', t: 8, fight: true,
+      when: (w) => w.state === 'play' && near(w, 170),
+      text: T(() => `${kc('좌클릭')} 공격`, `${kc('오른쪽 조이스틱')} 공격`),
+      done: (w) => w.player.swingT > 0 },
+    { id: 'dodge', t: 4, fight: true,
+      when: (w) => w.state === 'play' && w.t - (w.lastTeleT ?? -9) < 0.6,
+      text: () => `빨간 예고! ${sp()} 구르기`,
+      done: (w) => w.player.dashT > 0 },
+    { id: 'weapon', t: 8, fight: true,
+      when: (w, s) => w.state === 'play' && !!s.tips?.attack && near(w, 140),
+      text: T(() => `${kc('우클릭')} 무기 능력`, `${kc('무기')} 무기 능력`),
+      done: (w) => w.player.skillCd > 0 || !!w.player.charging },
     { id: 'skill', t: 30,
       when: (w, s) => w.b?.skills?.some(Boolean) && w.state === 'play',
       text: T(() => `스킬: ${['KeyQ', 'KeyE', 'KeyR', 'KeyF'].map(K).join(' ')}`, `스킬: ${['1', '2', '3', '4'].map(kc).join(' ')}`),
@@ -109,11 +101,6 @@ function tipsOf(touch) {
     { id: 'map', t: 9,
       when: (w, s) => w.zone?.id === 'world' && !!s.journey?.hunt && w.state === 'play',
       text: T(() => `${K('KeyM')} 섬 지도`, `${kc('≡')} → <em>지도</em>`),
-      done: () => false },
-    { id: 'hurt', t: 7,
-      when: (w) => w.state === 'play' && w.player.hp < w.d.maxHp * 0.85 && !w.practice,
-      text: () => `빨간 예고 → ${sp()} 구르기`,
-      more: '왼쪽 위 빨간 막대가 체력',
       done: () => false },
     { id: 'pickup', t: 7,
       when: (w) => w.state === 'play' && (w.drops || []).some((d) => Math.hypot(d.x - w.player.x, d.y - w.player.y) < 140),
@@ -168,7 +155,6 @@ export function createTutorial(ctx) {
     rt = null;
     if (el) el.hidden = true;
     ctx.follow?.(); // 지금 여정을 따라가기 (화살표) — 건너뛰어도 길은 보인다
-    if (done) ctx.banner({ text: '준비 끝!', sub: '노란 화살표를 따라가자', t: 5, color: '#f6dfae' });
     ctx.writeSave();
   }
 
@@ -187,9 +173,10 @@ export function createTutorial(ctx) {
   // 튜토리얼이 끝난 뒤: 처음 해 보는 조작 알림 (한 번에 하나 · 정해진 시간만)
   function tickTips(dt, w, s) {
     const fp = firstEngPhase(s, {}); // 첫 각인 안내가 곧 뜰 차례면 (창 안내 주기를 기다리지 않고) 미룬다
-    const blocked = !tutQueue.may('tip') || inFight(w) || (fp && fp !== 'done');
+    const fightOk = (d) => !!d?.fight; // 싸움 조작 알림은 싸우는 중에 띄운다
+    const blocked = !tutQueue.may('tip') || (fp && fp !== 'done'), busy = inFight(w);
     if (tip) {
-      if (blocked) { // 앞선 안내 · 싸움: 미룬다 · 그동안 상황이 지나면 버린다 (다음에 또 그 상황이면 다시)
+      if (blocked || (busy && !fightOk(tip.def))) { // 앞선 안내 · 싸움: 미룬다 · 그동안 상황이 지나면 버린다 (다음에 또 그 상황이면 다시)
         if (el) el.hidden = true;
         if (!tip.def.when(w, s)) { tip = null; tutQueue.set('tip', false); }
         return;
@@ -202,7 +189,7 @@ export function createTutorial(ctx) {
     }
     hide();
     if (blocked) return;
-    for (const d of TIPS) if (!s.tips?.[d.id] && d.when(w, s)) {
+    for (const d of TIPS) if (!s.tips?.[d.id] && (!busy || fightOk(d)) && d.when(w, s)) {
       if (d.done(w, s)) { (s.tips ||= {})[d.id] = 1; continue; } // 이미 해 봤다
       tip = { def: d, t: d.t }; tutFlags.panel = false; ctx.sfx('open', { vol: 0.4, rate: 1.5 });
       break;
@@ -229,7 +216,7 @@ export function createTutorial(ctx) {
     const cnt = step.count?.(w, rt);
     tutQueue.set('step', true);
     if (!tutQueue.may('step')) { if (el) el.hidden = true; } // 창 안내가 떠 있다: 몸풀기 띠는 잠깐 숨긴다
-    else show(`<small>${T.step + 1}/${STEPS.length}</small><b>${step.text()}${cnt ? ` <i>${cnt}</i>` : ''}</b>${moreBtn(step.more)}`);
+    else show(`<b>${step.text()}${cnt ? ` <i>${cnt}</i>` : ''}</b>${moreBtn(step.more)}`);
     if (step.done(w, rt, c)) { T.step++; ctx.sfx('open', { vol: 0.5, rate: 1.4 }); ctx.writeSave(); }
   }
 
@@ -238,40 +225,12 @@ export function createTutorial(ctx) {
 
 // ───── 창을 처음 열 때의 안내 (그 창에서 할 일을 1~3단계로) ─────
 // 창 안 구조는 건드리지 않고 위에 덮는다. g: data-guide 이름(있으면 우선) · sel: 없으면 찾을 선택자 — 둘 다 없으면 그 단계는 조용히 건너뛴다
-const GUIDES = {
+const GUIDES = { // 창을 처음 열 때: 그 창에서 꼭 해야 하는 동작이 있는 곳만 · 한 줄 (둘러보기 투어는 하지 않는다)
   'tab:altar': [
-    { g: 'altar-list', sel: '#engList', text: '가진 핵 목록 · 누르면 자세히' },
-    { g: 'altar-detail', sel: '.eng-detail', text: '<em>장착</em>으로 칸에 끼운다' },
-    { g: 'altar-slots', sel: '.slots', text: '끼운 칸 = <em>Q E R F</em> 스킬' },
+    { g: 'altar-list', sel: '#engList', text: '핵을 고른다' },
+    { g: 'altar-detail', sel: '.eng-detail', text: '<em>장착</em> → 스킬 칸으로' },
   ],
-  'tab:skills': [
-    { g: 'skill-slots', sel: '.slots, .skill-row', text: '새긴 각인을 <em>Q E R F</em> 칸에' },
-    { text: '<em>부하</em> 합은 한도 안 (레벨로 는다)' },
-  ],
-  'tab:gear': [
-    { g: 'gear-slots', sel: '.slots', text: '장비: 목록에서 눌러 바꿔 끼기' },
-    { text: '무기마다 평타 · <em>우클릭</em> 능력이 다르다' },
-  ],
-  'tab:bag': [ { text: '음식 <em>H</em> · 물약 <em>Z</em>' } ],
-  'tab:char': [
-    { g: 'stats', sel: '[data-act="alloc"]', text: '<em>+</em>로 스탯 점수 나누기' },
-    { text: '잘못 나눴으면 아래에서 되돌리기' },
-  ],
-  'tab:codex': [ { text: '도감을 채우면 <em>레벨</em>이 오른다' } ],
-  'tab:shop': [ { text: '골드로 장비 사기 · <em>강화</em>' } ],
-  'tab:forge': [ { text: '재료 + 골드로 장비 강화' } ],
-  'tab:craft': [ { text: '재료를 모아 새 무기 만들기' } ],
-  'tab:trade': [ { text: '낚싯대 · 씨앗 · 물약 사기 · 팔기' } ],
-  'tab:cook': [ { text: '<em>요리</em> = 탑 안 유일한 회복' } ],
-  'tab:storage': [ { text: '가방에서 넘치는 것을 맡긴다' } ],
-  'tab:quest': [ { text: '의뢰 받기 → 해내고 → <em>보상 받기</em>' } ],
-  'tab:where': [ { text: '재료 · 몬스터가 있는 곳 찾기' } ],
-  quest: [
-    { g: 'journey', sel: '.jlist', text: '맨 위 = 지금 할 일 · <em>따라가기</em>' },
-  ],
-  settings: [ { g: 'keys', sel: '.keys-set', text: '「키 바꾸기」 · 안내도 그 키로' } ],
-  merchant: [ { text: '파는 것이 때마다 바뀐다' } ],
-  map: [ { text: '어두운 곳 = 아직 안 가 본 곳' } ],
+  'tab:char': [ { g: 'stats', sel: '[data-act="alloc"]', text: '<em>+</em>로 스탯 점수 나누기' } ],
   fishing: [ { text: '<em>!</em> 뜨면 바로 <em>좌클릭</em>' } ],
 };
 

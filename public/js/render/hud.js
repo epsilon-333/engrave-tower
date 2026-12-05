@@ -139,6 +139,15 @@ export const HudMethods = {
       }
     }
   },
+  // 그림에서 빈 칸을 뺀 자리 (한 번 재고 기억)
+  spriteBox(key, tint, img) {
+    const C = this._sbox || (this._sbox = new Map()), k = key + '|' + tint; if (C.has(k)) return C.get(k);
+    let x0 = img.width, y0 = img.height, x1 = -1, y1 = -1;
+    const d = img.getContext ? img.getContext('2d').getImageData(0, 0, img.width, img.height).data : null;
+    if (d) for (let y = 0; y < img.height; y++) for (let x = 0; x < img.width; x++) if (d[(y * img.width + x) * 4 + 3] > 20) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+    const r = x1 < 0 ? { x: 0, y: 0, w: img.width, h: img.height } : { x: x0, y: y0, w: x1 - x0 + 1, h: y1 - y0 + 1 };
+    C.set(k, r); return r;
+  },
   // 칸 (스킬 · 물약 · 초상화): 밤색 선 · 나무 테 한 칸 · 어두운 안쪽 · 위에 밝은 줄
   slotBox(x, y, w, h, fill) {
     const g = this.g, b = this.u;
@@ -177,8 +186,15 @@ export const HudMethods = {
     // 초상화 + 체력
     this.panel(fx, fy, pw, pw);
     const art = RACE_ART[w.b.race];
-    const face = sprite(frames(art.base, 'idle')[0], art.tint || '');
-    if (face) { g.imageSmoothingEnabled = false; const fs = Math.floor((pw - 4 * u) / 16); g.drawImage(face, Math.round((face.width - 16) / 2), face.height - 24, 16, 16, fx + (pw - 16 * fs) / 2, fy + (pw - 16 * fs) / 2, 16 * fs, 16 * fs); }
+    // 초상화: 얼굴만 자르지 않고 온몸을 (숨쉬는 동작 그대로 · 빈 칸은 잘라 내고 칸에 맞는 정수 배율)
+    const fl = frames(art.base, 'idle'), face = sprite(fl[Math.floor(w.t * 6) % fl.length], art.tint || '');
+    g.fillStyle = '#6e5a40'; g.fillRect(fx, fy, pw, pw); g.fillStyle = '#7e6848'; g.fillRect(fx, fy, pw, Math.round(pw * 0.55)); // 밝은 나무 바탕 (짙은 외곽선 다리가 묻히지 않게)
+    if (face) {
+      const bb = this.spriteBox(fl[0], art.tint || '', sprite(fl[0], art.tint || ''));
+      const fs = Math.max(1, Math.floor(Math.min((pw - 2 * u) / bb.w, (pw - 4 * u) / bb.h)));
+      g.imageSmoothingEnabled = false;
+      g.drawImage(face, bb.x, 0, bb.w, face.height, Math.round(fx + (pw - bb.w * fs) / 2), Math.round(fy + pw - 3 * u - (bb.y + bb.h) * fs), bb.w * fs, face.height * fs);
+    }
     const bx = fx + pw + 6 * u, m0 = fy;
     // 체력 막대 (시안 2번): 놋쇠 테 · 어두운 홈 · 두 겹 빨강 + 위 밝은 줄 · 10% 눈금 · 깎인 몫은 종이색으로 잠깐 남는다
     this.brassBar(bx, m0, bw, bh);
@@ -434,7 +450,7 @@ export const HudMethods = {
     let line = '';
     for (const word of hint.split(' ')) { const t2 = line ? line + ' ' + word : word; if (g.measureText(t2).width > tw - 14 * u && line) { lines.push(line); line = word; } else line = t2; }
     if (line) lines.push(line);
-    const show = fight ? [] : lines.slice(0, 2);
+    const show = []; // 화면에는 목표 한 줄만 (설명은 마우스를 올리거나 J 창에서 · 다른 게임의 퀘스트 추적기처럼)
     if (show.length === 2 && lines.length > 2) { // 두 줄을 넘으면 둘째 줄 끝을 말줄임표로 (글이 뚝 끊기지 않게)
       let l2 = show[1] + ' ' + lines[2];
       while (l2.length > 1 && g.measureText(l2 + '…').width > tw - 14 * u) l2 = l2.slice(0, -1);
@@ -446,10 +462,10 @@ export const HudMethods = {
     if (this.guideRects) this.guideRects.journey = { x, y, w: tw, h };
     if (right != null) this.rightCol = { x: Math.min(this.rightCol?.x ?? x, x), bottom: y + h };
     g.fillStyle = J.done ? '#8fcf7a' : '#e9b85c'; g.fillRect(x, y, 2 * u, h);
-    this.text(`여정 ${J.n} / ${J.total}${J.done ? ' · 완료!' : ''}${J.canFollow && !J.target ? ' · J 따라가기' : ''}`, x + 7 * u, y + 7 * u, tu, J.done ? '#8fcf7a' : '#c8b88a', 'left', false);
+    this.text(`여정 ${J.n}/${J.total}${J.done ? ' · 완료' : ''}`, x + 7 * u, y + 7 * u, tu, J.done ? '#8fcf7a' : '#c8b88a', 'left', false);
     this.text(J.title, x + 7 * u, y + 19 * u, u, '#f6dfae', 'left', true, true);
     show.forEach((l, i) => this.text(l, x + 7 * u, y + 31 * u + i * 12 * tu, tu, '#c9beb2', 'left', false));
-    this.tipRects.push({ x, y, w: tw, h, title: '여정 (J로 전체 보기)', color: '#e9b85c', lines: ['하나를 마치면 보상을 받고 다음 목표가 보인다', J.reward ? `보상: ${J.reward}` : ''].filter(Boolean) });
+    this.tipRects.push({ x, y, w: tw, h, title: '여정 (J)', color: '#e9b85c', lines: [...lines, J.reward ? `보상: ${J.reward}` : ''].filter(Boolean) });
     if (J.target) this.edgeArrow(J.target.x, J.target.y, '#e9b85c', J.target.label);
   },
   // 화면 밖의 목표를 가리키는 화살표 (화면 안이면 머리 위에 작은 표시)

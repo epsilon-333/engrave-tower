@@ -446,6 +446,7 @@ export class World {
   }
 
   emit(e) {
+    if ((e.t === 'telegraphCircle' || e.t === 'telegraph' || e.t === 'lineTele') && !e.mine && !e.foe) this.lastTeleT = this.t; // 처음 알림 「빨간 예고 → 구르기」가 읽는다
     if (this.mercN && (e.t === 'telegraphCircle' || e.t === 'telegraph' || e.t === 'lineTele') && !e.mine) { // 용병이 피할 예고 (sim/mercs.js mercDodge)
       const end = this.t + (e.dur || 0.7);
       if (e.t === 'telegraphCircle') (this.mercDanger ||= []).push({ c: true, x: e.x, y: e.y, r: e.r || 30, inner: e.inner || 0, end });

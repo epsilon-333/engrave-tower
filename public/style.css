@@ -767,7 +767,7 @@ body:not(.touch):has(#title:not([hidden])) #cloudChip { bottom: auto; top: calc(
 .slot .sl-name { font-size: 13px; color: #9a8f86; letter-spacing: 0.5px; }
 .slot .sl-e { display: flex; align-items: center; gap: 6px; }
 .gear-ico { width: 32px; height: 32px; image-rendering: pixelated; flex: none; background: #120f10; box-shadow: inset 0 0 0 1px #3a3233; }
-.eng-row .gear-ico { width: 24px; height: 24px; margin-right: 6px; vertical-align: middle; }
+.eng-row .gear-ico { width: 28px; height: 28px; margin-right: 6px; vertical-align: middle; }
 
 /* 펼치기: 닫혀 있으면 「자세히 보기」, 열려 있으면 「접기」 */
 details.fold > summary .f-close { display: none; }
@@ -881,3 +881,23 @@ button.ghost { box-shadow: inset 0 0 0 2px var(--line); }
 input[type="checkbox"]:checked { background: #c8902e; box-shadow: inset 0 0 0 2px #1a110a; }
 input[type="range"]::-webkit-slider-thumb { background: #c8902e; }
 button.on:not(.rail button), .filters button.on, .chip-btn.on { border-image-source: url('assets/ui/btn_on.png') !important; color: #2a1808 !important; background: none !important; box-shadow: none !important; }
+/* 장비 창: 캐릭터 둘레의 장비 칸 (가운데 걷고 치는 내 캐릭터) */
+.gear-doll { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 10px; align-items: center; }
+.gd-col { display: grid; gap: 6px; }
+.gd-col .slot { min-height: 0; padding: 2px 4px; }
+.gd-col .slot .sl-e { display: flex; align-items: center; gap: 8px; font-weight: bold; }
+.gd-col .slot .gear-ico { width: 40px; height: 40px; }
+.gd-mid { display: grid; justify-items: center; gap: 4px; }
+.gp-cv { width: 288px; height: 208px; image-rendering: pixelated; border: 12px solid transparent; border-image: url('assets/ui/frame.png') 6 fill / 12px repeat;
+  background: linear-gradient(#2e2418, #3a2c1e 70%); box-sizing: content-box; }
+.gp-cap { font-size: 13px; color: var(--accent); min-height: 1.2em; }
+.gear-ico { background: #1a120b; box-shadow: inset 0 0 0 2px #5e3c22, inset 0 2px 0 2px #8a5c34; padding: 2px; box-sizing: border-box; }
+@media (max-width: 760px) { .gear-doll { grid-template-columns: 1fr; } .gp-cv { width: 216px; height: 156px; } }
+.gear-ico[style*="--px"] { width: calc(var(--px) + 4px); height: calc(var(--px) + 4px); image-rendering: pixelated; } /* 도트 1칸 = 1칸 (잘리지 않게 칸이 그림 크기를 따른다) */
+.gd-col .slot .gear-ico[style*="--px"] { width: calc(var(--px) * 2 + 4px); height: calc(var(--px) * 2 + 4px); } /* 장착 칸: 2배 */
+.sl-empty .gear-ico { opacity: 0.35; filter: grayscale(1); }
+.gd-col .slot .sl-e .gear-ico:not([style*="--px"]) { width: 40px; height: 40px; }
+.sl-empty .muted { font-weight: normal; }
+.grade[data-tip] { position: relative; cursor: help; }
+.grade[data-tip]:hover::after { content: attr(data-tip); position: absolute; right: 0; top: calc(100% + 6px); z-index: 20; width: max-content; max-width: 260px; white-space: normal; text-align: left;
+  padding: 7px 10px; font: 400 var(--fs-s)/1.55 Galmuri11, "Malgun Gothic", sans-serif; color: var(--text); background: var(--bg0); box-shadow: 0 0 0 2px #0c0a0b, inset 0 0 0 1px var(--line-hi); pointer-events: none; }

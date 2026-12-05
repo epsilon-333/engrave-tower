@@ -84,6 +84,7 @@ const overlay = document.getElementById('overlay');
 function hideModal() { overlay.hidden = true; paused = false; modal = null; }
 const renderer = new Renderer(canvas);
 const hub = new Hub(panelEl, () => save, (zone) => { closePanel(); if (zone === '__practice') enterPractice(); else enterZone(zone); }, resetGame, closePanel);
+hub.renderer = renderer; // 장비 창 미리보기가 캐릭터 그림을 빌려 그린다
 hub.getWorld = () => world;
 // ───── 온라인: 바깥 세계에서 다른 사람이 보이고, 채팅하고, 결투하고, 파티 · 길드를 맺는다 ─────
 const onlineInfo = () => ({ name: cloud.name || `${RACES[save.race]?.name || ''} 여행자`, race: save.race, cls: save.cls, weapon: save.gear?.weapon, lv: save.level, uid: save.uid, guild: save.netGuild || null, adminKey: (() => { try { return localStorage.getItem('adminKey') || ''; } catch { return ''; } })() });
@@ -1018,7 +1019,7 @@ function showQuestLog() {
   const JN = journeyNow(save), jg = save.journey || {};
   const jrows = JOURNEY.map((st, i) => { const done = !!jg[st.id], cur = JN && JN.i === i; if (!done && !cur && i > (JN?.i ?? 0) + 2) return ''; return `<div class="qrow jn ${done ? 'done' : cur ? 'cur' : 'next'}"><b>${done ? '✓' : cur ? '▶' : '·'} ${i + 1}. ${st.title}</b> <small class="muted">${journeyReward(st.reward)}</small>${cur ? `<p class="muted">${st.hint}</p>${st.to ? `<button class="sm ${save.follow === st.id ? 'ghost' : ''}" data-guide="quest-follow" data-follow="${st.id}">${save.follow === st.id ? '그만 따라가기' : '따라가기 · 화살표'}</button>` : ''}` : ''}</div>`; }).join('');
   const jdone = JOURNEY.filter((st) => jg[st.id]).length;
-  showModal(`<h2>퀘스트</h2><div class="qlog" data-guide="quest-log"><h3>여정 <small class="muted">${jdone} / ${JOURNEY.length} · 지금 할 일이 맨 위에 보인다</small></h3><div class="jlist" data-guide="quest-journey">${jrows}</div><h3>의뢰 게시판</h3><div data-guide="quest-board">${board}</div><h3>성지 의뢰</h3><div data-guide="quest-sanct">${sanct}</div></div><div class="actions"><button data-close data-guide="quest-close">닫기 (J)</button></div>`);
+  showModal(`<h2>퀘스트</h2><div class="qlog" data-guide="quest-log"><h3>여정 <small class="muted">${jdone} / ${JOURNEY.length}</small></h3><div class="jlist" data-guide="quest-journey">${jrows}</div><h3>의뢰 게시판</h3><div data-guide="quest-board">${board}</div><h3>성지 의뢰</h3><div data-guide="quest-sanct">${sanct}</div></div><div class="actions"><button data-close data-guide="quest-close">닫기 (J)</button></div>`);
   document.querySelectorAll('[data-follow]').forEach((b) => (b.onclick = () => { save.follow = save.follow === b.dataset.follow ? null : b.dataset.follow; writeSave(save); journeyT = 0; showQuestLog(); })); // 따라가기: 켠 여정의 목적지를 화면 화살표가 가리킨다
 }
 

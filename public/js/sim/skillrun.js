@@ -11,6 +11,9 @@ import { absMin } from './time.js';
 import { emptyEngSlots } from './hidden.js';
 import { DT, MOTION_DUR, SKILL_TSTAT, SPIRIT_DMG_ELEM, SPIRIT_OPS, STATUS_COLOR, WINDUP, distToSeg } from './world.js';
 
+// 무기 능력(우클릭)의 몸 동작: [동작, 시간] (장비 창 미리보기도 쓴다)
+export const WEAPON_MOTION = { slam: ['overhead', 0.5], dashStab: ['thrust', 0.3], whirl: ['spin', 1.2], volley: ['shoot', 0.35], rain: ['aim', 0.45], axeStorm: ['spin', 0.4], boomStorm: ['spin', 0.4], knifeFan: ['spin', 0.4], lash: ['lash', 0.7], flurry: ['flurry', 0.65], frostRing: ['castBig', 0.45], poisonPool: ['cast', 0.35], meteor: ['castBig', 0.6], nova: ['castBig', 0.45] };
+
 export const SkillMethods = {
   runOp(op, ctx) {
     const p = this.player;
@@ -583,7 +586,7 @@ export const SkillMethods = {
     const aimX = p.x + p.aimX * Math.min(160, this.aimDist || 120), aimY = p.y + p.aimY * Math.min(160, this.aimDist || 120);
     const hitAll = (list, mul, dtype = type) => { for (const e of list) this.hitEnemy(e, atk * w.mul * mul, dtype, true, false, { weapon: true }); };
     this.emit({ t: 'skill', id: w.skill, x: p.x, y: p.y, ang, tx: aimX, ty: aimY });
-    const WM = { slam: ['overhead', 0.5], dashStab: ['thrust', 0.3], whirl: ['spin', 1.2], volley: ['shoot', 0.35], rain: ['aim', 0.45], axeStorm: ['spin', 0.4], boomStorm: ['spin', 0.4], knifeFan: ['spin', 0.4], lash: ['lash', 0.7], flurry: ['flurry', 0.65], frostRing: ['castBig', 0.45], poisonPool: ['cast', 0.35], meteor: ['castBig', 0.6], nova: ['castBig', 0.45] }[w.skill] || ['spin', 0.38];
+    const WM = WEAPON_MOTION[w.skill] || ['spin', 0.38];
     this.motion(WM[0], WM[1]);
     switch (w.skill) {
       case 'slam': {

@@ -63,11 +63,11 @@ export const guildActivity = (s, kind, lv) => addFame(s, (GUILD.fame[kind] || 0)
 const coreChip = (id) => { const e = ENGRAVINGS[id], sk = SKILLS[ENGRAVING_SKILLS[id]]; return e ? `<span class="tag" style="--c:#c8b8ff">${esc(e.name)}${sk ? ` · ${esc(sk.name)}` : ''}</span>` : ''; };
 function mercCard(m, s, btns) {
   const R = ROLES[m.role], b = mercBuild(m), d = b.derived, it = ITEMS[m.weapon];
-  return `<div class="card" style="--g:${R.color}"><div class="c-head"><b>${esc(m.name)}</b><span class="grade" style="--g:${R.color}">${R.name}</span></div>
+  return `<div class="card" style="--g:${R.color}"><div class="c-head"><b>${esc(m.name)}</b><span class="grade" style="--g:${R.color}" data-tip="${esc(R.desc)}">${R.name}</span></div>
     <div class="c-meta">${raceName(m.race)} · Lv ${m.lv}${m.xp != null && s.guild?.members.includes(m) ? ` <small class="muted">(경험 ${m.xp || 0}/${mercXpNeed(m.lv)} 층)</small>` : ''} · 체력 ${Math.round(d.maxHp)} · 공격 ${Math.round(Math.max(d.physAtk, d.magAtk, d.dexAtk || 0))}</div>
     <div class="c-meta">무기 ${esc(it?.name || '맨손')}${m.off && ITEMS[m.off] ? ` · 왼손 ${esc(ITEMS[m.off].name)}` : ''}${m.armor && ITEMS[m.armor] ? ` · 방어구 ${esc(ITEMS[m.armor].name)}` : ''}</div>
     <div class="c-meta">핵 ${(m.cores || []).map(coreChip).join(' ') || '<span class="muted">없음</span>'}</div>
-    <div class="c-meta muted">${R.desc}</div><div class="c-act">${btns}</div></div>`;
+    <div class="c-act">${btns}</div></div>`;
 }
 
 const fameBar = (cur, need) => `<span style="display:inline-block;width:120px;height:6px;background:#2a2630;vertical-align:middle;margin:0 6px"><span style="display:block;height:100%;width:${Math.min(100, (cur / need) * 100)}%;background:#ffd76a"></span></span>`;
@@ -78,7 +78,7 @@ export function showGuild(ctx) {
   const { save: s } = ctx, g = G(s);
   if (!g) {
     ctx.showModal(`<h2>길드 회관</h2><p>"혼자서는 탑의 위층을 넘기 어렵지. 길드를 세우면 용병을 뽑아 함께 오를 수 있다네."</p>
-      <ul><li>길드 1등급: 용병 1명과 함께 · 명부 3명</li><li>용병은 처음엔 약하고 핵이 없다 — 핵을 나눠 주고 함께 오르며 내 팀으로 키운다 (내 레벨까지)</li><li>길드로 활동하면 명성이 쌓인다 (탑 층 · 수호자 · 주인 · 던전 정복 · 성지 일일 의뢰 · 용병과 함께 깬 층은 두 배)</li><li>명성이 기준을 넘으면 여기서 금화를 내고 등급을 올린다 (최대 4등급 · 용병 4명)</li><li>용병과 함께 층의 주인을 쓰러뜨리면 길드 상자 (금화 · 핵)</li><li class="muted">함께 오르면 용병 한 명마다 적이 많아지고(+30%) 단단해지고(체력 +35%) 세진다(공격 +10%)</li></ul>
+      <p>1등급: 용병 1명과 함께 오른다 · 명부 3명<span class="help" data-tip="용병은 처음엔 약하고 핵이 없다. 핵을 나눠 주고 함께 오르며 키운다. 탑 · 던전 · 성지 의뢰로 명성이 쌓이면 등급을 올린다(최대 4등급). 함께 오르면 적이 많아지고 세진다.">?</span></p>
       <div class="actions"><button id="gFound" ${s.gold >= GUILD.foundCost ? '' : 'disabled'}>길드를 세운다 (◆ ${GUILD.foundCost})</button><button data-close class="ghost">돌아간다</button></div>`);
     document.getElementById('gFound')?.addEventListener('click', () => { if (s.gold < GUILD.foundCost) return; s.gold -= GUILD.foundCost; s.guild = { lv: 1, merit: 0, members: [], party: [] }; ctx.writeSave(s); ctx.sfx('levelup', { vol: 0.6 }); ctx.banner({ text: '길드를 세웠다', sub: '「용병 뽑기」에서 용병과 계약하자', t: 3, color: '#ffd76a' }); showMercs(ctx); });
     return;
@@ -88,7 +88,7 @@ export function showGuild(ctx) {
   const canUp = !!next && fame >= next.merit && s.gold >= next.gold;
   ctx.showModal(`<h2>길드 회관 <small>길드 ${L.lv}등급</small></h2>${TABS('list')}
     <p class="muted">함께 오르는 용병 ${party.size} / ${L.party} · 명부 ${g.members.length} / ${L.roster} · 보유 ◆ ${s.gold}</p>
-    ${next ? `<p>명성 ${fame} ${fameBar(fame, next.merit)} ${next.merit} — ${fame >= next.merit ? `<b class="ok">${next.lv}등급으로 올릴 수 있다</b>` : '활동해서 명성을 쌓자'}<br><small class="muted">${next.lv}등급: 함께 ${next.party}명 · 명부 ${next.roster}명</small> <button class="sm" id="gUp" ${canUp ? '' : 'disabled'}>등급 올리기 (◆ ${next.gold})</button></p>` : `<p class="muted">명성 ${fame} · 길드 등급이 가장 높다</p>`}
+    ${next ? `<p>명성 ${fame} ${fameBar(fame, next.merit)} ${next.merit} — ${fame >= next.merit ? `<b class="ok">${next.lv}등급으로 올릴 수 있다</b>` : '명성을 더 쌓자'}<span class="help" data-tip="${next.lv}등급: 함께 ${next.party}명 · 명부 ${next.roster}명. 탑 층 · 수호자 · 주인 · 던전 정복 · 성지 의뢰로 쌓인다.">?</span> <button class="sm" id="gUp" ${canUp ? '' : 'disabled'}>등급 올리기 (◆ ${next.gold})</button></p>` : `<p class="muted">명성 ${fame} · 길드 등급이 가장 높다</p>`}
     <div class="cards">${rows || '<p class="muted">아직 용병이 없다. 「용병 뽑기」에서 계약하자.</p>'}</div>
     <div class="actions"><button data-close class="ghost">돌아간다</button></div>`);
   bindTabs(ctx);
@@ -129,7 +129,7 @@ export function showMercs(ctx) {
   const L = guildLv(s), full = g.members.length >= L.roster;
   for (const m of s.mercRoster) m.price = mercPrice(m.lv); // 값을 바꿨을 때 오늘 명단도 따라간다
   const rows = s.mercRoster.map((m) => mercCard(m, s, m.hired ? '<span class="muted">계약했다</span>' : `<button class="sm" data-hire="${m.id}" ${!full && s.gold >= m.price ? '' : 'disabled'}>계약한다 (◆ ${m.price})</button>`)).join('');
-  ctx.showModal(`<h2>길드 회관 <small>용병 뽑기 · 오늘 온 용병 여섯</small></h2>${TABS('hire')}<p class="muted">용병은 핵 없이 온다 — 「명부」의 「선물」로 핵을 나눠 줘야 스킬을 쓴다 · 함께 오르며 자란다(층보다 약할수록 빨리 · 내 레벨까지)<br>오는 레벨은 길드 등급을 따른다 (Lv ${guildLv(s).hire[0]}~${Math.min(guildLv(s).hire[1], s.level || 1)}) · 레벨이 높을수록 비싸다 · 하루가 지나면 새 얼굴 · 명부 ${g.members.length} / ${L.roster}${full ? ' (가득 참 · 등급을 올리거나 계약을 해지하자)' : ''} · 보유 ◆ ${s.gold}</p>
+  ctx.showModal(`<h2>길드 회관 <small>용병 뽑기</small></h2>${TABS('hire')}<p class="muted">명부 ${g.members.length} / ${L.roster}${full ? ' · 가득 참' : ''} · ◆ ${s.gold}<span class="help" data-tip="용병은 핵 없이 온다. 「명부 → 선물」로 핵을 나눠 줘야 스킬을 쓴다. 함께 오르며 내 레벨까지 자란다. 오는 레벨은 길드 등급을 따른다 (Lv ${guildLv(s).hire[0]}~${Math.min(guildLv(s).hire[1], s.level || 1)}). 매일 새 얼굴.">?</span></p>
     <div class="cards">${rows}</div><div class="actions"><button data-close class="ghost">돌아간다</button></div>`);
   bindTabs(ctx);
   ctx.overlay.querySelectorAll('[data-hire]').forEach((b) => (b.onclick = () => {
@@ -137,7 +137,7 @@ export function showMercs(ctx) {
     s.gold -= m.price; m.hired = true;
     const { price, hired, ...keep } = m; g.members.push({ ...keep, xp: 0 });
     if ((g.party || []).length < L.party) (g.party ||= []).push(m.id);
-    ctx.writeSave(s); ctx.sfx('coin', { vol: 0.5 }); ctx.banner({ text: `${m.name} 합류`, sub: `${ROLES[m.role].name} · Lv ${m.lv} · 「명부」에서 함께 오를 용병을 고른다`, t: 3, color: ROLES[m.role].color });
+    ctx.writeSave(s); ctx.sfx('coin', { vol: 0.5 }); ctx.banner({ text: `${m.name} 합류`, sub: `${ROLES[m.role].name} · Lv ${m.lv}`, t: 3, color: ROLES[m.role].color });
     showMercs(ctx);
   }));
 }
