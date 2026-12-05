@@ -6,7 +6,7 @@
 import { DT } from './world.js';
 import { computeBuild } from './build.js';
 import { pointsAt } from '../data/races.js';
-import { ROLES, mercAlloc } from '../data/guild.js';
+import { ROLES, mercAlloc, GUILD } from '../data/guild.js';
 import { ENGRAVING_SKILLS, SKILLS } from '../data/skills.js';
 import { ENGRAVINGS } from '../data/engravings.js';
 import { SHAPE_OF } from './moncores.js';
@@ -31,8 +31,8 @@ export function mercSkills(m) {
 export const MERC_K = { skill: 1.8, sup: { heal: 0.12, shield: 0.15 }, skillCd: [6, 9] };
 
 export const MercMethods = {
-  // 등반의 용병들을 이 층에 세운다 (snap: { ...용병, hpFrac, down }) · 적 체력 ×(1 + 0.6 × 용병 수)
-  addMercs(snaps, hpPer = 0.6) {
+  // 등반의 용병들을 이 층에 세운다 (snap: { ...용병, hpFrac, down }) · 용병 수만큼 적이 많아지고 세진다 (GUILD.perMerc)
+  addMercs(snaps, per = GUILD.perMerc) {
     const p = this.player, list = snaps.filter((m) => !m.down);
     list.forEach((m, i) => {
       const b = mercBuild(m), d = b.derived, R = ROLES[m.role] || ROLES.melee;
@@ -51,7 +51,21 @@ export const MercMethods = {
       this.allies.push(al);
     });
     this.mercN = list.length;
-    if (list.length) { const k = 1 + hpPer * list.length; this.mercHpMul = k; for (const e of this.enemies) if (!e.dead && !e.mercScaled) { e.mercScaled = true; e.maxHp *= k; e.hp *= k; } }
+    if (!list.length) return;
+    const n = list.length;
+    this.mercHpMul = 1 + per.hp * n; this.mercAtkMul = 1 + per.atk * n;
+    for (const e of this.enemies) if (!e.dead) this.mercScale(e);
+    // 적 수: 아직 안 나온 물결에 같은 몬스터를 더 세운다 (보스 층은 보스 하나 그대로)
+    const C = this.climb;
+    if (C?.waves && !C.waves.some((wv) => wv.some((s) => s.boss))) {
+      const k = 1 + per.count * n;
+      C.waves = C.waves.map((wv) => { const out = [...wv], add = Math.round(wv.length * k) - wv.length; for (let i = 0; i < add; i++) { const s = wv[i % wv.length], a = this.rng.range(0, Math.PI * 2), x = s.x + Math.cos(a) * 14, y = s.y + Math.sin(a) * 14; out.push({ id: s.id, x: this.blocked(x, y, 7) ? s.x : x, y: this.blocked(x, y, 7) ? s.y : y }); } return out; });
+      C.total = C.waves.reduce((a, wv) => a + wv.length, 0);
+    }
+  },
+  mercScale(e) { // 용병과 함께: 적 체력 · 공격력 (한 번만)
+    if (!this.mercHpMul || e.mercScaled) return;
+    e.mercScaled = true; e.maxHp *= this.mercHpMul; e.hp *= this.mercHpMul; e.atk *= this.mercAtkMul || 1;
   },
   mercList() { return this.allies.filter((a) => a.kind === 'merc'); },
   // 층을 나갈 때: 체력 비율 · 쓰러짐을 다음 층으로

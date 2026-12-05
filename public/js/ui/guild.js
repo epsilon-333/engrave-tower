@@ -76,7 +76,7 @@ export function showGuild(ctx) {
   const { save: s } = ctx, g = G(s);
   if (!g) {
     ctx.showModal(`<h2>길드 회관</h2><p>"혼자서는 탑의 위층을 넘기 어렵지. 길드를 세우면 용병을 뽑아 함께 오를 수 있다네."</p>
-      <ul><li>길드 1등급: 용병 1명과 함께 · 명부 3명</li><li>길드로 활동하면 명성이 쌓인다 (탑 층 · 수호자 · 주인 · 던전 정복 · 성지 일일 의뢰 · 용병과 함께 깬 층은 두 배)</li><li>명성이 기준을 넘으면 여기서 금화를 내고 등급을 올린다 (최대 4등급 · 용병 4명)</li><li>용병과 함께 층의 주인을 쓰러뜨리면 길드 상자 (금화 · 핵)</li><li class="muted">함께 오르면 적이 단단해진다: 체력 ×(1 + 0.6 × 용병 수)</li></ul>
+      <ul><li>길드 1등급: 용병 1명과 함께 · 명부 3명</li><li>길드로 활동하면 명성이 쌓인다 (탑 층 · 수호자 · 주인 · 던전 정복 · 성지 일일 의뢰 · 용병과 함께 깬 층은 두 배)</li><li>명성이 기준을 넘으면 여기서 금화를 내고 등급을 올린다 (최대 4등급 · 용병 4명)</li><li>용병과 함께 층의 주인을 쓰러뜨리면 길드 상자 (금화 · 핵)</li><li class="muted">함께 오르면 용병 한 명마다 적이 많아지고(+30%) 단단해지고(체력 +35%) 세진다(공격 +10%)</li></ul>
       <div class="actions"><button id="gFound" ${s.gold >= GUILD.foundCost ? '' : 'disabled'}>길드를 세운다 (◆ ${GUILD.foundCost})</button><button data-close class="ghost">돌아간다</button></div>`);
     document.getElementById('gFound')?.addEventListener('click', () => { if (s.gold < GUILD.foundCost) return; s.gold -= GUILD.foundCost; s.guild = { lv: 1, merit: 0, members: [], party: [] }; ctx.writeSave(s); ctx.sfx('levelup', { vol: 0.6 }); ctx.banner({ text: '길드를 세웠다', sub: '「용병 뽑기」에서 용병과 계약하자', t: 3, color: '#ffd76a' }); showMercs(ctx); });
     return;

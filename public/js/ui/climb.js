@@ -96,7 +96,7 @@ export function createClimb(ctx) {
     w.codexStart = same ? prev.codexStart : ctx.codexNow();
     w.player.hp = Math.max(1, Math.round((r.hpFrac ?? 1) * w.d.maxHp));
     if (r.res != null) w.player.res = r.res;
-    if (r.mercs?.length) w.addMercs(r.mercs, ctx.mercHpPer ?? 0.6); // 함께 오르는 용병 (쓰러진 용병은 빠진다)
+    if (r.mercs?.length) w.addMercs(r.mercs); // 함께 오르는 용병 (쓰러진 용병은 빠진다)
     ctx.setWorld(w, co);
     const rec = recLevel(f), low = S().level < rec;
     const MOD = FLOOR_MODS[w.climb.mod];

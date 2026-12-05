@@ -2855,7 +2855,7 @@ export class World {
     }
     if (id === 'royalGuard' && this.infamy > 0) { const k = Math.min(100, this.infamy); e.hp = e.maxHp = Math.round(e.maxHp * (1 + 0.02 * k)); e.atk *= 1 + 0.01 * k; } // 악명이 높을수록 경비병이 강해진다 (악명 1마다 체력 +2% · 공격 +1%, 100까지)
     this.traitInit(e); // 몬스터 특성 (sim/montraits.js)
-    if (this.mercHpMul && !e.mercScaled) { e.mercScaled = true; e.maxHp *= this.mercHpMul; e.hp *= this.mercHpMul; } // 용병과 함께: 적 체력 ×(1 + 0.6 × 용병 수)
+    if (this.mercHpMul) this.mercScale(e); // 용병과 함께: 적 체력 · 공격력 (sim/mercs.js)
     return e;
   }
 

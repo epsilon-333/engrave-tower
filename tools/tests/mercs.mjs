@@ -27,16 +27,17 @@ for (const m of R1) { const b = mercBuild(m); ok(b.derived.maxHp > 100 && Math.m
 const s = newSave('orc'); s.level = 30; s.guild = { lv: 2, merit: 0, members: R1.slice(0, 4).map((m) => ({ ...m, xp: 0 })), party: R1.slice(0, 4).map((m) => m.id) };
 ok(guildLv(s).party === 2 && guildParty(s).length === 2, '길드 레벨 2 = 함께 둘');
 
-// 3) 세계에서: 적 체력 ×(1 + 0.6n) · 포지션마다 움직임 · 적을 때린다 · 지원이 회복한다
+// 3) 세계에서: 적 체력 · 공격 · 수가 용병 수만큼 (GUILD.perMerc) · 포지션마다 움직임 · 적을 때린다 · 지원이 회복한다
 const zone = ZONES[0], map = generateField(zone, 3, 0, null);
 const mk = () => new World({ build: computeBuild({ race: 'orc', level: 30, alloc: { vit: 30, str: 20 }, engravings: {}, gear: {} }), mode: 'field', zone, zoneId: zone.id, seed: 3, map });
 {
   const w = mk(), p = w.player; w.enemies = [];
   const foes = []; for (let i = 0; i < 4; i++) { const e = w.makeEnemy(zone.pool[0], p.x + 70 + i * 10, p.y + (i - 2) * 10); w.applyLevel?.(e, 28); w.enemies.push(e); foes.push(e); }
-  const hp0 = foes[0].maxHp;
+  const hp0 = foes[0].maxHp, atk0 = foes[0].atk;
   const team = [R1.find((m) => m.role === 'tank') || { ...R1[0], role: 'tank' }, { ...R1[1], role: 'support', cores: ['supWard', ...R1[1].cores.slice(0, 1)] }].map((m) => ({ ...m, hpFrac: 1 }));
   w.addMercs(team);
-  ok(Math.abs(foes[0].maxHp / hp0 - (1 + GUILD.hpPerMerc * 2)) < 1e-6, `적 체력 ×${(foes[0].maxHp / hp0).toFixed(2)}`);
+  ok(Math.abs(foes[0].maxHp / hp0 - (1 + GUILD.perMerc.hp * 2)) < 1e-6, `적 체력 ×${(foes[0].maxHp / hp0).toFixed(2)}`);
+  ok(Math.abs(foes[0].atk / atk0 - (1 + GUILD.perMerc.atk * 2)) < 1e-6, `적 공격 ×${(foes[0].atk / atk0).toFixed(2)}`);
   const late = w.makeEnemy(zone.pool[0], p.x + 300, p.y); ok(late.mercScaled, '나중에 나온 적도 단단해진다');
   const ms = w.mercList(); ok(ms.length === 2, '용병 둘이 섰다');
   p.hp = w.d.maxHp * 0.4; p.healBank = w.d.maxHp;
@@ -94,5 +95,15 @@ const mk = () => new World({ build: computeBuild({ race: 'orc', level: 30, alloc
 // 8) 예전 온라인 길드 { id, name, rank }가 save.guild에 있어도 터지지 않는다
 { const o = { guild: { id: 'g1', name: '옛길드', rank: 'member' }, gold: 5000, level: 20 };
   ok(guildParty(o).length === 0 && guildOnCleared(o, null, 5, 'fight') === null && guildActivity(o, 'daily') === null, '예전 온라인 길드: 용병 길드 없음으로 본다'); }
+// 9) 탑 싸움터: 용병 수만큼 적이 많아진다 · 보스 층은 보스 하나 그대로
+{ const { buildClimbFloor } = await import(root + '/sim/climbmap.js'); const C = await import(root + '/data/climb.js'); const { ALL_ZONES } = await import(root + '/data/monsters.js');
+  const at = (f, n) => { const act = C.actOf(f), z = ALL_ZONES.find((x) => x.id === act.zone), fk = C.floorKind(f), seed = 77 + f;
+    const w = new World({ build: computeBuild({ race: 'orc', level: 30, alloc: {}, engravings: {}, gear: {} }), mode: 'field', zone: z, zoneId: z.id, seed, map: buildClimbFloor(z, seed, f, fk), tower: { f }, climb: { run: { f, seed: 1 }, f, kind: fk } });
+    const base = w.climb.waves.reduce((a, wv) => a + wv.length, 0);
+    if (n) w.addMercs(R1.slice(0, n).map((m) => ({ ...m, hpFrac: 1 })));
+    return { base, now: w.climb.total, boss: w.climb.waves.some((wv) => wv.some((s) => s.boss)) }; };
+  const a = at(13, 4); ok(Math.abs(a.now / a.base - (1 + GUILD.perMerc.count * 4)) < 0.25, `용병 넷: 적 수 ${a.base} → ${a.now}`);
+  const b = at(13, 0); ok(b.now === b.base, '혼자면 적 수 그대로');
+  const c = at(10, 4); ok(c.boss && c.now === 1, `주인 층은 보스 하나 (${c.now})`); }
 console.log(fails ? `FAIL ${fails}` : 'ALL OK');
 process.exit(fails ? 1 : 0);
