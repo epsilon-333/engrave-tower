@@ -3869,12 +3869,12 @@ if (LAB) window.__lab = {
     save.run.f = f - 1; climbUi.enterFloor('fight');
   },
   zone(id) { if (!save) return; enterZone(id); },
-  // 용병과 함께 f층 (길드 레벨 4 · 오늘의 용병소에서 포지션이 다른 n명)
+  // 용병과 함께 f층 (길드 레벨 4 · 오늘의 용병소에서 포지션이 다른 n명 · 체험실이라 내 레벨에 핵 셋을 쥐여 준다)
   mercTower(f, n) {
     if (!save) return;
-    const R = mercRoster(save.seed || 1, 1, save.level || 1, pickMercCores), pick = [];
+    const R = mercRoster(save.seed || 1, 1, 4, save.level || 1), pick = [];
     for (const role of ['tank', 'support', 'ranged', 'melee']) { const used = new Set(pick.map((x) => x.id)); const m = R.find((x) => x.role === role && !used.has(x.id)) || R.find((x) => !used.has(x.id)); if (m) pick.push({ ...m, role, weapon: m.role === role ? m.weapon : MERC_ROLES[role].weapons[0], off: MERC_ROLES[role].off || null }); }
-    save.guild = { lv: 4, merit: 999, members: pick.map(({ price, hired, ...m }) => ({ ...m, lv: save.level, xp: 0 })), party: pick.slice(0, n).map((m) => m.id) };
+    save.guild = { lv: 4, merit: 999, members: pick.map(({ price, hired, ...m }) => ({ ...m, lv: save.level, xp: 0, cores: pickMercCores(m.role, m.race, 3, Math.random) })), party: pick.slice(0, n).map((m) => m.id) };
     save.run = newRun({ startF: 1, seed: (Math.random() * 1e9) >>> 0, oath: (save.climb || {}).oath });
     save.run.mercs = guildParty(save); save.run.f = f - 1; climbUi.enterFloor('fight');
   },

@@ -1,7 +1,7 @@
 // 길드 회관(명부 · 용병 뽑기 · 계약 해지 · 등급 올리기) · 용병소 NPC도 같은 뽑기 화면 (왕도 · 2026-12-03 · data/guild.js · sim/mercs.js)
 // ctx: { save, showModal, hideModal, writeSave, banner, sfx, overlay, today }
 import { esc } from '../text.js';
-import { GUILD, guildLv, ROLES, ROLE_LIST, mercRoster, mercXpNeed, raceName, mercPrice, addFame, fameTier } from '../data/guild.js';
+import { GUILD, guildLv, ROLES, ROLE_LIST, mercRoster, mercXpNeed, raceName, mercPrice, addFame, fameTier, mercXpGain, mercLvCap, MERC_ROSTER_V, MERC_CORE_MAX } from '../data/guild.js';
 import { ENGRAVINGS } from '../data/engravings.js';
 import { ENGRAVING_SKILLS, SKILLS } from '../data/skills.js';
 import { ITEMS } from '../data/items.js';
@@ -10,10 +10,10 @@ import { raceCoreIds } from '../save.js';
 import { mercBuild } from '../sim/mercs.js';
 import { rollCore, gainCore, coreName } from '../data/cores.js';
 import { ALL_ZONES } from '../data/monsters.js';
-import { actOf } from '../data/climb.js';
+import { actOf, recLevel } from '../data/climb.js';
 
 const SUP_IDS = SUP_ENGS.filter((e) => e[6]).map((e) => e[0]);
-// 용병 핵 고르기: 지원은 지원 각인 하나 이상 · 나머지는 그 종족 스킬의 핵
+// 용병 핵 고르기 (체험실에서만 · 진짜 용병은 핵 없이 와서 내가 나눠 준다): 지원은 지원 각인 하나 이상 · 나머지는 그 종족 스킬의 핵
 export function pickMercCores(role, race, n, rnd) {
   const pool = raceCoreIds(race).filter((id) => ENGRAVING_SKILLS[id]), out = [];
   if (role === 'support') { out.push(SUP_IDS[Math.floor(rnd() * SUP_IDS.length) % SUP_IDS.length]); if (n >= 3) { const b = SUP_IDS[Math.floor(rnd() * SUP_IDS.length) % SUP_IDS.length]; if (!out.includes(b)) out.push(b); } }
@@ -40,8 +40,10 @@ export function guildOnCleared(s, run, f, kind) {
     const ups = [];
     for (const sm of alive) {
       const m = mercById(s, sm.id); if (!m) continue;
-      m.xp = (m.xp || 0) + 1;
-      while (m.xp >= mercXpNeed(m.lv) && m.lv < Math.max(10, (s.level || 1) + 10)) { m.xp -= mercXpNeed(m.lv); m.lv++; ups.push(m.name); }
+      const cap = mercLvCap(s.level);
+      if (m.lv >= cap) { m.xp = Math.min(m.xp || 0, mercXpNeed(m.lv) - 1); continue; } // 내 레벨까지 (내가 오르면 다시 자란다)
+      m.xp = (m.xp || 0) + mercXpGain(m.lv, recLevel(f), kind);
+      while (m.xp >= mercXpNeed(m.lv) && m.lv < cap) { m.xp -= mercXpNeed(m.lv); m.lv++; ups.push(m.name); }
     }
     if (kind === 'lord') { // 길드 상자
       const gold = GUILD.chestGold(f); s.gold = (s.gold || 0) + gold;
@@ -76,7 +78,7 @@ export function showGuild(ctx) {
   const { save: s } = ctx, g = G(s);
   if (!g) {
     ctx.showModal(`<h2>길드 회관</h2><p>"혼자서는 탑의 위층을 넘기 어렵지. 길드를 세우면 용병을 뽑아 함께 오를 수 있다네."</p>
-      <ul><li>길드 1등급: 용병 1명과 함께 · 명부 3명</li><li>길드로 활동하면 명성이 쌓인다 (탑 층 · 수호자 · 주인 · 던전 정복 · 성지 일일 의뢰 · 용병과 함께 깬 층은 두 배)</li><li>명성이 기준을 넘으면 여기서 금화를 내고 등급을 올린다 (최대 4등급 · 용병 4명)</li><li>용병과 함께 층의 주인을 쓰러뜨리면 길드 상자 (금화 · 핵)</li><li class="muted">함께 오르면 용병 한 명마다 적이 많아지고(+30%) 단단해지고(체력 +35%) 세진다(공격 +10%)</li></ul>
+      <ul><li>길드 1등급: 용병 1명과 함께 · 명부 3명</li><li>용병은 처음엔 약하고 핵이 없다 — 핵을 나눠 주고 함께 오르며 내 팀으로 키운다 (내 레벨까지)</li><li>길드로 활동하면 명성이 쌓인다 (탑 층 · 수호자 · 주인 · 던전 정복 · 성지 일일 의뢰 · 용병과 함께 깬 층은 두 배)</li><li>명성이 기준을 넘으면 여기서 금화를 내고 등급을 올린다 (최대 4등급 · 용병 4명)</li><li>용병과 함께 층의 주인을 쓰러뜨리면 길드 상자 (금화 · 핵)</li><li class="muted">함께 오르면 용병 한 명마다 적이 많아지고(+30%) 단단해지고(체력 +35%) 세진다(공격 +10%)</li></ul>
       <div class="actions"><button id="gFound" ${s.gold >= GUILD.foundCost ? '' : 'disabled'}>길드를 세운다 (◆ ${GUILD.foundCost})</button><button data-close class="ghost">돌아간다</button></div>`);
     document.getElementById('gFound')?.addEventListener('click', () => { if (s.gold < GUILD.foundCost) return; s.gold -= GUILD.foundCost; s.guild = { lv: 1, merit: 0, members: [], party: [] }; ctx.writeSave(s); ctx.sfx('levelup', { vol: 0.6 }); ctx.banner({ text: '길드를 세웠다', sub: '「용병 뽑기」에서 용병과 계약하자', t: 3, color: '#ffd76a' }); showMercs(ctx); });
     return;
@@ -110,7 +112,7 @@ function showGift(ctx, mid) {
   const cores = Object.keys(s.owned || {}).filter((id) => s.owned[id] > 0 && ENGRAVINGS[id] && ENGRAVING_SKILLS[id] && !(m.cores || []).includes(id) && !ENGRAVINGS[id].hidden);
   ctx.showModal(`<h2>${esc(m.name)}에게 선물</h2>
     <h4>장비 <small class="muted">넘겨주면 내 가방에서 빠진다</small></h4><div class="list">${gear.map((id) => `<button class="sm ghost" data-gg="${id}">${esc(ITEMS[id].name)} <small>(${ITEMS[id].slot === 'weapon' ? '무기' : ITEMS[id].slot === 'off' ? '왼손' : '방어구'})</small></button>`).join(' ') || '<span class="muted">줄 수 있는 장비가 없다 (끼고 있는 것은 못 준다)</span>'}</div>
-    <h4>핵 <small class="muted">공명을 나눠 준다 · 내 핵은 그대로 · ${(m.cores || []).length} / 4</small></h4><div class="list">${(m.cores || []).length >= 4 ? '<span class="muted">핵이 가득 찼다 (하나를 빼면 다시 줄 수 있다)</span>' : cores.map((id) => `<button class="sm ghost" data-gc="${id}">${esc(ENGRAVINGS[id].name)}</button>`).join(' ') || '<span class="muted">나눠 줄 스킬 핵이 없다</span>'}</div>
+    <h4>핵 <small class="muted">공명을 나눠 준다 · 내 핵은 그대로 · ${(m.cores || []).length} / ${MERC_CORE_MAX}</small></h4><div class="list">${(m.cores || []).length >= MERC_CORE_MAX ? '<span class="muted">핵이 가득 찼다 (하나를 빼면 다시 줄 수 있다)</span>' : cores.map((id) => `<button class="sm ghost" data-gc="${id}">${esc(ENGRAVINGS[id].name)}</button>`).join(' ') || '<span class="muted">나눠 줄 스킬 핵이 없다</span>'}</div>
     <h4>가진 핵 빼기</h4><div class="list">${(m.cores || []).map((id) => `<button class="sm ghost" data-gx="${id}">${esc(ENGRAVINGS[id]?.name || id)} ✕</button>`).join(' ') || '<span class="muted">없음</span>'}</div>
     <div class="actions"><button id="gBack" class="ghost">길드로</button></div>`);
   const $$ = (q) => ctx.overlay.querySelectorAll(q);
@@ -123,11 +125,11 @@ function showGift(ctx, mid) {
 export function showMercs(ctx) {
   const s = ctx.save, g = G(s), day = ctx.today();
   if (!g) return showGuild(ctx); // 용병은 길드에서 뽑는다
-  if (s.mercDay !== day || !s.mercRoster) { s.mercDay = day; s.mercRoster = mercRoster(s.seed || 1, day, s.level || 1, pickMercCores); }
+  if (s.mercDay !== day || !s.mercRoster || s.mercRosterV !== MERC_ROSTER_V) { s.mercDay = day; s.mercRosterV = MERC_ROSTER_V; s.mercRoster = mercRoster(s.seed || 1, day, guildLv(s).lv, s.level || 1); }
   const L = guildLv(s), full = g.members.length >= L.roster;
   for (const m of s.mercRoster) m.price = mercPrice(m.lv); // 값을 바꿨을 때 오늘 명단도 따라간다
   const rows = s.mercRoster.map((m) => mercCard(m, s, m.hired ? '<span class="muted">계약했다</span>' : `<button class="sm" data-hire="${m.id}" ${!full && s.gold >= m.price ? '' : 'disabled'}>계약한다 (◆ ${m.price})</button>`)).join('');
-  ctx.showModal(`<h2>길드 회관 <small>용병 뽑기 · 오늘 온 용병 여섯</small></h2>${TABS('hire')}<p class="muted">레벨이 높을수록 비싸다 · 하루가 지나면 새 얼굴 · 명부 ${g.members.length} / ${L.roster}${full ? ' (가득 참 · 등급을 올리거나 계약을 해지하자)' : ''} · 보유 ◆ ${s.gold}</p>
+  ctx.showModal(`<h2>길드 회관 <small>용병 뽑기 · 오늘 온 용병 여섯</small></h2>${TABS('hire')}<p class="muted">용병은 핵 없이 온다 — 「명부」의 「선물」로 핵을 나눠 줘야 스킬을 쓴다 · 함께 오르며 자란다(층보다 약할수록 빨리 · 내 레벨까지)<br>오는 레벨은 길드 등급을 따른다 (Lv ${guildLv(s).hire[0]}~${Math.min(guildLv(s).hire[1], s.level || 1)}) · 레벨이 높을수록 비싸다 · 하루가 지나면 새 얼굴 · 명부 ${g.members.length} / ${L.roster}${full ? ' (가득 참 · 등급을 올리거나 계약을 해지하자)' : ''} · 보유 ◆ ${s.gold}</p>
     <div class="cards">${rows}</div><div class="actions"><button data-close class="ghost">돌아간다</button></div>`);
   bindTabs(ctx);
   ctx.overlay.querySelectorAll('[data-hire]').forEach((b) => (b.onclick = () => {

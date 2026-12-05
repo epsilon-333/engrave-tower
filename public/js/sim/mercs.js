@@ -130,7 +130,8 @@ export const MercMethods = {
       if (n) { this.emit({ t: 'skillAoe', x: al.x, y: al.y, r: 40, elem: 'dark', fx: 'taunt' }); this.emit({ t: 'text', x: al.x, y: al.y - 24, text: '이쪽이다!', color: '#7ab0ff', small: true }); }
     }
     // 핵 스킬
-    if (tgt && al.skCd <= 0 && al.skills.length) { const S = al.skills[Math.floor(this.rng.range(0, al.skills.length)) % al.skills.length]; if (this.mercSkill(al, S, tgt)) return; }
+    // 핵 스킬: 지금 상황에 가장 맞는 것을 고른다 (mercPickSkill · 쓸 만한 게 없으면 아껴 둔다)
+    if (al.skCd <= 0 && al.skills.length) { const plan = this.mercPickSkill(al, tgt); if (plan && this.mercSkill(al, plan.S, plan.tgt || tgt)) return; }
     // 움직임: 적이 없으면 내 곁으로
     let gx, gy, want;
     if (!tgt) { const ang = (al.id * 1.7) % (Math.PI * 2); gx = p.x + Math.cos(ang) * 26; gy = p.y + Math.sin(ang) * 16; want = 6; }
@@ -193,14 +194,61 @@ export const MercMethods = {
     al.moving = true; if (Math.abs(ex) > 0.1) al.dir = ex > 0 ? 1 : -1;
     return true;
   },
+  // 스킬 고르기 (2026-12-05 · 사용자: 적재적소에): 스킬마다 제 쿨타임 · 지금 쓰면 얼마나 좋은지 점수를 매겨 가장 좋은 것 하나 · 1점이 안 되면 아낀다
+  //  - 둘레 치기(nova): 내 곁 50 안의 적 수 (정예 · 보스는 +1) — 하나뿐이면 아낀다
+  //  - 내 자리 원(circle): 사거리 안에서 둘레에 적이 가장 많이 모인 적을 겨눈다
+  //  - 일직선(ray): 그 줄 위에 서는 적 수
+  //  - 돌진(dash): 근접 · 방패는 떨어진 적에게 붙을 때 · 원거리 · 지원은 쓰지 않는다(물러서 있어야 하니까)
+  //  - 몸 강화(buff): 싸움이 붙었을 때만(둘레 120 안에 적 둘 이상이거나 보스 · 정예) · 켜져 있으면 다시 안 켠다
+  //  - 지원: 회복은 누가 다쳤을 때(많이 다칠수록 높게) · 보호막은 적이 몰려오거나 예고가 깔렸을 때 · 정화는 상태이상이 걸렸을 때
+  mercPickSkill(al, tgt) {
+    const p = this.player, ok = (e) => this.targetable(e), big = (e) => e.def?.boss || e.def?.elite || e.champion;
+    const near = (x, y, r) => { let n = 0; for (const e of this.enemies) if (ok(e) && Math.abs(e.x - x) < r + 8 && Math.abs(e.y - y) < r + 8 && Math.hypot(e.x - x, e.y - y) < r + (e.r || 6)) n += big(e) ? 2 : 1; return n; };
+    const team = [p, ...this.mercList().filter((m) => m.hp > 0)], hpOf = (u) => (u === p ? p.hp / this.d.maxHp : u.hp / u.maxHp);
+    const lowest = Math.min(...team.map(hpOf)), hurt = team.filter((u) => hpOf(u) < 0.7).length;
+    const BAD = ['burn', 'poison', 'bleed', 'chill', 'frozen', 'stun', 'slow', 'curse', 'weak', 'shock'];
+    const afflicted = team.filter((u) => u.st && BAD.some((k) => u.st[k] > 0 || (u.st[k] && typeof u.st[k] === 'object'))).length;
+    const threat = near(p.x, p.y, 120) + near(al.x, al.y, 100), danger = (this.mercDanger || []).some((z) => z.end > this.t);
+    let best = null, bs = 0.99;
+    for (const S of al.skills) {
+      if ((S.cdT || 0) > this.t) continue;
+      let sc = 0, aim = tgt;
+      if (S.shape === 'sup') {
+        const sk = S.sk;
+        if (sk === 'firstAid') sc = lowest < 0.45 ? 4 : lowest < 0.6 ? 2 : 0;
+        else if (sk === 'mendHand' || sk === 'healSpring') sc = hurt >= 2 ? 3 : lowest < 0.65 ? 2 : 0;
+        else if (sk === 'wardShell') sc = threat >= 3 || danger ? 2.5 : threat >= 1 && lowest < 0.6 ? 1.5 : 0;
+        else if (sk === 'purify') sc = afflicted ? 1 + afflicted : 0;
+        else if (sk === 'bulwark') sc = hpOf(al) < 0.5 && near(al.x, al.y, 80) >= 1 ? 3 : 0;
+        else sc = lowest < 0.6 ? 1.5 : 0;
+      } else if (!tgt) continue;
+      else if (S.shape === 'buff') sc = !(al.buffT > this.t) && (threat >= 2 || big(tgt)) ? 1.6 : 0;
+      else if (S.shape === 'nova') { const n = near(al.x, al.y, 50); sc = n >= 2 ? n : 0; }
+      else if (S.shape === 'circle') { // 사거리 190 안에서 가장 많이 모인 곳
+        let bn = 0; for (const e of this.enemies) { if (!ok(e) || Math.hypot(e.x - al.x, e.y - al.y) > 190) continue; const n = near(e.x, e.y, 36); if (n > bn) { bn = n; aim = e; } }
+        sc = bn >= 2 ? bn : bn && big(aim) ? 1.5 : 0;
+      } else if (S.shape === 'ray') {
+        const d = Math.hypot(tgt.x - al.x, tgt.y - al.y); if (d > 190) continue;
+        const dx = (tgt.x - al.x) / (d || 1), dy = (tgt.y - al.y) / (d || 1); let n = 0;
+        for (const e of this.enemies) { if (!ok(e)) continue; const s = (e.x - al.x) * dx + (e.y - al.y) * dy; if (s < 0 || s > 200) continue; if (Math.hypot(e.x - (al.x + dx * s), e.y - (al.y + dy * s)) < 10 + (e.r || 6)) n += big(e) ? 2 : 1; }
+        sc = n >= 2 ? n : n && (big(tgt) || this.enemies.filter(ok).length <= 2) ? 1.2 : 0;
+      } else if (S.shape === 'dash') {
+        const d = Math.hypot(tgt.x - al.x, tgt.y - al.y);
+        sc = (al.role === 'melee' || al.role === 'tank') && d > 50 && d < 150 ? 1.5 + (big(tgt) ? 0.5 : 0) : 0;
+      }
+      if (sc > bs) { bs = sc; best = { S, tgt: aim }; }
+    }
+    return best;
+  },
   // 용병 핵 스킬 (몬스터판 모양을 적에게) · true면 쓰는 중
   mercSkill(al, S, tgt) {
+    tgt ||= al; // 지원 스킬은 적이 없어도 (싸움 사이 회복)
     const [a, b] = MERC_K.skillCd, k = al.atk * MERC_K.skill, el = S.elem, type = el && el !== 'phys' ? 'mag' : al.type, d = Math.hypot(tgt.x - al.x, tgt.y - al.y);
     const ang = Math.atan2(tgt.y - al.y, tgt.x - al.x), dx = Math.cos(ang), dy = Math.sin(ang), H = al.held;
     if (S.shape === 'sup') { // 지원 각인 스킬: 회복 · 보호막 · 정화 (나와 용병 모두에게)
       const p = this.player, team = [p, ...this.mercList().filter((m) => m.hp > 0)], sk = S.sk;
       if (sk === 'bulwark' || sk === 'firstAid' || sk === 'mendHand' || sk === 'healSpring') { if (!team.some((u) => (u === p ? p.hp / this.d.maxHp : u.hp / u.maxHp) < 0.7)) return false; }
-      al.skCd = this.rng.range(a, b) + 2;
+      al.skCd = 1.2; S.cdT = this.t + this.rng.range(a, b) + 2;
       for (const u of team) {
         const M = u === p ? this.d.maxHp : u.maxHp, heal = (v) => (u === p ? this.heal(v, 'support') : this.healMate(u, v));
         if (sk === 'firstAid') heal(M * 0.15); else if (sk === 'mendHand' || sk === 'healSpring') u.hot = { t: 4, rate: 0.05 };
@@ -211,12 +259,12 @@ export const MercMethods = {
       this.emit({ t: 'buff', x: al.x, y: al.y, color: '#9dffd8' }); this.emit({ t: 'text', x: al.x, y: al.y - 24, text: S.name, color: '#9dffd8', small: true });
       al.busyT = 0.4; return true;
     }
-    const near = S.shape === 'nova' ? d < 50 : S.shape === 'dash' ? d > 30 && d < 150 : S.shape === 'buff' ? true : d < 190;
+    const near = S.shape === 'nova' ? this.enemiesNear(al.x, al.y, 50).length > 0 : S.shape === 'dash' ? d > 30 && d < 150 : S.shape === 'buff' ? true : d < 190;
     if (!near) return false;
-    al.skCd = this.rng.range(a, b);
+    al.skCd = 1.2; S.cdT = this.t + this.rng.range(a, b); // 스킬 사이 1.2초 · 스킬마다 제 쿨타임
     this.emit({ t: 'text', x: al.x, y: al.y - 24, text: S.name, color: al.color, small: true });
     H.toward = ang; al.dir = dx >= 0 ? 1 : -1; H.swingMax = 0.35; H.swingT = 0.35;
-    if (S.shape === 'buff') { al.atk *= 1.25; this.delayed.push({ t: 6, run: () => (al.atk /= 1.25) }); this.emit({ t: 'buff', x: al.x, y: al.y, color: al.color }); al.busyT = 0.3; return true; }
+    if (S.shape === 'buff') { al.atk *= 1.25; al.buffT = this.t + 6; this.delayed.push({ t: 6, run: () => (al.atk /= 1.25) }); this.emit({ t: 'buff', x: al.x, y: al.y, color: al.color }); al.busyT = 0.3; return true; }
     if (S.shape === 'nova') { this.emit({ t: 'skillAoe', x: al.x, y: al.y, r: 50, elem: el || 'phys', fx: 'quake' }); for (const e of this.enemiesNear(al.x, al.y, 50)) this.damageEnemy(e, k, type, { src: 'merc' }); al.busyT = 0.35; return true; }
     if (S.shape === 'circle') { const x = tgt.x, y = tgt.y; this.emit({ t: 'skillAoe', x, y, r: 36, elem: el || 'phys', fx: 'burst' }); for (const e of this.enemiesNear(x, y, 36)) this.damageEnemy(e, k, type, { src: 'merc' }); al.busyT = 0.35; return true; }
     if (S.shape === 'ray') {
