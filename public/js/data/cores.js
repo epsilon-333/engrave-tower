@@ -12,6 +12,7 @@ import { ENGRAVING_SKILLS } from './skills.js';
 import { MONSTERS, ECHOES } from './monsters.js';
 import { PART_LIST } from './monsterparts.js';
 import { DUNGEON_BOSSES } from './dungeons.js';
+import { CORE_MAP } from './coremap.js';
 
 export const CORE_LV_MAX = 5;
 export const CORE_LV_K = 0; // (예전 단계마다 +8% · 2026-12-05 단계 능력으로 바꿈)
@@ -57,6 +58,14 @@ export const MONSTER_CORES = {};
     add(id, best);
   }
 }
+// 몬스터 세기에 맞춘 다시 배정 (2026-12-05 · tools/coreassign.mjs gen → data/coremap.js): 핵 등급은 그대로, 떨구는 몬스터만 옮긴다
+// 한 몬스터의 핵은 이웃한 두 색 등급 안 · 등급은 그 몬스터의 세기(만나는 곳 레벨 + 정예 · 보스)에 맞는다
+export const BASE_FROM = { ...CORE_FROM };
+for (const [eid, mid] of Object.entries(CORE_MAP)) {
+  if (!CORE_FROM[eid] || !MONSTERS[mid]) continue;
+  const old = MONSTER_CORES[CORE_FROM[eid]]; old.splice(old.indexOf(eid), 1); if (!old.length) delete MONSTER_CORES[CORE_FROM[eid]];
+  CORE_FROM[eid] = mid; (MONSTER_CORES[mid] ||= []).push(eid);
+}
 
 export const coreName = (eid) => { const m = CORE_FROM[eid]; return m && MONSTERS[m] ? `${MONSTERS[m].name}의 핵` : isRaceCore(eid) ? `종족의 핵 · ${ENGRAVINGS[eid]?.name || ''}` : `${ENGRAVINGS[eid]?.name || ''}의 핵`; };
 
@@ -89,9 +98,12 @@ export function gainCore(s, eid) {
   return { eid, lv: syncCore(s, eid), isNew, gold: 0, n1: s.coreBag[eid][1] };
 }
 // 작업대: 같은 단계 둘 → 한 단계 위 하나
-export function mergeCore(s, eid, lv) {
-  ensureBag(s, eid); const b = coreBag(s, eid); if (!(lv >= 1 && lv < CORE_LV_MAX && b[lv] >= 2)) return null;
-  b[lv] -= 2; b[lv + 1]++; const top = syncCore(s, eid);
+export function mergeCore(s, eid, lv, other = eid) { // 같은 색 등급 · 같은 단계 둘 → 왼쪽(eid)이 한 단계 위 · 오른쪽(other)은 재료로 사라진다 (2026-12-05)
+  if (!ENGRAVINGS[eid] || !ENGRAVINGS[other] || ENGRAVINGS[eid].grade !== ENGRAVINGS[other].grade) return null;
+  ensureBag(s, eid); ensureBag(s, other); const a = coreBag(s, eid), b = coreBag(s, other);
+  if (!(lv >= 1 && lv < CORE_LV_MAX) || (other === eid ? a[lv] < 2 : a[lv] < 1 || b[lv] < 1)) return null;
+  if (other !== eid && coreCount(s, other) <= 1) return null; // 마지막 하나는 재료로 못 쓴다 (각인을 잃는다)
+  a[lv]--; b[lv]--; a[lv + 1]++; const top = syncCore(s, eid); syncCore(s, other);
   return { eid, lv: lv + 1, top, opened: lv + 1 > (s.coreSeen?.[eid] || 1) };
 }
 // 작업대: 하나 → 금화 (마지막 하나는 팔 수 없다)

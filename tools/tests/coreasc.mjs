@@ -83,6 +83,12 @@ for (const [k, P] of Object.entries(sample)) {
   C.gainCore(s, id); const g = C.sellCore(s, id, 1); ok(g === C.CORE_GOLD(2) && s.gold === g, `하나 → 금화 ${g}`);
   ok(s.coreLv[id] === 3, '판 뒤에도 3단계');
   const o = { owned: { [id]: 1 }, coreLv: { [id]: 4 } }; C.migrateBag(o); ok(o.coreBag[id][4] === 1, '예전 저장: 그 단계 핵 하나');
+  // 같은 색 등급 · 같은 단계면 다른 핵끼리: 왼쪽이 오르고 오른쪽은 사라진다 · 색이 다르면 안 된다 · 마지막 하나는 재료로 못 쓴다
+  const id2 = ids.find((x) => x !== id && ENGRAVINGS[x].grade === 2), id3 = ids.find((x) => ENGRAVINGS[x].grade === 3);
+  const t = { owned: {}, coreLv: {}, gold: 0 }; C.gainCore(t, id); C.gainCore(t, id2); C.gainCore(t, id2); C.gainCore(t, id3);
+  ok(!C.mergeCore(t, id, 1, id3), '색이 다르면 못 합친다');
+  ok(C.mergeCore(t, id, 1, id2)?.lv === 2 && t.coreLv[id] === 2 && t.coreBag[id2][1] === 1, '다른 핵 · 같은 색: 왼쪽이 2단계');
+  C.gainCore(t, id); ok(!C.mergeCore(t, id, 1, id2), '재료가 마지막 하나면 못 합친다');
   ok(A.openTiers(id, 3).length === 2 && A.openTiers(id, 1).length === 0, '열린 능력: 3단계면 둘');
 }
 console.log(`kinds ${kinds.size}`);
