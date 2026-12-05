@@ -2232,7 +2232,7 @@ export class Renderer {
         // 펼친 책 (2026-12-05): 가슴 앞에 두 손으로 받쳐 든 펼친 책을 뒤에서 본 모습 — 책장은 마법사 쪽이라 우리에겐 양쪽 표지가 나비 모양으로 보이고(가운데 책등이 낮다) 위로 책장 끝이 살짝 · 주문 중엔 넘어가는 책장이 위로 솟는다
         const s = dir, flip = (t * 4) % 1, px = (x, y, c) => { g.fillStyle = c; g.fillRect(x, y, 1, 1); };
         const cv = (x, y, dark) => g.drawImage(img, 1, dark ? img.height - 2 : 4, 1, 1, x, y, 1, 1); // 표지 색 (아래는 그늘)
-        g.restore(); g.save(); g.translate(Math.round(bx + s * 10 * gs), Math.round(by + 1 * gs));
+        g.restore(); g.save(); g.translate(Math.round(bx + s * 6 * gs), Math.round(by + 6 * gs));
         const top = (k) => -Math.round(k * 0.5); // 책등에서 k칸: 바깥이 높다
         for (const side of [-1, 1]) for (let k = 0; k <= 6; k++) {
           const x = side * k + (side > 0 ? 0 : -1), y0 = top(k) - 3, y1 = top(k) + 2;
@@ -2243,11 +2243,12 @@ export class Renderer {
         if (P.glow > 0.2 || p.castT > 0) { const k = Math.round(6 - flip * 12), side = k >= 0 ? 1 : -1, kk = Math.abs(k), x = side * kk + (side > 0 ? 0 : -1), lift = Math.round(Math.sin(flip * Math.PI) * 3); for (let i = 0; i <= lift; i++) px(x, top(kk) - 5 - i, '#ffffff'); } // 넘어가는 책장
         g.restore();
         if ((P.glow > 0.3 || p.castT > 0) && Math.random() < 0.18) this.parts.push({ x: X - s * 2 + (Math.random() - 0.5) * 4, y: Y - 6, vx: (Math.random() - 0.5) * 10, vy: -22, t: 0.45, max: 0.45, color: this.castColor(w, p), g: 0, glow: true, size: 1 });
-        this.fistAt(w, bx + s * 10 * gs - 6 * gs, by + 5 * gs); this.fistAt(w, bx + s * 10 * gs + 6 * gs, by + 5 * gs);
+        this.fistAt(w, bx + s * 6 * gs - 6 * gs, by + 10 * gs); this.fistAt(w, bx + s * 6 * gs + 6 * gs, by + 10 * gs);
         return true;
       }
+      g.restore(); g.save(); g.translate(Math.round(bx + dir * 6 * gs), Math.round(by + 6 * gs)); // 평소엔 덮어서 옆구리에 낀다
       g.drawImage(img, -Math.round(img.width / 2), -Math.round(img.height / 2)); g.restore(); // 돌리면 도트가 번진다
-      this.fistAt(w, hx, hy + 3);
+      this.fistAt(w, bx + dir * 6 * gs, by + 9 * gs);
       return true;
     }
     if (P.kind === 'crossbow') { // 석궁: 조준 쪽으로 눕혀 든다 (왼쪽을 보면 위아래를 뒤집는다)
