@@ -27,24 +27,30 @@ export function rFam(b) {
 
 // 우클릭 평타: 이름 · 쿨타임(초) · 몸 동작 — 피해는 그 무기 평타 한 방(1초 평균 피해를 맞춘 값) × mul
 export const R_ATK = {
-  fist: { name: '어깨 밀치기', cd: 1.2, mo: ['bash', 0.28] },
-  blade: { name: '올려 베기', cd: 1.5, mo: ['sweep', 0.34] },
-  dagger: { name: '등 뒤 찌르기', cd: 2, mo: ['thrust', 0.26] },
-  dual: { name: '회전 베기', cd: 1.8, mo: ['spin', 0.38] },
-  long: { name: '길게 찌르기', cd: 1.6, mo: ['thrust', 0.34] },
-  great: { name: '내려찍기', cd: 2.2, mo: ['overhead', 0.5] },
-  axe: { name: '쳐 내기', cd: 1.8, mo: ['sweep', 0.4] },
-  blunt: { name: '올려치기', cd: 2, mo: ['sweep', 0.4] },
-  spear: { name: '창대 쓸기', cd: 1.8, mo: ['spin', 0.38] },
-  scythe: { name: '걸어 끌기', cd: 2.2, mo: ['sweep', 0.42] },
-  whip: { name: '묶어 내리꽂기', cd: 3, mo: ['overhead', 0.55] },
-  bow: { name: '물러나며 쏘기', cd: 2, mo: ['shoot', 0.3] },
-  crossbow: { name: '일제 사격', cd: 0.5, mo: ['shoot', 0.3] },
-  throw: { name: '흩뿌리기', cd: 2.5, mo: ['throwBig', 0.4] },
-  staff: { name: '땅 짚기', cd: 5, mo: ['castBig', 0.45] },
-  tome: { name: '끌어당기기', cd: 6, mo: ['cast', 0.4] },
-  tube: { name: '관통 침', cd: 3, mo: ['shoot', 0.3] },
+  fist: { name: '어깨 밀치기', desc: '둘레의 적을 밀어낸다', cd: 1.2, mo: ['bash', 0.28] },
+  blade: { name: '올려 베기', desc: '내디디며 올려 벤다 · 조금 밀려난다', cd: 1.5, mo: ['sweep', 0.34] },
+  dagger: { name: '등 뒤 찌르기', desc: '아주 가까운 적의 등 뒤로 · 0.5초 경직 · 치명타', cd: 2, mo: ['thrust', 0.26] },
+  dual: { name: '회전 베기', desc: '한 바퀴 돌며 두 번 벤다', cd: 1.8, mo: ['spin', 0.38] },
+  long: { name: '길게 찌르기', desc: '길게 찌른다 · 사거리 ×1.5', cd: 1.6, mo: ['thrust', 0.34] },
+  great: { name: '내려찍기', desc: '머리 위로 들어 내려찍는다', cd: 2.2, mo: ['overhead', 0.5] },
+  axe: { name: '쳐 내기', desc: '옆으로 쳐 내 밀어낸다', cd: 1.8, mo: ['sweep', 0.4] },
+  blunt: { name: '올려치기', desc: '비스듬히 올려쳐 날려 보낸다', cd: 2, mo: ['sweep', 0.4] },
+  spear: { name: '창대 쓸기', desc: '창대로 둘레를 쓸어 밀어낸다', cd: 1.8, mo: ['spin', 0.38] },
+  scythe: { name: '걸어 끌기', desc: '걸어서 내 앞으로 끌어온다', cd: 2.2, mo: ['sweep', 0.42] },
+  whip: { name: '묶어 내리꽂기', desc: '묶어 반대쪽 바닥에 내리꽂는다', cd: 3, mo: ['overhead', 0.55] },
+  bow: { name: '물러나며 쏘기', desc: '물러나며 관통 화살', cd: 2, mo: ['shoot', 0.3] },
+  crossbow: { name: '일제 사격', desc: '장전된 화살을 한꺼번에', cd: 0.5, mo: ['shoot', 0.3] },
+  throw: { name: '흩뿌리기', desc: '다섯 갈래로 흩어 던진다', cd: 2.5, mo: ['throwBig', 0.4] },
+  staff: { name: '땅 짚기', desc: '땅을 짚어 둘레를 밀어낸다', cd: 5, mo: ['castBig', 0.45] },
+  tome: { name: '끌어당기기', desc: '겨눈 자리로 적을 끌어온다', cd: 6, mo: ['cast', 0.4] },
+  tube: { name: '관통 침', desc: '모든 적을 꿰뚫는 침', cd: 3, mo: ['shoot', 0.3] },
 };
+// 무기 하나의 우클릭 (장비 창 · HUD 글)
+export function rAtkOf(it, id = '') {
+  if (!it?.weapon) return R_ATK.fist;
+  const w = it.weapon, c = w.cat || it.cat || (w.kind === 'proj' ? (w.dmg === 'mag' ? 'staff' : 'bow') : 'blade');
+  return R_ATK[rFam({ weapon: w, wcat: c, weaponId: id, weaponItem: it })] || R_ATK.fist;
+}
 export const CHAIN_T = 0.4; // L 뒤 이만큼 안에 누른 R은 바로 이어진다
 export const XBOW = { max: 3, reload: 0.8, speed: 1.6, pierce: 3 }; // 석궁: 장전 최대 3발 · 쏘지 않으면 0.8초마다 한 발 · 화살은 활보다 빠르고 관통
 export const LUNGE = { range: 42, t: 0.09, mul: 1.3 }; // 주먹 붙기: 사거리 안의 적 바로 앞까지 (구르기의 1/3쯤) · 붙으며 치면 ×1.3

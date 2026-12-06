@@ -53,15 +53,15 @@ export function computeBuild(lo) {
   }
   // 탑 등반에서 새긴 각인: 부하를 차지하지 않는다 · 연마 단계마다 +12% (몸에 새긴 각인과 같은 것이면 겹친다)
   for (const re of lo.runEng || []) if (ENGRAVINGS[re.id]) sources.push({ kind: 'engraving', run: true, id: re.id, def: ENGRAVINGS[re.id], mul: 1 + ENG_STEP * (re.lv || 0), elv: re.lv || 0 });
-  const twoHand = weaponHands(ITEMS[lo.gear?.weapon]) >= 2; // 양손 무기면 왼손은 쉰다
+  const twoHand = weaponHands(ITEMS[lo.gear?.weapon]) >= 2; // 양손 무기도 보조무기를 든다 (2026-12-06 · 능력치만)
   const offRaw = lo.gear?.off ? ITEMS[lo.gear.off] : null;
   const offIsWeapon = !!(offRaw && offRaw.slot === 'weapon' && weaponHands(offRaw) < 2 && lo.gear.off !== lo.gear.weapon); // 왼손에 한손 무기
   for (const s of GEAR_SLOTS) {
     const id = lo.gear?.[s];
-    if (s === 'off' && (twoHand || !(ITEMS[id]?.slot === 'off' || offIsWeapon))) continue;
+    if (s === 'off' && !(ITEMS[id]?.slot === 'off' || offIsWeapon)) continue;
     // 능력치 배율: 양손 무기는 ×1.3, 왼손에 든 무기는 절반
     const rfK = s === 'weapon' ? 1 : 1 + REINFORCE_GEAR * (lo.reinforce?.[rfKey(lo.gear, s)] || 0); // 강화한 왼손 · 장신구 · 갑옷: 능력치 +10%씩
-    if (id && ITEMS[id]) sources.push({ kind: 'item', id, def: ITEMS[id], mul: (s === 'weapon' && twoHand ? 1.3 : s === 'off' && offIsWeapon ? 0.5 : 1) * rfK }); // 양손 무기 능력치 ×1.3 (예전 ×1.8 — 양손의 장점은 양손 보너스로)
+    if (id && ITEMS[id]) sources.push({ kind: 'item', id, def: ITEMS[id], mul: (s === 'off' && offIsWeapon ? 0.5 : 1) * rfK }); // 양손이라고 더 세지 않다 (2026-12-06 · 예전 ×1.3 · 양손 보너스도 없앰)
   }
 
   // 1) 고정 스탯
@@ -278,17 +278,12 @@ export function computeBuild(lo) {
   // 손 보정: 양손 무기는 종류마다 장점 하나, 한손 둘을 같은 계열로 들면 살짝 더 강해진다
   const wcat = weaponCat(ITEMS[weaponId]), hands = weaponHands(ITEMS[weaponId]);
   const offSrc = active.find((s2) => s2.mul === 0.5 && s2.def.slot === 'weapon');
-  if (hands >= 2) {
-    const h = twoHandBonus(weaponId, ITEMS[weaponId]);
-    if (h.atkSpeed) d.atkSpeed *= h.atkSpeed;
-    if (h.dmgMul) d.dmgMul *= h.dmgMul;
-    notes.push({ kind: 'on', text: h.text });
-  } else if (offSrc) {
+  if (hands < 2 && offSrc) {
     const h = pairBonus(ITEMS[weaponId], offSrc.def);
     if (h) { if (h.atkSpeed) d.atkSpeed *= h.atkSpeed; if (h.dmgMul) d.dmgMul *= h.dmgMul; if (h.castMul) d.castMul *= h.castMul; notes.push({ kind: 'on', text: h.text }); }
   }
-  const offA = active.find((s2) => s2.def.slot === 'off' || s2 === offSrc);
-  const offItem = offA ? (offA === offSrc ? { ...offSrc.def, off: offWeaponPower(offSrc.def), odesc: '왼손에 든 무기' } : offA.def) : null;
+  const offA = active.find((s2) => s2.def.slot === 'off' || (s2 === offSrc && hands < 2)); // 양손 무기에 든 보조 무기는 능력치만 (휘두르지 않는다)
+  const offItem = offA ? (offA === offSrc ? { ...offSrc.def, off: offWeaponPower(offSrc.def), odesc: '보조무기로 든 무기' } : offA.def) : null;
   // 무기 계열의 스탯 계수 · 개방 (평타 · 무기 기술 피해, 80 이상 공격 속도)
   const wScale = weaponScale({ weaponItem: ITEMS[weaponId], stats });
   d.atkSpeed *= wScale.spd;

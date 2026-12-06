@@ -44,7 +44,7 @@ root.innerHTML = `
 <div class="row"><label>종족</label><select id="race">${Object.entries(RACES).map(([id, r]) => `<option value="${id}">${esc(r.name)}</option>`).join('')}</select>
   <label style="min-width:0">레벨</label><select id="level">${[10, 20, 30, 50, 80, 100].map((l) => `<option ${l === 50 ? 'selected' : ''}>${l}</option>`).join('')}</select></div>
 <div class="row"><label>무기</label><select id="weapon"><option value="">(종족 기본)</option>${weapons.map(([id, it]) => `<option value="${id}">[${esc(WCAT_NAME[it.cat] || it.cat || '')}] ${esc(it.name)}</option>`).join('')}</select></div>
-<div class="row"><label>왼손</label><select id="off"><option value="">(자동)</option>${offs.map(([id, it]) => `<option value="${id}">${esc(it.name)}</option>`).join('')}</select></div>
+<div class="row"><label>보조무기</label><select id="off"><option value="">(자동)</option>${offs.map(([id, it]) => `<option value="${id}">${esc(it.name)}</option>`).join('')}</select></div>
 <div class="row"><label>세트</label><select id="preset">${Object.entries(PRESETS).map(([k, v]) => `<option value="${k}">${esc(v[0])}</option>`).join('')}</select></div>
 ${SLOTS.map((sl) => `<div class="row"><label>${SLOT_NAME[sl] || sl}</label><select data-slot="${sl}"><option value="">(비움)</option>${engBySlot(sl).map(([id, e]) => `<option value="${id}">★${e.grade} ${esc(e.name)}${e.passiveOnly ? " · 패시브" : ""}</option>`).join('')}</select></div>`).join('')}
 <div class="row"><label>핵 단계</label><select id="coreLv">${[1, 2, 3, 4, 5].map((l) => `<option value="${l}">끼운 핵 ${l}단계</option>`).join('')}</select><button data-a="bench">작업대</button></div>

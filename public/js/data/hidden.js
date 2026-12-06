@@ -10,9 +10,9 @@ const flag = (f, text) => ({ type: 'flag', flag: f, text });
 // id · 칭호 · 각인 이름 · 갈래(feat 위업) · 조건(얻은 뒤에만 보인다) · 힌트(못 얻었을 때 ??? 아래 한 줄) · 능력치 · 효과 · 스킬
 export const HIDDEN = [
   { id: 'fistKing', title: '권왕', name: '맨몸의 전설', kind: 'feat', color: '#ffb070',
-    cond: '무기(맨손) · 방어구 · 왼손 · 장신구 없이 30층의 주인을 쓰러뜨린다', hint: '아무것도 쥐지 않은 손',
+    cond: '무기(맨손) · 방어구 · 보조무기 · 장신구 없이 30층의 주인을 쓰러뜨린다', hint: '아무것도 쥐지 않은 손',
     stats: { str: 14, agi: 10, vit: 8 },
-    effects: [flag('bareKing', '무기(맨손) · 왼손 · 갑옷 · 장신구 칸이 하나 빌 때마다 모든 기본 스탯 +8% (최대 +40%)')],
+    effects: [flag('bareKing', '무기(맨손) · 보조무기 · 갑옷 · 장신구 칸이 하나 빌 때마다 모든 기본 스탯 +8% (최대 +40%)')],
     skill: 'hFistStorm', weapons: ['fist'] },
   { id: 'noShadow', title: '무영', name: '그림자 없는 발', kind: 'feat', color: '#cfe8ff',
     cond: '한 대도 맞지 않고 10층의 주인을 쓰러뜨린다', hint: '닿지 않는 그림자',

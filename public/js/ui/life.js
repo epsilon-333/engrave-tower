@@ -1,4 +1,5 @@
 // 생활 화면: 가방 · 잡화점(사고팔기, 시세) · 대장간 제작(도구 강화 · 장비 만들기 · 무기 강화)
+import { rAtkOf } from '../sim/rattack.js';
 import { esc, josa } from '../text.js';
 import { GOODS, GOOD_CATS, TOOLS, FORGE, REINFORCE, REINFORCE_MAX, rfKey, REINFORCE_STEP, REINFORCE_ARMOR, REINFORCE_GEAR, SHOP_STOCK, buyPrice, sellPrice, market, toolUpgradeCost, FISH, ARTIFACTS } from '../data/goods.js';
 import { ITEMS, WEAPON_SKILLS } from '../data/items.js';
@@ -13,7 +14,7 @@ const TOOL_ORDER = ['pickaxe', 'axe', 'shovel', 'hoe', 'can', 'rod'];
 const statText = (st) => Object.entries(st || {}).map(([k, v]) => `${(STAT_INFO[k] || SPECIAL_INFO[k])?.name || k} ${v > 0 ? '+' : ''}${v}`).join(', ');
 function weaponText(w) {
   if (!w) return '';
-  const sk = WEAPON_SKILLS[w.skill];
+  const sk = rAtkOf({ weapon: w });
   return `${w.kind === 'melee' ? '근접' : '원거리'} · ${w.dmg === 'phys' ? '물리' : '마법'} · 피해 ×${w.mul} · 속도 ${w.speed}${w.count ? ` · ${w.count}발` : ''}${w.pierce ? ` · 관통 ${w.pierce}` : ''}${sk ? ` · 우클릭: ${sk.name}` : ''}`;
 }
 // 재료 목록: 가진 수 / 필요한 수
@@ -81,7 +82,7 @@ export function forgeTab(s) {
       <div class="mats">${matsHtml(s, r.mats, r.gold)}</div>
       <button class="sm" data-act="forge" data-id="${r.id}" ${!has && canPay(s, r.mats, r.gold) ? '' : 'disabled'}>${has ? '가지고 있음' : '만들기'}</button></div>`;
   }).join('');
-  const RSLOT = [['weapon', '무기'], ['armor', '갑옷'], ['off', '왼손'], ['acc1', '장신구'], ['acc2', '장신구']];
+  const RSLOT = [['weapon', '무기'], ['armor', '갑옷'], ['off', '보조무기'], ['acc1', '장신구'], ['acc2', '장신구']];
   const rfRows = RSLOT.filter(([k]) => s.gear?.[k] && ITEMS[s.gear[k]]).map(([k, slotName]) => {
     const id = s.gear[k], lv = s.reinforce?.[rfKey(s.gear, k)] || 0, rc = lv < REINFORCE_MAX ? REINFORCE[lv] : null;
     return `<div class="trow r3"><span><b>${slotName} · ${esc(ITEMS[id].name)} ${lv ? `+${lv}` : ''}</b><small>지금: ${rfText(k, lv)}</small></span>

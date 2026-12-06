@@ -1,4 +1,5 @@
 // 진입점: 화면 전환(광장 ↔ 필드), 입력, 고정 틱 게임 루프
+import { rAtkOf } from './sim/rattack.js';
 import { esc, josa } from './text.js';
 import { World, DT, overworldBase } from './sim/world.js';
 import { SEABED_ZONE, seabedMap } from './data/maps/seabed.js';
@@ -377,7 +378,7 @@ function showTrade() {
     goods: have0.goods.filter(([id]) => (T.fg === 'all' || GOODS[id].cat === T.fg) && hit(GOODS[id].name)),
     items: have0.items.filter((id) => (T.fi === 'all' || ITEMS[id].slot === T.fi) && hit(ITEMS[id].name)),
   };
-  const SLOT_NAME = { weapon: '무기', off: '왼손', armor: '방어구', acc: '장신구' };
+  const SLOT_NAME = { weapon: '무기', off: '보조무기', armor: '방어구', acc: '장신구' };
   const chip = (k, v, cur, label) => `<button class="sm ${cur === v ? 'on' : 'ghost'}" data-tf="${k}" data-v="${v}">${label}</button>`;
   const gFilter = gCats.length > 1 ? `<div class="filters">${chip('fg', 'all', T.fg, '전체')}${gCats.map((c) => chip('fg', c, T.fg, GOOD_CATS[c] || c)).join('')}</div>` : '';
   const iFilter = iSlots.length > 1 ? `<div class="filters">${chip('fi', 'all', T.fi, '전체')}${iSlots.map((c) => chip('fi', c, T.fi, SLOT_NAME[c] || c)).join('')}</div>` : '';
@@ -1484,7 +1485,7 @@ function sanctLearnHtml(race, lv) {
     return cards ? `<h4>${esc(c.name)} <small>${esc(c.desc)}</small></h4><div class="skill-row">${cards}</div>` : '';
   }).join('');
   return `<div class="talk"><p>${esc(RACES[race].name)}의 기술을 배운다. 배운 기술은 <b>내 종족의 자원(${resName})</b>으로 쓴다. 쓰는 기술이면 ${josa(resName, '을', '를')} 쓰고, 모으는 기술이면 ${josa(resName, '이', '가')} 찬다.</p>
-    <p class="muted">맞지 않는 무기는 약하다 · 한손 무기면 왼손 도구는 대장간에서</p></div>${groups}`;
+    <p class="muted">맞지 않는 무기는 약하다 · 보조무기는 대장간에서</p></div>${groups}`;
 }
 function learnCross(race, id) {
   const sk = SKILLS[id], r = crossReq(sk), b = buildNow(), st = sanctState(save.story, race);
@@ -2374,7 +2375,7 @@ function handleSignals() {
     else if (s.t === 'towerWeapon') { // 탑의 무기 100종: 처음이면 가방으로, 이미 있으면 금화로 바꿔 준다
       const it = ITEMS[s.id];
       (save.towerGot ||= {})[s.id] = 1;
-      if (!save.items.includes(s.id)) { save.items.push(s.id); renderer.banner = { text: it.name, sub: it.weapon ? `${it.lines[0]} · 우클릭 「${WEAPON_SKILLS[it.weapon.skill]?.name}」 · 장비에서 바꿔 들 수 있다` : `${it.lines.join(' · ')} · 장비에서 낄 수 있다`, t: 3.5, color: it.rarityColor }; }
+      if (!save.items.includes(s.id)) { save.items.push(s.id); renderer.banner = { text: it.name, sub: it.weapon ? `${it.lines[0]} · 우클릭 「${rAtkOf(it, s.id).name}」 · 장비에서 바꿔 들 수 있다` : `${it.lines.join(' · ')} · 장비에서 낄 수 있다`, t: 3.5, color: it.rarityColor }; }
       else { const g = (it.towerGear ? 100 : 200) * it.tier * (it.rarity + 1); save.gold = (save.gold || 0) + g; renderer.banner = { text: `이미 가진 ${it.name}`, sub: `금화 ${g}로 바꿨다`, t: 2.5, color: it.rarityColor }; }
       writeSave(save);
     }

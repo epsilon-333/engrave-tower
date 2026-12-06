@@ -1,4 +1,5 @@
 // 마을 화면 (DOM). 캐릭터 / 공명 제단 / 상점 / 사냥터 / 도감
+import { R_ATK, rFam, rAtkOf } from '../sim/rattack.js';
 import { esc } from '../text.js';
 import { KNACKS } from '../data/knacks.js';
 import { BASE_STATS, STAT_INFO, SPECIAL_INFO, GRADES, TIERS } from '../data/stats.js';
@@ -317,7 +318,7 @@ export class Hub {
       </div>`;
     };
     const race = all.map(([id, sk]) => card(id, sk, !b.available.includes(id))).join('');
-    const wsk = WEAPON_SKILLS[b.weapon.skill];
+    const wsk = R_ATK[rFam(b)];
     let wcard = '';
     if (wsk) {
       const wbtn = '';
@@ -458,15 +459,15 @@ export class Hub {
   // ───── 상점 ─────
   tab_shop(s, b, ownedOnly = false) {
     const gear = s.gear, twoHand = weaponHands(ITEMS[gear.weapon]) >= 2;
-    const gearSlot = ([k, n]) => `<div class="slot ${gear[k] ? 'filled' : ''} ${k === 'off' && twoHand && gear.off ? 'resting' : ''}"><div class="sl-name">${n}</div>${gear[k] && ITEMS[gear[k]] ? `<div class="sl-e">${gearIco(gear[k])}${ITEMS[gear[k]].name}</div><button class="sm ghost" data-act="unequipG" data-slot="${k}">빼기</button>` : `<div class="sl-e sl-empty">${k === 'weapon' ? gearIco('bareHands') : `<img class="gear-ico" src="${iconURL('gear:' + ({ off: 'shieldIco', armor: 'helm', acc1: 'ring', acc2: 'ring' })[k])}" alt="">`}<span class="muted">${k === 'weapon' ? '맨손' : '비어 있음'}</span></div>`}</div>`;
+    const gearSlot = ([k, n]) => `<div class="slot ${gear[k] ? 'filled' : ''}"><div class="sl-name">${n}</div>${gear[k] && ITEMS[gear[k]] ? `<div class="sl-e">${gearIco(gear[k])}${ITEMS[gear[k]].name}</div><button class="sm ghost" data-act="unequipG" data-slot="${k}">빼기</button>` : `<div class="sl-e sl-empty">${k === 'weapon' ? gearIco('bareHands') : `<img class="gear-ico" src="${iconURL('gear:' + ({ off: 'shieldIco', armor: 'helm', acc1: 'ring', acc2: 'ring' })[k])}" alt="">`}<span class="muted">${k === 'weapon' ? '맨손' : '비어 있음'}</span></div>`}</div>`;
     // 장비 칸을 캐릭터 둘레에: 왼쪽 무기 · 왼손 / 가운데 걷고 치는 내 캐릭터 / 오른쪽 방어구 · 장신구 둘
-    const gearRow = `<div class="gear-doll"><div class="gd-col">${[['weapon', '무기'], ['off', '왼손']].map(gearSlot).join('')}</div>
+    const gearRow = `<div class="gear-doll"><div class="gd-col">${[['weapon', '무기'], ['off', '보조무기']].map(gearSlot).join('')}</div>
       <div class="gd-mid"><canvas class="gp-cv" width="288" height="208"></canvas></div>
       <div class="gd-col">${[['armor', '방어구'], ['acc1', '장신구 1'], ['acc2', '장신구 2']].map(gearSlot).join('')}</div></div>`;
     const card = (id) => {
       const it = ITEMS[id], has = s.items.includes(id);
       const stats = Object.entries(it.stats).map(([k, v]) => `${(STAT_INFO[k] || SPECIAL_INFO[k]).name} ${v > 0 ? '+' : ''}${v}`).join(', ');
-      const w = it.weapon ? `<div class="c-meta"><b>${weaponHands(it) >= 2 ? `양손 · ${twoHandBonus(id, it).text.replace(/^[^:]+: /, '')}` : '한손'}</b> · ${w2t(it.weapon, s.race)}</div>` : it.off ? `<div class="c-meta"><b>왼손</b> · ${esc(it.odesc || '')}</div>` : '';
+      const w = it.weapon ? `<div class="c-meta"><b>${weaponHands(it) >= 2 ? '양손' : '한손'}</b> · ${w2t(it.weapon, s.race)}</div>` : it.off ? `<div class="c-meta"><b>보조무기</b> · ${esc(it.odesc || '')}</div>` : '';
       const req = it.req ? `<div class="c-meta warn">착용 조건: ${Object.entries(it.req).map(([k, v]) => `${STAT_INFO[k].name} ${v}`).join(', ')}</div>` : '';
       const effs = (it.effects || []).map((x) => `<li>${x.when ? `<em>[${esc(condText(x.when))}]</em> ` : ''}${esc(x.text)}</li>`).join('');
       const equipped = Object.values(gear).includes(id);
@@ -474,7 +475,7 @@ export class Hub {
         ? `<button class="sm" data-act="buy" data-id="${id}" ${s.gold >= it.price ? '' : 'disabled'}>구매 ${it.price}</button>`
         : it.slot === 'acc'
           ? `<button class="sm" data-act="equipG" data-id="${id}" data-slot="acc1" ${equipped ? 'disabled' : ''}>장신구1</button><button class="sm" data-act="equipG" data-id="${id}" data-slot="acc2" ${equipped ? 'disabled' : ''}>장신구2</button>`
-          : `<button class="sm" data-act="equipG" data-id="${id}" data-slot="${it.slot}" ${gear[it.slot] === id ? 'disabled' : ''}>${gear[it.slot] === id ? '장착 중' : it.slot === 'weapon' ? '오른손' : '장착'}</button>${it.slot === 'weapon' && weaponHands(it) < 2 ? `<button class="sm" data-act="equipG" data-id="${id}" data-slot="off" ${gear.off === id || gear.weapon === id || twoHand ? 'disabled' : ''} title="${twoHand ? '양손 무기를 들고 있다' : '왼손에 든 무기는 능력치 절반 · 같은 계열 둘이면 보너스'}">${gear.off === id ? '왼손 중' : '왼손'}</button>` : ''}`;
+          : `<button class="sm" data-act="equipG" data-id="${id}" data-slot="${it.slot}" ${gear[it.slot] === id ? 'disabled' : ''}>${gear[it.slot] === id ? '장착 중' : it.slot === 'weapon' ? '오른손' : '장착'}</button>${it.slot === 'weapon' && weaponHands(it) < 2 ? `<button class="sm" data-act="equipG" data-id="${id}" data-slot="off" ${gear.off === id || gear.weapon === id ? 'disabled' : ''} title="${twoHand ? '양손 무기면 능력치만' : '능력치 절반 · 같은 계열 둘이면 보너스'}">${gear.off === id ? '보조 중' : '보조무기'}</button>` : ''}`;
       const prev = equipped ? '' : this.preview(s, (lo) => { lo.gear = { ...lo.gear, [it.slot === 'acc' ? (gear.acc1 ? 'acc2' : 'acc1') : it.slot]: id }; });
       return `<div class="card ${has ? 'owned' : ''}"><div class="c-head"><b>${it.name}</b>${it.tags.map((t) => `<span class="tag" style="--c:${TAGS[t].color}">${TAGS[t].name}</span>`).join(' ')}</div>
         ${it.bdesc ? `<div class="c-meta" style="color:#f0c878">${it.bdesc}</div>` : ''}${w}${req}<div class="c-stats">${stats || '&nbsp;'}</div><ul class="c-eff">${effs}</ul>${prev}<div class="c-act">${btn}</div></div>`;
@@ -494,7 +495,7 @@ export class Hub {
         <span class="er-skill">${it.rarity != null ? ['일반', '희귀', '영웅', '전설', '신화'][it.rarity] : ''}</span><span class="er-state">${equippedIds.has(id) ? '<b class="ok">장착 중</b>' : s.items.includes(id) ? '보유' : it.price ? `◆ ${it.price}` : ''}</span></button>`; };
     const cats = [...new Set(idsOf('weapon').map((id) => weaponCat(ITEMS[id])))];
     const chip = (act, val, cur, label) => `<button class="sm ${cur === val ? 'on' : 'ghost'}" data-act="${act}" data-id="${val}">${label}</button>`;
-    const gearFilters = `<div class="filters">${[['weapon', '무기'], ['off', '왼손'], ['armor', '방어구'], ['acc', '장신구']].map(([k, n]) => chip('gslot', k, slotF, `${n} ${idsOf(k).length}`)).join('')}</div>
+    const gearFilters = `<div class="filters">${[['weapon', '무기'], ['off', '보조무기'], ['armor', '방어구'], ['acc', '장신구']].map(([k, n]) => chip('gslot', k, slotF, `${n} ${idsOf(k).length}`)).join('')}</div>
       ${slotF === 'weapon' ? `<div class="filters"><span class="muted">종류 </span>${chip('gcat', 'all', catF, '전체')}${cats.map((c) => chip('gcat', c, catF, WCAT_NAME[c] || c)).join('')}</div>` : ''}
       <div class="filters"><span class="muted">등급 </span>${chip('grar', '-1', String(rarF), '전체')}${['일반', '희귀', '영웅', '전설', '신화'].map((n, i) => chip('grar', String(i), String(rarF), n)).join('')}</div>`;
     return `
@@ -800,7 +801,7 @@ function zoneOfEcho(eid) {
 
 // 무기 설명: 우클릭 무기 능력 · (마법사만) 한 번 쏠 때 드는 마력 · 근접/원거리 성질
 function w2t(w, race) {
-  const sk = WEAPON_SKILLS[w.skill];
+  const sk = rAtkOf({ weapon: w });
   // 한 줄 숫자만 · 풀이는 ? 안으로 (다른 게임의 장비 카드처럼)
   return `피해 ×${w.mul} · 속도 ${w.speed} · ${w.kind === 'melee' ? '근접' : '원거리'}${help(w.kind === 'melee' ? '근접: 받는 피해 -20% · 적중 시 적 공격 끊기' : '원거리: 쏘는 동안 이동 -35% · 근거리 피해 -30% · 먼 거리 +10%')} · ${w.dmg === 'phys' ? '물리' : '마법'}${w.mana && race === 'wizard' ? ` · 한 발에 마력 ${w.mana}` : ''}${sk ? `<br>우클릭 <b>${sk.name}</b>${help(sk.desc)}` : ''}${w.count ? ` · ${w.count}발` : ''}${w.pierce ? ` · 관통 ${w.pierce}` : ''}`;
 }

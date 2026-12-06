@@ -1,4 +1,5 @@
 // 집 · 생활 화면: 보관함(가방 ↔ 보관함) · 부엌(요리) · 작업대/대장간(무기 만들기) · 기술 배우기 · 먹기
+import { rAtkOf } from '../sim/rattack.js';
 import { esc, josa } from '../text.js';
 import { GOODS, GOOD_CATS, BAG_START, BAG_UPGRADES, bagUsed, bagFits } from '../data/goods.js';
 import { FOOD, FOOD_EFFECTS, KIND_NAME, cookPreview, registerDish, parseDish, dishName, dishEffectText, eatInfo, RECIPES } from '../data/cooking.js';
@@ -97,7 +98,7 @@ export function craftTab(s, ui) {
   const chosen = [0, 1].map((i) => cs.parts[i] ? `<button class="potslot on" data-act="cPartOut" data-n="${i}" title="${esc(GOODS[cs.parts[i]].name)}">${ico(cs.parts[i])}<small>${esc(GOODS[cs.parts[i]].name)}</small></button>` : '<span class="potslot"></span>').join('');
   const it = craftItem({ type: cs.type, mat: cs.mat, parts: cs.parts }), cost = craftCost(cs.type, cs.mat, cs.parts);
   const ok = s.gold >= cost.gold && Object.entries(cost.mats).every(([id, n]) => (s.bag?.[id] || 0) >= n);
-  const w = it.weapon, sk = WEAPON_SKILLS[w.skill];
+  const w = it.weapon, sk = rAtkOf(it);
   const matsHtml = Object.entries(cost.mats).map(([id, n]) => { const h = s.bag?.[id] || 0; return `<span class="mat ${h >= n ? 'ok' : 'no'}" title="${esc(GOODS[id]?.name || id)}">${ico(id)}<em>${esc(GOODS[id]?.name || id)}</em> ${h}/${n}</span>`; }).join('') + `<span class="mat ${s.gold >= cost.gold ? 'ok' : 'no'}">◆ ${cost.gold}</span>`;
   const crafted = s.items.filter((id) => ITEMS[id]?.crafted);
   const own = crafted.map((id) => { const c = ITEMS[id], eq = s.gear?.weapon === id; return `<div class="trow r3"><span><b${c.rarityColor ? ` style="color:${c.rarityColor}"` : ''}>${c.name}</b><small>${WCAT_NAME[c.cat]} · 피해 ×${c.weapon.mul} · 속도 ${c.weapon.speed}${c.lines.length ? ' · ' + c.lines.join(' · ') : ''}</small></span>

@@ -1,6 +1,7 @@
 // 렌더러 — 화면 위 HUD: 체력 · 스킬 칸 · 작은 지도 · 큰 지도 · 여정 · 글 로그 · 이름표
 // Renderer.prototype 에 그대로 붙는다 (render/renderer.js 끝). 메서드 안의 this 는 Renderer
 
+import { R_ATK, rFam } from '../sim/rattack.js';
 import { keyFor, keyLabel } from '../settings.js';
 import { TILE } from '../sim/mapgen.js';
 import { iconCanvas } from './icons.js';
@@ -558,7 +559,7 @@ export const HudMethods = {
         if (touch) return; // 모바일: 큰 「무기」 터치 버튼과 겹치지 않게
         const k = p.skillCd > 0 ? 1 - p.skillCd / p.skillMax : 1;
         this.cooldownBox(x, y0, box, k, keys[i], '', null, p.skillCd);
-        if (!touch) this.text(this.fitName(WEAPON_SKILLS[w.b.weapon.skill]?.name || '무기', box * 1.3, Math.max(1, u - 1)), x + box / 2, y0 + box + 7 * v, Math.max(1, u - 1), '#dcd2c6', 'center');
+        if (!touch) this.text(this.fitName(R_ATK[rFam(w.b)]?.name || '무기', box * 1.3, Math.max(1, u - 1)), x + box / 2, y0 + box + 7 * v, Math.max(1, u - 1), '#dcd2c6', 'center');
         return;
       }
       if (!id) { // 빈 칸: 각인이 없으면 스킬도 없다 (아무것도 채우지 않는다)

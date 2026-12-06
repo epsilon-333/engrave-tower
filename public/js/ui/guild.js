@@ -65,7 +65,7 @@ function mercCard(m, s, btns) {
   const R = ROLES[m.role], b = mercBuild(m), d = b.derived, it = ITEMS[m.weapon];
   return `<div class="card" style="--g:${R.color}"><div class="c-head"><b>${esc(m.name)}</b><span class="grade" style="--g:${R.color}" data-tip="${esc(R.desc)}">${R.name}</span></div>
     <div class="c-meta">${raceName(m.race)} · Lv ${m.lv}${m.xp != null && s.guild?.members.includes(m) ? ` <small class="muted">(경험 ${m.xp || 0}/${mercXpNeed(m.lv)} 층)</small>` : ''} · 체력 ${Math.round(d.maxHp)} · 공격 ${Math.round(Math.max(d.physAtk, d.magAtk, d.dexAtk || 0))}</div>
-    <div class="c-meta">무기 ${esc(it?.name || '맨손')}${m.off && ITEMS[m.off] ? ` · 왼손 ${esc(ITEMS[m.off].name)}` : ''}${m.armor && ITEMS[m.armor] ? ` · 방어구 ${esc(ITEMS[m.armor].name)}` : ''}</div>
+    <div class="c-meta">무기 ${esc(it?.name || '맨손')}${m.off && ITEMS[m.off] ? ` · 보조무기 ${esc(ITEMS[m.off].name)}` : ''}${m.armor && ITEMS[m.armor] ? ` · 방어구 ${esc(ITEMS[m.armor].name)}` : ''}</div>
     <div class="c-meta">핵 ${(m.cores || []).map(coreChip).join(' ') || '<span class="muted">없음</span>'}</div>
     <div class="c-act">${btns}</div></div>`;
 }

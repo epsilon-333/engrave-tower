@@ -152,7 +152,7 @@ for (const [slot, ranks] of Object.entries(GEAR)) ranks.forEach((list, r) => {
     TOWER_GEAR[id] = { r, slot }; TOWER_GEAR_BY_RARITY[r].push(id);
     ITEMS[id] = {
       name, slot, price: 0, towerGear: true, tier: r * 2 + 1, rarity: r, rarityColor: R.color, stats, tags: [], effects, ...(extra || {}),
-      desc: lore, lines: [`${R.name} ${slot === 'armor' ? '방어구' : slot === 'acc' ? '장신구' : '왼손'}`, ...effects.map((e) => e.text)],
+      desc: lore, lines: [`${R.name} ${slot === 'armor' ? '방어구' : slot === 'acc' ? '장신구' : '보조무기'}`, ...effects.map((e) => e.text)],
     };
   }
 });
