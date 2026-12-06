@@ -82,6 +82,7 @@ import { SkillMethods } from './skillrun.js';
 import { AllyMethods } from './allies.js';
 import { TraitMethods } from './montraits.js';
 import { HiddenMethods } from './hidden.js';
+import { RAttackMethods, XBOW } from './rattack.js';
 import { ResMethods } from './resource.js';
 import { TeacherSkillMethods } from './teacherskills.js';
 import { MonCoreMethods } from './moncores.js';
@@ -826,6 +827,7 @@ export class World {
     const inp = p.gather || p.fish ? { ...inp0, moveX: 0, moveY: 0, attack: false, dash: false, s1: false, s2: false, s3: false, s4: false, wskill: false, skill: false, interact: false } : inp0;
     this.inpHold = inp;
     for (const k of ['atkCd', 'dashCd', 'invuln', 'hitFlash', 'lastStandCd', 'swingT', 'liquidT', 'skillCd', 'spinT', 'stealthT', 'storedT']) p[k] = Math.max(0, p[k] - DT);
+    this.tickAmmo(DT);
     if (p.landT > 0) p.landT = Math.max(0, p.landT - DT);
     if (p.storedT <= 0) p.stored = 0;
     if (p.motion) { p.motion.t += DT; if (p.motion.t >= p.motion.dur) p.motion = null; }
@@ -973,7 +975,7 @@ export class World {
 
     const slots = this.b.skills || [];
     for (let i = 0; i < 4; i++) if (inp['s' + (i + 1)] && slots[i]) this.castSkillId(slots[i], i);
-    if (inp.wskill) this.castSkillId('weapon');
+    if (inp.wskill) this.rAttack(); // 우클릭 = 두 번째 평타 (sim/rattack.js)
     if (inp.skill && slots[0]) this.castSkillId(slots[0]);
     if (p.whirlT > 0) this.tickWhirl();
     if (p.castT > 0) {
@@ -1530,7 +1532,9 @@ export class World {
       }
       return;
     }
-    p.atkCount++;
+    const RF = this.rFam();
+    if (RF === 'crossbow') { if (!(p.ammo > 0)) { p.atkCd = 0.15; return; } p.ammo--; p.ammoT = XBOW.reload; } // 석궁: 장전된 화살만 · 쏘면 장전 시계가 처음부터
+    p.atkCount++; p.lastL = this.t;
     let mul = w.mul * (this.wpnBalOff ? 1 : WPN_BAL[this.b.weaponId] ?? 1) * (this.b.race === 'knight' ? 1 / RACE_FX.knightAtkSpd : 1), heavy = false; // 무기마다 1초 평균 피해를 맞춘 보정 (tools/wpnbal.mjs) · 기사: 느린 만큼 한 방이 세다
     if (this.f.has('heavyHit') && p.atkCount % 4 === 0) { mul *= 2; heavy = true; }
     if (w.charge) { mul *= 1 + 0.6 * Math.min(1, (this.t - p.lastShot) / 1.6); }
@@ -1551,7 +1555,7 @@ export class World {
       if (blunt) { p.swingMax = p.swingT = Math.max(0.38, Math.min(0.6, 0.62 / (w.speed * d.atkSpeed))); p.swingDir = 1; }
       if (box >= 0) {
         p.swingMax = p.swingT = [0.13, 0.13, 0.15, 0.17, 0.21][box] / Math.min(1.6, Math.max(1, d.atkSpeed));
-        if (box === 2 || box === 4) { p.dashT = 0.06; p.dvx = Math.cos(ang) * 85; p.dvy = Math.sin(ang) * 85; } // 체중을 실어 한 걸음
+        const lg = this.fistLunge(ang); p.lunge = lg; // 사거리 안의 적에게 붙으며 친다 (rattack.js)
       }
       // 무기마다 고유한 콤보 (data/wcombo.js): 둔기 · 장검 · 낫 · 도끼 · 한손검 · 단검 · 창
       const cf = box < 0 && !great ? comboFam(this.b) : null, CB = cf && WCOMBO[cf];
@@ -1613,13 +1617,18 @@ export class World {
         this.delayed.push({ t: p.swingMax * 0.68, run: () => { strike(true, 1.6); /* 대검: 느린 만큼 한 방이 크다 (예전 1.3) */ this.emit({ t: 'hitstop', v: 0.07 }); this.emit({ t: 'shake', v: 5 }); } });
       } else if (thrust) this.delayed.push({ t: p.swingMax * 0.38, run: () => { if (!p.dead) strike(); } }); // 창: 뒤로 당긴 뒤 내지르는 순간에 맞는다
       else if (blunt) this.delayed.push({ t: p.swingMax * 0.8, run: () => { if (!p.dead) { strike(); this.emit({ t: 'hitstop', v: 0.04 }); this.emit({ t: 'shake', v: 2 }); } } });
-      else if (box >= 0) { strike(false, [0.8, 0.8, 1.05, 1.15, 1.6][box]); if (box === 4) { this.emit({ t: 'hitstop', v: 0.05 }); this.emit({ t: 'shake', v: 2 }); } }
+      else if (box >= 0) { const lg = p.lunge || { t: 0, mul: 1 }, go = () => { if (p.dead) return; strike(false, [0.8, 0.8, 1.05, 1.15, 1.6][box] * lg.mul); if (box === 4 || lg.mul > 1) { this.emit({ t: 'hitstop', v: 0.05 }); this.emit({ t: 'shake', v: 2 }); } }; if (lg.t > 0) this.delayed.push({ t: lg.t, run: go }); else go(); }
       else strike();
       // 도끼 군단: 휘두를 때마다 돌아오는 도끼 3자루를 함께 던진다
       if (p.buffs.axeLegion) for (let i = -1; i <= 1; i++) {
         const a = ang + i * 0.25;
         this.projs.push({ owner: 'p', x: p.x, y: p.y, vx: Math.cos(a) * 230, vy: Math.sin(a) * 230, life: 0.6, maxLife: 0.6, dmg: base * 0.6, type, pierce: 99, hit: new Set(), color: '#e8e2cf', kind: 'axe', boomerang: true, ox: p.x, oy: p.y, weaponHit: true });
       }
+    } else if (RF === 'tome') { // 마도서: 겨눈 자리에 하늘에서 떨어진다
+      const D = Math.min(w.range || 160, this.aimDist || 110), cx = p.x + Math.cos(ang) * D, cy = p.y + Math.sin(ang) * D, r = 22;
+      this.delayed.push({ t: 0.25, run: () => { this.emit({ t: 'skillAoe', x: cx, y: cy, r, elem: p.buffs.enchant?.elem || 'arcane', fx: 'meteor', lite: true }); let n = 0; for (const e of this.enemiesNear(cx, cy, r)) { n++; this.hitEnemy(e, base, type, heavy, false, { weapon: true }); } if (!n) this.relentMiss(); } });
+      p.swingT = 0.14; p.swingMax = 0.14; p.swingAng = ang;
+      this.emit({ t: 'shoot', type, x: p.x, y: p.y });
     } else {
       const legion = false;
       const n = (w.count || 1) + (legion ? 2 : 0);
@@ -1630,11 +1639,11 @@ export class World {
       const rangeMul = this.mod('projRange');
       for (let i = 0; i < n; i++) {
         const a = ang + (i - (n - 1) / 2) * spread;
-        const sp = w.projSpeed * d.projMul;
+        const sp = w.projSpeed * d.projMul * (RF === 'crossbow' ? XBOW.speed : 1);
         const mz = this.muzzle(a);
         this.projs.push({
           owner: 'p', x: mz.x, y: mz.y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp,
-          life: (w.range * d.projMul * rangeMul) / sp, maxLife: (w.range * d.projMul * rangeMul) / sp, dmg: base, type, pierce: w.boomerang ? 99 : (w.pierce || 0) + wind, hit: new Set(), heavy, splash: w.splash || 0,
+          life: (w.range * d.projMul * rangeMul) / sp, maxLife: (w.range * d.projMul * rangeMul) / sp, dmg: base, type, pierce: w.boomerang ? 99 : (w.pierce || 0) + wind + (RF === 'crossbow' ? XBOW.pierce : 0), hit: new Set(), heavy, splash: w.splash || 0,
           color: p.buffs.enchant ? ELEM[p.buffs.enchant.elem].color : elem ? ELEM[elem].color : spiritCol || (type === 'mag' ? '#b58cff' : '#e8e2cf'), kind: w.projKind || (w.boomerang ? 'axe' : type === 'phys' ? 'arrow' : 'orb'), ox: p.x, oy: p.y,
           boomerang: !!w.boomerang, weaponHit: true, elem, focusShot: heavy, homing: !!w.homing, ench: p.buffs.enchant?.elem,
         });
@@ -3548,4 +3557,4 @@ export function distToSeg(px, py, x1, y1, x2, y2) {
 export { ECHOES, T_FLOOR, T_WALL, T_LIQUID, T_CRACK, T_BUILD, T_GATE, T_DEEP };
 
 // 나눠 둔 메서드를 World 에 붙인다
-Object.assign(World.prototype, OrigMethods, EnemyAiMethods, SkillMethods, AllyMethods, TraitMethods, HiddenMethods, TeacherMethods, ResMethods, TeacherSkillMethods, MonCoreMethods, MercMethods, CorePerkMethods);
+Object.assign(World.prototype, OrigMethods, EnemyAiMethods, SkillMethods, AllyMethods, TraitMethods, HiddenMethods, TeacherMethods, ResMethods, TeacherSkillMethods, MonCoreMethods, MercMethods, CorePerkMethods, RAttackMethods);
