@@ -159,6 +159,10 @@ const STAFF_GEM = { orb: ['#c8a8f8', '#8a5ad8', '#4a2a8a'], crystal: ['#a8f0e8',
 const SPEAR = ['...K...', '..KWK..', '..KWK..', '.KWABK.', '.KWABK.', 'KWAABBK', 'KWAABCK', '.KABCK.', '.KABCK.', '..KBK..', '.KGGGK.', '..KgK..', ...Array(16).fill(0).map((_, i) => (i === 7 || i === 8 ? '.KgGgK.' : i % 2 ? '..KhK..' : '..KHK..')), '..KGK..', '...K...'];
 const SPEAR_PAL = { K: '#16121c', W: '#eef2f6', A: '#b4bcc8', B: '#7a8394', C: '#4a5060', G: '#c89a3a', g: '#8a6a2a', h: '#5a3a20', H: '#8a5a32' };
 
+// 나무 큰 지팡이 (2026-12-06): 굵은 나무 자루(두 칸) · 위가 둥글게 말린 머리 · 말린 안에 작은 보석 · 옹이
+const WOOD_STAFF = ['..KKKK...', '.KHwwHK..', 'KHwKKhHK.', 'KwKJjKhK.', 'KHKjiKhK.', '.KhKKhHK.', '..KKkhHK.', '...KhHK..', '...KhHK..', '..KkhHK..', '...KhHK..', '...KhhK..', '...KhHK..', '...KhHKK.', '...KhHkK.', '...KhHKK.', '...KhHK..', '...KhhK..', '...KhHK..', '..KkhHK..', '...KhHK..', '...KhHK..', '...KhhK..', '...KhHK..', '...KkkK..', '....KK...'];
+const WOOD_STAFF_PAL = { K: '#16121c', h: '#5a3a20', H: '#8a5a32', w: '#b07c46', k: '#3a2412', J: '#c8f0a8', j: '#6ac048', i: '#2a7a28' };
+
 function paint(rows, pal) {
   const c = document.createElement('canvas');
   c.width = rows[0].length; c.height = rows.length;
@@ -221,7 +225,7 @@ export function registerCustomArt(atlas) {
   atlas.weapon_dragon_spear = { x: 0, y: 0, w: sp.width, h: sp.height, src: sp };
   const gs = paint(GREATSWORD, GREATSWORD_PAL);
   atlas.weapon_greatsword = { x: 0, y: 0, w: gs.width, h: gs.height, src: gs };
-  for (const [name, rows, pal] of [['cw_halberd', HALBERD, HALBERD_PAL], ['cw_scythe', SCYTHE, SCYTHE_PAL], ['cw_crossbow', CROSSBOW, CROSSBOW_PAL], ['cw_boomerang', BOOMERANG, BOOMERANG_PAL], ['cw_whip', WHIP, WHIP_PAL], ['cw_tome', TOME, TOME_PAL], ['cw_orb', ORB, ORB_PAL], ['cw_knuckle', KNUCKLE, KNUCKLE_PAL], ['cw_whip_icon', WHIP_ICON, WHIP_ICON_PAL], ['cw_maul', MAUL, MAUL_PAL], ['cw_spear', SPEAR, SPEAR_PAL], ...Object.entries(STAFF_TOPS).map(([k, top]) => { const [J, j, i] = STAFF_GEM[k]; return ['cw_staff_' + k, SHAFT(top), { ...STAFF_PAL, J, j, i }]; })]) {
+  for (const [name, rows, pal] of [['cw_halberd', HALBERD, HALBERD_PAL], ['cw_scythe', SCYTHE, SCYTHE_PAL], ['cw_crossbow', CROSSBOW, CROSSBOW_PAL], ['cw_boomerang', BOOMERANG, BOOMERANG_PAL], ['cw_whip', WHIP, WHIP_PAL], ['cw_tome', TOME, TOME_PAL], ['cw_orb', ORB, ORB_PAL], ['cw_knuckle', KNUCKLE, KNUCKLE_PAL], ['cw_whip_icon', WHIP_ICON, WHIP_ICON_PAL], ['cw_maul', MAUL, MAUL_PAL], ['cw_spear', SPEAR, SPEAR_PAL], ['cw_staff_wood', WOOD_STAFF, WOOD_STAFF_PAL], ...Object.entries(STAFF_TOPS).map(([k, top]) => { const [J, j, i] = STAFF_GEM[k]; return ['cw_staff_' + k, SHAFT(top), { ...STAFF_PAL, J, j, i }]; })]) {
     const c = paint(rows, pal); atlas[name] = { x: 0, y: 0, w: c.width, h: c.height, src: c };
   }
 }
