@@ -2246,15 +2246,10 @@ export class Renderer {
         this.fistAt(w, bx + s * 6 * gs - 6 * gs, by + 7 * gs); this.fistAt(w, bx + s * 6 * gs + 6 * gs, by + 7 * gs);
         return true;
       }
-      g.restore(); g.save(); g.translate(Math.round(bx + dir * 4 * gs), Math.round(by + 1 * gs)); // 평소엔 덮어서 얼굴 아래 · 몸 앞에 든다 (작은 책 · 책장 쪽(벌어지는 쪽)이 왼쪽 · 책등이 오른쪽)
-      { const px = (x, y, c) => { g.fillStyle = c; g.fillRect(x, y, 1, 1); }, cv = (x, y, d) => g.drawImage(img, 1, d ? img.height - 2 : 4, 1, 1, x, y, 1, 1);
-        for (let y = -4; y <= 4; y++) for (let x = -3; x <= 3; x++) {
-          const edge = y === -4 || y === 4 || x === -3 || x === 3;
-          if (edge) px(x, y, '#16121c'); else if (x === -2 * dir) px(x, y, y % 2 ? '#f4ecd8' : '#d8ccb0'); else cv(x, y, y === 3 || x === 2 * dir);
-        }
-        px(0, -1, '#e8c060'); px(0, 1, '#e8c060'); } // 금장
-      g.restore();
-      this.fistAt(w, bx + dir * 4 * gs, by + 4 * gs);
+      g.restore(); g.save(); g.translate(Math.round(bx - dir * 1 * gs), Math.round(by + 5 * gs)); // 평소엔 덮어서 옆구리에 낀다 (원래 크기 · 책장 쪽(벌어지는 쪽)이 왼쪽)
+      const shut = sprite(wa.s, wa.tint || '', false, dir > 0) || img;
+      g.drawImage(shut, -Math.round(img.width / 2), -Math.round(img.height / 2)); g.restore();
+      this.fistAt(w, bx + dir * 2 * gs, by + 3 * gs); // 책을 누르는 팔
       return true;
     }
     if (P.kind === 'crossbow') { // 석궁: 조준 쪽으로 눕혀 든다 (왼쪽을 보면 위아래를 뒤집는다)
