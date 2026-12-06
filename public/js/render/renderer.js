@@ -1904,6 +1904,7 @@ export class Renderer {
     if (kind === 'tube' && p.attackHeld && k < 0 && !p.motion) { P.a = aimF; P.hx = 4; P.hy = (MOUTH_Y[w.b.race] ?? -9); P.tubeMouth = true; P.lean = -1; }
     if (kind === 'crossbow' && p.attackHeld && k < 0 && !p.motion) { P.a = aimF; P.hx = 7; P.hy = -4; P.aiming = true; }
     if (kind === 'tome' && (p.castT > 0 || p.attackHeld)) { P.a = aimF; P.hx = 8; P.hy = -8; P.open = 1; }
+    if (kind === 'tome' && !P.open) P.behind = true; // 덮은 책은 몸 뒤에 그려 옆구리에 낀 것처럼 (몸에 가려 발밑까지 내려가지 않는다)
     if (kind === 'bow' && (p.attackHeld || p.swingT > 0)) {
       const pull = p.attackHeld && p.atkPeriod && p.swingT <= 0 ? Math.min(1, 1 - p.atkCd / p.atkPeriod) : 0;
       P.a = aimF; Object.assign(P, bowHand(aimF)); P.pull = pull; P.snap = p.swingT > 0 ? p.swingT / 0.1 : 0; P.aiming = true; P.bowIdle = false; P.lean = -1 * pull;
@@ -2246,10 +2247,9 @@ export class Renderer {
         this.fistAt(w, bx + s * 6 * gs - 6 * gs, by + 7 * gs); this.fistAt(w, bx + s * 6 * gs + 6 * gs, by + 7 * gs);
         return true;
       }
-      g.restore(); g.save(); g.translate(Math.round(bx - dir * 1 * gs), Math.round(by + 5 * gs)); // 평소엔 덮어서 옆구리에 낀다 (원래 크기 · 책장 쪽(벌어지는 쪽)이 왼쪽)
+      g.restore(); g.save(); g.translate(Math.round(bx - dir * 3 * gs), Math.round(by + 0 * gs)); // 평소엔 덮어서 옆구리에 낀다 (원래 크기 · 책장 쪽(벌어지는 쪽)이 왼쪽)
       const shut = sprite(wa.s, wa.tint || '', false, dir > 0) || img;
       g.drawImage(shut, -Math.round(img.width / 2), -Math.round(img.height / 2)); g.restore();
-      this.fistAt(w, bx + dir * 2 * gs, by + 3 * gs); // 책을 누르는 팔
       return true;
     }
     if (P.kind === 'crossbow') { // 석궁: 조준 쪽으로 눕혀 든다 (왼쪽을 보면 위아래를 뒤집는다)
