@@ -290,7 +290,7 @@ body.touch:has(#panel:not([hidden])) #cloudChip, body.touch:has(#overlay:not([hi
 .toggle small { color: #ab9f95; }
 .style .sk-list { font-size: 12px; color: #c8c0e0; }
 .style .sk-list .ult { color: #ff8ae0; }
-#practicePanel { position: absolute; left: calc(8px + env(safe-area-inset-left, 0px)); top: calc(64px + env(safe-area-inset-top, 0px)); z-index: 6; background: rgba(16, 12, 26, 0.92); border: 2px solid #4c4244; padding: 8px 10px; max-width: min(300px, 70vw); font-size: 13px; }
+#practicePanel { position: absolute; left: calc(8px + env(safe-area-inset-left, 0px)); top: calc(96px + env(safe-area-inset-top, 0px)); z-index: 6; background: rgba(16, 12, 26, 0.92); border: 2px solid #4c4244; padding: 8px 10px; max-width: min(300px, 70vw); font-size: 13px; }
 #practicePanel summary { cursor: pointer; font-weight: 700; color: #7ad8ff; }
 #practicePanel details[open] { display: grid; gap: 6px; }
 #practicePanel select { width: 100%; background: #231f1d; color: #ede4d8; border: 1px solid #4c4244; padding: 3px; font: inherit; }

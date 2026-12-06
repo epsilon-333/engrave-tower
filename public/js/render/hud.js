@@ -173,13 +173,13 @@ export const HudMethods = {
     g.setTransform(1, 0, 0, 1, 0, 0);
     const m = 10 * u;
     this.rightCol = null; // 오른쪽 위 기둥 (작은 지도 · 정보띠 · 여정): 지역 배너가 피해 간다
-    // 데스크톱: 내 상태는 왼쪽 아래 한 덩어리 (Hades · Dead Cells처럼 화면 가운데를 비운다). 모바일: 예전처럼 왼쪽 위 (아래는 조이스틱)
+    // 내 상태는 왼쪽 위 한 덩어리 (2026-12-06 · 예전 데스크톱은 왼쪽 아래)
     const desk = !document.body.classList.contains('touch');
     const R = RACES[w.b.race]?.res;
     const pw = (desk ? 24 : 26) * u, bw = (desk ? 120 : 110) * u, bh = desk ? 9 * u : Math.max(10 * u, 13 * Math.max(1, u - 1)), gh = desk ? 5 * u : 6 * u; // 모바일 체력 막대는 글씨가 들어갈 만큼
     const extra = R && (w.b.race === 'undead' || w.b.race === 'wizard') ? 10 * u : 0;
     const frameH = Math.max(pw, bh + (R ? 3 * u + gh : 0) + extra);
-    const fx = m, fy = desk ? H - m - frameH - 6 * u : m;
+    const fx = m, fy = m; // 2026-12-06 사용자: 데스크톱도 왼쪽 위
     this.hudFrameTop = fy;
     // 안내 층(튜토리얼)이 HUD 를 짚을 자리: 그림판 픽셀 좌표 { x, y, w, h } (캔버스 CSS 크기로 바꿔 쓴다) — hp · skills · minimap · journey · boss
     const GR = this.guideRects = {};
@@ -227,7 +227,6 @@ export const HudMethods = {
       if (w.b.race === 'wizard') { const el = ELEM[p.elem]; this.text(`속성: ${el.name}${w.zElem?.weak === p.elem ? ' (약점!)' : w.zElem?.resist === p.elem ? ' (내성)' : ''}`, bx, ry + 5 * u, Math.max(1, u - 1), el.color); ry += 10 * u; }
     }
     // 데스크톱: 버프 · 상태이상은 막대 위쪽 줄에 (위로 쌓인다) / 모바일: 막대 아래
-    if (desk) ry = fy - 10 * u;
     // 버프 (마우스를 올리면 설명)
     const tips = this.tipRects = [], tu = Math.max(1, u - 1);
     let bxx = bx;
@@ -238,7 +237,7 @@ export const HudMethods = {
       const left = bf.t >= 60 ? `${Math.ceil(bf.t / 60)}분` : bf.t.toFixed(bf.persist ? 0 : 1), label = `${nm} ${left}`;
       this.g.font = `${11 * tu}px ${FONT}`;
       const lw = this.g.measureText(label).width;
-      if (bxx > bx && bxx + lw > bx + 250 * u) { bxx = bx; ry += desk ? -10 * u : 10 * u; } // 길면 다음 줄로 (데스크톱은 위로)
+      if (bxx > bx && bxx + lw > bx + 250 * u) { bxx = bx; ry += 10 * u; } // 길면 다음 줄로
       this.text(label, bxx, ry + 5 * u, tu, bf.color || '#ffffff');
       const lines = modLines(bf.mods);
       if (!lines.length && sk?.desc) lines.push(sk.desc.replace(/\s*(마력|기력|분노|마나|기운|영혼)\s*\d+\.?$/, ''));
@@ -246,7 +245,7 @@ export const HudMethods = {
       tips.push({ x: bxx, y: ry, w: lw + 3 * u, h: 10 * u, title: nm, color: bf.color || '#ffffff', lines, left: bf.t });
       bxx += lw + 8 * u;
     }
-    if (Object.keys(p.buffs).length) ry += desk ? -10 * u : 10 * u;
+    if (Object.keys(p.buffs).length) ry += 10 * u;
     // 상태이상
     const names = { burn: ['화상', '#ff7a2a', '불에 데어 잠깐 동안 계속 피해를 받는다. 물에 들어가면 꺼진다.'], poison: ['중독', '#9be15d', '독이 퍼져 잠깐 동안 계속 피해를 받는다.'], bleed: ['출혈', '#e0445a', '피를 흘려 잠깐 동안 계속 피해를 받는다. 겹칠수록 세다.'], chill: ['냉기', '#9fe3ff', '몸이 얼어 이동 · 공격이 느려진다.'], curse: ['저주', '#b7a4ff', '저주가 몸을 갉아 잠깐 동안 계속 피해를 받는다.'], shock: ['감전', '#ffe14a', '몸이 저려 받는 피해가 15% 늘어난다.'] };
     let sxx = bx;
@@ -527,7 +526,7 @@ export const HudMethods = {
     const n = slots.length + 1;
     const total = n * box + (n - 1) * gap;
     // 데스크톱: 체력 · 자원 글자(왼쪽 아래 약 210) 오른쪽에. 좁은 창이라 거기에 다 들어가지 않으면 가운데 · 체력 덩어리 위로 올린다
-    const leftMin = 210 * u + (w.life?.quickFood ? box + gap : 0), narrow = !touch && leftMin + total > W - 8 * u;
+    const leftMin = 8 * u + (w.life?.quickFood ? box + gap : 0), narrow = !touch && leftMin + total > W - 8 * u;
     const x0 = touch ? W - total - 8 * u - Math.round(box * 0.2) : narrow ? Math.max(8 * u + (w.life?.quickFood ? box + gap : 0), (W - total) / 2) : Math.max((W - total) / 2, leftMin);
     const y0 = touch ? (this.miniStripBottom ? Math.min(Math.round(H * 0.45), this.miniStripBottom + 8 * v) : Math.round(H * 0.2)) : narrow ? Math.round((this.hudFrameTop ?? H) - box - 16 * v) : H - box - 12 * v; // 모바일: 오른쪽 작은 지도 아래 (체력 · 저장 안내와 겹치지 않게)
     // 모바일: 이름 · 비용은 터치 버튼에 있으니 여기 작은 칸은 재사용 시간만 (작은 칸 아래 이름이 잘리고 비용이 그림을 덮던 것)
