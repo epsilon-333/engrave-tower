@@ -255,13 +255,15 @@ const rawWeaponArt = (id, ITEMS) => WEAPON_ART[id] || WEAPON_ART[String(id).spli
 const SHAPE_FIX = { tome: { s: 'cw_tome', tome: true }, orb: { s: 'cw_orb', orb: true }, fist: { s: 'cw_knuckle', fist: true } };
 const ORB_IDS = new Set(['triOrb', 'elderHeartstone']);
 const WA_CACHE = new Map();
+// 지팡이 머리 모양: 이름으로 고른다 (해골 · 수정 · 뿌리 · 홀 · 달 · 구슬)
+const staffShape = (id) => /skull|lich|dead|bone|grave|soul|necro|doll/i.test(id) ? 'skull' : /crystal|frost|ice|glacier|aurora|star|apprenticeWand|spark|storm/i.test(id) ? 'crystal' : /moss|willow|root|thorn|plague|spore|poison|elem|world|bog|swamp|hive/i.test(id) ? 'root' : /king|queen|scepter|royal|gold|holy|tower|light/i.test(id) ? 'scepter' : /hourglass|aeon|pendulum|void|rift|shadow|night|hex|doom|ash/i.test(id) ? 'moon' : 'orb';
 // 재질(data/wpnmat.js): 형광으로 물드는 CSS 틴트 대신 쇠 · 손잡이 · 보석을 가려 재질 색으로 칠한다 (tint 'mat:<재질>')
 export const weaponArt = (id, ITEMS) => {
   const a = rawWeaponArt(id, ITEMS); let c = WA_CACHE.get(a); if (c) return c;
   const it = ITEMS?.[id] || ITEMS?.[String(id).split('#')[0]], cat = it?.weapon && (it.cat || it.weapon.cat);
   const base = String(id).split('#')[0], fix = ORB_IDS.has(base) ? SHAPE_FIX.orb : a.fist || a.orb || a.tome ? null : SHAPE_FIX[cat === 'fist' ? 'fist' : cat === 'tome' ? 'tome' : ''] || null;
   const mat = matFor(base, { ...a, ...(fix || {}) });
-  c = { ...a, ...(a.s === 'weapon_big_hammer' ? { s: 'cw_maul' } : {}), ...(fix || {}), ...(mat ? { mat, tint: 'mat:' + mat } : {}) };
+  c = { ...a, ...(a.s === 'weapon_big_hammer' ? { s: 'cw_maul' } : a.s === 'weapon_spear' ? { s: 'cw_spear' } : /magic_staff/.test(a.s || '') ? { s: 'cw_staff_' + staffShape(base) } : {}), ...(fix || {}), ...(mat ? { mat, tint: 'mat:' + mat } : /magic_staff|weapon_spear/.test(a.s || '') ? { tint: '' } : {}) }; // 새로 그린 지팡이 · 창은 예전 색 돌리기를 받지 않는다
   WA_CACHE.set(a, c); return c;
 };
 export const WEAPON_ART = {

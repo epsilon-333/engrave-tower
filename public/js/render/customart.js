@@ -143,6 +143,22 @@ const WHIP_ICON_PAL = { K: '#16121c', W: '#eef2f6', A: '#b4bcc8', B: '#7a8394', 
 const MAUL = ['KKKKKKKKKKK', 'KWWAAAAABBK', 'KWAAAAABBCK', 'KAAAAABBBCK', 'KABBBBBBCCK', 'KKKKGGGKKKK', '....KGK....', ...Array(5).fill(0).flatMap(() => ['....KhK....', '....KHK....']), '....KhK....', '....KGK....', '....KhK....', '....KhK....', '....KGK....', '.....K.....'];
 const MAUL_PAL = { K: '#16121c', W: '#eef2f6', A: '#b4bcc8', B: '#7a8394', C: '#4a5060', G: '#c89a3a', h: '#5a3a20', H: '#8a5a32' };
 
+// 지팡이 (2026-12-05 · 다시 그림): 머리 모양이 여섯 가지 · 키 26(손에 들 때 1배) · 자루는 나무 · 보석은 재질 색을 받는다
+const SHAFT = (top, wrap = 9) => { const r = [...top]; while (r.length < 24) r.push(r.length === wrap || r.length === wrap + 1 ? '..KgGgK..' : r.length % 2 ? '...KhK...' : '...KHK...'); r.push('...KGK...', '....K....'); return r; };
+const STAFF_TOPS = {
+  orb: ['...KKK...', '..KJJjK..', '.KJWJjiK.', '.KJJjjiK.', '.KjjjiiK.', '..KjiiK..', '.KgKKKgK.', '.KGgKgGK.', '..KGGGK..'],
+  crystal: ['....K....', '...KWK...', '...KJjK..', '..KWJjiK.', '..KJJjiK.', '..KJjjiK.', '...KjiK..', '..KGGGK..', '..KgGgK..'],
+  skull: ['..KKKKK..', '.KBBBBbK.', 'KBBBBBBbK', 'KBKKBKKbK', 'KBKJBKJbK', '.KBBKBbK.', '.KBbBbbK.', '..KKGKK..', '..KgGgK..'],
+  moon: ['..KKK....', '.KAABK...', 'KAKKKBK..', 'KAK.KJK..', 'KAK.KjK..', 'KABKKGK..', '.KABBGK..', '..KKgGK..', '...KGK...'],
+  root: ['.KK...KK.', 'KLlK.KlLK', '.KlK.KlK.', '..KhKhK..', '..KhJhK..', '..KhjhK..', '...KhK...', '..KhHK...', '...KhK...'],
+  scepter: ['....K....', '...KJK...', '...KjK...', 'K.KGGGK.K', 'KGKGjGKGK', '.KGGGGGK.', '..KgGgK..', '...KGK...', '..KgGgK..'],
+};
+const STAFF_PAL = { K: '#16121c', h: '#5a3a20', H: '#8a5a32', G: '#e0b048', g: '#9a6a24', W: '#ffffff', J: '#8ad8f8', j: '#3a98d8', i: '#1e4a8a', B: '#ece4cc', b: '#b0a488', A: '#d8dce6', L: '#8ac858', l: '#4a8a2e' };
+const STAFF_GEM = { orb: ['#c8a8f8', '#8a5ad8', '#4a2a8a'], crystal: ['#a8f0e8', '#3ab8b0', '#1a6a72'], skull: ['#a8f070', '#5ab030', '#2a6a18'], moon: ['#e8d8ff', '#9a7ae0', '#4a3a8a'], root: ['#f8e070', '#d89a2a', '#8a5a14'], scepter: ['#ff9a9a', '#d8343a', '#7a1420'] };
+// 창 (2026-12-05 · 다시 그림): 뾰족한 잎 모양 날 · 키 30
+const SPEAR = ['...K...', '..KWK..', '..KWK..', '.KWABK.', '.KWABK.', 'KWAABBK', 'KWAABCK', '.KABCK.', '.KABCK.', '..KBK..', '.KGGGK.', '..KgK..', ...Array(16).fill(0).map((_, i) => (i === 7 || i === 8 ? '.KgGgK.' : i % 2 ? '..KhK..' : '..KHK..')), '..KGK..', '...K...'];
+const SPEAR_PAL = { K: '#16121c', W: '#eef2f6', A: '#b4bcc8', B: '#7a8394', C: '#4a5060', G: '#c89a3a', g: '#8a6a2a', h: '#5a3a20', H: '#8a5a32' };
+
 function paint(rows, pal) {
   const c = document.createElement('canvas');
   c.width = rows[0].length; c.height = rows.length;
@@ -205,7 +221,7 @@ export function registerCustomArt(atlas) {
   atlas.weapon_dragon_spear = { x: 0, y: 0, w: sp.width, h: sp.height, src: sp };
   const gs = paint(GREATSWORD, GREATSWORD_PAL);
   atlas.weapon_greatsword = { x: 0, y: 0, w: gs.width, h: gs.height, src: gs };
-  for (const [name, rows, pal] of [['cw_halberd', HALBERD, HALBERD_PAL], ['cw_scythe', SCYTHE, SCYTHE_PAL], ['cw_crossbow', CROSSBOW, CROSSBOW_PAL], ['cw_boomerang', BOOMERANG, BOOMERANG_PAL], ['cw_whip', WHIP, WHIP_PAL], ['cw_tome', TOME, TOME_PAL], ['cw_orb', ORB, ORB_PAL], ['cw_knuckle', KNUCKLE, KNUCKLE_PAL], ['cw_whip_icon', WHIP_ICON, WHIP_ICON_PAL], ['cw_maul', MAUL, MAUL_PAL]]) {
+  for (const [name, rows, pal] of [['cw_halberd', HALBERD, HALBERD_PAL], ['cw_scythe', SCYTHE, SCYTHE_PAL], ['cw_crossbow', CROSSBOW, CROSSBOW_PAL], ['cw_boomerang', BOOMERANG, BOOMERANG_PAL], ['cw_whip', WHIP, WHIP_PAL], ['cw_tome', TOME, TOME_PAL], ['cw_orb', ORB, ORB_PAL], ['cw_knuckle', KNUCKLE, KNUCKLE_PAL], ['cw_whip_icon', WHIP_ICON, WHIP_ICON_PAL], ['cw_maul', MAUL, MAUL_PAL], ['cw_spear', SPEAR, SPEAR_PAL], ...Object.entries(STAFF_TOPS).map(([k, top]) => { const [J, j, i] = STAFF_GEM[k]; return ['cw_staff_' + k, SHAFT(top), { ...STAFF_PAL, J, j, i }]; })]) {
     const c = paint(rows, pal); atlas[name] = { x: 0, y: 0, w: c.width, h: c.height, src: c };
   }
 }
