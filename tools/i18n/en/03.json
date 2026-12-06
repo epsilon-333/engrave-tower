@@ -1,4 +1,8 @@
 [
+"Cult Shadow Apostle",
+"Cult High Priest",
+"Cult Priest",
+"Cultist",
 "A cultist pockets the coin",
 "Cultists' rite",
 "Cultist's diary: The king is gathering the shards in one place. The master laughed. 「Isn't it kind of him to gather them for us?」",
@@ -335,6 +339,8 @@
 "A lamp that guides the lost. Not so for enemies",
 "Charges far, piercing, leaving flames in its path. 4 burn stacks",
 "Charges far, piercing, 3 bleed stacks",
+"Long Thrust",
+"A long thrust · range ×1.5",
 "Wraps far, binding 0.8s with 2 poison stacks",
 "Guild",
 "Guild 「",
@@ -392,11 +398,5 @@
 "Awakened portals",
 "Go straight to one of your awakened portals (one scroll",
 "Shattering Afterimages",
-"A broken mirror shard beats like a heart",
-"Queen of the Broken Mirror",
-"Crown of the Broken Mirror",
-"Broken mirror echo",
-"Hall of the Broken Mirror",
-"Broken Ground",
-"Broken room"
+"A broken mirror shard beats like a heart"
 ]

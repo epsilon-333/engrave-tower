@@ -26,6 +26,7 @@ export function applyPad(st, input, player) {
   else if (player) { input.autoAim = true; if (lx || ly) { input.aimX = player.x + lx * 80; input.aimY = player.y + ly * 80; } }
   input.attack = st.b[7];
   if (st.pressed(6)) input.wskill = true;
+  input.wHeld = !!b[6];
   if (st.pressed(0)) input.dash = true;
   if (st.pressed(2)) input.interact = true;
   if (st.pressed(4)) input.s1 = true;

@@ -66,8 +66,10 @@
 "Caught",
 "Bounty ◆",
 "Time taken",
+"Hook Pull",
 "If you walk",
 "Walk",
+"Hooks enemies and drags them in front of you",
 "When walking",
 "Sword",
 "Sword Demon",
@@ -89,6 +91,7 @@
 "Crab meat",
 "Guest · saved only in this browser",
 "Ends in game time (continues through houses",
+"Pulls enemies toward the aimed spot",
 "Instantly appear behind the targeted enemy (or the nearest one) and stab 3 times. Hits from behind deal x1.5, cause bleed and stagger for 1s (0.35s on elites and bosses). Shadow +10",
 "Winter Scythe",
 "Apprentice Robe",
@@ -371,6 +374,7 @@
 "Observer's Star Map",
 "Pierce",
 "Pierce +20",
+"Piercing Dart",
 "Piercing Arrow",
 "Fires 5 piercing arrows in a fan",
 "Frenzy",
@@ -394,9 +398,5 @@
 "Instructor Gar",
 "Talk to Instructor Gar · assign stats · learn techniques",
 "Instructor Gar's Weapon Arts",
-"Cult",
-"Cult Shadow Apostle",
-"Cult High Priest",
-"Cult Priest",
-"Cultist"
+"Cult"
 ]

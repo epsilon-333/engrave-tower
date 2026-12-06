@@ -9,6 +9,7 @@ export function rFam(b) {
   const w = b?.weapon, c = b?.wcat, id = b?.weaponId || '';
   if (!w) return 'fist';
   if (c === 'fist') return 'fist';
+  if (c === 'hammer' || c === 'flail' || c === 'shield') return c; // 새 갈래 (2026-12-06)
   if (c === 'whip' || w.shape === 'whip') return 'whip';
   if (c === 'scythe') return 'scythe';
   if (c === 'tome') return 'tome';
@@ -43,6 +44,9 @@ export const R_ATK = {
   throw: { name: '흩뿌리기', desc: '다섯 갈래로 흩어 던진다', cd: 2.5, mo: ['throwBig', 0.4] },
   staff: { name: '땅 짚기', desc: '땅을 짚어 둘레를 밀어낸다', cd: 5, mo: ['castBig', 0.45] },
   tome: { name: '끌어당기기', desc: '겨눈 자리로 적을 끌어온다', cd: 6, mo: ['cast', 0.4] },
+  hammer: { name: '모아 치기', desc: '누르고 있으면 3단까지 모았다가 놓으면 내려친다 · 3단은 1.2초 경직', cd: 2.5, mo: ['overhead', 0.5] },
+  flail: { name: '원심력', desc: '몸을 돌려 1.6초 동안 둘레를 계속 친다 · 돌수록 세다', cd: 4, mo: ['spin', 0.38] },
+  shield: { name: '막기', desc: '누르는 동안 앞에서 오는 피해 -70% · 막 들었을 때 맞으면 받아쳐 1초 경직', cd: 0.8, mo: ['guard', 0.5] },
   tube: { name: '관통 침', desc: '모든 적을 꿰뚫는 침', cd: 3, mo: ['shoot', 0.3] },
 };
 // 무기 하나의 우클릭 (장비 창 · HUD 글)
@@ -97,6 +101,13 @@ export const RAttackMethods = {
   rAttack() {
     const p = this.player, F = this.rFam(), R = R_ATK[F];
     if (!R || p.skillCd > 0) return;
+    if (F === 'hammer' || F === 'shield') { // 누르고 있는 동안 (tickRHold)
+      if (p.hCharge || p.rBlock || p.castT > 0 || p.swim || p.combo) return;
+      this.breakStealth(); p.lastFight = this.t;
+      if (F === 'hammer') { p.hCharge = { t: 0, tier: 0 }; this.motion('overhead', 0.5); }
+      else { p.rBlock = { t0: this.t }; this.motion('guard', 0.5); p.offShowT = this.t + 0.3; }
+      return;
+    }
     if (p.castT > 0 || p.channel || p.charging || p.rush || p.leap || p.windupT > 0 || p.combo || p.fallInto || p.drop || p.hop || p.swim) return;
     if (F === 'crossbow' && !(p.ammo > 0)) { this.emit({ t: 'text', x: p.x, y: p.y - 22, text: '장전 중', color: '#c8b8a0' }); p.skillCd = 0.2; return; }
     const chained = this.t - (p.lastL || -9) < CHAIN_T; // L 바로 뒤: 끊김 없이 이어진다
@@ -113,6 +124,10 @@ export const RAttackMethods = {
     const swing = (range, arc, extra = {}) => this.emit({ t: 'swing', x: p.x, y: p.y, ang, range, arc, heavy: true, type, dir: p.swingDir || 1, dur: R.mo[1], ...extra });
     const later = (t, run) => this.delayed.push({ t: chained ? t * 0.6 : t, run: () => { if (!p.dead) run(); } });
     switch (F) {
+      case 'flail': { // 몸을 돌려 원심력으로 철퇴를 계속 휘두른다 (돌면서 걸을 수 있다)
+        p.flailR = { t: 1.6, n: 0, next: 0, base, type };
+        break;
+      }
       case 'fist': { // 둘레의 적을 어깨로 밀어낸다 → 다시 붙으며 치기(L)
         later(0.08, () => {
           const r = 34; this.emit({ t: 'skillAoe', x: p.x, y: p.y, r, elem: 'phys', fx: 'burst', lite: true });
@@ -231,6 +246,95 @@ export const RAttackMethods = {
     this.emit({ t: 'shoot', type, x: p.x, y: p.y });
   },
 
+  // 우클릭을 누르고 있는 동작 · 원심력 회전 (매 프레임 world.js가 부른다)
+  tickRHold(inp, dt) {
+    const p = this.player;
+    if (p.hCharge) { // 두 손 망치: 모으기 → 놓으면 내려친다
+      const H = p.hCharge; H.t += dt; p.slowT = Math.max(p.slowT || 0, 0.05);
+      if (p.motion) p.motion.t = Math.min(p.motion.t, p.motion.dur * 0.35); // 머리 위에 든 채로
+      const tier = H.t >= 1.6 ? 3 : H.t >= 1.0 ? 2 : H.t >= 0.45 ? 1 : 0;
+      if (tier > H.tier) { H.tier = tier; this.emit({ t: 'text', x: p.x, y: p.y - 26, text: tier + '단', color: ['', '#e8d8b0', '#ffd070', '#ff9a50'][tier] }); this.emit({ t: 'shake', v: tier }); }
+      if (!inp.wHeld || H.t >= 2.4 || p.dead) {
+        p.hCharge = null;
+        const T = Math.max(1, H.tier), ang = Math.atan2(p.aimY, p.aimX), { base, type } = this.rBase();
+        const r = [0, 34, 46, 62][T], mul = [0, 1.6, 2.6, 4][T], stun = [0, 0.3, 0.6, 1.2][T], cx = p.x + Math.cos(ang) * 22, cy = p.y + Math.sin(ang) * 22;
+        const cd = R_ATK.hammer.cd * (this.d.skillCdMul || 1); p.skillCd = cd; p.skillMax = cd;
+        p.motion = { kind: 'overhead', t: 0.3, dur: 0.5, ang, dir: p.dir, lock: true }; p.swingAng = ang;
+        this.delayed.push({ t: 0.12, run: () => {
+          if (p.dead) return;
+          this.emit({ t: 'slam', x: cx, y: cy, r }); this.emit({ t: 'hitstop', v: 0.05 + 0.03 * T }); this.emit({ t: 'shake', v: 3 + 3 * T });
+          if (T >= 2) this.emit({ t: 'skillAoe', x: cx, y: cy, r, elem: 'earth', fx: 'burst', lite: T < 3 });
+          for (const e of this.enemiesNear(cx, cy, r)) { this.rHit(e, base * mul, type, { heavy: true }); if (!e.dead) { this.stunE(e, e.def.boss ? stun * 0.3 : stun); this.rKnock(e, cx, cy, 60 * T); } }
+        } });
+      }
+    }
+    if (p.rBlock) { // 방패: 누르는 동안 막는다
+      p.slowT = Math.max(p.slowT || 0, 0.05); p.offShowT = this.t + 0.2;
+      if (p.motion) p.motion.t = Math.min(p.motion.t, p.motion.dur * 0.4);
+      if (!inp.wHeld || this.t - p.rBlock.t0 > 3 || p.dead) { p.rBlock = null; const cd = R_ATK.shield.cd; p.skillCd = cd; p.skillMax = cd; }
+    }
+    if (p.flailR) { // 족쇄 철퇴: 1.6초 동안 0.22초마다 둘레를 친다 · 돌수록 +15%씩
+      const F = p.flailR; F.t -= dt; F.next -= dt;
+      if (F.next <= 0) {
+        F.next = 0.22; F.n++;
+        const r = (this.b.weapon.range || 40) + 4, a = this.t * 14;
+        p.motion = { kind: 'spin', t: 0, dur: 0.22, ang: a, dir: p.dir, lock: false };
+        this.emit({ t: 'swing', x: p.x, y: p.y, ang: a, range: r, arc: 6.3, heavy: F.n > 4, type: F.type, dir: 1, dur: 0.22 });
+        for (const e of this.enemiesNear(p.x, p.y, r)) { this.rHit(e, F.base * 0.5 * (1 + 0.15 * F.n), F.type); this.rKnock(e, p.x, p.y, 70); }
+      }
+      if (F.t <= 0 || p.dead) p.flailR = null;
+    }
+  },
+  // 방패를 든 채 앞에서 맞았다: 막 들었으면(0.25초) 받아친다 · 아니면 피해 -70% (world.hurtPlayer)
+  rBlockHit(attacker, fx, fy) {
+    const p = this.player;
+    if (!p.rBlock || fx == null) return 0;
+    const vx = fx - p.x, vy = fy - p.y, l = Math.hypot(vx, vy) || 1;
+    if ((vx * p.aimX + vy * p.aimY) / l <= 0.25) return 0;
+    this.emit({ t: 'block', x: p.x + p.aimX * 8, y: p.y - 6 + p.aimY * 8 });
+    if (this.t - p.rBlock.t0 < 0.25) {
+      this.emit({ t: 'parry', x: p.x, y: p.y }); this.emit({ t: 'hitstop', v: 0.1 });
+      if (attacker && !attacker.dead && attacker.def) { this.stunE(attacker, attacker.def.boss ? 0.3 : 1); this.rKnock(attacker, p.x, p.y, 120); }
+      p.invuln = 0.3; return 2;
+    }
+    return 1;
+  },
+  // 새 갈래의 좌클릭 (world.attack0이 부른다 · 처리했으면 true)
+  lSpecial(F, ang, base, type, heavy) {
+    const p = this.player, w = this.b.weapon, rg = w.range || 28;
+    if (F === 'hammer') { // 천천히 들어 내려찍는다 · 맞은 적은 0.35초 경직
+      const dur = Math.max(0.55, p.atkPeriod || 0.55); p.swingMax = p.swingT = dur; p.swingAng = ang; p.swingDir = 1;
+      this.motion('overhead', dur);
+      this.delayed.push({ t: dur * 0.75, run: () => {
+        if (p.dead) return; const cx = p.x + Math.cos(ang) * 16, cy = p.y + Math.sin(ang) * 16;
+        this.emit({ t: 'swing', x: p.x, y: p.y, ang, range: rg, arc: w.arc, heavy: true, type, dir: 1, dur: 0.1 });
+        let n = 0; for (const e of this.rCone(rg, w.arc, ang)) { n++; this.hitEnemy(e, base, type, true, false, { weapon: true }); if (!e.dead && e.def.ai !== 'dummy') this.stunE(e, e.def.boss ? 0.1 : 0.35); }
+        if (!n) this.relentMiss(); this.emit({ t: 'shake', v: 3 }); this.emit({ t: 'hitstop', v: 0.05 }); this.emit({ t: 'slam', x: cx, y: cy, r: 20 });
+      } });
+      return true;
+    }
+    if (F === 'flail') { // 몸을 돌려 쇠공을 둘레로 크게 휘두른다
+      const dur = Math.max(0.4, p.atkPeriod || 0.4); p.swingMax = p.swingT = dur; p.swingAng = ang; p.swingDir = p.atkCount % 2 ? 1 : -1;
+      this.motion('spin', dur);
+      this.delayed.push({ t: dur * 0.5, run: () => {
+        if (p.dead) return; this.emit({ t: 'swing', x: p.x, y: p.y, ang, range: rg, arc: 6.3, heavy, type, dir: p.swingDir, dur: 0.2 });
+        let n = 0; for (const e of this.enemiesNear(p.x, p.y, rg)) { n++; this.hitEnemy(e, base, type, heavy, false, { weapon: true }); this.rKnock(e, p.x, p.y, 50); }
+        if (!n) this.relentMiss();
+      } });
+      return true;
+    }
+    if (F === 'shield') { // 방패 가장자리로 후려친다 (조금 밀려남)
+      p.swingDir = p.atkCount % 2 ? 1 : -1; p.swingMax = p.swingT = 0.2; p.swingAng = ang;
+      this.motion('bash', 0.24); p.offShowT = this.t + 0.3;
+      this.delayed.push({ t: 0.08, run: () => {
+        if (p.dead) return; this.emit({ t: 'swing', x: p.x, y: p.y, ang, range: rg, arc: w.arc, heavy, type, dir: p.swingDir, dur: 0.16 });
+        let n = 0; for (const e of this.rCone(rg, w.arc, ang)) { n++; this.hitEnemy(e, base, type, heavy, false, { weapon: true }); this.rKnock(e, p.x, p.y, 110); }
+        if (!n) this.relentMiss();
+      } });
+      return true;
+    }
+    return false;
+  },
   // 좌클릭 앞뒤 (world.attack0이 부른다)
   // 주먹: 사거리 안에 적이 있으면 그 적 바로 앞까지 붙어 친다(×1.3) · 바로 앞에 적이 없으면 짧게 내딛는다 · 이미 닿는 거리면 그 자리
   fistLunge(ang) {

@@ -2169,8 +2169,8 @@ addEventListener('keydown', (e) => {
 addEventListener('keyup', (e) => keys.delete(logicalKey(e.code) ?? e.code));
 addEventListener('blur', () => { keys.clear(); input.attack = false; });
 canvas.addEventListener('mousemove', (e) => { mouseCX = e.clientX; mouseCY = e.clientY; });
-canvas.addEventListener('mousedown', (e) => { unlockAudio(); if (touch) return; if (e.button === 0 && !paused) input.attack = true; if (e.button === 2 && !paused) input.wskill = true; });
-addEventListener('mouseup', (e) => { if (e.button === 0) input.attack = false; });
+canvas.addEventListener('mousedown', (e) => { unlockAudio(); if (touch) return; if (e.button === 0 && !paused) input.attack = true; if (e.button === 2 && !paused) { input.wskill = true; input.wHeld = true; } });
+addEventListener('mouseup', (e) => { if (e.button === 0) input.attack = false; if (e.button === 2) input.wHeld = false; });
 canvas.addEventListener('contextmenu', (e) => e.preventDefault());
 addEventListener('pointerdown', () => unlockAudio(), { once: true });
 

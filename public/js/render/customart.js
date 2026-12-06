@@ -159,6 +159,13 @@ const STAFF_GEM = { orb: ['#c8a8f8', '#8a5ad8', '#4a2a8a'], crystal: ['#a8f0e8',
 const SPEAR = ['...K...', '..KWK..', '..KWK..', '.KWABK.', '.KWABK.', 'KWAABBK', 'KWAABCK', '.KABCK.', '.KABCK.', '..KBK..', '.KGGGK.', '..KgK..', ...Array(16).fill(0).map((_, i) => (i === 7 || i === 8 ? '.KgGgK.' : i % 2 ? '..KhK..' : '..KHK..')), '..KGK..', '...K...'];
 const SPEAR_PAL = { K: '#16121c', W: '#eef2f6', A: '#b4bcc8', B: '#7a8394', C: '#4a5060', G: '#c89a3a', g: '#8a6a2a', h: '#5a3a20', H: '#8a5a32' };
 
+// 족쇄 철퇴 (2026-12-06): 가시 쇠공 · 사슬 · 짧은 자루 (키 26)
+const FLAIL = ['....K....', '.K.KWK.K.', '..KWAAK..', '.KWAAABK.', 'KWAABBBCK', '.KABBBCK.', '..KBCCK..', '.K.KCK.K.', '....K....', '...KCK...', '....K....', '...KAK...', '....K....', '...KCK...', '....K....', '...KAK...', '....K....', '...KGK...', '..KGGGK..', '...KhK...', '...KHK...', '...KhK...', '...KHK...', '...KhK...', '...KGK...', '....K....'];
+const FLAIL_PAL = { K: '#16121c', W: '#eef2f6', A: '#b4bcc8', B: '#7a8394', C: '#4a5060', G: '#c89a3a', h: '#5a3a20', H: '#8a5a32' };
+// 전투 방패 (2026-12-06): 놋쇠 테 · 가운데 쇠 돌기 · 아래가 뾰족한 연 모양
+const SHIELD = ['.KKKKKKKKK.', 'KGGGGGGGGGK', 'KGrRRRRRrGK', 'KGrRRRRRrGK', 'KGrRRKRRrGK', 'KGrRKWKRrGK', 'KGrKWABKrGK', 'KGrRKBKRrGK', 'KGrRRKRRrGK', '.KGrRRRrGK.', '.KGrRRRrGK.', '..KGrRrGK..', '...KGrGK...', '....KGK....', '.....K.....'];
+const SHIELD_PAL = { K: '#16121c', G: '#d8a840', R: '#8a2a2a', r: '#5a1a1e', W: '#eef2f6', A: '#b4bcc8', B: '#7a8394' };
+
 function paint(rows, pal) {
   const c = document.createElement('canvas');
   c.width = rows[0].length; c.height = rows.length;
@@ -221,7 +228,7 @@ export function registerCustomArt(atlas) {
   atlas.weapon_dragon_spear = { x: 0, y: 0, w: sp.width, h: sp.height, src: sp };
   const gs = paint(GREATSWORD, GREATSWORD_PAL);
   atlas.weapon_greatsword = { x: 0, y: 0, w: gs.width, h: gs.height, src: gs };
-  for (const [name, rows, pal] of [['cw_halberd', HALBERD, HALBERD_PAL], ['cw_scythe', SCYTHE, SCYTHE_PAL], ['cw_crossbow', CROSSBOW, CROSSBOW_PAL], ['cw_boomerang', BOOMERANG, BOOMERANG_PAL], ['cw_whip', WHIP, WHIP_PAL], ['cw_tome', TOME, TOME_PAL], ['cw_orb', ORB, ORB_PAL], ['cw_knuckle', KNUCKLE, KNUCKLE_PAL], ['cw_whip_icon', WHIP_ICON, WHIP_ICON_PAL], ['cw_maul', MAUL, MAUL_PAL], ['cw_spear', SPEAR, SPEAR_PAL], ...Object.entries(STAFF_TOPS).map(([k, top]) => { const [J, j, i] = STAFF_GEM[k]; return ['cw_staff_' + k, SHAFT(top), { ...STAFF_PAL, J, j, i }]; })]) {
+  for (const [name, rows, pal] of [['cw_halberd', HALBERD, HALBERD_PAL], ['cw_scythe', SCYTHE, SCYTHE_PAL], ['cw_crossbow', CROSSBOW, CROSSBOW_PAL], ['cw_boomerang', BOOMERANG, BOOMERANG_PAL], ['cw_whip', WHIP, WHIP_PAL], ['cw_tome', TOME, TOME_PAL], ['cw_orb', ORB, ORB_PAL], ['cw_knuckle', KNUCKLE, KNUCKLE_PAL], ['cw_whip_icon', WHIP_ICON, WHIP_ICON_PAL], ['cw_maul', MAUL, MAUL_PAL], ['cw_spear', SPEAR, SPEAR_PAL], ['cw_flail', FLAIL, FLAIL_PAL], ['cw_shield', SHIELD, SHIELD_PAL], ...Object.entries(STAFF_TOPS).map(([k, top]) => { const [J, j, i] = STAFF_GEM[k]; return ['cw_staff_' + k, SHAFT(top), { ...STAFF_PAL, J, j, i }]; })]) {
     const c = paint(rows, pal); atlas[name] = { x: 0, y: 0, w: c.width, h: c.height, src: c };
   }
 }

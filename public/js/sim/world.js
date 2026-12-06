@@ -976,6 +976,7 @@ export class World {
     const slots = this.b.skills || [];
     for (let i = 0; i < 4; i++) if (inp['s' + (i + 1)] && slots[i]) this.castSkillId(slots[i], i);
     if (inp.wskill) this.rAttack(); // 우클릭 = 두 번째 평타 (sim/rattack.js)
+    this.tickRHold(inp, DT);
     if (inp.skill && slots[0]) this.castSkillId(slots[0]);
     if (p.whirlT > 0) this.tickWhirl();
     if (p.castT > 0) {
@@ -1534,6 +1535,7 @@ export class World {
     }
     const RF = this.rFam();
     if (RF === 'crossbow') { if (!(p.ammo > 0)) { p.atkCd = 0.15; return; } p.ammo--; p.ammoT = XBOW.reload; } // 석궁: 장전된 화살만 · 쏘면 장전 시계가 처음부터
+    if (p.hCharge || p.rBlock) return; // 망치를 모으는 중 · 방패로 막는 중
     p.atkCount++; p.lastL = this.t;
     let mul = w.mul * (this.wpnBalOff ? 1 : WPN_BAL[this.b.weaponId] ?? 1) * (this.b.race === 'knight' ? 1 / RACE_FX.knightAtkSpd : 1), heavy = false; // 무기마다 1초 평균 피해를 맞춘 보정 (tools/wpnbal.mjs) · 기사: 느린 만큼 한 방이 세다
     if (this.f.has('heavyHit') && p.atkCount % 4 === 0) { mul *= 2; heavy = true; }
@@ -1544,6 +1546,7 @@ export class World {
     mul *= this.hidBasicMul(); this.hidAttack(); // 숨은 각인: 무영 · 공허의 그릇 · 멈추지 않는 팔
     const base = atk * mul;
     if (this.b.offItem?.slot === 'weapon') p.offShowT = 0; // 두 무기: 평타는 오른손 무기만 보인다
+    if (this.lSpecial(RF, ang, base, type, heavy)) return; // 두 손 망치 · 족쇄 철퇴 · 방패 (rattack.js)
     if (w.kind === 'melee') {
       p.swingDir = p.atkCount % 2 ? 1 : -1;
       const great = !!w.great, thrust = w.shape === 'thrust';
@@ -2689,6 +2692,7 @@ export class World {
         return;
       }
     }
+    { const bk = opt.direct ? 0 : this.rBlockHit(attacker, fx, fy); if (bk === 2) return; if (bk === 1) amount *= 0.3; } // 방패 막기 (rattack.js)
     if (p.parryT > 0 && !opt.direct) {
       // 받아치기 성공: 공격 무효 + 반격
       const pr = p.parry; p.parryT = 0;

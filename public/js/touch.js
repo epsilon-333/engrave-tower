@@ -57,10 +57,10 @@ export function setupTouch({ input, getWorld, onMenu, onBag, onInteract }) {
       if (k === 'menu') return onMenu();
       if (k === 'bag') return onBag();
       if (k === 'interact') { input.gHeld = true; if (onInteract?.() === false) return; }
-      input[k] = true;
+      input[k] = true; if (k === 'wskill') input.wHeld = true;
       if (/^s\d$/.test(k)) input['h' + k[1]] = true;
     });
-    const up = () => { b.classList.remove('down'); const k = b.dataset.btn; if (/^s\d$/.test(k)) input['h' + k[1]] = false; if (k === 'interact') input.gHeld = false; };
+    const up = () => { b.classList.remove('down'); const k = b.dataset.btn; if (/^s\d$/.test(k)) input['h' + k[1]] = false; if (k === 'interact') input.gHeld = false; if (k === 'wskill') input.wHeld = false; };
     b.addEventListener('pointerup', up);
     b.addEventListener('pointercancel', up);
   }
