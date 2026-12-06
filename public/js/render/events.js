@@ -111,9 +111,10 @@ export const EventMethods = {
           break;
         case 'ring': this.fx.push({ k: 'ring', x: ev.x, y: ev.y, r: ev.r, color: ev.color, t: 0.3, max: 0.3, w: 2 }); break;
         case 'swing': {
-          this.fx.push({ k: 'slash', ...ev, t: ev.dur + 0.1, max: ev.dur + 0.1 });
+          const pl = this.world?.player, own = this.ownBlade && pl && !ev.foe && !ev.thrust && !ev.fist && !ev.whip && Math.hypot(ev.x - pl.x, ev.y - pl.y) < 4;
+          if (!own) this.fx.push({ k: 'slash', ...ev, t: ev.dur + 0.1, max: ev.dur + 0.1 }); // 내 칼은 칼날 띠(drawRibbon)가 그린다
           const col = ev.heavy ? '#ffd050' : ev.type === 'mag' ? '#c9a8ff' : '#e8f0ff';
-          for (let i = 0; i < (ev.heavy ? 12 : 6); i++) {
+          for (let i = 0; i < (own ? 0 : ev.heavy ? 12 : 6); i++) {
             const a = ev.ang + (Math.random() - 0.5) * (ev.arc || 1.5), rr = ev.range * (0.7 + Math.random() * 0.4);
             this.parts.push({ x: ev.x + Math.cos(a) * rr, y: ev.y - 6 + Math.sin(a) * rr, vx: Math.cos(a) * 40, vy: Math.sin(a) * 40, t: 0.25, max: 0.25, color: col, g: 0, line: true });
           }

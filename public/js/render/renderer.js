@@ -2082,11 +2082,14 @@ export class Renderer {
     const K = P.kind;
     const stab = K === 'spear' || (p.swingT > 0 && CPOSE[p.swingMove]?.A.a === 'aim') || (p.thrustT || 0) > w.t; // 찌르기: 창끝이 도는 호를 따라 불티를 남기지 않는다 (찌른 방향으로 곧게만)
     if (p.swingT > 0 && CPOSE[p.swingMove]?.A.a === 'aim') p.thrustT = w.t + 0.35;
-    if (stab || K === 'bow' || K === 'staff' || K === 'tube' || K === 'crossbow' || K === 'orb' || K === 'tome' || K === 'fist' || K === 'whip' || p.swim) { this.trail = []; return; }
+    this.ownBlade = false;
+    if (stab || K === 'bow' || K === 'staff' || K === 'tube' || K === 'crossbow' || K === 'orb' || K === 'tome' || K === 'fist' || K === 'whip' || K === 'shield' || p.swim) { this.trail = []; this.rib = []; return; }
     const wa = weaponArt(w.b.weaponId, ITEMS), img = sprite(wa.s, wa.tint || '');
     if (!img) return;
     const L = this.bladeLen(wa, P, img, gs), now = w.t, LIFE = 0.12;
     const hx = bx + p.dir * P.hx * gs, hy = by + P.hy * gs;
+    this.ownBlade = true; // 내 칼자국은 사건의 부채꼴이 아니라 실제 칼날이 지나간 자리로 그린다
+    this.drawRibbon(w, p, P, hx, hy, L, now);
     let tr = (this.trail ||= []);
     if (tr.length && (now < tr[tr.length - 1].t || this.trailWorld !== w)) tr = this.trail = []; // 새 세계(층 · 던전)는 시간이 0부터 — 예전 세계의 잔상이 바닥에 박혀 남지 않게
     this.trailWorld = w;
@@ -2109,6 +2112,39 @@ export class Renderer {
       const x = prev.x + (last.x - prev.x) * k + Math.cos(a) * Lk, y = prev.y + (last.y - prev.y) * k + Math.sin(a) * Lk;
       this.parts.push({ x, y, vx: -Math.sin(a) * (20 + Math.random() * 30) * Math.sign(last.a - prev.a || 1), vy: Math.cos(a) * (20 + Math.random() * 30) * Math.sign(last.a - prev.a || 1) - 10, t: 0.16 + Math.random() * 0.1, max: 0.24, color: col, g: 60, glow: true, size: 1 });
     }
+  }
+
+  // 칼자국 띠: 휘두르는 동안 칼날(손잡이 쪽 55% ~ 끝)이 지나간 자리를 이어 초승달로 칠하고, 오래된 쪽부터 가늘게 사라진다
+  drawRibbon(w, p, P, hx, hy, L, now) {
+    let rb = (this.rib ||= []);
+    if (rb.length && (now < rb[rb.length - 1].t || this.ribWorld !== w)) rb = this.rib = [];
+    this.ribWorld = w;
+    const act = p.swingT > 0 || p.motion?.kind === 'spin' || (this.trailStyle && this.trailStyle.until > now);
+    if (act && (!rb.length || rb[rb.length - 1].t !== now)) {
+      const c = Math.cos(P.ang), s = Math.sin(P.ang);
+      rb.push({ ox: hx + c * L, oy: hy + s * L, ix: hx + c * L * 0.4, iy: hy + s * L * 0.4, a: P.ang, t: now });
+    }
+    const LIFE = 0.16;
+    while (rb.length && now - rb[0].t > LIFE) rb.shift();
+    if (rb.length < 2) return;
+    let turn = 0;
+    for (let i = 1; i < rb.length; i++) turn += Math.abs(Math.atan2(Math.sin(rb[i].a - rb[i - 1].a), Math.cos(rb[i].a - rb[i - 1].a)));
+    if (turn < 0.5) return;
+    const st = this.trailStyle && this.trailStyle.until > now ? this.trailStyle : null;
+    const heavy = P.kind === 'great' || P.kind === 'hammer' || p.buffs?.charged;
+    const col = st?.col || (heavy ? '#ffd870' : '#e8f2ff'), g = this.g;
+    g.save(); g.globalCompositeOperation = 'lighter';
+    for (const [c, wk, al] of [[col, 1, 0.5], ['#ffffff', 0.4, 0.85]]) {
+      g.fillStyle = c; g.beginPath();
+      // 바깥 가장자리는 칼끝, 안쪽은 늙은 표본일수록 칼끝 쪽으로 붙어 꼬리가 뾰족해진다
+      rb.forEach((q, i) => (i ? g.lineTo(q.ox, q.oy) : g.moveTo(q.ox, q.oy)));
+      for (let i = rb.length - 1; i >= 0; i--) {
+        const q = rb[i], u = 1 - (now - q.t) / LIFE, f = Math.sqrt(Math.max(0, u)) * wk;
+        g.lineTo(q.ox + (q.ix - q.ox) * f, q.oy + (q.iy - q.oy) * f);
+      }
+      g.closePath(); g.globalAlpha = al * Math.min(1, turn / 1.2); g.fill();
+    }
+    g.restore();
   }
 
   // 무기 그림의 배율 · 쥐는 자리 (칼날 길이 계산과 같이 쓴다)
