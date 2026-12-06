@@ -1536,7 +1536,7 @@ export class World {
     const RF = this.rFam();
     if (RF === 'crossbow') { if (!(p.ammo > 0)) { p.atkCd = 0.15; return; } p.ammo--; p.ammoT = XBOW.reload; } // 석궁: 장전된 화살만 · 쏘면 장전 시계가 처음부터
     if (p.hCharge || p.rBlock) return; // 망치를 모으는 중 · 방패로 막는 중
-    p.atkCount++; p.lastL = this.t;
+    p.atkCount++; p.lastL = this.t; p.rMove = null;
     let mul = w.mul * (this.wpnBalOff ? 1 : WPN_BAL[this.b.weaponId] ?? 1) * (this.b.race === 'knight' ? 1 / RACE_FX.knightAtkSpd : 1), heavy = false; // 무기마다 1초 평균 피해를 맞춘 보정 (tools/wpnbal.mjs) · 기사: 느린 만큼 한 방이 세다
     if (this.f.has('heavyHit') && p.atkCount % 4 === 0) { mul *= 2; heavy = true; }
     if (w.charge) { mul *= 1 + 0.6 * Math.min(1, (this.t - p.lastShot) / 1.6); }

@@ -182,13 +182,13 @@ import { EventMethods } from './events.js';
 import { AtmosMethods } from './atmosphere.js';
 import { OrigFxMethods } from './origfx.js';
 const DILATE = new WeakMap(), NOBUFF = Object.freeze({});
-const NOCOMBO = new Set(['fist', 'great', 'whip', 'bow', 'crossbow', 'orb', 'tome', 'staff', 'tube']);
+const NOCOMBO = new Set(['fist', 'great', 'whip', 'bow', 'crossbow', 'orb', 'tome', 'staff', 'tube', 'shield']);
 const PI = Math.PI;
 // 콤보 동작의 두 자세: A = 다 들어 올린(준비) 자세 · B = 다 휘두른 자세 (data/wcombo.js의 m)
 const CPOSE = {
   down: { heavy: true, hold: 0.45, A: { a: -2.6, hx: 0, hy: -14, lean: -2.2, sy: 1.05, f: -1, behind: true }, B: { a: 1.45, hx: 7, hy: -3, lean: 3.6, sy: 0.9, f: 3 } },
   side: { heavy: true, A: { th: PI - 0.4, r: 4, hy: -7, lean: -2.6, f: -1 }, B: { th: -1.3, r: 6, hy: -7, lean: 3, f: 2 } },
-  up: { heavy: true, hold: 0.4, A: { a: 1.5, hx: -3, hy: -1, lean: -1.6, sy: 0.88, f: -1, behind: true }, B: { a: -2.1, hx: 5, hy: -14, lean: -1, sy: 1.06, f: 2 } },
+  up: { heavy: true, hold: 0.4, A: { a: 2.55, hx: -4, hy: -5, lean: -1.6, sy: 0.88, f: -1, behind: true } /* 뒤 아래로 내렸다가 (땅을 파고들지 않게) */, B: { a: -2.1, hx: 5, hy: -14, lean: -1, sy: 1.06, f: 2 } },
   diag: { A: { a: -2.3, hx: -1, hy: -12, lean: -1.8, f: -1, behind: true }, B: { a: 1.3, hx: 7, hy: -4, lean: 3, f: 3 } },
   rdiag: { A: { a: 1.4, hx: -1, hy: -3, lean: -1.2, sy: 0.95 }, B: { a: -1.9, hx: 6, hy: -12, lean: 2, f: 2 } },
   slash: { A: { a: -2.2, hx: 0, hy: -11, lean: -1.2, behind: true }, B: { a: 1.2, hx: 6, hy: -5, lean: 2.2, f: 2 } },
@@ -1151,7 +1151,7 @@ export class Renderer {
     const fw = (e._fw ||= { projs: [], f: new Set(), pvp: null, state: 'play' });
     fw.t = w.t; fw.map = w.map;
     fw.b = { weapon: it.weapon, weaponId: H.id, weaponItem: it, race: e.raceLook, cls: null, offItem: null, offId: null, wcat: it.cat };
-    const st = Object.assign(e._st ||= {}, { dir, aimX: Math.cos(tw), aimY: Math.sin(tw), moving: !!e.moving && !(H.swingT > 0), walkT: w.t, hitFlash: e.hitFlash || 0, dashT: H.dash ? 1 : 0, swingMax: H.swingMax || 0, swingT: H.swingT || 0, swingAng: H.swingAng ?? tw, swingDir: H.swingDir || 1, boxN: H.boxN || 0, swingMove: H.swingMove || null, cmbFam: H.cmbFam, cmbN: H.cmbN, cmbDur: H.cmbDur, motion: H.motion || null, charging: null, attackHeld: !!H.aim, atkPeriod: H.atkPeriod || 1, atkCd: H.atkCd || 0, castT: 0, castSkill: null, buffs: NOBUFF, down: false });
+    const st = Object.assign(e._st ||= {}, { dir, aimX: Math.cos(tw), aimY: Math.sin(tw), moving: !!e.moving && !(H.swingT > 0), walkT: w.t, hitFlash: e.hitFlash || 0, dashT: H.dash ? 1 : 0, swingMax: H.swingMax || 0, swingT: H.swingT || 0, swingAng: H.swingAng ?? tw, swingDir: H.swingDir || 1, boxN: H.boxN || 0, rMove: H.rMove || null, rBlock: H.rBlock || null, swingMove: H.swingMove || null, cmbFam: H.cmbFam, cmbN: H.cmbN, cmbDur: H.cmbDur, motion: H.motion || null, charging: null, attackHeld: !!H.aim, atkPeriod: H.atkPeriod || 1, atkCd: H.atkCd || 0, castT: 0, castSkill: null, buffs: NOBUFF, down: false });
     const fp = (e._fp ||= new Proxy(st, { get: (t, k) => (k in t ? t[k] : typeof k === 'string' ? 0 : undefined) })); // 안 적은 칸은 0 (플레이어 모양의 빈 상태)
     const P = this.playerPose(fw, fp), g = this.g, bx = e.x + P.ox, by = e.y - 1 + P.oy + sinkY, wart = weaponArt(H.id, ITEMS);
     if (e.outline) { // 종족 색 1도트 외곽선
@@ -1773,7 +1773,7 @@ export class Renderer {
   // 무기 콤보 자세: 준비(A)까지 천천히 → 맞는 순간 직전에 빠르게 B로 → 잠깐 머물렀다가 평소 자세로
   // th가 있는 동작은 몸 둘레를 수평으로 도는 휘두름 (0 앞 · π/2 화면 앞쪽 · π 뒤 · -π/2 몸 너머 — 대검과 같은 셈)
   comboPose(p, P, k, aimF) {
-    const mv = WCOMBO[p.cmbFam]?.list[p.cmbN]; if (!mv) return;
+    const mv = p.rMove || WCOMBO[p.cmbFam]?.list[p.cmbN]; if (!mv) return; // 우클릭 평타도 같은 자세표로 (sim/rattack.js rMove)
     const pose = CPOSE[mv.m]; if (!pose) return;
     const h = mv.hit, dur = p.cmbDur || p.swingMax || 0.5, W0 = Math.max(0.05, h - 0.075 / dur), S1 = Math.min(0.97, h + 0.02 / dur); // 휘두름은 0.075초 안에 (준비는 길게 · 내려칠 때는 순식간에)
     const I = { a: P.a, hx: P.hx, hy: P.hy, lean: P.lean, sy: P.sy, f: 0, len: 1, behind: P.behind };
@@ -1814,8 +1814,11 @@ export class Renderer {
     const wpn = w.b.weapon, wa = weaponArt(w.b.weaponId, ITEMS), dir = p.dir;
     const aimF = Math.atan2(p.aimY, p.aimX * dir); // 조준 방향을 바라보는 쪽 기준으로 (스킬 동작 중에는 조준이 고정됨)
     const breathe = Math.sin(w.t * 3) * 0.04;
-    const kind = wa.bow ? 'bow' : wa.crossbow ? 'crossbow' : wa.fist ? 'fist' : wa.whip ? 'whip' : wa.orb ? 'orb' : wa.tome ? 'tome' : wa.great ? 'great' : wa.spear ? 'spear' : wa.thrown ? 'axe' : wpn.kind === 'proj' && wpn.dmg === 'mag' ? 'staff' : wpn.boomerang ? 'axe' : wpn.kind === 'proj' ? 'tube' : 'melee';
+    let kind = wa.bow ? 'bow' : wa.crossbow ? 'crossbow' : wa.fist ? 'fist' : wa.whip ? 'whip' : wa.orb ? 'orb' : wa.tome ? 'tome' : wa.great ? 'great' : wa.spear ? 'spear' : wa.thrown ? 'axe' : wpn.kind === 'proj' && wpn.dmg === 'mag' ? 'staff' : wpn.boomerang ? 'axe' : wpn.kind === 'proj' ? 'tube' : 'melee';
+    const shield = (wpn.cat || w.b.wcat) === 'shield';
+    if (shield) kind = 'shield';
     const P = { lean: 0, ox: 0, oy: 0, sx: 1, sy: 1, lift: 0, a: 0.55 + breathe, hx: 4, hy: -5, behind: false, kind, glow: 0 };
+    if (kind === 'shield') { P.a = -Math.PI / 2; P.hx = 6; P.hy = -5 + breathe * 4; } // 방패: 몸 앞에 세워 든다 (돌리지 않는다)
     // 평소 자세
     if (kind === 'great') { P.a = 2.86 + breathe * 0.5; P.hx = -1; P.hy = -5; P.behind = true; } // 칼끝을 뒤쪽 땅에 내려 둔다
     else if (kind === 'staff') { P.a = -1.5 + breathe; P.hx = 5; P.hy = -7; }
@@ -1837,7 +1840,7 @@ export class Renderer {
     // 평타
     const k = p.swingMax && p.swingT > 0 ? 1 - p.swingT / p.swingMax : -1;
     if (k >= 0 && !p.motion) {
-      if (p.swingMove && !NOCOMBO.has(kind)) this.comboPose(p, P, k, aimF); // 무기마다 고유한 콤보 (data/wcombo.js)
+      if (p.rMove || (p.swingMove && !NOCOMBO.has(kind))) this.comboPose(p, P, k, aimF); // 무기마다 고유한 콤보 (data/wcombo.js)
       else if (kind === 'fist') { // 주먹: 복싱 콤보 (sim p.boxN) — 잽 · 잽 · 스트레이트 · 훅 · 어퍼컷. 빠르게 뻗고(앞 30%) 빠르게 거둔다
         const n = p.boxN || 0, out = k < 0.3 ? easeOut(k / 0.3) : 1 - easeOut((k - 0.3) / 0.7);
         if (n === 3) { // 훅: 옆에서 둥글게 돌아 들어온다 · 어깨와 허리를 비튼다
@@ -1901,6 +1904,11 @@ export class Renderer {
         else { const q = (k - 0.35) / 0.65; P.a = aimF; P.hx = 7 * (1 - q * 0.5); P.hy = -8; P.lean = 2.5 * (1 - q); }
       }
     }
+    if (kind === 'shield') { // 방패: 당겼다가 앞으로 밀어 친다 · 막을 때는 얼굴 앞으로 끌어올린다 (늘 세워 든 채)
+      if (k >= 0 && !p.rMove) { const back = Math.min(1, k / 0.3), out = k < 0.3 ? 0 : k < 0.55 ? easeOut((k - 0.3) / 0.25) : 1 - (k - 0.55) / 0.45;
+        P.a = -Math.PI / 2 + 0.25 * out * (p.swingDir || 1); P.hx = 6 - 3 * back * (1 - out) + 9 * out; P.hy = -6; P.lean = -1.5 * back * (1 - out) + 3.5 * out; }
+      if (p.rBlock) { P.a = -Math.PI / 2; P.hx = 8; P.hy = -9; P.lean = -1.2; P.sy = 0.94; P.sx = 1.04; }
+    }
     if (kind === 'tube' && p.attackHeld && k < 0 && !p.motion) { P.a = aimF; P.hx = 4; P.hy = (MOUTH_Y[w.b.race] ?? -9); P.tubeMouth = true; P.lean = -1; }
     if (kind === 'crossbow' && p.attackHeld && k < 0 && !p.motion) { P.a = aimF; P.hx = 7; P.hy = -4; P.aiming = true; }
     if (kind === 'tome' && (p.castT > 0 || p.attackHeld)) { P.a = aimF; P.hx = 8; P.hy = -8; P.open = 1; }
@@ -1923,6 +1931,16 @@ export class Renderer {
     if (p.air > 0 && !m) { P.sy = 0.94; P.a = P.kind === 'great' || P.kind === 'melee' ? -1.9 : P.a; }
     if (p.drop) { P.sy = 1.08; P.sx = 0.94; P.lean = 0; } // 떨어지는 동안 몸이 늘어난다
     if (p.landT > 0) { const q = p.landT / 0.32; P.sy = 1 - 0.2 * q; P.sx = 1 + 0.14 * q; P.oy += 1; } // 착지: 찌그러졌다 펴진다
+    // 땅: 무기 끝이 발밑 아래로 파고들지 않게 (내려 휘두를 때 · 올려치기 준비) — 각도만 옆으로 눕힌다
+    if (P.kind === 'melee' || P.kind === 'axe' || P.kind === 'shield') {
+      const L = P.kind === 'shield' ? 6 : 13 * (P.len || 1), tip = P.hy + Math.sin(P.a) * L;
+      if (tip > 4) { const sn = Math.max(-1, Math.min(1, (4 - P.hy) / L)), c = Math.cos(P.a) >= 0 ? 1 : -1; P.a = c > 0 ? Math.asin(sn) : Math.PI - Math.asin(sn); }
+    }
+    // 팔 길이: 손은 어깨에서 이만큼까지만 · 더 멀리 뻗는 몫은 몸이 따라 나간다 (손이 허공에 뜨지 않게)
+    if (!['bow', 'orb', 'tome', 'tube', 'crossbow'].includes(P.kind)) {
+      const dx = P.hx - 1, dy = P.hy + 7, d = Math.hypot(dx, dy), MAX = P.kind === 'fist' ? 10 : 9;
+      if (d > MAX) { const ex = d - MAX; P.hx -= (dx / d) * ex; P.hy -= (dy / d) * ex; P.ox += dir * (dx / d) * ex * 0.75; P.oy += (dy / d) * ex * 0.3; }
+    }
     P.ang = dir > 0 ? P.a : Math.PI - P.a;
     return P;
   }
@@ -2096,6 +2114,7 @@ export class Renderer {
   // 무기 그림의 배율 · 쥐는 자리 (칼날 길이 계산과 같이 쓴다)
   bladeGeom(wa, P, img, gs) {
     const great = wa.great, staff = P.kind === 'staff', spear = P.kind === 'spear', long = !!wa.long;
+    if (P.kind === 'shield') return { sc: gs, grip: img.height * 0.55 }; // 방패: 가운데 손잡이
     const sc = (great || spear || long ? 1 : staff ? 26 / img.height : Math.min(1, (wa.thrown ? 16 : 20) / img.height)) * gs;
     const grip = great ? 7 : staff ? img.height / 2 : spear ? img.height * 0.36 : long ? img.height * 0.3 : 2;
     return { sc, grip };
