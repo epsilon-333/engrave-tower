@@ -2096,8 +2096,8 @@ export class Renderer {
   // 무기 그림의 배율 · 쥐는 자리 (칼날 길이 계산과 같이 쓴다)
   bladeGeom(wa, P, img, gs) {
     const great = wa.great, staff = P.kind === 'staff', spear = P.kind === 'spear', long = !!wa.long;
-    const sc = (great || spear || long || wa.bigStaff ? 1 : staff ? 26 / img.height : Math.min(1, (wa.thrown ? 16 : 20) / img.height)) * gs;
-    const grip = great ? 7 : wa.bigStaff ? img.height * 0.42 : staff ? img.height / 2 : spear ? img.height * 0.36 : long ? img.height * 0.3 : 2;
+    const sc = (great || spear || long ? 1 : staff ? 26 / img.height : Math.min(1, (wa.thrown ? 16 : 20) / img.height)) * gs;
+    const grip = great ? 7 : staff ? img.height / 2 : spear ? img.height * 0.36 : long ? img.height * 0.3 : 2;
     return { sc, grip };
   }
   bladeLen(wa, P, img, gs) { const { sc, grip } = this.bladeGeom(wa, P, img, gs); return (img.height - grip) * sc * (P.len || 1); }
