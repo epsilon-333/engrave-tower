@@ -2247,7 +2247,7 @@ export class Renderer {
         this.fistAt(w, bx + s * 6 * gs - 6 * gs, by + 7 * gs); this.fistAt(w, bx + s * 6 * gs + 6 * gs, by + 7 * gs);
         return true;
       }
-      g.restore(); g.save(); g.translate(Math.round(bx - dir * 3 * gs), Math.round(by + 0 * gs)); // 평소엔 덮어서 옆구리에 낀다 (원래 크기 · 책장 쪽(벌어지는 쪽)이 왼쪽)
+      g.restore(); g.save(); g.translate(Math.round(bx + dir * 7 * gs), Math.round(by + 0 * gs)); // 평소엔 덮어서 옆구리에 낀다 (원래 크기 · 책장 쪽(벌어지는 쪽)이 왼쪽)
       const shut = sprite(wa.s, wa.tint || '', false, dir > 0) || img;
       g.drawImage(shut, -Math.round(img.width / 2), -Math.round(img.height / 2)); g.restore();
       return true;
