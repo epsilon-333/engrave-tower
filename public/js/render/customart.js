@@ -159,9 +159,9 @@ const STAFF_GEM = { orb: ['#c8a8f8', '#8a5ad8', '#4a2a8a'], crystal: ['#a8f0e8',
 const SPEAR = ['...K...', '..KWK..', '..KWK..', '.KWABK.', '.KWABK.', 'KWAABBK', 'KWAABCK', '.KABCK.', '.KABCK.', '..KBK..', '.KGGGK.', '..KgK..', ...Array(16).fill(0).map((_, i) => (i === 7 || i === 8 ? '.KgGgK.' : i % 2 ? '..KhK..' : '..KHK..')), '..KGK..', '...K...'];
 const SPEAR_PAL = { K: '#16121c', W: '#eef2f6', A: '#b4bcc8', B: '#7a8394', C: '#4a5060', G: '#c89a3a', g: '#8a6a2a', h: '#5a3a20', H: '#8a5a32' };
 
-// 나무 큰 지팡이 (2026-12-06): 굵은 나무 자루(두 칸) · 위가 둥글게 말린 머리 · 말린 안에 작은 보석 · 옹이
-const WOOD_STAFF = ['..KKKK...', '.KHwwHK..', 'KHwKKhHK.', 'KwKJjKhK.', 'KHKjiKhK.', '.KhKKhHK.', '..KKkhHK.', '...KhHK..', '...KhHK..', '..KkhHK..', '...KhHK..', '...KhhK..', '...KhHK..', '...KhHKK.', '...KhHkK.', '...KhHKK.', '...KhHK..', '...KhhK..', '...KhHK..', '..KkhHK..', '...KhHK..', '...KhHK..', '...KhhK..', '...KhHK..', '...KkkK..', '....KK...'];
-const WOOD_STAFF_PAL = { K: '#16121c', h: '#5a3a20', H: '#8a5a32', w: '#b07c46', k: '#3a2412', J: '#c8f0a8', j: '#6ac048', i: '#2a7a28' };
+// 고목 지팡이 (2026-12-06): 할아버지가 짚을 법한 큰 지팡이 — 두 갈래로 벌어진 머리가 보석을 쥐고 · 줄기가 꼬여 있고 · 곁가지에 잎 · 15×38 (손에 들 때 1배 · wa.bigStaff)
+const WOOD_STAFF = ['..KK.......KK..', '.KwHK.....KHwK.', '.KHhK.KKK.KhHK.', '..KHhKJjJKhHK..', '..KhHKjiiKHhK..', '...KhHKKKHhK...', '...KkhHwHhkK...', '....KhHwHhK....', '....KwHhkhK....', '....KhwHhkK....', '....KkhwHhK....', '....KhkhwHK....', '....KHhkhwK....', '....KwHhkhK....', '....KhwHhkK....', '.KLlKkhwHhK....', '..KKKhkhwHK....', '...KKHhkhwK....', '....KwHhkhK....', '....KhwHhkK....', '....KkhwHhK....', '....KhkhwHK....', '....KHhkhwK....', '....KwHhkhK....', '....KhwHhkK....', '....KkhwHhK....', '....KhkhwHK....', '....KHhkhwK....', '....KwHhkhK....', '.....KhwHK.....', '.....KkhwK.....', '.....KhkhK.....', '.....KHhkK.....', '.....KwHhK.....', '.....KhwHK.....', '.....KkhwK.....', '.....KkkkK.....', '......KKK......'];
+const WOOD_STAFF_PAL = { L: '#8ac858', l: '#4a8a2e', K: '#16121c', h: '#5a3a20', H: '#8a5a32', w: '#b07c46', k: '#3a2412', J: '#c8f0a8', j: '#6ac048', i: '#2a7a28' };
 
 function paint(rows, pal) {
   const c = document.createElement('canvas');

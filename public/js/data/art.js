@@ -263,7 +263,7 @@ export const weaponArt = (id, ITEMS) => {
   const it = ITEMS?.[id] || ITEMS?.[String(id).split('#')[0]], cat = it?.weapon && (it.cat || it.weapon.cat);
   const base = String(id).split('#')[0], fix = ORB_IDS.has(base) ? SHAPE_FIX.orb : a.fist || a.orb || a.tome ? null : SHAPE_FIX[cat === 'fist' ? 'fist' : cat === 'tome' ? 'tome' : ''] || null;
   const mat = matFor(base, { ...a, ...(fix || {}) });
-  c = { ...a, ...(a.s === 'weapon_big_hammer' ? { s: 'cw_maul' } : a.s === 'weapon_spear' ? { s: 'cw_spear' } : /magic_staff/.test(a.s || '') ? { s: 'cw_staff_' + staffShape(base, a) } : {}), ...(fix || {}), ...(mat ? { mat, tint: 'mat:' + mat } : /magic_staff|weapon_spear/.test(a.s || '') ? { tint: '' } : {}) }; // 새로 그린 지팡이 · 창은 예전 색 돌리기를 받지 않는다
+  c = { ...a, ...(a.s === 'weapon_big_hammer' ? { s: 'cw_maul' } : a.s === 'weapon_spear' ? { s: 'cw_spear' } : /magic_staff/.test(a.s || '') ? (staffShape(base, a) === 'wood' ? { s: 'cw_staff_wood', bigStaff: true } : { s: 'cw_staff_' + staffShape(base, a) }) : {}), ...(fix || {}), ...(mat ? { mat, tint: 'mat:' + mat } : /magic_staff|weapon_spear/.test(a.s || '') ? { tint: '' } : {}) }; // 새로 그린 지팡이 · 창은 예전 색 돌리기를 받지 않는다
   WA_CACHE.set(a, c); return c;
 };
 export const WEAPON_ART = {
