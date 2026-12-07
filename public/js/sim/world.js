@@ -1570,6 +1570,7 @@ export class World {
         p.swingMax = p.swingT = dur; p.swingMove = mv.m; p.swingAng = ang; p.cmbLast = this.t; p.cmbDur = dur;
         p.atkCd = Math.max(p.atkCd, dur); p.atkPeriod = Math.max(p.atkPeriod || 0, dur);
       } else p.swingMove = null;
+      p.finHit = box === 4 || great || (!!CB && p.cmbN === CB.list.length - 1); // 콤보 마지막 타 (그림 쪽 타격감)
       const hits = w.hits || 1;
       const strike = (slam = false, mulK = 1, ov = null) => {
       const RG = w.range * (ov?.range || 1), AR = ov?.arc ?? w.arc, TH = ov ? !!ov.thrust : thrust, FULL = !!ov?.full || great;

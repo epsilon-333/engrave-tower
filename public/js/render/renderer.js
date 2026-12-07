@@ -1421,6 +1421,7 @@ export class Renderer {
   }
 
   drawCorpse(c, dt) {
+    if (c.vx || c.vy) { c.x += c.vx * dt; c.y += c.vy * dt; const f = Math.exp(-7 * dt); c.vx *= f; c.vy *= f; if (Math.abs(c.vx) + Math.abs(c.vy) < 3) c.vx = c.vy = 0; } // 마지막 한 대에 튕겨 나간다
     if (!MONSTER_ART[c.defId]) { c.t = 0; return; }
     const L = c.look || {}, art = this.enemyArt(this.world, { defId: c.defId, mirrorRace: L.mirrorRace, raceLook: L.raceLook }), tint = L.tintX || art.tint || ''; // 살아 있을 때와 같은 그림 · 색 · 크기
     if (art.sheet && atlas[`${art.base}_death_anim_f0`]) { // 보스: 시트의 쓰러지는 장면 → 누운 채 4초 → 흐려진다

@@ -47,6 +47,25 @@ function classOnly(ev, w) {
 export const EventMethods = {
   // 히트스톱은 맞은 적에게: 작은 타격은 맞은 몬스터만 잠깐 굳는다(나와 세계는 그대로 움직인다 · e.hitFreeze)
   // 화면 전체가 멈추는 것은 큰 순간(0.1초 넘게 · 궁극기 · 보스 쓰러짐 등)만, 그것도 한 번 멈춘 뒤 0.5초 안엔 다시 멈추지 않는다
+  // 평타 타격감: 맞은 쪽으로 움찔 · 칼이 지나간 방향으로 튀는 불티 · 무거운 무기는 흙 · 금빛 조각 · 콤보 마지막 타는 흔들림 · 길게 박힘 · 낮은 소리 · 큰 숫자
+  hitFeel(ev) {
+    const w = this.world, pl = w?.player; if (!pl) return;
+    const e = ev.id != null ? w.enemies?.find((x) => x.id === ev.id) : null, ex = e ? e.x : ev.x, ey = e ? e.y : ev.y + 14;
+    const a = Math.atan2(ey - pl.y, ex - pl.x), fin = !!pl.finHit, K = w.b?.wcat, heavyW = !!w.b?.weapon?.great || K === 'blunt' || K === 'hammer' || K === 'axe';
+    if (e && !this.lunge.has(e.id)) this.lunge.set(e.id, { t: 0.14, ang: a, hit: true }); // 움찔 (몬스터가 공격할 때 내미는 몸짓을 맞은 쪽으로)
+    const n = (fin ? 12 : 6) + (heavyW ? 4 : 0);
+    for (let i = 0; i < n; i++) { const b = a + (Math.random() - 0.5) * 1.1, v = 70 + Math.random() * (fin ? 170 : 110); this.parts.push({ x: ex, y: ey - 6, vx: Math.cos(b) * v, vy: Math.sin(b) * v * 0.7 - 20, t: 0.18 + Math.random() * 0.12, max: 0.3, color: ev.crit ? '#ffe060' : i % 3 ? '#ffffff' : '#ffe8b0', g: 120, glow: true, line: i % 2 === 0, size: 1 }); }
+    if (heavyW) for (let i = 0; i < (fin ? 8 : 4); i++) { const b = a + (Math.random() - 0.5) * 1.6, v = 40 + Math.random() * 70; this.parts.push({ x: ex, y: ey + 2, vx: Math.cos(b) * v, vy: Math.sin(b) * v * 0.5 - 30, t: 0.5, max: 0.5, color: i % 2 ? '#c8b898' : '#f0c060', g: 260, size: 2 }); }
+    const now = performance.now() / 1000;
+    this.lastHit = { x: ex, y: ey, a, fin, t: now };
+    this._hitN = this._hitT === now ? (this._hitN || 0) + 1 : 1; this._hitT = now;
+    if (this._hitN === 2) sfx('hit', { vol: 0.5, rate: 0.85 }); // 여럿을 한 번에 베면 소리가 두꺼워진다
+    if (fin) {
+      this.shake = Math.max(this.shake, heavyW ? 4 : 2.5); this.addStop(0.09, ev.id);
+      if (this._hitN === 1) sfx('hitHeavy', { vol: 0.8, rate: 0.7 });
+      const tx = this.texts.find((q) => q.tid === ev.id && q.t > 0.35); if (tx) { tx.heavy = true; tx.pop = 0.14; }
+    }
+  },
   addStop(v, id) {
     if (v < 0.1) { const e = id != null ? this.world?.enemies?.find((x) => x.id === id) : null; if (e && !e.dead) e.hitFreeze = Math.max(e.hitFreeze || 0, v * 1.6); return; }
     const now = performance.now() / 1000;
@@ -84,6 +103,7 @@ export const EventMethods = {
           if (ev.id != null) { this.squash.set(ev.id, 0.14); this.hpShow.set(ev.id, (this.world?.t ?? 0) + 3); }
           if (ev.src === 'attack' || ev.src === 'skill') this.addStop(ev.crit ? 0.07 : ev.heavy ? 0.055 : 0.035, ev.id); // 히트스톱: 맞힌 순간 아주 잠깐 멈춘다
           if (!ev.small && ev.src !== 'dot' && ev.src !== 'linked') this.hitPop(ev.x, ev.y + 6, ev.color === '#ffffff' ? '#fff2c0' : ev.color, ev.crit ? 2 : ev.heavy || ev.src === 'aoe' || ev.src === 'skill' ? 1 : 0);
+          if (ev.src === 'attack') this.hitFeel(ev);
           if (ev.src === 'attack') {
             this.sparkBurst(ev.x, ev.y + 8, ev.crit ? '#ffe060' : '#ffffff', ev.crit ? 10 : 5);
             this.fx.push({ k: 'glow', x: ev.x, y: ev.y + 4, r: ev.crit || ev.heavy ? 22 : 14, color: ev.crit ? '#ffe060' : '#fff4e0', t: 0.12, max: 0.12 });
@@ -171,6 +191,13 @@ export const EventMethods = {
           if (ev.defId) { const mx = skyF ? 1.1 : ev.big ? 2.4 : 1.8; this.corpses.push({ defId: ev.defId, x: ev.x, y: ev.y, dir: ev.dir || 1, big: !!ev.big, look: ev.look, t: mx, max: mx, landed: false, sky: skyF }); }
           else this.burst(ev.x, ev.y - 6, ev.color, ev.big ? 30 : 10, ev.big ? 140 : 80);
           if (ev.big) this.shake = 8;
+          { const lh = this.lastHit, now = performance.now() / 1000; // 마지막 한 대: 잠깐 멈추고 맞은 쪽으로 튕겨 날아간다
+            if (lh && now - lh.t < 0.25 && Math.hypot(lh.x - ev.x, lh.y - ev.y) < 24) {
+              const c = this.corpses[this.corpses.length - 1]; if (c && c.x === ev.x && c.y === ev.y && !ev.big) { const sp = lh.fin ? 230 : 150; c.vx = Math.cos(lh.a) * sp; c.vy = Math.sin(lh.a) * sp * 0.6; }
+              this.addStop(0.1); this.shake = Math.max(this.shake, lh.fin ? 4 : 2.5); this.lastHit = null;
+              for (let i = 0; i < 8; i++) { const a = lh.a + (Math.random() - 0.5) * 1.2, v = 90 + Math.random() * 120; this.parts.push({ x: ev.x, y: ev.y - 6, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 30, t: 0.35, max: 0.35, color: '#fff2c0', g: 200, glow: true, size: 1.5 }); }
+              sfx('hitHeavy', { vol: 0.7, rate: 0.6 });
+            } }
           sfx('death', { vol: ev.big ? 1 : 0.6, rate: ev.big ? 0.7 : 1 });
           break;
         }
