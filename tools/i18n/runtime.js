@@ -1,15 +1,15 @@
 // 언어 바꾸기(설정 → 언어): 영어면 게임 코드는 그대로 두고, 화면에 나가는 글자(캔버스 글자 · 페이지 글자 · 알림 창)만 영어로 바꾼다.
 // DICT(한국어 조각 → 영어)는 build.mjs가 이 파일 앞에 붙인다. 게임 안의 판단(이름 · 정규식 · 표의 열쇠)은 한국어 그대로라 놀이가 바뀌지 않는다.
 (() => {
-  let L = null; try { L = localStorage.getItem('lang'); } catch { /* 저장소 막힘 */ }
-  window.__lang = L || (/^ko/i.test(navigator.language || '') ? 'ko' : 'en'); // 고른 적이 없으면 브라우저 언어
-  if (window.__lang !== 'en') return;
+  if (!window.__lang) { let L = null; try { L = localStorage.getItem('lang'); } catch { /* 저장소 막힘 */ } window.__lang = L || 'en'; }
+  if (window.__lang === 'ko') return;
+  const SP = window.__lang !== 'zh'; // 낱말 사이를 띄우는 언어 (중국어는 붙여 쓴다)
   const HANGUL = /[가-힣]/;
   const byFirst = new Map(); // 첫 글자 → 그 글자로 시작하는 조각 (긴 것부터)
   for (const k of Object.keys(DICT)) { const c = k[0]; if (!byFirst.has(c)) byFirst.set(c, []); byFirst.get(c).push(k); }
   for (const list of byFirst.values()) list.sort((a, b) => b.length - a.length);
   const cache = new Map();
-  const word = (c) => !!c && /[\w」)%]/.test(c);
+  const word = (c) => !!c && /[\w」)%\u0400-\u04ff]/.test(c);
   // 짧은 한글 조각(조사 · 한 글자 낱말)은 낱말 한가운데에 쓰지 않는다: 「나눌」의 「나」를 Me로 바꾸던 것
   const shortOk = (s, i, k) => !(/^[가-힣]{1,2}$/.test(k) && (HANGUL.test(s[i + k.length] || '') || HANGUL.test(s[i - 1] || '')));
   // 조사: 번역한 낱말 바로 뒤에 붙은 것은 버린다 (「족장이」 → Chieftain)
@@ -89,8 +89,8 @@
       let v = DICT[k];
       const nextCh = parts[j + 1]?.[0]?.[0] || '';
       const unit = /\d$/.test(out) && /^(s|F|x|th|st|nd|rd|cm|m)(?![a-z])/.test(v); // 3초 → 3s · 10층 → 10F (숫자에 붙는 단위는 띄우지 않는다)
-      if (v && !unit && /^[\w(「◆"]/.test(v) && word(out[out.length - 1])) v = ' ' + v; // 한국어는 붙여 쓰던 자리 → 영어는 한 칸
-      if (v && /[\w)」.!?…]$/.test(v) && /[\w「(◆가-힣]/.test(nextCh)) v += ' ';
+      if (SP && v && !unit && /^[\w(「◆"\u0400-\u04ff]/.test(v) && word(out[out.length - 1])) v = ' ' + v; // 한국어는 붙여 쓰던 자리 → 영어는 한 칸
+      if (SP && v && /[\w)」.!?…\u0400-\u04ff]$/.test(v) && /[\w「(◆가-힣]/.test(nextCh)) v += ' ';
       out += v;
     }
     return out.replace(/ {2,}/g, ' '); // 바꾼 글자는 tr이 캐시에 넣어 다시 바꾸지 않는다 (페이지 감시가 제 변경을 또 보고 끝없이 돌던 것)
@@ -108,8 +108,8 @@
     if (n.nodeType === 3) {
       const o = n.data; if (!HANGUL.test(o)) return;
       let v = tr(o); if (v === o) return;
-      if (/^[\w(「◆]/.test(v) && !/^\s/.test(o) && n.previousSibling) v = ' ' + v; // <b>낱말</b>을 … → 영어는 굵은 낱말 옆을 띄운다
-      if (/[\w)」.!?…]$/.test(v) && !/\s$/.test(o) && n.nextSibling) v += ' ';
+      if (SP && /^[\w(「◆\u0400-\u04ff]/.test(v) && !/^\s/.test(o) && n.previousSibling) v = ' ' + v; // <b>낱말</b>을 … → 영어는 굵은 낱말 옆을 띄운다
+      if (SP && /[\w)」.!?…\u0400-\u04ff]$/.test(v) && !/\s$/.test(o) && n.nextSibling) v += ' ';
       n.data = v; return;
     }
     if (n.nodeType !== 1) return;

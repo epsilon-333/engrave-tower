@@ -251,6 +251,27 @@ export const HudMethods = {
     const names = { burn: ['화상', '#ff7a2a', '불에 데어 잠깐 동안 계속 피해를 받는다. 물에 들어가면 꺼진다.'], poison: ['중독', '#9be15d', '독이 퍼져 잠깐 동안 계속 피해를 받는다.'], bleed: ['출혈', '#e0445a', '피를 흘려 잠깐 동안 계속 피해를 받는다. 겹칠수록 세다.'], chill: ['냉기', '#9fe3ff', '몸이 얼어 이동 · 공격이 느려진다.'], curse: ['저주', '#b7a4ff', '저주가 몸을 갉아 잠깐 동안 계속 피해를 받는다.'], shock: ['감전', '#ffe14a', '몸이 저려 받는 피해가 15% 늘어난다.'] };
     let sxx = bx;
     for (const k of Object.keys(p.st)) { const nm = names[k] || ['상태이상', '#ffffff', '']; this.text(nm[0], sxx, ry + 5 * u, u, nm[1]); tips.push({ x: sxx, y: ry, w: 26 * u, h: 10 * u, title: nm[0], color: nm[1], lines: [nm[2]].filter(Boolean), left: p.st[k]?.t }); sxx += 30 * u; }
+    // 용병 이름표 (2026-12-08): 체력 막대 아래 한 줄씩 · 역할 색 · 쓰러지면 회색 「쓰러짐」(층을 깨면 일어난다)
+    if (w.mercRoster?.length) {
+      const live = new Map(w.allies.filter((a) => a.kind === 'merc').map((a) => [a.mid, a]));
+      let py = Math.max(ry + 4 * u, fy + frameH + 6 * u);
+      const pw2 = 112 * u, ph = 13 * u, su = Math.max(1, u - 1);
+      for (const m of w.mercRoster) {
+        const a = live.get(m.id), down = !a || a.hp <= 0, k = down ? 0 : Math.max(0, Math.min(1, a.hp / a.maxHp));
+        this.panel(fx, py, pw2, ph);
+        g.fillStyle = down ? '#5a5050' : (a.color || '#c8c0a0'); g.fillRect(fx + 3 * u, py + 3 * u, 4 * u, ph - 6 * u);
+        this.text(m.name.split(' ')[0], fx + 10 * u, py + ph / 2, su, down ? '#8a8080' : '#f0e0c0', 'left');
+        const hx = fx + 52 * u, hw = pw2 - 56 * u, hy = py + 4 * u, hh = ph - 8 * u;
+        g.fillStyle = '#1c0c0c'; g.fillRect(hx, hy, hw, hh);
+        if (down) this.text('쓰러짐', hx + hw / 2, py + ph / 2, su, '#a89890', 'center');
+        else {
+          g.fillStyle = k < 0.3 ? '#e8504c' : '#c83c38'; g.fillRect(hx, hy, hw * k, hh);
+          if (a.shield > 0) { g.fillStyle = '#a8d8ff'; g.fillRect(hx, hy + hh - u, hw * Math.min(1, a.shield / a.maxHp), u); }
+        }
+        py += ph + 2 * u;
+      }
+      GR.party = { x: fx, y: Math.max(ry + 4 * u, fy + frameH + 6 * u), w: pw2, h: py - fy };
+    }
     if (desk || w.mode !== 'field' || this.tutActive) this.miniStripBottom = 0; // 모바일 스킬 칸: 작은 지도 정보띠 아래로 (지난 그림의 값)
     this.drawSkillBar(w);
     // 데스크톱: 미니맵 아래 정보띠(시계 · 골드 · 지역)에 시계를 넣고, 여정은 그 밑 오른쪽 (퀘스트 추적 칸)

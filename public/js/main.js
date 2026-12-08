@@ -67,6 +67,8 @@ import { createTutorial, createGuide, tutFlags, ctlText } from './ui/tutorial.js
 import { lockText, SYSTEM_NAME, makeLocks, openedBetween, towerBest, isOpen } from './data/unlocks.js';
 import { dungeonZone, dungeonCardHtml, dungeonCleared, dungeonLoot } from './ui/dungeons.js';
 import { DUNGEONS } from './data/dungeons.js';
+// 언어 이름은 그 언어로 (번역되지 않게 한글은 「한국어」 하나뿐)
+const LANG_NAMES = { ko: '한국어', en: 'English', zh: '简体中文', ru: 'Русский', es: 'Español' };
 // 디버그 핸들: 내 컴퓨터(localhost)나 주소에 ?debug 가 있을 때만 (배포판에서 콘솔 치트가 쉽지 않게)
 // 해방되지 않은 체계를 열려고 하면 안내하고 true (data/unlocks.js)
 function lockedMsg(kind, id) {
@@ -939,11 +941,11 @@ function showTitle() {
       <button id="tsGo" class="primary">${save ? `이어 하기 <small>${RACES[save.race]?.name || ''} · Lv ${save.level || 1}</small>` : '새로 시작'}</button>
       ${canLogin ? '<button id="tsLogin" class="ghost">계정으로 저장 · 로그인</button>' : ''}
       <button id="tsIntro" class="ghost">인트로 보기</button>
-      <button id="tsLang" class="ghost">Language · ${window.__lang === 'en' ? 'English' : '한국어'}</button>
+      <button id="tsLang" class="ghost">Language · ${LANG_NAMES[window.__lang] || 'English'}</button>
     </div>${who}
     ${IN_APP ? '<p class="title-warn"><b>앱 안 브라우저</b>: 창을 닫으면 진행이 지워질 수 있다. 「다른 브라우저로 열기」(크롬 · 사파리)나 로그인하면 안전하다.</p>' : ''}
     <p class="title-foot">그래픽 0x72 (CC0) · 효과음 Kenney (CC0) · 글꼴 갈무리 (OFL) · 이펙트 pixelfx (MIT)</p></div></div>`;
-  document.getElementById('tsLang').onclick = () => { const next = window.__lang === 'en' ? 'ko' : 'en'; try { localStorage.setItem('lang', next); } catch { /* 저장소 막힘 */ } location.reload(); }; // 언어: 계정 · 종족을 고르기 전에도 바꾼다 (단추 글은 늘 영어 「Language」)
+  document.getElementById('tsLang').onclick = () => { const order = Object.keys(LANG_NAMES), next = order[(order.indexOf(window.__lang) + 1) % order.length]; try { localStorage.setItem('lang', next); } catch { /* 저장소 막힘 */ } location.reload(); }; // 언어: 계정 · 종족을 고르기 전에도 바꾼다 (단추 글은 늘 영어 「Language」)
   const cv = titleEl.querySelector('.title-bg'), st = makeStage(), t0 = performance.now();
   const T0 = TITLE_BG.t0, LEN = TITLE_BG.len; // 「오늘 밤, 바람결 마을」 장면의 가운데 (어두워지기 전)
   const draw = () => {
@@ -2084,7 +2086,7 @@ function showSettings(back, openKeys = false) {
     <label class="ck"><input type="checkbox" id="guideCk" ${save?.guideOff ? '' : 'checked'}> 처음 해 보는 것 · 처음 여는 창 안내 보기</label>
     <button id="guideReset" class="sm ghost">안내 다시 보기 (본 것 모두 처음부터)</button>
     <h4>화면</h4>
-    <p class="set-row">언어 · Language ${sel('optLang', window.__lang || 'ko', [['ko', '한국어'], ['en', 'English']])}</p>
+    <p class="set-row">언어 · Language ${sel('optLang', window.__lang || 'ko', Object.entries(LANG_NAMES))}</p>
     <p class="set-row">화면 흔들림 ${sel('optShake', opts.shake, [[1, '보통'], [0.5, '약하게'], [0, '끔']])}</p>
     <p class="set-row">피해 숫자 ${sel('optDmg', opts.dmgNum, [['all', '모두'], ['crit', '치명타만'], ['off', '끔']])}</p>
     <label class="ck"><input type="checkbox" id="optBig" ${opts.bigText ? 'checked' : ''}> 창 글자 크게</label>

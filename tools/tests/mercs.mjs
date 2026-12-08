@@ -55,8 +55,8 @@ const mk = () => new World({ build: computeBuild({ race: 'orc', level: 30, alloc
   // 층 넘기 · 쓰러짐
   const snap = w.mercSnapshot(team); ok(snap.length === 2 && snap.every((m) => m.hpFrac > 0), '층 넘기 기록');
   const a = w.mercList()[0]; w.mercHurt(a, a.maxHp * 10, 'phys'); w.step({ moveX: 0, moveY: 0 });
-  const snap2 = w.mercSnapshot(team); ok(snap2.filter((m) => m.down).length === 1, '쓰러진 용병은 그 등반에서 빠진다');
-  const w2 = mk(); w2.addMercs(snap2); ok(w2.mercList().length === 1, '다음 층엔 남은 하나만');
+  const snap2 = w.mercSnapshot(team); ok(snap2.every((m) => !m.down) && snap2.some((m) => Math.abs(m.hpFrac - 0.3) < 1e-6), '쓰러진 용병은 층을 깨면 30%로 일어난다');
+  const w2 = mk(); w2.addMercs(snap2); ok(w2.mercList().length === 2 && w2.mercRoster.length === 2, '다음 층엔 둘 다 (이름표도)');
 }
 // 4) 원거리: 거리를 둔다
 {

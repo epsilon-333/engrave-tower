@@ -45,7 +45,7 @@ import { sfx } from '../audio.js';
 import { drawClimbObject } from './climbfx.js';
 import { drawTowerFloor, drawTowerOver, drawLightPillar, introPose } from './towerfx.js';
 
-export const FONT = 'Galmuri11, "Malgun Gothic", sans-serif';
+export const FONT = 'Galmuri11, "Malgun Gothic", "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", sans-serif';
 export const GLOW = { mirrorShard: [16, '#e8f4ff'], lightShard: [18, '#ffe8a0'], starDust: [14, '#c8d8ff'], glowshroom: [26, '#5affd0'], candle: [30, '#ffb04a'], brazier: [46, '#ffa040'], ember: [18, '#ff7a2a'], crystalB: [22, '#7ad8ff'], crystalR: [22, '#ff5a2a'], glowPlant: [24, '#7af0ff'] };
 export const easeOut = (t) => 1 - Math.pow(1 - t, 3);
 // 활을 겨눈 손: 어깨에서 조준 쪽으로 팔을 뻗은 자리 (위 · 아래로 쏠 때도 활이 겨눈 쪽에 온다)

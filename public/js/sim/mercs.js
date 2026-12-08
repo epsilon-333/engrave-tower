@@ -28,7 +28,10 @@ export function mercSkills(m) {
   }
   return out;
 }
-export const MERC_K = { skill: 1.8, sup: { heal: 0.12, shield: 0.15 }, skillCd: [6, 9] };
+export const MERC_K = { revive: 0.3, skill: 1.8, sup: { heal: 0.12, shield: 0.15 }, skillCd: [6, 9] };
+
+// 쉴 때 설 자리: 내 등 뒤 (x는 내가 보는 쪽의 반대로)
+const MERC_FORM = [[26, -12], [26, 12], [42, 0], [12, -22]];
 
 export const MercMethods = {
   // 등반의 용병들을 이 층에 세운다 (snap: { ...용병, hpFrac, down }) · 용병 수만큼 적이 많아지고 세진다 (GUILD.perMerc)
@@ -50,7 +53,7 @@ export const MercMethods = {
       };
       this.allies.push(al);
     });
-    this.mercN = list.length;
+    this.mercN = list.length; this.mercRoster = snaps; // HUD 이름표 (쓰러진 용병도)
     if (!list.length) return;
     const n = list.length;
     this.mercHpMul = 1 + per.hp * n; this.mercAtkMul = 1 + per.atk * n;
@@ -71,7 +74,8 @@ export const MercMethods = {
   // 층을 나갈 때: 체력 비율 · 쓰러짐을 다음 층으로
   mercSnapshot(snaps) {
     const live = new Map(this.mercList().map((a) => [a.mid, a]));
-    return snaps.map((m) => { const a = live.get(m.id); return a ? { ...m, hpFrac: Math.max(0.05, a.hp / a.maxHp), down: a.hp <= 0 } : { ...m, down: true }; });
+    // 쓰러진 용병은 층을 깨면 체력 30%로 일어난다 (2026-12-08 · 예전엔 그 등반에서 빠졌다 — 한 번 쓰러지면 끝이라 용병을 아끼기만 했다)
+    return snaps.map((m) => { const a = live.get(m.id); return a && a.hp > 0 ? { ...m, hpFrac: Math.max(0.05, a.hp / a.maxHp), down: false } : { ...m, hpFrac: MERC_K.revive, down: false }; });
   },
   // 용병이 맞았다: 방어 · 보호막 (hurtPlayer · 도발 평타가 부른다)
   mercHurt(al, amount, type) {
@@ -134,17 +138,34 @@ export const MercMethods = {
     if (al.skCd <= 0 && al.skills.length) { const plan = this.mercPickSkill(al, tgt); if (plan && this.mercSkill(al, plan.S, plan.tgt || tgt)) return; }
     // 움직임: 적이 없으면 내 곁으로
     let gx, gy, want;
-    if (!tgt) { const ang = (al.id * 1.7) % (Math.PI * 2); gx = p.x + Math.cos(ang) * 26; gy = p.y + Math.sin(ang) * 16; want = 6; }
+    if (!tgt) { // 싸움이 없으면 내 뒤에 줄지어 선다 (예전엔 내 몸 위에 겹쳐 섰다) · 자리가 벽이면 내 곁으로
+      const L = (this.mercLead ??= { x: p.x, y: p.y, d: 1 }); // 내가 걸어간 쪽 (조준 방향은 마우스로 자꾸 바뀌어 줄이 좌우로 뒤집혔다)
+      if (Math.hypot(p.x - L.x, p.y - L.y) > 24) { if (Math.abs(p.x - L.x) > 8) L.d = p.x > L.x ? 1 : -1; L.x = p.x; L.y = p.y; }
+      const idx = Math.max(0, this.mercList().indexOf(al)), [ox, oy] = MERC_FORM[idx % MERC_FORM.length], fd = L.d;
+      const cand = [[-fd * ox, oy], [fd * ox, oy], [-fd * ox * 0.6, oy * 1.8], [0, oy ? Math.sign(oy) * 26 : 26], [fd * ox * 0.6, -oy * 1.8]]; // 자리가 벽이면 거울 자리 · 옆자리
+      const ok2 = ([cx, cy]) => !this.blocked(p.x + cx, p.y + cy, 5) && this.clearLine(p.x, p.y, p.x + cx, p.y + cy);
+      const [cx, cy] = cand.find(ok2) || [0, 0]; gx = p.x + cx; gy = p.y + cy; want = 5;
+    }
     else if (al.role === 'ranged' || al.role === 'support') { // 거리를 두고: 적에게서 range의 80% 자리 (너무 가까우면 물러선다)
       const dx = al.x - tgt.x, dy = al.y - tgt.y, d = Math.hypot(dx, dy) || 1, k = al.range * 0.8;
       if (d < al.range * 0.55 || d > al.range) { gx = tgt.x + dx / d * k; gy = tgt.y + dy / d * k; want = 8; } else { gx = al.x; gy = al.y; want = 99; }
     } else { gx = tgt.x; gy = tgt.y; want = al.range - 2 + (tgt.r || 6); }
     const mx = gx - al.x, my = gy - al.y, md = Math.hypot(mx, my);
     // 다른 용병과 겹치지 않게 살짝 비켜선다
-    let sx = 0, sy = 0; for (const o of this.mercList()) { if (o === al || o.hp <= 0) continue; const ox = al.x - o.x, oy = al.y - o.y, od = Math.hypot(ox, oy); if (od > 0.01 && od < 14) { sx += ox / od * (14 - od); sy += oy / od * (14 - od); } }
+    let sx = 0, sy = 0; for (const o of [...this.mercList(), p]) { if (o === al || o.hp <= 0) continue; const ox = al.x - o.x, oy = al.y - o.y, od = Math.hypot(ox, oy); if (od > 0.01 && od < 14) { sx += ox / od * (14 - od); sy += oy / od * (14 - od); } } // 나와도 겹치지 않게
     if (sx || sy) { const nx = al.x + sx * 4 * DT, ny = al.y + sy * 4 * DT; if (!this.blocked(nx, ny, 4)) { al.x = nx; al.y = ny; } }
     // 넘치게 가지 않는다 (제자리에서 떨리지 않게)
-    if (md > want) { const sp = Math.min(md - want, al.speed * (md > 120 ? 1.5 : 1) * DT); const nx = al.x + mx / md * sp, ny = al.y + my / md * sp; if (this.mercInDanger(nx, ny)) { al.moving = false; } else { if (!this.blocked(nx, al.y, 4)) al.x = nx; if (!this.blocked(al.x, ny, 4)) al.y = ny; al.moving = true; al.moveHold = 0.25; if (Math.abs(mx) > 0.5 && md > want + 4) al.dir = mx > 0 ? 1 : -1; } }
+    if (md > want) { // 벽을 돌아서 간다 (칸 단위 길찾기 · 몸이 걸리면 잠깐 길찾기로만) · 실제로 움직였을 때만 걷는 그림
+      const sp = Math.min(md - want, al.speed * (md > 120 ? 1.5 : 1) * DT), [ux, uy] = this.pathDir(al, gx, gy), nx = al.x + ux * sp, ny = al.y + uy * sp, x0 = al.x, y0 = al.y;
+      if (al.forcePath > 0) al.forcePath -= DT;
+      if (this.mercInDanger(nx, ny) && !this.mercInDanger(al.x, al.y)) { al.moving = false; } else {
+        if (!this.blocked(nx, al.y, 4)) al.x = nx; if (!this.blocked(al.x, ny, 4)) al.y = ny;
+        const moved = Math.hypot(al.x - x0, al.y - y0);
+        if (moved < sp * 0.25) { al.stuckT = (al.stuckT || 0) + DT; if (al.stuckT > 0.25) al.forcePath = 1.2; } else al.stuckT = Math.max(0, (al.stuckT || 0) - DT * 2);
+        if (al.stuckT > 2.5 && !tgt) { al.x = p.x; al.y = p.y; al.stuckT = 0; } // 오래 끼면 (싸움 밖에서만) 내 곁으로
+        if (moved > 0.05) { al.moving = true; al.moveHold = 0.25; } else al.moving = (al.moveHold = (al.moveHold || 0) - DT) > 0;
+        if (Math.abs(mx) > 0.5 && md > want + 4) al.dir = mx > 0 ? 1 : -1;
+      } }
     else al.moving = (al.moveHold = (al.moveHold || 0) - DT) > 0; // 잠깐 멈췄다 다시 걷는 사이엔 걷기 그림을 이어 간다 (달리기 ↔ 서기 깜빡임 없이)
     if (Math.hypot(p.x - al.x, p.y - al.y) > 560) { al.x = p.x; al.y = p.y; this.emit({ t: 'buff', x: al.x, y: al.y, color: al.color }); } // 아주 멀리 떨어져 길을 잃으면 곁으로 (화면 밖에서)
     // 평타
