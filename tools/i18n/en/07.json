@@ -1,5 +1,4 @@
 [
-"Mana crystal",
 "Rarely found near mana crystals",
 "Mana Explosion",
 "Mana Overload",
@@ -398,5 +397,6 @@
 "All damage +6%, damage taken -6",
 "All damage +8",
 "All healing",
-"Sand"
+"Sand",
+"Sand Clump"
 ]

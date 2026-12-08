@@ -382,9 +382,9 @@ function firstEngSpec(phase, s, touch) {
   const key = touch ? `${Math.max(0, slot) + 1}` : keyName(['KeyQ', 'KeyE', 'KeyR', 'KeyF'][Math.max(0, slot)]);
   const G = touch ? '확인' : keyName('KeyG');
   switch (phase) {
-    case 'report': return { text: `<em>「?」</em> 촌장에게 ${kc(G)} 알리기` };
+    case 'report': return { text: `${kc(G)} <em>촌장에게 알리기</em>` };
     case 'mats': return { text: `종족의 핵 · ${nm}을 받았다!`, btn: '확인', act: 'ack' };
-    case 'rune': return { text: `<em>「!」</em> 루네에게 ${kc(G)} → 화살표` };
+    case 'rune': return { text: `${kc(G)} <em>각인사 루네와 이야기</em>` };
     case 'open': return { text: `공명 제단 · 루네 앞 ${kc(G)}` };
     case 'select': return { sel: `[data-act="aselect"][data-id="${eid}"]`, text: `목록에서 ${nm} 누르기` };
     case 'equip': return { sel: '[data-guide="altar-equip"]', text: '<em>「장착」</em> 누르기' };

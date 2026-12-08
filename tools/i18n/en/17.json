@@ -1,6 +1,4 @@
 [
-"Short teleport and the next attack is a guaranteed crit",
-"Short teleport. Spirit word 「Wings」: as the body, wind blades in all directions. Wings → Sky is 「Sky Step」. Courage +10",
 "Splitting Boulder",
 "Split Anvil",
 "comes from",
@@ -278,7 +276,7 @@
 "Chief",
 "Talk to the Chief",
 "The chief told me. Your mark has awakened",
-"to the chief",
+"Report to the Chief",
 "Candle Lamp",
 "One name per candle. Relight it when it goes out",
 "Candlekeeper El",
@@ -398,5 +396,7 @@
 "25% chance on crit: poison bursts",
 "25% chance on crit: lightning",
 "25% chance on crit: a door of darkness opens",
-"25% chance on crit: dragon fire"
+"25% chance on crit: dragon fire",
+"25% chance on crit: 2 curse stacks",
+"30% chance on crit: engraving pillar of light"
 ]

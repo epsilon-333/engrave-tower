@@ -1,6 +1,4 @@
 [
-"25% chance on crit: 2 curse stacks",
-"30% chance on crit: engraving pillar of light",
 "30% chance on crit: the engraving bursts into a pillar of light",
 "30% chance on crit: shock",
 "30% chance on crit: 6 mirror shards fly",
@@ -398,5 +396,7 @@
 "Storm Shackles",
 "Storm Harpy Queen",
 "Storm Arrow",
-"Storm Quiver"
+"Storm Quiver",
+"Stormbird tail feather",
+"Storm Feather Crown"
 ]

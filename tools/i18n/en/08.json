@@ -1,5 +1,4 @@
 [
-"Sand Clump",
 "Sandworm",
 "Sandworm tooth ring",
 "Sand Toss and Stab",
@@ -398,5 +397,6 @@
 "Damage taken -10",
 "Damage taken -12",
 "Damage taken -15",
-"Damage taken -25"
+"Damage taken -25",
+"Damage taken -3"
 ]

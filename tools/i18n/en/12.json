@@ -1,5 +1,4 @@
 [
-"Skill 2",
 "Skill 3",
 "Skill 4",
 "Skill 「",
@@ -304,7 +303,6 @@
 "Unknown",
 "Understood",
 "Aldo",
-"Report",
 "Time to report",
 "There's a sound from the egg! …Still a long way to go, they say",
 "Eggs are weak. So we must be strong",
@@ -398,5 +396,7 @@
 "Both hands",
 "Two-handed weapon: damage +12",
 "Stats only with a two-handed weapon",
-"Two-handed twin swords: attack speed +15"
+"Two-handed twin swords: attack speed +15",
+"Two-handed ranged weapon: damage +8",
+"Two-Handed Battleaxe"
 ]
