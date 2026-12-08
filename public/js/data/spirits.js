@@ -42,8 +42,9 @@ for (const [elem, names] of Object.entries(NAMES)) names.forEach((name, grade) =
 
 // 결속을 넣은 힘 배율 · 버프 수치
 export const spiritPower = (id, star = 1, lv = 1) => { const s = SPIRITS[id]; return s ? SPIRIT_GRADES[s.grade].mul * (1 + STAR_MUL * (Math.max(1, star) - 1)) * (1 + SPIRIT_LV_MUL * (Math.max(1, lv) - 1)) : 1; };
+export const SPIRIT_ATK_K = 1.6, SPIRIT_BUFF_K = 1.3; // 2026-12-08 사용자: 정령 버프 (정령의 공격 ×1.6 · 정령이 주는 버프 ×1.3)
 export function spiritBuff(id, star = 1, boost = 1, lv = 1) {
-  const s = SPIRITS[id], E = SPIRIT_ELEMS[s.elem], k = spiritPower(id, star, lv) * boost, out = {};
+  const s = SPIRITS[id], E = SPIRIT_ELEMS[s.elem], k = spiritPower(id, star, lv) * boost * SPIRIT_BUFF_K, out = {};
   for (const [key, v] of Object.entries(E.buff)) out[key] = v * k;
   return out;
 }

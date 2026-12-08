@@ -2,7 +2,7 @@
 // World.prototype 에 그대로 붙는다 (sim/world.js 끝). 메서드 안의 this 는 World
 
 import { ELEM } from '../data/skills.js';
-import { SPIRITS, SPIRIT_ELEMS, spiritPower, spiritBuff, buffMods, SPIRIT_SPECIAL, spiritSpecialCd } from '../data/spirits.js';
+import { SPIRITS, SPIRIT_ELEMS, spiritPower, spiritBuff, buffMods, SPIRIT_ATK_K, SPIRIT_SPECIAL, spiritSpecialCd } from '../data/spirits.js';
 import { DT, SPIRIT_DMG_ELEM } from './world.js';
 
 export const AllyMethods = {
@@ -258,7 +258,7 @@ export const AllyMethods = {
     if (!near.length) { f.sp = 0.5; return; }
     f.sp = spiritSpecialCd(f.grade);
     const king = f.grade >= 3, X = SPIRIT_SPECIAL[f.elem], elem = SPIRIT_DMG_ELEM[f.elem], col = ELEM[elem]?.color || '#9bffb0';
-    const pow = this.skillAtk('best') * spiritPower(f.id, f.star, f.lv) * (f.emp > 0 ? 1.4 : 1);
+    const pow = this.skillAtk('best') * spiritPower(f.id, f.star, f.lv) * (f.emp > 0 ? 1.4 : 1) * SPIRIT_ATK_K;
     const hit = (e, m, st, n = 1) => { this.damageEnemy(e, pow * m, 'mag', { src: 'spirit', elem, color: col }); if (st && !e.dead) this.applyStatus(e, st, n); };
     const t0 = near[0];
     this.emit({ t: 'text', x: f.x, y: f.y - 16, text: king ? X.king : X.name, color: col });
