@@ -34,7 +34,7 @@ export const SKILL_TSTAT = {
   colossus: [['vit', 30, 12], ['pres', 30, 12]], extinction: [['vit', 30, 10], ['str', 20, 10]], wordScale: [['spi', 15, 6]], spiritEmpower: [['spi', 20, 8]],
 };
 import { createRng } from './rng.js';
-export const TOME_CD = 1.2, TOME_FALL = 0.55, TOME_R = 90; // 반경은 넓게 (투척수처럼: 늦게 떨어지는 대신 넓게 맞는다) // 마도서 평타: 쿨타임 · 떨어지기까지
+export const TOME_CD = 1.2, TOME_FALL = 0.55, TOME_R = 40; // 반경은 넓게 (투척수처럼: 늦게 떨어지는 대신 넓게 맞는다) // 마도서 평타: 쿨타임 · 떨어지기까지
 import { rollCore } from '../data/cores.js';
 import { DUNGEON_BOSSES } from '../data/dungeons.js';
 import { ChiefMethods } from './chief.js';
@@ -985,6 +985,7 @@ export class World {
     this.tickRHold(inp, DT);
     if (inp.skill && slots[0]) this.castSkillId(slots[0]);
     if (p.whirlT > 0) this.tickWhirl();
+    if (p.readT > 0) p.readT -= DT;
     if (p.castT > 0) {
       p.castT -= DT;
       if (p.castT <= 0 && p.castSkill) { const cs = p.castSkill; p.castSkill = null; this.execSkill(cs.def, cs.spent, cs.id); }
@@ -1641,7 +1642,7 @@ export class World {
       const nm = this.b.weaponItem?.name || '', sty = p.buffs.enchant?.elem || (/불꽃|용암|유황|화염|용언/.test(nm) ? 'fire' : /서리|얼음|겨울/.test(nm) ? 'ice' : /포자|독|늪/.test(nm) ? 'poison' : /파멸|저주|마녀|주술|사령/.test(nm) ? 'curse' : /별|빛/.test(nm) ? 'star' : 'arcane'); // 무기 컨셉대로 떨어지는 것
       this.emit({ t: 'tomeMark', x: cx, y: cy, r, dur: TOME_FALL, sty });
       this.delayed.push({ t: TOME_FALL, run: () => { this.emit({ t: 'tomeHit', x: cx, y: cy, r, sty }); let n = 0; for (const e of this.enemiesNear(cx, cy, r)) { n++; this.hitEnemy(e, base, type, true, false, { weapon: true }); } if (!n) this.relentMiss(); } });
-      p.swingT = 0.14; p.swingMax = 0.14; p.swingAng = ang;
+      p.swingT = 0.4; p.swingMax = 0.4; p.swingAng = ang; p.readT = 0.9; // 펼쳐 읽는 동작을 길게 · 놓아도 조금 더 읽는다
       this.emit({ t: 'shoot', type, x: p.x, y: p.y });
     } else {
       const legion = false;

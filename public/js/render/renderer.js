@@ -1929,7 +1929,7 @@ export class Renderer {
     }
     if (kind === 'tube' && p.attackHeld && k < 0 && !p.motion) { P.a = aimF; P.hx = 4; P.hy = (MOUTH_Y[w.b.race] ?? -9); P.tubeMouth = true; P.lean = -1; }
     if (kind === 'crossbow' && p.attackHeld && k < 0 && !p.motion) { P.a = aimF; P.hx = 7; P.hy = -4; P.aiming = true; }
-    if (kind === 'tome' && (p.castT > 0 || p.attackHeld)) { P.a = aimF; P.hx = 8; P.hy = -8; P.open = 1; }
+    if (kind === 'tome' && (p.castT > 0 || p.attackHeld || p.readT > 0 || p.motion)) { P.a = aimF; P.hx = 8; P.hy = -8; P.open = 1; }
     if (kind === 'tome' && !P.open) P.behind = true; // 덮은 책은 몸 뒤에 그려 옆구리에 낀 것처럼 (몸에 가려 발밑까지 내려가지 않는다)
     if (kind === 'bow' && (p.attackHeld || p.swingT > 0)) {
       const pull = p.attackHeld && p.atkPeriod && p.swingT <= 0 ? Math.min(1, 1 - p.atkCd / p.atkPeriod) : 0;

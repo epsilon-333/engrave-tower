@@ -26,8 +26,8 @@ const FLAME_VOID = [
   ['#b06aff', '#7a34d0', '#5a2496', '#341a52'],
   ['#4a3a5a', '#3c2e4c', '#30263e', '#241c30'],
 ].map((row) => row.map(rgbOf));
-export function flameSprite(R, frame, heat, hue) {
-  R = Math.max(1, Math.min(8, R | 0)); frame &= 3; heat = Math.max(0, Math.min(3, heat | 0));
+export function flameSprite(R, frame, heat, hue, max = 8) { // max: 큰 불덩이(마도서 평타)만 더 크게
+  R = Math.max(1, Math.min(max, R | 0)); frame &= 3; heat = Math.max(0, Math.min(3, heat | 0));
   const key = `f${R}|${frame}|${heat}|${hue || ''}`;
   let c = cache.get(key);
   if (c) return c;

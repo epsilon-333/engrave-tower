@@ -198,8 +198,10 @@ export const FxMethods = {
         const C = TOME_COL[f.sty] || TOME_COL.arcane, q = 1 - k, e = q * q, H = 70 * (1 - e), ox = 18 * (1 - e);
         if (g.ditherEllipse) { g.ditherEllipse(f.x, f.y + 2, f.r, f.r * 0.6, C[0], 0.07 + 0.06 * q); g.ditherEllipse(f.x, f.y + 2, f.r * (0.2 + 0.8 * q), f.r * 0.6 * (0.2 + 0.8 * q), C[0], 0.14 + 0.14 * q); } // 맞을 넓이 + 떨어질수록 차오르는 안쪽
         const bx = Math.round(f.x + ox), by = Math.round(f.y - 4 - H), hue = f.sty === 'fire' ? '' : 'void'; // 보라 불덩이 (불꽃 마도서는 주황)
-        const img = flameSprite(5, (performance.now() / 80) | 0, 0, hue);
-        g.drawImage(img, bx - (img.width >> 1), by - img.height + 6);
+        const fr = (performance.now() / 80) | 0; // 운석처럼 큰 불덩이 하나
+        const img = flameSprite(20, fr, 0, hue, 20); // 큰 불덩이 하나
+        g.drawImage(img, bx - (img.width >> 1), by - img.height + 18);
+        for (let i = 0; i < 5; i++) { const ph = fr * 0.7 + i * 2.1, sm = flameSprite(4 + (i % 3) * 2, fr + i * 3, 1 + (i & 1), hue); g.globalAlpha = 0.7; g.drawImage(sm, Math.round(bx + Math.sin(ph) * 16 - sm.width / 2), Math.round(by - 8 - ((fr * 3 + i * 9) % 26) - sm.height)); } g.globalAlpha = 1; // 둘레에 일렁이며 피어오르는 불똥
       } else if (f.k === 'tomeBurn') { // 닿은 자리: 넓이 안 여기저기서 불꽃이 솟았다 사그라든다
         const hue = f.sty === 'fire' ? '' : 'void', el = 1 - k;
         for (const q of f.fl) { const u = el - q.d; if (u < 0 || u > 0.7) continue; const a = u / 0.7, R = Math.max(1, Math.round(q.s * (a < 0.3 ? a / 0.3 : 1 - (a - 0.3) * 0.8))); const img = flameSprite(R, ((performance.now() / 90) | 0) + q.s, Math.min(3, (a * 3.5) | 0), hue); g.drawImage(img, Math.round(q.x - img.width / 2), Math.round(q.y - img.height + 2)); }
