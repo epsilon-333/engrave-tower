@@ -121,7 +121,6 @@
 "crafted · equip it in the Smithy tab",
 "Made it! Equip it under 'Crafted weapons' below",
 "heal for that much",
-"Talk",
 "Talk · Pick up",
 "Talk · Pick up · Open",
 "Squishy Bounce",
@@ -398,5 +397,6 @@
 "All damage +20",
 "All damage +25",
 "All damage +6",
-"All damage +6%, damage taken -6"
+"All damage +6%, damage taken -6",
+"All damage +8"
 ]

@@ -431,7 +431,7 @@ b.dim { color: #e8c890; }
 .tw-grade { font: 700 64px Galmuri11, sans-serif; color: var(--c); text-shadow: 3px 3px 0 #1a1020; margin: 4px 0 8px; }
 
 /* 튜토리얼 안내 */
-#tut { position: fixed; left: 50%; bottom: 96px; transform: translateX(-50%); z-index: 40; display: flex; align-items: center; gap: 12px; padding: 8px 14px; background: rgba(20,16,28,0.92); border: 1px solid #e9b85c; border-radius: 6px; color: #f4ecd8; font: 14px Galmuri11, sans-serif; box-shadow: 0 2px 0 #000; max-width: calc(100vw - 32px); }
+#tut { position: fixed; left: 50%; bottom: 108px; transform: translateX(-50%); z-index: 40; display: flex; align-items: center; gap: 12px; padding: 8px 14px; background: rgba(20,16,28,0.92); border: 1px solid #e9b85c; border-radius: 6px; color: #f4ecd8; font: 14px Galmuri11, sans-serif; box-shadow: 0 2px 0 #000; max-width: calc(100vw - 32px); }
 #tut small { color: #e9b85c; white-space: nowrap; }
 #tut b { font-weight: 400; min-width: min(420px, 60vw); }
 #tut button { font: 12px Galmuri11, sans-serif; padding: 3px 8px; background: transparent; color: #a89a8f; border: 1px solid #5e5253; border-radius: 4px; cursor: pointer; white-space: nowrap; }

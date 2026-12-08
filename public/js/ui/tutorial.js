@@ -61,7 +61,7 @@ function steps(touch) {
       more: '누군가 밖에서 부르고 있다',
       done: (w, t, c) => !c.inHouse() },
     { id: 'chief',
-      text: T(() => `<em>「!」</em> 촌장에게 ${K('KeyG')} 말 걸기`, `<em>「!」</em> 촌장에게 ${kc('확인')} 말 걸기`),
+      text: T(() => `${K('KeyG')} <em>촌장과 이야기</em>`, `${kc('확인')} <em>촌장과 이야기</em>`),
       done: (w, t, c) => { const s = c.save(); return !s.npcJourney || !!s.jAccept?.hunt || !!s.journey?.hunt; } },
   ];
 }

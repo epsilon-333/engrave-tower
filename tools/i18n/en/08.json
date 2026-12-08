@@ -1,5 +1,4 @@
 [
-"All damage +8",
 "All healing",
 "Sand",
 "Sand Clump",
@@ -398,5 +397,6 @@
 "Status duration taken -30%, race resource gained +10",
 "Damage taken",
 "Damage taken -10",
-"Damage taken -12"
+"Damage taken -12",
+"Damage taken -15"
 ]
