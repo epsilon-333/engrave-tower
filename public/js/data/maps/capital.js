@@ -143,7 +143,7 @@ export function buildCapital(c) {
   npc('cap_folk3', 'cap_folk3', 353, 281, '짐꾼 그루크와 이야기');
 
   // 9) 성문 경비 · 성문 대장
-  npc('cap_gate', 'cap_gate', SG.x - 4, y1 - 3, '성문 대장 로웰과 이야기 · 검문');
+  npc('cap_gate', 'cap_gate', SG.x - 4, y1 - 3, '성문 대장 로웰과 이야기');
   npc('cap_guard_s1', 'royalGuard', SG.x - 4, y1 + 2, '성문 경비병');
   npc('cap_guard_s2', 'royalGuard', SG.x + 4, y1 + 2, '성문 경비병');
   npc('cap_guard_w', 'royalGuard', x0 + 3, WG.y - 3, '서문 경비병');

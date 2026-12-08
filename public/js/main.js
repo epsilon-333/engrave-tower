@@ -2718,6 +2718,7 @@ const NOKT_WAYS = {
 const noktOf = () => (save.nokt ||= { known: {} });
 // 아직 모르는 입구 하나를 알려 준다 (없으면 null)
 function learnNoktWay() {
+  if (!isOpen(save, 'systems', 'politics')) return null; // 녹트 하벤은 뺐다
   const N = noktOf(), left = Object.keys(NOKT_WAYS).filter((k) => !N.known[k]);
   if (!left.length) return null;
   const k = left[Math.floor(Math.random() * left.length)];
@@ -2734,8 +2735,8 @@ function noktTalk(id) {
     return true;
   }
   if (id === 'rumor_village') {
-    const left = Object.keys(NOKT_WAYS).filter((k) => !noktOf().known[k]);
-    showModal(`<h2>뒷골목 소문꾼 테오</h2><p>"정보는 공짜가 아니오. ◆ 15면 쓸 만한 이야기 하나 해 드리지. ${left.length ? '요즘 밤에 사람들이 사라지는 곳들 얘기라든가…' : '…라고 하고 싶은데, 당신은 이미 다 아는 눈치구려.'}"</p>${portGoldRow()}
+    const left = isOpen(save, 'systems', 'politics') ? Object.keys(NOKT_WAYS).filter((k) => !noktOf().known[k]) : [];
+    showModal(`<h2>뒷골목 소문꾼 테오</h2><p>"정보는 공짜가 아니오. ◆ 15면 쓸 만한 이야기 하나 해 드리지. ${left.length ? '요즘 밤에 사람들이 사라지는 곳들 얘기라든가…' : '바다 건너 섬들 시세 얘기라든가…'}"</p>${portGoldRow()}
       <div class="actions"><button id="buyRumor" ${save.gold >= 15 ? '' : 'disabled'}>◆ 15 내고 듣는다</button><button data-close class="ghost">됐다</button></div>`);
     document.getElementById('buyRumor').onclick = () => {
       save.gold -= 15; sfx('coin', { vol: 0.5 });
@@ -2895,9 +2896,11 @@ function worldExtras(w) {
       const put = (o, dx, dy) => { const s = freeSpot(w, kd.x + dx * TILE, kd.y + dy * TILE); w.objects.push({ ...o, x: s.x, y: s.y, reusable: true }); };
       // 왕도: 모병관 · 연대기 비석은 남문 앞, 고위 관계자는 귀족 거리의 자기 저택 앞 (국왕은 왕성 문 앞)
       const CAPM = ow.capital, putAt = (o, tx, ty) => { const s = freeSpot(w, tx * TILE + 8, ty * TILE + 8); w.objects.push({ ...o, x: s.x, y: s.y, reusable: true }); };
-      if (CAPM) { putAt({ kind: 'npc', id: 'pol_recruiter', art: 'recruiter', label: '아우렐리온 모병관과 이야기 · 입단' }, CAPM.outside.recruiter.x, CAPM.outside.recruiter.y); putAt({ kind: 'chronicle', id: 'chronicle', label: '연대기 비석 읽기' }, CAPM.outside.chronicle.x, CAPM.outside.chronicle.y); }
+      const POL = isOpen(save, 'systems', 'politics'); // 정치를 뺐다(2026-12-08): 모병관 · 연대기 · 고위 관계자 · 감옥 · 처형장 사람은 세계에 두지 않는다
+      if (!POL) { const cut = /^(cap_jailer|cap_herald|cap_exec|cap_prisoner|cap_prisonerYard|cap_guard_prison)$/; for (let i = w.objects.length - 1; i >= 0; i--) if (cut.test(w.objects[i].id || '')) w.objects.splice(i, 1); }
+      if (!POL) { /* 없음 */ } else if (CAPM) { putAt({ kind: 'npc', id: 'pol_recruiter', art: 'recruiter', label: '아우렐리온 모병관과 이야기 · 입단' }, CAPM.outside.recruiter.x, CAPM.outside.recruiter.y); putAt({ kind: 'chronicle', id: 'chronicle', label: '연대기 비석 읽기' }, CAPM.outside.chronicle.x, CAPM.outside.chronicle.y); }
       else { put({ kind: 'npc', id: 'pol_recruiter', art: 'recruiter', label: '아우렐리온 모병관과 이야기 · 입단' }, -15, 2); put({ kind: 'chronicle', id: 'chronicle', label: '연대기 비석 읽기' }, 15, 2); }
-      for (const id of Object.keys(OFFICIALS)) {
+      if (POL) for (const id of Object.keys(OFFICIALS)) {
         const O = OFFICIALS[id]; if (O.where !== 'castle') continue; const now = officialNow(save, id); if (!now) continue;
         const o = { kind: 'npc', id: 'official_' + id, art: O.king ? 'king' : id, label: `${O.title} ${now.name}${now.gen > 1 ? ` (${now.gen}대째)` : ''}` };
         const home = O.king ? CAPM?.king : CAPM?.homes?.[id];
@@ -3606,7 +3609,7 @@ function capitalTick(dt) {
   if (inside && !capWasIn) {
     renderer.banner = { text: '왕도 아우렐리온', sub: '에드릭 왕국의 수도 · 귀족 거리 · 감옥 · 처형장 · 시장', t: 3, color: '#ffd76a' };
     const held = CONTRA.filter((k) => (save.bag[k] || 0) > 0);
-    if (held.length && !modal) capContraband(held);
+    if (held.length && !modal && isOpen(save, 'systems', 'politics')) capContraband(held);
   }
   capWasIn = inside;
   // 수배범: 성 안에선 곧바로 경비대가 달려든다
@@ -3646,7 +3649,13 @@ const CAP_LINES = {
   cap_guard_w: ['"서문 밖으로 가면 각인의 탑이오."'], cap_guard_e: ['"동문 밖은 원시림과 안개 부두로 가는 길이오."'],
 };
 function capitalTalk(id) {
-  if (id !== 'cap_gate' && lockedMsg('systems', 'politics')) return true;
+  if (!isOpen(save, 'systems', 'politics')) { // 정치를 뺐다: 왕도 사람은 평범한 이야기만
+    const POLW = /녹타리스|반란|하수구|수배|현상|처형|밀수|세리|세금|간수|감옥|죄수|별을 읽은|또 하나의 도시|작위|공훈|화약|금고/;
+    const pool = id === 'cap_gate' ? ['"왕도 아우렐리온이오. 길드 회관과 용병소는 광장 양쪽이오."', '"서문 밖으로 가면 각인의 탑이오."'] : (CAP_LINES[id] || []).filter((l) => !POLW.test(l));
+    const nm = world.objects.find((o) => o.id === id)?.label?.replace(/[와과] 이야기.*/, '').replace(/ · .*/, '') || '왕도 사람';
+    showModal(`<h2>${esc(nm)}</h2><p>${pool.length ? pool[Math.floor(Math.random() * pool.length)] : '"좋은 하루요. 탑에 오른다니, 몸조심하시오."'}</p><div class="actions"><button data-close>고맙다</button></div>`);
+    return true;
+  }
   const P = polOf(), R = repOf(), done = () => { hideModal(); writeSave(save); };
   if (id === 'cap_gate') {
     const held = CONTRA.filter((k) => (save.bag[k] || 0) > 0);

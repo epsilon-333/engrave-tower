@@ -1,4 +1,6 @@
 [
+"comes from",
+"A caravan is heading toward, they say. Lots of cargo",
 "Seeking Bolt",
 "Defeated the pursuing guards",
 "G when the float sinks",
@@ -396,7 +398,5 @@
 "25% chance on crit: 2 curse stacks",
 "30% chance on crit: engraving pillar of light",
 "30% chance on crit: the engraving bursts into a pillar of light",
-"30% chance on crit: shock",
-"30% chance on crit: 6 mirror shards fly",
-"30% chance on crit: the void opens"
+"30% chance on crit: shock"
 ]

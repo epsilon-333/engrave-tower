@@ -63,6 +63,7 @@
 "\"Oh, one of the royal blood! Aurelion has been waiting for someone like you.\"",
 "\"Beneath the capital lies another city. One that lives by lamplight instead of sunlight.\"",
 "\"This is the capital, Aurelion. Three rules. Contraband is seized at the gate, the wanted are arrested, and draw a blade on the king's men and your head goes to the block.\"",
+"\"This is Aurelion, the royal capital. The guild hall and the mercenary post are on either side of the square.\"",
 "\"Welcome to the capital. Contraband is seized at the gate.\"",
 "\"Beer at the castle tavern is down to half a mug. Taxes went up again, they say.\"",
 "\"They say royal wine fetches double on the islands.\"",
@@ -75,6 +76,7 @@
 "\"Pierre the herald only reads the proclamations, he doesn't write them. The finance minister does.\"",
 "\"Spirits love the scent of herbs. Herbs",
 "\"Information isn't free. For ◆ 15 I'll tell you something useful",
+"\"Good day. Climbing the tower, are you? Take care.\"",
 "\"Prisoner",
 "\"There's an orphaned dragon egg. ◆",
 "\"Orcs hauling cargo get searched twice at the gate. Don't even dream of gunpowder.\"",
@@ -353,7 +355,6 @@
 "…Set fire to one steeped in poison and choking smoke rises",
 "…When two resistances balance, the mirror shines twice as bright",
 "…If you got in, you must know the way",
-"…I'd like to say that, but you seem to know it all already",
 "…The moment magic exceeds might, the scholar's ring turns the blade's edge to magic",
 "…You who carry something pure. Give me one pearl the sea holds, and the water will no longer push you away",
 "…Necromancers laugh at blades. Deal with them using magic or poison",
@@ -397,6 +398,5 @@
 "▶ Watch intro again",
 "▼ More races below",
 "◆ 10 to listen",
-"◆ 15 to listen",
-"◆ 800 · Fame +8"
+"◆ 15 to listen"
 ]

@@ -1,4 +1,5 @@
 [
+"Mana Rampart",
 "Not enough mana",
 "Mana crystal",
 "Rarely found near mana crystals",
@@ -397,6 +398,5 @@
 "All damage +20",
 "All damage +25",
 "All damage +6",
-"All damage +6%, damage taken -6",
-"All damage +8"
+"All damage +6%, damage taken -6"
 ]

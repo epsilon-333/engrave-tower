@@ -1,4 +1,5 @@
 [
+"All damage +8",
 "All healing",
 "Sand",
 "Sand Clump",
@@ -257,6 +258,7 @@
 "Change",
 "The needle points not north but to the middle of the sea. Toward the Dragon Palace",
 "Sea",
+"Island market prices across the sea, perhaps",
 "Breath the Sea Swallowed",
 "May the sea stay calm",
 "Sea Serpent",
@@ -396,7 +398,5 @@
 "Status duration taken -30%, race resource gained +10",
 "Damage taken",
 "Damage taken -10",
-"Damage taken -12",
-"Damage taken -15",
-"Damage taken -25"
+"Damage taken -12"
 ]

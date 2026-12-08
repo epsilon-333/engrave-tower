@@ -1,4 +1,6 @@
 [
+"Skill 1",
+"Skill 2",
 "Skill 3",
 "Skill 4",
 "Skill 「",
@@ -396,7 +398,5 @@
 "Double Axe",
 "Both hands",
 "Two-handed weapon: damage +12",
-"Stats only with a two-handed weapon",
-"Two-handed twin swords: attack speed +15",
-"Two-handed ranged weapon: damage +8"
+"Stats only with a two-handed weapon"
 ]
