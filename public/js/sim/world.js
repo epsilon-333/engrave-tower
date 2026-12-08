@@ -34,6 +34,7 @@ export const SKILL_TSTAT = {
   colossus: [['vit', 30, 12], ['pres', 30, 12]], extinction: [['vit', 30, 10], ['str', 20, 10]], wordScale: [['spi', 15, 6]], spiritEmpower: [['spi', 20, 8]],
 };
 import { createRng } from './rng.js';
+export const TOME_CD = 1.2, TOME_FALL = 0.55; // 마도서 평타: 쿨타임 · 떨어지기까지
 import { rollCore } from '../data/cores.js';
 import { DUNGEON_BOSSES } from '../data/dungeons.js';
 import { ChiefMethods } from './chief.js';
@@ -1558,7 +1559,7 @@ export class World {
       // 주먹 (맨손 · 너클): 복싱 콤보 — 잽 · 잽 · 스트레이트 · 훅 · 어퍼컷. 0.7초 넘게 쉬면 잽부터. 뒤로 갈수록 세고 · 스트레이트와 어퍼컷은 한 걸음 파고든다
       const box = this.b.wcat === 'fist' ? (p.boxN = this.t - (p.boxLast ?? -9) > 0.7 ? 0 : ((p.boxN ?? -1) + 1) % 5) : -1;
       if (box >= 0) { p.boxLast = this.t; if (box === 4) heavy = true; }
-      p.swingMax = great ? Math.max(0.85, 1.15 / (d.atkSpeed * this.mod('atkSpeed'))) /* 대검: 무겁게 (예전 0.7초) */ : thrust ? Math.max(0.3, Math.min(0.36, 0.9 / (w.speed * d.atkSpeed))) /* 창: 당겼다가 찌른다 */ : Math.min(0.2, 0.6 / (w.speed * d.atkSpeed)); p.swingT = p.swingMax; p.swingAng = ang;
+      p.swingMax = great ? Math.max(0.7, 0.95 / (d.atkSpeed * this.mod('atkSpeed'))) /* 대검: 무겁게 (예전 0.7초) */ : thrust ? Math.max(0.3, Math.min(0.36, 0.9 / (w.speed * d.atkSpeed))) /* 창: 당겼다가 찌른다 */ : Math.min(0.2, 0.6 / (w.speed * d.atkSpeed)); p.swingT = p.swingMax; p.swingAng = ang;
       const blunt = this.b.wcat === 'blunt' && !great && !thrust; // 둔기: 천천히 들어 올렸다가(80%) 빠르게 내려친다 — 맞는 순간은 내려칠 때
       if (blunt) { p.swingMax = p.swingT = Math.max(0.38, Math.min(0.6, 0.62 / (w.speed * d.atkSpeed))); p.swingDir = 1; }
       if (box >= 0) {
@@ -1634,8 +1635,11 @@ export class World {
         this.projs.push({ owner: 'p', x: p.x, y: p.y, vx: Math.cos(a) * 230, vy: Math.sin(a) * 230, life: 0.6, maxLife: 0.6, dmg: base * 0.6, type, pierce: 99, hit: new Set(), color: '#e8e2cf', kind: 'axe', boomerang: true, ox: p.x, oy: p.y, weaponHit: true });
       }
     } else if (RF === 'tome') { // 마도서: 겨눈 자리에 하늘에서 떨어진다
-      const D = Math.min(w.range || 160, this.aimDist || 110), cx = p.x + Math.cos(ang) * D, cy = p.y + Math.sin(ang) * D, r = 22;
-      this.delayed.push({ t: 0.25, run: () => { this.emit({ t: 'skillAoe', x: cx, y: cy, r, elem: p.buffs.enchant?.elem || 'arcane', fx: 'meteor', lite: true }); let n = 0; for (const e of this.enemiesNear(cx, cy, r)) { n++; this.hitEnemy(e, base, type, heavy, false, { weapon: true }); } if (!n) this.relentMiss(); } });
+      // 누른 자리(사거리 240까지)에 0.55초 뒤 떨어진다 · 1.2초에 한 번 · 느린 만큼 한 방이 크다 (1초 평균 피해는 wpnbal 이 맞춘다)
+      const D = Math.min(240, this.aimDist || 110), cx = p.x + Math.cos(ang) * D, cy = p.y + Math.sin(ang) * D, r = 28, el = p.buffs.enchant?.elem || 'arcane';
+      p.atkCd = Math.max(p.atkCd, TOME_CD);
+      this.emit({ t: 'tomeMark', x: cx, y: cy, r, dur: TOME_FALL, elem: el });
+      this.delayed.push({ t: TOME_FALL, run: () => { this.emit({ t: 'skillAoe', x: cx, y: cy, r, elem: el, fx: 'meteor' }); this.emit({ t: 'shake', v: 3 }); let n = 0; for (const e of this.enemiesNear(cx, cy, r)) { n++; this.hitEnemy(e, base, type, true, false, { weapon: true }); } if (!n) this.relentMiss(); } });
       p.swingT = 0.14; p.swingMax = 0.14; p.swingAng = ang;
       this.emit({ t: 'shoot', type, x: p.x, y: p.y });
     } else {

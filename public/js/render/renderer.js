@@ -2140,9 +2140,9 @@ export class Renderer {
     const act = p.swingT > 0 || p.motion?.kind === 'spin' || (this.trailStyle && this.trailStyle.until > now);
     if (act && (!rb.length || rb[rb.length - 1].t !== now)) {
       const c = Math.cos(P.ang), s = Math.sin(P.ang);
-      rb.push({ ox: hx + c * L, oy: hy + s * L, ix: hx + c * L * 0.4, iy: hy + s * L * 0.4, a: P.ang, t: now });
+      rb.push({ ox: hx + c * L, oy: hy + s * L, ix: hx + c * L * 0.72, iy: hy + s * L * 0.72, a: P.ang, t: now });
     }
-    const LIFE = 0.16;
+    const LIFE = 0.11;
     while (rb.length && now - rb[0].t > LIFE) rb.shift();
     if (rb.length < 2) return;
     let turn = 0;
@@ -2152,7 +2152,7 @@ export class Renderer {
     const heavy = P.kind === 'great' || P.kind === 'hammer' || p.buffs?.charged;
     const col = st?.col || (heavy ? '#ffd870' : '#e8f2ff'), g = this.g;
     g.save(); g.globalCompositeOperation = 'lighter';
-    for (const [c, wk, al] of [[col, 1, 0.5], ['#ffffff', 0.4, 0.85]]) {
+    for (const [c, wk, al] of [[col, 1, 0.32], ['#ffffff', 0.35, 0.6]]) { // 칼끝 쪽만 얇게 (넓게 칠하면 무기가 묻혀 뭉개져 보인다)
       g.fillStyle = c; g.beginPath();
       // 바깥 가장자리는 칼끝, 안쪽은 늙은 표본일수록 칼끝 쪽으로 붙어 꼬리가 뾰족해진다
       rb.forEach((q, i) => (i ? g.lineTo(q.ox, q.oy) : g.moveTo(q.ox, q.oy)));
@@ -2224,7 +2224,7 @@ export class Renderer {
       g.rotate(ang + Math.PI / 2);
       const { sc, grip } = this.bladeGeom(wa, P, img, gs);
       if (P.kind === 'tube' && P.tubeMouth) { g.restore(); g.save(); g.translate(Math.round(bx + dir * 2), Math.round(by + P.hy * gs)); g.rotate(ang + Math.PI / 2); g.drawImage(img, Math.round(-img.width / 2), -img.height); g.restore(); g.save(); g.translate(Math.round(hx), Math.round(hy)); g.globalAlpha = 0; }
-      if ((P.len && P.len < 0.999) || P.wid) g.scale(P.wid || 1, P.len || 1);
+      if ((P.len && P.len < 0.999) || P.wid) g.scale(Math.max(0.7, P.wid || 1), Math.max(0.6, P.len || 1)); // 너무 납작하게 줄이면 도트가 뭉개져 막대만 남는다
       g.drawImage(img, Math.round(-img.width * sc / 2), Math.round(-img.height * sc + grip * sc), Math.round(img.width * sc), Math.round(img.height * sc));
     }
     g.restore();

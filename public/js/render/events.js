@@ -133,6 +133,7 @@ export const EventMethods = {
           this.burst(ev.x, ev.y + 20, ev.color, 22, 130);
           this.shake = Math.max(this.shake, 3); sfx('reaction', { vol: 0.5 });
           break;
+        case 'tomeMark': this.fx.push({ k: 'rune', x: ev.x, y: ev.y + 3, r: ev.r, color: '#c9a8ff', t: ev.dur, max: ev.dur }); sfx('cast', { vol: 0.4, rate: 1.3 }); break; // 마도서: 떨어질 자리에 문양
         case 'ring': this.fx.push({ k: 'ring', x: ev.x, y: ev.y, r: ev.r, color: ev.color, t: 0.3, max: 0.3, w: 2 }); break;
         case 'swing': {
           const pl = this.world?.player, own = this.ownBlade && pl && !ev.foe && !ev.thrust && !ev.fist && !ev.whip && Math.hypot(ev.x - pl.x, ev.y - pl.y) < 4;
