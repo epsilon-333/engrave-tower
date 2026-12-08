@@ -7,10 +7,10 @@
 //  step  맞기 직전에 내딛는 거리 · stop 맞은 뒤 멈춤(박힘) · kb 넉백 배율
 // 1초 평균 피해는 tools/wpnbal.mjs gen 이 다시 맞춘다
 export const WCOMBO = {
-  blunt: { min: 0.75, list: [ // 둔기: 머리 위에서 내려찍기 → 허리를 돌려 옆으로 후려치기 → 아래에서 퍼 올리기
-    { m: 'down', t: 1.0, hit: 0.78, mul: 1.0, arc: 1.4, step: 6, stop: 0.12 },
-    { m: 'side', t: 0.9, hit: 0.62, mul: 0.9, arc: 2.6, kb: 1.4 },
-    { m: 'up', t: 1.0, hit: 0.66, mul: 1.3, arc: 1.6, step: 8, stop: 0.08 },
+  blunt: { min: 1.1, list: [ // 2026-12-08: 들어 올리기 조금 느리게 · 내려친 뒤 잠깐 쉰다(약 0.35초 · 쿨타임) · 내려치기는 그대로 0.075초 // 둔기: 머리 위에서 내려찍기 → 허리를 돌려 옆으로 후려치기 → 아래에서 퍼 올리기
+    { m: 'down', t: 1.2, hit: 0.7, mul: 1.0, arc: 1.4, step: 6, stop: 0.12 },
+    { m: 'side', t: 1.1, hit: 0.6, mul: 0.9, arc: 2.6, kb: 1.4 },
+    { m: 'up', t: 1.2, hit: 0.64, mul: 1.3, arc: 1.6, step: 8, stop: 0.08 },
   ] },
   long: { min: 0.4, list: [ // 장검: 대각 베기 → 되돌려 베기 → 내딛으며 길게 찌르기
     { m: 'diag', t: 1.0, hit: 0.45, mul: 0.95, arc: 1.9, step: 5 },
