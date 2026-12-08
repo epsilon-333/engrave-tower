@@ -3527,17 +3527,23 @@ const BARK_TIPS = [
   '왕도 모병관한테 가면 아우렐리온에 들 수 있지.', '어려운 사람한테 돈을 건네면 다들 알아준다네.', '역마차 타면 왕도 남문까지 금방이야. 삯은 ◆ 20.',
   '상단 곁에 붙어 있으면 도적이 덤빌 때 돕게 될 거야.', '교단 의식 근처에 숨어 있으면 이상한 노래가 들린대.', '현상금이 붙으면 해골 군도로 도망가는 놈들이 많지.',
 ];
+const BARK_GAME = [ // 정치를 뺀 뒤의 말풍선 — 짧은 게임 팁 (2026-12-08)
+  '정예 몬스터는 핵을 잘 떨군다더군.', '바닥에 빨간 표시가 깔리면 구르는 게 상책이야.', '등급 · 단계가 같은 핵 둘을 작업대에 올리면 하나가 더 세진대.',
+  '탑에 오르기 전에 요리를 챙겨 가. 탑 안엔 쉴 곳이 없으니까.', '탑은 열 층마다 주인이 지킨다지.', '역마차 타면 왕도 남문까지 금방이야. 삯은 ◆ 20.',
+  '왕도 길드 회관에서 용병을 쓸 수 있대.', '종족 성지에서 날마다 의뢰를 준다더군.', '숲속 나무를 베면 가끔 묘한 게 나온대.',
+];
 function barkTick(dt) {
   const w = world, p = w.player; barkClock -= dt; if (barkClock > 0) return; barkClock = 1;
   const o = w.objects.find((q) => q.kind === 'npc' && q.home && !q.hostile && !q.away && q.act !== 'sleep' && Math.hypot(q.x - p.x, q.y - p.y) < 60 && (q.barkT || 0) < w.t);
   if (!o) return;
   o.barkT = w.t + 150 + Math.random() * 90;
   let line;
-  const h = HAPPEN_LIST.find((q) => !q.o.gone && !q.o.engaged);
-  const vac = ['taxChief', 'treasurer', 'knightCommander', 'royalMage'].find((id) => !officialNow(save, id));
+  const POL = isOpen(save, 'systems', 'politics');
+  const h = POL && HAPPEN_LIST.find((q) => !q.o.gone && !q.o.engaged);
+  const vac = POL && ['taxChief', 'treasurer', 'knightCommander', 'royalMage'].find((id) => !officialNow(save, id));
   if (h && Math.random() < 0.6) line = { caravan: `${h.where} 쪽으로 상단이 간다더군. 짐이 꽤 많던데…`, taxWagon: `${h.where}에 세금 마차가 지나가. 저걸 누가 털면 속이 시원할 텐데.`, patrol: `${h.where}에서 순찰대가 또 농부를 괴롭힌대.`, cult: `${h.where}에 검은 옷 사람들이 모였대. 소름 돋아.` }[h.type];
   else if (vac && Math.random() < 0.4) line = `${OFFICIALS[vac].title} 자리가 비었다더군. 누가 해치웠대.`;
-  else { const mg = marketGossip(save), en = econOf(save).news[0]; line = mg.length && Math.random() < 0.4 ? mg[Math.floor(Math.random() * mg.length)] : en && Date.now() - en.t < 20 * 60e3 && Math.random() < 0.4 ? `들었어? ${en.text}.` : BARK_TIPS[Math.floor(Math.random() * BARK_TIPS.length)]; }
+  else { const mg = marketGossip(save), en = econOf(save).news[0]; line = mg.length && Math.random() < 0.4 ? mg[Math.floor(Math.random() * mg.length)] : en && Date.now() - en.t < 20 * 60e3 && Math.random() < 0.4 ? `들었어? ${en.text}.` : (POL ? BARK_TIPS : BARK_GAME)[Math.floor(Math.random() * (POL ? BARK_TIPS : BARK_GAME).length)]; }
   renderer.texts.push({ x: o.x, y: (o._top ?? o.y - 24) - 4, text: line, color: '#f4ecd8', t: 4.5, vy: -3, vx: 0, label: true });
 }
 function politicsTick(dt) {

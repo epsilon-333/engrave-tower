@@ -1,4 +1,10 @@
 [
+"25% chance on crit: 2 curse stacks",
+"30% chance on crit: engraving pillar of light",
+"30% chance on crit: the engraving bursts into a pillar of light",
+"30% chance on crit: shock",
+"30% chance on crit: 6 mirror shards fly",
+"30% chance on crit: the void opens",
 "30% chance on crit: a rift bursts",
 "30% chance on crit: 2 chill stacks",
 "30% chance on crit: a stone falls",
@@ -159,9 +165,11 @@
 "The light at the tower's heart blazes again",
 "Tower: defeat them all and",
 "I came to see the sea before climbing the tower. I grilled a fish, and they say this is what will keep me alive in the tower. There's nowhere to rest inside, so only food made in advance restores your health",
+"Pack some cooked food before you climb the tower. There's nowhere to rest inside",
 "You're climbing the tower? With that weapon",
 "Withdrew from the tower",
 "Knows the name of everyone who fell in the tower",
+"Every ten floors of the tower, a Lord stands guard",
 "Wind That Splits the Tower",
 "Brand of One Who Defied the Tower",
 "Left the tower",
@@ -390,13 +398,5 @@
 "Storm Shackles",
 "Storm Harpy Queen",
 "Storm Arrow",
-"Storm Quiver",
-"Stormbird tail feather",
-"Storm Feather Crown",
-"Storm Wingbeat",
-"Eye of the Storm",
-"The eye of the storm opened",
-"Storm Nest",
-"Heart of the Storm",
-"Storm echo"
+"Storm Quiver"
 ]

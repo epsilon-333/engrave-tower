@@ -1,4 +1,6 @@
 [
+"Life Orb",
+"Life Link",
 "Blessing of Life",
 "Talk to fishmonger Sila",
 "Steamed fish and veggies",
@@ -372,6 +374,7 @@
 "Guard the Forest",
 "Grows in forests and fields",
 "A cave deep in the forest. A goblin high shaman shakes a skull rattle to call minions",
+"Chop trees in the forest and sometimes something strange turns up",
 "Forest Cave",
 "If you get lost in the forest, follow the fireflies",
 "The forest remembers who broke and who planted",
@@ -395,8 +398,5 @@
 "The Master's Room",
 "Grazing Cuts",
 "Skill",
-"Skill 1",
-"Skill 2",
-"Skill 3",
-"Skill 4"
+"Skill 1"
 ]
