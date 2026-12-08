@@ -18,6 +18,7 @@ import { drawClimbHud } from './climbfx.js';
 import { drawTowerScreen } from './towerfx.js';
 import { REWARDS as CLIMB_REWARDS } from '../data/climb.js';
 import { skyColor, darkness, clockText } from '../sim/time.js';
+const gKeyCap = () => (document.body.classList.contains('touch') ? '' : String(keyLabel(keyFor('KeyG'))).slice(0, 2)); // 상호작용 키 (바꾼 키 · 휴대폰은 단추가 따로 있다)
 import { PASSIVE_NAME, FONT, ROLE_GLYPH, modLines } from './renderer.js';
 
 export const HudMethods = {
@@ -294,39 +295,39 @@ export const HudMethods = {
       const top = o._top != null ? o._top : o.kind === 'gate' ? o.y - 40 : o.y - 22;
       const tx = this.sx(o.x), ty = o.say ? this.sy(o.y + 12) + 10 * u : this.sy(top) - 14 * u; // 말풍선이 떠 있으면 발밑에
       g.font = `${11 * u}px ${FONT}`;
-      const tw2 = g.measureText(label).width + 30 * u;
+      const tw2 = g.measureText(window.__tr ? window.__tr(label) : label).width + 30 * u; // 번역한 글 폭으로
       this.panel(tx - tw2 / 2, ty - 8 * u, tw2, 16 * u);
       g.fillStyle = '#e9b85c'; g.fillRect(tx - tw2 / 2 + 3 * u, ty - 5 * u, 10 * u, 10 * u);
-      this.text('G', tx - tw2 / 2 + 8 * u, ty, u, '#241a00', 'center', false, true);
+      this.text(gKeyCap(), tx - tw2 / 2 + 8 * u, ty, u, '#241a00', 'center', false, true);
       this.text(label, tx + 7 * u, ty, u, '#ffffff', 'center', false);
     }
 
     else if (w.act && !w.player.fish && !w.player.gather && !anim) {
       const a = w.act, label = a.label, tx = this.sx(a.x), ty = this.sy(a.y - 22) - 10 * u;
       g.font = `${11 * u}px ${FONT}`;
-      const tw2 = g.measureText(label).width + 30 * u;
+      const tw2 = g.measureText(window.__tr ? window.__tr(label) : label).width + 30 * u; // 번역한 글 폭으로
       this.panel(tx - tw2 / 2, ty - 8 * u, tw2, 16 * u);
       const can = !/필요하다|없다|용암 낚시는|자라는 중/.test(label);
       g.fillStyle = can ? '#e9b85c' : '#8a8090'; g.fillRect(tx - tw2 / 2 + 3 * u, ty - 5 * u, 10 * u, 10 * u);
-      this.text('G', tx - tw2 / 2 + 8 * u, ty, u, '#241a00', 'center', false, true);
+      this.text(gKeyCap(), tx - tw2 / 2 + 8 * u, ty, u, '#241a00', 'center', false, true);
       this.text(label, tx + 7 * u, ty, u, can ? '#ffffff' : '#c8c0d0', 'center', false);
     }
     else if (w.nearRemote && !anim) { // 온라인: 가까운 사람에게 결투 신청
       const rp = w.nearRemote, label = rp.duel ? `${rp.name} (결투 중)` : `${rp.name} · 결투 · 파티 · 길드`, tx = this.sx(rp.x), ty = this.sy(rp.y + 14) + 10 * u;
       g.font = `${11 * u}px ${FONT}`;
-      const tw2 = g.measureText(label).width + 30 * u;
+      const tw2 = g.measureText(window.__tr ? window.__tr(label) : label).width + 30 * u; // 번역한 글 폭으로
       this.panel(tx - tw2 / 2, ty - 8 * u, tw2, 16 * u);
       g.fillStyle = rp.duel ? '#8a8090' : '#ff9a7a'; g.fillRect(tx - tw2 / 2 + 3 * u, ty - 5 * u, 10 * u, 10 * u);
-      this.text('G', tx - tw2 / 2 + 8 * u, ty, u, '#241a00', 'center', false, true);
+      this.text(gKeyCap(), tx - tw2 / 2 + 8 * u, ty, u, '#241a00', 'center', false, true);
       this.text(label, tx + 7 * u, ty, u, '#ffffff', 'center', false);
     }
     else if (w.waterAct && !w.player.fish && !anim) {
       const label = w.waterAct, tx = this.sx(w.player.x), ty = this.sy(w.player.y - 30) - 10 * u;
       g.font = `${11 * u}px ${FONT}`;
-      const tw2 = g.measureText(label).width + 30 * u;
+      const tw2 = g.measureText(window.__tr ? window.__tr(label) : label).width + 30 * u; // 번역한 글 폭으로
       this.panel(tx - tw2 / 2, ty - 8 * u, tw2, 16 * u);
       g.fillStyle = '#7ad8ff'; g.fillRect(tx - tw2 / 2 + 3 * u, ty - 5 * u, 10 * u, 10 * u);
-      this.text('G', tx - tw2 / 2 + 8 * u, ty, u, '#002030', 'center', false, true);
+      this.text(gKeyCap(), tx - tw2 / 2 + 8 * u, ty, u, '#002030', 'center', false, true);
       this.text(label, tx + 7 * u, ty, u, '#e0f6ff', 'center', false);
     }
     // 숨 (바닷속): 거품 열 개
