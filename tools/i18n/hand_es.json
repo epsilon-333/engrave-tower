@@ -1,0 +1,9 @@
+{"dict": {"그래픽 0x72 (CC0)": "Gráficos 0x72 (CC0)", "글꼴 갈무리 (OFL)": "Fuente Galmuri (OFL)", "이펙트 pixelfx (MIT)": "Efectos pixelfx (MIT)", "화상면역": "Inmunidad a Quemadura", "독면역": "Inmunidad a Veneno", "빙결(냉기)면역": "Inmunidad a Congelación (Frío)", "출혈면역": "Inmunidad a Sangrado", "기절면역": "Inmunidad a Aturdimiento", "둔화면역": "Inmunidad a Ralentización"},
+"tpl": [["가방 {0}/{1}칸", "Bolsa {0}/{1} ranuras"], ["{0}/{1}칸", "{0}/{1} ranuras"],
+["{0}초 동안 {1}이 비처럼 쏟아진다 (반경 {2})", "{1} cae como lluvia durante {0} s (radio {2})"], ["{0}초 동안 {1}가 비처럼 쏟아진다 (반경 {2})", "{1} cae como lluvia durante {0} s (radio {2})"],
+["{0}초 동안 내 둘레에 {1}이 쏟아진다", "{1} cae a tu alrededor durante {0} s"], ["{0}초 동안 내 둘레에 {1}가 쏟아진다", "{1} cae a tu alrededor durante {0} s"],
+["공격력 {0}%", "{0}% de ataque"], ["공격력 {0}%/초", "{0}% de ataque/s"], ["2~4단계 ×{0}", "etapas 2–4 ×{0}"],
+["{0}초 숨는다", "ocultarse {0} s"], ["다음 한 방 피해 ×{0}", "daño del siguiente golpe ×{0}"], ["{0} 꽃이 피어 체력 {1}", "florecen {0} flores, curando {1}"],
+["부하 {0}", "Carga {0}"],
+["내가 선 자리에 덫을 놓는다. 밟은 적은 공격력 {0}% 피해를 받고 {1}초 묶이며 독 {2}중첩. 최대 {3}개. 그림자 {4}.", "Coloca una trampa donde estás. Los enemigos que la pisan reciben {0}% de daño de ataque, quedan atados {1} s y reciben {2} acumulaciones de veneno. Máx. {3}. Sombra {4}."],
+["{0}층의 주인", "Señor del P{0}"], ["{0}층의 수호자", "Guardián del P{0}"]]}
