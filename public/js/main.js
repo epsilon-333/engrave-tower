@@ -20,7 +20,7 @@ import { LABY_ZONE, PALACE_ZONE, buildLabyrinth, buildPalace } from './data/maps
 import { HOUSES, buildHouse } from './data/maps/houses.js';
 import { cycleSeed, growPlot } from './sim/life.js';
 import { newClock, canSleep, sleepUntilMorning, absMin, clockText } from './sim/time.js';
-import { registerCrafted, craftItem, LOOT_RARITY } from './data/crafting.js';
+import { registerCrafted, craftItem, LOOT_RARITY, WTYPES } from './data/crafting.js';
 import { registerAllDishes, eatInfo } from './data/cooking.js';
 import { LEARN, ABILITIES } from './data/learn.js';
 import { CROPS } from './data/goods.js';
@@ -3858,6 +3858,12 @@ if (LAB) window.__lab = {
     save.items = [...new Set(['rustySword', 'bareHands', ...cs.map((id) => CLASSES[id].weapons[0]), cfg.weapon].filter(Boolean))];
     save.gear = { weapon: cfg.weapon || c0.weapons[0], ...(cfg.off ? { off: cfg.off } : c0.off ? { off: c0.off } : {}) };
     if (!save.items.includes(save.gear.off) && save.gear.off) save.items.push(save.gear.off);
+    { // 체험실: 모든 무기 · 보조무기를 가방에 (작업대 무기는 갈래마다 하나씩 철로 · 없으면 첫 재료)
+      for (const [id, it] of Object.entries(ITEMS)) if ((it.slot === 'weapon' || it.slot === 'off') && !/^cw\d/.test(id) && !save.items.includes(id)) save.items.push(id);
+      save.crafted = {}; let n = 0;
+      for (const [type, T] of Object.entries(WTYPES)) { const mat = T.mats.includes('iron') ? 'iron' : T.mats[0], id = `cw${++n}`; save.crafted[id] = { type, mat, parts: [] }; ITEMS[id] = craftItem(save.crafted[id]); save.items.push(id); }
+      save.craftSeq = n;
+    }
     save.owned = {}; for (const id of Object.keys(ENGRAVINGS)) save.owned[id] = 5;
     if (cfg.hidden) for (const h of HIDDEN) grantHidden(save, h.id);
     save.slots = {}; for (const [sl, id] of Object.entries(cfg.slots || {})) if (id && ENGRAVINGS[id]) save.slots[sl] = id;
