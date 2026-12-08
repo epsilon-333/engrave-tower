@@ -1945,10 +1945,10 @@ function showTutorial() {
   showModal(`<h2>조작 · 도움말</h2>
     <div class="tut">
       <p><b>1. 탐험</b>: 섬을 돌아다니며 몬스터 지대를 찾는다. 지역마다 권장 레벨 · 몬스터가 다르다.</p>
-      <p><b>2. 사냥</b>, 몬스터마다 고유한 <b>부산물</b>이 떨어진다. 무엇이 어디서 나는지는 캐릭터 창의 「어디서 얻나」.</p>
-      <p><b>3. 각인</b>, 바람결 마을의 <b>공명 제단</b>에서 부산물로 각인을 새긴다. 클래스 스킬 8개 중 4개를 Q · E · R · F에 끼운다. 강한 각인보다 <b>맞물리는 조합</b>이 이긴다.</p>
-      <p><b>4. 등반</b>, 각인의 탑은 층마다 몬스터, 5층마다 수호자, 10층마다 구역의 주인. 탑 안에는 각인 · 보상이 없다. 주인을 쓰러뜨리면 다음부터 그 위층에서 시작한다. 회복은 수호자 · 주인 처치(체력 40%) · 음식(H) · 물약(Z).</p>
-      <p><b>5. 수련 · 생활</b>, 종족 성지에서 수련 · 의뢰, 대장간에서 장비 강화. 농사 · 낚시 · 요리(요리 = 탑 안 회복).</p>
+      <p><b>2. 사냥</b>: 몬스터는 가끔 자기 <b>핵</b>을 떨군다. 정예 · 보스일수록 잘 떨군다. 무엇이 어디서 나는지는 「어디서 얻나」.</p>
+      <p><b>3. 각인</b>: 바람결 마을의 <b>공명 제단</b>에서 핵을 끼운다. 스킬 넷은 Q · E · R · F에. 같은 등급 · 같은 단계의 핵 둘은 <b>작업대</b>에서 합쳐 단계를 올린다.</p>
+      <p><b>4. 등반</b>: 각인의 탑은 층마다 몬스터, 5층마다 수호자, 10층마다 구역의 주인. 탑 안에는 각인 · 보상이 없다. 주인을 쓰러뜨리면 다음부터 그 위층에서 시작한다. 회복은 수호자 · 주인 처치(체력 40%) · 음식(H) · 물약(Z).</p>
+      <p><b>5. 수련 · 생활</b>: 종족 성지에서 수련 · 의뢰, 대장간에서 장비 강화. 농사 · 낚시 · 요리(요리 = 탑 안 회복).</p>
       <p>무엇을 할지 모르겠다면 <b>여정(J)</b>과 화면 가장자리의 화살표를 따라가자.</p>
       ${touch ? '<p class="keys">왼쪽 조이스틱 이동 · 오른쪽 조이스틱 공격(밀면 그 방향, 누르기만 하면 가까운 적) · 스킬 · 무기 · 대시 버튼 · 「≡」 메뉴</p>'
     : '<p class="keys">WASD 이동 · 마우스 조준 · 좌클릭 평타 · 우클릭 무기 기술 · Q·E·R·F 스킬(차지 스킬은 길게) · Space 구르기(무적) · G 상호작용 · H 음식 · Z 물약 · C 캐릭터 · I 장비 · B 가방 · J 퀘스트 · M 지도 · Esc 메뉴</p>'}
@@ -1981,7 +1981,7 @@ function closePanel() {
 
 function showModal(html, onClose) {
   touch?.reset();
-  const giver = talkNpc && !html.includes('data-give') ? talkNpc : null;
+  const giver = talkNpc && !html.includes('data-give') && isOpen(save, 'systems', 'politics') ? talkNpc : null; // 돈 건네기 · 평판 줄은 정치 장치라 정치를 뺀 뒤엔 숨긴다
   overlay.innerHTML = `<div class="modal">${html}${giver ? `<div class="give-row">${giver.mem ? `<span class="muted">${esc(giver.label0 || giver.label || '').split(' ')[0]}은(는) ${opinionText(giver.mem.op)}${Object.keys(giver.mem.knows).length ? ` · 들은 소문: ${Object.keys(giver.mem.knows).slice(0, 3).map((d) => ({ assault: '사람을 때림', beatDown: '사람을 때려눕힘', raid: '상단 습격', rob: '세금 마차 약탈', escort: '상단 호위', guard: '마차 호위', donate: '기부', bribe: '뇌물', stop: '싸움 말림', official: '관리 살해', gift: '선물' })[d] || d).join(' · ')}` : ''}</span>` : ''}<span class="muted">돈을 건넨다. ${esc(giveHint(giver))}</span><span>${[10, 50, 200].map((n) => `<button class="sm ghost" data-give="${n}">◆ ${n}</button>`).join('')}</span></div>` : ''}</div>`;
   overlay.hidden = false; paused = true;
   modal = onClose || (() => { hideModal(); talkNpc = null; sfx('close', { vol: 0.4 }); });

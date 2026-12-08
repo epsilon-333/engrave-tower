@@ -1,6 +1,4 @@
 [
-"Capital Aurelion",
-"Southeast market of Capital Aurelion",
 "Red wine from the vineyards of Capital Aurelion. Prized on the islands across the sea",
 "Capital politics",
 "At the capital execution block",
@@ -274,6 +272,7 @@
 "Grace",
 " ",
 "bet",
+". Elites and bosses drop them more often. See 「Where to Get」 for what drops where",
 "received",
 "opens when defeated",
 "climb",
@@ -353,7 +352,6 @@
 "Beyond here is the deep shaft. The deeper you go, the rougher: Collapsed Shaft Lv 15–22, Abandoned Quarry Lv 22–30, and the innermost Traces of the Cult Lv 32–40. Pretend you don't hear the sounds from there",
 "became",
 "Goods of this land",
-"drops. What comes from where is in 「Where to get」 in the character window",
 "Can't slam with this weapon",
 "Can't slash with this weapon",
 "Can't use with this weapon",
@@ -367,7 +365,6 @@
 "Plant this seed · switch with X",
 "Clenched Jaw",
 "opens",
-"wins",
 "until you leave this area",
 "Continue in this window (refresh",
 "This window stopped saving",
@@ -398,5 +395,8 @@
 "at the capital execution block, prisoner",
 "was knighted at the castle",
 "at the dragon's nest 「",
-"of their own faction"
+"of their own faction",
+"was executed",
+"was robbed",
+"at the Golden Sail shipyard 「"
 ]

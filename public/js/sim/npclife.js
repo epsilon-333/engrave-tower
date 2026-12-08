@@ -202,6 +202,11 @@ export function updateNpcLife(w, DT0) {
     if (o.knockedUntil) { if (w.t < o.knockedUntil) continue; o.knockedUntil = 0; o.away = false; o.x = o.home.x; o.y = o.home.y; o.label = o.label0 || o.label; o.reusable = true; } // 기절했다 돌아온다
     if (o.hostile) { const e = o.hostile; if (e.dead) { o.hostile = null; continue; } o.x = e.x; o.y = e.y; o.act = 'fight'; o.face = e.dir; if (Math.hypot(e.x - p.x, e.y - p.y) > 420) calmDown(w, o); continue; }
     if (o.riding) { o.x = o.riding.x; o.y = o.riding.y; continue; }
+    if (w.questMarks?.[o.id] && !o.asleep) { // 맡길 일 · 들을 일이 있는 사람(「!」 「?」)은 제자리에서 기다린다 (2026-12-08 · 촌장을 쫓아다니던 것)
+      o.goal = null; o.doing = null;
+      if (Math.hypot(o.home.x - o.x, o.home.y - o.y) > 4) { step(w, o, o.home.x, o.home.y, 30, DT); o.act = 'walk'; } else { o.act = 'idle'; o.face = p.x < o.x ? -1 : 1; }
+      continue;
+    }
     satisfy(o, DT); o.doT += DT;
     if (o.asleep) { if (o.need.energy < 0.05 || ((o.role === 'guard' || o.role === 'post') && onShift(o, min) && o.need.energy < 0.45)) wakeUp(o); continue; } // 집 안에서 잔다
     if (o.fleeT > 0) { o.fleeT -= DT; const a = Math.atan2(o.y - p.y, o.x - p.x); step(w, o, o.x + Math.cos(a) * 30, o.y + Math.sin(a) * 30, 60, DT); o.act = 'run'; continue; }

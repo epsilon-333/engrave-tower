@@ -1,6 +1,4 @@
 [
-"Savage",
-"Floor of Gales",
 "Hoe",
 "You need a hoe",
 "Brute Force",
@@ -86,7 +84,7 @@
 "Zone 4",
 "Area lord",
 "Area lord · defeat it to start here next time",
-"Defeat the area lord to start from the next floor next time. Engrave with parts and climb again",
+"Defeat a zone's Lord and your next climb starts on the floor above. Socket the Cores you've gathered and climb again",
 "Grilled vegetables",
 "Ghoul",
 "Ghoul · Little Corpse",
@@ -111,7 +109,7 @@
 "Ultimate",
 "Ultimate 「",
 "Ultimate engraving",
-"Ultimate engraving materials",
+"Ultimate Core",
 "Archer Lien",
 "Archer Ael",
 "Fist King",
@@ -398,5 +396,7 @@
 "Deep Sea",
 "Deep Rock Cave",
 "Until",
-"about until"
+"about until",
+"Laid",
+"Clean face. Then how about collecting someone else's bounty"
 ]

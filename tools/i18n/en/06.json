@@ -1,7 +1,4 @@
 [
-"Immune to poison",
-"Body That Drank Poison",
-"Enemies full of poison burst",
 "Poison stacks deeper",
 "Poison-soaked",
 "Detonates the poison on every poisoned enemy at once. Bigger with more stacks and shadow",
@@ -398,5 +395,8 @@
 "Mana crystal",
 "Mana crystals are scattered across the snowfield. The frost witch deep in the ice cave holds one too",
 "Fires mana orbs (mana). Pairs well with magic skills",
-"Low magic · Low magic resistance"
+"Low magic · Low magic resistance",
+"Mana Rampart",
+"Not enough mana",
+"Mana crystal"
 ]

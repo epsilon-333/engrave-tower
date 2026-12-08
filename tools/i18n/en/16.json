@@ -1,5 +1,4 @@
 [
-"Blink",
 "Ooze",
 "Ooze Plate",
 "Slime Blob",
@@ -179,7 +178,7 @@
 "Paper Charm",
 "The bell rings and nearby enemies",
 "Squire Finn",
-"Receive materials for a race ultimate engraving (from the path you have more skills equipped in). Engrave it at the Resonance Altar · only your race can use ultimates",
+"Receive your race's Ultimate Core. Socket it at the Resonance Altar",
 "Race smithy",
 "Race modifier ×",
 "Between races",
@@ -189,9 +188,9 @@
 "Race shop technique book · 1800 gold",
 "Race sanctum · training",
 "Train and take quests at race sanctums, enhance gear at the smithy. Farming · fishing · cooking (cooking = healing in the tower",
-"Sanctum training · raids · engravings made from hunted materials are how you grow stronger",
+"Sanctum training, raids, and the Cores you hunt are how you grow stronger",
 "Race skill engraving",
-"Race skill engraving materials",
+"Race Skill Core",
 "Race resource +10",
 "If race resource runs short, skills use health for the shortfall (per 1, max HP 0.5",
 "Race token (accessory",
@@ -398,5 +397,6 @@
 "Short teleport. Spirit word 「Wings」: as the body, wind blades in all directions. Wings → Sky is 「Sky Step」. Courage +10",
 "Splitting Boulder",
 "Split Anvil",
-"comes from"
+"comes from",
+"A caravan is heading toward, they say. Lots of cargo"
 ]

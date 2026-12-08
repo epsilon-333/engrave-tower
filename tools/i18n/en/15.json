@@ -1,8 +1,5 @@
 [
-"was executed",
-"was robbed",
-"at the Golden Sail shipyard 「",
-"Take this. Materials to engrave your race's first engraving. Go to the village's Resonance Altar and Engraver Rune will carve it for you",
+"Take this. It's your race's first Core. Go to the Resonance Altar in the village, and Rune the Engraver will show you how to socket it",
 "That's all",
 "Won",
 "Won! ◆",
@@ -172,9 +169,11 @@
 "Throws a harpoon, binding the hit enemy 1s",
 "Throw a harpoon that pulls the hit enemy to you and stuns for 0.45s. Rage 10",
 "Fights with a harpoon",
+"Workbench",
 "Workbench · craft weapons",
 "Workbench · Craft Weapons · Merge Cores",
 "Workbench · Merge Cores",
+"At the Workbench (「Craft Weapon」) from materials and monster parts",
 "Can be merged at the workbench",
 "Small Shield",
 "Small Sailboat",
@@ -398,5 +397,6 @@
 "Thrift",
 "pts",
 "pts · chest",
-"pts\""
+"pts\"",
+"Blink"
 ]

@@ -52,7 +52,7 @@ export function sourcesOf(id) {
     else if (it.cls) out.push(['종족 상점', [`${SANCTUMS[CLASSES[it.cls]?.race]?.name || ''} 상점 (그 종족이 아니면 친밀도 「친구」부터)`]]);
     else if (it.forged) out.push(['대장간', ['대장간 「제작」에서 재료로 만든다']]);
     else if (it.price > 0) out.push(['대장간', [`대장간에서 산다 · ◆ ${it.price}`]]);
-    if (it.crafted) out.push(['무기 만들기', ['대장간 「무기 만들기」에서 재료와 몬스터 부산물로']]);
+    if (it.crafted) out.push(['무기 만들기', ['작업대 「무기 만들기」에서 재료와 몬스터 부산물로']]);
   }
   return out;
 }

@@ -1,7 +1,4 @@
 [
-"Mana Rampart",
-"Not enough mana",
-"Mana crystal",
 "Rarely found near mana crystals",
 "Mana Explosion",
 "Mana Overload",
@@ -69,7 +66,7 @@
 "Village east field · Till → plant → water (X: change seed",
 "Village campfire · rest and save",
 "A shield cut from a village door. Sturdy",
-"The starting plains north of the village. You have no skills at first — fight with basic attacks (left click) and your weapon skill (right click). Finish to receive materials for your first engraving",
+"The Starting Plains, north of the village. Fight with basic attacks (left-click) and your weapon skill (right-click)",
 "Allow hitting villagers (off: villagers can't be hit",
 "Village general store",
 "Plant seeds in the village field and water them",
@@ -181,7 +178,6 @@
 "A volcano's heart is set in the hammer head",
 "Nothing fits",
 "Matching weapon",
-"Interlocking combos",
 "Counter",
 "Fight back",
 "Got hit and stopped eating",
@@ -311,6 +307,7 @@
 "An ink-smudged charm. Still works, though",
 "Far Shot",
 "Open sea: big fish bite often",
+"First, learn how to fight. Hunt five monsters on the Starting Plains north of the village. You have no skills yet, so fight with whatever's in your hand",
 "A long straight thrust. Can also use throwing techniques",
 "Distant things look sharp",
 "Ranged enemies",
@@ -398,5 +395,8 @@
 "All damage +25",
 "All damage +6",
 "All damage +6%, damage taken -6",
-"All damage +8"
+"All damage +8",
+"All healing",
+"Sand",
+"Sand Clump"
 ]

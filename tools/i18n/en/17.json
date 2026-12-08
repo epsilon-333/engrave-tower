@@ -1,5 +1,4 @@
 [
-"A caravan is heading toward, they say. Lots of cargo",
 "Seeking Bolt",
 "Defeated the pursuing guards",
 "G when the float sinks",
@@ -196,11 +195,11 @@
 "Mace",
 "Iron Blood",
 "First Engraving",
-"First engraving materials",
 "Engraved your first engraving",
 "The First of the Dead",
 "The First of the Dead: 「Death refuses me.」",
 "Memento of the first hunt",
+"First Core",
 "Marlin",
 "VIT",
 "Health",
@@ -398,5 +397,6 @@
 "30% chance on crit: engraving pillar of light",
 "30% chance on crit: the engraving bursts into a pillar of light",
 "30% chance on crit: shock",
-"30% chance on crit: 6 mirror shards fly"
+"30% chance on crit: 6 mirror shards fly",
+"30% chance on crit: the void opens"
 ]

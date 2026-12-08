@@ -1,6 +1,4 @@
 [
-"Avalanche Charge",
-"Avalanche Leap",
 "Snowflake Bow",
 "An unseen single cut. A slash extends forward, dealing 600% attack damage to every enemy in a line",
 "Keen-eyed",
@@ -238,7 +236,6 @@
 "Dashing makes storm blades (damage 140% · 2 bleed stacks",
 "Throw 3 daggers in the dash direction (attack 60",
 "Smithy",
-"At the smithy's 「Craft weapon」 with materials and monster parts",
 "Made from materials at the smithy's 「Craft」",
 "Heat the smithy forge",
 "Enhance weapons at the smithy",
@@ -398,5 +395,8 @@
 "Toxicity",
 "Poison Fog Slash",
 "Heal 2% health per second while standing in ooze · poison clouds",
-"Venom echo"
+"Venom echo",
+"Immune to poison",
+"Body That Drank Poison",
+"Enemies full of poison burst"
 ]

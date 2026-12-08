@@ -1,5 +1,4 @@
 [
-"Storm echo",
 "Storm Bow",
 "Castaway",
 "Rescued the castaway",
@@ -230,6 +229,7 @@
 "Merge Cores",
 "You never lose cores",
 "Choose a core",
+"You've socketed your Core. Now the real journey begins",
 "Core Pulse",
 "Your core beats four times, 1s apart: 60% · 80% · 100% · 160% within 40 · 60 · 80 · 100; the last beat stuns 1s. Damage taken -30% during the 4s of beating. Cost: max health 6",
 "Core slots are full (remove one to give another",

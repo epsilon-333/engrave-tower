@@ -1,7 +1,4 @@
 [
-"All healing",
-"Sand",
-"Sand Clump",
 "Sandworm",
 "Sandworm tooth ring",
 "Sand Toss and Stab",
@@ -30,10 +27,10 @@
 "Monsters · by area",
 "Monster parts",
 "Monsters rarely drop them (normal 3% · elite 10% · boss 25%). Getting the same core again makes it a stage stronger (max",
+"Monsters sometimes drop their",
 "Monsters live in groups by area. Explore",
 "Hunt monsters for Cores, socket Engravings, and climb the tower",
 "Defeated monsters have a 30% chance to become your servants as spirits for 20s (max 3",
-"Unique to each monster",
 "Monster Core",
 "Secretly steal the ledger",
 "Relentless",
@@ -398,5 +395,8 @@
 "Damage taken",
 "Damage taken -10",
 "Damage taken -12",
-"Damage taken -15"
+"Damage taken -15",
+"Damage taken -25",
+"Damage taken -3",
+"Damage taken -30"
 ]
