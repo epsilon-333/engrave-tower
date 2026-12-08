@@ -105,6 +105,7 @@ export const RACE_FX = {
   orcLowAt: 0.1,
   orcHurtT: 2,           //      맞으면 2초 동안 분노: 피해 +10%
   orcHurtMul: 1.1,
+  orcKillHeal: 0.01,     //      처치마다 최대 체력 1% 회복
 };
 // 종족 면역 상태이상
 export const RACE_IMMUNE = { undead: ['poison', 'curse', 'bleed'], dragon: ['burn', 'chill'] };

@@ -3099,7 +3099,8 @@ export class World {
     if (st.poison && this.f.has('poisonSpread')) for (const o of this.enemiesNear(e.x, e.y, 60)) this.applyStatus(o, 'poison', Math.ceil(st.poison.n / 2));
     if (st.burn && this.f.has('burnSpread')) for (const o of this.enemiesNear(e.x, e.y, 60)) this.applyStatus(o, 'burn', 2);
     if (st.poison && this.f.has('poisonBurst')) this.addCloud(e.x, e.y, 34 * (1 + d.cloudSize), 4 + (this.s.toxicity || 0) * 0.8, 3, 'p');
-    if (this.b.race === 'dino') this.heal(d.maxHp * RACE_FX.dinoKillHeal, 'drain'); // 공룡 수인: 처치마다 최대 체력 2%
+    if (this.b.race === 'dino') this.heal(d.maxHp * RACE_FX.dinoKillHeal, 'drain');
+    if (this.b.race === 'orc') this.heal(d.maxHp * RACE_FX.orcKillHeal, 'drain'); // 오크: 피의 축제 (2026-12-08 · 회복 수단이 없어 15~19층에서 바닥나던 것) // 공룡 수인: 처치마다 최대 체력 2%
     if (this.raceRes?.kill) this.addRes(this.raceRes.kill);
     this.lastKills = (this.lastKills || 0) + 1;
     if (this.climb?.mod === 'bloodmoon' && e.climb) this.heal(d.maxHp * 0.008, 'drain'); // 피의 달
