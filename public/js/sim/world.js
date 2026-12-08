@@ -34,7 +34,7 @@ export const SKILL_TSTAT = {
   colossus: [['vit', 30, 12], ['pres', 30, 12]], extinction: [['vit', 30, 10], ['str', 20, 10]], wordScale: [['spi', 15, 6]], spiritEmpower: [['spi', 20, 8]],
 };
 import { createRng } from './rng.js';
-export const TOME_CD = 1.2, TOME_FALL = 0.55; // 마도서 평타: 쿨타임 · 떨어지기까지
+export const TOME_CD = 1.2, TOME_FALL = 0.55, TOME_R = 50; // 반경은 넓게 (투척수처럼: 늦게 떨어지는 대신 넓게 맞는다) // 마도서 평타: 쿨타임 · 떨어지기까지
 import { rollCore } from '../data/cores.js';
 import { DUNGEON_BOSSES } from '../data/dungeons.js';
 import { ChiefMethods } from './chief.js';
@@ -1636,7 +1636,7 @@ export class World {
       }
     } else if (RF === 'tome') { // 마도서: 겨눈 자리에 하늘에서 떨어진다
       // 누른 자리(사거리 240까지)에 0.55초 뒤 떨어진다 · 1.2초에 한 번 · 느린 만큼 한 방이 크다 (1초 평균 피해는 wpnbal 이 맞춘다)
-      const D = Math.min(240, this.aimDist || 110), cx = p.x + Math.cos(ang) * D, cy = p.y + Math.sin(ang) * D, r = 28, el = p.buffs.enchant?.elem || 'arcane';
+      const D = Math.min(240, this.aimDist || 110), cx = p.x + Math.cos(ang) * D, cy = p.y + Math.sin(ang) * D, r = TOME_R, el = p.buffs.enchant?.elem || 'arcane';
       p.atkCd = Math.max(p.atkCd, TOME_CD);
       const nm = this.b.weaponItem?.name || '', sty = p.buffs.enchant?.elem || (/불꽃|용암|유황|화염|용언/.test(nm) ? 'fire' : /서리|얼음|겨울/.test(nm) ? 'ice' : /포자|독|늪/.test(nm) ? 'poison' : /파멸|저주|마녀|주술|사령/.test(nm) ? 'curse' : /별|빛/.test(nm) ? 'star' : 'arcane'); // 무기 컨셉대로 떨어지는 것
       this.emit({ t: 'tomeMark', x: cx, y: cy, r, dur: TOME_FALL, sty });

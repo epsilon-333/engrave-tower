@@ -195,7 +195,7 @@ export const FxMethods = {
         g.restore();
       } else if (f.k === 'tomeDrop') { // 마도서 평타: 작은 마력구(불꽃 마도서는 작은 운석)가 위에서 비스듬히 떨어진다 · 땅엔 점묘 문양
         const C = TOME_COL[f.sty] || TOME_COL.arcane, q = 1 - k, e = q * q, H = 70 * (1 - e), ox = 18 * (1 - e);
-        if (g.ditherEllipse) g.ditherEllipse(f.x, f.y + 2, 6 + 4 * q, 3 + 2 * q, C[0], 0.35 + 0.35 * q);
+        if (g.ditherEllipse) { g.ditherEllipse(f.x, f.y + 2, f.r, f.r * 0.6, C[0], 0.12 + 0.14 * q); g.ditherEllipse(f.x, f.y + 2, f.r * (0.2 + 0.8 * q), f.r * 0.6 * (0.2 + 0.8 * q), C[0], 0.22 + 0.2 * q); } // 맞을 넓이 + 떨어질수록 차오르는 안쪽
         const bx = Math.round(f.x + ox), by = Math.round(f.y - 4 - H), R = f.sty === 'fire' ? 3 : 2;
         for (let i = 1; i <= 3; i++) { g.fillStyle = hexA(C[0], 0.5 - i * 0.12); g.fillRect(bx + i * 3 - 1, by - i * 5 - 1, 2, 2); } // 꼬리 (도트)
         g.fillStyle = C[2]; disc(g, bx, by, R + 1); g.fillStyle = C[0]; disc(g, bx, by, R); g.fillStyle = C[1]; g.fillRect(bx - 1, by - 1, 1, 1);

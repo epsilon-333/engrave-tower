@@ -137,7 +137,7 @@ export const EventMethods = {
         case 'tomeMark': this.fx.push({ k: 'tomeDrop', x: ev.x, y: ev.y, r: ev.r, sty: ev.sty, t: ev.dur, max: ev.dur }); sfx('cast', { vol: 0.3, rate: 1.4 }); break; // 마도서: 떨어질 자리에 작은 문양 · 위에서 마력구가 내려온다 (render/fxdraw.js)
         case 'tomeHit': { // 닿는 순간: 작게 터지는 불티 몇 개 (평타라 수수하게)
           const C = TOME_COL[ev.sty] || TOME_COL.arcane;
-          for (let i = 0; i < 9; i++) { const a = Math.random() * Math.PI * 2, v = 30 + Math.random() * 50; this.parts.push({ x: ev.x, y: ev.y - 3, vx: Math.cos(a) * v, vy: Math.sin(a) * v * 0.55 - 20, t: 0.3, max: 0.3, color: i % 3 ? C[0] : C[1], g: 80, glow: true, size: 1 }); }
+          for (let i = 0; i < 14; i++) { const a = Math.random() * Math.PI * 2, v = 30 + Math.random() * 50, rr = Math.random() * (ev.r || 30) * 0.8; this.parts.push({ x: ev.x + Math.cos(a) * rr, y: ev.y - 3 + Math.sin(a) * rr * 0.6, vx: Math.cos(a) * v, vy: Math.sin(a) * v * 0.55 - 20, t: 0.3, max: 0.3, color: i % 3 ? C[0] : C[1], g: 80, glow: true, size: 1 }); }
           if (ev.sty === 'fire') for (let i = 0; i < 4; i++) this.parts.push({ x: ev.x + (Math.random() - 0.5) * 8, y: ev.y, vx: (Math.random() - 0.5) * 16, vy: -14, t: 0.5, max: 0.5, color: '#6a5a50', g: -6, steam: true });
           this.shake = Math.max(this.shake, 1.2); sfx('hit', { vol: 0.5, rate: ev.sty === 'fire' ? 0.8 : 1.3 });
           break; }
