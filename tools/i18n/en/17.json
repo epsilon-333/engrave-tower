@@ -225,7 +225,7 @@
 "Health is full",
 "Detonates only the 3 lowest-health minions for big area damage. Stronger the higher the minions' max health. With no minions, detonates one nearby enemy",
 "The lower your health, the more damage you deal: missing health ratio × 40% (+40 near 0 health",
-"Deal more damage the lower your HP (+80% at 10% HP or less). When hit, rage for 3s: damage +30%",
+"Deal more damage the lower your HP (+80% at 10% HP or less). When hit, rage for 3s: damage +30% · lifesteal 10",
 "Heals the most wounded (12% max health every 4s) and casts shields (15 every 10s",
 "Knock Away",
 "Small enough to parry",

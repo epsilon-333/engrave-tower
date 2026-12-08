@@ -2764,7 +2764,7 @@ export class World {
     if (p.buffs.undying && p.hp < 1) { p.hp = 1; this.emit({ t: 'text', x: p.x, y: p.y - 22, text: '불굴', color: '#ffd84a' }); }
     if (p.buffs.undying) this.addRes((dmg / d.maxHp) * 100);
     if (attacker && attacker.affix === 'vampiric' && !attacker.dead) attacker.hp = Math.min(attacker.maxHp, attacker.hp + dmg * 0.25);
-    if (this.b.race === 'orc') { this.addRage((dmg / d.maxHp) * 160 * (f.has('rageFast') ? 1.5 : 1)); if (dmg > 0) p.buffs.orcRage = { t: RACE_FX.orcHurtT, max: RACE_FX.orcHurtT, mods: { dmgMul: RACE_FX.orcHurtMul }, color: '#ff4a3a', name: '분노' }; } // 오크: 맞으면 3초 동안 분노 (피해 +30%)
+    if (this.b.race === 'orc') { this.addRage((dmg / d.maxHp) * 160 * (f.has('rageFast') ? 1.5 : 1)); if (dmg > 0) p.buffs.orcRage = { t: RACE_FX.orcHurtT, max: RACE_FX.orcHurtT, mods: { dmgMul: RACE_FX.orcHurtMul, lifesteal: RACE_FX.orcRageLs }, color: '#ff4a3a', name: '분노' }; } // 오크: 맞으면 3초 동안 분노 (피해 +30%)
     p.lastFight = this.t;
     if (!opt.direct) p.invuln = 0.3;
     this.hurtLanded = true;

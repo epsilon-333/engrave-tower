@@ -34,7 +34,7 @@ export const RACES = {
   },
   orc: {
     name: '오크', origin: '황야',
-    desc: '체력이 낮을수록 피해가 커진다(체력 10% 이하에서 +80%). 맞으면 3초 동안 분노: 피해 +30%.',
+    desc: '체력이 낮을수록 피해가 커진다(체력 10% 이하에서 +80%). 맞으면 3초 동안 분노: 피해 +30% · 흡혈 10%.',
     strong: '근력 · 체력', weak: '마력 거의 없음 · 마법 저항 낮음',
     base: { str: 16, mag: 2, agi: 9, vit: 15, sen: 7, spi: 5, pres: 6, mres: 3 },
     growth: { str: 1 },
@@ -105,6 +105,7 @@ export const RACE_FX = {
   orcLowAt: 0.1,
   orcHurtT: 3,           //      맞으면 3초 (2026-12-08) 동안 분노: 피해 +30%
   orcHurtMul: 1.3,
+  orcRageLs: 10,         //      분노 중 흡혈 (평타 · 범위) (2026-12-08 · 광전사: 맞으며 버틴다)
 };
 // 종족 면역 상태이상
 export const RACE_IMMUNE = { undead: ['poison', 'curse', 'bleed'], dragon: ['burn', 'chill'] };
