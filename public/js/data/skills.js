@@ -432,6 +432,21 @@ for (const [cid, c] of Object.entries(CLASSES)) {
   });
 }
 // 야생 스킬: 어느 클래스에도 속하지 않고 몬스터 부산물 각인으로만 배운다 (예전 골렘족 클래스의 스킬)
+// 무기 갈래 핵 스킬 (2026-12-08 · 스킬이 적던 투척 · 철퇴 · 활 · 망치 갈래에 셋씩)
+Object.assign(SKILLS, {
+  wThrowTwin: { name: '돌아오는 쌍날', kind: 'throw', role: '공격', cd: 6, cost: 12, scale: 'phys', fx: 'throw', mo: 'throw', desc: '날 둘을 던진다. 꿰뚫고 돌아온다.', do: [{ op: 'proj', n: 2, spread: 0.3, speed: 260, range: 200, mul: 1.1, kind: 'axe', boomerang: true, pierce: 99 }] },
+  wThrowPin: { name: '발목 꿰기', kind: 'throw', role: '제어', cd: 8, cost: 12, scale: 'phys', fx: 'throw', mo: 'throw', desc: '한 자루를 세게 던져 0.8초 묶는다.', do: [{ op: 'proj', n: 1, speed: 380, range: 230, mul: 1.6, stun: 0.8, kind: 'knife' }] },
+  wThrowFan: { name: '흩뿌리는 칼날', kind: 'throw', role: '연타', cd: 7, cost: 15, scale: 'phys', fx: 'throw', mo: 'throw', desc: '다섯 자루를 부채꼴로 뿌린다.', do: [{ op: 'proj', n: 5, spread: 0.18, speed: 320, range: 180, mul: 0.7, kind: 'knife' }] },
+  wFlailPull: { name: '사슬 끌기', kind: 'smash', role: '제어', cd: 8, cost: 12, scale: 'phys', fx: 'throw', mo: 'throw', desc: '쇳덩이를 던져 맞은 적을 끌어오고 0.5초 기절.', do: [{ op: 'proj', n: 1, speed: 320, range: 190, mul: 1.3, pull: true, stun: 0.5, kind: 'harpoon' }] },
+  wFlailWreck: { name: '파쇄 원심', kind: 'smash', role: '연타', cd: 9, cost: 18, scale: 'phys', fx: 'spin', mo: 'spin', desc: '1.2초 돌며 둘레를 친다. 갑옷 부수기.', do: [{ op: 'channel', dur: 1.2, every: 0.3, sub: { op: 'aoe', at: 'self', r: 60, mul: 0.8, armorBreak: 1, fx: 'spin' } }] },
+  wFlailDrop: { name: '쇳덩이 떨구기', kind: 'smash', role: '공격', cd: 8, cost: 15, scale: 'phys', fx: 'quake', mo: 'overhead', desc: '머리 위로 돌려 고른 자리에 떨군다. 0.6초 기절.', do: [{ op: 'aoe', at: 'aim', r: 46, mul: 2.4, stun: 0.6, delay: 0.4, fx: 'quake' }] },
+  wBowTriple: { name: '세 갈래 쏘기', kind: 'shoot', role: '공격', cd: 6, cost: 12, scale: 'phys', fx: 'arrow', mo: 'shoot', desc: '세 발을 한 번에 쏜다.', do: [{ op: 'proj', n: 3, spread: 0.22, speed: 380, range: 260, mul: 1.0, kind: 'arrow' }] },
+  wBowPierce: { name: '꿰뚫는 장전', kind: 'shoot', role: '마무리', cd: 9, cost: 18, scale: 'phys', fx: 'arrow', mo: 'aim', desc: '모든 적을 꿰뚫는 굵은 한 발.', do: [{ op: 'proj', n: 1, speed: 440, range: 300, mul: 2.4, pierce: 99, kind: 'arrow' }] },
+  wBowRain: { name: '표적 화살비', kind: 'shoot', role: '장판', cd: 10, cost: 18, scale: 'phys', fx: 'arrow', mo: 'aim', desc: '고른 자리에 1.2초 동안 화살이 쏟아진다.', do: [{ op: 'channel', dur: 1.2, every: 0.2, sub: { op: 'aoe', at: 'aim', r: 50, mul: 0.5, fx: 'rain' } }] },
+  wHamRing: { name: '땅 울림', kind: 'smash', role: '제어', cd: 8, cost: 15, scale: 'phys', fx: 'quake', mo: 'stomp', desc: '내려찍어 둘레를 0.8초 기절.', do: [{ op: 'aoe', at: 'self', r: 70, mul: 1.8, stun: 0.8, fx: 'quake' }] },
+  wHamCombo: { name: '세 번 두들기기', kind: 'smash', role: '연타', cd: 7, cost: 15, scale: 'phys', fx: 'slam', mo: 'overhead', desc: '앞을 세 번 두들긴다. 마지막은 밀쳐 낸다.', do: [{ op: 'channel', dur: 0.5, every: 0.25, sub: { op: 'aoe', at: 'front', dist: 26, r: 36, mul: 1.0, fx: 'slam' } }, { op: 'aoe', at: 'front', dist: 26, r: 40, mul: 1.6, knock: 200, delay: 0.55, fx: 'quake' }] },
+  wHamShoulder: { name: '어깨 들이받기', kind: 'smash', role: '이동', cd: 7, cost: 12, scale: 'phys', fx: 'slam', mo: 'charge', desc: '달려들어 들이받고 내려찍는다.', do: [{ op: 'dash', dist: 90, mul: 1.0, knock: 140 }, { op: 'aoe', at: 'self', r: 44, mul: 1.5, delay: 0.18, fx: 'slam' }] },
+});
 export const WILD_SKILLS = [...['stoneSkin', 'reflectCrystal', 'quake', 'crystalPrison', 'rockTremor', 'colossus'], ...['iceChunk', 'frostField', 'frostCharge', 'iceArmor', 'glacialSpikes', 'absoluteZero']];
 WILD_SKILLS.forEach((sid, i) => { const sk = SKILLS[sid]; if (!sk) throw new Error('missing skill ' + sid); sk.cls = 'wild'; sk.race = 'wild'; sk.unlock = UNLOCKS[i % 6]; });
 for (const sk of Object.values(SKILLS)) if (sk.engraving) sk.race = 'engraving';
@@ -504,7 +519,7 @@ const KIND_BY_NAME = [ // 몸 기술로 묶였지만 실제로는 무기가 하�
   ['spell', /망자 부르기|망자의 부름|망령 소환|뼈 감옥|반사 결정|결정 감옥|얼음 덩이 투척|서리 장판|얼음 갑옷|빙하 가시|절대 영도|운석 낙하|얼음 파편|눈보라|마력 폭주/],
 ];
 for (const [id, sk] of Object.entries(SKILLS)) {
-  sk.kind = SKILL_KIND[id] || (['wizard', 'undead'].includes(sk.race) || ['spiritcaller', 'dragonSage'].includes(sk.cls) ? 'spell' : 'body');
+  sk.kind = SKILL_KIND[id] || sk.kind || (['wizard', 'undead'].includes(sk.race) || ['spiritcaller', 'dragonSage'].includes(sk.cls) ? 'spell' : 'body');
 }
 for (const sk of Object.values(SKILLS)) if (/외침$|걷어차|흘러가는 용암|모래 뿌리고|말벌 떼|유리 깃/.test(sk.name || '') || ['spiritcaller', 'ranger'].includes(sk.cls) && sk.kind === 'spell') sk.kind = 'body'; // 정령 · 덩굴은 엘프가 부르는 것이라 무기가 없어도 된다 · 공룡은 발톱으로 찌른다 // 외침 · 발차기 · 발로 여는 용암은 무기가 없어도 된다
 export const nameKind = (nm) => { for (const [k, re] of KIND_BY_NAME) if (re.test(nm || '')) return k; return null; };

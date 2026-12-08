@@ -1,5 +1,6 @@
 // 캔버스 렌더러: world 상태를 읽어서 그리기만 한다 (게임 로직 없음)
 // 화면 크기에 맞춰 정수 배율(S)로 도트를 키우고, 글씨는 실제 해상도로 따로 그린다.
+import { XBOW } from '../sim/rattack.js';
 import { MATS, matGlow } from '../data/wpnmat.js';
 import { ENGRAVINGS } from '../data/engravings.js';
 import { hexA } from './color.js';
@@ -1587,6 +1588,15 @@ export class Renderer {
       else { const ic = iconCanvas(this.caught.id), lift2 = Math.min(1, (2.2 - this.caught.t) * 4) * 8; g.drawImage(ic, Math.round(bx - 8), Math.round(by - 34 - lift2)); }
     }
     g.globalAlpha = 1;
+    if (pose.kind === 'crossbow' && p.ammo != null && !blink) { // 석궁: 장전된 화살 수 (발밑 · 채워지는 칸은 장전 시계만큼)
+      const n = XBOW.max, x0 = Math.round(bx - (n * 4 - 2) / 2), y0 = Math.round(by + 6);
+      for (let i = 0; i < n; i++) {
+        const x = x0 + i * 4, full = i < p.ammo, cur = i === p.ammo, h = full ? 5 : cur ? Math.round(5 * (1 - p.ammoT / XBOW.reload)) : 0;
+        g.fillStyle = '#1a110a'; g.fillRect(x - 1, y0 - 1, 4, 7);
+        g.fillStyle = '#3a2c20'; g.fillRect(x, y0, 2, 5);
+        if (h > 0) { g.fillStyle = full ? '#f0d890' : '#9a8460'; g.fillRect(x, y0 + 5 - h, 2, h); if (full) { g.fillStyle = '#c8ccd8'; g.fillRect(x, y0, 2, 1); } }
+      }
+    }
     this.drawPlayerExtras(w, p, bx, by - (img ? img.height * gs : 24) + 4);
   }
 
@@ -1844,7 +1854,10 @@ export class Renderer {
     else if (kind === 'tube') { P.a = 1.2 + breathe; P.hx = 4; P.hy = -6; } // 바람총: 옆구리에 비스듬히
     else if (kind === 'axe') { P.a = 0.9 + breathe; P.hx = 4; P.hy = -5; }
     else if (kind === 'bow') { P.a = 0.04 + breathe * 0.4; P.hx = 9; P.hy = -8; P.bowIdle = true; } // 활: 옆으로 쏠 때처럼 앞에 세워 든다 (시위는 당기지 않는다)
-    else if (kind === 'crossbow') { P.a = 0.35 + breathe * 0.5; P.hx = 4; P.hy = -5; } // 석궁: 허리춤에 앞을 낮춰 든다
+    else if (kind === 'crossbow') {
+      if (p.ammo != null && p.ammo < XBOW.max) { const q = 1 - Math.max(0, p.ammoT) / XBOW.reload, pull = Math.sin(Math.min(1, q * 1.25) * Math.PI); P.a = 1.25; P.hx = 3 - 2 * pull; P.hy = -3 + pull; P.lean = -1.2 * pull; P.reload = pull; } // 장전: 앞을 땅에 대고 시위를 당겨 건다 (한 발마다)
+      else { P.a = 0.35 + breathe * 0.5; P.hx = 4; P.hy = -5; } // 석궁: 허리춤에 앞을 낮춰 든다
+    }
     else if (kind === 'fist') { const bob = Math.sin(w.t * 7.5); P.a = -0.3; P.hx = 5; P.hy = (GUARD_Y[w.b.race] ?? -4) + bob * 0.5; P.oy = bob > 0.4 ? -1 : 0; P.lean = 0.8; } // 주먹: 복서의 가드 — 두 주먹을 가슴 앞에 (머리를 가리지 않게) · 발끝으로 가볍게 들썩인다
     else if (kind === 'whip') { P.a = 1.25 + breathe; P.hx = 4; P.hy = -5; } // 채찍: 손잡이를 아래로 쥐고 줄은 감아 둔다
     else if (kind === 'orb') { P.a = -1.5; P.hx = 6; P.hy = -11 + Math.sin(w.t * 2.4) * 1.2; } // 구슬: 손 위에 떠 있다
@@ -2331,9 +2344,9 @@ export class Renderer {
       g.rotate(ang); if (dir < 0) g.scale(1, -1);
       g.drawImage(img, -8, -Math.round(img.height / 2));
       // 시위: 쏜 뒤에는 앞으로 풀리고, 다시 당겨진다
-      const drawn = P.recoil ? 1 - P.recoil : 1, nx = 6 + 5 * drawn;
+      const drawn = P.reload != null ? P.reload : P.recoil ? 1 - P.recoil : 1, nx = 6 + 5 * drawn; // 장전 중엔 시위를 당기는 만큼
       g.strokeStyle = '#e8e2cf'; g.lineWidth = 1; g.beginPath(); g.moveTo(8.5, -4); g.lineTo(-8 + nx, 0); g.lineTo(8.5, 4); g.stroke();
-      if (drawn > 0.95) { g.fillStyle = '#c8ccd8'; g.fillRect(-8 + nx, -1, 10, 1); g.fillStyle = '#e8eef4'; g.fillRect(-8 + nx + 9, -1, 2, 1); }
+      if (drawn > 0.95 && (p.ammo == null || p.ammo > 0)) { g.fillStyle = '#c8ccd8'; g.fillRect(-8 + nx, -1, 10, 1); g.fillStyle = '#e8eef4'; g.fillRect(-8 + nx + 9, -1, 2, 1); }
       g.restore();
       this.fistAt(w, hx, hy); this.fistAt(w, hx + Math.cos(ang) * 7, hy + Math.sin(ang) * 7);
       return true;

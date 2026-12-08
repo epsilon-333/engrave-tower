@@ -63,6 +63,31 @@ export const TOWER_WEAPONS = {
   mossFang: { base: 'dagger', t: 1, r: 0, tint: TINT.moss, name: '이끼 송곳니', lore: '이끼 굴 거미의 송곳니를 깎아 만든 단검. 독이 아직 마르지 않았다.',
     w: { onHit: onHit('poison', 0.3) }, st: { agi: 3 },
     sk: { name: '송곳니 찌르기', cd: 6, desc: '앞으로 미끄러지며 찔러 독 2중첩.', mo: 'stab', do: [{ op: 'dash', dist: 70, mul: 1.6, status: 'poison', stacks: 2 }] } },
+  // ═══ 두 손 망치 · 족쇄 철퇴 · 전투 방패 (2026-12-08) ═══
+  quarryMaul: { base: 'warhammer', t: 2, r: 1, name: '채석장 망치', lore: '바위를 쪼개던 망치. 손잡이에 손때가 까맣다.', st: { str: 3, vit: 2 },
+    sk: { name: '바위 쪼개기', cd: 7, desc: '앞을 크게 내려찍어 0.8초 기절.', mo: 'overhead', do: [{ op: 'aoe', at: 'front', dist: 30, r: 44, mul: 2.4, stun: 0.8, fx: 'quake' }] } },
+  frostMaul: { base: 'warhammer', t: 4, r: 2, tint: TINT.frost, name: '서리 쇄빙 망치', lore: '얼어붙은 호수를 깨던 망치. 내려친 자리에 서리가 핀다.', st: { str: 5, vit: 3 },
+    sk: { name: '얼음 깨기', cd: 8, desc: '두 번 내려찍는다. 두 번째는 둘레를 얼린다(냉기 3중첩).', mo: 'overhead', do: [{ op: 'aoe', at: 'front', dist: 28, r: 38, mul: 1.4, fx: 'slam' }, { op: 'aoe', at: 'front', dist: 28, r: 62, mul: 1.8, status: 'chill', stacks: 3, delay: 0.4, fx: 'quake' }] } },
+  magmaMaul: { base: 'warhammer', t: 6, r: 3, tint: TINT.magma, name: '용암 대장 망치', lore: '용암을 두들겨 벼린 망치. 아직 식지 않았다.', st: { str: 8, vit: 4 },
+    sk: { name: '불 모루', cd: 9, desc: '뛰어올라 내려찍고 둘레를 태운다(화상 3중첩).', mo: 'leap', do: [{ op: 'dash', dist: 70, mul: 0.6 }, { op: 'aoe', at: 'self', r: 66, mul: 2.8, status: 'burn', stacks: 3, delay: 0.2, fx: 'quake' }] } },
+  starMaul: { base: 'warhammer', t: 8, r: 4, tint: TINT.star, name: '별 떨군 망치', lore: '하늘에서 떨어진 별을 박아 넣었다는 망치.', st: { str: 11, vit: 6 },
+    sk: { name: '별 내려찍기', cd: 10, desc: '세 번 크게 내려찍는다. 마지막은 1.2초 기절.', mo: 'overhead', do: [{ op: 'channel', dur: 0.6, every: 0.3, sub: { op: 'aoe', at: 'front', dist: 30, r: 48, mul: 1.3, fx: 'slam' } }, { op: 'aoe', at: 'front', dist: 30, r: 70, mul: 2.4, stun: 1.2, delay: 0.7, fx: 'quake' }] } },
+  rustFlail: { base: 'flail', t: 2, r: 1, tint: TINT.ash, name: '녹슨 족쇄', lore: '감옥 문에서 떼어 온 족쇄. 아직 쇳내가 난다.', st: { str: 3, vit: 2 },
+    sk: { name: '사슬 감기', cd: 7, desc: '둘레를 휘감아 적을 내 쪽으로 끌어온다.', mo: 'spin', do: [{ op: 'aoe', at: 'self', r: 80, mul: 1.2, pullTo: true, fx: 'spin' }] } },
+  graveFlail: { base: 'flail', t: 4, r: 2, tint: TINT.grave, name: '묘지기 철퇴', lore: '무덤을 지키던 자의 철퇴. 휘두를 때 종소리가 난다.', st: { str: 5, vit: 3 },
+    sk: { name: '종 울리기', cd: 8, desc: '머리 위로 크게 돌려 둘레를 치고 1초 기절.', mo: 'spin', do: [{ op: 'aoe', at: 'self', r: 70, mul: 2.0, stun: 1.0, knock: 150, fx: 'spin' }] } },
+  bogFlail: { base: 'flail', t: 6, r: 3, tint: TINT.bog, name: '늪 쇠사슬', lore: '늪 바닥에 가라앉았던 사슬. 끝의 쇳덩이에 이끼가 끼었다.', st: { str: 8, vit: 4 },
+    sk: { name: '늪 휘돌리기', cd: 9, desc: '1.2초 동안 돌며 둘레를 치고 중독시킨다.', mo: 'spin', do: [{ op: 'channel', dur: 1.2, every: 0.3, sub: { op: 'aoe', at: 'self', r: 62, mul: 0.8, status: 'poison', stacks: 1, fx: 'spin' } }] } },
+  stormFlail: { base: 'flail', t: 8, r: 4, tint: TINT.storm, name: '폭풍 족쇄', lore: '번개를 묶어 두었다는 족쇄. 사슬이 늘 떨린다.', st: { str: 11, vit: 6 },
+    sk: { name: '번개 원심', cd: 10, desc: '크게 돌려 둘레를 치고 감전시킨 뒤 끌어온다.', mo: 'spin', do: [{ op: 'aoe', at: 'self', r: 86, mul: 2.2, status: 'shock', stacks: 2, fx: 'spin' }, { op: 'aoe', at: 'self', r: 86, mul: 0.6, pullTo: true, delay: 0.3, fx: 'spin' }] } },
+  oakShield: { base: 'battleShield', t: 2, r: 1, name: '참나무 방패', lore: '마을 문짝을 잘라 만든 방패. 단단하다.', st: { vit: 2, pres: 3 },
+    sk: { name: '방패 밀치기', cd: 6, desc: '방패로 밀고 나가 앞의 적을 밀쳐 0.6초 기절.', mo: 'bash', do: [{ op: 'dash', dist: 60, mul: 0.8 }, { op: 'aoe', at: 'front', dist: 20, r: 36, mul: 1.4, stun: 0.6, knock: 180, fx: 'slam' }] } },
+  shellWall: { base: 'battleShield', t: 4, r: 2, tint: TINT.shell, name: '등껍질 방패', lore: '큰 거북의 등껍질. 맞을수록 단단해진다.', st: { vit: 3, pres: 5 },
+    sk: { name: '껍질 세우기', cd: 9, desc: '3초 동안 받는 피해 -40% · 끝날 때 앞을 후려친다.', mo: 'guard', do: [{ op: 'buff', id: 'shellWall', dur: 3, mods: { dmgTakenMul: 0.6 }, color: '#c8b070' }, { op: 'aoe', at: 'front', dist: 24, r: 44, mul: 1.8, delay: 3, fx: 'slam' }] } },
+  royalAegis: { base: 'battleShield', t: 6, r: 3, tint: TINT.gold, name: '왕성 근위 방패', lore: '무너진 왕성의 근위대가 들던 방패. 문장이 아직 빛난다.', st: { vit: 5, pres: 8 },
+    sk: { name: '근위 돌격', cd: 9, desc: '방패를 앞세워 길게 돌진하며 지나간 적을 밀쳐 낸다.', mo: 'charge', do: [{ op: 'dash', dist: 120, mul: 1.6, knock: 160 }] } },
+  mirrorAegis: { base: 'battleShield', t: 8, r: 4, tint: TINT.mirror, name: '거울 방패', lore: '비친 것을 되돌려 보낸다는 방패.', st: { vit: 7, pres: 11 },
+    sk: { name: '되비추기', cd: 10, desc: '2초 동안 받는 피해 -60% · 둘레의 적에게 빛을 터뜨려 1초 기절.', mo: 'guard', do: [{ op: 'buff', id: 'mirrorAegis', dur: 2, mods: { dmgTakenMul: 0.4 }, color: '#e8f0ff' }, { op: 'aoe', at: 'self', r: 70, mul: 1.6, stun: 1.0, fx: 'holy' }] } },
   ironWarden: { base: 'swordShield', t: 1, r: 0, s: 'weapon_knight_sword', name: '견습 파수검', lore: '탑 문지기 견습생이 처음 받는 기사검.',
     st: { pres: 5, vit: 2 }, fx: [on('hurt', 0.25, { shield: 0.03 }, '맞으면 25% 확률로 보호막(최대 체력 3%)')],
     sk: { name: '방패 밀쳐내기', cd: 7, desc: '방패로 앞을 밀쳐 날려 보내고 0.4초 기절.', mo: 'bash', do: [{ op: 'cone', range: 44, angle: 1.6, mul: 1.3, knock: 180, stun: 0.4, fx: 'sweep' }] } },
@@ -421,7 +446,7 @@ function retheme(list, th) {
 }
 
 // ── 장비 목록 · 스킬 목록에 올린다 ──
-const MO = { blade: 'overhead', great: 'overhead', axe: 'chop', blunt: 'overhead', polearm: 'stab', scythe: 'spin', whip: 'lash', fist: 'stab', shield: 'bash', bow: 'shoot', throw: 'throw', staff: 'castBig', tome: 'cast' };
+const MO = { hammer: 'overhead', flail: 'spin', blade: 'overhead', great: 'overhead', axe: 'chop', blunt: 'overhead', polearm: 'stab', scythe: 'spin', whip: 'lash', fist: 'stab', shield: 'bash', bow: 'shoot', throw: 'throw', staff: 'castBig', tome: 'cast' };
 const round = (v) => Math.round(v * 100) / 100;
 for (const [id, x] of Object.entries(TOWER_WEAPONS)) {
   const T = WTYPES[x.base], R = W_RARITY[x.r];

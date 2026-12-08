@@ -105,7 +105,9 @@
 "Hold out your hand for 0.9s (damage taken -80%). If struck meanwhile, instantly throw the nearest enemy (70) over behind you (140% · 1.2s stun). If no one strikes, a light throw at the end (50% · 0.4s stun",
 "1 · the next stage is harder",
 "1. Explore",
+"Spins for 1.2s, striking all around. Armor Break",
 "Spins a scythe for 1.2 seconds, freezing the area four times",
+"Spins for 1.2s, striking and poisoning all around",
 "Spins for 1.2 seconds, slashing all around",
 "Invulnerable for 1.2 seconds, dashing between nearby enemies and slashing six times (150% attack each). Shadow 35",
 "Breathes fire ahead for 1.2 seconds, stacking burns. Per hit, courage +1",
@@ -181,6 +183,7 @@
 "Up to 2 · gains an ability like that monster. Two of the same deepen it, two different ones combine into a combo ability",
 "Close your shell for 2s (damage taken -40%). Each hit taken adds 2 spikes (base 4 · max 12) that fly in every direction when the shell opens (45 each",
 "Vanish for 2s (enemies lose you), shedding glass shards wherever you pass (4s · max 10). Enemies stepping on them break them for 45% · 2 bleed",
+"Damage taken -60% for 2s · bursts light around you, stunning enemies for 1s",
 "Become a fluffy cloud for 2s: damage taken -25%, enemies touching you (within 30) take 35% and bounce off (same enemy every 0.4s",
 "Hide for 2s · next hit damage ×",
 "3 (hidden path",
@@ -200,6 +203,7 @@
 "A storm follows you for 3s: every 0.3s lightning strikes an enemy within 120 (radius 26 · 55% · shock), pulling nearby enemies toward you. Cost: max health 8",
 "Spin with your axe for 3s (you can move). Every 0.25s, slash all around (16% attack) and 1 bleed stack · blood flies off the axe",
 "Regenerate 1% health per second after 3 seconds without being hit",
+"Damage taken -40% for 3s · bashes forward when it ends",
 "Damage taken -45% for 3 seconds, pushes back everything around",
 "Damage taken -50% for 3 seconds, slowing mud ahead for 4 seconds",
 "Record the damage taken for 3s. At the end, heal 60% of it and gears burst out: 60 within 60",
@@ -394,9 +398,5 @@
 "▼ More races below",
 "◆ 10 to listen",
 "◆ 15 to listen",
-"◆ 800 · Fame +8",
-"◆ Hand money to the farmer",
-"◆ Offer money (50 or more",
-"◆ Hand money to the patrol",
-"★ Goal"
+"◆ 800 · Fame +8"
 ]

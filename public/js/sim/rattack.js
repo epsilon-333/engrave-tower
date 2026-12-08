@@ -56,7 +56,7 @@ export function rAtkOf(it, id = '') {
   return R_ATK[rFam({ weapon: w, wcat: c, weaponId: id, weaponItem: it })] || R_ATK.fist;
 }
 export const CHAIN_T = 0.4; // L 뒤 이만큼 안에 누른 R은 바로 이어진다
-export const XBOW = { max: 3, reload: 0.8, speed: 1.6, pierce: 3 }; // 석궁: 장전 최대 3발 · 쏘지 않으면 0.8초마다 한 발 · 화살은 활보다 빠르고 관통
+export const XBOW = { max: 3, reload: 1.2, speed: 1.6, pierce: 3 }; // 석궁: 장전 최대 3발 · 쏘지 않으면 1.2초마다 한 발 (2026-12-08 · 1.5배) · 화살은 활보다 빠르고 관통
 export const LUNGE = { range: 42, t: 0.09, mul: 1.3 }; // 주먹 붙기: 사거리 안의 적 바로 앞까지 (구르기의 1/3쯤) · 붙으며 치면 ×1.3
 
 export const RAttackMethods = {

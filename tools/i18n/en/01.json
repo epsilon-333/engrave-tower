@@ -1,4 +1,8 @@
 [
+"◆ Hand money to the farmer",
+"◆ Offer money (50 or more",
+"◆ Hand money to the patrol",
+"★ Goal",
 "★ Goal echo",
 "★ Story",
 "⚓ The ship stopped. Defeat every enemy on deck",
@@ -268,6 +272,7 @@
 "Sense",
 "Per 3 Sense, mana +1",
 "Coiling Vine",
+"Coiling Chain",
 "Wound Spring",
 "Overseer's Steam Hammer",
 "Watch Beam",
@@ -277,6 +282,7 @@
 "Prison",
 "Prison Guard",
 "Talk to the prison guard",
+"Shackles torn from a prison door. They still smell of iron",
 "Prison raid",
 "Prison raid succeeded",
 "Raid the prison (five guards · struggle +35",
@@ -392,11 +398,5 @@
 "Leech Fang",
 "Leech tooth",
 "Leech sucker",
-"Spider web",
-"Web Cocoon",
-"Caught in a web",
-"The colossus opens its steam pipes",
-"Titan Form",
-"Mirror",
-"Mirror Barrier"
+"Spider web"
 ]

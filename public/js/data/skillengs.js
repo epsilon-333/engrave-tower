@@ -11,6 +11,19 @@ const buff = (id, dur, mods, name, color) => ({ buff: { id: 's_' + id, dur, mods
 
 // [각인 아이디, 이름, 부위, 등급, 태그, 능력치, 효과, 재료(잔향), 스킬]
 const L = [
+  // ── 무기 갈래 핵 (2026-12-08): 투척 · 족쇄 철퇴 · 활 · 망치 ──
+  ['wThrowTwin', '돌아오는 날', 'arm', 2, ['wind'], { agi: 4, str: 2 }, [mul('projMul', 1.08, '투사체 사거리 · 속도 +8%')], { rust: 4, wing: 3 }, 'wThrowTwin'],
+  ['wThrowPin', '꿰는 손목', 'arm', 3, ['bleed'], { agi: 6, sen: 3 }, [on('hit', 0.1, st('bleed'), '공격하면 10% 확률로 출혈')], { rust: 5, blood: 4 }, 'wThrowPin'],
+  ['wThrowFan', '칼날 주머니', 'back', 3, ['wind'], { agi: 6, str: 3 }, [mul('atkSpeed', 1.06, '공격 속도 +6%')], { rust: 5, wing: 4 }, 'wThrowFan'],
+  ['wFlailPull', '감기는 사슬', 'arm', 2, ['brawl'], { str: 4, vit: 2 }, [add('knockback', 20, '넉백 +20')], { rust: 4, bone: 3 }, 'wFlailPull'],
+  ['wFlailWreck', '도는 쇳덩이', 'back', 3, ['giant'], { str: 6, vit: 3 }, [on('hit', 0.1, { stun: 0.3 }, '공격하면 10% 확률로 0.3초 기절')], { rust: 5, bone: 4 }, 'wFlailWreck'],
+  ['wFlailDrop', '무거운 족쇄', 'heart', 4, ['giant'], { str: 9, vit: 5 }, [mul('dmgMul', 1.06, '피해 +6%')], { rust: 6, bone: 5, core: 1 }, 'wFlailDrop'],
+  ['wBowTriple', '세 줄 시위', 'arm', 2, ['wind'], { agi: 4, sen: 2 }, [mul('projMul', 1.08, '투사체 사거리 · 속도 +8%')], { wing: 4, rust: 3 }, 'wBowTriple'],
+  ['wBowPierce', '곧은 화살대', 'head', 3, ['wind'], { agi: 6, sen: 3 }, [add('critDmg', 0.12, '치명타 피해 +12%')], { wing: 5, bone: 4 }, 'wBowPierce'],
+  ['wBowRain', '하늘 겨눔', 'heart', 4, ['wind'], { agi: 9, sen: 5 }, [add('crit', 0.04, '치명타 +4%')], { wing: 6, mirror: 5, core: 1 }, 'wBowRain'],
+  ['wHamRing', '울리는 망치', 'head', 2, ['giant'], { str: 4, vit: 2 }, [add('knockback', 20, '넉백 +20')], { bone: 4, rust: 3 }, 'wHamRing'],
+  ['wHamCombo', '두들기는 팔', 'arm', 3, ['brawl'], { str: 6, vit: 3 }, [mul('atkSpeed', 1.05, '공격 속도 +5%')], { rust: 5, blood: 4 }, 'wHamCombo'],
+  ['wHamShoulder', '단단한 어깨', 'back', 3, ['brawl', 'giant'], { str: 6, pres: 3 }, [on('dash', 1, buff('shoulder', 1.5, { dmgMul: 1.1 }, '들이받기', '#ffb070'), '대시 뒤 1.5초 동안 피해 +10%')], { bone: 5, rust: 4 }, 'wHamShoulder'],
   // ── 공룡수인 ──
   ['eHerdRoar', '몰이꾼의 함성', 'head', 2, ['brawl'], { str: 3, vit: 3 }, [on('kill', 0.25, buff('herd', 3, { moveSpeed: 1.15 }, '몰이', '#ffb070'), '처치하면 25% 확률로 3초 동안 이동 +15%')], { blood: 4, rust: 3 }, 'herdRoar'],
   ['eHeadbutt', '단단한 이마뼈', 'head', 2, ['brawl', 'giant'], { str: 4, pres: 2 }, [add('knockback', 30, '넉백 +30'), on('hit', 0.1, { stun: 0.3 }, '공격하면 10% 확률로 0.3초 기절')], { bone: 4, goo: 3 }, 'headbutt'],

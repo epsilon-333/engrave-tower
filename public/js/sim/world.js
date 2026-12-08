@@ -34,6 +34,7 @@ export const SKILL_TSTAT = {
   colossus: [['vit', 30, 12], ['pres', 30, 12]], extinction: [['vit', 30, 10], ['str', 20, 10]], wordScale: [['spi', 15, 6]], spiritEmpower: [['spi', 20, 8]],
 };
 import { createRng } from './rng.js';
+export const RANGED_SLOW = 0.55, RANGED_CD_MIN = 0.55; // 원거리 평타: 속도 ×0.55 · 아무리 빨라도 0.55초에 한 발
 export const TOME_CD = 1.2, TOME_FALL = 0.55, TOME_R = 40; // 반경은 넓게 (투척수처럼: 늦게 떨어지는 대신 넓게 맞는다) // 마도서 평타: 쿨타임 · 떨어지기까지
 import { rollCore } from '../data/cores.js';
 import { DUNGEON_BOSSES } from '../data/dungeons.js';
@@ -973,6 +974,7 @@ export class World {
     if (atkWant && p.atkCd <= 0 && p.castT <= 0 && !p.channel && !p.charging && !p.rush && !p.leap && !(p.windupT > 0) && !p.swim && !p.combo && !p.fallInto && !p.drop && !p.hop) {
       const mom = this.mod('atkSpeed');
       p.atkCd = 1 / (this.b.weapon.speed * d.atkSpeed * mom * (this.b.race === 'knight' ? RACE_FX.knightAtkSpd : 1));
+      if (this.b.weapon.kind === 'proj' && this.b.wcat !== 'tome') p.atkCd = Math.max(RANGED_CD_MIN, p.atkCd / RANGED_SLOW); // 원거리 · 투척은 느리게 쏜다 (2026-12-08 · 한 발은 wpnbal 이 그만큼 세게)
       p.atkPeriod = p.atkCd;
       this.attack(0);
       p.atkPressFired = true;

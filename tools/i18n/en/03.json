@@ -1,4 +1,13 @@
 [
+"Savage",
+"Floor of Gales",
+"Hoe",
+"You need a hoe",
+"Brute Force",
+"Instructor Gar",
+"Talk to Instructor Gar · assign stats · learn techniques",
+"Instructor Gar's Weapon Arts",
+"Cult",
 "Cult Shadow Apostle",
 "Cult High Priest",
 "Cult Priest",
@@ -240,6 +249,7 @@
 "Per 3 Strength, health +1",
 "Strength · Agility",
 "Strength · Health",
+"Guard Charge",
 "The royal guard armor has rusted. Five iron ores and it can be reforged",
 "Royal Guard Shield",
 "Royal Guard Dummy",
@@ -388,15 +398,5 @@
 "Deep Sea",
 "Deep Rock Cave",
 "Until",
-"about until",
-"Laid",
-"Clean face. Then how about collecting someone else's bounty",
-"Enlightenment",
-"Before awakening: while held, drains 1% health per second and blocks healing (awakens after defeating three floor Lords with this blade",
-"Wakes in about",
-"Awakened portals can be traveled between anytime",
-"Awakened portals",
-"Go straight to one of your awakened portals (one scroll",
-"Shattering Afterimages",
-"A broken mirror shard beats like a heart"
+"about until"
 ]

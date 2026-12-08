@@ -1,4 +1,5 @@
-["\"{0}, huh… Honestly, those above don't think well of your kind. You'll need to complete one trial mission.\"",
+[
+"\"{0}, huh… Honestly, those above don't think well of your kind. You'll need to complete one trial mission.\"",
 "+{0} shards",
 "0.5s later the same skill casts once more on its own (power {0}) · skill range ×1.3",
 "Drops a bomb that explodes after 1.2s (radius {0})",
@@ -595,4 +596,5 @@
 "Bounty ◆ {0}: the guards are chasing you!",
 "Heal {0}%",
 "Healing rite {0}s · {1} more hits break it",
-"Received support · Struggle +{0}"]
+"Received support · Struggle +{0}"
+]
