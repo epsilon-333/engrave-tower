@@ -528,7 +528,7 @@ export const HudMethods = {
     // 데스크톱: 체력 · 자원 글자(왼쪽 아래 약 210) 오른쪽에. 좁은 창이라 거기에 다 들어가지 않으면 가운데 · 체력 덩어리 위로 올린다
     const leftMin = 8 * u + (w.life?.quickFood ? box + gap : 0), narrow = !touch && leftMin + total > W - 8 * u;
     const x0 = touch ? W - total - 8 * u - Math.round(box * 0.2) : narrow ? Math.max(8 * u + (w.life?.quickFood ? box + gap : 0), (W - total) / 2) : Math.max((W - total) / 2, leftMin);
-    const y0 = touch ? (this.miniStripBottom ? Math.min(Math.round(H * 0.45), this.miniStripBottom + 8 * v) : Math.round(H * 0.2)) : narrow ? Math.round((this.hudFrameTop ?? H) - box - 16 * v) : H - box - 12 * v; // 모바일: 오른쪽 작은 지도 아래 (체력 · 저장 안내와 겹치지 않게)
+    const y0 = touch ? (this.miniStripBottom ? Math.min(Math.round(H * 0.45), this.miniStripBottom + 8 * v) : Math.round(H * 0.2)) : narrow ? Math.round((this.hudFrameTop ?? H) - box - 16 * v) : H - box - 20 * v; // (이름 두 줄 자리) 모바일: 오른쪽 작은 지도 아래 (체력 · 저장 안내와 겹치지 않게)
     // 모바일: 이름 · 비용은 터치 버튼에 있으니 여기 작은 칸은 재사용 시간만 (작은 칸 아래 이름이 잘리고 비용이 그림을 덮던 것)
     if (this.guideRects) this.guideRects.skills = { x: x0, y: y0, w: total, h: box + (touch ? 0 : 12 * v) };
     // 대시
@@ -558,7 +558,7 @@ export const HudMethods = {
         if (touch) return; // 모바일: 큰 「무기」 터치 버튼과 겹치지 않게
         const k = p.skillCd > 0 ? 1 - p.skillCd / p.skillMax : 1;
         this.cooldownBox(x, y0, box, k, keys[i], '', null, p.skillCd);
-        if (!touch) this.text(this.fitName(R_ATK[rFam(w.b)]?.name || '무기', box * 1.3, Math.max(1, u - 1)), x + box / 2, y0 + box + 7 * v, Math.max(1, u - 1), '#dcd2c6', 'center');
+        if (!touch) this.fitLines(R_ATK[rFam(w.b)]?.name || '무기', box * 1.3, Math.max(1, u - 1)).forEach((ln, li) => this.text(ln, x + box / 2, y0 + box + 7 * v + li * 8 * v, Math.max(1, u - 1), '#dcd2c6', 'center'));
         return;
       }
       if (!id) { // 빈 칸: 각인이 없으면 스킬도 없다 (아무것도 채우지 않는다)
@@ -576,7 +576,7 @@ export const HudMethods = {
       const noFit = handFit(sk, w.b).fit <= 0; // 든 무기(보조무기 포함)로는 할 수 없는 동작
       if (noFit) { g.fillStyle = 'rgba(10,8,8,0.72)'; g.fillRect(x + u, y0 + u, box - 2 * u, box - 2 * u); }
       else if (lack && k >= 1) { g.fillStyle = 'rgba(40,0,0,0.4)'; g.fillRect(x + u, y0 + u, box - 2 * u, box - 2 * u); }
-      if (!touch) this.text(this.fitName(sk.name, box * 1.3, Math.max(1, u - 1)), x + box / 2, y0 + box + 7 * v, Math.max(1, u - 1), noFit ? '#6a625a' : lack ? '#e88a78' : '#dcd2c6', 'center'); // 한 줄 · 작은 글씨 (이웃 칸과 겹치지 않게)
+      if (!touch) this.fitLines(sk.name, box * 1.3, Math.max(1, u - 1)).forEach((ln, li) => this.text(ln, x + box / 2, y0 + box + 7 * v + li * 8 * v, Math.max(1, u - 1), noFit ? '#6a625a' : lack ? '#e88a78' : '#dcd2c6', 'center')); // 한 줄 · 작은 글씨 (이웃 칸과 겹치지 않게)
       if (need && !touch && !(cd > 0.05)) this.text(String(need), x + box - 2 * v, y0 + box - 5 * v, Math.max(1, u - 1), lack ? '#e88a78' : RACES[w.b.race].res.color, 'right'); // 자원 비용은 오른쪽 아래 (왼쪽 위 키 글자와 붙어 「Q15」로 읽히던 것) · 재사용 중엔 그 자리에 남은 초
     });
     // 시전바

@@ -3571,6 +3571,16 @@ export class Renderer {
 
   // ───────── 글씨 (실제 해상도) ─────────
   // 칸 아래 이름: 칸 너비에 맞게. 넘치면 낱말 단위로 줄이고(「할퀴고 빠지기」 → 「할퀴고」), 그래도 넘치면 글자를 줄인다
+  fitLines(name, maxW, n) { // 한 줄에 안 들어가면 두 줄로 (둘째 줄도 넘치면 …)
+    const g = this.g; g.font = `${11 * n}px ${FONT}`;
+    const full = window.__tr ? window.__tr(name) : name;
+    if (g.measureText(full).width <= maxW) return [full];
+    const words = full.split(' ');
+    if (words.length < 2) return [this.fitName(full, maxW, n)];
+    let a = words[0], i = 1;
+    for (; i < words.length && g.measureText(a + ' ' + words[i]).width <= maxW; i++) a += ' ' + words[i];
+    return [a, this.fitName(words.slice(i).join(' '), maxW, n)];
+  }
   fitName(name, maxW, n) {
     const g = this.g; g.font = `${11 * n}px ${FONT}`;
     if (window.__tr) name = window.__tr(name); // 영어: 번역한 뒤에 줄인다 (한국어를 자른 조각은 번역되지 않는다)
