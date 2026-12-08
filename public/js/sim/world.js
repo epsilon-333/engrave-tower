@@ -34,7 +34,7 @@ export const SKILL_TSTAT = {
   colossus: [['vit', 30, 12], ['pres', 30, 12]], extinction: [['vit', 30, 10], ['str', 20, 10]], wordScale: [['spi', 15, 6]], spiritEmpower: [['spi', 20, 8]],
 };
 import { createRng } from './rng.js';
-export const TOME_CD = 1.2, TOME_FALL = 0.55, TOME_R = 50; // 반경은 넓게 (투척수처럼: 늦게 떨어지는 대신 넓게 맞는다) // 마도서 평타: 쿨타임 · 떨어지기까지
+export const TOME_CD = 1.2, TOME_FALL = 0.55, TOME_R = 90; // 반경은 넓게 (투척수처럼: 늦게 떨어지는 대신 넓게 맞는다) // 마도서 평타: 쿨타임 · 떨어지기까지
 import { rollCore } from '../data/cores.js';
 import { DUNGEON_BOSSES } from '../data/dungeons.js';
 import { ChiefMethods } from './chief.js';

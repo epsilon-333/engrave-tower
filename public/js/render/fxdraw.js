@@ -1,3 +1,4 @@
+import { flameSprite } from './pxfx.js';
 import { TOME_COL } from './events.js';
 // 렌더러 — 이펙트 그리기 (this.fx 목록 · 바닥 층과 공중 층)
 // Renderer.prototype 에 그대로 붙는다 (render/renderer.js 끝). 메서드 안의 this 는 Renderer
@@ -195,10 +196,13 @@ export const FxMethods = {
         g.restore();
       } else if (f.k === 'tomeDrop') { // 마도서 평타: 작은 마력구(불꽃 마도서는 작은 운석)가 위에서 비스듬히 떨어진다 · 땅엔 점묘 문양
         const C = TOME_COL[f.sty] || TOME_COL.arcane, q = 1 - k, e = q * q, H = 70 * (1 - e), ox = 18 * (1 - e);
-        if (g.ditherEllipse) { g.ditherEllipse(f.x, f.y + 2, f.r, f.r * 0.6, C[0], 0.12 + 0.14 * q); g.ditherEllipse(f.x, f.y + 2, f.r * (0.2 + 0.8 * q), f.r * 0.6 * (0.2 + 0.8 * q), C[0], 0.22 + 0.2 * q); } // 맞을 넓이 + 떨어질수록 차오르는 안쪽
-        const bx = Math.round(f.x + ox), by = Math.round(f.y - 4 - H), R = f.sty === 'fire' ? 3 : 2;
-        for (let i = 1; i <= 3; i++) { g.fillStyle = hexA(C[0], 0.5 - i * 0.12); g.fillRect(bx + i * 3 - 1, by - i * 5 - 1, 2, 2); } // 꼬리 (도트)
-        g.fillStyle = C[2]; disc(g, bx, by, R + 1); g.fillStyle = C[0]; disc(g, bx, by, R); g.fillStyle = C[1]; g.fillRect(bx - 1, by - 1, 1, 1);
+        if (g.ditherEllipse) { g.ditherEllipse(f.x, f.y + 2, f.r, f.r * 0.6, C[0], 0.07 + 0.06 * q); g.ditherEllipse(f.x, f.y + 2, f.r * (0.2 + 0.8 * q), f.r * 0.6 * (0.2 + 0.8 * q), C[0], 0.14 + 0.14 * q); } // 맞을 넓이 + 떨어질수록 차오르는 안쪽
+        const bx = Math.round(f.x + ox), by = Math.round(f.y - 4 - H), hue = f.sty === 'fire' ? '' : 'void'; // 보라 불덩이 (불꽃 마도서는 주황)
+        const img = flameSprite(5, (performance.now() / 80) | 0, 0, hue);
+        g.drawImage(img, bx - (img.width >> 1), by - img.height + 6);
+      } else if (f.k === 'tomeBurn') { // 닿은 자리: 넓이 안 여기저기서 불꽃이 솟았다 사그라든다
+        const hue = f.sty === 'fire' ? '' : 'void', el = 1 - k;
+        for (const q of f.fl) { const u = el - q.d; if (u < 0 || u > 0.7) continue; const a = u / 0.7, R = Math.max(1, Math.round(q.s * (a < 0.3 ? a / 0.3 : 1 - (a - 0.3) * 0.8))); const img = flameSprite(R, ((performance.now() / 90) | 0) + q.s, Math.min(3, (a * 3.5) | 0), hue); g.drawImage(img, Math.round(q.x - img.width / 2), Math.round(q.y - img.height + 2)); }
       } else if (f.k === 'slash') {
         // 휘두른 궤적의 초승달 잔상: 끝에서부터 사라짐
         const prog = easeOut(Math.min(1, 1 - (f.t - 0.08) / f.dur));
