@@ -1,9 +1,4 @@
 [
-"Frost Steed",
-"Frost Steed's Mane",
-"Frost lily",
-"Frost Chain",
-"Frost Snowfield",
 "Frost Snowfield · Shadow Graveyard. Raids, the tower and sanctum quests all fill the codex",
 "Defeat the Frost Steed that approaches if you stay still for 1 minute at dawn (4–6 a.m.) in the Frost Snowfield",
 "An ice cave in the Frost Snowfield. The Frost Crone, turning her ice spinning wheel, freezes the cave",
@@ -228,6 +223,7 @@
 "Gatekeeper's Wave",
 "Wanted Bandit Hunt",
 "A wanted criminal! Bounty ◆",
+"Restoration interrupted",
 "Crystal Prison",
 "Crystal Prison Orb",
 "Crystal Sword Wave",
@@ -398,5 +394,9 @@
 "Time's up. Equal health left",
 "Time's up. You have more health left",
 "Time's up. You have less health left",
-"Clockmaker"
+"Clockmaker",
+"Clockmaker's little screwdriver",
+"Dragon bound deep in the clock tower",
+"Bone Dragon Bound to the Clock Tower",
+"Steam colossus that turns the clock tower"
 ]

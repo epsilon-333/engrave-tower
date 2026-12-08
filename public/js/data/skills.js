@@ -494,35 +494,49 @@ const SKILL_KIND = {
   riposte: 'parry', shieldCharge: 'shield', ironWall: 'shield', shieldBash: 'shield',
   vineSnare: 'spell', waterBreath: 'spell', eFirePillar: 'spell', eFrostNova: 'spell', ePoisonBurst: 'spell', eMirrorWall: 'spell', eChainBolt: 'spell',
 };
+const KIND_BY_NAME = [ // 몸 기술로 묶였지만 실제로는 무기가 하는 동작 · 마법
+  ['shoot', /화살|사격|조준|질풍탄/],
+  ['throw', /도끼 비|회전 도끼/],
+  ['slash', /베기|참$|발도|낫|칼날 폭풍|도륙|피의 회전|무영보|칼바퀴/],
+  ['thrust', /꿰기|찌르기/],
+  ['smash', /강타|쪼개기/],
+  ['strike', /일격/], // 「일격」은 든 근접 무기 무엇으로든
+  ['spell', /망자 부르기|망자의 부름|망령 소환|뼈 감옥|반사 결정|결정 감옥|얼음 덩이 투척|서리 장판|얼음 갑옷|빙하 가시|절대 영도|운석 낙하|얼음 파편|눈보라|마력 폭주/],
+];
 for (const [id, sk] of Object.entries(SKILLS)) {
   sk.kind = SKILL_KIND[id] || (['wizard', 'undead'].includes(sk.race) || ['spiritcaller', 'dragonSage'].includes(sk.cls) ? 'spell' : 'body');
 }
+for (const sk of Object.values(SKILLS)) if (/외침$|걷어차|흘러가는 용암|모래 뿌리고|말벌 떼|유리 깃/.test(sk.name || '') || ['spiritcaller', 'ranger'].includes(sk.cls) && sk.kind === 'spell') sk.kind = 'body'; // 정령 · 덩굴은 엘프가 부르는 것이라 무기가 없어도 된다 · 공룡은 발톱으로 찌른다 // 외침 · 발차기 · 발로 여는 용암은 무기가 없어도 된다
+export const nameKind = (nm) => { for (const [k, re] of KIND_BY_NAME) if (re.test(nm || '')) return k; return null; };
+const FREE_RE = /외침$|걷어차|흘러가는 용암|모래 뿌리고|말벌 떼|유리 깃/;
+export const kindOf = (def) => (FREE_RE.test(def.name || '') || ['spiritcaller', 'ranger'].includes(def.cls) && def.kind === 'spell' ? 'body' : !def.kind || def.kind === 'body' ? nameKind(def.name) || def.kind || 'body' : def.kind); // 숨은 각인 · 독창 스킬도 이름으로 무기 동작을 가린다
 // 무기 갈래 × 몸놀림 → 피해 배율 (0 = 그 무기로는 쓸 수 없다)
-export const FIT = { // 제 무기면 1 (더 세지지는 않는다), 맞지 않는 무기일수록 약해지고, 0이면 아예 쓸 수 없다
-  slash: { blade: 1, great: 1, scythe: 1, shield: 1, axe: 0.9, polearm: 0.85, whip: 0.7, blunt: 0.6, fist: 0.55, throw: 0.6, staff: 0.3, tome: 0.25, bow: 0.3, tube: 0.25 },
-  smash: { blunt: 1, great: 1, axe: 1, fist: 0.9, shield: 0.9, polearm: 0.8, blade: 0.8, scythe: 0.75, throw: 0.6, staff: 0.5, whip: 0.4, tome: 0.3, bow: 0.3, tube: 0.25 },
-  thrust: { polearm: 1, blade: 1, shield: 0.85, great: 0.75, fist: 0.7, scythe: 0.6, axe: 0.6, throw: 0.6, blunt: 0.5, whip: 0.5, staff: 0.45, tome: 0.25, bow: 0.3, tube: 0.3 },
+export const FIT = { // 실제로 그 무기로 할 수 있는 동작이면 1, 아니면 0 (2026-12-08 · 사용자: 「현실에서 이걸 이 무기로 어떻게 써?」는 못 한다 · 보조무기라도 맞으면 쓴다)
+  slash: { blade: 1, great: 1, scythe: 1, axe: 1, polearm: 1 },
+  smash: { blunt: 1, hammer: 1, flail: 1, great: 1, axe: 1, fist: 1, shield: 1, polearm: 1, staff: 1 },
+  thrust: { polearm: 1, blade: 1, great: 1 },
   shoot: { bow: 1, tube: 1 },
-  throw: { throw: 1, axe: 1, polearm: 0.9, blade: 0.8, blunt: 0.75, scythe: 0.7, shield: 0.6 },
-  spell: { staff: 1, tome: 1, _: 0.75 },
-  parry: { shield: 1, blade: 1, great: 1, axe: 1, blunt: 1, polearm: 1, scythe: 0.9, fist: 0.9, throw: 0.7, staff: 0.7, whip: 0.6, tome: 0.6, bow: 0.5, tube: 0.5 },
+  throw: { throw: 1, axe: 1, polearm: 1 },
+  spell: { staff: 1, tome: 1 },
+  parry: { shield: 1, blade: 1, great: 1, axe: 1, blunt: 1, hammer: 1, polearm: 1, scythe: 1, fist: 1, staff: 1 },
   shield: { shield: 1 },
+  strike: { blade: 1, great: 1, scythe: 1, axe: 1, polearm: 1, blunt: 1, hammer: 1, flail: 1, fist: 1, shield: 1, staff: 1 }, // 일격: 근접으로 치는 것이면 무엇이든 (활 · 바람총 · 마도서로는 안 된다)
   body: { _: 1 },
 };
 // 자원 소모는 스킬을 준 각인의 등급을 따른다 (2026-11-19). 궁극기(costAll)는 그대로
 export const GRADE_COST = { 1: 10, 2: 15, 3: 22, 4: 32, 5: 45 };
 export const gradeCost = (def, tier) => (def.cost ? GRADE_COST[tier] || def.cost : 0);
 export const costTxt = (def, grade) => (grade && GRADE_COST[grade] ? `${GRADE_COST[grade]}` : `${GRADE_COST[1]}~${GRADE_COST[5]}`);
-export const KIND_NAME = { slash: '베기', smash: '내려찍기', thrust: '찌르기', shoot: '쏘기', throw: '던지기', spell: '마법', parry: '받아치기', shield: '방패', body: '몸' };
+export const KIND_NAME = { strike: '일격', slash: '베기', smash: '내려찍기', thrust: '찌르기', shoot: '쏘기', throw: '던지기', spell: '마법', parry: '받아치기', shield: '방패', body: '몸' };
 export const CANT_TEXT = { shoot: '활 · 석궁 · 바람총이 있어야 쏠 수 있다', throw: '던질 무기(도끼 · 창 · 단검 · 부메랑)가 있어야 한다', shield: '방패가 있어야 쓸 수 있다', slash: '이 무기로는 벨 수 없다', smash: '이 무기로는 내려찍을 수 없다', thrust: '이 무기로는 찌를 수 없다' };
 export function skillFit(def, wcat) {
   if (!def) return 1;
-  const t = FIT[def.kind || 'body'] || FIT.body;
+  const t = FIT[kindOf(def)] || FIT.body;
   return t[wcat] ?? t._ ?? 0;
 }
 // 두 손 중 더 맞는 쪽: 오른손 무기, 또는 (한손 무기일 때) 왼손 도구
 export function handFit(def, b) {
-  const main = skillFit(def, b?.wcat), off = b?.offItem && (b.hands || 1) < 2 ? b.offItem.off?.[def?.kind || 'body'] || 0 : 0;
+  const main = skillFit(def, b?.wcat), off = b?.offItem ? b.offItem.off?.[kindOf(def)] || 0 : 0; // 양손 무기도 보조무기를 든다
   return off > main ? { fit: off, hand: 'off' } : { fit: main, hand: 'main' };
 }
 // 다른 종족의 클래스 스킬을 배우는 조건: 스킬 종류에 맞는 능력치 + 그 종족 성지의 친밀도
@@ -782,3 +796,5 @@ if (FLAT_CD) for (const s of Object.values(SKILLS)) if (!s.hidden) { s.cd0 = s.c
 export const ORIG_SKILL_IDS = registerOrigSkills(SKILLS, ENGRAVING_SKILLS, ENG_ALL, SKILL_BAL, SKILL_BAL_GEN);
 // 뼈대 스킬 id (def.base가 없으면 그대로): 스킬 id로 정해 둔 규칙(쿨타임 · 잠깐 오르는 스탯 · 무기 강화 · 갈래)은 뼈대를 따라간다
 export const skillBase = (id) => SKILLS[id]?.base || id;
+// 그 스킬을 쓸 수 있는 무기 하나 (시험 · 체험실용)
+export const fitWeapon = (def, ITEMS, weaponCat) => (skillFit(def, 'blade') > 0 ? null : Object.keys(ITEMS).find((k) => ITEMS[k].weapon && skillFit(def, weaponCat(ITEMS[k])) > 0) || null);

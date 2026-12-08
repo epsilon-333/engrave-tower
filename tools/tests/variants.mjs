@@ -2,6 +2,7 @@
 const root = process.argv[2] || new URL('../../public/js', import.meta.url).href;
 const { World } = await import(root + '/sim/world.js');
 const { computeBuild } = await import(root + '/sim/build.js');
+const { skillFit: __sf, SKILLS: __SK } = await import(root + '/data/skills.js'); const __IT = await import(root + '/data/items.js'); const fitW = (id, w) => { const d = __SK[id]; if (!d || __sf(d, __IT.weaponCat(__IT.ITEMS[w])) > 0) return w; return Object.keys(__IT.ITEMS).find((k) => __IT.ITEMS[k].weapon && __sf(d, __IT.weaponCat(__IT.ITEMS[k])) > 0) || w; }; // 스킬에 맞는 무기 (2026-12-08 · 안 맞으면 못 쓴다)
 const { ENGRAVINGS } = await import(root + '/data/engravings.js');
 const { ENGRAVING_SKILLS, SKILLS, ORIG_SKILL_IDS, SKILL_BAL, CLASSES, engravingSkillFor } = await import(root + '/data/skills.js');
 const { hasPrice, ORIG_SKILLS } = await import(root + '/data/origskills.js');
@@ -32,7 +33,7 @@ for (const vid of ORIG_SKILL_IDS) {
   const sid = engravingSkillFor(eid, race);
   try {
     ok(sid === vid, `${vid}: ${eid} → 이 스킬 (${sid})`);
-    const b = computeBuild({ race, cls: cid, level: 30, alloc: { str: 20, mag: 20, agi: 10, vit: 10 }, engravings: { head: eid }, gear: { weapon: c.weapons[1] || c.weapons[0], off: c.off } });
+    const b = computeBuild({ race, cls: cid, level: 30, alloc: { str: 20, mag: 20, agi: 10, vit: 10 }, engravings: { head: eid }, gear: { weapon: fitW(vid, c.weapons[1] || c.weapons[0]), off: c.off } });
     ok(b.skills[0] === vid, `${vid}: 첫 칸 (${b.skills})`);
     const w = new World({ build: b, mode: 'field', zoneId: 'world', seed: 77 }), p = w.player;
     w.enemies.forEach((e) => { e.dead = true; e.hp = 0; }); w.enemies = [];

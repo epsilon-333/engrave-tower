@@ -1,8 +1,4 @@
 [
-"This week's treasure chest remaining",
-"This week's treasure chest received",
-"This week's score",
-"Eve",
 "Ivron",
 "Tooth-studded",
 "or more",
@@ -24,6 +20,7 @@
 " days left · Sells one every 10 min at ×1.15 market price (even offline",
 "when",
 " days ago",
+"Strike",
 "One-Hit Kill",
 "Normal",
 "Flash",
@@ -61,6 +58,7 @@
 "Ink Wraith",
 "Ink wraith's ink",
 "Forgotten Labyrinth",
+"Hit hard during Self-Repair to interrupt it",
 "marks remain for",
 "Your magic isn't ripe yet. Still, the light is straight",
 "Auto-aim",
@@ -220,6 +218,7 @@
 "Save is too big for the server to accept",
 "Save and return to title",
 "Curse",
+"Curse · damage taken +30",
 "Share the Curse",
 "Curse Brand",
 "Curse Recital",
@@ -234,7 +233,6 @@
 "Hexer",
 "Cursed Gold Coin",
 "Curse weakening +50% (each stack: damage taken +3% · damage dealt -4.5",
-"Curse Ripple",
 "Curse Mark",
 "Curse mark · damage taken +30",
 "When a curse shot (80% · 2 curse) hits, that enemy's curse spreads to enemies within 80 with as many stacks (max 6) (40 each",
@@ -398,5 +396,7 @@
 "Cleared",
 "Crown Strike",
 "Spirit",
-"Elite"
+"Elite",
+"Elite boss",
+"Elite soldier"
 ]

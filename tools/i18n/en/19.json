@@ -1,4 +1,7 @@
 [
+"Shoot it at the sky and it comes back as hail",
+"Arrows shot into the sky become rays of light and rain on your aim four times (150 attack each",
+"Arrows shot into the sky pour down three times where you aim. Spirit power 18",
 "from the sky",
 "A giant fireball falls from the sky. 520% magic attack damage and 5 burn stacks in a 6-tile radius, more against enemies with elemental marks. Mana 60",
 "Falling from the sky doesn't kill you: lose 20% max health and return to the last ground you stood on (up to 3 times per floor",
@@ -395,8 +398,5 @@
 "Obsidian",
 "Obsidian Brand",
 "Obsidian Greatsword",
-"Obsidian chunk",
-"Polish with obsidian",
-"Up to obsidian · faster",
-"Obsidian Edge"
+"Obsidian chunk"
 ]

@@ -1,6 +1,4 @@
 [
-"A dagger visible only at night. Sticks fine in daylight too",
-"The people of the night will remember",
 "Night Awl",
 "Night Burst",
 "Night port: the underground city of the rebel faction Noctaris",
@@ -92,7 +90,7 @@
 "Button → key (Esc to cancel) · conflicting keys swap",
 "Bracing Stance",
 "Endured force",
-"",
+"x",
 " · 15 for 「Legendary Raider」",
 " · best",
 " left",
@@ -214,6 +212,7 @@
 "Equipped (Sub)",
 "Sub-Weapon",
 "Weapon held as a sub-weapon",
+"an off-hand weapon also works",
 "Normal",
 "Shield",
 "Shield · half in the tower",
@@ -305,7 +304,6 @@
 "Crushing Combo",
 "Clone",
 "Clones break fast. The one that holds up when hit is real",
-"Clones break fast. The one that holds up is real",
 "A clone leaps out and slashes once more",
 "It's a clone",
 "Split",
@@ -398,5 +396,7 @@
 "Spark Scatter",
 "Fire Arrow Rain",
 "The red orb beats like a pulse",
-"Glows only on nights with a red moon"
+"Glows only on nights with a red moon",
+"Red Sand Isle",
+"Spice from the Red Sand Isle oasis. Precious on the cold islands"
 ]

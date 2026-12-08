@@ -1,4 +1,6 @@
 [
+"Heal 1.6% HP on kill",
+"Chill wave on kill",
 "Fire explosion in a 50 radius on kill (magic attack 80",
 "4 ice shards on kill",
 "On kill, race resource +8",
@@ -396,7 +398,5 @@
 "Rest a hand on the sheath, catch your breath for 0.3s, then a single cut that extends forward. 400 attack to every enemy in a line",
 "Mine",
 "Mine · Chop · Dig",
-"Mine · gather",
-"Character",
-"Character · skills · stats"
+"Mine · gather"
 ]

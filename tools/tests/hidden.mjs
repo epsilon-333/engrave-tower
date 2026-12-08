@@ -2,6 +2,7 @@
 const root = new URL('../../public/js', import.meta.url).href;
 const { World } = await import(root + '/sim/world.js');
 const { computeBuild } = await import(root + '/sim/build.js');
+const { skillFit: __sf, SKILLS: __SK } = await import(root + '/data/skills.js'); const __IT = await import(root + '/data/items.js'); const fitW = (id, w) => { const d = __SK[id]; if (!d || __sf(d, __IT.weaponCat(__IT.ITEMS[w])) > 0) return w; return Object.keys(__IT.ITEMS).find((k) => __IT.ITEMS[k].weapon && __sf(d, __IT.weaponCat(__IT.ITEMS[k])) > 0) || w; }; // 스킬에 맞는 무기 (2026-12-08 · 안 맞으면 못 쓴다)
 const { buildClimbFloor } = await import(root + '/sim/climbmap.js');
 const { ALL_ZONES, ECHOES } = await import(root + '/data/monsters.js');
 const { SKILLS, ENGRAVING_SKILLS, engravingSkillFor } = await import(root + '/data/skills.js');
@@ -41,7 +42,7 @@ const ready = (w) => { for (let i = 0; i < 60 * 15 && !(w.climb.boss && !w.climb
 
 // 2) 스킬: 모두 오류 없이 쓰이고 적에게 피해가 들어간다
 for (const h of HIDDEN) {
-  const w = mk(3, { engravings: { head: hiddenEngId(h.id) } });
+  const w = mk(3, { engravings: { head: hiddenEngId(h.id) }, gear: { weapon: fitW(h.skill, 'rustySword') } });
   const p = w.player;
   w.enemies.forEach((e) => (e.dead = true));
   const foes = [0, 1, 2].map((i) => w.makeEnemy('slime', p.x + 30 + i * 8, p.y + (i - 1) * 10));
@@ -158,7 +159,7 @@ ok(feats(50, 'lord', {}, {}, { oath: maxOath }).includes('rebel') && !feats(50, 
   const wl = mk(3, { engravings: { head: hiddenEngId('lich') } }); wl.player.hp = 0; wl.checkDeath();
   ok(wl.state === 'play' && wl.player.hp === 1 && wl.player.buffs.hLich?.mods.dmgMul === 2, '리치: 체력 1로 일어나 공격 2배'); wl.player.invuln = 0; wl.player.hp = 0; wl.checkDeath(); ok(wl.state === 'dead', '리치: 한 번만');
   // 대마도사: 마력 폭주 = 10초 동안 0.1초마다 자원 +1
-  const wm = mk(3, { race: 'wizard', engravings: { head: hiddenEngId('archmage') } });
+  const wm = mk(3, { race: 'wizard', engravings: { head: hiddenEngId('archmage') }, gear: { weapon: 'oldTome' } });
   wm.player.res = 100; wm.castSkillId('hManaSurge', 0); wm.player.res = 0;
   for (let i = 0; i < 60; i++) wm.step(idle);
   ok(wm.player.buffs.hSurge && wm.player.res >= 10.5 && wm.player.res <= 13.5, `마력 폭주: 1초에 자원 +10 (+기본 2) → ${wm.player.res.toFixed(1)}`);

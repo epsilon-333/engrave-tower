@@ -10,7 +10,7 @@ import { BIOME_LIST } from '../data/maps/overworld.js';
 import { sprite, frames } from './assets.js';
 import { ECHOES, AFFIXES } from '../data/monsters.js';
 import { WEAPON_SKILLS } from '../data/items.js';
-import { SKILLS, ELEM, ROLE_COLOR, gradeCost } from '../data/skills.js';
+import { SKILLS, ELEM, ROLE_COLOR, gradeCost, handFit } from '../data/skills.js';
 import { RACES } from '../data/races.js';
 import { RACE_ART } from '../data/art.js';
 import { storyObjective } from '../data/story.js';
@@ -573,8 +573,10 @@ export const HudMethods = {
       const need = sk.costAll ? sk.costAll.min : gradeCost(sk, w.skillTier(id)) * (w.d.costMul || 1);
       const lack = need > p.res;
       this.cooldownBox(x, y0, box, k, keys[i], '', ROLE_COLOR[sk.role], cd, sk);
-      if (lack && k >= 1) { g.fillStyle = 'rgba(40,0,0,0.4)'; g.fillRect(x + u, y0 + u, box - 2 * u, box - 2 * u); }
-      if (!touch) this.text(this.fitName(sk.name, box * 1.3, Math.max(1, u - 1)), x + box / 2, y0 + box + 7 * v, Math.max(1, u - 1), lack ? '#e88a78' : '#dcd2c6', 'center'); // 한 줄 · 작은 글씨 (이웃 칸과 겹치지 않게)
+      const noFit = handFit(sk, w.b).fit <= 0; // 든 무기(보조무기 포함)로는 할 수 없는 동작
+      if (noFit) { g.fillStyle = 'rgba(10,8,8,0.72)'; g.fillRect(x + u, y0 + u, box - 2 * u, box - 2 * u); }
+      else if (lack && k >= 1) { g.fillStyle = 'rgba(40,0,0,0.4)'; g.fillRect(x + u, y0 + u, box - 2 * u, box - 2 * u); }
+      if (!touch) this.text(this.fitName(sk.name, box * 1.3, Math.max(1, u - 1)), x + box / 2, y0 + box + 7 * v, Math.max(1, u - 1), noFit ? '#6a625a' : lack ? '#e88a78' : '#dcd2c6', 'center'); // 한 줄 · 작은 글씨 (이웃 칸과 겹치지 않게)
       if (need && !touch && !(cd > 0.05)) this.text(String(need), x + box - 2 * v, y0 + box - 5 * v, Math.max(1, u - 1), lack ? '#e88a78' : RACES[w.b.race].res.color, 'right'); // 자원 비용은 오른쪽 아래 (왼쪽 위 키 글자와 붙어 「Q15」로 읽히던 것) · 재사용 중엔 그 자리에 남은 초
     });
     // 시전바

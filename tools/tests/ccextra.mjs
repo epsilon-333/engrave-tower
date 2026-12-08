@@ -2,12 +2,13 @@
 const root = process.argv[2] || new URL('../../public/js', import.meta.url).href;
 const { World } = await import(root + '/sim/world.js');
 const { computeBuild } = await import(root + '/sim/build.js');
+const { skillFit: __sf, SKILLS: __SK } = await import(root + '/data/skills.js'); const __IT = await import(root + '/data/items.js'); const fitW = (id, w) => { const d = __SK[id]; if (!d || __sf(d, __IT.weaponCat(__IT.ITEMS[w])) > 0) return w; return Object.keys(__IT.ITEMS).find((k) => __IT.ITEMS[k].weapon && __sf(d, __IT.weaponCat(__IT.ITEMS[k])) > 0) || w; }; // 스킬에 맞는 무기 (2026-12-08 · 안 맞으면 못 쓴다)
 const { CLASSES, SKILLS, CC_EXTRA } = await import(root + '/data/skills.js');
 const { ZONES } = await import(root + '/data/monsters.js');
 let fails = 0;
 for (const [cls, c] of [['greatsword', CLASSES.greatsword], ['spiritcaller', CLASSES.spiritcaller]]) {
   for (const id of Object.keys(CC_EXTRA)) {
-    const b = computeBuild({ race: c.race, cls, level: 15, allSkills: true, alloc: {}, engravings: {}, gear: { weapon: c.weapons[0], off: c.off }, learned: [id], skills: [id] });
+    const b = computeBuild({ race: c.race, cls, level: 15, allSkills: true, alloc: {}, engravings: {}, gear: { weapon: fitW(id, c.weapons[0]), off: c.off }, learned: [id], skills: [id] });
     const w = new World({ build: b, mode: 'field', zoneId: ZONES[0].id, seed: 3 }), p = w.player;
     const e = w.enemies.find((x) => !x.def.elite); e.x = p.x + (SKILLS[id].do[0].op === 'proj' ? 70 : 28); e.y = p.y; e.state = 'chase'; e.speedMul = 0;
     for (const o of w.enemies) if (o !== e) { o.x = -999; o.y = -999; }

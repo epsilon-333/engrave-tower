@@ -13,7 +13,7 @@ export const STAT_MAX = 300;
 import { GROWTH_MUL } from '../data/races.js';
 import { weaponScale, CLASS_STATS } from '../data/statscale.js';
 import { PASSIVE_FX } from '../data/passives.js';
-import { engravingSkillFor, SKILLS, CLASSES, RACE_CLASSES } from '../data/skills.js';
+import { engravingSkillFor, SKILLS, CLASSES, RACE_CLASSES, FIT } from '../data/skills.js';
 
 export const SLOTS = ['head', 'arm', 'heart', 'leg', 'back']; // 각인 칸 다섯: 앞 넷이 Q · E · R · F(스킬 + 패시브), 마지막은 패시브만 (부위 구분 없음 · 이름은 예전 저장 그대로)
 export const SKILL_SLOTS = SLOTS.slice(0, 4), SLOT_KEYS = ['Q', 'E', 'R', 'F', '패시브'];
@@ -322,8 +322,11 @@ export function offWeaponPower(it) {
   const f = weaponFamily(it);
   if (f === 'magic') return { spell: 0.85 };
   if (f === 'throw') return { throw: 0.85 };
-  if (f === 'whip') return { slash: 0.7 };
-  return { slash: 0.8, smash: 0.8, thrust: 0.8, parry: 0.8, throw: f === 'dagger' || f === 'axe' ? 0.6 : 0 };
+  if (f === 'whip') return {};
+  const c = weaponCat(it), o = {}; // 보조무기로 든 무기: 그 무기로 실제로 할 수 있는 동작만 (80% 힘)
+  for (const k of ['slash', 'smash', 'thrust', 'parry', 'strike']) if (FIT[k][c]) o[k] = 0.8;
+  if (f === 'dagger' || f === 'axe') o.throw = 0.6;
+  return o;
 }
 
 // 빌드 코드 (온라인 공유/고스트 대전용)

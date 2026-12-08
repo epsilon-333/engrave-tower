@@ -1,14 +1,14 @@
 [
-"Elite boss",
-"Elite soldier",
 "Age of Elites",
 "Decided",
 "Purify",
 "Insert at the altar",
 "Altar Room",
 "Uses properly",
+"Sacrifice",
+"Choose the Sacrifice",
 "Sacrifice Rite",
-"Defeat all the offerings and the giant collapses",
+"No sacrifices left",
 "Please",
 "Control",
 "Craft",
@@ -276,6 +276,7 @@
 "Protect",
 "Protect",
 "Staff",
+"Staff Swing",
 "Underground",
 "Catacombs",
 "Underground Arena",
@@ -385,6 +386,7 @@
 "Bookshelf echo",
 "Bookshelves move · stronger on constellations",
 "Snaps icicles off the eaves and throws them. Before they melt",
+"Splits in two when first defeated",
 "First-time guides",
 "First kills · places visited · people met",
 "First clear ◆",
@@ -396,7 +398,5 @@
 "40% on kill: 3 soul bullets",
 "50% on kill: poison cloud",
 "50% on kill: 2 soul bullets",
-"50% chance on kill to heal 1.2% HP",
-"Heal 1.6% HP on kill",
-"Chill wave on kill"
+"50% chance on kill to heal 1.2% HP"
 ]

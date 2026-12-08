@@ -1,4 +1,6 @@
 [
+"Character",
+"Character · skills · stats",
 "Character window",
 "Put in Q·E·R·F in the character window (C)",
 "Conveyor Reverse",
@@ -290,6 +292,7 @@
 "Portal",
 "Crossed the portal",
 "The portal awakened",
+"Roar",
 "Roar to terrify enemies within 120 for 1.5s (30%); 1s later three afterimage raptors pierce the terrified enemies in turn (150% each · 2 bleed",
 "Roars to freeze the area 1.2s and for 5s damage +15",
 "Explosion",
@@ -395,8 +398,5 @@
 "Sky Whale's Song",
 "Sky Garden",
 "Storm of the Sky Garden",
-"Axes thrown into the sky pour down three times where you aim. Fighting spirit 20",
-"Shoot it at the sky and it comes back as hail",
-"Arrows shot into the sky become rays of light and rain on your aim four times (150 attack each",
-"Arrows shot into the sky pour down three times where you aim. Spirit power 18"
+"Axes thrown into the sky pour down three times where you aim. Fighting spirit 20"
 ]

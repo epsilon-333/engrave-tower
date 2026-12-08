@@ -1,7 +1,4 @@
 [
-"Monster Core",
-"Secretly steal the ledger",
-"Relentless",
 "Herding",
 "Herding Roar",
 "Drover's Shout",
@@ -12,6 +9,7 @@
 "Spins for 1.6s, hitting all around · grows stronger with each turn",
 "Curl up and roll 90 forward, striking (80%), then roll back along the same path 0.35s later (80%). Damage taken -30 during the 1.2s roll",
 "Spin three times in wide arcs, sweeping everything around you. The last spin is strongest (attack 160% · 160% · 300",
+"Its body is boiling",
 "Frozen body moves and attacks slower",
 "Numb body takes 15% more damage",
 "Looks the other way",
@@ -398,5 +396,7 @@
 "Nightshade Dagger",
 "One more star shines each night",
 "Will-o'-wisp wandering at night",
-"Damage at night"
+"Damage at night",
+"A dagger visible only at night. Sticks fine in daylight too",
+"The people of the night will remember"
 ]

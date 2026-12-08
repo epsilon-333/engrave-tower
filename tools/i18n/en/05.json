@@ -44,12 +44,10 @@
 "The club the swamp giant used. Ground it hits turns to swamp",
 "Swamp Eye",
 "Witch of the Swamp",
-"Swamp Offering",
 "From swamp mud monsters. Eating it makes the body light",
 "Swamp Mark",
 "Heart of the Swamp",
 "Swamp Healing Rite",
-"The swamp overflows",
 "Marsh Scythe",
 "Marsh Throwing Dagger",
 "Marshkeeper Scale Armor",
@@ -357,7 +355,6 @@
 "Poison builds up in the poison swamp, and fire in the volcanic rifts. Status effects grow stronger as stacks build. The same goes for enemies you hit. Engravings that keep applying the same status are fearsome together",
 "The Poison Swamp's guardian spreads poison. Gather engravings with the same tag to turn on synergies",
 "Fang Dagger Belt",
-"Poison Glob Rain",
 "Venom Dragon's Breath",
 "Toadstool",
 "Toadstool Spores",
@@ -398,5 +395,8 @@
 "A crossbow that shoots poison darts. Bolt tips are coated in swamp poison",
 "Money",
 "A little money · infamy",
-"Hand over money"
+"Hand over money",
+"Collect money",
+"Not enough money",
+"I have no money"
 ]
