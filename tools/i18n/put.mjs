@@ -13,7 +13,7 @@ if (!/^(zh|ru|es)$/.test(L)) throw new Error('언어: zh | ru | es');
 const dir = path.join(HERE, L); fs.mkdirSync(dir, { recursive: true });
 const cur = fs.readdirSync(dir).sort().flatMap((f) => J(`${L}/${f}`));
 while (cur.length < ko.length) cur.push('');
-const shape = (t) => [...(t.match(/<\/?[a-z][a-z0-9]*|\{\d+\}|\$\{[^}]*\}|\d+(?:\.\d+)?|data-\w+=|class=|title=|placeholder=|◆|%/g) || [])].sort().join(' ');
+const shape = (t) => [...(t.match(/<\/?[a-z][a-z0-9]*|\{\d+\}|\$\{[^}]*\}|\d+(?:\.\d+)?|data-\w+=|class=|title=|placeholder=|◆|%|「|」/g) || [])].sort().join(' ');
 let n = 0, bad = 0;
 for (const line of fs.readFileSync(file, 'utf8').split('\n')) {
   const m = /^(\d+)\t(.*)$/.exec(line.trim()); if (!m) continue;

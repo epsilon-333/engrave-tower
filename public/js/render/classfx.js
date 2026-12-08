@@ -200,10 +200,16 @@ const DRAWS = {
       shape(g, [[x - 3, y], [x - 3, y - up * 0.6], [x + 3, y - up * 0.6], [x + 3, y]], B, al, false); // 팔뼈
       for (let f = 0; f < 4; f++) { const fx = x - 5 + f * 3.3, curl = k > 0.4 ? (k - 0.4) * 6 : 0; shape(g, [[fx - 1, y - up * 0.6], [fx - 1 + curl, y - up], [fx + 1 + curl, y - up], [fx + 1, y - up * 0.6]], B, al, false); }
     }
-    for (let i = 0; i < 4 + a.tier; i++) { // 혼불: 꼬리 달린 불꽃 (물방울 모양 + 흔들리는 꼬리)
-      const x = a.x + (rr() - 0.5) * a.r * 1.2 + Math.sin(a.t * 6 + i) * 3, y = a.y + (rr() - 0.5) * a.r * 0.5 - ease(k) * (16 + rr() * 16), s = 2.5 + rr() * 2 + a.tier * 0.3;
-      shape(g, [[x - s, y], [x - s * 0.7, y - s * 0.8], [x + Math.sin(a.t * 12 + i) * s, y - s * 2.8], [x + s * 0.7, y - s * 0.8], [x + s, y], [x, y + s * 0.9]], P, al * 0.9, true);
+    // 혼불 (2026-12-08 · 짙은 테를 두른 큰 물방울이 초록 보석 · 잎처럼 보였다): 빛으로만 그린 작은 불꽃이 흔들리며 솟다 줄어들고, 지나온 자리에 불티 점을 남긴다
+    g.save(); g.globalCompositeOperation = 'lighter';
+    for (let i = 0; i < 3 + (a.tier >> 1); i++) {
+      const d0 = rr(), x = a.x + (rr() - 0.5) * a.r * 1.1 + Math.sin(a.t * 7 + i * 2) * 2.5, rise = ease(k) * (18 + d0 * 18), y = a.y + (rr() - 0.5) * a.r * 0.45 - rise, s = (2 + rr() * 1.4 + a.tier * 0.2) * (1 - k * 0.55), sw = Math.sin(a.t * 14 + i) * s * 0.5;
+      for (let j = 1; j <= 3; j++) { g.fillStyle = hexA(P[3], al * (0.5 - j * 0.12)); g.fillRect(R0(x - Math.sin(a.t * 9 + i + j) * 1.5), R0(y + s + j * 3), 1, 1); } // 꼬리 불티
+      g.fillStyle = hexA(P[2], al * 0.55); poly(g, [[x - s, y], [x - s * 0.6, y - s * 0.9], [x + sw, y - s * 2.3], [x + s * 0.6, y - s * 0.9], [x + s, y], [x, y + s * 0.8]]); g.fill();
+      g.fillStyle = hexA(P[4], al * 0.7); poly(g, [[x - s * 0.5, y], [x + sw * 0.6, y - s * 1.5], [x + s * 0.5, y], [x, y + s * 0.5]]); g.fill();
+      g.fillStyle = hexA(P[5], al); g.fillRect(R0(x - 1), R0(y - 1), 2, 2);
     }
+    g.restore();
   },
   // 저주술사: 각진 저주 글자가 둘레를 돌며 떠오르고 아래로 먹물 방울을 떨군다
   hex(R, g, a, k, P) {
@@ -257,13 +263,14 @@ const DRAWS = {
   },
   // 야수 각인: 땅 판이 깨져 들썩이며 기울었다 가라앉는다 (가시처럼 솟지 않고 넓적하게 · 틈은 어둡게)
   rubble(R, g, a, k, P) {
+    if (!a.land) return DRAWS.dust(R, g, a, k, CP.dust); // 땅을 치지 않는 기술(외침 · 몸 강화)은 흙먼지만 (2026-12-08 · 내 둘레에 상자 같은 돌판이 솟았다)
     const rr = rnd(a.seed), al = fade(k, 0.55), up = Math.sin(Math.min(1, k * 1.6) * Math.PI * 0.5) * (1 - Math.max(0, k - 0.6) * 1.5), n = 4 + a.tier;
     if (a.land) { g.fillStyle = hexA('#120c06', 0.6 * al); poly(g, lumpy(a.x, a.y, a.r * 0.6, 12, a.seed + 3, 0.5)); g.fill(); }
-    const slabs = []; for (let i = 0; i < n; i++) { const an = (i / n) * TAU + rr() * 0.5, d = a.r * (0.25 + rr() * 0.35); slabs.push({ x: a.x + Math.cos(an) * d, y: a.y + Math.sin(an) * d * 0.5, an, w: 5 + rr() * 4 + a.tier, tilt: (rr() - 0.5) * 0.35, h: (4 + rr() * 5) * up }); }
+    const slabs = []; for (let i = 0; i < n; i++) { const an = (i / n) * TAU + rr() * 0.5, d = a.r * (0.25 + rr() * 0.35); slabs.push({ x: a.x + Math.cos(an) * d, y: a.y + Math.sin(an) * d * 0.5, an, w: 3 + rr() * 3 + a.tier * 0.6, tilt: (rr() - 0.5) * 0.35, h: (4 + rr() * 5) * up }); }
     slabs.sort((p, q) => p.y - q.y);
     for (const b of slabs) { const ox = Math.cos(b.an) * b.h * 0.5, x = b.x + ox, y = b.y - b.h, w = b.w, t = b.tilt * w;
       // 두꺼운 돌판: 윗면은 거의 평평하고(뾰족한 꼭짓점 없이) 옆면이 두껍게 보인다 · 판 둘레에 돌 부스러기
-      const th = 7 + (a.tier >> 1);
+      const th = 4 + (a.tier >> 1);
       g.fillStyle = hexA(P[0], al); poly(g, [[x - w - 1, y + t], [x - w * 0.6, y - 2 + t * 0.6], [x + w * 0.6, y - 2 - t * 0.6], [x + w + 1, y - t], [x + w + 1, y - t + th + 1], [x - w - 1, y + t + th + 1]]); g.fill();
       g.fillStyle = hexA(P[1] || P[0], al); poly(g, [[x - w, y + t + 2], [x + w, y - t + 2], [x + w, y - t + th], [x - w, y + t + th]]); g.fill(); // 옆면 (어둡게)
       g.fillStyle = hexA(P[2], al); poly(g, [[x - w, y + t], [x - w * 0.6, y - 1 + t * 0.6], [x + w * 0.6, y - 1 - t * 0.6], [x + w, y - t], [x + w, y - t + 2], [x - w, y + t + 2]]); g.fill(); // 윗면
@@ -286,7 +293,7 @@ function landAt(w, x, y) { return !w?.wallAt?.(x, y) && !w?.solid?.(x, y); }
 // 맞는 순간 하나 (가시 자리 대신 · 범용 사건 위에): cls 갈래 · 자리 · 크기 · 방향 · 등급
 export function classHit(R, w, cls, x, y, r, o = {}) {
   const L = CLASS_LOOK[cls]; if (!L) return false;
-  const tier = Math.max(1, Math.min(5, o.tier || 2)), land = landAt(w, x, y), ang = o.ang ?? (w?.player ? Math.atan2(y - w.player.y, x - w.player.x) : 0);
+  const tier = Math.max(1, Math.min(5, o.tier || 2)), land = !o.air && landAt(w, x, y), ang = o.ang ?? (w?.player ? Math.atan2(y - w.player.y, x - w.player.x) : 0);
   const a = { x, y, r: Math.max(12, Math.min(70, r)), draw: L.draw, pal: L.pal, tier, ang, land, el: o.el, bite: o.bite, hand: o.hand, dir: o.dir, max: o.max || 0.55 + tier * 0.06 };
   const AL = R.anims.list; let n = 0; for (let i = AL.length - 1; i >= 0; i--) if (AL[i].type === 'clsFx' && ++n >= CLS_CAP) { AL.splice(i, 1); break; } // 렉 줄이기: 갈래 그림은 한꺼번에 CLS_CAP 개까지 (오래된 것부터 버린다)
   R.anims.add('clsFx', a);
@@ -322,16 +329,17 @@ function burstParts(R, cls, x, y, r, tier, ang, el) {
   }
 }
 
+const GROUND_HIT = new Set(['quake', 'smash', 'slam', 'meteor', 'pillar', 'skyfall', 'leap', 'stomp', 'rocks', 'burst']); // 땅을 치는 스킬만 돌 조각 · 금
 const CLS_EV = new Set(['skillAoe', 'skillCone', 'skillSingle', 'skillLine', 'buff']);
 // 범용 사건 위에 그 스킬 갈래의 그림을 덧그린다 (events.js consume 이 부른다)
 export function classFx(ev, w, isBig) { // 그렸으면 true (events.js 는 범용 그림을 그리지 않고 소리만 낸다)
   if (!CLS_EV.has(ev.t) || isBig || HANDS_OFF.has(ev.sk)) return false;
   const cls = skillClass(ev.sk); if (!cls || !CLASS_LOOK[cls]) return false;
   const tier = ev.tier || 2, el = cls === 'elementalist' ? elemOf(ev.sk, ev) : null, lite = ev.quiet || ev.lite;
-  if (ev.t === 'skillAoe') { if (lite && tier < 3) return false; return classHit(this, w, cls, ev.x, ev.y, (ev.r || 30) * 0.8, { tier, el, hand: true }); }
+  if (ev.t === 'skillAoe') { if (lite && tier < 3) return false; return classHit(this, w, cls, ev.x, ev.y, (ev.r || 30) * 0.8, { tier, el, hand: true, air: !GROUND_HIT.has(ev.fx) }); }
   if (ev.t === 'skillSingle') return classHit(this, w, cls, ev.x, ev.y, 20, { tier, el, bite: ev.fx === 'bite' });
   if (ev.t === 'skillCone') { const d = (ev.range || 40) * 0.6; return classHit(this, w, cls, ev.x + Math.cos(ev.ang) * d, ev.y + Math.sin(ev.ang) * d * 0.8, (ev.range || 40) * 0.5, { tier, el, ang: ev.ang, dir: ev.ang }); }
   if (ev.t === 'skillLine') { const ang = Math.atan2(ev.y2 - ev.y1, ev.x2 - ev.x1); let ok = false; for (const u of [0.45, 1]) ok = classHit(this, w, cls, ev.x1 + (ev.x2 - ev.x1) * u, ev.y1 + (ev.y2 - ev.y1) * u, (ev.w || 20), { tier: u < 1 ? Math.max(1, tier - 1) : tier, el, ang, dir: ang }) || ok; return ok; }
-  if (ev.t === 'buff') return classHit(this, w, cls, ev.x, ev.y, 18, { tier: Math.max(1, tier - 1), el, max: 0.8 });
+  if (ev.t === 'buff') return classHit(this, w, cls, ev.x, ev.y, 18, { tier: Math.max(1, tier - 1), el, max: 0.8, air: true });
   return false;
 }

@@ -122,9 +122,9 @@ export class SkillAnims {
   // 어둠 폭발 · 파멸 · 시체: 큰 것만 촉수(한꺼번에 둘까지 · pxbridge HEAVY) · 작은 것(적 하나에 붙는 것 · lite)과 넘친 것은 가벼운 먹빛 터짐
   // (2026-12-04 · 촉수가 적마다 겹쳐 쌓이면 스킬을 쓸 때 화면이 멈췄다)
   darkBurst(P, ev, x, y, big) {
-    if (!ev.lite && (ev.r || 0) >= 30 && P.add('shadow/shadow-tendrils', x, y, { max: 2.2, scale: big ? 1.15 : 1 })) return true;
+    // 촉수(shadow-tendrils)는 뺐다 (2026-12-08 · 가는 보라 줄이 머리카락처럼 사방으로 뻗어 보였다) → 먹빛 터짐 + 번짐
     const R = this.r, r = Math.max(10, Math.min(60, ev.r || 20));
-    if (R.origFx) { R.origFx({ s: 'burst', x, y, r: r * 0.8, n: 10, pal: 'curse', tier: 3, dur: 0.4 }); R.origFx({ s: 'splat', x, y: y + 3, r: r * 0.6, pal: 'ink', tier: 3, dur: 0.6 }); return true; }
+    if (R.origFx) { R.origFx({ s: 'burst', x, y, r: r * (big ? 1 : 0.8), n: big ? 16 : 10, pal: 'curse', tier: big ? 5 : 3, dur: big ? 0.55 : 0.4 }); R.origFx({ s: 'splat', x, y: y + 3, r: r * 0.6, pal: 'ink', tier: 3, dur: 0.6 }); return true; }
     return false;
   }
   pxAoe(ev) { // 범위 스킬 → pixelfx
@@ -394,14 +394,14 @@ const DRAW = {
   crackPaint(R, g, a, k, layer) { // 땅 갈라짐: 가운데가 굵고 끝으로 가늘어지는 들쭉날쭉한 금 (같은 굵기 줄이 거미 다리처럼 보이지 않게) · 가운데에 깨진 돌판
     const rr = rnd(a.seed), n = 6, spread = ease.out(Math.min(1, k / 0.25)), fade = layer ? 1 : k > 0.6 ? 1 - (k - 0.6) / 0.4 : 1, lit = glows(a.col);
     g.lineCap = 'round';
-    for (let i = 0; i < n; i++) {
-      const an = (i / n) * Math.PI * 2 + rr() * 0.8, L = a.r * (0.4 + rr() * 0.4) * spread; let x = a.x, y = a.y, aa = an; const pts = [[x, y]];
+    for (let i = 0; i < n; i++) { // 큰 범위도 금은 64까지 (2026-12-08 · 머리카락처럼 길게 뻗었다)
+      const an = (i / n) * Math.PI * 2 + rr() * 0.8, L = Math.min(64, a.r * (0.4 + rr() * 0.4)) * spread; let x = a.x, y = a.y, aa = an; const pts = [[x, y]];
       for (let j = 1; j <= 5; j++) { aa += (rr() - 0.5) * 0.9; x += Math.cos(aa) * L / 5; y += Math.sin(aa) * L / 5 * 0.55; pts.push([x, y]); }
-      for (let j = 0; j < 5; j++) { const w = 2.6 * (1 - j / 5) + 0.6, [x0, y0] = pts[j], [x1, y1] = pts[j + 1];
+      for (let j = 0; j < 5; j++) { const w = 3.4 * (1 - j / 5) + 1, [x0, y0] = pts[j], [x1, y1] = pts[j + 1];
         if (layer !== 2) { g.strokeStyle = `rgba(36,24,14,${0.85 * fade})`; g.lineWidth = w; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke(); }
-        if (layer === 2) { g.strokeStyle = hexA(a.col, 0.8); g.lineWidth = Math.max(0.6, w * 0.4); g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke(); }
+        if (layer === 2) { g.strokeStyle = hexA(a.col, 0.8); g.lineWidth = Math.max(1, w * 0.45); g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke(); }
         else if (layer === 1 && lit) { /* 빛은 layer 2 */ }
-        else if (lit) { g.save(); g.globalCompositeOperation = 'lighter'; g.strokeStyle = hexA(a.col, 0.8 * fade); g.lineWidth = Math.max(0.6, w * 0.4); g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke(); g.restore(); }
+        else if (lit) { g.save(); g.globalCompositeOperation = 'lighter'; g.strokeStyle = hexA(a.col, 0.8 * fade); g.lineWidth = Math.max(1, w * 0.45); g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke(); g.restore(); }
         else { g.strokeStyle = `rgba(208,192,160,${0.45 * fade})`; g.lineWidth = 1; g.beginPath(); g.moveTo(x0, y0 + w * 0.6 + 0.5); g.lineTo(x1, y1 + w * 0.6 + 0.5); g.stroke(); } }
       if (i % 2 === 0 && layer !== 2) { const [sx, sy] = pts[1], lift = Math.sin(Math.min(1, k / 0.3) * Math.PI) * 4; // 금 사이로 들썩이는 돌판 (짙은 외곽선 · 밝은 윗면)
         g.fillStyle = `rgba(36,24,14,${fade})`; g.fillRect(Math.round(sx - 4), Math.round(sy - 3 - lift), 8, 5); g.fillStyle = `rgba(122,106,84,${fade})`; g.fillRect(Math.round(sx - 3), Math.round(sy - 2 - lift), 6, 3); g.fillStyle = `rgba(184,168,138,${fade})`; g.fillRect(Math.round(sx - 3), Math.round(sy - 2 - lift), 6, 1); }

@@ -21,6 +21,8 @@ import { bigFx, BIG } from './bigfx.js';
 import { spacetimeFx, SPACETIME } from './warpfx.js';
 import { classFx } from './classfx.js';
 import { CLASS_MAGIC, WORD_NAME, sentenceLine, WORD_COLOR, fmt } from './renderer.js';
+// 땅이 갈라지는 범위 스킬만 금을 긋는다 (2026-12-08 · 어둠 · 독 · 빛 파동까지 금이 가 가는 색 줄이 머리카락처럼 사방으로 뻗었다)
+const CRACK_FX = new Set(['quake', 'smash', 'slam', 'meteor', 'pillar', 'skyfall', 'leap', 'stomp', 'rocks']);
 
 const TIER_EV = new Set(['skillAoe', 'skillCone', 'skillLine', 'skillSingle', 'skillDash', 'meleeStep', 'skillFx', 'slam', 'land']); // 등급에 맞춰 다듬는 사건
 
@@ -554,19 +556,19 @@ export const EventMethods = {
     };
     if (ev.t === 'skillAoe' && ev.r >= 20 && ev.fx !== 'taunt' && ev.fx !== 'provoke' && ev.fx !== 'absorb' && ev.fx !== 'spread') {
       if (land(ev.x, ev.y) === 1) {
-        if (A.ground.length === m.ag) A.add('cracks', { x: ev.x, y: ev.y, r: ev.r * (hi ? 1.15 : 0.85), col, max: hi ? 2.4 : 1.6 });
+        if (A.ground.length === m.ag && (CRACK_FX.has(ev.fx) || (ev.fx === 'burst' && (!el || el === 'phys' || el === 'fire')))) A.add('cracks', { x: ev.x, y: ev.y, r: ev.r * (hi ? 1.15 : 0.85), col, max: hi ? 2.4 : 1.6 });
         if (el === 'fire' || hi) this.fx.push({ k: 'scorch', x: ev.x, y: ev.y, r: ev.r * 0.6, t: hi ? 4 : 2.5, max: hi ? 4 : 2.5 });
       }
-      scatter(ev.x, ev.y, ev.r, hi ? 12 : 6);
+      if (CRACK_FX.has(ev.fx) || (ev.fx === 'burst' && (!el || el === 'phys' || el === 'fire'))) scatter(ev.x, ev.y, ev.r, hi ? 12 : 6); // 땅을 치는 것만 돌 조각 (외침 · 마법 원에 돌덩이가 튀면 상자처럼 보였다)
       if (hi && !this.flash) this.flash = { color: '255,240,215', t: 0.14, max: 0.14 };
     } else if (ev.t === 'skillCone') {
       const cx = ev.x + Math.cos(ev.ang) * ev.range * 0.7, cy = ev.y + Math.sin(ev.ang) * ev.range * 0.7;
-      scatter(cx, cy, ev.range * 0.5, hi ? 7 : 4);
+      if (!el || el === 'phys') scatter(cx, cy, ev.range * 0.5, hi ? 7 : 4);
       if (hi && land(cx, cy) === 1) A.add('cracks', { x: cx, y: cy, r: ev.range * 0.55, col, max: 1.6 });
     } else if (ev.t === 'skillLine') {
-      const n = hi ? 5 : 3; for (let i = 1; i <= n; i++) { const u = i / (n + 1); scatter(ev.x1 + (ev.x2 - ev.x1) * u, ev.y1 + (ev.y2 - ev.y1) * u, (ev.w || 24) * 0.9, 3); }
+      const n = !el || el === 'phys' ? (hi ? 5 : 3) : 0; for (let i = 1; i <= n; i++) { const u = i / (n + 1); scatter(ev.x1 + (ev.x2 - ev.x1) * u, ev.y1 + (ev.y2 - ev.y1) * u, (ev.w || 24) * 0.9, 3); }
     } else if (ev.t === 'skillSingle') {
-      scatter(ev.x, ev.y + 2, hi ? 26 : 18, hi ? 6 : 3);
+      if (!el || el === 'phys') scatter(ev.x, ev.y + 2, hi ? 26 : 18, hi ? 6 : 3);
     } else if (ev.t === 'skillDash' || ev.t === 'meleeStep') { // 높은 등급의 돌진: 잔상이 더 길게 이어지고, 멈춘 자리에 미끄러진 자국과 흙
       const dx = ev.x2 - ev.x1, dy = ev.y2 - ev.y1, L = Math.hypot(dx, dy) || 1, ux = dx / L, uy = dy / L, g2 = hi ? 4 : 2;
       for (let i = 0; i < g2; i++) { const u = (i + 0.5) / g2; this.fx.push({ k: 'ghost', x: ev.x1 + dx * u, y: ev.y1 + dy * u, t: 0.16 + u * 0.2, max: 0.36, dir: dx > 0 ? 1 : -1 }); }
