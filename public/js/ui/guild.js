@@ -10,6 +10,8 @@ import { raceCoreIds } from '../save.js';
 import { mercBuild } from '../sim/mercs.js';
 import { rollCore, gainCore, coreName } from '../data/cores.js';
 import { ALL_ZONES } from '../data/monsters.js';
+import { RACE_ART } from '../data/art.js';
+import { sprite, frames } from '../render/assets.js';
 import { actOf, recLevel } from '../data/climb.js';
 
 const SUP_IDS = SUP_ENGS.filter((e) => e[6]).map((e) => e[0]);
@@ -63,7 +65,7 @@ export const guildActivity = (s, kind, lv) => addFame(s, (GUILD.fame[kind] || 0)
 const coreChip = (id) => { const e = ENGRAVINGS[id], sk = SKILLS[ENGRAVING_SKILLS[id]]; return e ? `<span class="tag" style="--c:#c8b8ff">${esc(e.name)}${sk ? ` · ${esc(sk.name)}` : ''}</span>` : ''; };
 function mercCard(m, s, btns) {
   const R = ROLES[m.role], b = mercBuild(m), d = b.derived, it = ITEMS[m.weapon];
-  return `<div class="card" style="--g:${R.color}"><div class="c-head"><b>${esc(m.name)}</b><span class="grade" style="--g:${R.color}" data-tip="${esc(R.desc)}">${R.name}</span></div>
+  return `<div class="card merc-card" style="--g:${R.color}"><div class="c-head"><canvas class="mport" width="32" height="32" data-race="${m.race}"></canvas><b>${esc(m.name)}</b><span class="grade" style="--g:${R.color}" data-tip="${esc(R.desc)}">${R.name}</span></div>
     <div class="c-meta">${raceName(m.race)} · Lv ${m.lv}${m.xp != null && s.guild?.members.includes(m) ? ` <small class="muted">(경험 ${m.xp || 0}/${mercXpNeed(m.lv)} 층)</small>` : ''} · 체력 ${Math.round(d.maxHp)} · 공격 ${Math.round(Math.max(d.physAtk, d.magAtk, d.dexAtk || 0))}</div>
     <div class="c-meta">무기 ${esc(it?.name || '맨손')}${m.off && ITEMS[m.off] ? ` · 보조무기 ${esc(ITEMS[m.off].name)}` : ''}${m.armor && ITEMS[m.armor] ? ` · 방어구 ${esc(ITEMS[m.armor].name)}` : ''}</div>
     <div class="c-meta">핵 ${(m.cores || []).map(coreChip).join(' ') || '<span class="muted">없음</span>'}</div>
@@ -72,7 +74,20 @@ function mercCard(m, s, btns) {
 
 const fameBar = (cur, need) => `<span style="display:inline-block;width:120px;height:6px;background:#2a2630;vertical-align:middle;margin:0 6px"><span style="display:block;height:100%;width:${Math.min(100, (cur / need) * 100)}%;background:#ffd76a"></span></span>`;
 const TABS = (on) => `<div class="actions" style="justify-content:flex-start">${[['list', '명부'], ['hire', '용병 뽑기']].map(([k, n]) => `<button class="sm ${on === k ? '' : 'ghost'}" data-gtab="${k}">${n}</button>`).join(' ')}</div>`;
-function bindTabs(ctx) { ctx.overlay.querySelectorAll('[data-gtab]').forEach((b) => (b.onclick = () => (b.dataset.gtab === 'hire' ? showMercs : showGuild)(ctx))); }
+// 용병 그림 (종족 서기 첫 장 · 빈 칸을 잘라 칸에 맞춘다)
+function paintPorts(ctx) {
+  for (const cv of ctx.overlay.querySelectorAll('canvas.mport')) {
+    const art = RACE_ART[cv.dataset.race] || RACE_ART.knight, f = frames(art.base, 'idle')[0], img = f && sprite(f, art.tint || ''); if (!img) continue;
+    const g = cv.getContext('2d'); g.imageSmoothingEnabled = false; g.clearRect(0, 0, 32, 32);
+    const t = document.createElement('canvas'); t.width = img.width; t.height = img.height; const tg = t.getContext('2d'); tg.drawImage(img, 0, 0);
+    const px = tg.getImageData(0, 0, t.width, t.height).data; let x0 = t.width, y0 = t.height, x1 = -1, y1 = -1;
+    for (let y = 0; y < t.height; y++) for (let x = 0; x < t.width; x++) if (px[(y * t.width + x) * 4 + 3] > 20) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+    if (x1 < 0) continue; const bw = x1 - x0 + 1, bh = y1 - y0 + 1, k = Math.max(1, Math.floor(Math.min(30 / bw, 30 / bh)));
+    g.drawImage(img, x0, y0, bw, bh, Math.round((32 - bw * k) / 2), 31 - bh * k, bw * k, bh * k);
+  }
+  ctx.overlay.querySelector('.modal')?.classList.add('wide');
+}
+function bindTabs(ctx) { paintPorts(ctx); ctx.overlay.querySelectorAll('[data-gtab]').forEach((b) => (b.onclick = () => (b.dataset.gtab === 'hire' ? showMercs : showGuild)(ctx))); }
 
 export function showGuild(ctx) {
   const { save: s } = ctx, g = G(s);

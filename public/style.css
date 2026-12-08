@@ -944,3 +944,8 @@ button.fz-slot { border-image-source: url('assets/ui/slot.png'); }
   body.touch #touch .menu { left: calc(8px + env(safe-area-inset-left, 0px)); top: calc(40px + env(safe-area-inset-top, 0px)); bottom: auto; transform: none; width: 40px; height: 40px; font-size: 18px; }
   body.touch #touch .bag { left: calc(54px + env(safe-area-inset-left, 0px)); top: calc(40px + env(safe-area-inset-top, 0px)); bottom: auto; height: 40px; font-size: 13px; }
 }
+/* 길드 회관 · 용병 (2026-12-08): 넓은 창에 카드 셋씩 · 종족 그림 */
+.modal.wide { max-width: 900px; width: min(94vw, 900px); }
+.merc-card .c-head { display: flex; align-items: center; gap: 8px; }
+.merc-card .c-head .grade { margin-left: auto; }
+canvas.mport { width: 40px; height: 40px; image-rendering: pixelated; background: #2a1e14; box-shadow: inset 0 0 0 2px #1a110a; flex: none; }
