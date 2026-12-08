@@ -15,7 +15,7 @@ const { PART_LIST } = await import(root + '/data/monsterparts.js');
 const { RAIDS } = await import(root + '/data/raid.js');
 const { LABY_ZONE, PALACE_ZONE } = await import(root + '/data/maps/interiors.js');
 const C = await import(root + '/data/cores.js');
-const { themeOf } = await import(root + '/data/coreasc.js');
+const { themeOf, themeStrict, textThemes } = await import(root + '/data/coreasc.js');
 
 export const POWER_CUT = [12, 24, 38, 52]; // 이 세기 이상이면 초록 · 파랑 · 보라 · 금색
 const RANK = (m) => (MONSTERS[m]?.boss ? 15 : MONSTERS[m]?.elite || DUNGEON_BOSSES[m] ? 8 : 0);
@@ -74,11 +74,46 @@ for (const m of mons) {
   if (give[0]) FROM[give[0]] = m;
 }
 
+// 6) 몬스터 성격에 맞는 핵만 (2026-12-08 · 사용자: 「멧돼지가 왜 시간감속장을 쓰니」)
+//    성격 = 이름에 든 말(불 · 얼음 · 독 …) · 짐승 · 무기 든 자 · 상태이상 · 그 몬스터의 부산물 · 정해 둔 핵의 테마
+const BEAST = /멧돼지|늑대|랩터|곰|거미|전갈|딱정벌레|도마뱀|박쥐|워골|말벌|벌레|개구리|거머리|하피|예티|오우거|트롤|뱀|두더지|쥐|새|짐승|갑충|사마귀/;
+const ARMED = /고블린|오크|도적|기사|궁수|족장|병|파수|수문장|전사|사냥꾼|악귀|골렘|기수/;
+const ST_TH = { poison: ['poison'], burn: ['fire'], chill: ['ice'], bleed: ['blood'], slow: ['slime', 'sand'], curse: ['curse'], shock: ['bolt'] };
+const fitOf = (m) => {
+  const d = MONSTERS[m] || {}, nm = DUNGEON_BOSSES[m]?.name || d.name || '', f = new Set(textThemes(nm));
+  if (BEAST.test(nm)) { f.add('beast'); f.add('blood'); }
+  if (ARMED.test(nm)) { f.add('metal'); f.add('beast'); }
+  for (const t of ST_TH[d.status] || []) f.add(t);
+  if (d.proj?.status) for (const t of ST_TH[d.proj.status] || []) f.add(t);
+  for (const e of Object.keys(FROM)) if (FROM[e] === m && fixed.has(e)) { const t = themeStrict(e); if (t) f.add(t); }
+  if (!f.size) f.add(d.type === 'mag' ? 'curse' : 'beast');
+  if ((d.boss || DUNGEON_BOSSES[m]) && !/슬라임|점액|정령|망령|유령|혼/.test(nm)) f.add('metal');
+  return f;
+};
+const FIT = {}; for (const m of new Set([...pool, ...mons])) FIT[m] = fitOf(m);
+const fits = (e, m) => { const t = themeStrict(e); return !t || FIT[m]?.has(t); };
+for (const e of Object.keys(FROM).filter((x) => !fixed.has(x) && !fits(x, FROM[x])).sort((a, b) => G(b) - G(a) || (a < b ? -1 : 1))) {
+  const g = G(e), cs = pool.filter((m) => m !== FROM[e] && fits(e, m));
+  const score = (m) => { const n = coresOf(m).length; return (okSet(m, [...coresOf(m).map(G), g]) ? 0 : 30) + Math.abs(g - PG[m]) * 2 + n / cap(m) * 3 + (n >= cap(m) ? 12 + (n - cap(m)) * 6 : 0); };
+  const m = cs.sort((a, b) => score(a) - score(b) || (a < b ? -1 : 1))[0];
+  if (m) FROM[e] = m;
+}
+// 7) 핵이 없어진 몬스터: 어울리는 핵을 둘 이상 가진 몬스터에게서 하나
+for (const m of mons) {
+  if (coresOf(m).length) continue;
+  const give = Object.keys(FROM).filter((e) => !fixed.has(e) && fits(e, m) && coresOf(FROM[e]).length > 1 && okSet(m, [G(e)]))
+    .sort((a, b) => coresOf(FROM[b]).length - coresOf(FROM[a]).length || (a < b ? -1 : 1));
+  if (give[0]) FROM[give[0]] = m;
+}
+if (process.argv[2] === "bad") for (const m of [...new Set(Object.values(FROM))].filter((m) => !okSet(m, coresOf(m).map(G)))) console.log(MONSTERS[m].name, PG[m], coresOf(m).map((e) => ENGRAVINGS[e].name + G(e) + (fixed.has(e) ? "*" : "")).join(" "));
+const misfit = Object.keys(FROM).filter((e) => !fits(e, FROM[e]));
+
 // 결과
 const MAP = {}; for (const [e, m] of Object.entries(FROM)) if (m !== C.BASE_FROM[e]) MAP[e] = m;
 const bad = [...new Set(Object.values(FROM))].filter((m) => !okSet(m, coresOf(m).map(G)));
 const empty = mons.filter((m) => !coresOf(m).length);
 const byG = {}; for (const m of Object.keys(PG)) { const gs = coresOf(m).map(G); if (gs.length) byG[PG[m]] = (byG[PG[m]] || 0) + 1; }
+console.log(`안 어울림 ${misfit.length}${misfit.length ? ' ' + misfit.map((e) => ENGRAVINGS[e].name + '→' + MONSTERS[FROM[e]]?.name).join(', ') : ''}`);
 console.log(`옮김 ${Object.keys(MAP).length} · 규칙 어김 ${bad.length}${bad.length ? ' ' + bad.join(',') : ''} · 핵 없는 몬스터 ${empty.length}${empty.length ? ' ' + empty.join(',') : ''}`);
 if (process.argv[2] !== 'gen') { for (const [e, m] of Object.entries(MAP).slice(0, 40)) console.log(`  ${ENGRAVINGS[e].name}(${G(e)}) ${MONSTERS[C.BASE_FROM[e]]?.name}(${PG[C.BASE_FROM[e]] ?? '?'}) → ${MONSTERS[m].name}(${PG[m] ?? '?'})`); }
 else {

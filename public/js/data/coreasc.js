@@ -61,6 +61,14 @@ export function themeOf(eid) {
   const el = SKILLS[skillOf(eid)]?.elem; if (ELEM_TH[el]) return ELEM_TH[el];
   return ['beast', 'metal', 'holy', 'earth'][hash(eid) % 4];
 }
+// 이름 · 태그 · 속성에서 나온 테마만 (아무것도 없으면 null — 어느 몬스터에게나 어울린다)
+export function themeStrict(eid) {
+  const E = ENGRAVINGS[eid]; if (!E) return null;
+  for (const [re, th] of NAME_TH) if (re.test(E.name)) return th;
+  for (const t of E.tags || []) if (TAG_TH[t]) return TAG_TH[t];
+  return ELEM_TH[SKILLS[skillOf(eid)]?.elem] || null;
+}
+export const textThemes = (s) => NAME_TH.filter(([re]) => re.test(s)).map(([, th]) => th);
 
 // ── 깨어나는 때: 어림 빈도(초당) ──
 export const TRIG = {
