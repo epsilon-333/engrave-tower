@@ -1638,8 +1638,9 @@ export class World {
       // 누른 자리(사거리 240까지)에 0.55초 뒤 떨어진다 · 1.2초에 한 번 · 느린 만큼 한 방이 크다 (1초 평균 피해는 wpnbal 이 맞춘다)
       const D = Math.min(240, this.aimDist || 110), cx = p.x + Math.cos(ang) * D, cy = p.y + Math.sin(ang) * D, r = 28, el = p.buffs.enchant?.elem || 'arcane';
       p.atkCd = Math.max(p.atkCd, TOME_CD);
-      this.emit({ t: 'tomeMark', x: cx, y: cy, r, dur: TOME_FALL, elem: el });
-      this.delayed.push({ t: TOME_FALL, run: () => { this.emit({ t: 'skillAoe', x: cx, y: cy, r, elem: el, fx: 'meteor' }); this.emit({ t: 'shake', v: 3 }); let n = 0; for (const e of this.enemiesNear(cx, cy, r)) { n++; this.hitEnemy(e, base, type, true, false, { weapon: true }); } if (!n) this.relentMiss(); } });
+      const nm = this.b.weaponItem?.name || '', sty = p.buffs.enchant?.elem || (/불꽃|용암|유황|화염|용언/.test(nm) ? 'fire' : /서리|얼음|겨울/.test(nm) ? 'ice' : /포자|독|늪/.test(nm) ? 'poison' : /파멸|저주|마녀|주술|사령/.test(nm) ? 'curse' : /별|빛/.test(nm) ? 'star' : 'arcane'); // 무기 컨셉대로 떨어지는 것
+      this.emit({ t: 'tomeMark', x: cx, y: cy, r, dur: TOME_FALL, sty });
+      this.delayed.push({ t: TOME_FALL, run: () => { this.emit({ t: 'tomeHit', x: cx, y: cy, r, sty }); let n = 0; for (const e of this.enemiesNear(cx, cy, r)) { n++; this.hitEnemy(e, base, type, true, false, { weapon: true }); } if (!n) this.relentMiss(); } });
       p.swingT = 0.14; p.swingMax = 0.14; p.swingAng = ang;
       this.emit({ t: 'shoot', type, x: p.x, y: p.y });
     } else {

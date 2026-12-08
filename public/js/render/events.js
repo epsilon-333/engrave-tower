@@ -44,6 +44,7 @@ function classOnly(ev, w) {
   if (ev.t === 'buff') { if (Math.hypot(ev.x - w.player.x, ev.y - w.player.y) < 24) this.rimFlash = { color: ev.color || '#ffffff', t: 0.35, max: 0.35 * 1.8 }; sfx('echo', { vol: 0.5 }); return true; }
   return false;
 }
+export const TOME_COL = { arcane: ['#c9a8ff', '#ffffff', '#6a3ab0'], fire: ['#ffb040', '#fff0a0', '#a8321a'], ice: ['#a8e4ff', '#ffffff', '#3a6ab0'], poison: ['#9be15d', '#e8ffb0', '#3e6a1a'], curse: ['#b06aff', '#f0c8ff', '#40185a'], star: ['#ffe680', '#ffffff', '#a87a20'], lightning: ['#ffe680', '#ffffff', '#a87a20'] }; // 마도서 떨어지는 것의 색 (밝은 · 심 · 외곽)
 export const EventMethods = {
   // 히트스톱은 맞은 적에게: 작은 타격은 맞은 몬스터만 잠깐 굳는다(나와 세계는 그대로 움직인다 · e.hitFreeze)
   // 화면 전체가 멈추는 것은 큰 순간(0.1초 넘게 · 궁극기 · 보스 쓰러짐 등)만, 그것도 한 번 멈춘 뒤 0.5초 안엔 다시 멈추지 않는다
@@ -133,7 +134,13 @@ export const EventMethods = {
           this.burst(ev.x, ev.y + 20, ev.color, 22, 130);
           this.shake = Math.max(this.shake, 3); sfx('reaction', { vol: 0.5 });
           break;
-        case 'tomeMark': this.fx.push({ k: 'rune', x: ev.x, y: ev.y + 3, r: ev.r, color: '#c9a8ff', t: ev.dur, max: ev.dur }); sfx('cast', { vol: 0.4, rate: 1.3 }); break; // 마도서: 떨어질 자리에 문양
+        case 'tomeMark': this.fx.push({ k: 'tomeDrop', x: ev.x, y: ev.y, r: ev.r, sty: ev.sty, t: ev.dur, max: ev.dur }); sfx('cast', { vol: 0.3, rate: 1.4 }); break; // 마도서: 떨어질 자리에 작은 문양 · 위에서 마력구가 내려온다 (render/fxdraw.js)
+        case 'tomeHit': { // 닿는 순간: 작게 터지는 불티 몇 개 (평타라 수수하게)
+          const C = TOME_COL[ev.sty] || TOME_COL.arcane;
+          for (let i = 0; i < 9; i++) { const a = Math.random() * Math.PI * 2, v = 30 + Math.random() * 50; this.parts.push({ x: ev.x, y: ev.y - 3, vx: Math.cos(a) * v, vy: Math.sin(a) * v * 0.55 - 20, t: 0.3, max: 0.3, color: i % 3 ? C[0] : C[1], g: 80, glow: true, size: 1 }); }
+          if (ev.sty === 'fire') for (let i = 0; i < 4; i++) this.parts.push({ x: ev.x + (Math.random() - 0.5) * 8, y: ev.y, vx: (Math.random() - 0.5) * 16, vy: -14, t: 0.5, max: 0.5, color: '#6a5a50', g: -6, steam: true });
+          this.shake = Math.max(this.shake, 1.2); sfx('hit', { vol: 0.5, rate: ev.sty === 'fire' ? 0.8 : 1.3 });
+          break; }
         case 'ring': this.fx.push({ k: 'ring', x: ev.x, y: ev.y, r: ev.r, color: ev.color, t: 0.3, max: 0.3, w: 2 }); break;
         case 'swing': {
           const pl = this.world?.player, own = this.ownBlade && pl && !ev.foe && !ev.thrust && !ev.fist && !ev.whip && Math.hypot(ev.x - pl.x, ev.y - pl.y) < 4;
