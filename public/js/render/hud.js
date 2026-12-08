@@ -417,11 +417,17 @@ export const HudMethods = {
         this.text(s1, rx, y1, u, this.banner.color, 'center', true);
         g.globalAlpha = 1; if (this.banner.t <= 0) this.banner = null;
       } else {
-      let ts = 3 * u, bx = W / 2; // 긴 제목은 화면 안에 들어올 때까지 글씨를 줄인다 (좁은 창에서 양옆이 잘렸다)
+      let ts = 3 * u, bx = W / 2, subL = []; // 긴 제목은 화면 안에 들어올 때까지 글씨를 줄인다 (좁은 창에서 양옆이 잘렸다)
       { // 뒤에 옅은 어둠 띠: 세계 위의 이름표 · 글과 겹쳐 읽히지 않게
         g.font = `bold ${33 * u}px ${FONT}`; const tw0 = g.measureText(this.banner.text).width;
-        g.font = `${11 * u}px ${FONT}`; const sw = this.banner.sub ? g.measureText(this.banner.sub).width : 0;
-        const bh = (this.banner.sub ? 52 : 40) * u, fit = (room) => { let t = 3 * u, tw = tw0; while (t > 1 && tw > room - 24 * u) { tw *= (t - 1) / t; t--; } return [t, Math.min(room - 8 * u, Math.max(tw, sw) + 40 * u)]; };
+        g.font = `${11 * u}px ${FONT}`;
+        { // 설명은 번역한 뒤 화면 폭에 맞춰 줄을 나눈다 (영어 설명이 양옆으로 잘리던 것)
+          const sub = this.banner.sub ? (window.__tr ? window.__tr(this.banner.sub) : this.banner.sub) : '', maxW = Math.min(W, this.rightCol ? this.rightCol.x - 20 * u : W) - 48 * u;
+          let cur = ''; for (const wd of sub.split(' ')) { const nx = cur ? cur + ' ' + wd : wd; if (cur && g.measureText(nx).width > maxW) { subL.push(cur); cur = wd; } else cur = nx; } if (cur) subL.push(cur);
+          subL = subL.slice(0, 3);
+        }
+        const sw = subL.reduce((m, l) => Math.max(m, g.measureText(l).width), 0);
+        const bh = (this.banner.sub ? 52 + 14 * Math.max(0, subL.length - 1) : 40) * u, fit = (room) => { let t = 3 * u, tw = tw0; while (t > 1 && tw > room - 24 * u) { tw *= (t - 1) / t; t--; } return [t, Math.min(room - 8 * u, Math.max(tw, sw) + 40 * u)]; };
         let [t1, bw] = fit(W);
         // 오른쪽 기둥(작은 지도 · 여정)과 겹치면: 기둥 왼쪽 빈 곳 가운데로 옮기고 그 폭에 맞춰 줄인다 (좁은 창 · itch 임베드)
         const rc = this.rightCol, top = bY - 22 * u;
@@ -430,7 +436,7 @@ export const HudMethods = {
         const a0 = g.globalAlpha; g.globalAlpha = a0 * 0.55; g.fillStyle = '#0c0a0b'; g.fillRect(Math.round(bx - bw / 2), Math.round(top), Math.round(bw), Math.round(bh)); g.globalAlpha = a0;
       }
       this.text(this.banner.text, bx, bY, ts, this.banner.color, 'center', true, true);
-      if (this.banner.sub) this.text(this.banner.sub, bx, bY + 26 * u, u, '#dcd2c6', 'center');
+      subL.forEach((l, i) => this.text(l, bx, bY + 26 * u + i * 14 * u, u, '#dcd2c6', 'center'));
       g.globalAlpha = 1;
       if (this.banner.t <= 0) this.banner = null;
       }
