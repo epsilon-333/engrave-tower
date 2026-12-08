@@ -258,8 +258,8 @@ body.touch #panel:not([hidden]) ~ #touch, body.touch #overlay:not([hidden]) ~ #t
 .skc.on { border-color: var(--c); box-shadow: 0 0 0 1px var(--c) inset; }
 .skc.locked { opacity: 0.45; }
 .skc .role { color: var(--c); font-size: 12px; }
-#touch .menu { left: 50%; transform: translateX(-50%); bottom: calc(10px + env(safe-area-inset-bottom, 0px)); width: 46px; height: 46px; font-size: 22px; }
-#touch .bag { left: calc(50% + 34px); bottom: calc(10px + env(safe-area-inset-bottom, 0px)); width: auto; height: 46px; border-radius: 23px; padding: 0 14px; }
+#touch .menu { left: calc(50% - 60px); transform: translateX(-50%); bottom: calc(10px + env(safe-area-inset-bottom, 0px)); width: 46px; height: 46px; font-size: 22px; }
+#touch .bag { left: calc(50% - 30px); bottom: calc(10px + env(safe-area-inset-bottom, 0px)); width: auto; height: 46px; border-radius: 23px; padding: 0 14px; }
 body.touch #cloudChip { font-size: 10px; left: calc(8px + env(safe-area-inset-left, 0px)); transform: none; top: calc(58px + env(safe-area-inset-top, 0px)); opacity: 0.8; }
 
 @media (max-width: 700px) {
@@ -939,3 +939,8 @@ button.fz-slot { border-image-source: url('assets/ui/slot.png'); }
 .fz-cell.pair .fz-n { color: #f0b848; font-weight: bold; }
 .fz-cn { font-size: 11px; max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .race .sw i{font-style:normal;font-weight:bold;margin-right:4px}
+/* 휴대폰 가로: 메뉴 · 캐릭터 단추는 왼쪽 위 체력 막대 아래 (아래 가운데에서 무기 단추와 겹치던 것 · 2026-12-08) */
+@media (orientation: landscape) {
+  body.touch #touch .menu { left: calc(8px + env(safe-area-inset-left, 0px)); top: calc(40px + env(safe-area-inset-top, 0px)); bottom: auto; transform: none; width: 40px; height: 40px; font-size: 18px; }
+  body.touch #touch .bag { left: calc(54px + env(safe-area-inset-left, 0px)); top: calc(40px + env(safe-area-inset-top, 0px)); bottom: auto; height: 40px; font-size: 13px; }
+}
