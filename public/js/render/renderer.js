@@ -3577,8 +3577,8 @@ export class Renderer {
     if (g.measureText(name).width <= maxW) return name;
     const words = name.split(' '); let out = words[0];
     for (let i = 1; i < words.length && g.measureText(out + ' ' + words[i]).width <= maxW; i++) out += ' ' + words[i];
-    while (out.length > 2 && g.measureText(out).width > maxW) out = out.slice(0, -1);
-    return out;
+    while (out.length > 2 && g.measureText(out + '…').width > maxW) out = out.slice(0, -1);
+    return out.replace(/[\s·:,]+$/, '') + '…'; // 잘린 것을 알 수 있게
   }
   text(s, x, y, n, color, align = 'left', outline = true, bold = false) { // 한 번 그린 글씨(외곽선 포함)는 그림으로 저장해 다시 쓴다 (렉: 글씨마다 9번 쓰던 것)
     if (s == null || s === '') return;

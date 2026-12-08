@@ -497,7 +497,7 @@ export const HudMethods = {
     const c = w.clock; if (!c) return;
     const g = this.g, u = this.u, W = this.c.width;
     const mapW = w.mode === 'field' ? (w.map.outdoor ? Math.round(110 * u * 1.3) : Math.round(w.tw * u * 0.75)) + 4 * u : -6 * u;
-    const ch = 18 * u, cw = 92 * u, x = W - 10 * u - mapW - 6 * u - cw, y = 8 * u;
+    const ch = 18 * u, cw = 110 * u, x = W - 10 * u - mapW - 6 * u - cw, y = 8 * u;
     this.panel(x, y, cw, ch);
     const [r, gg, b] = skyColor(c.min), dk = darkness(c.min), R = 6 * u, ox = x + 4 * u + R, oy = y + ch / 2;
     g.fillStyle = `rgb(${Math.min(255, r * 0.55 + 40) | 0},${Math.min(255, gg * 0.62 + 50) | 0},${Math.min(255, b * 0.8 + 50) | 0})`;
@@ -512,7 +512,7 @@ export const HudMethods = {
     g.fillStyle = '#3a5a2a'; g.fillRect(ox - R, oy + 2 * u, R * 2, R); // 땅
     g.restore();
     g.strokeStyle = '#0c0a0b'; g.lineWidth = u; g.beginPath(); g.arc(ox, oy, R, 0, Math.PI * 2); g.stroke();
-    this.text(`${c.day}일 · ${clockText(c)}`, x + 8 * u + R * 2 + 36 * u, oy, u, dk > 0.6 ? '#c8d0ff' : '#f6dfae', 'center');
+    this.text(`${c.day}일 · ${clockText(c)}`, x + 8 * u + R * 2 + (cw - 8 * u - R * 2) / 2, oy, u, dk > 0.6 ? '#c8d0ff' : '#f6dfae', 'center');
   },
 
   // 스킬바: 대시 + 장착 스킬 4칸 (화면 아래 가운데)

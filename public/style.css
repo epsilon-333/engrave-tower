@@ -938,3 +938,4 @@ button.fz-slot { border-image-source: url('assets/ui/slot.png'); }
 .fz-cell .fz-n { position: absolute; right: 4px; top: 2px; font-size: 11px; color: #b8a888; }
 .fz-cell.pair .fz-n { color: #f0b848; font-weight: bold; }
 .fz-cn { font-size: 11px; max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.race .sw i{font-style:normal;font-weight:bold;margin-right:4px}

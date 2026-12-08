@@ -814,7 +814,7 @@ export function renderRaceSelect(root, onPick, onIntro) {
   root.innerHTML = `<div class="race-select">
     <h1>각인의 탑</h1>
     ${onIntro ? '<button class="intro-again" id="introAgain">▶ 인트로 다시 보기</button>' : ''}
-    <p class="muted">몬스터를 사냥해 얻은 부산물로 <b>각인</b>을 새기고, 탑을 오른다. 처음이라면 <b>기사</b>.</p>
+    <p class="muted">몬스터를 사냥해 핵을 모으고, 각인을 끼워 탑을 오른다.</p>
     <div class="races">${RACE_ORDER.filter((id) => RACES[id]).map((id) => { const r = RACES[id], d = RACE_DIFF[id] || 2; return `
       <button class="race" data-race="${id}">
         ${id === 'knight' ? '<span class="rec">추천</span>' : ''}
@@ -822,7 +822,7 @@ export function renderRaceSelect(root, onPick, onIntro) {
         <b>${r.name}</b><small>${r.origin} · ${r.passive}</small>
         <span class="diff" title="다루기 어려운 정도">${'★'.repeat(d)}${'☆'.repeat(3 - d)} ${['', '쉬움', '보통', '어려움'][d]}</span>
         <p>${r.desc}</p>
-        <p class="sw"><span class="up">강점 ${r.strong}</span><span class="down">약점 ${r.weak}</span></p>
+        <p class="sw"><span class="up"><i>장점</i> ${r.strong}</span><span class="down"><i>단점</i> ${r.weak}</span></p>
         <details class="mini-wrap" onclick="event.stopPropagation()"><summary>시작 스탯</summary><div class="mini-stats">${BASE_STATS.map((k) => `<span><i>${STAT_INFO[k].short}</i><em style="width:${r.base[k] * 4}px"></em>${r.base[k]}</span>`).join('')}</div></details>
       </button>`; }).join('')}</div>
       <p class="more-hint" aria-hidden="true">▼ 아래에 종족이 더 있다</p>
