@@ -88,7 +88,7 @@
       const [k, isKey] = parts[j]; if (!isKey) { out += k; continue; }
       let v = DICT[k];
       const nextCh = parts[j + 1]?.[0]?.[0] || '';
-      const unit = /\d$/.test(out) && /^(s|F|P|x|th|st|nd|rd|cm|m)(?![a-z])/.test(v); // 3초 → 3s · 10층 → 10F (숫자에 붙는 단위는 띄우지 않는다)
+      const unit = /\d$/.test(out) && /^(s|F|P|x|th|st|nd|rd|cm|m|-|º|ª)(?![a-z])/.test(v); // 3초 → 3s · 10층 → 10F (숫자에 붙는 단위는 띄우지 않는다)
       if (SP && v && !unit && /^[\w(「◆"\u0400-\u04ff]/.test(v) && word(out[out.length - 1])) v = ' ' + v; // 한국어는 붙여 쓰던 자리 → 영어는 한 칸
       if (SP && v && /[\w)」.!?…\u0400-\u04ff]$/.test(v) && /[\w「(◆가-힣]/.test(nextCh)) v += ' ';
       out += v;
