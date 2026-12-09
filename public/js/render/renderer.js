@@ -180,6 +180,7 @@ export const ROLE_GLYPH = {
 import { HudMethods } from './hud.js';
 import { FxMethods } from './fxdraw.js';
 import { EventMethods } from './events.js';
+import { DecalMethods } from './decals.js';
 import { AtmosMethods } from './atmosphere.js';
 import { OrigFxMethods } from './origfx.js';
 import { ChiefFxMethods } from './chieffx.js';
@@ -713,7 +714,7 @@ export class Renderer {
       }
     }
     // 바닥 이펙트는 지형을 따른다: 땅에 새기는 것(갈라짐 · 그을음 · 먹물 · 긁힌 자국)은 걸을 수 있는 땅에만, 예고 원 · 마법진은 벽 위로만 안 보이게
-    this.clipTiles(w, cx, cy, true); this.anims.drawGround(g, dt); this.drawShadowWalk(w, dt); this.drawOoze(w); this.drawFx(w, dt, true, true); g.restore();
+    this.clipTiles(w, cx, cy, true); this.drawDecals(g, dt); this.anims.drawGround(g, dt); this.drawShadowWalk(w, dt); this.drawOoze(w); this.drawFx(w, dt, true, true); g.restore();
     this.clipTiles(w, cx, cy, false); this.drawFx(w, dt, true, false); this.drawBog(w, cx, cy); this.drawChiefFx(w, dt, true); this.drawGolemFx(w, dt, true); this.drawWitchFx(w, dt, true); this.drawSlimeGround(w, dt); g.restore();
     if (w.veil?.size) { // 금 간 벽 너머 숨은 방: 깨기 전에는 벽 속 어둠처럼 덮어 둔다 (세린의 일지)
       for (const k of w.veil) { const x = (k % w.tw) * 16, y = ((k / w.tw) | 0) * 16; if (x < cx - 16 || x > cx + VW || y < cy - 16 || y > cy + VH) continue; g.fillStyle = '#0f0c13'; g.fillRect(x, y, 16, 16); g.fillStyle = '#17131c'; for (let q = 0; q < 6; q++) g.fillRect(x + ((k * 7 + q * 5) % 15), y + ((k * 3 + q * 11) % 15), 1, 1); }
@@ -768,7 +769,10 @@ export class Renderer {
     }
     this.drawSmoke(w, dt);
     this.drawDayNight(w, cx, cy, dt);
-    for (const pr of w.projs) this.drawProj(pr);
+    for (const pr of w.projs) { // 날아가는 것 밑에 땅 그림자 (2026-12-09 · 허공을 나는 것이 땅 위에 있다는 표시 · 물 · 벽 위엔 안 그린다)
+      if (!pr.noShadow && !w.wallAt?.(pr.x, pr.y + 6) && !w.isWaterAt?.(pr.x, pr.y + 6)) { const X = Math.round(pr.x), Y = Math.round(pr.y + 6); g.fillStyle = 'rgba(12,8,6,0.32)'; g.fillRect(X - 2, Y, 5, 1); g.fillRect(X - 1, Y + 1, 3, 1); }
+      this.drawProj(pr);
+    }
     this.drawFx(w, dt);
     this.drawChiefFx(w, dt, false);
     this.drawGolemFx(w, dt, false);
@@ -781,6 +785,7 @@ export class Renderer {
     const vx0 = cx - 24, vx1 = cx + VW + 24, vy0 = cy - 24, vy1 = cy + VH + 40;
     for (const q of this.parts) {
       q.t -= dt; q.vy += q.g * dt; q.x += q.vx * dt; q.y += q.vy * dt; q.vx *= 0.9; q.vy *= 0.9;
+      if (q.g >= 150 && !q.chunk && !q.flame && !q.puff && !q.steam && !q.glow) { q.floor ??= q.y + 12; if (q.y > q.floor && q.vy > 0) { q.y = q.floor; q.vy *= -0.3; q.vx *= 0.5; } } // 무거운 알갱이는 땅에 떨어져 튄다 (허공에서 사라지지 않게 · 2026-12-09)
       if (q.x < vx0 || q.x > vx1 || q.y < vy0 || q.y > vy1) continue; // 화면 밖은 그리지 않는다
       const a = Math.min(1, (q.t / q.max) * 1.6);
       if (q.flame) { // 불꽃 혀 (도트): 수명에 따라 커지며 흰빛 → 노랑 → 주황 → 붉게 식다가 연기가 된다
@@ -829,7 +834,7 @@ export class Renderer {
       }
       else if (q.bubble) { g.strokeStyle = hexA('#e0f6ff', a * 0.9); g.lineWidth = 1; g.beginPath(); g.arc(q.x, q.y, 1.2 + (1 - q.t / q.max) * 1.4, 0, Math.PI * 2); g.stroke(); q.vx += Math.sin(q.t * 9) * 4; }
       else if (q.big) { q.v ??= (Math.random() * 4) | 0; const img = puffSprite(Math.round(1.5 + (1 - q.t / q.max) * 3), q.color, q.v); g.globalAlpha = Math.min(1, a * 0.6); g.drawImage(img, Math.round(q.x - img.width / 2), Math.round(q.y - img.height / 2)); g.globalAlpha = 1; }
-      else { g.globalAlpha = a; g.fillStyle = q.color; g.fillRect(Math.round(q.x), Math.round(q.y), q.t > 0.4 ? 2 : 1, q.t > 0.4 ? 2 : 1); g.globalAlpha = 1; }
+      else { if (q.floor != null && q.floor - q.y > 2) { g.globalAlpha = a * 0.4; g.fillStyle = '#100a08'; g.fillRect(Math.round(q.x), Math.round(q.floor + 1), 2, 1); } g.globalAlpha = a; g.fillStyle = q.color; g.fillRect(Math.round(q.x), Math.round(q.y), q.t > 0.4 ? 2 : 1, q.t > 0.4 ? 2 : 1); g.globalAlpha = 1; } // 떠 있는 알갱이 밑에 그림자 점
     }
     this.parts = this.parts.filter((q) => q.t > 0);
 
@@ -1179,6 +1184,11 @@ export class Renderer {
   }
   drawEnemy(w, e, dt) {
     const g = this.g, def = e.def;
+    { const kv = Math.hypot(e.kbx || 0, e.kby || 0); // 밀려나는 몸: 발이 땅을 긁으며 흙먼지 · 미끄러진 자국 (2026-12-09 · 맞으면 땅 위에서 밀린다)
+      if (kv > 70 && dt > 0 && !e.flying && !def.fly && !w.isWaterAt?.(e.x, e.y)) {
+        if (Math.random() < Math.min(0.9, kv / 260)) this.parts.push({ x: e.x + (Math.random() - 0.5) * 6, y: e.y + 2, vx: -e.kbx * 0.15 + (Math.random() - 0.5) * 16, vy: -6 - Math.random() * 10, t: 0.5, max: 0.5, color: Math.random() < 0.5 ? '#9a8a70' : '#7a6c58', puff: true, size: 2, g: 0 });
+        if (kv > 140 && (e._skidT = (e._skidT || 0) - dt) <= 0) { e._skidT = 0.08; this.addDecal('scuff', e.x, e.y + 3, 5, 1, Math.atan2(e.kby, e.kbx)); }
+      } }
     if (e.npcRef) { e._top = null; return; } // 화난 NPC는 NPC 그림으로 그린다
     if (e.remote) { this.drawRemote(w, { ...e.rp, x: e.x, y: e.y, dir: e.dir, moving: e.moving, flash: e.hitFlash }); e._top = e.y - 18; return; }
     if (def.ai === 'dummy') return this.drawDummy(w, e);
@@ -3756,4 +3766,4 @@ function drawWeb(g, x, y, t, a) {
 }
 
 // 나눠 둔 메서드를 Renderer 에 붙인다
-Object.assign(Renderer.prototype, HudMethods, FxMethods, EventMethods, AtmosMethods, OrigFxMethods, ChiefFxMethods, GolemFxMethods, WitchFxMethods, SlimeFxMethods);
+Object.assign(Renderer.prototype, HudMethods, FxMethods, EventMethods, DecalMethods, AtmosMethods, OrigFxMethods, ChiefFxMethods, GolemFxMethods, WitchFxMethods, SlimeFxMethods);

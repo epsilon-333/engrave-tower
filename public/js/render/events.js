@@ -19,7 +19,7 @@ import { towerEvent } from './towerfx.js';
 import { SK_FX } from './skfx.js';
 import { bigFx, BIG } from './bigfx.js';
 import { spacetimeFx, SPACETIME } from './warpfx.js';
-import { classFx } from './classfx.js';
+import { classFx, skillClass } from './classfx.js';
 import { CLASS_MAGIC, WORD_NAME, sentenceLine, WORD_COLOR, fmt } from './renderer.js';
 // 땅이 갈라지는 범위 스킬만 금을 긋는다 (2026-12-08 · 어둠 · 독 · 빛 파동까지 금이 가 가는 색 줄이 머리카락처럼 사방으로 뻗었다)
 const CRACK_FX = new Set(['quake', 'smash', 'slam', 'meteor', 'pillar', 'skyfall', 'leap', 'stomp', 'rocks']);
@@ -47,6 +47,7 @@ function classOnly(ev, w) {
   return false;
 }
 export const TOME_COL = { arcane: ['#c9a8ff', '#ffffff', '#6a3ab0'], fire: ['#ffb040', '#fff0a0', '#a8321a'], ice: ['#a8e4ff', '#ffffff', '#3a6ab0'], poison: ['#9be15d', '#e8ffb0', '#3e6a1a'], curse: ['#b06aff', '#f0c8ff', '#40185a'], star: ['#ffe680', '#ffffff', '#a87a20'], lightning: ['#ffe680', '#ffffff', '#a87a20'] }; // 마도서 떨어지는 것의 색 (밝은 · 심 · 외곽)
+const MARK_EV = new Set(['skillAoe', 'skillCone', 'skillLine', 'skillSingle']);
 export const EventMethods = {
   // 히트스톱은 맞은 적에게: 작은 타격은 맞은 몬스터만 잠깐 굳는다(나와 세계는 그대로 움직인다 · e.hitFreeze)
   // 화면 전체가 멈추는 것은 큰 순간(0.1초 넘게 · 궁극기 · 보스 쓰러짐 등)만, 그것도 한 번 멈춘 뒤 0.5초 안엔 다시 멈추지 않는다
@@ -59,6 +60,7 @@ export const EventMethods = {
     const n = (fin ? 12 : 6) + (heavyW ? 4 : 0);
     for (let i = 0; i < n; i++) { const b = a + (Math.random() - 0.5) * 1.1, v = 70 + Math.random() * (fin ? 170 : 110); this.parts.push({ x: ex, y: ey - 6, vx: Math.cos(b) * v, vy: Math.sin(b) * v * 0.7 - 20, t: 0.18 + Math.random() * 0.12, max: 0.3, color: ev.crit ? '#ffe060' : i % 3 ? '#ffffff' : '#ffe8b0', g: 120, glow: true, line: i % 2 === 0, size: 1 }); }
     if (heavyW) for (let i = 0; i < (fin ? 8 : 4); i++) { const b = a + (Math.random() - 0.5) * 1.6, v = 40 + Math.random() * 70; this.parts.push({ x: ex, y: ey + 2, vx: Math.cos(b) * v, vy: Math.sin(b) * v * 0.5 - 30, t: 0.5, max: 0.5, color: i % 2 ? '#c8b898' : '#f0c060', g: 260, size: 2 }); }
+    if (heavyW && e && !e.air) this.addDecal(fin ? 'crater' : 'scuff', ex, ey + 4, fin ? 10 : 6, fin ? 2 : 1, a); // 무거운 무기가 땅을 찍은 자국
     const now = performance.now() / 1000;
     this.lastHit = { x: ex, y: ey, a, fin, t: now };
     this._hitN = this._hitT === now ? (this._hitN || 0) + 1 : 1; this._hitT = now;
@@ -81,6 +83,7 @@ export const EventMethods = {
     for (const ev of w.events) {
       if (pend) { this.tierPolish(w, pend); pend = null; }
       if (ev.tier != null && TIER_EV.has(ev.t)) pend = { ev, parts: this.parts.length, fx: this.fx.length, al: this.anims.list.length, ag: this.anims.ground.length, px: this.anims.px.list.length, shake: this.shake, hitstop: this.hitstop, flash: this.flash };
+      if (MARK_EV.has(ev.t)) this.groundMark(ev, ev.sk && !ev.foe ? skillClass(ev.sk) : null); // 땅에 남는 자국 (render/decals.js)
       if (this.lifeEvent(w, ev)) continue;
       if (this.chiefEvent(w, ev)) continue; // 가면 족장 (render/chieffx.js)
       if (this.golemEvent(w, ev)) continue; // 이끼 골렘 (render/golemfx.js)

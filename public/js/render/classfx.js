@@ -159,16 +159,14 @@ const DRAWS = {
     }
   },
   // 수호기사: 금빛 방패 문장이 땅에 찍히고(납작) 위로 같은 문장이 떠올라 빛난다 · 양옆에 깃발 천
-  crest(R, g, a, k, P) {
-    const c = ease(Math.min(1, k / 0.2)), al = fade(k, 0.55), s = (5 + a.tier) * (0.6 + c * 0.4);
-    const shield = (x, y, s, sq) => [[x - s, y - s * sq], [x + s, y - s * sq], [x + s, y + s * 0.2 * sq], [x + s * 0.5, y + s * 0.8 * sq], [x, y + s * 1.1 * sq], [x - s * 0.5, y + s * 0.8 * sq], [x - s, y + s * 0.2 * sq]];
-    if (a.land) shape(g, shield(a.x, a.y, s * 1.4, 0.45), P, al * 0.4, false);
-    const y = a.y - 14 - k * 10; shape(g, shield(a.x, y, s, 1), P, al, false);
-    g.fillStyle = hexA(P[5], al); g.fillRect(R0(a.x) - 1, R0(y - s * 0.7), 2, R0(s * 1.5)); g.fillRect(R0(a.x - s * 0.55), R0(y - s * 0.2), R0(s * 1.1), 2); // 십자 문장
-    if (a.tier >= 3) for (const sd of [-1, 1]) { // 깃발 천: 펄럭이는 띠
-      const bx = a.x + sd * (s + 6), pts = []; for (let i = 0; i <= 5; i++) pts.push([bx + sd * i * 3, y - s + Math.sin(a.t * 10 + i) * 2 + i]); for (let i = 5; i >= 0; i--) pts.push([bx + sd * i * 3, y - s + 7 + Math.sin(a.t * 10 + i) * 2 + i * 1.6]);
-      shape(g, pts, CP.blood, al * 0.9, false);
-    }
+  crest(R, g, a, k, P) { // 2026-12-09: 허공에 뜬 문장 · 깃발 대신 땅에 내려찍혀 새겨지는 문장 (찍히는 순간 크다 → 땅에 박히며 줄고 금빛이 스며 사라진다)
+    const c = ease(Math.min(1, k / 0.1)), al = fade(k, 0.5), s = (6 + a.tier) * (1.35 - 0.35 * c), sq = 0.45;
+    const shield = (x, y, s) => [[x - s, y - s * sq], [x + s, y - s * sq], [x + s, y + s * 0.2 * sq], [x + s * 0.5, y + s * 0.8 * sq], [x, y + s * 1.1 * sq], [x - s * 0.5, y + s * 0.8 * sq], [x - s, y + s * 0.2 * sq]];
+    if (!a.land) { DRAWS.dust(R, g, a, k, CP.dust); return; }
+    g.fillStyle = hexA('#120c04', 0.5 * al); poly(g, shield(a.x, a.y + 1, s * 1.55)); g.fill(); // 눌린 땅 (그늘)
+    { const pts = shield(a.x, a.y, s * 1.4); g.fillStyle = hexA(P[1], al * 0.3); poly(g, pts); g.fill(); g.lineWidth = 2; g.strokeStyle = hexA(P[0], al * 0.8); poly(g, pts.map(([px, py]) => [px, py + 1])); g.stroke(); g.lineWidth = 1; g.strokeStyle = hexA(k < 0.3 ? P[4] : P[2], al); poly(g, pts); g.stroke(); } // 판이 아니라 땅에 눌린 테두리 (안은 땅빛이 비친다)
+    g.fillStyle = hexA(P[5], al * (k < 0.3 ? 1 : 0.6)); g.fillRect(R0(a.x) - 1, R0(a.y - s * 0.5), 2, R0(s * 0.95)); g.fillRect(R0(a.x - s * 0.6), R0(a.y - s * 0.12), R0(s * 1.2), 1); // 십자 홈 (납작하게)
+    if (k < 0.25) { const rr = rnd(a.seed); g.fillStyle = hexA(P[4], 1 - k * 4); for (let i = 0; i < 6 + a.tier; i++) { const an = rr() * TAU, d = s * (1.5 + rr() * 0.6); g.fillRect(R0(a.x + Math.cos(an) * d), R0(a.y + Math.sin(an) * d * sq), 2, 1); } } // 찍힐 때 튀는 금빛 부스러기
   },
   // 대검술사: 길고 두꺼운 칼자국 하나 + 뒤로 처지는 잔상 둘 · 앞으로 밀려 나가는 압력 줄 · 땅을 긁은 자국
   cleave(R, g, a, k, P) {
@@ -212,14 +210,16 @@ const DRAWS = {
     g.restore();
   },
   // 저주술사: 각진 저주 글자가 둘레를 돌며 떠오르고 아래로 먹물 방울을 떨군다
-  hex(R, g, a, k, P) {
+  hex(R, g, a, k, P) { // 2026-12-09: 허공을 도는 글자 대신 땅에 하나씩 타 들어가는 저주 글자 (보랏빛 불씨 → 검게 식고 연기)
     const rr = rnd(a.seed), al = fade(k, 0.5), n = 3 + (a.tier >> 1);
     g.lineCap = 'square';
     for (let i = 0; i < n; i++) {
-      const an = (i / n) * TAU + a.t * 2, rad = a.r * 0.5 + 8, x = a.x + Math.cos(an) * rad, y = a.y + Math.sin(an) * rad * 0.45 - 10 - k * 10, s = 5 + a.tier * 0.6;
+      const on = Math.min(1, Math.max(0, (k - i * 0.06) / 0.08)); if (on <= 0) continue;
+      const an = (i / n) * TAU + (a.seed % 7), rad = a.r * 0.45 + 4, x = a.x + Math.cos(an) * rad, y = a.y + Math.sin(an) * rad * 0.45, s = 4 + a.tier * 0.5;
       const strokes = [[[0, -1], [0, 1]], [[-0.7, -0.6], [0.7, 0.2]], [[-0.6, 0.6], [0.4, -0.1]], [[0.6, -1], [0.1, -0.4]]].slice(0, 2 + (((a.seed >> i) & 3) % 3));
-      for (const [w, c] of [[3, P[0]], [1.2, P[4]]]) { g.strokeStyle = hexA(c, al); g.lineWidth = w; g.beginPath(); for (const [[x0, y0], [x1, y1]] of strokes) { g.moveTo(R0(x + x0 * s), R0(y + y0 * s)); g.lineTo(R0(x + x1 * s), R0(y + y1 * s)); } g.stroke(); }
-      const dy = ((a.t * 40 + i * 9) % 18); g.fillStyle = hexA(P[2], al); g.fillRect(R0(x), R0(y + s + dy), 1, 2);
+      const hot = Math.max(0, 1 - k * 2.2);
+      for (const [w, c, aa] of [[3, P[0], 0.85], [1, hot > 0.1 ? P[4] : P[2], 0.4 + hot * 0.6]]) { g.strokeStyle = hexA(c, al * aa * on); g.lineWidth = w; g.beginPath(); for (const [[x0, y0], [x1, y1]] of strokes) { g.moveTo(R0(x + x0 * s), R0(y + y0 * s * 0.5)); g.lineTo(R0(x + x1 * s), R0(y + y1 * s * 0.5)); } g.stroke(); }
+      if (a.t > 0 && rr() < 0.25 && R.parts.length < 900) R.parts.push({ x: x + (Math.random() - 0.5) * s, y: y - 1, vx: (Math.random() - 0.5) * 6, vy: -14 - Math.random() * 10, t: 0.8, max: 0.8, color: '#2a1a3a', puff: true, size: 2, g: -4 });
     }
   },
   // 그림자: 먹물이 번졌다 오그라든다 + 칼빛 한 줄
@@ -278,12 +278,12 @@ const DRAWS = {
       for (let j = 0; j < 3; j++) { const px = x + (rr() - 0.5) * w * 2.6, py = y + th + 1 + rr() * 3, s2 = rr() < 0.4 ? 2 : 1; g.fillStyle = hexA(P[0], al); g.fillRect(R0(px) - 1, R0(py) - 1, s2 + 2, s2 + 1); g.fillStyle = hexA(P[3], al); g.fillRect(R0(px), R0(py) - 1, s2, s2); } }
   },
   // 용언 술사: 한 획씩 그려지는 용의 글자(불빛) → 타서 연기로
-  word(R, g, a, k, P) {
-    const rr = rnd(a.seed), al = fade(k, 0.6), s = 10 + a.tier * 2, x = a.x, y = a.y - 22, n = 5;
+  word(R, g, a, k, P) { // 2026-12-09: 허공이 아니라 땅에 불로 그어 쓰는 용의 글자 (획이 지나간 자리가 타며 김이 오른다)
+    const rr = rnd(a.seed), al = fade(k, 0.6), s = 10 + a.tier * 2, x = a.x, y = a.y, n = 5;
     const strokes = []; for (let i = 0; i < n; i++) strokes.push([[(rr() - 0.5) * 2, (rr() - 0.5) * 2], [(rr() - 0.5) * 2, (rr() - 0.5) * 2]]);
-    const shown = Math.min(n, k * n * 3); g.lineCap = 'square';
-    for (const [w, c] of [[4, P[0]], [2, P[3]], [1, P[5]]]) { g.strokeStyle = hexA(c, al); g.lineWidth = w; g.beginPath();
-      strokes.forEach(([[x0, y0], [x1, y1]], i) => { if (i >= shown) return; const u = Math.min(1, shown - i); g.moveTo(R0(x + x0 * s), R0(y + y0 * s * 0.8)); g.lineTo(R0(x + (x0 + (x1 - x0) * u) * s), R0(y + (y0 + (y1 - y0) * u) * s * 0.8)); }); g.stroke(); }
+    const shown = Math.min(n, k * n * 3), hot = Math.max(0, 1 - k * 1.6); g.lineCap = 'square';
+    for (const [w, c, aa] of [[4, P[0], 0.8], [2, P[3], 0.3 + hot * 0.7], [1, P[5], hot]]) { if (aa <= 0.02) continue; g.strokeStyle = hexA(c, al * aa); g.lineWidth = w; g.beginPath();
+      strokes.forEach(([[x0, y0], [x1, y1]], i) => { if (i >= shown) return; const u = Math.min(1, shown - i); g.moveTo(R0(x + x0 * s), R0(y + y0 * s * 0.42)); g.lineTo(R0(x + (x0 + (x1 - x0) * u) * s), R0(y + (y0 + (y1 - y0) * u) * s * 0.42)); }); g.stroke(); }
   },
 };
 
@@ -312,19 +312,19 @@ function burstParts(R, cls, x, y, r, tier, ang, el) {
       case 'elementalist': if (el === 'ice') push({ x, y: y - 6, vx: dx, vy: dy - 30, t: 0.8, max: 0.8, color: i % 2 ? '#e8f8ff' : '#86d0f4', g: 80, glow: true, size: 1 });
         else if (el === 'bolt') push({ x, y: y - 4, vx: dx * 2, vy: dy * 2, t: 0.25, max: 0.25, color: '#fffbb0', line: true, g: 0 });
         else { push({ x, y: y - 4, vx: dx * 0.5, vy: -30 - rnd1() * 30, t: 0.8, max: 0.8, color: '#ffb040', g: -20, glow: true, size: 1 }); if (i % 2) push({ x, y: y - 10, vx: dx * 0.2, vy: -20, t: 1.3, max: 1.3, color: '#3a3034', puff: true, size: 4, g: 0 }); } break;
-      case 'guardian': push({ x, y: y - 12, vx: dx * 0.5, vy: -20 - rnd1() * 30, t: 0.9, max: 0.9, color: i % 2 ? '#fff0a0' : '#f4c83a', g: -10, glow: true, size: 1 }); break;
+      case 'guardian': push({ x, y: y - 2, vx: dx * 0.9, vy: -40 - rnd1() * 50, t: 0.6, max: 0.6, color: i % 2 ? '#a89070' : '#f4c83a', g: 360, chunk: true, floor: y + 3 + dy * 0.05 }); break;
       case 'greatsword': push({ x, y: y - 6, vx: Math.cos(ang) * 160 + dx * 0.4, vy: Math.sin(ang) * 100 + dy * 0.4, t: 0.25, max: 0.25, color: '#e4eeff', line: true, g: 0 }); if (i % 3 === 0) push({ x, y: y + 4, vx: dx * 0.5, vy: -10, t: 0.9, max: 0.9, color: '#8a7e6a', puff: true, size: 3, g: 0 }); break;
       case 'berserker': push({ x, y: y - 6, vx: dx, vy: dy - 60, t: 0.6, max: 0.6, color: i % 2 ? '#8e140a' : '#e0381a', g: 300, chunk: true, floor: y + 4 }); if (i % 2) push({ x, y: y - 6, vx: dx * 0.2, vy: -30, t: 1, max: 1, color: '#5a1010', steam: true, g: -5 }); break;
       case 'thrower': push({ x, y: y - 8, vx: dx * 1.8, vy: dy * 1.8 - 40, t: 0.3, max: 0.3, color: i % 2 ? '#ffd060' : '#fff0c0', line: true, g: 200 }); if (i % 2) push({ x, y: y - 4, vx: dx, vy: -60, t: 0.6, max: 0.6, color: '#7a5430', g: 320, chunk: true, floor: y + 4 }); break;
       case 'necromancer': if (i % 2) push({ x, y: y - 6, vx: dx, vy: dy - 70, t: 0.6, max: 0.6, color: '#d8ccaa', g: 320, chunk: true, floor: y + 4 }); else push({ x, y: y - 4, vx: dx * 0.3, vy: -25, t: 1.1, max: 1.1, color: '#6aff9a', g: -15, glow: true, size: 1 }); break;
-      case 'hexer': push({ x, y: y - 10, vx: dx * 0.4, vy: 10 + rnd1() * 20, t: 0.9, max: 0.9, color: i % 2 ? '#62208a' : '#e0a0ff', g: 60, size: 1 }); break;
+      case 'hexer': push({ x: x + dx * 0.3, y: y + dy * 0.1, vx: dx * 0.1, vy: -8 - rnd1() * 10, t: 1, max: 1, color: i % 2 ? '#1e1428' : '#3a2050', puff: true, size: 3, g: -3 }); break;
       case 'shadowblade': push({ x: x + dx * 0.1, y: y - 6, vx: dx * 0.4, vy: -10 - rnd1() * 10, t: 1, max: 1, color: '#16121e', puff: true, size: 4, g: 0 }); break;
       case 'venomHunter': push({ x, y: y - 6, vx: dx * 0.6, vy: dy - 40, t: 0.7, max: 0.7, color: '#78c428', g: 260, chunk: true, floor: y + 3 }); if (i % 2) push({ x, y: y - 4, vx: dx * 0.2, vy: -12, t: 1.4, max: 1.4, color: '#4a7a24', puff: true, size: 4, g: 0 }); break;
       case 'spiritcaller': push({ x, y: y - 8, vx: dx * 0.5, vy: -20 - rnd1() * 20, t: 1.1, max: 1.1, color: i % 2 ? '#c8f08a' : '#ffd8ea', g: -6, glow: true, size: 1 }); break;
       case 'ranger': push({ x, y: y - 6, vx: Math.cos(ang) * 120 + dx * 0.3, vy: Math.sin(ang) * 60 + dy * 0.3, t: 0.35, max: 0.35, color: '#e8f4ff', line: true, g: 0 }); break;
       case 'dragoon': push({ x, y: y - 6, vx: dx, vy: dy - 60, t: 0.7, max: 0.7, color: i % 2 ? '#e86a1e' : '#ffb04a', g: -30, glow: true, size: 1 }); break;
       case 'wild': push({ x, y: y - 3, vx: dx * 0.8, vy: -50 - rnd1() * 60, t: 0.7, max: 0.7, color: i % 2 ? '#5a4a3a' : '#8a7a62', g: 340, chunk: true, floor: y + 3 + dy * 0.05 }); if (i % 3 === 0) push({ x, y, vx: dx * 0.5, vy: -6, t: 1, max: 1, color: '#7a6e60', puff: true, size: 3, g: 0 }); break;
-      case 'dragonSage': push({ x: x + (rnd1() - 0.5) * 20, y: y - 22, vx: dx * 0.2, vy: -18, t: 1.4, max: 1.4, color: i % 2 ? '#3a2a20' : '#ffb820', puff: i % 2 === 1, glow: i % 2 === 0, size: i % 2 ? 4 : 1, g: -4 }); break;
+      case 'dragonSage': push({ x: x + (rnd1() - 0.5) * 20, y: y - 2, vx: dx * 0.2, vy: -18, t: 1.4, max: 1.4, color: i % 2 ? '#3a2a20' : '#ffb820', puff: i % 2 === 1, glow: i % 2 === 0, size: i % 2 ? 4 : 1, g: -4 }); break;
     }
   }
 }

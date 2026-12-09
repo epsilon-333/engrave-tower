@@ -290,15 +290,22 @@ export const OrigFxMethods = {
         if (blink > 0.9) this.glow(x, y, rr * 1.4, pal[1], 0.3 * fade);
         return;
       }
-      case 'sigil': { // 바닥 문양: 별 모양으로 그어 나간 획 (가운데 눈 · 고리 없이)
-        const n = f.n || 5, step = n === 6 ? 2 : 2, draw = Math.min(1, age / 0.35), fade = Math.min(1, f.t / 0.3), rr = R;
-        const vs = []; for (let i = 0; i < n; i++) { const a = -Math.PI / 2 + (i / n) * TAU + (f.rot || 0) + age * 0.6; vs.push([x + Math.cos(a) * rr, y + Math.sin(a) * rr * 0.5]); }
-        const seq = []; let j = 0; for (let i = 0; i <= n; i++) { seq.push(vs[j]); j = (j + step) % n; }
-        const segs = Math.floor(draw * n * 100) / 100 * n;
-        for (const [lw, c] of [[3, hexA(pal[0], fade)], [1.5, hexA(pal[1], fade)]]) { g.strokeStyle = c; g.lineWidth = lw; g.beginPath(); g.moveTo(seq[0][0], seq[0][1]);
-          for (let i = 1; i < seq.length; i++) { const u = Math.min(1, Math.max(0, segs - (i - 1))); if (u <= 0) break; g.lineTo(seq[i - 1][0] + (seq[i][0] - seq[i - 1][0]) * u, seq[i - 1][1] + (seq[i][1] - seq[i - 1][1]) * u); } g.stroke(); }
-        for (const v of vs) { g.fillStyle = hexA(pal[2], fade); g.fillRect(Math.round(v[0]) - 1, Math.round(v[1]) - 1, 2, 2); }
-        this.glow(x, y, rr, pal[1], 0.3 * fade);
+      case 'sigil': { // 바닥 문양 (2026-12-09 · 허공에 뜬 빛나는 별 대신): 땅에 홈을 파며 그어 나간 획 — 긋는 끝은 달아오르고 지나간 자리는 검게 식는다 · 돌지 않는다
+        const n = f.n || 5, draw = Math.min(1, age / 0.35), fade = Math.min(1, f.t / 0.4), rr = R;
+        const vs = []; for (let i = 0; i < n; i++) { const a = -Math.PI / 2 + (i / n) * TAU + (f.rot || 0); vs.push([x + Math.cos(a) * rr, y + Math.sin(a) * rr * 0.48]); }
+        const seq = []; let j = 0; for (let i = 0; i <= n; i++) { seq.push(vs[j]); j = (j + 2) % n; }
+        const total = draw * n;
+        for (let i = 1; i < seq.length; i++) {
+          const u = Math.min(1, Math.max(0, total - (i - 1))); if (u <= 0) break;
+          const [x0, y0] = seq[i - 1], [x1, y1] = seq[i], L = Math.hypot(x1 - x0, y1 - y0) * u, st = Math.max(1, Math.round(L / 1.5));
+          for (let q = 0; q <= st; q++) {
+            const v = q / st, px = Math.round(x0 + (x1 - x0) * u * v + (rnd(f.seed + i * 97 + q) - 0.5) * 1.2), py = Math.round(y0 + (y1 - y0) * u * v);
+            const heat = Math.max(0, 1 - (age - ((i - 1 + u * v) / n) * 0.35) / 0.45); // 그은 지 얼마나 됐나 (막 그은 곳만 뜨겁다)
+            g.fillStyle = hexA('#0c060c', 0.75 * fade); g.fillRect(px - 1, py, 3, 2); // 파인 홈 (그을림)
+            g.fillStyle = hexA(heat > 0.15 ? pal[1] : pal[0], (0.35 + heat * 0.65) * fade); g.fillRect(px, py, 1, 1);
+          }
+        }
+        if (age < 0.6) this.glow(x, y, rr, pal[1], 0.22 * (1 - age / 0.6));
         return;
       }
       case 'web': { // 거미줄: 바퀴살 + 이어진 실 (외곽 짙게 · 실 밝게)
