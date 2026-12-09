@@ -58,7 +58,7 @@ import { econOf, econTick, planCaravan, deliver, caravanLost, taxArrived, taxLos
 import { ENG_STEP, ENG_MAX } from './sim/build.js';
 import { createClimb } from './ui/climb.js';
 import { showGuild, showMercs, guildParty, guildOnCleared, guildActivity, pickMercCores } from './ui/guild.js';
-import { mercRoster, ROLES as MERC_ROLES } from './data/guild.js';
+import { mercRoster, ROLES as MERC_ROLES, renameOldMercs } from './data/guild.js';
 import { grantHidden, setHiddenSource } from './sim/hidden.js';
 import { HIDDEN_BY_ID, TEACHERS, HIDDEN_COUNTS, HIDDEN, hiddenEngId } from './data/hidden.js';
 import { JOURNEY, journeyNow, rewardText as journeyReward, GIVERS } from './data/journey.js';
@@ -1175,6 +1175,7 @@ function migrateSave(sv) {
   sv.codex ||= {}; sv.codex.kills ||= {}; sv.codex.places ||= {}; sv.codex.journals ||= {}; sv.codex.lore ||= [];
   sv.sanctum ||= {}; sv.relics ||= {}; sv.relicSrc ||= {}; sv.shards ||= {}; sv.reinforce ||= {};
   if (sv.guild && !Array.isArray(sv.guild.members)) { if (sv.guild.id) sv.netGuild = sv.guild; sv.guild = null; } // 예전 온라인 길드 { id, name, rank }가 용병 길드 자리에 있었다
+  renameOldMercs(sv.guild); // 용병 이름: 판타지 이름 하나 (2026-12-09)
   { const g = migrateCores(sv, (ex) => (ex.startsWith('hx_') ? hiddenEngId(ex.slice(3)) : null)); if (g) sv.migrateNote = `각인이 「핵」으로 바뀌었다 · 남은 잔향은 금화 ${g}로 바꿨다`; } // 핵 (2026-12-03)
   migrateBag(sv); // 핵 가방 (2026-12-05 · 작업대에서 합치기)
   { // 같은 각인은 하나만: 여러 개 가졌으면 하나만 남기고 나머지는 재료(잔향)로 돌려준다 · 두 칸에 끼워져 있으면 둘째 칸을 뺀다

@@ -140,7 +140,7 @@ function showGift(ctx, mid) {
 export function showMercs(ctx) {
   const s = ctx.save, g = G(s), day = ctx.today();
   if (!g) return showGuild(ctx); // 용병은 길드에서 뽑는다
-  if (s.mercDay !== day || !s.mercRoster || s.mercRosterV !== MERC_ROSTER_V) { s.mercDay = day; s.mercRosterV = MERC_ROSTER_V; s.mercRoster = mercRoster(s.seed || 1, day, guildLv(s).lv, s.level || 1); }
+  if (s.mercDay !== day || !s.mercRoster || s.mercRosterV !== MERC_ROSTER_V) { s.mercDay = day; s.mercRosterV = MERC_ROSTER_V; s.mercRoster = mercRoster(s.seed || 1, day, guildLv(s).lv, s.level || 1, g.members.map((m) => m.name)); }
   const L = guildLv(s), full = g.members.length >= L.roster;
   for (const m of s.mercRoster) m.price = mercPrice(m.lv); // 값을 바꿨을 때 오늘 명단도 따라간다
   const rows = s.mercRoster.map((m) => mercCard(m, s, m.hired ? '<span class="muted">계약했다</span>' : `<button class="sm" data-hire="${m.id}" ${!full && s.gold >= m.price ? '' : 'disabled'}>계약한다 (◆ ${m.price})</button>`)).join('');

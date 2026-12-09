@@ -11,6 +11,7 @@
 // - 쓰러진 용병은 층을 깨면 체력 30%로 일어난다 (2026-12-08 · MERC_K.revive)
 // - 선물: 장비(무기 · 왼손 · 방어구)는 내 가방에서 용병에게 넘어간다 · 핵은 공명을 나눠 준다(내 것은 그대로, 용병 하나에 넷까지)
 import { RACES } from './races.js';
+import { pickMercName, MERC_NAMES } from './mercnames.js';
 
 export const GUILD = {
   foundCost: 3000,
@@ -48,8 +49,6 @@ export const ROLES = {
 };
 export const ROLE_LIST = Object.keys(ROLES);
 
-const FIRST = ['아린', '브람', '세오', '도윤', '카이', '레아', '모르', '하넬', '이브', '로칸', '유나', '테오', '미르', '산하', '가렌', '벨라', '오웬', '지안', '라온', '케일', '단', '루', '나비', '토르'];
-const LAST = ['바람손', '철갑', '은빛', '잿날', '한줄기', '붉은매', '돌방패', '새벽', '긴그림자', '가시덤불', '푸른창', '외눈'];
 
 export const mercPrice = (lv) => Math.round(10 * Math.pow(Math.max(1, lv), 1.6) / 10) * 10;
 export const mercXpNeed = (lv) => 3 + Math.floor(lv / 5); // 함께 깬 층 수
@@ -59,18 +58,19 @@ export const mercXpGain = (mlv, floorLv, kind) => (1 + Math.floor(Math.max(0, fl
 export const mercLvCap = (playerLv) => Math.max(1, playerLv || 1); // 용병은 내 레벨을 넘지 못한다
 
 // 오늘 용병소에 온 여섯 명 (날짜 · 저장 씨앗으로 정해진다 — 같은 날엔 같은 얼굴) · 레벨은 길드 등급의 hire 범위(내 레벨까지) · 핵 없음
-export const MERC_ROSTER_V = 2;
-export function mercRoster(seed, day, guildGrade, playerLv) {
+export const MERC_ROSTER_V = 3; // 3: 판타지 이름 하나 (2026-12-09)
+export function mercRoster(seed, day, guildGrade, playerLv, taken = []) {
   let r = ((seed >>> 0) ^ (day * 2654435761)) >>> 0;
   const rnd = () => { r = (r * 1103515245 + 12345) & 0x7fffffff; return r / 0x7fffffff; };
   const pick = (a) => a[Math.floor(rnd() * a.length) % a.length];
-  const races = Object.keys(RACES), out = [];
+  const races = Object.keys(RACES), out = [], used = new Set(taken);
   for (let i = 0; i < 6; i++) {
     const role = ROLE_LIST[i % 4 === 0 ? 0 : i % 4 === 3 ? 3 : Math.floor(rnd() * 4)];
     const race = pick(races), R = ROLES[role];
     const [lo, hi] = GUILD.levels[Math.max(0, Math.min(3, (guildGrade || 1) - 1))].hire, cap = mercLvCap(playerLv);
     const mlv = Math.max(1, Math.min(cap, Math.round(lo + rnd() * (hi - lo))));
-    out.push({ id: `m${day}_${i}`, name: `${pick(FIRST)} ${pick(LAST)}`, race, role, lv: mlv, xp: 0, weapon: pick(R.weapons), off: R.off || null, armor: null, cores: [], price: mercPrice(mlv) });
+    const name = pickMercName(race, rnd, used); used.add(name);
+    out.push({ id: `m${day}_${i}`, name, race, role, lv: mlv, xp: 0, weapon: pick(R.weapons), off: R.off || null, armor: null, cores: [], price: mercPrice(mlv) });
   }
   return out;
 }
@@ -82,5 +82,17 @@ export function mercAlloc(role, points) {
   const ks = Object.keys(A);
   ks.forEach((k, i) => { const v = i === ks.length - 1 ? left : Math.floor(points * A[k]); out[k] = v; left -= v; });
   return out;
+}
+// 예전 이름(「도윤 바람손」처럼 이름 + 별칭)을 가진 용병은 새 이름 표에서 하나로 바꾼다 (2026-12-09 · 사용자)
+export function renameOldMercs(g) {
+  if (!g || !Array.isArray(g.members)) return 0;
+  const all = new Set(Object.values(MERC_NAMES).flat()), used = new Set(g.members.map((m) => m.name)); let n = 0;
+  for (const m of g.members) {
+    if (all.has(m.name)) continue;
+    let h = 2166136261; for (const c of String(m.id || m.name)) h = Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0;
+    const rnd = () => { h = (Math.imul(h, 1103515245) + 12345) >>> 0; return (h & 0x7fffffff) / 0x7fffffff; };
+    m.name = pickMercName(m.race, rnd, used); used.add(m.name); n++;
+  }
+  return n;
 }
 export const raceName = (r) => RACES[r]?.name || r;
