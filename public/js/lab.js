@@ -10,7 +10,6 @@ import { SLOTS } from './sim/build.js';
 import { TEACHERS, HIDDEN } from './data/hidden.js';
 import { ZONES, MONSTERS } from './data/monsters.js';
 import { floorKind, actOf, CLIMB_TOP } from './data/climb.js';
-import { SERIN_FLOORS } from './data/story.js';
 import { DUNGEONS } from './data/dungeons.js';
 import { ENTRANCES } from './data/maps/overworld.js';
 
@@ -61,8 +60,6 @@ ${SLOTS.map((sl) => `<div class="row"><label>${SLOT_NAME[sl] || sl}</label><sele
 <div class="row"><label>층</label><input type="number" id="floor" min="1" max="${CLIMB_TOP}" value="5" style="width:64px"><button class="go" data-a="tower">이 층으로</button></div>
 <div class="row">${bossFloors.map((f) => `<button data-a="tower" data-v="${f}" title="${esc(actOf(f).name)}">${f}층 ${KIND_LABEL[floorKind(f)]}</button>`).join('')}</div>
 <div class="row"><label>용병</label><select id="mercN">${[0, 1, 2, 3, 4].map((n) => `<option value="${n}">${n ? n + '명과 함께' : '혼자'}</option>`).join('')}</select><button data-a="mercTower">위 층을 용병과 오르기</button><button data-a="guild">길드 회관</button><button data-a="mercs">용병소</button></div>
-<div class="muted">세린의 일지 층(금 간 벽 너머):</div>
-<div class="row">${Object.keys(SERIN_FLOORS).map((f) => `<button data-a="tower" data-v="${f}">${f}층</button>`).join('')}</div>
 
 <h2>4. 지역 · 던전 · 연습장 · 새 게임</h2>
 <div class="row"><select id="zone">${ZONES.map((z) => `<option value="${z.id}">${esc(z.name)}</option>`).join('')}</select><button data-a="zone">들어가기</button></div>

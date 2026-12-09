@@ -1,6 +1,6 @@
 // 도감 = 탑의 기록. 몬스터 · 장소 · 기록 · 사람을 알아갈수록 도감 점수가 쌓이고, 점수로 레벨이 오른다.
 import { MONSTERS, ZONES, LORES } from './monsters.js';
-import { JOURNALS, PEOPLE } from './story.js';
+import { JOURNALS, PEOPLE, SERIN_ON } from './story.js';
 import { CAVE1_PLACES } from './maps/cave1.js';
 import { OW_PLACES, WORLD_ZONE } from './maps/overworld.js';
 import { FISH, ARTIFACTS } from './goods.js';
@@ -56,7 +56,7 @@ export function codexTotals(s) {
   return {
     monsters: { done: mons.filter((id) => monsterStage(id, c.kills?.[id]) >= STAGE_MAX).length, seen: mons.filter((id) => c.kills?.[id]).length, all: mons.length },
     places: { done: Object.keys(c.places || {}).length, all: PLACE_ZONES.reduce((a, z) => a + zonePlaces(z).length, 0) },
-    records: { done: Object.keys(c.journals || {}).length + (c.lore || []).length, all: Object.keys(JOURNALS).length + LORES.length },
+    records: { done: Object.keys(c.journals || {}).length + (c.lore || []).length, all: (SERIN_ON ? Object.keys(JOURNALS).length : Object.keys(c.journals || {}).length) + LORES.length },
     people: { done: Object.values(PEOPLE).filter((p) => s.story?.flags?.[p.steps[p.steps.length - 1]]).length, all: Object.keys(PEOPLE).length },
     fish: { done: Object.keys(s.fishLog || {}).filter((id) => FISH[id]).length, all: Object.keys(FISH).length },
     artifacts: { done: Object.keys(s.artifacts || {}).filter((id) => ARTIFACTS[id]).length, all: Object.keys(ARTIFACTS).length },

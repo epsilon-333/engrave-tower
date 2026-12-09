@@ -57,11 +57,11 @@ function steps(touch) {
   const T = (pc, mobile) => () => (touch() ? mobile : pc());
   return [
     { id: 'door', house: true,
-      text: T(() => `${kc(moveKeys())} 걸어서 <em>아래 문</em>으로 ↓`, `${kc('왼쪽 조이스틱')} <em>아래 문</em>으로 ↓`),
-      more: '누군가 밖에서 부르고 있다',
+      text: T(() => `${kc(moveKeys())} 이동 · <em>문 밖으로</em> 나가기`, `${kc('왼쪽 조이스틱')} 이동 · <em>문 밖으로</em>`),
+      more: '밖에서 누가 부르고 있어요',
       done: (w, t, c) => !c.inHouse() },
     { id: 'chief',
-      text: T(() => `${K('KeyG')} <em>촌장과 이야기</em>`, `${kc('확인')} <em>촌장과 이야기</em>`),
+      text: T(() => `${K('KeyG')} <em>촌장에게 말 걸기</em>`, `${kc('확인')} <em>촌장에게 말 걸기</em>`),
       done: (w, t, c) => { const s = c.save(); return !s.npcJourney || !!s.jAccept?.hunt || !!s.journey?.hunt; } },
   ];
 }
@@ -79,63 +79,63 @@ function tipsOf(touch) {
       done: (w) => w.player.swingT > 0 },
     { id: 'dodge', t: 4, fight: true,
       when: (w) => w.state === 'play' && w.t - (w.lastTeleT ?? -9) < 0.6,
-      text: () => `빨간 예고! ${sp()} 구르기`,
+      text: () => `빨간 범위는 ${sp()} 구르기로 피하기`,
       done: (w) => w.player.dashT > 0 },
     { id: 'weapon', t: 8, fight: true,
       when: (w, s) => w.state === 'play' && !!s.tips?.attack && near(w, 140),
-      text: T(() => `${kc('우클릭')} 무기 능력`, `${kc('무기')} 무기 능력`),
+      text: T(() => `${kc('우클릭')} 무기 기술`, `${kc('무기')} 무기 기술`),
       done: (w) => w.player.skillCd > 0 || !!w.player.charging },
     { id: 'skill', t: 30,
       when: (w, s) => w.b?.skills?.some(Boolean) && w.state === 'play',
-      text: T(() => `스킬: ${['KeyQ', 'KeyE', 'KeyR', 'KeyF'].map(K).join(' ')}`, `스킬: ${['1', '2', '3', '4'].map(kc).join(' ')}`),
+      text: T(() => `${['KeyQ', 'KeyE', 'KeyR', 'KeyF'].map(K).join(' ')} 스킬 쓰기`, `${['1', '2', '3', '4'].map(kc).join(' ')} 스킬 쓰기`),
       done: (w) => Object.keys(w.player.cdMax || {}).length > 0 },
     { id: 'potion', t: 7,
       when: (w) => w.state === 'play' && w.player.hp < w.d.maxHp * 0.4 && ['potion1', 'potion2', 'potion3'].some((id) => w.life?.bag?.[id] > 0),
-      text: T(() => `체력 낮음! ${K('KeyZ')} 물약`, `체력 낮음! ${kc('물약')}`),
-      more: '마시는 동안은 굼뜨다 · 물러나서',
+      text: T(() => `체력이 낮아요 ${K('KeyZ')} 물약`, `체력이 낮아요 ${kc('물약')}`),
+      more: '마시는 동안 느려져요. 조금 물러나서 드세요',
       done: (w) => w.player.hp > w.d.maxHp * 0.7 },
     { id: 'points', t: 14,
       when: (w, s) => (s.points || 0) > 0 && w.state === 'play',
-      text: T(() => `스탯 점수 → ${K('KeyC')} 캐릭터 창`, `스탯 점수 → ${kc('캐릭터')} 창`),
+      text: T(() => `스탯 포인트 획득 ${K('KeyC')} 캐릭터`, `스탯 포인트 획득 ${kc('캐릭터')}`),
       done: (w, s) => !(s.points > 0) || tutFlags.panel },
     { id: 'map', t: 9,
       when: (w, s) => w.zone?.id === 'world' && !!s.journey?.hunt && w.state === 'play',
-      text: T(() => `${K('KeyM')} 섬 지도`, `${kc('≡')} → <em>지도</em>`),
+      text: T(() => `${K('KeyM')} 지도 보기`, `${kc('≡')} → <em>지도</em>`),
       done: () => false },
     { id: 'pickup', t: 7,
       when: (w) => w.state === 'play' && (w.drops || []).some((d) => Math.hypot(d.x - w.player.x, d.y - w.player.y) < 140),
-      text: () => '떨어진 것: <em>걸어가면</em> 줍는다',
-      more: '빛나는 결정은 몬스터의 핵(드물다)',
+      text: () => '떨어진 물건은 <em>밟으면</em> 주워요',
+      more: '빛나는 결정은 몬스터의 핵이에요. 잘 안 나와요',
       done: () => false },
     { id: 'echo', t: 10,
       when: (w, s) => w.state === 'play' && Object.keys(s.coreLv || {}).length > 1,
-      text: () => '새 <em>핵</em>! → 공명 제단에서 끼우기',
-      more: '각인 = 스킬',
+      text: () => '새 <em>핵</em> 획득! 공명 제단에서 끼우기',
+      more: '끼운 핵은 각인이 되고, 각인마다 스킬이나 능력이 붙어요',
       done: () => false },
     { id: 'talk', t: 9,
       when: (w) => w.state === 'play' && !!w.near,
-      text: T(() => `${K('KeyG')} 말 걸기 · 줍기 · 열기`, `${kc('확인')} 말 걸기 · 줍기`),
-      more: '<em>!</em> 맡길 일 · <em>?</em> 알리러 갈 차례',
+      text: T(() => `${K('KeyG')} 말 걸기 · 열기`, `${kc('확인')} 말 걸기 · 열기`),
+      more: '머리 위 <em>!</em> = 부탁할 일, <em>?</em> = 알리러 갈 차례',
       done: () => tutFlags.interact },
     { id: 'eat', t: 9,
       when: (w) => w.state === 'play' && w.player.hp < w.d.maxHp * 0.6 && !!hasFood(),
       text: T(() => `${K('KeyH')} 음식 먹기`, `${kc('음식')} 먹기`),
-      more: '1.6초 · 맞으면 끊긴다 · 탑 안 회복은 요리뿐',
+      more: '먹는 데 1.6초. 맞으면 끊겨요. 탑에서는 요리로만 회복해요',
       done: (w) => w.player.hp > w.d.maxHp * 0.8 },
     { id: 'level', t: 9,
       when: (w, s) => w.state === 'play' && (s.level || 1) >= 2,
-      text: () => '레벨 업! <em>도감</em>을 채우면 오른다',
-      more: '처음 잡은 몬스터 · 가 본 곳 · 만난 사람',
+      text: () => '레벨 업! 레벨은 <em>도감</em>으로 올라요',
+      more: '처음 잡은 몬스터, 처음 가 본 곳, 처음 만난 사람이 도감에 남아요',
       done: () => false },
     { id: 'tower', t: 10,
       when: (w) => w.state === 'play' && !!w.climb,
-      text: () => '탑: 모두 쓰러뜨리면 <em>문</em>이 열린다',
-      more: '회복은 요리뿐 · 저장은 10층마다',
+      text: () => '적을 모두 쓰러뜨리면 <em>문</em>이 열려요',
+      more: '탑에서는 요리로만 회복해요. 저장은 10층마다',
       done: () => false },
     { id: 'boss', t: 9,
       when: (w) => w.state === 'play' && (w.enemies || []).some((e) => e.boss && !e.dead),
-      text: () => `보스! 예고 → ${sp()} → 빈틈에 치기`,
-      more: '쓰러뜨리면 체력 40% 회복',
+      text: () => `보스! 범위를 보고 ${sp()} 구르기`,
+      more: '기술 뒤에 빈틈이 생겨요. 쓰러뜨리면 체력 40% 회복',
       done: () => false },
   ];
 }
@@ -165,7 +165,7 @@ export function createTutorial(ctx) {
       el.addEventListener('click', (e) => { if (e.target.dataset.tutskip != null) finish(false); if (e.target.dataset.tutmore != null) { const m = el.querySelector('.tut-more'); if (m) m.hidden = !m.hidden; } if (e.target.dataset.tipclose != null && tip) { (ctx.save().tips ||= {})[tip.def.id] = 1; tip = null; el.hidden = true; } });
     }
     el.hidden = false;
-    html = skip ? `${html}<button data-tutskip>건너뛰기</button>` : `${html}<button data-tipclose aria-label="닫기">✕</button>`;
+    html = skip ? `${html}<button data-tutskip>튜토리얼 건너뛰기</button>` : `${html}<button data-tipclose aria-label="닫기">✕</button>`;
     if (html !== shown) { el.innerHTML = html; shown = html; } // 글이 바뀔 때만 다시 그린다 (매 프레임 다시 만들면 「건너뛰기」 누르기가 씹힌다)
   }
   const hide = () => { if (el) el.hidden = true; tutQueue.set('step', false); tutQueue.set('tip', false); };
@@ -227,11 +227,11 @@ export function createTutorial(ctx) {
 // 창 안 구조는 건드리지 않고 위에 덮는다. g: data-guide 이름(있으면 우선) · sel: 없으면 찾을 선택자 — 둘 다 없으면 그 단계는 조용히 건너뛴다
 const GUIDES = { // 창을 처음 열 때: 그 창에서 꼭 해야 하는 동작이 있는 곳만 · 한 줄 (둘러보기 투어는 하지 않는다)
   'tab:altar': [
-    { g: 'altar-list', sel: '#engList', text: '핵을 고른다' },
+    { g: 'altar-list', sel: '#engList', text: '끼울 핵 고르기' },
     { g: 'altar-detail', sel: '.eng-detail', text: '<em>장착</em> → 스킬 칸으로' },
   ],
-  'tab:char': [ { g: 'stats', sel: '[data-act="alloc"]', text: '<em>+</em>로 스탯 점수 나누기' } ],
-  fishing: [ { text: '<em>!</em> 뜨면 바로 <em>좌클릭</em>' } ],
+  'tab:char': [ { g: 'stats', sel: '[data-act="alloc"]', text: '스탯을 올리려면 <em>+</em>' } ],
+  fishing: [ { text: '<em>!</em>가 뜨면 바로 <em>좌클릭</em>' } ],
 };
 
 // ctx: { save(), current() → 지금 열린 창 이름, touch(), writeSave(), sfx() }
@@ -290,7 +290,7 @@ export function createGuide(ctx) {
     const presses = ctx.skillPresses?.() || 0;
     const used = !!(w && Object.keys(w.player?.cdMax || {}).length) || (fe?.phase === 'use' && presses > fe.presses0); // 써 봤거나 · 키를 눌러 봤다 (자원이 모자라 안 나가도)
     let phase = firstEngPhase(s, { panel: key, altarSel: ctx.altarSel?.(), used });
-    if (phase === 'done') { s.firstEngTut = { ...(s.firstEngTut || {}), used: 1, done: 1 }; (s.guides ||= {})['tab:altar'] = 1; ctx.writeSave(); ctx.banner?.({ text: '첫 각인을 새겼다!', sub: '노란 화살표 → 다음 할 일', t: 5, color: '#f6dfae' }); phase = null; }
+    if (phase === 'done') { s.firstEngTut = { ...(s.firstEngTut || {}), used: 1, done: 1 }; (s.guides ||= {})['tab:altar'] = 1; ctx.writeSave(); ctx.banner?.({ text: '첫 스킬!', sub: '노란 화살표를 따라가세요', t: 5, color: '#f6dfae' }); phase = null; }
     if (phase && !(w && (w.state === 'play' || key))) phase = null; // 싸움 밖 화면(죽음 등)에선 잠깐 숨긴다
     firstEngState.phase = phase; tutQueue.set('forced', !!phase);
     if (phase) { const t = document.getElementById('tut'); if (t) t.hidden = true; } // 아래 띠는 바로 내린다 (다음 프레임을 기다리지 않게)
@@ -383,11 +383,11 @@ function firstEngSpec(phase, s, touch) {
   const G = touch ? '확인' : keyName('KeyG');
   switch (phase) {
     case 'report': return { text: `${kc(G)} <em>촌장에게 알리기</em>` };
-    case 'mats': return { text: `종족의 핵 · ${nm}을 받았다!`, btn: '확인', act: 'ack' };
-    case 'rune': return { text: `${kc(G)} <em>각인사 루네와 이야기</em>` };
-    case 'open': return { text: `공명 제단 · 루네 앞 ${kc(G)}` };
-    case 'select': return { sel: `[data-act="aselect"][data-id="${eid}"]`, text: `목록에서 ${nm} 누르기` };
-    case 'equip': return { sel: '[data-guide="altar-equip"]', text: '<em>「장착」</em> 누르기' };
+    case 'mats': return { text: `종족의 핵 ${nm} 획득!`, btn: '확인', act: 'ack' };
+    case 'rune': return { text: `${kc(G)} <em>루네에게 말 걸기</em>` };
+    case 'open': return { text: `${kc(G)} <em>공명 제단</em> 열기` };
+    case 'select': return { sel: `[data-act="aselect"][data-id="${eid}"]`, text: `목록에서 ${nm} 고르기` };
+    case 'equip': return { sel: '[data-guide="altar-equip"]', text: '<em>장착</em> 누르기' };
     case 'close': return { sel: '[data-guide="hub-close"]', text: `창 닫기 ${kc(touch ? '✕' : 'Esc')}` };
     case 'use': return { text: `${kc(key)} ${sk ? `「${sk.name}」` : '스킬'} 써 보기` };
   }

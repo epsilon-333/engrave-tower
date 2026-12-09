@@ -278,7 +278,7 @@ export const HudMethods = {
     if (desk && w.mode === 'field' && !this.tutActive) { this.drawMinimap(w); this.hudRightY = this.hudRightBottom || 120 * u; }
     else if (w.mode !== 'field') this.drawClock(w); // 바깥(미니맵이 있는 곳)은 미니맵 아래 정보띠에 시계가 있다
     this.journeyBottom = 0;
-    if (this.journey && !w.climb && !w.tower && !w.pvp && !w.practice) { // 탑 · 스승의 방(보스 싸움)에서는 여정을 접는다
+    if (this.journey && ((!w.climb && !w.tower) || (this.journey.pro && w.climb)) && !w.pvp && !w.practice) { // 탑 · 스승의 방(보스 싸움)에서는 여정을 접는다 (첫걸음 중의 탑은 장 목표만)
       GR.journey = null;
       if (desk) this.drawJourney(w, null, (w.mode === 'field' ? this.hudRightY : 34 * u) + 4 * u, W - 10 * u);
       else this.drawJourney(w, bx, ry + 6 * u);
@@ -286,7 +286,7 @@ export const HudMethods = {
     this.drawTip();
 
     if (w.mode === 'field' && !desk && !this.tutActive) this.drawMinimap(w);
-    else if (!document.body.classList.contains('touch') && w.t < 8 && !w.climb && !w.pvp && w.map?.indoor) { // 안내 띠: 집 · 실내에 들어온 뒤 8초만 (탑 · 보스전에는 띄우지 않는다)
+    else if (!document.body.classList.contains('touch') && w.t < 8 && !w.climb && !w.pvp && w.map?.indoor && !this.journey?.pro) { /* 안내 띠: 집 · 실내에 들어온 뒤 8초만 (탑 · 보스전 · 첫걸음 중에는 띄우지 않는다: 첫걸음은 안내 한 줄이 알려 준다) */
       const hint = 'G 상호작용 · I 장비 · B 가방 · C 캐릭터 · 아래쪽 문으로 나가기';
       g.font = `${11 * u}px ${FONT}`;
       const tw2 = g.measureText(hint).width + 20 * u;
@@ -470,7 +470,8 @@ export const HudMethods = {
   drawJourney(w, x, y, right = null) {
     const J = this.journey, u = this.u, tu = Math.max(1, u - 1), g = this.g;
     g.font = `bold ${11 * u}px ${FONT}`;
-    const tw = Math.max(130 * u, g.measureText(J.title).width + 16 * u);
+    const P = J.pro, title = P?.count ? `${J.title}  ${P.count[0]}/${P.count[1]}` : J.title;
+    const tw = Math.max(130 * u, g.measureText(window.__tr ? window.__tr(J.title) : J.title).width + (P?.count ? 40 : 16) * u);
     const fight = w.enemies?.some((e) => Math.abs(e.x - w.player.x) < 280 && Math.abs(e.y - w.player.y) < 280 && !e.dead && !e.npcRef && e.def.ai !== 'dummy' && !e.hidden && Math.hypot(e.x - w.player.x, e.y - w.player.y) < 280) || w.t - (w.player.lastFight ?? -99) < 3; // 싸우는 중에는 세계를 덜 가리게 접는다
     if (right != null) x = right - tw; // 오른쪽 맞춤 (미니맵 아래)
     g.font = `${11 * tu}px ${FONT}`;
@@ -484,14 +485,18 @@ export const HudMethods = {
       while (l2.length > 1 && g.measureText(l2 + '…').width > tw - 14 * u) l2 = l2.slice(0, -1);
       show[1] = l2.trimEnd() + '…';
     }
-    const h = (show.length ? 30 * u : 26 * u) + show.length * 12 * tu;
+    const h = (show.length ? 30 * u : 26 * u) + show.length * 12 * tu + (P ? 3 * u : 0);
     this.panel(x, y, tw, h);
     this.journeyBottom = y + h;
     if (this.guideRects) this.guideRects.journey = { x, y, w: tw, h };
     if (right != null) this.rightCol = { x: Math.min(this.rightCol?.x ?? x, x), bottom: y + h };
     g.fillStyle = J.done ? '#8fcf7a' : '#e9b85c'; g.fillRect(x, y, 2 * u, h);
-    this.text(`여정 ${J.n}/${J.total}${J.done ? ' · 완료' : ''}`, x + 7 * u, y + 7 * u, tu, J.done ? '#8fcf7a' : '#c8b88a', 'left', false);
-    this.text(J.title, x + 7 * u, y + 19 * u, u, '#f6dfae', 'left', true, true);
+    if (P) { // 첫걸음: 장 이름 + 장 칸 (지난 장은 채우고 지금 장은 깜빡인다)
+      this.text(`첫걸음 ${P.n}/${P.total} · ${P.name}`, x + 7 * u, y + 7 * u, tu, '#f0b848', 'left', false);
+      const pw = Math.max(3, Math.floor((tw - 14 * u - (P.total - 1) * u) / P.total)), py = y + h - 4 * u;
+      for (let i = 0; i < P.total; i++) { const on = i < P.n - 1, now = i === P.n - 1; g.fillStyle = on ? '#f0b848' : now ? (Math.floor(w.t * 2) % 2 ? '#f0b848' : '#8a6a30') : '#3a2a1a'; g.fillRect(Math.round(x + 7 * u + i * (pw + u)), Math.round(py), pw, Math.max(1, u)); }
+    } else this.text(`여정 ${J.n}/${J.total}${J.done ? ' · 완료' : ''}`, x + 7 * u, y + 7 * u, tu, J.done ? '#8fcf7a' : '#c8b88a', 'left', false);
+    this.text(title, x + 7 * u, y + 19 * u, u, '#f6dfae', 'left', true, true);
     show.forEach((l, i) => this.text(l, x + 7 * u, y + 31 * u + i * 12 * tu, tu, '#c9beb2', 'left', false));
     this.tipRects.push({ x, y, w: tw, h, title: '여정 (J)', color: '#e9b85c', lines: [...lines, J.reward ? `보상: ${J.reward}` : ''].filter(Boolean) });
     if (J.target) this.edgeArrow(J.target.x, J.target.y, '#e9b85c', J.target.label);

@@ -3,7 +3,7 @@
 // 51~100층 구역은 장치가 지도에 들어 있다: 하늘(가장자리 · 구멍 = 하늘) · 시계탑(톱니 바닥) · 서고(책장 · 별자리) · 정상(빛기둥)
 import { createRng } from './rng.js';
 import { TILE, T_FLOOR, T_WALL, T_LIQUID, T_CRACK } from './mapgen.js';
-import { SERIN_FLOORS } from '../data/story.js';
+import { SERIN_FLOORS, SERIN_ON } from '../data/story.js';
 import { actOf } from '../data/climb.js';
 
 const DIRS4 = [[1, 0], [-1, 0], [0, 1], [0, -1]];
@@ -39,7 +39,7 @@ function finish(M, zone, rng, f, kind, start, center, doors, extra = {}) {
   for (let i = 0; i < t.length; i++) if (t[i] !== T_WALL && dist[i] < 0) t[i] = T_WALL;
   // 세린의 일지: 구역마다 정해진 한 층 · 겉보기엔 거의 같은 금 간 벽 너머의 작은 방 (data/story.js SERIN_FLOORS)
   const journals = [], veil = []; // veil: 깨기 전에는 가려 두는 칸 (renderer)
-  if (SERIN_FLOORS[f] && kind === 'fight') {
+  if (SERIN_ON && SERIN_FLOORS[f] && kind === 'fight') { // 2026-12-09: 세린 이야기는 뺐다 (SERIN_ON = false · 코드는 남김)
     const cands = [], wall = (x, y) => inb(x, y) && x >= 2 && y >= 2 && x < tw - 2 && y < th - 2 && (t[idx(x, y)] === T_WALL || (extra.sky && t[idx(x, y)] === T_LIQUID)); // 하늘 정원: 하늘 위에 떠 있는 작은 방
     for (let i = 0; i < t.length; i++) {
       if (t[i] !== T_FLOOR || dist[i] < 8) continue;

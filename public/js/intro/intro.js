@@ -1,6 +1,6 @@
 // 아르케 인트로: 320×180 도트 판에 장면마다 직접 그리고, 화면 배율로 키워 보여 준다. 글자는 화면 해상도로 아래에 한 줄씩
 // 짧게 (약 30초 · 아무 키나 누르면 건너뜀): 별이 떨어져 탑이 솟고 → 빛이 여덟 종족에게 각인으로 → 꼭대기에 닿은 이는 없다
-// → 몇 해 전 세린이 탑에 들어가 돌아오지 않았다 → 오늘 밤 바람결 마을, 탑이 다시 울린다 → 제목
+// → 오늘 밤 바람결 마을, 탑이 다시 울린다 → 제목
 import { PixelCtx } from '../render/pixelctx.js';
 import { IW, IH, seg, cover } from './pix.js';
 import { S1, S2, S3 } from './act1.js';
@@ -9,7 +9,7 @@ import { PARTS } from './act3.js';
 
 // 장면 S의 [from, from + dur × speed] 구간만 speed배로 (o의 나머지는 장면 값을 덮는다: 자막 · 들고 나는 시간)
 const clip = (S, { from = 0, speed = 1, dur, ...o } = {}) => ({ ...S, ...o, dur: dur ?? (S.dur - from) / speed, draw: (g, t, raw) => S.draw(g, from + t * speed, raw) });
-const { T1, SERIN, T6, T7, T8 } = PARTS;
+const { T1, T6, T7, T8 } = PARTS; // 세린 장면은 뺐다 (2026-12-09 · 사용자)
 const RACE8 = ACT2.slice(0, 8), RING = ACT2[8];
 const LIGHT = '탑의 빛은 여덟 종족에게 내려앉았다.';
 const TITLE_SCENE = clip(T6, { dur: 3.4, text: '그리고 오늘 밤, 바람결 마을.', textAt: 0.4 });
@@ -21,10 +21,8 @@ export const SCENES = [
   ...RACE8.map((S, i) => clip(S, { from: [0.7, 0.7, 0.7, 0.7, 1.0, 0.9, 0.9, 0.7][i], dur: 0.5, text: LIGHT, textAt: 0.1, fi: 0.1, fo: 0.1 })), // 종족마다 한 컷 (몸이 움직이는 가장 센 순간만)
   clip(RING, { speed: 1.8, text: '빛은 몸에 문양으로 새겨졌다. 사람들은 그것을 각인이라 불렀다.', textAt: 0.3 }),
   clip(T1, { speed: 4.6 / 2.4, text: '각인을 지닌 자들은 탑을 올랐다. 꼭대기에 닿은 이는 아직 없다.', textAt: 0.3 }),
-  clip(SERIN, { dur: 2.0, text: '몇 해 전에도, 바람결 마을의 누군가가 각인을 안고 탑에 들어갔다.', textAt: 0.4, fo: 0 }),
-  clip(SERIN, { from: 3.6, dur: 1.6, text: '그는 돌아오지 않았다.', textAt: 0.1, fi: 0 }),
   TITLE_SCENE,
-  clip(T7, { speed: 3.6 / 2.2, text: '탑이 다시 울린다. 이번에는 — 너를 부른다.', textAt: 0.15 }),
+  clip(T7, { speed: 3.6 / 2.2, text: '탑이 다시 울린다. 이번에는 너를 부른다.', textAt: 0.15 }),
   clip(T8, { speed: 6.0 / 3.4 }),
 ];
 const TOUCH = typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches;

@@ -27,39 +27,17 @@ ok(Object.values(SERIN_FLOORS).every((_, i, a) => true) && Object.keys(SERIN_FLO
   ok(w.objects.filter((o) => o.kind === 'barrier').map((o) => o.id).sort().join() === 'ironGate,rubble', '이끼 동굴: 철창 · 무너진 바위');
 }
 
-// 3) 탑: 정해진 층에 금 간 벽 너머 작은 방 · 깨면 들어가 일지를 읽는다
+// 3) 세린 이야기는 뺐다 (2026-12-09): 탑에 금 간 벽 방 · 일지가 없고, 바깥에도 세린의 나무 · 모래가 없다
 for (const f of Object.keys(SERIN_FLOORS).map(Number)) {
   const act = C.actOf(f), z = ALL_ZONES.find((x) => x.id === act.zone);
-  for (const seed of [3, 77]) {
-    const map = buildClimbFloor(z, seed, f, 'fight'), j = map.journals?.[0];
-    ok(j && j.id === SERIN_FLOORS[f], `${f}층 (씨앗 ${seed}): 일지 자리`);
-    if (!j) continue;
-    ok(map.tiles[j.y * map.tw + j.x] === T_FLOOR, `${f}층: 일지는 바닥 위`);
-    const crack = [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => [1, 2].some((k) => map.tiles[(j.y + dy * k) * map.tw + j.x + dx * k] === T_CRACK));
-    ok(crack, `${f}층: 일지 앞에 금 간 벽`);
-  }
+  const map = buildClimbFloor(z, 3, f, 'fight');
+  ok(!(map.journals || []).length, `${f}층: 일지 없음`);
 }
-{
-  const f = 7, act = C.actOf(f), z = ALL_ZONES.find((x) => x.id === act.zone), run = C.newRun({ seed: 3 }); run.f = f;
-  const codex = { journals: {} }, map = buildClimbFloor(z, 3, f, 'fight');
-  const w = new World({ build: b, mode: 'field', zone: z, zoneId: z.id, seed: 3, map, tower: { f }, climb: { run, f, kind: 'fight' }, codex });
-  const jo = w.objects.find((o) => o.kind === 'journal' && o.id === SERIN_FLOORS[f]);
-  ok(!!jo, '탑 7층 세계: 일지 오브젝트');
-  let ci = -1; for (let i = 0; i < w.tiles.length; i++) if (w.tiles[i] === T_CRACK) { ci = i; break; }
-  ok(ci >= 0, '탑 7층 세계: 금 간 벽');
-  if (ci >= 0) { const x = (ci % w.tw) * TILE + 8, y = Math.floor(ci / w.tw) * TILE + 8; for (let k = 0; k < 3; k++) w.hitCrack(x, y, 10); ok(w.tiles[ci] === T_FLOOR, '금 간 벽을 세 번 치면 열린다'); }
-  if (jo) { w.interact(jo); ok(codex.journals[SERIN_FLOORS[f]], '일지를 읽으면 기록 도감에'); }
-}
-
-// 4) 바깥: 이끼 숲의 큰 나무 · 물안개 해안의 모래
 {
   const { buildOverworld, WORLD_ZONE } = await import(root + '/data/maps/overworld.js');
   const life = { bag: {}, tools: { axe: 1, shovel: 1 }, nodes: {}, chopped: {}, farm: {}, fishLog: {}, artifacts: {} };
-  const codex = { journals: {} };
-  const w = new World({ build: b, mode: 'field', zone: WORLD_ZONE, zoneId: 'world', seed: 7, map: buildOverworld(WORLD_ZONE), life, codex });
-  ok(!!w.serinTree, '바깥: 세린의 나무를 정했다');
-  const dg = w.objects.find((o) => o.kind === 'dig' && o.serin === SERIN_SAND);
-  ok(!!dg, '바깥: 모래밭의 반짝이는 흙');
+  const w = new World({ build: b, mode: 'field', zone: WORLD_ZONE, zoneId: 'world', seed: 7, map: buildOverworld(WORLD_ZONE), life, codex: { journals: {} } });
+  ok(!w.serinTree && !w.objects.some((o) => o.serin), '바깥: 세린의 일지 자리 없음');
 }
 
 // 5) 여정을 맡기는 사람: 말 걸기 → 하기 → 알리기 (새 저장만)

@@ -4,7 +4,7 @@ import { TILE, T_FLOOR, T_WALL, T_BUILD, T_DEEP, T_LIQUID } from './mapgen.js';
 import { GOODS, NODES, THEME_NODES, DIG_BASE, DIG_BIOME, ARTIFACTS, CROPS, FISH, FISH_JUNK, TOOLS, bagAdd } from '../data/goods.js';
 import { G, BIOME_LIST, OW } from '../data/maps/overworld.js';
 import { LORES } from '../data/monsters.js';
-import { JOURNALS, SERIN_TREE, SERIN_SAND } from '../data/story.js';
+import { JOURNALS, SERIN_TREE, SERIN_SAND, SERIN_ON } from '../data/story.js';
 
 const now = () => Date.now();
 export const toolTier = (w, kind) => w.life?.tools?.[kind] || 0;
@@ -43,7 +43,7 @@ export function initLife(w, life) {
       else if (until) { delete life.chopped[`${pr.x},${pr.y}`]; delete pr.chopped; w.tiles[pr.y * w.tw + pr.x] = T_BUILD; }
     }
     // 세린의 일지 (탑 밖 두 장): 이끼 숲 한가운데에서 가장 가까운 큰 나무 속 · 물안개 해안에서 가장 가까운 모래밭의 반짝이는 흙 (data/story.js)
-    if (m.designed === 'overworld') {
+    if (SERIN_ON && m.designed === 'overworld') { // 2026-12-09: 세린 이야기는 뺐다
       const forest = BIOME_LIST.find((b) => b.id === 'forest'), coast = BIOME_LIST.find((b) => b.id === 'mistcoast');
       let best = null, bd = 1e9;
       for (const pr of m.props) if (pr.kind === 'tree' && !['dead', 'cactus', 'charred'].includes(pr.tree)) { const d = Math.hypot(pr.x - forest.x, pr.y - forest.y); if (d < bd) { bd = d; best = pr; } }

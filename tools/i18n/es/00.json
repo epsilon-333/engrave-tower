@@ -251,6 +251,7 @@
 "Te conviertes en un dragón verdadero durante 10 segundos. Ataque +40%, los ataques básicos se vuelven aliento de fuego, todos los ataques queman, el aliento no tiene reutilización y el alcance de garras y aliento es ×1.4",
 "Cada 10 segundos salta sobre la persona más lejana (círculo de aviso",
 "Piso 10 · Derrota al señor de la Cueva de Musgo",
+"",
 "Derrota al Señor del Piso 10 atacando sin parar de principio a fin, sin pausar nunca más de 1 s",
 "Los contratos de 10 garantizan uno raro o mejor · Los monstruos a veces sueltan piedras espirituales (más en el Bosque de Musgo, el bosque antiguo y la Cueva de Musgo; los jefes siempre",
 "Embiste al primer enemigo en 120 y lo patea (120%). Sale rodando 130 hacia delante, golpeando a los enemigos en su camino (80%) · aturdimiento 1 s si choca contra un muro",
@@ -339,6 +340,7 @@
 "4. Escala",
 "Piso 40 · Derrota al señor del Corredor de Escarcha",
 "",
+"",
 "En el piso 40 conocí a alguien. Miró mi espada una vez y dijo: 「Tu espada todavía te maneja a ti」. Dijo que esperaría en una pequeña sala junto a la puerta de la torre. Debo encontrarle cuando vuelva",
 "Un rayo cada 4º ataque",
 "Daño doble cada 4º ataque",
@@ -357,6 +359,7 @@
 "5. Entrena · Vida",
 "Piso 50 · Derrota al Rey del Grabado",
 "Se desbloquea tras el piso 50. En la puerta de la torre → 「Juramento」. Escala con más dificultad y deja una puntuación de juramento en el registro",
+"",
 "Cuando derroté al Rey del piso 50, toda la torre resonó una vez. Arriba despertaron pisos nuevos. Cuidado dónde pisas en el Jardín Celeste. Más allá del borde solo hay cielo",
 "La gran espada del rey del piso 50. Pesa más con cada vencedor",
 "Desde el piso 51 cada piso tiene un mecanismo. Los señores tienen tres fases de salud y cambian de habilidades en cada una",
@@ -395,8 +398,5 @@
 "Erupción volcánica cada 8º golpe",
 "Invoca dos clones de sombra que luchan a tu lado 8 s (ataque 50",
 "Durante 8 segundos seis hachas giran a mi alrededor tajando enemigos, y con cada ataque básico salen volando tres hachas. Más fuerte con más furia",
-"Daño recibido -25% durante 8 segundos. Los atacantes reciben 3 de frío",
-"Durante 8 segundos la furia no decae y velocidad de ataque +35%. Furia 20",
-"Durante 8 segundos la salud no baja de 1 y daño recibido -30%. El daño recibido llena el aura y lanza ondas de choque alrededor",
-"Limpia estados alterados cada 8 segundos"
+"Daño recibido -25% durante 8 segundos. Los atacantes reciben 3 de frío"
 ]

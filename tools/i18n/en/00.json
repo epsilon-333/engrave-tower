@@ -251,6 +251,7 @@
 "Becomes a true dragon for 10 seconds. Attack +40%, basic attacks become fire breath, all attacks burn, no breath cooldown, claw and breath range 1.4x",
 "Every 10 seconds leaps at the farthest person (warning circle",
 "Floor 10 · Defeat the lord of the Moss Cave",
+"Each time you defeat a Lord every 10 floors, new regions and activities open up on the island",
 "Defeat the Lord of Floor 10 by attacking nonstop from start to finish, never pausing more than 1s",
 "10-pull contracts guarantee one rare or better · Monsters sometimes drop spirit stones (more often in the Moss Forest, old forest and Moss Cave; bosses always",
 "Dash to the first enemy within 120 and kick it (120%). It tumbles 130 forward, hitting enemies in its path (80%) · 1s stun if it hits a wall",
@@ -338,6 +339,7 @@
 "Poison damage 2x for 3 seconds",
 "4. Climb",
 "Floor 40 · Defeat the lord of the Frost Corridor",
+"Defeat the 40F Lord, and the master of the weapon you used appears in The Master's Room at the tower gate",
 "",
 "I met someone on Floor 40. One look at my blade and they said, \"Your blade still wields you.\" They said they'd wait in a small room beside the tower gate. I must find them when I go back",
 "Lightning every 4th attack",
@@ -357,6 +359,7 @@
 "5. Train · Life",
 "Floor 50 · Defeat the King of Engraving",
 "Unlocks past floor 50. At the tower gate → 「Oath」. Climb harder and leave an oath score on the record",
+"Past 50F, you can take Oaths at the tower gate",
 "When I defeated the King of Floor 50, the whole tower rang once. New floors awoke above. Watch your step in the Sky Garden. Beyond the edge is open sky",
 "The greatsword of the floor-50 king. It grows heavier with every slayer",
 "From floor 51 every floor has a contraption. Lords have three health phases, changing skills each phase",
@@ -395,8 +398,5 @@
 "Volcanic eruption every 8th hit",
 "Summon two shadow clones that fight alongside you for 8s (attack 50",
 "For 8 seconds six axes circle me slashing enemies, and three axes fly out with every basic attack. Stronger with more rage",
-"Damage taken -25% for 8 seconds. Attackers get 3 chill stacks",
-"For 8 seconds rage doesn't decay and attack speed +35%. Rage 20",
-"For 8 seconds health can't drop below 1 and damage taken -30%. Damage taken fills aura and sends shockwaves around",
-"Cleanse status effects every 8 seconds"
+"Damage taken -25% for 8 seconds. Attackers get 3 chill stacks"
 ]

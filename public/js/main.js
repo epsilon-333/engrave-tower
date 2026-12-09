@@ -62,8 +62,10 @@ import { mercRoster, ROLES as MERC_ROLES, renameOldMercs } from './data/guild.js
 import { grantHidden, setHiddenSource } from './sim/hidden.js';
 import { HIDDEN_BY_ID, TEACHERS, HIDDEN_COUNTS, HIDDEN, hiddenEngId } from './data/hidden.js';
 import { JOURNEY, journeyNow, rewardText as journeyReward, GIVERS } from './data/journey.js';
+import { PROLOGUE, PRO_N, prologueNow, prologueIndex } from './data/prologue.js';
 import { oathScore, newClimbSave, newRun } from './data/climb.js';
-import { createTutorial, createGuide, tutFlags, ctlText } from './ui/tutorial.js';
+import { createTutorial, createGuide, tutFlags, ctlText, firstEngState } from './ui/tutorial.js';
+import { createGuidebook } from './ui/guidebook.js';
 import { lockText, SYSTEM_NAME, makeLocks, openedBetween, towerBest, isOpen } from './data/unlocks.js';
 import { dungeonZone, dungeonCardHtml, dungeonCleared, dungeonLoot } from './ui/dungeons.js';
 import { DUNGEONS } from './data/dungeons.js';
@@ -714,6 +716,9 @@ function coWipe() {
 // ───── 튜토리얼 (ui/tutorial.js) ─────
 const tutorial = createTutorial({ hasFood: () => Object.keys(save?.bag || {}).some((k) => save.bag[k] > 0 && eatInfo(k)), save: () => save, world: () => world, paused: () => paused, touch: () => !!touch, inHouse: () => !!stash, sfx, writeSave: () => writeSave(save), banner: (b) => { renderer.banner = b; },
   follow: () => { const J = journeyNow(save); if (J?.step.to && J.stage === 'do' && !save.follow) save.follow = J.step.id; } });
+// 모험 안내서 (ui/guidebook.js · L): 해 보거나 만난 것만 열리는 도움말 책
+const guidebook = createGuidebook({ save: () => save, showModal: (h, c) => showModal(h, c), hideModal: () => hideModal(), writeSave: () => writeSave(save), touch: () => !!touch, sfx,
+  canPractice: () => !!(world && world.zone?.id === 'world' && !world.climb && world.state === 'play'), practice: () => enterPractice() });
 // 창을 처음 열 때의 안내: 지금 열린 창 이름
 const guide = createGuide({ save: () => save, touch: () => !!touch, writeSave: () => writeSave(save), sfx,
   world: () => world, altarSel: () => hub.altarSel, skillPresses: () => skillPresses, banner: (b) => { renderer.banner = b; },
@@ -755,7 +760,7 @@ function claimJourney() {
   let J = journeyNow(save);
   if (J && J.stage === 'report') J = { ...J, done: true };
   if (!J?.done) return;
-  const titles = [], sum = { gold: 0 };
+  const titles = [], ids = [], sum = { gold: 0 };
   while (J && J.done) {
     const r = J.step.reward || {};
     (save.journey ||= {})[J.step.id] = Date.now();
@@ -767,13 +772,17 @@ function claimJourney() {
     }
     if (r.mats) { const eid = grantRaceMats(save, r.mats, world.b.cls); if (eid) sum.names = [...(sum.names || []), coreName(eid)]; } // 종족의 핵 (공명 제단에서 끼운다)
     if (r.skill) { const got = grantRaceSkills(save, r.skill); if (got.length) { sum.skill = (sum.skill || 0) + got.length; if (r.skill === 'ult') sum.ult = 1; sum.names = [...(sum.names || []), ...got.map((e) => ENGRAVINGS[e]?.name)]; } } // 종족 스킬 각인
-    titles.push(J.step.title);
+    titles.push(J.step.title); ids.push(J.step.id);
     const wasFollowing = save.follow === J.step.id;
     J = journeyNow(save);
     if (wasFollowing) save.follow = J?.step.to ? J.step.id : null; // 따라가기는 다음 여정으로 이어진다
   }
   writeSave(save);
-  renderer.banner = { text: titles.length > 1 ? `여정 완료 ×${titles.length}` : `여정 완료 · ${titles[0]}`, sub: `${journeyReward(sum)}${sum.names ? ` · 각인 「${sum.names.join('」 「')}」` : ''}${J ? ` · 다음: ${J.step.title}` : ' · 모든 여정을 마쳤다!'}`, t: 4, color: '#e9b85c' };
+  const proDone = ids.map(prologueIndex).filter((i) => i >= 0), proLast = proDone.length ? Math.max(...proDone) : -1; // 첫걸음의 장을 마쳤다
+  if (proLast === PRO_N - 1 && save.npcJourney && !save.prologue?.done) { (save.prologue ||= { sec: 0 }).done = Date.now(); writeSave(save); sfx('levelup', { vol: 0.8 }); setTimeout(showPrologueEnd, 1600); return; }
+  const rw = `${journeyReward(sum)}${sum.names ? ` · 핵 「${sum.names.join('」 「')}」` : ''}`;
+  if (proLast >= 0) renderer.banner = { text: `${PROLOGUE[proLast].name} 완료`, sub: `${rw}${rw ? ' · ' : ''}다음: ${PROLOGUE[proLast + 1]?.goal || J?.step.title || ''}`, t: 4, color: '#f0b848' };
+  else renderer.banner = { text: titles.length > 1 ? `여정 완료 ×${titles.length}` : `여정 완료 · ${titles[0]}`, sub: `${rw}${J ? ` · 다음: ${J.step.title}` : ' · 모든 여정을 마쳤다!'}`, t: 4, color: '#e9b85c' };
   sfx('levelup', { vol: 0.6 });
 
   }
@@ -784,7 +793,10 @@ function journeyTick(dt) {
     const J0 = save.npcJourney ? journeyNow(save) : null, G0 = J0 && J0.stage !== 'do' && GIVERS[J0.step.giver];
     world.questMarks = G0 ? { [G0.mark]: J0.stage === 'talk' ? '!' : '?', ...(G0.station ? { ['station:' + G0.station]: J0.stage === 'talk' ? '!' : '?' } : {}) } : null;
   }
-  if (save.tutorial && !save.tutorial.done) { renderer.journey = null; return; } // 튜토리얼 중에는 여정을 숨긴다 (할 일 안내가 한 화면에 여럿 뜨지 않게)
+  const P = prologueNow(save); // 첫걸음 (data/prologue.js): 장 이름 · 걸린 시간
+  if (P && !paused && world.state === 'play') (save.prologue ||= { sec: 0 }).sec += dt;
+  const proInfo = P && { n: P.i + 1, total: PRO_N, name: P.ch.name, count: P.ch.count?.(save) };
+  if (save.tutorial && !save.tutorial.done) { renderer.journey = P ? { pro: proInfo, title: P.ch.goal, hint: '' } : null; return; } // 튜토리얼 중: 첫걸음 장 이름과 목표만 (자세한 안내는 아래 띠)
   if ((journeyT -= dt) > 0) return;
   journeyT = 0.5;
   if (world.zone?.id === 'world' && world.near?.kind === 'towerDoor' && !save.flags?.towerSeen) (save.flags ||= {}).towerSeen = 1;
@@ -797,7 +809,7 @@ function journeyTick(dt) {
   if (to && following && world.zone?.id === 'world') target = journeyTarget(to);
   const title = J.stage === 'talk' ? `${G.name}에게 말 걸기` : J.stage === 'report' ? `${G.name}에게 알리기` : J.step.title;
   const hint = J.stage === 'talk' ? `${G.name}이(가) 맡길 일이 있다 (머리 위 「!」 · G로 말 걸기)` : J.stage === 'report' ? `끝냈다: ${J.step.title} · 돌아가서 알리자 (머리 위 「?」)` : J.step.hint;
-  renderer.journey = { n: J.i + 1, total: JOURNEY.length, title, hint: ctlText(hint, !!touch), done: J.done, reward: journeyReward(J.step.reward), target, canFollow: !!to };
+  renderer.journey = { n: J.i + 1, total: JOURNEY.length, title, hint: ctlText(hint, !!touch), done: J.done, reward: journeyReward(J.step.reward), target, canFollow: !!to, pro: proInfo && J.step.id === P.ch.id && J.stage === 'do' ? proInfo : proInfo && { ...proInfo, count: null } };
 }
 // 여정 목적지 → 화살표 자리 (바깥 세계에서만)
 const HOUSE_NAME = { altar: '공명 제단', forge: '대장간', library: '서고', guild: '의뢰소', shop: '잡화점', dojo: '수련장', home: '내 집' };
@@ -1322,6 +1334,26 @@ function showWorldIntro() {
     </div>
     <button data-close>모험 시작</button>`);
   save.lifeIntro = 1;
+}
+// 첫걸음(프롤로그) 끝: 걸린 시간 · 다음에 해 볼 것 셋 · 나머지는 모험 안내서 (2026-12-09)
+function showPrologueEnd() {
+  const sec = Math.round(save.prologue?.sec || 0), mm = Math.floor(sec / 60), ss = String(sec % 60).padStart(2, '0');
+  const kills = Object.values(save.codex?.kills || {}).reduce((a, n) => a + (+n || 0), 0);
+  const cores = Object.keys(save.codex?.cores || {}).length;
+  const bk = isTouch() ? '' : ' <kbd>L</kbd>';
+  showModal(`<h2>첫걸음 완료</h2>
+    <div class="tut pro-end">
+      <div class="pro-stats"><span><b>${mm}:${ss}</b>걸린 시간</span><span><b>${kills}</b>쓰러뜨린 적</span><span><b>${cores}</b>모은 핵</span></div>
+      <h4>다음에 해 볼 것</h4>
+      <ul class="pro-next">
+        <li>탑 10층 주인 쓰러뜨리기</li>
+        <li>섬을 돌아다니며 새 핵 모으기</li>
+        <li>대장간에서 장비 강화하기</li>
+      </ul>
+      <p class="pro-more">더 궁금한 건 모험 안내서에서${bk}</p>
+    </div>
+    <div class="row"><button data-gbopen>모험 안내서 열기</button><button data-close>계속하기</button></div>`);
+  document.querySelector('[data-gbopen]')?.addEventListener('click', () => { hideModal(); guidebook.open(); });
 }
 // 생활 기능 안내 (이미 바깥 세계 안내를 본 저장에 한 번)
 function showLifeIntro() {
@@ -2054,7 +2086,7 @@ function showPause() {
     ${net.up && !world.practice ? '<button id="socialBtn" class="ghost">동료 (파티 · 길드) · O</button><button id="rankBtn" class="ghost">랭킹 · N</button>' : ''}
     ${net.admin ? '<button id="adminBtn" class="ghost">운영자 · 접속한 사람</button>' : ''}
     <button id="settingsBtn" class="ghost">설정</button>
-    <button id="howto" class="ghost">조작 · 도움말</button>
+    <button id="howto" class="ghost">모험 안내서${isTouch() ? '' : ' · L'}</button>
     ${leave}
     ${canTitle ? '<button id="titleBtn" class="ghost">저장하고 타이틀로</button>' : ''}`);
   const $ = (id) => document.getElementById(id);
@@ -2069,7 +2101,7 @@ function showPause() {
   on('tChar', () => { close0(); if (!world.practice) openPanel('char'); });
   on('exitPractice', () => { close0(); exitPractice(); });
   on('retreat', () => { overlay.hidden = true; endRun('retreat'); });
-  on('howto', () => showTutorial());
+  on('howto', () => { close0(); guidebook.open(); });
   on('titleBtn', () => { writeSave(save); cloudSaveNow(save); close0(); stopMusic(); world = null; showTitle(); });
 }
 
@@ -2165,6 +2197,7 @@ addEventListener('keydown', (e) => {
   if (code === 'KeyM' && world.map?.outdoor) renderer.bigMap = !renderer.bigMap;
   if (code === 'KeyN') showRank(); // 랭킹
   if (code === 'KeyJ' && world.state === 'play' && !world.practice) showQuestLog();
+  if (code === 'KeyL' && world.state === 'play') guidebook.open(); // 모험 안내서
   if (code === 'KeyH' && world.state === 'play') eatQuick();
   if (code === 'KeyV' && world.state === 'play') input.mount = true; // 탈것 타기 · 내리기
   if (code === 'KeyZ' && world.state === 'play') world.quickPotion(); // 물약 빨리 마시기
@@ -2274,7 +2307,7 @@ function talkLines(name, lines, done) {
   show();
 }
 const IDLE_TALK = {
-  chief: ['탑 꼭대기의 빛이 오늘도 고동치는구나.', '그 아이는 일기를 쓰는 버릇이 있었지. 어디에 두었는지는 모르겠다만.', '조급해하지 마라. 탑은 도망가지 않는다.'],
+  chief: ['탑 꼭대기의 빛이 오늘도 고동치는구나.', '탑에서 막히면 섬을 돌아다녀 봐라. 몬스터마다 떨구는 핵이 다르다.', '조급해하지 마라. 탑은 도망가지 않는다.'],
 };
 // 맡기는 사람과 이야기: 처리했으면 true (after: 그 뒤에 할 일 · 예: 상점 창 열기)
 function giverTalk(gid, after) {
@@ -3847,6 +3880,7 @@ function tick(ts) {
       else frame.refillT = 0;
     }
     tutorial.tick();
+    guidebook.tick(1 / 60, paused || !overlay.hidden || !save?.tutorial?.done || !!firstEngState.phase || world?.state !== 'play');
     journeyTick(dt);
     onlineTick(dt);
     if (world.state === 'dead' || world.state === 'done') {
