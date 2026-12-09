@@ -1,7 +1,7 @@
 // 길드 회관(명부 · 용병 뽑기 · 계약 해지 · 등급 올리기) · 용병소 NPC도 같은 뽑기 화면 (왕도 · 2026-12-03 · data/guild.js · sim/mercs.js)
 // ctx: { save, showModal, hideModal, writeSave, banner, sfx, overlay, today }
 import { esc } from '../text.js';
-import { GUILD, guildLv, ROLES, ROLE_LIST, mercRoster, mercXpNeed, raceName, mercPrice, addFame, fameTier, mercXpGain, mercLvCap, MERC_ROSTER_V, MERC_CORE_MAX } from '../data/guild.js';
+import { GUILD, guildLv, ROLES, ROLE_LIST, mercRoster, mercXpNeed, raceName, mercPrice, addFame, fameTier, mercXpGain, mercLvCap, MERC_ROSTER_V, MERC_CORE_MAX, takenNames, fixRosterNames } from '../data/guild.js';
 import { ENGRAVINGS } from '../data/engravings.js';
 import { ENGRAVING_SKILLS, SKILLS } from '../data/skills.js';
 import { ITEMS } from '../data/items.js';
@@ -140,7 +140,8 @@ function showGift(ctx, mid) {
 export function showMercs(ctx) {
   const s = ctx.save, g = G(s), day = ctx.today();
   if (!g) return showGuild(ctx); // 용병은 길드에서 뽑는다
-  if (s.mercDay !== day || !s.mercRoster || s.mercRosterV !== MERC_ROSTER_V) { s.mercDay = day; s.mercRosterV = MERC_ROSTER_V; s.mercRoster = mercRoster(s.seed || 1, day, guildLv(s).lv, s.level || 1, g.members.map((m) => m.name)); }
+  if (s.mercDay !== day || !s.mercRoster || s.mercRosterV !== MERC_ROSTER_V) { s.mercDay = day; s.mercRosterV = MERC_ROSTER_V; s.mercRoster = mercRoster(s.seed || 1, day, guildLv(s).lv, s.level || 1, [...takenNames(g)]); }
+  fixRosterNames(s.mercRoster, g); // 이미 데려온 이름과 겹치면 다시 고른다
   const L = guildLv(s), full = g.members.length >= L.roster;
   for (const m of s.mercRoster) m.price = mercPrice(m.lv); // 값을 바꿨을 때 오늘 명단도 따라간다
   const rows = s.mercRoster.map((m) => mercCard(m, s, m.hired ? '<span class="muted">계약했다</span>' : `<button class="sm" data-hire="${m.id}" ${!full && s.gold >= m.price ? '' : 'disabled'}>계약한다 (◆ ${m.price})</button>`)).join('');
@@ -150,7 +151,7 @@ export function showMercs(ctx) {
   ctx.overlay.querySelectorAll('[data-hire]').forEach((b) => (b.onclick = () => {
     const m = s.mercRoster.find((x) => x.id === b.dataset.hire); if (!m || m.hired || s.gold < m.price || g.members.length >= L.roster) return;
     s.gold -= m.price; m.hired = true;
-    const { price, hired, ...keep } = m; g.members.push({ ...keep, xp: 0 });
+    const { price, hired, ...keep } = m; g.members.push({ ...keep, xp: 0 }); g.usedNames = [...new Set([...(g.usedNames || []), m.name])];
     if ((g.party || []).length < L.party) (g.party ||= []).push(m.id);
     ctx.writeSave(s); ctx.sfx('coin', { vol: 0.5 }); ctx.banner({ text: `${m.name} 합류`, sub: `${ROLES[m.role].name} · Lv ${m.lv}`, t: 3, color: ROLES[m.role].color });
     showMercs(ctx);

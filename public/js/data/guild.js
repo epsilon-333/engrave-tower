@@ -58,7 +58,7 @@ export const mercXpGain = (mlv, floorLv, kind) => (1 + Math.floor(Math.max(0, fl
 export const mercLvCap = (playerLv) => Math.max(1, playerLv || 1); // 용병은 내 레벨을 넘지 못한다
 
 // 오늘 용병소에 온 여섯 명 (날짜 · 저장 씨앗으로 정해진다 — 같은 날엔 같은 얼굴) · 레벨은 길드 등급의 hire 범위(내 레벨까지) · 핵 없음
-export const MERC_ROSTER_V = 3; // 3: 판타지 이름 하나 (2026-12-09)
+export const MERC_ROSTER_V = 4; // 3: 판타지 이름 하나 (2026-12-09)
 export function mercRoster(seed, day, guildGrade, playerLv, taken = []) {
   let r = ((seed >>> 0) ^ (day * 2654435761)) >>> 0;
   const rnd = () => { r = (r * 1103515245 + 12345) & 0x7fffffff; return r / 0x7fffffff; };
@@ -86,13 +86,22 @@ export function mercAlloc(role, points) {
 // 예전 이름(「도윤 바람손」처럼 이름 + 별칭)을 가진 용병은 새 이름 표에서 하나로 바꾼다 (2026-12-09 · 사용자)
 export function renameOldMercs(g) {
   if (!g || !Array.isArray(g.members)) return 0;
-  const all = new Set(Object.values(MERC_NAMES).flat()), used = new Set(g.members.map((m) => m.name)); let n = 0;
+  const all = new Set(Object.values(MERC_NAMES).flat()), used = new Set([...(g.usedNames || []), ...g.members.filter((m) => all.has(m.name)).map((m) => m.name)]), seen = new Set(); let n = 0;
   for (const m of g.members) {
-    if (all.has(m.name)) continue;
+    if (all.has(m.name) && !seen.has(m.name)) { seen.add(m.name); continue; } // 이름표에 있고 아직 겹치지 않은 이름은 그대로 (같은 이름 둘째부터 바꾼다)
     let h = 2166136261; for (const c of String(m.id || m.name)) h = Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0;
     const rnd = () => { h = (Math.imul(h, 1103515245) + 12345) >>> 0; return (h & 0x7fffffff) / 0x7fffffff; };
-    m.name = pickMercName(m.race, rnd, used); used.add(m.name); n++;
+    m.name = pickMercName(m.race, rnd, used); used.add(m.name); seen.add(m.name); n++;
   }
+  g.usedNames = [...new Set([...(g.usedNames || []), ...g.members.map((m) => m.name)])]; // 한 번 쓴 이름은 다시 뽑히지 않는다
   return n;
+}
+// 한 번이라도 데려온 이름 + 지금 명부 → 용병소에 같은 이름이 다시 나오지 않게
+export function takenNames(g) { return new Set([...(g?.usedNames || []), ...(g?.members || []).map((m) => m.name)]); }
+// 이미 뽑아 둔 오늘 명단에서 겹치는 이름(계약 안 한 것)만 다시 고른다
+export function fixRosterNames(list, g) {
+  const used = takenNames(g); let h = 7;
+  for (const m of list) { if (m.hired) continue; if (used.has(m.name)) { const rnd = () => { h = (Math.imul(h, 1103515245) + 12345 + m.id.length) >>> 0; return (h & 0x7fffffff) / 0x7fffffff; }; m.name = pickMercName(m.race, rnd, used); } used.add(m.name); }
+  return list;
 }
 export const raceName = (r) => RACES[r]?.name || r;

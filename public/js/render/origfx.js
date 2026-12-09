@@ -68,6 +68,15 @@ export const OrigFxMethods = {
         return;
       }
     }
+    if ((ev.s === 'rays' || ev.s === 'burst') && (ev.r || 20) >= 40 && ev.spread == null) { // 큰 빛살 · 별 터짐 (2026-12-09 · 몸 둘레에 뜬 커다란 가시 별) → 땅을 타고 밀려 나가는 충격 (흙먼지 · 짧은 바람 자국 · 땅 자국)
+      const x = ev.x, y = ev.y, r = Math.min(90, ev.r), n = 14 + (ev.tier || 2) * 2, w = this.world, wet = w?.isWaterAt?.(x, y + 3), C = P(ev.pal);
+      for (let i = 0; i < n; i++) { const an = (i / n) * TAU + Math.random() * 0.4, v = r * (1.6 + Math.random() * 0.9);
+        this.parts.push({ x: x + Math.cos(an) * 6, y: y + 3 + Math.sin(an) * 3, vx: Math.cos(an) * v, vy: Math.sin(an) * v * 0.45, t: 0.5 + Math.random() * 0.3, max: 0.8, color: wet ? '#d8f0ff' : i % 3 ? '#a8946e' : '#7c6648', puff: true, size: 2.5 + Math.random() * 2, g: 0 });
+        if (i % 2) this.parts.push({ x: x + Math.cos(an) * 10, y: y - 4 + Math.sin(an) * 5, vx: Math.cos(an) * v * 1.4, vy: Math.sin(an) * v * 0.6, t: 0.22, max: 0.22, color: C[2] || '#ffffff', line: true, g: 0 }); }
+      if (!wet) this.addDecal?.('scuff', x, y + 4, Math.min(22, r * 0.3), 1);
+      this.shake = Math.max(this.shake, 2 + (ev.tier || 2) * 0.6);
+      return;
+    }
     const pal = P(ev.pal), T = ev.dur || { rays: 0.32, burst: 0.4, spikes: 0.7, wall: ev.dur || 2, tether: 0.3, bolt: 0.22, beam: 0.35, cage: 1.2, star: 1, bell: 1, rock: 0.6, mark: 1, glyph: 1, blade: 1, column: 0.9, gust: 0.6, mirage: 2, pillar: 0.6, orb: 0.6, swirl: 1, slash: 0.25, splat: 1.2, trap: 3, sigil: 1.5, web: 1.6, crack: 0.9, path: 1.4, fist: 0.3, wing: 0.35, ghost: 0.4 }[ev.s] || 0.4;
     const tier = ev.tier || 2, big = tier >= 4 ? 1.25 : tier >= 3 ? 1.1 : 1;
     const f = { k: GROUND.has(ev.s) ? 'ofxG' : 'ofx', ...ev, pal, t: T, max: T, big, seed: Math.random() * 99 };
@@ -157,7 +166,7 @@ export const OrigFxMethods = {
       }
       case 'swirl': { // 소용돌이: 안으로 감겨 드는 팔 (가늘어지는 꼬리 · 고리 없이)
         const arms = Math.min(4, f.n || 4), Rs = Math.min(R, 48), spin = (f.ccw ? -1 : 1) * t * 6, a0 = Math.min(1, age / 0.15) * Math.min(1, f.t / 0.3);
-        for (let j = 0; j < arms; j++) { const pts = []; for (let i = 0; i <= 10; i++) { const u = i / 10, a = spin + (j / arms) * TAU + u * 2.6, d = Rs * (1 - u * 0.85); pts.push([x + Math.cos(a) * d, y - 6 + Math.sin(a) * d * 0.55]); } rope(g, pts, 0.4, 1.6 * big, pal, a0 * 0.75); }
+        for (let j = 0; j < arms; j++) { const pts = []; for (let i = 0; i <= 10; i++) { const u = i / 10, a = spin + (j / arms) * TAU + u * 2.6, d = Rs * (1 - u * 0.85); pts.push([x + Math.cos(a) * d, y - 6 + Math.sin(a) * d * 0.55]); } for (let i = 0; i < pts.length; i += 1) { if ((i + Math.floor(t * 20)) % 3 === 2) continue; const [px, py] = pts[i], s2 = i > 6 ? 1 : 2; g.fillStyle = hexA(pal[1], 0.5 * a0); g.fillRect(Math.round(px), Math.round(py), s2 + 1, s2); g.fillStyle = hexA(pal[2], 0.8 * a0); g.fillRect(Math.round(px), Math.round(py), s2, 1); } } // 2026-12-09: 외곽선 밧줄 팔(촉수 · 고리처럼 보였다) 대신 빨려 드는 알갱이 줄
         g.fillStyle = hexA(pal[2], a0); disc(g, x, y - 6, 2.5 * big);
         return;
       }
@@ -261,7 +270,9 @@ export const OrigFxMethods = {
         const n = f.n || 6, Lg = R, fade = Math.min(1, f.t / 0.25), a = f.ang || 0, ca = Math.cos(a), sa = Math.sin(a);
         for (let i = 0; i < n; i++) { const off = (rnd(f.seed + i) - 0.5) * (f.wide || R * 0.8), ph = (age * 2.4 + rnd(f.seed + i * 3)) % 1, u0 = f.in ? 1 - ph : ph, pts = [];
           for (let j = 0; j <= 6; j++) { const u = u0 * Lg - j * 5 * (f.in ? -1 : 1), wv = Math.sin(j * 0.9 + t * 12 + i) * 1.5; pts.push([x + ca * u - sa * (off + wv), y - 6 + sa * u + ca * (off + wv) * 0.7]); }
-          rope(g, pts, 2.2 * big, 0.4, pal, fade * Math.sin(ph * Math.PI)); }
+          const al = fade * Math.sin(ph * Math.PI); // 2026-12-09: 외곽선 밧줄(촉수처럼 보였다) 대신 끊어진 바람 대시 — 머리는 짙고 꼬리로 옅어진다
+          for (let j = 0; j < 6; j += 2) { const [x0, y0] = pts[j], [x1, y1] = pts[j + 1], q = 1 - j / 6, st = Math.max(2, Math.round(Math.hypot(x1 - x0, y1 - y0)));
+            for (let m = 0; m <= st; m++) { const px = Math.round(x0 + (x1 - x0) * m / st), py = Math.round(y0 + (y1 - y0) * m / st); g.fillStyle = hexA(pal[1], 0.4 * al * q); g.fillRect(px, py, 2, 2); g.fillStyle = hexA(pal[2], 0.7 * al * q); g.fillRect(px, py, 1, 1); } } }
         return;
       }
       case 'mirage': { // 잔영 셋이 내 둘레를 돈다 — 맞으면 하나씩 깨진다
@@ -273,9 +284,11 @@ export const OrigFxMethods = {
       }
       // ── 바닥 (땅에만) ──
       case 'splat': { // 웅덩이: 울퉁불퉁한 외곽선 + 밝은 물기 (끈끈이 · 먹 · 독 · 용암)
-        const grow = Math.min(1, age / 0.15), fade = Math.min(1, f.t / 0.35), rr = R * grow, n = 14, pts = [];
-        for (let i = 0; i < n; i++) { const a = (i / n) * TAU, d = rr * (0.75 + rnd(f.seed + i) * 0.4 + Math.sin(t * 3 + i) * 0.04); pts.push([x + Math.cos(a) * d, y + Math.sin(a) * d * 0.55]); }
-        outlined(g, pts, pal, 0.85 * fade, false);
+        const grow = Math.min(1, age / 0.15), fade = Math.min(1, f.t / 0.35), rr = R * grow, n = 22, pts = [];
+        for (let i = 0; i < n; i++) { const a = (i / n) * TAU, j = rnd(f.seed + i), d = rr * (0.62 + j * 0.5 + (j > 0.8 ? 0.25 : 0) + Math.sin(t * 3 + i) * 0.03); pts.push([x + Math.cos(a) * d, y + Math.sin(a) * d * 0.55]); } // 2026-12-09: 매끈한 다각형 대신 튀어나온 혀가 있는 웅덩이
+        outlined(g, pts, pal, (R > 36 ? 0.6 : 0.85) * fade, false); // 큰 웅덩이는 땅이 비치게
+        for (let i = 0; i < 6; i++) { const a = rnd(f.seed + i * 7) * TAU, d = rr * (1.05 + rnd(f.seed + i * 5) * 0.45), s2 = 1 + rnd(f.seed + i * 3) * rr * 0.12, sx = x + Math.cos(a) * d, sy = y + Math.sin(a) * d * 0.55; // 튄 방울
+          g.fillStyle = hexA(pal[0], 0.8 * fade); g.fillRect(Math.round(sx - s2) - 1, Math.round(sy - s2 * 0.6) - 1, Math.round(s2 * 2) + 2, Math.round(s2 * 1.2) + 2); g.fillStyle = hexA(pal[1], 0.85 * fade); g.fillRect(Math.round(sx - s2), Math.round(sy - s2 * 0.6), Math.round(s2 * 2), Math.max(1, Math.round(s2 * 1.2))); }
         g.fillStyle = hexA(pal[2], 0.8 * fade); for (let i = 0; i < 4; i++) { const a = rnd(f.seed + i * 11) * TAU, d = rr * 0.5 * rnd(f.seed + i * 13); disc(g, x + Math.cos(a) * d, y + Math.sin(a) * d * 0.55, 1 + rnd(i) * 1.5); }
         if (f.bubble && Math.random() < 0.25) this.parts.push({ x: x + (Math.random() - 0.5) * rr * 1.4, y: y + (Math.random() - 0.5) * rr * 0.6, vx: 0, vy: -16, t: 0.5, max: 0.5, color: pal[2], g: -6, glow: f.pal === OPAL.lava, size: 1 });
         return;
@@ -293,16 +306,17 @@ export const OrigFxMethods = {
       case 'sigil': { // 바닥 문양 (2026-12-09 · 허공에 뜬 빛나는 별 대신): 땅에 홈을 파며 그어 나간 획 — 긋는 끝은 달아오르고 지나간 자리는 검게 식는다 · 돌지 않는다
         const n = f.n || 5, draw = Math.min(1, age / 0.35), fade = Math.min(1, f.t / 0.4), rr = R;
         const vs = []; for (let i = 0; i < n; i++) { const a = -Math.PI / 2 + (i / n) * TAU + (f.rot || 0); vs.push([x + Math.cos(a) * rr, y + Math.sin(a) * rr * 0.48]); }
-        const seq = []; let j = 0; for (let i = 0; i <= n; i++) { seq.push(vs[j]); j = (j + 2) % n; }
-        const total = draw * n;
-        for (let i = 1; i < seq.length; i++) {
+        const segs = []; if (n % 2) { let j = 0; for (let i = 0; i < n; i++) { const j2 = (j + 2) % n; segs.push([vs[j], vs[j2]]); j = j2; } } else for (let i = 0; i < n; i++) segs.push([vs[i], vs[(i + 2) % n]]); // 짝수면 두 삼각형 (예전엔 한 삼각형만 두 번 그었다)
+        const total = draw * segs.length;
+        for (let i = 1; i <= segs.length; i++) {
           const u = Math.min(1, Math.max(0, total - (i - 1))); if (u <= 0) break;
-          const [x0, y0] = seq[i - 1], [x1, y1] = seq[i], L = Math.hypot(x1 - x0, y1 - y0) * u, st = Math.max(1, Math.round(L / 1.5));
+          const [[x0, y0], [x1, y1]] = segs[i - 1], L = Math.hypot(x1 - x0, y1 - y0) * u, st = Math.max(1, Math.round(L / 1.5));
           for (let q = 0; q <= st; q++) {
             const v = q / st, px = Math.round(x0 + (x1 - x0) * u * v + (rnd(f.seed + i * 97 + q) - 0.5) * 1.2), py = Math.round(y0 + (y1 - y0) * u * v);
-            const heat = Math.max(0, 1 - (age - ((i - 1 + u * v) / n) * 0.35) / 0.45); // 그은 지 얼마나 됐나 (막 그은 곳만 뜨겁다)
-            g.fillStyle = hexA('#0c060c', 0.75 * fade); g.fillRect(px - 1, py, 3, 2); // 파인 홈 (그을림)
-            g.fillStyle = hexA(heat > 0.15 ? pal[1] : pal[0], (0.35 + heat * 0.65) * fade); g.fillRect(px, py, 1, 1);
+            const heat = Math.max(0, 1 - (age - ((i - 1 + u * v) / segs.length) * 0.35) / 0.45); // 그은 지 얼마나 됐나 (막 그은 곳만 뜨겁다)
+            g.fillStyle = hexA('#0c060c', 0.55 * fade); g.fillRect(px - 1, py - 1, 3, 2); // 파인 홈 (굵게 · 가는 실선처럼 안 보이게)
+            g.fillStyle = hexA('#d8c8a8', 0.22 * fade); g.fillRect(px - 1, py + 1, 3, 1); // 홈 아래 턱에 비친 빛
+            g.fillStyle = hexA(heat > 0.15 ? pal[2] : pal[0], (0.3 + heat * 0.7) * fade); g.fillRect(px, py - 1, 1 + (heat > 0.15 ? 1 : 0), 1);
           }
         }
         if (age < 0.6) this.glow(x, y, rr, pal[1], 0.22 * (1 - age / 0.6));
@@ -321,7 +335,9 @@ export const OrigFxMethods = {
       case 'crack': { // 갈라지는 금 (x1 → x2 · 빛이 새어 나온다)
         const L = Math.hypot(f.x2 - f.x1, f.y2 - f.y1) || 1, out = Math.min(1, age / 0.12), fade = Math.min(1, f.t / 0.3), n = Math.max(3, Math.round(L / 7)), pts = [];
         for (let i = 0; i <= n * out; i++) { const u = i / n, j = i ? (rnd(f.seed + i) - 0.5) * 6 : 0; pts.push([f.x1 + (f.x2 - f.x1) * u - (f.y2 - f.y1) / L * j, f.y1 + (f.y2 - f.y1) * u + (f.x2 - f.x1) / L * j]); }
-        if (pts.length > 1) rope(g, pts, 2.6, 0.8, [pal[0], pal[1], pal[2]], fade);
+        if (pts.length > 1) { g.lineCap = 'round'; const lit = [OPAL.lava, OPAL.fire, OPAL.holy, OPAL.gold].includes(pal); // 2026-12-09: 같은 굵기 밧줄(나무 막대처럼 보였다) 대신 가운데 굵고 끝으로 가는 땅 금
+          for (let i = 1; i < pts.length; i++) { const u = (i - 0.5) / n, w = 0.8 + 2.6 * Math.sin(Math.PI * u); g.strokeStyle = `rgba(30,20,12,${0.8 * fade})`; g.lineWidth = w; g.beginPath(); g.moveTo(pts[i - 1][0], pts[i - 1][1]); g.lineTo(pts[i][0], pts[i][1]); g.stroke();
+            if (lit && age < 0.6) { g.strokeStyle = hexA(pal[2], 0.7 * fade * (1 - age / 0.6)); g.lineWidth = Math.max(1, w * 0.4); g.stroke(); } } }
         return;
       }
       case 'path': { // 남긴 길: 흔적 조각을 이은 띠 (얼음길 · 불씨 길 · 유리 조각)

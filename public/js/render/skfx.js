@@ -97,11 +97,11 @@ export const SK_FX = {
     this.origFx({ s: 'wall', x1: cx - nx * 24, y1: cy - ny * 14, x2: cx + nx * 24, y2: cy + ny * 14, h: 30, pal: 'metal', tier: 5, dur: 1.1 }); this.origFx({ s: 'rays', x: cx, y: cy - 6, r: 20, n: 10, pal: 'glass', tier: 5, dur: 0.4 }); sfx('hitArmor', { vol: 0.8 }); },
   hRebelBrand(ev) { if (ev.t !== 'skillAoe') return; // 반역의 낙인: 촉수 대신 몸에서 털어 낸 붉은 낙인이 둘레 적에게 박힌다
     this.origFx({ s: 'burst', x: ev.x, y: ev.y, r: 36, n: 16, pal: 'blood', tier: 5, dur: 0.5 }); this.origFx({ s: 'sigil', x: ev.x, y: ev.y, r: ev.r * 0.6, n: 5, pal: 'blood', tier: 5, dur: 1.2 });
-    for (const e of near(this.world, ev.x, ev.y, ev.r)) { this.origFx({ s: 'tether', x1: ev.x, y1: ev.y - 8, x2: e.x, y2: e.y - 8, w: 2.4, pal: 'blood', dur: 0.35 }); this.origFx({ s: 'mark', x: e.x, y: e.y, icon: 'brand', pal: 'blood', tier: 4, dur: 1.4 }); }
+    for (const e of near(this.world, ev.x, ev.y, ev.r)) { this.dropStream(ev.x, ev.y - 8, e.x, e.y - 8, '#c41e2a', 6); /* 2026-12-09: 빛나는 막대 대신 날아가는 핏방울 */ this.origFx({ s: 'mark', x: e.x, y: e.y, icon: 'brand', pal: 'blood', tier: 4, dur: 1.4 }); }
     this.shake = Math.max(this.shake, 8); this.addStop(0.08); sfx('hitHeavy', { vol: 1, rate: 0.6 }); return true; },
   hBloodFeast(ev) { if (ev.t !== 'skillAoe') return; // 피의 축제: 둘레 적에게서 피 줄기가 나에게 빨려 든다 · 피 소용돌이
     this.origFx({ s: 'swirl', x: ev.x, y: ev.y + 6, r: ev.r * 0.6, n: 4, pal: 'blood', tier: 5, dur: 0.8, ccw: true }); this.origFx({ s: 'burst', x: ev.x, y: ev.y, r: 30, n: 14, pal: 'blood', tier: 5, dur: 0.45 });
-    for (const e of near(this.world, ev.x, ev.y, ev.r)) { this.origFx({ s: 'tongue', x1: e.x, y1: e.y - 8, x2: ev.x, y2: ev.y - 8, w: 2.6, pal: 'blood', dur: 0.5 }); this.origFx({ s: 'burst', x: e.x, y: e.y, r: 12, pal: 'blood', tier: 4, dur: 0.3 }); }
+    for (const e of near(this.world, ev.x, ev.y, ev.r)) { this.dropStream(e.x, e.y - 8, ev.x, ev.y - 8, '#c41e2a', 10); this.origFx({ s: 'burst', x: e.x, y: e.y, r: 12, pal: 'blood', tier: 4, dur: 0.3 }); }
     this.shake = Math.max(this.shake, 7); this.addStop(0.06); sfx('hitHeavy', { vol: 0.9, rate: 0.7 }); return true; },
   hDeathBell(ev) { if (ev.t !== 'skillAoe') return; // 죽음의 종: 머리 위에 종이 울리고, 울림이 바람결로 퍼진다 · 적 머리 위 해골
     this.origFx({ s: 'bell', x: ev.x, y: ev.y, r: 18, h: 56, pal: 'bone', tier: 5, dur: 1.3 }); this.origFx({ s: 'sigil', x: ev.x, y: ev.y, r: 40, n: 5, pal: 'curse', tier: 4, dur: 1.3 }); this.origFx({ s: 'burst', x: ev.x, y: ev.y, r: 26, n: 14, pal: 'curse', tier: 5, dur: 0.45 });
@@ -125,7 +125,7 @@ export const SK_FX = {
 // 침묵: 둘레로 퍼지는 고리(타원) 대신 땅에 그은 봉인 문양 · 적 머리 위 봉인 표식
 function silenceFx(ev, tier) {
   if (ev.t !== 'silence') return;
-  this.origFx({ s: 'sigil', x: ev.x, y: ev.y, r: Math.min(60, ev.r * 0.45), n: 5, pal: 'curse', tier, dur: 1.2 }); this.origFx({ s: 'rays', x: ev.x, y: ev.y - 6, r: tier >= 5 ? 30 : 20, n: 12, pal: 'curse', tier, dur: 0.45 });
+  this.origFx({ s: 'sigil', x: ev.x, y: ev.y, r: Math.min(38, ev.r * 0.35), n: 5, pal: 'curse', tier, dur: 1.2 }); this.origFx({ s: 'rays', x: ev.x, y: ev.y - 6, r: tier >= 5 ? 30 : 20, n: 12, pal: 'curse', tier, dur: 0.45 });
   for (const e of near(this.world, ev.x, ev.y, ev.r, 8)) this.origFx({ s: 'mark', x: e.x, y: e.y, icon: 'z', pal: 'curse', tier: 3, dur: 1.5 });
   this.rimFlash = { color: '#d8c8ff', t: 0.5, max: 0.5 }; this.shake = Math.max(this.shake, tier >= 5 ? 6 : 3);
   if (tier >= 5) this.ultName = { text: '「침묵」', color: '#d8c8ff', t: 1.2, max: 1.2 };

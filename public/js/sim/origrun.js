@@ -454,7 +454,7 @@ export const OrigMethods = {
       }
       case 'inkSpread': { // 먹이 번진다
         const mz = W.muzzle(ang), end = rayEnd(ang, 150); let done = false;
-        const spread = (x, y) => { if (done) return; done = true; const q = W.groundPoint(x, y); every(0.4, 6, (i) => { const r = 20 + i * 10; AOE(q.x, q.y, r, 'ink', { lite: i % 2 === 1 }); F('splat', { x: q.x, y: q.y + 2, r, pal: 'ink', dur: 0.7 + (5 - i) * 0.3 }); if (i === 0) F('burst', { x: q.x, y: q.y, r: 22, pal: 'ink', n: 10 }); for (const e of W.enemiesNear(q.x, q.y, r)) H(e, op.mul2, { status: 'chill', stacks: 1 }); }); };
+        const spread = (x, y) => { if (done) return; done = true; const q = W.groundPoint(x, y); every(0.4, 6, (i) => { const r = 20 + i * 10; AOE(q.x, q.y, r, 'ink', { lite: i % 2 === 1 }); if (i % 2 === 0) F('splat', { x: q.x, y: q.y + 2, r: Math.min(34, r * 0.6), pal: 'ink', dur: 0.9 + (5 - i) * 0.2 }); /* 2026-12-09: 겹겹이 커지던 먹이 화면을 덮었다 */ if (i === 0) F('burst', { x: q.x, y: q.y, r: 22, pal: 'ink', n: 10 }); for (const e of W.enemiesNear(q.x, q.y, r)) H(e, op.mul2, { status: 'chill', stacks: 1 }); }); };
         shoot(mz.x, mz.y, ang, 240, end.L, 'plague', (e) => { H(e, op.mul); spread(e.x, e.y); }, { color: '#2a2440', skin: 'glob', pal: 'ink' });
         later(end.L / 240 + 0.05, () => spread(end.x, end.y));
         break;
@@ -738,9 +738,9 @@ export const OrigMethods = {
       }
       case 'liftSlab': { // 땅판을 들었다 덮어 찍는다
         const c = aimAt(120), L = W.enemiesNear(c.x, c.y, 50);
-        E({ t: 'skillAoe', x: c.x, y: c.y, r: 50, elem: el, fx: 'rocks', lite: true }); E({ t: 'shake', v: 3 }); F('crack', { x1: c.x - 46, y1: c.y + 2, x2: c.x + 46, y2: c.y + 4, pal: 'earth', dur: 1.4 }); F('column', { x: c.x - 40, y: c.y + 4, ang: 0, len: 80, w: 14, pal: 'earth', dur: 0.8 }); F('burst', { x: c.x, y: c.y, r: 30, pal: 'earth', n: 10 });
+        E({ t: 'skillAoe', x: c.x, y: c.y, r: 50, elem: el, fx: 'rocks', lite: true }); E({ t: 'shake', v: 3 }); F('crack', { x1: c.x - 46, y1: c.y + 2, x2: c.x + 46, y2: c.y + 4, pal: 'earth', dur: 1.4 }); F('wall', { x1: c.x - 36, y1: c.y + 4, x2: c.x + 36, y2: c.y + 6, h: 16, pal: 'earth', dur: 0.8 }); /* 2026-12-09: 넙적한 판 그림 대신 줄지어 솟는 석판 */ F('burst', { x: c.x, y: c.y, r: 30, pal: 'earth', n: 10 });
         for (const e of L) { H(e, op.mul); stun(e, 0.8); }
-        later(0.8, () => { AOE(c.x, c.y, 50, 'quake'); E({ t: 'slam', x: c.x, y: c.y }); E({ t: 'shake', v: 6 }); F('splat', { x: c.x, y: c.y + 2, r: 46, pal: 'earth', dur: 1 }); F('burst', { x: c.x, y: c.y, r: 56, pal: 'earth', n: 18 }); F('spikes', { x: c.x, y: c.y, r: 50, n: 10, h: 12, pal: 'earth', dur: 0.6 });
+        later(0.8, () => { AOE(c.x, c.y, 50, 'quake'); E({ t: 'slam', x: c.x, y: c.y }); E({ t: 'shake', v: 6 }); F('splat', { x: c.x, y: c.y + 2, r: 26, pal: 'earth', dur: 0.8 }); F('burst', { x: c.x, y: c.y, r: 56, pal: 'earth', n: 18 }); F('spikes', { x: c.x, y: c.y, r: 50, n: 10, h: 12, pal: 'earth', dur: 0.6 });
           for (const e of W.enemiesNear(c.x, c.y, 50)) H(e, op.mul2); for (const e of W.enemiesNear(c.x, c.y, 85)) if (Math.hypot(e.x - c.x, e.y - c.y) > 40) knock(e, c.x, c.y, 60); });
         break;
       }
@@ -791,7 +791,7 @@ export const OrigMethods = {
       case 'holyCross': { // 가로 · 세로 빛 기둥, 교차점에선 회복
         const c = aimAt(120);
         for (const a of [ang, ang + Math.PI / 2]) { const x1 = c.x - Math.cos(a) * 80, y1 = c.y - Math.sin(a) * 80, x2 = c.x + Math.cos(a) * 80, y2 = c.y + Math.sin(a) * 80; E({ t: 'lineTele', x1, y1, x2, y2, dur: 0.5 }); F('crack', { x1, y1: y1 + 2, x2, y2: y2 + 2, pal: 'holy', dur: 0.6 });
-          later(0.5, () => { E({ t: 'skillLine', x1, y1, x2, y2, w: 12, elem: el, fx: 'pillar' }); F('beam', { x1, y1: y1 - 6, x2, y2: y2 - 6, w: 7, pal: 'holy', dur: 0.45 }); F('spikes', { x1, y1, x2, y2, n: 8, h: 14, pal: 'holy', dur: 0.5 }); for (const e of segHits(x1, y1, x2, y2, 12)) H(e, op.mul); }); }
+          later(0.5, () => { E({ t: 'skillLine', x1, y1, x2, y2, w: 12, elem: el, fx: 'pillar' }); F('crack', { x1, y1: y1 + 2, x2, y2: y2 + 2, pal: 'holy', dur: 1.2 }); F('spikes', { x1, y1, x2, y2, n: 8, h: 14, pal: 'holy', dur: 0.5 }); /* 2026-12-09: 허공의 빛 막대 대신 새긴 금에서 빛이 솟는다 */ for (const e of segHits(x1, y1, x2, y2, 12)) H(e, op.mul); }); }
         later(0.55, () => { AOE(c.x, c.y, 24, 'holy'); F('pillar', { x: c.x, y: c.y, r: 24, h: 80, pal: 'holy', dur: 0.6 }); F('burst', { x: c.x, y: c.y, r: 36, pal: 'holy', n: 16 }); if (Math.hypot(p.x - c.x, p.y - c.y) < 30) W.heal(W.d.maxHp * 0.05, 'skill'); for (const e of W.enemiesNear(c.x, c.y, 24)) H(e, op.mul2); });
         break;
       }
@@ -862,7 +862,7 @@ export const OrigMethods = {
       }
       case 'rallyPull': { // 함성으로 끌어모으고 다가온 적을 친다
         const L = W.enemiesNear(p.x, p.y, 150); AOE(p.x, p.y, 150, 'wind', { lite: true }); E({ t: 'shake', v: 2 }); F('rays', { x: p.x, y: p.y, r: 60, pal: 'blood', n: 14 });
-        for (const e of L) { H(e, op.mul); pullTo(e, p.x, p.y, 0.7); W.aggro(e); F('gust', { x: e.x, y: e.y, r: Math.hypot(p.x - e.x, p.y - e.y), ang: Math.atan2(p.y - e.y, p.x - e.x), n: 3, wide: 10, pal: 'earth', dur: 0.6 }); F('mark', { x: e.x, y: e.y, icon: 'brand', pal: 'blood', dur: 0.8 }); }
+        for (const e of L) { H(e, op.mul); pullTo(e, p.x, p.y, 0.7); W.aggro(e); E({ t: 'rushDust', x: e.x, y: e.y, dx: Math.sign(p.x - e.x) || 1 }); F('mark', { x: e.x, y: e.y, icon: 'brand', pal: 'blood', dur: 0.8 }); }
         later(0.8, () => { AOE(p.x, p.y, 45, 'slam'); F('slash', { x: p.x, y: p.y, r: 36, ang: ang, spread: 6, pal: 'earth', dur: 0.3 }); F('burst', { x: p.x, y: p.y, r: 36, pal: 'earth', n: 14 }); for (const e of W.enemiesNear(p.x, p.y, 45)) { H(e, op.mul2); stun(e, 0.5); } });
         break;
       }
@@ -949,7 +949,7 @@ export const OrigMethods = {
         break;
       }
       case 'inhaleExhale': { // 들이쉬어 끌어모으고 내쉬어 날린다
-        F('swirl', { x: p.x, y: p.y, r: 100, n: 5, pal: 'wind', dur: 0.85 }); every(0.1, 8, (i) => { E({ t: 'skillAoe', x: p.x, y: p.y, r: 120, elem: el, fx: 'spiritIn', lite: true }); if (i % 3 === 0) for (let j = 0; j < 4; j++) F('gust', { x: p.x + Math.cos(j * 1.57 + i) * 100, y: p.y + Math.sin(j * 1.57 + i) * 60, r: 90, ang: j * 1.57 + i + Math.PI, n: 2, wide: 10, pal: 'wind', dur: 0.3 }); for (const e of W.enemiesNear(p.x, p.y, 120)) pullTo(e, p.x + p.aimX * 30, p.y + p.aimY * 30, 0.12); },
+        F('swirl', { x: p.x, y: p.y, r: 100, n: 5, pal: 'wind', dur: 0.85 }); every(0.1, 8, (i) => { if (i === 0) E({ t: 'skillAoe', x: p.x, y: p.y, r: 120, elem: el, fx: 'spiritIn', lite: true }); /* 2026-12-09: 0.1초마다 큰 원 그림이 겹쳐 덩굴 같은 줄이 화면을 덮었다 */ if (i % 3 === 0) for (let j = 0; j < 4; j++) F('gust', { x: p.x + Math.cos(j * 1.57 + i) * 100, y: p.y + Math.sin(j * 1.57 + i) * 60, r: 90, ang: j * 1.57 + i + Math.PI, n: 2, wide: 10, pal: 'wind', dur: 0.3 }); for (const e of W.enemiesNear(p.x, p.y, 120)) pullTo(e, p.x + p.aimX * 30, p.y + p.aimY * 30, 0.12); },
           () => { const a = Math.atan2(p.aimY, p.aimX); E({ t: 'skillCone', x: p.x, y: p.y, ang: a, range: 110, angle: 1.2, elem: el, fx: 'wind' }); E({ t: 'shake', v: 4 }); F('gust', { x: p.x, y: p.y, r: 110, ang: a, n: 9, wide: 70, pal: 'wind', dur: 0.5 }); F('slash', { x: p.x, y: p.y, r: 90, ang: a, spread: 1.2, pal: 'wind', dur: 0.35 });
             for (const e of coneHits(a, 110, 0.65)) { H(e, op.mul); knock(e, p.x, p.y, 90); } });
         break;

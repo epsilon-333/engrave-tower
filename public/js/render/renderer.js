@@ -2750,6 +2750,15 @@ export class Renderer {
       if (pr.ench) this.projTrail(pr);
       return;
     }
+    if (pr.skind === 'shuriken') { // 표창: 도는 쇠 네 날 (2026-12-09 · 보랏빛 마법 탄처럼 보였다) · 뒤로 아주 옅은 바람 자국
+      const X = Math.round(pr.x), Y = Math.round(pr.y - 3), r = (pr.spin = (pr.spin || 0) + 0.5), a = Math.atan2(pr.vy, pr.vx);
+      g.strokeStyle = 'rgba(220,226,240,0.18)'; g.lineWidth = 1; g.beginPath(); g.moveTo(X - Math.cos(a) * 12, Y - Math.sin(a) * 12); g.lineTo(X - Math.cos(a) * 4, Y - Math.sin(a) * 4); g.stroke();
+      g.save(); g.translate(X, Y); g.rotate(r);
+      g.fillStyle = '#14121a'; for (let i = 0; i < 4; i++) { g.rotate(Math.PI / 2); g.beginPath(); g.moveTo(-2, -1.5); g.lineTo(0, -6); g.lineTo(2, -1.5); g.closePath(); g.fill(); }
+      g.fillStyle = '#a8b0c0'; for (let i = 0; i < 4; i++) { g.rotate(Math.PI / 2); g.beginPath(); g.moveTo(-1, -1.5); g.lineTo(0, -5); g.lineTo(1, -1.5); g.closePath(); g.fill(); }
+      g.fillStyle = '#e8eef8'; g.fillRect(-1, -1, 2, 2); g.fillStyle = '#14121a'; g.fillRect(0, 0, 1, 1);
+      g.restore(); return;
+    }
     if (pr.kind === 'skill' || pr.big || pr.kind === 'orb') { this.drawMagicProj(pr); return; }
     if (pr.ench) this.projTrail(pr);
     if (pr.kind === 'axe') {
@@ -3566,8 +3575,8 @@ export class Renderer {
     this.shake = Math.max(this.shake, 13); this.addStop(0.14);
     this.rimFlash = { color: '#ff3a1a', t: 1.1, max: 1.1 };
     const list = [];
-    for (let i = 0; i < 9; i++) { const a = (i / 9) * Math.PI * 2 + Math.random() * 0.4; let px = 0, py = 0; const cr = [[0, 0]]; const len = r * (0.7 + Math.random() * 0.35); for (let s2 = 0; s2 < 7; s2++) { const aa = a + (Math.random() - 0.5) * 0.7; px += Math.cos(aa) * len / 7; py += Math.sin(aa) * len / 7 * 0.6; cr.push([px, py]); } list.push(cr); }
-    this.fx.push({ k: 'rageCracks', x, y: y + 2, list, t: 1.8, max: 1.8 });
+    for (let i = 0; i < 9; i++) { const a = (i / 9) * Math.PI * 2 + Math.random() * 0.4; let px = 0, py = 0; const cr = [[0, 0]]; const len = Math.min(46, r * (0.45 + Math.random() * 0.3)); /* 2026-12-09: 짧게 (길게 뻗은 가는 금이 머리카락 같았다) */ for (let s2 = 0; s2 < 7; s2++) { const aa = a + (Math.random() - 0.5) * 0.7; px += Math.cos(aa) * len / 7; py += Math.sin(aa) * len / 7 * 0.6; cr.push([px, py]); } list.push(cr); }
+    this.fx.push({ k: 'rageCracks', x, y: y + 2, list, t: 1.2, max: 1.2 }); this.addDecal('scorch', x, y + 3, Math.min(30, r * 0.4), 4);
     const spikes = Array.from({ length: 11 }, (_, i) => ({ a: (i / 11) * Math.PI * 2 + (Math.random() - 0.5) * 0.45, len: r * (0.4 + Math.random() * 0.4), w: 2.5 + Math.random() * 2.5, bend: (Math.random() - 0.5) * 0.7 }));
     this.fx.push({ k: 'rageSpikes', x, y: y - 8, spikes, t: 0.42, max: 0.42 });
     this.fx.push({ k: 'glow', x, y: y - 8, r: r * 0.8, color: '#ff3a1a', t: 0.45, max: 0.45 });

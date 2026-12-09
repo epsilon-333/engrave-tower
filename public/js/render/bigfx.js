@@ -4,7 +4,7 @@
 // 그림 사건만 쓴다 (시뮬레이션 수치는 건드리지 않는다). this 는 Renderer
 import { hexA } from './color.js';
 import { sfx } from '../audio.js';
-import { classHit, skillClass, keepsSpike } from './classfx.js';
+import { classHit, skillClass, keepsSpike, buffFeel } from './classfx.js';
 
 const TAU = Math.PI * 2;
 const rnd = (seed) => { let s = seed >>> 0 || 1; return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296); };
@@ -173,7 +173,6 @@ export const BIG_DRAW = {
     for (let i = 0; i < 16; i++) {
       const ph = rr(), u = (k * 1.6 + ph) % 1, d = (1 - u) * 46 * a.sz + 3, an = rr() * TAU + u * 3.2, px = x + Math.cos(an) * d, py = y + Math.sin(an) * d * 0.6;
       const tx = x + Math.cos(an - 0.35) * (d + 7), ty = y + Math.sin(an - 0.35) * (d + 7) * 0.6;
-      g.strokeStyle = hexA(P[3], 0.55 * u); g.lineWidth = 1; g.beginPath(); g.moveTo(px, py); g.lineTo(tx, ty); g.stroke();
       g.fillStyle = hexA(i % 3 ? P[4] : P[5], 0.9 * u); g.fillRect(Math.round(px), Math.round(py), 1 + (i % 2), 1 + (i % 2));
     }
     if (k > 0.45) { const s = 4 + 8 * (k - 0.45) * (1 + Math.sin(a.t * 40) * 0.25), pts = []; for (let i = 0; i < 8; i++) { const an = (i / 8) * TAU + a.t * 3, d = i % 2 ? s * 0.25 : s; pts.push([x + Math.cos(an) * d, y + Math.sin(an) * d]); } g.fillStyle = hexA(P[4], 0.85); poly(g, pts); g.fill(); g.fillStyle = P[5]; g.fillRect(Math.round(x) - 1, Math.round(y) - 1, 2, 2); }
@@ -199,7 +198,7 @@ function impact(R, w, ev, C, opt = {}) {
   if (onLand && C.spike === 'bolt') { if (!light) A.add('lightning', { x, y, r: r * 0.6 }); }
   else if (onLand && !keepsSpike(ev.sk) && classHit(R, w, skillClass(ev.sk), x, y, r * 0.9, { tier: 5, hand: true, el: C.pal === 'ice' ? 'ice' : C.pal === 'bolt' ? 'bolt' : 'fire' })) { /* 갈래 그림 */ } // 갈래 그림 (가시는 가시 스킬만 · 2026-11-27)
   else if (onLand) A.add('bigSpikes', { x, y, r: r * 0.85, n: light ? 5 : Math.round(9 + 5 * (C.big || 1)), sz: light ? 0.6 : C.big || 1, pal: sp, kind: C.spike, max: C.spike === 'fire' ? 1.1 : 1.3 });
-  if (onLand && !light) A.add('cracks', { x, y, r: r * 1.1, col: BPAL[C.pal][3], max: 2.6 });
+  if (onLand && !light && ['earth', 'fire', 'blood', 'holy'].includes(C.spike)) A.add('cracks', { x, y, r: r * 1.1, col: BPAL[C.pal][3], max: 2.6 }); // 독 · 어둠 · 얼음 · 번개는 땅을 깨지 않는다 (2026-12-09 · 검은 가지처럼 보였다)
   for (let i = 0; i < (light ? 6 : 16); i++) { const an = Math.random() * TAU, v = 80 + Math.random() * 140; R.parts.push({ x, y: y - 4, vx: Math.cos(an) * v, vy: Math.sin(an) * v * 0.6 - 60, t: 0.5 + Math.random() * 0.3, max: 0.8, color: BPAL[C.pal][i % 2 ? 3 : 5], g: 300, chunk: true, floor: y + Math.sin(an) * 10 + 4 }); }
   linger(R, x, y, r * 0.8, C.pal, light ? 3 : 9);
   if (!first || light) { R.shake = Math.max(R.shake, light ? 2 : 4); return; }
@@ -234,7 +233,6 @@ export function bigFx(ev, w) {
     return false;
   }
   if (t === 'skillSingle') { impact(this, w, { x: ev.x, y: ev.y, r: 30, sk: ev.sk }, C, { scale: 0.8 }); return false; }
-  if (t === 'buff' && (C.big || 1) >= 1 && !keepsSpike(ev.sk) && classHit(this, w, skillClass(ev.sk), ev.x, ev.y, 26, { tier: 5, max: 1 })) { linger(this, ev.x, ev.y, 20, C.pal, 5); return false; }
-  if (t === 'buff' && (C.big || 1) >= 1) { this.anims.add('bigSpikes', { x: ev.x, y: ev.y, r: 30, n: 10, sz: 0.8, pal: SPIKE_PAL[C.spike] || C.pal, kind: C.spike === 'fire' ? 'fire' : 'x', max: 1 }); linger(this, ev.x, ev.y, 20, C.pal, 5); return false; }
+  if (t === 'buff' && (C.big || 1) >= 1) { buffFeel(this, w, skillClass(ev.sk), ev.x, ev.y, 5); linger(this, ev.x, ev.y, 20, C.pal, 5); return false; } // 큰 몸 강화도 몸 위에 가시 · 바위를 얹지 않는다
   return false;
 }

@@ -113,16 +113,14 @@ const DRAWS = {
     }
   },
   // 대지 거수: 땅을 타고 굴러가는 흙먼지 덩이(바깥으로 · 낮게) + 땅의 발굽 자국
-  dust(R, g, a, k, P) {
-    const rr = rnd(a.seed), n = 7 + a.tier * 2, al = fade(k, 0.35);
+  dust(R, g, a, k, P) { // 2026-12-09: 외곽선 두른 흙덩이(바위처럼 보였다) 대신 땅을 타고 밀려 나가는 부드러운 흙먼지 알갱이 (한 번만 뿌린다) + 발굽 자국
+    const rr = rnd(a.seed), al = fade(k, 0.35);
+    if (!a.spawned) { a.spawned = true; const n = 8 + a.tier * 3;
+      for (let i = 0; i < n; i++) { const an = a.dir != null ? a.dir + (rr() - 0.5) * 1.6 : rr() * TAU, v = a.r * (1.2 + rr() * 1.4);
+        R.parts.push({ x: a.x + Math.cos(an) * 3, y: a.y + 2 + Math.sin(an) * 1.5, vx: Math.cos(an) * v, vy: Math.sin(an) * v * 0.45, t: 0.6 + rr() * 0.4, max: 1, color: i % 3 ? '#a8946e' : '#7c6648', puff: true, size: 2.5 + rr() * (1.5 + a.tier * 0.4), g: -3 }); } }
     if (a.land) for (let i = 0; i < 2 + (a.tier >> 1); i++) { // 발굽 자국: 갈라진 말굽 둘
       const an = rr() * TAU, d = a.r * 0.35 * rr(), x = a.x + Math.cos(an) * d, y = a.y + Math.sin(an) * d * 0.5;
-      for (const s of [-1, 1]) { g.fillStyle = hexA(P[0], 0.7 * al); poly(g, [[x + s * 1, y - 3], [x + s * 5, y - 2], [x + s * 6, y + 2], [x + s * 3, y + 3], [x + s * 1, y + 1]]); g.fill(); }
-    }
-    for (let i = 0; i < n; i++) {
-      const an = (a.dir != null ? a.dir + (rr() - 0.5) * 1.6 : rr() * TAU), sp = a.r * (0.5 + rr() * 0.7), kk = ease(k), x = a.x + Math.cos(an) * sp * kk, y = a.y + Math.sin(an) * sp * kk * 0.5 - kk * 6 * rr();
-      const s = (4 + rr() * 5) * (0.6 + kk * 0.9) * (0.8 + a.tier * 0.1);
-      shape(g, lumpy(x, y, s, 8, a.seed + i, 0.7), P, al * (0.9 - k * 0.4), k < 0.4);
+      for (const s of [-1, 1]) { g.fillStyle = hexA(P[0], 0.6 * al); poly(g, [[x + s * 1, y - 2], [x + s * 5, y - 1], [x + s * 6, y + 1], [x + s * 3, y + 2], [x + s * 1, y + 1]]); g.fill(); }
     }
   },
   // 원소술사: 성질마다 다른 형태
@@ -170,9 +168,9 @@ const DRAWS = {
   },
   // 대검술사: 길고 두꺼운 칼자국 하나 + 뒤로 처지는 잔상 둘 · 앞으로 밀려 나가는 압력 줄 · 땅을 긁은 자국
   cleave(R, g, a, k, P) {
-    const al = fade(k, 0.3), L = Math.min(70, a.r * 2), sw = ease(Math.min(1, k / 0.12));
+    const al = fade(k, 0.15) * (k < 0.5 ? 1 : 0), L = Math.min(46, a.r * 1.3), sw = ease(Math.min(1, k / 0.1)); // 2026-12-09: 칼이 지나간 자리만 짧게 (몸보다 큰 초승달이 오래 떠 있지 않게) · 남는 것은 바닥 긁힘
     if (a.land) { g.fillStyle = hexA('#140e08', 0.55 * fade(k, 0.6)); for (let i = 0; i < 3; i++) { const o = (i - 1) * 4; poly(g, [[a.x - L * 0.4, a.y + 6 + o], [a.x + L * 0.4, a.y + 4 + o * 0.6], [a.x + L * 0.38, a.y + 6 + o * 0.6], [a.x - L * 0.36, a.y + 7 + o]]); g.fill(); } }
-    for (let i = 2; i >= 0; i--) gash(g, a.x - Math.cos(a.ang) * i * 4, a.y - Math.sin(a.ang) * i * 3, a.ang + Math.PI / 2 + i * 0.15, L * sw, (4 + a.tier * 0.6) * (1 - i * 0.25), 10, P, al * (1 - i * 0.3), i === 0);
+    for (let i = 1; i >= 0; i--) gash(g, a.x - Math.cos(a.ang) * i * 4, a.y - Math.sin(a.ang) * i * 3, a.ang + Math.PI / 2 + i * 0.15, L * sw, (4 + a.tier * 0.6) * (1 - i * 0.25), 10, P, al * (1 - i * 0.3), i === 0);
     const push = ease(k) * a.r * 1.2; g.fillStyle = hexA(P[4], 0.6 * al); // 압력 줄
     for (let i = 0; i < 5; i++) { const o = (i - 2) * 6, nx = -Math.sin(a.ang), ny = Math.cos(a.ang), x = a.x + Math.cos(a.ang) * push + nx * o, y = a.y + Math.sin(a.ang) * push + ny * o; poly(g, [[x, y], [x - Math.cos(a.ang) * 12 + nx, y - Math.sin(a.ang) * 12 + ny], [x - Math.cos(a.ang) * 12 - nx, y - Math.sin(a.ang) * 12 - ny]]); g.fill(); }
   },
@@ -300,6 +298,16 @@ export function classHit(R, w, cls, x, y, r, o = {}) {
   burstParts(R, cls, x, y, a.r, tier, ang, o.el);
   return true;
 }
+// 몸 강화 (2026-12-09 · 몸 위에 바위 · 칼자국 같은 큰 그림을 얹지 않는다): 힘을 주는 순간 발밑에서 흙먼지가 땅을 타고 밀려 나가고 · 갈래 알갱이 조금 · 살짝 흔들림
+export function buffFeel(R, w, cls, x, y, tier = 2, el) {
+  const land = landAt(w, x, y + 4), P = R.parts, n = 8 + tier * 2, wet = !land && w?.isWaterAt?.(x, y + 4);
+  for (let i = 0; i < n; i++) { const an = (i / n) * TAU + Math.random() * 0.5, v = 40 + Math.random() * 30 + tier * 8;
+    P.push({ x: x + Math.cos(an) * 4, y: y + 3 + Math.sin(an) * 2, vx: Math.cos(an) * v, vy: Math.sin(an) * v * 0.45, t: 0.45 + Math.random() * 0.25, max: 0.7, color: wet ? '#d8f0ff' : i % 3 ? '#9a8a70' : '#7a6c58', puff: true, size: 2 + Math.random() * 1.5, g: 0 }); }
+  if (land && tier >= 3) R.addDecal?.('scuff', x, y + 4, 6 + tier, 1);
+  burstParts(R, cls, x, y, 14, Math.max(1, tier - 2), 0, el);
+  R.shake = Math.max(R.shake, tier >= 4 ? 2.5 : 1.2);
+  return true;
+}
 // 갈래마다 다르게 튀는 조각 (핏방울 · 흙덩이 · 불똥 · 뼈 · 꽃잎 …)
 function burstParts(R, cls, x, y, r, tier, ang, el) {
   const P = R.parts, n = 4 + tier * 2, rnd1 = Math.random;
@@ -336,10 +344,11 @@ export function classFx(ev, w, isBig) { // 그렸으면 true (events.js 는 범�
   if (!CLS_EV.has(ev.t) || isBig || HANDS_OFF.has(ev.sk)) return false;
   const cls = skillClass(ev.sk); if (!cls || !CLASS_LOOK[cls]) return false;
   const tier = ev.tier || 2, el = cls === 'elementalist' ? elemOf(ev.sk, ev) : null, lite = ev.quiet || ev.lite;
+  if (ev.t === 'skillAoe' && (ev.fx === 'roar' || ev.fx === 'taunt' || ev.fx === 'provoke' || ev.fx === 'buff') && w.player && Math.hypot(ev.x - w.player.x, ev.y - w.player.y) < 10) return buffFeel(this, w, cls, ev.x, ev.y, tier, el); // 내 몸에서 지르는 외침: 몸 위에 발톱 · 흙덩이를 그리지 않고 발밑이 들썩인다
   if (ev.t === 'skillAoe') { if (lite && tier < 3) return false; return classHit(this, w, cls, ev.x, ev.y, (ev.r || 30) * 0.8, { tier, el, hand: true, air: !GROUND_HIT.has(ev.fx) }); }
   if (ev.t === 'skillSingle') return classHit(this, w, cls, ev.x, ev.y, 20, { tier, el, bite: ev.fx === 'bite' });
   if (ev.t === 'skillCone') { const d = (ev.range || 40) * 0.6; return classHit(this, w, cls, ev.x + Math.cos(ev.ang) * d, ev.y + Math.sin(ev.ang) * d * 0.8, (ev.range || 40) * 0.5, { tier, el, ang: ev.ang, dir: ev.ang }); }
   if (ev.t === 'skillLine') { const ang = Math.atan2(ev.y2 - ev.y1, ev.x2 - ev.x1); let ok = false; for (const u of [0.45, 1]) ok = classHit(this, w, cls, ev.x1 + (ev.x2 - ev.x1) * u, ev.y1 + (ev.y2 - ev.y1) * u, (ev.w || 20), { tier: u < 1 ? Math.max(1, tier - 1) : tier, el, ang, dir: ang }) || ok; return ok; }
-  if (ev.t === 'buff') return classHit(this, w, cls, ev.x, ev.y, 18, { tier: Math.max(1, tier - 1), el, max: 0.8, air: true });
+  if (ev.t === 'buff') return buffFeel(this, w, cls, ev.x, ev.y, tier, el);
   return false;
 }

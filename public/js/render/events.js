@@ -406,7 +406,7 @@ export const EventMethods = {
           sfx('swing', { vol: 0.7, rate: 1.5 }); sfx('hit', { vol: 0.6, rate: 1.3 });
           break;
         }
-        case 'skillAoe': if (ev.fx === 'ink') { this.inkSplash(ev.x, ev.y, ev.r, 3.2); this.shake = Math.max(this.shake, 3); sfx('reaction', { vol: 0.5, rate: 0.7 }); break; } this.aoeFx(ev); break;
+        case 'skillAoe': if (ev.fx === 'ink') { this.inkSplash(ev.x, ev.y, Math.min(42, ev.r * 0.45), 2.2); /* 2026-12-09: 범위 전체를 먹으로 덮으면 화면이 보라 덩이였다 */ this.shake = Math.max(this.shake, 3); sfx('reaction', { vol: 0.5, rate: 0.7 }); break; } this.aoeFx(ev); break;
         case 'pipeRise': this.fx.push({ k: 'pipes', ...ev, t: ev.dur || 0.9, max: ev.dur || 0.9 }); sfx('hitArmor', { vol: 0.5, rate: 0.6 }); break; // 황금 관이 줄 따라 솟는다 (증기 거신)
         case 'bossBit': this.fx.push({ k: 'bit', x: ev.x, y: ev.y, kind: ev.kind, r: ev.r, rot: ev.rot, t: 1 / 55, max: 1 / 55 }); break; // 날아다니는 톱니 · 책 · 바퀴 (한 틱 그림)
         case 'waveFx': this.fx.push({ k: 'wave', ...ev, t: 0.09, max: 0.09 }); break; // 퍼지는 물결 (빈 틈은 비워 그린다)
@@ -440,7 +440,6 @@ export const EventMethods = {
         case 'parry': this.rimFlash = { color: '#fff6c0', t: 0.4, max: 0.4 }; this.shockwave(ev.x, ev.y, 40, '#fff6c0', 24); this.burst(ev.x, ev.y - 6, '#fff6c0', 30, 160); this.texts.push({ x: ev.x, y: ev.y - 26, text: '받아치기!', color: '#ffe080', t: 1, vy: -14, vx: 0, label: true, size: 2 }); this.shake = 5; sfx('hitArmor', { vol: 1 }); sfx('reaction', { vol: 0.5, rate: 1.5 }); break;
         case 'buff': if (!ev.foe && Math.hypot(ev.x - w.player.x, ev.y - w.player.y) < 24) this.rimFlash = { color: ev.color || '#ffffff', t: 0.35, max: 0.35 * 1.8 }; // 테두리 번쩍임은 내 몸에 건 것만 (스승 · 적에게 붙은 표식이 내 몸을 물들이지 않게)
           for (let i = 0; i < 7; i++) this.parts.push({ x: ev.x + (Math.random() - 0.5) * 14, y: ev.y, vx: 0, vy: -30 - Math.random() * 25, t: 0.55, max: 0.55, color: ev.color, g: -8 });
-          if (!ev.foe && !ev.quiet) this.origFx({ s: 'rays', x: ev.x, y: ev.y - 4, r: 14, n: 6, spread: 2.2, ang: -Math.PI / 2, pal: palOf(ev.color), tier: 2, dur: 0.4 }); // 몸에서 솟는 짙은 외곽선 빛살 (걸린 것이 보이게)
           sfx('echo', { vol: 0.5 }); break;
         case 'elemShift': this.fx.push({ k: 'ring', x: ev.x, y: ev.y - 6, r: 24, color: ELEM[ev.elem].color, t: 0.4, max: 0.4, w: 3 }); this.burst(ev.x, ev.y - 6, ELEM[ev.elem].color, 16, 80); this.texts.push({ x: ev.x, y: ev.y - 24, text: `${ELEM[ev.elem].name}${ev.weak ? ' · 약점!' : ''}`, color: ELEM[ev.elem].color, t: 1, vy: -12, vx: 0, label: true }); sfx('open', { vol: 0.5, rate: 1.2 }); break;
         case 'beamFx': { if (ev.wall && Math.random() < 0.6) { this.sparkBurst(ev.x2, ev.y2, '#ffe0a0', 4); if (Math.random() < 0.4) this.parts.push({ x: ev.x2, y: ev.y2, vx: (Math.random() - 0.5) * 20, vy: -12, t: 0.5, max: 0.5, color: '#8a8070', g: -2, puff: true, size: 2 }); } // 광선이 벽에 부딪힌 자리
@@ -608,7 +607,7 @@ export const EventMethods = {
     if (ev.r && fx !== 'taunt' && fx !== 'provoke' && fx !== 'absorb') this.fx.push({ k: 'glow', x: ev.x, y: ev.y - 4, r: ev.r * 1.1, color: col, t: 0.3, max: 0.3 });
     if (fx === 'provoke') { this.rimFlash = { color: '#ffd84a', t: 0.6, max: 0.6 }; this.shockwave(ev.x, ev.y, ev.r * 0.8, '#ffd84a', 40); this.shake = Math.max(this.shake, 3); sfx('hitHeavy', { vol: 0.7, rate: 0.5 }); return; }
     if (fx === 'spread') { this.fx.push({ k: 'ring', x: ev.x, y: ev.y, r: ev.r, color: '#c45cff', t: 0.4, max: 0.4, w: 2 }); this.burst(ev.x, ev.y - 6, '#c45cff', 14, 90); sfx('reaction', { vol: 0.4, rate: 0.9 }); return; }
-    if (fx === 'absorb') { for (const e of this.world.enemies) if (!e.dead && Math.hypot(e.x - ev.x, e.y - ev.y) < ev.r + e.r) for (let i = 0; i < 3; i++) this.parts.push({ x: e.x + (Math.random() - 0.5) * 8, y: e.y - 8, vx: (ev.x - e.x) * 2.2, vy: (ev.y - 8 - e.y) * 2.2, t: 0.45, max: 0.45, color: '#9bffb0', g: 0, glow: true }); this.fx.push({ k: 'rune', x: ev.x, y: ev.y + 3, r: ev.r * 0.6, color: '#9bffb0', t: 0.3, max: 0.3 }); return; }
+    if (fx === 'absorb') { for (const e of this.world.enemies) if (!e.dead && Math.hypot(e.x - ev.x, e.y - ev.y) < ev.r + e.r) for (let i = 0; i < 3; i++) this.parts.push({ x: e.x + (Math.random() - 0.5) * 8, y: e.y - 8, vx: (ev.x - e.x) * 2.2, vy: (ev.y - 8 - e.y) * 2.2, t: 0.45, max: 0.45, color: '#9bffb0', g: 0, glow: true }); this.fx.push({ k: 'glow', x: ev.x, y: ev.y + 2, r: 18, color: '#9bffb0', t: 0.35, max: 0.35 }); return; } // 2026-12-09: 발밑 마법진 고리 대신 은은한 빛
     if (fx === 'taunt') { this.fx.push({ k: 'ring', x: ev.x, y: ev.y - 6, r: 34, color: '#c45cff', t: 0.5, max: 0.5, w: 3 }); this.texts.push({ x: ev.x, y: ev.y - 26, text: '!', color: '#ff5a7a', t: 0.8, vy: -10, vx: 0, label: true, size: 2 }); sfx('hitHeavy', { vol: 0.4, rate: 0.6 }); return; }
     if (fx === 'gravity') { this.fx.push({ k: 'gravity', x: ev.x, y: ev.y, r: ev.r, t: 0.5, max: 0.5 }); sfx('cast', { vol: 0.7, rate: 0.5 }); return; }
     if (fx === 'vines' || fx === 'bones' || fx === 'trap') {

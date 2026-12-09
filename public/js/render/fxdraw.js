@@ -295,12 +295,12 @@ export const FxMethods = {
       } else if (f.k === 'cracks') { // 땅 갈라짐: 가운데에서 들쭉날쭉 뻗고 잔가지가 난다 (빠르게 번졌다가 옅어진다)
         if (!f.lines) {
           f.lines = [];
-          const n = 7 + Math.floor(Math.random() * 3);
+          const n = 5; // 2026-12-09: 가는 줄 아홉 갈래 → 굵은 금 다섯 (머리카락처럼 보였다)
           for (let i = 0; i < n; i++) {
-            let a = (i / n) * Math.PI * 2 + Math.random() * 0.5, x = 0, y = 0; const pts = [[0, 0]], len = f.r * (0.45 + Math.random() * 0.4);
+            let a = (i / n) * Math.PI * 2 + Math.random() * 0.5, x = 0, y = 0; const pts = [[0, 0]], len = Math.min(40, f.r * (0.3 + Math.random() * 0.3));
             for (let j = 0; j < 6; j++) {
               a += (Math.random() - 0.5) * 0.9; x += Math.cos(a) * len / 6; y += Math.sin(a) * len / 6 * 0.6; pts.push([x, y]);
-              if (j === 2 || (j === 4 && Math.random() < 0.5)) { const ba = a + (Math.random() < 0.5 ? 0.8 : -0.8), bl = len * 0.22; f.lines.push({ pts: [[x, y], [x + Math.cos(ba) * bl * 0.5, y + Math.sin(ba) * bl * 0.3], [x + Math.cos(ba + 0.3) * bl, y + Math.sin(ba + 0.3) * bl * 0.6]], d: (j + 1) / 6 }); }
+              if (j === 2 && Math.random() < 0.3) { const ba = a + (Math.random() < 0.5 ? 0.8 : -0.8), bl = len * 0.22; f.lines.push({ pts: [[x, y], [x + Math.cos(ba) * bl * 0.5, y + Math.sin(ba) * bl * 0.3], [x + Math.cos(ba + 0.3) * bl, y + Math.sin(ba + 0.3) * bl * 0.6]], d: (j + 1) / 6 }); }
             }
             f.lines.push({ pts, d: 0 });
           }
@@ -310,8 +310,8 @@ export const FxMethods = {
           if (grow < ln.d) continue;
           const upto = Math.max(1, Math.round((ln.pts.length - 1) * Math.min(1, ln.d ? (grow - ln.d) / (1 - ln.d + 0.001) * 2 : grow)));
           const path = (dx, dy) => { g.beginPath(); ln.pts.slice(0, upto + 1).forEach(([px, py], i) => (i ? g.lineTo(f.x + px + dx, f.y + py + dy) : g.moveTo(f.x + px + dx, f.y + py + dy))); g.stroke(); };
-          g.strokeStyle = hexA('#e8dcc4', 0.35 * a); g.lineWidth = 1; path(0, 1);   // 깨진 가장자리의 밝은 면
-          g.strokeStyle = hexA('#1e1610', 0.75 * a); g.lineWidth = ln.d ? 0.8 : 1.3; path(0, 0); // 갈라진 틈
+          g.lineCap = 'round'; g.strokeStyle = hexA('#e8dcc4', 0.3 * a); g.lineWidth = 1.5; path(0, 1.5);   // 깨진 가장자리의 밝은 면
+          g.strokeStyle = hexA('#1e1610', 0.8 * a); g.lineWidth = ln.d ? 1.6 : 2.8; path(0, 0); // 갈라진 틈
         }
       } else if (f.k === 'shards') {
         g.fillStyle = hexA(f.color, k);
@@ -550,7 +550,7 @@ export const FxMethods = {
         const bladeOn = f.own && this.trailDrawnT != null && w.t - this.trailDrawnT < 0.06;
         if (!bladeOn) {
           const prog = 1 - k, head = f.a0 + f.dir * Math.PI * 1.7 * Math.min(1, prog * 1.4), tail = head - f.dir * 1.8;
-          const cx = f.follow ? p.x : f.x, cy = (f.follow ? p.y : f.y) - 6, R = (f.r || 40) * 0.8, col = f.type === 'blood' ? '#b0101e' : f.heavy ? '#ffd050' : f.type === 'mag' ? '#c9a8ff' : '#e8f0ff';
+          const cx = f.follow ? p.x : f.x, cy = (f.follow ? p.y : f.y) - 6, R = Math.min(30, (f.r || 40) * 0.8), col = f.type === 'blood' ? '#b0101e' : f.heavy ? '#ffd050' : f.type === 'mag' ? '#c9a8ff' : '#e8f0ff';
           g.save(); g.translate(cx, cy); g.scale(1, 0.8);
           g.fillStyle = hexA(col, 0.4 * Math.min(1, k * 2)); smear(g, 0, 0, R, f.heavy ? 11 : 8, f.dir > 0 ? tail : head, f.dir > 0 ? head : tail);
           g.fillStyle = hexA(f.type === 'blood' ? '#ff4a4a' : '#ffffff', 0.9 * Math.min(1, k * 2)); smear(g, 0, 0, R, f.heavy ? 3.5 : 2.5, f.dir > 0 ? tail : head, f.dir > 0 ? head : tail);

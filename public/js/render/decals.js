@@ -10,14 +10,14 @@ const B4 = [[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]]; // �
 
 // 자국 종류: 밑(땅에 스민 색) · 테(가장자리 조각) · 빛(처음 잠깐 · 'lighter') · 줄(갈래 금) · 튐(바깥 방울)
 const KIND = {
-  scorch: { base: ['#120a06', '#2a1a10', '#3e2a1a'], a: 0.78, glow: ['#ff7a1e', '#ffc04a', '#a83010'], glowN: 0.10, rays: 0, rayCol: '#0c0604', spat: 0, life: 1 },
-  crater: { base: ['#1a120a', '#3a2c1e', '#54442e'], a: 0.62, rim: '#a8946e', rays: 0, rayCol: '#120c06', spat: 0.35, spatCol: ['#5a4a36', '#8a7656'], life: 1 },
+  scorch: { base: ['#120a06', '#2a1a10', '#3e2a1a'], a: 0.66, glow: ['#ff7a1e', '#ffc04a', '#a83010'], glowN: 0.10, rays: 0, rayCol: '#0c0604', spat: 0, life: 1 },
+  crater: { base: ['#1a120a', '#3a2c1e', '#54442e'], a: 0.5, rim: '#a8946e', rays: 0, rayCol: '#120c06', spat: 0.35, spatCol: ['#5a4a36', '#8a7656'], life: 1 },
   scuff: { base: ['#2a2016', '#463828'], a: 0.42, rays: 0, spat: 0.4, spatCol: ['#5a4a36', '#7a6a50'], life: 0.7 },
-  frost: { base: ['#cfefff', '#9fd4f0', '#e8f8ff'], a: 0.55, rim: '#ffffff', glow: ['#bff0ff', '#ffffff'], glowN: 0.05, rays: 6, rayCol: '#e8f8ff', spat: 0.3, spatCol: ['#ffffff', '#bfe6f8'], life: 1.2 },
+  frost: { base: ['#cfefff', '#9fd4f0', '#e8f8ff'], a: 0.38, rim: '#ffffff', glow: ['#bff0ff', '#ffffff'], glowN: 0.05, rays: 6, rayCol: '#e8f8ff', spat: 0.3, spatCol: ['#ffffff', '#bfe6f8'], life: 1.2 },
   char: { base: ['#0e0c10', '#24202a'], a: 0.5, glow: ['#fff8a0', '#ffffff', '#c8c8ff'], glowN: 0.0, rays: 5, branch: true, rayCol: '#08060a', rayGlow: '#fff4a0', spat: 0, life: 0.9 },
   acid: { base: ['#1e3a0c', '#3a6a14', '#5a8a20'], a: 0.6, rim: '#a8e050', glow: ['#c8ff60'], glowN: 0.04, rays: 0, spat: 0.45, spatCol: ['#78c428', '#4a7a1a'], life: 1.1 },
-  soot: { base: ['#0a0610', '#1e1428', '#2e2040'], a: 0.6, glow: ['#a060ff', '#e0a0ff'], glowN: 0.03, rays: 0, rayCol: '#06040a', spat: 0.3, spatCol: ['#140c1e', '#2a1a3a'], life: 1 },
-  blood: { base: ['#3a0408', '#6a0a12', '#8e141e'], a: 0.72, rays: 0, spat: 0.9, spatCol: ['#6a0a12', '#a8162a'], dir: true, life: 1 },
+  soot: { base: ['#0a0610', '#1e1428', '#2e2040'], a: 0.5, glow: ['#a060ff', '#e0a0ff'], glowN: 0.03, rays: 0, rayCol: '#06040a', spat: 0.3, spatCol: ['#140c1e', '#2a1a3a'], life: 1 },
+  blood: { base: ['#3a0408', '#6a0a12', '#8e141e'], a: 0.55, rays: 0, spat: 0.9, spatCol: ['#6a0a12', '#a8162a'], dir: true, life: 1 },
   holy: { base: ['#e8d8a0', '#f8ecc0', '#c8b070'], a: 0.34, glow: ['#fff0a0', '#ffffff'], glowN: 0.08, rays: 8, rayCol: '#fff4c8', spat: 0, life: 0.8 },
   arcane: { base: ['#1a1030', '#3a2860'], a: 0.42, glow: ['#c8a0ff', '#ffffff'], glowN: 0.05, rays: 4, branch: true, rayCol: '#2a1848', rayGlow: '#d0b0ff', spat: 0, life: 0.8 },
   wet: { base: ['#14202a', '#1c2c38'], a: 0.42, rim: '#6a9ab8', rays: 0, spat: 0.5, spatCol: ['#1c2c38', '#2a4458'], life: 1 },
@@ -75,7 +75,8 @@ function paint(kind, r, seed, ang) {
 // 성질 · 갈래 · 기술 모양 → 자국 종류
 const HEAVY_FX = new Set(['quake', 'smash', 'slam', 'meteor', 'pillar', 'skyfall', 'leap', 'stomp', 'rocks', 'burst', 'impact']);
 const SKIP_FX = new Set(['taunt', 'provoke', 'absorb', 'spread', 'roar', 'buff', 'heal', 'shield', 'gravity', 'smoke', 'timestop', 'rage']);
-const CLS_KIND = { predator: 'blood', berserker: 'blood', behemoth: 'crater', wild: null, greatsword: 'scuff', thrower: 'scuff', shadowblade: 'soot', hexer: 'soot', necromancer: 'grave', venomHunter: 'acid', dragoon: 'scorch', dragonSage: 'scorch', guardian: 'holy', elementalist: null, spiritcaller: null, ranger: null };
+const CLS_KIND = { predator: 'scuff', berserker: 'scuff', // 2026-12-09: 맞은 적이 없는데 땅에 피가 고여 있었다 → 긁힌 자국
+  behemoth: 'crater', wild: null, greatsword: 'scuff', thrower: 'scuff', shadowblade: 'soot', hexer: 'soot', necromancer: 'grave', venomHunter: 'acid', dragoon: 'scorch', dragonSage: 'scorch', guardian: 'holy', elementalist: null, spiritcaller: null, ranger: null };
 export function markKind(ev, cls) {
   const el = ev.elem, fx = ev.fx;
   if (SKIP_FX.has(fx)) return null;
@@ -94,6 +95,10 @@ export function markKind(ev, cls) {
 }
 
 export const DecalMethods = {
+  dropStream(x1, y1, x2, y2, col, n) { // 핏방울 · 물방울이 x1 → x2로 날아간다 (줄 · 막대 그림 없이 · 2026-12-09)
+    const d = Math.hypot(x2 - x1, y2 - y1) || 1, T = Math.min(0.45, 0.12 + d / 400);
+    for (let i = 0; i < n; i++) { const dl = i * 0.025, j = (Math.random() - 0.5) * 6; this.parts.push({ x: x1 + j, y: y1 + j * 0.5, vx: (x2 - x1) / T, vy: (y2 - y1) / T - 30, t: T + dl * 0, max: T, color: i % 3 ? col : '#ff6a6a', g: 130, size: 1 + (i % 2), floor: y2 + 10 }); }
+  },
   // 자국 하나 남기기: kind · 자리 · 크기(반지름) · 등급(1~5) · 방향(피 튀는 쪽)
   addDecal(kind, x, y, r, tier = 2, ang) {
     const w = this.world; if (!KIND[kind] || x == null || y == null) return;
@@ -111,15 +116,16 @@ export const DecalMethods = {
     if (ev.t === 'skillAoe') {
       if (!ev.r || (ev.lite && ev.r > 90)) return;
       const k = markKind(ev, cls); if (!k) return;
-      const r = Math.min(ev.r * (0.45 + T * 0.07), 26 + T * 7);
+      const r = Math.min(ev.r * (0.4 + T * 0.06), 20 + T * 5);
       this.addDecal(k, ev.x, ev.y + 2, r, T);
     } else if (ev.t === 'skillCone') {
       const k = markKind(ev, cls) || 'scuff', d = (ev.range || 40) * 0.6;
       this.addDecal(k, ev.x + Math.cos(ev.ang) * d, ev.y + Math.sin(ev.ang) * d * 0.8 + 3, (ev.range || 40) * 0.3, T, ev.ang);
-    } else if (ev.t === 'skillLine') {
+    } else if (ev.t === 'skillLine') { // 줄 전체를 칠하면 검은 막대처럼 보였다 (2026-12-09) → 끝에 하나 + 줄 위에 흩어진 작은 자국 둘
       const k = markKind(ev, cls); if (!k) return;
-      const L = Math.hypot(ev.x2 - ev.x1, ev.y2 - ev.y1), n = Math.max(1, Math.min(5, Math.round(L / 40))), ang = Math.atan2(ev.y2 - ev.y1, ev.x2 - ev.x1);
-      for (let i = 1; i <= n; i++) { const u = i / (n + 0.5); this.addDecal(k, ev.x1 + (ev.x2 - ev.x1) * u, ev.y1 + (ev.y2 - ev.y1) * u + 3, (ev.w || 16) * 0.7, Math.max(1, T - 1), ang); }
+      const ang = Math.atan2(ev.y2 - ev.y1, ev.x2 - ev.x1), W = Math.min(18, (ev.w || 16) * 0.6);
+      this.addDecal(k, ev.x2, ev.y2 + 3, W, T, ang);
+      for (let i = 0; i < 2; i++) { const u = 0.3 + Math.random() * 0.45, o = (Math.random() - 0.5) * W; this.addDecal(k, ev.x1 + (ev.x2 - ev.x1) * u - Math.sin(ang) * o, ev.y1 + (ev.y2 - ev.y1) * u + Math.cos(ang) * o * 0.5 + 3, W * 0.5, 1, ang); }
     } else if (ev.t === 'skillSingle') {
       const k = markKind(ev, cls); if (!k || k === 'scuff') return;
       this.addDecal(k, ev.x, ev.y + 4, 8 + T * 2, T, w2ang(this.world, ev));

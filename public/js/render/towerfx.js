@@ -127,6 +127,7 @@ function cloud(g, x, y, s, lit, mid, dark) { // 뭉게구름 하나 (도트 덩�
   px(g, mid, x - s * 2, y - s + 1, s * 4, s); px(g, mid, x - s, y - s * 2 + 2, s * 2, s);
   px(g, lit, x - s * 2 + 1, y - s + 1, s * 2, 1); px(g, lit, x - s + 1, y - s * 2 + 2, s + 1, 1);
 }
+let skyCache = null;
 function drawSky(R, w, g, cx, cy) {
   const t = w.t, x0 = Math.max(0, Math.floor(cx / TILE) - 1), y0 = Math.max(0, Math.floor(cy / TILE) - 1);
   const x1 = Math.min(w.tw - 1, x0 + Math.ceil(R.VW / TILE) + 2), y1 = Math.min(w.th - 1, y0 + Math.ceil(R.VH / TILE) + 2);
@@ -138,10 +139,17 @@ function drawSky(R, w, g, cx, cy) {
   g.clip();
   // 하늘 띠 (화면에 붙어 있다 = 아주 멀다) · 띠 사이는 점묘로 섞는다
   const VX = Math.floor(cx), VY = Math.floor(cy), bh = Math.ceil(R.VH / SKY.length) + 1;
-  for (let b = 0; b < SKY.length; b++) {
-    px(g, SKY[b], VX - 2, VY + b * bh, R.VW + 4, bh + 1);
-    if (b) { g.fillStyle = SKY[b - 1]; for (let xx = 0; xx < R.VW + 4; xx += 2) { g.fillRect(VX - 2 + xx, VY + b * bh, 1, 1); g.fillRect(VX - 1 + xx, VY + b * bh + 2, 1, 1); } }
+  // 렉 줄이기 (2026-12-09): 띠 · 점묘는 화면 크기가 같으면 한 번 그려 둔 그림을 다시 쓴다 (예전엔 장면마다 점 수천 개)
+  const key = `${R.VW}x${R.VH}`;
+  if (!skyCache || skyCache.key !== key) {
+    const c = document.createElement('canvas'); c.width = R.VW + 4; c.height = bh * SKY.length + 3; const q = c.getContext('2d');
+    for (let b = 0; b < SKY.length; b++) {
+      q.fillStyle = SKY[b]; q.fillRect(0, b * bh, c.width, bh + 1);
+      if (b) { q.fillStyle = SKY[b - 1]; for (let xx = 0; xx < c.width; xx += 2) { q.fillRect(xx, b * bh, 1, 1); q.fillRect(xx + 1, b * bh + 2, 1, 1); } }
+    }
+    skyCache = { key, c };
   }
+  g.drawImage(skyCache.c, VX - 2, VY);
   // 먼 구름 바다 (시차 0.35)
   const far = (lx, ly, sc, sp, cols, n, seed) => {
     const ox = cx * sc - t * sp, oy = cy * sc, span = R.VW + 120, vspan = R.VH + 80;

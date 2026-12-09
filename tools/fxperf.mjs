@@ -31,7 +31,7 @@ try {
       const d = S.SKILLS[sk]; if (!d) continue;
       const cat = hid.has(eid) || d.hidden ? 'hidden' : O.ORIG_SKILLS[eid] ? 'orig' : 'race';
       let race = d.race || C?.[d.cls]?.race || R0; if (!R.RACES[race]) race = R0;
-      const weapon = d.kind === 'shoot' ? 'huntBow' : d.kind === 'shield' ? 'rustySword' : undefined, off = d.kind === 'shield' ? 'buckler' : undefined; // 무기가 있어야 하는 스킬은 맞는 무기를 쥐어 준다
+      const K = S.kindOf ? S.kindOf(d) : d.kind, weapon = K === 'shoot' ? 'huntBow' : K === 'shield' ? 'rustySword' : K === 'spell' || K === 'magic' ? 'apprenticeStaff' : K === 'body' ? undefined : 'spear', off = d.kind === 'shield' ? 'buckler' : undefined; // 무기가 있어야 하는 스킬은 맞는 무기를 쥐어 준다
       out.push({ eid, sk, cat, race, name: d.name, weapon, off });
     }
     return out;

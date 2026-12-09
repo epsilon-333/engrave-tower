@@ -387,17 +387,17 @@ const DRAW = {
       e = C[step] = [cd, cl]; if (step === 8) for (let i = 0; i < 8; i++) delete C[i];
     }
     const ga = g.globalAlpha; g.globalAlpha = ga * fade; g.drawImage(e[0], x0, y0);
-    if (e[1]) { g.save(); g.globalCompositeOperation = 'lighter'; g.drawImage(e[1], x0, y0); g.restore(); }
+    if (e[1] && k < 0.5) { g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = ga * (1 - k / 0.5) ** 1.5; g.drawImage(e[1], x0, y0); g.restore(); } // 금 사이 빛은 금방 식는다 (2026-12-09 · 끝까지 밝아 주황 머리카락처럼 보였다)
     g.globalAlpha = ga; void m;
   },
   // layer: 0 = 바로 (옅어짐 포함) · 1 = 어두운 금 · 돌판만 (옅어짐 없이) · 2 = 금 사이 빛만
   crackPaint(R, g, a, k, layer) { // 땅 갈라짐: 가운데가 굵고 끝으로 가늘어지는 들쭉날쭉한 금 (같은 굵기 줄이 거미 다리처럼 보이지 않게) · 가운데에 깨진 돌판
-    const rr = rnd(a.seed), n = 6, spread = ease.out(Math.min(1, k / 0.25)), fade = layer ? 1 : k > 0.6 ? 1 - (k - 0.6) / 0.4 : 1, lit = glows(a.col);
+    const rr = rnd(a.seed), n = 5, spread = ease.out(Math.min(1, k / 0.25)), fade = layer ? 1 : k > 0.6 ? 1 - (k - 0.6) / 0.4 : 1, lit = glows(a.col);
     g.lineCap = 'round';
     for (let i = 0; i < n; i++) { // 큰 범위도 금은 64까지 (2026-12-08 · 머리카락처럼 길게 뻗었다)
-      const an = (i / n) * Math.PI * 2 + rr() * 0.8, L = Math.min(64, a.r * (0.4 + rr() * 0.4)) * spread; let x = a.x, y = a.y, aa = an; const pts = [[x, y]];
+      const an = (i / n) * Math.PI * 2 + rr() * 0.8, L = Math.min(40, a.r * (0.3 + rr() * 0.3)) * spread; let x = a.x, y = a.y, aa = an; const pts = [[x, y]]; // 2026-12-09: 짧고 굵게 (가늘게 길면 머리카락 · 거미 다리처럼 보였다)
       for (let j = 1; j <= 5; j++) { aa += (rr() - 0.5) * 0.9; x += Math.cos(aa) * L / 5; y += Math.sin(aa) * L / 5 * 0.55; pts.push([x, y]); }
-      for (let j = 0; j < 5; j++) { const w = 3.4 * (1 - j / 5) + 1, [x0, y0] = pts[j], [x1, y1] = pts[j + 1];
+      for (let j = 0; j < 5; j++) { const w = 3.6 * (1 - j / 5) + 1.6, [x0, y0] = pts[j], [x1, y1] = pts[j + 1];
         if (layer !== 2) { g.strokeStyle = `rgba(36,24,14,${0.85 * fade})`; g.lineWidth = w; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke(); }
         if (layer === 2) { g.strokeStyle = hexA(a.col, 0.8); g.lineWidth = Math.max(1, w * 0.45); g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke(); }
         else if (layer === 1 && lit) { /* 빛은 layer 2 */ }

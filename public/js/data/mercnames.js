@@ -14,6 +14,7 @@ export const MERC_NAMES = {
 // 종족 이름 셋 중 둘 · 누구나 이름 하나 꼴 · 쓰는 이름(taken)은 빼고 고른다
 export function pickMercName(race, rnd, taken = new Set()) {
   const own = MERC_NAMES[race] || [], pool = [...own, ...own, ...MERC_NAMES.any].filter((n) => !taken.has(n));
-  const all = pool.length ? pool : [...own, ...MERC_NAMES.any];
+  const rest = pool.length ? null : Object.values(MERC_NAMES).flat().filter((n) => !taken.has(n)); // 그 종족 이름이 다 쓰였으면 다른 종족 이름에서
+  const all = pool.length ? pool : rest.length ? rest : [...own, ...MERC_NAMES.any];
   return all[Math.floor(rnd() * all.length) % all.length];
 }
