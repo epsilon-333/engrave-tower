@@ -1,6 +1,7 @@
 // 탑 밖 던전 (2026-11-23): 탐험 → 사냥 → 각인 고리에서 「탑에 오르기 전 연습 · 재료 수집처」.
 // 던전마다 가장 깊은 곳에 그곳에서만 사는 우두머리가 있고, 우두머리의 부산물(그 던전에서만 난다)로 각인 하나를 새긴다.
 //   lv: 던전 몬스터의 레벨(입구가 있는 지역에 맞춘다 · 지하로 내려가면 층마다 +2) · boss: 우두머리 · blurb: 입구에서 보여 줄 한 줄
+//   floors: 층 수 (없으면 Lv 20 아래 2 · 그 위 3 · 미궁 · 용궁은 한 층짜리 맵이라 1)
 //   first: 처음 정복하면 받는 돈 · 부산물 수량(떨어지는 수 · 각인에 드는 수)은 원래 규칙 그대로 (밸런스 갈래가 정한다)
 // 우두머리 몬스터는 있는 몬스터를 바탕으로 이름 · 체력 · 색만 바꿔 만든다 (새 그림 없이 · DUNGEON_BOSSES).
 // 부산물 · 각인은 data/monsterparts.js 의 「탑 밖 던전 우두머리」 줄.
@@ -10,7 +11,7 @@ export const DUNGEONS = {
   mossCave: { lv: 12, boss: 'dgMossChief', first: 150, blurb: '이끼 숲 아래 고블린 굴. 족장의 천막 안쪽에 이끼 가면을 쓴 족장이 산다.' },
   forestCave: { lv: 13, boss: 'dgGoblinSage', first: 150, blurb: '숲속 깊은 동굴. 고블린 대주술사가 해골 방울을 흔들며 부하를 부른다.' },
   sunkenTemple: { lv: 17, boss: 'dgTempleWitch', first: 180, blurb: '독늪에 반쯤 잠긴 옛 사원. 물에 젖은 종을 울리는 무녀가 제단을 지킨다.' },
-  labyrinth: { lv: 22, boss: 'labyrinthLord', first: 220, blurb: '폐허 도시 아래 미로. 길을 잃은 자들의 군주가 한가운데 방에 있다.' },
+  labyrinth: { lv: 22, floors: 1, boss: 'labyrinthLord', first: 220, blurb: '폐허 도시 아래 미로. 길을 잃은 자들의 군주가 한가운데 방에 있다.' },
   jungleHole: { lv: 22, boss: 'raptorAlpha', first: 220, blurb: '원시림 바닥의 큰 구멍. 랩터 무리의 우두머리가 둥지를 틀었다.' },
   riftCave: { lv: 27, boss: 'dgRiftWarden', first: 260, blurb: '화산 지대의 갈라진 굴. 식지 않는 쐐기를 박은 불꽃 문지기가 균열을 막고 있다.' },
   wasteHole: { lv: 30, boss: 'orcWarlord', first: 280, blurb: '메마른 황야의 구멍. 쫓겨난 오크 족장이 약탈자를 모은다.' },
@@ -18,7 +19,7 @@ export const DUNGEONS = {
   mtCave2: { lv: 34, boss: 'dgFrostGiant', first: 320, blurb: '바위산 깊은 굴. 언 심장으로 사는 서리 거인이 잠들어 있다.' },
   iceCave: { lv: 37, boss: 'dgIceMatron', first: 340, blurb: '서리 설원의 얼음 동굴. 얼음 물레를 돌리는 서리 노파가 동굴을 얼린다.' },
   crypt: { lv: 42, boss: 'dgCryptWarden', first: 380, blurb: '그림자 묘지 아래 지하 묘지. 녹슨 열쇠 꾸러미를 찬 파수꾼이 무덤을 지킨다.' },
-  palace: { lv: 45, boss: 'dragonGuard', first: 420, blurb: '바닷속 소용돌이 아래 용궁. 용궁의 근위가 보물을 지킨다.' },
+  palace: { lv: 45, floors: 1, boss: 'dragonGuard', first: 420, blurb: '바닷속 소용돌이 아래 용궁. 용궁의 근위가 보물을 지킨다.' },
 };
 
 // 우두머리: from(바탕 몬스터) · name · hp · atk · scale(그림 크기 배율) · tint(그림 색, CSS filter) · 그 밖에 덮어쓸 것

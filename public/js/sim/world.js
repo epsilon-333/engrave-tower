@@ -172,7 +172,10 @@ export class World {
     if (mode === 'field') {
       this.camps = m.camps.map((c) => ({ ...c, members: [], respawnT: 0 }));
       for (const c of this.camps) this.spawnCamp(c);
-      if (!this.climb && (!this.tower || isBossFloor(this.tower.f))) { // 탑: 보스 층에만 층 수호자 (짧게)
+      // 탑 밖 던전 (2026-12-10): 층 수가 정해져 있다 · 층마다 열쇠지기 · 마지막 층의 우두머리는 열쇠로 방을 열어야 나온다
+      this.dg = this.zone?.dungeonLv && this.zone.dgFloors && !this.practice && !this.tower ? { floors: this.zone.dgFloors, final: this.depth >= this.zone.dgFloors - 1 || !m.stairs, key: false, hard: !!this.zone.dgHard } : null;
+      if (this.dg && this.coop?.role !== 'member') this.spawnKeeper(m);
+      if (!this.climb && !this.dg && (!this.tower || isBossFloor(this.tower.f))) { // 탑: 보스 층에만 층 수호자 (짧게)
         const elite = this.makeEnemy(this.zone.elite, m.lair.x * TILE + 8, m.lair.y * TILE + 8);
         elite.home = { x: elite.x, y: elite.y }; elite.lair = true; if (this.zone?.dungeonLv) this.applyLevel(elite, this.regionLevel(-1, m.lair.x, m.lair.y) + 2); // 던전 우두머리: 두 레벨 위
         if (this.tower) { elite.hp = elite.maxHp = elite.maxHp * 4; elite.champion = `${this.tower.f}층 수호자`; elite.scale = 1.4; this.tower.boss = elite; this.giveBossKit(elite, this.tower.f); }
@@ -196,14 +199,15 @@ export class World {
         e.home = { x: e.x, y: e.y };
         this.enemies.push(e);
       }
-      if (!m.outdoor && !m.ship && !m.nokt && !m.noPortal) this.objects.push({ kind: 'portal', x: sx, y: sy - 14, label: '귀환 포탈 (잔향 전부 보존)', color: this.zone.portal });
+      if (!m.outdoor && !m.ship && !m.nokt && !m.noPortal) this.objects.push({ kind: 'portal', x: sx, y: sy - 14, label: '귀환 포탈', color: this.zone.portal });
       for (const o of m.objects || []) this.objects.push({ ...o });
       for (const c of m.chests) this.objects.push({ kind: 'chest', x: c.x * TILE + 8, y: c.y * TILE + 8, rich: c.rich, trap: c.trap, hidden: !!(c.rich && m.outdoor), label: c.rich ? '숨겨진 보물 상자' : '보물 상자' });
       for (const c of m.camp || []) this.objects.push({ kind: 'camp', x: c.x * TILE + 8, y: c.y * TILE + 8, label: '야영지 · 잔향 맡기고 쉬기', reusable: true });
       for (const c of m.merchant || []) this.objects.push({ kind: 'merchant', x: c.x * TILE + 8, y: c.y * TILE + 8, label: '떠돌이 상인', reusable: true, npc: { name: '떠돌이 상인 오반' } });
       for (const c of m.shrines || []) this.objects.push({ kind: 'shrine', x: c.x * TILE + 8, y: c.y * TILE + 8, label: '낡은 제단 · 축복 받기' });
       if (m.stairs && this.tower) { const dp = this.towerDoorSpot(m); m.stairs = dp; } // 탑: 문은 걸어서 닿는 넓은 바닥 가운데에
-      if (m.stairs) this.objects.push({ kind: 'stairs', door: !!this.tower, reach: this.tower ? 30 : undefined, x: m.stairs.x * TILE + 8, y: m.stairs.y * TILE + 8, label: this.tower ? `계단 · ${this.tower.f}층 클리어` : `아래층으로 (지하 ${depth + 2}층)`, reusable: true });
+      if (m.stairs && !this.dg?.final) this.objects.push({ kind: 'stairs', door: !!this.tower, reach: this.tower ? 30 : undefined, x: m.stairs.x * TILE + 8, y: m.stairs.y * TILE + 8, label: this.tower ? `계단 · ${this.tower.f}층 클리어` : this.dg ? `아래층으로 (지하 ${depth + 2}/${this.dg.floors}층)` : `아래층으로 (지하 ${depth + 2}층)`, reusable: true });
+      if (this.dg?.final && m.lair) this.objects.push({ kind: 'bossSeal', x: m.lair.x * TILE + 8, y: m.lair.y * TILE + 22, label: '봉인된 문 · 우두머리의 방', reusable: true });
       for (const l of m.lores) this.objects.push({ kind: 'lore', x: l.x * TILE + 8, y: l.y * TILE + 8, label: l.text ? '찢어진 기록 읽기' : '고대 석판 읽기', text: l.text });
       for (const b of m.barriers || []) {
         const def = BARRIERS[b.id], o = { kind: 'barrier', id: b.id, look: def.look, axis: b.axis, from: b.from, tiles: b.tiles, x: b.x * TILE + 8, y: b.y * TILE + 8, label: def.name, reusable: true };
@@ -1416,7 +1420,15 @@ export class World {
         this.signals.push({ t: 'towerClear', f: this.tower.f, time: this.tower.t, hurt: this.tower.hurt, maxHp: this.d.maxHp }); return;
       }
       if (this.coop?.role === 'member') { this.emit({ t: 'text', x: o.x, y: o.y - 22, text: '파티장이 내려가면 다 같이 내려간다', color: '#9fe6ff' }); return; }
+      if (this.dg && !this.dg.key) { this.emit({ t: 'text', x: o.x, y: o.y - 22, text: '잠겨 있다 · 열쇠지기가 열쇠를 지니고 있다', color: '#d8c8a8' }); this.emit({ t: 'locked', x: o.x, y: o.y }); return; }
       this.signals.push({ t: 'descend' }); return;
+    }
+    if (o.kind === 'bossSeal') { // 마지막 층: 열쇠로 우두머리의 방을 연다
+      if (this.coop?.role === 'member') { this.emit({ t: 'text', x: o.x, y: o.y - 22, text: '파티장이 연다', color: '#9fe6ff' }); return; }
+      if (!this.dg?.key) { this.emit({ t: 'text', x: o.x, y: o.y - 22, text: '잠겨 있다 · 열쇠지기가 열쇠를 지니고 있다', color: '#d8c8a8' }); this.emit({ t: 'locked', x: o.x, y: o.y }); return; }
+      o.opened = true; this.objects = this.objects.filter((q) => q !== o);
+      this.wakeDungeonBoss();
+      return;
     }
     if (o.kind === 'shrine') {
       o.opened = true;
@@ -2902,6 +2914,33 @@ export class World {
     e.lv = lv; const k = lv - 1, gr = levelGrowth(lv);
     e.hp = e.maxHp = Math.round(e.maxHp * gr.atk); e.atk *= gr.ehp; e.rewardMul = 1 + 0.06 * k; // 플레이어가 그 레벨에 세지는 만큼 (때리는 횟수 · 맞는 횟수가 레벨이 올라도 비슷하게)
   }
+  // 던전 열쇠지기: 마지막 층이 아니면 계단을 지키는 우두머리 자리에 · 마지막 층이면 우두머리의 방에서 가장 먼 무리에
+  spawnKeeper(m) {
+    const okType = (id) => { const d = ALL_MONSTERS[id]; return d && !d.boss && !['kamikaze', 'flee', 'dummy'].includes(d.ai) && !d.boom; }; // 스스로 터지거나 달아나는 몬스터는 열쇠를 못 맡긴다
+    const pool = (this.zone.pool || []).filter(okType); if (!pool.length || !m.lair) return;
+    let at = m.lair, type = this.rng.pick(pool);
+    if (this.dg.final) {
+      let best = null, bd = -1;
+      for (const c of this.camps) { const d = Math.hypot(c.x - m.lair.x, c.y - m.lair.y); if (d > bd) { bd = d; best = c; } }
+      if (best) { at = best; if (okType(best.type)) type = best.type; }
+    }
+    let x = at.x * TILE + 8, y = at.y * TILE + 8; if (this.blocked(x, y, 6)) ({ x, y } = this.openSpot(x, y));
+    const e = this.makeEnemy(type, x, y, { champion: '열쇠지기', noAffix: true });
+    e.champion = '열쇠지기'; e.keyHolder = true; e.home = { x, y };
+    this.applyLevel(e, this.regionLevel(-1, at.x, at.y) + 1);
+    const mates = this.enemies.filter((q) => q.camp && !q.champion), avg = mates.length ? mates.reduce((a, q) => a + q.maxHp, 0) / mates.length : e.maxHp / 6;
+    e.hp = e.maxHp = Math.round(avg * 4); // 체력은 그 층 보통 몬스터의 네 배 (몸이 큰 몬스터가 걸려도 같다)
+    this.enemies.push(e);
+  }
+  wakeDungeonBoss() {
+    const m = this.map, x = m.lair.x * TILE + 8, y = m.lair.y * TILE + 8;
+    const e = this.makeEnemy(this.zone.elite, x, y);
+    e.home = { x, y }; e.lair = true; e.state = 'chase'; this.applyLevel(e, this.regionLevel(-1, m.lair.x, m.lair.y) + 2); // 던전 우두머리: 두 레벨 위
+    if (this.dg?.hard) { e.hp = e.maxHp = Math.round(e.maxHp * 1.4); e.rewardMul = (e.rewardMul || 1) * 1.5; }
+    this.enemies.push(e);
+    this.emit({ t: 'summon', x, y }); this.emit({ t: 'shake', v: 6 });
+    this.emit({ t: 'banner', text: e.def.name, sub: '우두머리의 방이 열렸다', color: '#ff9a6a' });
+  }
   spawnCamp(c) {
     c.members = [];
     for (let i = 0; i < c.n; i++) {
@@ -2922,7 +2961,7 @@ export class World {
     const p = this.player;
     for (const c of this.camps) {
       if (c.members.some((m) => !m.dead)) continue;
-      if (this.tower) continue; // 탑의 층은 한 번 쓸면 끝 (다시 생기지 않는다)
+      if (this.tower || this.dg) continue; // 탑의 층 · 던전은 한 번 쓸면 끝 (다시 생기지 않는다)
       if (c.respawnT <= 0) { c.respawnT = this.practice ? 6 : 45; continue; }
       c.respawnT -= DT;
       if (c.respawnT <= 0) {
@@ -3056,13 +3095,21 @@ export class World {
     this.emit({ t: 'death', x: e.x, y: e.y, color: def.pal.a, big: def.elite, defId: e.defId, dir: e.dir });
     if (def.elite || e.champion) { this.emit({ t: 'hitstop', v: 0.25 }); this.emit({ t: 'banner', text: `${e.champion || def.name} 처치!`, color: '#ffcf5a' }); }
     if (this.raid && RAID_BOSS.has(e.defId)) this.signals.push({ t: 'raidClear', id: this.raid.id }); // 레이드 보스를 쓰러뜨렸다
-    if (e.lair && this.zone?.relic && !this.depth) this.signals.push({ t: 'relic', race: this.zone.relic, rid: `${this.zone.relic}_boss` });
-    if (e.lair && this.zone?.dungeonLv && !this.practice) this.signals.push({ t: 'dungeonClear', id: this.zone.key, depth: this.depth, boss: e.defId }); // 던전 정복 (data/dungeons.js)
+    const bossFloor = this.dg ? this.dg.final : !this.depth; // 우두머리가 사는 층 (던전은 마지막 층)
+    if (e.lair && this.zone?.relic && bossFloor) this.signals.push({ t: 'relic', race: this.zone.relic, rid: `${this.zone.relic}_boss` });
+    if (e.keyHolder && this.dg) { this.dg.key = true; this.emit({ t: 'banner', text: '열쇠를 얻었다', sub: this.dg.final ? '우두머리의 방을 열 수 있다' : '아래층 계단이 열렸다', color: '#f0d070' }); this.emit({ t: 'text', x: e.x, y: e.y - 26, text: '열쇠', color: '#f0d070' }); }
+    if (e.lair && this.dg?.final && !this.practice) { // 던전 정복 (data/dungeons.js): 우두머리의 보물 상자 · 귀환 포탈
+      this.signals.push({ t: 'dungeonClear', id: this.zone.key, depth: this.depth, boss: e.defId, hard: this.dg.hard });
+      const lx = this.map.lair.x * TILE + 8, ly = this.map.lair.y * TILE + 8, ok = (x, y) => (this.blocked(x, y, 6) ? this.openSpot(lx, ly) : { x, y });
+      const c = ok(lx - 18, ly + 6), pt = ok(lx + 20, ly + 6);
+      this.objects.push({ kind: 'chest', x: c.x, y: c.y, rich: true, label: '우두머리의 보물 상자' });
+      this.objects.push({ kind: 'portal', x: pt.x, y: pt.y, label: '귀환 포탈 (정복)', color: this.zone.portal });
+    }
     // 성물 조각: 그 성지의 땅에서만 나온다 (바깥은 그 지역의 몬스터, 지하는 그 던전의 몬스터와 우두머리)
     const sr = this.map.outdoor ? BIOME_SANCTUM[BIOME_LIST[e.region]?.id] : this.zone?.relic;
     if (sr && !this.practice) {
       let n = 0;
-      if (e.lair) n = !this.depth && !this.bossRelicTaken ? 0 : 3 + this.depth; // 처음 잡으면 성물 하나 통째로, 그다음부터는 조각
+      if (e.lair) n = bossFloor && !this.bossRelicTaken ? 0 : 3 + this.depth; // 처음 잡으면 성물 하나 통째로, 그다음부터는 조각
       else if (e.champion) n = 3;
       else if (this.rng.chance(this.map.outdoor ? 0.04 : 0.06 + 0.02 * this.depth)) n = 1;
       for (let i = 0; i < n; i++) this.spawnDrop(e.x, e.y, 'shard', sr);

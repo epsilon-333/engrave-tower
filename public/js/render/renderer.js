@@ -3106,6 +3106,7 @@ export class Renderer {
       return;
     }
     if (o.kind === 'barrier') { if (!o.opened) this.drawBarrier(w, o); return; }
+    if (o.kind === 'bossSeal') { this.drawBossSeal(w, o); return; }
     if (o.kind === 'journal') {
       const x = Math.round(o.x), y = Math.round(o.y);
       if (o.look === 'campfire') {
@@ -3331,6 +3332,30 @@ export class Renderer {
   }
 
   // 길을 막는 것: 가시덩굴 · 녹슨 철창 · 무너진 바위 (막힌 칸마다)
+  // 던전 마지막 층: 우두머리의 방을 막은 봉인 문 (돌기둥 둘 · 철창 · 가운데 열쇠 구멍에 붉은 봉인 글자가 숨 쉬듯)
+  drawBossSeal(w, o) {
+    const g = this.g, x = Math.round(o.x), y = Math.round(o.y), t = w.t, pulse = 0.5 + 0.5 * Math.sin(t * 2.4);
+    g.fillStyle = 'rgba(0,0,0,0.35)'; g.fillRect(x - 22, y + 1, 44, 4);
+    const pillar = (px) => {
+      g.fillStyle = '#0d0b10'; g.fillRect(px - 1, y - 33, 10, 35);
+      g.fillStyle = '#5e5a62'; g.fillRect(px, y - 32, 8, 33);
+      g.fillStyle = '#7c7882'; g.fillRect(px, y - 32, 8, 2); g.fillRect(px + 1, y - 24, 2, 1); g.fillRect(px + 4, y - 14, 3, 1);
+      g.fillStyle = '#433f48'; g.fillRect(px + 6, y - 30, 2, 31); g.fillRect(px + 2, y - 8, 3, 1);
+      g.fillStyle = '#3a5a32'; g.fillRect(px, y - 2, 3, 2); g.fillRect(px + 5, y - 20, 2, 2); // 이끼
+    };
+    pillar(x - 21); pillar(x + 13);
+    g.fillStyle = '#0d0b10'; g.fillRect(x - 22, y - 37, 44, 6);
+    g.fillStyle = '#6a6670'; g.fillRect(x - 21, y - 36, 42, 4); g.fillStyle = '#8a8690'; g.fillRect(x - 21, y - 36, 42, 1);
+    for (let k = 0; k < 5; k++) { const bx = x - 11 + k * 5; g.fillStyle = '#0d0b10'; g.fillRect(bx - 1, y - 31, 3, 32); g.fillStyle = k === 2 ? '#8a7a5a' : '#5a4a36'; g.fillRect(bx, y - 31, 1, 32); }
+    g.fillStyle = '#3a2a1e'; g.fillRect(x - 13, y - 20, 26, 3); g.fillStyle = '#5a4028'; g.fillRect(x - 13, y - 20, 26, 1);
+    // 봉인: 자물쇠와 그 둘레의 붉은 글자 (도트)
+    g.fillStyle = '#0d0b10'; g.fillRect(x - 5, y - 24, 10, 11);
+    g.fillStyle = '#a8885a'; g.fillRect(x - 4, y - 23, 8, 9); g.fillStyle = '#d8b878'; g.fillRect(x - 4, y - 23, 8, 1);
+    g.fillStyle = '#1a1210'; g.fillRect(x - 1, y - 21, 2, 3); g.fillRect(x, y - 18, 1, 2);
+    const a = 0.45 + 0.55 * pulse, rune = [[-9, -27], [7, -27], [-10, -15], [8, -14], [-1, -30], [0, -10]];
+    for (const [dx, dy] of rune) { g.fillStyle = `rgba(255,90,60,${a})`; g.fillRect(x + dx, y + dy, 2, 1); g.fillRect(x + dx + (dx < 0 ? 1 : 0), y + dy + 1, 1, 1); }
+    o._top = o.y - 40;
+  }
   drawBarrier(w, o) {
     const g = this.g, t = w.t;
     for (const i of o.tiles) {

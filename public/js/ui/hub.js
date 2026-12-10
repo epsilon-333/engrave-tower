@@ -18,7 +18,8 @@ import { WORLD_ZONE, ENTRANCES } from '../data/maps/overworld.js';
 import { LABY_ZONE, PALACE_ZONE } from '../data/maps/interiors.js';
 import { computeBuild, encodeLoadout, decodeLoadout, SLOTS, SLOT_KEYS, fitEngravings, twoHandBonus, weaponFamily, FAMILY_NAME } from '../sim/build.js';
 import { condText, evalCond } from '../sim/conditions.js';
-import { toLoadout, writeSave, refreshQuests, claimQuest, grantClassEngravings, raceSkills, classEngravingFor } from '../save.js';
+import { TALKERS, TALKER_IDS, jobState, jobOffer, jobProgress, jobGoal, jobWhere } from '../data/talk.js';
+import { toLoadout, writeSave, grantClassEngravings, raceSkills, classEngravingFor } from '../save.js';
 import { sfx } from '../audio.js';
 import { iconURL } from '../render/icons.js';
 import { sprite } from '../render/assets.js';
@@ -109,7 +110,7 @@ export class Hub {
     // 왼쪽 세로 탭 (묶음별): 나 · 세계 · 시설 — 시설 탭은 그 시설에서 열었을 때만 보인다
     const GROUPS = [['나', ['char', 'skills', 'gear', 'bag', 'altar']], ['세계', ['codex', 'quest', 'where', 'hunt']], ['시설', ['shop', 'forge', 'craft', 'fuse', 'trade', 'learn', 'cook', 'storage']]];
     const tabName = Object.fromEntries(tabs);
-    const dot = (k) => `${k === 'char' && s.points ? ` <b class="dot" title="나눌 스탯 포인트 ${s.points}점">${s.points}</b>` : ''}${k === 'quest' && (s.quests || []).some((q) => q.done) ? ' <b class="dot" title="보상을 받을 의뢰가 있다">!</b>' : ''}`;
+    const dot = (k) => `${k === 'char' && s.points ? ` <b class="dot" title="나눌 스탯 포인트 ${s.points}점">${s.points}</b>` : ''}${k === 'quest' && TALKER_IDS.some((id) => jobState(s, id) === 'ready') ? ' <b class="dot" title="다 한 일거리가 있다">!</b>' : ''}`;
     const rail = GROUPS.map(([gname, ks]) => { const list = ks.filter((k) => tabName[k]); return list.length ? `<div class="rail-g"><div class="rail-h">${gname}</div>${list.map((k) => `<button data-tab="${k}" class="${this.tab === k ? 'on' : ''}">${tabName[k]}${dot(k)}</button>`).join('')}</div>` : ''; }).join('');
     this.root.innerHTML = `
       <header class="hub-top">
@@ -219,7 +220,7 @@ export class Hub {
 
     const ownedIds = Object.keys(s.owned || {}).filter((id) => s.owned[id] > 0 && ENGRAVINGS[id]);
     const lvSum = ownedIds.reduce((a, id) => a + ((s.coreLv?.[id] || 1) - 1), 0);
-    const echoInv = `<span class="muted">가진 핵 <b>${ownedIds.length}</b> · 강화 ${lvSum}단계${help(`몬스터가 드물게 떨군다 (보통 3% · 정예 10% · 보스 25%). 같은 핵을 또 얻으면 한 단계 강해진다 (최대 ${CORE_LV_MAX} · 단계마다 +${Math.round(CORE_LV_K * 100)}%).`)}</span>`;
+    const echoInv = `<span class="muted">가진 핵 <b>${ownedIds.length}</b> · 강화 ${lvSum}단계${help(`몬스터가 드물게 떨군다 (보통 3% · 정예 10% · 보스 25%). 같은 핵은 낱개로 쌓인다. 작업대에서 같은 색 · 같은 단계 핵 둘을 합치면 한 단계 오른다 (최대 ${CORE_LV_MAX}).`)}</span>`;
 
     const zonesOf = (id) => [...new Set(Object.keys(ENGRAVINGS[id].recipe).map(zoneOfEcho))];
     // 그 계열의 잔향을 주는 몬스터가 사는 바깥 세계의 던전들
@@ -624,16 +625,18 @@ export class Hub {
     return chips.length ? `<div class="preview">장착 시 ${chips.join('')}</div>` : '<div class="preview muted">장착 시 변화 없음</div>';
   }
 
-  tab_quest(s) {
-    refreshQuests(s); this.save();
-    const zn = (id) => ZONES.find((z) => z.id === id).name;
-    const cards = s.quests.map((q) => `<div class="card quest ${q.done ? 'done' : ''}">
-      <div class="c-head"><b>${q.text}</b><span class="grade">${zn(q.zone)}</span></div>
-      <div class="qbar"><i style="width:${(q.progress / q.n) * 100}%"></i><span>${q.progress} / ${q.n}${q.kind === 'explore' ? '%' : ''}</span></div>
-      <div class="c-meta">보상: 골드 ${q.reward.gold}</div>
-      <div class="c-act"><button class="sm" data-act="claim" data-id="${q.id}" ${q.done ? '' : 'disabled'}>${q.done ? '보상 받기' : '진행 중'}</button></div>
-    </div>`).join('');
-    return `<section class="panel"><h3>의뢰 게시판 <small>의뢰인 마르코: "탑 아래 사람들이 부탁한 일들이오."</small></h3>
+  tab_quest(s) { // 마을 일거리 (data/talk.js): 오늘 누가 무슨 일을 맡기는지 · 맡은 일의 진행 — 맡고 알리는 것은 그 사람에게 말을 걸어서
+    const cards = TALKER_IDS.map((id) => {
+      const st = jobState(s, id); if (!st) return '';
+      const J = st === 'offer' ? jobOffer(s, id) : s.jobs[id], v = st === 'offer' ? 0 : jobProgress(s, J);
+      const tag = { offer: '맡을 수 있다', doing: '하는 중', ready: '다 했다 · 알리러 가기', rest: '오늘은 끝' }[st];
+      return `<div class="card quest ${st === 'ready' ? 'done' : ''}">
+      <div class="c-head"><b>${esc(jobGoal(J))}</b><span class="grade">${esc(TALKERS[id].name)}</span></div>
+      ${st === 'doing' || st === 'ready' ? `<div class="qbar"><i style="width:${(v / J.n) * 100}%"></i><span>${v} / ${J.n}</span></div>` : ''}
+      <div class="c-meta">${jobWhere(J) ? `${esc(jobWhere(J))} · ` : ''}보수 ◆ ${J.gold} · ${tag}</div>
+    </div>`;
+    }).join('');
+    return `<section class="panel"><h3>마을 일거리 ${help('마을 사람마다 하루에 한 가지 일을 맡긴다. 그 사람에게 말을 걸어 「일거리」로 맡고, 다 하면 돌아가서 알린다. 하면 할수록 친해진다.')}</h3>
       <div class="cards">${cards}</div>
       </section>`;
   }
@@ -653,7 +656,6 @@ export class Hub {
     sfx(act === 'craft' || act === 'forge' || act === 'toolUp' || act === 'reinforce' ? 'reaction' : act === 'buy' || act === 'tbuy' || act === 'tsell' || act === 'tsellQuick' ? 'coin' : act === 'claim' ? 'levelup' : act === 'close' ? 'close' : 'click', { vol: 0.5 });
     if (lifeClick(this, act, t) || homeClick(this, act, t)) { this.save(); return this.render(); }
     switch (act) {
-      case 'claim': { const r = claimQuest(s, id); if (r) { this.toast(`보상: 골드 ${r.q.reward.gold}`); this.onQuest?.(); } break; }
       case 'alloc': if (s.points > 0) { s.alloc[k] = (s.alloc[k] || 0) + (ev.shiftKey ? Math.min(5, s.points) : 1); s.points -= ev.shiftKey ? Math.min(5, s.points) : 1; } break;
       case 'unalloc': if (s.alloc[k]) { s.alloc[k]--; s.points++; } break;
       case 'respec': for (const v of Object.values(s.alloc)) s.points += v; s.alloc = {}; this.toast('스탯 배분을 되돌렸다'); break;

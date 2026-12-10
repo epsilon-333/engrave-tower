@@ -7,6 +7,7 @@ import { ARENA_ZONE, ARENA_SETS, buildArena, spawnArenaSet, DUEL_ZONE, buildDuel
 import { computeBuild, fitEngravings, SLOTS } from './sim/build.js';
 import { Renderer, CORE_COL } from './render/renderer.js';
 import { loadAssets, sprite, frames } from './render/assets.js';
+import { NPC_ART } from './data/art.js';
 import { Hub, renderRaceSelect } from './ui/hub.js';
 import { createIntro, makeStage, TITLE_BG } from './intro/intro.js';
 import { dreamScenes } from './intro/dream.js';
@@ -63,6 +64,7 @@ import { grantHidden, setHiddenSource } from './sim/hidden.js';
 import { HIDDEN_BY_ID, TEACHERS, HIDDEN_COUNTS, HIDDEN, hiddenEngId } from './data/hidden.js';
 import { JOURNEY, journeyNow, rewardText as journeyReward, GIVERS } from './data/journey.js';
 import { PROLOGUE, PRO_N, prologueNow, prologueIndex } from './data/prologue.js';
+import { TALKERS, TALKER_IDS, STATION_TALKER, BOND, THEO_PRICE, bondOf, bondTier, greetLine, chatLine, rumorLine, topicsFor, topicLine, giftDue, giftGold, talkOf, jobOffer, jobState, takeJob, jobProgress, jobDone, payJob, jobGoal, jobWhere } from './data/talk.js';
 import { oathScore, newClimbSave, newRun } from './data/climb.js';
 import { createTutorial, createGuide, tutFlags, ctlText, firstEngState } from './ui/tutorial.js';
 import { createGuidebook } from './ui/guidebook.js';
@@ -86,7 +88,7 @@ const gameEl = document.getElementById('game');
 const canvas = document.getElementById('canvas');
 const panelEl = document.getElementById('panel');
 const overlay = document.getElementById('overlay');
-function hideModal() { overlay.hidden = true; paused = false; modal = null; }
+function hideModal() { overlay.hidden = true; paused = false; modal = null; overlay.classList.remove('dlgmode'); clearInterval(dlgTyping); }
 const renderer = new Renderer(canvas);
 const hub = new Hub(panelEl, () => save, (zone) => { closePanel(); if (zone === '__practice') enterPractice(); else enterZone(zone); }, resetGame, closePanel);
 hub.renderer = renderer; // 장비 창 미리보기가 캐릭터 그림을 빌려 그린다
@@ -786,12 +788,19 @@ function claimJourney() {
   sfx('levelup', { vol: 0.6 });
 
   }
+let jobsT = 0;
 function journeyTick(dt) {
   renderer.tutActive = !!(save?.tutorial && !save.tutorial.done && world?.zone?.id === 'world'); // 튜토리얼 중에는 작은 지도도 숨긴다 (조작에만 집중)
   if (!save || !world) { renderer.journey = null; return; }
   { // 머리 위 「!」 · 「?」: 지금 여정을 맡기는 사람 (튜토리얼 중에도 보인다)
     const J0 = save.npcJourney ? journeyNow(save) : null, G0 = J0 && J0.stage !== 'do' && GIVERS[J0.step.giver];
     world.questMarks = G0 ? { [G0.mark]: J0.stage === 'talk' ? '!' : '?', ...(G0.station ? { ['station:' + G0.station]: J0.stage === 'talk' ? '!' : '?' } : {}) } : null;
+    const jr = jobsReady(); // 일거리를 다 했으면 맡긴 사람 머리 위에 「?」
+    if (jr.length) { world.questMarks ||= {}; for (const id of jr) for (const k of TALK_MARK[id] || []) world.questMarks[k] ||= '?'; }
+  }
+  if ((jobsT -= dt) <= 0) { // 맡은 일거리 → HUD (여정 판 아래)
+    jobsT = 0.5;
+    renderer.jobs = Object.entries(save.jobs || {}).filter(([id, J]) => J && !J.paid && TALKERS[id]).map(([id, J]) => ({ who: TALKERS[id].name, title: jobGoal(J), cur: Math.min(J.n, jobProgress(save, J)), n: J.n, ready: jobDone(save, J), tell: tellTo(TALKERS[id].name) }));
   }
   const P = prologueNow(save); // 첫걸음 (data/prologue.js): 장 이름 · 걸린 시간
   if (P && !paused && world.state === 'play') (save.prologue ||= { sec: 0 }).sec += dt;
@@ -828,7 +837,7 @@ function journeyTarget(to) {
     return L.sort((a, b) => Math.hypot(a.x - p.x, a.y - p.y) - Math.hypot(b.x - p.x, b.y - p.y))[0] || null;
   }
   const o = world.objects.find((x) => x.kind === to.kind && (!to.id || x.id === to.id) && (!to.house || x.house === to.house) && (!to.mine || x.race === save.race));
-  return o ? { x: o.x, y: o.y, label: to.kind === 'towerDoor' ? '탑' : to.kind === 'npc' ? (GIVERS[to.id]?.name || '') : to.kind === 'sanctum' ? '성지' : to.kind === 'raidAltar' ? '레이드' : HOUSE_NAME[to.house] || '' } : null;
+  return o ? { x: o.x, y: o.y, label: to.kind === 'towerDoor' ? '탑' : to.kind === 'npc' ? (GIVERS[to.id]?.name || '') : to.kind === 'entrance' ? (DUNGEONS[to.id]?.name || '') : to.kind === 'sanctum' ? '성지' : to.kind === 'raidAltar' ? '레이드' : HOUSE_NAME[to.house] || '' } : null;
 }
 // 탑 등반 (본편): 화면과 흐름은 ui/climb.js
 const climbUi = createClimb({
@@ -937,7 +946,7 @@ function startAs(race) {
   save.gear = { weapon: c0.weapons[0], ...(c0.off ? { off: c0.off } : {}) };
   save.tutorial = { step: 0 }; // 처음 시작하는 사람은 튜토리얼부터
   save.npcJourney = 1; // 여정은 사람에게서 받는다 (촌장 · 루네 · 브론 · 토비 — 2026-11-18)
-  refreshQuests(save); writeSave(save); titleEl.hidden = true; enterWorld(null, true);
+  writeSave(save); titleEl.hidden = true; enterWorld(null, true);
 }
 
 // ───── 타이틀 화면: 게임을 켜면 언제나 여기부터 (로그인은 하고 싶을 때만) ─────
@@ -1021,8 +1030,8 @@ function showQuestLog() {
   tutFlags.panel = true; tutFlags.quest = true;
   const zoneName = (id) => ZONES.find((z) => z.id === id)?.name || '';
   const bar = (v, n) => `<span class="qbar"><i style="width:${Math.min(100, Math.round((v / Math.max(1, n)) * 100))}%"></i></span><small>${Math.min(v, n)} / ${n}</small>`;
-  const board = (save.quests || []).map((q) => `<div class="qrow ${q.done ? 'done' : ''}"><b>${q.text}</b> <small class="muted">${zoneName(q.zone)}</small>
-    <div class="qmeta">${bar(q.progress || 0, q.n)}<small>${q.done ? '<em class="up">완료 · 마을 의뢰 게시판에서 보상 받기</em>' : `보상 ◆ ${q.reward.gold}`}</small></div></div>`).join('') || '<p class="muted">받은 의뢰 없음 · 마을 게시판</p>';
+  const board = Object.entries(save.jobs || {}).filter(([, J]) => J.taken && !J.paid).map(([id, J]) => { const v = jobProgress(save, J), ok = v >= J.n; return `<div class="qrow ${ok ? 'done' : ''}"><b>${esc(jobGoal(J))}</b> <small class="muted">${esc(TALKERS[id]?.name || '')}${jobWhere(J) ? ` · ${esc(jobWhere(J))}` : ''}</small>
+    <div class="qmeta">${bar(v, J.n)}<small>${ok ? `<em class="up">${esc(tellTo(TALKERS[id]?.name || ''))}</em>` : `보수 ◆ ${J.gold}`}</small></div></div>`; }).join('') || '<p class="muted">맡은 일거리 없음 · 마을 사람에게 말을 걸어 「일거리」</p>';
   const sanct = Object.keys(SANCTUMS).map((race) => {
     const st = save.story?.sanct?.[race], cur = st?.cur; if (!cur) return '';
     const d = sanctQuestDef(race, cur.id); if (!d) return '';
@@ -1034,7 +1043,7 @@ function showQuestLog() {
   const JN = journeyNow(save), jg = save.journey || {};
   const jrows = JOURNEY.map((st, i) => { const done = !!jg[st.id], cur = JN && JN.i === i; if (!done && !cur && i > (JN?.i ?? 0) + 2) return ''; return `<div class="qrow jn ${done ? 'done' : cur ? 'cur' : 'next'}"><b>${done ? '✓' : cur ? '▶' : '·'} ${i + 1}. ${st.title}</b> <small class="muted">${journeyReward(st.reward)}</small>${cur ? `<p class="muted">${st.hint}</p>${st.to ? `<button class="sm ${save.follow === st.id ? 'ghost' : ''}" data-guide="quest-follow" data-follow="${st.id}">${save.follow === st.id ? '그만 따라가기' : '따라가기 · 화살표'}</button>` : ''}` : ''}</div>`; }).join('');
   const jdone = JOURNEY.filter((st) => jg[st.id]).length;
-  showModal(`<h2>퀘스트</h2><div class="qlog" data-guide="quest-log"><h3>여정 <small class="muted">${jdone} / ${JOURNEY.length}</small></h3><div class="jlist" data-guide="quest-journey">${jrows}</div><h3>의뢰 게시판</h3><div data-guide="quest-board">${board}</div><h3>성지 의뢰</h3><div data-guide="quest-sanct">${sanct}</div></div><div class="actions"><button data-close data-guide="quest-close">닫기 (J)</button></div>`);
+  showModal(`<h2>퀘스트</h2><div class="qlog" data-guide="quest-log"><h3>여정 <small class="muted">${jdone} / ${JOURNEY.length}</small></h3><div class="jlist" data-guide="quest-journey">${jrows}</div><h3>마을 일거리</h3><div data-guide="quest-board">${board}</div><h3>성지 의뢰</h3><div data-guide="quest-sanct">${sanct}</div></div><div class="actions"><button data-close data-guide="quest-close">닫기 (J)</button></div>`);
   document.querySelectorAll('[data-follow]').forEach((b) => (b.onclick = () => { save.follow = save.follow === b.dataset.follow ? null : b.dataset.follow; writeSave(save); journeyT = 0; showQuestLog(); })); // 따라가기: 켠 여정의 목적지를 화면 화살표가 가리킨다
 }
 
@@ -1243,7 +1252,7 @@ function enterWorld(at = null, first = false) {
   if (door) { world.player.x = door.x; world.player.y = door.y + 24; world.reveal(true); }
   for (const o of world.objects) if (o.kind === 'relic' && save.relicSrc?.[o.rid]) o.opened = true; // 이미 주운 성물
   curInterior = null; stash = null;
-  world.questReady = (save.quests || []).some((q) => q.done);
+  world.questReady = jobsReady().length > 0;
   returnTo = null;
   renderer.setWorld(world);
   startMusic('plaza'); regionMusic.last = null;
@@ -1256,7 +1265,7 @@ function enterWorld(at = null, first = false) {
 function enterHouse(id, door) {
   stash = { world, door };
   world = new World({ build: buildNow(), mode: 'plaza', seed: 1, map: buildHouse(id), ...shared() });
-  world.questReady = (save.quests || []).some((q) => q.done);
+  world.questReady = jobsReady().length > 0;
   renderer.setWorld(world);
   renderer.banner = { text: HOUSES[id].name, sub: `${HOUSES[id].owner}의 집 · 아래쪽 문으로 나간다`, t: 2.2, color: '#f6dfae' };
   sfx('open', { vol: 0.5 });
@@ -1305,7 +1314,7 @@ function exitHouse() {
   world.signals.length = 0; world.events.length = 0;
   world.setBuild(buildNow());
   world.applyPersist();
-  world.questReady = (save.quests || []).some((q) => q.done);
+  world.questReady = jobsReady().length > 0;
   renderer.setWorld(world);
   renderer.banner = null;
   sfx('close', { vol: 0.5 });
@@ -1328,7 +1337,8 @@ function showWorldIntro() {
   showModal(`<h2>각인의 탑</h2>
     <div class="tut intro-short">
       <p class="big">섬 한가운데, <b>각인의 탑</b> 꼭대기의 빛이 꺼져 간다.</p>
-      <p><b>사냥</b> → <b>부산물</b> → 공명 제단에서 <b>각인</b> → <b>탑</b>을 오른다.</p>
+      <p>사냥해서 핵을 모으고, 공명 제단에서 끼워 탑을 오른다.</p>
+      <p>마을 사람들에게 말을 걸면 일거리를 맡긴다.</p>
       <p>할 일은 <b>여정</b>(J)과 화면 가장자리의 <b>화살표</b>가 알려 준다.</p>
       <p class="keys">WASD 이동 · 좌클릭 공격 · 우클릭 무기 기술 · Q·E·R·F 스킬 · Space 구르기 · G 상호작용 · M 지도 · Esc 메뉴</p>
     </div>
@@ -1348,7 +1358,7 @@ function showPrologueEnd() {
       <ul class="pro-next">
         <li>탑 10층 주인 쓰러뜨리기</li>
         <li>섬을 돌아다니며 새 핵 모으기</li>
-        <li>대장간에서 장비 강화하기</li>
+        <li>마을 사람에게 말 걸고 일거리 맡기</li>
       </ul>
       <p class="pro-more">더 궁금한 건 모험 안내서에서${bk}</p>
     </div>
@@ -1373,8 +1383,9 @@ const memKeyOf = (id) => (id === 'mossCave' ? 'cave' : id); // 이끼 동굴은 
 function interiorZone(id) {
   const def = ENTRANCES[id];
   const base = def.theme === 'labyrinth' ? LABY_ZONE : def.theme === 'palace' ? PALACE_ZONE : ZONES.find((z) => z.id === def.theme);
-  return { base, zone: { ...base, name: def.name, key: id, relic: def.relic, elite: def.elite || base.elite, pool: def.pool || base.pool, ...dungeonZone(id) } }; // 던전 레벨 · 우두머리 (data/dungeons.js)
+  return { base, zone: { ...base, name: def.name, key: id, relic: def.relic, elite: def.elite || base.elite, pool: def.pool || base.pool, ...dungeonZone(id, curInterior?.id === id && curInterior.hard) } }; // 던전 레벨 · 우두머리 (data/dungeons.js)
 }
+const dgDownText = (n, N) => (n >= N ? `지하 ${n}/${N}층 · 마지막 층: 우두머리의 방` : `지하 ${n}/${N}층 · 적이 더 강하고 핵이 더 잘 떨어진다`);
 function enterInterior(id, depth = 0, carry = null, co = null) { // co: 파티 던전 { role, seed, host }
   const def = ENTRANCES[id], { base, zone } = interiorZone(id);
   save.zoneSeeds ||= {}; save.zoneMemory ||= {};
@@ -1382,7 +1393,7 @@ function enterInterior(id, depth = 0, carry = null, co = null) { // co: 파티 �
   const seed = co?.seed ?? (depth ? (save.zoneSeeds[id] + depth * 104729 + Math.floor(Math.random() * 1e6)) >>> 0 : save.zoneSeeds[id]);
   let map = null;                                                     // 이끼 동굴 1층은 직접 설계한 맵 (World가 만든다)
   if (!(id === 'mossCave' && !depth)) map = !depth && def.theme === 'labyrinth' ? buildLabyrinth(zone, seed) : !depth && def.theme === 'palace' ? buildPalace(zone, seed) : generateField(zone, seed, depth, def.size || null);
-  world = new World({ build: buildNow(), mode: 'field', zone, zoneId: base.id, seed, depth, map, memory: depth || co ? null : save.zoneMemory[memKeyOf(id)], coop: co ? { role: co.role } : null, story: save.story, codex: save.codex, ...shared() });
+  world = new World({ build: buildNow(), mode: 'field', zone, zoneId: base.id, seed, depth, map, memory: depth || co || DUNGEONS[id] ? null : save.zoneMemory[memKeyOf(id)], coop: co ? { role: co.role } : null, story: save.story, codex: save.codex, ...shared() });
   if (co?.role === 'member') { world.enemies = []; world.camps = []; } // 몬스터는 파티가 함께 본다 (상자 · 채집은 각자)
   coRun = co ? { role: co.role, host: co.role === 'host' ? net.id : co.host, party: net.party?.id || 0, key: `d${net.party?.id || 0}${id.slice(0, 10)}${depth}`, zone: id, depth, snapT: 0, flushT: 0, meT: 0, lastSnap: performance.now() } : null;
   world.mapKnown = false;
@@ -1396,7 +1407,8 @@ function enterInterior(id, depth = 0, carry = null, co = null) { // co: 파티 �
   world.goalNeeds = [];
   renderer.setWorld(world);
   const dgL = dungeonLoot(id);
-  renderer.banner = { text: depth ? `${def.name} · 지하 ${depth + 1}층` : def.name, sub: dgL ? `Lv ${zone.dungeonLv + 2 * depth} · 가장 깊은 곳의 ${def.relic && !depth ? `${josa(dgL.boss.name, '이', '가')} ${josa(SANCTUMS[def.relic].relic, '을', '를')} 지니고 있다` : `${dgL.boss.name}: ${dgL.partName}`}` : def.relic && !depth ? `가장 깊은 곳의 우두머리가 ${josa(SANCTUMS[def.relic].relic, '을', '를')} 지니고 있다` : depth ? '더 강한 적, 더 많은 보상' : '시작 지점의 포탈로 언제든 밖에 나갈 수 있다', t: 3.4, color: '#f6dfae' };
+  if (dgL && zone.dgFloors) renderer.banner = { text: `${def.name}${zone.dgHard ? ' · 어려움' : ''}`, sub: `Lv ${zone.dungeonLv + 2 * depth} · 지하 ${depth + 1}/${zone.dgFloors}층 · ${depth + 1 >= zone.dgFloors ? '열쇠로 우두머리의 방을 연다' : '열쇠지기를 찾아라'}`, t: 3.4, color: '#f6dfae' };
+  else renderer.banner = { text: depth ? `${def.name} · 지하 ${depth + 1}층` : def.name, sub: dgL ? `Lv ${zone.dungeonLv + 2 * depth} · 가장 깊은 곳의 ${def.relic && !depth ? `${josa(dgL.boss.name, '이', '가')} ${josa(SANCTUMS[def.relic].relic, '을', '를')} 지니고 있다` : `${dgL.boss.name}: ${dgL.partName}`}` : def.relic && !depth ? `가장 깊은 곳의 우두머리가 ${josa(SANCTUMS[def.relic].relic, '을', '를')} 지니고 있다` : depth ? '더 강한 적, 더 많은 보상' : '시작 지점의 포탈로 언제든 밖에 나갈 수 있다', t: 3.4, color: '#f6dfae' };
   startMusic(base.id);
   sfx('open');
   startLoop();
@@ -1790,9 +1802,8 @@ function bankWorld(ow) {
   const res = applyRun(save, ow.loot, 1, ow.discovered);
   save.zoneMemory.world = ow.exportMemory();
   save.codex.lore = [...new Set([...(save.codex.lore || []), ...ow.loot.lores])];
-  progressQuests(save, { zone: 'world', kills: ow.loot.kills, kept: res.kept, chests: ow.loot.chests, explored: ow.exploredPct(true) });
   ow.loot = { echoes: {}, gold: 0, xp: 0, kills: {}, chests: 0, lores: [], banked: null };
-  ow.questReady = (save.quests || []).some((q) => q.done);
+  ow.questReady = jobsReady().length > 0;
   return res;
 }
 function restAndSave() {
@@ -2011,11 +2022,11 @@ function closePanel() {
   if (panelEl.hidden) return;
   panelEl.hidden = true; paused = false;
   sfx('close', { vol: 0.5 });
-  if (world) { world.setBuild(buildNow()); world.questReady = (save.quests || []).some((q) => q.done); }
+  if (world) { world.setBuild(buildNow()); world.questReady = jobsReady().length > 0; }
 }
 
 function showModal(html, onClose) {
-  touch?.reset();
+  touch?.reset(); overlay.classList.remove('dlgmode'); clearInterval(dlgTyping);
   const giver = talkNpc && !html.includes('data-give') && isOpen(save, 'systems', 'politics') ? talkNpc : null; // 돈 건네기 · 평판 줄은 정치 장치라 정치를 뺀 뒤엔 숨긴다
   overlay.innerHTML = `<div class="modal">${html}${giver ? `<div class="give-row">${giver.mem ? `<span class="muted">${esc(giver.label0 || giver.label || '').split(' ')[0]}은(는) ${opinionText(giver.mem.op)}${Object.keys(giver.mem.knows).length ? ` · 들은 소문: ${Object.keys(giver.mem.knows).slice(0, 3).map((d) => ({ assault: '사람을 때림', beatDown: '사람을 때려눕힘', raid: '상단 습격', rob: '세금 마차 약탈', escort: '상단 호위', guard: '마차 호위', donate: '기부', bribe: '뇌물', stop: '싸움 말림', official: '관리 살해', gift: '선물' })[d] || d).join(' · ')}` : ''}</span>` : ''}<span class="muted">돈을 건넨다. ${esc(giveHint(giver))}</span><span>${[10, 50, 200].map((n) => `<button class="sm ghost" data-give="${n}">◆ ${n}</button>`).join('')}</span></div>` : ''}</div>`;
   overlay.hidden = false; paused = true;
@@ -2045,8 +2056,6 @@ function endRun(kind) {
   const memKey = world.zone.key ? memKeyOf(world.zone.key) : world.zone.id;
   if (!world.tower && !world.raid) (save.zoneMemory ||= {})[memKey] = world.depth ? world.rootMemory || save.zoneMemory[memKey] : world.exportMemory(); // 탑의 층은 기억하지 않는다
   save.codex.lore = [...new Set([...(save.codex.lore || []), ...world.loot.lores])];
-  progressQuests(save, { zone: world.zone.id, kills: world.loot.kills, kept: res.kept, chests: world.loot.chests, explored: world.exploredPct(true) });
-  refreshQuests(save);
   writeSave(save);
   cloudSaveNow(save);
   const done = (save.quests || []).filter((q) => q.done).length;
@@ -2295,26 +2304,137 @@ function showWaterSpirit() {
 
 // 사람과 이야기: 대사를 한 줄씩 넘기고, 끝나면 물건을 주고받고 사연이 나아간다
 // 말 걸기 (여정을 맡기는 사람 · data/journey.js GIVERS): 맡길 일이 있으면 맡기고, 끝낸 일이면 듣고 보상을 준다
-function talkLines(name, lines, done) {
+// ═══════ 대화 띠 (2026-12-10 · 사용자: 화면 아래 넓은 띠 · 왼쪽 큰 초상화 · 이름 · 글 · ▼) ═══════
+// 글은 한 글자씩 나온다(번역한 뒤에 자른다) · 누르면 다 보이고 · 한 번 더 누르면 다음 · 고를 것은 오른쪽 위에 줄지어
+let dlgTyping = 0;
+const TALK_ART = { chief: 'chief', rune: 'altar', eil: 'library', marco: 'board', bron: 'shop', toby: 'store', gar: 'trainer', theo: 'rumorer' };
+const PORT_CACHE = {};
+function portraitUrl(who) { // 사람 그림 서기 첫 장 · 빈 칸을 잘라 정수 배로 키운다 (도트 그대로)
+  if (!who) return '';
+  if (PORT_CACHE[who] !== undefined) return PORT_CACHE[who];
+  const key = TALK_ART[who] || who, art = NPC_ART[key] || { base: 'p_' + key };
+  const f = frames(art.base, 'idle')[0] || frames(art.base, 'walk')[0], img = f && sprite(f, art.tint || '');
+  if (!img) return '';
+  const t = document.createElement('canvas'); t.width = img.width; t.height = img.height; const tg = t.getContext('2d'); tg.drawImage(img, 0, 0);
+  const px = tg.getImageData(0, 0, t.width, t.height).data; let x0 = t.width, y0 = t.height, x1 = -1, y1 = -1;
+  for (let y = 0; y < t.height; y++) for (let x = 0; x < t.width; x++) if (px[(y * t.width + x) * 4 + 3] > 20) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+  if (x1 < 0) return (PORT_CACHE[who] = '');
+  const bw = x1 - x0 + 1, bh = y1 - y0 + 1, k = Math.max(2, Math.floor(Math.min(170 / bw, 236 / bh)));
+  const c = document.createElement('canvas'); c.width = bw * k; c.height = bh * k; const g = c.getContext('2d'); g.imageSmoothingEnabled = false;
+  g.drawImage(t, x0, y0, bw, bh, 0, 0, bw * k, bh * k);
+  return (PORT_CACHE[who] = c.toDataURL());
+}
+// o: { who, name, sub, text, card(html), choices: [[key, label, cls]] } · onPick(key) · 고를 것이 없으면 누르기 = onPick('next')
+function showDlg(o, onPick) {
+  const port = portraitUrl(o.who), full = window.__tr ? window.__tr(o.text || '') : o.text || '';
+  const ch = (o.choices || []).map(([k, l, c]) => `<button data-dk="${k}" class="${c || ''}">${esc(l)}</button>`).join('');
+  showModal(`<div class="dlg-bar${port ? '' : ' noport'}"><div class="dlg-choices">${ch}</div>${port ? `<img class="dlg-port" src="${port}" alt="">` : ''}
+    <div class="dlg-body"><div class="dlg-name">${esc(o.name || '')}${o.sub ? ` <small>${esc(o.sub)}</small>` : ''}</div>
+    <p class="dlg-text"></p>${o.card || ''}${o.choices?.length ? '' : '<span class="dlg-more">▼</span>'}</div></div>`, () => {
+    if (typing()) return finish();
+    if (!o.choices?.length) onPick('next');
+    else if (o.esc) onPick(o.esc);
+  });
+  overlay.classList.add('dlgmode');
+  const el = overlay.querySelector('.dlg-text'), more = overlay.querySelector('.dlg-more'), chs = overlay.querySelector('.dlg-choices');
+  let n = 0; const chars = [...full];
+  const typing = () => n < chars.length;
+  const finish = () => { clearInterval(dlgTyping); n = chars.length; el.textContent = full; chs.classList.add('on'); more?.classList.add('on'); };
+  chs.classList.remove('on');
+  clearInterval(dlgTyping);
+  dlgTyping = setInterval(() => { n += 2; if (n >= chars.length) return finish(); el.textContent = chars.slice(0, n).join(''); }, 28);
+  overlay.querySelector('.dlg-bar').onclick = (e) => { if (e.target.closest('button')) return; modal?.(); };
+  overlay.querySelectorAll('[data-dk]').forEach((b) => (b.onclick = (e) => { e.stopPropagation(); if (typing()) return finish(); onPick(b.dataset.dk); }));
+}
+// 사람과 이야기: 대사를 한 줄씩 넘기고, 끝나면 물건을 주고받고 사연이 나아간다
+// opt: { who, card, ok } — 마지막 줄에 맡을 일 카드와 단추
+function talkLines(name, lines, done, opt = {}) {
   let i = 0;
   const show = () => {
     const last = i >= lines.length - 1;
     sfx('select', { vol: 0.4 });
-    showModal(`<div class="talk"><div class="who">${esc(name)}</div><p>${esc(lines[i])}</p></div>
-      <button data-next>${last ? '알겠다' : '계속 ▸'}</button>`, () => { if (!last) { i++; show(); } else { hideModal(); done?.(); } });
-    overlay.querySelector('[data-next]').onclick = () => modal();
+    showDlg({ who: opt.who || Object.keys(TALKERS).find((k) => TALKERS[k].name === name), name, text: lines[i], card: last ? opt.card : '', choices: last && opt.card ? [['ok', opt.ok || '맡는다', 'vt-ready']] : null, esc: 'ok' }, () => {
+      if (!last) { i++; show(); } else { hideModal(); done?.(); }
+    });
   };
   show();
 }
-const IDLE_TALK = {
-  chief: ['탑 꼭대기의 빛이 오늘도 고동치는구나.', '탑에서 막히면 섬을 돌아다녀 봐라. 몬스터마다 떨구는 핵이 다르다.', '조급해하지 마라. 탑은 도망가지 않는다.'],
-};
+// 맡을 일 카드 (여정 · 일거리): 제목 · 할 일 · 보수
+const questCard = (kind, title, goal, reward) => `<div class="dlg-card"><b>${esc(kind)}</b><div class="dq-title">${esc(title)}</div>${goal ? `<div class="dq-goal">${esc(goal)}</div>` : ''}${reward ? `<div class="dq-rew">${esc(reward)}</div>` : ''}</div>`;
+// ═══════ 마을 사람과 이야기 (data/talk.js · 마비노기처럼 잡담 · 소문 · 주제 · 일거리) ═══════
+const STATION_ACT = { altar: '각인 · 핵 끼우기', library: '도감 보기', board: '마을 일거리 보기', shop: '장비 · 강화', store: '사고팔기', trainer: '스탯 · 기술' };
+// 머리 위 표시 자리: 촌장은 사람 · 테오는 소문꾼 · 나머지는 집 문과 집 안 사람
+const TALK_MARK = { chief: ['chief'], theo: ['rumor_village'], rune: ['house:altar', 'station:altar'], eil: ['house:library', 'station:library'], marco: ['house:guild', 'station:board'], bron: ['house:forge', 'station:shop'], toby: ['house:shop', 'station:store'], gar: ['house:dojo', 'station:trainer'] };
+const tellTo = (nm) => `${nm}에게 알리기`;
+const jobsReady = () => Object.keys(save?.jobs || {}).filter((id) => jobDone(save, save.jobs[id]));
+// 첫걸음(튜토리얼) 중에는 가게 · 제단이 바로 열린다 (안내가 그 창을 기다린다)
+const talkWindowOk = () => !!save && !prologueNow(save) && !(save.tutorial && !save.tutorial.done);
+function villageTalk(id, station = null) {
+  const P = TALKERS[id]; if (!P) return false;
+  const hour = Math.floor((save.time?.min ?? 720) / 60);
+  let say = greetLine(save, id, hour).text, extra = '', mode = 'main';
+  const bondUp = (t) => { if (t) { renderer.banner = { text: BOND[t].name, sub: P.name, t: 3, color: '#f0b848' }; sfx('levelup', { vol: 0.5 }); } };
+  const gift = () => { // 친한 사이가 되면 한 번 선물
+    if (!giftDue(save, id)) return false;
+    talkOf(save).gift[id] = 1; const g = giftGold(save); save.gold += g; sfx('coin', { vol: 0.6 });
+    say = P.gift; extra = `<div class="dlg-card gift"><div class="dq-rew">◆ ${g}</div></div>`; return true;
+  };
+  const jobBtn = () => {
+    const st = jobState(save, id); if (!st) return '';
+    const J = save.jobs?.[id];
+    const label = st === 'offer' ? '일거리' : st === 'doing' ? `일거리 (${jobProgress(save, J)}/${J.n})` : st === 'ready' ? '일거리 · 다 했다' : '오늘 일은 끝';
+    return `<button data-vt="job" ${st === 'rest' ? 'disabled' : ''} class="${st === 'ready' ? 'vt-ready' : ''}">${label}</button>`;
+  };
+  const render = () => {
+    const tier = bondTier(bondOf(save, id));
+    let acts;
+    if (mode === 'topics') acts = [...topicsFor(save, id).map((t) => ['kw:' + t.id, t.name]), ['back', '돌아가기', 'ghost']];
+    else if (mode === 'offer') acts = [['take', '맡는다', 'vt-ready'], ['back', '다음에', 'ghost']];
+    else {
+      acts = [];
+      if (station) acts.push(['open', STATION_ACT[station] || '열기']);
+      acts.push(['chat', '잡담']);
+      if (id === 'theo') { if (save.gold >= THEO_PRICE) acts.push(['rumor', `소문 듣기 (◆ ${THEO_PRICE})`]); }
+      else acts.push(['rumor', '근처 소문']);
+      acts.push(['topics', '이야기 주제']);
+      const st = jobState(save, id), J = save.jobs?.[id];
+      if (st && st !== 'rest') acts.push(['job', st === 'offer' ? '일거리' : st === 'doing' ? `일거리 (${jobProgress(save, J)}/${J.n})` : '일거리 · 다 했다', st === 'ready' ? 'vt-ready' : '']);
+      acts.push(['bye', '작별', 'ghost']);
+    }
+    showDlg({ who: id, name: P.name, sub: BOND[tier].name, text: say, card: extra, choices: acts, esc: mode === 'main' ? 'bye' : 'back' }, (k) => (k.startsWith('kw:') ? act('kw', k.slice(3)) : act(k)));
+  };
+  const act = (a, k) => {
+    sfx('select', { vol: 0.4 }); extra = '';
+    if (a === 'bye') { hideModal(); writeSave(save); return; }
+    if (a === 'open') { hideModal(); writeSave(save); openPanel(PANEL_OF[station], true); return; }
+    if (a === 'back') mode = 'main';
+    else if (a === 'topics') { mode = 'topics'; say = '무슨 얘기?'; }
+    else if (a === 'kw') { const r = topicLine(save, id, k); say = r.text; bondUp(r.up); }
+    else if (a === 'chat') { const r = chatLine(save, id); say = r.text; bondUp(r.up); gift(); }
+    else if (a === 'rumor') {
+      if (id === 'theo') { save.gold -= THEO_PRICE; sfx('coin', { vol: 0.5 }); }
+      say = rumorLine(save, id);
+    } else if (a === 'job') {
+      const st = jobState(save, id), J = save.jobs?.[id];
+      if (st === 'offer') { const O = jobOffer(save, id); say = P.job[O.kind]; extra = questCard('일거리', jobGoal(O), jobWhere(O), `보수 ◆ ${O.gold}`); mode = 'offer'; }
+      else if (st === 'doing') { say = P.job.wait; extra = questCard('일거리', jobGoal(J), `${jobProgress(save, J)} / ${J.n}`, ''); }
+      else if (st === 'ready') { const r = payJob(save, id); say = P.job.done; extra = `<div class="dlg-card gift"><div class="dq-rew">◆ ${r.gold}</div></div>`; sfx('coin', { vol: 0.6 }); bondUp(r.up); gift(); world.questReady = jobsReady().length > 0; }
+    } else if (a === 'take') { const O = jobOffer(save, id); if (O) { takeJob(save, O); renderer.banner = { text: '일거리', sub: jobGoal(O), t: 3, color: '#f6dfae' }; sfx('open', { vol: 0.5 }); } mode = 'main'; say = P.job.wait; }
+    writeSave(save); render();
+  };
+  sfx('select', { vol: 0.4 });
+  gift();
+  render();
+  return true;
+}
+const PANEL_OF = { altar: 'altar', library: 'codex', board: 'quest', shop: 'shop', store: 'trade', trainer: 'char' };
 // 맡기는 사람과 이야기: 처리했으면 true (after: 그 뒤에 할 일 · 예: 상점 창 열기)
 function giverTalk(gid, after) {
   const J = save?.npcJourney ? journeyNow(save) : null, G = GIVERS[gid];
   if (!G) { after?.(); return false; }
   if (J && J.step.giver === gid && (J.stage === 'talk' || J.stage === 'report')) {
     const step = J.step, report = J.stage === 'report';
+    const rw = step.reward ? journeyReward(step.reward) : '';
     talkLines(G.name, (report ? step.report : step.talk) || ['…'], () => {
       save.story.flags ||= {};
       if (!report) {
@@ -2330,10 +2450,10 @@ function giverTalk(gid, after) {
       world.signals.push({ t: 'codex' });
       writeSave(save);
       after?.();
-    });
+    }, { who: gid, card: report ? '' : questCard('여정', step.title, ctlText(step.hint, !!touch), rw), ok: report ? '' : '맡는다' });
     return true;
   }
-  if (IDLE_TALK[gid]) { const L = IDLE_TALK[gid]; talkLines(G.name, [L[Math.floor(Math.random() * L.length)]], after); return true; }
+  if (TALKERS[gid] && !after) return villageTalk(gid);
   after?.();
   return false;
 }
@@ -2346,7 +2466,7 @@ function handleSignals() {
     if (s.t === 'hiddenCount') { hiddenCount(s.key); continue; }
     if (s.t === 'trialDone') { trialDone(s); return; }
     if (world.climb && climbUi.signal(s)) { if (s.t === 'climbCleared') continue; return; } // 탑 등반
-    if (s.t === 'openPanel') { const gid = s.station && Object.keys(GIVERS).find((k) => GIVERS[k].station === s.station); const J = gid && save.npcJourney ? journeyNow(save) : null; if (J && J.step.giver === gid && J.stage !== 'do') { giverTalk(gid, () => openPanel(s.panel, true)); return; } openPanel(s.panel, true); } // 집 안 사람이 맡길 일 · 들을 일이 있으면 먼저 이야기
+    if (s.t === 'openPanel') { const gid = s.station && Object.keys(GIVERS).find((k) => GIVERS[k].station === s.station); const J = gid && save.npcJourney ? journeyNow(save) : null; if (J && J.step.giver === gid && J.stage !== 'do') { giverTalk(gid, () => openPanel(s.panel, true)); return; } const tid = STATION_TALKER[s.station]; if (tid && talkWindowOk() && PANEL_OF[s.station] === s.panel) { villageTalk(tid, s.station); return; } openPanel(s.panel, true); } // 집 안 사람이 맡길 일 · 들을 일이 있으면 먼저 이야기
     if (s.t === 'tower') { showTower(); return; }
     if (s.t === 'raid') { if (!lockedMsg('systems', 'raid:golem')) showRaid(); return; }
     if (s.t === 'raidClear') { raidClear(s); return; }
@@ -2360,10 +2480,11 @@ function handleSignals() {
       // 입구: 안쪽 세계로 (권장 레벨보다 많이 낮으면 한 번 묻는다)
       if (world.zone?.id === 'world') save.zoneMemory.world = world.exportMemory();
       if (world.zone?.id === 'seabed') { save.zoneMemory.seabed = world.exportMemory(); seaStash = null; }
-      const { zone: iz } = interiorZone(s.entrance), go = () => { curInterior = { id: s.entrance, x: s.x, y: s.y }; if (isPartyLeader() && net.party.members.length > 1 && ENTRANCES[s.entrance]?.theme !== 'palace') startCoZone(s.entrance); else enterInterior(s.entrance); if (ENTRANCES[s.entrance]?.prop === 'hole') world.player.drop = { h: 170, v: 0 }; }; // 구멍: 위에서 떨어져 내린다
+      const { zone: iz } = interiorZone(s.entrance), go = (hard = false) => { curInterior = { id: s.entrance, x: s.x, y: s.y, hard }; if (isPartyLeader() && net.party.members.length > 1 && ENTRANCES[s.entrance]?.theme !== 'palace') startCoZone(s.entrance); else enterInterior(s.entrance); if (ENTRANCES[s.entrance]?.prop === 'hole') world.player.drop = { h: 170, v: 0 }; }; // 구멍: 위에서 떨어져 내린다
       if (iz.dungeon) { // 던전: 들어가기 전에 우두머리 · 그곳에서만 나는 부산물 · 정복 기록을 보여 준다 (ui/dungeons.js)
         showModal(dungeonCardHtml(s.entrance, save, { go: save.level < iz.rec - 2 ? '그래도 들어간다' : '들어간다' }));
         document.getElementById('dgGo').onclick = () => { hideModal(); go(); };
+        const hb = document.getElementById('dgHard'); if (hb) hb.onclick = () => { hideModal(); go(true); }; // 어려움 (한 번 정복하면)
       } else if (save.level < iz.rec - 2) {
         showModal(`<h2>${ENTRANCES[s.entrance].name}</h2><p>권장 Lv ${iz.rec} · 지금 Lv ${save.level}</p>
           <button id="goAnyway">그래도 들어간다</button><button data-close class="ghost">돌아간다</button>`);
@@ -2448,7 +2569,7 @@ function handleSignals() {
       return;
     } else if (s.t === 'descend') {
       showModal(`<h2>아래층으로 내려갈까요?</h2>
-        <p>지하 ${world.depth + 2}층: 적이 더 강하고, 경험치·골드가 더 많이 나오고 핵이 더 잘 떨어진다.</p>
+        <p>${world.dg ? dgDownText(world.depth + 2, world.dg.floors) : `지하 ${world.depth + 2}층: 적이 더 강하고, 경험치·골드가 더 많이 나오고 핵이 더 잘 떨어진다.`}</p>
         <p class="muted">주운 핵은 그대로 · 귀환: 귀환 포탈 · 긴급 귀환</p>
         <button id="goDown">내려간다</button><button data-close class="ghost">아직 아니다</button>`);
       document.getElementById('goDown').onclick = () => {
@@ -2770,6 +2891,7 @@ function noktTalk(id) {
     document.getElementById('noktGo').onclick = () => { hideModal(); enterNokt(k); };
     return true;
   }
+  if (id === 'rumor_village' && !isOpen(save, 'systems', 'politics')) return villageTalk('theo');
   if (id === 'rumor_village') {
     const left = isOpen(save, 'systems', 'politics') ? Object.keys(NOKT_WAYS).filter((k) => !noktOf().known[k]) : [];
     showModal(`<h2>뒷골목 소문꾼 테오</h2><p>"정보는 공짜가 아니오. ◆ 15면 쓸 만한 이야기 하나 해 드리지. ${left.length ? '요즘 밤에 사람들이 사라지는 곳들 얘기라든가…' : '바다 건너 섬들 시세 얘기라든가…'}"</p>${portGoldRow()}
@@ -3921,7 +4043,7 @@ if (LAB) window.__lab = {
     save.slots = {}; for (const [sl, id] of Object.entries(cfg.slots || {})) if (id && ENGRAVINGS[id]) save.slots[sl] = id;
     { const lv = Math.max(1, Math.min(5, +cfg.coreLv || 1)); save.coreLv = {}; save.coreBag = {}; for (const id of Object.keys(save.owned)) { save.coreLv[id] = 1; save.coreBag[id] = [0, 1, 0, 0, 0, 0]; } for (const id of Object.values(save.slots)) { save.coreLv[id] = lv; save.coreBag[id] = [0, 3, 1, 1, 1, 0]; save.coreBag[id][lv] += 1; } } // 핵 단계 (끼운 핵) · 작업대에서 합쳐 볼 여분
     save.owTutorial = 1; save.lifeIntro = 1;
-    refreshQuests(save); writeSave(save); titleEl.hidden = true; closePanel?.(); enterWorld(null, false);
+    writeSave(save); titleEl.hidden = true; closePanel?.(); enterWorld(null, false);
   },
   bench() { if (!save) return; openPanel('craft', true); hub.tab = 'fuse'; hub.render(); }, // 작업대 · 핵 합치기
   dream(race) { startAs(race); }, // 새 게임: 꿈 → 내 집 → 촌장 (처음 시작하는 사람이 보는 그대로)

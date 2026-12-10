@@ -34,19 +34,28 @@ for (const id of Object.keys(ENTRANCES)) {
 for (const id of ['plainsHole', 'crypt', 'labyrinth']) {
   const { zone } = zoneOf(id), en = ENTRANCES[id];
   const map = en.theme === 'labyrinth' ? buildLabyrinth(zone, 7) : generateField(zone, 7, 0, en.size || null);
-  const w = new World({ build: computeBuild({ race: 'orc', level: 30, alloc: { str: 30, vit: 20 }, engravings: {}, gear: {} }), mode: 'field', zone, zoneId: zone.id, seed: 7, map });
+  const last = (zone.dgFloors || 1) - 1; // 마지막 층 (2026-12-10): 열쇠지기 → 열쇠 → 봉인된 문 → 우두머리
+  const w = new World({ build: computeBuild({ race: 'orc', level: 30, alloc: { str: 30, vit: 20 }, engravings: {}, gear: {} }), mode: 'field', zone, zoneId: zone.id, seed: 7, map, depth: last });
+  if (w.enemies.some((e) => e.lair)) fail(`${id}: 열쇠 전에 우두머리가 나왔다`);
+  const keeper = w.enemies.find((e) => e.keyHolder), seal = w.objects.find((o) => o.kind === 'bossSeal');
+  if (!keeper) fail(`${id}: 열쇠지기가 없다`);
+  if (!seal) fail(`${id}: 봉인된 문이 없다`);
+  if (keeper) { keeper.hp = 0; w.killEnemy(keeper); }
+  if (!w.dg?.key) fail(`${id}: 열쇠지기를 쓰러뜨려도 열쇠가 없다`);
+  w.wakeDungeonBoss();
   const boss = w.enemies.find((e) => e.lair), mob = w.enemies.find((e) => !e.lair && e.camp);
   if (!boss || boss.defId !== DUNGEONS[id].boss) { fail(`${id}: 우두머리가 없다`); continue; }
-  if (boss.lv !== DUNGEONS[id].lv + 2 || (mob && mob.lv !== DUNGEONS[id].lv)) fail(`${id}: 레벨 우두머리 ${boss.lv} · 몬스터 ${mob?.lv} (던전 ${DUNGEONS[id].lv})`);
+  const lvAt = DUNGEONS[id].lv + 2 * last; // 지하 한 층마다 +2
+  if (boss.lv !== lvAt + 2 || (mob && mob.lv !== lvAt)) fail(`${id}: 레벨 우두머리 ${boss.lv} · 몬스터 ${mob?.lv} (던전 ${DUNGEONS[id].lv})`);
   boss.hp = 0; w.killEnemy(boss);
   const sig = w.signals.find((s) => s.t === 'dungeonClear'), cs = MONSTER_CORES[coreOwner(boss.defId)] || [], parts = cs.length && rollCore(boss.defId, 'boss', () => 0) ? 1 : 0; // 핵 (2026-12-03): 우두머리는 자기 핵을 25%로
   if (!sig || sig.id !== id) fail(`${id}: 정복 신호가 없다`);
   if (parts < 1) fail(`${id}: 우두머리의 핵이 없다`);
   console.log(`${id}: 우두머리 Lv ${boss.lv} · 몬스터 Lv ${mob?.lv} · 부산물 ${parts}개 · 신호 ${sig?.t}`);
 }
-// 정복 기록 · 처음 보상 (두 번째부터는 돈 없음)
+// 정복 기록 · 처음 보상 (두 번째부터는 30% · 2026-12-10)
 const save = { level: 20, echoes: {}, gold: 0 };
 dungeonCleared(save, { id: 'mossCave', depth: 0 }); const g1 = save.gold; dungeonCleared(save, { id: 'mossCave', depth: 0 });
-if (save.dungeons.mossCave.clears !== 2 || g1 !== DUNGEONS.mossCave.first || save.gold !== g1) fail(`정복 기록 ${JSON.stringify(save)}`);
+if (save.dungeons.mossCave.clears !== 2 || g1 !== DUNGEONS.mossCave.first || save.gold !== g1 + Math.round(DUNGEONS.mossCave.first * 0.3)) fail(`정복 기록 ${JSON.stringify(save)}`);
 console.log(ok ? 'DUNGEONS OK' : 'DUNGEONS FAIL');
 process.exitCode = ok ? 0 : 1;

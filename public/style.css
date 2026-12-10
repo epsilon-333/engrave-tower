@@ -982,3 +982,46 @@ canvas.mport { width: 40px; height: 40px; image-rendering: pixelated; background
 .pro-next { list-style: none; padding: 0; margin: 0 auto 10px; display: inline-block; text-align: left; line-height: 1.9; }
 .pro-next li::before { content: ''; display: inline-block; width: 6px; height: 6px; margin-right: 8px; background: #f0b848; vertical-align: 2px; }
 .pro-more { color: #b8a888; font-size: 13px; }
+
+/* 마을 사람과 이야기 (data/talk.js · villageTalk) */
+.modal .vtalk { min-width: min(460px, 86vw); }
+.modal .vtalk .vt-bond { color: #b8a080; font-weight: normal; margin-left: 6px; font-size: 0.85em; }
+.modal .vtalk p { min-height: 3.4em; }
+.modal .vtalk .vt-goal { min-height: 0; margin-top: 10px; color: #f0b848; }
+.modal .vtalk .vt-note { min-height: 0; margin-top: 8px; color: #9fe8b0; }
+.modal .vt-acts { flex-wrap: wrap; gap: 6px; }
+.modal .vt-acts .vt-ready { color: #f0b848; }
+
+/* ═══ 대화 띠 (2026-12-10 · 사용자 참고 그림: 화면 아래 넓은 띠 · 왼쪽 큰 초상화 · 이름 · 글 · ▼) ═══ */
+#overlay.dlgmode { background: linear-gradient(to bottom, rgba(5,3,10,0) 45%, rgba(5,3,10,0.55)); place-items: end stretch; }
+#overlay.dlgmode .modal { all: unset; position: absolute; inset: 0; display: block; pointer-events: none; font-size: 16px; }
+#overlay.dlgmode .modal > * { pointer-events: auto; }
+.dlg-bar { position: absolute; left: 0; right: 0; bottom: 0; min-height: 132px; padding: 16px 28px 18px 230px; box-sizing: border-box;
+  background: linear-gradient(to bottom, rgba(30,21,12,0.97), rgba(14,9,5,0.99)); border-top: 2px solid #1a110a; box-shadow: inset 0 2px 0 #6a4428, inset 0 3px 0 rgba(240,184,72,0.25); cursor: pointer; }
+.dlg-bar.noport { padding-left: 40px; }
+.dlg-port { position: absolute; left: 22px; bottom: 0; max-height: 240px; max-width: 190px; image-rendering: pixelated; filter: drop-shadow(3px 0 0 #1a110a) drop-shadow(-3px 0 0 #1a110a) drop-shadow(0 -3px 0 #1a110a) drop-shadow(0 6px 10px rgba(0,0,0,0.6)); pointer-events: none; }
+.dlg-body { max-width: 900px; position: relative; }
+.dlg-name { color: #f0b848; font-weight: bold; font-size: 1.15em; padding-bottom: 5px; margin-bottom: 8px; border-bottom: 2px dotted rgba(240,184,72,0.45); display: inline-block; min-width: 220px; }
+.dlg-name small { color: #b8a080; font-weight: normal; font-size: 0.75em; margin-left: 8px; }
+.dlg-text { color: #f0e0c0; line-height: 1.7; margin: 0; min-height: 3.4em; text-shadow: 1px 1px 0 #000; white-space: pre-wrap; }
+.dlg-more { position: absolute; right: -6px; bottom: -8px; color: #f0b848; opacity: 0; font-size: 0.9em; }
+.dlg-more.on { opacity: 1; animation: dlgBob 0.8s steps(2) infinite; }
+@keyframes dlgBob { 50% { transform: translateY(3px); } }
+.dlg-choices { position: absolute; right: 28px; bottom: calc(100% + 10px); display: flex; flex-direction: column; align-items: stretch; gap: 6px; min-width: 210px; opacity: 0; pointer-events: none; transition: opacity 0.12s; }
+.dlg-choices.on { opacity: 1; pointer-events: auto; }
+.dlg-choices button { text-align: left; padding-left: 14px; }
+.dlg-choices button:not(.ghost)::before { content: '▸ '; color: #f0b848; }
+.dlg-card { margin-top: 10px; display: inline-block; padding: 8px 14px; background: rgba(30,22,14,0.9); border: 2px solid #1a110a; box-shadow: inset 0 0 0 2px #6a4428; min-width: 260px; }
+.dlg-card > b { color: #1a110a; background: #f0b848; font-size: 0.75em; padding: 1px 6px; margin-right: 6px; }
+.dlg-card .dq-title { display: inline; color: #f0e0c0; font-weight: bold; }
+.dlg-card .dq-goal { color: #c8b490; font-size: 0.88em; margin-top: 4px; }
+.dlg-card .dq-rew { color: #f0b848; font-size: 0.9em; margin-top: 4px; }
+.dlg-card.gift { min-width: 0; }
+.dlg-card.gift .dq-rew { margin: 0; }
+@media (max-width: 760px), (max-height: 520px) {
+  .dlg-bar { padding: 10px 14px 12px 118px; min-height: 104px; }
+  .dlg-port { left: 8px; max-height: 128px; }
+  .dlg-name { min-width: 0; }
+  .dlg-choices { right: 10px; min-width: 160px; gap: 4px; }
+  #overlay.dlgmode .modal { font-size: 14px; }
+}

@@ -252,6 +252,7 @@ export const HudMethods = {
     let sxx = bx;
     for (const k of Object.keys(p.st)) { const nm = names[k] || ['상태이상', '#ffffff', '']; this.text(nm[0], sxx, ry + 5 * u, u, nm[1]); tips.push({ x: sxx, y: ry, w: 26 * u, h: 10 * u, title: nm[0], color: nm[1], lines: [nm[2]].filter(Boolean), left: p.st[k]?.t }); sxx += 30 * u; }
     // 용병 이름표 (2026-12-08): 체력 막대 아래 한 줄씩 · 역할 색 · 쓰러지면 회색 「쓰러짐」(층을 깨면 일어난다)
+    let leftY = Math.max(ry + (Object.keys(p.st).length ? 12 : 4) * u, fy + frameH + 6 * u); // 왼쪽 줄: 나 → 동료 체력 → 여정 · 일거리 (2026-12-10 · 사용자)
     if (w.mercRoster?.length) {
       const live = new Map(w.allies.filter((a) => a.kind === 'merc').map((a) => [a.mid, a]));
       let py = Math.max(ry + 4 * u, fy + frameH + 6 * u);
@@ -268,21 +269,23 @@ export const HudMethods = {
           g.fillStyle = k < 0.3 ? '#e8504c' : '#c83c38'; g.fillRect(hx, hy, hw * k, hh);
           if (a.shield > 0) { g.fillStyle = '#a8d8ff'; g.fillRect(hx, hy + hh - u, hw * Math.min(1, a.shield / a.maxHp), u); }
         }
-        py += ph + 2 * u;
+        py += ph + 5 * u; // 동료끼리 한 칸 띄운다 (2026-12-10 · 사용자)
       }
       GR.party = { x: fx, y: Math.max(ry + 4 * u, fy + frameH + 6 * u), w: pw2, h: py - fy };
+      leftY = py + 4 * u;
     }
     if (desk || w.mode !== 'field' || this.tutActive) this.miniStripBottom = 0; // 모바일 스킬 칸: 작은 지도 정보띠 아래로 (지난 그림의 값)
     this.drawSkillBar(w);
-    // 데스크톱: 미니맵 아래 정보띠(시계 · 골드 · 지역)에 시계를 넣고, 여정은 그 밑 오른쪽 (퀘스트 추적 칸)
+    // 데스크톱: 미니맵 아래 정보띠(시계 · 골드 · 지역)에 시계를 넣는다 · 여정 · 일거리는 왼쪽 줄(나 · 동료 아래)
     if (desk && w.mode === 'field' && !this.tutActive) { this.drawMinimap(w); this.hudRightY = this.hudRightBottom || 120 * u; }
     else if (w.mode !== 'field') this.drawClock(w); // 바깥(미니맵이 있는 곳)은 미니맵 아래 정보띠에 시계가 있다
-    this.journeyBottom = 0;
+    this.journeyBottom = 0; this.jobsBottom = 0; this.leftRight = fx + 160 * u; // 왼쪽 줄 오른쪽 끝 (큰 알림이 피해 간다)
     if (this.journey && ((!w.climb && !w.tower) || (this.journey.pro && w.climb)) && !w.pvp && !w.practice) { // 탑 · 스승의 방(보스 싸움)에서는 여정을 접는다 (첫걸음 중의 탑은 장 목표만)
       GR.journey = null;
-      if (desk) this.drawJourney(w, null, (w.mode === 'field' ? this.hudRightY : 34 * u) + 4 * u, W - 10 * u);
-      else this.drawJourney(w, bx, ry + 6 * u);
+      this.drawJourney(w, fx, leftY + 6 * u); // 왼쪽: 체력 · 동료 아래 (무리 사이는 넉넉히)
     }
+    if (this.jobs?.length && !w.climb && !w.tower && !w.pvp && !w.practice && !this.tutActive) this.drawJobs(w, fx, (this.journeyBottom || leftY) + 8 * u); // 맡은 일거리 (여정 판 아래 · 진행도)
+    this.leftBottom = Math.max(leftY, this.journeyBottom || 0, this.jobsBottom || 0); // 큰 알림은 이 아래로
     this.drawTip();
 
     if (w.mode === 'field' && !desk && !this.tutActive) this.drawMinimap(w);
@@ -432,7 +435,7 @@ export const HudMethods = {
     if (this.banner) {
       this.banner.t -= dt;
       g.globalAlpha = Math.min(1, this.banner.t * 1.5);
-      const bY = Math.max(H * 0.22, boss ? topY + 64 * u : w.climb ? topY + 44 * u : 0); // 보스 체력바 · 등반 글 아래로
+      const bY = Math.max(H * 0.27, boss ? topY + 64 * u : w.climb ? topY + 44 * u : 0); // 보스 체력바 · 등반 글 아래로
       const fight = this.banner.region && w.enemies?.some((e) => !e.dead && !e.npcRef && e.def.ai !== 'dummy' && !e.hidden && Math.hypot(e.x - w.player.x, e.y - w.player.y) < 280) || w.t - (w.player.lastFight ?? -99) < 3;
       if (fight) { // 싸우는 중: 지역 이름은 위쪽에 한 줄로 작게 (싸움 글과 겹치지 않게)
         const s1 = this.banner.text + (this.banner.sub ? ' · ' + this.banner.sub : ''), y1 = Math.max(18 * u, boss ? topY + 64 * u : w.climb ? topY + 44 * u : 0), rx = this.rightCol ? Math.min(W / 2, (this.rightCol.x - 10 * u) / 2) : W / 2;
@@ -444,7 +447,7 @@ export const HudMethods = {
         g.font = `bold ${33 * u}px ${FONT}`; const tw0 = g.measureText(this.banner.text).width;
         g.font = `${11 * u}px ${FONT}`;
         { // 설명은 번역한 뒤 화면 폭에 맞춰 줄을 나눈다 (영어 설명이 양옆으로 잘리던 것)
-          const sub = this.banner.sub ? (window.__tr ? window.__tr(this.banner.sub) : this.banner.sub) : '', maxW = Math.min(W, this.rightCol ? this.rightCol.x - 20 * u : W) - 48 * u;
+          const sub = this.banner.sub ? (window.__tr ? window.__tr(this.banner.sub) : this.banner.sub) : '', maxW = Math.max(200 * u, Math.min(W, this.rightCol && bY - 22 * u < this.rightCol.bottom + 6 * u ? 2 * (this.rightCol.x - 20 * u) - W : W, bY - 22 * u < (this.leftBottom || 0) + 6 * u ? W - 2 * ((this.leftRight || 0) + 20 * u) : W)) - 48 * u;
           let cur = ''; for (const wd of sub.split(' ')) { const nx = cur ? cur + ' ' + wd : wd; if (cur && g.measureText(nx).width > maxW) { subL.push(cur); cur = wd; } else cur = nx; } if (cur) subL.push(cur);
           subL = subL.slice(0, 3);
         }
@@ -453,7 +456,10 @@ export const HudMethods = {
         let [t1, bw] = fit(W);
         // 오른쪽 기둥(작은 지도 · 여정)과 겹치면: 기둥 왼쪽 빈 곳 가운데로 옮기고 그 폭에 맞춰 줄인다 (좁은 창 · itch 임베드)
         const rc = this.rightCol, top = bY - 22 * u;
-        if (rc && top < rc.bottom + 6 * u && W / 2 + bw / 2 > rc.x - 28 * u) { const room = rc.x - 20 * u; [t1, bw] = fit(room); bx = room / 2 + 4 * u; }
+        let room = W; // 양쪽 기둥과 겹치면 가운데 그대로 두고 폭만 줄인다
+        if (rc && top < rc.bottom + 6 * u && W / 2 + bw / 2 > rc.x - 28 * u) room = Math.min(room, 2 * (rc.x - 20 * u) - W);
+        if (top < (this.leftBottom || 0) + 6 * u && W / 2 - bw / 2 < (this.leftRight || 0) + 20 * u) room = Math.min(room, W - 2 * ((this.leftRight || 0) + 20 * u));
+        if (room < W) [t1, bw] = fit(Math.max(room, 200 * u));
         ts = t1;
         const a0 = g.globalAlpha; g.globalAlpha = a0 * 0.55; g.fillStyle = '#0c0a0b'; g.fillRect(Math.round(bx - bw / 2), Math.round(top), Math.round(bw), Math.round(bh)); g.globalAlpha = a0;
       }
@@ -487,7 +493,7 @@ export const HudMethods = {
     }
     const h = (show.length ? 30 * u : 26 * u) + show.length * 12 * tu + (P ? 3 * u : 0);
     this.panel(x, y, tw, h);
-    this.journeyBottom = y + h;
+    this.journeyBottom = y + h; if (right == null) this.leftRight = Math.max(this.leftRight || 0, x + tw);
     if (this.guideRects) this.guideRects.journey = { x, y, w: tw, h };
     if (right != null) this.rightCol = { x: Math.min(this.rightCol?.x ?? x, x), bottom: y + h };
     g.fillStyle = J.done ? '#8fcf7a' : '#e9b85c'; g.fillRect(x, y, 2 * u, h);
@@ -500,6 +506,27 @@ export const HudMethods = {
     show.forEach((l, i) => this.text(l, x + 7 * u, y + 31 * u + i * 12 * tu, tu, '#c9beb2', 'left', false));
     this.tipRects.push({ x, y, w: tw, h, title: '여정 (J)', color: '#e9b85c', lines: [...lines, J.reward ? `보상: ${J.reward}` : ''].filter(Boolean) });
     if (J.target) this.edgeArrow(J.target.x, J.target.y, '#e9b85c', J.target.label);
+  },
+  // 마을 일거리: 맡은 것마다 한 줄 (할 일 · 진행도) · 다 했으면 초록 「누구에게 알리기」 (2026-12-10 · 다른 게임의 퀘스트 추적 칸처럼)
+  drawJobs(w, x, y, right = null) {
+    const u = this.u, tu = Math.max(1, u - 1), g = this.g, L = this.jobs.slice(0, 3);
+    g.font = `${11 * tu}px ${FONT}`;
+    const tr = (t) => (window.__tr ? window.__tr(t) : t);
+    const rows = L.map((j) => ({ a: tr(j.ready ? j.tell : j.title), b: j.ready ? '' : `${j.cur}/${j.n}`, ok: j.ready, tip: j.title, who: j.who }));
+    const tw = Math.max(130 * u, ...rows.map((r) => g.measureText(r.a).width + (r.b ? g.measureText(r.b).width + 26 * u : 20 * u)));
+    const h = 17 * u + rows.length * 16 * tu;
+    if (right != null) x = right - tw;
+    this.jobsBottom = y + h; if (right == null) this.leftRight = Math.max(this.leftRight || 0, x + tw);
+    this.panel(x, y, tw, h);
+    g.fillStyle = rows.some((r) => r.ok) ? '#8fcf7a' : '#c8a060'; g.fillRect(x, y, 2 * u, h);
+    this.text('마을 일거리', x + 7 * u, y + 5 * u, tu, '#c8b88a', 'left', false);
+    rows.forEach((r, i) => {
+      const yy = y + 17 * u + i * 16 * tu; // 일거리끼리 띄운다
+      this.text(r.a, x + 7 * u, yy, tu, r.ok ? '#9fe8a0' : '#f0e0c0', 'left', false);
+      if (r.b) this.text(r.b, x + tw - 6 * u, yy, tu, '#f0b848', 'right', false);
+    });
+    this.tipRects.push({ x, y, w: tw, h, title: '마을 일거리 (J)', color: '#c8a060', lines: rows.map((r) => `${r.who} · ${r.tip}${r.b ? ' ' + r.b : ''}`) });
+    if (right != null) this.rightCol = { x: Math.min(this.rightCol?.x ?? x, x), bottom: y + h };
   },
   // 화면 밖의 목표를 가리키는 화살표 (화면 안이면 머리 위에 작은 표시)
   edgeArrow(tx, ty, color, label, bounce = true) {
