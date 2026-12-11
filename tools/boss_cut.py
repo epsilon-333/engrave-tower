@@ -14,10 +14,14 @@ from sprites import meta_path, build_manifest
 R4 = lambda r: [(r, i) for i in range(4)]
 BOSSES = {
     'lavaTurtle': {  # 용암 거북 (25층 수호자 · 2026-12-11 사용자 시트 두 장): 1장 서기 4 / 입 벌려 브레스 4 / 일어서 내려치기 4 / 쓰러짐 4 · 2장 걷기 4 / 포효 · 브레스 4 / 몸 말아 구르기 4 / 앞으로 내려찍기 4
-        'src': ['sheet_lava_turtle1.webp', 'sheet_lava_turtle2.webp'], 'wide': True, 'flip': True, 'ncol': 12,
+        'src': ['sheet_lava_turtle1.webp', 'sheet_lava_turtle2.webp'], 'wide': True, 'flip': True, 'dot': 7.5, 'ncol': 7, 'clean': 6,  # 다른 보스 그림체에 맞춰: 큰 도트 · 7색 · 얼룩 정리 (2026-12-11 사용자)
         # 옆모습만 쓴다 (2026-12-11 사용자: 앞을 보는 그림 · 먼지에 묻힌 그림은 뺀다 — 2장 넷째 줄 · 1장 내려치기 뒤 둘 · 쓰러짐 뒤 둘)
         'rows': {'idle': [(0, i, 0) for i in range(4)], 'run': [(0, i, 1) for i in range(4)], 'attack': [(2, 0, 0), (2, 1, 0)], 'skill': [(1, 1, 0), (1, 2, 0), (1, 3, 0)],
                  'roar': [(1, 0, 1)], 'dash': [(2, 0, 1), (2, 1, 1), (2, 2, 1)], 'uncurl': [(2, 3, 1)], 'hit': [(3, 0, 0)], 'death': [(3, 0, 0), (3, 1, 0)]},
+    },
+    'climbRift': {  # 불채찍 악마 (30층 주인 · 2026-12-11 사용자 시트): 서기 4 / 맞음 · 쓰러짐 / 채찍 휘두르기 4 / 채찍 돌리기 4
+        'src': 'sheet_whip_demon.webp', 'ncol': 12,
+        'rows': {'idle': R4(0), 'run': R4(0), 'attack': R4(2), 'skill': R4(3), 'hit': [(1, 1)], 'death': [(1, 1), (1, 2), (1, 3)]},
     },
     'shieldKnight': {  # 방패 기사 (20층 새 보스 후보 · 2026-12-11 사용자 시트): 서기 4 / 방패 돌진 4 / 방패 후려치기 4 / 서기 2 · 내려찍기 2
         'src': 'sheet_shield_knight.webp', 'ncol': 6, 'clean': 5, 'remap': [(34, 28, 40), (74, 64, 86), (186, 30, 46), (132, 124, 142), (196, 188, 198), (244, 226, 214)],
