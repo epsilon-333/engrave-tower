@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>각인의 탑 · 오프닝</title>
+  <title>아르케 · 오프닝</title>
   <style>
     @font-face { font-family: 'Nanum Myeongjo'; font-weight: 800; src: url('assets/fonts/NanumMyeongjo-title.woff2') format('woff2'); }
     html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
@@ -19,7 +19,7 @@
     const q = new URLSearchParams(location.search), cv = document.getElementById('op'), again = document.getElementById('again');
     const en = q.get('lang') ? q.get('lang') === 'en' : !navigator.language.startsWith('ko');
     await document.fonts.load("800 64px 'Nanum Myeongjo'").catch(() => {});
-    const op = makeOpening(cv, { title: en ? 'Tower of Engraving' : '각인의 탑', font: "'Nanum Myeongjo', serif", titleSize: en ? 110 : 132 });
+    const op = makeOpening(cv, { title: en ? 'ARCHE' : '아르케', font: "'Nanum Myeongjo', serif", titleSize: en ? 110 : 132 });
     const fit = () => { const k = Math.min(innerWidth / op.W, innerHeight / op.H); cv.style.width = op.W * k + 'px'; cv.style.height = op.H * k + 'px'; };
     fit(); addEventListener('resize', fit);
     if (q.has('t')) { op.draw(+q.get('t')); }   // 확인용: 한 순간만 (?t=3)

@@ -1026,9 +1026,11 @@ canvas.mport { width: 40px; height: 40px; image-rendering: pixelated; background
   .dlg-choices { right: 10px; min-width: 160px; gap: 4px; }
   #overlay.dlgmode .modal { font-size: 14px; }
 }
-/* 타이틀 그림(2026-12-11): 탑이 가운데 오른쪽이라 글 · 단추는 왼쪽 아래로 · 좁은 화면은 아래 가운데 */
-.title-fg { justify-items: start; text-align: left; padding: 24px 6vw 7vh; background: linear-gradient(to right, rgba(5,4,10,0.6), rgba(5,4,10,0.25) 40%, rgba(5,4,10,0) 60%), linear-gradient(to bottom, rgba(5,4,10,0) 50%, rgba(5,4,10,0.5)); }
-.title-fg h1 { font-size: clamp(32px, 4.2vw, 60px); letter-spacing: 2px; }
-.title-fg .title-menu { justify-self: start; }
-.title-fg .title-foot { justify-self: start; }
-@media (max-aspect-ratio: 1/1) { .title-fg { justify-items: center; text-align: center; padding-bottom: 5vh; } .title-fg .title-menu, .title-fg .title-foot { justify-self: center; } }
+/* 타이틀 그림(2026-12-11): 탑이 가운데 오른쪽이라 제목 · 단추는 왼쪽 하늘에 세로 가운데로 · 좁은 화면은 아래 가운데 */
+.title-fg { align-content: center; justify-items: center; justify-self: start; width: min(46vw, 560px); left: 4vw; right: auto; text-align: center; padding: 24px 16px; gap: 14px; background: none; }
+.title-screen::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse 45% 70% at 25% 50%, rgba(5,4,10,0.45), rgba(5,4,10,0) 70%); }
+.title-fg { z-index: 1; }
+.title-fg h1 { font-size: clamp(48px, 8vw, 120px); letter-spacing: 8px; }
+.title-fg .title-menu { justify-self: center; }
+.title-fg .title-foot { position: fixed; left: 0; right: 0; bottom: 6px; text-align: center; }
+@media (max-aspect-ratio: 1/1) { .title-fg { width: auto; left: 0; right: 0; align-content: end; padding-bottom: 7vh; } }

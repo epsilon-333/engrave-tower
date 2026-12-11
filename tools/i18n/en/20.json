@@ -1,4 +1,6 @@
 [
+"Bell-Ringer",
+"Bell-Ringer Wraith",
 "",
 " kinds of fish caught, I'll teach you how to go underwater.\" (now",
 "Bell tower",
@@ -396,7 +398,5 @@
 "Heal 0.8% health on kill",
 "Poison cloud on kill spot",
 "Killed enemies explode",
-"Execution",
-"A prisoner is dragged to the execution block",
-"Execution Ground Guard"
+"Execution"
 ]

@@ -957,7 +957,7 @@ function showTitle() {
   const who = cloud.mode !== 'local' && cloud.name ? `<p class="muted">${esc(cloud.name)} 계정 · 서버에 저장</p>` : '';
   startMusic('title');
   titleEl.innerHTML = `<div class="title-screen"><div class="title-bg"></div><div class="title-fg">
-    <h1>각인의 탑</h1><p class="title-sub">— 아르케 섬의 이야기 —</p>
+    <h1>아르케</h1>
     <div class="title-menu">
       <button id="tsGo" class="primary">${save ? `이어 하기 <small>${RACES[save.race]?.name || ''} · Lv ${save.level || 1}</small>` : '새로 시작'}</button>
       ${canLogin ? '<button id="tsLogin" class="ghost">계정으로 저장 · 로그인</button>' : ''}

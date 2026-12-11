@@ -416,7 +416,7 @@ export function makeOpening(canvas, opts = {}) {
 
   function title(t) {
     const a = ease(seg(t, 4.9, 6.2)); if (a <= 0) return;
-    const name = opts.title || '각인의 탑';
+    const name = opts.title || '아르케';
     const sub = opts.subtitle || '';
     g.save();
     g.globalAlpha = a;
