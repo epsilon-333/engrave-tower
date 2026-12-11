@@ -314,6 +314,7 @@
 "The ancient tree rots and collapses",
 "Goblin",
 "Goblin · Goblin Shaman",
+"Great Goblin Summon",
 "Goblin High Shaman",
 "Summon Goblins",
 "Goblin Camp",
@@ -397,6 +398,5 @@
 "",
 "",
 "",
-"Attack = stop · hide = eavesdrop · money = donation",
-"Attack = break up · money = bribe/donation"
+"Attack = stop · hide = eavesdrop · money = donation"
 ]

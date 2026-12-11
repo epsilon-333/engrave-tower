@@ -1,4 +1,6 @@
 [
+"Magic",
+"15% chance to fully block magic attacks",
 "Magic attack",
 "Magic attack +10",
 "Magic attack +15",
@@ -396,7 +398,5 @@
 "Fires a lightning arrow that pierces everything, and lightning jumps between enemies six times",
 "Throws three flame discs that pierce everything in a fan",
 "Throws a harpoon that pierces everything, healing 0.8% health per hit",
-"Fires five arrows that pierce everything in a fan. Spirit power 30",
-"Insert all",
-"Defeat them all and the caravan rewards you"
+"Fires five arrows that pierce everything in a fan. Spirit power 30"
 ]

@@ -472,15 +472,16 @@ export const EnemyAiMethods = {
       }
       case 'jumps3': {
         { // 진짜로 뛴다: 처음 25%는 웅크렸다가 · 나머지 동안 포물선으로 날아 예고 원에 내려앉는다 (순간이동 없음)
-          const k = 1 - Math.max(0, mv.t) / mv.max, a = Math.max(0, (k - 0.25) / 0.75), ea = a * a * (3 - 2 * a);
-          const nx = mv.x0 + (mv.tx - mv.x0) * ea, ny = mv.y0 + (mv.ty - mv.y0) * ea;
+          const k = 1 - Math.max(0, mv.t) / mv.max, a = Math.max(0, (k - 0.25) / 0.75), ea = a * a * (3 - 2 * a), chief = e.def.ownKit === 'chief', arc = chief ? this.chiefArc(a) : null; // 가면 족장: 높이 솟았다 내리꽂는다
+          const pe = chief ? arc.pos : ea, nx = mv.x0 + (mv.tx - mv.x0) * pe, ny = mv.y0 + (mv.ty - mv.y0) * pe;
           if ((e.def.ownKit && k >= 0.25) || !this.blocked(nx, ny, e.r)) { e.x = nx; e.y = ny; } // 가면 족장은 공중에서 벽 위도 지난다 (내릴 자리는 땅)
-          e.jumpH = k < 0.25 ? 0 : Math.sin(a * Math.PI) * 34; e.moving = k >= 0.25;
+          e.jumpH = k < 0.25 ? 0 : chief ? arc.h : Math.sin(a * Math.PI) * 34; e.moving = k >= 0.25;
         }
         if (mv.t > 0) return true;
         e.jumpH = 0;
         this.enemyArea(e, e.x, e.y, 40, e.atk * 1.7, def.type, def.status); if (!this.bfx(e, 'slam', e.x, e.y, 40)) this.emit({ t: 'skillAoe', x: e.x, y: e.y, r: 40, fx: 'quake' });
-        if (++mv.n >= 3) { e.mv = null; return true; }
+        if (e.def.ownKit === 'chief') { this.emit({ t: 'chiefLand', x: e.x, y: e.y, r: 40 }); this.emit({ t: 'shake', v: 8 }); this.emit({ t: 'hitstop', v: 0.05, id: e.id }); } // 쾅
+        if (++mv.n >= (mv.jn || 3)) { e.mv = null; return true; }
         { const q = e.def.ownKit ? this.chiefLanding(e) : p; mv.t = mv.max = 0.62; mv.x0 = e.x; mv.y0 = e.y; mv.tx = q.x; mv.ty = q.y; this.emit({ t: 'telegraphCircle', x: q.x, y: q.y, r: 40, dur: 0.62 }); } return true;
       }
       case 'donut': {

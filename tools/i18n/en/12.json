@@ -1,4 +1,6 @@
 [
+"The boiler glows red hot",
+"Support",
 "Equipped (Sub)",
 "Sub-Weapon",
 "Weapon held as a sub-weapon",
@@ -396,7 +398,5 @@
 "Bone Longbow",
 "Bone shards",
 "Throw a bone pouch that bursts (radius 50 · 40%). The six scattered bones spring up from the ground 1s later and fly at the nearest enemies (35 each",
-"Bone Spear",
-"Bone Bars",
-"Bone Spearhead"
+"Bone Spear"
 ]

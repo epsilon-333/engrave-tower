@@ -71,4 +71,23 @@ const fight = (dx, secs, hold = true) => {
   for (let f = 0; f < 14 * 55; f++) { w.player.hp = w.d.maxHp; w.step({ moveX: 0, moveY: 0, aimX: w.player.x, aimY: w.player.y, attack: false }); if (e.mv?.k === 'hop' && e.mv.then === 'sac') hop = true; for (const v of w.events) if (v.t === 'chiefSacBlast') at = Math.hypot(w.player.x - v.x, w.player.y - v.y); w.events.length = 0; }
   ok(hop && at != null && at < 60, `멀면 뛰어와서 제물 폭발 (뛰기 ${hop} · 폭발과 나의 거리 ${at && Math.round(at)})`);
 }
+{ // 뛰기: 1단계 한 번 · 2단계부터 세 번 · 높이 솟는다
+  for (const [ph, want] of [[0, 1], [1, 3]]) {
+    const { w, e } = mk(180); e.forms = null; e.bphase = ph; e.mvCd = 0; e.ck = null; w.chiefTimers(e); e.ck.cd = { roar: 99, jumps: 0, charge: 99, curse: 99 }; e.ck.sumT = 99;
+    let lands = 0, top = 0; w.chiefPick(e, w.player, 180);
+    for (let f = 0; f < 4 * 55 && e.mv; f++) { e.bphase = ph; w.player.hp = w.d.maxHp; w.step({ moveX: 0, moveY: 0, aimX: 0, aimY: 0 }); top = Math.max(top, e.jumpH || 0); lands += w.events.filter((v) => v.t === 'chiefLand').length; w.events.length = 0; }
+    ok(lands === want && top > 60, `${ph + 1}단계 뛰기 ${lands}번 · 높이 ${top | 0}`);
+  }
+}
+{ // 3단계: 고블린 열 · 제물 선택 2초 뒤 폭발 · 둘레가 더 넓다
+  const { w, e } = mk(40); e.forms = null; e.bphase = 2; e.mvCd = 0; w.chiefTimers(e); e.ck.sumT = 0; e.ck.cd = { roar: 99, jumps: 99, charge: 99, curse: 99 };
+  w.chiefPick(e, w.player, 40); for (let f = 0; f < 1.2 * 55; f++) { w.player.hp = w.d.maxHp; w.step({ moveX: 0, moveY: 0, aimX: 0, aimY: 0 }); w.events.length = 0; }
+  const gob = w.enemies.filter((o) => o.sacOf === e.id && !o.dead).length; ok(gob === 10, `3단계 고블린 ${gob}`);
+  for (const o of w.enemies) if (o.sacOf === e.id) o.speedMul = 0;
+  w.player.invuln = 1e9; let tSel = null, tBlast = null, r = 0;
+  for (let f = 0; f < 9 * 55; f++) { e.bphase = 2; w.player.x = e.x + 20; w.player.y = e.y; w.player.hp = w.d.maxHp; w.step({ moveX: 0, moveY: 0, aimX: 0, aimY: 0 });
+    for (const v of w.events) { if (v.t === 'chiefSacMark' && tSel == null) tSel = w.t; if (v.t === 'chiefSacBlast' && tBlast == null) { tBlast = w.t; r = v.r; } } w.events.length = 0; if (tBlast) break; }
+  ok(tSel != null && tBlast != null && Math.abs(tBlast - tSel - 2) < 0.1, `제물 선택 → 폭발 ${(tBlast - tSel).toFixed(2)}초`);
+  ok(r > 70 + 18 * 10, `3단계 폭발 둘레 ${r}`);
+}
 if (fails) { console.log(`${fails} FAIL`); process.exit(1); } else console.log('ALL OK');

@@ -1,4 +1,7 @@
 [
+"Accessory 1",
+"Accessory 2",
+"Reloading",
 "Fires every loaded bolt at once",
 "Strengths:",
 "Equip",
@@ -344,6 +347,7 @@
 "Chieftain's",
 "Chieftain's Mask",
 "Chieftain's broken mask",
+"Chief's Leap",
 "Chieftain's Charge",
 "Chieftain's Triple Jump",
 "Chieftain's tusk",
@@ -394,9 +398,5 @@
 "",
 "Bell-Ringer",
 "Bell-Ringer Wraith",
-"",
-" kinds of fish caught, I'll teach you how to go underwater.\" (now",
-"Bell tower",
-"Good",
-"Okay"
+""
 ]

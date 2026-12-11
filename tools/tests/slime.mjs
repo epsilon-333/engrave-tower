@@ -40,13 +40,17 @@ const fight = (dx, secs) => {
   w.slimeStart(e, p, 'rain'); for (let f = 0; f < 3 * 60; f++) { const hp = p.hp; e.mvCd = 99; w.step(idle(w)); if (hp - p.hp > 3) hurt++; lands += w.events.filter((v) => v.t === 'slimeLand').length; w.events.length = 0; }
   ok(lands === 6 && hurt >= 1, `하늘에서 여섯 개 · 첫 공은 내 자리 (떨어짐 ${lands} · 맞음 ${hurt})`);
 }
-{ // 첫 죽음: 둘로 · 각자 1/3
-  const { w, e } = mk(120, 900); e.climb = true;
-  w.damageEnemy(e, 5000, 'true', {}); w.step(idle(w));
+{ // 3단계가 되면 둘로 · 남은 체력을 반씩 · 체력바는 원래 것 (barMax)
+  const { w, e } = mk(120, 900); e.climb = true; e.hp = 280; e.bphase = 2; e.morphT = 0; e.sk.cd = { ball: 99, sink: 99, big: 99, rain: 99 };
+  w.step(idle(w));
   const halves = w.enemies.filter((o) => !o.dead && o.isHalf);
-  ok(e.dead && halves.length === 2 && halves.every((h) => Math.abs(h.maxHp - 300) < 1 && h.climb), `둘로 갈라진다 (${halves.map((h) => Math.round(h.maxHp)).join(', ')})`);
+  ok(e.dead && halves.length === 2 && halves.every((h) => Math.abs(h.maxHp - 140) < 1 && h.barMax === 900 && h.climb), `3단계: 둘로 갈라진다 (${halves.map((h) => Math.round(h.maxHp)).join(', ')} · 막대 ${halves[0]?.barMax})`);
   for (const h of halves) { h.invulnT = 0; w.damageEnemy(h, 5000, 'true', {}); }
   ok(halves.every((h) => h.dead) && !w.enemies.some((o) => !o.dead && o.isHalf), '갈라진 몸은 다시 갈라지지 않는다');
+}
+{ // 1단계에는 거대 슬라임공이 없다
+  const moves = {}; for (const sd of [3, 5, 9]) { const { w, e } = mk(150); e.bphase = 0; e.forms = null; for (let f = 0; f < 20 * 55; f++) { w.player.hp = w.d.maxHp; const b0 = e.mv; w.step(idle(w)); if (e.mv && e.mv !== b0) moves[e.mv.k] = 1; w.events.length = 0; } }
+  ok(!moves.big, `1단계: 거대 슬라임공 없음 (${Object.keys(moves)})`);
 }
 { // 점액 길: 밟으면 느려진다
   const { w, e } = mk(120); e.speedMul = 1; e.sk.cd = { ball: 99, sink: 99 };

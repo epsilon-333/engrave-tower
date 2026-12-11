@@ -1,4 +1,6 @@
 [
+"Dagger",
+"Throws three daggers in a fan",
 "Throws ten daggers in all directions",
 "Scatters sixteen daggers widely",
 "Dagger Storm",
@@ -396,7 +398,5 @@
 "Companions (party · guild) · O",
 "If companions accept they appear in the same dungeon · monsters shared, chests and gathering separate",
 "If companions accept they appear on the same floor · the party leader chooses the door",
-"You get back up if a companion clears this floor · if everyone falls, out of the tower",
-"Alliance",
-"East Gate Guard"
+"You get back up if a companion clears this floor · if everyone falls, out of the tower"
 ]

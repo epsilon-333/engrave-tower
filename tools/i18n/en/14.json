@@ -1,4 +1,6 @@
 [
+"Sanctum treasure",
+"Sanctum blessing · training to grow stronger once a day each (any sanctum",
 "Triple Shot",
 "Triple Arrow",
 "Three-Step Hammer",
@@ -69,6 +71,7 @@
 "A robe with scorch marks on the sleeve ends",
 "Rumor",
 "Hear a Rumor (◆",
+"Hear Rumors (◆ {0}",
 "Shall I make up a rumor? 「A kid from Windward Village came down from the top of the tower with a handful of light.」 …Not even half true yet",
 "Care for a rumor",
 "Refunding your rumor money. Half. Half of it came true",
@@ -395,8 +398,5 @@
 "Trial mission: resolve one island event for the kingdom (escort · tax wagon · cult ritual · patrol",
 "A cooled ember stone",
 "Ever-Hot Wedge",
-"Scale of a lava lizard that never cools",
-"Excited",
-"Defeat the cultists for fame",
-"Cultists' song: When the eight flames go out the tower sleeps, and beneath the sleeping tower the island is reborn. The fog path lies between the Skull Sea and the Frost Sea"
+"Scale of a lava lizard that never cools"
 ]

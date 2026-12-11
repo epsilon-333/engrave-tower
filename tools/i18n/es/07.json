@@ -1,4 +1,6 @@
 [
+"Daga",
+"Lanza tres dagas en abanico",
 "Lanza diez dagas en todas direcciones",
 "Esparce dieciséis dagas a lo ancho",
 "Tormenta de dagas",
@@ -396,7 +398,5 @@
 "Compañeros (grupo · gremio) · O",
 "Si los compañeros aceptan, aparecen en la misma mazmorra · monstruos compartidos, cofres y recolección por separado",
 "Si los compañeros aceptan, aparecen en el mismo piso · el líder del grupo elige la puerta",
-"Te levantas si un compañero supera este piso · si caen todos, fuera de la torre",
-"Alianza",
-"Guardia de la Puerta Este"
+"Te levantas si un compañero supera este piso · si caen todos, fuera de la torre"
 ]

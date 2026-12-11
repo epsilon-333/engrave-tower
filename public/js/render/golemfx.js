@@ -27,6 +27,21 @@ function drawRock(g, x, y, r, v, rot, moss) {
   const img = rockSprite(r, v & 3, moss), q = ((rot | 0) % 4 + 4) % 4;
   g.save(); g.translate(R(x), R(y)); g.rotate(q * Math.PI / 2); g.drawImage(img, -Math.floor(img.width / 2), -Math.floor(img.height / 2)); g.restore();
 }
+// 기다란 돌판 (3단계 돌판 던지기): 각도마다 도트로 새로 그린다 (돌려서 번지지 않게) · 16방향
+function slabSprite(len, wid, q) {
+  const key = `slab${len}|${wid}|${q}`; let c = cache.get(key); if (c) return c;
+  const a = (q / 16) * Math.PI, ca = Math.cos(a), sa = Math.sin(a), S = len + 4; c = document.createElement('canvas'); c.width = c.height = S;
+  const g = c.getContext('2d'), img = g.createImageData(S, S), d = img.data, cx = S / 2, cy = S / 2;
+  const inside = (x, y) => { const dx = x + 0.5 - cx, dy = y + 0.5 - cy, u = dx * ca + dy * sa, v = -dx * sa + dy * ca, seg = Math.floor((u / len + 0.5) * 6); const hw = wid / 2 * (0.8 + 0.35 * hsh(seg, 3)) * (Math.abs(u) > len * 0.4 ? 0.7 : 1); return Math.abs(u) <= len / 2 && Math.abs(v) <= hw; };
+  for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {
+    if (!inside(x, y)) continue;
+    const edge = !inside(x + 1, y) || !inside(x - 1, y) || !inside(x, y + 1) || !inside(x, y - 1), up = !inside(x, y - 1) || !inside(x - 1, y);
+    let col = edge ? ROCK.ink : up ? ROCK.hi : hsh(x, y, q) < 0.2 ? ROCK.lo : ROCK.mid;
+    if (!edge && !up && hsh(x >> 1, y >> 1, 9) < 0.18) col = ROCK.moss;
+    const i = (y * S + x) * 4; d[i] = col[0]; d[i + 1] = col[1]; d[i + 2] = col[2]; d[i + 3] = 255;
+  }
+  g.putImageData(img, 0, 0); cache.set(key, c); return c;
+}
 function shadowAt(g, x, y, rx, a) { // 납작한 도트 그림자
   g.fillStyle = `rgba(16,10,12,${a})`; const ry = Math.max(1, R(rx * 0.35));
   for (let dy = -ry; dy <= ry; dy++) { const hw = R(rx * Math.sqrt(Math.max(0, 1 - (dy * dy) / ((ry + 0.5) * (ry + 0.5))))); g.fillRect(R(x) - hw, R(y) + dy, hw * 2 + 1, 1); }
@@ -57,6 +72,7 @@ export const GolemFxMethods = {
       case 'golemPunch': this.gDust(ev.x, ev.y, 10, 70); this.gChips(ev.x, ev.y, 8); this.gCrack(ev.x, ev.y, 4, 12, 1); sfx('hitHeavy', { vol: 0.9, rate: 0.55 }); return true;
       case 'golemThrow': L.push({ k: 'throw', ...ev, t: ev.dur, max: ev.dur, v: (Math.random() * 4) | 0 }); sfx('heavySwing', { vol: 0.8, rate: 0.5 }); return true;
       case 'golemRockLand': this.gDust(ev.x, ev.y, 14, 80); this.gChips(ev.x, ev.y, 14, 110); this.gCrack(ev.x, ev.y, 6, ev.r); L.push({ k: 'bits', x: ev.x, y: ev.y, t: 0.5, max: 0.5, seed: Math.random() * 100 }); sfx('hitHeavy', { vol: 1, rate: 0.5 }); sfx('crack', { vol: 0.6 }); return true;
+      case 'golemSlab': this.gDust(ev.x, ev.y + 20, 10, 70); this.gChips(ev.x, ev.y + 10, 6, 80); sfx('heavySwing', { vol: 0.9, rate: 0.45 }); return true; // 돌판을 뽑아 던진다
       case 'golemMeteor': L.push({ k: 'meteor', ...ev, t: ev.dur, max: ev.dur, v: (Math.random() * 4) | 0 }); return true;
       case 'golemMeteorHit': this.gDust(ev.x, ev.y, 18, 100, 30); this.gChips(ev.x, ev.y, 16, 120); this.gCrack(ev.x, ev.y, 7, ev.r + 6, 1.8); if (!this.gWater(ev.x, ev.y)) L.push({ k: 'crater', x: ev.x, y: ev.y, r: ev.r * 0.6, t: 2.2, max: 2.2 }); else this.gSplash(ev.x, ev.y, 22, 170); L.push({ k: 'bits', x: ev.x, y: ev.y, t: 0.6, max: 0.6, seed: Math.random() * 100 }); sfx('hitHeavy', { vol: 1, rate: 0.45 }); sfx('crack', { vol: 0.7, rate: 0.8 }); return true;
       case 'golemRoar': { const e = w.enemies.find((o) => o.id === ev.id); if (e) L.push({ k: 'raise', id: e.id, t: 0.6, max: 0.6 }); this.shake = Math.max(this.shake, 3); sfx('hitHeavy', { vol: 0.7, rate: 0.4 }); return true; }
@@ -81,9 +97,14 @@ export const GolemFxMethods = {
     }
     return false;
   },
-  drawPebble(pr) { // 돌뿌리기의 작은 돌: 굴러가며 날아간다 (그림자는 바닥에)
-    const g = this.g; pr.spin = (pr.spin || 0) + 0.25; shadowAt(g, pr.x, pr.y + 2, 3, 0.3);
-    drawRock(g, pr.x, pr.y - 6, 3, (pr.spin * 3) | 0, pr.spin | 0, false);
+  drawPebble(pr) { // 돌뿌리기의 작은 돌: 굴러가며 날아간다 (그림자는 바닥에) · big: 2단계 사이사이의 조금 큰 돌
+    const g = this.g, r = pr.big ? 5 : 3; pr.spin = (pr.spin || 0) + 0.25; shadowAt(g, pr.x, pr.y + 2, r, 0.3);
+    drawRock(g, pr.x, pr.y - 6, r, (pr.spin * 3) | 0, pr.spin | 0, !!pr.big);
+  },
+  drawSlab(pr) { // 기다란 돌판: 빙글빙글 돌며 날아간다 (16방향 도트) · 뒤로 흙먼지
+    const g = this.g; pr.spin = (pr.spin || 0) + 0.45; const q = ((pr.spin | 0) % 16 + 16) % 16, img = slabSprite(pr.len || 26, 7, q);
+    shadowAt(g, pr.x, pr.y + 4, (pr.len || 26) * 0.4, 0.3); g.drawImage(img, R(pr.x - img.width / 2), R(pr.y - 10 - img.height / 2));
+    if (Math.random() < 0.4) this.parts.push({ x: pr.x - pr.vx * 0.03, y: pr.y - 10, vx: (Math.random() - 0.5) * 10, vy: 8, t: 0.4, max: 0.4, color: '#9a8a76', g: 120, chunk: true, floor: pr.y + 3 });
   },
   drawGolemFx(w, dt, ground) {
     const L = this.gfx; if (!L?.length) return;
@@ -104,10 +125,10 @@ export const GolemFxMethods = {
         g.globalAlpha = Math.min(1, k * 2); shadowAt(g, f.x, f.y + 1, f.r, 0.45); shadowAt(g, f.x, f.y + 1, f.r * 0.55, 0.4); g.globalAlpha = 1;
       } else if (f.k === 'throw') { // 큰 돌: 포물선 · 90도씩 구른다 · 땅에는 그림자
         const s = u, x = f.x1 + (f.x2 - f.x1) * s, gy = f.y1 + 30 + (f.y2 - (f.y1 + 30)) * s, h = Math.sin(s * Math.PI) * 52 + (1 - s) * 30;
-        shadowAt(g, x, gy + 2, 7 * (0.5 + s * 0.5), 0.35); drawRock(g, x, gy - h, 7, f.v, (u * 10) | 0, true);
+        const rr = f.small ? 5 : 7; shadowAt(g, x, gy + 2, rr * (0.5 + s * 0.5), 0.35); drawRock(g, x, gy - h, rr, f.v, (u * 10) | 0, true);
       } else if (f.k === 'meteor') { // 하늘에서 떨어지는 돌: 그림자가 커지고 · 돌이 빨라지며 내려온다 · 뒤로 흙 꼬리
-        const h = 240 * (1 - u * u), r = f.r > 24 ? 8 : 6;
-        shadowAt(g, f.x, f.y + 2, 4 + 8 * u, 0.15 + 0.35 * u);
+        const h = 240 * (1 - u * u), r = f.r > 34 ? 12 : f.r > 24 ? 8 : 6; // 3단계: 1.5배 큰 돌
+        shadowAt(g, f.x, f.y + 2, (4 + 8 * u) * (r / 8), 0.15 + 0.35 * u);
         if (h < 230) { drawRock(g, f.x, f.y - h - 4, r, f.v, (u * 6) | 0, false);
           for (let i = 1; i <= 3; i++) { g.fillStyle = `rgba(200,180,150,${0.35 - i * 0.09})`; g.fillRect(R(f.x) - 2, R(f.y - h - 4 - r - i * 5), 4, 4); } }
       } else if (f.k === 'bits') { // 깨진 돌 조각 몇 개가 튀어 오르다 떨어진다

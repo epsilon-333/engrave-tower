@@ -1,4 +1,5 @@
 [
+"Se eleva (0.5 s · inalcanzable) y aterriza a 90 de tu objetivo, infligiendo 50% en 30 mientras ocho plumas afiladas vuelan en todas direcciones (45% cada una · 1 sangrado",
 "Diente afilado",
 "Filo",
 "Pico Viejo",
@@ -334,6 +335,7 @@
 "Marca del pantano",
 "Corazón del Pantano",
 "Rito de curación del pantano",
+"",
 "Guadaña de Marisma",
 "Daga arrojadiza de marisma",
 "Armadura de escamas del guardián de la marisma",
@@ -396,7 +398,5 @@
 "La próxima vez",
 "",
 "",
-"Dan",
-"Daga",
-"Lanza tres dagas en abanico"
+"Dan"
 ]

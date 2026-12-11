@@ -2700,6 +2700,7 @@ export class Renderer {
     if (pr.skind === 'slimeBall' || pr.skind === 'slimeShard' || pr.skind === 'slimeBig') return this.drawSlimeProj(pr); // 슬라임 왕 (render/slimefx.js)
     if (pr.skind === 'venomOrb') return this.drawVenomOrb(pr); // 늪 마녀의 맹독 구슬 (render/witchfx.js)
     if (pr.skind === 'lavaOrb' || pr.skind === 'lavaDrop') return this.drawLavaProj(pr); // 용암 거북 (render/turtlefx.js)
+    if (pr.skind === 'stoneSlab') return this.drawSlab(pr); // 이끼 골렘 3단계 돌판 (render/golemfx.js)
     if (pr.skind === 'pebble') return this.drawPebble(pr); // 이끼 골렘의 작은 돌 (render/golemfx.js)
     if (pr.kind === 'rock') {
       g.fillStyle = '#0d0b10'; disc(g, pr.x, pr.y, 6.5); g.fillStyle = '#8a7a66'; disc(g, pr.x, pr.y, 5.5); g.fillStyle = '#b0a088'; disc(g, pr.x - 1.5, pr.y - 1.5, 2.5);

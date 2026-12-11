@@ -1,7 +1,8 @@
 // 가면 족장 (5층 수호자): 시간마다가 아니라 상황에 맞춰 기술을 고른다 (data/monsters.js climbChief.ownKit)
 //   평타: 보라 불덩이 (멀리서 빠르게 · def.proj) — 몽둥이 평타 · 몸통 박치기는 하지 않는다
 //   가까우면: 지팡이 휘두르기 · 포효(밀쳐내고 0.5초 경직) / 멀면: 족장의 세 번 뛰기 · 돌진 · 저주
-//   일정 간격마다 고블린 다섯 소환 → 5초 뒤에도 남은 고블린은 「제물 선택」: 제물이 되어 죽고, 남은 수만큼 큰 폭발
+//   일정 간격마다 고블린 다섯(3단계 열) 소환 → 5초 뒤에도 남은 고블린은 「제물 선택」: 2초 뒤 제물이 되어 죽고, 남은 수만큼 큰 폭발 (3단계는 제물 하나마다 더 넓게)
+//   뛰기: 높이 솟았다가 빠르게 내리꽂는다 (chiefArc) · 1단계는 한 번 · 2단계부터 세 번 (2026-12-11 사용자)
 // World.prototype 에 붙는다 (sim/world.js 끝). 메서드 안의 this 는 World
 import { DT } from './world.js';
 
@@ -11,8 +12,9 @@ export const CHIEF = {
   roar: { r: 85, k: 0.6, push: 60, stun: 0.5, wind: 0.5, cd: 9 },
   jumps: { cd: 11 }, charge: { cd: 8 },
   curse: { r: 34, wind: 0.85, t: 6, k: 0.5, cd: 13 },       // 저주 = 받는 피해 +30% (p.markT · 보스 저주의 표식과 같은 규칙)
-  summon: { n: 5, first: 7, every: 22, wind: 0.9, ring: 64 },
-  sac: { after: 5, mark: 1.0, fly: 0.5, charge: 1.1, k: 0.9, r0: 70, rPer: 18, empty: 2.5 }, // 제물 하나마다 공격력 90% · 둘레 +18
+  summon: { n: 5, n3: 10, first: 7, every: 22, wind: 0.9, ring: 64 },        // 고블린 다섯 · 3단계 열 (사용자 확정 예외)
+  sac: { after: 5, mark: 0.6, fly: 0.4, charge: 1.0, k: 0.9, r0: 70, rPer: 18, rPer3: 24, rMax: 280, empty: 2.5 }, // 「제물 선택」 2초 뒤 폭발 · 제물 하나마다 공격력 90% · 둘레 +18 (3단계 +24)
+  jump: { h: 72, top: 0.6 },                                 // 뛰기: 72까지 솟고(60%) 남은 40%에 내리꽂는다
 };
 
 export const ChiefMethods = {
@@ -53,7 +55,7 @@ export const ChiefMethods = {
     if (e.windT > 0) return false;
     if (K.sacT != null && K.sacT <= 0) { // 소환 5초 뒤: 남은 고블린을 제물로 — 내가 폭발 안에 있으면 바로, 멀면 뛰어와서
       K.sacT = null;
-      const n = this.enemies.filter((o) => o.sacOf === e.id && !o.dead).length, R = CHIEF.sac.r0 + CHIEF.sac.rPer * n;
+      const n = this.enemies.filter((o) => o.sacOf === e.id && !o.dead).length, R = this.chiefSacR(e, n);
       if (!n || dist < R - 20) return this.chiefSacrifice(e);
       this.emit({ t: 'banner', text: '제물 선택', color: '#c27cff' }); return this.chiefHop(e, 'sac');
     }
@@ -79,8 +81,8 @@ export const ChiefMethods = {
       K.cd.roar = C.roar.cd; this.chiefSay(e, '포효', '#ffb0a0');
       e.mv = { k: 'roar', own: 'chief', t: C.roar.wind + 0.45 }; e.windT = C.roar.wind; e.windMax = C.roar.wind; this.emit({ t: 'chiefRoarWind', id: e.id, dur: C.roar.wind });
     } else if (pick === 'jumps') {
-      K.cd.jumps = C.jumps.cd; this.chiefSay(e, '족장의 세 번 뛰기', '#ffd0a0');
-      const q = this.chiefLanding(e); e.mv = { k: 'jumps3', boss: true, t: 0.7, max: 0.7, n: 0, x0: e.x, y0: e.y, tx: q.x, ty: q.y }; this.emit({ t: 'telegraphCircle', x: q.x, y: q.y, r: 40, dur: 0.7 });
+      const jn = (e.bphase || 0) >= 1 ? 3 : 1; K.cd.jumps = C.jumps.cd; this.chiefSay(e, jn > 1 ? '족장의 세 번 뛰기' : '족장의 도약', '#ffd0a0'); // 1단계 한 번 · 2단계부터 세 번
+      const q = this.chiefLanding(e); e.mv = { k: 'jumps3', boss: true, t: 0.7, max: 0.7, n: 0, jn, x0: e.x, y0: e.y, tx: q.x, ty: q.y }; this.emit({ t: 'telegraphCircle', x: q.x, y: q.y, r: 40, dur: 0.7 });
     } else if (pick === 'charge') { // 돌진: 예고선 0.8초 → 벽 앞까지 (벽에 부딪히면 기절 · enemyai 'charge')
       K.cd.charge = C.charge.cd; this.chiefSay(e, '족장의 돌격', '#ffd0a0');
       const run = Math.max(40, this.bodyRay(e, aim, 260)); e.mv = { k: 'charge', t: 1.5, ang: aim, run: 0.7, dist: run }; this.mobPose(e, 'crouch', 0.8);
@@ -93,14 +95,22 @@ export const ChiefMethods = {
     return true;
   },
   gap(e) { const [a, b] = CHIEF.gap; e.mvCd = this.rng.range(a, b) / (e.enraged ? 1.3 : 1); },
+  chiefSacR(e, n) { const S = CHIEF.sac; return Math.min(S.rMax, S.r0 + ((e.bphase || 0) >= 2 ? S.rPer3 : S.rPer) * n); }, // 폭발 둘레: 제물 수만큼 · 3단계는 더 넓게
+  // 뛰기 궤적 (a: 웅크림 뒤 0 → 1): 솟을 때는 빠르게 올라 꼭대기에서 잠깐 · 내릴 때는 점점 빨라지며 내리꽂힌다
+  chiefArc(a) {
+    const J = CHIEF.jump, t = J.top;
+    if (a < t) { const u = a / t; return { pos: 0.72 * (1 - (1 - u) * (1 - u)), h: J.h * Math.sin(u * Math.PI / 2) }; }
+    const u = (a - t) / (1 - t); return { pos: 0.72 + 0.28 * u * u, h: J.h * (1 - u * u) };
+  },
   chiefSummon(e) {
-    const C = CHIEF.summon, spots = [];
-    for (let i = 0; i < C.n; i++) {
-      const a = (i / C.n) * Math.PI * 2 + this.rng.range(-0.3, 0.3); let x = e.x + Math.cos(a) * C.ring, y = e.y + Math.sin(a) * C.ring * 0.8;
+    const C = CHIEF.summon, spots = [], n = (e.bphase || 0) >= 2 ? C.n3 : C.n;
+    for (let i = 0; i < n; i++) {
+      const rg = n > C.n && i % 2 ? C.ring * 0.62 : C.ring; // 열이면 두 겹
+      const a = (i / n) * Math.PI * 2 + this.rng.range(-0.2, 0.2); let x = e.x + Math.cos(a) * rg, y = e.y + Math.sin(a) * rg * 0.8;
       if (this.blocked(x, y, 7)) { x = e.x + Math.cos(a) * 26; y = e.y + Math.sin(a) * 22; if (this.blocked(x, y, 7)) { x = e.x; y = e.y; } }
       spots.push({ x, y });
     }
-    this.chiefSay(e, '고블린 소환');
+    this.chiefSay(e, n > C.n ? '고블린 대소환' : '고블린 소환');
     e.mv = { k: 'summon', own: 'chief', t: C.wind, spots };
     for (const q of spots) this.emit({ t: 'chiefSigil', x: q.x, y: q.y, r: 13, dur: C.wind });
     return true;
@@ -120,12 +130,12 @@ export const ChiefMethods = {
     const hitAll = (fn) => { const prev = this.coTgt; for (const q of this.coTargets()) if (fn(q)) { this.coTgt = q === this.player ? null : q; fn.hit(q); } this.coTgt = prev; };
     switch (mv.k) {
       case 'hop': { // 웅크렸다(25%) 포물선으로 날아 내려앉는다 · 공중에서는 벽 위도 지난다
-        const k = 1 - Math.max(0, mv.t) / mv.max, a = Math.max(0, (k - 0.25) / 0.75), ea = a * a * (3 - 2 * a);
-        if (k >= 0.25) { e.x = mv.x0 + (mv.tx - mv.x0) * ea; e.y = mv.y0 + (mv.ty - mv.y0) * ea; e.moving = true; }
-        e.jumpH = k < 0.25 ? 0 : Math.sin(a * Math.PI) * 40;
+        const k = 1 - Math.max(0, mv.t) / mv.max, a = Math.max(0, (k - 0.25) / 0.75), arc = this.chiefArc(a);
+        if (k >= 0.25) { e.x = mv.x0 + (mv.tx - mv.x0) * arc.pos; e.y = mv.y0 + (mv.ty - mv.y0) * arc.pos; e.moving = true; }
+        e.jumpH = k < 0.25 ? 0 : arc.h;
         if (mv.t > 0) return true;
         e.jumpH = 0; e.x = mv.tx; e.y = mv.ty;
-        this.enemyArea(e, e.x, e.y, 30, e.atk * 0.8, def.type, null); this.emit({ t: 'land', x: e.x, y: e.y, big: true });
+        this.enemyArea(e, e.x, e.y, 30, e.atk * 0.8, def.type, null); this.emit({ t: 'land', x: e.x, y: e.y, big: true }); this.emit({ t: 'chiefLand', x: e.x, y: e.y, r: 30 }); this.emit({ t: 'shake', v: 6 });
         e.mv = null;
         if (mv.then === 'sac') { e.ck.sacSaid = true; const r = this.chiefSacrifice(e); e.ck.sacSaid = false; return r; }
         return true;
@@ -179,7 +189,7 @@ export const ChiefMethods = {
           mv.stage = 1; mv.n = 0;
           for (const id of mv.ids) { const m = this.enemies.find((o) => o.id === id && !o.dead); if (!m) continue; mv.n++; m.dead = true; m.hp = 0; this.emit({ t: 'chiefSacBurn', x: m.x, y: m.y, tx: e.x, ty: e.y, from: e.id, fly: S.fly }); }
           if (!mv.n) { this.chiefSay(e, '제물이 없다!', '#ffe066'); this.exposeBoss(e, S.empty, 1.5); return false; } // 표식 동안 다 잡았다
-          mv.r = S.r0 + S.rPer * mv.n;
+          mv.r = this.chiefSacR(e, mv.n);
           this.emit({ t: 'telegraphCircle', x: e.x, y: e.y, r: mv.r, dur: S.fly + S.charge }); this.emit({ t: 'chiefSacCharge', id: e.id, x: e.x, y: e.y, r: mv.r, dur: S.fly + S.charge, n: mv.n });
           this.emit({ t: 'text', x: e.x, y: e.y - 44, text: `제물 ${mv.n}`, color: '#e2a8ff' });
         }

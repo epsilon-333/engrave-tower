@@ -56,7 +56,7 @@ export const HudMethods = {
       this.text(`${AFFIXES[e.affix].name} ${e.def.name}`, this.sx(e.x), this.sy(e._top - 8), Math.max(1, u - 1), AFFIXES[e.affix].color, 'center', true);
     }
     for (const al of w.allies) if (al.kind === 'merc' && al._top != null) this.text(al.name.split(' ')[0], this.sx(al.x), this.sy(al._top - 2), Math.max(1, u - 1), al.color || '#ffffff', 'center', true); // 용병 이름 (성은 빼고 짧게)
-    for (const e of w.enemies) if ((e.def.elite || e.champion) && e !== this.hudBoss && e._top != null && Math.abs(e.x - w.player.x) < 260 && Math.abs(e.y - w.player.y) < 160) {
+    for (const e of w.enemies) if ((e.def.elite || e.champion) && e !== this.hudBoss && !e.isHalf && e._top != null && Math.abs(e.x - w.player.x) < 260 && Math.abs(e.y - w.player.y) < 160) {
       this.text(`${e.lv ? `Lv ${e.lv} ` : ''}${e.champion || e.def.name}`, this.sx(e.x), this.sy(e._top - 8), u, '#ff9a8a', 'center', true, true);
     }
     { // 몬스터 레벨: 내 레벨보다 5 넘게 높으면 빨강, 5 넘게 낮으면 회색
@@ -400,6 +400,7 @@ export const HudMethods = {
     if (boss) {
       const bw2 = Math.min(W * 0.5, 260 * u), bx2 = (W - bw2) / 2, by2 = topY + 28 * u; // 화면 위쪽 (아래 스킬 칸 · 위쪽 저장 안내를 가리지 않게)
       this.text(boss.champion || boss.def.name, W / 2, by2 - 9 * u, u, '#e8907c', 'center', true, true);
+      const bmax = boss.barMax || boss.maxHp, bhp = boss.isHalf ? w.enemies.reduce((t, o) => t + (o.isHalf && o.splitOf === boss.splitOf && !o.dead ? Math.max(0, o.hp) : 0), 0) : boss.hp; // 갈라진 슬라임 왕: 원래 체력바에 둘의 합
       this.panel(bx2, by2, bw2, 8 * u);
       GR.boss = { x: bx2, y: by2 - 18 * u, w: bw2, h: 26 * u };
       g.fillStyle = '#3a1016'; g.fillRect(bx2 + u, by2 + u, bw2 - 2 * u, 6 * u);
@@ -408,9 +409,9 @@ export const HudMethods = {
         if (cur > 1) { g.fillStyle = LC[(cur - 2) % LN]; g.fillRect(bx2 + u, by2 + u, bw, 6 * u); }
         g.fillStyle = LC[(cur - 1) % LN]; g.fillRect(bx2 + u, by2 + u, bw * fr, 6 * u);
         this.text(`×${cur}`, bx2 + bw2 + 4 * u, by2 + 4 * u, u, LC[(cur - 1) % LN], 'left', true, true);
-      } else { g.fillStyle = '#e8483a'; g.fillRect(bx2 + u, by2 + u, (bw2 - 2 * u) * boss.hp / boss.maxHp, 6 * u); }
+      } else { g.fillStyle = '#e8483a'; g.fillRect(bx2 + u, by2 + u, (bw2 - 2 * u) * bhp / bmax, 6 * u); }
       if (!boss.trialOf) { // 회복: 되찾은 몫은 밝은 초록으로 · 회복 의식 중에는 회복될 몫을 깜빡이고, 끊으려면 얼마나 더 때려야 하는지
-        const bw = bw2 - 2 * u, hf = this.healFx.get(boss.id), k0 = boss.hp / boss.maxHp;
+        const bw = bw2 - 2 * u, hf = this.healFx.get(boss.id), k0 = bhp / bmax;
         if (hf) { g.globalAlpha = Math.min(1, hf.t / hf.max * 1.5); g.fillStyle = '#9ff0a8'; g.fillRect(bx2 + u + bw * Math.max(0, hf.from), by2 + u, bw * Math.max(0, Math.min(k0, hf.to) - hf.from), 6 * u); g.globalAlpha = 1; }
         if (boss.mv?.k === 'channel') {
           if (Math.floor(w.t * 4) % 2) { g.fillStyle = 'rgba(123,227,138,0.55)'; g.fillRect(bx2 + u + bw * k0, by2 + u, bw * Math.max(0, Math.min(1, k0 + 0.18) - k0), 6 * u); }

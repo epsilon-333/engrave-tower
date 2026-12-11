@@ -45,6 +45,7 @@ export const ChiefFxMethods = {
         for (let i = 0; i < 3; i++) this.parts.push({ x: ev.x + (Math.random() - 0.5) * 8, y: y - 2, vx: (Math.random() - 0.5) * 16, vy: -14, t: 0.6, max: 0.6, color: '#4a3a5a', g: -6, puff: true, size: 3 });
         L.push({ k: 'flash', x: ev.x, y, r: 7, t: 0.12, max: 0.12 }); sfx('reaction', { vol: 0.35, rate: 1.6 }); return true;
       }
+      case 'chiefLand': this.gDust?.(ev.x, ev.y + 2, 22, 140, 26); this.gChips?.(ev.x, ev.y, 12, 130); sfx('hitHeavy', { vol: 0.9, rate: 0.6 }); return true; // 내리꽂았다: 흙먼지가 옆으로 확 퍼지고 돌조각이 튄다
       case 'chiefSwing': L.push({ k: 'swing', ...ev, t: 0.28, max: 0.28 }); sfx('heavySwing', { vol: 0.8, rate: 0.75 });
         for (let i = 0; i < 8; i++) { const a = ev.ang + (Math.random() - 0.5) * ev.arc * 1.6; this.parts.push({ x: ev.x + Math.cos(a) * ev.r * 0.8, y: ev.y + 2 + Math.sin(a) * ev.r * 0.5, vx: Math.cos(a) * 40, vy: -10 - Math.random() * 20, t: 0.4, max: 0.4, color: '#a89880', g: 60, dust: true, v: (Math.random() * 4) | 0 }); }
         return true;

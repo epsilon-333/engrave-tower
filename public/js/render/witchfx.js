@@ -9,12 +9,12 @@ const R = Math.round;
 const hsh = (a, b, c = 0) => { let h = (Math.imul(a + 7, 374761393) + Math.imul(b + 3, 668265263) + Math.imul(c + 1, 1442695041)) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
 const cache = new Map();
 // 맹독 구슬 (도트): 짙은 테 · 안에서 소용돌이치는 독 · 왼쪽 위 빛 · f: 4장 (소용돌이가 돈다)
-function orbSprite(r, f) {
-  const key = `o${r}|${f}`; let c = cache.get(key); if (c) return c;
+function orbSprite(r, f, pv = false) { // pv: 3단계 보라초록 구슬 (보라 몸에 초록 소용돌이)
+  const key = `o${r}|${f}|${pv ? 1 : 0}`; let c = cache.get(key); if (c) return c;
   const S = r * 2 + 3; c = document.createElement('canvas'); c.width = c.height = S;
   const g = c.getContext('2d'), img = g.createImageData(S, S), d = img.data, cx = S / 2, cy = S / 2;
   const hex = (h) => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
-  const P = { ink: hex(V.ink), dark: hex(V.dark), mid: hex(V.mid), hi: hex(V.hi), glow: hex(V.glow), pu: hex(V.purple) };
+  const P = pv ? { ink: hex('#1a0a24'), dark: hex('#3e2058'), mid: hex('#7a3aa8'), hi: hex('#b878e0'), glow: hex('#eccfff'), pu: hex(V.hi) } : { ink: hex(V.ink), dark: hex(V.dark), mid: hex(V.mid), hi: hex(V.hi), glow: hex(V.glow), pu: hex(V.purple) };
   for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {
     const dx = x + 0.5 - cx, dy = y + 0.5 - cy, dd = Math.hypot(dx, dy), a = Math.atan2(dy, dx);
     const rr = r + 0.6 * Math.sin(a * 3 + f * 1.57); if (dd > rr) continue;
@@ -72,7 +72,9 @@ export const WitchFxMethods = {
       case 'witchSwing': L.push({ k: 'swing', ...ev, t: 0.2, max: 0.2 });
         for (let i = 0; i < 8; i++) { const a = ev.ang - 1.1 + (i / 7) * 2.2; this.parts.push({ x: ev.x + Math.cos(a) * ev.r * 0.8, y: ev.y + Math.sin(a) * ev.r * 0.5, vx: Math.cos(a) * 60, vy: Math.sin(a) * 30 - 30, t: 0.45, max: 0.45, color: i % 2 ? V.hi : V.mid, g: 260, chunk: true, floor: ev.y + 10 + Math.sin(a) * 8 }); }
         sfx('heavySwing', { vol: 0.6, rate: 1.1 }); return true;
-      case 'witchBindTele': L.push({ k: 'sprout', x: ev.x, y: ev.y, t: ev.dur, max: ev.dur, seed: Math.random() * 100, water: this.wWater(ev.x, ev.y) }); return true;
+      case 'witchBindTele': L.push({ k: 'sprout', x: ev.x, y: ev.y, sc: ev.sc || 1, t: ev.dur, max: ev.dur, seed: Math.random() * 100, water: this.wWater(ev.x, ev.y) }); return true;
+      case 'witchRootGone': { const f = L.find((o) => o.k === 'stalk' && o.id === ev.id); if (f) { f.goneAt = f.el; f.t = f.max = 0.4; } return true; } // 마녀가 쓰러졌다: 줄기가 땅속으로
+      case 'witchRing': this.wDrops(ev.x, ev.y, 16, 90, 90); for (let i = 0; i < 14; i++) { const a = (i / 14) * Math.PI * 2; this.parts.push({ x: ev.x + Math.cos(a) * 8, y: ev.y + Math.sin(a) * 5, vx: Math.cos(a) * 70, vy: Math.sin(a) * 45, t: 0.45, max: 0.45, color: i % 2 ? '#b878e0' : V.hi, g: 0, glow: true }); } sfx('cast', { vol: 0.6, rate: 0.5 }); return true;
       case 'witchBind': L.push({ k: 'bind', t: ev.dur + 0.25, max: ev.dur + 0.25, seed: Math.random() * 100 }); { const p = w.player; this.wDrops(p.x, p.y, 6, 50, 60, V.mid); if (this.wWater(p.x, p.y)) this.gSplash(p.x, p.y, 8, 80); } sfx('hitHeavy', { vol: 0.6, rate: 1.2 }); sfx('reaction', { vol: 0.4, rate: 0.7 }); return true;
       case 'witchBindMiss': L.push({ k: 'whip', x: ev.x, y: ev.y, t: 0.45, max: 0.45, seed: Math.random() * 100 }); return true;
       case 'witchRootRise': { // 내 자리에서 초록 줄기가 길게 솟는다
@@ -101,8 +103,8 @@ export const WitchFxMethods = {
   drawVenomOrb(pr) { // 맹독 구슬: 통통 튀듯 출렁이며 날아간다 · 독 방울이 떨어진다 · 바닥에 그림자
     const g = this.g, f = ((this.world.t * 8 + (pr.seed || 0)) | 0) & 3, r = pr.rad || 8, bob = Math.sin(this.world.t * 9 + (pr.seed || 0)) * 1.5;
     g.fillStyle = 'rgba(12,20,8,0.35)'; blob(g, pr.x, pr.y + 9, r * 0.8, 2, 'rgba(12,20,8,0.35)');
-    const img = orbSprite(r, f); g.drawImage(img, R(pr.x - img.width / 2), R(pr.y - img.height / 2 + bob));
-    if (Math.random() < 0.35) this.parts.push({ x: pr.x + (Math.random() - 0.5) * r, y: pr.y + r * 0.6, vx: 0, vy: 10, t: 0.5, max: 0.5, color: Math.random() < 0.5 ? V.hi : V.mid, g: 200, chunk: true, floor: pr.y + 9 });
+    const img = orbSprite(r, f, !!pr.pv); g.drawImage(img, R(pr.x - img.width / 2), R(pr.y - img.height / 2 + bob));
+    if (Math.random() < 0.35) this.parts.push({ x: pr.x + (Math.random() - 0.5) * r, y: pr.y + r * 0.6, vx: 0, vy: 10, t: 0.5, max: 0.5, color: pr.pv ? (Math.random() < 0.5 ? '#b878e0' : V.hi) : Math.random() < 0.5 ? V.hi : V.mid, g: 200, chunk: true, floor: pr.y + 9 });
   },
   // 늪이 된 물 칸: 탁한 올리브빛 · 얼룩 · 이끼 거품 · 보글보글 (퍼질 때는 가운데부터 · 끝날 때는 옅어진다)
   drawBog(w, cx, cy) {
@@ -138,8 +140,8 @@ export const WitchFxMethods = {
           g.fillStyle = s > sh - 0.25 ? V.glow : i % 2 ? V.hi : V.mid; g.globalAlpha = Math.min(1, k * 2.5); g.fillRect(R(f.x + Math.cos(a) * rr), R(f.y + Math.sin(a) * rr * 0.6), 2, 1); g.fillStyle = V.dark; g.fillRect(R(f.x + Math.cos(a) * (rr - 3)), R(f.y + Math.sin(a) * (rr - 3) * 0.6), 1, 1); }
         g.globalAlpha = 1;
       } else if (f.k === 'sprout' || f.k === 'whip') { // 속박 예고: 덩굴 끝이 땅에서 꿈틀대며 솟는다 / 빗나감: 허공을 휘감고 가라앉는다
-        const n = 5, grow = f.k === 'sprout' ? Math.min(1, u * 1.3) : Math.sin(u * Math.PI);
-        for (let s = 0; s < n; s++) { const a = (s / n) * Math.PI * 2 + f.seed, bx = f.x + Math.cos(a) * 12, by = f.y + Math.sin(a) * 7, H = (f.k === 'sprout' ? 7 : 20) * grow * (0.7 + hsh(s, 1, f.seed | 0) * 0.5), pts = [];
+        const n = f.sc > 1 ? 8 : 5, grow = f.k === 'sprout' ? Math.min(1, u * 1.3) : Math.sin(u * Math.PI);
+        for (let s = 0; s < n; s++) { const a = (s / n) * Math.PI * 2 + f.seed, bx = f.x + Math.cos(a) * 12 * (f.sc || 1), by = f.y + Math.sin(a) * 7 * (f.sc || 1), H = (f.k === 'sprout' ? 7 : 20) * grow * (0.7 + hsh(s, 1, f.seed | 0) * 0.5), pts = [];
           for (let j = 0; j <= 8; j++) { const s2 = j / 8; pts.push([bx - Math.cos(a) * s2 * (f.k === 'whip' ? 8 : 2) + Math.sin(w.t * 10 + s * 2 + s2 * 4) * 1.5 * s2, by - H * s2]); }
           if (H > 1) strand(g, pts, 1.0, 0.3, VINE); }
       } else if (f.k === 'bind') { // 덩굴이 몸을 휘감았다: 발밑에서 감아 올라가며 조인다 · 잎
@@ -158,6 +160,7 @@ export const WitchFxMethods = {
         const N = 28, WHIP = 0.22, lean = f.aimAt != null ? Math.min(1, (el - f.aimAt) / f.aimDur) : 0;
         const sp = f.slamAt != null ? (el - f.slamAt) / WHIP : -1; // 채찍: 0 → 1 동안 밑동부터 차례로 눕는다
         if (f.landAt != null) { const back = el - f.landAt - 0.25; if (back > 0) shrink = Math.max(0, 1 - back / 0.35); }
+        if (f.goneAt != null) shrink = Math.max(0, 1 - (el - f.goneAt) / 0.35);
         const Ls = f.len * grow * shrink, cx = Math.cos(ang), cy = Math.sin(ang), seg = Ls / N, pts = [[f.x, f.y]];
         let x = f.x, y = f.y, flat = false;
         for (let j = 1; j <= N; j++) { const s = j / N;

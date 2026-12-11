@@ -1,7 +1,8 @@
 // 늪의 거인 = 슬라임 왕 (20층 주인 climbQueen): 거리에 맞춰 기술을 고른다 (data/monsters.js climbQueen.ownKit = 'slime')
 //   가까이: 내려치기 / 가운데 · 멀리: 슬라임공 셋(멀리 가거나 벽에 닿으면 터져 사방으로 방울) · 순간이동(꿀렁이며 땅으로 들어갔다 내 곁에서 솟는다)
 //   거대 슬라임공: 터지면 작은 슬라임 셋 (보스 부하 최대 4) · 하늘에서 슬라임공 · 지나간 길에 3초 남는 점액(밟으면 느려진다)
-//   처음 쓰러지면 둘로 갈라진다: 각자 원래 체력의 1/3 (한 단계만큼) · 둘 다 쓰러뜨려야 끝
+//   3단계가 되면 둘로 갈라진다: 남은 체력을 반씩 · 체력바는 원래 것 하나에 둘의 합 · 둘 다 쓰러뜨려야 끝 (2026-12-11 사용자)
+//   거대 슬라임공은 2단계부터
 // World.prototype 에 붙는다 (sim/world.js 끝). 메서드 안의 this 는 World
 import { DT } from './world.js';
 import { BOSS_ADDS_MAX } from './enemyai.js';
@@ -11,7 +12,7 @@ export const SLIME = {
   slam: { r: 52, arc: 1.4, k: 1.4, wind: 0.45, after: 0.25 },                       // 내려치기: 앞 반원 · 140%
   ball: { n: 3, wind: 0.55, speed: 140, dist: 150, fan: 0.35, k: 0.9, shards: 8, shardSpeed: 120, shardK: 0.45, cd: 5 }, // 슬라임공: 150 가거나 벽 · 나에 닿으면 터져 여덟 방울
   sink: { down: 0.6, under: 0.35, up: 0.4, near: 38, r: 42, k: 1.0, cd: 8 },          // 순간이동: 들어가기 0.6초 · 땅속 0.35초 · 솟기 0.4초 (솟을 때 둘레 42)
-  split: { hp: 1 / 3, gap: 26 },                                                       // 첫 죽음: 둘로 · 각자 체력 1/3
+  split: { hp: 1 / 6, gap: 26 },                                                       // 3단계: 둘로 · 남은 체력을 반씩 (단계를 건너뛰고 쓰러지면 각자 원래 체력 1/6)
   big: { wind: 0.8, speed: 95, dist: 170, rad: 11, k: 1.3, shards: 10, slimes: 3, cd: 13 },     // 거대 슬라임공: 터지면 방울 열 · 작은 슬라임 셋 (보스 부하 최대 4)
   rain: { n: 6, wind: 0.6, fall: 0.9, gap: 0.18, r: 24, k: 1.0, cd: 10 },                // 하늘에서 슬라임공: 첫 공은 내 자리 · 나머지는 둘레
   //                                                                  // 맞아서 떨어지는 슬라임 (너무 몰리지 않게 0.35초에 하나까지)
@@ -23,6 +24,7 @@ export const SlimeMethods = {
   slimeTimers(e) {
     const K = (e.sk ||= { cd: { ball: 1, sink: 3, big: 4, rain: 6 }, trailT: 0 });
     for (const k in K.cd) K.cd[k] -= DT;
+    if (!e.isHalf && (e.bphase || 0) >= 2 && !(e.morphT > 0) && !e.dead) { this.slimeSplit(e, true); return K; } // 3단계: 둘로 갈라진다
     if ((K.trailT -= DT) <= 0 && !(e.sinkT > 0) && Math.hypot(e.x - (K.lx ?? e.x + 9), e.y - (K.ly ?? e.y)) > 3) { // 움직였으면 점액 한 점
       K.trailT = S.trail.every; K.lx = e.x; K.ly = e.y;
       (this.slimeTrail ||= []).push({ x: e.x, y: e.y + 2, t: S.trail.life, max: S.trail.life, r: S.trail.r * (e.isHalf ? 0.75 : 1), s: Math.random() * 100 });
@@ -36,7 +38,7 @@ export const SlimeMethods = {
     if (dist > 320) return false;
     const can = (k) => K.cd[k] <= 0, pool = [];
     if (dist < S.near) { pool.push('slam', 'slam', 'slam'); if (can('sink')) pool.push('sink'); if (can('rain')) pool.push('rain'); }
-    else { if (can('ball')) pool.push('ball', 'ball'); if (can('sink')) pool.push('sink', dist > 150 ? 'sink' : 'ball'); if (can('big')) pool.push('big', 'big'); if (can('rain')) pool.push('rain', 'rain'); }
+    else { if (can('ball')) pool.push('ball', 'ball'); if (can('sink')) pool.push('sink', dist > 150 ? 'sink' : 'ball'); if (can('big') && (e.bphase || 0) >= 1) pool.push('big', 'big'); if (can('rain')) pool.push('rain', 'rain'); }
     const pick = pool.filter((k) => k === 'slam' || can(k));
     if (!pick.length) return false; // 걸어서 다가온다
     return this.slimeStart(e, p, pick[this.rng.int(0, pick.length - 1)]);
@@ -115,18 +117,18 @@ export const SlimeMethods = {
       this.enemies.push(m); this.emit({ t: 'slimeDrip', x, y: y - 6, tx: q.x, ty: q.y });
     }
   },
-  // 처음 쓰러질 때: 둘로 갈라진다 (true면 죽지 않는다 — 큰 몸은 사라지고 작은 몸 둘이 남는다)
-  slimeSplit(e) {
+  // 3단계가 되거나 (그 전에) 쓰러질 때: 둘로 갈라진다 (true면 죽지 않는다 — 큰 몸은 사라지고 작은 몸 둘이 남는다)
+  slimeSplit(e, phase = false) {
     if (e.isHalf) { // 갈라진 하나가 쓰러졌다: 남은 하나가 이 층의 주인
       const other = this.enemies.find((o) => o !== e && !o.dead && o.isHalf && o.splitOf === e.splitOf);
       if (other && this.climb?.boss === e) { this.climb.boss = other; if (this.tower) this.tower.boss = other; }
       return false;
     }
-    const hp = e.maxHp * S.split.hp, halves = [];
+    const hp = phase ? Math.max(1, e.hp / 2) : e.maxHp * S.split.hp, halves = [];
     for (const sd of [-1, 1]) {
       const q = this.floorNear(e.x + sd * S.split.gap, e.y, 8) || { x: e.x, y: e.y };
       const h = this.makeEnemy(e.defId, q.x, q.y, { noAffix: true });
-      Object.assign(h, { isHalf: true, splitOf: e.id, hp, maxHp: hp, atk: e.atk, scale: e.scale, state: 'chase', climb: e.climb, lair: false, enraged: e.enraged, dir: sd });
+      Object.assign(h, { isHalf: true, splitOf: e.id, hp, maxHp: hp, barMax: e.maxHp, champion: e.champion, bphase: 2, forms: e.forms, looks: e.looks, atk: e.atk, scale: e.scale, state: 'chase', climb: e.climb, lair: false, enraged: e.enraged, dir: sd }); // barMax: 체력바는 원래 몸의 것 (둘의 합)
       h.r = Math.round(e.r * 0.75); h.invulnT = 0.5; h.mvCd = 0.8 + (sd > 0 ? 0.6 : 0); this.enemies.push(h); this.aggro(h); halves.push(h);
     }
     if (this.climb?.boss === e) this.climb.boss = halves[0];

@@ -62,4 +62,14 @@ const fight = (dx, secs, hold = true) => {
   const { w, e } = mk(30); w.damageEnemy(e, 10, 'phys', {}); w.damageEnemy(e, 10, 'mag', {});
   ok(Number.isFinite(e.hp) && e.def.pres > 0 && e.def.mres > 0 && e.def.xp > 0, `물리 · 마법 피해 뒤 체력 ${Math.round(e.hp)} (저항 ${e.def.pres} · ${e.def.mres})`);
 }
+{ // 단계: 2단계 돌뿌리기 큰 돌 · 돌던지기 둘레 셋 / 3단계 돌떨구기 1.5배 · 돌판 · 착지 파편
+  const NO = { throw: 99, meteor: 99, charge: 99, jump: 99, scatter: 99, stomp: 99, repair: 99, slab: 99 };
+  const go = (ph, k, secs, dx = 100) => { const { w, e } = mk(dx); e.forms = null; e.bphase = ph; e.gk.cd = { ...NO }; e.mv = null; e.windT = 0; w.golemStart(e, w.player, k); const ev = [], pr = new Set();
+    for (let f = 0; f < secs * 55; f++) { e.bphase = ph; w.player.hp = w.d.maxHp; w.player.invuln = 1e9; e.gk.cd = { ...NO }; e.gk.next = null; w.step(idle(w)); ev.push(...w.events); w.events.length = 0; for (const q of w.projs) pr.add(q); } return { ev, pr: [...pr] }; };
+  { const a = go(0, 'scatter', 1.2).pr.filter((q) => q.big).length, b = go(1, 'scatter', 1.2).pr.filter((q) => q.big).length; ok(!a && b === 12, `2단계 돌뿌리기 큰 돌 ${a} → ${b}`); }
+  { const n0 = go(0, 'throw', 2).ev.filter((v) => v.t === 'golemRockLand').length, n1 = go(1, 'throw', 2).ev.filter((v) => v.t === 'golemRockLand').length; ok(n0 === 1 && n1 === 4, `돌던지기 ${n0} → 2단계 ${n1}`); }
+  { const r = go(2, 'meteor', 3).ev.find((v) => v.t === 'golemMeteor')?.r; ok(r === 39, `3단계 돌떨구기 크기 ${r}`); }
+  { const { pr } = go(2, 'slab', 1.2, 120); ok(pr.some((q) => q.skind === 'stoneSlab'), '3단계 돌판'); }
+  { const n = go(2, 'jump', 1.6).pr.filter((q) => q.shard).length, n0 = go(1, 'jump', 1.6).pr.filter((q) => q.shard).length; ok(n === 10 && !n0, `3단계 착지 파편 ${n} (2단계 ${n0})`); }
+}
 if (fails) { console.log(`${fails} FAIL`); process.exit(1); } else console.log('ALL OK');
