@@ -1,4 +1,5 @@
 [
+"kinds · normal 3% · elite 10% · boss 25",
 " kinds defeated",
 "Toll the Bell",
 "Type",
@@ -397,6 +398,5 @@
 "30% chance on kill: for 4s attack speed +15",
 "30% chance on kill: for 8s Strength +4",
 "30% chance on kill: the spot is crushed and bursts",
-"30% chance on kill: poison cloud",
-"30% chance on kill: flames burst"
+"30% chance on kill: poison cloud"
 ]

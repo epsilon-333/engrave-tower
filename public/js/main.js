@@ -87,7 +87,7 @@ const titleEl = document.getElementById('title');
 // 타이틀 뒤 움직이는 숲 (2026-12-11 · 사용자 영상에서 숨 쉬는 구간만 · 앞뒤로 되풀이): 화면이 바뀌어도(종족 고르기 · 로그인) 끊기지 않게 #title 밖에 하나만 둔다
 {
   const wrap = document.createElement('div'); wrap.className = 'title-vid';
-  wrap.innerHTML = '<div class="tv-fill"></div><video autoplay muted loop playsinline preload="auto" poster="assets/title_idle.webp"><source src="assets/title_idle.webm" type="video/webm"><source src="assets/title_idle.mp4" type="video/mp4"></video>';
+  wrap.innerHTML = '<div class="tv-fill"></div><video autoplay muted loop playsinline preload="auto" poster="assets/title_idle.webp"><source src="assets/title_idle.webm?v=2" type="video/webm"><source src="assets/title_idle.mp4?v=2" type="video/mp4"></video>';
   titleEl.after(wrap);
   const v = wrap.querySelector('video'); v.muted = true; v.play?.().catch(() => { /* 자동 재생이 막히면 첫 장면 그림 그대로 */ });
 }
@@ -280,7 +280,7 @@ function enterDuel(m) {
   renderer.setWorld(world);
   renderer.banner = { text: `${josa(m.opp.name, "과", "와")}의 결투`, sub: '3초 뒤 시작 · 대전: 피해 60% · 회복 50% · 보호막 60% · CC 60%', t: 3, color: '#ff9a7a' };
   netSend({ t: 'duelHp', maxHp: world.d.maxHp });
-  startMusic('cave'); sfx('open'); startLoop();
+  startMusic('cave', 'combat'); sfx('open'); startLoop();
 }
 function duelTick(dt) {
   const p = world.player;
@@ -575,7 +575,7 @@ function enterRaid(id, co = null) {
   world.codexStart = codexPoints(save); world.goalNeeds = [];
   renderer.setWorld(world);
   renderer.banner = { text: r.name, sub: '빨간 예고를 보고 피하라 · 「표식」이 붙으면 동료에게서 떨어져라', t: 3.5, color: r.color };
-  startMusic(r.zone.id.includes('dragon') ? 'rift' : r.zone.id.includes('queen') ? 'frost' : 'cave'); sfx('open'); startLoop();
+  startMusic('raid', 'combat'); sfx('open'); startLoop();
 }
 function startCoRaid(id) {
   const seed = (Math.random() * 1e9) >>> 0;
@@ -862,7 +862,7 @@ const climbUi = createClimb({
   modalOpen: () => !!modal || !panelEl.hidden,
   banner: (b) => { renderer.banner = b; },
   floatText: (text, color) => { if (world) world.emit({ t: 'text', x: world.player.x, y: world.player.y - 28, text, color, big: true }); },
-  sfx: (n, o) => sfx(n, o), music: (z) => startMusic(z), startLoop: () => startLoop(),
+  sfx: (n, o) => sfx(n, o), music: (z) => startMusic(z, 'combat'), startLoop: () => startLoop(),
   save0: (now) => { writeSave(save); if (now) cloudSaveNow(save); },
   shared: () => shared(), codexNow: () => codexPoints(save),
   leave: () => { returnTo = null; enterWorld('tower'); },
@@ -968,11 +968,19 @@ function showTitle() {
     <div class="title-menu">
       <button id="tsGo" class="primary">Start</button>
       ${acct ? `<div class="ts-acct"><button id="tsLogout" class="ghost">Log out</button></div>` : canLogin ? '<button id="tsLogin" class="ghost">Log in</button>' : ''}
-      <button id="tsLang" class="ghost">Language · ${LANG_NAMES[window.__lang] || 'English'}</button>
+      <button id="tsLang" class="ghost" translate="no">Language · ${LANG_NAMES[window.__lang] || 'English'}</button>
     </div>
     ${IN_APP ? '<p class="title-warn"><b>앱 안 브라우저</b>: 창을 닫으면 진행이 지워질 수 있다. 「다른 브라우저로 열기」(크롬 · 사파리)나 로그인하면 안전하다.</p>' : ''}
     <p class="title-foot">그래픽 0x72 (CC0) · 효과음 Kenney (CC0) · 글꼴 갈무리 (OFL) · 이펙트 pixelfx (MIT)</p></div></div>`;
-  document.getElementById('tsLang').onclick = () => { const order = Object.keys(LANG_NAMES), next = order[(order.indexOf(window.__lang) + 1) % order.length]; try { localStorage.setItem('lang', next); } catch { /* 저장소 막힘 */ } location.reload(); }; // 언어: 계정 · 종족을 고르기 전에도 바꾼다 (단추 글은 늘 영어 「Language」)
+  document.getElementById('tsLang').onclick = (ev) => { // 언어: 누르면 목록이 펼쳐지고 고르면 바뀐다 (계정 · 종족을 고르기 전에도 · 단추 글은 늘 영어 「Language」)
+    ev.stopPropagation(); sfx('select');
+    const old = document.getElementById('tsLangList'); if (old) { old.remove(); return; }
+    const box = document.createElement('div'); box.id = 'tsLangList'; box.className = 'ts-lang-list'; box.setAttribute('translate', 'no');
+    box.innerHTML = Object.entries(LANG_NAMES).map(([k, v]) => `<button data-lang="${k}" class="${k === window.__lang ? 'on' : ''}">${v}</button>`).join('');
+    document.getElementById('tsLang').after(box);
+    box.onclick = (e) => { const k = e.target.closest('button')?.dataset.lang; if (!k) return; e.stopPropagation(); if (k === window.__lang) { box.remove(); return; } try { localStorage.setItem('lang', k); } catch { /* 저장소 막힘 */ } location.reload(); };
+    setTimeout(() => document.addEventListener('click', function off() { box.remove(); document.removeEventListener('click', off); }), 0);
+  };
   const go = () => {
     unlockAudio(); sfx('select');
     try { localStorage.setItem('et-guest', '1'); } catch { /* 무시 */ }
@@ -1405,7 +1413,7 @@ function enterInterior(id, depth = 0, carry = null, co = null) { // co: 파티 �
   const dgL = dungeonLoot(id);
   if (dgL && zone.dgFloors) renderer.banner = { text: `${def.name}${zone.dgHard ? ' · 어려움' : ''}`, sub: `Lv ${zone.dungeonLv + 2 * depth} · 지하 ${depth + 1}/${zone.dgFloors}층 · ${depth + 1 >= zone.dgFloors ? '열쇠로 우두머리의 방을 연다' : '열쇠지기를 찾아라'}`, t: 3.4, color: '#f6dfae' };
   else renderer.banner = { text: depth ? `${def.name} · 지하 ${depth + 1}층` : def.name, sub: dgL ? `Lv ${zone.dungeonLv + 2 * depth} · 가장 깊은 곳의 ${def.relic && !depth ? `${josa(dgL.boss.name, '이', '가')} ${josa(SANCTUMS[def.relic].relic, '을', '를')} 지니고 있다` : `${dgL.boss.name}: ${dgL.partName}`}` : def.relic && !depth ? `가장 깊은 곳의 우두머리가 ${josa(SANCTUMS[def.relic].relic, '을', '를')} 지니고 있다` : depth ? '더 강한 적, 더 많은 보상' : '시작 지점의 포탈로 언제든 밖에 나갈 수 있다', t: 3.4, color: '#f6dfae' };
-  startMusic(base.id);
+  startMusic(base.id, 'combat');
   sfx('open');
   startLoop();
 }
@@ -1903,7 +1911,7 @@ function enterZone(id, depth = 0, carry = null) {
   world.goalNeeds = []; // 핵 (2026-12-03): 모을 재료가 없다
   renderer.setWorld(world);
   if (depth) renderer.banner = { text: `${z.name} · 지하 ${depth + 1}층`, sub: '더 강한 적, 더 많은 보상. 계단은 가장 깊은 곳에 있다.', t: 3.2, color: '#ff9a7a' };
-  startMusic(id);
+  startMusic(id, 'combat');
   sfx('open');
   startLoop();
 }
@@ -1923,7 +1931,7 @@ function enterPractice() {
   spawnArena(practice.arena);
   renderer.setWorld(world);
   renderer.banner = { text: '연습 실험장', sub: '왼쪽 위: 갈래 · 스킬 · 상대 · 죽지 않고 기록도 남지 않는다', t: 3.5, color: '#7ad8ff' };
-  startMusic('cave');
+  startMusic('cave', 'combat');
   showPracticePanel();
   startLoop();
 }
@@ -2983,7 +2991,7 @@ function enterNokt(way) {
   renderer.banner = { text: '녹트 하벤', sub: '밤의 항구: 반란 세력 녹타리스의 지하 도시', t: 3.6, color: '#c8a0ff' };
   noktOf().visited = true;
   worldExtras(world);
-  startMusic('cave'); sfx('drop', { vol: 0.6, rate: 0.7 });
+  startMusic('cave', 'combat'); sfx('drop', { vol: 0.6, rate: 0.7 });
   writeSave(save);
   startLoop();
 }

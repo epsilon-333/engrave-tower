@@ -107,6 +107,7 @@
   function fixNode(n) {
     if (n.nodeType === 3) {
       const o = n.data; if (!HANGUL.test(o)) return;
+      if (n.parentElement?.closest?.('[translate="no"]')) return; // 언어 이름처럼 옮기지 않는 글
       let v = tr(o); if (v === o) return;
       if (SP && /^[\w(「◆\u0400-\u04ff]/.test(v) && !/^\s/.test(o) && n.previousSibling) v = ' ' + v; // <b>낱말</b>을 … → 영어는 굵은 낱말 옆을 띄운다
       if (SP && /[\w)」.!?…\u0400-\u04ff]$/.test(v) && !/\s$/.test(o) && n.nextSibling) v += ' ';
@@ -114,7 +115,7 @@
     }
     if (n.nodeType !== 1) return;
     for (const a of ATTRS) { const v = n.getAttribute?.(a); if (v && HANGUL.test(v) && !(a === 'value' && n.tagName === 'INPUT' && n.type !== 'button' && n.type !== 'submit')) { const t = tr(v); if (t !== v) n.setAttribute(a, t); } }
-    if (n.tagName === 'SCRIPT' || n.tagName === 'STYLE' || n.tagName === 'TEXTAREA') return;
+    if (n.tagName === 'SCRIPT' || n.tagName === 'STYLE' || n.tagName === 'TEXTAREA' || n.getAttribute?.('translate') === 'no') return;
     for (const c of n.childNodes) fixNode(c);
   }
   const start = () => {

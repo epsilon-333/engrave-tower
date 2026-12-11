@@ -39,7 +39,7 @@ export const ISLAND_DEFS = {
     trees: 0.12, kinds: ['palm', 'jungle'], lv: [20, 45], elite: 'orcWarlord', roof: ['#5a3a22', '#7a5232', '#3a2a1a'], archipelago: true, lawless: true,
     regions: ['해적 소굴 블랙코브', '야자 해변', '난파선 무덤', '해골 바위'], pools: [null, ['raptor', 'jungleWasp', 'venomSpitter', 'toad'], ['bandit', 'darkArcher', 'seaSerpent', 'skeleton'], ['lizardWarrior', 'bandit', 'boneArcher', 'orcRaider']],
     npcs: [['skull_master', 'skullHarbor', -6, 6, '부두 두목 갈고리 잭과 이야기 · 배 타기'], ['skull_trade', 'fence', 6, -6, '장물아비 루시와 이야기 · 교역품'], ['skull_board', null, 9, -6, '시세판 보기'],
-      ['skull_captain', 'pirateQueen', -8, -6, '해적왕 레드 메리와 이야기 · 해적 의뢰'], ['skull_bounty', 'bountyHunter', 10, 4, '현상금 게시판 · 사냥꾼 브래그']],
+      ['skull_captain', 'pirateQueen', -8, -6, '해적왕 레드 메리와 이야기 · 해적 의뢰']]  /* 현상금 게시판 · 사냥꾼 브래그는 뺐다 (2026-12-11 사용자) */,
     lore: ['해적 규약 제1조: 여기선 누구의 현상금도 묻지 않는다. 제2조: 술값은 먼저 낸다.'],
   },
   mist: {

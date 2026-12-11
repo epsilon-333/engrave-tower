@@ -1156,3 +1156,12 @@ canvas.mport { width: 40px; height: 40px; image-rendering: pixelated; background
 #title .ri-stats i { padding-left: 14px; }
 #title .ri-stats span:nth-child(4n+1) i { padding-left: 0; }
 @media (max-width: 900px) { #title .ri-stats { grid-template-columns: repeat(2, auto minmax(40px, 1fr) 2.2ch); } #title .ri-stats span:nth-child(2n+1) i { padding-left: 0; } }
+/* 언어 목록 (타이틀 Language 단추 아래로 펼친다) */
+.title-fg .ts-lang-list { display: flex; flex-direction: column; align-items: center; gap: 2px; margin-top: -2px; padding: 8px 18px; border: 6px solid transparent; border-image: url('assets/ui/night_frame.png') 6 fill / 12px repeat; }
+.title-fg .ts-lang-list button { background: none; border: 0; padding: 2px 10px; color: #efe6f4; font: 700 20px Galmuri11, sans-serif; text-shadow: 2px 0 0 #1a1024, -2px 0 0 #1a1024, 0 2px 0 #1a1024, 0 -2px 0 #1a1024; cursor: pointer; transition: transform 0.12s ease-out; }
+.title-fg .ts-lang-list button:hover { transform: scale(1.12); color: #fff; }
+.title-fg .ts-lang-list button.on { color: #f0aa48; }
+.title-fg .ts-lang-list button.on::before { content: '▸ '; }
+.title-fg .ts-lang-list { align-self: center; width: max-content; min-width: 180px; box-sizing: border-box; }
+.title-fg .ts-lang-list button.on { color: #f0aa48 !important; background: none !important; border: 0 !important; box-shadow: none !important; }
+.title-fg .ts-lang-list { margin-left: auto; margin-right: auto; }
