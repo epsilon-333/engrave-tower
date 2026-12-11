@@ -812,28 +812,29 @@ function w2t(w, race) {
 // 종족 고르기: 다루기 쉬운 순서 (처음 하는 사람이 앞에서부터 고르게) · 어려움 1~3
 const RACE_ORDER = ['knight', 'orc', 'elf', 'dragon', 'dino', 'wizard', 'assassin', 'undead'];
 const RACE_DIFF = { knight: 1, orc: 1, elf: 2, dragon: 2, dino: 2, wizard: 3, assassin: 3, undead: 3 };
+// 종족 고르기 (2026-12-11 · 숲 그림 위): 여덟 종족을 작은 칸으로 한 줄(좁으면 두 줄) → 고른 종족의 설명은 아래 판 하나 → 「시작」
 export function renderRaceSelect(root, onPick, onIntro) {
+  const ids = RACE_ORDER.filter((id) => RACES[id]);
+  const info = (id) => { const r = RACES[id], d = RACE_DIFF[id] || 2; return `
+      <div class="ri-head"><b>${r.name}</b><small>${r.origin} · ${r.passive}</small><span class="diff">${'★'.repeat(d)}${'☆'.repeat(3 - d)} ${['', '쉬움', '보통', '어려움'][d]}</span></div>
+      <p>${r.desc}</p>
+      <p class="sw"><span class="up"><i>장점</i> ${r.strong}</span><span class="down"><i>단점</i> ${r.weak}</span></p>
+      <div class="mini-stats">${BASE_STATS.map((k) => `<span><i>${STAT_INFO[k].short}</i><em style="width:${r.base[k] * 4}px"></em>${r.base[k]}</span>`).join('')}</div>`; };
   root.innerHTML = `<div class="race-select">
     <h1>각인의 탑</h1>
     ${onIntro ? '<button class="intro-again" id="introAgain">▶ 인트로 다시 보기</button>' : ''}
-    <p class="muted">몬스터를 사냥해 핵을 모으고, 각인을 끼워 탑을 오른다.</p>
-    <div class="races">${RACE_ORDER.filter((id) => RACES[id]).map((id) => { const r = RACES[id], d = RACE_DIFF[id] || 2; return `
-      <button class="race" data-race="${id}">
-        ${id === 'knight' ? '<span class="rec">추천</span>' : ''}
-        <canvas width="96" height="120" data-race="${id}"></canvas>
-        <b>${r.name}</b><small>${r.origin} · ${r.passive}</small>
-        <span class="diff" title="다루기 어려운 정도">${'★'.repeat(d)}${'☆'.repeat(3 - d)} ${['', '쉬움', '보통', '어려움'][d]}</span>
-        <p>${r.desc}</p>
-        <p class="sw"><span class="up"><i>장점</i> ${r.strong}</span><span class="down"><i>단점</i> ${r.weak}</span></p>
-        <details class="mini-wrap" onclick="event.stopPropagation()"><summary>시작 스탯</summary><div class="mini-stats">${BASE_STATS.map((k) => `<span><i>${STAT_INFO[k].short}</i><em style="width:${r.base[k] * 4}px"></em>${r.base[k]}</span>`).join('')}</div></details>
-      </button>`; }).join('')}</div>
-      <p class="more-hint" aria-hidden="true">▼ 아래에 종족이 더 있다</p>
+    <div class="races">${ids.map((id) => `
+      <button class="race" data-race="${id}">${id === 'knight' ? '<span class="rec">추천</span>' : ''}<canvas width="96" height="120" data-race="${id}"></canvas><b>${RACES[id].name}</b></button>`).join('')}</div>
+    <div class="race-info"><div class="ri-body"></div><button class="primary ri-go">시작</button></div>
     </div>`;
-  { // 카드가 화면 아래로 넘칠 때만 안내, 조금이라도 내리면 사라진다
-    const hint = root.querySelector('.more-hint'), sc = document.scrollingElement;
-    const upd = () => { hint.hidden = sc.scrollHeight <= innerHeight + 4 || sc.scrollTop > 40; };
-    upd(); addEventListener('scroll', upd, { passive: true });
-  }
-  root.querySelectorAll('.race').forEach((b) => b.addEventListener('click', () => onPick(b.dataset.race)));
+  let cur = 'knight';
+  const body = root.querySelector('.ri-body');
+  const pick = (id) => { cur = id; body.innerHTML = info(id); root.querySelectorAll('.race').forEach((b) => b.classList.toggle('sel', b.dataset.race === id)); };
+  pick(cur);
+  root.querySelectorAll('.race').forEach((b) => {
+    b.addEventListener('click', () => { if (cur === b.dataset.race && b.classList.contains('sel') && b.dataset.armed) onPick(cur); else { pick(b.dataset.race); root.querySelectorAll('.race').forEach((x) => delete x.dataset.armed); b.dataset.armed = '1'; } });
+    b.addEventListener('dblclick', () => onPick(b.dataset.race));
+  });
+  root.querySelector('.ri-go').addEventListener('click', () => onPick(cur));
   root.querySelector('#introAgain')?.addEventListener('click', onIntro);
 }

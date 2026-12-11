@@ -912,7 +912,7 @@ function showRaceSelect() {
     const t = (performance.now() - t0) / 1000; // 화면 주사율과 상관없이 같은 빠르기
     for (const c of cards) {
       const art = RACE_ART[c.dataset.race];
-      const hover = c.closest('.race').matches(':hover');
+      const hover = c.closest('.race').matches(':hover, .sel');
       const fr = frames(art.base, hover ? 'run' : 'idle');
       const img = sprite(fr[Math.floor(t * (hover ? 10 : 6)) % fr.length], art.tint || '');
       const g = c.getContext('2d'); g.imageSmoothingEnabled = false;

@@ -1070,3 +1070,37 @@ canvas.mport { width: 40px; height: 40px; image-rendering: pixelated; background
 #title { background: #0a0c10; }
 #title::after { content: ''; position: fixed; inset: 0; z-index: -1; background: url('assets/title_bg.webp') center / contain no-repeat; pointer-events: none; }
 #title::before { pointer-events: none; }
+/* ── 밤 숲 UI (2026-12-11 · 사용자: 배경화면에 맞춰) — 타이틀 · 종족 고르기 · 로그인
+   남보라 밤빛 판 · 연보라 테 · 고른 것은 등불 주황 (tools/uinight.py → assets/ui/night_*.png) */
+#title { --nt-text: #efe6f4; --nt-muted: #a89cc4; --nt-accent: #c9b2f0; --nt-lamp: #f0aa48; }
+#title .race, #title .race-info, #title .login-box { border: 12px solid transparent; border-image: url('assets/ui/night_frame.png') 6 fill / 12px repeat; background: none !important; box-shadow: 0 8px 24px rgba(4,4,12,0.55) !important; color: var(--nt-text); }
+#title .races { display: grid; grid-template-columns: repeat(8, 1fr); gap: 8px; margin: 8px auto 0; max-width: 1000px; }
+#title .race { border-width: 8px; border-image: url('assets/ui/night_thin.png') 4 fill / 8px repeat; padding: 4px 2px 6px; gap: 2px; cursor: pointer; transition: transform 0.12s ease-out; }
+#title .race canvas { width: 72px; height: 90px; }
+#title .race b { font-size: 15px; color: var(--nt-text); text-shadow: 1px 1px 0 #0c0a16; }
+#title .race.sel { border-image-source: url('assets/ui/night_sel.png'); transform: translateY(-4px); }
+#title .race.sel b { color: var(--nt-lamp); }
+@media (hover: hover) { #title .race:hover { transform: translateY(-4px); } }
+#title .race .rec { top: -6px; right: -6px; background: var(--nt-lamp); color: #1a1024; font-size: 11px; padding: 1px 5px; }
+#title .race-info { max-width: 1000px; margin: 12px auto 0; padding: 10px 16px; display: grid; grid-template-columns: 1fr auto; gap: 16px; align-items: center; text-align: left; }
+#title .ri-body { display: grid; gap: 6px; }
+#title .ri-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; }
+#title .ri-head b { font-size: 20px; color: var(--nt-lamp); }
+#title .ri-head small { color: var(--nt-muted); }
+#title .ri-head .diff { margin: 0; color: var(--nt-accent); }
+#title .race-info p { margin: 0; font-size: 14px; line-height: 1.5; color: var(--nt-text); }
+#title .race-info .sw { display: flex; flex-wrap: wrap; gap: 2px 18px; font-size: 13px; }
+#title .race-info .mini-stats { grid-template-columns: repeat(4, auto); justify-content: start; gap: 2px 16px; font-size: 13px; }
+#title .race-info .mini-stats i { color: var(--nt-muted); }
+#title .race-info .mini-stats em { background: var(--nt-accent); }
+#title button.primary.ri-go, #title .login-box button[type=submit] { border: 6px solid transparent; border-image: url('assets/ui/night_btn_on.png') 4 fill / 8px repeat; color: #1a1024 !important; font: 700 22px Galmuri11, sans-serif; padding: 6px 26px; text-shadow: none; transition: transform 0.12s ease-out; }
+#title button.primary.ri-go:hover, #title .login-box button[type=submit]:hover { transform: scale(1.06); }
+#title .login-box button.ghost { border: 6px solid transparent; border-image: url('assets/ui/night_btn.png') 4 fill / 8px repeat; color: var(--nt-text); }
+#title .login-box { padding: 18px 22px; }
+#title .login-box label { color: var(--nt-muted); }
+#title .login-box input { background: rgba(8,8,18,0.8); color: var(--nt-text); box-shadow: inset 0 0 0 2px #3a3260; }
+#title .login-box input:focus { box-shadow: inset 0 0 0 2px var(--nt-accent); }
+#title .login-box .link { color: var(--nt-accent); }
+#title .login > .muted, #title .race-select > .muted { color: var(--nt-text); text-shadow: 1px 1px 0 #0c0a16; }
+#title .more-hint { display: none; }
+@media (max-width: 900px) { #title .races { grid-template-columns: repeat(4, 1fr); } #title .race-info { grid-template-columns: 1fr; } #title .race-info .mini-stats { grid-template-columns: repeat(2, auto); } }

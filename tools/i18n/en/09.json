@@ -1,5 +1,4 @@
 [
-"Finisher",
 "Magic",
 "15% chance to fully block magic attacks",
 "Magic attack",
@@ -398,5 +397,6 @@
 "Fires a heavy skull arrow that pierces everything",
 "Fires a lightning arrow that pierces everything, and lightning jumps between enemies six times",
 "Throws three flame discs that pierce everything in a fan",
-"Throws a harpoon that pierces everything, healing 0.8% health per hit"
+"Throws a harpoon that pierces everything, healing 0.8% health per hit",
+"Fires five arrows that pierce everything in a fan. Spirit power 30"
 ]
