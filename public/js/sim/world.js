@@ -3233,8 +3233,8 @@ export class World {
   // 몬스터의 몸 기술에 맞은 나: 밀려난다 (벽에 부딪히면 잠깐 기절) · 묶임 · 느려짐 · 기절
   knockPlayer(fx, fy, dist, opt = {}) {
     const p = this.player; if (p.down || p.leap || p.airT > 0) return;
-    const a = opt.ang ?? Math.atan2(p.y - fy, p.x - fx), res = 1 - (this.d.statusRes || 0) * 0.5, T = 0.24;
-    p.kb = { vx: Math.cos(a) * dist * res / T, vy: Math.sin(a) * dist * res / T, t: T, wall: opt.wallStun || 0 };
+    const a = opt.ang ?? Math.atan2(p.y - fy, p.x - fx), res = 1 - (this.d.statusRes || 0) * 0.5, T = opt.t || 0.24, v = opt.t ? 2 : 1; // opt.t: 길게 미끄러지며 점점 느려진다 (같은 거리)
+    p.kb = { vx: Math.cos(a) * dist * res * v / T, vy: Math.sin(a) * dist * res * v / T, t: T, T, ease: !!opt.t, wall: opt.wallStun || 0 };
   }
   ccPlayer(m) {
     const p = this.player, res = 1 - (this.d.statusRes || 0) * 0.5, say = (text, color) => this.emit({ t: 'text', x: p.x, y: p.y - 24, text, color });
@@ -3244,7 +3244,7 @@ export class World {
   }
   tickKnock() { // 밀려나는 중: 벽에 막히면 그 자리에서 멈추고, 세게 부딪혔으면 기절
     const p = this.player, k = p.kb; if (!k) return;
-    const x0 = p.x, y0 = p.y, dx = k.vx * DT, dy = k.vy * DT;
+    const f = k.ease ? Math.max(0, k.t / k.T) : 1, x0 = p.x, y0 = p.y, dx = k.vx * f * DT, dy = k.vy * f * DT;
     this.move(p, dx, dy);
     if (this.voidZone && this.tileAt(p.x, p.y + 3) === T_LIQUID) { p.x = x0; p.y = y0; p.kb = null; return; } // 하늘 정원: 맞아서 밀려날 때는 가장자리에서 멈춘다 (떨어져 죽는 건 제 발로 걸어 나갔을 때만)
     const moved = Math.hypot(p.x - x0, p.y - y0), want = Math.hypot(dx, dy);
