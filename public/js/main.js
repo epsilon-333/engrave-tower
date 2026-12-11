@@ -910,7 +910,7 @@ function resetGame() { clearSave(); cloudDelete(); save = null; world = null; sh
 
 function showRaceSelect() {
   gameEl.hidden = true; titleEl.hidden = false;
-  renderRaceSelect(titleEl, (race) => { unlockAudio(); sfx('select'); startAs(race); }, null);
+  renderRaceSelect(titleEl, (race) => { unlockAudio(); sfx('select'); startAs(race); }, null, () => { sfx('select'); showTitle(); });
   // 종족 카드 미리보기 애니메이션
   const cards = [...titleEl.querySelectorAll('canvas[data-race]')];
   const t0 = performance.now();
@@ -961,15 +961,15 @@ function startAs(race) {
 function showTitle() {
   gameEl.hidden = true; titleEl.hidden = false;
   const canLogin = !isClaudePage() && cloud.mode === 'local';
-  const who = cloud.mode !== 'local' && cloud.name ? `<p class="muted">${esc(cloud.name)} 계정 · 서버에 저장</p>` : '';
+  const acct = cloud.mode === 'account' && !isClaudePage(); // 로그인했으면 Log in → Log out + 옆에 계정 이름
   startMusic('title');
   titleEl.innerHTML = `<div class="title-screen"><div class="title-bg"></div><div class="title-fg">
     <h1>아르케</h1>
     <div class="title-menu">
       <button id="tsGo" class="primary">Start</button>
-      ${canLogin ? '<button id="tsLogin" class="ghost">Log in</button>' : ''}
+      ${acct ? `<div class="ts-acct"><button id="tsLogout" class="ghost">Log out</button></div>` : canLogin ? '<button id="tsLogin" class="ghost">Log in</button>' : ''}
       <button id="tsLang" class="ghost">Language · ${LANG_NAMES[window.__lang] || 'English'}</button>
-    </div>${who}
+    </div>
     ${IN_APP ? '<p class="title-warn"><b>앱 안 브라우저</b>: 창을 닫으면 진행이 지워질 수 있다. 「다른 브라우저로 열기」(크롬 · 사파리)나 로그인하면 안전하다.</p>' : ''}
     <p class="title-foot">그래픽 0x72 (CC0) · 효과음 Kenney (CC0) · 글꼴 갈무리 (OFL) · 이펙트 pixelfx (MIT)</p></div></div>`;
   document.getElementById('tsLang').onclick = () => { const order = Object.keys(LANG_NAMES), next = order[(order.indexOf(window.__lang) + 1) % order.length]; try { localStorage.setItem('lang', next); } catch { /* 저장소 막힘 */ } location.reload(); }; // 언어: 계정 · 종족을 고르기 전에도 바꾼다 (단추 글은 늘 영어 「Language」)
@@ -981,6 +981,7 @@ function showTitle() {
   };
   document.getElementById('tsGo').onclick = go;
   const li = document.getElementById('tsLogin'); if (li) li.onclick = () => showLogin((remote) => { afterLogin(remote); });
+  const lo = document.getElementById('tsLogout'); if (lo) lo.onclick = async () => { sfx('select'); await logout(); clearSave(); save = null; world = null; showTitle(); };
   titleEl.onkeydown = null;
 }
 
@@ -989,6 +990,7 @@ function showLogin(onDone) {
   gameEl.hidden = true; titleEl.hidden = false;
   titleEl.innerHTML = `<div class="login">
     <h1>각인의 탑</h1>
+    <button class="nt-back" id="lgBack" type="button">◀ 이전</button>
     <p class="muted">계정으로 어느 기기에서든 이어서</p>
     <form id="loginForm" class="login-box" autocomplete="on">
       <label for="lgId">아이디</label>
@@ -1014,6 +1016,7 @@ function showLogin(onDone) {
   };
   $('loginForm').onsubmit = (e) => { e.preventDefault(); go(login); };
   $('lgReg').onclick = () => go(register);
+  $('lgBack').onclick = () => { sfx('select'); showTitle(); };
   $('lgGuest').onclick = () => { try { localStorage.setItem('et-guest', '1'); } catch { /* 무시 */ } showTitle(); };
   $('lgId').focus();
 }

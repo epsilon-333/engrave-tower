@@ -812,17 +812,28 @@ function w2t(w, race) {
 // 종족 고르기: 다루기 쉬운 순서 (처음 하는 사람이 앞에서부터 고르게) · 어려움 1~3
 const RACE_ORDER = ['knight', 'orc', 'elf', 'dragon', 'dino', 'wizard', 'assassin', 'undead'];
 const RACE_DIFF = { knight: 1, orc: 1, elf: 2, dragon: 2, dino: 2, wizard: 3, assassin: 3, undead: 3 };
-// 종족 고르기 (2026-12-11 · 숲 그림 위): 여덟 종족을 작은 칸으로 한 줄(좁으면 두 줄) → 고른 종족의 설명은 아래 판 하나 → 「시작」
-export function renderRaceSelect(root, onPick, onIntro) {
+// 종족 고르기 (2026-12-11 · 숲 그림 위): 여덟 종족 칸 한 줄 → 아래 판(그림 끝까지)에 어떤 느낌의 종족인지 한두 줄 + 스탯 → 「시작」 · 「이전」은 타이틀로
+// 종족 느낌 글 (사용자 확인 2026-12-11)
+export const RACE_FEEL = {
+  knight: '최대 체력 +35% · 받는 물리 피해 -15% · 평타가 느린 대신 한 방이 세다',
+  orc: '체력이 낮을수록 피해 최대 +80% · 맞으면 3초 분노(피해 +30% · 흡혈 10%)',
+  elf: '멀리서 맞힐수록 투사체 피해 최대 +100%',
+  dragon: '화염 피해 +50% · 화상 피해 · 지속 2배 · 화상 · 냉기 면역',
+  dino: '적을 쓰러뜨릴 때마다 최대 체력 0.3% 회복',
+  wizard: '마법 피해 +10% · 주문을 외는 동안 움직일 수 없다',
+  assassin: '대시가 그림자 순간이동(벽 · 허공 · 물을 건너뛴다)',
+  undead: '물리 공격 회피 +30% · 독 · 저주 · 출혈 면역',
+};
+export function renderRaceSelect(root, onPick, onIntro, onBack) {
   const ids = RACE_ORDER.filter((id) => RACES[id]);
+  const max = Math.max(...ids.flatMap((id) => BASE_STATS.map((k) => RACES[id].base[k])));
   const info = (id) => { const r = RACES[id], d = RACE_DIFF[id] || 2; return `
-      <div class="ri-head"><b>${r.name}</b><small>${r.origin} · ${r.passive}</small><span class="diff">${'★'.repeat(d)}${'☆'.repeat(3 - d)} ${['', '쉬움', '보통', '어려움'][d]}</span></div>
-      <p>${r.desc}</p>
-      <p class="sw"><span class="up"><i>장점</i> ${r.strong}</span><span class="down"><i>단점</i> ${r.weak}</span></p>
-      <div class="mini-stats">${BASE_STATS.map((k) => `<span><i>${STAT_INFO[k].short}</i><em style="width:${r.base[k] * 4}px"></em>${r.base[k]}</span>`).join('')}</div>`; };
+      <div class="ri-head"><b>${r.name}</b><span class="diff">${'★'.repeat(d)}${'☆'.repeat(3 - d)} ${['', '쉬움', '보통', '어려움'][d]}</span></div>
+      <p class="ri-feel">${RACE_FEEL[id] || ''}</p>
+      <div class="ri-stats">${BASE_STATS.map((k) => `<span><i>${STAT_INFO[k].name}</i><em><u style="width:${Math.round(r.base[k] / max * 100)}%"></u></em><b>${r.base[k]}</b></span>`).join('')}</div>`; };
   root.innerHTML = `<div class="race-select">
     <h1>각인의 탑</h1>
-    ${onIntro ? '<button class="intro-again" id="introAgain">▶ 인트로 다시 보기</button>' : ''}
+    ${onBack ? '<button class="nt-back" id="rsBack">◀ 이전</button>' : ''}
     <div class="races">${ids.map((id) => `
       <button class="race" data-race="${id}">${id === 'knight' ? '<span class="rec">추천</span>' : ''}<canvas width="96" height="120" data-race="${id}"></canvas><b>${RACES[id].name}</b></button>`).join('')}</div>
     <div class="race-info"><div class="ri-body"></div><button class="primary ri-go">시작</button></div>
@@ -832,9 +843,10 @@ export function renderRaceSelect(root, onPick, onIntro) {
   const pick = (id) => { cur = id; body.innerHTML = info(id); root.querySelectorAll('.race').forEach((b) => b.classList.toggle('sel', b.dataset.race === id)); };
   pick(cur);
   root.querySelectorAll('.race').forEach((b) => {
-    b.addEventListener('click', () => { if (cur === b.dataset.race && b.classList.contains('sel') && b.dataset.armed) onPick(cur); else { pick(b.dataset.race); root.querySelectorAll('.race').forEach((x) => delete x.dataset.armed); b.dataset.armed = '1'; } });
+    b.addEventListener('click', () => { if (cur === b.dataset.race && b.dataset.armed) onPick(cur); else { pick(b.dataset.race); root.querySelectorAll('.race').forEach((x) => delete x.dataset.armed); b.dataset.armed = '1'; } });
     b.addEventListener('dblclick', () => onPick(b.dataset.race));
   });
   root.querySelector('.ri-go').addEventListener('click', () => onPick(cur));
+  root.querySelector('#rsBack')?.addEventListener('click', onBack);
   root.querySelector('#introAgain')?.addEventListener('click', onIntro);
 }

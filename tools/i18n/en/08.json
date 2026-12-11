@@ -1,4 +1,7 @@
 [
+"If companions accept they appear in the same dungeon · monsters shared, chests and gathering separate",
+"If companions accept they appear on the same floor · the party leader chooses the door",
+"You get back up if a companion clears this floor · if everyone falls, out of the tower",
 "Alliance",
 "East Gate Guard",
 "Statue",
@@ -395,8 +398,5 @@
 " · counted per kill",
 " fish",
 " hunted",
-" killed",
-"Catch. The raptor runs around the training ground avoiding you, faster each stage (per second",
-"Marild",
-"Finisher"
+" killed"
 ]

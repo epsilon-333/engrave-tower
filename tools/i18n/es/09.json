@@ -1,4 +1,7 @@
 [
+"Atrápalo. El raptor corre por el campo de entrenamiento esquivándote, más rápido en cada etapa (por segundo",
+"Marild",
+"Remate",
 "Magia",
 "15% de probabilidad de bloquear por completo los ataques mágicos",
 "Ataque mágico",
@@ -22,6 +25,7 @@
 "Resistencia mágica baja",
 "Resistencia mágica baja · lento",
 "Los proyectiles mágicos explotan un poco",
+"",
 "Reducción de daño mágico",
 "Al recibir daño mágico, emites una onda de frío alrededor",
 "Al recibir daño mágico, obtienes un escudo del 5% de la vida máxima",
@@ -262,6 +266,7 @@
 "Más fuerte cuanto más le golpean. Por eso el capitán demonio nunca esquivaba",
 "Más duro cuanto más le golpean, y más furioso cuanto más duro",
 "La furia se acumula al recibir golpes y alimenta las habilidades de gran hacha",
+"",
 "Un tanque de reflejo: los enemigos mueren cuanto más te golpean",
 "Las armas inadecuadas son débiles · consigue armas secundarias en la herrería",
 "Al golpear",
@@ -330,6 +335,7 @@
 "Primero, aprende a luchar. Caza cinco monstruos en las Llanuras Iniciales, al norte de la aldea. Aún no tienes habilidades, así que lucha con lo que tengas en la mano",
 "Una larga estocada recta. También puede usar técnicas de lanzamiento",
 "Lo lejano se ve nítido",
+"",
 "Enemigos a distancia",
 "Si los derribas desde lejos,",
 "Flecha disparada desde lejos",
@@ -340,6 +346,7 @@
 "Esfera del reloj detenido",
 "Corazón del reloj detenido",
 "Detenido",
+"",
 "Se detiene a concentrarse y atraviesa desde lejos",
 "Bagre",
 "",
@@ -391,12 +398,5 @@
 "Un garrote sacado directamente de la hoguera. La punta sigue roja",
 "Cocina en una hoguera y guárdalo en la bolsa",
 "Todo",
-"Todo (◆",
-"Una flecha de fénix que lo atraviesa todo y explota a lo grande. 4 acumulaciones de quemadura",
-"Lanza tres enormes hachas de hielo que lo atraviesan todo",
-"Dispara una pesada flecha de calavera que lo atraviesa todo",
-"Dispara una flecha de rayo que lo atraviesa todo, y el rayo salta seis veces entre enemigos",
-"Lanza en abanico tres discos de fuego que lo atraviesan todo",
-"Lanza un arpón que lo atraviesa todo y cura un 0.8% de vida por impacto",
-"Dispara en abanico cinco flechas que lo atraviesan todo. Poder espiritual 30"
+"Todo (◆"
 ]

@@ -1,4 +1,13 @@
 [
+"Boss! Watch the area and",
+"",
+"Boss! Warning →",
+"",
+"Bosses pick their moves based on distance and the situation. Big moves leave an opening, so strike hard then",
+"Boss room",
+"Stronger foes have wider areas and shorter wind-ups. When you see a new move, dodge first",
+"Owned",
+"Owned ◆",
 "The boiler glows red hot",
 "Support",
 "Equipped (Sub)",
@@ -187,6 +196,7 @@
 "Burned, taking damage over time. Water puts it out",
 "Fire burns everything, but also lights what must be protected",
 "Fire bore us, and we guard the fire",
+"An ancient bloodline that wields fire. Slow, but burns everything it touches",
 "An ancient bloodline that wields fire. Fire damage +50%; burns deal double damage and last twice as long. Immune to burn and chill",
 "Dragonkin with fire in their blood",
 "Word of Fire",
@@ -388,15 +398,5 @@
 "Bone shieldbearer's shield",
 "Bone Rain",
 "Bone Fang Knuckles",
-"Bone Breath",
-"Bone Cleaver",
-"Bone Dragon's Swoop",
-"The bone dragon breaks its chains",
-"Lock the Bone Cage",
-"Traps enemies in a bone cage for 2.5s. Trapped enemies' damage taken +30",
-"Bone echo",
-"Bone Longbow",
-"Bone shards",
-"Throw a bone pouch that bursts (radius 50 · 40%). The six scattered bones spring up from the ground 1s later and fly at the nearest enemies (35 each",
-"Bone Spear"
+"Bone Breath"
 ]

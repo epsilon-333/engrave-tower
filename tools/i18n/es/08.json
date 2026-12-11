@@ -1,4 +1,7 @@
 [
+"Si los compañeros aceptan, aparecen en la misma mazmorra · monstruos compartidos, cofres y recolección por separado",
+"Si los compañeros aceptan, aparecen en el mismo piso · el líder del grupo elige la puerta",
+"Te levantas si un compañero supera este piso · si caen todos, fuera de la torre",
 "Alianza",
 "Guardia de la Puerta Este",
 "Estatua",
@@ -395,8 +398,5 @@
 " · cuenta por cada muerte",
 "",
 "",
-" eliminados",
-"Atrápalo. El raptor corre por el campo de entrenamiento esquivándote, más rápido en cada etapa (por segundo",
-"Marild",
-"Remate"
+" eliminados"
 ]

@@ -1,4 +1,5 @@
 [
+"Attack = break up · money = bribe/donation",
 "Attack = raid · escort when bandits strike",
 "Attack = loot · escort when bandits strike",
 "Attack",
@@ -384,6 +385,7 @@
 "Shadow Bell",
 "Shadow Hunter",
 "Shadow Apostle",
+"Slips in and out of the shadows. Fast and sharp, but fragile",
 "It's in the shadows",
 "Shadow Hand",
 "Shadow Forest",
@@ -396,7 +398,5 @@
 "Shadow Move",
 "Shadow Seal",
 "Shadow Seal Ring",
-"Shadow seals are scattered in the ruins. They say the lord of the forgotten labyrinth swallowed one",
-"Shadow Strike",
-"Shadow Dance"
+"Shadow seals are scattered in the ruins. They say the lord of the forgotten labyrinth swallowed one"
 ]

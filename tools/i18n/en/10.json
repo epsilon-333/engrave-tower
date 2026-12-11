@@ -1,4 +1,11 @@
 [
+"A phoenix arrow that pierces everything and explodes big. 4 burn stacks",
+"Throws three giant ice axes that pierce everything",
+"Fires a heavy skull arrow that pierces everything",
+"Fires a lightning arrow that pierces everything, and lightning jumps between enemies six times",
+"Throws three flame discs that pierce everything in a fan",
+"Throws a harpoon that pierces everything, healing 0.8% health per hit",
+"Fires five arrows that pierce everything in a fan. Spirit power 30",
 "Insert all",
 "Defeat them all and the caravan rewards you",
 "Defeat them all for the ship to move again",
@@ -120,6 +127,7 @@
 "Gravekeeper echo",
 "From graveyard soil",
 "An orb where graveyard spirits gather",
+"Holds the front line in heavy armor. A sturdy warrior who rarely falls",
 "Heavy Sword",
 "Heavy Axe Blade",
 "Heavy Body",
@@ -241,6 +249,7 @@
 "Physical",
 "Physical and Magic Resistance reduce the damage you take",
 "15% chance to fully block physical attacks",
+"Physical dodge +30% · Immune to Poison · Curse · Bleed",
 "Physical attack",
 "Physical attack +10",
 "Physical attack +12",
@@ -389,14 +398,5 @@
 "South coast of Windward Village",
 "Bron at the Windward smithy. Per enhancement stage all damage +6",
 "Return to Windward Village",
-"You grew up in Windward Village, but you carry the blood of that race. Go and visit them",
-"Windward Village's",
-"News from Windward Village",
-"Chief of Windward Village",
-"Sack of Windward wheat",
-"Windward echo",
-"Windward Longbow",
-"Windward field: anyone can farm it. Till with a hoe (G), plant seeds and water them to grow. Seeds are sold at the general store",
-"Windward Port",
-"Windward Isle"
+"You grew up in Windward Village, but you carry the blood of that race. Go and visit them"
 ]

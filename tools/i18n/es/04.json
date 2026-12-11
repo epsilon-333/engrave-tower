@@ -1,4 +1,5 @@
 [
+"Atacar = dispersar · dinero = soborno/donación",
 "Atacar = asaltar · escolta cuando atacan los bandidos",
 "Atacar = saquear · escolta cuando atacan los bandidos",
 "Ataque",
@@ -384,6 +385,7 @@
 "Campana Sombría",
 "Cazador Sombrío",
 "Apóstol Sombrío",
+"",
 "Está en las sombras",
 "Mano Sombría",
 "Bosque Sombrío",
@@ -396,7 +398,5 @@
 "Movimiento Sombrío",
 "Sello Sombrío",
 "Anillo del Sello Sombrío",
-"Los sellos sombríos están esparcidos por las ruinas. Dicen que el señor del laberinto olvidado se tragó uno",
-"Golpe Sombrío",
-"Danza Sombría"
+"Los sellos sombríos están esparcidos por las ruinas. Dicen que el señor del laberinto olvidado se tragó uno"
 ]

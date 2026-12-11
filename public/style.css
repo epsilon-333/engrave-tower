@@ -1114,3 +1114,45 @@ canvas.mport { width: 40px; height: 40px; image-rendering: pixelated; background
 .title-fg { padding-top: calc(50vh - 0.13 * min(100vh, 57.14vw)); }
 @media (max-aspect-ratio: 1/1) { .title-fg { padding-top: calc(50vh - 0.13 * min(100vh, 57.14vw)); } }
 .race-select h1, .login h1 { height: calc(0.29 * min(100vh, 57.14vw)); }
+/* ── 종족 고르기 · 로그인 자리 (2026-12-11 · 사용자: 삐져나옴 · 설명 판을 그림 끝까지 · 이전 단추 · 로그아웃) ──
+   영상 그림 상자: 높이 --ih = min(100vh, 57.14vw) · 너비 1.75 × --ih · 화면 가운데. 모든 판을 이 상자 안에 둔다 */
+#title { --ih: min(100vh, 57.14vw); --iw: calc(var(--ih) * 1.75); }
+#title .race-select, #title .login { position: fixed; top: calc(50vh - var(--ih) / 2); left: calc(50vw - min(100vw, var(--iw)) / 2); width: min(100vw, var(--iw)); height: var(--ih);
+  max-width: none; margin: 0; padding: 0 4% calc(var(--ih) * 0.035); box-sizing: border-box; display: flex; flex-direction: column; align-items: center; min-height: 0; overflow: hidden; }
+#title .race-select h1, #title .login h1 { flex: none; height: calc(var(--ih) * 0.3); }
+#title .races { flex: none; width: 100%; max-width: none; margin: 0; gap: 1%; }
+#title .race { min-width: 0; overflow: visible; }
+#title .race .rec { top: 2px; right: 2px; }
+#title .race-info { flex: 1 1 auto; min-height: 0; width: 100%; max-width: none; margin: calc(var(--ih) * 0.02) 0 0; box-sizing: border-box; padding: 14px 22px; grid-template-columns: 1fr auto; align-items: stretch; overflow: hidden; }
+#title .ri-body { align-content: start; gap: 10px; min-width: 0; }
+#title .ri-head b { font-size: 24px; }
+#title .ri-feel { font-size: 17px !important; color: var(--nt-text); }
+#title .ri-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px 22px; margin-top: 4px; }
+#title .ri-stats span { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 8px; font-size: 14px; min-width: 0; }
+#title .ri-stats i { font-style: normal; color: var(--nt-muted); white-space: nowrap; }
+#title .ri-stats em { height: 8px; background: rgba(8,8,18,0.8); box-shadow: inset 0 0 0 1px #3a3260; }
+#title .ri-stats u { display: block; height: 100%; background: var(--nt-accent); text-decoration: none; }
+#title .ri-stats b { color: var(--nt-text); font-weight: 700; min-width: 2ch; text-align: right; }
+#title .ri-go { align-self: end; }
+/* 로그인: 창은 아래 끝까지 */
+#title .login { justify-content: flex-start; }
+#title .login > .muted { flex: none; margin: 0 0 8px; }
+#title .login-box { flex: 1 1 auto; min-height: 0; width: min(420px, 90%); align-content: start; overflow: auto; }
+/* 이전 단추: 그림 상자 왼쪽 위 */
+#title .nt-back { position: absolute; left: 2.5%; top: calc(var(--ih) * 0.04); border: 6px solid transparent; border-image: url('assets/ui/night_btn.png') 4 fill / 8px repeat; color: var(--nt-text); font: 700 16px Galmuri11, sans-serif; padding: 4px 14px; z-index: 2; transition: transform 0.12s ease-out; }
+#title .nt-back:hover { transform: scale(1.08); color: #fff; }
+/* 타이틀: 로그아웃 + 계정 이름 */
+.title-fg .ts-acct { display: flex; align-items: center; justify-content: center; gap: 4px; }
+.title-fg .ts-who { font: 700 16px Galmuri11, sans-serif; color: var(--nt-accent, #c9b2f0); text-shadow: 2px 0 0 #1a1024, -2px 0 0 #1a1024, 0 2px 0 #1a1024, 0 -2px 0 #1a1024; padding: 2px 8px; border: 2px solid #5c5082; background: rgba(16,16,32,0.7); white-space: nowrap; }
+@media (max-width: 900px) { #title .races { grid-template-columns: repeat(4, 1fr); } #title .ri-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } #title .race-info { grid-template-columns: 1fr; } }
+#title .ri-head b { font-size: 28px; }
+#title .ri-feel { font-size: 20px !important; margin: 4px 0 8px; }
+#title .ri-stats { gap: 14px 28px; }
+#title .ri-stats span { font-size: 16px; }
+#title .ri-stats em { height: 10px; }
+@media (min-width: 1500px) and (min-height: 820px) { #title .ri-feel { font-size: 24px !important; } #title .ri-stats span { font-size: 19px; } #title .ri-head b { font-size: 34px; } }
+#title .ri-stats { grid-template-columns: repeat(4, auto minmax(40px, 1fr) 2.2ch); column-gap: 10px; }
+#title .ri-stats span { display: contents; }
+#title .ri-stats i { padding-left: 14px; }
+#title .ri-stats span:nth-child(4n+1) i { padding-left: 0; }
+@media (max-width: 900px) { #title .ri-stats { grid-template-columns: repeat(2, auto minmax(40px, 1fr) 2.2ch); } #title .ri-stats span:nth-child(2n+1) i { padding-left: 0; } }

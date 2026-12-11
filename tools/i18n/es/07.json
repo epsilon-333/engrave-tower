@@ -1,4 +1,6 @@
 [
+"",
+"Dan",
 "Daga",
 "Lanza tres dagas en abanico",
 "Lanza diez dagas en todas direcciones",
@@ -107,6 +109,7 @@
 "Reutilización de la embestida -6",
 "Reutilización de la embestida -7",
 "Reutilización de la embestida -8",
+"",
 "Golpea donde termina la embestida, aturdimiento de 0.6 s",
 "Golpea donde termina la embestida (daño 100",
 "Golpea donde termina la embestida (daño 120",
@@ -395,8 +398,5 @@
 "Acechador de cueva",
 "Compañero",
 "Compañeros (grupo · duelo · gremio",
-"Compañeros (grupo · gremio) · O",
-"Si los compañeros aceptan, aparecen en la misma mazmorra · monstruos compartidos, cofres y recolección por separado",
-"Si los compañeros aceptan, aparecen en el mismo piso · el líder del grupo elige la puerta",
-"Te levantas si un compañero supera este piso · si caen todos, fuera de la torre"
+"Compañeros (grupo · gremio) · O"
 ]

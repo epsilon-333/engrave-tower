@@ -1,4 +1,7 @@
 [
+"Catch. The raptor runs around the training ground avoiding you, faster each stage (per second",
+"Marild",
+"Finisher",
 "Magic",
 "15% chance to fully block magic attacks",
 "Magic attack",
@@ -22,6 +25,7 @@
 "Low magic resist",
 "Low magic resistance · Slow",
 "Magic projectiles explode slightly",
+"Magic damage +10% · Can't move while casting",
 "Magic damage reduction",
 "Taking magic damage sends a chill wave around",
 "Taking magic damage grants a shield of 5% max health",
@@ -262,6 +266,7 @@
 "Stronger the more you're hit. That's why the fiend captain never dodged",
 "Harder the more it's hit, angrier the harder it gets",
 "Rage builds as you take hits and fuels big axe skills",
+"A brawler who grows fiercer with every blow. Most dangerous on the brink of falling",
 "A reflect tank: enemies die the more they hit you",
 "Unsuited weapons are weak · get sub-weapons at the smithy",
 "On hit",
@@ -330,6 +335,7 @@
 "First, learn how to fight. Hunt five monsters on the Starting Plains north of the village. You have no skills yet, so fight with whatever's in your hand",
 "A long straight thrust. Can also use throwing techniques",
 "Distant things look sharp",
+"Farther hits deal up to +100",
 "Ranged enemies",
 "Shoot them down from afar and",
 "Arrow fired from afar",
@@ -340,6 +346,7 @@
 "Dial of the stopped clock",
 "Heart of the stopped clock",
 "Stopped",
+"Stands still to cast spells. Slow, but every hit lands hard",
 "Stops to focus and pierces from afar",
 "Catfish",
 "",
@@ -391,12 +398,5 @@
 "A club swung straight from the campfire. The tip is still red",
 "Cook at a campfire and keep it in your bag",
 "All",
-"All (◆",
-"A phoenix arrow that pierces everything and explodes big. 4 burn stacks",
-"Throws three giant ice axes that pierce everything",
-"Fires a heavy skull arrow that pierces everything",
-"Fires a lightning arrow that pierces everything, and lightning jumps between enemies six times",
-"Throws three flame discs that pierce everything in a fan",
-"Throws a harpoon that pierces everything, healing 0.8% health per hit",
-"Fires five arrows that pierce everything in a fan. Spirit power 30"
+"All (◆"
 ]

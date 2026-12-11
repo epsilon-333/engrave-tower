@@ -1,4 +1,14 @@
 [
+"Bone Cleaver",
+"Bone Dragon's Swoop",
+"The bone dragon breaks its chains",
+"Lock the Bone Cage",
+"Traps enemies in a bone cage for 2.5s. Trapped enemies' damage taken +30",
+"Bone echo",
+"Bone Longbow",
+"Bone shards",
+"Throw a bone pouch that bursts (radius 50 · 40%). The six scattered bones spring up from the ground 1s later and fly at the nearest enemies (35 each",
+"Bone Spear",
 "Bone Bars",
 "Bone Spearhead",
 "Bone Flute",
@@ -388,15 +398,5 @@
 "Gate captain Rowell",
 "Gate captain Rowell: \"Open your bags. …This is goods the kingdom forbids",
 "Talk to Gate Captain Rowell",
-"Relic",
-"Holy Strike",
-"Growth",
-"Sanctum",
-"",
-"Talk to the sanctum guardian",
-"Sanctum quests",
-"More details in 「Story」 in the sanctum window",
-"Crossed the road to the sanctum · talk to the sanctum guardian to go back",
-"I regret not visiting the sanctum. I heard training at your race's sanctum toughens the body itself. Engravings alone only go so far",
-"Returned from the sanctum"
+"Relic"
 ]

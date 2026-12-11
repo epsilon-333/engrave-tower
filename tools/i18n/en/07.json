@@ -1,4 +1,6 @@
 [
+"Not hurt? …Good",
+"Dan",
 "Dagger",
 "Throws three daggers in a fan",
 "Throws ten daggers in all directions",
@@ -107,6 +109,7 @@
 "Dash cooldown -6",
 "Dash cooldown -7",
 "Dash cooldown -8",
+"Dash becomes a shadow teleport (crosses walls · gaps · water",
 "Slams where the dash ends, 0.6s stun",
 "Slams down where the dash ends (damage 100",
 "Slams down where the dash ends (damage 120",
@@ -395,8 +398,5 @@
 "Cave Lurker",
 "Companion",
 "Companions (party · duel · guild",
-"Companions (party · guild) · O",
-"If companions accept they appear in the same dungeon · monsters shared, chests and gathering separate",
-"If companions accept they appear on the same floor · the party leader chooses the door",
-"You get back up if a companion clears this floor · if everyone falls, out of the tower"
+"Companions (party · guild) · O"
 ]
