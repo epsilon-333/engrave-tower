@@ -959,8 +959,8 @@ function showTitle() {
   titleEl.innerHTML = `<div class="title-screen"><div class="title-bg"></div><div class="title-fg">
     <h1>아르케</h1>
     <div class="title-menu">
-      <button id="tsGo" class="primary">시작</button>
-      ${canLogin ? '<button id="tsLogin" class="ghost">로그인</button>' : ''}
+      <button id="tsGo" class="primary">Start</button>
+      ${canLogin ? '<button id="tsLogin" class="ghost">Log in</button>' : ''}
       <button id="tsLang" class="ghost">Language</button>
     </div>${who}
     ${IN_APP ? '<p class="title-warn"><b>앱 안 브라우저</b>: 창을 닫으면 진행이 지워질 수 있다. 「다른 브라우저로 열기」(크롬 · 사파리)나 로그인하면 안전하다.</p>' : ''}
