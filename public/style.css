@@ -1034,3 +1034,11 @@ canvas.mport { width: 40px; height: 40px; image-rendering: pixelated; background
 .title-fg .title-menu { justify-self: center; }
 .title-fg .title-foot { position: fixed; left: 0; right: 0; bottom: 6px; text-align: center; }
 @media (max-aspect-ratio: 1/1) { .title-fg { width: auto; left: 0; right: 0; align-content: end; padding-bottom: 7vh; } }
+/* 타이틀 글 (2026-12-11 · 사용자: 도트 글씨 · 노란색 별로) — 명조 · 흰빛 · 단추도 노랑 대신 반투명 흰 테 */
+@font-face { font-family: 'Nanum Myeongjo'; font-weight: 800; src: url('assets/fonts/NanumMyeongjo-title.woff2') format('woff2'); }
+.title-fg h1 { font-family: 'Nanum Myeongjo', serif; font-weight: 800; color: #fbfcff; letter-spacing: 0.14em; text-shadow: 0 2px 6px rgba(20,40,90,0.45), 0 0 30px rgba(190,220,255,0.55); }
+.title-fg .title-menu button { font-family: 'Pretendard', 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif; letter-spacing: 0.04em; border-image: none; border: 1px solid rgba(255,255,255,0.55); border-radius: 3px; background: rgba(12,22,48,0.42); color: #f4f7ff; backdrop-filter: blur(3px); box-shadow: none; text-shadow: 0 1px 2px rgba(0,0,0,0.5); }
+.title-fg .title-menu button.primary { background: rgba(255,255,255,0.88); color: #1c2a4a; border-color: #fff; text-shadow: none; }
+.title-fg .title-menu button:hover { background: rgba(255,255,255,0.22); }
+.title-fg .title-menu button.primary:hover { background: #fff; }
+.title-fg .title-menu button small { color: inherit; opacity: 0.7; }
