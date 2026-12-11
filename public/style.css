@@ -1104,3 +1104,13 @@ canvas.mport { width: 40px; height: 40px; image-rendering: pixelated; background
 #title .login > .muted, #title .race-select > .muted { color: var(--nt-text); text-shadow: 1px 1px 0 #0c0a16; }
 #title .more-hint { display: none; }
 @media (max-width: 900px) { #title .races { grid-template-columns: repeat(4, 1fr); } #title .race-info { grid-template-columns: 1fr; } #title .race-info .mini-stats { grid-template-columns: repeat(2, auto); } }
+/* 움직이는 타이틀 숲 (영상 1344×768 = 57.14vw) — #title 바로 뒤 형제, 타이틀이 숨으면 같이 숨는다 */
+.title-vid { position: fixed; inset: 0; z-index: 0; background: #0a0c10; pointer-events: none; overflow: hidden; }
+#title[hidden] + .title-vid { display: none; }
+.title-vid .tv-fill { position: absolute; inset: -40px; background: url('assets/title_idle.webp') center / cover no-repeat; filter: blur(24px) brightness(0.45); }
+.title-vid video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+#title { position: relative; z-index: 1; background: none; }
+#title::before, #title::after { display: none; }
+.title-fg { padding-top: calc(50vh - 0.13 * min(100vh, 57.14vw)); }
+@media (max-aspect-ratio: 1/1) { .title-fg { padding-top: calc(50vh - 0.13 * min(100vh, 57.14vw)); } }
+.race-select h1, .login h1 { height: calc(0.29 * min(100vh, 57.14vw)); }

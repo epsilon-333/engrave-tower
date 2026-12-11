@@ -84,6 +84,13 @@ const DEBUG = /^(localhost|127\.|192\.168\.|\[::1\])/.test(location.hostname) ||
 
 let save = loadSave();
 const titleEl = document.getElementById('title');
+// 타이틀 뒤 움직이는 숲 (2026-12-11 · 사용자 영상에서 숨 쉬는 구간만 · 앞뒤로 되풀이): 화면이 바뀌어도(종족 고르기 · 로그인) 끊기지 않게 #title 밖에 하나만 둔다
+{
+  const wrap = document.createElement('div'); wrap.className = 'title-vid';
+  wrap.innerHTML = '<div class="tv-fill"></div><video autoplay muted loop playsinline preload="auto" poster="assets/title_idle.webp"><source src="assets/title_idle.webm" type="video/webm"><source src="assets/title_idle.mp4" type="video/mp4"></video>';
+  titleEl.after(wrap);
+  const v = wrap.querySelector('video'); v.muted = true; v.play?.().catch(() => { /* 자동 재생이 막히면 첫 장면 그림 그대로 */ });
+}
 const gameEl = document.getElementById('game');
 const canvas = document.getElementById('canvas');
 const panelEl = document.getElementById('panel');
