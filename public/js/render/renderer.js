@@ -201,6 +201,12 @@ const CPOSE = {
   slash: { A: { a: -2.2, hx: 0, hy: -11, lean: -1.2, behind: true }, B: { a: 1.2, hx: 6, hy: -5, lean: 2.2, f: 2 } },
   rslash: { A: { a: 1.3, hx: 0, hy: -4, lean: -0.8 }, B: { a: -1.9, hx: 6, hy: -11, lean: 1.8, f: 1.5 } },
   thrust: { A: { a: 'aim', hx: -6, hy: -7, lean: -2, f: -2 }, B: { a: 'aim', hx: 15, hy: -7, lean: 3.5, f: 4 } },
+  // 창: 어깨 위에서 비스듬히 내려 찌르기 · 허리를 낮춰 올려 찌르기 (ao: 조준에서 비튼 각 · ey: 창대를 쥔 높이)
+  thrustHi: { A: { a: 'aim', ao: -0.4, hx: -6, hy: -11, ey: -11, lean: -2, sy: 1.04, f: -2 }, B: { a: 'aim', ao: -0.12, hx: 15, hy: -10, ey: -10, lean: 3.5, f: 4 } },
+  thrustLo: { A: { a: 'aim', ao: 0.35, hx: -6, hy: -4, ey: -4, lean: -2.4, sy: 0.88, f: -2 }, B: { a: 'aim', ao: 0.1, hx: 15, hy: -5, ey: -5, lean: 4, sy: 0.88, f: 5 } },
+  // 가로 베기: 허리 높이에서 몸 앞을 옆으로 쓸고 지나간다 (한손 칼 · 단검 hcut / 장검은 두 손으로 크게 lside)
+  hcut: { A: { th: PI - 0.5, r: 3, hy: -8, lean: -1.6, f: -1 }, B: { th: -1.0, r: 6, hy: -8, lean: 2.2, f: 2 } },
+  lside: { A: { th: PI - 0.3, r: 4, hy: -9, lean: -2.4, sy: 0.96, f: -1 }, B: { th: -1.4, r: 8, hy: -8, lean: 3.2, f: 3 } },
   lunge: { hold: 0.3, A: { a: 'aim', hx: -9, hy: -7, lean: -2.8, sy: 0.93, f: -3 }, B: { a: 'aim', hx: 19, hy: -7, lean: 4.2, f: 6 } },
   stab: { hold: 0.2, A: { a: 'aim', hx: -2, hy: -6, lean: -1, f: -1 }, B: { a: 'aim', hx: 11, hy: -6, lean: 2.5, f: 3 } },
   reap: { A: { th: PI + 0.6, r: 3, hy: -10, lean: -2.2, f: -1 }, B: { th: -0.6, r: 7, hy: -6, lean: 3, f: 2 } },
@@ -1878,11 +1884,11 @@ export class Renderer {
     const mv = p.rMove || WCOMBO[p.cmbFam]?.list[p.cmbN]; if (!mv) return; // 우클릭 평타도 같은 자세표로 (sim/rattack.js rMove)
     const pose = CPOSE[mv.m]; if (!pose) return;
     const h = mv.hit, dur = p.cmbDur || p.swingMax || 0.5, W0 = Math.max(0.05, h * 0.55, h - (pose.sw ?? 0.075) / dur), S1 = Math.min(0.97, h + 0.02 / dur); // sw: 휘두름에 걸리는 시간 (한 바퀴 도는 동작은 길게) // 휘두름은 0.075초 안에 (준비는 길게 · 내려칠 때는 순식간에)
-    const I = { a: P.a, hx: P.hx, hy: P.hy, lean: P.lean, sy: P.sy, f: 0, len: 1, behind: P.behind, lift: 0, ey: -7 };
-    const conv = (X, th) => { if (th == null) return { a: X.a === 'aim' ? aimF : X.a, hx: X.hx, hy: X.hy, lean: X.lean, sy: X.sy ?? 1, f: X.f || 0, len: 1, behind: !!X.behind, lift: X.lift || 0, ey: X.ey ?? -7 };
+    const I = { a: P.a, hx: P.hx, hy: P.hy, lean: P.lean, sy: P.sy, f: 0, len: 1, behind: P.behind, lift: 0, ey: -7, ao: 0 };
+    const conv = (X, th) => { if (th == null) return { a: X.a === 'aim' ? aimF : X.a, hx: X.hx, hy: X.hy, lean: X.lean, sy: X.sy ?? 1, f: X.f || 0, len: 1, behind: !!X.behind, lift: X.lift || 0, ey: X.ey ?? -7, ao: X.ao || 0 };
       const c = Math.cos(th), sn = Math.sin(th); return { a: Math.atan2(sn * 0.3 + 0.1, c), len: Math.sqrt(c * c + 0.09 * sn * sn), hx: X.r * c, hy: X.hy + 1.5 * sn, lean: X.lean, sy: X.sy ?? 1, f: X.f || 0, behind: sn < -0.15, lift: X.lift || 0, ey: -7 }; };
     const A = conv(pose.A, pose.A.th), B = conv(pose.B, pose.B.th);
-    const mix = (X, Y, q) => ({ a: X.a + (Y.a - X.a) * q, hx: X.hx + (Y.hx - X.hx) * q, hy: X.hy + (Y.hy - X.hy) * q, lean: X.lean + (Y.lean - X.lean) * q, sy: X.sy + (Y.sy - X.sy) * q, f: X.f + (Y.f - X.f) * q, len: X.len + (Y.len - X.len) * q, behind: q < 0.5 ? X.behind : Y.behind, lift: X.lift + (Y.lift - X.lift) * q, ey: X.ey + (Y.ey - X.ey) * q });
+    const mix = (X, Y, q) => ({ a: X.a + (Y.a - X.a) * q, hx: X.hx + (Y.hx - X.hx) * q, hy: X.hy + (Y.hy - X.hy) * q, lean: X.lean + (Y.lean - X.lean) * q, sy: X.sy + (Y.sy - X.sy) * q, f: X.f + (Y.f - X.f) * q, len: X.len + (Y.len - X.len) * q, behind: q < 0.5 ? X.behind : Y.behind, lift: X.lift + (Y.lift - X.lift) * q, ey: X.ey + (Y.ey - X.ey) * q, ao: (X.ao || 0) + ((Y.ao || 0) - (X.ao || 0)) * q });
     let R;
     if (k < W0) { const q = k / W0; R = mix(I, A, q * q * (3 - 2 * q)); if (q > 0.75 && pose.heavy) R.ox2 = (Math.random() - 0.5) * 0.8; } // 들어 올리는 막바지엔 힘이 들어가 떨린다
     else if (k < S1) { const q = (k - W0) / (S1 - W0), e = q * (0.35 + 0.65 * q); // 순식간에 · 끝으로 갈수록 더 빠르게
@@ -1895,8 +1901,8 @@ export class Renderer {
       R = mix(Bn, I, r * r * (3 - 2 * r)); } // 거둘 때는 가까운 쪽으로 (한 바퀴 돈 각도를 거꾸로 되감지 않게)
     if (pose.A.a === 'aim') { // 찌르기: 손이 창대를 따라 조준 방향으로만 앞뒤로 (옆으로 밀지 않는다 · 창끝이 앞)
       const dA = pose.A.hx, dB = pose.B.hx, q = (R.hx - dA) / ((dB - dA) || 1), d = dA + (dB - dA) * q;
-      R.hx = 3 + Math.cos(aimF) * d; R.hy = R.ey + Math.sin(aimF) * d; // ey: 창대를 쥔 높이 (장검 우클릭은 귀 옆에서 겨눈다)
-      R.a = aimF; R.behind = Math.sin(Math.atan2(p.aimY, p.aimX)) < -0.5; // 창은 처음부터 끝까지 창끝이 조준 방향 (돌아가지 않는다)
+      const aa = aimF + (R.ao || 0); R.hx = 3 + Math.cos(aa) * d; R.hy = R.ey + Math.sin(aa) * d; // ey: 창대를 쥔 높이 (장검 우클릭은 귀 옆에서 겨눈다)
+      R.a = aa; R.behind = Math.sin(Math.atan2(p.aimY, p.aimX)) < -0.5; // 창은 처음부터 끝까지 창끝이 조준 방향 (돌아가지 않는다)
     }
     P.a = R.a; P.hx = R.hx; P.hy = R.hy; P.lean = R.lean; P.sy = R.sy; P.behind = R.behind; if (R.len !== 1) P.len = R.len; if (R.lift) P.lift = Math.max(P.lift || 0, R.lift);
     P.ox = Math.cos(p.swingAng) * R.f + (R.ox2 || 0); P.oy = Math.sin(p.swingAng) * R.f * 0.5;

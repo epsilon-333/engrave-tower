@@ -12,8 +12,9 @@ export const WCOMBO = {
     { m: 'side', t: 1.1, hit: 0.6, mul: 0.9, arc: 2.6, kb: 1.4 },
     { m: 'up', t: 1.2, hit: 0.64, mul: 1.3, arc: 1.6, step: 8, stop: 0.08 },
   ] },
-  long: { min: 0.4, list: [ // 장검: 대각 베기 → 되돌려 베기 → 내딛으며 길게 찌르기
+  long: { min: 0.4, list: [ // 장검: 대각 내려 베기 → 허리 높이로 가로 베기 → 아래에서 올려 베기 → 내딛으며 길게 찌르기 (2026-12-11 · 매번 다른 방향)
     { m: 'diag', t: 1.0, hit: 0.45, mul: 0.95, arc: 1.9, step: 5 },
+    { m: 'lside', t: 0.95, hit: 0.45, mul: 0.9, arc: 2.6, kb: 1.2 },
     { m: 'rdiag', t: 0.85, hit: 0.4, mul: 0.95, arc: 1.9 },
     { m: 'thrust', t: 1.15, hit: 0.5, mul: 1.3, range: 1.3, thrust: true, step: 12 },
   ] },
@@ -26,19 +27,20 @@ export const WCOMBO = {
     { m: 'chop', t: 1.0, hit: 0.65, mul: 1.05, arc: 1.5, stop: 0.12 },
     { m: 'aside', t: 0.95, hit: 0.6, mul: 0.95, arc: 2.6, kb: 1.2 },
   ] },
-  blade: { min: 0.22, list: [ // 한손검: 베기 → 되돌려 베기 → 짧게 찌르기
+  blade: { min: 0.22, list: [ // 한손검: 내려 베기 → 가로 베기 → 아래에서 되베기 → 짧게 찌르기 (2026-12-11 · 매번 다른 방향)
     { m: 'slash', t: 1.0, hit: 0.3, mul: 0.95, arc: 1.9 },
+    { m: 'hcut', t: 1.0, hit: 0.32, mul: 0.9, arc: 2.4 },
     { m: 'rslash', t: 1.0, hit: 0.3, mul: 0.95, arc: 1.9 },
     { m: 'stab', t: 1.1, hit: 0.4, mul: 1.15, range: 1.15, thrust: true, step: 6 },
   ] },
-  dagger: { min: 0.14, list: [ // 단검: 빠른 찌르기 둘 → 칼을 거꾸로 쥐고 베기
+  dagger: { min: 0.14, list: [ // 단검: 찌르기 → 가로로 긋기 → 칼을 거꾸로 쥐고 올려 베기 (2026-12-11 · 매번 다른 방향)
     { m: 'stab', t: 0.9, hit: 0.35, mul: 0.9, thrust: true, step: 4 },
-    { m: 'stab', t: 0.9, hit: 0.35, mul: 0.9, thrust: true, step: 4 },
+    { m: 'hcut', t: 0.9, hit: 0.35, mul: 0.9, arc: 2.2 },
     { m: 'rslash', t: 1.2, hit: 0.35, mul: 1.25, arc: 2.2 },
   ] },
-  spear: { min: 0.27, list: [ // 창: 찌르기 → 찌르기 → 몸을 던져 깊게 찌르기 (언제나 창끝으로 · 옆으로 휘두르지 않는다)
-    { m: 'thrust', t: 1.0, hit: 0.42, mul: 1.0, thrust: true },
-    { m: 'thrust', t: 1.0, hit: 0.42, mul: 1.0, thrust: true, step: 6 },
+  spear: { min: 0.27, list: [ // 창: 위로 찌르기 → 낮게 찌르기 → 몸을 던져 깊게 찌르기 (언제나 창끝으로 · 옆으로 휘두르지 않는다 · 2026-12-11 높이를 바꾼다)
+    { m: 'thrustHi', t: 1.0, hit: 0.42, mul: 1.0, thrust: true },
+    { m: 'thrustLo', t: 1.0, hit: 0.42, mul: 1.0, thrust: true, step: 6 },
     { m: 'lunge', t: 1.25, hit: 0.6, mul: 1.25, thrust: true, range: 1.25, step: 16, kb: 1.5 }, // 몸을 던져 깊게 찌르기 (창은 언제나 창끝으로)
   ] },
 };

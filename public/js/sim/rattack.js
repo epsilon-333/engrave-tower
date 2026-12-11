@@ -292,13 +292,13 @@ export const RAttackMethods = {
   lSpecial(F, ang, base, type, heavy) {
     const p = this.player, w = this.b.weapon, rg = w.range || 28;
     if (F === 'hammer') { // 천천히 들어 내려찍는다 · 맞은 적은 0.35초 경직
-      const dur = Math.max(0.55, p.atkPeriod || 0.55); p.swingMax = p.swingT = dur; p.swingAng = ang; p.swingDir = 1;
-      this.rPose('down', dur, 0.75);
-      this.delayed.push({ t: dur * 0.75, run: () => {
-        if (p.dead) return; const cx = p.x + Math.cos(ang) * 16, cy = p.y + Math.sin(ang) * 16;
-        this.emit({ t: 'swing', x: p.x, y: p.y, ang, range: rg, arc: w.arc, heavy: true, type, dir: 1, dur: 0.1 });
-        let n = 0; for (const e of this.rCone(rg, w.arc, ang)) { n++; this.hitEnemy(e, base, type, true, false, { weapon: true }); if (!e.dead && e.def.ai !== 'dummy') this.stunE(e, e.def.boss ? 0.1 : 0.35); }
-        if (!n) this.relentMiss(); this.emit({ t: 'shake', v: 3 }); this.emit({ t: 'hitstop', v: 0.05 }); this.emit({ t: 'slam', x: cx, y: cy, r: 20 });
+      const dur = Math.max(0.55, p.atkPeriod || 0.55), side = (p.hamN = (p.hamN || 0) + 1) % 2 === 0; p.swingMax = p.swingT = dur; p.swingAng = ang; p.swingDir = 1;
+      this.rPose(side ? 'side' : 'down', dur, side ? 0.6 : 0.75); // 내려찍기 ↔ 허리를 돌려 옆으로 후려치기 (2026-12-11 · 매번 다른 방향)
+      this.delayed.push({ t: dur * (side ? 0.6 : 0.75), run: () => {
+        if (p.dead) return; const cx = p.x + Math.cos(ang) * 16, cy = p.y + Math.sin(ang) * 16, arc = side ? Math.max(w.arc || 1.4, 2.6) : w.arc;
+        this.emit({ t: 'swing', x: p.x, y: p.y, ang, range: rg, arc, heavy: true, type, dir: side ? -1 : 1, dur: 0.1 });
+        let n = 0; for (const e of this.rCone(rg, arc, ang)) { n++; this.hitEnemy(e, base, type, true, false, { weapon: true }); if (!e.dead && e.def.ai !== 'dummy') this.stunE(e, e.def.boss ? 0.1 : 0.35); }
+        if (!n) this.relentMiss(); this.emit({ t: 'shake', v: 3 }); this.emit({ t: 'hitstop', v: 0.05 }); if (!side) this.emit({ t: 'slam', x: cx, y: cy, r: 20 });
       } });
       return true;
     }

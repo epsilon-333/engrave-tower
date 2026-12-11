@@ -24,7 +24,7 @@ export function poseSheet(renderer, { weapon = 'bareHands', race = 'orc', mode =
     else if (F === 'shield') rows.push({ kind: 'block', dur: 0.5 });
     else rows.push({ kind: 'motion', mo: R.mo[0], dur: R.mo[1] });
   }
-  if (mode === 'L') { const F = rFam(b); if (F === 'hammer') rows.splice(0, rows.length, { kind: 'swing', mv: { m: 'down', hit: 0.75 }, dur: 0.6, i: 0, r: true }); if (F === 'shield') rows.splice(0, rows.length, { kind: 'swing', dur: 0.25, i: 0 }); }
+  if (mode === 'L') { const F = rFam(b); if (F === 'hammer') rows.splice(0, rows.length, { kind: 'swing', mv: { m: 'down', hit: 0.75 }, dur: 0.6, i: 0, r: true }, { kind: 'swing', mv: { m: 'side', hit: 0.6 }, dur: 0.6, i: 1, r: true }); if (F === 'shield') rows.splice(0, rows.length, { kind: 'swing', dur: 0.25, i: 0 }); }
   const lo = document.createElement('canvas'); lo.width = CW * n; lo.height = CH * rows.length;
   const lg = lo.getContext('2d'); lg.fillStyle = '#9a9a8a'; lg.fillRect(0, 0, lo.width, lo.height);
   const fl = frames(art.base, 'idle') || [], name = fl[0], img = sprite(name, art.tint || '', false, dir < 0);
