@@ -1,4 +1,13 @@
 [
+"Lanza diez dagas en todas direcciones",
+"Esparce dieciséis dagas a lo ancho",
+"Tormenta de dagas",
+"Dispersión de Dagas",
+"Etapa",
+"ª etapa (siguiente",
+"ª etapa · cada etapa",
+"etapa · si falla, la etapa se mantiene, se pierden las monedas y se devuelve la mitad (redondeando hacia arriba) del mineral y las partes de monstruo",
+"etapas más arriba",
 "Desafío de etapa",
 "Tesoro de etapa",
 "etapas menos de dificultad, y el límite",
@@ -36,6 +45,7 @@
 "Trucha de luz de luna",
 "Logrado",
 "Garras incandescentes",
+"",
 "Zanahoria",
 "Tu infamia",
 "",
@@ -388,15 +398,5 @@
 "Si los compañeros aceptan, aparecen en el mismo piso · el líder del grupo elige la puerta",
 "Te levantas si un compañero supera este piso · si caen todos, fuera de la torre",
 "Alianza",
-"Guardia de la Puerta Este",
-"Estatua",
-"para",
-"Unas marcas extrañas se extienden en lo hondo del pozo este. Dicen que es un culto… me dan más miedo que el reino",
-"Hacia la república mercante del este",
-"Hacia la guarida pirata entre los arrecifes del este",
-"Hacia la guarida pirata del este",
-"Dos velas · bodega amplia de 60. Bueno para caravanas",
-"Un barco ágil de una vela. Bodega 20",
-"Izar velas y huir",
-"Izaron velas y dieron un largo rodeo"
+"Guardia de la Puerta Este"
 ]

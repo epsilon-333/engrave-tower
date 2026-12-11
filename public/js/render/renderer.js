@@ -187,6 +187,7 @@ import { ChiefFxMethods } from './chieffx.js';
 import { GolemFxMethods } from './golemfx.js';
 import { WitchFxMethods } from './witchfx.js';
 import { SlimeFxMethods } from './slimefx.js';
+import { TurtleFxMethods } from './turtlefx.js';
 const DILATE = new WeakMap(), NOBUFF = Object.freeze({});
 const NOCOMBO = new Set(['fist', 'great', 'whip', 'bow', 'crossbow', 'orb', 'tome', 'staff', 'tube', 'shield']);
 const PI = Math.PI;
@@ -580,8 +581,15 @@ export class Renderer {
     this.shake = Math.max(0, this.shake - dt * 22);
     // 카메라는 1배 칸에 맞춘다 (세계를 칸 단위로 그려서, 움직이는 것과 바닥이 서로 떨리지 않게)
     const shk = this.shake * opts.shake; // 설정: 화면 흔들림 세기
-    const cx = Math.round(this.cam.x + (Math.random() - 0.5) * shk);
-    const cy = Math.round(this.cam.y + (Math.random() - 0.5) * shk);
+    // 걸을 때 멀미 (2026-12-11 · 사용자): 카메라와 나를 따로 반올림하면 내가 화면에서 매 장면 1도트씩 앞뒤로 떨린다
+    // → 카메라는 반올림한 내 자리 + 반올림한 거리(천천히 바뀌는 지연)로 둔다: 나는 화면에 멈춰 있고 바닥이 나와 같은 걸음으로 흐른다
+    let bx = Math.round(this.cam.x), by = Math.round(this.cam.y);
+    if (!foc && Number.isFinite(p.x) && Number.isFinite(p.y)) {
+      bx = Math.round(p.x) + Math.round(this.cam.x - p.x); by = Math.round(p.y) + Math.round(this.cam.y - p.y);
+      bx = mw <= VW ? bx : Math.max(0, Math.min(Math.floor(mw - VW), bx)); by = mh <= VH ? by : Math.max(0, Math.min(Math.floor(mh - VH), by));
+    }
+    const cx = bx + (shk ? Math.round((Math.random() - 0.5) * shk) : 0);
+    const cy = by + (shk ? Math.round((Math.random() - 0.5) * shk) : 0);
     this.cx = cx; this.cy = cy;
 
     let g = this.g = this.wg;
@@ -715,7 +723,7 @@ export class Renderer {
     }
     // 바닥 이펙트는 지형을 따른다: 땅에 새기는 것(갈라짐 · 그을음 · 먹물 · 긁힌 자국)은 걸을 수 있는 땅에만, 예고 원 · 마법진은 벽 위로만 안 보이게
     this.clipTiles(w, cx, cy, true); this.drawDecals(g, dt); this.anims.drawGround(g, dt); this.drawShadowWalk(w, dt); this.drawOoze(w); this.drawFx(w, dt, true, true); g.restore();
-    this.clipTiles(w, cx, cy, false); this.drawFx(w, dt, true, false); this.drawBog(w, cx, cy); this.drawChiefFx(w, dt, true); this.drawGolemFx(w, dt, true); this.drawWitchFx(w, dt, true); this.drawSlimeGround(w, dt); g.restore();
+    this.clipTiles(w, cx, cy, false); this.drawFx(w, dt, true, false); this.drawBog(w, cx, cy); this.drawChiefFx(w, dt, true); this.drawGolemFx(w, dt, true); this.drawTurtleFx(w, dt, true); this.drawWitchFx(w, dt, true); this.drawSlimeGround(w, dt); g.restore();
     if (w.veil?.size) { // 금 간 벽 너머 숨은 방: 깨기 전에는 벽 속 어둠처럼 덮어 둔다 (세린의 일지)
       for (const k of w.veil) { const x = (k % w.tw) * 16, y = ((k / w.tw) | 0) * 16; if (x < cx - 16 || x > cx + VW || y < cy - 16 || y > cy + VH) continue; g.fillStyle = '#0f0c13'; g.fillRect(x, y, 16, 16); g.fillStyle = '#17131c'; for (let q = 0; q < 6; q++) g.fillRect(x + ((k * 7 + q * 5) % 15), y + ((k * 3 + q * 11) % 15), 1, 1); }
     }
@@ -776,6 +784,7 @@ export class Renderer {
     this.drawFx(w, dt);
     this.drawChiefFx(w, dt, false);
     this.drawGolemFx(w, dt, false);
+    this.drawTurtleFx(w, dt, false);
     this.drawWitchFx(w, dt, false);
     this.drawSlimeAir(w, dt);
     this.anims.draw(this.g, dt);
@@ -1113,7 +1122,8 @@ export class Renderer {
     // 넘기는 빠르기는 사이 그림을 넣은 뒤의 장수 기준 (원래 장면 하나 = 두 장)
     else if (kind === 'attack') name = full ? (e.windT > 0 || fr.length < 2 ? fr[0] : fr[Math.min(fr.length - 1, 1 + Math.floor((fr.length - 1) * Math.min(1, since / 0.34) ** 1.6))]) // 처음엔 무겁게 · 내려올수록 빨라진다 // 준비 자세는 예고 동안 그대로 → 내려치기 · 따라가기 한 번
       : fr.length >= 3 ? (e.windT > 0 ? fr[0] : fr[1 + (Math.floor(since * 12) % (fr.length - 1))]) : fr[Math.floor(since * 4) % fr.length];
-    else if (kind === 'skill') name = full ? fr[Math.min(fr.length - 1, Math.floor(since * 12))] : fr[Math.floor(since * 3) % fr.length]; // 기술: 차례로 넘기고 마지막 장면을 끝까지
+    else if (charging && kind === 'dash' && art.as?.charge === 'dash') name = fr[Math.floor(since * 12) % Math.min(2, fr.length)]; // 용암 거북: 말린 몸으로 굴러간다 (두 장면을 번갈아)
+    else if (kind === 'skill' || (art.as && e.mv && kind === art.as[e.mv.k] && kind !== 'idle' && kind !== 'run')) name = full ? fr[Math.min(fr.length - 1, Math.floor(since * 12))] : fr[Math.floor(since * 3) % fr.length]; // 기술: 차례로 넘기고 마지막 장면을 끝까지
     else name = fr[Math.floor(since * (fr.length >= 8 ? 4.8 : 2.8)) % fr.length]; // 서기 · 맞음: 자세가 바뀐 때부터 첫 장면
     if (kind === 'attack' && full && fr.length > 2 && name === fr[fr.length - 1] && M.hitAt !== M.kT) { M.hitAt = M.kT; // 내려친 순간: 앞쪽 땅에 흙먼지 · 화면이 한 번 흔들린다
       const fx0 = e.x + (M.vd || 1) * (e.r || 12) * 1.3;
@@ -1452,6 +1462,20 @@ export class Renderer {
     if (c.vx || c.vy) { c.x += c.vx * dt; c.y += c.vy * dt; const f = Math.exp(-7 * dt); c.vx *= f; c.vy *= f; if (Math.abs(c.vx) + Math.abs(c.vy) < 3) c.vx = c.vy = 0; } // 마지막 한 대에 튕겨 나간다
     if (!MONSTER_ART[c.defId]) { c.t = 0; return; }
     const L = c.look || {}, art = this.enemyArt(this.world, { defId: c.defId, mirrorRace: L.mirrorRace, raceLook: L.raceLook }), tint = L.tintX || art.tint || ''; // 살아 있을 때와 같은 그림 · 색 · 크기
+    if (c.half) { // 갈라진 슬라임 왕의 작은 몸: 납작하게 퍼지며 땅에 녹아든다 (2026-12-11 · 큰 몸의 「갈라짐」 장면으로 쓰러지면 죽으면서 또 갈라지는 것처럼 보였다)
+      if (!c.melt) { c.melt = true; c.t = c.max = 1.4; this.sDrops?.(c.x, c.y - 6, 14, 100, 110); this.sSplat?.(c.x, c.y + 2, 14, 2); }
+      c.t -= dt; const k = Math.min(1, (c.max - c.t) / 0.9), img = sprite(frames(MONSTER_ART.slimeHalf.base, 'idle')[0], '', (c.max - c.t) < 0.08, c.dir < 0);
+      if (!img) return;
+      const sq = k * k, W = Math.round(img.width * (1 + 0.5 * sq)), H = Math.max(1, Math.round(img.height * (1 - 0.88 * sq)));
+      this.g.globalAlpha = Math.min(1, c.t / 0.5); this.g.drawImage(img, Math.round(c.x - W / 2), Math.round(c.y + 4 - H), W, H); this.g.globalAlpha = 1;
+      return;
+    }
+    if (c.splitFx) { // 슬라임 왕이 처음 쓰러질 때: 시트의 「갈라짐」 장면을 빠르게 한 번 (그 사이 작은 몸 둘이 옆으로 나온다)
+      c.t -= dt; const fr = frames(art.base, 'death'), el = c.max - c.t, img = fr.length && sprite(fr[Math.min(fr.length - 1, Math.floor(el / c.max * fr.length))], '', false, c.dir < 0);
+      if (!img) return;
+      this.g.globalAlpha = Math.min(1, c.t / 0.2); this.g.drawImage(img, Math.round(c.x - img.width / 2), Math.round(c.y + 4 - img.height)); this.g.globalAlpha = 1;
+      return;
+    }
     if (art.sheet && atlas[`${art.base}_death_anim_f0`]) { // 보스: 시트의 쓰러지는 장면 → 누운 채 4초 → 흐려진다
       if (!c.sheet) { c.sheet = true; c.t = c.max = 5; this.shake = Math.max(this.shake, 8); }
       c.t -= dt; const el = c.max - c.t, fr = frames(art.base, 'death'), img = sprite(fr[Math.min(fr.length - 1, Math.floor(el * 10))], '', false, c.dir < 0);
@@ -1599,12 +1623,12 @@ export class Renderer {
     }
     g.globalAlpha = 1;
     if (pose.kind === 'crossbow' && p.ammo != null && !blink) { // 석궁: 장전된 화살 수 (발밑 · 채워지는 칸은 장전 시계만큼)
-      const n = XBOW.max, x0 = Math.round(bx - (n * 4 - 2) / 2), y0 = Math.round(by + 6);
+      const n = XBOW.max, x0 = Math.round(bx - (n * 3 - 2) / 2), y0 = Math.round(by + 6); // 작게 (2026-12-11 · 사용자): 칸 1×3 · 테 3×5
       for (let i = 0; i < n; i++) {
-        const x = x0 + i * 4, full = i < p.ammo, cur = i === p.ammo, h = full ? 5 : cur ? Math.round(5 * (1 - p.ammoT / XBOW.reload)) : 0;
-        g.fillStyle = '#1a110a'; g.fillRect(x - 1, y0 - 1, 4, 7);
-        g.fillStyle = '#3a2c20'; g.fillRect(x, y0, 2, 5);
-        if (h > 0) { g.fillStyle = full ? '#f0d890' : '#9a8460'; g.fillRect(x, y0 + 5 - h, 2, h); if (full) { g.fillStyle = '#c8ccd8'; g.fillRect(x, y0, 2, 1); } }
+        const x = x0 + i * 3, full = i < p.ammo, cur = i === p.ammo, h = full ? 3 : cur ? Math.round(3 * (1 - p.ammoT / XBOW.reload)) : 0;
+        g.fillStyle = '#1a110a'; g.fillRect(x - 1, y0 - 1, 3, 5);
+        g.fillStyle = '#3a2c20'; g.fillRect(x, y0, 1, 3);
+        if (h > 0) { g.fillStyle = full ? '#f0d890' : '#9a8460'; g.fillRect(x, y0 + 3 - h, 1, h); if (full) { g.fillStyle = '#c8ccd8'; g.fillRect(x, y0, 1, 1); } }
       }
     }
     this.drawPlayerExtras(w, p, bx, by - (img ? img.height * gs : 24) + 4);
@@ -2668,6 +2692,7 @@ export class Renderer {
     if (pr.skind === 'voidfire') return this.drawVoidFire(pr); // 가면 족장의 보라 불덩이 (render/chieffx.js)
     if (pr.skind === 'slimeBall' || pr.skind === 'slimeShard' || pr.skind === 'slimeBig') return this.drawSlimeProj(pr); // 슬라임 왕 (render/slimefx.js)
     if (pr.skind === 'venomOrb') return this.drawVenomOrb(pr); // 늪 마녀의 맹독 구슬 (render/witchfx.js)
+    if (pr.skind === 'lavaOrb' || pr.skind === 'lavaDrop') return this.drawLavaProj(pr); // 용암 거북 (render/turtlefx.js)
     if (pr.skind === 'pebble') return this.drawPebble(pr); // 이끼 골렘의 작은 돌 (render/golemfx.js)
     if (pr.kind === 'rock') {
       g.fillStyle = '#0d0b10'; disc(g, pr.x, pr.y, 6.5); g.fillStyle = '#8a7a66'; disc(g, pr.x, pr.y, 5.5); g.fillStyle = '#b0a088'; disc(g, pr.x - 1.5, pr.y - 1.5, 2.5);
@@ -3800,4 +3825,4 @@ function drawWeb(g, x, y, t, a) {
 }
 
 // 나눠 둔 메서드를 Renderer 에 붙인다
-Object.assign(Renderer.prototype, HudMethods, FxMethods, EventMethods, DecalMethods, AtmosMethods, OrigFxMethods, ChiefFxMethods, GolemFxMethods, WitchFxMethods, SlimeFxMethods);
+Object.assign(Renderer.prototype, HudMethods, FxMethods, EventMethods, DecalMethods, AtmosMethods, OrigFxMethods, ChiefFxMethods, GolemFxMethods, WitchFxMethods, SlimeFxMethods, TurtleFxMethods);

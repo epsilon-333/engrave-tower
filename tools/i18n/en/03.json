@@ -1,4 +1,11 @@
 [
+"Necromantic Rite",
+"Necromantic Rite · The wandering soul's story",
+"Stress",
+"Toughness",
+"Stack poison deep on one strong foe and melt it",
+"Steel",
+"Steel Greatsword",
 "Steel Longsword",
 "Steel Skin",
 "Steel Dummy",
@@ -391,12 +398,5 @@
 "",
 "",
 "Attack = stop · hide = eavesdrop · money = donation",
-"Attack = break up · money = bribe/donation",
-"Attack = raid · escort when bandits strike",
-"Attack = loot · escort when bandits strike",
-"Attack",
-"",
-"15% attack damage",
-"",
-""
+"Attack = break up · money = bribe/donation"
 ]

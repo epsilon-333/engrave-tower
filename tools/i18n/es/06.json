@@ -1,4 +1,12 @@
 [
+"Diente afilado",
+"Filo",
+"Pico Viejo",
+"Azada Vieja",
+"Hacha Vieja",
+"Tomo Viejo",
+"Regadera Vieja",
+"Pala Vieja",
 "Diario Viejo",
 "Diario Viejo · Página 4",
 "Diario Viejo · Página 5",
@@ -334,6 +342,7 @@
 "Nyx",
 " monedas salen disparadas en todas direcciones y golpean a los enemigos · oro",
 "Vuelve a invocar cuando todos caen",
+"",
 "Hecho · vuelve al santuario a informar",
 "",
 "Solo cuentan las estocadas avanzando (cargando) · las estocadas al retroceder son débiles",
@@ -389,14 +398,5 @@
 "",
 "Dan",
 "Daga",
-"Lanza tres dagas en abanico",
-"Lanza diez dagas en todas direcciones",
-"Esparce dieciséis dagas a lo ancho",
-"Tormenta de dagas",
-"Dispersión de Dagas",
-"Etapa",
-"ª etapa (siguiente",
-"ª etapa · cada etapa",
-"etapa · si falla, la etapa se mantiene, se pierden las monedas y se devuelve la mitad (redondeando hacia arriba) del mineral y las partes de monstruo",
-"etapas más arriba"
+"Lanza tres dagas en abanico"
 ]

@@ -10,7 +10,7 @@ export const CLIMB_TOP = 100;
 export const ACTS = [
   { n: 1, from: 1, to: 10, zone: 'cave', name: '이끼 굴', guardian: 'climbChief', lord: 'mossLord', rec: 1, color: '#7ed957' },
   { n: 2, from: 11, to: 20, zone: 'swamp', name: '독늪', guardian: 'bogHag', lord: 'climbQueen', rec: 10, color: '#9be15d' },
-  { n: 3, from: 21, to: 30, zone: 'rift', name: '화산 균열', guardian: 'demonCaptain', lord: 'climbRift', rec: 19, color: '#ff7a2a' },
+  { n: 3, from: 21, to: 30, zone: 'rift', name: '화산 균열', guardian: 'lavaTurtle', lord: 'climbRift', rec: 19, color: '#ff7a2a' },
   { n: 4, from: 31, to: 40, zone: 'frost', name: '서리 회랑', guardian: 'frostOgre', lord: 'climbWitch', rec: 28, color: '#9fe3ff' },
   { n: 5, from: 41, to: 50, zone: 'grave', name: '그림자 묘지', guardian: 'wraithLord', lord: 'engraveKing', rec: 37, color: '#c45cff' },
   // 51~100층: 탑의 기억 — 50층의 왕을 쓰러뜨리면 깨어나는 위쪽 구역 다섯 (풍경 · 몬스터 · 보스 · 구역 장치가 모두 새것)
@@ -35,7 +35,7 @@ export function levelGap(f, level) {
 export const BOSS_HP = { guardian: 1.4, lord: 1.0 }; // 수호자 · 주인 체력 배율 (보통 몬스터 체력은 data/curve.js 표)
 // 보스 컨셉: 단단한 보스는 약하게 때리고, 세게 때리는 보스는 무르다 [체력, 공격]
 export const BOSS_STYLE = {
-  mossLord: [1.2, 0.8], climbQueen: [1.2, 0.8], demonCaptain: [1.25, 0.75], frostOgre: [1.2, 0.8], // 단단함
+  mossLord: [1.2, 0.8], climbQueen: [1.2, 0.8], lavaTurtle: [1.25, 0.75], frostOgre: [1.2, 0.8], // 단단함
   climbChief: [0.75, 1.25], bogHag: [0.75, 1.25], climbWitch: [0.75, 1.25], wraithLord: [0.7, 1.3], // 날카로움
   climbRift: [1, 1], engraveKing: [1, 1], // 균형
   skyWhale: [1.2, 0.8], foreman: [1.25, 0.8], archivist: [1.1, 0.9], // 단단함

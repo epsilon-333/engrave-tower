@@ -1,4 +1,12 @@
 [
+"Sharp tooth",
+"Sharpness",
+"Old Pickaxe",
+"Old Hoe",
+"Old Axe",
+"Old Tome",
+"Old Watering Can",
+"Old Shovel",
 "Old Journal",
 "Old Journal · Page 4",
 "Old Journal · Page 5",
@@ -334,6 +342,7 @@
 "Nyx",
 "coins scatter in all directions, hitting enemies · gold",
 "Re-summon when all are defeated",
+"",
 "Done · return to the sanctum to report",
 "Done · Go report",
 "Only thrusts while advancing (charging) land properly · thrusts while retreating are weak",
@@ -389,14 +398,5 @@
 "Not hurt? …Good",
 "Dan",
 "Dagger",
-"Throws three daggers in a fan",
-"Throws ten daggers in all directions",
-"Scatters sixteen daggers widely",
-"Dagger Storm",
-"Dagger Scatter",
-"Stage",
-"Stage (next",
-"Stage · every stage",
-"Stage · on failure the stage stays, coins are lost, and half (rounded up) of ore and monster parts is returned",
-"stages higher"
+"Throws three daggers in a fan"
 ]

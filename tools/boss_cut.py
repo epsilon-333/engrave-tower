@@ -13,6 +13,16 @@ from sprites import meta_path, build_manifest
 
 R4 = lambda r: [(r, i) for i in range(4)]
 BOSSES = {
+    'lavaTurtle': {  # 용암 거북 (25층 수호자 · 2026-12-11 사용자 시트 두 장): 1장 서기 4 / 입 벌려 브레스 4 / 일어서 내려치기 4 / 쓰러짐 4 · 2장 걷기 4 / 포효 · 브레스 4 / 몸 말아 구르기 4 / 앞으로 내려찍기 4
+        'src': ['sheet_lava_turtle1.webp', 'sheet_lava_turtle2.webp'], 'wide': True, 'flip': True, 'ncol': 12,
+        # 옆모습만 쓴다 (2026-12-11 사용자: 앞을 보는 그림 · 먼지에 묻힌 그림은 뺀다 — 2장 넷째 줄 · 1장 내려치기 뒤 둘 · 쓰러짐 뒤 둘)
+        'rows': {'idle': [(0, i, 0) for i in range(4)], 'run': [(0, i, 1) for i in range(4)], 'attack': [(2, 0, 0), (2, 1, 0)], 'skill': [(1, 1, 0), (1, 2, 0), (1, 3, 0)],
+                 'roar': [(1, 0, 1)], 'dash': [(2, 0, 1), (2, 1, 1), (2, 2, 1)], 'uncurl': [(2, 3, 1)], 'hit': [(3, 0, 0)], 'death': [(3, 0, 0), (3, 1, 0)]},
+    },
+    'shieldKnight': {  # 방패 기사 (20층 새 보스 후보 · 2026-12-11 사용자 시트): 서기 4 / 방패 돌진 4 / 방패 후려치기 4 / 서기 2 · 내려찍기 2
+        'src': 'sheet_shield_knight.webp', 'ncol': 6, 'clean': 5, 'remap': [(34, 28, 40), (74, 64, 86), (186, 30, 46), (132, 124, 142), (196, 188, 198), (244, 226, 214)],
+        'rows': {'idle': R4(0), 'run': [(3, 0), (3, 1), (0, 2), (0, 3)], 'dash': R4(1), 'attack': R4(2), 'skill': [(3, 2), (3, 3)], 'hit': [(3, 1)], 'death': [(3, 1)]},
+    },
     'climbChief': {  # 가면 족장 (5층 수호자): 서기 4 / 걷기 4 / 공격 4 / 맞음 · 쓰러짐 · 포효 2
         'src': 'sheet_chief_motion3.webp', 'ncol': 12,
         'rows': {'idle': R4(0), 'run': R4(1), 'attack': R4(2), 'skill': [(3, 2), (3, 3)], 'hit': [(3, 0)], 'death': [(3, 0), (3, 1)]},
@@ -64,7 +74,7 @@ BOSSES = {
         'rows': {'idle': [(0, 0), (0, 2)], 'run': R4(0), 'attack': R4(1), 'skill': R4(2), 'hit': [(2, 0)], 'death': [(3, 0), (3, 1), (3, 2)], 'dash': [(3, 3)]},
     },
 }
-ORDER = ['idle', 'run', 'attack', 'skill', 'hit', 'death', 'dash', 'rise']
+ORDER = ['idle', 'run', 'attack', 'skill', 'hit', 'death', 'dash', 'rise', 'roar', 'uncurl', 'stomp']
 
 
 def grid_fit(A, D0):
@@ -94,16 +104,20 @@ def dot_size(A):
 
 def cut(bid, gif=None):
     B = BOSSES[bid]
-    im0 = Image.open(os.path.join(ROOT, 'art', 'source', B['src']))
-    RGBA = np.array(im0.convert('RGBA')).astype(float); src, alpha = RGBA[..., :3], RGBA[..., 3]
+    SH = []  # 시트 여러 장 (칸 (줄, 칸, 시트)) · 칸은 가로 4 · 세로 4로 나눈다 (가로로 긴 시트도)
+    for sn in (B['src'] if isinstance(B['src'], list) else [B['src']]):
+        im0 = Image.open(os.path.join(ROOT, 'art', 'source', sn))
+        RGBA = np.array(im0.convert('RGBA')).astype(float); SH.append((RGBA[..., :3], RGBA[..., 3]))
+    src, alpha = SH[0]
     translucent = alpha.min() < 200  # 반투명 배경 시트
     BG = np.median(src[:8, :8].reshape(-1, 3), 0)  # 꽉 찬 시트: 왼쪽 위 구석 색이 배경
-    CELL = src.shape[0] / 4
-    D0 = dot_size(src[:int(CELL), :int(CELL)])
+    CELL = src.shape[0] / 4; CW = src.shape[1] / 4 if B.get('wide') else CELL
+    D0 = B.get('dot') or dot_size(src[:int(CELL), :int(CW)])
 
-    def sample(r, c):
-        x0, y0 = round(c * CELL), round(r * CELL)
-        sl0 = (slice(y0 + 6, round(y0 + CELL) - 6), slice(x0 + 6, round(x0 + CELL) - 6))  # 칸 사이 경계선은 빼고
+    def sample(r, c, sh=0):
+        src, alpha = SH[sh]
+        x0, y0 = round(c * CW), round(r * CELL)
+        sl0 = (slice(y0 + 6, round(y0 + CELL) - 6), slice(x0 + 6, round(x0 + CW) - 6))  # 칸 사이 경계선은 빼고
         A, Al = src[sl0], alpha[sl0]
         d, ox, oy = grid_fit(A, D0)
         nw, nh = int((A.shape[1] - ox) // d), int((A.shape[0] - oy) // d)
@@ -152,6 +166,17 @@ def cut(bid, gif=None):
         for (i, j), b in blocks.items():
             k = np.bincount(((b[:, None] - P[None]) ** 2).sum(2).argmin(1), minlength=len(P)).argmax()
             px[i, j] = tuple(int(v) for v in P[k]) + (255,)
+        if B.get('clean'):  # 얼룩 정리 (우리 그림체: 넓은 면 · 적은 색): 둘레 넷 중 셋이 같은 색인 외톨이 점은 그 색으로 · 빨간 눈은 남긴다
+            for _ in range(B['clean']):
+                src2 = im.copy(); sp = src2.load()
+                for (i, j) in blocks:
+                    c = sp[i, j]
+                    if c[3] == 0 or (c[0] > 170 and c[1] < 70 and c[2] < 90): continue
+                    nb = [sp[i + dx, j + dy] for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)) if 0 <= i + dx < nw and 0 <= j + dy < nh]
+                    nb = [q for q in nb if q[3]]
+                    if len(nb) < 4 or c in nb: continue
+                    best = max(set(nb), key=nb.count)
+                    if nb.count(best) >= 3: px[i, j] = best
         # 외톨이 점(둘레 넷이 모두 비었다)은 지운다 — 배경의 얼룩
         for (i, j) in blocks:
             if all(not (0 <= i + dx < nw and 0 <= j + dy < nh) or px[i + dx, j + dy][3] == 0 for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))): px[i, j] = (0, 0, 0, 0)
@@ -179,6 +204,7 @@ def cut(bid, gif=None):
     H = frames['idle'][0].height
     frames = {n: [f.crop((x0, y0, x1, H)) for f in fl] for n, fl in frames.items()}
     FW, FH = x1 - x0, H - y0
+    if B.get('flip'): frames = {n: [f.transpose(Image.FLIP_LEFT_RIGHT) for f in fl] for n, fl in frames.items()}  # 시트가 왼쪽을 본다: 게임은 오른쪽이 기준
     for (n, k), fx in B.get('eyeFix', {}).items(): edit_eyes(frames[n][k], fx)
     for (n, k), now in B.get('eyeNow', {}).items(): shape_eyes(frames[n][k], now, B['eyeShape'])
     for (n, k), fx in B.get('faceFix', {}).items():
@@ -190,6 +216,14 @@ def cut(bid, gif=None):
     sheet = Image.new('RGBA', (FW * cols, FH * len(order)), (0, 0, 0, 0))
     for r, n in enumerate(order):
         for c, f in enumerate(frames[n]): sheet.alpha_composite(f, (c * FW, r * FH))
+    if B.get('remap'):  # 색 바꾸기: 뽑은 색(어두운 순) → 부위가 갈리는 색 (갑옷은 잿빛 쇠 · 망토 · 눈은 짙은 빨강)
+        pal = sorted({c[:3] for c in sheet.getdata() if c[3] and c[:3] != (20, 14, 18)}, key=sum)
+        mp2 = {c: B['remap'][min(k, len(B['remap']) - 1)] for k, c in enumerate(pal)}
+        px = sheet.load()
+        for y in range(sheet.height):
+            for x in range(sheet.width):
+                c = px[x, y]
+                if c[3] and c[:3] in mp2: px[x, y] = mp2[c[:3]] + (255,)
     out = os.path.join(ROOT, 'public', 'assets', 'custom', f'boss_{bid}_motion.png'); sheet.save(out)
     mp = meta_path('boss_pixel'); meta = json.load(open(mp)) if os.path.exists(mp) else {}
     meta[f'b_{bid}'] = {'img': os.path.basename(out), 'w': FW, 'h': FH, 'y0': 0, 'anims': {n: {'row': r, 'n': len(frames[n])} for r, n in enumerate(order)}}

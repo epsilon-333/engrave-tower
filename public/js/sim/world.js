@@ -42,6 +42,7 @@ import { ChiefMethods } from './chief.js';
 import { GolemMethods } from './golem.js';
 import { WitchMethods } from './witch.js';
 import { SlimeMethods } from './slime.js';
+import { TurtleMethods } from './turtle.js';
 import { TILE, T_FLOOR, T_WALL, T_LIQUID, T_CRACK, T_BUILD, T_GATE, T_DEEP, generateField } from './mapgen.js';
 import { buildOverworld, G, WORLD_ZONE, BIOME_LIST, ENTRANCES } from '../data/maps/overworld.js';
 import { BIOME_SANCTUM, SANCTUMS, SANCT_LIFE, sanctQuestDef, FIND_NAME, trainSpec } from '../data/sanctums.js';
@@ -3092,7 +3093,7 @@ export class World {
         if (this.rng.chance(ch)) this.spawnDrop(e.x, e.y, 'story', id);
       }
     }
-    this.emit({ t: 'death', x: e.x, y: e.y, color: def.pal.a, big: def.elite, defId: e.defId, dir: e.dir });
+    this.emit({ t: 'death', x: e.x, y: e.y, color: def.pal.a, big: def.elite, defId: e.defId, dir: e.dir, half: e.isHalf || undefined }); // half: 갈라진 슬라임 왕의 작은 몸 (녹아 사라진다)
     if (def.elite || e.champion) { this.emit({ t: 'hitstop', v: 0.25 }); this.emit({ t: 'banner', text: `${e.champion || def.name} 처치!`, color: '#ffcf5a' }); }
     if (this.raid && RAID_BOSS.has(e.defId)) this.signals.push({ t: 'raidClear', id: this.raid.id }); // 레이드 보스를 쓰러뜨렸다
     const bossFloor = this.dg ? this.dg.final : !this.depth; // 우두머리가 사는 층 (던전은 마지막 층)
@@ -3517,6 +3518,7 @@ export class World {
         for (const da of [-0.5, 0, 0.5]) this.projs.push({ ...pr, vx: Math.cos(a0 + da) * sp, vy: Math.sin(a0 + da) * sp, splitT: 0, life: 1.2, dmg: pr.dmg * 0.6, big: false });
         pr.life = 0; this.emit({ t: 'spark', x: pr.x, y: pr.y, color: pr.color });
       }
+      if (pr.orbit) this.turtleOrbit(pr); // 용암 거북의 화염구슬: 거북을 가운데 두고 나선으로 (sim/turtle.js)
       let ps = 1;
       if (pr.owner !== 'p' && this.zones.length) for (const z of this.zones) if (z.kind === 'slow' && Math.hypot(pr.x - z.x, pr.y - z.y) < z.r) ps = 0.4;
       pr.x += pr.vx * DT * ps; pr.y += pr.vy * DT * ps; pr.life -= DT * ps;
@@ -3539,7 +3541,7 @@ export class World {
         this.emit({ t: 'spark', x: pr.x, y: pr.y, color: pr.color });
       }
       else if (this.wallAt(pr.x, pr.y) && pr.returning) { this.emit({ t: 'spark', x: pr.x - pr.vx * DT, y: pr.y - pr.vy * DT, color: pr.color }); pr.life = 0; } // 돌아오는 도끼도 벽에 막힌다 (손으로 바로 돌아온다)
-      else if (this.wallAt(pr.x, pr.y) && !pr.returning) {
+      else if (this.wallAt(pr.x, pr.y) && !pr.returning && !pr.ghostWall) {
         if (pr.owner === 'p' && this.tileAt(pr.x, pr.y) === T_CRACK) this.hitCrack(pr.x, pr.y, pr.dmg);
         this.emit({ t: pr.hitFx || 'spark', x: pr.x - pr.vx * DT, y: pr.y - pr.vy * DT, color: pr.color });
         pr.life = 0;
@@ -3627,4 +3629,4 @@ export function distToSeg(px, py, x1, y1, x2, y2) {
 export { ECHOES, T_FLOOR, T_WALL, T_LIQUID, T_CRACK, T_BUILD, T_GATE, T_DEEP };
 
 // 나눠 둔 메서드를 World 에 붙인다
-Object.assign(World.prototype, OrigMethods, EnemyAiMethods, SkillMethods, AllyMethods, TraitMethods, HiddenMethods, TeacherMethods, ResMethods, TeacherSkillMethods, MonCoreMethods, MercMethods, CorePerkMethods, RAttackMethods, ChiefMethods, GolemMethods, WitchMethods, SlimeMethods);
+Object.assign(World.prototype, OrigMethods, EnemyAiMethods, SkillMethods, AllyMethods, TraitMethods, HiddenMethods, TeacherMethods, ResMethods, TeacherSkillMethods, MonCoreMethods, MercMethods, CorePerkMethods, RAttackMethods, ChiefMethods, GolemMethods, WitchMethods, SlimeMethods, TurtleMethods);

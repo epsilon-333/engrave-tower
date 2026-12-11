@@ -456,7 +456,7 @@ export const BOSS_INTRO = {
   mossLord: { title: '고목에 깃든 이끼의 왕', line: '…뿌리가… 깨어난다…', style: 'rise' },
   bogHag: { title: '가라앉은 사원의 마녀', line: '「늪이 네 이름을 기억하게 해 주마」', style: 'form' },
   climbQueen: { title: '늪 그 자체', line: '', style: 'rise' },
-  demonCaptain: { title: '불타는 방패의 대장', line: '「투기장에 온 걸 환영한다」', style: 'walk' },
+  lavaTurtle: { title: '화산 균열의 늙은 거북', line: '', style: 'rise' },
   climbRift: { title: '균열을 지키는 자', line: '', style: 'rise' },
   frostOgre: { title: '빙하를 부수는 왕', line: '「크르르… 작다. 부서진다.」', style: 'drop' },
   climbWitch: { title: '서리 궁전의 주인', line: '「추위에 떨며 잠들어라」', style: 'form' },

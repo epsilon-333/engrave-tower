@@ -285,8 +285,8 @@ const ARENAS = {
     A.shift(2, tilesOf(A, (x, y) => { const k = Math.hypot((x + 0.5 - A.cx) / A.rx, (y + 0.5 - A.cy) / A.ry); return A.get(x, y) === T_FLOOR && k > 0.44 && k <= 0.55; }));
   },
   // 21~30 화산 균열
-  demonCaptain(A) { // 악귀 투기장: 네모난 투기장 · 벽을 따라 도는 용암 도랑 · 방패를 내던질 기둥 넷
-    A.name = '악귀 투기장';
+  lavaTurtle(A) { // 용암 거북의 둥지: 네모난 바닥 · 벽을 따라 도는 용암 도랑 · 구르다 부딪힐 바위 기둥 넷
+    A.name = '용암 거북의 둥지';
     A.rect(4, 9, A.tw - 8, A.th - 13, T_FLOOR);
     for (let y = 9; y < A.th - 4; y++) for (let x = 4; x < A.tw - 4; x++) { const e = Math.min(x - 4, A.tw - 5 - x, y - 9, A.th - 5 - y); if (e <= 1) A.set(x, y, T_LIQUID); }
     for (const [ox, oy] of [[-0.45, -0.3], [0.45, -0.3], [-0.45, 0.35], [0.45, 0.35]]) A.rect(Math.round(A.cx + ox * A.rx) - 1, Math.round(A.cy + oy * A.ry) - 1, 2, 2, T_WALL);

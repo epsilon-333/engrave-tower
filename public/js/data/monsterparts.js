@@ -56,7 +56,7 @@ const P = [
   ['pumpkinFiend', '호박귀의 불타는 속', '터지는 호박', 'back', 2, ['fire'], { mag: 2, fireAff: 3 }, [on('kill', 0.3, strike(40, 0.9, 'fire', 'burst', { status: 'burn' }), '처치하면 30% 확률로 불꽃이 터진다')], 'flameBurst'],
   ['chortShaman', '악귀 술사의 주문서', '악귀의 주문', 'head', 3, ['fire', 'curse'], { mag: 5, spi: 2 }, [mul('magAtk', 1.05, '마법 공격력 +5%'), on('crit', 0.2, st('burn', 2), '치명타면 20% 확률로 화상 2중첩')], 'wordFire'],
   ['shieldDemon', '방패 악귀의 방패 조각', '악귀의 방패', 'arm', 3, ['reflect', 'giant'], { pres: 6, vit: 2 }, [add('reflect', 8, '반사 +8%')], 'ironWall'],
-  ['demonCaptain', '대장의 반사 방패', '반사하는 방패', 'arm', 4, ['reflect', 'fire'], { pres: 8, mres: 4 }, [add('reflect', 12, '반사 +12%'), on('hurt', 0.2, strike(44, 1.0, 'fire', 'burst', { status: 'burn' }), '맞으면 20% 확률로 방패에서 불길')], 'reflectCrystal'],
+  ['lavaTurtle', '용암 거북의 등딱지', '달아오른 등딱지', 'arm', 4, ['reflect', 'fire'], { pres: 8, mres: 4 }, [add('reflect', 12, '반사 +12%'), on('hurt', 0.2, strike(44, 1.0, 'fire', 'burst', { status: 'burn' }), '맞으면 20% 확률로 방패에서 불길')], 'reflectCrystal'],
   ['fireBat', '화염 박쥐 날개', '불붙은 날개', 'back', 2, ['fire', 'wind'], { agi: 3, fireAff: 2 }, [on('dash', 1, st('burn'), '대시하면 가까운 적에게 화상')], 'soar'],
   ['fireSpirit', '불꽃 정령의 핵', '정령의 불꽃', 'heart', 3, ['fire'], { mag: 5, fireAff: 3 }, [mul('burnMul', 1.12, '화상 피해 +12%')], 'breath'],
   ['lavaLizard', '용암 도마뱀 꼬리', '용암 꼬리', 'leg', 2, ['fire'], { str: 2, fireAff: 2 }, [on('hit', 0.1, st('burn'), '공격하면 10% 확률로 화상')], 'dragonClaw'],

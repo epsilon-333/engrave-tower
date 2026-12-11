@@ -35,7 +35,7 @@ export const SlimeFxMethods = {
       case 'slimeSinkEnd': L.push({ k: 'puddle', x: ev.x, y: ev.y, t: ev.dur + 0.6, max: ev.dur + 0.6, grow: ev.dur, boil: true }); return true;
       case 'slimeRise': this.sDrops(ev.x, ev.y, 22, 130, 150); this.sSplat(ev.x, ev.y + 2, ev.r * 0.5, 2.5); if (this.sWater(ev.x, ev.y)) this.gSplash?.(ev.x, ev.y, 18, 150); sfx('hitHeavy', { vol: 0.9, rate: 0.6 }); return true;
       case 'slimeDrip': L.push({ k: 'drip', x1: ev.x, y1: ev.y, x2: ev.tx, y2: ev.ty, t: 0.35, max: 0.35 }); return true;
-      case 'slimeSplit': this.sDrops(ev.x, ev.y - 6, 30, 140, 170); this.sSplat(ev.x, ev.y + 2, 26, 3); sfx('hitHeavy', { vol: 1, rate: 0.5 }); sfx('reaction', { vol: 0.6, rate: 0.5 }); return true;
+      case 'slimeSplit': this.corpses?.push({ defId: 'climbQueen', x: ev.x, y: ev.y, dir: ev.dir || 1, splitFx: true, t: 0.45, max: 0.45 }); this.sDrops(ev.x, ev.y - 6, 30, 140, 170); this.sSplat(ev.x, ev.y + 2, 26, 3); sfx('hitHeavy', { vol: 1, rate: 0.5 }); sfx('reaction', { vol: 0.6, rate: 0.5 }); return true;
     }
     return false;
   },

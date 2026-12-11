@@ -65,7 +65,7 @@ export const CORE_MAP = {
   eSummonSpirit: 'bat',
   eSweep: 'ironBeetle',
   eSwordWave: 'bat',
-  eThousandCuts: 'demonCaptain',
+  eThousandCuts: 'lavaTurtle',
   eThunderStorm: 'stormHarpy',
   eTomahawkRain: 'raidGolem',
   eUndying: 'clockKeeper',

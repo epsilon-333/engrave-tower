@@ -66,8 +66,8 @@ export const CLIMB_SIGS = {
     passives: [], phase2: { text: '마녀가 진짜 모습을 드러냈다', atk: 1.25, speed: 1.2 }, phase3: { text: '마녀가 늪과 하나가 되었다', atk: 1.2 }, looks: ['hue-rotate(250deg) saturate(1.8) brightness(1.1)', 'hue-rotate(270deg) saturate(2) brightness(0.6) contrast(1.5)'] },
   climbQueen: { add: [[], [], []], names: {}, hint: '처음 쓰러뜨리면 둘로 갈라진다', // 기술은 sim/slime.js가 고른다 (add · 패시브 없음 · 그림 색은 그대로)
     passives: [], phase2: { text: '왕관이 기울었다', atk: 1.2, speed: 1.15 }, phase3: { text: '몸이 끓어오른다', atk: 1.2, speed: 1.15 }, looks: [] },
-  demonCaptain: { add: [['mirror'], ['mirror', 'cleave'], ['mirror', 'cleave', 'grab']], names: { mirror: '반사 방패', cleave: '악귀의 대베기', grab: '쇠사슬 끌어당기기' }, hint: '방패가 빛나는 동안 때리면 내가 다친다',
-    passives: ['ward', 'thorns'], phase2: { text: '방패가 불타오른다', atk: 1.3, passives: ['burnAura'], add: ['cleave'] }, phase3: { text: '악귀 대장이 방패를 내던졌다', atk: 1.3, speed: 1.25, passives: ['frenzy'], add: ['jumps3'] }, looks: ['sepia(0.6) saturate(2.4) hue-rotate(-20deg) brightness(1.1)', 'saturate(3) hue-rotate(-40deg) brightness(0.7) contrast(1.5)'] },
+  lavaTurtle: { add: [[], [], []], names: {}, hint: '구르다 벽에 부딪히면 잠깐 빈틈', // 기술은 sim/turtle.js가 고른다 (add · 패시브 없음 · 그림 색은 그대로)
+    passives: [], phase2: { text: '등딱지가 달아올랐다', atk: 1.2, speed: 1.1 }, phase3: { text: '용암이 끓어 넘친다', atk: 1.25, speed: 1.15 }, looks: [] },
   climbRift: { add: [['sweep'], ['sweep', 'crossBeam'], ['sweep', 'crossBeam']], names: { sweep: '회전 균열 광선', crossBeam: '십자 균열' }, hint: '도는 광선은 같은 방향으로 돌며 피해라',
     passives: ['hunt', 'shieldPulse'], phase2: { text: '균열이 넓어졌다', atk: 1.25, add: ['crossBeam', 'meteorRain'] }, phase3: { text: '균열이 수호자를 집어삼킨다', atk: 1.25, speed: 1.15, passives: ['curseMark'], add: ['ripple'] }, looks: ['hue-rotate(220deg) saturate(2) brightness(1.2)', 'hue-rotate(250deg) saturate(2.4) brightness(0.55) contrast(1.6)'] },
   frostOgre: { vent: 3, ventText: '숨이 찼다! 약점이 드러났다', add: [['grab'], ['jumps3', 'grab'], ['jumps3', 'grab']], names: { grab: '얼음 손아귀', jumps3: '눈사태 뜀' }, hint: '기술을 몇 번 쓰면 숨을 고른다 (피해 2배)',
@@ -130,7 +130,7 @@ export const BOSS_FX = {
   mossLord: FX(['quake', 'forest'], ['burst', 'forest'], ['vines', 'forest'], ['vines', 'forest'], ['vines', 'forest'], ['vines', 'forest'], ['vines', 'forest'], ['vines', 'forest'], 'forest'), // 뿌리 · 덩굴
   bogHag: FX(['fog', 'poison'], ['burst', 'poison'], ['fog', 'poison'], ['burst', 'poison'], ['fog', 'poison'], ['fog', 'poison'], ['vines', 'poison'], ['fog', 'poison'], 'poison'), // 독 구름 · 초록 마법
   climbQueen: FX(['quake', 'poison'], ['burst', 'poison'], ['fog', 'poison'], ['burst', 'poison'], ['fog', 'poison'], ['fog', 'poison'], ['fog', 'poison'], ['fog', 'poison'], 'poison'), // 독 늪 폭발
-  demonCaptain: FX(['burst', 'fire'], ['burst', 'fire'], ['meteor', 'fire'], ['burst', 'fire'], ['burst', 'fire'], ['meteor', 'fire'], ['burst', 'fire'], ['burst', 'fire'], 'fire'), // 불꽃 사슬 · 불타는 방패
+  lavaTurtle: FX(['burst', 'fire'], ['burst', 'fire'], ['meteor', 'fire'], ['burst', 'fire'], ['burst', 'fire'], ['meteor', 'fire'], ['burst', 'fire'], ['burst', 'fire'], 'fire'), // 불꽃 사슬 · 불타는 방패
   climbRift: FX(['burst', 'fire'], ['burst', 'fire'], ['meteor', 'fire'], ['burst', 'fire'], ['burst', 'fire'], ['meteor', 'fire'], ['burst', 'fire'], ['burst', 'fire'], 'fire'), // 용암 폭발 · 핵 광선
   frostOgre: FX(['ice', 'ice'], ['zero', 'ice'], ['rocks', 'ice'], ['ice', 'ice'], ['ice', 'ice'], ['shatter', 'ice'], ['ice', 'ice'], ['ice', 'ice'], 'ice'), // 얼음 가시 · 우박
   climbWitch: FX(['ice', 'ice'], ['zero', 'ice'], ['shatter', 'ice'], ['crystal', 'ice'], ['ice', 'ice'], ['shatter', 'ice'], ['ice', 'ice'], ['ice', 'ice'], 'ice'), // 얼음 결정 · 서리 폭발

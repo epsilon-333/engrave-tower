@@ -1,4 +1,11 @@
 [
+"Attack = raid · escort when bandits strike",
+"Attack = loot · escort when bandits strike",
+"Attack",
+"",
+"15% attack damage",
+"",
+"",
 "High-attack enemies",
 "Poison on every attack",
 "Attack",
@@ -195,6 +202,7 @@
 "Roll a few times in a row and you'll need a moment to recover. Save it for the big attacks",
 "roll to dodge",
 "Rolling Feet",
+"",
 "When you roll",
 "After rolling, ram straight ahead",
 "defeat completely. The fallen skeleton's",
@@ -390,13 +398,5 @@
 "Shadow seals are scattered in the ruins. They say the lord of the forgotten labyrinth swallowed one",
 "Shadow Strike",
 "Shadow Dance",
-"Shadow Blade",
-"Shadow Blade",
-"Shadow Blade Rain",
-"Shadow Panther",
-"Shadow panther whisker",
-"Shadow Corridor",
-"Shadow Evasion",
-"the side with the darker shadow",
-"Shadows need light to exist. Don't forget"
+"Shadow Blade"
 ]

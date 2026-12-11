@@ -97,7 +97,7 @@ export const MONSTER_ART = {
   mossLord: { base: 'c_swampTroll', scale: 1.9, tint: 'hue-rotate(20deg) saturate(1.3) brightness(1.05)' },
   bogHag: { base: 'p_m_bogWitch', scale: 1.7 },
   climbQueen: { base: 'c_swampQueen', scale: 1.2 },
-  demonCaptain: { base: 'p_m_shieldDemon', scale: 1.7 },
+  lavaTurtle: { base: 'c_swampTroll', scale: 1.7 }, // 시트가 없을 때만 (아래 BOSS_SHEET가 덮는다)
   climbRift: { base: 'big_demon', scale: 1.45 },
   frostOgre: { base: 'c_yeti', scale: 1.5 },
   climbWitch: { base: 'p_m_frostWitch', scale: 1.9 },
@@ -149,7 +149,7 @@ export const MONSTER_ART = {
 Object.assign(MONSTER_ART, HIDDEN_ART); // 숨은 각인의 몬스터 (data/hidden.js)
 registerDungeonArt(MONSTER_ART); // 탑 밖 던전의 우두머리: 바탕 몬스터 그림에 색만 (data/dungeons.js)
 // 탑 보스 20명: 사용자가 준 시트에서 자세마다 통째로 (tools/cut_bosses.py · 서기 두 자세 · 공격 · 기술) — 위 줄의 예전 그림을 덮는다
-const BOSS_SHEET = { climbChief: {}, mossLord: {}, bogHag: {}, climbQueen: {}, demonCaptain: {}, climbRift: {}, frostOgre: {}, climbWitch: {}, wraithLord: {}, engraveKing: {}, stormHarpy: {}, skyWhale: {}, mirrorSelf: {}, shardQueen: {}, foreman: {}, clockKeeper: {}, archivist: {}, starReader: {}, highPriest: {}, lastKing: {} };
+const BOSS_SHEET = { climbChief: {}, mossLord: {}, bogHag: {}, climbQueen: {}, lavaTurtle: {}, climbRift: {}, frostOgre: {}, climbWitch: {}, wraithLord: {}, engraveKing: {}, stormHarpy: {}, skyWhale: {}, mirrorSelf: {}, shardQueen: {}, foreman: {}, clockKeeper: {}, archivist: {}, starReader: {}, highPriest: {}, lastKing: {} };
 // 80층(뼈 용)은 보내 주신 동작 시트 하나로 (예전 시계지기의 3단계 그림은 쓰지 않는다)
 // 그림에 맞춘 동작: 기술마다 공격 줄 · 기술 줄 중 어느 그림을 쓸까 (적지 않은 기술은 근접이면 공격 · 나머지는 기술)
 Object.assign(BOSS_SHEET, {
@@ -158,7 +158,7 @@ Object.assign(BOSS_SHEET, {
   bogHag: { atk: ['melee'], skl: ['bind', 'swamp', 'roots', 'orbs', 'orbFan', 'wave'] }, // 지팡이 휘두르기 · 초록 마법진
   climbQueen: { atk: ['slam'], skl: ['ball', 'big', 'rain'], as: { sink: 'dash' } }, // 슬라임 왕: 내려치기 · 슬라임공 · 순간이동 (sim/slime.js)
   slimeHalf: { atk: ['slam'], skl: ['ball', 'big', 'rain'], as: { sink: 'dash' } }, // 갈라진 슬라임 왕 (그림만 · 몬스터는 climbQueen 그대로 isHalf)
-  demonCaptain: { atk: ['combo', 'shove', 'charge', 'whirl', 'cleave', 'grab', 'quake', 'jumps3'], skl: ['mirror', 'pool', 'adds'], mirrorSkill: true }, // 사슬 · 방패 치기 · 방패가 빛나는 반사
+  lavaTurtle: { atk: ['slam'], skl: ['breath'], as: { bash: 'run', orbs: 'roar', spikes: 'roar', charge: 'dash' } }, // 용암 거북 (tools/boss_cut.py · 시트 두 장): 일어서 내려치기 = 공격 줄 · 브레스 = 기술 줄 · 구르기 = 말린 몸(dash) · 화염구슬 = 포효 · 용암 가시 = 포효
   climbRift: { atk: ['quake', 'leap', 'combo', 'charge'], skl: ['fan', 'beam', 'sweep', 'crossBeam', 'nova', 'rain', 'pool', 'mark', 'meteorRain', 'ripple', 'adds'] }, // 주먹 · 가슴 핵 광선
   frostOgre: { atk: ['combo', 'shove', 'grab', 'charge', 'cleave'], skl: ['leap', 'jumps3', 'quake', 'nova'] }, // 얼음 주먹 · 뛰어올라 내려찍기
   climbWitch: { atk: ['fan', 'split', 'spiral'], skl: ['donut', 'nova', 'rain', 'mark', 'ripple', 'meteorRain', 'crossBeam', 'adds'] }, // 얼음 조각 던지기 · 서리 고리

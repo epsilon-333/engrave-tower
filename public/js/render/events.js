@@ -86,6 +86,7 @@ export const EventMethods = {
       if (MARK_EV.has(ev.t)) this.groundMark(ev, ev.sk && !ev.foe ? skillClass(ev.sk) : null); // 땅에 남는 자국 (render/decals.js)
       if (this.lifeEvent(w, ev)) continue;
       if (this.chiefEvent(w, ev)) continue; // 가면 족장 (render/chieffx.js)
+      if (this.turtleEvent(w, ev)) continue; // 용암 거북 (render/turtlefx.js)
       if (this.golemEvent(w, ev)) continue; // 이끼 골렘 (render/golemfx.js)
       if (this.witchEvent(w, ev)) continue; // 늪 마녀 (render/witchfx.js)
       if (this.slimeEvent(w, ev)) continue; // 슬라임 왕 (render/slimefx.js)
@@ -205,7 +206,7 @@ export const EventMethods = {
         case 'death': {
           // 쓰러진다: 몸이 옆으로 넘어가 땅에 엎어지고(먼지) · 잠깐 누워 있다가 · 흙 속으로 가라앉는다 (반투명으로 흐려지지 않는다)
           const skyF = this.skyFallMark && Math.hypot(this.skyFallMark.x - ev.x, this.skyFallMark.y - ev.y) < 4; if (skyF) this.skyFallMark = null; // 하늘로 떨어진 몬스터: 넘어지지 않고 구름 아래로
-          if (ev.defId) { const mx = skyF ? 1.1 : ev.big ? 2.4 : 1.8; this.corpses.push({ defId: ev.defId, x: ev.x, y: ev.y, dir: ev.dir || 1, big: !!ev.big, look: ev.look, t: mx, max: mx, landed: false, sky: skyF }); }
+          if (ev.defId) { const mx = skyF ? 1.1 : ev.big ? 2.4 : 1.8; this.corpses.push({ defId: ev.defId, x: ev.x, y: ev.y, dir: ev.dir || 1, big: !!ev.big, look: ev.look, t: mx, max: mx, landed: false, sky: skyF, half: !!ev.half }); }
           else this.burst(ev.x, ev.y - 6, ev.color, ev.big ? 30 : 10, ev.big ? 140 : 80);
           if (ev.big) this.shake = 8;
           { const lh = this.lastHit, now = performance.now() / 1000; // 마지막 한 대: 잠깐 멈추고 맞은 쪽으로 튕겨 날아간다

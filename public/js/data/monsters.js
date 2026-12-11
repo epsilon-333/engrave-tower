@@ -167,9 +167,8 @@ Object.assign(MONSTERS, {
   climbQueen: { name: '늪의 거인', shape: 'blob', scale: 2.4, elite: true, boss: true, pal: { a: '#2a9a5a' }, hp: 1920, atk: 19, type: 'mag', speed: 30, ai: 'boss', ownKit: 'slime', r: 15, xp: 240, gold: 160, pres: 25, mres: 30, echo: { id: 'queen', rate: 1 },
     phaseMoves: [['pool', 'fan', 'leap'], ['rain', 'pool', 'adds', 'split'], ['nova', 'rain', 'adds', 'mark', 'spiral']], adds: 'gasBloat',
     skillNames: { nova: '독 폭발', rain: '독비', mark: '늪의 표식' } },
-  demonCaptain: { name: '방패 악귀 대장', shape: 'humanoid', scale: 1.7, elite: true, boss: true, pal: { a: '#8a2a2a' }, hp: 2400, atk: 28, type: 'phys', speed: 46, ai: 'boss', shield: 0.4, status: 'burn', r: 11, xp: 300, gold: 180, pres: 60, mres: 30, echo: { id: 'magma', rate: 1 },
-    phaseMoves: [['combo', 'shove', 'charge'], ['charge', 'whirl', 'adds', 'shove'], ['charge', 'quake', 'adds', 'whirl', 'pool']], adds: 'imp',
-    skillNames: { charge: '방패 돌격', shove: '방패 밀치기', whirl: '불꽃 회전' } },
+  lavaTurtle: { name: '용암 거북', shape: 'golem', scale: 1, elite: true, boss: true, pal: { a: '#6a3a2a' }, hp: 2400, atk: 28, type: 'phys', speed: 26, ai: 'boss', ownKit: 'turtle', status: 'burn', r: 16, xp: 300, gold: 180, pres: 90, mres: 40, echo: { id: 'magma', rate: 1 }, // 용암 거북: 기술은 sim/turtle.js가 상황에 맞춰 고른다 (평타 없음)
+    skillNames: { slam: '땅 내려치기', bash: '몸통박치기', breath: '용암 브레스', orbs: '화염구슬', charge: '구르기', spikes: '용암 가시' }, phaseMoves: [['slam', 'bash', 'breath'], ['orbs', 'charge'], ['spikes']] },
   climbRift: { name: '균열 수호자', shape: 'golem', scale: 2.2, elite: true, boss: true, pal: { a: '#3a2a3a' }, hp: 4450, atk: 30, type: 'mag', speed: 32, ai: 'boss', status: 'burn', proj: { speed: 150, color: '#ffe14a', status: 'burn', spread: 7 }, r: 15, xp: 500, gold: 300, pres: 70, mres: 50, echo: { id: 'core', rate: 1 },
     phaseMoves: [['fan', 'quake', 'pool'], ['beam', 'rain', 'adds', 'leap'], ['nova', 'beam', 'rain', 'adds', 'mark']], adds: 'pumpkinFiend',
     skillNames: { beam: '균열 광선', nova: '마그마 분출', rain: '불비' } },

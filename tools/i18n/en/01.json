@@ -1,4 +1,8 @@
 [
+"Floor 80 · Defeat the lord of the Clockwork Tower",
+"Volcanic eruption every 8th hit",
+"Summon two shadow clones that fight alongside you for 8s (attack 50",
+"For 8 seconds six axes circle me slashing enemies, and three axes fly out with every basic attack. Stronger with more rage",
 "Damage taken -25% for 8 seconds. Attackers get 3 chill stacks",
 "For 8 seconds rage doesn't decay and attack speed +35%. Rage 20",
 "For 8 seconds health can't drop below 1 and damage taken -30%. Damage taken fills aura and sends shockwaves around",
@@ -28,6 +32,7 @@
 "KeyW][KeyA][KeyS][KeyD] to move",
 "KeyX] picks the seed to plant",
 "KeyZ] Potion, [KeyH] Food",
+"",
 "",
 "",
 "",
@@ -373,6 +378,8 @@
 "",
 "",
 "",
+"",
+"",
 "…When your highest power is double the next, that is called the extreme",
 "…Take it. It's not from selling blades. I don't sell blades. It's just money",
 "…Engrave only as much as your body can bear. Spirit widens that vessel",
@@ -391,12 +398,5 @@
 "…The philosopher's stone answers one whose every power exceeds twenty",
 "…I didn't see anything",
 "…The water remembers you. Don't fear the depths",
-"…When fire and frost meet four each in one body, both go out. Beware greed",
-"…The light is split into eight shards. On the day all shards go out, the island returns to the beginning and is reborn. The king is gathering the shards. Good. Fire gathered in one place is easy to put out.: Writing of one who came from beyond the fog",
-"…The roots… awaken",
-"…I'm making a third hammer. No name yet. Thinking of giving it yours. Not yet",
-"…Give me your hand. No calluses. You'll get some",
-"…Shh. You'll scare the target",
-"…Shh. Oh, a visitor. New face. Everyone's welcome, as long as they're quiet",
-"…Not done yet? That's fine. I'll nap"
+"…When fire and frost meet four each in one body, both go out. Beware greed"
 ]

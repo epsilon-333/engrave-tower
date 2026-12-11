@@ -1,4 +1,11 @@
 [
+"Atacar = asaltar · escolta cuando atacan los bandidos",
+"Atacar = saquear · escolta cuando atacan los bandidos",
+"Ataque",
+"",
+"15% del daño de ataque",
+"",
+"",
 "Enemigos de ataque alto",
 "Veneno en cada ataque",
 "Ataque",
@@ -195,6 +202,7 @@
 "",
 "",
 "Pies Rodantes",
+"",
 "Al rodar",
 "Tras rodar, embiste hacia delante",
 "derrota por completo. Del esqueleto caído",
@@ -390,13 +398,5 @@
 "Los sellos sombríos están esparcidos por las ruinas. Dicen que el señor del laberinto olvidado se tragó uno",
 "Golpe Sombrío",
 "Danza Sombría",
-"Hoja Sombría",
-"Hoja Sombría",
-"Lluvia de Hojas Sombrías",
-"Pantera Sombría",
-"Bigote de pantera sombría",
-"Corredor Sombrío",
-"Evasión Sombría",
-"el lado con la sombra más oscura",
-"Las sombras necesitan luz para existir. No lo olvides"
+"Hoja Sombría"
 ]
