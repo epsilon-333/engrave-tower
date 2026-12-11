@@ -271,7 +271,6 @@ export const WEAPON_ART = {
   boneKnuckle: { s: 'weapon_baton_with_spikes', tint: 'sepia(0.6) brightness(1.2)' },
   predatorFang: { s: 'weapon_saw_sword', tint: 'hue-rotate(-30deg) saturate(1.4)' },
   warHammer: { s: 'weapon_big_hammer' },
-  shackleFlail: { s: 'cw_flail' },
   towerShield: { s: 'cw_shield' },
   stoneClub: { s: 'weapon_hammer', tint: 'grayscale(0.8) brightness(0.9)' },
   tectonicHammer: { s: 'weapon_big_hammer' },

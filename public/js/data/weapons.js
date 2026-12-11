@@ -72,14 +72,6 @@ export const TOWER_WEAPONS = {
     sk: { name: '불 모루', cd: 9, desc: '뛰어올라 내려찍고 둘레를 태운다(화상 3중첩).', mo: 'leap', do: [{ op: 'dash', dist: 70, mul: 0.6 }, { op: 'aoe', at: 'self', r: 66, mul: 2.8, status: 'burn', stacks: 3, delay: 0.2, fx: 'quake' }] } },
   starMaul: { base: 'warhammer', t: 8, r: 4, tint: TINT.star, name: '별 떨군 망치', lore: '하늘에서 떨어진 별을 박아 넣었다는 망치.', st: { str: 11, vit: 6 },
     sk: { name: '별 내려찍기', cd: 10, desc: '세 번 크게 내려찍는다. 마지막은 1.2초 기절.', mo: 'overhead', do: [{ op: 'channel', dur: 0.6, every: 0.3, sub: { op: 'aoe', at: 'front', dist: 30, r: 48, mul: 1.3, fx: 'slam' } }, { op: 'aoe', at: 'front', dist: 30, r: 70, mul: 2.4, stun: 1.2, delay: 0.7, fx: 'quake' }] } },
-  rustFlail: { base: 'flail', t: 2, r: 1, tint: TINT.ash, name: '녹슨 족쇄', lore: '감옥 문에서 떼어 온 족쇄. 아직 쇳내가 난다.', st: { str: 3, vit: 2 },
-    sk: { name: '사슬 감기', cd: 7, desc: '둘레를 휘감아 적을 내 쪽으로 끌어온다.', mo: 'spin', do: [{ op: 'aoe', at: 'self', r: 80, mul: 1.2, pullTo: true, fx: 'spin' }] } },
-  graveFlail: { base: 'flail', t: 4, r: 2, tint: TINT.grave, name: '묘지기 철퇴', lore: '무덤을 지키던 자의 철퇴. 휘두를 때 종소리가 난다.', st: { str: 5, vit: 3 },
-    sk: { name: '종 울리기', cd: 8, desc: '머리 위로 크게 돌려 둘레를 치고 1초 기절.', mo: 'spin', do: [{ op: 'aoe', at: 'self', r: 70, mul: 2.0, stun: 1.0, knock: 150, fx: 'spin' }] } },
-  bogFlail: { base: 'flail', t: 6, r: 3, tint: TINT.bog, name: '늪 쇠사슬', lore: '늪 바닥에 가라앉았던 사슬. 끝의 쇳덩이에 이끼가 끼었다.', st: { str: 8, vit: 4 },
-    sk: { name: '늪 휘돌리기', cd: 9, desc: '1.2초 동안 돌며 둘레를 치고 중독시킨다.', mo: 'spin', do: [{ op: 'channel', dur: 1.2, every: 0.3, sub: { op: 'aoe', at: 'self', r: 62, mul: 0.8, status: 'poison', stacks: 1, fx: 'spin' } }] } },
-  stormFlail: { base: 'flail', t: 8, r: 4, tint: TINT.storm, name: '폭풍 족쇄', lore: '번개를 묶어 두었다는 족쇄. 사슬이 늘 떨린다.', st: { str: 11, vit: 6 },
-    sk: { name: '번개 원심', cd: 10, desc: '크게 돌려 둘레를 치고 감전시킨 뒤 끌어온다.', mo: 'spin', do: [{ op: 'aoe', at: 'self', r: 86, mul: 2.2, status: 'shock', stacks: 2, fx: 'spin' }, { op: 'aoe', at: 'self', r: 86, mul: 0.6, pullTo: true, delay: 0.3, fx: 'spin' }] } },
   oakShield: { base: 'battleShield', t: 2, r: 1, name: '참나무 방패', lore: '마을 문짝을 잘라 만든 방패. 단단하다.', st: { vit: 2, pres: 3 },
     sk: { name: '방패 밀치기', cd: 6, desc: '방패로 밀고 나가 앞의 적을 밀쳐 0.6초 기절.', mo: 'bash', do: [{ op: 'dash', dist: 60, mul: 0.8 }, { op: 'aoe', at: 'front', dist: 20, r: 36, mul: 1.4, stun: 0.6, knock: 180, fx: 'slam' }] } },
   shellWall: { base: 'battleShield', t: 4, r: 2, tint: TINT.shell, name: '등껍질 방패', lore: '큰 거북의 등껍질. 맞을수록 단단해진다.', st: { vit: 3, pres: 5 },
@@ -446,7 +438,7 @@ function retheme(list, th) {
 }
 
 // ── 장비 목록 · 스킬 목록에 올린다 ──
-const MO = { hammer: 'overhead', flail: 'spin', blade: 'overhead', great: 'overhead', axe: 'chop', blunt: 'overhead', polearm: 'stab', scythe: 'spin', whip: 'lash', fist: 'stab', shield: 'bash', bow: 'shoot', throw: 'throw', staff: 'castBig', tome: 'cast' };
+const MO = { hammer: 'overhead', blade: 'overhead', great: 'overhead', axe: 'chop', blunt: 'overhead', polearm: 'stab', scythe: 'spin', whip: 'lash', fist: 'stab', shield: 'bash', bow: 'shoot', throw: 'throw', staff: 'castBig', tome: 'cast' };
 const round = (v) => Math.round(v * 100) / 100;
 for (const [id, x] of Object.entries(TOWER_WEAPONS)) {
   const T = WTYPES[x.base], R = W_RARITY[x.r];

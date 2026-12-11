@@ -528,14 +528,14 @@ export const kindOf = (def) => (FREE_RE.test(def.name || '') || ['spiritcaller',
 // 무기 갈래 × 몸놀림 → 피해 배율 (0 = 그 무기로는 쓸 수 없다)
 export const FIT = { // 실제로 그 무기로 할 수 있는 동작이면 1, 아니면 0 (2026-12-08 · 사용자: 「현실에서 이걸 이 무기로 어떻게 써?」는 못 한다 · 보조무기라도 맞으면 쓴다)
   slash: { blade: 1, great: 1, scythe: 1, axe: 1, polearm: 1 },
-  smash: { blunt: 1, hammer: 1, flail: 1, great: 1, axe: 1, fist: 1, shield: 1, polearm: 1, staff: 1 },
+  smash: { blunt: 1, hammer: 1, great: 1, axe: 1, fist: 1, shield: 1, polearm: 1, staff: 1 },
   thrust: { polearm: 1, blade: 1, great: 1 },
   shoot: { bow: 1, tube: 1 },
   throw: { throw: 1, axe: 1, polearm: 1 },
   spell: { staff: 1, tome: 1 },
   parry: { shield: 1, blade: 1, great: 1, axe: 1, blunt: 1, hammer: 1, polearm: 1, scythe: 1, fist: 1, staff: 1 },
   shield: { shield: 1 },
-  strike: { blade: 1, great: 1, scythe: 1, axe: 1, polearm: 1, blunt: 1, hammer: 1, flail: 1, fist: 1, shield: 1, staff: 1 }, // 일격: 근접으로 치는 것이면 무엇이든 (활 · 바람총 · 마도서로는 안 된다)
+  strike: { blade: 1, great: 1, scythe: 1, axe: 1, polearm: 1, blunt: 1, hammer: 1, fist: 1, shield: 1, staff: 1 }, // 일격: 근접으로 치는 것이면 무엇이든 (활 · 바람총 · 마도서로는 안 된다)
   body: { _: 1 },
 };
 // 자원 소모는 스킬을 준 각인의 등급을 따른다 (2026-11-19). 궁극기(costAll)는 그대로

@@ -38,7 +38,6 @@ const ITEM_DEFS = {
   doubleAxe: { name: '양날 도끼', slot: 'weapon', price: 230, req: { str: 35 }, weapon: { kind: 'melee', dmg: 'phys', mul: 1.2, speed: 0.9, range: 32, arc: Math.PI * 2, skill: 'whirl' }, stats: { str: 5, vit: 3 }, tags: ['brawl'] },
   // 새 갈래 (2026-12-06): 두 손 망치(좌 경직 · 우 모아 치기 3단) · 족쇄 철퇴(몸을 돌려 원심력) · 방패(휘두르기 · 우 막기/받아치기)
   warHammer: { name: '전쟁 망치', slot: 'weapon', price: 900, hands: 2, weapon: { kind: 'melee', cat: 'hammer', dmg: 'phys', mul: 1.6, speed: 0.75, range: 32, arc: 1.6, skill: 'slam' }, stats: { str: 5 }, tags: ['giant'] },
-  shackleFlail: { name: '족쇄 철퇴', slot: 'weapon', price: 900, hands: 2, weapon: { kind: 'melee', cat: 'flail', dmg: 'phys', mul: 1.1, speed: 0.95, range: 44, arc: 6.3, skill: 'slam' }, stats: { str: 3, vit: 2 }, tags: ['giant'] },
   towerShield: { name: '전투 방패', slot: 'weapon', price: 900, weapon: { kind: 'melee', cat: 'shield', dmg: 'phys', mul: 0.95, speed: 1.3, range: 26, arc: 1.9, guard: 0.15, skill: 'slam' }, stats: { vit: 3, pres: 6 }, tags: [] },
   mace: { name: '철퇴', slot: 'weapon', price: 160, weapon: { kind: 'melee', dmg: 'phys', mul: 1.25, speed: 1.2, range: 28, arc: 1.8, armorBreak: true, skill: 'slam' }, stats: { str: 3 }, tags: ['giant'] },
   rotDagger: { name: '썩은 단검', slot: 'weapon', price: 140, weapon: { kind: 'melee', dmg: 'phys', mul: 0.55, speed: 3.0, range: 22, arc: 1.4, skill: 'dashStab' }, stats: { toxicity: 4 }, tags: ['poison'],
@@ -210,7 +209,7 @@ const WCAT = {
 };
 for (const [cat, ids] of Object.entries(WCAT)) for (const id of ids) { const it = ITEMS[id]; if (it?.weapon) { it.cat = cat; it.weapon.cat = cat; if (cat === 'great') it.weapon.great = true; } }
 // 한손 · 양손: 한손 무기를 들면 왼손에 보조 도구(부적 · 손쇠뇌 · 작은 방패 · 투척 주머니)를 들 수 있다. 양손 무기는 두 손을 다 쓴다
-export const CAT_HANDS = { blade: 1, axe: 1, blunt: 1, whip: 1, throw: 1, tome: 1, great: 2, polearm: 2, bow: 2, tube: 2, staff: 2, scythe: 2, fist: 2, hammer: 2, flail: 2, shield: 1 };
+export const CAT_HANDS = { blade: 1, axe: 1, blunt: 1, whip: 1, throw: 1, tome: 1, great: 2, polearm: 2, bow: 2, tube: 2, staff: 2, scythe: 2, fist: 2, hammer: 2, shield: 1 };
 const HANDS = { // 분류와 다른 것: 쌍검 · 큰 도끼 · 큰 곤봉은 양손, 완드 · 보주 · 홀 · 인형 · 시계추 · 심장석은 한손
   dualBlades: 2, twinDaggers: 2, katana: 2, doubleAxe: 2, twoHandAxe: 2, bloodthirstAxe: 2, twinReturnAxe: 2, stoneClub: 2, tectonicHammer: 2,
   apprenticeWand: 1, frostWand: 1, triOrb: 1, cursedDoll: 1, deadScepter: 1, aeonPendulum: 1, elderHeartstone: 1,
@@ -231,7 +230,7 @@ Object.assign(ITEMS, {
 // 장비 값: 예전보다 두 배 (돈이 너무 쉽게 남지 않게)
 for (const it of Object.values(ITEMS)) if (it.price) it.price = Math.round(it.price * 3 / 10) * 10; // ×3 (2026-12-04 · 처치 금화를 ×0.55 → ×1로 올리며 ×2 → ×3)
 export const OFF_LOOK = { curseDoll: 'doll', talisman: 'charm', starCharm: 'charm', handCrossbow: 'xbow', repeatCrossbow: 'xbow', buckler: 'buckler', knightBuckler: 'buckler', throwPouch: 'pouch', knifeBelt: 'pouch' };
-export const WCAT_NAME = { blade: '한손 칼', great: '대검', axe: '도끼', blunt: '둔기', polearm: '창', fist: '주먹', bow: '활 · 석궁', tube: '바람총', throw: '던지는 무기', staff: '지팡이', tome: '마도서', whip: '채찍', scythe: '낫', hammer: '두 손 망치', flail: '족쇄 철퇴', shield: '방패' };
+export const WCAT_NAME = { blade: '한손 칼', great: '대검', axe: '도끼', blunt: '둔기', polearm: '창', fist: '주먹', bow: '활 · 석궁', tube: '바람총', throw: '던지는 무기', staff: '지팡이', tome: '마도서', whip: '채찍', scythe: '낫', hammer: '두 손 망치', shield: '방패' };
 export const weaponHands = (it) => it?.hands || CAT_HANDS[it?.weapon?.cat || it?.cat] || 1;
 export const weaponCat = (it) => it?.weapon?.cat || it?.cat || (it?.weapon?.kind === 'proj' ? (it.weapon.dmg === 'mag' ? 'staff' : 'bow') : 'blade');
 

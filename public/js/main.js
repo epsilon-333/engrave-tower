@@ -1209,6 +1209,14 @@ function migrateSave(sv) {
   renameOldMercs(sv.guild); // 용병 이름: 판타지 이름 하나 (2026-12-09)
   { const g = migrateCores(sv, (ex) => (ex.startsWith('hx_') ? hiddenEngId(ex.slice(3)) : null)); if (g) sv.migrateNote = `각인이 「핵」으로 바뀌었다 · 남은 잔향은 금화 ${g}로 바꿨다`; } // 핵 (2026-12-03)
   migrateBag(sv); // 핵 가방 (2026-12-05 · 작업대에서 합치기)
+  { // 족쇄 철퇴를 없앴다 (2026-12-11 · 사용자): 가진 것은 금화로 돌려주고 · 들고 있으면 맨손 · 용병이 들었으면 그 용병도 맨손
+    const GONE = new Set(['shackleFlail', 'rustFlail', 'graveFlail', 'bogFlail', 'stormFlail']);
+    for (const [id, rec] of Object.entries(sv.crafted || {})) if (rec?.type === 'flail') { GONE.add(id); delete sv.crafted[id]; }
+    const had = (sv.items || []).filter((id) => GONE.has(id));
+    if (had.length) { sv.items = sv.items.filter((id) => !GONE.has(id)); sv.gold = (sv.gold || 0) + 900 * had.length; sv.migrateNote = `족쇄 철퇴가 없어졌다 · 금화 ${900 * had.length}로 돌려받았다`; }
+    for (const k of Object.keys(sv.gear || {})) if (GONE.has(sv.gear[k])) { if (k === 'weapon') sv.gear.weapon = 'bareHands'; else delete sv.gear[k]; }
+    for (const m of sv.guild?.members || []) if (GONE.has(m.weapon)) m.weapon = 'bareHands';
+  }
   { // 같은 각인은 하나만: 여러 개 가졌으면 하나만 남기고 나머지는 재료(잔향)로 돌려준다 · 두 칸에 끼워져 있으면 둘째 칸을 뺀다
     sv.owned ||= {}; sv.echoes ||= {}; sv.slots ||= {};
     for (const [id, n] of Object.entries(sv.owned)) if (n > 1 && ENGRAVINGS[id]) sv.owned[id] = 1;

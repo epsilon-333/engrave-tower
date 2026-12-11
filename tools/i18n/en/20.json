@@ -1,4 +1,6 @@
 [
+"Chieftain's Triple Jump",
+"Chieftain's tusk",
 "Chieftain's Disc",
 "Chieftain echo",
 "Chieftain's tent",
@@ -396,7 +398,5 @@
 "20% chance on kill: heal 0.8% health",
 "20% chance on kill: heal 1.2% health",
 "20% chance on kill: heal 1.6% health",
-"25% chance on kill: for 3s move +15",
-"25% chance on kill: a boulder falls",
-"25% chance on kill: pillar of light"
+"25% chance on kill: for 3s move +15"
 ]

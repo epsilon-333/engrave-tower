@@ -193,7 +193,7 @@ const NOCOMBO = new Set(['fist', 'great', 'whip', 'bow', 'crossbow', 'orb', 'tom
 const PI = Math.PI;
 // 콤보 동작의 두 자세: A = 다 들어 올린(준비) 자세 · B = 다 휘두른 자세 (data/wcombo.js의 m)
 const CPOSE = {
-  down: { heavy: true, hold: 0.45, A: { a: -2.6, hx: 0, hy: -14, lean: -2.2, sy: 1.05, f: -1, behind: true }, B: { a: 1.45, hx: 7, hy: -3, lean: 3.6, sy: 0.9, f: 3 } },
+  down: { heavy: true, hold: 0.45, A: { a: -2.6, hx: 0, hy: -14, lean: -2.2, sy: 1.05, f: -1, behind: true }, B: { a: 0.55, hx: 8, hy: -6, lean: 3.6, sy: 0.9, f: 3 } },
   side: { heavy: true, A: { th: PI - 0.4, r: 4, hy: -7, lean: -2.6, f: -1 }, B: { th: -1.3, r: 6, hy: -7, lean: 3, f: 2 } },
   up: { heavy: true, hold: 0.4, A: { a: 2.55, hx: -4, hy: -5, lean: -1.6, sy: 0.88, f: -1, behind: true } /* 뒤 아래로 내렸다가 (땅을 파고들지 않게) */, B: { a: -2.1, hx: 5, hy: -14, lean: -1, sy: 1.06, f: 2 } },
   diag: { A: { a: -2.3, hx: -1, hy: -12, lean: -1.8, f: -1, behind: true }, B: { a: 1.3, hx: 7, hy: -4, lean: 3, f: 3 } },
@@ -207,7 +207,7 @@ const CPOSE = {
   rreap: { A: { th: -1.2, r: 4, hy: -8, lean: -1.5 }, B: { th: PI * 0.7, r: 6, hy: -6, lean: 2.5, f: 1 } },
   whirl: { A: { th: PI, r: 2, hy: -12, lean: -1.2, sy: 1.04 }, B: { th: PI - 4 * PI, r: 6, hy: -11, lean: 2, f: 1 } },
   chop: { heavy: true, hold: 0.45, A: { a: -2.5, hx: -2, hy: -13, lean: -1.6, f: -1, behind: true }, B: { a: 1.2, hx: 7, hy: -5, lean: 3, sy: 0.94, f: 2.5 } },
-  hack: { hold: 0.4, A: { a: -0.6, hx: -4, hy: -9, lean: -2, behind: true }, B: { a: 1.5, hx: 6, hy: -3, lean: 2.5, f: 2 } },
+  hack: { hold: 0.4, A: { a: -0.6, hx: -4, hy: -9, lean: -2, behind: true }, B: { a: 1.0, hx: 6, hy: -3, lean: 2.5, f: 2 } },
   aside: { heavy: true, A: { th: PI - 0.5, r: 3, hy: -8, lean: -2.4, f: -1 }, B: { th: -1.2, r: 7, hy: -7, lean: 3, f: 2 } },
   sweep: { A: { th: PI - 0.3, r: 5, hy: -7, lean: -2.2, f: -1 }, B: { th: -1.2, r: 7, hy: -7, lean: 3, f: 2 } },
   // ── 우클릭 전용 (2026-12-11 사용자: 좌클릭 콤보와 한눈에 다르게 · 몸 전체를 크게 쓰는 한 방) ──
@@ -219,8 +219,7 @@ const CPOSE = {
   twirl: { sw: 0.24, A: { th: PI, r: 3, hy: -12, lean: -1.4, sy: 0.9, f: -1 }, B: { th: PI - 4 * PI, r: 7, hy: -10, lean: 1.5, sy: 1.04, f: 2, lift: 4 } },
   // 장검: 두 손으로 칼을 귀 옆에 겨눴다가 → 몸째 미끄러지며 길게 찌른다
   skewer: { hold: 0.35, A: { a: 'aim', hx: -6, hy: -15, ey: -15, lean: -3, sy: 0.82, f: -4 }, B: { a: 'aim', hx: 22, hy: -4, ey: -4, lean: 6.5, sy: 0.86, f: 12, lift: 2 } }, // 머리 위에서 겨눈 채 웅크렸다가 몸을 던져 깊게
-  heave: { heavy: true, hold: 0.4, sw: 0.12, A: { a: 2.75, hx: -5, hy: -3, lean: -2.8, sy: 0.84, f: -2, behind: true }, B: { a: 1.45 + 2 * PI, hx: 8, hy: -3, lean: 5, sy: 0.84, f: 6 } }, // 두 손 망치 모아 치기: 뒤 땅에 끌며 모았다가 머리 위로 크게 한 바퀴 돌려 내려친다
-  orbit: { sw: 0.2, A: { th: PI * 0.5, r: 3, hy: -15, lean: -2.4, sy: 1.06, lift: 1 }, B: { th: PI * 0.5 - 2 * PI, r: 4, hy: -15, lean: -2.4, sy: 1.06, lift: 1 } }, // 족쇄 철퇴 원심력: 몸을 젖히고 머리 위로 빙빙
+  heave: { heavy: true, hold: 0.4, sw: 0.12, A: { a: 2.75, hx: -5, hy: -3, lean: -2.8, sy: 0.84, f: -2, behind: true }, B: { a: 0.55 + 2 * PI, hx: 8, hy: -6, lean: 5, sy: 0.84, f: 6 } }, // 두 손 망치 모아 치기: 뒤 땅에 끌며 모았다가 머리 위로 크게 한 바퀴 돌려 내려친다
   // 대검: 머리 위로 높이 들었다가 수직으로 내려찍는다 (칼끝이 땅에 박힌다)
   cleave: { heavy: true, hold: 0.5, sw: 0.09, A: { a: -1.95, hx: -1, hy: -16, lean: -2.6, sy: 1.08, f: -2, behind: true, lift: 1 }, B: { a: 0.75, hx: 8, hy: -5, lean: 4.5, sy: 0.84, f: 5 } },
   // 도끼: 어깨로 들이받고(도끼는 몸 뒤에 끌고) → 도끼 등으로 아래에서 앞으로 쳐 낸다
@@ -1878,7 +1877,7 @@ export class Renderer {
   comboPose(p, P, k, aimF) {
     const mv = p.rMove || WCOMBO[p.cmbFam]?.list[p.cmbN]; if (!mv) return; // 우클릭 평타도 같은 자세표로 (sim/rattack.js rMove)
     const pose = CPOSE[mv.m]; if (!pose) return;
-    const h = mv.hit, dur = p.cmbDur || p.swingMax || 0.5, W0 = Math.max(0.05, h - (pose.sw ?? 0.075) / dur), S1 = Math.min(0.97, h + 0.02 / dur); // sw: 휘두름에 걸리는 시간 (한 바퀴 도는 동작은 길게) // 휘두름은 0.075초 안에 (준비는 길게 · 내려칠 때는 순식간에)
+    const h = mv.hit, dur = p.cmbDur || p.swingMax || 0.5, W0 = Math.max(0.05, h * 0.55, h - (pose.sw ?? 0.075) / dur), S1 = Math.min(0.97, h + 0.02 / dur); // sw: 휘두름에 걸리는 시간 (한 바퀴 도는 동작은 길게) // 휘두름은 0.075초 안에 (준비는 길게 · 내려칠 때는 순식간에)
     const I = { a: P.a, hx: P.hx, hy: P.hy, lean: P.lean, sy: P.sy, f: 0, len: 1, behind: P.behind, lift: 0, ey: -7 };
     const conv = (X, th) => { if (th == null) return { a: X.a === 'aim' ? aimF : X.a, hx: X.hx, hy: X.hy, lean: X.lean, sy: X.sy ?? 1, f: X.f || 0, len: 1, behind: !!X.behind, lift: X.lift || 0, ey: X.ey ?? -7 };
       const c = Math.cos(th), sn = Math.sin(th); return { a: Math.atan2(sn * 0.3 + 0.1, c), len: Math.sqrt(c * c + 0.09 * sn * sn), hx: X.r * c, hy: X.hy + 1.5 * sn, lean: X.lean, sy: X.sy ?? 1, f: X.f || 0, behind: sn < -0.15, lift: X.lift || 0, ey: -7 }; };
@@ -1889,7 +1888,11 @@ export class Renderer {
     else if (k < S1) { const q = (k - W0) / (S1 - W0), e = q * (0.35 + 0.65 * q); // 순식간에 · 끝으로 갈수록 더 빠르게
       if (pose.A.th != null) { const th = pose.A.th + (pose.B.th - pose.A.th) * e; R = mix(A, B, e); Object.assign(R, conv({ ...pose.B, r: pose.A.r + (pose.B.r - pose.A.r) * e, hy: pose.A.hy + (pose.B.hy - pose.A.hy) * e }, th), { lean: R.lean, sy: R.sy, f: R.f, lift: R.lift }); P.whoosh = 1; }
       else { R = mix(A, B, e); P.whoosh = q; } }
-    else { const q = (k - S1) / (1 - S1), hold = pose.hold ?? 0.25, r = q < hold ? 0 : (q - hold) / (1 - hold), Bn = { ...B, a: B.a - 2 * PI * Math.round((B.a - I.a) / (2 * PI)) }; R = mix(Bn, I, r * r * (3 - 2 * r)); } // 거둘 때는 가까운 쪽으로 (한 바퀴 돈 각도를 거꾸로 되감지 않게)
+    else { const q = (k - S1) / (1 - S1), hold = pose.hold ?? 0.25, r = q < hold ? 0 : (q - hold) / (1 - hold), Bn = { ...B, a: B.a - 2 * PI * Math.round((B.a - I.a) / (2 * PI)) };
+      // 휘두른 힘이 남아 맞은 뒤에도 조금 더 나가며 서서히 멈춘다 (딱 멈추지 않게) · 무거운 무기일수록 더 멀리
+      const ft = Math.min(1, q / Math.max(0.12, hold * 0.8)), ov = (pose.heavy ? 0.16 : 0.1) * (Math.sin(B.a) > 0.35 ? 0.2 : 1) * (1 - (1 - ft) * (1 - ft)) * (1 - r); // 땅을 찍은 무기는 땅이 받아 멈춘다
+      if (pose.A.th == null && pose.A.a !== 'aim') { Bn.a += (B.a - A.a) * ov; Bn.hx += (B.hx - A.hx) * ov * 0.5; Bn.hy += (B.hy - A.hy) * ov * 0.5; }
+      R = mix(Bn, I, r * r * (3 - 2 * r)); } // 거둘 때는 가까운 쪽으로 (한 바퀴 돈 각도를 거꾸로 되감지 않게)
     if (pose.A.a === 'aim') { // 찌르기: 손이 창대를 따라 조준 방향으로만 앞뒤로 (옆으로 밀지 않는다 · 창끝이 앞)
       const dA = pose.A.hx, dB = pose.B.hx, q = (R.hx - dA) / ((dB - dA) || 1), d = dA + (dB - dA) * q;
       R.hx = 3 + Math.cos(aimF) * d; R.hy = R.ey + Math.sin(aimF) * d; // ey: 창대를 쥔 높이 (장검 우클릭은 귀 옆에서 겨눈다)
@@ -1948,9 +1951,9 @@ export class Renderer {
     if (k >= 0 && !p.motion) {
       if (p.rMove || (p.swingMove && !NOCOMBO.has(kind))) { this.comboPose(p, P, k, aimF); if (p.hCharge) { const T = p.hCharge.tier || 0; P.ox += (Math.random() - 0.5) * (0.6 + 0.5 * T); P.glow = 0.25 * T; } } // 망치 모으기: 단이 오를수록 떨리고 달아오른다 // 무기마다 고유한 콤보 (data/wcombo.js)
       else if (kind === 'fist') { // 주먹: 복싱 콤보 (sim p.boxN) — 잽 · 잽 · 스트레이트 · 훅 · 어퍼컷. 빠르게 뻗고(앞 30%) 빠르게 거둔다
-        const n = p.boxN || 0, out = k < 0.3 ? easeOut(k / 0.3) : 1 - easeOut((k - 0.3) / 0.7);
+        const n = p.boxN || 0, out = k < 0.3 ? (k / 0.3) ** 2 : 1 - easeOut((k - 0.3) / 0.7); // 뻗을수록 빨라져 맞는 순간이 가장 빠르다
         if (n === 3) { // 훅: 옆에서 둥글게 돌아 들어온다 · 어깨와 허리를 비튼다
-          const q = Math.min(1, k / 0.35), ret = k > 0.35 ? (k - 0.35) / 0.65 : 0;
+          const q = Math.min(1, k / 0.35) ** 1.6, ret = k > 0.35 ? (k - 0.35) / 0.65 : 0;
           P.a = aimF - 1.4 + 1.6 * q; P.hx = 2 + 10 * Math.sin(q * Math.PI * 0.5) * (1 - ret); P.hy = (GUARD_Y[w.b.race] ?? -4) - 1 - 2 * Math.sin(q * Math.PI) * (1 - ret);
           P.lean = 3.2 * out; P.ox = Math.cos(p.swingAng) * 2.5 * out; P.sx = 1 + 0.06 * out; P.punch = out; P.offhand = false;
         } else if (n === 4) { // 어퍼컷: 무릎을 굽혀 가라앉았다가 아래에서 위로 솟구친다
@@ -2001,13 +2004,15 @@ export class Renderer {
       } else if (kind === 'staff') {
         // 세워 든 지팡이를 뒤로 젖혔다가 조준 방향으로 휘두른다
         if (k < 0.35) { const q = k / 0.35; P.a = -1.5 - 0.6 * q; P.hx = 4; P.hy = -8; P.lean = -1.2 * q; P.glow = q; }
-        else { const q = easeOut((k - 0.35) / 0.65); P.a = -2.1 + (aimF + 2.1) * q; P.hx = 4 + 4 * Math.sin(q * Math.PI); P.hy = -8; P.lean = -1.2 + 3 * Math.sin(q * Math.PI * 0.8); P.glow = 1 - q; }
+        else { const q0 = Math.min(1, (k - 0.35) / 0.3), q = q0 * q0 * (3 - 2 * q0); P.a = -2.1 + (aimF + 2.1) * q; P.hx = 4 + 4 * Math.sin(q * Math.PI); P.hy = -8; P.lean = -1.2 + 3 * Math.sin(q * Math.PI * 0.8); P.glow = 1 - q; } // 멈춘 데서 빨라졌다가 겨눈 쪽에서 멈춘다
       } else if (kind === 'tube') {
         // 바람총을 입에 대고 분다: 볼이 부풀듯 몸이 살짝 뒤로 젖혀진다
         P.a = aimF; P.hx = 4; P.hy = (MOUTH_Y[w.b.race] ?? -9); P.tubeMouth = true; P.lean = k < 0.4 ? -1.5 : -1.5 + 2 * (k - 0.4); P.sy = k < 0.3 ? 1.03 : 1;
       } else if (kind === 'axe') {
-        if (k < 0.35) { P.a = -2.4; P.hx = -2; P.hy = -13; P.lean = -1.5; P.behind = true; }
-        else { const q = (k - 0.35) / 0.65; P.a = aimF; P.hx = 7 * (1 - q * 0.5); P.hy = -8; P.lean = 2.5 * (1 - q); }
+        // 던지기: 머리 뒤로 젖혔다가(서서히) → 팔이 점점 빨라지며 앞으로 뿌리고 → 뻗은 채 천천히 거둔다
+        if (k < 0.35) { const q = k / 0.35, e = q * q * (3 - 2 * q); P.a = 0.9 + (-2.4 - 0.9) * e; P.hx = 4 - 6 * e; P.hy = -5 - 8 * e; P.lean = -1.5 * e; P.behind = e > 0.5; }
+        else if (k < 0.5) { const q = (k - 0.35) / 0.15, e = q * q; P.a = -2.4 + (aimF + 2.4) * e; P.hx = -2 + 9 * e; P.hy = -13 + 5 * e; P.lean = -1.5 + 4 * e; P.behind = e < 0.3; P.whoosh = q; }
+        else { const q = (k - 0.5) / 0.5; P.a = aimF + 0.3 * Math.sin(Math.min(1, q * 2) * Math.PI * 0.5); P.hx = 7 * (1 - q * 0.5); P.hy = -8; P.lean = 2.5 * (1 - q); }
       }
     }
     if (kind === 'shield') { // 방패: 당겼다가 앞으로 밀어 친다 · 막을 때는 얼굴 앞으로 끌어올린다 (늘 세워 든 채)
@@ -2044,8 +2049,13 @@ export class Renderer {
     }
     // 땅: 무기 끝이 발밑 아래로 파고들지 않게 (내려 휘두를 때 · 올려치기 준비) — 각도만 옆으로 눕힌다
     if (P.kind === 'melee' || P.kind === 'axe' || P.kind === 'shield' || (P.kind === 'great' && !P.drag && (p.swingT > 0 || p.motion))) { // 대검도 (2026-12-11: 내려찍을 때 칼이 땅속으로 들어갔다)
-      const L = P.kind === 'shield' ? 6 : (P.kind === 'great' ? 27 : 16) * (P.len || 1), tip = P.hy + (P.oy || 0) + Math.sin(P.a) * L;
-      if (tip > 4) { const sn = Math.max(-1, Math.min(1, (4 - P.hy - (P.oy || 0)) / L)), c = Math.cos(P.a) >= 0 ? 1 : -1; P.a = c > 0 ? Math.asin(sn) : Math.PI - Math.asin(sn); }
+      const img = sprite(wa.s, wa.tint || ''), L0 = img ? (img.height - this.bladeGeom(wa, P, img, 1).grip) * this.bladeGeom(wa, P, img, 1).sc : 16; // 그 무기 그림의 실제 길이
+      const L = (P.kind === 'shield' ? 6 : L0) * (P.len || 1), tip = P.hy + (P.oy || 0) + Math.sin(P.a) * L, need = 4 - P.hy - (P.oy || 0);
+      if (tip > 4) { // 땅: 먼저 칼끝이 땅을 향해 짧아 보이게(끊김 없이 · 땅을 찍은 것처럼) · 그래도 모자라면 그쪽 땅에 비스듬히 눕힌다
+        const k0 = need / (Math.sin(P.a) * L);
+        if (k0 >= 0.35) P.len = (P.len || 1) * k0;
+        else { P.len = (P.len || 1) * 0.35; const sn = Math.max(-1, Math.min(1, need / (L * 0.35))); P.a = Math.cos(P.a) >= 0 ? Math.asin(sn) : PI - Math.asin(sn); }
+      }
     }
     P.ang = dir > 0 ? P.a : Math.PI - P.a;
     return P;
@@ -2171,13 +2181,13 @@ export class Renderer {
       }
       case 'scatter': { // 투척: 허리를 감아 몸 반대쪽 아래로 당겼다가 → 팔을 옆으로 크게 휘둘러 부채꼴로 뿌린다
         if (k < 0.24) { const q = k / 0.24; set({ a: 2.4, hx: -4, hy: -4 - 2 * q, lean: -2.6 * q, sx: 1 + 0.05 * q, sy: 1 - 0.06 * q, behind: true }); }
-        else { const q = easeOut(phase(0.24, 0.5)); set({ a: aimF + 1.0 - 2.0 * q, hx: -4 + 13 * Math.sin(Math.min(1, q * 1.3) * PI * 0.5), hy: -6 - 3 * q, lean: -2.6 + 6 * q, ox: Math.cos(m.ang) * 2 * q, behind: q < 0.2 }); }
+        else { const q0 = phase(0.24, 0.42), q = q0 * q0 * (3 - 2 * q0); set({ a: 2.4 + (aimF - 1.0 - 2.4) * q, hx: -4 + 13 * Math.sin(Math.min(1, q * 1.3) * PI * 0.5), hy: -6 - 3 * q, lean: -2.6 + 6 * q, ox: Math.cos(m.ang) * 2 * q, behind: q < 0.2 }); } // 감았던 자리에서 그대로 풀려 나간다
         break;
       }
       case 'plant': { // 지팡이: 두 손으로 높이 들어 올렸다가 → 앞 땅에 곧게 내리꽂는다
         const up = easeOut(phase(0, 0.4)), dn = phase(0.4, 0.5);
         if (k < 0.4) set({ a: -1.55, hx: 4 + up, hy: -9 - 6 * up, lean: -1.5 * up, sy: 1 + 0.07 * up, lift: 2 * up, glow: up });
-        else set({ a: -1.55, hx: 5 + 3 * dn, hy: -15 + 11 * dn, lean: -1.5 + 4 * dn, sy: dn >= 1 ? 0.84 + 0.16 * phase(0.5, 1) : 1.07, lift: 2 * (1 - dn), glow: 1 - phase(0.5, 1) });
+        else { const d2 = dn * dn; set({ a: -1.55, hx: 5 + 3 * d2, hy: -15 + 11 * d2, lean: -1.5 + 4 * dn, sy: dn >= 1 ? 0.84 + 0.16 * phase(0.5, 1) : 1.07, lift: 2 * (1 - dn), glow: 1 - phase(0.5, 1) }); }
         break;
       }
       case 'pull': { // 마도서: 책을 펼친 채 빈손을 앞으로 쭉 뻗었다가 → 움켜쥐며 몸 쪽으로 끌어당긴다
@@ -2198,12 +2208,12 @@ export class Renderer {
       case 'shove': { // 주먹 우클릭: 가드를 웅크려 모았다가 → 어깨로 확 들이받아 둘레를 밀친다 (좌클릭 잽 · 스트레이트와 달리 팔을 뻗지 않는다)
         const c = phase(0, 0.22), o = easeOut(phase(0.22, 0.42)), back = phase(0.6, 1);
         if (k < 0.22) set({ sy: 1 - 0.18 * c, sx: 1 + 0.06 * c, lean: -2.5 * c, ox: -Math.cos(m.ang) * 2 * c, a: -0.6, hx: 2, hy: -6 });
-        else set({ sy: 0.82 + 0.18 * Math.max(o, back) * (k < 0.6 ? 0.5 : 1), sx: 1.14 - 0.14 * back, lean: (-2.5 + 9.5 * o) * (1 - back), ox: Math.cos(m.ang) * 7 * o * (1 - back), lift: 2 * Math.sin(o * PI) * (1 - back), a: -0.6, hx: 3, hy: -6 });
+        else set({ sy: 0.82 + 0.18 * Math.max(o, back) * (k < 0.6 ? 0.5 : 1), sx: 1.14 - 0.14 * back, lean: (-2.5 + 9.5 * o) * (1 - back), ox: Math.cos(m.ang) * (-2 + 9 * o) * (1 - back), lift: 2 * Math.sin(o * PI) * (1 - back), a: -0.6, hx: 2 + o, hy: -6 });
         break;
       }
       case 'volley': { // 석궁 우클릭: 어깨까지 들어 올려 한꺼번에 쏘고 → 크게 튀어 오르는 반동
         const up = phase(0, 0.1), kick = phase(0.1, 0.22), rec = phase(0.3, 1);
-        set({ a: aimF - (k < 0.1 ? 0 : 0.6 * (1 - kick * 0) * (1 - rec)), hx: 7 - 4 * (k < 0.1 ? 0 : 1 - rec), hy: -4 - 6 * up * (1 - rec * 0.6), aiming: true, lean: k < 0.1 ? -0.5 * up : -3.8 * (1 - rec), ox: k < 0.1 ? 0 : -Math.cos(m.ang) * 3 * (1 - rec), sy: k < 0.1 ? 1 - 0.08 * up : 0.9 + 0.1 * rec });
+        const kk = k < 0.1 ? 0 : easeOut(kick) * (1 - rec); set({ a: aimF - 0.6 * kk, hx: 7 - 4 * kk, hy: -4 - 6 * up * (1 - rec * 0.6), aiming: true, lean: -0.5 * up - 3.3 * kk, ox: -Math.cos(m.ang) * 3 * kk, sy: 1 - 0.08 * up + (0.02 - 0.02 * rec) * (k < 0.1 ? 0 : 1) }); // 반동은 몇 장면에 걸쳐 튀고 천천히 돌아온다
         break;
       }
       case 'crouch': set({ sy: 0.82, lean: 1.5 }); break;
@@ -2355,7 +2365,7 @@ export class Renderer {
       g.rotate(ang + Math.PI / 2);
       const { sc, grip } = this.bladeGeom(wa, P, img, gs);
       if (P.kind === 'tube' && P.tubeMouth) { g.restore(); g.save(); g.translate(Math.round(bx + dir * 2), Math.round(by + P.hy * gs)); g.rotate(ang + Math.PI / 2); g.drawImage(img, Math.round(-img.width / 2), -img.height); g.restore(); g.save(); g.translate(Math.round(hx), Math.round(hy)); g.globalAlpha = 0; }
-      if ((P.len && P.len < 0.999) || P.wid) g.scale(Math.max(0.7, P.wid || 1), Math.max(0.6, P.len || 1)); // 너무 납작하게 줄이면 도트가 뭉개져 막대만 남는다
+      if ((P.len && P.len < 0.999) || P.wid) g.scale(Math.max(0.7, P.wid || 1), Math.max(0.35, P.len || 1)); // 너무 납작하게 줄이면 도트가 뭉개져 막대만 남는다 (땅을 향해 짧아지는 잠깐은 0.35까지)
       g.drawImage(img, Math.round(-img.width * sc / 2), Math.round(-img.height * sc + grip * sc), Math.round(img.width * sc), Math.round(img.height * sc));
     }
     g.restore();

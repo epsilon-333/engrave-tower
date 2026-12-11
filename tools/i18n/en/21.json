@@ -1,4 +1,6 @@
 [
+"25% chance on kill: a boulder falls",
+"25% chance on kill: pillar of light",
 "25% chance on kill: the enemy explodes",
 "25% chance on kill: race resource +15",
 "25% chance on kill: spore cloud",
@@ -396,7 +398,5 @@
 "Kairon",
 "Kayla",
 "Commander Kayla was the old knight commander. She left when she couldn't stand watching the king take the sanctum shards",
-"Katana",
-"Slot",
-"slots →"
+"Katana"
 ]
