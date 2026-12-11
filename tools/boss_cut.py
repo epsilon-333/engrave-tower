@@ -20,6 +20,8 @@ BOSSES = {
                  # 브레스: 불 없는 입 벌리기 두 장 (불은 게임 이펙트)
                 
                  'roar': [(1, 0, 1)], 'dash': [(2, 0, 1), (2, 1, 1), (2, 2, 1)], 'uncurl': [(2, 3, 1)], 'hit': [(3, 0, 0)], 'death': [(3, 0, 0), (3, 1, 0)]},
+        # 걷기의 건너편 앞발 (2026-12-11 사용자: 오른쪽 앞발이 없다 → 왼쪽 앞발을 뒤에) · 반대 걸음 장면의 앞발을 어둡게 몸 뒤로 · 보이는 발이 뒤에 있으면 앞에, 앞으로 뻗었으면 뒤에(dx) · 발바닥은 그 장면 땅에 · 칸은 뒤집은 뒤(오른쪽을 본다) 기준
+        'farLeg': {'anim': 'run', 'phase': 2, 'dx': [6, 6, -7, -7], 'k': .7, 'box': [(26, 25, 36, 34), (27, 25, 37, 34), (29, 25, 41, 34), (27, 25, 37, 35)]},
     },
     'climbRift': {  # 불채찍 악마 (30층 주인 · 2026-12-11 사용자 시트): 서기 4 / 맞음 · 쓰러짐 / 채찍 휘두르기 4 / 채찍 돌리기 4
         'src': 'sheet_whip_demon.webp', 'ncol': 12,
@@ -250,6 +252,7 @@ def cut(bid, gif=None):
         px = frames[n][k].load()
         for (x, y) in fx.get('grow', []): px[x, y] = px[x - 1, y]
         for (x, y) in fx.get('out', []): px[x, y] = (20, 14, 18, 255)
+    if B.get('farLeg'): far_leg(frames, B['farLeg'])
     order = [n for n in ORDER if n in frames]
     cols = max(len(frames[n]) for n in order)
     sheet = Image.new('RGBA', (FW * cols, FH * len(order)), (0, 0, 0, 0))
@@ -281,6 +284,24 @@ def cut(bid, gif=None):
 
 
 SHELL_D, SHELL_M, LAVA, LAVA_HI = (65, 38, 39), (103, 59, 57), (222, 87, 41), (249, 168, 66)
+
+
+def far_leg(frames, L):
+    """옆모습에서 안 보이는 건너편 앞발: 보이는 앞발(반대 걸음 장면의 것)을 조금 어둡게 몸 뒤에 붙인다 (빈 칸에만 · 몸을 가리지 않는다)"""
+    fl = frames[L['anim']]; src = [f.copy() for f in fl]; n = len(fl)
+    for k, f in enumerate(fl):
+        j = (k + L.get('phase', 2)) % n; x0, y0, x1, y1 = L['box'][j]
+        sp, px = src[j].load(), f.load(); put = set()
+        foot = lambda q, b: max(y for y in range(b[1], b[3]) for x in range(b[0], b[2]) if q[x, y][3])  # 발바닥 줄
+        dy = foot(src[k].load(), L['box'][k]) - foot(sp, L['box'][j])  # 그 장면의 땅에 맞춘다
+        dx = L['dx'][k] if isinstance(L['dx'], list) else L['dx']
+        for y in range(y0, y1):
+            for x in range(x0, x1):
+                c = sp[x, y]; tx, ty = x + dx, y + dy
+                if not c[3] or not (0 <= tx < f.width and 0 <= ty < f.height) or px[tx, ty][3]: continue
+                px[tx, ty] = c if sum(c[:3]) < 90 else tuple(int(v * L.get('k', .72)) for v in c[:3]) + (255,); put.add((tx, ty))
+        for (x, y) in put:  # 붙인 발의 바깥 가장자리는 외곽선
+            if any(not (0 <= x + a < f.width and 0 <= y + b < f.height) or not px[x + a, y + b][3] for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1))): px[x, y] = (20, 14, 18, 255)
 
 
 def thin(m):
