@@ -1,4 +1,7 @@
 [
+"Online · nearby",
+"",
+"Not online",
 "Snare",
 "Throws a snare for 80% attack damage · 1s stun · 2 chill stacks (slow",
 "Rising Slash",
@@ -395,8 +398,5 @@
 "betrayed",
 "spared",
 "read",
-"Mm. I slept. On a book. There's a mark",
-"Hmm… no idea. Ask me about Cores and I'm fine",
-"Food",
-"Eat Food"
+"Mm. I slept. On a book. There's a mark"
 ]

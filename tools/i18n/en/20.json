@@ -1,4 +1,8 @@
 [
+"Racial Sanctums",
+"Race sanctum · training",
+"Your race's sanctum hands out a quest every day, I hear",
+"Train and take quests at race sanctums, enhance gear at the smithy. Farming · fishing · cooking (cooking = healing in the tower",
 "Sanctum training, raids, and the Cores you hunt are how you grow stronger",
 "Race skill engraving",
 "Race Skill Core",
@@ -394,9 +398,5 @@
 "40% chance on kill: phoenix flames",
 "40% chance on kill: dragon fire bursts",
 "Kills give for 4s attack speed +25",
-"Kills give for 4s damage taken -10",
-"50% chance on kill: for 8s Magic +2",
-"50% chance on kill: for 8s Magic +3",
-"50% chance on kill: ice rupture",
-"Kills give for 5s damage +12"
+"Kills give for 4s damage taken -10"
 ]

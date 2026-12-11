@@ -1,4 +1,7 @@
 [
+"",
+"Comida",
+"Comer",
 "Escalar sin comida",
 "Efecto de comida · una comida nueva lo reemplaza",
 "",
@@ -395,8 +398,5 @@
 "",
 "",
 "",
-"Equipo",
-"Equipo (sin equipar",
-"Equipo · grabados · otros",
-""
+"Equipo"
 ]

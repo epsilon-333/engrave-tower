@@ -27,6 +27,7 @@
 "Los proyectiles mágicos explotan un poco",
 "",
 "Reducción de daño mágico",
+"",
 "Al recibir daño mágico, emites una onda de frío alrededor",
 "Al recibir daño mágico, obtienes un escudo del 5% de la vida máxima",
 "Mago",
@@ -336,6 +337,7 @@
 "Una larga estocada recta. También puede usar técnicas de lanzamiento",
 "Lo lejano se ve nítido",
 "",
+"",
 "Enemigos a distancia",
 "Si los derribas desde lejos,",
 "Flecha disparada desde lejos",
@@ -396,7 +398,5 @@
 "Hace unos años, también alguien de la Aldea Barlovento entró en la torre portando un grabado",
 "Descansaste junto a la hoguera",
 "Un garrote sacado directamente de la hoguera. La punta sigue roja",
-"Cocina en una hoguera y guárdalo en la bolsa",
-"Todo",
-"Todo (◆"
+"Cocina en una hoguera y guárdalo en la bolsa"
 ]

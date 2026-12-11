@@ -1,4 +1,6 @@
 [
+"All",
+"All (◆",
 "A phoenix arrow that pierces everything and explodes big. 4 burn stacks",
 "Throws three giant ice axes that pierce everything",
 "Fires a heavy skull arrow that pierces everything",
@@ -262,6 +264,7 @@
 "Physical attack +8",
 "Physical attack, wears heavy gear",
 "Turns physical attacks into magic damage",
+"Often dodges physical attacks · Immune to Poison, Curse and Bleed",
 "Physical defense",
 "Physical resist",
 "Physical resist +10",
@@ -395,8 +398,5 @@
 "Windward Light Armor",
 "Wheat from the Windward fields. Precious in the eastern coastal village",
 "Windward Village",
-"South coast of Windward Village",
-"Bron at the Windward smithy. Per enhancement stage all damage +6",
-"Return to Windward Village",
-"You grew up in Windward Village, but you carry the blood of that race. Go and visit them"
+"South coast of Windward Village"
 ]

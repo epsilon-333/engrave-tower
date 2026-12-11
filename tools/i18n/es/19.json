@@ -1,4 +1,7 @@
 [
+"Equipo (sin equipar",
+"Equipo · grabados · otros",
+"",
 "Equipo · dónde conseguirlo",
 "Mejora de equipo",
 "Fabricar equipo",
@@ -128,6 +131,7 @@
 "",
 "",
 "enemigos",
+"",
 "",
 "",
 "",
@@ -394,9 +398,5 @@
 "Tienda racial",
 "",
 "",
-"",
-"",
-"",
-"Dicen que el santuario de tu raza reparte una misión cada día",
-"Entrena y acepta misiones en los santuarios raciales, mejora el equipo en la herrería. Agricultura · pesca · cocina (cocina = curación en la torre"
+""
 ]

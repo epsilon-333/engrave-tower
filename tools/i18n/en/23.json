@@ -1,4 +1,10 @@
 [
+"Storm Shackles",
+"Storm Harpy Queen",
+"Storm Arrow",
+"Storm Quiver",
+"Stormbird tail feather",
+"Storm Feather Crown",
 "Storm Wingbeat",
 "Eye of the Storm",
 "The eye of the storm opened",
@@ -392,11 +398,5 @@
 "",
 "Consumes burns to create a damage-over-time cloud",
 "Spreads burns to torch the horde",
-"Gunpowder barrel",
-"Gunpowder Scatter",
-"Fire",
-"Fire and ice both at 4+ cancel each other",
-"Fire Pillar",
-"Fire Fishing Rod",
-"Fire Bat"
+"Gunpowder barrel"
 ]

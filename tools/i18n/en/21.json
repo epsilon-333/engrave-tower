@@ -1,4 +1,8 @@
 [
+"50% chance on kill: for 8s Magic +2",
+"50% chance on kill: for 8s Magic +3",
+"50% chance on kill: ice rupture",
+"Kills give for 5s damage +12",
 "Kills give for 6s Agility +3",
 "Kills give for 6s move · attack speed +15",
 "Kills give for 8s Sense +3",
@@ -92,7 +96,9 @@
 "HP low",
 "The lower your health, the more damage you deal: missing health ratio × 40% (+40 near 0 health",
 "Up to +80% damage at low HP · Rage for 3s when hit (damage +30% · lifesteal 10",
+"Deals more damage at low HP · Getting hit triggers Rage: more damage and lifesteal",
 "Deal more damage the lower your HP (+80% at 10% HP or less). When hit, rage for 3s: damage +30% · lifesteal 10",
+"More HP and takes less physical damage · Slower attacks, heavier hits",
 "Heals the most wounded (12% max health every 4s) and casts shields (15 every 10s",
 "Knock Away",
 "Small enough to parry",
@@ -392,11 +398,5 @@
 "Cade",
 "Keiran",
 "Kale",
-"Kela",
-"Keles",
-"On",
-"Korva",
-"Corwin",
-"Koben",
-"Coins (spirit stones first) → one spirit · same spirit: bond ★ +1 (power +15% · max ★"
+"Kela"
 ]

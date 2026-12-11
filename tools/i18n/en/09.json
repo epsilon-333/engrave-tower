@@ -27,6 +27,7 @@
 "Magic projectiles explode slightly",
 "Magic damage +10% · Can't move while casting",
 "Magic damage reduction",
+"Stronger magic damage · Can't move while casting",
 "Taking magic damage sends a chill wave around",
 "Taking magic damage grants a shield of 5% max health",
 "Mage",
@@ -336,6 +337,7 @@
 "A long straight thrust. Can also use throwing techniques",
 "Distant things look sharp",
 "Farther hits deal up to +100",
+"Projectiles deal more damage the farther they hit",
 "Ranged enemies",
 "Shoot them down from afar and",
 "Arrow fired from afar",
@@ -396,7 +398,5 @@
 "A few years ago, too, someone from Windward Village entered the tower bearing an engraving",
 "Rested by the campfire",
 "A club swung straight from the campfire. The tip is still red",
-"Cook at a campfire and keep it in your bag",
-"All",
-"All (◆"
+"Cook at a campfire and keep it in your bag"
 ]

@@ -1,4 +1,6 @@
 [
+"Todo",
+"Todo (◆",
 "Una flecha de fénix que lo atraviesa todo y explota a lo grande. 4 acumulaciones de quemadura",
 "Lanza tres enormes hachas de hielo que lo atraviesan todo",
 "Dispara una pesada flecha de calavera que lo atraviesa todo",
@@ -262,6 +264,7 @@
 "Ataque físico +8",
 "Ataque físico, lleva equipo pesado",
 "Convierte los ataques físicos en daño mágico",
+"",
 "Defensa física",
 "Resistencia física",
 "Resistencia física +10",
@@ -395,8 +398,5 @@
 "Armadura ligera de Barlovento",
 "Trigo de los campos de Barlovento. Valioso en la aldea de la costa este",
 "Aldea Barlovento",
-"Costa sur de la Aldea Barlovento",
-"Bron, de la herrería de Barlovento. Por cada etapa de mejora, todo el daño +6",
-"Volver a la Aldea Barlovento",
-"Creciste en la Aldea Barlovento, pero llevas la sangre de esa raza. Ve a visitarlos"
+"Costa sur de la Aldea Barlovento"
 ]
