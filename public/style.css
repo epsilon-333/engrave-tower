@@ -1038,3 +1038,13 @@ canvas.mport { width: 40px; height: 40px; image-rendering: pixelated; background
   text-shadow: 2px 2px 0 #1a1024, -1px -1px 0 #1a1024, 1px -1px 0 #1a1024, -1px 1px 0 #1a1024, 0 0 12px rgba(200,170,255,0.6); }
 .title-fg .title-foot { position: fixed; left: 0; right: 0; bottom: 4px; text-align: center; opacity: 0.5; }
 @media (max-aspect-ratio: 1/1) { .title-bg { background-position: 42% center; } .title-fg { padding-top: 40vh; } }
+/* 타이틀 단추 (사용자: 좀 더 위로 · 두껍고 픽셀로) — 갈무리11 굵게 · 11의 배수 크기라 도트가 또렷 · 2칸 외곽선 */
+.title-fg { padding-top: 37vh; }
+.title-fg .title-menu button, .title-fg .title-menu button.primary { font-family: Galmuri11, sans-serif; font-weight: 700; font-size: 22px; letter-spacing: 1px; padding: 4px 20px;
+  -webkit-font-smoothing: none; font-smooth: never; text-rendering: optimizeSpeed;
+  text-shadow: 2px 0 0 #1a1024, -2px 0 0 #1a1024, 0 2px 0 #1a1024, 0 -2px 0 #1a1024, 2px 2px 0 #1a1024, -2px 2px 0 #1a1024, 2px -2px 0 #1a1024, -2px -2px 0 #1a1024, 0 4px 0 #1a1024; }
+.title-fg .title-menu button:hover, .title-fg .title-menu button:focus-visible { transform: scale(1.15); color: #fff !important;
+  text-shadow: 2px 0 0 #3a1f5a, -2px 0 0 #3a1f5a, 0 2px 0 #3a1f5a, 0 -2px 0 #3a1f5a, 2px 2px 0 #3a1f5a, -2px 2px 0 #3a1f5a, 2px -2px 0 #3a1f5a, -2px -2px 0 #3a1f5a, 0 4px 0 #1a1024; }
+@media (min-width: 1000px) and (min-height: 600px) { .title-fg .title-menu button, .title-fg .title-menu button.primary { font-size: 33px; } }
+@media (min-width: 2200px) and (min-height: 1200px) { .title-fg .title-menu button, .title-fg .title-menu button.primary { font-size: 44px; } }
+@media (max-aspect-ratio: 1/1) { .title-fg { padding-top: 34vh; } }
