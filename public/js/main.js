@@ -9,7 +9,7 @@ import { Renderer, CORE_COL } from './render/renderer.js';
 import { loadAssets, sprite, frames } from './render/assets.js';
 import { NPC_ART } from './data/art.js';
 import { Hub, renderRaceSelect } from './ui/hub.js';
-import { createIntro, makeStage, TITLE_BG } from './intro/intro.js';
+import { createIntro } from './intro/intro.js';
 import { dreamScenes } from './intro/dream.js';
 import { padState, applyPad, padMenu } from './gamepad.js';
 import { grantDailyRaceCore, LAB, newSave, newLife, loadSave, writeSave, clearSave, toLoadout, applyRun, refreshQuests, progressQuests, setSaveHook, syncLevel, grantClassEngravings, grantRaceSkills, grantRaceMats, raceSkills, classEngravingFor, setStaleHook, onLocalSave, isStale } from './save.js';
@@ -950,13 +950,13 @@ function startAs(race) {
 }
 
 // ───── 타이틀 화면: 게임을 켜면 언제나 여기부터 (로그인은 하고 싶을 때만) ─────
-// 뒤에는 인트로의 「삼백 년 뒤」 장면(마을 · 모닥불 · 탑)을 천천히 되풀이해 그린다
+// 뒤에는 사용자가 준 탑 그림(assets/title_bg.webp · 2026-12-11)이 천천히 다가온다
 function showTitle() {
   gameEl.hidden = true; titleEl.hidden = false;
   const canLogin = !isClaudePage() && cloud.mode === 'local';
   const who = cloud.mode !== 'local' && cloud.name ? `<p class="muted">${esc(cloud.name)} 계정 · 서버에 저장</p>` : '';
   startMusic('title');
-  titleEl.innerHTML = `<div class="title-screen"><canvas class="title-bg"></canvas><div class="title-fg">
+  titleEl.innerHTML = `<div class="title-screen"><div class="title-bg"></div><div class="title-fg">
     <h1>각인의 탑</h1><p class="title-sub">— 아르케 섬의 이야기 —</p>
     <div class="title-menu">
       <button id="tsGo" class="primary">${save ? `이어 하기 <small>${RACES[save.race]?.name || ''} · Lv ${save.level || 1}</small>` : '새로 시작'}</button>
@@ -967,18 +967,6 @@ function showTitle() {
     ${IN_APP ? '<p class="title-warn"><b>앱 안 브라우저</b>: 창을 닫으면 진행이 지워질 수 있다. 「다른 브라우저로 열기」(크롬 · 사파리)나 로그인하면 안전하다.</p>' : ''}
     <p class="title-foot">그래픽 0x72 (CC0) · 효과음 Kenney (CC0) · 글꼴 갈무리 (OFL) · 이펙트 pixelfx (MIT)</p></div></div>`;
   document.getElementById('tsLang').onclick = () => { const order = Object.keys(LANG_NAMES), next = order[(order.indexOf(window.__lang) + 1) % order.length]; try { localStorage.setItem('lang', next); } catch { /* 저장소 막힘 */ } location.reload(); }; // 언어: 계정 · 종족을 고르기 전에도 바꾼다 (단추 글은 늘 영어 「Language」)
-  const cv = titleEl.querySelector('.title-bg'), st = makeStage(), t0 = performance.now();
-  const T0 = TITLE_BG.t0, LEN = TITLE_BG.len; // 「오늘 밤, 바람결 마을」 장면의 가운데 (어두워지기 전)
-  const draw = () => {
-    if (titleEl.hidden || !cv.isConnected) return;
-    const W = (cv.width = cv.clientWidth), H = (cv.height = cv.clientHeight);
-    st.draw(T0 + (((performance.now() - t0) / 1000) % LEN));
-    const g = cv.getContext('2d'); g.imageSmoothingEnabled = false;
-    const sc = Math.max(W / st.lo.width, H / st.lo.height); // 화면을 꽉 채운다 (넘치는 곳은 잘린다)
-    g.drawImage(st.lo, (W - st.lo.width * sc) / 2, (H - st.lo.height * sc) / 2, st.lo.width * sc, st.lo.height * sc);
-    requestAnimationFrame(draw);
-  };
-  draw();
   const go = () => {
     unlockAudio(); sfx('select');
     try { localStorage.setItem('et-guest', '1'); } catch { /* 무시 */ }

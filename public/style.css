@@ -722,8 +722,9 @@ body.touch #cloudChip { right: auto; bottom: auto; }
 
 /* 타이틀 화면 */
 .title-screen { position: fixed; inset: 0; background: #05040a; overflow: hidden; }
-.title-bg { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; }
-.title-fg { position: absolute; inset: 0; display: grid; align-content: center; justify-items: center; gap: 10px; padding: 24px 16px; text-align: center; background: radial-gradient(ellipse at center, rgba(5,4,10,0.15), rgba(5,4,10,0.7)); }
+.title-bg { position: absolute; inset: -2%; background: url('assets/title_bg.webp') center 40% / cover no-repeat; animation: titleDrift 40s ease-in-out infinite alternate; }
+@keyframes titleDrift { from { transform: scale(1); } to { transform: scale(1.06) translate(-1%, 0.5%); } }
+.title-fg { position: absolute; inset: 0; display: grid; align-content: end; justify-items: center; gap: 10px; padding: 24px 16px 6vh; text-align: center; background: linear-gradient(to bottom, rgba(5,4,10,0) 35%, rgba(5,4,10,0.55) 75%, rgba(5,4,10,0.8)); }
 .title-fg h1 { font-family: Galmuri14, Galmuri11, sans-serif; font-size: clamp(44px, 9vw, 96px); color: var(--accent); margin: 0; letter-spacing: 6px; text-shadow: 4px 4px 0 #5a2a00, 0 0 24px rgba(233,184,92,0.35); }
 .title-sub { font-family: Galmuri11, sans-serif; color: #e8dcc0; margin: 0 0 18px; letter-spacing: 3px; text-shadow: 2px 2px 0 #000; }
 .title-menu { display: grid; gap: 8px; width: min(320px, 100%); }
@@ -1025,3 +1026,9 @@ canvas.mport { width: 40px; height: 40px; image-rendering: pixelated; background
   .dlg-choices { right: 10px; min-width: 160px; gap: 4px; }
   #overlay.dlgmode .modal { font-size: 14px; }
 }
+/* 타이틀 그림(2026-12-11): 탑이 가운데 오른쪽이라 글 · 단추는 왼쪽 아래로 · 좁은 화면은 아래 가운데 */
+.title-fg { justify-items: start; text-align: left; padding: 24px 6vw 7vh; background: linear-gradient(to right, rgba(5,4,10,0.6), rgba(5,4,10,0.25) 40%, rgba(5,4,10,0) 60%), linear-gradient(to bottom, rgba(5,4,10,0) 50%, rgba(5,4,10,0.5)); }
+.title-fg h1 { font-size: clamp(32px, 4.2vw, 60px); letter-spacing: 2px; }
+.title-fg .title-menu { justify-self: start; }
+.title-fg .title-foot { justify-self: start; }
+@media (max-aspect-ratio: 1/1) { .title-fg { justify-items: center; text-align: center; padding-bottom: 5vh; } .title-fg .title-menu, .title-fg .title-foot { justify-self: center; } }
