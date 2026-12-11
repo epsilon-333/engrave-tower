@@ -14,9 +14,10 @@ from sprites import meta_path, build_manifest
 R4 = lambda r: [(r, i) for i in range(4)]
 BOSSES = {
     'lavaTurtle': {  # 용암 거북 (25층 수호자 · 2026-12-11 사용자 시트 두 장): 1장 서기 4 / 입 벌려 브레스 4 / 일어서 내려치기 4 / 쓰러짐 4 · 2장 걷기 4 / 포효 · 브레스 4 / 몸 말아 구르기 4 / 앞으로 내려찍기 4
-        'src': ['sheet_lava_turtle1.webp', 'sheet_lava_turtle2.webp'], 'wide': True, 'flip': True, 'ncol': 12,
+        'src': ['sheet_lava_turtle1.webp', 'sheet_lava_turtle2.webp'], 'wide': True, 'flip': True, 'ncol': 12, 'ownLine': True, 'solo': True,  # 외곽선 한 겹 · 몸에서 떨어진 불티 · 먼지 · 속도선만 지운다 (몸에 붙은 것은 건드리지 않는다)
         # 옆모습만 쓴다 (2026-12-11 사용자: 앞을 보는 그림 · 먼지에 묻힌 그림은 뺀다). 큰 도트 · 7색 · 등 무늬 정리는 뭉개져서 되돌렸다(사용자) — 원래 자른 그대로
-        'rows': {'idle': [(0, i, 0) for i in range(4)], 'run': [(0, i, 1) for i in range(4)], 'attack': [(2, 0, 0), (2, 1, 0)], 'skill': [(1, 1, 0), (1, 2, 0), (1, 3, 0)],
+        'rows': {'idle': [(0, i, 0) for i in range(4)], 'run': [(0, i, 1) for i in range(4)], 'attack': [(2, 0, 0), (2, 1, 0)], 'skill': [(1, 0, 0), (1, 1, 0)],  # 브레스: 불 없는 입 벌리기 두 장 (불은 게임 이펙트)
+                
                  'roar': [(1, 0, 1)], 'dash': [(2, 0, 1), (2, 1, 1), (2, 2, 1)], 'uncurl': [(2, 3, 1)], 'hit': [(3, 0, 0)], 'death': [(3, 0, 0), (3, 1, 0)]},
     },
     'climbRift': {  # 불채찍 악마 (30층 주인 · 2026-12-11 사용자 시트): 서기 4 / 맞음 · 쓰러짐 / 채찍 휘두르기 4 / 채찍 돌리기 4
