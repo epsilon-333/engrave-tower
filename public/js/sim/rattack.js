@@ -28,26 +28,26 @@ export function rFam(b) {
 
 // 우클릭 평타: 이름 · 쿨타임(초) · 몸 동작 — 피해는 그 무기 평타 한 방(1초 평균 피해를 맞춘 값) × mul
 export const R_ATK = {
-  fist: { name: '어깨 밀치기', desc: '둘레의 적을 밀어낸다', cd: 1.2, mo: ['bash', 0.28] },
-  blade: { name: '올려 베기', desc: '내디디며 올려 벤다 · 조금 밀려난다', cd: 1.5, pose: ['rslash', 0.36, 0.5], mo: ['sweep', 0.34] },
-  dagger: { name: '등 뒤 찌르기', desc: '아주 가까운 적의 등 뒤로 · 0.5초 경직 · 치명타', cd: 2, pose: ['stab', 0.28, 0.45], mo: ['thrust', 0.26] },
-  dual: { name: '회전 베기', desc: '한 바퀴 돌며 두 번 벤다', cd: 1.8, pose: ['whirl', 0.4, 0.5], mo: ['spin', 0.38] },
-  long: { name: '길게 찌르기', desc: '길게 찌른다 · 사거리 ×1.5', cd: 1.6, pose: ['lunge', 0.42, 0.5], mo: ['thrust', 0.34] },
-  great: { name: '내려찍기', desc: '머리 위로 들어 내려찍는다', cd: 2.2, pose: ['down', 0.6, 0.55], mo: ['overhead', 0.5] },
-  axe: { name: '쳐 내기', desc: '옆으로 쳐 내 밀어낸다', cd: 1.8, pose: ['aside', 0.42, 0.5], mo: ['sweep', 0.4] },
-  blunt: { name: '올려치기', desc: '비스듬히 올려쳐 날려 보낸다', cd: 2, pose: ['up', 0.44, 0.55], mo: ['sweep', 0.4] },
-  spear: { name: '창대 쓸기', desc: '창대로 둘레를 쓸어 밀어낸다', cd: 1.8, pose: ['sweep', 0.38, 0.5], mo: ['spin', 0.38] },
-  scythe: { name: '걸어 끌기', desc: '걸어서 내 앞으로 끌어온다', cd: 2.2, pose: ['rreap', 0.44, 0.5], mo: ['sweep', 0.42] },
-  whip: { name: '묶어 내리꽂기', desc: '묶어 반대쪽 바닥에 내리꽂는다', cd: 3, mo: ['overhead', 0.55] },
-  bow: { name: '물러나며 쏘기', desc: '물러나며 관통 화살', cd: 2, mo: ['shoot', 0.3] },
-  crossbow: { name: '일제 사격', desc: '장전된 화살을 한꺼번에', cd: 0.5, mo: ['shoot', 0.3] },
-  throw: { name: '흩뿌리기', desc: '다섯 갈래로 흩어 던진다', cd: 2.5, mo: ['throwBig', 0.4] },
-  staff: { name: '땅 짚기', desc: '땅을 짚어 둘레를 밀어낸다', cd: 5, mo: ['castBig', 0.45] },
-  tome: { name: '끌어당기기', desc: '겨눈 자리로 적을 끌어온다', cd: 6, mo: ['cast', 0.4] },
+  fist: { name: '어깨 밀치기', desc: '둘레의 적을 밀어낸다', cd: 1.2, mo: ['shove', 0.34] },
+  blade: { name: '올려 베기', desc: '내디디며 올려 벤다 · 조금 밀려난다', cd: 1.5, pose: ['rise', 0.4, 0.35], mo: ['sweep', 0.34] },
+  dagger: { name: '등 뒤 찌르기', desc: '아주 가까운 적의 등 뒤로 · 0.5초 경직 · 치명타', cd: 2, pose: ['drop', 0.32, 0.33], mo: ['thrust', 0.26] },
+  dual: { name: '회전 베기', desc: '두 바퀴 돌며 두 번 벤다', cd: 1.8, pose: ['twirl', 0.5, 0.6], mo: ['spin', 0.38] },
+  long: { name: '길게 찌르기', desc: '길게 찌른다 · 사거리 ×1.5', cd: 1.6, pose: ['skewer', 0.45, 0.38], mo: ['thrust', 0.34] },
+  great: { name: '내려찍기', desc: '머리 위로 들어 내려찍는다', cd: 2.2, pose: ['cleave', 0.6, 0.44], mo: ['overhead', 0.5] },
+  axe: { name: '어깨 쳐 내기', desc: '어깨로 들이받고 도끼 등으로 쳐 내 밀어낸다', cd: 1.8, pose: ['ram', 0.42, 0.36], mo: ['sweep', 0.4] },
+  blunt: { name: '돌려치기', desc: '몸을 한 바퀴 돌려 후려쳐 날려 보낸다', cd: 2, pose: ['wheel', 0.55, 0.45], mo: ['sweep', 0.4] },
+  spear: { name: '창대 쓸기', desc: '머리 위로 창을 돌려 둘레를 쓸어 밀어낸다', cd: 1.8, pose: ['helix', 0.45, 0.5], mo: ['spin', 0.38] },
+  scythe: { name: '걸어 끌기', desc: '걸어서 내 앞으로 끌어온다', cd: 2.2, pose: ['hook', 0.44, 0.5], mo: ['sweep', 0.42] },
+  whip: { name: '묶어 내리꽂기', desc: '묶어 반대쪽 바닥에 내리꽂는다', cd: 3, mo: ['lashOver', 0.6] },
+  bow: { name: '물러나며 쏘기', desc: '물러나며 관통 화살', cd: 2, mo: ['hopShot', 0.38] },
+  crossbow: { name: '일제 사격', desc: '장전된 화살을 한꺼번에', cd: 0.5, mo: ['volley', 0.4] },
+  throw: { name: '흩뿌리기', desc: '다섯 갈래로 흩어 던진다', cd: 2.5, mo: ['scatter', 0.42] },
+  staff: { name: '땅 짚기', desc: '지팡이를 땅에 내리꽂아 둘레를 밀어낸다', cd: 5, mo: ['plant', 0.5] },
+  tome: { name: '끌어당기기', desc: '겨눈 자리로 적을 끌어온다', cd: 6, mo: ['pull', 0.45] },
   hammer: { name: '모아 치기', desc: '누르고 있으면 3단까지 모았다가 놓으면 내려친다 · 3단은 1.2초 경직', cd: 2.5, mo: ['overhead', 0.5] },
   flail: { name: '원심력', desc: '몸을 돌려 1.6초 동안 둘레를 계속 친다 · 돌수록 세다', cd: 4, mo: ['spin', 0.38] },
   shield: { name: '막기', desc: '누르는 동안 앞에서 오는 피해 -70% · 막 들었을 때 맞으면 받아쳐 1초 경직', cd: 0.8, mo: ['guard', 0.5] },
-  tube: { name: '관통 침', desc: '모든 적을 꿰뚫는 침', cd: 3, mo: ['shoot', 0.3] },
+  tube: { name: '관통 침', desc: '숨을 크게 모아 모든 적을 꿰뚫는 침', cd: 3, mo: ['gulp', 0.4] },
 };
 // 무기 하나의 우클릭 (장비 창 · HUD 글)
 export function rAtkOf(it, id = '') {
@@ -104,7 +104,7 @@ export const RAttackMethods = {
     if (F === 'hammer' || F === 'shield') { // 누르고 있는 동안 (tickRHold)
       if (p.hCharge || p.rBlock || p.castT > 0 || p.swim || p.combo) return;
       this.breakStealth(); p.lastFight = this.t;
-      if (F === 'hammer') { p.hCharge = { t: 0, tier: 0 }; this.rPose('down', 0.55, 0.55); }
+      if (F === 'hammer') { p.hCharge = { t: 0, tier: 0 }; this.rPose('heave', 0.6, 0.6); }
       else { p.rBlock = { t0: this.t }; p.motion = null; p.rMove = null; p.swingT = 0; }
       return;
     }
@@ -154,7 +154,7 @@ export const RAttackMethods = {
       }
       case 'dual': { // 한 바퀴 돌며 둘레 베기 두 번
         const r = rg + 10;
-        for (const k of [0.1, 0.24]) later(k, () => { swing(r, 6.3); hitList(this.enemiesNear(p.x, p.y, r), 0.75); });
+        for (const k of [0.2, 0.3]) later(k, () => { swing(r, 6.3); hitList(this.enemiesNear(p.x, p.y, r), 0.75); });
         break;
       }
       case 'long': { // 칼을 당겼다가 길게 찌른다 (사거리 1.5배)
@@ -172,13 +172,13 @@ export const RAttackMethods = {
         later(0.14, () => { swing(rg + 6, 2.6, { dir: -(p.swingDir || 1) }); for (const e of this.rCone(rg + 6, 2.6, ang)) { this.rHit(e, base * 1.5, type); this.rKnock(e, p.x, p.y, 220); } this.emit({ t: 'shake', v: 2 }); });
         break;
       }
-      case 'blunt': { // 비스듬히 올려치며 날려 보낸다 (넉백)
-        later(0.18, () => { swing(rg + 6, 1.8, { dir: -1 }); for (const e of this.rCone(rg + 6, 1.8, ang)) { this.rHit(e, base * 1.6, type, { heavy: true }); this.rKnock(e, p.x - Math.cos(ang) * 10, p.y - Math.sin(ang) * 10 + 8, 420); } this.emit({ t: 'hitstop', v: 0.06 }); this.emit({ t: 'shake', v: 3 }); });
+      case 'blunt': { // 몸을 한 바퀴 돌려 후려치며 날려 보낸다 (넉백)
+        later(0.25, () => { swing(rg + 6, 1.8, { dir: -1 }); for (const e of this.rCone(rg + 6, 1.8, ang)) { this.rHit(e, base * 1.6, type, { heavy: true }); this.rKnock(e, p.x - Math.cos(ang) * 10, p.y - Math.sin(ang) * 10 + 8, 420); } this.emit({ t: 'hitstop', v: 0.06 }); this.emit({ t: 'shake', v: 3 }); });
         break;
       }
       case 'spear': { // 창대를 휘둘러 둘레를 쓸어 밀어낸다 → 창끝 거리에서 찌르기(L)
         const r = rg * 0.8 + 6;
-        later(0.12, () => { swing(r, 6.3); for (const e of this.enemiesNear(p.x, p.y, r)) { this.rHit(e, base * 1.1, type); this.rKnock(e, p.x, p.y, 240); } });
+        later(0.2, () => { swing(r, 6.3); for (const e of this.enemiesNear(p.x, p.y, r)) { this.rHit(e, base * 1.1, type); this.rKnock(e, p.x, p.y, 240); } });
         break;
       }
       case 'scythe': { // 낫을 걸어 내 쪽으로 끌어온다
@@ -213,11 +213,11 @@ export const RAttackMethods = {
         break;
       }
       case 'throw': { // 부채꼴로 흩어 던진다
-        later(0.1, () => { for (let i = -2; i <= 2; i++) this.rShoot(ang + i * 0.22, base * 0.75, type, {}); });
+        later(0.13, () => { for (let i = -2; i <= 2; i++) this.rShoot(ang + i * 0.22, base * 0.75, type, {}); });
         break;
       }
       case 'staff': { // 땅을 짚어 내 둘레 폭발 (밀려남)
-        later(0.22, () => { const r = 52; this.emit({ t: 'skillAoe', x: p.x, y: p.y, r, elem: 'arcane', fx: 'burst' }); this.emit({ t: 'shake', v: 3 }); for (const e of this.enemiesNear(p.x, p.y, r)) { this.rHit(e, base * 1.6, type); this.rKnock(e, p.x, p.y, 260); } });
+        later(0.24, () => { const r = 52; this.emit({ t: 'skillAoe', x: p.x, y: p.y, r, elem: 'arcane', fx: 'burst' }); this.emit({ t: 'shake', v: 3 }); for (const e of this.enemiesNear(p.x, p.y, r)) { this.rHit(e, base * 1.6, type); this.rKnock(e, p.x, p.y, 260); } });
         break;
       }
       case 'tome': { // 겨눈 자리로 둘레의 적이 살짝 끌려온다
@@ -257,7 +257,7 @@ export const RAttackMethods = {
     const p = this.player;
     if (p.hCharge) { // 두 손 망치: 모으기 → 놓으면 내려친다
       const H = p.hCharge; H.t += dt; p.slowT = Math.max(p.slowT || 0, 0.05);
-      p.swingT = Math.max(p.swingT, p.swingMax * 0.64); // 머리 위로 들어 올린 채로 (자세표 'down'의 준비 끝 · 힘이 들어가 떨린다)
+      p.swingT = Math.max(p.swingT, p.swingMax * 0.64); // 뒤 땅에 끌어 둔 채로 (자세표 'heave'의 준비 끝 · 힘이 들어가 떨린다)
       const tier = H.t >= 1.6 ? 3 : H.t >= 1.0 ? 2 : H.t >= 0.45 ? 1 : 0;
       if (tier > H.tier) { H.tier = tier; this.emit({ t: 'text', x: p.x, y: p.y - 26, text: tier + '단', color: ['', '#e8d8b0', '#ffd070', '#ff9a50'][tier] }); this.emit({ t: 'shake', v: tier }); }
       if (!inp.wHeld || H.t >= 2.4 || p.dead) {
@@ -283,7 +283,7 @@ export const RAttackMethods = {
       if (F.next <= 0) {
         F.next = 0.22; F.n++;
         const r = (this.b.weapon.range || 40) + 4, a = this.t * 14;
-        this.rPose('whirl', 0.22, 0.5);
+        this.rPose('orbit', 0.22, 0.5);
         this.emit({ t: 'swing', x: p.x, y: p.y, ang: a, range: r, arc: 6.3, heavy: F.n > 4, type: F.type, dir: 1, dur: 0.22 });
         for (const e of this.enemiesNear(p.x, p.y, r)) { this.rHit(e, F.base * 0.5 * (1 + 0.15 * F.n), F.type); this.rKnock(e, p.x, p.y, 70); }
       }

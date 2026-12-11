@@ -1,4 +1,7 @@
 [
+"Fame +3 · infamy +6",
+"Fame +4",
+"Fame +5",
 "Fame +6 · he fled",
 "",
 "Fame · might give you something in thanks",
@@ -118,6 +121,7 @@
 "Spins for 1.6s, hitting all around · grows stronger with each turn",
 "Curl up and roll 90 forward, striking (80%), then roll back along the same path 0.35s later (80%). Damage taken -30 during the 1.2s roll",
 "Spin three times in wide arcs, sweeping everything around you. The last spin is strongest (attack 160% · 160% · 300",
+"Spin a full turn and smash enemies away",
 "Its body is boiling",
 "Body first! Engravings second! No matter how strong your Engravings, slow legs end inside the red circle",
 "Frozen body moves and attacks slower",
@@ -394,9 +398,5 @@
 "When the sea wind blows east, pirates come out. If you're carrying a lot, keep your blade close",
 "Undersea",
 "The dragon palace beneath an undersea whirlpool. The palace guard protects its treasure",
-"Collapse from drowning in the sea 50 times",
-"Varas",
-"Wind",
-"Wind Step",
-"Wind Cloak"
+"Collapse from drowning in the sea 50 times"
 ]

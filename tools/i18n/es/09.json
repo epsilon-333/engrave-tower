@@ -1,5 +1,7 @@
 [
 "",
+"",
+"",
 "Marten",
 " ",
 " · ◆",
@@ -323,6 +325,7 @@
 "",
 "Lo gira sobre la cabeza y lo deja caer en el punto elegido. Aturde 0.6 s",
 "Lo alza sobre la cabeza y golpea hacia abajo",
+"",
 "Gira con amplitud sobre la cabeza, golpea todo alrededor y aturde 1 s",
 "",
 "Forma tres gotas sobre tu cabeza. Cada 0.5 s una cae sobre el enemigo más cercano a menos de 140 (80% · 1 de frío). Cada gota sin enemigo sobre el que caer cura hasta un 2% de la vida máxima",
@@ -395,8 +398,5 @@
 "Fama",
 "Fama +1",
 "Fama +3 · agradecido,",
-"",
-"Fama +3 · infamia +6",
-"Fama +4",
-"Fama +5"
+""
 ]

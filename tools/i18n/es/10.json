@@ -1,4 +1,7 @@
 [
+"Fama +3 · infamia +6",
+"Fama +4",
+"Fama +5",
 "Fama +6 · huyó",
 "",
 "Fama · quizá te den algo en agradecimiento",
@@ -118,6 +121,7 @@
 "Gira durante 1.6 s golpeando todo alrededor · más fuerte en cada vuelta",
 "Se enrosca y rueda 90 hacia delante golpeando (80%), y 0.35 s después rueda de vuelta por el mismo camino (80%). Daño recibido -30 durante los 1.2 s de rodada",
 "Gira tres veces en amplios arcos, barriendo todo a tu alrededor. El último giro es el más fuerte (ataque 160% · 160% · 300",
+"",
 "Su cuerpo está hirviendo",
 "",
 "El cuerpo congelado se mueve y ataca más despacio",
@@ -394,9 +398,5 @@
 "Cuando el viento del mar sopla hacia el este, salen los piratas. Si llevas mucho, ten la hoja a mano",
 "Fondo marino",
 "El palacio del dragón bajo un remolino submarino. La guardia del palacio protege su tesoro",
-"Cae ahogado en el mar 50 veces",
-"Varas",
-"Viento",
-"Paso del viento",
-"Capa del viento"
+"Cae ahogado en el mar 50 veces"
 ]

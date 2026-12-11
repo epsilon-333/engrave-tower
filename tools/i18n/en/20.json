@@ -1,4 +1,11 @@
 [
+"Chieftain's Disc",
+"Chieftain echo",
+"Chieftain's tent",
+"Chieftain's Fighting Spirit",
+"Chieftain's Shout",
+"The chieftain took off his mask",
+"The chieftain is covered in blood",
 " kinds",
 "kinds · normal 3% · elite 10% · boss 25",
 " kinds defeated",
@@ -216,6 +223,7 @@
 "Protect",
 "Staff",
 "Staff Swing",
+"Drive the staff into the ground and push back nearby enemies",
 "Underground",
 "",
 "",
@@ -390,13 +398,5 @@
 "20% chance on kill: heal 1.6% health",
 "25% chance on kill: for 3s move +15",
 "25% chance on kill: a boulder falls",
-"25% chance on kill: pillar of light",
-"25% chance on kill: the enemy explodes",
-"25% chance on kill: race resource +15",
-"25% chance on kill: spore cloud",
-"25% chance on kill: blood spikes",
-"30% chance on kill: for 3s attack speed +12",
-"30% chance on kill: for 4s attack speed +15",
-"30% chance on kill: for 8s Strength +4",
-"30% chance on kill: the spot is crushed and bursts"
+"25% chance on kill: pillar of light"
 ]

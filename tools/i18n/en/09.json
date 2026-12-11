@@ -1,4 +1,6 @@
 [
+"Marco offered to sell my blades. Twenty percent cut. Refused",
+"Marco doesn't see me as competition. That's what stings most",
 "Marco calls everything a deal. Even at funerals",
 "Marten",
 " ",
@@ -323,6 +325,7 @@
 "Overhead,",
 "Swings it overhead and drops it on the chosen spot. Stuns for 0.6s",
 "Raises it overhead and slams down",
+"Twirl the spear overhead and sweep back nearby enemies",
 "Swings wide overhead, striking all around and stunning for 1s",
 "A 「!」 over someone's head means they have a request. A 「?」 means it's time to report back to them",
 "Form three droplets overhead. Every 0.5s one falls on the nearest enemy within 140 (80% · 1 chill). Each droplet with no enemy to fall on heals up to 2% max health",
@@ -395,8 +398,5 @@
 "Fame",
 "Fame +1",
 "Fame +3 · grateful,",
-"",
-"Fame +3 · infamy +6",
-"Fame +4",
-"Fame +5"
+""
 ]

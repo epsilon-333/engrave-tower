@@ -1,4 +1,12 @@
 [
+"25% chance on kill: the enemy explodes",
+"25% chance on kill: race resource +15",
+"25% chance on kill: spore cloud",
+"25% chance on kill: blood spikes",
+"30% chance on kill: for 3s attack speed +12",
+"30% chance on kill: for 4s attack speed +15",
+"30% chance on kill: for 8s Strength +4",
+"30% chance on kill: the spot is crushed and bursts",
 "30% chance on kill: poison cloud",
 "30% chance on kill: flames burst",
 "30% chance on kill for a flame burst (damage 100",
@@ -390,13 +398,5 @@
 "Commander Kayla was the old knight commander. She left when she couldn't stand watching the king take the sanctum shards",
 "Katana",
 "Slot",
-"slots →",
-"tiles wide back and forth, faster with each stage (speed ×",
-"slots in use",
-"tiles). Freezing or binding stops it",
-"increased to slots",
-"slot engraving grants · the passive slot must be empty to insert",
-"Slots are full",
-"Bladefeather Wings",
-"Blade Feather Landing"
+"slots →"
 ]

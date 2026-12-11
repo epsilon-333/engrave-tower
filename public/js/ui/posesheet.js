@@ -20,8 +20,8 @@ export function poseSheet(renderer, { weapon = 'bareHands', race = 'orc', mode =
   } else {
     const F = rFam(b), R = R_ATK[F];
     if (R.pose) rows.push({ kind: 'swing', mv: { m: R.pose[0], hit: R.pose[2] }, dur: R.pose[1], i: 0, r: true });
-    else if (F === 'hammer') rows.push({ kind: 'swing', mv: { m: 'down', hit: 0.55 }, dur: 0.55, i: 0, r: true });
-    else if (F === 'flail') rows.push({ kind: 'swing', mv: { m: 'whirl', hit: 0.5 }, dur: 0.4, i: 0, r: true });
+    else if (F === 'hammer') rows.push({ kind: 'swing', mv: { m: 'heave', hit: 0.6 }, dur: 0.6, i: 0, r: true });
+    else if (F === 'flail') rows.push({ kind: 'swing', mv: { m: 'orbit', hit: 0.5 }, dur: 0.22, i: 0, r: true });
     else if (F === 'shield') rows.push({ kind: 'block', dur: 0.5 });
     else rows.push({ kind: 'motion', mo: R.mo[0], dur: R.mo[1] });
   }
