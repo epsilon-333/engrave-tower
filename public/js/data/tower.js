@@ -66,7 +66,7 @@ export const CLIMB_SIGS = {
     passives: [], phase2: { text: '마녀가 진짜 모습을 드러냈다', atk: 1.25, speed: 1.2 }, phase3: { text: '마녀가 늪과 하나가 되었다', atk: 1.2 }, looks: ['hue-rotate(250deg) saturate(1.8) brightness(1.1)', 'hue-rotate(270deg) saturate(2) brightness(0.6) contrast(1.5)'] },
   climbQueen: { add: [[], [], []], names: {}, hint: '처음 쓰러뜨리면 둘로 갈라진다', // 기술은 sim/slime.js가 고른다 (add · 패시브 없음 · 그림 색은 그대로)
     passives: [], phase2: { text: '왕관이 기울었다', atk: 1.2, speed: 1.15 }, phase3: { text: '몸이 끓어오른다', atk: 1.2, speed: 1.15 }, looks: [] },
-  lavaTurtle: { add: [[], [], []], names: {}, hint: '구르다 벽에 부딪히면 잠깐 빈틈', // 기술은 sim/turtle.js가 고른다 (add · 패시브 없음 · 그림 색은 그대로)
+  lavaTurtle: { add: [[], [], []], names: {}, hint: '구르다 벽 · 돌에 부딪히면 뒤집힌다', // 기술은 sim/turtle.js가 고른다 (add · 패시브 없음 · 그림 색은 그대로)
     passives: [], phase2: { text: '등딱지가 달아올랐다', atk: 1.2, speed: 1.1 }, phase3: { text: '용암이 끓어 넘친다', atk: 1.25, speed: 1.15 }, looks: [] },
   climbRift: { add: [['sweep'], ['sweep', 'crossBeam'], ['sweep', 'crossBeam']], names: { sweep: '회전 균열 광선', crossBeam: '십자 균열' }, hint: '도는 광선은 같은 방향으로 돌며 피해라',
     passives: ['hunt', 'shieldPulse'], phase2: { text: '균열이 넓어졌다', atk: 1.25, add: ['crossBeam', 'meteorRain'] }, phase3: { text: '균열이 수호자를 집어삼킨다', atk: 1.25, speed: 1.15, passives: ['curseMark'], add: ['ripple'] }, looks: ['hue-rotate(220deg) saturate(2) brightness(1.2)', 'hue-rotate(250deg) saturate(2.4) brightness(0.55) contrast(1.6)'] },

@@ -598,6 +598,7 @@ export class World {
   }
   // mode: 'swim' 깊은 물도 지나간다 (용암 빼고) · 'boat' 물 위만 다닌다
   solid(px, py, mode = null) {
+    if (this.rocks?.size && this.rockAt(px, py)) return true; // 용암 거북이 솟게 한 돌 (sim/turtle.js)
     const t = this.tileAt(px, py);
     if (mode === 'boat') return !this.isWaterAt(px, py, true);
     if (t === T_DEEP && mode === 'swim' && this.map.outdoor && !this.map.underwater && this.groundAt(px, py) !== G.LAVA) return false;
@@ -608,7 +609,7 @@ export class World {
   // 깊은 물: 누구나 헤엄치고 잠수할 수 있다 (물의 가호 · 잠수 기술 · 수중 호흡은 더 오래 · 더 빨리)
   get canSwim() { return true; }
   get canDive() { return true; }
-  wallAt(px, py) { const t = this.tileAt(px, py); return t === T_WALL || t === T_CRACK || t === T_BUILD || t === T_GATE; }
+  wallAt(px, py) { if (this.rocks?.size && this.rockAt(px, py)) return true; const t = this.tileAt(px, py); return t === T_WALL || t === T_CRACK || t === T_BUILD || t === T_GATE; }
   // 싸울 상대인가: 살아 있고 보이며, 허수아비는 광장 · 연습장에서만 (바깥의 허수아비는 스킬이 노리지 않는다)
   targetable(e) { return !e.dead && !e.hidden && !e.under && !(e.feignT > 0) && (e.def.ai !== 'dummy' || this.mode === 'plaza' || !!this.practice); }
   // 기술이 떨어질 자리: 걸을 수 있는 바닥이면 그대로, 벽 · 물 · 맵 밖이면 가까운 바닥으로 (60px 안에 없으면 null)
@@ -620,7 +621,7 @@ export class World {
   // (x, ang) 방향으로 max까지 가다가 벽에 닿는 거리 (광선 · 돌진 예고선이 벽을 뚫지 않게)
   rayLen(x, y, ang, max) {
     const c = Math.cos(ang), sn = Math.sin(ang);
-    const wall = (px, py) => { const t = this.tileAt(px, py); return t === T_WALL || t === T_CRACK || t === T_BUILD || t === T_GATE; }; // 물 · 허공 위로는 지나간다
+    const wall = (px, py) => this.wallAt(px, py); // 물 · 허공 위로는 지나간다 · 솟은 돌은 막는다
     for (let d = 8; d <= max; d += 6) if (wall(x + c * d, y + sn * d)) return Math.max(0, d - 6);
     return max;
   }
@@ -776,7 +777,7 @@ export class World {
     if (this.happenT === undefined || (this.happenT -= DT) <= 0) { this.happenT = 0.25; this.updateHappenings(); }
     updateNpcLife(this, DT);
     if (this.pit?.e?.dead) { this.signals.push({ t: 'pitWon', bet: this.pit.bet, tier: this.pit.tier }); this.pit = null; }
-    this.updateZones(); this.updateOoze(); this.updateCorePerks(); this.updateBog(); this.updateSlimeTrail();
+    this.updateZones(); this.updateOoze(); this.updateCorePerks(); this.updateBog(); this.updateSlimeTrail(); this.updateRocks();
     this.updateFlow();
     this.updateEnemies();
     if (this.climb) this.updateClimb();
@@ -2441,6 +2442,7 @@ export class World {
     if (e.thornsT > this.t && !opt.fromDot && this.t - (e.thornT ?? -9) > 0.3) { /* 가시 세움 중: 거리 상관없이 */ e.thornT = this.t; this.hurtPlayer(Math.min(amount * 0.15, d.maxHp * 0.05), 'phys', e, { fromX: e.x, fromY: e.y }); this.emit({ t: 'text', x: p.x, y: p.y - 22, text: '가시!', color: '#ffb07a' }); }
     let mult = d.dmgMul * ((e.remote ? CLASS_BAL : CLASS_BAL_PVE)[this.b.cls] ?? 1) * (e.remote ? 1 : RACE_BAL_PVE[this.b.race] ?? 1) * (this.balMul ?? 1); // 클래스 밸런스 보정 (결투는 따로)
     if (e.exposedT > 0) mult *= e.exposeMul || 2; // 수호자의 빈틈: 기절 · 과열 · 의식 실패
+    if (e.takeK) mult *= e.takeK; // 받는 피해 배율 (용암 거북 등딱지 날기 -30%)
     if (this.climb?.gz) mult *= zoneTakeMul(this, e); // 빛의 정상: 빛 안 +25% · 그림자 -30% · 별자리 위에서 +20%
     if (e.def.frontGuard && !opt.fromDot) mult *= (p.x - e.x) * (e.dir || 1) > 0 ? 0.4 : 1.3; // 철갑 딱정벌레: 정면은 단단하고 뒤가 약점
     if (type === 'phys' || type === 'mag') {

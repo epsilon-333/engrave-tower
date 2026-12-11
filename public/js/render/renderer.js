@@ -246,7 +246,7 @@ export class Renderer {
     const W = this.c.width, H = this.c.height;
     let S = this.baseS || 2;
     if (w?.map?.indoor) S = Math.max(S, Math.min(S * 2, Math.floor(Math.min(W / ((w.tw + 2) * TILE), H / ((w.th + 4) * TILE)))));
-    this.S = S; this.VW = Math.ceil(W / S); this.VH = Math.ceil(H / S);
+    this.S = S; this.VW = Math.ceil(W / S) + 1; this.VH = Math.ceil(H / S) + 1; // 한 칸 더: 세계 판을 화면 픽셀 단위로 밀어 옮길 때(subX · subY) 가장자리가 비지 않게
     this.light.width = this.VW; this.light.height = this.VH;
     if (this.lo) { this.lo.width = this.VW; this.lo.height = this.VH; }
   }
@@ -258,7 +258,9 @@ export class Renderer {
   // 화면 좌표 → 월드 좌표 (마우스)
   toWorld(clientX, clientY) {
     const r = this.c.getBoundingClientRect();
-    return { x: ((clientX - r.left) / r.width) * this.VW + this.cam.x, y: ((clientY - r.top) / r.height) * this.VH + this.cam.y };
+    const S = this.S || 1, W = this.c.width / S, H = this.c.height / S; // 화면에 실제로 보이는 칸 수 (세계 판은 한 칸 더 크다)
+    if (this.cx != null) return { x: ((clientX - r.left) / r.width) * W + this.cx + (this.subX || 0), y: ((clientY - r.top) / r.height) * H + this.cy + (this.subY || 0) };
+    return { x: ((clientX - r.left) / r.width) * W + this.cam.x, y: ((clientY - r.top) / r.height) * H + this.cam.y };
   }
 
   setWorld(w) {
@@ -581,13 +583,11 @@ export class Renderer {
     this.shake = Math.max(0, this.shake - dt * 22);
     // 카메라는 1배 칸에 맞춘다 (세계를 칸 단위로 그려서, 움직이는 것과 바닥이 서로 떨리지 않게)
     const shk = this.shake * opts.shake; // 설정: 화면 흔들림 세기
-    // 걸을 때 멀미 (2026-12-11 · 사용자): 카메라와 나를 따로 반올림하면 내가 화면에서 매 장면 1도트씩 앞뒤로 떨린다
-    // → 카메라는 반올림한 내 자리 + 반올림한 거리(천천히 바뀌는 지연)로 둔다: 나는 화면에 멈춰 있고 바닥이 나와 같은 걸음으로 흐른다
-    let bx = Math.round(this.cam.x), by = Math.round(this.cam.y);
-    if (!foc && Number.isFinite(p.x) && Number.isFinite(p.y)) {
-      bx = Math.round(p.x) + Math.round(this.cam.x - p.x); by = Math.round(p.y) + Math.round(this.cam.y - p.y);
-      bx = mw <= VW ? bx : Math.max(0, Math.min(Math.floor(mw - VW), bx)); by = mh <= VH ? by : Math.max(0, Math.min(Math.floor(mh - VH), by));
-    }
+    // 걸을 때 지지직 · 멀미 (2026-12-11 · 사용자): 세계 판은 1배 칸이라 카메라가 칸 단위로만 움직이면 걷는 동안 바닥이 한 장면에 1칸 · 다음 장면에 2칸씩 들쭉날쭉 튄다(화면 배율만큼 몇 픽셀씩)
+    // → 세계는 내림한 카메라 칸으로 그리고, 남은 몫(subX · subY, 0~1칸)은 화면으로 옮길 때 화면 픽셀 단위로 민다: 바닥 · 벽이 매끄럽게 흐른다
+    const ex = Number.isFinite(this.cam.x) ? this.cam.x : 0, ey = Number.isFinite(this.cam.y) ? this.cam.y : 0;
+    const bx = Math.floor(ex), by = Math.floor(ey);
+    this.subX = Math.round((ex - bx) * S) / S; this.subY = Math.round((ey - by) * S) / S; // 화면 픽셀에 맞춘 몫
     const cx = bx + (shk ? Math.round((Math.random() - 0.5) * shk) : 0);
     const cy = by + (shk ? Math.round((Math.random() - 0.5) * shk) : 0);
     this.cx = cx; this.cy = cy;
@@ -737,6 +737,7 @@ export class Renderer {
     list.push({ p, y: p.y });
     for (const rp of w.remotes || []) if (vis(rp.x, rp.y)) list.push({ rp, y: rp.y }); // 온라인: 같은 지도의 다른 사람
     for (const al of w.allies || []) list.push({ al, y: al.y });
+    if (w.rocks?.size) for (const rk of w.rocks.values()) if (vis(rk.x, rk.y)) list.push({ rk, y: rk.y + 6 }); // 용암 거북이 솟게 한 돌 (render/turtlefx.js)
     if (w.map.props) for (const pr of this.propsIn(w.map.props, cx - 260, cy - 60, cx + VW + 260, cy + VH + 480)) { const px = (pr.x + pr.w / 2) * TILE, py = (pr.y + pr.h) * TILE, big = pr.kind !== 'tree' && pr.kind !== 'well' && pr.kind !== 'house'; if (pr.big ? Math.abs(px - (cx + VW / 2)) < VW / 2 + 240 && py > cy - 40 && py < cy + VH + 460 : big ? Math.abs(px - (cx + VW / 2)) < VW / 2 + 140 && py > cy - 40 && py < cy + VH + 260 : vis(px, py - 40)) list.push({ prop: pr, y: FLAT_PROP.has(pr.kind) ? -1e9 + 2 : py - 2 }); }
     if (w.map.plaza) for (const d of w.map.wallDeco) list.push({ wd: d, y: -1e9 + 1 });
     if (w.farmRect && w.life) for (const [key, pl] of Object.entries(w.life.farm)) if (pl.crop) { const [fx, fy] = key.split(',').map(Number); if (vis(fx * TILE + 8, fy * TILE + 8)) list.push({ crop: { x: fx, y: fy, pl }, y: fy * TILE + 13 }); }
@@ -750,6 +751,7 @@ export class Renderer {
         else this.drawPlayer(w, p, dt); if (p.webT > 0) drawWeb(g, p.x, p.y, w.t, Math.min(1, p.webT * 3)); if (p.eating) { const k = Math.min(1, p.eating.t / p.eating.dur), bx = Math.round(p.x - 9), by = Math.round(p.y - 30); g.fillStyle = '#16121c'; g.fillRect(bx - 1, by - 1, 20, 4); g.fillStyle = p.eating.kind === 'drink' ? '#e05a6a' : '#e8b85c'; g.fillRect(bx, by, Math.round(18 * k), 2); } } // 먹는 중: 머리 위 진행 막대 // 거미줄에 묶였다: 몸에 감긴 실
       else if (it.e) this.drawEnemy(w, it.e, dt);
       else if (it.o) this.drawObject(w, it.o, dt);
+      else if (it.rk) this.drawTurtleRock(w, it.rk, dt);
       else if (it.dr) this.drawDrop(w, it.dr);
       else if (it.c) this.drawCorpse(it.c, dt);
       else if (it.prop) this.drawProp(w, it.prop);
@@ -855,7 +857,7 @@ export class Renderer {
     drawWarps(this); // 시공 스킬: 세계 판을 뒤튼다 (render/warpfx.js)
     this.g = g = main;
     g.setTransform(1, 0, 0, 1, 0, 0); g.imageSmoothingEnabled = false;
-    g.drawImage(this.lo, 0, 0, VW * S, VH * S);
+    g.drawImage(this.lo, -Math.round(this.subX * S), -Math.round(this.subY * S), VW * S, VH * S); // 남은 몫만큼 화면 픽셀로 민다
     this.drawTexts(w, dt);
     drawBubbles(this, w);
     this.drawHud(w, dt);
@@ -1101,6 +1103,17 @@ export class Renderer {
       if (e.mv?.own === 'turtle' && M.mv0 !== e.mv) { M.mv0 = e.mv; M.vd = e.dir || 1; } // 용암 거북: 기술을 시작할 때 고른 쪽을 바로 본다 (브레스가 입에서 나오게)
       if (!busy && (e.dir || 1) !== M.vd) { M.flipT = (M.flipT || 0) + Math.max(0, w.t - (M.ft ?? w.t)); if (M.flipT > 0.15) { M.vd = e.dir || 1; M.flipT = 0; } } else M.flipT = 0;
       M.ft = w.t;
+    }
+    if (e.mv?.own === 'turtle' && (e.mv.k === 'flip' || e.mv.k === 'shell')) { // 용암 거북 (시트 3장): 뒤집혀 버둥 · 등딱지에 들어가 날기
+      const mv = e.mv, fl = frames(base, 'flail'), si = frames(base, 'shellIn'), up = frames(base, 'flipUp');
+      if (fl.length && si.length) {
+        M.kind = 'turtleSp'; M.kT = w.t; M.last = null;
+        if (mv.k === 'flip') return mv.t < mv.up && up.length ? up[0] : fl[Math.floor(w.t * 7) % fl.length]; // 버둥버둥 → 마지막 0.4초 몸 뒤집기
+        const n = si.length;
+        if (mv.ph === 'in') return si[Math.min(n - 1, Math.floor((mv.T - mv.t) / mv.tin * n))]; // 머리 · 다리를 집어넣는다
+        if (mv.ph === 'out') return si[Math.max(0, Math.min(n - 1, Math.floor(mv.t / mv.out * n)))]; // 거꾸로: 다시 나온다
+        M.vd = Math.floor(w.t * 9) % 2 ? 1 : -1; return si[n - 1]; // 날아가는 등딱지: 좌우로 번갈아 돌아 보인다
+      }
     }
     const charging = e.mv?.k === 'charge' && e.mv.t <= e.mv.run; // 돌진: 달리는 그림을 빠르게
     let kind;
@@ -3686,8 +3699,8 @@ export class Renderer {
     const ax = align === 'center' ? c._tw / 2 : align === 'right' ? c._tw : 0;
     this.g.drawImage(c, Math.round(x - ax) - c._ox, Math.round(y) - c._oy);
   }
-  sx(x) { return (x - this.cx) * this.S; }
-  sy(y) { return (y - this.cy) * this.S; }
+  sx(x) { return (x - this.cx - (this.subX || 0)) * this.S; }
+  sy(y) { return (y - this.cy - (this.subY || 0)) * this.S; }
 
 }
 

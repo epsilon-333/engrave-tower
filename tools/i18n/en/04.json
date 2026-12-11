@@ -203,6 +203,7 @@
 "Roll a few times in a row and you'll need a moment to recover. Save it for the big attacks",
 "roll to dodge",
 "Rolling Feet",
+"Make it roll into a wall or rock and it flips over",
 "",
 "When you roll",
 "After rolling, ram straight ahead",
@@ -397,6 +398,5 @@
 "Shadow Seal",
 "Shadow Seal Ring",
 "Shadow seals are scattered in the ruins. They say the lord of the forgotten labyrinth swallowed one",
-"Shadow Strike",
-"Shadow Dance"
+"Shadow Strike"
 ]

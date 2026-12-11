@@ -14,14 +14,16 @@ from sprites import meta_path, build_manifest
 R4 = lambda r: [(r, i) for i in range(4)]
 BOSSES = {
     'lavaTurtle': {  # 용암 거북 (25층 수호자 · 2026-12-11 사용자 시트 두 장): 1장 서기 4 / 입 벌려 브레스 4 / 일어서 내려치기 4 / 쓰러짐 4 · 2장 걷기 4 / 포효 · 브레스 4 / 몸 말아 구르기 4 / 앞으로 내려찍기 4
-        'src': ['sheet_lava_turtle1.webp', 'sheet_lava_turtle2.webp'], 'wide': True, 'flip': True, 'ncol': 12, 'ownLine': True, 'solo': True,  # 외곽선 한 겹 · 몸에서 떨어진 불티 · 먼지 · 속도선만 지운다 (몸에 붙은 것은 건드리지 않는다)
+        'src': ['sheet_lava_turtle1.webp', 'sheet_lava_turtle2.webp', 'sheet_lava_turtle3.webp'], 'wide': True, 'flip': True, 'ncol': 12, 'ownLine': True, 'solo': True,
+        'grid': {2: (3, 4)}, 'mirror': (2,), 'palSheets': (0, 1),  # 3장(2026-12-11 사용자): 뒤집혀 버둥 3 · 몸 뒤집기 1 / 걷기 4 / 등딱지에 들어가기 4 — 오른쪽을 본다  # 외곽선 한 겹 · 몸에서 떨어진 불티 · 먼지 · 속도선만 지운다 (몸에 붙은 것은 건드리지 않는다)
         # 옆모습만 쓴다 (2026-12-11 사용자: 앞을 보는 그림 · 먼지에 묻힌 그림은 뺀다). 큰 도트 · 7색 · 등 무늬 정리는 뭉개져서 되돌렸다(사용자) — 원래 자른 그대로
         'rows': {'idle': [(0, i, 0) for i in range(4)], 'run': [(0, i, 1) for i in range(4)], 'attack': [(1, 0, 1), (2, 0, 0)], 'skill': [(1, 0, 0), (1, 1, 0)],  # 내려치기: 고개를 쳐들었다(포효 그림) 납작 내려찍는다 · 앞을 보며 일어선 그림은 잘려 보여 뺐다 (사용자)
                  # 브레스: 불 없는 입 벌리기 두 장 (불은 게임 이펙트)
                 
-                 'roar': [(1, 0, 1)], 'dash': [(2, 0, 1), (2, 1, 1), (2, 2, 1)], 'uncurl': [(2, 3, 1)], 'hit': [(3, 0, 0)], 'death': [(3, 0, 0), (3, 1, 0)]},
+                 'roar': [(1, 0, 1)], 'dash': [(2, 0, 1), (2, 1, 1), (2, 2, 1)], 'uncurl': [(2, 3, 1)], 'hit': [(3, 0, 0)], 'death': [(3, 0, 0), (3, 1, 0)],
+                 'flail': [(0, 0, 2), (0, 1, 2), (0, 2, 2)], 'flipUp': [(0, 3, 2)], 'shellIn': [(2, 0, 2), (2, 1, 2), (2, 2, 2), (2, 3, 2)]},
         # 걷기의 건너편 앞발 (2026-12-11 사용자: 오른쪽 앞발이 없다 → 왼쪽 앞발을 뒤에) · 반대 걸음 장면의 앞발을 어둡게 몸 뒤로 · 보이는 발이 뒤에 있으면 앞에, 앞으로 뻗었으면 뒤에(dx) · 발바닥은 그 장면 땅에 · 칸은 뒤집은 뒤(오른쪽을 본다) 기준
-        'farLeg': {'anim': 'run', 'phase': 2, 'dx': [6, 6, -7, -7], 'k': .7, 'box': [(26, 25, 36, 34), (27, 25, 37, 34), (29, 25, 41, 34), (27, 25, 37, 35)]},
+        'farLeg': {'anim': 'run', 'phase': 2, 'dx': [6, 6, -7, -7], 'k': .7, 'box': [(26, 25, 36, 34), (27, 25, 37, 34), (29, 25, 41, 34), (27, 25, 37, 35)], 'x0': [6, 5, 6, 5]},
     },
     'climbRift': {  # 불채찍 악마 (30층 주인 · 2026-12-11 사용자 시트): 서기 4 / 맞음 · 쓰러짐 / 채찍 휘두르기 4 / 채찍 돌리기 4
         'src': 'sheet_whip_demon.webp', 'ncol': 12,
@@ -82,7 +84,7 @@ BOSSES = {
         'rows': {'idle': [(0, 0), (0, 2)], 'run': R4(0), 'attack': R4(1), 'skill': R4(2), 'hit': [(2, 0)], 'death': [(3, 0), (3, 1), (3, 2)], 'dash': [(3, 3)]},
     },
 }
-ORDER = ['idle', 'run', 'attack', 'skill', 'hit', 'death', 'dash', 'rise', 'roar', 'uncurl', 'stomp']
+ORDER = ['idle', 'run', 'attack', 'skill', 'hit', 'death', 'dash', 'rise', 'roar', 'uncurl', 'stomp', 'flail', 'flipUp', 'shellIn']
 
 
 def grid_fit(A, D0):
@@ -113,21 +115,30 @@ def dot_size(A):
 def cut(bid, gif=None):
     B = BOSSES[bid]
     SH = []  # 시트 여러 장 (칸 (줄, 칸, 시트)) · 칸은 가로 4 · 세로 4로 나눈다 (가로로 긴 시트도)
-    for sn in (B['src'] if isinstance(B['src'], list) else [B['src']]):
+    for k, sn in enumerate(B['src'] if isinstance(B['src'], list) else [B['src']]):
         im0 = Image.open(os.path.join(ROOT, 'art', 'source', sn))
-        RGBA = np.array(im0.convert('RGBA')).astype(float); SH.append((RGBA[..., :3], RGBA[..., 3]))
+        RGBA = np.array(im0.convert('RGBA')).astype(float)
+        if k in B.get('mirror', ()): RGBA = RGBA[:, ::-1].copy()  # 이 시트만 다른 쪽을 본다: 먼저 뒤집어 다른 시트와 맞춘다
+        SH.append((RGBA[..., :3], RGBA[..., 3]))
+    GRID = B.get('grid', {})  # 시트마다 (줄 수, 칸 수) · 없으면 4 × 4
     src, alpha = SH[0]
     translucent = alpha.min() < 200  # 반투명 배경 시트
     BG = np.median(src[:8, :8].reshape(-1, 3), 0)  # 꽉 찬 시트: 왼쪽 위 구석 색이 배경
     CELL = src.shape[0] / 4; CW = src.shape[1] / 4 if B.get('wide') else CELL
     D0 = B.get('dot') or dot_size(src[:int(CELL), :int(CW)])
 
+    DOT = {}  # 시트마다 도트 크기 (그린 배율이 다를 수 있다)
+
     def sample(r, c, sh=0):
         src, alpha = SH[sh]
-        x0, y0 = round(c * CW), round(r * CELL)
-        sl0 = (slice(y0 + 6, round(y0 + CELL) - 6), slice(x0 + 6, round(x0 + CW) - 6))  # 칸 사이 경계선은 빼고
+        CELL_, CW_ = CELL, CW
+        if sh in GRID: CELL_, CW_ = src.shape[0] / GRID[sh][0], src.shape[1] / GRID[sh][1]
+        if sh not in DOT: DOT[sh] = dot_size(src[:int(CELL_), :int(CW_)]) if sh in GRID else D0  # 칸 나눔이 다른 시트만 따로 잰다
+        if sh in B.get('mirror', ()): c = round(src.shape[1] / CW_) - 1 - c  # 뒤집은 시트: 칸 순서도 거꾸로라 원래 칸 번호로 읽는다
+        x0, y0 = round(c * CW_), round(r * CELL_)
+        sl0 = (slice(y0 + 6, round(y0 + CELL_) - 6), slice(x0 + 6, round(x0 + CW_) - 6))  # 칸 사이 경계선은 빼고
         A, Al = src[sl0], alpha[sl0]
-        d, ox, oy = grid_fit(A, D0)
+        d, ox, oy = grid_fit(A, DOT[sh])
         nw, nh = int((A.shape[1] - ox) // d), int((A.shape[0] - oy) // d)
         blocks = {}
         for j in range(nh):
@@ -140,7 +151,8 @@ def cut(bid, gif=None):
                     if keep.mean() > 0.5: blocks[(i, j)] = px[keep]
                 else: blocks[(i, j)] = px
         if not translucent:  # 테두리에서 이어진 배경색 칸만 지운다
-            isbg = {k: np.abs(np.median(b, 0) - BG).sum() < 30 for k, b in blocks.items()}
+            bg = np.median(src[:8, :8].reshape(-1, 3), 0) if sh in GRID else BG  # 칸 나눔이 다른 시트는 배경색도 따로
+            isbg = {k: np.abs(np.median(b, 0) - bg).sum() < 30 for k, b in blocks.items()}
             seen, stack = set(), [(i, j) for (i, j) in blocks if i in (0, nw - 1) or j in (0, nh - 1)]
             while stack:
                 k = stack.pop()
@@ -153,7 +165,8 @@ def cut(bid, gif=None):
     RCS = sorted({rc for v in B['rows'].values() for rc in v})
     raw = {rc: sample(*rc) for rc in RCS}
     # 12색: 모든 칸의 가운데 색을 모아 밝기 순으로 고르게 뽑은 색에서 출발해 맞춘다 (k-평균)
-    meds = np.array([np.median(b, 0) for rc in RCS for b in raw[rc][0].values()])
+    PS = B.get('palSheets')  # 색은 이 시트들에서만 뽑는다 (새 시트를 더해도 이미 쓰던 그림의 색이 바뀌지 않게)
+    meds = np.array([np.median(b, 0) for rc in RCS if PS is None or (rc[2] if len(rc) > 2 else 0) in PS for b in raw[rc][0].values()])
     if B.get('pal') == 'bright':  # 시작 색: 밝기 순으로 고르게
         order = meds.sum(1).argsort(); P = meds[order[np.linspace(0, len(order) - 1, B['ncol']).astype(int)]].copy()
     else:  # 시작 색: 가장 먼 색부터 차례로 (꽃 같은 드문 색도 한 자리를 얻는다)
@@ -289,12 +302,14 @@ SHELL_D, SHELL_M, LAVA, LAVA_HI = (65, 38, 39), (103, 59, 57), (222, 87, 41), (2
 def far_leg(frames, L):
     """옆모습에서 안 보이는 건너편 앞발: 보이는 앞발(반대 걸음 장면의 것)을 조금 어둡게 몸 뒤에 붙인다 (빈 칸에만 · 몸을 가리지 않는다)"""
     fl = frames[L['anim']]; src = [f.copy() for f in fl]; n = len(fl)
+    sh = [f.getbbox()[0] - L['x0'][i] for i, f in enumerate(src)]  # 칸 자리는 그림 왼쪽 끝(x0)을 잰 때 기준 → 지금 칸 너비에 맞게 옮긴다
+    bx = [(b[0] + sh[i], b[1], b[2] + sh[i], b[3]) for i, b in enumerate(L['box'])]
     for k, f in enumerate(fl):
-        j = (k + L.get('phase', 2)) % n; x0, y0, x1, y1 = L['box'][j]
+        j = (k + L.get('phase', 2)) % n; x0, y0, x1, y1 = bx[j]
         sp, px = src[j].load(), f.load(); put = set()
         foot = lambda q, b: max(y for y in range(b[1], b[3]) for x in range(b[0], b[2]) if q[x, y][3])  # 발바닥 줄
-        dy = foot(src[k].load(), L['box'][k]) - foot(sp, L['box'][j])  # 그 장면의 땅에 맞춘다
-        dx = L['dx'][k] if isinstance(L['dx'], list) else L['dx']
+        dy = foot(src[k].load(), bx[k]) - foot(sp, bx[j])  # 그 장면의 땅에 맞춘다
+        dx = (L['dx'][k] if isinstance(L['dx'], list) else L['dx']) + sh[k] - sh[j]
         for y in range(y0, y1):
             for x in range(x0, x1):
                 c = sp[x, y]; tx, ty = x + dx, y + dy

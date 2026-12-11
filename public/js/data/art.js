@@ -158,7 +158,7 @@ Object.assign(BOSS_SHEET, {
   bogHag: { atk: ['melee'], skl: ['bind', 'swamp', 'roots', 'orbs', 'orbFan', 'wave'] }, // 지팡이 휘두르기 · 초록 마법진
   climbQueen: { atk: ['slam'], skl: ['ball', 'big', 'rain'], as: { sink: 'dash' } }, // 슬라임 왕: 내려치기 · 슬라임공 · 순간이동 (sim/slime.js)
   slimeHalf: { atk: ['slam'], skl: ['ball', 'big', 'rain'], as: { sink: 'dash' } }, // 갈라진 슬라임 왕 (그림만 · 몬스터는 climbQueen 그대로 isHalf)
-  lavaTurtle: { atk: ['slam'], skl: ['breath'], as: { bash: 'run', orbs: 'roar', spikes: 'roar', charge: 'dash' } }, // 용암 거북 (tools/boss_cut.py · 시트 두 장): 일어서 내려치기 = 공격 줄 · 브레스 = 기술 줄 · 구르기 = 말린 몸(dash) · 화염구슬 = 포효 · 용암 가시 = 포효
+  lavaTurtle: { atk: ['slam'], skl: ['breath'], as: { bash: 'run', orbs: 'roar', spikes: 'roar', rocks: 'roar', charge: 'dash' } }, // 용암 거북 (tools/boss_cut.py · 시트 두 장): 일어서 내려치기 = 공격 줄 · 브레스 = 기술 줄 · 구르기 = 말린 몸(dash) · 화염구슬 = 포효 · 용암 가시 = 포효
   climbRift: { atk: ['quake', 'leap', 'combo', 'charge'], skl: ['fan', 'beam', 'sweep', 'crossBeam', 'nova', 'rain', 'pool', 'mark', 'meteorRain', 'ripple', 'adds'] }, // 주먹 · 가슴 핵 광선
   frostOgre: { atk: ['combo', 'shove', 'grab', 'charge', 'cleave'], skl: ['leap', 'jumps3', 'quake', 'nova'] }, // 얼음 주먹 · 뛰어올라 내려찍기
   climbWitch: { atk: ['fan', 'split', 'spiral'], skl: ['donut', 'nova', 'rain', 'mark', 'ripple', 'meteorRain', 'crossBeam', 'adds'] }, // 얼음 조각 던지기 · 서리 고리
