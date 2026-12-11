@@ -1,4 +1,9 @@
 [
+"Cleared the quick slot",
+"Red Zones",
+"Red zones:",
+"",
+"Red Warning",
 "Watch the red warning circles and lines and roll with Space. You can't be hit while rolling",
 "",
 "Dodge the red warnings · step away from allies when 「Marked」",
@@ -393,10 +398,5 @@
 "Crimson Plate",
 "Snowfield",
 "Snowfield Patrol",
-"Snowfield Yeti",
-"Snowfield Lurker",
-"Snowfield lurker's white fur",
-"From snowfields and deep caves. Requires an iron pickaxe",
-"Snowfield Pelt",
-"Yeti Roar"
+"Snowfield Yeti"
 ]

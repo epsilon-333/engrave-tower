@@ -3,6 +3,7 @@
 "",
 "",
 "",
+"",
 "Marten",
 " ",
 " · ◆",
@@ -144,6 +145,7 @@
 "",
 "Hablar · Recoger",
 "Hablar · Recoger · Abrir",
+"",
 "",
 "Rebote blandito",
 "Corona blandita",
@@ -396,7 +398,5 @@
 "Agua quieta",
 "Registro",
 "Quitado del registro",
-"Fama",
-"Fama +1",
-"Fama +3 · agradecido,"
+"Fama"
 ]

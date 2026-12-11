@@ -1,4 +1,9 @@
 [
+"Ambas manos",
+"",
+"Atributos solo con armas a dos manos",
+"",
+"",
 "",
 "",
 "",
@@ -356,6 +361,7 @@
 "",
 "",
 "",
+"",
 "Ya entrenaste hoy (una vez al día · cualquier santuario",
 "Ya recibiste una bendición hoy",
 "",
@@ -392,11 +398,5 @@
 "Ascensos",
 "Mano derecha",
 "Joystick derecho",
-"Mover a la derecha",
-"Oriel",
-"",
-"",
-"",
-"Oswin",
-"Ostrel"
+"Mover a la derecha"
 ]

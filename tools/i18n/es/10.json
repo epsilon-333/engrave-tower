@@ -1,4 +1,6 @@
 [
+"Fama +1",
+"Fama +3 · agradecido,",
 "",
 "Fama +3 · infamia +6",
 "Fama +4",
@@ -306,6 +308,7 @@
 "",
 "Respiración máx. bajo el agua +100% · sin aire, la vida baja la mitad de rápido",
 "No hay forma de sumergirse (buceo · respiración acuática · bendición del agua",
+"",
 "La respiración no baja bajo el agua (respiración ilimitada",
 "Daño bajo el agua",
 "",
@@ -314,6 +317,7 @@
 "En la arena de la Costa Brumosa",
 "Sal secada en las salinas de la Costa Brumosa. Siempre escasea en la aldea del sur",
 "Poción",
+"",
 "No hay pociones (se venden en la tienda",
 "Morder y sacudir",
 "Campana anegada del altar",
@@ -394,9 +398,5 @@
 "Recogido en la arena de la playa",
 "",
 "Tortuga de la Costa",
-"Aprendido de la tortuga de la costa · nada en aguas profundas y bucea con G",
-"Habla con la tortuga de la orilla",
-"Cuando el viento del mar sopla hacia el este, salen los piratas. Si llevas mucho, ten la hoja a mano",
-"Fondo marino",
-"El palacio del dragón bajo un remolino submarino. La guardia del palacio protege su tesoro"
+"Aprendido de la tortuga de la costa · nada en aguas profundas y bucea con G"
 ]

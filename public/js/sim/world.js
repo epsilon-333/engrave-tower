@@ -718,7 +718,7 @@ export class World {
       if (this.tileAt(fx, fy) !== T_DEEP || this.groundAt(fx, fy) === G.LAVA) { say('깊은 물 가까이에서 잠수할 수 있다'); return false; }
       x = fx; y = fy;
     }
-    if (!this.canDive) { say('물속에 들어갈 방법이 없다 (잠수 · 수중 호흡 · 물의 가호)'); return false; }
+    if (!this.canDive) { say('물속에 들어갈 수 없다'); return false; }
     this.emit({ t: 'splash', x, y, big: true });
     this.signals.push({ t: 'dive', x, y });
     return true;
@@ -1761,7 +1761,7 @@ export class World {
     const p = this.player;
     if (p.riding) { this.dismount(); return; }
     { const lock = this.locks?.text('systems', 'mount'); if (lock) { this.sealed(`탈것: ${lock}`); return; } }
-    if (!this.mountKind) { this.emit({ t: 'text', x: p.x, y: p.y - 24, text: '탈것이 없다 (거대 둥지에서 길들인다)', color: '#a8b0c0' }); return; }
+    if (!this.mountKind) { this.emit({ t: 'text', x: p.x, y: p.y - 24, text: '탈것이 없다', color: '#a8b0c0' }); return; }
     if (!this.map.outdoor || this.map.underwater || p.swim || p.boat || p.castT > 0 || p.channel) { this.emit({ t: 'text', x: p.x, y: p.y - 24, text: '여기서는 탈 수 없다', color: '#a8b0c0' }); return; }
     p.riding = this.mountKind; this.emit({ t: 'mountOn', x: p.x, y: p.y });
   }
@@ -2342,7 +2342,7 @@ export class World {
   quickPotion() {
     const bag = this.life?.bag || {}, lost = 1 - this.player.hp / this.d.maxHp;
     const have = ['potion1', 'potion2', 'potion3'].filter((id) => bag[id] > 0);
-    if (!have.length) { this.emit({ t: 'text', x: this.player.x, y: this.player.y - 26, text: '물약이 없다 (잡화점에서 판다)', color: '#c8b8a0' }); return false; }
+    if (!have.length) { this.emit({ t: 'text', x: this.player.x, y: this.player.y - 26, text: '물약이 없다', color: '#c8b8a0' }); return false; }
     return this.useItem(have.find((id) => GOODS[id].use.heal >= lost - 0.05) || have[have.length - 1]);
   }
 

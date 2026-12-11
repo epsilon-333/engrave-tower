@@ -1,4 +1,11 @@
 [
+"Dormant portal",
+"Wake the dormant portal",
+"Restless Wraith",
+"Lurker's hook claw",
+"Dive",
+"Learn to dive",
+"Dive",
 "After a moment, a giant mass of mana falls where you aim",
 "Go to bed",
 "Chat",
@@ -93,6 +100,7 @@
 "I don't use the number four. I'll never take a forty percent fee. Thirty-nine, tops",
 "I name every Core. The boar Core that came in last week is 「Snorty」",
 "They say I was a person once too. I don't remember, though",
+"saved",
 "No save ID, so just this once",
 "Save copy failed, saving without the broken part",
 "Save failed · retrying",
@@ -390,13 +398,5 @@
 "Bounce three times toward your aim. Each landing deals 90% · 70% · 60% within 40 · 32 · 26 · untargetable while bouncing",
 "Lava flows six tiles toward your aim, one tile per 0.22s. 35% · 1 burn within 22 per tile; the path burns for 3s",
 "Combo ability",
-"Shackle Flail",
-"The Shackle Flail is gone · Gold",
-"The Shackle Flail is gone · {0} Gold refunded",
-"The chieftain grows one more feather every year",
-"The chieftain's fist splits rocks",
-"Chieftain's",
-"Chieftain's Mask",
-"Chieftain's broken mask",
-"Chief's Leap"
+"Shackle Flail"
 ]

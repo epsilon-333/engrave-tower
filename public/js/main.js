@@ -1641,7 +1641,7 @@ function blessHtml(race) {
   let html = `<div class="talk"><p>${esc(S.lore[0])}</p><p>${esc(S.lore[1])}</p></div>
     <div class="sanct-pips">${pips}</div>
     <div class="sanct-info">
-      <p>지금 받은 축복: <b>${tier ? sanctumBonusText(race, tier, own) : '없음'}</b>${own ? ' (내 종족: 1.5배)' : ''}</p>
+      <p>지금 받은 축복: <b>${tier ? sanctumBonusText(race, tier, own) : '없음'}</b>${own ? ' · 내 종족 ×1.5' : ''}</p>
       ${max ? '<p class="lvup">이 성지의 모든 힘을 받았다.</p>' : `<p>${tier + 1}단계: <b>${sanctumBonusText(race, tier + 1, own)}</b> · 성물 <b>${cost}</b>개</p>`}
       <p>${PERK_TIER}단계 은총: <b>${S.perk.text}</b>${tier >= PERK_TIER ? ' ✔' : ''}<br>${TREASURE_TIER}단계 보물: <b>${ITEMS[S.treasure].name}</b>${tier >= TREASURE_TIER ? ' ✔' : ''}</p>
       <p>가진 ${S.relic} <b>${have}</b>개 · 조각 <b>${shards}</b> / ${SHARDS_PER_RELIC}</p>
@@ -1653,7 +1653,7 @@ function blessHtml(race) {
 function offerRelic(race) {
   const S = SANCTUMS[race], own = save.race === race, tier = save.sanctum?.[race] || 0, cost = TIER_COST[tier];
   if ((save.relics[race] || 0) < cost) return;
-  if (save.blessDayAll === today()) { renderer.banner = { text: '오늘은 이미 축복을 받았다', sub: '성지의 축복 · 수련으로 강해지는 것은 하루 한 번씩 (어느 성지든)', t: 2.6, color: '#c8b8a0' }; return; }
+  if (save.blessDayAll === today()) { renderer.banner = { text: '오늘은 이미 축복을 받았다', sub: '축복은 하루 한 번', t: 2.6, color: '#c8b8a0' }; return; }
   save.blessDayAll = today();
   save.relics[race] -= cost; save.sanctum[race] = tier + 1;
   const nt = tier + 1;
@@ -1790,7 +1790,7 @@ function finishTraining(s) {
   writeSave(save);
   world.setBuild(buildNow());
   const stat = Object.keys(S.unit).map((k) => ({ str: '근력', mag: '마력', agi: '민첩', vit: '체력', sen: '감각', spi: '정신', pres: '물리 저항', mres: '마법 저항' }[k])).join(' · ');
-  renderer.banner = { text: `수련 성공 · ${L.train.name}`, sub: `${rankUp ? `수련 ${st.train}단계 · ${stat} +1 · 다음 단계는 더 어렵다` : doneToday ? '오늘은 이미 수련으로 강해졌다 (하루 한 번 · 어느 성지든)' : '수련 한도에 닿았다'} · 골드 +${gold}${affOk ? ` · 친밀도 +${TRAIN_AFF}` : ''}`, t: 3.6, color: S.color };
+  renderer.banner = { text: `수련 성공 · ${L.train.name}`, sub: `${rankUp ? `수련 ${st.train}단계 · ${stat} +1 · 다음 단계는 더 어렵다` : doneToday ? '오늘은 이미 수련으로 강해졌다' : '수련 한도에 닿았다'} · 골드 +${gold}${affOk ? ` · 친밀도 +${TRAIN_AFF}` : ''}`, t: 3.6, color: S.color };
   sfx('levelup');
 }
 // 성물 조각: 5개가 모이면 성물 하나가 된다
@@ -1800,7 +1800,7 @@ function gainShard(race) {
   const S = SANCTUMS[race];
   if (save.shards[race] >= SHARDS_PER_RELIC) {
     save.shards[race] -= SHARDS_PER_RELIC; save.relics[race] = (save.relics[race] || 0) + 1;
-    renderer.banner = { text: `조각이 모여 ${S.relic}이 되었다`, sub: `${S.place}의 ${S.name}에 바치면 축복을 받는다 (가진 ${S.relic} ${save.relics[race]}개)`, t: 3.6, color: S.color };
+    renderer.banner = { text: `조각이 모여 ${S.relic}이 되었다`, sub: `${S.place}의 ${S.name}에 바치면 축복을 받는다 · ${save.relics[race]}개`, t: 3.6, color: S.color };
     sfx('levelup', { vol: 0.6 });
   }
   writeSave(save);
@@ -1811,7 +1811,7 @@ function gainRelic(race, rid) {
   save.relicSrc[rid] = true; save.relics[race] = (save.relics[race] || 0) + 1;
   writeSave(save);
   const S = SANCTUMS[race];
-  renderer.banner = { text: `${josa(S.relic, '을', '를')} 얻었다`, sub: `${S.place}의 ${S.name}에 바치면 축복을 받는다${save.race === race ? ' (내 종족의 성지: 1.5배)' : ''}`, t: 4, color: S.color };
+  renderer.banner = { text: `${josa(S.relic, '을', '를')} 얻었다`, sub: `${S.place}의 ${S.name}에 바치면 축복을 받는다`, t: 4, color: S.color };
   sfx('levelup', { vol: 0.7 });
 }
 
@@ -1827,7 +1827,7 @@ function bankWorld(ow) {
 function restAndSave() {
   const res = bankWorld(world);
   writeSave(save); cloudSaveNow(save);
-  renderer.banner = { text: '모닥불 곁에서 쉬었다', sub: `체력 회복 · 골드 ${res.gold}를 저장했다 (핵은 주울 때 이미 내 것)`, t: 3.2, color: '#ffd88a' };
+  renderer.banner = { text: '모닥불 곁에서 쉬었다', sub: `체력 회복 · 골드 ${res.gold} 저장`, t: 3.2, color: '#ffd88a' };
   sfx('levelup', { vol: 0.5 });
 }
 // 잠: 침대에서 저녁 5시 ~ 새벽 5시. 아침 6시에 일어나고, 물 준 작물이 한 단계 자라고, '개운함'이 붙는다
@@ -1883,7 +1883,7 @@ function doSleep() {
   if (stash?.world) { stash.world.player.hp = stash.world.d.maxHp; bankWorld(stash.world); }
   writeSave(save); cloudSaveNow(save);
   renderer.fade = 2.6;
-  renderer.banner = { text: `${save.time.day}일째 아침`, sub: '푹 잤다 · 체력 회복 · 개운함 (저녁 6시까지 이동 +8% · 받는 피해 -5%)', t: 4, color: '#f6dfae' };
+  renderer.banner = { text: `${save.time.day}일째 아침`, sub: '체력 회복 · 저녁 6시까지 이동 +8% · 받는 피해 -5%', t: 4, color: '#f6dfae' };
   sfx('levelup', { vol: 0.4 });
 }
 // 빠른 칸 음식 (H)
@@ -2083,7 +2083,7 @@ function endRun(kind) {
   sfx(kind === 'dead' ? 'error' : 'levelup', { vol: 0.6 });
   showModal(`
     <h2>${title}</h2>
-    <p class="muted">${kind === 'clear' ? '골드를 모두 가져왔다.' : kind === 'retreat' ? '골드의 70%만 지켰다.' : '골드의 절반을 잃었다.'} 핵은 잃지 않는다.${bank && kind !== 'clear' ? ' (야영지에 맡긴 몫은 지켰다)' : ''}${world.depth ? ` · 도달: 지하 ${world.depth + 1}층` : ''}</p>
+    <p class="muted">${kind === 'clear' ? '골드를 모두 가져왔다.' : kind === 'retreat' ? '골드의 70%만 지켰다.' : '골드의 절반을 잃었다.'}${bank && kind !== 'clear' ? ' 야영지에 맡긴 몫은 지켰다.' : ''}${world.depth ? ` · 도달: 지하 ${world.depth + 1}층` : ''}</p>
     <div class="echoes">${echoes}</div>
     <p>골드 +${res.gold} · 도감 +${Math.max(0, codexPoints(save) - (world.codexStart ?? codexPoints(save)))}점 · 상자 ${world.loot.chests}개 · 탐험 ${Math.round(world.exploredPct(true) * 100)}%</p>
     ${res.ups ? `<p class="lvup">레벨 업! Lv ${save.level} · 스탯 포인트 +${res.ups}</p>` : ''}
@@ -2542,7 +2542,7 @@ function handleSignals() {
     else if (s.t === 'core') { // 핵: 처음이면 그 각인 · 있으면 한 단계 강해진다 · 최대면 금화
       const r = gainCore(save, s.eid); if (r) {
         const E = ENGRAVINGS[s.eid], col = CORE_COL[E.grade]?.[1] || '#ffffff';
-        if (r.isNew) renderer.banner = { text: coreName(s.eid), sub: `새 각인 「${E.name}」 · 공명 제단에서 끼운다`, t: 3, color: col };
+        if (r.isNew) renderer.banner = { text: coreName(s.eid), sub: `새 각인 「${E.name}」`, t: 3, color: col };
         else renderer.note(`${coreName(s.eid)} · 1단계 ${r.n1}개${r.n1 >= 2 ? ' · 작업대에서 합칠 수 있다' : ''}`, col);
         writeSave(save);
       }
@@ -2550,7 +2550,7 @@ function handleSignals() {
     else if (s.t === 'towerWeapon') { // 탑의 무기 100종: 처음이면 가방으로, 이미 있으면 금화로 바꿔 준다
       const it = ITEMS[s.id];
       (save.towerGot ||= {})[s.id] = 1;
-      if (!save.items.includes(s.id)) { save.items.push(s.id); renderer.banner = { text: it.name, sub: it.weapon ? `${it.lines[0]} · 우클릭 「${rAtkOf(it, s.id).name}」 · 장비에서 바꿔 들 수 있다` : `${it.lines.join(' · ')} · 장비에서 낄 수 있다`, t: 3.5, color: it.rarityColor }; }
+      if (!save.items.includes(s.id)) { save.items.push(s.id); renderer.banner = { text: it.name, sub: it.weapon ? `${it.lines[0]}${rAtkOf(it, s.id) ? ` · 우클릭 「${rAtkOf(it, s.id).name}」` : ''}` : it.lines.join(' · '), t: 3.5, color: it.rarityColor }; }
       else { const g = (it.towerGear ? 100 : 200) * it.tier * (it.rarity + 1); save.gold = (save.gold || 0) + g; renderer.banner = { text: `이미 가진 ${it.name}`, sub: `금화 ${g}로 바꿨다`, t: 2.5, color: it.rarityColor }; }
       writeSave(save);
     }

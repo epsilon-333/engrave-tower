@@ -1,4 +1,10 @@
 [
+" ",
+"",
+"Silver ore",
+"Silver",
+"Silver Glare",
+"Silver Shield",
 "Stealth",
 "First attack from stealth 3x",
 "Hideout",
@@ -235,6 +241,7 @@
 "Already owned",
 "Already owned",
 "",
+"Engraving already owned",
 "Already owned (one of each engraving",
 "Already equipped",
 "Already in a village",
@@ -391,12 +398,5 @@
 "Locked",
 "Temporary stats",
 "Sleeping Elder Dragon",
-"Sleeping Dragon's Scale",
-"Dormant portal",
-"Wake the dormant portal",
-"Restless Wraith",
-"Lurker's hook claw",
-"Dive",
-"Learn to dive",
-"Dive"
+"Sleeping Dragon's Scale"
 ]

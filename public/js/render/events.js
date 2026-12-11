@@ -658,7 +658,7 @@ export const EventMethods = {
     switch (ev.t) {
       case 'trainStart': // 수련장으로 옮겨 왔다: 화면을 바로 옮기고 잠깐 어둡게
         this.cam.x = w.player.x - this.VW / 2; this.cam.y = w.player.y - this.VH / 2; this.fade = Math.max(this.fade, 0.7);
-        this.banner = { text: SANCTUMS[ev.race] ? `수련 · ${w.training?.kind === 'damage' ? '허수아비에 피해 넣기' : w.training?.kind === 'waves' ? '수련 상대 쓰러뜨리기' : '과녁 맞히기'}` : '수련', sub: '곧 시작한다 · 수련장(말뚝 안)을 벗어나면 끝난다', t: 1.8, color: SANCTUMS[ev.race]?.color || '#ffe8a8' };
+        this.banner = { text: SANCTUMS[ev.race] ? `수련 · ${w.training?.kind === 'damage' ? '허수아비에 피해 넣기' : w.training?.kind === 'waves' ? '수련 상대 쓰러뜨리기' : '과녁 맞히기'}` : '수련', sub: '말뚝 밖으로 나가면 끝난다', t: 1.8, color: SANCTUMS[ev.race]?.color || '#ffe8a8' };
         sfx('open', { vol: 0.6 }); return true;
       case 'trainGo': this.ultName = { text: '시작!', color: '#ffe8a8', t: 0.9, max: 0.9 }; sfx('levelup', { vol: 0.45, rate: 1.4 }); return true;
       case 'trainPop': for (let i = 0; i < 8; i++) { const an = rnd() * Math.PI * 2; P({ x: ev.x + Math.cos(an) * 6, y: ev.y + 2, vx: Math.cos(an) * 24, vy: Math.sin(an) * 12 - 6, t: 0.5, max: 0.5, color: '#c8bca8', g: -4, steam: true }); } return true;

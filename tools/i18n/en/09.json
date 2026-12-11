@@ -1,4 +1,5 @@
 [
+"Marco is my competitor. Marco says otherwise. Still my competitor",
 "Marco says I don't understand business! Correct! I don't",
 "Marco offered to sell my blades. Twenty percent cut. Refused",
 "Marco doesn't see me as competition. That's what stings most",
@@ -145,6 +146,7 @@
 "Talk · Pick up",
 "Talk · Pick up · Open",
 "Talking and Interacting",
+"Leave the stakes to end it",
 "Squishy Bounce",
 "Squishy Crown",
 "Break up",
@@ -396,7 +398,5 @@
 "Still Water",
 "Roster",
 "Removed from the roster",
-"Fame",
-"Fame +1",
-"Fame +3 · grateful,"
+"Fame"
 ]

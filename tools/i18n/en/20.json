@@ -1,4 +1,12 @@
 [
+"The Shackle Flail is gone · Gold",
+"The Shackle Flail is gone · {0} Gold refunded",
+"The chieftain grows one more feather every year",
+"The chieftain's fist splits rocks",
+"Chieftain's",
+"Chieftain's Mask",
+"Chieftain's broken mask",
+"Chief's Leap",
 "Chieftain's Charge",
 "Chieftain's Triple Jump",
 "Chieftain's tusk",
@@ -390,13 +398,5 @@
 "15% chance on kill: heal 1.2% health",
 "20% chance on kill: poison cloud",
 "20% chance on kill: fire pillar",
-"20% chance on kill: bone spikes",
-"20% chance on kill: the corpse explodes",
-"20% chance on kill: ice bursts",
-"20% chance on kill: resource +6",
-"20% chance on kill: ooze bursts",
-"20% chance on kill: heal 0.6% HP",
-"20% chance on kill: heal 0.8% health",
-"20% chance on kill: heal 1.2% health",
-"20% chance on kill: heal 1.6% health"
+"20% chance on kill: bone spikes"
 ]

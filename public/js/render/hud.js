@@ -9,7 +9,7 @@ import { SANCTUMS } from '../data/sanctums.js';
 import { BIOME_LIST } from '../data/maps/overworld.js';
 import { sprite, frames } from './assets.js';
 import { ECHOES, AFFIXES } from '../data/monsters.js';
-import { WEAPON_SKILLS } from '../data/items.js';
+import { WEAPON_SKILLS, WCAT_NAME } from '../data/items.js';
 import { SKILLS, ELEM, ROLE_COLOR, gradeCost, handFit } from '../data/skills.js';
 import { RACES } from '../data/races.js';
 import { RACE_ART } from '../data/art.js';
@@ -616,10 +616,11 @@ export const HudMethods = {
     slots.forEach((id, i) => {
       const x = x0 + (i + 1) * (box + gap);
       if (id === 'weapon') {
-        if (touch || !R_ATK[rFam(w.b)]) return; // 모바일: 큰 「무기」 터치 버튼과 겹치지 않게 · 우클릭이 없는 무기는 빈자리
-        const k = p.skillCd > 0 ? 1 - p.skillCd / p.skillMax : 1;
-        this.cooldownBox(x, y0, box, k, keys[i], '', null, p.skillCd);
-        if (!touch) this.fitLines(R_ATK[rFam(w.b)]?.name || '무기', box * 1.3, Math.max(1, u - 1)).forEach((ln, li) => this.text(ln, x + box / 2, y0 + box + 7 * v + li * 8 * v, Math.max(1, u - 1), '#dcd2c6', 'center'));
+        if (touch) return; // 모바일: 큰 「무기」 터치 버튼과 겹치지 않게
+        const RA = R_ATK[rFam(w.b)], k = RA && p.skillCd > 0 ? 1 - p.skillCd / p.skillMax : 1;
+        this.cooldownBox(x, y0, box, k, keys[i], '', null, RA ? p.skillCd : 0);
+        if (!RA) { g.fillStyle = 'rgba(8,6,10,0.62)'; g.fillRect(x + u, y0 + u, box - 2 * u, box - 2 * u); } // 우클릭이 없는 무기: 빈 칸
+        if (!touch) this.fitLines(RA?.name || WCAT_NAME[w.b.wcat] || '무기', box * 1.3, Math.max(1, u - 1)).forEach((ln, li) => this.text(ln, x + box / 2, y0 + box + 7 * v + li * 8 * v, Math.max(1, u - 1), '#dcd2c6', 'center'));
         return;
       }
       if (!id) { // 빈 칸: 각인이 없으면 스킬도 없다 (아무것도 채우지 않는다)

@@ -1,4 +1,9 @@
 [
+"Snowfield Lurker",
+"Snowfield lurker's white fur",
+"From snowfields and deep caves. Requires an iron pickaxe",
+"Snowfield Pelt",
+"Yeti Roar",
 "Yeti's Club",
 "A frozen log pulled up by a yeti",
 "Settings",
@@ -393,10 +398,5 @@
 "Time's up",
 "Time's up. Equal health left",
 "Time's up. You have more health left",
-"Time's up. You have less health left",
-"Clockmaker",
-"Clockmaker's little screwdriver",
-"Dragon bound deep in the clock tower",
-"Bone Dragon Bound to the Clock Tower",
-"Steam colossus that turns the clock tower"
+"Time's up. You have less health left"
 ]

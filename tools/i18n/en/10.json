@@ -1,4 +1,6 @@
 [
+"Fame +1",
+"Fame +3 · grateful,",
 "",
 "Fame +3 · infamy +6",
 "Fame +4",
@@ -306,6 +308,7 @@
 "",
 "Max underwater breath +100% · health drains half as fast when out of breath",
 "No way to go underwater (dive · water breathing · water's blessing",
+"Can't go underwater",
 "Breath doesn't drop underwater (unlimited breath",
 "Damage underwater",
 "",
@@ -314,6 +317,7 @@
 "In the sand of the Misty Coast",
 "Salt dried in the Misty Coast salt flats. Always scarce in the southern village",
 "Potion",
+"No potions",
 "No potions (sold at the general store",
 "Bite and Shake",
 "Waterlogged Altar Bell",
@@ -394,9 +398,5 @@
 "Picked from the beach sand",
 "They say a turtle on the shore talks. Only to those who know a lot of fish",
 "Seaside Turtle",
-"Learned from the seaside turtle · swim in deep water and dive with G",
-"Talk to the seaside turtle",
-"When the sea wind blows east, pirates come out. If you're carrying a lot, keep your blade close",
-"Undersea",
-"The dragon palace beneath an undersea whirlpool. The palace guard protects its treasure"
+"Learned from the seaside turtle · swim in deep water and dive with G"
 ]

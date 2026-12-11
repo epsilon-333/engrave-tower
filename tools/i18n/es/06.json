@@ -90,6 +90,7 @@
 "Dos arqueros fantasma se colocan a 30 a cada lado de ti. Cuatro veces, cada 0.3 s, ambos disparan al enemigo más cercano (35 por flecha",
 "Mi equipo",
 "Mi espíritu",
+"",
 "Santuario de mi raza · solo las afueras están abiertas",
 "",
 "Mi raza: 1.5x",
@@ -397,6 +398,5 @@
 "Se recibe al iniciar sesión la próxima vez",
 "Siguiente piso",
 "Siguiente crítico",
-"",
-"A partir de la próxima vez"
+""
 ]

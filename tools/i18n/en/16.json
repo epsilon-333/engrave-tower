@@ -1,4 +1,9 @@
 [
+"Both hands",
+"Two-handed weapon: damage +12",
+"Stats only with a two-handed weapon",
+"Two-handed twin swords: attack speed +15",
+"Two-handed ranged weapon: damage +8",
 "Two-Handed Battleaxe",
 "Two-handed fists: attack speed +8% · damage +5",
 "Phantom Archers on Both Sides",
@@ -356,6 +361,7 @@
 "Done today",
 "Fish prices are good today. Why? Because I said so",
 "Half price today. Only half of it's true",
+"Already trained today",
 "Already trained today (once a day · any sanctum",
 "Already received a blessing today",
 "Today's hunt",
@@ -392,11 +398,5 @@
 "Times climbed",
 "Right hand",
 "Right joystick",
-"Move right",
-"Oriel",
-"Filth Toss",
-"You're here? Show me if you get a new Core. I'll just look",
-"Osric",
-"Oswin",
-"Ostrel"
+"Move right"
 ]

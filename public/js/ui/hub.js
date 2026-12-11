@@ -661,7 +661,7 @@ export class Hub {
       case 'respec': for (const v of Object.values(s.alloc)) s.points += v; s.alloc = {}; this.toast('스탯 배분을 되돌렸다'); break;
       case 'craft': {
         const e = ENGRAVINGS[id];
-        if ((s.owned[id] || 0) > 0) { this.toast('이미 가진 각인 (같은 각인은 하나만)'); break; }
+        if ((s.owned[id] || 0) > 0) { this.toast('이미 가진 각인'); break; }
         if (!Object.entries(e.recipe).every(([eid, n]) => (s.echoes[eid] || 0) >= n)) break;
         for (const [eid, n] of Object.entries(e.recipe)) s.echoes[eid] -= n;
         s.owned[id] = (s.owned[id] || 0) + 1;

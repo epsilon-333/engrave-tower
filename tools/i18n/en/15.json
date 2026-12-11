@@ -1,4 +1,9 @@
 [
+"Clockmaker",
+"Clockmaker's little screwdriver",
+"Dragon bound deep in the clock tower",
+"Bone Dragon Bound to the Clock Tower",
+"Steam colossus that turns the clock tower",
 "The clock tower collapses under the bone dragon's breath",
 "Chronomancer",
 "Sigmun",
@@ -393,10 +398,5 @@
 "Weak",
 "Weak monster horde",
 "Weakened. Each stack: damage taken +2% · damage dealt -3",
-"Double Axe",
-"Both hands",
-"Two-handed weapon: damage +12",
-"Stats only with a two-handed weapon",
-"Two-handed twin swords: attack speed +15",
-"Two-handed ranged weapon: damage +8"
+"Double Axe"
 ]

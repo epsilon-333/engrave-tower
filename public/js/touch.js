@@ -115,7 +115,7 @@ export function setupTouch({ input, getWorld, onMenu, onBag, onInteract }) {
         el.classList.toggle('cool', cd > 0 || need > p.res);
       }
       root.querySelector('[data-btn=dash]').classList.toggle('cool', !(p.dashCharges > 0));
-      { const wb = root.querySelector('[data-btn=wskill]'); wb.classList.toggle('cool', p.skillCd > 0); wb.hidden = !R_ATK[rFam(w.b)]; } // 우클릭이 없는 무기(한손 칼 · 장검)는 버튼도 없다
+      { const wb = root.querySelector('[data-btn=wskill]'); wb.classList.toggle('cool', p.skillCd > 0); wb.classList.toggle('none', !R_ATK[rFam(w.b)]); } // 우클릭이 없는 무기는 빈 버튼
       root.querySelector('[data-btn=bag]').hidden = w.mode !== 'plaza';
     },
     reset() { for (const st of Object.values(sticks)) { st.active = false; st.x = st.y = 0; st.knob.style.transform = 'translate(-50%, -50%)'; } input.attack = false; },
