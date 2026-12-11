@@ -1,4 +1,6 @@
 [
+"La próxima vez",
+"",
 "",
 "Dan",
 "Daga",
@@ -93,6 +95,7 @@
 "Llavero del Gran Archivero",
 "El Gran Archivero derrumba el archivo",
 "Embestida",
+"",
 "Durante 1.5 s tras una embestida, daño recibido -20",
 "Durante 1.5 s tras una embestida, velocidad de movimiento +12",
 "Durante 1.5 s tras una embestida, probabilidad de crítico ×1.4",
@@ -265,6 +268,7 @@
 "Estandarte del desafío",
 "Doppelgänger",
 "Veneno",
+"",
 "Cuando muere un enemigo envenenado, sus acumulaciones de veneno se extienden sin cambios a los enemigos a menos de 80",
 "Nube venenosa",
 "Tamaño de la nube venenosa +50",
@@ -272,6 +276,7 @@
 "Lluvia de dagas envenenadas",
 "Esparce nueve dagas envenenadas hacia delante",
 "Capa venenosa",
+"",
 "Gota venenosa",
 "Imbuir Veneno",
 "Chorro de veneno",
@@ -393,10 +398,5 @@
 "Salamandra de cueva",
 "Aguas de cueva",
 "Nudilleras con roca de cueva sujeta sobre el dorso de la mano. La roca resuena cada doce golpes",
-"Huargo de cueva",
-"Huargo de cueva · Acechador de cueva",
-"Acechador de cueva",
-"Compañero",
-"Compañeros (grupo · duelo · gremio",
-"Compañeros (grupo · gremio) · O"
+"Huargo de cueva"
 ]

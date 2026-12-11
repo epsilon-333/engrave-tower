@@ -1,4 +1,9 @@
 [
+"Cave Wargol · Cave Lurker",
+"Cave Lurker",
+"Companion",
+"Companions (party · duel · guild",
+"Companions (party · guild) · O",
 "If companions accept they appear in the same dungeon · monsters shared, chests and gathering separate",
 "If companions accept they appear on the same floor · the party leader chooses the door",
 "You get back up if a companion clears this floor · if everyone falls, out of the tower",
@@ -204,6 +209,7 @@
 "The ground splits forward (length",
 "",
 "Slab Flip",
+"Builds aura with every hit and kill, then unleashes it in a smash. Max HP +35%, physical damage taken -15",
 "Hitting and felling enemies builds aura, which you load into heavy blows. Max health +50%, physical damage taken -20",
 "Hit to fight · money to bribe · donate",
 "Don't hit",
@@ -381,6 +387,7 @@
 "Mana Overload",
 "Mana Film",
 "Casts spells with magic. You can't move while casting. Magic damage +10",
+"Casts spells with magic. You can't move while casting. Magic damage +20% · Cast time -20",
 "Sea of Mana",
 "Purple crystal of hardened mana. Grows deep in the snowfield",
 "Scatters three mana bolts (mana). Pairs well with magic skills",
@@ -391,12 +398,5 @@
 "Marco says I don't understand business! Correct! I don't",
 "Marco offered to sell my blades. Twenty percent cut. Refused",
 "Marco doesn't see me as competition. That's what stings most",
-"Marco calls everything a deal. Even at funerals",
-"Marten",
-" ",
-" · ◆",
-" · counted per kill",
-" fish",
-" hunted",
-" killed"
+"Marco calls everything a deal. Even at funerals"
 ]

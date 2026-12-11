@@ -1,4 +1,9 @@
 [
+"Huargo de cueva · Acechador de cueva",
+"Acechador de cueva",
+"Compañero",
+"Compañeros (grupo · duelo · gremio",
+"Compañeros (grupo · gremio) · O",
 "Si los compañeros aceptan, aparecen en la misma mazmorra · monstruos compartidos, cofres y recolección por separado",
 "Si los compañeros aceptan, aparecen en el mismo piso · el líder del grupo elige la puerta",
 "Te levantas si un compañero supera este piso · si caen todos, fuera de la torre",
@@ -204,6 +209,7 @@
 "El suelo se parte hacia delante (longitud",
 "",
 "Volteo de losa",
+"",
 "Golpear y derribar enemigos acumula aura, que cargas en golpes pesados. Vida máx. +50%, daño físico recibido -20",
 "Golpear para luchar · dinero para sobornar · donar",
 "No golpees",
@@ -381,6 +387,7 @@
 "Sobrecarga de maná",
 "Película de maná",
 "Lanza hechizos con magia. No puedes moverte mientras lanzas. Daño mágico +10",
+"",
 "Mar de maná",
 "Cristal morado de maná endurecido. Crece en lo hondo del campo nevado",
 "Esparce tres proyectiles de maná (maná). Combina bien con habilidades mágicas",
@@ -391,12 +398,5 @@
 "",
 "",
 "",
-"",
-"Marten",
-" ",
-" · ◆",
-" · cuenta por cada muerte",
-"",
-"",
-" eliminados"
+""
 ]

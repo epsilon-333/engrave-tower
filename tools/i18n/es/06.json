@@ -1,4 +1,5 @@
 [
+"Elévate y no te alcanzará. Esquiva donde aterrice",
 "Vuela 1.2 segundos, intocable y rápido. Pulsa de nuevo o espera a que acabe el tiempo para caer en picado entre llamas. Valor 15",
 "Se eleva, se lanza en picado, atrapa a un enemigo y lo suelta",
 "Se eleva (0.5 s · inalcanzable) y aterriza a 90 de tu objetivo, infligiendo 50% en 30 mientras ocho plumas afiladas vuelan en todas direcciones (45% cada una · 1 sangrado",
@@ -125,6 +126,7 @@
 "Frío",
 "Frío + Descarga",
 "Ralentización por frío +15",
+"",
 "Imbuir Escarcha",
 "Vórtice de Escarcha",
 "Afinidad con el frío",
@@ -396,7 +398,5 @@
 "Siguiente crítico",
 "",
 "A partir de la próxima vez",
-"",
-"La próxima vez",
 ""
 ]

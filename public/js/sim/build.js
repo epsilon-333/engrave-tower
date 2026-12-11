@@ -197,7 +197,7 @@ export function computeBuild(lo) {
     freezeTime: 1.6, castMul: 1, costMul: 1, healMul: 1,
   };
   // 종족 고유 수치
-  if (lo.race === 'wizard') d.maxHp *= RACE_FX.wizardHp;
+  if (lo.race === 'wizard') { d.maxHp *= RACE_FX.wizardHp; d.castMul *= RACE_FX.wizardCast; }
   if (lo.race === 'knight') d.maxHp *= RACE_FX.knightHp;
   if (lo.race === 'assassin') d.dodge += RACE_FX.assassinDodge;
   const flags = new Set();

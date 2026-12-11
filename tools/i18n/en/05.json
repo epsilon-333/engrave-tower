@@ -12,6 +12,7 @@
 "Shadows need light to exist. Don't forget",
 "Assassin who walks in shadow",
 "Hand That Grasps Shadows",
+"Moves through shadows · Dodge +5",
 "Shadows and fakes",
 "Stop",
 "Stop following",
@@ -397,6 +398,5 @@
 "An arrow that grows with distance: 200% → 550% damage from 0 → 240 range; other enemies within 10 + 15% of the distance from the impact take half damage · 1 poison stack",
 "Page of a flown star",
 "Flying Tome",
-"Take Off",
-"Fly up and you won't be hit. Dodge where it lands"
+"Take Off"
 ]

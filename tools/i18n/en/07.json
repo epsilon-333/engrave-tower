@@ -1,4 +1,6 @@
 [
+"Next time",
+"What to try next",
 "Not hurt? …Good",
 "Dan",
 "Dagger",
@@ -93,6 +95,7 @@
 "Grand Archivist's key ring",
 "The Grand Archivist collapses the archive",
 "Dash",
+"Dash = Shadow Teleport",
 "For 1.5s after a dash, damage taken -20",
 "For 1.5s after a dash, move speed +12",
 "Crit chance 1.4x for 1.5s after dashing",
@@ -265,6 +268,7 @@
 "Banner of Challenge",
 "Doppelganger",
 "Poison",
+"Immune to Poison, Curse and Bleed · Physical dodge +5",
 "When a poisoned enemy dies, its poison stacks spread unchanged to enemies within 80",
 "Poison cloud",
 "Poison cloud size +50",
@@ -272,6 +276,7 @@
 "Poison Dagger Shower",
 "Scatters nine poison daggers forward",
 "Poison Cloak",
+"Poison Immunity",
 "Poison Drop",
 "Poison Imbue",
 "Poison Spout",
@@ -393,10 +398,5 @@
 "Cave Salamander",
 "Cave water",
 "Knuckles with cave rock fastened over the back of the hand. The rock rings on every twelfth punch",
-"Cave Wargol",
-"Cave Wargol · Cave Lurker",
-"Cave Lurker",
-"Companion",
-"Companions (party · duel · guild",
-"Companions (party · guild) · O"
+"Cave Wargol"
 ]
