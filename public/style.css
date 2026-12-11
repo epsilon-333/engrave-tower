@@ -722,7 +722,7 @@ body.touch #cloudChip { right: auto; bottom: auto; }
 
 /* 타이틀 화면 */
 .title-screen { position: fixed; inset: 0; background: #05040a; overflow: hidden; }
-.title-bg { position: absolute; inset: -2%; background: url('assets/title_bg.webp') center 40% / cover no-repeat; animation: titleDrift 40s ease-in-out infinite alternate; }
+.title-bg { position: absolute; inset: -2%; background: url('assets/title_bg.webp') center / cover no-repeat; animation: titleDrift 60s ease-in-out infinite alternate; }
 @keyframes titleDrift { from { transform: scale(1); } to { transform: scale(1.06) translate(-1%, 0.5%); } }
 .title-fg { position: absolute; inset: 0; display: grid; align-content: end; justify-items: center; gap: 10px; padding: 24px 16px 6vh; text-align: center; background: linear-gradient(to bottom, rgba(5,4,10,0) 35%, rgba(5,4,10,0.55) 75%, rgba(5,4,10,0.8)); }
 .title-fg h1 { font-family: Galmuri14, Galmuri11, sans-serif; font-size: clamp(44px, 9vw, 96px); color: var(--accent); margin: 0; letter-spacing: 6px; text-shadow: 4px 4px 0 #5a2a00, 0 0 24px rgba(233,184,92,0.35); }
@@ -1026,30 +1026,15 @@ canvas.mport { width: 40px; height: 40px; image-rendering: pixelated; background
   .dlg-choices { right: 10px; min-width: 160px; gap: 4px; }
   #overlay.dlgmode .modal { font-size: 14px; }
 }
-/* 타이틀 그림(2026-12-11): 탑이 가운데 오른쪽이라 제목 · 단추는 왼쪽 하늘에 세로 가운데로 · 좁은 화면은 아래 가운데 */
-.title-fg { align-content: center; justify-items: center; justify-self: start; width: min(46vw, 560px); left: 4vw; right: auto; text-align: center; padding: 24px 16px; gap: 14px; background: none; }
-.title-screen::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse 45% 70% at 25% 50%, rgba(5,4,10,0.45), rgba(5,4,10,0) 70%); }
-.title-fg { z-index: 1; }
-.title-fg h1 { font-size: clamp(48px, 8vw, 120px); letter-spacing: 8px; }
-.title-fg .title-menu { justify-self: center; }
-.title-fg .title-foot { position: fixed; left: 0; right: 0; bottom: 6px; text-align: center; }
-@media (max-aspect-ratio: 1/1) { .title-fg { width: auto; left: 0; right: 0; align-content: end; padding-bottom: 7vh; } }
-/* 타이틀 글 (2026-12-11 · 사용자: 도트 글씨 · 노란색 별로) — 명조 · 흰빛 · 단추도 노랑 대신 반투명 흰 테 */
-@font-face { font-family: 'Nanum Myeongjo'; font-weight: 800; src: url('assets/fonts/NanumMyeongjo-title.woff2') format('woff2'); }
-.title-fg h1 { font-family: 'Nanum Myeongjo', serif; font-weight: 800; color: #fbfcff; letter-spacing: 0.14em; text-shadow: 0 2px 6px rgba(20,40,90,0.45), 0 0 30px rgba(190,220,255,0.55); }
-.title-fg .title-menu button { font-family: 'Pretendard', 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Segoe UI', sans-serif; letter-spacing: 0.04em; border-image: none; border: 1px solid rgba(255,255,255,0.55); border-radius: 3px; background: rgba(12,22,48,0.42); color: #f4f7ff; backdrop-filter: blur(3px); box-shadow: none; text-shadow: 0 1px 2px rgba(0,0,0,0.5); }
-.title-fg .title-menu button.primary { background: rgba(255,255,255,0.88); color: #1c2a4a; border-color: #fff; text-shadow: none; }
-.title-fg .title-menu button:hover { background: rgba(255,255,255,0.22); }
-.title-fg .title-menu button.primary:hover { background: #fff; }
-.title-fg .title-menu button small { color: inherit; opacity: 0.7; }
-/* 타이틀 (2026-12-11 · 사용자: AI 티) — 상자 단추 · 빛 번짐 없이: 실제 게임처럼 글자만 줄지은 메뉴 · 고른 줄만 양옆에 작은 표 */
-.title-screen::after { display: none; }
-.title-fg h1 { text-shadow: 0 2px 0 rgba(10,20,40,0.35); letter-spacing: 0.22em; margin-right: -0.22em; }
-.title-fg .title-menu { gap: 2px; margin-top: 18px; }
-.title-fg .title-menu button, .title-fg .title-menu button.primary { background: none; border: 0; backdrop-filter: none; color: rgba(255,255,255,0.82); font-size: 17px; padding: 7px 26px; position: relative; text-shadow: 0 1px 3px rgba(0,0,0,0.6); width: auto; min-width: 0; }
-.title-fg .title-menu button:hover, .title-fg .title-menu button:focus-visible, .title-fg .title-menu button.primary { background: none; color: #fff; outline: none; }
-.title-fg .title-menu button:hover::before, .title-fg .title-menu button:focus-visible::before { content: '—'; position: absolute; left: 0; opacity: 0.8; }
-.title-fg .title-menu button:hover::after, .title-fg .title-menu button:focus-visible::after { content: '—'; position: absolute; right: 0; opacity: 0.8; }
-.title-fg .title-menu button small { display: block; font-size: 12px; opacity: 0.65; }
-.title-bg::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to right, rgba(8,14,30,0.62), rgba(8,14,30,0.35) 32%, rgba(8,14,30,0) 55%); }
-.title-fg .title-menu button, .title-fg .title-menu button.primary { font-size: 19px; font-weight: 600; }
+/* 타이틀 (2026-12-11 · 사용자 그림: 밤 숲 · 종족 여덟 · ARCHE 글자는 그림에 있다)
+   제목은 그림이 하고 · 메뉴는 게임 단추(나무 판 · 놋쇠)를 그림 가운데 빈 길 위에 · 도트 글씨 */
+.title-bg::after { content: ''; position: absolute; inset: 0; background: radial-gradient(ellipse 30% 26% at 50% 56%, rgba(6,10,8,0.45), rgba(6,10,8,0) 100%); }
+.title-fg { background: none; align-content: start; padding: 47vh 16px 16px; }
+.title-fg h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+.title-fg .title-menu { width: min(300px, 70vw); gap: 8px; }
+.title-fg .title-menu button { font-family: Galmuri11, sans-serif; font-size: 16px; padding: 8px 14px; color: #f0e0c0; text-shadow: 1px 1px 0 #1a110a; }
+.title-fg .title-menu button.primary { color: #2a1808; text-shadow: none; }
+.title-fg .title-menu button:hover:not(.primary) { color: #f0b848; }
+.title-fg .title-menu button small { opacity: 0.75; }
+.title-fg .title-foot { position: fixed; left: 0; right: 0; bottom: 4px; text-align: center; opacity: 0.55; }
+@media (max-aspect-ratio: 1/1) { .title-bg { background-position: 42% center; } .title-fg { padding-top: 40vh; } }
