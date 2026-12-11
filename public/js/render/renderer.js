@@ -1122,7 +1122,7 @@ export class Renderer {
     // 넘기는 빠르기는 사이 그림을 넣은 뒤의 장수 기준 (원래 장면 하나 = 두 장)
     else if (kind === 'attack') name = full ? (e.windT > 0 || fr.length < 2 ? fr[0] : fr[Math.min(fr.length - 1, 1 + Math.floor((fr.length - 1) * Math.min(1, since / 0.34) ** 1.6))]) // 처음엔 무겁게 · 내려올수록 빨라진다 // 준비 자세는 예고 동안 그대로 → 내려치기 · 따라가기 한 번
       : fr.length >= 3 ? (e.windT > 0 ? fr[0] : fr[1 + (Math.floor(since * 12) % (fr.length - 1))]) : fr[Math.floor(since * 4) % fr.length];
-    else if (charging && kind === 'dash' && art.as?.charge === 'dash') name = fr[Math.floor(since * 12) % Math.min(2, fr.length)]; // 용암 거북: 말린 몸으로 굴러간다 (두 장면을 번갈아)
+    else if (charging && kind === 'dash' && art.as?.charge === 'dash') name = fr[0]; // 용암 거북: 말린 몸 한 장을 굴린다 (drawEnemy가 90도씩 돌린다)
     else if (kind === 'skill' || (art.as && e.mv && kind === art.as[e.mv.k] && kind !== 'idle' && kind !== 'run')) name = full ? fr[Math.min(fr.length - 1, Math.floor(since * 12))] : fr[Math.floor(since * 3) % fr.length]; // 기술: 차례로 넘기고 마지막 장면을 끝까지
     else name = fr[Math.floor(since * (fr.length >= 8 ? 4.8 : 2.8)) % fr.length]; // 서기 · 맞음: 자세가 바뀐 때부터 첫 장면
     if (kind === 'attack' && full && fr.length > 2 && name === fr[fr.length - 1] && M.hitAt !== M.kT) { M.hitAt = M.kT; // 내려친 순간: 앞쪽 땅에 흙먼지 · 화면이 한 번 흔들린다
@@ -1291,7 +1291,7 @@ export class Renderer {
     else if (wind) wobble -= art.sheet ? vdir * (1 + 3 * easeOut(Math.min(1, (e._wind0 = Math.max(e._wind0 || 0, e.windT), 1 - e.windT / (e._wind0 || 1))))) : e.dir * 1.5; // 큰 보스: 천천히 뒤로 젖혀 힘을 모은다
     if (!wind) e._wind0 = 0;
     const w0 = img.width * sc * sx, h0 = img.height * sc * sy;
-    if (def.elite || e.champion) { g.fillStyle = e.outline ? hexA(e.outline, 0.16 + 0.08 * Math.sin(w.t * 4)) : `rgba(255,60,40,${0.18 + 0.1 * Math.sin(w.t * 4)})`; ellipse(g, e.x, e.y + 3, w0 * 0.55, w0 * 0.2); } // 숨은 스승은 종족 색
+    if ((def.elite || e.champion) && !(art.sheet && def.boss)) { g.fillStyle = e.outline ? hexA(e.outline, 0.16 + 0.08 * Math.sin(w.t * 4)) : `rgba(255,60,40,${0.18 + 0.1 * Math.sin(w.t * 4)})`; ellipse(g, e.x, e.y + 3, w0 * 0.55, w0 * 0.2); } // 숨은 스승은 종족 색
     else if (e.affix) { g.fillStyle = hexA(AFFIXES[e.affix].color, 0.25 + 0.1 * Math.sin(w.t * 5)); ellipse(g, e.x, e.y + 3, w0 * 0.5, w0 * 0.18); }
     if (fuse) { const R = def.boom?.r || 30, fl = 0.5 + 0.5 * Math.sin(w.t * 30); this.dfill(e.x, e.y, R, R * 0.62, '#ff6a2a', 0.18 + 0.16 * fl); this.dline(e.x, e.y, R, R * 0.62, `rgba(255,${190 + 50 * fl | 0},140,0.95)`, w.t * 12, 3, 2); } // 폭탄의 터질 자리: 맨 원 대신 다른 예고처럼 점묘 + 도는 점선 테두리 (깜빡인다)
     const ip = e.introT > 0 ? introPose(this, w, e) : this.digPose(w, e, dt); // 보스 등장: 떨어져 내린다 · 솟는다 · 모인다 / 땅 파고들기 · 튀어나오기
@@ -1319,6 +1319,10 @@ export class Renderer {
       g.drawImage(img, Math.round(-w0 / 2), Math.round(-h0), Math.round(w0), Math.round(h0)); g.restore();
       if (e.pose?.k === 'dizzy') for (let i = 0; i < 3; i++) { const a = w.t * 7 + i * 2.1; g.fillStyle = '#ffe060'; g.fillRect(Math.round(e.x + Math.cos(a) * 8), Math.round(dy - 5 + Math.sin(a) * 2), 2, 2); }
       if ((e.pose?.k === 'crouch' && e.mv?.k === 'headbutt') && dt > 0 && Math.random() < 0.35) this.parts.push({ x: e.x - (e.dir || 1) * e.r, y: e.y + 3, vx: -(e.dir || 1) * (30 + Math.random() * 40), vy: -20 - Math.random() * 20, t: 0.45, max: 0.45, color: '#a89880', g: 200, puff: true, size: 2 }); // 뒷발로 땅을 긁는 흙먼지
+    } else if (art.sheet && e.mv?.own === 'turtle' && e.mv.k === 'charge' && e.mv.t <= e.mv.run) { // 용암 거북 구르기: 말린 몸이 굴러간다 (도트가 뭉개지지 않게 90도씩 · 한 바퀴 = 몸 둘레만큼)
+      const q = Math.floor((e.mv.went || 0) / Math.max(6, (e.r || 14) * 1.2)) % 4, cy = dy + h0 * 0.62, bob = q % 2 ? -1 : 0;
+      g.save(); g.translate(Math.round(e.x + wobble), Math.round(cy + bob)); g.rotate(q * Math.PI / 2 * (e.dir || 1));
+      g.drawImage(img, Math.round(-w0 / 2), Math.round(-h0 * 0.62), Math.round(w0), Math.round(h0)); g.restore();
     } else if (e.held && !art.beast && !art.sheet) {
       this.heldFighter(w, e, img, name, sc, (ip?.sink || 0) * h0); // 숨은 스승: 플레이어와 같은 자세 · 같은 무기 그리기
       if (dt > 0 && e.outline && Math.random() < 0.22) this.parts.push({ x: e.x + (Math.random() - 0.5) * w0 * 0.7, y: dy + h0 * (0.3 + Math.random() * 0.6), vx: (Math.random() - 0.5) * 6, vy: -18 - Math.random() * 10, t: 0.5, max: 0.5, color: e.outline, g: -4, glow: true, size: 1 });

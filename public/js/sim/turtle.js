@@ -57,7 +57,7 @@ export const TurtleMethods = {
       case 'charge': { K.cd.roll = T.roll.cd; // 구르기 (이름이 charge라야 그림이 말린 몸 · 달리기로 넘어간다)
         const run = Math.max(40, this.bodyRay(e, aim, T.roll.speed * T.roll.run));
         e.mv = { k, own: 'turtle', t: T.roll.wind + T.roll.run, run: T.roll.run, ang: aim, dist: run }; e.windT = e.windMax = T.roll.wind;
-        this.emit({ t: 'lineTele', x1: e.x, y1: e.y, x2: e.x + Math.cos(aim) * (run + e.r), y2: e.y + Math.sin(aim) * (run + e.r), dur: T.roll.wind, color: '#ff3a1a', w: e.r * 2 }); return true; }
+        this.emit({ t: 'turtleRollTele', x1: e.x, y1: e.y + 2, x2: e.x + Math.cos(aim) * (run + e.r), y2: e.y + 2 + Math.sin(aim) * (run + e.r), dur: T.roll.wind, w: e.r * 2 }); return true; } // 예고: 구를 길이 달아오른다 (render/turtlefx.js)
       case 'spikes': K.cd.spikes = T.spikes.cd;
         e.mv = { k, own: 'turtle', t: 0.9 }; e.windT = e.windMax = 0.35; return true;
     }
