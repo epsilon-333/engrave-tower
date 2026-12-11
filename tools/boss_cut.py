@@ -14,8 +14,8 @@ from sprites import meta_path, build_manifest
 R4 = lambda r: [(r, i) for i in range(4)]
 BOSSES = {
     'lavaTurtle': {  # 용암 거북 (25층 수호자 · 2026-12-11 사용자 시트 두 장): 1장 서기 4 / 입 벌려 브레스 4 / 일어서 내려치기 4 / 쓰러짐 4 · 2장 걷기 4 / 포효 · 브레스 4 / 몸 말아 구르기 4 / 앞으로 내려찍기 4
-        'src': ['sheet_lava_turtle1.webp', 'sheet_lava_turtle2.webp'], 'wide': True, 'flip': True, 'dot': 7.5, 'ncol': 7, 'clean': 6, 'ownLine': True,  # 다른 보스 그림체에 맞춰: 큰 도트 · 7색 · 얼룩 정리 (2026-12-11 사용자)
-        # 옆모습만 쓴다 (2026-12-11 사용자: 앞을 보는 그림 · 먼지에 묻힌 그림은 뺀다 — 2장 넷째 줄 · 1장 내려치기 뒤 둘 · 쓰러짐 뒤 둘)
+        'src': ['sheet_lava_turtle1.webp', 'sheet_lava_turtle2.webp'], 'wide': True, 'flip': True, 'ncol': 12,
+        # 옆모습만 쓴다 (2026-12-11 사용자: 앞을 보는 그림 · 먼지에 묻힌 그림은 뺀다). 큰 도트 · 7색 · 등 무늬 정리는 뭉개져서 되돌렸다(사용자) — 원래 자른 그대로
         'rows': {'idle': [(0, i, 0) for i in range(4)], 'run': [(0, i, 1) for i in range(4)], 'attack': [(2, 0, 0), (2, 1, 0)], 'skill': [(1, 1, 0), (1, 2, 0), (1, 3, 0)],
                  'roar': [(1, 0, 1)], 'dash': [(2, 0, 1), (2, 1, 1), (2, 2, 1)], 'uncurl': [(2, 3, 1)], 'hit': [(3, 0, 0)], 'death': [(3, 0, 0), (3, 1, 0)]},
     },
@@ -181,6 +181,30 @@ def cut(bid, gif=None):
                     if len(nb) < 4 or c in nb: continue
                     best = max(set(nb), key=nb.count)
                     if nb.count(best) >= 3: px[i, j] = best
+        if B.get('solo'):  # 괴물만: 가장 큰 덩어리(8방향으로 이어진 것)만 남긴다 — 떨어진 불티 · 먼지 · 속도선이 빠진다
+            seen, best = set(), []
+            for k in blocks:
+                if k in seen or not px[k][3]: continue
+                comp, st = [], [k]; seen.add(k)
+                while st:
+                    c = st.pop(); comp.append(c)
+                    for dx in (-1, 0, 1):
+                        for dy in (-1, 0, 1):
+                            q = (c[0] + dx, c[1] + dy)
+                            if q in blocks and q not in seen and px[q][3]: seen.add(q); st.append(q)
+                if len(comp) > len(best): best = comp
+            keep = set(best)
+            for k in blocks:
+                if k not in keep: px[k] = (0, 0, 0, 0)
+        if B.get('despur'):  # 삐죽 튀어나온 점 지우기 · 파인 점 메우기 (둘레 넷 기준)
+            for _ in range(3):
+                ch = False
+                for (i, j) in blocks:
+                    nb = [(i + dx, j + dy) for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))]
+                    on = [q for q in nb if 0 <= q[0] < nw and 0 <= q[1] < nh and px[q][3]]
+                    if px[i, j][3] and len(on) <= 1: px[i, j] = (0, 0, 0, 0); ch = True
+                    elif not px[i, j][3] and len(on) >= 3: px[i, j] = max((px[q] for q in on), key=lambda c: sum(c[:3])); ch = True
+                if not ch: break
         # 외톨이 점(둘레 넷이 모두 비었다)은 지운다 — 배경의 얼룩
         for (i, j) in blocks:
             if all(not (0 <= i + dx < nw and 0 <= j + dy < nh) or px[i + dx, j + dy][3] == 0 for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))): px[i, j] = (0, 0, 0, 0)
@@ -203,6 +227,9 @@ def cut(bid, gif=None):
             px = f.load(); w, h = f.size
             todo = [(x, y) for y in range(h) for x in range(w) if not px[x, y][3] and any(0 <= x + dx < w and 0 <= y + dy < h and px[x + dx, y + dy][3] for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)))]
             for q in todo: px[q] = OUTLINE
+    if B.get('shell'):  # 등딱지 용암 자국 통일: 안쪽 먹 · 제각각인 용암 금을 지우고 같은 무늬를 등딱지 크기에 맞춰 다시 긋는다
+        for fl in frames.values():
+            for f in fl: shell_pattern(f)
     if B.get('ownLine'):  # 겉 한 겹만 외곽선 색으로 바꾼다 (두께 1 · 끊긴 곳 없이)
         for fl in frames.values():
             for f in fl:
@@ -249,6 +276,66 @@ def cut(bid, gif=None):
         seq[0][0].save(gif, save_all=True, append_images=[f for f, _ in seq[1:]], duration=[d for _, d in seq], loop=0)
         big = Image.new('RGBA', (sheet.width * s, sheet.height * s), (60, 60, 72, 255)); big.alpha_composite(sheet.resize((sheet.width * s, sheet.height * s), Image.NEAREST))
         big.save(gif.rsplit('.', 1)[0] + '_sheet.png')
+
+
+SHELL_D, SHELL_M, LAVA, LAVA_HI = (65, 38, 39), (103, 59, 57), (222, 87, 41), (249, 168, 66)
+
+
+def thin(m):
+    """Zhang-Suen: 용암 금을 한 칸 굵기로"""
+    m = {k for k in m}
+    def nb(x, y): return [(x, y - 1) in m, (x + 1, y - 1) in m, (x + 1, y) in m, (x + 1, y + 1) in m, (x, y + 1) in m, (x - 1, y + 1) in m, (x - 1, y) in m, (x - 1, y - 1) in m]
+    while True:
+        ch = False
+        for step in (0, 1):
+            rm = []
+            for (x, y) in m:
+                P = nb(x, y); B = sum(P); A = sum(1 for k in range(8) if not P[k] and P[(k + 1) % 8])
+                if not (2 <= B <= 6 and A == 1): continue
+                if step == 0 and not (P[0] and P[2] and P[4]) and not (P[2] and P[4] and P[6]): rm.append((x, y))
+                if step == 1 and not (P[0] and P[2] and P[6]) and not (P[0] and P[4] and P[6]): rm.append((x, y))
+            for k in rm: m.discard(k)
+            ch = ch or bool(rm)
+        if not ch: return m
+
+
+def shell_pattern(f):
+    """등딱지 용암 자국 통일: 안쪽 먹은 지우고 · 가시는 그대로 · 등의 용암 금은 한 칸 굵기 한 색으로 (작은 점은 지운다)"""
+    px = f.load(); w, h = f.size
+    near = lambda c, t: sum(abs(a - b) for a, b in zip(c[:3], t)) < 40
+    op = lambda x, y: 0 <= x < w and 0 <= y < h and px[x, y][3]
+    for y in range(h):
+        for x in range(w):
+            c = px[x, y]
+            if c[3] and sum(c[:3]) < 70 and all(op(x + dx, y + dy) for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))): px[x, y] = SHELL_D + (255,)
+    lava = {(x, y) for y in range(h) for x in range(w) if px[x, y][3] and (near(px[x, y], LAVA) or near(px[x, y], LAVA_HI))}
+    # 가시: 위가 비어 있는 데서 아래로 이어진 용암 (세 칸까지)
+    spike = set()
+    dark = lambda x, y: not op(x, y) or sum(px[x, y][:3]) < 70
+    for (x, y) in lava:
+        if dark(x, y - 1) and dark(x, y - 2) if op(x, y - 1) else True:  # 위가 비었거나 시트의 외곽선
+            for k in range(4):
+                if (x, y + k) in lava: spike.add((x, y + k))
+                else: break
+    crack = lava - spike
+    for (x, y) in crack:  # 일단 모두 판 색으로 (둘레에 많은 색)
+        cs = [px[x + dx, y + dy][:3] for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)) if op(x + dx, y + dy) and (x + dx, y + dy) not in lava and sum(px[x + dx, y + dy][:3]) > 70]
+        px[x, y] = (max(set(cs), key=cs.count) if cs else SHELL_D) + (255,)
+    sk = thin(crack)
+    comp_of = {}; seen = set()  # 세 칸 아래 조각은 버린다
+    for k in sk:
+        if k in seen: continue
+        cm, st = [], [k]; seen.add(k)
+        while st:
+            c = st.pop(); cm.append(c)
+            for dx in (-1, 0, 1):
+                for dy in (-1, 0, 1):
+                    q = (c[0] + dx, c[1] + dy)
+                    if q in sk and q not in seen: seen.add(q); st.append(q)
+        if len(cm) >= 3:
+            for c in cm:
+                if all(op(c[0] + dx, c[1] + dy) for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))): px[c] = LAVA + (255,)
+    for (x, y) in spike: px[x, y] = (LAVA_HI if dark(x, y - 1) else LAVA) + (255,)
 
 
 def edit_eyes(f, fx):
