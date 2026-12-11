@@ -1165,3 +1165,10 @@ canvas.mport { width: 40px; height: 40px; image-rendering: pixelated; background
 .title-fg .ts-lang-list { align-self: center; width: max-content; min-width: 180px; box-sizing: border-box; }
 .title-fg .ts-lang-list button.on { color: #f0aa48 !important; background: none !important; border: 0 !important; box-shadow: none !important; }
 .title-fg .ts-lang-list { margin-left: auto; margin-right: auto; }
+
+/* 로딩 (2026-12-11): 누르면 바로 보이게 · 처음 켤 때도 */
+.busy { position: fixed; inset: 0; z-index: 9999; display: flex; align-items: flex-end; justify-content: flex-end; padding: 0 32px 28px 0; pointer-events: all; background: rgba(10, 8, 18, 0.35); }
+.busy[hidden] { display: none; }
+.busy span { font: bold 22px 'Galmuri11', monospace; color: #f0e0c0; text-shadow: 2px 0 #1a110a, -2px 0 #1a110a, 0 2px #1a110a, 0 -2px #1a110a; letter-spacing: 1px; }
+.busy span::after { content: ''; display: inline-block; width: 3ch; text-align: left; animation: busyDots 0.9s steps(4) infinite; }
+@keyframes busyDots { 0% { content: ''; } 25% { content: '.'; } 50% { content: '..'; } 75% { content: '...'; } }

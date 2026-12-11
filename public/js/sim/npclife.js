@@ -211,7 +211,7 @@ export function updateNpcLife(w, DT0) {
     if (o.asleep) { if (o.need.energy < 0.05 || ((o.role === 'guard' || o.role === 'post') && onShift(o, min) && o.need.energy < 0.45)) wakeUp(o); continue; } // 집 안에서 잔다
     if (o.fleeT > 0) { o.fleeT -= DT; const a = Math.atan2(o.y - p.y, o.x - p.x); step(w, o, o.x + Math.cos(a) * 30, o.y + Math.sin(a) * 30, 60, DT); o.act = 'run'; continue; }
     if (!o.doing || doneWith(o, min)) { if (o.sparWith && o.sparWith.sparWith === o) o.sparWith.sparWith = null; o.sparWith = null; o.talkTo = null; start(w, o, choose(w, o, min), min); }
-    if (o.role === 'guard' && o.mem && o.mem.op <= -60 && w.npcAttack && Math.hypot(p.x - o.x, p.y - o.y) < 90) { w.emit({ t: 'text', x: o.x, y: o.y - 26, text: '저놈이다! 잡아라!', color: '#ff5a4a' }); provokeNpc(w, o, 'law'); continue; } // 나를 증오하는 경비는 보이면 덤빈다
+    if (GUARDS_CHASE && o.role === 'guard' && o.mem && o.mem.op <= -60 && w.npcAttack && Math.hypot(p.x - o.x, p.y - o.y) < 90) { w.emit({ t: 'text', x: o.x, y: o.y - 26, text: '저놈이다! 잡아라!', color: '#ff5a4a' }); provokeNpc(w, o, 'law'); continue; } // 나를 증오하는 경비는 보이면 덤빈다
     if (Math.hypot(p.x - o.x, p.y - o.y) < 26 && !p.moving) o.lingerT = (o.lingerT || 0) + DT; else o.lingerT = 0;
     const talkNear = o.lingerT > 0.6 && o.doing !== 'hunt'; // 내가 곁에 멈춰 서 있을 때만 (말 걸려는 것) 멈춘다 · 그냥 지나가면 하던 일을 한다
     if (talkNear && o.act !== 'doze') { if (o.act === 'walk') o.act = 'idle'; o.face = p.x < o.x ? -1 : 1; continue; }
@@ -327,9 +327,11 @@ function gatherTick(w, o, DT) {
 }
 
 // ───────── 공격: 맞으면 화가 나 싸운다 ─────────
+const GUARDS_CHASE = false; // 경비병이 덤비고 쫓아오는 것 (2026-12-11 사용자: 끈다)
 const NPC_FOE = (o) => (o.role === 'guard' ? 'royalGuard' : 'townsfolk');
 export function provokeNpc(w, o, why = 'hit') {
   if (o.hostile || o.knockedUntil || o.away || !o.home) return;
+  if (o.role === 'guard' && !GUARDS_CHASE) { if (why !== 'ally') w.emit({ t: 'text', x: o.x, y: o.y - 26, text: '조심하시오!', color: '#ffd0a0' }); return; } // 경비병은 쫓아오지 않는다 (2026-12-11 사용자)
   if (o.official) { o.away = true; o.home = null; o.reusable = false; w.signals.push({ t: 'officialAttack', id: o.official, x: o.x, y: o.y }); return; } // 고위 관계자는 호위를 부른다
   const e = w.makeEnemy(NPC_FOE(o), o.x, o.y, { noAffix: true });
   if (o.role === 'guard') { e.moves = ['combo', 'leap', 'shove', 'whirl']; e.skillNames = { combo: '연속 베기', leap: '돌진 찌르기', shove: '방패 밀치기', whirl: '회전 베기' }; }

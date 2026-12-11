@@ -906,11 +906,17 @@ function trialDone(s) {
   showModal(`<h2>${esc(T?.name || '스승')}의 시련</h2><p>${s.ok ? `시련을 넘었다. 공명 제단에서 「${esc(HIDDEN_BY_ID[T.id].name)}」을 새길 수 있다.` : '쓰러졌다. 스승은 탑 문 옆 방에서 계속 기다린다.'}</p><div class="actions"><button data-close>탑 문 앞으로</button></div>`, () => { hideModal(); returnTo = null; enterWorld('tower'); });
 }
 
+// 누르면 바로 「Loading」을 띄우고 (그려질 틈을 준 뒤) 무거운 일을 한다 — 시작 · 이어하기 · 언어 (2026-12-11 사용자)
+const busyEl = () => document.getElementById('busy');
+function showBusy() { const b = busyEl(); if (b) b.hidden = false; }
+function hideBusy() { const b = busyEl(); if (b) b.hidden = true; }
+function busy(fn) { showBusy(); requestAnimationFrame(() => requestAnimationFrame(() => { try { fn(); } finally { requestAnimationFrame(hideBusy); } })); }
+
 function resetGame() { clearSave(); cloudDelete(); save = null; world = null; showRaceSelect(); }
 
 function showRaceSelect() {
   gameEl.hidden = true; titleEl.hidden = false;
-  renderRaceSelect(titleEl, (race) => { unlockAudio(); sfx('select'); startAs(race); }, null, () => { sfx('select'); showTitle(); });
+  renderRaceSelect(titleEl, (race) => { unlockAudio(); sfx('select'); busy(() => startAs(race)); }, null, () => { sfx('select'); showTitle(); });
   // 종족 카드 미리보기 애니메이션
   const cards = [...titleEl.querySelectorAll('canvas[data-race]')];
   const t0 = performance.now();
@@ -978,14 +984,14 @@ function showTitle() {
     const box = document.createElement('div'); box.id = 'tsLangList'; box.className = 'ts-lang-list'; box.setAttribute('translate', 'no');
     box.innerHTML = Object.entries(LANG_NAMES).map(([k, v]) => `<button data-lang="${k}" class="${k === window.__lang ? 'on' : ''}">${v}</button>`).join('');
     document.getElementById('tsLang').after(box);
-    box.onclick = (e) => { const k = e.target.closest('button')?.dataset.lang; if (!k) return; e.stopPropagation(); if (k === window.__lang) { box.remove(); return; } try { localStorage.setItem('lang', k); } catch { /* 저장소 막힘 */ } location.reload(); };
+    box.onclick = (e) => { const k = e.target.closest('button')?.dataset.lang; if (!k) return; e.stopPropagation(); if (k === window.__lang) { box.remove(); return; } try { localStorage.setItem('lang', k); } catch { /* 저장소 막힘 */ } showBusy(); location.reload(); };
     setTimeout(() => document.addEventListener('click', function off() { box.remove(); document.removeEventListener('click', off); }), 0);
   };
   const go = () => {
     unlockAudio(); sfx('select');
     try { localStorage.setItem('et-guest', '1'); } catch { /* 무시 */ }
     if (save?.reRace) { reGolem = true; showRaceSelect(); return; } // 예전 골렘족 저장
-    if (save) { refreshQuests(save); writeSave(save); enterWorld(); } else firstStart();
+    if (save) busy(() => { refreshQuests(save); writeSave(save); enterWorld(); }); else firstStart();
   };
   document.getElementById('tsGo').onclick = go;
   const li = document.getElementById('tsLogin'); if (li) li.onclick = () => showLogin((remote) => { afterLogin(remote); });
@@ -2145,7 +2151,7 @@ function showSettings(back, openKeys = false) {
   const $ = (id) => document.getElementById(id);
   $('autoAimCk').onchange = (e) => setAutoAim(e.target.checked);
   $('npcAtkCk').onchange = (e) => { setNpcAttack(e.target.checked); if (world) world.npcAttack = e.target.checked; };
-  $('optLang').onchange = (e) => { try { localStorage.setItem('lang', e.target.value); } catch { /* 저장소 막힘 */ } if (save) writeSave(save); location.reload(); }; // 글자를 처음부터 다시 그리도록 새로 연다
+  $('optLang').onchange = (e) => { try { localStorage.setItem('lang', e.target.value); } catch { /* 저장소 막힘 */ } if (save) writeSave(save); showBusy(); location.reload(); }; // 글자를 처음부터 다시 그리도록 새로 연다
   $('guideCk').onchange = (e) => { if (save) { save.guideOff = !e.target.checked; writeSave(save); } };
   $('guideReset').onclick = (e) => { if (save) { save.guides = {}; save.tips = {}; save.guideOff = false; $('guideCk').checked = true; writeSave(save); e.target.textContent = '다시 보인다 ✓'; } };
   $('optShake').onchange = (e) => setOpt('shake', +e.target.value);
@@ -3730,7 +3736,7 @@ function politicsTick(dt) {
     const P = polOf(), wanted = bounty(save) > 0 && !ISLAND_DEFS[w.zoneId]?.lawless && w.zoneId !== 'mist', hunted = P.traitor && Date.now() - P.traitor < 3 * 864e5;
     if (hunterClock <= 0) {
       hunterClock = 150 + Math.random() * 60;
-      if ((wanted || hunted) && !w.skirmish?.foes?.some((e) => !e.dead) && w.zoneId === 'world') {
+      if (isOpen(save, 'systems', 'politics') && (wanted || hunted) && !w.skirmish?.foes?.some((e) => !e.dead) && w.zoneId === 'world') {
         const foes = w.spawnGroup([['royalGuard', 2, wanted ? '왕국 경비병' : '추격자']], w.player.x + 120, w.player.y + 40, Math.max(5, save.level + 2), {});
         w.skirmish = { id: 'hunt', foes };
         renderer.banner = { text: wanted ? `현상금 ◆ ${bounty(save)}: 경비병이 쫓아온다!` : '배신자를 쫓는 자들이 왔다!', t: 3, color: '#ff7a5a' };
@@ -3782,7 +3788,7 @@ function capitalTick(dt) {
   capWasIn = inside;
   // 수배범: 성 안에선 곧바로 경비대가 달려든다
   capGuardT -= dt;
-  if (inside && bounty(save) > 0 && capGuardT <= 0 && !w.skirmish?.foes?.some((e) => !e.dead)) {
+  if (isOpen(save, 'systems', 'politics') && inside && bounty(save) > 0 && capGuardT <= 0 && !w.skirmish?.foes?.some((e) => !e.dead)) {
     capGuardT = 45;
     w.skirmish = { id: 'capGuard', foes: capGuards(3, '왕도 경비병') };
     renderer.banner = { text: `수배범이다! 현상금 ◆ ${bounty(save)}`, sub: '왕도 경비대가 달려든다 · 감옥 간수장에게 벌금을 내면 풀린다', t: 3.2, color: '#ff7a5a' };
@@ -4121,6 +4127,7 @@ if (isTouch()) {
   setSaveHook(cloudSave);
   if (save && remote !== save) cloudSave(save);
   setupSaveGuards(startStamp);
+  hideBusy();
   if (LAB) { titleEl.hidden = true; gameEl.hidden = true; } else showTitle(); // 게임을 켜면 타이틀부터 (로그인은 원할 때만) — 체험실(lab.html)은 자기 화면에서 시작
   requestAnimationFrame(frame);
 })();

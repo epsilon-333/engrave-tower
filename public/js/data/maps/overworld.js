@@ -435,7 +435,19 @@ export function buildOverworld(zone) {
 
   // ───── 8) 나무 · 키 큰 풀 · 꽃 · 장식 ─────
   for (const k of capital.streets) onPath[k] = 1;
-  const nearSafe = (x, y, pad = 0) => capInside(x, y, pad) || safe.some((s) => Math.hypot(x - s.x, y - s.y) < s.r * 0.6 + pad); // 왕도 안은 나무 · 몬스터 무리 · 상자를 두지 않는다
+  const nearSafe0 = (x, y, pad = 0) => capInside(x, y, pad) || safe.some((s) => Math.hypot(x - s.x, y - s.y) < s.r * 0.6 + pad); // 왕도 안은 나무 · 몬스터 무리 · 상자를 두지 않는다
+  const safeMasks = new Map(); // 칸마다 묻지 않고 (pad, 안전 구역 수)마다 한 번 칠해 둔다 (같은 답 · 시작이 빨라진다)
+  const nearSafe = (x, y, pad = 0) => {
+    if (!inb(x, y)) return nearSafe0(x, y, pad);
+    const key = pad * 4096 + safe.length; let m = safeMasks.get(key);
+    if (!m) {
+      m = new Uint8Array(TW * TH);
+      for (let yy = 0; yy < TH; yy++) for (let xx = 0; xx < TW; xx++) if (capInside(xx, yy, pad)) m[I(xx, yy)] = 1;
+      for (const s of safe) { const R = s.r * 0.6 + pad, c = Math.ceil(R); for (let yy = Math.max(0, Math.floor(s.y - c)); yy <= Math.min(TH - 1, Math.ceil(s.y + c)); yy++) for (let xx = Math.max(0, Math.floor(s.x - c)); xx <= Math.min(TW - 1, Math.ceil(s.x + c)); xx++) if (Math.hypot(xx - s.x, yy - s.y) < R) m[I(xx, yy)] = 1; }
+      safeMasks.set(key, m);
+    }
+    return m[I(x, y)] === 1;
+  };
   const trees = new Set(), deco = [];
   const dc = (x, y, kind) => deco.push({ x: x * TILE + rng.int(2, 13), y: y * TILE + rng.int(4, 14), kind, v: rng.int(0, 3) });
   for (let y = 3; y < TH - 3; y++) for (let x = 3; x < TW - 3; x++) {
@@ -469,8 +481,9 @@ export function buildOverworld(zone) {
   };
   const removeTree = (x, y) => { const i = props.findIndex((p) => p.kind === 'tree' && p.x === x && p.y === y); if (i >= 0) { props.splice(i, 1); occupied[I(x, y)] = 0; t[I(x, y)] = T_FLOOR; trees.delete(I(x, y)); } };
   // 막힌 곳에서 출발해, 건물 · 바다만 피해 닿는 곳까지 가장 짧은 길을 찾아 판다 (나무는 베고, 물은 다리, 절벽은 계단)
+  let reachMemo = null; // 길을 판 때만 다시 센다 (예전엔 물건마다 온 땅을 다시 훑어 시작이 2초 넘게 걸렸다)
   const ensure = (tx, ty) => {
-    const seen = reach();
+    const seen = (reachMemo ||= reach());
     if (seen[I(tx, ty)]) return true;
     const prev = new Int32Array(TW * TH).fill(-1), q = new Int32Array(TW * TH); let qh = 0, qt = 0, hit = -1;
     const s0 = I(tx, ty); prev[s0] = s0; q[qt++] = s0;
@@ -490,10 +503,12 @@ export function buildOverworld(zone) {
     if (hit < 0) return false;
     for (let i = hit; i !== s0; i = prev[i]) { const x = i % TW, y = (i / TW) | 0; for (const [dx, dy] of [[0, 0], [1, 0]]) { if (trees.has(I(x + dx, y + dy))) removeTree(x + dx, y + dy); carve(x + dx, y + dy); } }
     if (trees.has(s0)) removeTree(tx, ty); carve(tx, ty);
-    return !!reach()[s0];
+    reachMemo = reach();
+    return !!reachMemo[s0];
   };
   const tile = (o) => [Math.floor(o.x / TILE), Math.floor(o.y / TILE)];
   for (const o of objects) { if (o.id === 'palace') continue; const [x, y] = tile(o); ensure(x, y); }
+  reachMemo = null;
 
   // ───── 10) 성물 · 상자 · 몬스터 ─────
   const seen = reach();

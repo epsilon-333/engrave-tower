@@ -140,7 +140,7 @@ const WHIP_ICON = ['...KKKKK....', '.KKAAAAAKK..', 'KAWKKKKKBAK.', 'KAK.....KBK.
 const WHIP_ICON_PAL = { K: '#16121c', W: '#eef2f6', A: '#b4bcc8', B: '#7a8394', C: '#4a5060', G: '#c89a3a', h: '#5a3a20', H: '#8a5a32' };
 
 // 큰 망치 (0x72 큰 망치는 머리가 손잡이보다 작아 보여서 다시 그림): 쇠는 무채색 → 재질 색
-const MAUL = ['KKKKKKKKKKK', 'KWWAAAAABBK', 'KWAAAAABBCK', 'KAAAAABBBCK', 'KABBBBBBCCK', 'KKKKGGGKKKK', '....KGK....', ...Array(5).fill(0).flatMap(() => ['....KhK....', '....KHK....']), '....KhK....', '....KGK....', '....KhK....', '....KhK....', '....KGK....', '.....K.....'];
+const MAUL = ['.KKKKKKKKKKKKKKK.', 'KWWAAAAKGKAAAABBK', 'KWAAAAAKGKAAABBCK', 'KWAAAAAKGKAABBBCK', 'KAAAAABKGKABBBBCK', 'KAAABBBKGKBBBBCCK', 'KABBBBBKGKBBBCCCK', 'KBBBCCCKGKBCCCCCK', '.KKKKKKKGKKKKKKK.', '.......KGK.......', ...Array(5).fill(0).flatMap(() => ['.......KhK.......', '.......KHK.......']), '.......KhK.......', '.......KGK.......', '.......KhK.......', '.......KhK.......', '.......KGK.......', '........K........']; // 2026-12-11 사용자: 머리를 크게 (11×5 → 17×8)
 const MAUL_PAL = { K: '#16121c', W: '#eef2f6', A: '#b4bcc8', B: '#7a8394', C: '#4a5060', G: '#c89a3a', h: '#5a3a20', H: '#8a5a32' };
 
 // 지팡이 (2026-12-05 · 다시 그림): 머리 모양이 여섯 가지 · 키 26(손에 들 때 1배) · 자루는 나무 · 보석은 재질 색을 받는다
