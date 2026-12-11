@@ -961,7 +961,7 @@ function showTitle() {
     <div class="title-menu">
       <button id="tsGo" class="primary">Start</button>
       ${canLogin ? '<button id="tsLogin" class="ghost">Log in</button>' : ''}
-      <button id="tsLang" class="ghost">Language</button>
+      <button id="tsLang" class="ghost">Language · ${LANG_NAMES[window.__lang] || 'English'}</button>
     </div>${who}
     ${IN_APP ? '<p class="title-warn"><b>앱 안 브라우저</b>: 창을 닫으면 진행이 지워질 수 있다. 「다른 브라우저로 열기」(크롬 · 사파리)나 로그인하면 안전하다.</p>' : ''}
     <p class="title-foot">그래픽 0x72 (CC0) · 효과음 Kenney (CC0) · 글꼴 갈무리 (OFL) · 이펙트 pixelfx (MIT)</p></div></div>`;

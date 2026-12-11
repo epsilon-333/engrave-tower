@@ -1048,3 +1048,12 @@ canvas.mport { width: 40px; height: 40px; image-rendering: pixelated; background
 @media (min-width: 1000px) and (min-height: 600px) { .title-fg .title-menu button, .title-fg .title-menu button.primary { font-size: 33px; } }
 @media (min-width: 2200px) and (min-height: 1200px) { .title-fg .title-menu button, .title-fg .title-menu button.primary { font-size: 44px; } }
 @media (max-aspect-ratio: 1/1) { .title-fg { padding-top: 34vh; } }
+/* 타이틀 그림이 잘리지 않게 (사용자): 그림은 통째로(contain) · 남는 곳은 같은 그림을 흐리고 어둡게 깔아 채운다 · 다가오기 없음 */
+.title-screen::before { content: ''; position: absolute; inset: -40px; background: url('assets/title_bg.webp') center / cover no-repeat; filter: blur(24px) brightness(0.45); }
+.title-bg { inset: 0; background-size: contain; background-position: center; animation: none; }
+@media (max-aspect-ratio: 1/1) { .title-bg { background-position: center; } }
+.title-fg .title-menu { width: auto; }
+.title-fg .title-menu button { white-space: nowrap; }
+/* 단추 자리를 그림에 붙인다: 그림 높이 = min(100vh, 56.25vw) · 그림 위에서 37% */
+.title-fg { padding-top: calc(50vh - 0.13 * min(100vh, 56.25vw)); }
+@media (max-aspect-ratio: 1/1) { .title-fg { padding-top: calc(50vh - 0.13 * min(100vh, 56.25vw)); } }
