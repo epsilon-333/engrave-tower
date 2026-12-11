@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>각인의 탑 · 오프닝</title>
+  <style>
+    @font-face { font-family: 'Nanum Myeongjo'; font-weight: 800; src: url('assets/fonts/NanumMyeongjo-title.woff2') format('woff2'); }
+    html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
+    canvas { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); }
+    #again { position: fixed; right: 18px; bottom: 16px; font: 15px sans-serif; padding: 8px 16px; background: rgba(20,16,30,.7); color: #f4ecd8; border: 1px solid #5a4e72; cursor: pointer; display: none; }
+  </style>
+</head>
+<body>
+  <canvas id="op"></canvas>
+  <button id="again">다시 보기</button>
+  <script type="module">
+    import { makeOpening, OPEN_T } from './js/intro/opening.js';
+    const q = new URLSearchParams(location.search), cv = document.getElementById('op'), again = document.getElementById('again');
+    const en = q.get('lang') ? q.get('lang') === 'en' : !navigator.language.startsWith('ko');
+    await document.fonts.load("800 64px 'Nanum Myeongjo'").catch(() => {});
+    const op = makeOpening(cv, { title: en ? 'Tower of Engraving' : '각인의 탑', font: "'Nanum Myeongjo', serif", titleSize: en ? 110 : 132 });
+    const fit = () => { const k = Math.min(innerWidth / op.W, innerHeight / op.H); cv.style.width = op.W * k + 'px'; cv.style.height = op.H * k + 'px'; };
+    fit(); addEventListener('resize', fit);
+    if (q.has('t')) { op.draw(+q.get('t')); }   // 확인용: 한 순간만 (?t=3)
+    else {
+      let t0 = performance.now();
+      const loop = (now) => { const t = (now - t0) / 1000; op.draw(t); if (t > OPEN_T + 0.5) again.style.display = 'block'; requestAnimationFrame(loop); };
+      requestAnimationFrame(loop);
+      again.onclick = () => { t0 = performance.now(); again.style.display = 'none'; };
+    }
+  </script>
+</body>
+</html>
