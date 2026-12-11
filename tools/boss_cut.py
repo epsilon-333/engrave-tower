@@ -14,7 +14,7 @@ from sprites import meta_path, build_manifest
 R4 = lambda r: [(r, i) for i in range(4)]
 BOSSES = {
     'lavaTurtle': {  # 용암 거북 (25층 수호자 · 2026-12-11 사용자 시트 두 장): 1장 서기 4 / 입 벌려 브레스 4 / 일어서 내려치기 4 / 쓰러짐 4 · 2장 걷기 4 / 포효 · 브레스 4 / 몸 말아 구르기 4 / 앞으로 내려찍기 4
-        'src': ['sheet_lava_turtle1.webp', 'sheet_lava_turtle2.webp'], 'wide': True, 'flip': True, 'dot': 7.5, 'ncol': 7, 'clean': 6,  # 다른 보스 그림체에 맞춰: 큰 도트 · 7색 · 얼룩 정리 (2026-12-11 사용자)
+        'src': ['sheet_lava_turtle1.webp', 'sheet_lava_turtle2.webp'], 'wide': True, 'flip': True, 'dot': 7.5, 'ncol': 7, 'clean': 6, 'ownLine': True,  # 다른 보스 그림체에 맞춰: 큰 도트 · 7색 · 얼룩 정리 (2026-12-11 사용자)
         # 옆모습만 쓴다 (2026-12-11 사용자: 앞을 보는 그림 · 먼지에 묻힌 그림은 뺀다 — 2장 넷째 줄 · 1장 내려치기 뒤 둘 · 쓰러짐 뒤 둘)
         'rows': {'idle': [(0, i, 0) for i in range(4)], 'run': [(0, i, 1) for i in range(4)], 'attack': [(2, 0, 0), (2, 1, 0)], 'skill': [(1, 1, 0), (1, 2, 0), (1, 3, 0)],
                  'roar': [(1, 0, 1)], 'dash': [(2, 0, 1), (2, 1, 1), (2, 2, 1)], 'uncurl': [(2, 3, 1)], 'hit': [(3, 0, 0)], 'death': [(3, 0, 0), (3, 1, 0)]},
@@ -198,11 +198,17 @@ def cut(bid, gif=None):
             o.paste(im, ((FW - im.width) // 2, FH + 40 - 1 - ground), im); fl.append(o)
         frames[name] = fl
     OUTLINE = (20, 14, 18, 255)
-    for fl in frames.values():
+    for fl in (frames.values() if not B.get('ownLine') else []):  # ownLine: 시트에 이미 외곽선이 있다 · 한 겹 더 두르면 두꺼워진다 (용암 거북 · 2026-12-11 사용자)
         for f in fl:
             px = f.load(); w, h = f.size
             todo = [(x, y) for y in range(h) for x in range(w) if not px[x, y][3] and any(0 <= x + dx < w and 0 <= y + dy < h and px[x + dx, y + dy][3] for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)))]
             for q in todo: px[q] = OUTLINE
+    if B.get('ownLine'):  # 겉 한 겹만 외곽선 색으로 바꾼다 (두께 1 · 끊긴 곳 없이)
+        for fl in frames.values():
+            for f in fl:
+                px = f.load(); w, h = f.size
+                edge = [(x, y) for y in range(h) for x in range(w) if px[x, y][3] and any(not (0 <= x + dx < w and 0 <= y + dy < h) or not px[x + dx, y + dy][3] for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)))]
+                for q in edge: px[q] = OUTLINE
     bb = [f.getbbox() for fl in frames.values() for f in fl]
     y0, x0, x1 = min(b[1] for b in bb), min(b[0] for b in bb), max(b[2] for b in bb)
     H = frames['idle'][0].height
