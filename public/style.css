@@ -1057,3 +1057,16 @@ canvas.mport { width: 40px; height: 40px; image-rendering: pixelated; background
 /* 단추 자리를 그림에 붙인다: 그림 높이 = min(100vh, 56.25vw) · 그림 위에서 37% */
 .title-fg { padding-top: calc(50vh - 0.13 * min(100vh, 56.25vw)); }
 @media (max-aspect-ratio: 1/1) { .title-fg { padding-top: calc(50vh - 0.13 * min(100vh, 56.25vw)); } }
+/* 타이틀 → 종족 고르기 · 로그인도 같은 숲 그림 위에서 (2026-12-11 사용자: 눌러도 같은 화면, 위에 놓인 것만 바뀌게)
+   그림은 #title 자체에 깐다 · 각 화면은 투명 · 그림 속 ARCHE 글자가 제목이라 화면 제목은 숨긴다 */
+#title { position: relative; background: url('assets/title_bg.webp') center / contain no-repeat fixed, #0a0c10; }
+#title::before { content: ''; position: fixed; inset: -40px; z-index: -1; background: url('assets/title_bg.webp') center / cover no-repeat; filter: blur(24px) brightness(0.45); }
+#title { isolation: isolate; }
+.title-screen { background: transparent; }
+.title-screen::before, .title-bg { display: none; }
+.race-select h1, .login h1 { visibility: hidden; height: calc(0.28 * min(100vh, 56.25vw)); margin: 0; }
+.race-select { padding-top: 0; }
+.race-select > .muted { color: #efe6f4; text-shadow: 1px 1px 0 #1a1024; }
+#title { background: #0a0c10; }
+#title::after { content: ''; position: fixed; inset: 0; z-index: -1; background: url('assets/title_bg.webp') center / contain no-repeat; pointer-events: none; }
+#title::before { pointer-events: none; }

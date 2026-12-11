@@ -903,7 +903,7 @@ function resetGame() { clearSave(); cloudDelete(); save = null; world = null; sh
 
 function showRaceSelect() {
   gameEl.hidden = true; titleEl.hidden = false;
-  renderRaceSelect(titleEl, (race) => { unlockAudio(); sfx('select'); startAs(race); }, () => playIntro(showRaceSelect));
+  renderRaceSelect(titleEl, (race) => { unlockAudio(); sfx('select'); startAs(race); }, null);
   // 종족 카드 미리보기 애니메이션
   const cards = [...titleEl.querySelectorAll('canvas[data-race]')];
   const t0 = performance.now();
@@ -1044,7 +1044,7 @@ function playIntro(then) {
 // 처음 온 사람은 소개 영상부터, 본 적이 있으면 바로 종족 고르기
 function firstStart() {
   let seen = false; try { seen = !!localStorage.getItem('et-intro-seen'); } catch { /* 무시 */ }
-  if (seen) showRaceSelect(); else playIntro(showRaceSelect);
+  void seen; showRaceSelect(); // 2026-12-11 사용자: 시작을 눌러도 같은 숲 화면 위에서 (예전 도트 인트로는 건너뛴다)
 }
 
 // ───── 저장 지키기: 저장이 조용히 사라지지 않게 ─────
