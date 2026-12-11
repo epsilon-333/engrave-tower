@@ -1027,14 +1027,14 @@ canvas.mport { width: 40px; height: 40px; image-rendering: pixelated; background
   #overlay.dlgmode .modal { font-size: 14px; }
 }
 /* 타이틀 (2026-12-11 · 사용자 그림: 밤 숲 · 종족 여덟 · ARCHE 글자는 그림에 있다)
-   제목은 그림이 하고 · 메뉴는 게임 단추(나무 판 · 놋쇠)를 그림 가운데 빈 길 위에 · 도트 글씨 */
-.title-bg::after { content: ''; position: absolute; inset: 0; background: radial-gradient(ellipse 30% 26% at 50% 56%, rgba(6,10,8,0.45), rgba(6,10,8,0) 100%); }
-.title-fg { background: none; align-content: start; padding: 47vh 16px 16px; }
+   단추는 시작 · 로그인 · Language 셋 · 상자 없이 글자만 · 가까이 가면 살짝 커진다 */
+.title-fg { background: none; align-content: start; padding: 46vh 16px 16px; }
 .title-fg h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
-.title-fg .title-menu { width: min(300px, 70vw); gap: 8px; }
-.title-fg .title-menu button { font-family: Galmuri11, sans-serif; font-size: 16px; padding: 8px 14px; color: #f0e0c0; text-shadow: 1px 1px 0 #1a110a; }
-.title-fg .title-menu button.primary { color: #2a1808; text-shadow: none; }
-.title-fg .title-menu button:hover:not(.primary) { color: #f0b848; }
-.title-fg .title-menu button small { opacity: 0.75; }
-.title-fg .title-foot { position: fixed; left: 0; right: 0; bottom: 4px; text-align: center; opacity: 0.55; }
+.title-fg .title-menu { gap: 6px; }
+.title-fg .title-menu button, .title-fg .title-menu button.primary { border: 0 !important; border-image: none !important; background: none !important; box-shadow: none !important;
+  font-family: Galmuri14, Galmuri11, sans-serif; font-size: clamp(20px, 2.2vw, 28px); letter-spacing: 2px; padding: 6px 24px; color: #efe6f4 !important;
+  text-shadow: 2px 2px 0 #1a1024, -1px -1px 0 #1a1024, 1px -1px 0 #1a1024, -1px 1px 0 #1a1024; transition: transform 0.14s ease-out, color 0.14s; }
+.title-fg .title-menu button:hover, .title-fg .title-menu button:focus-visible { transform: scale(1.15); color: #ffffff !important; outline: none;
+  text-shadow: 2px 2px 0 #1a1024, -1px -1px 0 #1a1024, 1px -1px 0 #1a1024, -1px 1px 0 #1a1024, 0 0 12px rgba(200,170,255,0.6); }
+.title-fg .title-foot { position: fixed; left: 0; right: 0; bottom: 4px; text-align: center; opacity: 0.5; }
 @media (max-aspect-ratio: 1/1) { .title-bg { background-position: 42% center; } .title-fg { padding-top: 40vh; } }

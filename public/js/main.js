@@ -959,10 +959,9 @@ function showTitle() {
   titleEl.innerHTML = `<div class="title-screen"><div class="title-bg"></div><div class="title-fg">
     <h1>아르케</h1>
     <div class="title-menu">
-      <button id="tsGo" class="primary">${save ? `이어 하기 <small>${RACES[save.race]?.name || ''} · Lv ${save.level || 1}</small>` : '새로 시작'}</button>
-      ${canLogin ? '<button id="tsLogin" class="ghost">계정으로 저장 · 로그인</button>' : ''}
-      <button id="tsIntro" class="ghost">인트로 보기</button>
-      <button id="tsLang" class="ghost">Language · ${LANG_NAMES[window.__lang] || 'English'}</button>
+      <button id="tsGo" class="primary">시작</button>
+      ${canLogin ? '<button id="tsLogin" class="ghost">로그인</button>' : ''}
+      <button id="tsLang" class="ghost">Language</button>
     </div>${who}
     ${IN_APP ? '<p class="title-warn"><b>앱 안 브라우저</b>: 창을 닫으면 진행이 지워질 수 있다. 「다른 브라우저로 열기」(크롬 · 사파리)나 로그인하면 안전하다.</p>' : ''}
     <p class="title-foot">그래픽 0x72 (CC0) · 효과음 Kenney (CC0) · 글꼴 갈무리 (OFL) · 이펙트 pixelfx (MIT)</p></div></div>`;
@@ -975,7 +974,6 @@ function showTitle() {
   };
   document.getElementById('tsGo').onclick = go;
   const li = document.getElementById('tsLogin'); if (li) li.onclick = () => showLogin((remote) => { afterLogin(remote); });
-  document.getElementById('tsIntro').onclick = () => { unlockAudio(); playIntro(showTitle); };
   titleEl.onkeydown = null;
 }
 
