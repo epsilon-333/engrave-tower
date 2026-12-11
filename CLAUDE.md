@@ -9,7 +9,7 @@
   - 2D: `node server.js` → http://localhost:5180/
   - 3D: http://localhost:5180/3d.html
   - 미리보기 설정은 `.claude/launch.json`(이름 `start`, `node server.js`). 포트가 이미 쓰이면 열려 있는 서버를 그대로 쓴다.
-- GitHub에 올리라고 하면 커밋하고 push 한다. 커밋 메시지는 한국어.
+- GitHub에 올리라고 하면 커밋하고 push 한다. 커밋 메시지는 한국어. **올릴 때는 항상 main에도 올린다 (2026-12-11 사용자)** — 배포 사이트가 main을 본다. 덜 만든 것이 게임에 보이면 올리기 전에 숨긴다
 
 ## 이어서 할 일
 - **새 대화를 시작하면 `docs/NEXT.md`부터 읽고 위에서부터 이어서 한다** (남은 일 · 사용자가 정한 새 컨셉: 길드 · 용병 · 지원 각인 · 핵 체계).
