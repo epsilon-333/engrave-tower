@@ -27,12 +27,11 @@ export function rFam(b) {
 }
 
 // 우클릭 평타: 이름 · 쿨타임(초) · 몸 동작 — 피해는 그 무기 평타 한 방(1초 평균 피해를 맞춘 값) × mul
+// 한손 칼 · 장검은 우클릭이 없다 (2026-12-11 사용자: 좌클릭과 비슷한 우클릭은 없앤다 — 올려 베기 · 길게 찌르기는 좌클릭 콤보에 있다)
 export const R_ATK = {
   fist: { name: '어깨 밀치기', desc: '둘레의 적을 밀어낸다', cd: 1.2, mo: ['shove', 0.34] },
-  blade: { name: '올려 베기', desc: '내디디며 올려 벤다 · 조금 밀려난다', cd: 1.5, pose: ['rise', 0.4, 0.35], mo: ['sweep', 0.34] },
   dagger: { name: '등 뒤 찌르기', desc: '아주 가까운 적의 등 뒤로 · 0.5초 경직 · 치명타', cd: 2, pose: ['drop', 0.36, 0.45], mo: ['thrust', 0.26] },
   dual: { name: '회전 베기', desc: '두 바퀴 돌며 두 번 벤다', cd: 1.8, pose: ['twirl', 0.5, 0.6], mo: ['spin', 0.38] },
-  long: { name: '길게 찌르기', desc: '길게 찌른다 · 사거리 ×1.5', cd: 1.6, pose: ['skewer', 0.45, 0.38], mo: ['thrust', 0.34] },
   great: { name: '내려찍기', desc: '머리 위로 들어 내려찍는다', cd: 2.2, pose: ['cleave', 0.75, 0.55], mo: ['overhead', 0.5] },
   axe: { name: '어깨 쳐 내기', desc: '어깨로 들이받고 도끼 등으로 쳐 내 밀어낸다', cd: 1.8, pose: ['ram', 0.42, 0.36], mo: ['sweep', 0.4] },
   blunt: { name: '돌려치기', desc: '몸을 한 바퀴 돌려 후려쳐 날려 보낸다', cd: 2, pose: ['wheel', 0.55, 0.45], mo: ['sweep', 0.4] },
@@ -52,7 +51,7 @@ export const R_ATK = {
 export function rAtkOf(it, id = '') {
   if (!it?.weapon) return R_ATK.fist;
   const w = it.weapon, c = w.cat || it.cat || (w.kind === 'proj' ? (w.dmg === 'mag' ? 'staff' : 'bow') : 'blade');
-  return R_ATK[rFam({ weapon: w, wcat: c, weaponId: id, weaponItem: it })] || R_ATK.fist;
+  return R_ATK[rFam({ weapon: w, wcat: c, weaponId: id, weaponItem: it })] || null; // 없는 갈래는 우클릭 없음
 }
 export const CHAIN_T = 0.4; // L 뒤 이만큼 안에 누른 R은 바로 이어진다
 export const XBOW = { max: 3, reload: 1.2, speed: 1.6, pierce: 3 }; // 석궁: 장전 최대 3발 · 쏘지 않으면 1.2초마다 한 발 (2026-12-08 · 1.5배) · 화살은 활보다 빠르고 관통
@@ -132,11 +131,6 @@ export const RAttackMethods = {
         });
         break;
       }
-      case 'blade': { // 한 걸음 내디디며 아래에서 위로 크게 베어 올린다 (조금 밀려남)
-        this.rStep(ang, 10, 0.07);
-        later(0.12, () => { swing(rg + 8, 1.9, { dir: -1 }); for (const e of this.rCone(rg + 8, 1.9, ang)) { this.rHit(e, base * 1.45, type); this.rKnock(e, p.x, p.y, 90); } });
-        break;
-      }
       case 'dagger': { // 아주 가까운 적의 등 뒤로 돌아 들어가 찌른다 · 그 적은 0.5초 경직 · 등이라 치명타
         const e = this.rTarget(30, 2.2);
         if (!e) { this.rStep(ang, 8, 0.06); later(0.16, () => { swing(rg, 0.4, { thrust: true }); hitList(this.rCone(rg, 0.5, ang), 1); }); break; }
@@ -150,11 +144,6 @@ export const RAttackMethods = {
       case 'dual': { // 한 바퀴 돌며 둘레 베기 두 번
         const r = rg + 10;
         for (const k of [0.2, 0.3]) later(k, () => { swing(r, 6.3); hitList(this.enemiesNear(p.x, p.y, r), 0.75); });
-        break;
-      }
-      case 'long': { // 칼을 당겼다가 길게 찌른다 (사거리 1.5배)
-        const L = rg * 1.5;
-        later(0.16, () => { this.rStep(ang, 8, 0.05); swing(L, 0.3, { thrust: true }); hitList(this.rCone(L, 0.35, ang), 1.7, { heavy: true }); });
         break;
       }
       case 'great': { // 휘두른 기세 그대로 머리 위로 들어 내려찍는다

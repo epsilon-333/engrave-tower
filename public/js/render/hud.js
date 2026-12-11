@@ -616,7 +616,7 @@ export const HudMethods = {
     slots.forEach((id, i) => {
       const x = x0 + (i + 1) * (box + gap);
       if (id === 'weapon') {
-        if (touch) return; // 모바일: 큰 「무기」 터치 버튼과 겹치지 않게
+        if (touch || !R_ATK[rFam(w.b)]) return; // 모바일: 큰 「무기」 터치 버튼과 겹치지 않게 · 우클릭이 없는 무기는 빈자리
         const k = p.skillCd > 0 ? 1 - p.skillCd / p.skillMax : 1;
         this.cooldownBox(x, y0, box, k, keys[i], '', null, p.skillCd);
         if (!touch) this.fitLines(R_ATK[rFam(w.b)]?.name || '무기', box * 1.3, Math.max(1, u - 1)).forEach((ln, li) => this.text(ln, x + box / 2, y0 + box + 7 * v + li * 8 * v, Math.max(1, u - 1), '#dcd2c6', 'center'));

@@ -9,6 +9,12 @@ const ids = [null, ...Object.keys(ITEMS).filter((k) => ITEMS[k].weapon && k !== 
 for (const id of ids) {
   const b = computeBuild({ race: 'orc', level: 20, alloc: { str: 10, agi: 10, int: 10 }, engravings: {}, gear: id ? { weapon: id } : {} });
   const F = rFam(b); if (seen[F]) continue; seen[F] = id || '맨손';
+  if (!R_ATK[F]) { // 우클릭이 없는 갈래 (한손 칼 · 장검): 눌러도 아무 일 없어야 한다
+    const W = new World({ build: b, mode: 'field', zoneId: 'world', seed: 7 });
+    try { for (let f = 0; f < 10; f++) W.step({ moveX: 0, moveY: 0, aimX: W.player.x + 20, aimY: W.player.y, wskill: true }); } catch (err) { console.log('오류', F, err.message); bad++; }
+    if (W.player.skillCd > 0) { console.log('우클릭 없는데 쿨', F); bad++; }
+    console.log(`${F.padEnd(9)} ${seen[F].padEnd(16)} 우클릭 없음`); continue;
+  }
   const W = new World({ build: b, mode: 'field', zoneId: 'world', seed: 7 }), p = W.player;
   const e = W.makeEnemy('goblin', p.x + 20, p.y, { noAffix: true }); e.x = W.blocked(e.x, e.y, 6) ? p.x - 20 : e.x;
   e.maxHp = e.hp = 1e8; e.atk = 0; e.def = { ...e.def, ai: 'chase', speed: 0 }; e.mvCd = 1e9; W.enemies = [e];
@@ -26,4 +32,5 @@ for (const id of ids) {
   if (!(dealt > 0) || !okCd) bad++;
 }
 console.log(Object.keys(R_ATK).filter((k) => !seen[k]).length ? '무기 없는 갈래: ' + Object.keys(R_ATK).filter((k) => !seen[k]) : '');
+if (R_ATK.blade || R_ATK.long) { console.log('한손 칼 · 장검 우클릭이 남아 있다'); bad++; }
 console.log(bad ? 'FAIL ' + bad : 'ALL OK'); process.exit(bad ? 1 : 0);

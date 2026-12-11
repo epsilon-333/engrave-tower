@@ -1,4 +1,5 @@
 import { SKILLS } from './data/skills.js';
+import { R_ATK, rFam } from './sim/rattack.js';
 // 모바일 터치 조작: 왼쪽 조이스틱 이동, 오른쪽 조이스틱 조준+공격, 버튼(스킬·대시·상호작용·오러·메뉴)
 // 오른쪽 조이스틱을 쓰지 않을 때는 가까운 적을 자동으로 조준한다.
 export const isTouch = () => matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window;
@@ -114,7 +115,7 @@ export function setupTouch({ input, getWorld, onMenu, onBag, onInteract }) {
         el.classList.toggle('cool', cd > 0 || need > p.res);
       }
       root.querySelector('[data-btn=dash]').classList.toggle('cool', !(p.dashCharges > 0));
-      root.querySelector('[data-btn=wskill]').classList.toggle('cool', p.skillCd > 0);
+      { const wb = root.querySelector('[data-btn=wskill]'); wb.classList.toggle('cool', p.skillCd > 0); wb.hidden = !R_ATK[rFam(w.b)]; } // 우클릭이 없는 무기(한손 칼 · 장검)는 버튼도 없다
       root.querySelector('[data-btn=bag]').hidden = w.mode !== 'plaza';
     },
     reset() { for (const st of Object.values(sticks)) { st.active = false; st.x = st.y = 0; st.knob.style.transform = 'translate(-50%, -50%)'; } input.attack = false; },

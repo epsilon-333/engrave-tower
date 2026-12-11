@@ -7,6 +7,7 @@ import { sprite, frames } from '../render/assets.js';
 import { WEAPON_MOTION } from '../sim/skillrun.js';
 import { MOTION_DUR } from '../sim/world.js';
 import { WCOMBO, comboFam } from '../data/wcombo.js';
+import { rAtkOf } from '../sim/rattack.js';
 import { DUMMIES } from '../data/monsters.js';
 
 const PX = 4; // 한 도트 = 화면 4칸 (그림판 288×208 → 72×52)
@@ -25,6 +26,7 @@ export function mountGearPreview(root, renderer, s) {
   const art = RACE_ART[s.race] || RACE_ART.knight;
   const wpn = it.weapon, wsk = SKILLS[wpn.skill]?.weaponSkill ? SKILLS[wpn.skill] : null;
   const WM = WEAPON_MOTION[wpn.skill] || (wsk?.mo ? [wsk.mo, MOTION_DUR[wsk.mo] || 0.4] : ['spin', 0.38]);
+  const hasR = !!rAtkOf(it);
   const fam = comboFam({ weaponItem: it, weapon: wpn, wcat: weaponCat(it) }), CB = fam && WCOMBO[fam];
   const e = { id: -77, x: W / 2, y: H - 9, dir: 1, moving: false, raceLook: s.race, hitFlash: 0,
     held: { id: wid, kind: null, toward: 0, swingT: 0, swingMax: 0, swingAng: 0, swingDir: 1, aim: false, dash: false, motion: null } };
@@ -52,7 +54,7 @@ export function mountGearPreview(root, renderer, s) {
       if (lastN !== n) { lastN = n; H_.swingDir = n % 2 ? -1 : 1; H_.cmbN = n % (CB ? CB.list.length : 3); H_.boxN = [0, 2, 4][n]; }
       if (hitN !== n && pt >= dur * (mv?.hit ?? 0.55)) { hitN = n; hit(dummy.x - 2, dummy.y - 8, n === 2); }
       H_.swingMax = dur; H_.swingT = Math.max(0, dur - pt); H_.swingAng = 0; H_.cmbFam = fam; H_.cmbDur = dur; H_.swingMove = mv?.m || null;
-      if (pt >= dur) { pt = 0; n++; if (n >= 3) { ph = 'sk'; skHit = false; } }
+      if (pt >= dur) { pt = 0; n++; if (n >= 3) { if (hasR) { ph = 'sk'; skHit = false; } else { ph = 'walk'; pt = 0; dummy.x = W + 10; fresh = true; } } }
     }
     if (ph === 'sk') { // 무기 능력 (우클릭)
       e.moving = false; H_.swingT = 0; const dur = WM[1];

@@ -26,7 +26,7 @@ import { getSprite, drawEchoGem } from './sprites.js';
 import { sprite, frames, atlas } from './assets.js';
 import { renderMap, hash } from './tiles.js';
 import { ECHOES, AFFIXES } from '../data/monsters.js';
-import { ITEMS, OFF_LOOK } from '../data/items.js';
+import { ITEMS, OFF_LOOK, weaponCat } from '../data/items.js';
 import { SKILLS, ELEM } from '../data/skills.js';
 import { RACE_ART, MONSTER_ART, NPC_ART, weaponArt, RACE_LOOK } from '../data/art.js';
 import { BOSS_PASSIVES } from '../data/tower.js';
@@ -238,6 +238,21 @@ const CPOSE = {
   hook: { hold: 0.4, sw: 0.12, A: { a: 0.35, hx: 10, hy: -9, lean: 4.5, f: 6, sy: 0.96 }, B: { a: -1.1, hx: -3, hy: -9, lean: -3.8, f: -4, sy: 1.02, behind: true } },
 };
 const TEXT_CACHE = new Map();
+// 무기 그림 위쪽의 「머리」(자루보다 3칸 넘게 넓은 줄들) 높이 · 없으면 0
+const HEAD_ROWS = new WeakMap();
+function headRows(img) {
+  if (HEAD_ROWS.has(img)) return HEAD_ROWS.get(img);
+  let h = 0;
+  try {
+    const c = document.createElement('canvas'); c.width = img.width; c.height = img.height;
+    const x = c.getContext('2d'); x.drawImage(img, 0, 0); const d = x.getImageData(0, 0, c.width, c.height).data;
+    const wd = []; for (let y = 0; y < c.height; y++) { let a = -1, b = -1; for (let i = 0; i < c.width; i++) if (d[(y * c.width + i) * 4 + 3] > 40) { if (a < 0) a = i; b = i; } wd.push(a < 0 ? 0 : b - a + 1); }
+    const low = wd.slice(Math.floor(c.height * 0.5)).filter((v) => v > 0).sort((p, q) => p - q), shaft = low[Math.floor(low.length / 2)] || 0;
+    for (let y = 0; y < c.height * 0.6; y++) if (wd[y] >= shaft + 3) h = y + 1;
+    if (h < 3) h = 0;
+  } catch (e) { h = 0; }
+  HEAD_ROWS.set(img, h); return h;
+}
 export class Renderer {
   constructor(canvas) {
     this.c = canvas;
@@ -2056,11 +2071,13 @@ export class Renderer {
     // 땅: 무기 끝이 발밑 아래로 파고들지 않게 (내려 휘두를 때 · 올려치기 준비) — 각도만 옆으로 눕힌다
     if (P.kind === 'melee' || P.kind === 'axe' || P.kind === 'shield' || (P.kind === 'great' && !P.drag && (p.swingT > 0 || p.motion))) { // 대검도 (2026-12-11: 내려찍을 때 칼이 땅속으로 들어갔다)
       const img = sprite(wa.s, wa.tint || ''), L0 = img ? (img.height - this.bladeGeom(wa, P, img, 1).grip) * this.bladeGeom(wa, P, img, 1).sc : 16; // 그 무기 그림의 실제 길이
-      const L = (P.kind === 'shield' ? 6 : L0) * (P.len || 1), tip = P.hy + (P.oy || 0) + Math.sin(P.a) * L, need = 4 - P.hy - (P.oy || 0);
+      const HD = img && /^(blunt|hammer)$/.test(w.b.wcat || weaponCat(ITEMS[w.b.weaponId])) ? headRows(img) * this.bladeGeom(wa, P, img, 1).sc : 0; // 머리는 줄지 않는다
+      const len0 = P.len || 1, reach = (k) => P.kind === 'shield' ? 6 * k : (L0 - HD) * k + HD;
+      const tip = P.hy + (P.oy || 0) + Math.sin(P.a) * reach(len0), need = 4 - P.hy - (P.oy || 0);
       if (tip > 4) { // 땅: 먼저 칼끝이 땅을 향해 짧아 보이게(끊김 없이 · 땅을 찍은 것처럼) · 그래도 모자라면 그쪽 땅에 비스듬히 눕힌다
-        const k0 = need / (Math.sin(P.a) * L);
-        if (k0 >= 0.35) P.len = (P.len || 1) * k0;
-        else { P.len = (P.len || 1) * 0.35; const sn = Math.max(-1, Math.min(1, need / (L * 0.35))); P.a = Math.cos(P.a) >= 0 ? Math.asin(sn) : PI - Math.asin(sn); }
+        const sa = Math.sin(P.a), k0 = P.kind === 'shield' ? need / (sa * 6) : (need / sa - HD) / Math.max(1, L0 - HD);
+        if (k0 >= 0.35) P.len = k0;
+        else { P.len = 0.35; const sn = Math.max(-1, Math.min(1, need / reach(0.35))); P.a = Math.cos(P.a) >= 0 ? Math.asin(sn) : PI - Math.asin(sn); }
       }
     }
     P.ang = dir > 0 ? P.a : Math.PI - P.a;
@@ -2371,8 +2388,17 @@ export class Renderer {
       g.rotate(ang + Math.PI / 2);
       const { sc, grip } = this.bladeGeom(wa, P, img, gs);
       if (P.kind === 'tube' && P.tubeMouth) { g.restore(); g.save(); g.translate(Math.round(bx + dir * 2), Math.round(by + P.hy * gs)); g.rotate(ang + Math.PI / 2); g.drawImage(img, Math.round(-img.width / 2), -img.height); g.restore(); g.save(); g.translate(Math.round(hx), Math.round(hy)); g.globalAlpha = 0; }
-      if ((P.len && P.len < 0.999) || P.wid) g.scale(Math.max(0.7, P.wid || 1), Math.max(0.35, P.len || 1)); // 너무 납작하게 줄이면 도트가 뭉개져 막대만 남는다 (땅을 향해 짧아지는 잠깐은 0.35까지)
-      g.drawImage(img, Math.round(-img.width * sc / 2), Math.round(-img.height * sc + grip * sc), Math.round(img.width * sc), Math.round(img.height * sc));
+      const ls = Math.max(0.35, P.len || 1), ws = Math.max(0.7, P.wid || 1), cat = w.b.wcat || weaponCat(ITEMS[w.b.weaponId]);
+      const hh = (ls < 0.999 || ws < 0.999) && (cat === 'blunt' || cat === 'hammer') ? headRows(img) : 0;
+      if (hh) { // 둔기 · 망치: 머리는 덩어리라 돌려도 두께가 남는다 → 자루만 짧아지고 머리는 제 크기
+        const W = img.width * sc, top = -img.height * sc + grip * sc, H = hh * sc, sh = (img.height - hh) * sc;
+        g.save(); g.scale(ws, ls); g.drawImage(img, 0, hh, img.width, img.height - hh, Math.round(-W / 2), Math.round(top + H), Math.round(W), Math.round(sh)); g.restore();
+        const hy0 = (top + H) * ls, hw = Math.max(0.8, ws); // 자루 끝에 머리를 붙인다 (옆으로 돌아도 머리 옆면이 보여 크게 줄지 않는다)
+        g.drawImage(img, 0, 0, img.width, hh, Math.round(-W * hw / 2), Math.round(hy0 - H), Math.round(W * hw), Math.round(H));
+      } else {
+        if (ls < 0.999 || P.wid) g.scale(ws, ls); // 너무 납작하게 줄이면 도트가 뭉개져 막대만 남는다 (땅을 향해 짧아지는 잠깐은 0.35까지)
+        g.drawImage(img, Math.round(-img.width * sc / 2), Math.round(-img.height * sc + grip * sc), Math.round(img.width * sc), Math.round(img.height * sc));
+      }
     }
     g.restore();
     // 손: 무기를 쥔 주먹 (두 손 무기는 두 개)
