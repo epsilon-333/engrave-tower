@@ -287,6 +287,7 @@ export const HudMethods = {
       this.drawJourney(w, fx, leftY + 6 * u); // 왼쪽: 체력 · 동료 아래 (무리 사이는 넉넉히)
     }
     if (this.jobs?.length && !w.climb && !w.tower && !w.pvp && !w.practice && !this.tutActive) this.drawJobs(w, fx, (this.journeyBottom || leftY) + 8 * u); // 맡은 일거리 (여정 판 아래 · 진행도)
+    if (this.pendArrow) { const T = this.pendArrow; this.pendArrow = null; this.edgeArrow(T.x, T.y, '#e9b85c', T.label); }
     this.leftBottom = Math.max(leftY, this.journeyBottom || 0, this.jobsBottom || 0); // 큰 알림은 이 아래로
     this.drawTip();
 
@@ -507,7 +508,7 @@ export const HudMethods = {
     this.text(title, x + 7 * u, y + 19 * u, u, '#f6dfae', 'left', true, true);
     show.forEach((l, i) => this.text(l, x + 7 * u, y + 31 * u + i * 12 * tu, tu, '#c9beb2', 'left', false));
     this.tipRects.push({ x, y, w: tw, h, title: '여정 (J)', color: '#e9b85c', lines: [...lines, J.reward ? `보상: ${J.reward}` : ''].filter(Boolean) });
-    if (J.target) this.edgeArrow(J.target.x, J.target.y, '#e9b85c', J.target.label);
+    if (J.target) this.pendArrow = J.target; // 일거리 판까지 그린 뒤에 (판을 피해 놓으려고)
   },
   // 마을 일거리: 맡은 것마다 한 줄 (할 일 · 진행도) · 다 했으면 초록 「누구에게 알리기」 (2026-12-10 · 다른 게임의 퀘스트 추적 칸처럼)
   drawJobs(w, x, y, right = null) {
@@ -533,7 +534,7 @@ export const HudMethods = {
   // 화면 밖의 목표를 가리키는 화살표 (화면 안이면 머리 위에 작은 표시)
   edgeArrow(tx, ty, color, label, bounce = true) {
     const g = this.g, u = this.u, W = this.c.width, H = this.c.height, sx = this.sx(tx), sy = this.sy(ty), m = 34 * u;
-    const mt = Math.max(78 * u, this.arrowTop || 0), mb = 70 * u, ml = 30 * u, mr = 30 * u; // 위 · 아래는 HUD 가 있어 더 안쪽에
+    const mb = 70 * u; // 아래는 스킬 칸이 있어 더 안쪽에
     const p = this.world?.player;
     const dist = p ? Math.round(Math.hypot(tx - p.x, ty - p.y) / TILE) : 0;
     if (sx > m && sx < W - m && sy > m && sy < H - m) { // 보이는 곳: 위에서 통통 튀는 표시
@@ -543,9 +544,14 @@ export const HudMethods = {
       g.fillStyle = color; g.beginPath(); g.moveTo(sx - 5 * u, by - u); g.lineTo(sx + 5 * u, by - u); g.lineTo(sx, by + 6 * u); g.closePath(); g.fill();
       return;
     }
-    const cx = (ml + W - mr) / 2, cy = (mt + H - mb) / 2, ang = Math.atan2(sy - cy, sx - cx);
-    const k = Math.min((W - ml - mr) / 2 / Math.max(1e-3, Math.abs(Math.cos(ang))), (H - mt - mb) / 2 / Math.max(1e-3, Math.abs(Math.sin(ang))));
-    const ax = cx + Math.cos(ang) * k, ay = cy + Math.sin(ang) * k;
+    // 내 캐릭터에서 목표 쪽으로 곧게 뻗어 화면 가장자리에 닿는 자리 · 작은 지도 · 왼쪽 판(체력 · 여정 · 일거리) 위면 안쪽으로 비켜 선다 (2026-12-12 사용자)
+    const ox = p ? this.sx(p.x) : W / 2, oy = p ? this.sy(p.y) - 8 * u : H / 2, ang = Math.atan2(sy - oy, sx - ox), ca = Math.cos(ang), sa = Math.sin(ang);
+    const pad = 20 * u, x0 = pad, x1 = W - pad, y0 = Math.max(pad, this.arrowTop || 0), y1 = H - mb;
+    let k = Math.min(ca > 0 ? (x1 - ox) / ca : ca < 0 ? (x0 - ox) / ca : 1e9, sa > 0 ? (y1 - oy) / sa : sa < 0 ? (y0 - oy) / sa : 1e9);
+    const R = this.rightCol, lb = Math.max(this.journeyBottom || 0, this.jobsBottom || 0, this.hpBottom || 0), lr = this.leftRight || 0;
+    const onHud = (x, y) => (R && x > R.x - 16 * u && y < R.bottom + 14 * u) || (lb && x < lr + 16 * u && y < lb + 14 * u);
+    while (k > 60 * u && onHud(ox + ca * k, oy + sa * k)) k -= 3 * u;
+    const ax = ox + ca * k, ay = oy + sa * k;
     g.save(); g.translate(ax, ay); g.rotate(ang);
     g.fillStyle = '#0c0a0b'; g.beginPath(); g.moveTo(14 * u, 0); g.lineTo(-6 * u, -10 * u); g.lineTo(-2 * u, 0); g.lineTo(-6 * u, 10 * u); g.closePath(); g.fill();
     g.fillStyle = color; g.beginPath(); g.moveTo(11 * u, 0); g.lineTo(-4 * u, -7 * u); g.lineTo(-1 * u, 0); g.lineTo(-4 * u, 7 * u); g.closePath(); g.fill();
