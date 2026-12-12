@@ -56,10 +56,36 @@ function serveFile(req, res, file) {
   });
 }
 
+// 도트 편집기 저장 (2026-12-12): 그림 시트 전체 PNG → public/assets/custom/<img> · 고친 몬스터 칸 → art/edit/<id>.png (tools/mon_cut.py가 다시 잘라도 이 그림을 쓴다)
+// 배포 서버(Render)나 다른 컴퓨터에서 온 요청은 받지 않는다
+function pixelSave(req, res) {
+  const no = (code, msg) => { res.writeHead(code, { 'Content-Type': 'text/plain; charset=utf-8' }); res.end(msg); };
+  const ip = req.socket.remoteAddress || '';
+  if (process.env.RENDER || !/^(::1|127\.0\.0\.1|::ffff:127\.0\.0\.1)$/.test(ip)) return no(403, '내 컴퓨터에서 띄운 서버에서만 저장할 수 있어요');
+  if (req.method !== 'POST') return no(405, 'POST');
+  let size = 0; const parts = [];
+  req.on('data', (c) => { size += c.length; if (size > 8 * 1024 * 1024) { req.destroy(); return; } parts.push(c); });
+  req.on('end', () => {
+    try {
+      const b = JSON.parse(Buffer.concat(parts).toString('utf8'));
+      if (!/^u_[A-Za-z0-9]+$/.test(b.id || '') || !/^[a-z0-9_]+\.png$/.test(b.img || '')) return no(400, '이름이 이상해요');
+      const sheet = path.join(ROOT, 'assets', 'custom', b.img);
+      if (!fs.existsSync(sheet)) return no(404, '그림 시트가 없어요');
+      const png = (s) => { const buf = Buffer.from(String(s).replace(/^data:image\/png;base64,/, ''), 'base64'); if (buf.slice(1, 4).toString() !== 'PNG') throw new Error('png'); return buf; };
+      const sheetBuf = png(b.sheet), partBuf = png(b.part);
+      const dir = path.join(__dirname, 'art', 'edit'); fs.mkdirSync(dir, { recursive: true });
+      fs.writeFileSync(sheet, sheetBuf); fs.writeFileSync(path.join(dir, b.id + '.png'), partBuf);
+      fileCache.delete(sheet);
+      no(200, 'ok');
+    } catch (e) { no(400, '저장하지 못했어요: ' + e.message); }
+  });
+}
+
 const server = http.createServer((req, res) => {
   let url;
   try { url = decodeURIComponent(req.url.split('?')[0]); } catch { res.writeHead(400); return res.end('bad request'); } // 잘못된 주소 하나로 서버가 꺼지지 않게
   if (url === '/') url = '/index.html';
+  if (url === '/pixel/save') return pixelSave(req, res); // 도트 편집기 (pixel.html) 저장: 내 컴퓨터에서 띄운 서버에서만
   if (url === '/online') { res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-cache' }); return res.end(JSON.stringify({ online: clients.size })); }
   const file = path.normalize(path.join(ROOT, url));
   const rel = path.relative(ROOT, file);

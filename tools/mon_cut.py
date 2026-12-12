@@ -305,6 +305,14 @@ def main(preview=None):
             for i, f in enumerate(fl): sheet.alpha_composite(f, (i * w, y + row * h))
         meta['u_' + mid] = {'img': 'mons_v1.png', 'w': w, 'h': h, 'y0': y, 'anims': {a: {'row': r, 'n': len(fl)} for r, (a, fl) in enumerate(an.items())}}
         y += h * len(an)
+    for sid, m in meta.items():  # 도트 편집기(pixel.html)로 고친 그림이 있으면 그것을 쓴다 (art/edit/<id>.png)
+        ed = os.path.join(ROOT, 'art', 'edit', sid + '.png')
+        if not os.path.exists(ed): continue
+        im = Image.open(ed).convert('RGBA')
+        n = max(a['n'] for a in m['anims'].values()); rows = len(m['anims'])
+        if im.size != (m['w'] * n, m['h'] * rows): print(sid, '고친 그림 크기가 달라 쓰지 않는다', im.size, (m['w'] * n, m['h'] * rows)); continue
+        sheet.paste(Image.new('RGBA', im.size, (0, 0, 0, 0)), (0, m['y0'])); sheet.alpha_composite(im, (0, m['y0']))
+        print(sid, '고친 그림을 쓴다')
     dst = os.path.join(ROOT, 'public', 'assets', 'custom', 'mons_v1.png'); sheet.save(dst)
     json.dump(meta, open(meta_path('user_mons'), 'w'), ensure_ascii=False, indent=1)
     build_manifest(os.path.dirname(dst))

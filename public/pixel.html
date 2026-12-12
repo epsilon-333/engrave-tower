@@ -1,0 +1,196 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>아르케 · 도트 편집기</title>
+<!-- 도트 편집기 (2026-12-12 사용자): 게임에 쓰는 몬스터 그림을 한 칸씩 고친다.
+     저장 = 그림 시트(public/assets/custom/<img>) + 고친 칸(art/edit/<id>.png, tools/mon_cut.py가 다시 잘라도 이것을 쓴다). 내 컴퓨터에서 띄운 서버에서만 저장된다 -->
+<style>
+  html, body { margin: 0; height: 100%; background: #1c1712; color: #f0e0c0; font: 13px/1.5 Galmuri11, "Malgun Gothic", sans-serif; }
+  #app { display: grid; grid-template-columns: 230px 1fr 260px; height: 100%; }
+  aside, #side { padding: 10px 12px; overflow-y: auto; background: #241c14; border-right: 2px solid #1a110a; }
+  #side { border-right: 0; border-left: 2px solid #1a110a; }
+  h1 { font-size: 15px; margin: 0 0 8px; color: #f0b848; }
+  h2 { font-size: 13px; margin: 14px 0 6px; color: #f0b848; border-top: 1px solid #3a2c1e; padding-top: 8px; }
+  button, select { background: #3a2a1c; color: #f0e0c0; border: 1px solid #6a4428; border-radius: 4px; padding: 4px 8px; font: inherit; cursor: pointer; margin: 2px 2px 2px 0; }
+  button:hover, select:hover { border-color: #f0b848; }
+  button.on { background: #6a4a1c; border-color: #f0b848; color: #fff4d8; }
+  button.go { background: #5a4a1e; border-color: #f0b848; }
+  .muted { color: #a8957a; font-size: 12px; }
+  #frames { display: flex; flex-wrap: wrap; gap: 4px; }
+  #frames canvas { background: #3a3448; border: 2px solid #3a2c1e; image-rendering: pixelated; cursor: pointer; }
+  #frames canvas.on { border-color: #f0b848; }
+  #mid { position: relative; overflow: auto; display: flex; align-items: center; justify-content: center; background: repeating-conic-gradient(#2c2620 0 25%, #342d26 0 50%) 0 0 / 16px 16px; }
+  #ed { image-rendering: pixelated; cursor: crosshair; box-shadow: 0 0 0 2px #1a110a; }
+  #pal { display: grid; grid-template-columns: repeat(6, 30px); gap: 4px; }
+  #pal div { width: 30px; height: 30px; border: 2px solid #1a110a; cursor: pointer; box-sizing: border-box; }
+  #pal div.on { outline: 2px solid #f0b848; outline-offset: 1px; }
+  #pal div.clear { background: repeating-conic-gradient(#888 0 25%, #ccc 0 50%) 0 0 / 10px 10px; }
+  #prev { display: flex; gap: 10px; align-items: flex-end; flex-wrap: wrap; }
+  #prev canvas { image-rendering: pixelated; background: #3a3448; }
+  #msg { position: fixed; left: 50%; top: 10px; transform: translateX(-50%); background: #2a2014; border: 1px solid #f0b848; padding: 6px 14px; border-radius: 6px; display: none; z-index: 9; }
+  kbd { background: #3a2a1c; border: 1px solid #6a4428; border-radius: 3px; padding: 0 4px; font: inherit; font-size: 11px; }
+  #pos { position: absolute; left: 8px; bottom: 6px; color: #a8957a; font-size: 12px; }
+  label { display: flex; gap: 6px; align-items: center; margin: 3px 0; }
+</style>
+<div id="app">
+  <aside>
+    <h1>도트 편집기</h1>
+    <div class="muted">게임에 쓰는 몬스터 그림을 한 칸씩 고쳐요</div>
+    <h2>그림</h2>
+    <select id="spr"></select>
+    <h2>동작</h2>
+    <div id="anims"></div>
+    <h2>장면</h2>
+    <div id="frames"></div>
+    <h2>도움말</h2>
+    <div class="muted">
+      왼쪽 클릭: 칠하기<br>
+      오른쪽 클릭: 지우기<br>
+      <kbd>Alt</kbd> + 클릭: 색 집기<br>
+      <kbd>Ctrl</kbd>+<kbd>Z</kbd> 되돌리기 · <kbd>Ctrl</kbd>+<kbd>Y</kbd> 다시<br>
+      <kbd>←</kbd> <kbd>→</kbd> 앞뒤 장면 · 휠: 크게/작게
+    </div>
+  </aside>
+  <div id="mid"><canvas id="ed"></canvas><div id="pos"></div></div>
+  <div id="side">
+    <h2 style="border:0;margin-top:0;padding-top:0">색</h2>
+    <div id="pal"></div>
+    <label>새 색 <input type="color" id="pick" value="#ffffff"></label>
+    <h2>보기</h2>
+    <label><input type="checkbox" id="grid" checked> 칸 줄</label>
+    <label><input type="checkbox" id="onion"> 앞 장면 비춰 보기</label>
+    <h2>미리보기</h2>
+    <div id="prev"><canvas id="p1"></canvas><canvas id="p3"></canvas></div>
+    <label>빠르기 <input type="range" id="fps" min="2" max="14" value="6"></label>
+    <h2>저장</h2>
+    <button class="go" id="save">저장</button>
+    <button id="down">PNG 내려받기</button>
+    <button id="revert">처음으로</button>
+    <div class="muted" id="saveNote">저장하면 게임을 새로 고쳤을 때 바로 보여요. 저장은 내 컴퓨터에서 띄운 서버(node server.js)에서만 돼요. 아니면 「PNG 내려받기」로 받아서 보내 주세요.</div>
+  </div>
+</div>
+<div id="msg"></div>
+<script type="module">
+const $ = (id) => document.getElementById(id);
+const BASE = 'assets/custom/';
+const man = await (await fetch(BASE + 'sprites.json', { cache: 'no-store' })).json();
+const SHEETS = man.sheets.filter((s) => s.prefix.startsWith('u_')); // 지금은 사용자 몬스터 시트만 (tools/mon_cut.py)
+const NAMES = { u_shroom: '버섯', u_bat: '박쥐', u_iceGolem: '얼음 오우거' };
+const ANIM = { idle: '서기', run: '걷기', attack: '공격', hit: '맞음', death: '쓰러짐', skill: '기술' };
+const imgs = {};
+const loadImg = (src) => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = src + '?t=' + Date.now(); });
+
+let S, block, orig, anim, fi = 0, zoom = 16, color = [20, 14, 18, 255], undo = [], redo = [], dirty = false;
+const ed = $('ed'), g = ed.getContext('2d');
+function msg(t) { const m = $('msg'); m.textContent = t; m.style.display = 'block'; clearTimeout(msg.t); msg.t = setTimeout(() => (m.style.display = 'none'), 2200); }
+
+for (const s of SHEETS) $('spr').append(new Option(NAMES[s.prefix] || s.prefix, s.prefix));
+$('spr').onchange = () => { if (dirty && !confirm('저장하지 않은 것이 있어요. 다른 그림으로 갈까요?')) { $('spr').value = S.prefix; return; } open($('spr').value); };
+
+const maxN = (s) => Math.max(...Object.values(s.anims).map((a) => a.n));
+async function open(id) {
+  S = SHEETS.find((s) => s.prefix === id);
+  imgs[S.img] = await loadImg(BASE + S.img);
+  const W = S.w * maxN(S), H = S.h * Object.keys(S.anims).length;
+  block = document.createElement('canvas'); block.width = W; block.height = H;
+  block.getContext('2d').drawImage(imgs[S.img], 0, S.y0, W, H, 0, 0, W, H);
+  orig = block.getContext('2d').getImageData(0, 0, W, H);
+  undo = []; redo = []; dirty = false;
+  $('anims').innerHTML = Object.keys(S.anims).map((a) => `<button data-a="${a}">${ANIM[a] || a}</button>`).join('');
+  $('anims').querySelectorAll('button').forEach((b) => (b.onclick = () => pickAnim(b.dataset.a)));
+  zoom = Math.max(6, Math.min(28, Math.floor(520 / Math.max(S.w, S.h))));
+  pickAnim(Object.keys(S.anims)[0]);
+}
+function pickAnim(a) { anim = a; fi = 0; $('anims').querySelectorAll('button').forEach((b) => b.classList.toggle('on', b.dataset.a === a)); draw(); }
+const cell = (f = fi) => ({ x: f * S.w, y: S.anims[anim].row * S.h });
+const bctx = () => block.getContext('2d');
+
+function palette() {
+  const d = bctx().getImageData(0, 0, block.width, block.height).data, seen = new Map();
+  for (let i = 0; i < d.length; i += 4) if (d[i + 3]) { const k = `${d[i]},${d[i + 1]},${d[i + 2]}`; seen.set(k, (seen.get(k) || 0) + 1); }
+  const cols = [...seen.keys()].map((k) => k.split(',').map(Number)).sort((a, b) => (a[0] * 0.3 + a[1] * 0.59 + a[2] * 0.11) - (b[0] * 0.3 + b[1] * 0.59 + b[2] * 0.11));
+  const box = $('pal'); box.innerHTML = '';
+  const cur = color.join(',');
+  const add = (c, cls) => { const el = document.createElement('div'); if (cls) el.className = cls; else el.style.background = `rgb(${c})`; el.title = cls ? '지우개(투명)' : `rgb(${c})`; if ((c ? [...c, 255] : [0, 0, 0, 0]).join(',') === cur) el.classList.add('on'); el.onclick = () => { color = c ? [...c, 255] : [0, 0, 0, 0]; palette(); }; box.append(el); };
+  add(null, 'clear'); for (const c of cols) add(c);
+  if (color[3] && !seen.has(color.slice(0, 3).join(','))) add(color.slice(0, 3));
+}
+$('pick').oninput = (e) => { const h = e.target.value; color = [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)).concat(255); palette(); };
+
+function draw() {
+  const n = S.anims[anim].n; fi = Math.max(0, Math.min(n - 1, fi));
+  ed.width = S.w * zoom; ed.height = S.h * zoom; g.imageSmoothingEnabled = false;
+  const c = cell();
+  if ($('onion').checked && n > 1) { g.globalAlpha = 0.28; const p = cell((fi - 1 + n) % n); g.drawImage(block, p.x, p.y, S.w, S.h, 0, 0, ed.width, ed.height); g.globalAlpha = 1; }
+  g.drawImage(block, c.x, c.y, S.w, S.h, 0, 0, ed.width, ed.height);
+  if ($('grid').checked && zoom >= 6) {
+    g.strokeStyle = 'rgba(0,0,0,0.22)'; g.lineWidth = 1; g.beginPath();
+    for (let x = 0; x <= S.w; x++) { g.moveTo(x * zoom + 0.5, 0); g.lineTo(x * zoom + 0.5, ed.height); }
+    for (let y = 0; y <= S.h; y++) { g.moveTo(0, y * zoom + 0.5); g.lineTo(ed.width, y * zoom + 0.5); }
+    g.stroke();
+  }
+  // 장면 고르기 칸
+  const fr = $('frames'); fr.innerHTML = '';
+  for (let i = 0; i < n; i++) {
+    const t = document.createElement('canvas'), s = 3, q = cell(i); t.width = S.w * s; t.height = S.h * s;
+    const tg = t.getContext('2d'); tg.imageSmoothingEnabled = false; tg.drawImage(block, q.x, q.y, S.w, S.h, 0, 0, t.width, t.height);
+    if (i === fi) t.className = 'on'; t.title = `${i + 1}번째`; t.onclick = () => { fi = i; draw(); }; fr.append(t);
+  }
+  palette();
+}
+
+// 칠하기
+let painting = null;
+function at(e) { const r = ed.getBoundingClientRect(); return [Math.floor((e.clientX - r.left) / zoom), Math.floor((e.clientY - r.top) / zoom)]; }
+function put(x, y, rgba) {
+  if (x < 0 || y < 0 || x >= S.w || y >= S.h) return;
+  const c = cell(), b = bctx(), d = b.getImageData(c.x + x, c.y + y, 1, 1);
+  if (d.data.join(',') === rgba.join(',')) return;
+  d.data.set(rgba); b.putImageData(d, c.x + x, c.y + y); dirty = true;
+}
+ed.addEventListener('contextmenu', (e) => e.preventDefault());
+ed.addEventListener('pointerdown', (e) => {
+  const [x, y] = at(e);
+  if (e.altKey) { const c = cell(), d = bctx().getImageData(c.x + x, c.y + y, 1, 1).data; color = d[3] ? [d[0], d[1], d[2], 255] : [0, 0, 0, 0]; palette(); return; }
+  undo.push(bctx().getImageData(0, 0, block.width, block.height)); if (undo.length > 100) undo.shift(); redo = [];
+  painting = e.button === 2 ? [0, 0, 0, 0] : color; ed.setPointerCapture(e.pointerId); put(x, y, painting); draw();
+});
+ed.addEventListener('pointermove', (e) => { const [x, y] = at(e); $('pos').textContent = x >= 0 && y >= 0 && x < S.w && y < S.h ? `x ${x} · y ${y}` : ''; if (painting) { put(x, y, painting); draw(); } });
+ed.addEventListener('pointerup', () => (painting = null));
+$('mid').addEventListener('wheel', (e) => { e.preventDefault(); zoom = Math.max(4, Math.min(40, zoom + (e.deltaY < 0 ? 2 : -2))); draw(); }, { passive: false });
+addEventListener('keydown', (e) => {
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z' && !e.shiftKey) { if (undo.length) { redo.push(bctx().getImageData(0, 0, block.width, block.height)); bctx().putImageData(undo.pop(), 0, 0); dirty = true; draw(); } e.preventDefault(); }
+  else if ((e.ctrlKey || e.metaKey) && (e.key.toLowerCase() === 'y' || (e.key.toLowerCase() === 'z' && e.shiftKey))) { if (redo.length) { undo.push(bctx().getImageData(0, 0, block.width, block.height)); bctx().putImageData(redo.pop(), 0, 0); dirty = true; draw(); } e.preventDefault(); }
+  else if (e.key === 'ArrowLeft') { fi = (fi - 1 + S.anims[anim].n) % S.anims[anim].n; draw(); }
+  else if (e.key === 'ArrowRight') { fi = (fi + 1) % S.anims[anim].n; draw(); }
+});
+$('grid').onchange = draw; $('onion').onchange = draw;
+addEventListener('beforeunload', (e) => { if (dirty) { e.preventDefault(); e.returnValue = ''; } });
+
+// 미리보기: 실제 크기 · 3배로 장면을 넘긴다
+(function loop(t) {
+  if (S && S.anims[anim]) {
+    const n = S.anims[anim].n, k = Math.floor(t / 1000 * +$('fps').value) % n, c = cell(k);
+    for (const [id, s] of [['p1', 1], ['p3', 3]]) { const p = $(id); p.width = S.w * s; p.height = S.h * s; const pg = p.getContext('2d'); pg.imageSmoothingEnabled = false; pg.drawImage(block, c.x, c.y, S.w, S.h, 0, 0, p.width, p.height); }
+  }
+  requestAnimationFrame(loop);
+})(0);
+
+// 저장
+async function sheetPng() {
+  const im = imgs[S.img], c = document.createElement('canvas'); c.width = im.width; c.height = im.height;
+  const cg = c.getContext('2d'); cg.drawImage(im, 0, 0); cg.clearRect(0, S.y0, block.width, block.height); cg.drawImage(block, 0, S.y0);
+  return c.toDataURL('image/png');
+}
+$('save').onclick = async () => {
+  try {
+    const r = await fetch('/pixel/save', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: S.prefix, img: S.img, sheet: await sheetPng(), part: block.toDataURL('image/png') }) });
+    const t = await r.text();
+    if (!r.ok) return msg(t);
+    imgs[S.img] = await loadImg(BASE + S.img); dirty = false; msg('저장했어요. 게임을 새로 고치면 보여요');
+  } catch { msg('서버에 닿지 않아요. 「PNG 내려받기」로 받아 주세요'); }
+};
+$('down').onclick = () => { const a = document.createElement('a'); a.href = block.toDataURL('image/png'); a.download = S.prefix + '.png'; a.click(); };
+$('revert').onclick = () => { if (!confirm('이 그림을 연 처음 모습으로 되돌릴까요?')) return; undo.push(bctx().getImageData(0, 0, block.width, block.height)); bctx().putImageData(orig, 0, 0); dirty = true; draw(); };
+
+open(SHEETS[0].prefix);
+</script>
