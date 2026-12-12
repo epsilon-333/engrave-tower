@@ -83,12 +83,25 @@ const DEBUG = /^(localhost|127\.|192\.168\.|\[::1\])/.test(location.hostname) ||
 
 let save = loadSave();
 const titleEl = document.getElementById('title');
-// 타이틀 뒤 움직이는 숲 (2026-12-11 · 사용자 영상에서 숨 쉬는 구간만 · 앞뒤로 되풀이): 화면이 바뀌어도(종족 고르기 · 로그인) 끊기지 않게 #title 밖에 하나만 둔다
+// 타이틀 뒤 움직이는 숲 (2026-12-12 · 사용자 영상 0.7배속 · 되풀이): 화면이 바뀌어도(종족 고르기 · 로그인) 끊기지 않게 #title 밖에 하나만 둔다
 {
   const wrap = document.createElement('div'); wrap.className = 'title-vid';
-  wrap.innerHTML = '<div class="tv-fill"></div><video autoplay muted loop playsinline preload="auto" poster="assets/title_idle.webp"><source src="assets/title_idle.webm?v=2" type="video/webm"><source src="assets/title_idle.mp4?v=2" type="video/mp4"></video>';
+  wrap.innerHTML = '<div class="tv-fill"></div><video autoplay muted loop playsinline preload="auto" poster="assets/title_idle.webp?v=3"><source src="assets/title_idle.webm?v=3" type="video/webm"><source src="assets/title_idle.mp4?v=3" type="video/mp4"></video>';
   titleEl.after(wrap);
-  const v = wrap.querySelector('video'); v.muted = true; v.play?.().catch(() => { /* 자동 재생이 막히면 첫 장면 그림 그대로 */ });
+  const v = wrap.querySelector('video'); v.muted = true;
+  const go = () => v.play?.().catch(() => { /* 자동 재생이 막히면 첫 장면 그림 그대로 */ });
+  go();
+  // 멈추지 않게 (2026-12-12 · 사용자): 타이틀이 숨었다 다시 보이거나 탭을 오가면 브라우저가 영상을 멈춘 채 둔다 · 되풀이 끝에서 디코더가 서기도 한다 → 1초마다 살핀다
+  let lastT = -1, still = 0;
+  setInterval(() => {
+    if (titleEl.hidden || document.hidden) { lastT = -1; still = 0; return; }
+    if (v.paused || v.ended) { go(); return; }
+    if (v.readyState >= 2 && v.currentTime === lastT) { if (++still >= 2) { still = 0; v.currentTime = 0; go(); } } else still = 0;
+    lastT = v.currentTime;
+  }, 1000);
+  v.addEventListener('ended', () => { v.currentTime = 0; go(); });
+  v.addEventListener('stalled', () => { if (!titleEl.hidden) { v.load(); go(); } });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && !titleEl.hidden) go(); });
 }
 const gameEl = document.getElementById('game');
 const canvas = document.getElementById('canvas');
