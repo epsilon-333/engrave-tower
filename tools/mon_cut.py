@@ -21,7 +21,7 @@ FULL = {
   'iceGolem': ('sheet_ice_ogre_v2.webp', [(0, 'idle', [0, 1, 2, 3]), (0, 'run', [0, 1, 2, 3]), (1, 'attack', [0, 1, 2, 3]), (3, 'death', [1, 2, 3])], 7.2),  # 맞음 · 던지기 그림은 쓰지 않는다 (사용자)
   # 2026-12-12 사용자 시트: 바위 골렘 · 덩굴 정령(식인꽃) — 서기 · 공격 · 던지기/쏘기 · 쓰러짐 (맞음은 쓰러짐 첫 장)
   # 2026-12-12 사용자: 미궁의 군주 = 미노타우로스 (던지기 · 맞음은 쓰지 않는다)
-  'labyrinthLord': ('sheet_minotaur.webp', [(0, 'idle', [0, 1, 2, 3]), (0, 'run', [0, 1, 2, 3]), (1, 'attack', [0, 1, 2, 3]), (3, 'death', [1, 2, 3])], 0),
+  'labyrinthLord': ('sheet_minotaur.webp', [(0, 'idle', [1, 2, 1, 2]), (0, 'run', [1, 2, 1, 2]), (1, 'attack', [0, 1, 2, 3]), (3, 'death', [1, 2, 3])], 8.4),
   'rockGolem': ('sheet_stone_golem.webp', [(0, 'idle', [0, 1, 2, 3]), (0, 'run', [0, 1, 2, 3]), (1, 'attack', [0, 1, 2, 3]), (2, 'cast', [0, 1, 2, 3]), (3, 'hit', [0]), (3, 'death', [0, 1, 2, 3])], 7.2),
   'vineSpirit': ('sheet_maneater.webp', [(0, 'idle', [0, 1, 2, 3]), (0, 'run', [0, 1, 2, 3]), (1, 'attack', [0, 1, 2, 3]), (2, 'cast', [0, 1, 2, 3]), (3, 'hit', [0]), (3, 'death', [0, 1, 2, 3])], 7.2),
 }
@@ -77,6 +77,36 @@ def quantize(frames, n):
                     q = tuple(int(v) for v in P[k])
                     if sum(q) < 120: q = OUTLINE  # 짙은 외곽선은 우리 외곽선 색으로
                     px[x, y] = q + (255,)
+
+
+def tidy(f, passes=3):
+    """몸 정리 (2026-12-12 사용자 · 미궁의 군주): 몸 안의 구멍을 메우고 · 부위 안에서 엇갈리는 외톨이 색을 둘레 색으로"""
+    px = f.load(); w, h = f.size
+    out = {(x, y) for y in range(h) for x in range(w) if not px[x, y][3]}
+    st = [k for k in out if k[0] in (0, w - 1) or k[1] in (0, h - 1)]; bg = set(st)
+    while st:  # 가장자리에서 이어진 빈 칸 = 바깥
+        x, y = st.pop()
+        for q in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)):
+            if q in out and q not in bg: bg.add(q); st.append(q)
+    def nb(x, y):
+        return [px[x + dx, y + dy] for dx in (-1, 0, 1) for dy in (-1, 0, 1) if (dx or dy) and 0 <= x + dx < w and 0 <= y + dy < h and px[x + dx, y + dy][3]]
+    for _ in range(3):  # 구멍 메우기
+        for k in out - bg:
+            if px[k][3]: continue
+            n = [c for c in nb(*k) if sum(c[:3]) > 90]
+            if n: px[k] = max(set(n), key=n.count)
+    dark = lambda c: sum(c[:3]) < 90
+    for _ in range(passes):  # 외톨이 색: 같은 색 이웃이 하나 이하면 둘레에서 가장 많은 색으로 (외곽선은 그대로)
+        ch = {}
+        for y in range(h):
+            for x in range(w):
+                c = px[x, y]
+                if not c[3] or dark(c): continue
+                n = [q for q in nb(x, y) if not dark(q)]
+                if len(n) >= 4 and n.count(c) <= 1:
+                    m = max(set(n), key=n.count)
+                    if n.count(m) >= 3: ch[x, y] = m
+        for k, c in ch.items(): px[k] = c
 
 
 def clean(f):
@@ -290,7 +320,9 @@ def main(preview=None):
         d0 = dot or float(np.median([dot_size(c) for _, c in cells]))  # 도트 크기는 고정 (고르는 장이 바뀌면 재는 값도 흔들려 외곽선이 깨졌다)
         fl, grids = [], []
         for _, c in cells: fl.append(cut_cell(c, d0)[0]); grids.append(cut_cell.grid)
-        quantize(fl, 12)
+        quantize(fl, 9 if mid == 'labyrinthLord' else 12)  # 미궁의 군주: 부위마다 명암 2~3색만 (사용자)
+        if mid == 'labyrinthLord':
+            for f in fl: tidy(f)
         for f in fl: clean(f); unhalo(f); outline_fix(f)
         for f, g, (ps, py, pxx) in ([] if mid in ('vineSpirit', 'labyrinthLord') else zip(fl, grids, eyes_src)):  # 꽃은 눈이 없다  # 눈 = 가로 1 · 세로 2
             d, ox, oy = g
