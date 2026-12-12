@@ -1306,7 +1306,7 @@ export class Renderer {
       return;
     }
     if (e.morphT > 0) e.morphT -= dt;
-    const sc = art.sheet ? (e.morphT > 0 ? 1 + 0.06 * Math.sin((1 - e.morphT / 0.9) * Math.PI) : 1) // 보스 시트: 도트 그대로 1:1 (키우면 번진다)
+    const sc = art.sheet ? (art.px || 1) * (e.morphT > 0 ? 1 + 0.06 * Math.sin((1 - e.morphT / 0.9) * Math.PI) : 1) // 보스 시트: 도트 그대로 1:1 (키우면 번진다 · 키울 때는 정수 배 art.px)
       : (art.scale || 1) * (e.scale || 1) * (e.morphT > 0 ? 1 + 0.18 * Math.sin((1 - e.morphT / 0.9) * Math.PI) : 1);
     const name = art.sheet ? this.bossFrame(w, e, art) : this.animFrame(art.base, e.moving ? 'run' : 'idle', w.t + e.phase, e.moving ? 10 : 6);
     const wind = e.windT > 0;
@@ -1539,11 +1539,11 @@ export class Renderer {
       return;
     }
     if (art.sheet && atlas[`${art.base}_death_anim_f0`]) { // 보스: 시트의 쓰러지는 장면 → 누운 채 4초 → 흐려진다
-      if (!c.sheet) { c.sheet = true; c.t = c.max = 5; this.shake = Math.max(this.shake, 8); }
-      c.t -= dt; const el = c.max - c.t, fr = frames(art.base, 'death'), img = sprite(fr[Math.min(fr.length - 1, Math.floor(el * 10))], '', false, c.dir < 0);
+      if (!c.sheet) { const big = art.base.startsWith('b_'); c.sheet = true; c.t = c.max = big ? 5 : 2; if (big) this.shake = Math.max(this.shake, 8); } // 보통 몬스터 (얼음 오우거): 짧게 · 흔들림 없이
+      c.t -= dt; const el = c.max - c.t, fr = frames(art.base, 'death'), img = sprite(fr[Math.min(fr.length - 1, Math.floor(el * 10))], art.tint || '', false, c.dir < 0);
       if (!img) return;
-      this.shadow(c.x, c.y + 3, img.width * 0.32);
-      this.g.globalAlpha = Math.min(1, c.t / 0.8); this.g.drawImage(img, Math.round(c.x - img.width / 2), Math.round(c.y + 4 - img.height)); this.g.globalAlpha = 1;
+      this.shadow(c.x, c.y + 3, img.width * (art.px || 1) * 0.32);
+      const P = art.px || 1; this.g.globalAlpha = Math.min(1, c.t / 0.8); this.g.drawImage(img, Math.round(c.x - img.width * P / 2), Math.round(c.y + 4 - img.height * P), img.width * P, img.height * P); this.g.globalAlpha = 1;
       return;
     }
     c.t -= dt;

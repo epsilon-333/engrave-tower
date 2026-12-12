@@ -45,6 +45,6 @@ export function registerDungeonBosses(MONSTERS) {
 export function registerDungeonArt(MONSTER_ART) {
   for (const [id, B] of Object.entries(DUNGEON_BOSSES)) {
     const a = MONSTER_ART[B.from] || { base: 'goblin' };
-    MONSTER_ART[id] = { ...a, scale: (a.scale || 1) * (B.scale || 1), tint: B.tint };
+    MONSTER_ART[id] = { ...a, scale: (a.scale || 1) * (B.scale || 1), tint: B.tint, ...(a.sheet ? { px: Math.max(1, Math.round(B.scale || 1)) } : {}) }; // 동작 시트 그림은 정수 배로만 키운다
   }
 }

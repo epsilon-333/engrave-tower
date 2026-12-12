@@ -28,7 +28,7 @@ export const MONSTER_ART = {
   riftGuard: { base: 'big_demon', scale: 1.35 },
   frostWolf: { base: 'c_frostWolf' },
   glassSpider: { base: 'c_glassSpider' },
-  iceGolem: { base: 'c_iceGolem' },
+  iceGolem: { base: 'u_iceGolem', sheet: true }, // 사용자 동작 시트 (tools/mon_cut.py · 2026-12-12): 서기 · 걷기 · 공격 · 맞음 · 쓰러짐
   frostWitch: { base: 'p_m_frostWitch', scale: 1.7 },
   skeleton: { base: 'skelet' },
   wraith: { base: 'p_m_wraith', ghost: true },

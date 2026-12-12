@@ -15,6 +15,10 @@ from boss_cut import grid_fit, dot_size
 SRC = os.path.join(ROOT, 'art', 'source', 'sheet_monsters_v1.webp')
 # 몬스터 → (줄, 묶음 0 왼쪽 / 1 오른쪽)
 PICK = {'shroom': (3, 0), 'bat': (0, 1)}
+# 한 몬스터의 동작 시트 (배경 투명 · 줄마다 4장): 줄 → 동작 이름 · 쓸 장 (2026-12-12 사용자: 얼음 오우거)
+FULL = {
+  'iceGolem': ('sheet_ice_ogre.webp', [('idle', [0, 1, 2, 3]), ('run', [0, 1, 2, 3]), ('attack', [0, 1, 2, 3]), ('hit', [0, 1]), ('death', [0, 1, 2, 3])]),
+}
 OUTLINE = (20, 14, 18)
 
 
@@ -144,14 +148,51 @@ def main(preview=None):
             frames.append(o)
         out[mid] = frames
         print(mid, 'dot', round(d, 2), 'frame', W, 'x', H)
-    FW = max(fl[0].width for fl in out.values()); y = 0
-    sheet = Image.new('RGBA', (FW * 4, sum(fl[0].height * 2 for fl in out.values())), (0, 0, 0, 0))
+    full = {}
+    for mid, (fn, spec) in FULL.items():
+        S = np.array(Image.open(os.path.join(ROOT, 'art', 'source', fn)).convert('RGBA')).astype(float)
+        A2 = S[..., :3] * (S[..., 3:] / 255) + 255 * (1 - S[..., 3:] / 255)  # 투명 → 흰 바탕 (is_bg가 지운다)
+        fg2 = S[..., 3] > 128
+        rows2 = runs(fg2.any(1), 20)
+        cells = []
+        for (y0, y1), (anim, pick) in zip(rows2, spec):
+            cols = sorted(sorted(runs(fg2[y0:y1].any(0), 4), key=lambda c: c[0] - c[1])[:4])  # 가장 넓은 넷 (맞을 때 「!」 줄은 몸에 붙지 않는다)
+            for i in pick:
+                x0, x1 = cols[i]; cells.append((anim, A2[max(0, y0 - 4):y1 + 4, max(0, x0 - 4):x1 + 4]))
+        d0 = float(np.median([dot_size(c) for _, c in cells]))
+        fl = [cut_cell(c, d0)[0] for _, c in cells]
+        quantize(fl, 12)
+        for f in fl: clean(f); unhalo(f)
+        bbs = [f.getbbox() for f in fl]
+        W = max(b[2] - b[0] for b in bbs) + 2; H = max(b[3] - b[1] for b in bbs) + 1
+        frames = {}
+        for (anim, _), f, b in zip(cells, fl, bbs):
+            o = Image.new('RGBA', (W, H), (0, 0, 0, 0)); c = f.crop(b)
+            # 가운데 = 몸통: 공격 장면은 팔이 뻗어 나가도 몸이 제자리에 있게 서기 첫 장면의 왼쪽 끝을 맞춘다
+            ox = (W - c.width) // 2 if anim in ('idle', 'run', 'hit', 'death') else None
+            frames.setdefault(anim, []).append((o, c, b, ox))
+        ref = frames['idle'][0][2]
+        out2 = {}
+        for anim, lst in frames.items():
+            out2[anim] = []
+            for o, c, b, ox in lst:
+                if ox is None: ox = (W - (ref[2] - ref[0])) // 2 + (b[0] - ref[0])
+                o.paste(c, (max(0, min(W - c.width, ox)), H - c.height)); out2[anim].append(o)
+        full[mid] = (W, H, out2)
+        print(mid, 'dot', round(d0, 2), 'frame', W, 'x', H)
+    FW = max([fl[0].width for fl in out.values()] + [v[0] for v in full.values()]); y = 0
+    sheet = Image.new('RGBA', (FW * 4, sum(fl[0].height * 2 for fl in out.values()) + sum(v[1] * len(v[2]) for v in full.values())), (0, 0, 0, 0))
     for mid, fl in out.items():
         w, h = fl[0].size
         for row in range(2):  # idle · run 둘 다 같은 네 장 (시트가 한 줄 동작)
             for i, f in enumerate(fl): sheet.alpha_composite(f, (i * w, y + row * h))
         meta['u_' + mid] = {'img': 'mons_v1.png', 'w': w, 'h': h, 'y0': y, 'anims': {'idle': {'row': 0, 'n': 4}, 'run': {'row': 1, 'n': 4}}}
         y += h * 2
+    for mid, (w, h, an) in full.items():
+        for row, (anim, fl) in enumerate(an.items()):
+            for i, f in enumerate(fl): sheet.alpha_composite(f, (i * w, y + row * h))
+        meta['u_' + mid] = {'img': 'mons_v1.png', 'w': w, 'h': h, 'y0': y, 'anims': {a: {'row': r, 'n': len(fl)} for r, (a, fl) in enumerate(an.items())}}
+        y += h * len(an)
     dst = os.path.join(ROOT, 'public', 'assets', 'custom', 'mons_v1.png'); sheet.save(dst)
     json.dump(meta, open(meta_path('user_mons'), 'w'), ensure_ascii=False, indent=1)
     build_manifest(os.path.dirname(dst))

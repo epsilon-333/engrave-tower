@@ -143,5 +143,5 @@
 - 도트 그림 형식 (하나로 통일): 그림은 `public/assets/custom/*.png`, 칸 정보는 `tools/sprites/*.json`, 게임은 목록 하나 `public/assets/custom/sprites.json`만 읽는다. 그림 도구(people·creatures·raptor·dragonkin·cut_sheet)를 돌리면 목록이 다시 만들어진다. 손으로 고쳤으면 `python3 tools/sprites.py`.
 - `tools/curve.mjs`: 탑 난이도 표 · `tools/coredoc.mjs`: 모든 핵 목록 문서(`docs/CORES.md`, 손으로 고치지 않는다) · `tools/engdoc.mjs`: 각인 전체 목록 문서 · `tools/tests/engskill.mjs` · `chain.mjs`: 각인 스킬 · 연쇄 시험.
 - `art/source/`: 사용자가 준 원본 그림(레퍼런스·스프라이트 시트).
-- **사용자 몬스터 시트 (2026-12-12)**: `art/source/sheet_monsters_v1.webp`에서 **버섯 · 박쥐만** 쓴다(`python3 tools/mon_cut.py` → `mons_v1.png` · `u_shroom` · `u_bat`, 독버섯 · 불박쥐 · 시간 박쥐는 같은 그림에 색만). 보물 고블린은 작은 고블린(0x72 `goblin`)을 황금색으로(art.js tint)
+- **사용자 몬스터 시트 (2026-12-12)**: `art/source/sheet_monsters_v1.webp`에서 **버섯 · 박쥐만** 쓴다(`python3 tools/mon_cut.py` → `mons_v1.png` · `u_shroom` · `u_bat`, 독버섯 · 불박쥐 · 시간 박쥐는 같은 그림에 색만). 보물 고블린은 작은 고블린(0x72 `goblin`)을 황금색으로(art.js tint) · 얼음 오우거(`iceGolem`)는 사용자 동작 시트 `art/source/sheet_ice_ogre.webp`(서기 · 걷기 · 공격 · 맞음 2 · 쓰러짐 → `u_iceGolem` · `FULL` in mon_cut.py · `sheet: true`라 1:1 · 던전 우두머리로 키울 때는 정수 배 `art.px` · 보통 몬스터는 쓰러짐 2초 · 흔들림 없음)
 - **종족 특성 숫자 (2026-12-11 · 사용자)**: 엘프 먼 거리 피해 최대 +50% · 공룡 수인 처치 회복 0.5% · 마법사 마법 피해 +20% · 캐스팅 -20%(`wizardCast`) · 암살자 회피 +5% · 언데드 물리 회피 +5% (`RACE_FX`). 종족 고르기 판은 한 줄 특징 + 능력치만(`RACE_FEEL`, ui/hub.js)
