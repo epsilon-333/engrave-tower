@@ -18,6 +18,8 @@ import { drawClimbHud } from './climbfx.js';
 import { drawTowerScreen } from './towerfx.js';
 import { REWARDS as CLIMB_REWARDS } from '../data/climb.js';
 import { skyColor, darkness, clockText } from '../sim/time.js';
+// 「!」 「?」 (맡길 일 · 들을 일): 사람은 id · 시설 주인은 station · 집 안 사람은 그 집 문
+const questMarkOf = (w, o) => { const q = w.questMarks; if (!q) return null; return (o.kind === 'npc' && q[o.id]) || ((o.kind === 'station' || o.kind === 'merchant') && o.station && q['station:' + o.station]) || (o.kind === 'door' && q['house:' + o.house]) || null; };
 const gKeyCap = () => String(keyLabel(keyFor('KeyG'))).slice(0, 2); // 상호작용 키 (바꾼 키)
 import { PASSIVE_NAME, FONT, ROLE_GLYPH, modLines } from './renderer.js';
 
@@ -700,6 +702,7 @@ export const HudMethods = {
     for (const o of w.objects) {
       { const tx = o.x / TILE - ox, ty = o.y / TILE - oy; if (tx < 0 || ty < 0 || tx * s > mw || ty * s > mh) continue; } // 작은 지도 밖은 바로 넘긴다
       if (o.kind === 'questThing') { if (Math.floor(w.t * 3) % 2 === 0) dot(o.x, o.y, '#ffe040', 2.2); continue; }
+      if (questMarkOf(w, o)) { dot(o.x, o.y, '#1a110a', 3); dot(o.x, o.y, '#ffd040', 2); continue; } // 「!」 「?」가 있는 사람 (가 보지 않은 곳이어도)
       if (!seen(o.x, o.y)) continue;
       if (o.kind === 'portal') dot(o.x, o.y, o.color, 2);
       else if (o.kind === 'chest' && !o.opened && o.spotted) dot(o.x, o.y, o.rich ? '#d8a8ff' : '#e9b85c'); // 상자는 내 눈으로 본 것만 지도에
@@ -782,7 +785,9 @@ export const HudMethods = {
     for (const b of BIOME_LIST) if (b.id !== 'tower' && w.explored[b.y * w.tw + b.x]) lab(b.name, mx + b.x * s, my + b.y * s, 'rgba(255,244,214,0.9)', b.lv ? `Lv ${b.lv[0]}~${b.lv[1]}` : null, 'rgba(255,214,150,0.8)');
     const seen = (x, y) => w.explored[Math.floor(y / TILE) * w.tw + Math.floor(x / TILE)];
     const P = (x, y) => [mx + (x / TILE) * s, my + (y / TILE) * s];
+    const marks = []; // 「!」 「?」가 있는 사람: 다른 표시 위에 노란 글자
     for (const o of w.objects) {
+      const qm = questMarkOf(w, o); if (qm) marks.push([o, qm]);
       if (!seen(o.x, o.y)) continue;
       const [px, py] = P(o.x, o.y);
       if (o.kind === 'sanctum') { g.fillStyle = SANCTUMS[o.race]?.color || '#fff'; g.beginPath(); g.arc(px, py, 4 * u, 0, Math.PI * 2); g.fill(); lab(SANCTUMS[o.race]?.name || '', px, py - 9 * u, '#ffffff'); }
@@ -811,6 +816,7 @@ export const HudMethods = {
         if (L.sub) this.text(L.sub, cx, best.y0 + lh * 1.5 + n, n, L.subColor, 'center');
       }
     }
+    for (const [o, qm] of marks) { const [px, py] = P(o.x, o.y); g.fillStyle = '#1a110a'; g.fillRect(Math.round(px - 4 * u), Math.round(py - 4 * u), 8 * u, 8 * u); g.fillStyle = '#ffd040'; g.fillRect(Math.round(px - 3 * u), Math.round(py - 3 * u), 6 * u, 6 * u); this.text(qm, px, py - 10 * u, u, '#ffd040', 'center', true, true); }
     const [ppx, ppy] = P(w.player.x, w.player.y);
     if (Math.floor(w.t * 3) % 2 === 0) { g.fillStyle = '#ffffff'; g.beginPath(); g.arc(ppx, ppy, 3.5 * u, 0, Math.PI * 2); g.fill(); g.strokeStyle = '#1a1410'; g.stroke(); }
     this.text('M · 지도 닫기', W / 2, my + mh + 16 * u, u, '#d8d0e8', 'center');
