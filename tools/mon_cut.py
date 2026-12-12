@@ -186,20 +186,19 @@ def outline_fix(f):
 
 
 def bat_eyes(f):
-    """박쥐: 빨간 눈 둘 · 눈마다 왼쪽 위에 하얀 점 하나"""
+    """박쥐: 눈 둘 (가로 1 · 세로 2 · 위 칸 하얀 점)"""
     px = f.load(); w, h = f.size
     red = np.array([[px[x, y][3] > 0 and px[x, y][0] > 150 and px[x, y][1] < 130 for x in range(w)] for y in range(h)])
     hi = [(x, y) for y in range(h) for x in range(w) if px[x, y][3] and min(px[x, y][:3]) > 180]
     for x, y in hi: red[y, x] = True
     if not red.any(): return
     ys, xs = np.nonzero(red); y0 = ys.min(); x0, x1 = xs.min(), xs.max()
-    R, D, Wh = (230, 36, 36), (120, 55, 86), (255, 244, 236)
+    R, D, Wh = (230, 36, 36), (67, 50, 75), (255, 244, 236)  # 예전 눈 자리는 얼굴 색으로
     for x, y in zip(xs, ys): px[x, y] = D + (255,)  # 예전 눈은 지우고
-    xr = x0 + 3  # 두 눈 사이 한 칸
-    for ex in (x0, xr):
-        for dx in (0, 1):
-            for dy in (0, 1):
-                if ex + dx < w and y0 + dy < h: px[ex + dx, y0 + dy] = (Wh if dx == 0 and dy == 0 else R) + (255,)
+    for ex in (x0 + 1, x0 + 3):  # 눈 = 가로 1 · 세로 2 (위는 하얀 점 · 아래 빨강) · 사이 한 칸
+        if ex < w:
+            px[ex, y0] = Wh + (255,)
+            if y0 + 1 < h: px[ex, y0 + 1] = R + (255,)
 
 
 # 버섯 (2026-12-12 사용자: 몸 · 갓의 거뭇한 얼룩 없이 · 눈 1×2): 시트 그림을 따라 손으로 그린 16×16 넉 장
