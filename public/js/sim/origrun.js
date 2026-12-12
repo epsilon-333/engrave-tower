@@ -834,7 +834,7 @@ export const OrigMethods = {
       }
       case 'prismSplit': { // 빛살이 첫 적에서 세 갈래로 갈라진다
         const end = rayEnd(ang, 150), L = segHits(p.x, p.y, end.x, end.y, 8).sort((a, b) => Math.hypot(a.x - p.x, a.y - p.y) - Math.hypot(b.x - p.x, b.y - p.y)), t = L[0];
-        const hx = t ? t.x : end.x, hy = t ? t.y : end.y; E({ t: 'skillLine', x1: p.x, y1: p.y, x2: hx, y2: hy, w: 6, elem: el, fx: 'holy' }); F('beam', { x1: p.x, y1: p.y - 6, x2: hx, y2: hy - 6, w: 4, pal: 'holy', dur: 0.4 }); F('star', { x: hx, y: hy, r: 9, h: 6, pal: 'glass', dur: 0.5 });
+        const hx = t ? t.x : end.x, hy = t ? t.y : end.y; E({ t: 'skillLine', x1: p.x, y1: p.y, x2: hx, y2: hy, w: 6, elem: el, fx: 'holy' }); { const c0 = W.castPt(Math.atan2(hy - p.y, hx - p.x)); F('beam', { x1: c0.x, y1: c0.y, x2: hx, y2: hy - 6, w: 4, pal: 'holy', dur: 0.4 }); } F('star', { x: hx, y: hy, r: 9, h: 6, pal: 'glass', dur: 0.5 });
         if (t) H(t, op.mul);
         later(0.1, () => { for (const d of [-0.5, 0, 0.5]) { const a = ang + d, L2 = W.rayLen(hx, hy, a, 110), x2 = hx + Math.cos(a) * L2, y2 = hy + Math.sin(a) * L2;
           E({ t: 'skillLine', x1: hx, y1: hy, x2, y2, w: 5, elem: el, fx: 'holy' }); F('beam', { x1: hx, y1: hy - 6, x2, y2: y2 - 6, w: 3, pal: d < 0 ? 'petal' : d > 0 ? 'water' : 'gold', dur: 0.4 }); for (const e of segHits(hx, hy, x2, y2, 8)) if (e !== t) H(e, op.mul2); } });

@@ -539,7 +539,8 @@ export class Renderer {
     const big = !ev.foe && !!pl.buffs?.dragonForm && !!M && this.dragonBy != null; // 스승의 숨결은 내 용의 입에서 나오지 않는다
     // 용: 이 순간의 조준으로 고개를 숙인 브레스 자세의 입을 바로 구하고, 입 끝에서 조금 앞에서 뿜는다
     const dm = big ? this.dragonMouthAt(pl, this.dragonBy, 'breath', M.anims.breath.n - 1, this.dragonTilt(Math.cos(ev.ang), Math.sin(ev.ang))) : null;
-    const ox = dm ? dm.x + Math.cos(ev.ang) * 3 : ev.x + Math.cos(ev.ang) * 7, oy = dm ? dm.y + Math.sin(ev.ang) * 3 : ev.y - 12 + Math.sin(ev.ang) * 4;
+    const fd = Math.cos(ev.ang) < 0 ? -1 : 1, race = ev.race || (ev.foe ? null : this.world.b?.race); // 입: 바라보는 쪽 얼굴 앞 · 종족마다 입 높이 (MOUTH_Y)
+    const ox = dm ? dm.x + Math.cos(ev.ang) * 3 : ev.x + fd * 3 + Math.cos(ev.ang) * 3, oy = dm ? dm.y + Math.sin(ev.ang) * 3 : ev.y + (MOUTH_Y[race] ?? -9) + Math.sin(ev.ang) * 2;
     const reach = ev.range * (big ? 1.4 : 1);
     for (let i = 0; i < (big ? 9 : 6); i++) {
       const a = ev.ang + (Math.random() - 0.5) * ev.angle * 0.8, sp = reach * (2.4 + Math.random() * 1.2);
@@ -2413,6 +2414,7 @@ export class Renderer {
     // 지팡이 끝 빛: 시전할수록 밝아진다
     if (w.b.weapon.dmg === 'mag' && w.b.weapon.kind === 'proj') {
       const len = 12 * gs, tx = hx + Math.cos(ang) * len, ty = hy + Math.sin(ang) * len;
+      if (p === w.player) p.tipAt = { dx: tx - p.x, dy: ty - p.y, t: w.t }; // 마법이 나가는 자리 = 이 순간 지팡이 끝 (sim muzzle)
       const col = this.castColor(w, p);
       const k = Math.max(P.glow || 0, p.castT > 0 ? 1 : 0);
       const r = 2 + k * 2.2; // 떨리지 않게 (도트 빛은 크기가 바뀌면 깜빡여 보인다)
@@ -2458,6 +2460,7 @@ export class Renderer {
     }
     if (P.kind === 'orb') { // 마법 구슬: 손바닥 위에 떠서 천천히 돈다
       const ox = Math.round(hx), oy = Math.round(hy - 3), r = 3.4 * gs, tn = wa.tint || '';
+      if (p === w.player) p.tipAt = { dx: ox - p.x, dy: oy - p.y, t: w.t }; // 마법은 구슬에서
       const col = wa.mat ? matGlow(wa.mat) : tn.includes('hue-rotate(150deg)') ? '#5ac8f0' : tn.includes('saturate(3)') ? '#f0b830' : tn.includes('brightness(0.42)') ? '#7a4ac8' : tn.includes('hue-rotate(-40deg)') ? '#f06a7a' : tn.includes('grayscale(1)') ? '#7a8a9a' : '#8a9ad8';
       g.save(); g.globalCompositeOperation = 'lighter';
       const gr = g.createRadialGradient(ox, oy, 0, ox, oy, r * 2.6); gr.addColorStop(0, hexA(col, 0.22 + 0.4 * (P.glow || 0))); gr.addColorStop(1, hexA(col, 0));
@@ -2491,8 +2494,10 @@ export class Renderer {
         g.restore();
         if ((P.glow > 0.3 || p.castT > 0) && Math.random() < 0.18) this.parts.push({ x: X - s * 2 + (Math.random() - 0.5) * 4, y: Y - 6, vx: (Math.random() - 0.5) * 10, vy: -22, t: 0.45, max: 0.45, color: this.castColor(w, p), g: 0, glow: true, size: 1 });
         { const fx = bx + s * (6 * gs + (P.bookDx || 0)), fy = by + 7 * gs + (P.bookDy || 0); this.fistAt(w, fx - 6 * gs, fy); this.fistAt(w, fx + 6 * gs, fy); }
+        if (p === w.player) p.tipAt = { dx: bx + s * (6 * gs + (P.bookDx || 0)) - p.x, dy: by - 2 * gs + (P.bookDy || 0) - p.y, t: w.t }; // 마법은 펼친 책장 위에서
         return true;
       }
+      if (p === w.player) p.tipAt = { dx: bx + dir * 7 * gs - p.x, dy: by - 4 * gs - p.y, t: w.t };
       g.restore(); g.save(); g.translate(Math.round(bx + dir * 7 * gs), Math.round(by + 0 * gs)); // 평소엔 덮어서 옆구리에 낀다 (원래 크기 · 책장 쪽(벌어지는 쪽)이 왼쪽)
       const shut = sprite(wa.s, wa.tint || '', false, dir > 0) || img;
       g.drawImage(shut, -Math.round(img.width / 2), -Math.round(img.height / 2)); g.restore();

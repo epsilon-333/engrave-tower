@@ -538,7 +538,7 @@ export const HudMethods = {
     const p = this.world?.player;
     const dist = p ? Math.round(Math.hypot(tx - p.x, ty - p.y) / TILE) : 0;
     if (sx > m && sx < W - m && sy > m && sy < H - m) { // 보이는 곳: 위에서 통통 튀는 표시
-      if (!bounce) return;
+      if (!bounce || this.world?.objects?.some((o) => questMarkOf(this.world, o) && Math.abs(o.x - tx) < 12 && Math.abs(o.y - ty) < 12)) return; // 머리 위 「!」 「?」가 있으면 아래 화살표는 겹치니 빼다
       const by = sy - 46 * u + Math.sin(performance.now() / 180) * 3 * u;
       g.fillStyle = '#0c0a0b'; g.beginPath(); g.moveTo(sx - 7 * u, by - 2 * u); g.lineTo(sx + 7 * u, by - 2 * u); g.lineTo(sx, by + 8 * u); g.closePath(); g.fill();
       g.fillStyle = color; g.beginPath(); g.moveTo(sx - 5 * u, by - u); g.lineTo(sx + 5 * u, by - u); g.lineTo(sx, by + 6 * u); g.closePath(); g.fill();

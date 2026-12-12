@@ -110,6 +110,8 @@ export const AM_FIELD = 12; // 바깥 · 던전 몬스터 공격 배율: 1레벨
 export const EAT_T = { potion: 1.0, food: 1.6 }; // 마시기 · 먹기에 걸리는 시간 (초)
 export const BLINK_T = { sink: 0.2, travel: 0.16, rise: 0.24, lock: 0.42 }; // 암살자 그림자 이동: 가라앉기 · 땅 밑으로 미끄러지기 · 솟아오르기 (초)
 
+const MOUTH_Y = { assassin: -6, dragon: -9, knight: -10, wizard: -9, elf: -9, orc: -8, dino: -9, undead: -9, golem: -12 }; // 입 높이 (renderer와 같게)
+
 export class World {
   // mode: 'field' | 'plaza'
   constructor({ build, mode, zoneId, zone = null, seed, map, memory, depth = 0, practice = null, story = null, codex = null, life = null, clock = null, persist = null, tower = null, pvp = null, coop = null, souls = null, raid = null, minions = null, npcMem = null, climb = null }) {
@@ -1685,12 +1687,18 @@ export class World {
   }
 
   // 투사체가 나가는 자리 (무기 끝)
+  // 스킬이 나가는 자리 (2026-12-12 사용자): 숨결은 입 · 마법은 지팡이 끝 · 쏘기 · 던지기는 손 (muzzle)
+  castPt(ang, from) {
+    const p = this.player;
+    if (from === 'mouth') return { x: p.x + p.dir * 3 + Math.cos(ang) * 3, y: p.y + (MOUTH_Y[this.b.race] ?? -9) + Math.sin(ang) * 2 };
+    return this.muzzle(ang);
+  }
   muzzle(ang) {
     const p = this.player, id = this.b.weaponId || '', w = this.b.weapon;
     const ux = Math.cos(ang), uy = Math.sin(ang);
     if (/blowgun/i.test(id)) return { x: p.x + ux * 14, y: p.y + ({ assassin: -6, knight: -10, orc: -8, golem: -12 }[this.b.race] ?? -9) + uy * 4 };
     if (/bow/i.test(id)) return { x: p.x + ux * 12, y: p.y - 9 + uy * 10 }; // 활을 겨눈 손 자리 (renderer의 bowHand와 같게)
-    if (w.kind === 'proj' && w.dmg === 'mag') return { x: p.x + ux * 15, y: p.y - 8 + uy * 12 };
+    if (w.kind === 'proj' && w.dmg === 'mag') { const T = p.tipAt; if (T && this.t - T.t < 0.3 && this.t >= T.t) return { x: p.x + T.dx, y: p.y + T.dy }; return { x: p.x + ux * 15, y: p.y - 8 + uy * 12 }; } // 지팡이 끝 · 구슬 · 책 (렌더러가 그 순간 그린 자리)
     return { x: p.x + ux * 8, y: p.y - 6 + uy * 6 };
   }
 

@@ -190,7 +190,7 @@ export const SkillMethods = {
       }
       case 'chain': {
         let cur = ctx.target && !ctx.target.dead ? ctx.target : this.nearestEnemy(170);
-        const pts = [{ x: p.x, y: p.y - 6 }], hit = new Set();
+        const pts = [this.castPt(ang)], hit = new Set(); // 지팡이 끝에서 뻗는다
         for (let j = 0; j < op.jumps && cur; j++) {
           hit.add(cur.id); pts.push({ x: cur.x, y: cur.y - 6 });
           this.skillHit(cur, op, ctx, j === 0 ? 1 : 0.85);
