@@ -67,7 +67,7 @@ export const MONSTER_ART = {
   raptorAlpha: { base: 'raptor_alpha', scale: 1.25 },
   // 새 몬스터 2 (직접 그린 그림)
   poisonSpider: { beast: 'spider' }, chargeBoar: { beast: 'boar' }, iceWolf: { beast: 'wolf' }, fireBat: { base: 'u_bat', fly: true, tint: 'sepia(1) saturate(4) hue-rotate(-25deg) brightness(1.1)' }, toxShroom: { base: 'u_shroom', tint: 'hue-rotate(280deg) saturate(1.2)' },
-  rockGolem: { beast: 'rockGolem', scale: 1.2 }, desertScorpion: { beast: 'scorpion' }, shadeWraith: { beast: 'ghost', ghost: true, fly: true }, spikeSlime: { beast: 'spikeSlime' },
+  rockGolem: { beast: 'rockGolem', scale: 1.2 }, desertScorpion: { beast: 'scorpion' }, shadeWraith: { beast: 'ghost', ghost: true, fly: true }, spikeSlime: { base: 'u_spikeSlime' },
   ironBeetle: { beast: 'beetle' }, fireSpirit: { beast: 'fireSpirit', fly: true }, waterSpirit: { beast: 'waterSpirit' }, watcherEye: { beast: 'eye', fly: true }, shadowPanther: { beast: 'panther' },
   lizardWarrior: { base: 'p_m_lizardWarrior' }, darkArcher: { base: 'p_m_darkArcher' }, mimic: { mimic: true },
   // 레이드 보스
@@ -114,7 +114,7 @@ export const MONSTER_ART = {
   skyWhale: { base: 'c_seaSerpent', fly: true, scale: 2.3, tint: 'hue-rotate(10deg) saturate(0.7) brightness(1.35)' },
   mirrorKnight: { base: 'p_m_wraithKnight', tint: 'grayscale(0.8) brightness(1.55) contrast(1.15)' },
   glassCrawler: { beast: 'spider', tint: 'grayscale(0.7) brightness(1.9) hue-rotate(180deg)' },
-  mirrorSlime: { beast: 'spikeSlime', tint: 'grayscale(0.85) brightness(1.9)' },
+  mirrorSlime: { base: 'u_spikeSlime', tint: 'grayscale(0.85) brightness(1.9)' },
   shardBird: { beast: 'bat', fly: true, tint: 'grayscale(0.6) brightness(1.8) hue-rotate(170deg)' },
   phantomArcher: { base: 'p_m_darkArcher', ghost: true, tint: 'hue-rotate(160deg) brightness(1.7) saturate(0.6)' },
   mirrorWitch: { base: 'p_m_frostWitch', tint: 'grayscale(0.7) brightness(1.3)' },
