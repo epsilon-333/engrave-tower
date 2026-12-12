@@ -15,12 +15,12 @@ export const RACE_ART = {
 
 export const MONSTER_ART = {
   slime: { base: 'swampy' },
-  bat: { base: 'c_bat', fly: true },
+  bat: { base: 'u_bat', fly: true }, // 버섯 · 박쥐 · 황금 고블린은 사용자 시트(tools/mon_cut.py · 2026-12-12)
   goblin: { base: 'goblin' },
   goblinChief: { base: 'masked_orc', scale: 1.6 },
   toad: { base: 'c_toad' },
   leech: { base: 'c_leech' },
-  shroom: { base: 'c_shroom' },
+  shroom: { base: 'u_shroom' },
   swampQueen: { base: 'c_swampQueen', scale: 1.1 },
   salamander: { base: 'c_salamander' },
   magmaGolem: { base: 'c_magmaGolem' },
@@ -48,7 +48,7 @@ export const MONSTER_ART = {
   tinyCorpse: { base: 'tiny_zombie' },
   necroAcolyte: { base: 'p_m_necroAcolyte' },
   boneGuard: { base: 'p_m_boneGuard', scale: 1.05 },
-  treasureGoblin: { base: 'p_m_treasureGoblin' },
+  treasureGoblin: { base: 'goblin', tint: 'grayscale(1) sepia(1) saturate(6) hue-rotate(8deg) brightness(1.7) contrast(1.1)' }, // 작은 고블린을 황금색으로 (2026-12-12 사용자)
   graveKeeper: { base: 'p_m_graveKeeper', scale: 1.5 },
   sandScorpion: { base: 'c_sandScorpion' },
   hyena: { base: 'c_hyena' },
@@ -66,7 +66,7 @@ export const MONSTER_ART = {
   orcWarlord: { base: 'p_m_orcWarlord', scale: 1.35 },
   raptorAlpha: { base: 'raptor_alpha', scale: 1.25 },
   // 새 몬스터 2 (직접 그린 그림)
-  poisonSpider: { beast: 'spider' }, chargeBoar: { beast: 'boar' }, iceWolf: { beast: 'wolf' }, fireBat: { beast: 'bat', fly: true }, toxShroom: { beast: 'shroom' },
+  poisonSpider: { beast: 'spider' }, chargeBoar: { beast: 'boar' }, iceWolf: { beast: 'wolf' }, fireBat: { base: 'u_bat', fly: true, tint: 'sepia(1) saturate(4) hue-rotate(-25deg) brightness(1.1)' }, toxShroom: { base: 'u_shroom', tint: 'hue-rotate(280deg) saturate(1.2)' },
   rockGolem: { beast: 'rockGolem', scale: 1.2 }, desertScorpion: { beast: 'scorpion' }, shadeWraith: { beast: 'ghost', ghost: true, fly: true }, spikeSlime: { beast: 'spikeSlime' },
   ironBeetle: { beast: 'beetle' }, fireSpirit: { beast: 'fireSpirit', fly: true }, waterSpirit: { beast: 'waterSpirit' }, watcherEye: { beast: 'eye', fly: true }, shadowPanther: { beast: 'panther' },
   lizardWarrior: { base: 'p_m_lizardWarrior' }, darkArcher: { base: 'p_m_darkArcher' }, mimic: { mimic: true },
@@ -123,7 +123,7 @@ export const MONSTER_ART = {
   shardQueen: { base: 'p_m_raidQueen', scale: 2.0, tint: 'grayscale(0.85) brightness(1.5) contrast(1.2)' },
   clockSoldier: { base: 'p_royalGuard', tint: 'sepia(0.9) saturate(1.5) hue-rotate(-12deg) brightness(0.95)' },
   gearSpider: { beast: 'spider', tint: 'sepia(1) saturate(1.8) hue-rotate(-15deg) brightness(1.1)' },
-  timeBat: { base: 'c_bat', fly: true, tint: 'sepia(1) saturate(2.2) hue-rotate(5deg) brightness(1.2)' },
+  timeBat: { base: 'u_bat', fly: true, tint: 'sepia(1) saturate(2.2) hue-rotate(5deg) brightness(1.2)' },
   hourglassSpirit: { beast: 'fireSpirit', fly: true, tint: 'sepia(0.6) saturate(0.9) hue-rotate(15deg) brightness(1.3)' },
   steamGolem: { base: 'c_magmaGolem', scale: 1.1, tint: 'sepia(0.9) saturate(0.6) brightness(1.25)' },
   clockmaker: { base: 'p_m_goblinShaman', tint: 'sepia(0.9) saturate(1.2) hue-rotate(-20deg)' },
