@@ -47,7 +47,7 @@ import { witness, opinionText } from './sim/npclife.js';
 import { ENGRAVINGS } from './data/engravings.js';
 import { gainCore, coreName, coreMul, migrateCores, isRaceCore, migrateBag } from './data/cores.js';
 import { RACE_ART } from './data/art.js';
-import { unlockAudio, sfx, startMusic, stopMusic, getVolume, setVolume } from './audio.js';
+import { unlockAudio, sfx, startMusic, setMusicMood, stopMusic, getVolume, setVolume } from './audio.js';
 import { PORTS, CARGO, CARGO_CAP, destName, buyPrice as portBuy, sellPrice as portSell, noteTrade, rememberPrices, cargoCount, SEA_EVENTS } from './data/trade.js';
 import { SHIP_ZONE, buildShipDeck } from './data/maps/ship.js';
 import { NOKT_ZONE, buildNoktHaven } from './data/maps/nokt.js';
@@ -4026,6 +4026,8 @@ function tick(ts) {
       if (endTimer > (world.state === 'dead' ? 1.4 : 0.3)) endRun(world.state === 'dead' ? 'dead' : 'clear');
     }
     regionMusic();
+    { const p = world.player, boss = world.enemies.some((e) => !e.dead && e.def?.boss && (e.state === 'chase' || e.alert > 0) && Math.hypot(e.x - p.x, e.y - p.y) < 420);
+      setMusicMood(boss ? 'boss' : world.night && world.map?.outdoor ? 'night' : null); }
     renderer.consume(world);
     renderer.walletGold = save?.gold | 0;
     const lerped = (!paused || coRun) && world.state === 'play' ? lerpIn(world, Math.min(1, acc / DT)) : null;

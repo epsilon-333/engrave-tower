@@ -95,7 +95,8 @@ export function tone(freq, { dur = 0.16, type = 'triangle', vol = 0.22, when = 0
 // ───── 배경음: 사용자 곡 두 개 (2026-12-11) ─────
 // everyday = 타이틀 · 마을 · 들판 · 섬 · 왕도 / combat = 던전 · 탑 · 연습장 · 결투 · 보스
 // startMusic(곡 이름, 'combat'|'everyday') — 둘째를 안 주면 boss_* 는 전투곡, 나머지는 일상곡. 같은 갈래면 끊지 않고 이어서
-const TRACKS = { everyday: 'assets/music/everyday.mp3', combat: 'assets/music/dungeon_combat.mp3' };
+const TRACKS = { everyday: 'assets/music/everyday.mp3', combat: 'assets/music/dungeon_combat.mp3', boss: 'assets/music/boss.mp3', night: 'assets/music/night.mp3' };
+let mood = null; // 'boss' = 보스전 · 'night' = 밤(일상곡 자리만) — setMusicMood
 const MUSIC_VOL = 0.55;
 const bufs = {}, loading = {};
 let music = null, pendingMusic = null, pendingKind = null;
@@ -103,12 +104,13 @@ function loadTrack(k) {
   return (loading[k] ||= fetch(TRACKS[k]).then((r) => r.arrayBuffer()).then((a) => ctx.decodeAudioData(a)).then((b) => (bufs[k] = b)).catch(() => { loading[k] = null; return null; }));
 }
 export function startMusic(id, kind) {
-  const k = kind || (String(id).startsWith('boss') ? 'combat' : 'everyday');
-  if (music?.k === k) return; // 같은 갈래면 이어서
-  pendingMusic = id; pendingKind = k;
+  const base = kind || (String(id).startsWith('boss') ? 'combat' : 'everyday');
+  const k = mood === 'boss' ? 'boss' : mood === 'night' && base === 'everyday' ? 'night' : base;
+  if (music?.k === k) { music.base = base; return; } // 같은 갈래면 이어서
+  pendingMusic = id; pendingKind = base;
   if (!ctx) return;
   stopMusic();
-  const my = (music = { id, k, bus: ctx.createGain(), src: null });
+  const my = (music = { id, k, base, bus: ctx.createGain(), src: null });
   my.bus.gain.value = 0.0001; my.bus.connect(musicGain);
   loadTrack(k).then((b) => {
     if (music !== my || !b) return;
@@ -118,6 +120,11 @@ export function startMusic(id, kind) {
   if (k === 'everyday') loadTrack('combat'); // 다음 곡은 미리 받아 둔다
 }
 
+export function setMusicMood(m) {
+  if (m === mood) return;
+  mood = m;
+  if (music) startMusic(music.id, music.base);
+}
 export function stopMusic() {
   if (!music) return;
   const old = music; music = null;

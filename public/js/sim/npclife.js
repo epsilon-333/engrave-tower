@@ -402,7 +402,8 @@ export function pokeNpcs(w, x, y, r, tok) {
   w.tokUsed ||= new Set(); if (w.tokUsed.has(tok)) return;
   if (inCombat(w)) return;
   let best = null, bd = 1e9;
-  for (const o of w.objects) if (isPerson(o) && o.home && !o.hostile && !o.knockedUntil && !o.away) { const d = Math.hypot(o.x - x, o.y - y); if (d <= r + 6 && d < bd) { bd = d; best = o; } }
-  if (best) { w.tokUsed.add(tok); if (w.tokUsed.size > 200) w.tokUsed = new Set([tok]); provokeNpc(w, best); return; }
+  const HIT_PEOPLE = false; // 마을 사람은 때릴 수 없다 (2026-12-12 사용자)
+  if (HIT_PEOPLE) for (const o of w.objects) if (isPerson(o) && o.home && !o.hostile && !o.knockedUntil && !o.away) { const d = Math.hypot(o.x - x, o.y - y); if (d <= r + 6 && d < bd) { bd = d; best = o; } }
+  if (HIT_PEOPLE && best) { w.tokUsed.add(tok); if (w.tokUsed.size > 200) w.tokUsed = new Set([tok]); provokeNpc(w, best); return; }
   for (const o of w.objects) if (o.kind === 'happening' && !o.gone && !o.engaged && Math.hypot(o.x - x, o.y - y) <= r + 22) { o.engaged = true; w.tokUsed.add(tok); w.signals.push({ t: 'happeningHit', id: o.hid }); return; }
 }
