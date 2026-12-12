@@ -1,4 +1,10 @@
 [
+"Armor repair",
+"Armorer Dork",
+"Talk to Armorer Dork · gear",
+"Briars grow in every gap of the armor",
+"Armor gets lighter the more you polish it. Probably just a feeling, though",
+"Beetle Combo",
 "Deck",
 "Fresh bread",
 "River",
@@ -24,6 +30,7 @@
 "Upgrades? I hammer it, it gets stronger. More hammering, more strength. Costs a lot. Done",
 "Same weapon",
 "Two of the same color · same stage → the left core goes up a stage. Insert just one for gold",
+"Two Cores of the same color and the same Stage can be merged at a Workbench. There's one in the back of Bron's forge. No hammers, don't worry",
 "Two Cores of the same color can be fused at the Workbench. It's in the back of Bron's smithy. No hammers involved, don't worry",
 "Only one engraving granting the same skill can be in skill slots",
 "Each hit on the same enemy adds +10% damage, stacking without limit · resets to 0 on a miss or if you don't hit again within 1.2s",
@@ -391,12 +398,5 @@
 "25% poison on attack",
 "25% bleed on attack",
 "25% burn on attack",
-"30% curse on attack",
-"30% chance of 2 poison stacks on attack",
-"30% bleed on attack",
-"35% chill on attack",
-"35% burn on attack",
-"40% chill on attack",
-"40% poison on attack",
-""
+"30% curse on attack"
 ]

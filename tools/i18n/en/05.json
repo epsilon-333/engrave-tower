@@ -1,4 +1,12 @@
 [
+"Slips in and out of the shadows. Fast and sharp, but fragile",
+"It's in the shadows",
+"Shadow Hand",
+"Shadow Forest",
+"Shadow Assassin",
+"Shadowless Feet",
+"Shadow Queen Seryl",
+"Shadow Garb",
 "Shadow King",
 "Shadow job",
 "Shadow Move",
@@ -344,6 +352,7 @@
 "I sell what's made here cheap and buy what's made elsewhere dear. Buy a lot and prices rise, sell a lot and they drop. Over time they return to normal.\"",
 "I'm the most honest soul in this village. I tell you up front that I sell lies",
 "I don't know either. Who built it, why the top shines. Anyone who claims to know is a liar",
+"The day I came of age, I walked as far as the tower door. Then I turned back and picked up a hammer. Now I make blades for those who climb. Same thing",
 "I wanted to climb the tower as a kid too. My mark never woke. So I make blades for those who climb. Same thing",
 "I climbed that tower when I was young. Not far enough to brag about",
 "I climbed the tower too! When I was young! With the chief! The chief led and I yelled from the back",
@@ -389,14 +398,5 @@
 "Pummel",
 "Shipwreck Graveyard",
 "Throws two blades. They pierce and return",
-"Keen Breath",
-"Wings",
-"Winged Apostle",
-"Wings",
-"Spread your wings and glide 150 toward your aim for 1s (untargetable). Every 0.2s, light feathers hit enemies within 40 below for 35%; heal 2% max health on landing",
-"Word of Wings",
-"Word of Wings",
-"Swift",
-"Agility",
-"Swift Anklet"
+"Keen Breath"
 ]

@@ -1,4 +1,11 @@
 [
+"30% chance of 2 poison stacks on attack",
+"30% bleed on attack",
+"35% chill on attack",
+"35% burn on attack",
+"40% chill on attack",
+"40% poison on attack",
+"",
 "",
 "",
 "",
@@ -327,6 +334,7 @@
 "Glyph of Balance",
 "Charm of Balance",
 "That one's been my big brother all my life! A year younger than me, though",
+"He carried me on his back all the way down from the ninth floor. I never went back to the tower. I did push-ups instead. My arms got thick",
 "That land",
 "Other things",
 "Other places",
@@ -390,13 +398,5 @@
 "Shadow Bat",
 "Shadow Bell",
 "Shadow Hunter",
-"Shadow Apostle",
-"Slips in and out of the shadows. Fast and sharp, but fragile",
-"It's in the shadows",
-"Shadow Hand",
-"Shadow Forest",
-"Shadow Assassin",
-"Shadowless Feet",
-"Shadow Queen Seryl",
-"Shadow Garb"
+"Shadow Apostle"
 ]

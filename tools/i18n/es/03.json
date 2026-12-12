@@ -1,4 +1,10 @@
 [
+"Reparar armadura",
+"Armero Dork",
+"Hablar con el armero Dork · equipo",
+"Las zarzas crecen en cada hueco de la armadura",
+"La armadura se aligera cuanto más la pules. Aunque seguramente sea solo una sensación",
+"Combo del Escarabajo",
 "Cubierta",
 "Pan recién hecho",
 "Río",
@@ -24,6 +30,7 @@
 "",
 "Misma arma",
 "Dos del mismo color · misma etapa → el núcleo izquierdo sube una etapa. Inserta solo uno para obtener oro",
+"",
 "",
 "Solo puede haber en las ranuras de habilidad un grabado que otorgue la misma habilidad",
 "Cada golpe al mismo enemigo añade +10% de daño, sin límite · vuelve a 0 si fallas o no golpeas de nuevo en 1.2 s",
@@ -391,12 +398,5 @@
 "25% de veneno al atacar",
 "25% de sangrado al atacar",
 "25% de quemadura al atacar",
-"30% de maldición al atacar",
-"30% de probabilidad de 2 acumulaciones de veneno al atacar",
-"30% de sangrado al atacar",
-"35% de frío al atacar",
-"35% de quemadura al atacar",
-"40% de frío al atacar",
-"40% de veneno al atacar",
-""
+"30% de maldición al atacar"
 ]

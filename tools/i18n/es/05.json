@@ -1,4 +1,12 @@
 [
+"",
+"Está en las sombras",
+"Mano Sombría",
+"Bosque Sombrío",
+"Asesino Sombrío",
+"Pies sin Sombra",
+"Reina Sombría Seryl",
+"Atuendo Sombrío",
 "Rey de las Sombras",
 "Trabajo sombrío",
 "Movimiento Sombrío",
@@ -347,6 +355,7 @@
 "",
 "",
 "",
+"",
 "Los atacantes reciben 2 acumulaciones de veneno",
 "Enfría a los atacantes",
 "2 acumulaciones de frío a los atacantes",
@@ -389,14 +398,5 @@
 "Aporrear",
 "Cementerio de Naufragios",
 "Lanza dos hojas. Atraviesan y regresan",
-"Aliento Agudo",
-"Alas",
-"Apóstol Alado",
-"Alas",
-"Despliega las alas y planea 150 hacia tu objetivo durante 1 s (inalcanzable). Cada 0.2 s, plumas ligeras golpean a los enemigos en 40 por debajo por 35%; curas un 2% de la salud máxima al aterrizar",
-"Palabra de las Alas",
-"Palabra de las Alas",
-"Veloz",
-"Agilidad",
-"Tobillera Veloz"
+"Aliento Agudo"
 ]

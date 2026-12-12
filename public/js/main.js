@@ -1354,7 +1354,7 @@ function exitHouse() {
   sfx('close', { vol: 0.5 });
   startLoop();
 }
-// 새 게임: 꿈(도트 장면 · 탑 빛 · 팔의 내 종족 문양) → 바람결 마을 내 집에서 눈을 뜬다 (촌장이 문 앞에서 기다린다). 아무 키나 누르면 건너뛴다
+// 새 게임: 꿈(도트 장면 · 탑 빛 · 성인이 되기 전날 밤) → 바람결 마을 내 집에서 눈을 뜬다 (촌장이 문 앞에서 기다린다). 아무 키나 누르면 건너뛴다
 function showDream() {
   save.owTutorial = 1; save.lifeIntro = 1; writeSave(save);
   const wrap = document.createElement('div'), cv = document.createElement('canvas');
