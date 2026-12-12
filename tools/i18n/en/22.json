@@ -1,4 +1,6 @@
 [
+"Healing Boost",
+"Healing Pulse",
 "Healing Potion",
 "Healing Hands",
 "Friend",
@@ -382,6 +384,7 @@
 "Shard bird's glass feather",
 "Plates rise for a shield (max health",
 "Wider timing window and 4 fishing lines",
+"Slightly more lenient timing · Rare fish bite a little more",
 "Arm",
 "Nothing to sell",
 "Roll up your sleeve. …Yes, that's the mark. It's awake",
@@ -395,8 +398,5 @@
 "Losses",
 "Defeat",
 "Passive",
-"Passive Engraving",
-"Passive only",
-"Sepsis",
-"Sepsis Claw"
+"Passive Engraving"
 ]

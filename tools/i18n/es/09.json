@@ -1,4 +1,6 @@
 [
+"Sobrecarga de maná",
+"Película de maná",
 "Lanza hechizos con magia. No puedes moverte mientras lanzas. Daño mágico +10",
 "",
 "Mar de maná",
@@ -396,7 +398,5 @@
 " · Enter para chatear (/p grupo",
 " · Nv",
 " · gremio",
-" · Registro",
-" · infamia",
-" · en línea"
+" · Registro"
 ]

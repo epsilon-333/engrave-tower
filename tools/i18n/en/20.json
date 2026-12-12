@@ -1,4 +1,6 @@
 [
+"Carve a cross of light lines, 160 across and down, at your aim (up to 120); they rise 0.5s later (40% on the lines). The intersection hits again for 30% within 24, and standing on it heals you 5% max health",
+"Float an orb of light at your aim (within 140). For 2s, every 0.5s, you heal 1.5% max health · 30% to enemies within 30 beneath it. After 2s the orb drops: 300% within 110 · 2s weaken",
 "Write three glyphs at your aim, 0.3s apart (radius 30 · 15%). With all three written, the crest blazes (radius 55 at the center · 60",
 "A petal whirl at your aim for 2.4s: every 0.3s it pulls enemies within 70 inward and cuts them (22%). At the end the petals scatter, knocking enemies outward (60",
 "A curtain of arrows 120 wide rains on your aim seven times, 0.12s apart, from one end to the other (60% within 22 each · pushed along the curtain",
@@ -396,7 +398,5 @@
 "50% chance on kill to heal 1.2% HP",
 "Heal 1.6% HP on kill",
 "Chill wave on kill",
-"Fire explosion in a 50 radius on kill (magic attack 80",
-"4 ice shards on kill",
-"On kill, race resource +8"
+"Fire explosion in a 50 radius on kill (magic attack 80"
 ]

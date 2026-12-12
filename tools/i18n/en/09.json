@@ -1,4 +1,6 @@
 [
+"Mana Overload",
+"Mana Film",
 "Casts spells with magic. You can't move while casting. Magic damage +10",
 "Casts spells with magic. You can't move while casting. Magic damage +20% · Cast time -20",
 "Sea of Mana",
@@ -396,7 +398,5 @@
 " · Enter to chat (/p party",
 " · Lv",
 " · guild",
-" · Roster",
-" · infamy",
-" · online"
+" · Roster"
 ]

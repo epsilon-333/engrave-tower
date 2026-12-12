@@ -1,4 +1,6 @@
 [
+"Light Warden",
+"Light Burst",
 "Core of light",
 "Almost no light",
 "Cleaves ahead with a light-filled blade. Heavy damage to every enemy in a line",
@@ -396,7 +398,5 @@
 "Leave a wind mark where you stand, claw ahead (60%) and leap back 70. 0.9s later, rush back to the mark like the wind, cutting enemies in your path (90",
 "Leave a phantom where you stand and slip 50 to the side. For 2.5s the phantom cuts the nearest enemy within 70 every 0.5s (55%), then bursts at the end (radius 50 · 120%). Cost: max health 5",
 "Gift",
-"Received a gift · merit",
-"",
-"Gifted"
+"Received a gift · merit"
 ]

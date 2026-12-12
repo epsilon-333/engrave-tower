@@ -1,4 +1,6 @@
 [
+"Herbal braised meat",
+"Herbal potion",
 "Herbal fish soup",
 "Loot",
 "Plunder ×",
@@ -396,7 +398,5 @@
 "Aura",
 "At aura 50+, damage taken -10",
 "Glyph of Aura Amplification",
-"Slams the shield charged with aura. 360% attack damage, 1.5s stun and a strong knockback. Aura 30",
-"Aurelie",
-"Aurora Orb"
+"Slams the shield charged with aura. 360% attack damage, 1.5s stun and a strong knockback. Aura 30"
 ]

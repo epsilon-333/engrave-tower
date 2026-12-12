@@ -295,6 +295,8 @@
 "Rare fish · part chance",
 "",
 "Rare fish bite more often",
+"Rare fish bite more often · 4 fishing lines",
+"Rare fish bite far more often · 5 fishing lines · Fish in lava too",
 "Return Scroll",
 "Read a return scroll",
 "Return Portal",
@@ -396,7 +398,5 @@
 "Shadow Hand",
 "Shadow Forest",
 "Shadow Assassin",
-"Shadowless Feet",
-"Shadow Queen Seryl",
-"Shadow Garb"
+"Shadowless Feet"
 ]

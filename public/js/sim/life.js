@@ -315,16 +315,16 @@ function startFishing(w, act) {
 function pickFish(w, f) {
   const rng = w.rng, bk = biomeAt(w, f.bx, f.by);
   const nearPalace = w.map.outdoor && w.map.entrances?.palace && Math.hypot(f.bx / TILE - w.map.entrances.palace.x, f.by / TILE - w.map.entrances.palace.y) < 16;
-  const rareMul = (f.bait ? 1.4 : 1) * (f.tier >= 3 ? 1.5 : 1) * (1 + w.modAdd('luck')) * (1 + 1.2 * (f.deep || 0)); // 음식 '행운' · 먼바다도 귀한 물고기를 부른다
+  const rareMul = (f.bait ? 1.4 : 1) * [1, 1.3, 2, 3.2][Math.min(4, f.tier) - 1] * (1 + w.modAdd('luck')) * (1 + 1.2 * (f.deep || 0)); // 음식 '행운' · 먼바다도 귀한 물고기를 부른다
   const night = w.night; // 밤에만 무는 물고기
   const list = Object.entries(FISH).filter(([, d]) => d.water.includes(f.water) && (!d.biome || d.biome.includes(bk)) && (!d.near || nearPalace || f.water === 'palace') && (!d.time || (d.time === 'night') === night))
-    .map(([id, d]) => [id, d.w * (d.w <= 6 || d.beat >= 4 ? rareMul : 1)]);
+    .map(([id, d]) => [id, d.w * (d.w <= 6 || d.beat >= 3 ? rareMul : 1)]);
   const junk = f.water === 'lava' || f.water === 'cave' ? [] : FISH_JUNK.map(([id, x]) => [id, x * (f.bait ? 0.5 : 1) * (1 - 0.7 * (f.deep || 0))]); // 먼바다엔 잡동사니가 적다
   return weighted(rng, [...list, ...junk]);
 }
 // ───── 리듬 낚시: 물고기마다 박자가 다르다. 둥근 박이 원에 닿을 때 G · Space · 클릭 ─────
 // 난이도(beat 1~5)에 따라 빠르기와 박 수가 늘고, 모양(style)에 따라 박자가 달라진다. 목숨(낚싯줄)이 남은 채로 끝까지 가면 잡힌다.
-export const BEAT_LEVEL = { 1: { bpm: 78, n: 6 }, 2: { bpm: 88, n: 8 }, 3: { bpm: 98, n: 10 }, 4: { bpm: 108, n: 12 }, 5: { bpm: 120, n: 15 } };
+export const BEAT_LEVEL = { 1: { bpm: 80, n: 6 }, 2: { bpm: 98, n: 9 }, 3: { bpm: 118, n: 13 }, 4: { bpm: 140, n: 17 }, 5: { bpm: 164, n: 22 } };
 export const JUDGE = { perfect: 0.085, good: 0.18 }; // 판정 폭 (초)
 export function makeChart(rng, fish) {
   const lv = BEAT_LEVEL[fish.beat] || BEAT_LEVEL[1], spb = 60 / lv.bpm, gaps = [];
@@ -363,8 +363,10 @@ function updateFishing(w, inp) {
       if (!d) { finishCatch(w, f); return; } // 잡동사니는 바로 걸려 나온다
       f.phase = 'rhythm'; f.t = 0;
       f.chart = makeChart(w.rng, d);
-      f.lives = f.maxLives = 3 + (f.tier >= 2 ? 1 : 0) + (f.tier >= 4 ? 1 : 0);
-      f.good = JUDGE.good + 0.015 * (f.tier - 1);
+      f.lives = f.maxLives = 3 + (f.tier >= 3 ? 1 : 0) + (f.tier >= 4 ? 1 : 0); // 화염 낚싯대: 네 번 놓쳐도 안 끊어진다
+      const nar = 1 - 0.1 * (d.beat - 1); // 별이 높을수록 판정이 좁다
+      f.good = Math.max(0.085, (JUDGE.good + 0.012 * (f.tier - 1)) * nar);
+      f.perfectW = Math.max(0.04, JUDGE.perfect * nar);
       f.beatI = 0; f.perfect = 0; f.hits = 0; f.combo = 0;
       w.emit({ t: 'fishHook', x: f.bx, y: f.by, beat: d.beat });
       return;
@@ -381,7 +383,7 @@ function updateFishing(w, inp) {
       let best = null, bd = 1e9;
       for (const n of ch.notes) { if (n.hit) continue; const d = Math.abs(f.t - n.t); if (d < bd) { bd = d; best = n; } if (n.t > f.t + 1) break; }
       if (best && bd <= f.good) {
-        best.hit = bd <= JUDGE.perfect ? 'perfect' : 'good';
+        best.hit = bd <= f.perfectW ? 'perfect' : 'good';
         f.hits++; f.combo++; if (best.hit === 'perfect') f.perfect++;
         w.emit({ t: 'beatHit', grade: best.hit, idx: ch.notes.indexOf(best), combo: f.combo, x: f.bx, y: f.by });
       }

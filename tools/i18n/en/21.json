@@ -1,4 +1,6 @@
 [
+"4 ice shards on kill",
+"On kill, race resource +8",
 "Heal 1.2% health on kill",
 "Shield of 5% max HP on kill",
 "Kill Heal",
@@ -396,7 +398,5 @@
 "Lightning falls on crit",
 "2 bleed stacks · heal 0.6% health on crit",
 "3 bleed stacks on crit",
-"Heal",
-"Healing Boost",
-"Healing Pulse"
+"Heal"
 ]

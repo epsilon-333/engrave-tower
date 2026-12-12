@@ -1,4 +1,6 @@
 [
+"Many small islands · pirate den",
+"Drops a small meteor. Magic word 「Sky」: as the body, several meteors fall. After Fire it's 「Fire Rain」. Courage 16",
 "Small Round Shield",
 "Small Curse Doll",
 "◆ on the minimap",
@@ -396,7 +398,5 @@
 "Five stars fall within 80 of your aim, 0.2s apart (40% within 24 each). The first star targets the nearest enemy",
 "A crosswind blows within 70 of your aim (up to 100) for 1s: it keeps pushing enemies sideways, 30% every 0.3s. Enemies driven into a wall take 90% · 0.8s stun",
 "Throw a gold coin at your aim (within 120). Enemies within 100 forget you for 2s and are drawn toward the coin. After 2s the coin flicks in the wind for 150 within 45",
-"Lift the earth slab within 50 of your aim (up to 120), launching enemies on it for 0.8s (60% · stun). The slab crashes down for 140%, knocking back out to 85 beyond its edge",
-"Carve a cross of light lines, 160 across and down, at your aim (up to 120); they rise 0.5s later (40% on the lines). The intersection hits again for 30% within 24, and standing on it heals you 5% max health",
-"Float an orb of light at your aim (within 140). For 2s, every 0.5s, you heal 1.5% max health · 30% to enemies within 30 beneath it. After 2s the orb drops: 300% within 110 · 2s weaken"
+"Lift the earth slab within 50 of your aim (up to 120), launching enemies on it for 0.8s (60% · stun). The slab crashes down for 140%, knocking back out to 85 beyond its edge"
 ]

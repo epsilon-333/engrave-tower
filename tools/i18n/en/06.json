@@ -1,4 +1,6 @@
 [
+"Agility",
+"Swift Anklet",
 "Swiftness",
 "Splits three ways in flight",
 "An arrow that grows with distance: 200% → 550% damage from 0 → 240 range; other enemies within 10 + 15% of the distance from the impact take half damage · 1 poison stack",
@@ -396,7 +398,5 @@
 "",
 "Next climb",
 "Until next level",
-"Until next level\"",
-"Next opponent (Lv",
-"Next skill"
+"Until next level\""
 ]

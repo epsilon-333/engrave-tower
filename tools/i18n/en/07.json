@@ -1,4 +1,6 @@
 [
+"Next opponent (Lv",
+"Next skill",
 "",
 "Received on next login",
 "Next floor",
@@ -396,7 +398,5 @@
 "Charges, giving 3 chill stacks to enemies in the path. The path is covered in ice",
 "Breakthrough",
 "A volcanic spell carved on a stone tablet. Reading it makes the ground boil",
-"Gust",
-"Gust feather",
-"Gust Quiver"
+"Gust"
 ]
