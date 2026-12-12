@@ -19,6 +19,9 @@ PICK = {'shroom': (3, 0), 'bat': (0, 1)}
 FULL = {
   # 2026-12-12 사용자 새 시트: 서기 · 내려치기 · 얼음 던지기 · 맞음+쓰러짐 (걷기 줄이 없어 서기를 걷기로)
   'iceGolem': ('sheet_ice_ogre_v2.webp', [(0, 'idle', [0, 1, 2, 3]), (0, 'run', [0, 1, 2, 3]), (1, 'attack', [0, 1, 2, 3]), (2, 'cast', [0, 1, 2, 3]), (3, 'hit', [0]), (3, 'death', [1, 2, 3])], 7.2),
+  # 2026-12-12 사용자 시트: 바위 골렘 · 덩굴 정령(식인꽃) — 서기 · 공격 · 던지기/쏘기 · 쓰러짐 (맞음은 쓰러짐 첫 장)
+  'rockGolem': ('sheet_stone_golem.webp', [(0, 'idle', [0, 1, 2, 3]), (0, 'run', [0, 1, 2, 3]), (1, 'attack', [0, 1, 2, 3]), (2, 'cast', [0, 1, 2, 3]), (3, 'hit', [0]), (3, 'death', [0, 1, 2, 3])], 7.2),
+  'vineSpirit': ('sheet_maneater.webp', [(0, 'idle', [0, 1, 2, 3]), (0, 'run', [0, 1, 2, 3]), (1, 'attack', [0, 1, 2, 3]), (2, 'cast', [0, 1, 2, 3]), (3, 'hit', [0]), (3, 'death', [0, 1, 2, 3])], 7.2),
 }
 OUTLINE = (20, 14, 18)
 
@@ -274,7 +277,7 @@ def main(preview=None):
         for _, c in cells: fl.append(cut_cell(c, d0)[0]); grids.append(cut_cell.grid)
         quantize(fl, 12)
         for f in fl: clean(f); unhalo(f); outline_fix(f)
-        for f, g, (ps, py, pxx) in zip(fl, grids, eyes_src):  # 눈 = 가로 1 · 세로 2
+        for f, g, (ps, py, pxx) in ([] if mid == 'vineSpirit' else zip(fl, grids, eyes_src)):  # 꽃은 눈이 없다  # 눈 = 가로 1 · 세로 2
             d, ox, oy = g
             set_eyes(f, [eye_dots(p, (d, ox - pxx + 4, oy - py + 4), 4) for p in ps])
         bbs = [f.getbbox() for f in fl]

@@ -62,5 +62,69 @@
     "n": 3
    }
   }
+ },
+ "u_rockGolem": {
+  "img": "mons_v1.png",
+  "w": 47,
+  "h": 33,
+  "y0": 268,
+  "anims": {
+   "idle": {
+    "row": 0,
+    "n": 4
+   },
+   "run": {
+    "row": 1,
+    "n": 4
+   },
+   "attack": {
+    "row": 2,
+    "n": 4
+   },
+   "cast": {
+    "row": 3,
+    "n": 4
+   },
+   "hit": {
+    "row": 4,
+    "n": 1
+   },
+   "death": {
+    "row": 5,
+    "n": 4
+   }
+  }
+ },
+ "u_vineSpirit": {
+  "img": "mons_v1.png",
+  "w": 46,
+  "h": 33,
+  "y0": 466,
+  "anims": {
+   "idle": {
+    "row": 0,
+    "n": 4
+   },
+   "run": {
+    "row": 1,
+    "n": 4
+   },
+   "attack": {
+    "row": 2,
+    "n": 4
+   },
+   "cast": {
+    "row": 3,
+    "n": 4
+   },
+   "hit": {
+    "row": 4,
+    "n": 1
+   },
+   "death": {
+    "row": 5,
+    "n": 4
+   }
+  }
  }
 }

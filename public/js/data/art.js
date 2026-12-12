@@ -67,7 +67,7 @@ export const MONSTER_ART = {
   raptorAlpha: { base: 'raptor_alpha', scale: 1.25 },
   // 새 몬스터 2 (직접 그린 그림)
   poisonSpider: { base: 'u_spider' }, chargeBoar: { beast: 'boar' }, iceWolf: { beast: 'wolf' }, fireBat: { base: 'u_bat', fly: true, tint: 'sepia(1) saturate(4) hue-rotate(-25deg) brightness(1.1)' }, toxShroom: { base: 'u_shroom', tint: 'hue-rotate(280deg) saturate(1.2)' },
-  rockGolem: { beast: 'rockGolem', scale: 1.2 }, desertScorpion: { beast: 'scorpion' }, shadeWraith: { beast: 'ghost', ghost: true, fly: true }, spikeSlime: { base: 'u_spikeSlime' },
+  rockGolem: { base: 'u_rockGolem', sheet: true }, // 사용자 시트 (2026-12-12) desertScorpion: { beast: 'scorpion' }, shadeWraith: { beast: 'ghost', ghost: true, fly: true }, spikeSlime: { base: 'u_spikeSlime' },
   ironBeetle: { beast: 'beetle' }, fireSpirit: { beast: 'fireSpirit', fly: true }, waterSpirit: { beast: 'waterSpirit' }, watcherEye: { beast: 'eye', fly: true }, shadowPanther: { beast: 'panther' },
   lizardWarrior: { base: 'p_m_lizardWarrior' }, darkArcher: { base: 'p_m_darkArcher' }, mimic: { mimic: true },
   // 레이드 보스
@@ -77,7 +77,7 @@ export const MONSTER_ART = {
   // 새 몬스터
   boarRunner: { base: 'c_boarRunner' },
   thornSprite: { base: 'c_thornSprite', fly: true },
-  vineSpirit: { base: 'c_vineSpirit', scale: 0.9 },
+  vineSpirit: { base: 'u_vineSpirit', sheet: true }, // 사용자 시트 · 식인꽃 (2026-12-12)
   forestArcher: { base: 'p_m_forestArcher' },
   swampTroll: { base: 'c_swampTroll' },
   ruinSentinel: { base: 'c_ruinSentinel' },
