@@ -2,7 +2,7 @@
  "u_spider": {
   "img": "spider.png",
   "w": 33,
-  "h": 22,
+  "h": 23,
   "y0": 0,
   "anims": {
    "idle": {
