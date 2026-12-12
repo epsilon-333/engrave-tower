@@ -48,7 +48,7 @@ export const MONSTER_ART = {
   tinyCorpse: { base: 'tiny_zombie' },
   necroAcolyte: { base: 'p_m_necroAcolyte' },
   boneGuard: { base: 'p_m_boneGuard', scale: 1.05 },
-  treasureGoblin: { base: 'goblin', tint: 'grayscale(1) sepia(1) saturate(6) hue-rotate(8deg) brightness(1.7) contrast(1.1)' }, // 작은 고블린을 황금색으로 (2026-12-12 사용자)
+  treasureGoblin: { base: 'goblin', tint: 'sepia(1) saturate(4) hue-rotate(5deg) brightness(1.25)' }, // 작은 고블린을 황금색으로 (2026-12-12 사용자)
   graveKeeper: { base: 'p_m_graveKeeper', scale: 1.5 },
   sandScorpion: { base: 'c_sandScorpion' },
   hyena: { base: 'c_hyena' },
