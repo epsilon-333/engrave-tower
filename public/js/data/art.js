@@ -66,7 +66,7 @@ export const MONSTER_ART = {
   orcWarlord: { base: 'p_m_orcWarlord', scale: 1.35 },
   raptorAlpha: { base: 'raptor_alpha', scale: 1.25 },
   // 새 몬스터 2 (직접 그린 그림)
-  poisonSpider: { beast: 'spider' }, chargeBoar: { beast: 'boar' }, iceWolf: { beast: 'wolf' }, fireBat: { base: 'u_bat', fly: true, tint: 'sepia(1) saturate(4) hue-rotate(-25deg) brightness(1.1)' }, toxShroom: { base: 'u_shroom', tint: 'hue-rotate(280deg) saturate(1.2)' },
+  poisonSpider: { base: 'u_spider' }, chargeBoar: { beast: 'boar' }, iceWolf: { beast: 'wolf' }, fireBat: { base: 'u_bat', fly: true, tint: 'sepia(1) saturate(4) hue-rotate(-25deg) brightness(1.1)' }, toxShroom: { base: 'u_shroom', tint: 'hue-rotate(280deg) saturate(1.2)' },
   rockGolem: { beast: 'rockGolem', scale: 1.2 }, desertScorpion: { beast: 'scorpion' }, shadeWraith: { beast: 'ghost', ghost: true, fly: true }, spikeSlime: { base: 'u_spikeSlime' },
   ironBeetle: { beast: 'beetle' }, fireSpirit: { beast: 'fireSpirit', fly: true }, waterSpirit: { beast: 'waterSpirit' }, watcherEye: { beast: 'eye', fly: true }, shadowPanther: { beast: 'panther' },
   lizardWarrior: { base: 'p_m_lizardWarrior' }, darkArcher: { base: 'p_m_darkArcher' }, mimic: { mimic: true },
@@ -113,7 +113,7 @@ export const MONSTER_ART = {
   stormHarpy: { base: 'c_harpy', fly: true, scale: 1.9, tint: 'hue-rotate(190deg) saturate(1.8) brightness(1.15) contrast(1.15)' },
   skyWhale: { base: 'c_seaSerpent', fly: true, scale: 2.3, tint: 'hue-rotate(10deg) saturate(0.7) brightness(1.35)' },
   mirrorKnight: { base: 'p_m_wraithKnight', tint: 'grayscale(0.8) brightness(1.55) contrast(1.15)' },
-  glassCrawler: { beast: 'spider', tint: 'grayscale(0.7) brightness(1.9) hue-rotate(180deg)' },
+  glassCrawler: { base: 'u_spider', tint: 'grayscale(0.7) brightness(1.9) hue-rotate(180deg)' },
   mirrorSlime: { base: 'u_spikeSlime', tint: 'grayscale(0.85) brightness(1.9)' },
   shardBird: { beast: 'bat', fly: true, tint: 'grayscale(0.6) brightness(1.8) hue-rotate(170deg)' },
   phantomArcher: { base: 'p_m_darkArcher', ghost: true, tint: 'hue-rotate(160deg) brightness(1.7) saturate(0.6)' },
@@ -122,7 +122,7 @@ export const MONSTER_ART = {
   mirrorShade: { mirrorPlayer: true, ghost: true, tint: 'brightness(0.22) contrast(1.6) saturate(0)' }, // 거울 미궁: 내 그림자
   shardQueen: { base: 'p_m_raidQueen', scale: 2.0, tint: 'grayscale(0.85) brightness(1.5) contrast(1.2)' },
   clockSoldier: { base: 'p_royalGuard', tint: 'sepia(0.9) saturate(1.5) hue-rotate(-12deg) brightness(0.95)' },
-  gearSpider: { beast: 'spider', tint: 'sepia(1) saturate(1.8) hue-rotate(-15deg) brightness(1.1)' },
+  gearSpider: { base: 'u_spider', tint: 'sepia(1) saturate(1.8) hue-rotate(-15deg) brightness(1.1)' },
   timeBat: { base: 'u_bat', fly: true, tint: 'sepia(1) saturate(2.2) hue-rotate(5deg) brightness(1.2)' },
   hourglassSpirit: { beast: 'fireSpirit', fly: true, tint: 'sepia(0.6) saturate(0.9) hue-rotate(15deg) brightness(1.3)' },
   steamGolem: { base: 'c_magmaGolem', scale: 1.1, tint: 'sepia(0.9) saturate(0.6) brightness(1.25)' },
@@ -264,7 +264,7 @@ export const weaponArt = (id, ITEMS) => {
   const it = ITEMS?.[id] || ITEMS?.[String(id).split('#')[0]], cat = it?.weapon && (it.cat || it.weapon.cat);
   const base = String(id).split('#')[0], fix = ORB_IDS.has(base) ? SHAPE_FIX.orb : a.fist || a.orb || a.tome ? null : SHAPE_FIX[cat === 'fist' ? 'fist' : cat === 'tome' ? 'tome' : ''] || null;
   const mat = matFor(base, { ...a, ...(fix || {}) });
-  c = { ...a, ...(a.s === 'weapon_big_hammer' ? { s: 'cw_maul' } : a.s === 'weapon_spear' ? { s: 'cw_spear' } : /magic_staff/.test(a.s || '') ? { s: 'cw_staff_' + staffShape(base) } : {}), ...(fix || {}), ...(mat ? { mat, tint: 'mat:' + mat } : /magic_staff|weapon_spear/.test(a.s || '') ? { tint: '' } : {}) }; // 새로 그린 지팡이 · 창은 예전 색 돌리기를 받지 않는다
+  c = { ...a, ...(a.s === 'weapon_big_hammer' ? { s: 'cw_maul' } : a.s === 'weapon_spear' ? { s: 'cw_spear' } : /magic_staff/.test(a.s || '') ? { s: 'cw_staff_' + staffShape(base) } : {}), ...(fix || {}), ...(mat ? { mat, tint: 'mat:' + mat + (a.bow ? ':kl' : '') } : /magic_staff|weapon_spear/.test(a.s || '') ? { tint: '' } : {}) }; // 새로 그린 지팡이 · 창은 예전 색 돌리기를 받지 않는다
   WA_CACHE.set(a, c); return c;
 };
 export const WEAPON_ART = {
@@ -294,10 +294,10 @@ export const WEAPON_ART = {
   nightPiercer: { s: 'weapon_knife', tint: 'hue-rotate(230deg) saturate(2) brightness(0.8)' },
   blowgun: { s: 'weapon_blowgun' },
   viperBlowgun: { s: 'weapon_blowgun', tint: 'hue-rotate(60deg) saturate(1.6)' },
-  spiritBow: { s: 'weapon_bow', bow: true, tint: 'hue-rotate(70deg) saturate(1.5) brightness(1.1)' },
-  worldTreeBow: { s: 'weapon_bow_2', bow: true, tint: 'hue-rotate(40deg) saturate(1.8) brightness(1.2)' },
+  spiritBow: { s: 'weapon_bow', bow: true, tint: 'kl:hue-rotate(70deg) saturate(1.5) brightness(1.1)' },
+  worldTreeBow: { s: 'weapon_bow_2', bow: true, tint: 'kl:hue-rotate(40deg) saturate(1.8) brightness(1.2)' },
   rangerBow: { s: 'weapon_bow', bow: true },
-  galeLongbow: { s: 'weapon_bow_2', bow: true, tint: 'hue-rotate(90deg) saturate(1.4)' },
+  galeLongbow: { s: 'weapon_bow_2', bow: true, tint: 'kl:hue-rotate(90deg) saturate(1.4)' },
   dragonSpear: { s: 'weapon_dragon_spear', spear: true },
   wyrmFang: { s: 'weapon_dragon_spear', spear: true, tint: 'saturate(1.6) brightness(1.15) hue-rotate(-8deg)' },
   dragonTome: { s: 'weapon_red_magic_staff', tint: 'saturate(1.5)' },
@@ -331,7 +331,7 @@ export const WEAPON_ART = {
   // 대장간에서 만든 장비
   copperDagger: { s: 'weapon_knife', tint: 'sepia(1) saturate(2.6) hue-rotate(-14deg) brightness(0.95)' },
   copperSword: { s: 'weapon_regular_sword', tint: 'sepia(1) saturate(2.3) hue-rotate(-12deg)' },
-  huntersBow: { s: 'weapon_bow', bow: true, tint: 'sepia(0.5) brightness(0.88)' },
+  huntersBow: { s: 'weapon_bow', bow: true, tint: 'kl:sepia(0.5) brightness(0.88)' },
   ironSword: { s: 'weapon_knight_sword', tint: 'grayscale(0.5) brightness(1.08)' },
   ironWaraxe: { s: 'weapon_waraxe', tint: 'grayscale(0.7) brightness(1.05)' },
   silverRapier: { s: 'weapon_red_gem_sword', tint: 'grayscale(0.85) brightness(1.4)' },

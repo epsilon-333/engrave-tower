@@ -1,4 +1,4 @@
-// 패시브 각인 (data/passives.js): 수 60~90 · 스킬 없음 · 몰아치기 누적/끊김 · 일격필살 270% · 면역 · 지형 · 표식 crit/scale/selfStatus
+// 패시브 각인 (data/passives.js): 수 60~95 · 스킬 없음 · 몰아치기 누적/끊김 · 일격필살 270% · 면역 · 지형 · 표식 crit/scale/selfStatus
 const root = process.argv[2] || new URL('../../public/js', import.meta.url).href;
 const { World } = await import(root + '/sim/world.js');
 const { computeBuild } = await import(root + '/sim/build.js');
@@ -11,7 +11,7 @@ const ok = (v, m) => { if (!v) { fails++; console.log('FAIL', m); } };
 
 // 1) 수 · 스킬 없음 · 재료
 const po = Object.entries(ENGRAVINGS).filter(([, e]) => e.passiveOnly && !e.supEng); // 지원 각인의 패시브(data/supporteng.js)는 따로 센다
-ok(po.length >= 60 && po.length <= 90, `패시브 각인 60~90 (${po.length})`);
+ok(po.length >= 60 && po.length <= 95, `패시브 각인 60~95 (${po.length})`);
 for (const [id, e] of po) {
   ok(!ENGRAVING_SKILLS[id], `${e.name}: 스킬 없음`);
   ok(e.recipe && Object.keys(e.recipe).length >= 2, `${e.name}: 재료`);

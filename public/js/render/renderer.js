@@ -2412,7 +2412,7 @@ export class Renderer {
     if (P.kind === 'staff' && P.behind) fist(hx, hy);
     if (P.kind === 'tube' && P.tubeMouth) fist(bx + dir * 2 + Math.cos(ang) * 6, by + P.hy * gs + Math.sin(ang) * 6);
     // 지팡이 끝 빛: 시전할수록 밝아진다
-    if (w.b.weapon.dmg === 'mag' && w.b.weapon.kind === 'proj') {
+    if (w.b.weapon.dmg === 'mag' && w.b.weapon.kind === 'proj' && !wa.bow) { // 마법 활은 끝 빛 없음 (2026-12-12 사용자)
       const len = 12 * gs, tx = hx + Math.cos(ang) * len, ty = hy + Math.sin(ang) * len;
       if (p === w.player) p.tipAt = { dx: tx - p.x, dy: ty - p.y, t: w.t }; // 마법이 나가는 자리 = 이 순간 지팡이 끝 (sim muzzle)
       const col = this.castColor(w, p);

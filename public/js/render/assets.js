@@ -67,6 +67,17 @@ function framesOf(base, kind) {
 }
 
 // tint: CSS filter 문자열 (예: 'hue-rotate(180deg) saturate(1.2)')
+function keepLight(g, a, flip) {
+  const o = document.createElement('canvas'); o.width = a.w; o.height = a.h;
+  const og = o.getContext('2d'); if (flip) { og.translate(a.w, 0); og.scale(-1, 1); }
+  og.drawImage(a.src || sheet, a.x, a.y, a.w, a.h, 0, 0, a.w, a.h);
+  const src = og.getImageData(0, 0, a.w, a.h).data, img = g.getImageData(0, 0, a.w, a.h), d = img.data;
+  for (let i = 0; i < d.length; i += 4) {
+    const r = src[i], gg = src[i + 1], b = src[i + 2];
+    if (src[i + 3] && Math.min(r, gg, b) > 160 && Math.max(r, gg, b) - Math.min(r, gg, b) < 50) { d[i] = r; d[i + 1] = gg; d[i + 2] = b; d[i + 3] = src[i + 3]; }
+  }
+  g.putImageData(img, 0, 0);
+}
 export function sprite(name, tint = '', flash = false, flip = false) {
   const key = name + '|' + tint + '|' + flash + '|' + flip;
   let c = cache.get(key);
@@ -78,11 +89,15 @@ export function sprite(name, tint = '', flash = false, flip = false) {
   const g = c.getContext('2d');
   g.imageSmoothingEnabled = false;
   if (flip) { g.translate(a.w, 0); g.scale(-1, 1); }
-  const mat = tint.startsWith('mat:') ? tint.slice(4) : null; // 무기 재질 (data/wpnmat.js)
-  if (tint && !mat) g.filter = tint;
+  let mat = tint.startsWith('mat:') ? tint.slice(4) : null; // 무기 재질 (data/wpnmat.js)
+  const kl = tint.startsWith('kl:') || !!mat?.endsWith(':kl');
+  if (mat?.endsWith(':kl')) mat = mat.slice(0, -3); // kl: = 색을 입혀도 흰 칸(활 시위 등)은 그대로
+  const filt = kl ? tint.slice(3) : tint;
+  if (filt && !mat) g.filter = filt;
   g.drawImage(a.src || sheet, a.x, a.y, a.w, a.h, 0, 0, a.w, a.h);
   g.filter = 'none';
   if (mat) recolorMat(g, a.w, a.h, mat);
+  if (kl) keepLight(g, a, flip);
   if (flash) {
     g.setTransform(1, 0, 0, 1, 0, 0);
     g.globalCompositeOperation = 'source-atop';

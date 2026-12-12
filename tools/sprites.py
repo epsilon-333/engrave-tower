@@ -51,6 +51,7 @@ def build_manifest(out=OUT):
             if pre not in px: add('bosses.png', pre, m, m['y0'])
     for pre, m in px.items(): add(m['img'], pre, m, m.get('y0', 0))
     for pre, m in (_load('goblin_sage') or {}).items(): add(m['img'], pre, m)  # 고블린 대주술사 (tools/goblin_sage.py)
+    for pre, m in (_load('spider') or {}).items(): add(m['img'], pre, m)  # 거미 (tools/spider_cut.py · 사용자 그림)
     for pre, m in (_load('spike_slime') or {}).items(): add(m['img'], pre, m)  # 가시 슬라임 (tools/spike_slime.py)
     for pre, m in (_load('user_mons') or {}).items(): add(m['img'], pre, m, m.get('y0', 0))  # 사용자 몬스터 시트 (tools/mon_cut.py)
     json.dump({'sheets': sheets, 'meta': meta}, open(os.path.join(out, 'sprites.json'), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))

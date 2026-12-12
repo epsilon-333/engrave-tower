@@ -6,6 +6,7 @@ export const PASSIVE_BOOST = 1.3;
 
 // 스킬을 떼고 패시브만 남기는 각인 (각 스킬은 다른 각인이 여전히 준다 · tools/tests/passive.mjs)
 export const PASSIVE_CONVERT = [
+  'eSpiritKing', 'volcanoRage', // 정령왕 강림 · 용화를 뺐다 (2026-12-12 사용자)
   'stillStone', 'ironHide', 'windRead', 'hunterMark', 'batWing', 'chiefWill', 'leechFang', 'queenCrown', 'sAfterimage', 'mirrorShell',
   'meltCore', 'witchEye', 'sFrostRing', 'ghoulHunger', 'slimeArmor', 'kBrace', 'sWeakEye', 'rotSporeHeart', 'kAcidRain', 'leechLordMaw',
   'cinderGlove', 'demonHorn', 'sFireWord', 'impWings', 'mirrorPupil', 'ogreFist', 'freezeCrystal', 'sPainChain', 'necroHeart', 'kBoneSpear',
