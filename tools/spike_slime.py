@@ -48,6 +48,8 @@ out = Image.new('RGBA', (w * 4, h * 2))
 for r in range(2):
     for i, im in enumerate(fr if r == 0 else fr[1:] + fr[:1]):
         out.paste(im, (i * w + 3, r * h))
+ed = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'art', 'edit', 'u_spikeSlime.png')  # 도트 편집기로 고친 그림이 있으면 그것을 쓴다
+if os.path.exists(ed) and Image.open(ed).size == out.size: out = Image.open(ed).convert('RGBA'); print('u_spikeSlime 고친 그림을 쓴다')
 out.save(os.path.join(OUT, 'spike_slime.png'))
 json.dump({'u_spikeSlime': {'img': 'spike_slime.png', 'w': w, 'h': h, 'y0': 0, 'anims': {'idle': {'row': 0, 'n': 4}, 'run': {'row': 1, 'n': 4}}}},
           open(meta_path('spike_slime'), 'w'), indent=1)

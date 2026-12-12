@@ -53,6 +53,8 @@ out = Image.new('RGBA', (W * 4, H * 3))
 for r in range(3):
     for i in range(4):
         out.paste(fix(src.crop((i * W, (ROW0 + r) * H, (i + 1) * W, (ROW0 + r + 1) * H))), (i * W, r * H))
+ed = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'art', 'edit', 'u_goblinSage.png')  # 도트 편집기로 고친 그림이 있으면 그것을 쓴다
+if os.path.exists(ed) and Image.open(ed).size == out.size: out = Image.open(ed).convert('RGBA'); print('u_goblinSage 고친 그림을 쓴다')
 out.save(os.path.join(OUT, 'goblin_sage.png'))
 json.dump({'u_goblinSage': {'img': 'goblin_sage.png', 'w': W, 'h': H, 'y0': 0, 'anims': {'idle': {'row': 0, 'n': 4}, 'run': {'row': 1, 'n': 4}, 'work': {'row': 2, 'n': 4}}}},
           open(meta_path('goblin_sage'), 'w'), indent=1)

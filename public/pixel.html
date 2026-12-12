@@ -74,7 +74,7 @@ const $ = (id) => document.getElementById(id);
 const BASE = 'assets/custom/';
 const man = await (await fetch(BASE + 'sprites.json', { cache: 'no-store' })).json();
 const SHEETS = man.sheets.filter((s) => s.prefix.startsWith('u_')); // 지금은 사용자 몬스터 시트만 (tools/mon_cut.py)
-const NAMES = { u_shroom: '버섯', u_bat: '박쥐', u_iceGolem: '얼음 오우거' };
+const NAMES = { u_shroom: '버섯', u_bat: '박쥐', u_iceGolem: '얼음 오우거', u_spider: '거미', u_spikeSlime: '가시 슬라임', u_goblinSage: '고블린 대주술사' };
 const ANIM = { idle: '서기', run: '걷기', attack: '공격', hit: '맞음', death: '쓰러짐', skill: '기술' };
 const imgs = {};
 const loadImg = (src, raw) => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = raw ? src : src + '?t=' + Date.now(); });

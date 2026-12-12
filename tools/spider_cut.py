@@ -38,6 +38,8 @@ for f, b in zip(fl, bbs):
 sheet = Image.new('RGBA', (W * 4, H * 2))
 for i, f in enumerate(frames): sheet.paste(f, (i * W, H))           # 걷기
 for i, k in enumerate([0, 0, 2, 2]): sheet.paste(frames[k], (i * W, 0))  # 서기: 걷기 1 · 3번째를 천천히
+ed = os.path.join(HERE, '..', 'art', 'edit', 'u_spider.png')  # 도트 편집기로 고친 그림이 있으면 그것을 쓴다 (덮어쓰지 않는다)
+if os.path.exists(ed) and Image.open(ed).size == sheet.size: sheet = Image.open(ed).convert('RGBA'); print('u_spider 고친 그림을 쓴다')
 sheet.save(os.path.join(OUT, 'spider.png'))
 json.dump({'u_spider': {'img': 'spider.png', 'w': W, 'h': H, 'y0': 0, 'anims': {'idle': {'row': 0, 'n': 4}, 'run': {'row': 1, 'n': 4}}}}, open(meta_path('spider'), 'w'), indent=1)
 print('spider dot', round(d0, 2), 'frame', W, 'x', H)
