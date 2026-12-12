@@ -28,6 +28,16 @@ export async function loadAssets() {
   if (!man) return;
   const imgs = {};
   await Promise.all([...new Set(man.sheets.map((sh) => sh.img))].map((src) => new Promise((res) => { const i = new Image(); i.onload = () => { imgs[src] = i; res(); }; i.onerror = () => res(); i.src = 'assets/custom/' + src; })));
+  // 도트 편집기(pixel.html)로 고쳐 이 브라우저에 둔 그림: 원래 시트 위에 그 몬스터 칸만 덮어 쓴다
+  for (const sh of man.sheets) {
+    let ed = null; try { ed = JSON.parse(localStorage.getItem('arche-pixel:' + sh.prefix) || 'null'); } catch { /* 없음 */ }
+    if (!ed?.png || !imgs[sh.img]) continue;
+    const im = await new Promise((res) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => res(null); i.src = ed.png; });
+    if (!im) continue;
+    let c = imgs[sh.img];
+    if (!(c instanceof HTMLCanvasElement)) { const cv = document.createElement('canvas'); cv.width = c.width; cv.height = c.height; cv.getContext('2d').drawImage(c, 0, 0); imgs[sh.img] = c = cv; }
+    const g = c.getContext('2d'); g.clearRect(0, sh.y0 || 0, im.width, im.height); g.drawImage(im, 0, sh.y0 || 0);
+  }
   for (const sh of man.sheets) {
     const img = imgs[sh.img]; if (!img) continue;
     for (const [anim, { row, n, col = 0 }] of Object.entries(sh.anims)) for (let i = 0; i < n; i++) atlas[`${sh.prefix}_${anim}_anim_f${i}`] = { x: (col + i) * sh.w, y: (sh.y0 || 0) + row * sh.h, w: sh.w, h: sh.h, src: img }; // col: 그 줄의 몇째 칸부터 (원본 배치를 그대로 쓰는 시트)
