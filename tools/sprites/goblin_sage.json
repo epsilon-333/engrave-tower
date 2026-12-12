@@ -1,0 +1,22 @@
+{
+ "u_goblinSage": {
+  "img": "goblin_sage.png",
+  "w": 26,
+  "h": 32,
+  "y0": 0,
+  "anims": {
+   "idle": {
+    "row": 0,
+    "n": 4
+   },
+   "run": {
+    "row": 1,
+    "n": 4
+   },
+   "work": {
+    "row": 2,
+    "n": 4
+   }
+  }
+ }
+}

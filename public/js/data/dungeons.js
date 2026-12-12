@@ -26,7 +26,7 @@ export const DUNGEONS = {
 export const DUNGEON_BOSSES = {
   dgSlimeKing: { from: 'spikeSlime', name: '왕 슬라임', hp: 320, atk: 9, scale: 1.9, r: 11, tint: 'hue-rotate(-60deg) saturate(1.4) brightness(1.1)', over: { elite: true, xp: 40, gold: 30, echo: { id: 'goo', rate: 1 } } },
   dgMossChief: { from: 'goblinChief', name: '이끼 가면 족장', hp: 380, atk: 15, scale: 1.05, tint: 'hue-rotate(55deg) saturate(1.25) brightness(0.95)', over: { xp: 60, gold: 40 } },
-  dgGoblinSage: { from: 'goblinShaman', name: '고블린 대주술사', hp: 360, atk: 10, scale: 1.6, r: 9, tint: 'hue-rotate(-40deg) saturate(1.5) brightness(0.9)', over: { elite: true, xp: 60, gold: 40, echo: { id: 'rust', rate: 1 } } },
+  dgGoblinSage: { from: 'goblinShaman', art: { base: 'u_goblinSage' }, name: '고블린 대주술사', hp: 360, atk: 10, scale: 1.6, r: 9, tint: 'hue-rotate(-40deg) saturate(1.5) brightness(0.9)', over: { elite: true, xp: 60, gold: 40, echo: { id: 'rust', rate: 1 } } },
   dgTempleWitch: { from: 'bogWitch', name: '가라앉은 사원의 무녀', hp: 800, atk: 13, scale: 1.6, r: 9, tint: 'hue-rotate(140deg) saturate(1.2) brightness(1.05)', over: { elite: true, xp: 90, gold: 60, echo: { id: 'venom', rate: 1 } } },
   dgRiftWarden: { from: 'riftGuard', name: '불꽃 문지기', hp: 1600, atk: 24, scale: 0.9, tint: 'hue-rotate(-25deg) saturate(1.6) brightness(1.1)', over: { xp: 200, gold: 120 } },
   dgStoneChief: { from: 'goblinChief', name: '돌 왕관 고블린 왕', hp: 700, atk: 17, scale: 1.15, tint: 'grayscale(0.75) brightness(1.15) contrast(1.2)', over: { xp: 120, gold: 90, pres: 60 } },
@@ -44,7 +44,7 @@ export function registerDungeonBosses(MONSTERS) {
 // 그림: 바탕 몬스터 그림에 색만 (art.js 가 부른다)
 export function registerDungeonArt(MONSTER_ART) {
   for (const [id, B] of Object.entries(DUNGEON_BOSSES)) {
-    const a = MONSTER_ART[B.from] || { base: 'goblin' };
-    MONSTER_ART[id] = { ...a, scale: (a.scale || 1) * (B.scale || 1), tint: B.tint, ...(a.sheet ? { px: Math.max(1, Math.round(B.scale || 1)) } : {}) }; // 동작 시트 그림은 정수 배로만 키운다
+    const a = B.art || MONSTER_ART[B.from] || { base: 'goblin' }; // art = 우두머리만의 그림
+    MONSTER_ART[id] = { ...a, scale: (a.scale || 1) * (B.scale || 1), tint: B.art ? a.tint : B.tint, ...(a.sheet ? { px: Math.max(1, Math.round(B.scale || 1)) } : {}) }; // 동작 시트 그림은 정수 배로만 키운다
   }
 }
