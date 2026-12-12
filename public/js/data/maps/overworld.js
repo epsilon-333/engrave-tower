@@ -381,13 +381,32 @@ export function buildOverworld(zone) {
     else if (gr[I(x, y)] !== G.STONE && gr[I(x, y)] !== G.BRIDGE && gr[I(x, y)] !== G.STAIRS && gr[I(x, y)] !== G.ICE) gr[I(x, y)] = rb ?? (b >= 0 ? BIOMES[b].road : G.DIRT);
     onPath[I(x, y)] = 1;
   };
-  const road = (pts, wd = 1.45) => {
-    for (let i = 0; i < pts.length - 1; i++) {
-      const [ax, ay] = pts[i], [bx, by] = pts[i + 1], n = Math.ceil(Math.hypot(bx - ax, by - ay) * 2);
+  const road = (pts0, wd = 1.6) => { // 꺾인 점들을 부드러운 곡선(캣멀롬)으로 잇고 · 굵기는 고르게 · 살짝만 굽이친다 (2026-12-12 사용자: 길을 예쁘게)
+    const P = (i) => pts0[Math.max(0, Math.min(pts0.length - 1, i))];
+    for (let i = 0; i < pts0.length - 1; i++) {
+      const p0 = P(i - 1), p1 = P(i), p2 = P(i + 1), p3 = P(i + 2), n = Math.ceil(Math.hypot(p2[0] - p1[0], p2[1] - p1[1]) * 2);
       for (let k = 0; k <= n; k++) {
-        const u = k / n, px = ax + (bx - ax) * u + (N4(ax * 0.3 + k * 0.08, ay) - 0.5) * 2.2 * Math.sin(u * Math.PI), py = ay + (by - ay) * u;
-        for (let y = Math.floor(py - wd); y <= py + wd; y++) for (let x = Math.floor(px - wd); x <= px + wd; x++) if (Math.hypot(x - px, y - py) <= wd) carve(x, y);
+        const u = k / n, u2 = u * u, u3 = u2 * u;
+        const cr = (a, b, c, d) => 0.5 * (2 * b + (c - a) * u + (2 * a - 5 * b + 4 * c - d) * u2 + (3 * b - a - 3 * c + d) * u3);
+        const wob = (N4(p1[0] * 0.3 + k * 0.04, p1[1]) - 0.5) * 1.4 * Math.sin(u * Math.PI); // 굽이: 낮은 주파수 · 작게
+        const tx = p2[0] - p1[0], ty = p2[1] - p1[1], tl = Math.hypot(tx, ty) || 1;
+        const px = cr(p0[0], p1[0], p2[0], p3[0]) - (ty / tl) * wob, py = cr(p0[1], p1[1], p2[1], p3[1]) + (tx / tl) * wob;
+        for (let y = Math.floor(py - wd); y <= py + wd; y++) for (let x = Math.floor(px - wd); x <= px + wd; x++) if (Math.hypot(x + 0.5 - px, y + 0.5 - py) <= wd) carve(x, y);
       }
+    }
+  };
+  const smoothRoads = () => { // 길 가장자리 다듬기: 계단처럼 파인 칸 · 갈래 사이 좁은 틈을 메운다 (이웃 8칸 중 5칸 넘게 길이면 길)
+    for (let it = 0; it < 2; it++) {
+      const add = [];
+      for (let y = 1; y < TH - 1; y++) for (let x = 1; x < TW - 1; x++) {
+        const i = I(x, y);
+        if (onPath[i] || t[i] !== T_FLOOR || occupied[i]) continue;
+        const g0 = gr[i]; if (g0 === G.STONE || g0 === G.BRIDGE || g0 === G.STAIRS || g0 === G.ICE || g0 === G.COBBLE) continue;
+        let n = 0, rg = null;
+        for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { if (!dx && !dy) continue; const j = I(x + dx, y + dy); if (onPath[j]) { n++; const gj = gr[j]; if (gj !== G.BRIDGE && gj !== G.STAIRS && gj !== G.STONE) rg = gj; } }
+        if (n >= 5 && rg != null) add.push([x, y, rg]);
+      }
+      for (const [x, y, rg] of add) carve(x, y, rg);
     }
   };
   const E = entrances, S = sanctums;
@@ -411,6 +430,7 @@ export function buildOverworld(zone) {
   road([[290, 176], [296, 168], [L.x - L.rx - 1, L.y + 3]]);
   if (ports.portS) road([[V.x + 1, V.y + 10], [ports.portS.center.x, ports.portS.center.y]]);
   if (ports.portE) road([[CG.e.x + 6, CG.e.y + 4], [460, 330], [BIOMES[B.mistcoast].x, BIOMES[B.mistcoast].y], [ports.portE.center.x, ports.portE.center.y]]);
+  smoothRoads();
   // 선착장: 물가에서 나무 다리를 물로 몇 칸 내고, 끝에 배를 둔다
   const docks = [];
   const pier = (sx, sy, dx, dy, len = 3) => {

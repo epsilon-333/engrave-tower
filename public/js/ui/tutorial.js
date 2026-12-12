@@ -62,7 +62,7 @@ function steps() {
 function tipsOf() {
   const sp = () => kc(keyName('Space'));
   const near = (w, r) => (w.enemies || []).some((e) => !e.dead && !e.npcRef && !e.hidden && e.def?.ai !== 'dummy' && Math.hypot(e.x - w.player.x, e.y - w.player.y) < r);
-  return [
+  return [ // 다른 알림(문 앞 「G」 · 레벨 업 · 새 핵 띠)과 같은 말은 띄우지 않는다 (2026-12-12 사용자)
     // 싸움 조작은 연습 목록이 아니라 처음 그 순간에 (다른 게임처럼: 적이 다가오면 공격 키 · 예고가 깔리면 구르기 키)
     { id: 'attack', t: 8, fight: true,
       when: (w) => w.state === 'play' && near(w, 170),
@@ -85,10 +85,6 @@ function tipsOf() {
       text: () => `체력이 낮아요 ${K('KeyZ')} 물약`,
       more: '마시는 동안 느려져요. 조금 물러나서 드세요',
       done: (w) => w.player.hp > w.d.maxHp * 0.7 },
-    { id: 'points', t: 14,
-      when: (w, s) => (s.points || 0) > 0 && w.state === 'play',
-      text: () => `스탯 포인트 획득 ${K('KeyC')} 캐릭터`,
-      done: (w, s) => !(s.points > 0) || tutFlags.panel },
     { id: 'map', t: 9,
       when: (w, s) => w.zone?.id === 'world' && !!s.journey?.hunt && w.state === 'play',
       text: () => `${K('KeyM')} 지도 보기`,
@@ -100,14 +96,9 @@ function tipsOf() {
       done: () => false },
     { id: 'echo', t: 10,
       when: (w, s) => w.state === 'play' && Object.keys(s.coreLv || {}).length > 1,
-      text: () => '새 <em>핵</em> 획득! 공명 제단에서 끼우기',
+      text: () => '<em>공명 제단</em>에서 핵 끼우기',
       more: '끼운 핵은 각인이 되고, 각인마다 스킬이나 능력이 붙어요',
       done: () => false },
-    { id: 'talk', t: 9,
-      when: (w) => w.state === 'play' && !!w.near,
-      text: () => `${K('KeyG')} 말 걸기 · 열기`,
-      more: '머리 위 <em>!</em> = 부탁할 일, <em>?</em> = 알리러 갈 차례',
-      done: () => tutFlags.interact },
     { id: 'eat', t: 9,
       when: (w) => w.state === 'play' && w.player.hp < w.d.maxHp * 0.6 && !!hasFood(),
       text: () => `${K('KeyH')} 음식 먹기`,
@@ -115,7 +106,7 @@ function tipsOf() {
       done: (w) => w.player.hp > w.d.maxHp * 0.8 },
     { id: 'level', t: 9,
       when: (w, s) => w.state === 'play' && (s.level || 1) >= 2,
-      text: () => '레벨 업! 레벨은 <em>도감</em>으로 올라요',
+      text: () => '레벨은 <em>도감</em>으로 올라요',
       more: '처음 잡은 몬스터, 처음 가 본 곳, 처음 만난 사람이 도감에 남아요',
       done: () => false },
     { id: 'tower', t: 10,
@@ -204,10 +195,9 @@ export function createTutorial(ctx) {
       tutFlags.interact = false; tutFlags.panel = false; tutFlags.quest = false;
       step.setup?.(w, rt);
     }
-    const cnt = step.count?.(w, rt);
     tutQueue.set('step', true);
     if (!tutQueue.may('step')) { if (el) el.hidden = true; } // 창 안내가 떠 있다: 몸풀기 띠는 잠깐 숨긴다
-    else show(`<b>${step.text()}${cnt ? ` <i>${cnt}</i>` : ''}</b>${moreBtn(step.more)}`);
+    else if (el) el.hidden = true; // 몸풀기 단계는 왼쪽 위 첫걸음 판이 키와 함께 알려 준다 (같은 말을 아래 띠에 또 띄우지 않는다 · 2026-12-12 사용자)
     if (step.done(w, rt, c)) { T.step++; ctx.sfx('open', { vol: 0.5, rate: 1.4 }); ctx.writeSave(); }
   }
 

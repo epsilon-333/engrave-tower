@@ -1,4 +1,8 @@
 [
+"Close Friends",
+"Each hit grants +3% attack speed (max +60%) · lost if you don't hit for 1s",
+"Faster the more you hit. Stop and it resets",
+"Bed · sleep",
 "Silence",
 "Word of Silence",
 "Seal of Silence",
@@ -394,9 +398,5 @@
 "Felik",
 "Friendly",
 "Unfold it and stars fall onto the map",
-"Calm",
-"Plains",
-"You know the hole under the plains? Lately there's a slime stink coming up from it",
-"Composure",
-"Basic attack · weapon skill damage +15"
+"Calm"
 ]

@@ -1,4 +1,7 @@
 [
+".",
+"Silver",
+"Silver · gold · even mana crystals",
 "is fake. Hit it and",
 "Silver vein",
 "Rarely found in silver veins",
@@ -95,6 +98,7 @@
 "Overwrite the server with this device's progress",
 "This device: Lv",
 "Not saving on this device",
+"awakens. The higher you climb, the closer you come to the truth of that day",
 "awakens. Sky Garden · Mirror Labyrinth · Clockwork Tower · Star Archive · Summit of Light: the higher you climb, the closer to the truth of that day",
 "This tree has lived longer than the island. All elves are born beneath it",
 "Beyond here is the deep shaft. The deeper you go, the rougher: Collapsed Shaft Lv 15–22, Abandoned Quarry Lv 22–30, and the innermost Traces of the Cult Lv 32–40. Pretend you don't hear the sounds from there",
@@ -394,9 +398,5 @@
 "A necklace strung with small beast bones",
 "Sleep",
 "Afterimage",
-"Left echoes",
-"Well-rested effect · until 6 PM",
-"Invalid build code",
-"Well done!! Prize money! You're excused from push-ups",
-"Locked · The Keykeeper has the key"
+"Left echoes"
 ]

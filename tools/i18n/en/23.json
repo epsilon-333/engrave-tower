@@ -1,4 +1,8 @@
 [
+"Plains",
+"You know the hole under the plains? Lately there's a slime stink coming up from it",
+"Composure",
+"Basic attack · weapon skill damage +15",
 "Attack Speed",
 "One basic attack",
 "Basic attack arrows bounce to a nearby enemy up to twice on hit (damage 70 per bounce",
@@ -394,9 +398,5 @@
 "Reap Soul Orbs",
 "Soul echo",
 "Becoming a spirit makes it untouchable. Dodge where it lands",
-"Spirit Form",
-"Spirit Orb",
-"Spirit Swarm",
-"Six spirits circle for 8s clawing enemies they touch",
-"Soul Fire"
+"Spirit Form"
 ]

@@ -480,7 +480,10 @@ export const HudMethods = {
     const J = this.journey, u = this.u, tu = Math.max(1, u - 1), g = this.g;
     g.font = `bold ${11 * u}px ${FONT}`;
     const P = J.pro, title = P?.count ? `${J.title}  ${P.count[0]}/${P.count[1]}` : J.title;
-    const tw = Math.max(130 * u, g.measureText(window.__tr ? window.__tr(J.title) : J.title).width + (P?.count ? 40 : 16) * u);
+    g.font = `bold ${9 * tu}px ${FONT}`;
+    const kw = J.key ? g.measureText(J.key).width + 8 * u : 0; // 첫걸음 몸풀기: 목표 앞 키 그림 (아래 띠와 같은 말을 두 번 띄우지 않으려고 · 2026-12-12 사용자)
+    g.font = `bold ${11 * u}px ${FONT}`;
+    const tw = Math.max(130 * u, kw + (kw ? 4 * u : 0) + g.measureText(window.__tr ? window.__tr(J.title) : J.title).width + (P?.count ? 40 : 16) * u);
     const fight = w.enemies?.some((e) => Math.abs(e.x - w.player.x) < 280 && Math.abs(e.y - w.player.y) < 280 && !e.dead && !e.npcRef && e.def.ai !== 'dummy' && !e.hidden && Math.hypot(e.x - w.player.x, e.y - w.player.y) < 280) || w.t - (w.player.lastFight ?? -99) < 3; // 싸우는 중에는 세계를 덜 가리게 접는다
     if (right != null) x = right - tw; // 오른쪽 맞춤 (미니맵 아래)
     g.font = `${11 * tu}px ${FONT}`;
@@ -505,7 +508,17 @@ export const HudMethods = {
       const pw = Math.max(3, Math.floor((tw - 14 * u - (P.total - 1) * u) / P.total)), py = y + h - 4 * u;
       for (let i = 0; i < P.total; i++) { const on = i < P.n - 1, now = i === P.n - 1; g.fillStyle = on ? '#f0b848' : now ? (Math.floor(w.t * 2) % 2 ? '#f0b848' : '#8a6a30') : '#3a2a1a'; g.fillRect(Math.round(x + 7 * u + i * (pw + u)), Math.round(py), pw, Math.max(1, u)); }
     } else this.text(`여정 ${J.n}/${J.total}${J.done ? ' · 완료' : ''}`, x + 7 * u, y + 7 * u, tu, J.done ? '#8fcf7a' : '#c8b88a', 'left', false);
-    this.text(title, x + 7 * u, y + 19 * u, u, '#f6dfae', 'left', true, true);
+    let tx = x + 7 * u;
+    if (kw) { // 키캡: 밝은 놋쇠 칸 + 어두운 글씨
+      const ky = Math.round(y + 13 * u), kh = 12 * u;
+      g.fillStyle = '#1a110a'; g.fillRect(Math.round(tx), ky, Math.round(kw), kh);
+      g.fillStyle = '#f0e0c0'; g.fillRect(Math.round(tx + u), ky + u, Math.round(kw - 2 * u), kh - 3 * u);
+      g.fillStyle = '#b89868'; g.fillRect(Math.round(tx + u), ky + kh - 2 * u, Math.round(kw - 2 * u), u);
+      g.font = `bold ${9 * tu}px ${FONT}`; g.fillStyle = '#2a1a0e'; g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.fillText(J.key, Math.round(tx + kw / 2), ky + (kh - 2 * u) / 2 + u * 0.5); g.textAlign = 'left'; g.textBaseline = 'alphabetic';
+      tx += kw + 4 * u;
+    }
+    this.text(title, tx, y + 19 * u, u, '#f6dfae', 'left', true, true);
     show.forEach((l, i) => this.text(l, x + 7 * u, y + 31 * u + i * 12 * tu, tu, '#c9beb2', 'left', false));
     this.tipRects.push({ x, y, w: tw, h, title: '여정 (J)', color: '#e9b85c', lines: [...lines, J.reward ? `보상: ${J.reward}` : ''].filter(Boolean) });
     if (J.target) this.pendArrow = J.target; // 일거리 판까지 그린 뒤에 (판을 피해 놓으려고)

@@ -1,5 +1,8 @@
 [
 "",
+"Plata",
+"",
+"",
 "",
 "",
 "",
@@ -95,6 +98,7 @@
 "Sobrescribir el servidor con el progreso de este dispositivo",
 "Este dispositivo: Nv",
 "No se guarda en este dispositivo",
+"",
 "despierta. Jardín Celeste · Laberinto de Espejos · Torre del Reloj · Archivo Estelar · Cumbre de la Luz: cuanto más subes, más cerca estás de la verdad de aquel día",
 "",
 "Más allá está el pozo profundo. Cuanto más bajas, más duro: Pozo Derrumbado Nv 15–22, Cantera Abandonada Nv 22–30 y, en lo más hondo, Rastros del Culto Nv 32–40. Haz como que no oyes los ruidos de allí",
@@ -393,10 +397,6 @@
 "◆ en el minimapa",
 "",
 "Dormir",
-"",
-"",
-"Efecto de buen descanso · hasta las 18:00",
-"Código de build no válido",
 "",
 ""
 ]

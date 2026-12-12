@@ -1,4 +1,6 @@
 [
+"",
+"",
 "Débil",
 "",
 "Debilitado. Cada acumulación: daño recibido +2% · daño infligido -3",
@@ -183,6 +185,7 @@
 "Dicen que la patrulla vuelve a acosar allí a los granjeros",
 "Vender en",
 "para subir su Etapa",
+"",
 ": engarza Núcleos aquí. Tus cuatro habilidades van en Q · E · R · F. Fusiona dos Núcleos del mismo Grado y Etapa en el",
 "Essel",
 "",
@@ -395,8 +398,5 @@
 "Oru",
 "Error (el juego continúa",
 "",
-"Ordes",
-"Orvin",
-"Orsa",
-"Pisos subidos"
+"Ordes"
 ]

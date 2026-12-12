@@ -1,4 +1,8 @@
 [
+"Well-rested effect · until 6 PM",
+"Invalid build code",
+"Well done!! Prize money! You're excused from push-ups",
+"Locked · The Keykeeper has the key",
 "Locked",
 "Temporary stats",
 "Sleeping Elder Dragon",
@@ -394,9 +398,5 @@
 "A trap at your aim (3s). When stepped on (or after 3s), it launches enemies within 34 into the air and holds them 1s (40%), dealing 80 within 30 as they land",
 "An ice chunk falls where you aim for area damage · 3 chill stacks · 1s freeze. Mana 26",
 "Ice thread winds three times at your aim, from outside in (radius 70 · 48 · 26 · 0.3s apart · 50% each · 1 chill). Enemies in the center are hit all three times",
-"A slime trap at your aim (4s). When an enemy steps on it (or after 4s), it pulls enemies within 70 to the trap, then bursts (radius 40 · 130% · 2s slow",
-"Sink a bell at your aim and ring it three times, 0.7s apart (radius 50 · 70 · 90, 60% each). 2 poison to unpoisoned enemies, 2 curse to those already poisoned",
-"Plant three spore mushrooms at your aim (5s). When an enemy comes within 22, they burst: 90% within 40 · 2 poison stacks (they burst on their own after 5s",
-"Rends the soul of one aimed enemy for 260% magic attack damage. Mana 16",
-"Drive a harpoon 140 toward your aim and fly to it. Enemies in your path are knocked aside for 70%, and you deal 60 within 30 on arrival"
+"A slime trap at your aim (4s). When an enemy steps on it (or after 4s), it pulls enemies within 70 to the trap, then bursts (radius 40 · 130% · 2s slow"
 ]

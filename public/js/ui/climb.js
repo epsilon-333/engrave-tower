@@ -35,19 +35,19 @@ export function createClimb(ctx) {
     if (run()) S().run = null; // 예전 저장에 남은 중간 등반: 세이브는 10층마다라서 이어 하지 않는다
     const starts = climbStarts(c.lords);
     const lordsDone = Object.keys(c.lords || {}).length;
-    const acts = ACTS.map((a) => { const st = c.lords?.[a.n] ? 'done' : c.best >= a.from - 1 ? 'now' : 'locked'; return `<span class="cl-act ${st}" style="--c:${a.color}"><b>${a.from}~${a.to}층</b>${a.name}<small>${st === 'done' ? '돌파' : st === 'locked' ? '잠김' : `권장 Lv ${a.rec}+`}</small></span>`; }).join('');
+    const acts = ACTS.filter((a) => c.lords?.[a.n] || c.best >= a.from - 1).map((a) => { /* 깬 구역과 지금 오를 구역만 (그 위는 보이지 않는다 · 2026-12-12 사용자) */ const st = c.lords?.[a.n] ? 'done' : c.best >= a.from - 1 ? 'now' : 'locked'; return `<span class="cl-act ${st}" style="--c:${a.color}"><b>${a.from}~${a.to}층</b>${a.name}<small>${st === 'done' ? '돌파' : st === 'locked' ? '잠김' : `권장 Lv ${a.rec}+`}</small></span>`; }).join('');
     const food = Object.entries(S().bag || {}).filter(([k, n]) => n > 0 && eatInfo(k)).reduce((a, [, n]) => a + n, 0);
     ctx.showModal(`<h2>각인의 탑</h2>
       <p class="muted">5층 수호자 · 10층 주인 (쓰러뜨리면 체력 40% · 다음엔 그 위 구역부터) · 가방의 음식 ${food || '없음'}</p>
       <div class="cl-acts">${acts}</div>
-      <p>최고 기록 <b>${c.best}층</b> / ${CLIMB_TOP}${lordsDone ? ` · 서약 <b>${sc}</b>` : ''} · 내 레벨 <b>Lv ${S().level}</b></p>
+      <p>최고 기록 <b>${c.best}층</b>${lordsDone ? ` · 서약 <b>${sc}</b>` : ''} · 내 레벨 <b>Lv ${S().level}</b></p>
       <div class="actions">${starts.map((f, i) => `<button data-clstart="${f}" class="${i === starts.length - 1 ? '' : 'ghost'}">${f}층부터</button>`).join('')}</div>
       ${S().hidden?.teacher && TEACHERS[S().hidden.teacher] ? `<p class="muted">탑 문 옆 작은 방에 <b>${TEACHERS[S().hidden.teacher].name}</b>이(가) 기다린다.</p><div class="actions"><button id="clTrial">스승의 방</button></div>` : ''}
       <div class="actions">${lordsDone && !ctx.locked?.('oath') ? '<button id="clOath" class="ghost">서약 (난이도)</button>' : ''}${c.runs ? '<button id="clRec" class="ghost">기록</button>' : ''}<button data-close class="ghost">돌아간다</button></div>
       ${ctx.partyLeader?.() ? `<div class="actions">${starts.map((f) => `<button data-clparty="${f}" class="ghost">${f}층부터 파티와 오르기</button>`).join('')}</div>` : ''}`);
     const go = (f) => { // 음식 없이 오르려 하면 한 번 묻는다 (탑 안의 회복은 보스 처치 · 음식 · 물약뿐)
       if (food) { close(); startClimb(f); return; }
-      ctx.showModal(`<h2>음식 없이 오를까?</h2><p>가방에 음식이 없다. 탑 안에서는 수호자 · 주인을 쓰러뜨릴 때(체력 40%) 말고는 음식(H) · 물약(Z)으로만 회복한다.</p><p class="muted">모닥불에서 요리해 가방에 넣어 두자.</p>
+      ctx.showModal(`<h2>음식 없이 오를까?</h2><p class="muted">모닥불에서 요리해 가방에 넣어 두자.</p>
         <div class="actions"><button id="clGoAnyway">그래도 오른다</button><button id="clBack" class="ghost">돌아간다</button></div>`);
       document.getElementById('clGoAnyway').onclick = () => { close(); startClimb(f); };
       document.getElementById('clBack').onclick = () => showTowerMenu();
@@ -127,8 +127,8 @@ export function createClimb(ctx) {
         c.lords[act.n] = (c.lords[act.n] || 0) + 1;
         if (first && act.n === 5) setTimeout(() => ctx.showModal(`<h2>각인의 왕이 쓰러졌다</h2>
           <p class="lvup">탑 한가운데의 빛이 다시 타오른다.</p>
-          <p>삼백 년 전 마지막 왕이 닫은 문 너머, 잠들어 있던 <b>탑의 기억</b>이 깨어난다. 하늘 정원 · 거울 미궁 · 태엽 시계탑 · 별의 서고 · 빛의 정상: 오를수록 그날의 진실에 다가간다.</p>
-          <p class="muted">본편 끝 · 51~100층 새 구역 다섯 · 꼭대기에 마지막 왕</p>
+          <p>삼백 년 전 마지막 왕이 닫은 문 너머, 잠들어 있던 <b>탑의 기억</b>이 깨어난다. 오를수록 그날의 진실에 다가간다.</p>
+          <p class="muted">본편 끝 · 위쪽 탑이 열렸다</p>
           <div class="actions"><button data-close>계속</button></div>`), 1200); // 본편 끝 (50층)
         if (s.f < CLIMB_TOP) ctx.banner({ text: '기록이 남았다', sub: first ? `다음부터 ${s.f + 1}층에서 시작할 수 있다${act.n === 1 && !ctx.locked?.('oath') ? ' · 서약이 열렸다' : ''}` : `${s.f + 1}층부터 시작할 수 있다`, t: 4, color: '#8ad8ff' });
       }

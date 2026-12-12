@@ -16,7 +16,7 @@ import { grantDailyRaceCore, LAB, newSave, newLife, loadSave, writeSave, clearSa
 import { JOURNALS, newStory } from './data/story.js';
 import { codexPoints } from './data/codex.js';
 import { TILE, generateField } from './sim/mapgen.js';
-import { ENTRANCES, BIOME_LIST } from './data/maps/overworld.js';
+import { ENTRANCES, BIOME_LIST, OW } from './data/maps/overworld.js';
 import { LABY_ZONE, PALACE_ZONE, buildLabyrinth, buildPalace } from './data/maps/interiors.js';
 import { HOUSES, buildHouse } from './data/maps/houses.js';
 import { cycleSeed, growPlot } from './sim/life.js';
@@ -823,7 +823,7 @@ function journeyTick(dt) {
   const P = prologueNow(save); // 첫걸음 (data/prologue.js): 장 이름 · 걸린 시간
   if (P && !paused && world.state === 'play') (save.prologue ||= { sec: 0 }).sec += dt;
   const proInfo = P && { n: P.i + 1, total: PRO_N, name: P.ch.name, count: P.ch.count?.(save) };
-  if (save.tutorial && !save.tutorial.done) { renderer.journey = P ? { pro: proInfo, title: P.ch.goal, hint: '' } : null; return; } // 튜토리얼 중: 첫걸음 장 이름과 목표만 (자세한 안내는 아래 띠)
+  if (save.tutorial && !save.tutorial.done) { renderer.journey = P ? { pro: proInfo, title: P.ch.goal, hint: '', key: P.ch.id === 'wake' ? ['KeyW', 'KeyA', 'KeyS', 'KeyD'].map((k) => keyLabel(keyFor(k))).join('') : P.ch.id === 'chief' ? keyLabel(keyFor('KeyG')) : '' } : null; return; } // 튜토리얼 중: 첫걸음 장 이름 · 키 · 목표 (아래 띠는 띄우지 않는다)
   if ((journeyT -= dt) > 0) return;
   journeyT = 0.5;
   if (world.zone?.id === 'world' && world.near?.kind === 'towerDoor' && !save.flags?.towerSeen) (save.flags ||= {}).towerSeen = 1;
@@ -1276,6 +1276,11 @@ function enterWorld(at = null, first = false) {
   world = new World({ build: buildNow(), mode: 'field', zoneId: 'world', seed: 77, memory: save.zoneMemory.world, story: save.story, codex: save.codex, ...shared() });
   world.respawnPending = !at && !first;
   worldExtras(world);
+  if (!save.villageMapped) { // 바람결 마을은 처음부터 지도에 (안 가 본 까만 칸이 아니게 · 2026-12-12 사용자)
+    const V = OW.VILLAGE;
+    for (let y = V.y - 20; y <= V.y + 16; y++) for (let x = V.x - 32; x <= V.x + 42; x++) { const i = y * world.tw + x; if (i >= 0 && i < world.explored.length && !world.explored[i]) { world.explored[i] = 1; world.revealed.push(i); } }
+    world.revealed.push(-1); save.villageMapped = 1;
+  }
   world.codexStart = codexPoints(save);
   const door = at && typeof at === 'object' ? at : at === 'tower' ? world.objects.find((o) => o.kind === 'towerDoor') : null;
   if (door) { world.player.x = door.x; world.player.y = door.y + 24; world.reveal(true); }
