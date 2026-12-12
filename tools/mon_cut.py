@@ -17,7 +17,8 @@ SRC = os.path.join(ROOT, 'art', 'source', 'sheet_monsters_v1.webp')
 PICK = {'shroom': (3, 0), 'bat': (0, 1)}
 # 한 몬스터의 동작 시트 (배경 투명 · 줄마다 4장 · 얼음 오우거 공격은 앞 두 장만: 휘두르는 두 장은 쓰지 않는다 · 사용자): 줄 → 동작 이름 · 쓸 장 (2026-12-12 사용자: 얼음 오우거)
 FULL = {
-  'iceGolem': ('sheet_ice_ogre.webp', [('idle', [0, 1, 2, 3]), ('run', [0, 1, 2, 3]), ('attack', [0, 1]), ('hit', [0, 1]), ('death', [0, 1, 2, 3])], 8.05),
+  # 2026-12-12 사용자 새 시트: 서기 · 내려치기 · 얼음 던지기 · 맞음+쓰러짐 (걷기 줄이 없어 서기를 걷기로)
+  'iceGolem': ('sheet_ice_ogre_v2.webp', [(0, 'idle', [0, 1, 2, 3]), (0, 'run', [0, 1, 2, 3]), (1, 'attack', [0, 1, 2, 3]), (2, 'cast', [0, 1, 2, 3]), (3, 'hit', [0]), (3, 'death', [1, 2, 3])], 7.2),
 }
 OUTLINE = (20, 14, 18)
 
@@ -262,7 +263,8 @@ def main(preview=None):
         fg2 = S[..., 3] > 128
         rows2 = runs(fg2.any(1), 20)
         cells, eyes_src = [], []
-        for (y0, y1), (anim, pick) in zip(rows2, spec):
+        for (ri, anim, pick) in spec:
+            y0, y1 = rows2[ri]
             cols = sorted(sorted(runs(fg2[y0:y1].any(0), 4), key=lambda c: c[0] - c[1])[:4])  # 가장 넓은 넷 (맞을 때 「!」 줄은 몸에 붙지 않는다)
             for i in pick:
                 x0, x1 = cols[i]; cells.append((anim, A2[max(0, y0 - 4):y1 + 4, max(0, x0 - 4):x1 + 4]))
