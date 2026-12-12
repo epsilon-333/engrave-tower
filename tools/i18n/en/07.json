@@ -1,5 +1,9 @@
 [
 "",
+"Received on next login",
+"Next floor",
+"Next crit",
+"",
 "From next time",
 "",
 "Next time",
@@ -226,6 +230,7 @@
 "Codex points",
 "Too many blank pages in the Codex. Bring me a few monsters I've never seen. No spoilers needed",
 "The Codex is a novel. The only difference is that every character wants to eat us",
+"Fill the Codex to raise your level",
 "Tools",
 "Change tools",
 "Will-o'-wisp",
@@ -393,10 +398,5 @@
 "A volcanic spell carved on a stone tablet. Reading it makes the ground boil",
 "Gust",
 "Gust feather",
-"Gust Quiver",
-"Gusts blow · beyond the edge is sky",
-"Help",
-"Copper",
-"Cave",
-"Cave Knuckles"
+"Gust Quiver"
 ]

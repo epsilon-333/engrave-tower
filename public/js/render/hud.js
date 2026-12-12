@@ -5,6 +5,7 @@ import { R_ATK, rFam } from '../sim/rattack.js';
 import { keyFor, keyLabel } from '../settings.js';
 import { TILE } from '../sim/mapgen.js';
 import { iconCanvas } from './icons.js';
+import { eatInfo } from '../data/cooking.js';
 import { SANCTUMS } from '../data/sanctums.js';
 import { BIOME_LIST } from '../data/maps/overworld.js';
 import { sprite, frames } from './assets.js';
@@ -606,30 +607,38 @@ export const HudMethods = {
     const n = slots.length + 1;
     const total = n * box + (n - 1) * gap;
     // 데스크톱: 체력 · 자원 글자(왼쪽 아래 약 210) 오른쪽에. 좁은 창이라 거기에 다 들어가지 않으면 가운데 · 체력 덩어리 위로 올린다
-    const leftMin = 8 * u + (w.life?.quickFood ? box + gap : 0), narrow = leftMin + total > W - 8 * u;
-    const x0 = narrow ? Math.max(8 * u + (w.life?.quickFood ? box + gap : 0), (W - total) / 2) : Math.max((W - total) / 2, leftMin);
+    const leftMin = 8 * u + box + gap, narrow = leftMin + total > W - 8 * u;
+    const x0 = narrow ? Math.max(8 * u + box + gap, (W - total) / 2) : Math.max((W - total) / 2, leftMin);
     const y0 = narrow ? Math.round((this.hudFrameTop ?? H) - box - 16 * v) : H - box - 20 * v; // (이름 두 줄 자리) 모바일: 오른쪽 작은 지도 아래 (체력 · 저장 안내와 겹치지 않게)
     // 모바일: 이름 · 비용은 터치 버튼에 있으니 여기 작은 칸은 재사용 시간만 (작은 칸 아래 이름이 잘리고 비용이 그림을 덮던 것)
     if (this.guideRects) this.guideRects.skills = { x: x0, y: y0, w: total, h: box + 12 * v };
     // 대시
     const dashMax = d.dashCd * (1 - d.cdr), dashK = p.dashCharges > 0 ? 1 : Math.min(1, 1 - p.dashRecharge / dashMax);
     this.cooldownBox(x0, y0, box, dashK, keyLabel(keyFor('Space')), '', null, p.dashCharges > 0 ? 0 : p.dashRecharge);
-    // 빠른 칸 음식 (H)
-    const qf = w.life?.quickFood;
-    if (qf) {
-      const qx = x0 - box - gap, n = w.life?.bag?.[qf] || 0;
-      this.panel(qx, y0, box, box);
-      if (n > 0) { g.imageSmoothingEnabled = false; const ic = iconCanvas(qf), s2 = Math.floor((box - 4 * u) / 16); g.drawImage(ic, Math.round(qx + (box - 16 * s2) / 2), Math.round(y0 + (box - 16 * s2) / 2), 16 * s2, 16 * s2); this.text(String(n), qx + box - 3 * v, y0 + box - 5 * v, Math.max(1, u - 1), '#ffffff', 'right'); }
-      else { g.fillStyle = 'rgba(0,0,0,0.5)'; g.fillRect(qx + u, y0 + u, box - 2 * u, box - 2 * u); }
-      this.text(String(keyLabel(keyFor('KeyH'))).slice(0, 2), qx + 4 * v, y0 + 5 * v, Math.max(1, u - 1), '#f6dfae', 'left', true, true);
+    // 음식 (H) · 물약 (Z): 없어도 칸은 늘 보인다 (흐린 그림) · 없는데 누르면 칸이 흔들린다 (2026-12-12 사용자) · 둘은 회복 대기시간을 함께 쓴다
+    const bag = w.life?.bag || {}, cdK = p.potionCd > 0 ? 1 - p.potionCd / 8 /* POTION_CD */ : 1;
+    const shakeX = (id) => { const t0 = this.slotShake?.[id]; if (t0 == null) return 0; const a = (performance.now() - t0) / 1000; return a < 0.4 ? Math.sin(a * 55) * 3 * u * (1 - a / 0.4) : 0; };
+    const ico = (id, x, n, dy = 0) => {
+      g.imageSmoothingEnabled = false; const ic = iconCanvas(id), s2 = Math.max(1, Math.floor((box - 8 * u) / 16));
+      if (!n) g.globalAlpha = 0.35; else if (p.potionCd > 0) g.globalAlpha = 0.3; // 대기 중: 남은 초가 보이게
+      g.drawImage(ic, Math.round(x + (box - 16 * s2) / 2), Math.round(y0 + (box - 16 * s2) / 2 + dy), 16 * s2, 16 * s2);
+      g.globalAlpha = 1;
+      if (n) this.text(String(n), x + box - 3 * v, y0 + box - 5 * v, Math.max(1, u - 1), '#ffffff', 'right');
+    };
+    const keyTag = (code, x) => this.text(String(keyLabel(keyFor(code))).slice(0, 2), x + 4 * v, y0 + 5 * v, Math.max(1, u - 1), '#f6dfae', 'left', true, true);
+    {
+      const foods = Object.keys(bag).filter((k) => bag[k] > 0 && eatInfo(k));
+      const qf = w.life?.quickFood && bag[w.life.quickFood] > 0 ? w.life.quickFood : foods.sort((a, b) => (eatInfo(b).heal || 0) - (eatInfo(a).heal || 0))[0];
+      const n = qf ? bag[qf] : 0, qx = x0 - box - gap + shakeX('food');
+      this.cooldownBox(qx, y0, box, n ? cdK : 1, '', '', null, n ? p.potionCd : 0);
+      ico(qf || 'berry', qx, n); keyTag('KeyH', qx);
+      this.text('음식', qx + box / 2, y0 + box + 7 * v, Math.max(1, u - 1), '#dcd2c6', 'center');
     }
-    // 물약 (Z): 가진 물약 수 · 다시 마실 때까지
-    const pots = ['potion1', 'potion2', 'potion3'].filter((id) => w.life?.bag?.[id] > 0);
-    if (pots.length) {
-      const px2 = x0 + n * (box + gap), cnt = pots.reduce((a, id) => a + w.life.bag[id], 0);
-      this.cooldownBox(px2, y0, box, p.potionCd > 0 ? 1 - p.potionCd / 8 /* POTION_CD */ : 1, 'Z', '', null, p.potionCd);
-      g.imageSmoothingEnabled = false; const ic = iconCanvas(pots[0]), s2 = Math.max(1, Math.floor((box - 8 * u) / 16)); g.drawImage(ic, Math.round(px2 + (box - 16 * s2) / 2), Math.round(y0 + (box - 16 * s2) / 2 + 2 * u), 16 * s2, 16 * s2);
-      this.text(String(cnt), px2 + box - 3 * v, y0 + box - 5 * v, Math.max(1, u - 1), '#ffffff', 'right');
+    {
+      const pots = ['potion1', 'potion2', 'potion3'].filter((id) => bag[id] > 0), cnt = pots.reduce((a, id) => a + bag[id], 0);
+      const px2 = x0 + n * (box + gap) + shakeX('potion');
+      this.cooldownBox(px2, y0, box, cnt ? cdK : 1, '', '', null, cnt ? p.potionCd : 0);
+      ico(pots[0] || 'potion1', px2, cnt); keyTag('KeyZ', px2);
       this.text('물약', px2 + box / 2, y0 + box + 7 * v, Math.max(1, u - 1), '#dcd2c6', 'center');
     }
     slots.forEach((id, i) => {

@@ -382,6 +382,7 @@
 "Cada 5 segundos la zona late (círculo de aviso de 1.1 s · retrocede un paso o dos para esquivar) · al alcanzarte inflige daño y veneno",
 "Cada 5 segundos la zona late (círculo de aviso de 1.1 s · retrocede un paso o dos para esquivar) · al alcanzarte inflige daño y quemadura",
 "Guardián del piso 5 · Señor del piso 10 (al derrotarlo: 40% de salud · la siguiente escalada empieza en la zona superior) · Comida en la bolsa",
+"",
 "Piso 5 · Derrota al Guardián",
 "Guardián del piso 5",
 "Piso 60 · Derrota al señor del Jardín Celeste",
@@ -397,6 +398,5 @@
 "Un campo de escarcha durante 6 segundos. Los enemigos sobre él se ralentizan y luego se congelan",
 "Un campo que ralentiza el tiempo durante 6 segundos. Los enemigos y sus proyectiles dentro son un 60% más lentos y reciben +20% de daño. Maná 20",
 "Niebla durante 6 segundos. Los enemigos dentro reciben daño continuo, +20% de daño recibido y 1 maldición cada 0.5 s. Alma 20",
-"Piso 70 · Derrota al señor del Laberinto de Espejos",
-"7 días ◆ 300"
+"Piso 70 · Derrota al señor del Laberinto de Espejos"
 ]

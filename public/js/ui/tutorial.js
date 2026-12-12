@@ -106,7 +106,7 @@ function tipsOf() {
       done: (w) => w.player.hp > w.d.maxHp * 0.8 },
     { id: 'level', t: 9,
       when: (w, s) => w.state === 'play' && (s.level || 1) >= 2,
-      text: () => '레벨은 <em>도감</em>으로 올라요',
+      text: () => '도감을 채워서 레벨을 올리자',
       more: '처음 잡은 몬스터, 처음 가 본 곳, 처음 만난 사람이 도감에 남아요',
       done: () => false },
     { id: 'tower', t: 10,

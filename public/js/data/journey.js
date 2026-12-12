@@ -29,7 +29,7 @@ export const JOURNEY = [
   { id: 'fish5', title: '물고기 5종 낚기', hint: '물마다 사는 물고기가 다르다. 강 · 호수 · 바다 · 늪을 돌아다니자 (도감 · 물고기)', to: { water: true }, check: (s) => Object.keys(s.fishLog || {}).length >= 5, reward: { gold: 250 } },
   { id: 'lv10', title: '레벨 10 되기', hint: '이끼 숲 · 물안개 해안 · 독늪: 권장 레벨이 지역 이름 아래에 보인다', check: (s) => (s.level || 1) >= 10, reward: { gold: 300 } },
   { id: 'f15', title: '15층 수호자 쓰러뜨리기', hint: '독늪의 수호자는 독을 뿌린다. 같은 태그의 각인을 모으면 시너지가 켜진다', to: { kind: 'towerDoor' }, check: (s) => (C(s).best || 0) >= 15, reward: { gold: 120 } },
-  { id: 'lord2', title: '20층 · 독늪의 주인 쓰러뜨리기', hint: '구역의 주인을 쓰러뜨리면 다음부터 그 다음 층에서 시작한다. 모은 핵을 끼워 다시 오르자', to: { kind: 'towerDoor' }, check: (s) => lords(s, 2), reward: { mats: 1, gold: 850 } },
+  { id: 'lord2', title: '20층 · 독늪의 주인 쓰러뜨리기', hint: '구역의 주인을 쓰러뜨리면 체크포인트. 모은 핵을 끼워 다시 오르자', to: { kind: 'towerDoor' }, check: (s) => lords(s, 2), reward: { mats: 1, gold: 850 } },
   { id: 'open20', title: '폐허 도시 · 원시림 · 화산 지대 중 한 곳 가 보기', hint: '탑 20층을 넘으면 열린다. 농사 · 동료(파티 · 결투)도 이때 열린다', to: { region: ['폐허 도시', '원시림', '화산 지대'] }, check: (s) => ['폐허 도시', '원시림', '화산 지대'].some((n) => visited(s, n)), reward: { gold: 400 } },
   { id: 'farm1', title: '작물 하나 수확하기', hint: '탑 20층을 넘으면 농사가 열린다. 집 앞 밭을 갈고 씨앗을 심어 물을 주면 자란다 (X로 씨앗 고르기)', to: { kind: 'door', house: 'home' }, check: (s) => kn(s, 'harvest') >= 1, reward: { gold: 300 } },
   { id: 'cook5', title: '서로 다른 요리 5가지 만들기', hint: '재료마다 요리가 다르고, 요리마다 회복 · 강화가 다르다. 탑에 오르기 전에 챙겨 가자', to: { kind: 'door', house: 'home' }, check: (s) => Object.keys(s.dishLog || {}).length >= 5, reward: { gold: 400 } },

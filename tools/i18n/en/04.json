@@ -1,5 +1,7 @@
 [
 "",
+"",
+"",
 "Attack = stop · hide = eavesdrop · money = donation",
 "Attack = break up · money = bribe/donation",
 "Attack = raid · escort when bandits strike",
@@ -240,7 +242,9 @@
 "Zone 4",
 "Area lord",
 "Area lord · defeat it to start here next time",
+"Area lord · Checkpoint",
 "Defeat a zone's Lord and your next climb starts on the floor above. Socket the Cores you've gathered and climb again",
+"Defeat a zone's Lord to set a checkpoint. Socket the Cores you've gathered and climb again",
 "Grilled vegetables",
 "Ghoul",
 "Ghoul · Little Corpse",
@@ -394,9 +398,5 @@
 "Shadow Assassin",
 "Shadowless Feet",
 "Shadow Queen Seryl",
-"Shadow Garb",
-"Shadow King",
-"Shadow job",
-"Shadow Move",
-"Shadow Seal"
+"Shadow Garb"
 ]

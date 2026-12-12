@@ -1,4 +1,8 @@
 [
+"Swiftness",
+"Splits three ways in flight",
+"An arrow that grows with distance: 200% → 550% damage from 0 → 240 range; other enemies within 10 + 15% of the distance from the impact take half damage · 1 poison stack",
+"Page of a flown star",
 "Flying Tome",
 "Take Off",
 "Fly up and you won't be hit. Dodge where it lands",
@@ -394,9 +398,5 @@
 "Until next level",
 "Until next level\"",
 "Next opponent (Lv",
-"Next skill",
-"",
-"Received on next login",
-"Next floor",
-"Next crit"
+"Next skill"
 ]

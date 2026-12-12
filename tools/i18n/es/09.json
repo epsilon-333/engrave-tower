@@ -1,4 +1,9 @@
 [
+"Lanza hechizos con magia. No puedes moverte mientras lanzas. Daño mágico +10",
+"",
+"Mar de maná",
+"Cristal morado de maná endurecido. Crece en lo hondo del campo nevado",
+"Esparce tres proyectiles de maná (maná). Combina bien con habilidades mágicas",
 "Margol",
 "",
 "",
@@ -393,10 +398,5 @@
 " · gremio",
 " · Registro",
 " · infamia",
-" · en línea",
-"",
-". Dos rebeldes, un contrabandista… ¿visitas? Ni hablar. Multas, eso sí las acepto.\"",
-"",
-". Se gana con pisos de la torre · guardianes · señores · mazmorras conquistadas · encargos de santuario.\"",
-"Agua quieta"
+" · en línea"
 ]

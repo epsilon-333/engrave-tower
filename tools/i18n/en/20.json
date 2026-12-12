@@ -1,4 +1,11 @@
 [
+"Write three glyphs at your aim, 0.3s apart (radius 30 · 15%). With all three written, the crest blazes (radius 55 at the center · 60",
+"A petal whirl at your aim for 2.4s: every 0.3s it pulls enemies within 70 inward and cuts them (22%). At the end the petals scatter, knocking enemies outward (60",
+"A curtain of arrows 120 wide rains on your aim seven times, 0.12s apart, from one end to the other (60% within 22 each · pushed along the curtain",
+"A trap at your aim (3s). When stepped on (or after 3s), it launches enemies within 34 into the air and holds them 1s (40%), dealing 80 within 30 as they land",
+"An ice chunk falls where you aim for area damage · 3 chill stacks · 1s freeze. Mana 26",
+"Ice thread winds three times at your aim, from outside in (radius 70 · 48 · 26 · 0.3s apart · 50% each · 1 chill). Enemies in the center are hit all three times",
+"A slime trap at your aim (4s). When an enemy steps on it (or after 4s), it pulls enemies within 70 to the trap, then bursts (radius 40 · 130% · 2s slow",
 "Sink a bell at your aim and ring it three times, 0.7s apart (radius 50 · 70 · 90, 60% each). 2 poison to unpoisoned enemies, 2 curse to those already poisoned",
 "Plant three spore mushrooms at your aim (5s). When an enemy comes within 22, they burst: 90% within 40 · 2 poison stacks (they burst on their own after 5s",
 "Rends the soul of one aimed enemy for 260% magic attack damage. Mana 16",
@@ -391,12 +398,5 @@
 "Chill wave on kill",
 "Fire explosion in a 50 radius on kill (magic attack 80",
 "4 ice shards on kill",
-"On kill, race resource +8",
-"Heal 1.2% health on kill",
-"Shield of 5% max HP on kill",
-"Kill Heal",
-"Each kill: damage +8% for 10s (max +60",
-"Each kill: damage +6% for 8s (max +30",
-"Breath of the Kill",
-"On kill"
+"On kill, race resource +8"
 ]

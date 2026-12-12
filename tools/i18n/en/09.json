@@ -1,4 +1,9 @@
 [
+"Casts spells with magic. You can't move while casting. Magic damage +10",
+"Casts spells with magic. You can't move while casting. Magic damage +20% · Cast time -20",
+"Sea of Mana",
+"Purple crystal of hardened mana. Grows deep in the snowfield",
+"Scatters three mana bolts (mana). Pairs well with magic skills",
 "Margol",
 "Marco tried to buy books by weight. I showed Marco the door",
 "Marco once asked me to sell Cores. I said no. Cores aren't for selling. They're for fusing",
@@ -393,10 +398,5 @@
 " · guild",
 " · Roster",
 " · infamy",
-" · online",
-"",
-". Two rebels, one smuggler… visits? No such thing. Fines, though, I'll take.\"",
-"",
-". Earned through tower floors · guardians · lords · dungeon clears · sanctum quests.\"",
-"Still Water"
+" · online"
 ]

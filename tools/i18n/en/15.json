@@ -1,4 +1,9 @@
 [
+"Time bat's stopped wing",
+"hours ago",
+"Time Stop",
+"Slows, rewinds time and folds space",
+"Echo of time",
 "Bell of Time",
 "Blade of Time",
 "Time's up",
@@ -122,6 +127,7 @@
 "You fell. The master keeps waiting in the room beside the tower gate",
 "Explodes big around it 1.4s after falling",
 "Fall, and you're sent back outside. Each Lord you beat every 10 floors lets you start from the floor after it next time",
+"Fall, and you're sent back outside. Beat the Lord every 10 floors to set a checkpoint",
 "When you fall, rise with 1 health and 3s of invulnerability · double attack for 10s (in the tower, once per climb · outside, once per outing",
 "Revives once at 30% health when falling",
 "A greatsword carved from a fallen ancient tree. You don't swing it, you topple it",
@@ -392,11 +398,5 @@
 "Eye for Weakness",
 "Herb",
 "Herbal braised meat",
-"Herbal potion",
-"Herbal fish soup",
-"Loot",
-"Plunder ×",
-"",
-"Plunder Charge",
-"Loot: fight the tax guards and win big money (struggle · infamy"
+"Herbal potion"
 ]

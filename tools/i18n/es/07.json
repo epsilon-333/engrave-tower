@@ -1,5 +1,9 @@
 [
 "",
+"Se recibe al iniciar sesión la próxima vez",
+"Siguiente piso",
+"Siguiente crítico",
+"",
 "A partir de la próxima vez",
 "",
 "La próxima vez",
@@ -226,6 +230,7 @@
 "Puntos del códice",
 "",
 "",
+"",
 "Herramientas",
 "Cambiar herramientas",
 "Fuego fatuo",
@@ -393,10 +398,5 @@
 "Un conjuro volcánico grabado en una tablilla de piedra. Leerlo hace hervir el suelo",
 "Ráfaga",
 "Pluma de ráfaga",
-"Carcaj de ráfaga",
-"Soplan ráfagas · más allá del borde está el cielo",
-"Ayuda",
-"Cobre",
-"Cueva",
-"Nudilleras de cueva"
+"Carcaj de ráfaga"
 ]

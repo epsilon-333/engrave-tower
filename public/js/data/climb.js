@@ -78,7 +78,7 @@ export const floorFoes = (f, trial = false) => Math.round((5 + f * 0.28) * (tria
 export const REWARDS = {
   fight: { name: '다음 층', icon: 'fight', color: '#e8dcc0', desc: '몬스터' },
   guardian: { name: '수호자', icon: 'boss', color: '#ff8a5a', desc: '5층의 수호자' },
-  lord: { name: '구역의 주인', icon: 'boss', color: '#ff4a3a', desc: '구역의 주인 · 쓰러뜨리면 다음부터 여기서 시작' },
+  lord: { name: '구역의 주인', icon: 'boss', color: '#ff4a3a', desc: '구역의 주인 · 체크포인트' },
 };
 
 // ───── 새 등반 ─────

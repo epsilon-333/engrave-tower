@@ -1,5 +1,7 @@
 [
 "",
+"",
+"",
 "Atacar = detener · esconderse = espiar · dinero = donación",
 "Atacar = dispersar · dinero = soborno/donación",
 "Atacar = asaltar · escolta cuando atacan los bandidos",
@@ -240,7 +242,9 @@
 "Zona 4",
 "Señor de la zona",
 "Señor de la zona · derrótalo para empezar aquí la próxima vez",
+"",
 "Derrota al Señor de una zona y tu próximo ascenso empezará en el piso de arriba. Engarza los Núcleos que reuniste y vuelve a subir",
+"",
 "Verduras asadas",
 "Necrófago",
 "Necrófago · Cadáver Pequeño",
@@ -394,9 +398,5 @@
 "Asesino Sombrío",
 "Pies sin Sombra",
 "Reina Sombría Seryl",
-"Atuendo Sombrío",
-"Rey de las Sombras",
-"Trabajo sombrío",
-"Movimiento Sombrío",
-"Sello Sombrío"
+"Atuendo Sombrío"
 ]

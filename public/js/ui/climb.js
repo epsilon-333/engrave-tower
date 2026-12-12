@@ -38,7 +38,7 @@ export function createClimb(ctx) {
     const acts = ACTS.filter((a) => c.lords?.[a.n] || c.best >= a.from - 1).map((a) => { /* 깬 구역과 지금 오를 구역만 (그 위는 보이지 않는다 · 2026-12-12 사용자) */ const st = c.lords?.[a.n] ? 'done' : c.best >= a.from - 1 ? 'now' : 'locked'; return `<span class="cl-act ${st}" style="--c:${a.color}"><b>${a.from}~${a.to}층</b>${a.name}<small>${st === 'done' ? '돌파' : st === 'locked' ? '잠김' : `권장 Lv ${a.rec}+`}</small></span>`; }).join('');
     const food = Object.entries(S().bag || {}).filter(([k, n]) => n > 0 && eatInfo(k)).reduce((a, [, n]) => a + n, 0);
     ctx.showModal(`<h2>각인의 탑</h2>
-      <p class="muted">5층 수호자 · 10층 주인 (쓰러뜨리면 체력 40% · 다음엔 그 위 구역부터) · 가방의 음식 ${food || '없음'}</p>
+      <p class="muted">5층 수호자 · 10층 주인 (쓰러뜨리면 체력 40% · 체크포인트) · 가방의 음식 ${food || '없음'}</p>
       <div class="cl-acts">${acts}</div>
       <p>최고 기록 <b>${c.best}층</b>${lordsDone ? ` · 서약 <b>${sc}</b>` : ''} · 내 레벨 <b>Lv ${S().level}</b></p>
       <div class="actions">${starts.map((f, i) => `<button data-clstart="${f}" class="${i === starts.length - 1 ? '' : 'ghost'}">${f}층부터</button>`).join('')}</div>
@@ -130,7 +130,7 @@ export function createClimb(ctx) {
           <p>삼백 년 전 마지막 왕이 닫은 문 너머, 잠들어 있던 <b>탑의 기억</b>이 깨어난다. 오를수록 그날의 진실에 다가간다.</p>
           <p class="muted">본편 끝 · 위쪽 탑이 열렸다</p>
           <div class="actions"><button data-close>계속</button></div>`), 1200); // 본편 끝 (50층)
-        if (s.f < CLIMB_TOP) ctx.banner({ text: '기록이 남았다', sub: first ? `다음부터 ${s.f + 1}층에서 시작할 수 있다${act.n === 1 && !ctx.locked?.('oath') ? ' · 서약이 열렸다' : ''}` : `${s.f + 1}층부터 시작할 수 있다`, t: 4, color: '#8ad8ff' });
+        if (s.f < CLIMB_TOP) ctx.banner({ text: '체크포인트', sub: `${s.f + 1}층${first && act.n === 1 && !ctx.locked?.('oath') ? ' · 서약이 열렸다' : ''}`, t: 4, color: '#8ad8ff' });
       }
       if (s.kind === 'guardian' || s.kind === 'lord') r.bosses.push(w.climb.boss?.def.name || '');
       for (const id of climbFeats(r, w, s.f, s.kind)) ctx.awardHidden?.(id); // 숨은 각인: 탑의 위업 · 스승(teacher:) · 쌓는 것(count:)

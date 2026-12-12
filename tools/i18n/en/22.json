@@ -1,4 +1,12 @@
 [
+"Healing Potion",
+"Healing Hands",
+"Friend",
+"Affinity",
+"",
+"Affinity 「",
+"At affinity 「Friend」 +5",
+"Affinity: requests +15~20 · daily +8 · training",
 "Close Friends",
 "Each hit grants +3% attack speed (max +60%) · lost if you don't hit for 1s",
 "Faster the more you hit. Stop and it resets",
@@ -390,13 +398,5 @@
 "Passive Engraving",
 "Passive only",
 "Sepsis",
-"Sepsis Claw",
-"Percival",
-"The sky weeps every time it flutters",
-"Faelon",
-"Pellas",
-"Felik",
-"Friendly",
-"Unfold it and stars fall onto the map",
-"Calm"
+"Sepsis Claw"
 ]

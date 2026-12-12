@@ -1902,13 +1902,15 @@ function doSleep() {
   renderer.banner = { text: `${save.time.day}일째 아침`, sub: '체력 회복 · 저녁 6시까지 이동 +8% · 받는 피해 -5%', t: 4, color: '#f6dfae' };
   sfx('levelup', { vol: 0.4 });
 }
+// 아래 칸 흔들기: 없는 것을 눌렀을 때
+function slotShake(id) { (renderer.slotShake ||= {})[id] = performance.now(); sfx('error', { vol: 0.35 }); }
 // 빠른 칸 음식 (H)
 function eatQuick() {
   let id = save.quickFood;
   if (!id || !(save.bag[id] > 0)) { // 빠른 칸이 비었으면 가방에서 가장 많이 회복하는 음식을 먹는다
     id = Object.keys(save.bag || {}).filter((k) => save.bag[k] > 0 && eatInfo(k)).sort((a, b) => (eatInfo(b).heal || 0) - (eatInfo(a).heal || 0))[0];
   }
-  if (!id) { renderer.banner = { text: '먹을 것이 없다', sub: '요리 · 낚시 · 농사로 음식을 만들자. 탑 안에서 H로 먹으면 체력이 돌아온다', t: 2.4, color: '#c8b8a0' }; return; }
+  if (!id) { slotShake('food'); return; } // 먹을 것이 없다: 음식 칸이 흔들린다
   world.eat(id);
 }
 // 옛 기술 석판 · 물의 정령 · 자라: 기술 배우기
@@ -2027,7 +2029,7 @@ function showTutorial() {
       <p><b>1. 탐험</b>: 섬을 돌아다니며 몬스터 지대를 찾는다. 지역마다 권장 레벨 · 몬스터가 다르다.</p>
       <p><b>2. 사냥</b>: 몬스터는 가끔 자기 <b>핵</b>을 떨군다. 정예 · 보스일수록 잘 떨군다. 무엇이 어디서 나는지는 「어디서 얻나」.</p>
       <p><b>3. 각인</b>: 바람결 마을의 <b>공명 제단</b>에서 핵을 끼운다. 스킬 넷은 Q · E · R · F에. 같은 등급 · 같은 단계의 핵 둘은 <b>작업대</b>에서 합쳐 단계를 올린다.</p>
-      <p><b>4. 등반</b>: 각인의 탑은 층마다 몬스터, 5층마다 수호자, 10층마다 구역의 주인. 탑 안에는 각인 · 보상이 없다. 주인을 쓰러뜨리면 다음부터 그 위층에서 시작한다. 회복은 수호자 · 주인 처치(체력 40%) · 음식(H) · 물약(Z).</p>
+      <p><b>4. 등반</b>: 각인의 탑은 층마다 몬스터, 5층마다 수호자, 10층마다 구역의 주인. 탑 안에는 각인 · 보상이 없다. 주인을 쓰러뜨리면 체크포인트. 회복은 수호자 · 주인 처치(체력 40%) · 음식(H) · 물약(Z).</p>
       <p><b>5. 수련 · 생활</b>: 종족 성지에서 수련 · 의뢰, 대장간에서 장비 강화. 농사 · 낚시 · 요리(요리 = 탑 안 회복).</p>
       <p>무엇을 할지 모르겠다면 <b>여정(J)</b>과 화면 가장자리의 화살표를 따라가자.</p>
       ${'<p class="keys">WASD 이동 · 마우스 조준 · 좌클릭 평타 · 우클릭 무기 기술 · Q·E·R·F 스킬(차지 스킬은 길게) · Space 구르기(무적) · G 상호작용 · H 음식 · Z 물약 · C 캐릭터 · I 장비 · B 가방 · J 퀘스트 · M 지도 · Esc 메뉴</p>'}
@@ -2235,7 +2237,7 @@ addEventListener('keydown', (e) => {
   if (code === 'KeyL' && world.state === 'play') guidebook.open(); // 모험 안내서
   if (code === 'KeyH' && world.state === 'play') eatQuick();
   if (code === 'KeyV' && world.state === 'play') input.mount = true; // 탈것 타기 · 내리기
-  if (code === 'KeyZ' && world.state === 'play') world.quickPotion(); // 물약 빨리 마시기
+  if (code === 'KeyZ' && world.state === 'play') { if (!['potion1', 'potion2', 'potion3'].some((id) => save.bag?.[id] > 0)) slotShake('potion'); else world.quickPotion(); } // 물약 빨리 마시기 (없으면 칸이 흔들린다)
 });
 addEventListener('keyup', (e) => keys.delete(logicalKey(e.code) ?? e.code));
 addEventListener('blur', () => { keys.clear(); input.attack = false; });
