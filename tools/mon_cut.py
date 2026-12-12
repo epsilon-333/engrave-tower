@@ -109,6 +109,36 @@ def tidy(f, passes=3):
         for k, c in ch.items(): px[k] = c
 
 
+def specks(f):  # 몸 안의 외톨이 검은 칸 (둘레 6칸 이상이 몸색) → 둘레 색
+    px = f.load(); ch = {}
+    for y in range(1, f.height - 1):
+        for x in range(1, f.width - 1):
+            c = px[x, y]
+            if not c[3] or sum(c[:3]) >= 90: continue
+            body = [px[x + dx, y + dy] for dx in (-1, 0, 1) for dy in (-1, 0, 1) if (dx or dy)]
+            body = [q for q in body if q[3] and sum(q[:3]) >= 90]
+            if len(body) >= 6: ch[x, y] = max(set(body), key=body.count)
+    for k, c in ch.items(): px[k] = c
+
+
+def despur(f):  # 외곽선에 튀어나온 한 칸 가시를 지운다
+    px = f.load(); w, h = f.size
+    on = lambda x, y: 0 <= x < w and 0 <= y < h and px[x, y][3] > 0
+    for _ in range(2):
+        for x, y in [(x, y) for y in range(h) for x in range(w) if on(x, y) and sum(on(x + dx, y + dy) for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))) <= 1]: px[x, y] = (0, 0, 0, 0)
+
+
+def edge_outline(f):  # 바깥 가장자리만 외곽선
+    px = f.load(); w, h = f.size
+    on = lambda x, y: 0 <= x < w and 0 <= y < h and px[x, y][3] > 0
+    for x, y in [(x, y) for y in range(h) for x in range(w) if on(x, y) and any(not on(x + dx, y + dy) for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)))]:
+        px[x, y] = OUTLINE + (255,)
+
+
+def polish(f):  # 살짝 다듬기 (사용자: 새로 그리지 말고): 튀는 점 · 가시 · 끊긴 외곽선
+    tidy(f, 4); specks(f); despur(f); despur(f); edge_outline(f); tidy(f, 2)
+
+
 def clean(f):
     """가장 큰 덩어리만 · 외톨이 점 지우기"""
     px = f.load(); w, h = f.size
@@ -324,6 +354,8 @@ def main(preview=None):
         if mid == 'labyrinthLord':
             for f in fl: tidy(f)
         for f in fl: clean(f); unhalo(f); outline_fix(f)
+        if mid == 'labyrinthLord':
+            for f in fl: polish(f)
         for f, g, (ps, py, pxx) in ([] if mid in ('vineSpirit', 'labyrinthLord') else zip(fl, grids, eyes_src)):  # 꽃은 눈이 없다  # 눈 = 가로 1 · 세로 2
             d, ox, oy = g
             set_eyes(f, [eye_dots(p, (d, ox - pxx + 4, oy - py + 4), 4) for p in ps])

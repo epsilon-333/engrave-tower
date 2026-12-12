@@ -54,6 +54,7 @@ def build_manifest(out=OUT):
     for pre, m in (_load('spider') or {}).items(): add(m['img'], pre, m)  # 거미 (tools/spider_cut.py · 사용자 그림)
     for pre, m in (_load('spike_slime') or {}).items(): add(m['img'], pre, m)  # 가시 슬라임 (tools/spike_slime.py)
     for pre, m in (_load('user_mons') or {}).items(): add(m['img'], pre, m, m.get('y0', 0))  # 사용자 몬스터 시트 (tools/mon_cut.py)
+    for pre, m in (_load('swamp_giant') or {}).items(): add(m['img'], pre, m)  # 늪의 거인 (tools/swamp_cut.py · 사용자 시트)
     # 도트 편집기(pixel.html)로 고친 그림 art/edit/<prefix>.png 를 시트에 덮는다 — 그림 도구를 다시 돌려도 사용자가 고친 것이 남게 (2026-12-12)
     try:
         from PIL import Image

@@ -1,11 +1,12 @@
+# 늪의 거인(swampQueen) 사용자 시트 → swamp_giant.png  ·  python3 tools/swamp_cut.py
 import sys, numpy as np
-sys.path.insert(0,'/home/user/engrave-tower/tools')
+import os; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from PIL import Image
 import mon_cut as M
 from boss_cut import dot_size
 out=[]
 for k in (1,):
-    R=np.array(Image.open(f'/home/user/engrave-tower/art/source/sheet_swamp_giant.webp').convert('RGBA')).astype(float)
+    R=np.array(Image.open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),'art','source','sheet_swamp_giant.webp')).convert('RGBA')).astype(float)
     A=R[...,:3]*(R[...,3:]/255)+255*(1-R[...,3:]/255)
     light=(A.min(2)>200)&(A.max(2)-A.min(2)<25)
     b=np.zeros_like(light); b[0],b[-1],b[:,0],b[:,-1]=light[0],light[-1],light[:,0],light[:,-1]
@@ -30,19 +31,8 @@ for k in (1,):
                 r,g,bb,a=px[x,y]
                 if a and bb>g+12 and r>g+8: px[x,y]=(0,0,0,0)
     M.quantize(fl,8)
-    import spider_cut as SC
-    def specks(f):  # 몸 안의 외톨이 검은 칸 (둘레 6칸 이상이 몸색) → 둘레 색
-        px=f.load(); ch={}
-        for y in range(1,f.height-1):
-            for x in range(1,f.width-1):
-                c=px[x,y]
-                if not c[3] or sum(c[:3])>=90: continue
-                n=[px[x+dx,y+dy] for dx in(-1,0,1) for dy in(-1,0,1) if (dx or dy)]
-                body=[q for q in n if q[3] and sum(q[:3])>=90]
-                if len(body)>=6: ch[x,y]=max(set(body),key=body.count)
-        for k,c in ch.items(): px[k]=c
     for f in fl:
-        M.clean(f); M.unhalo(f); M.tidy(f, 4); specks(f); SC.despur(f); SC.despur(f); SC.edge_outline(f); M.tidy(f, 2)
+        M.clean(f); M.unhalo(f); M.polish(f)
     print(k,'dot',round(d,2),[f.getbbox() for f in fl][:2])
     out.append(fl)
 # 눈 맞추기 (사용자: 몇 칸 덧칠은 된다): 가장 밝은 노란 칸 = 눈 · 첫 장면 눈 모양을 모든 장면 눈 자리에 · 그 밖의 노란 칸은 둘레 몸색으로
@@ -65,11 +55,20 @@ for fl in out:
         for dx,dy in pat:
             if 0<=ex+dx<f.width and 0<=ty+dy<f.height: px[ex+dx,ty+dy]=col
 W=max(f.getbbox()[2]-f.getbbox()[0] for fl in out for f in fl)+2;H=max(f.getbbox()[3]-f.getbbox()[1] for fl in out for f in fl)+2
-sh=Image.new('RGBA',(W*4,H*3))
-for k,fl in enumerate(out):
-    for i,f in enumerate(fl):
-        bb=f.getbbox();c=f.crop(bb);import numpy as np
-        a=np.array(c)[...,3]>0; xs=np.nonzero(a[:a.shape[0]//2].any(0))[0]; cx=int(np.average(np.arange(c.width),weights=a[:a.shape[0]//2].sum(0)+1e-6))
-        sh.alpha_composite(c,(max(0,min(W-c.width,(i%4)*0+W//2-cx))+(i%4)*W,(i//4)*H+H-c.height))
-sh.save('/tmp/claude-0/s/471429781511/scratchpad/swamp_raw.png')
-bg=Image.new('RGBA',sh.size,(60,60,72,255));bg.alpha_composite(sh);bg.resize((sh.width*8,sh.height*8),Image.NEAREST).save('/tmp/claude-0/s/471429781511/scratchpad/늪의거인_픽셀_검사.png');print(W,H)
+fl=out[0]
+rows=[('idle',fl[0:4]),('run',fl[0:4]),('attack',fl[4:8]),('cast',fl[8:12])]
+sh=Image.new('RGBA',(W*4,H*4))
+for r,(an,fs) in enumerate(rows):
+    for i,f in enumerate(fs):
+        c=f.crop(f.getbbox()); a=np.array(c)[...,3]>0
+        cx=int(np.average(np.arange(c.width),weights=a[:a.shape[0]//2].sum(0)+1e-6))
+        sh.alpha_composite(c,(i*W+max(0,min(W-c.width,W//2-cx)),r*H+H-c.height))
+import os, json
+from sprites import meta_path, build_manifest
+ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+dst=os.path.join(ROOT,'public','assets','custom','swamp_giant.png')
+ed=os.path.join(ROOT,'art','edit','u_swampQueen.png')
+if os.path.exists(ed) and Image.open(ed).size==sh.size: sh=Image.open(ed).convert('RGBA'); print('u_swampQueen 고친 그림을 쓴다')
+sh.save(dst)
+json.dump({'u_swampQueen':{'img':'swamp_giant.png','w':W,'h':H,'anims':{a:{'row':r,'n':4} for r,(a,_) in enumerate(rows)}}},open(meta_path('swamp_giant'),'w'),ensure_ascii=False,indent=1)
+build_manifest(os.path.dirname(dst)); print('swampQueen',W,H)

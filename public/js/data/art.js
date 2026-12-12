@@ -21,7 +21,7 @@ export const MONSTER_ART = { // 2026-12-12 사용자: 옛 그림(c_ · 짐승) �
   toad: { base: 'c_toad' },
   leech: { base: 'c_leech' },
   shroom: { base: 'u_shroom' },
-  swampQueen: { base: 'c_swampQueen', scale: 1.1 },
+  swampQueen: { base: 'u_swampQueen', sheet: true },  // 사용자 시트 (tools/swamp_cut.py)
   salamander: { base: 'c_salamander' },
   magmaGolem: { base: 'u_iceGolem', sheet: true, tint: 'hue-rotate(160deg) saturate(1.8) brightness(0.85)' },
   imp: { base: 'imp' },

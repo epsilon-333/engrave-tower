@@ -1,0 +1,25 @@
+{
+ "u_swampQueen": {
+  "img": "swamp_giant.png",
+  "w": 50,
+  "h": 38,
+  "anims": {
+   "idle": {
+    "row": 0,
+    "n": 4
+   },
+   "run": {
+    "row": 1,
+    "n": 4
+   },
+   "attack": {
+    "row": 2,
+    "n": 4
+   },
+   "cast": {
+    "row": 3,
+    "n": 4
+   }
+  }
+ }
+}
