@@ -757,8 +757,8 @@ function showTower() { climbUi.showTowerMenu(); }
 // 숙련: 깨달은 순간 (전투 · 생활은 세계가, 요리 · 팔기는 창에서 알린다)
 function onKnackLearned(id) {
   const k = KNACKS[id]; if (!k) return;
-  if (k.kind === 'skill') learnSkill(k.skill, `문득 깨달았다. ${k.hint}`);
-  else { renderer.calmBanner({ text: `생활 기술 「${k.name}」을 깨달았다`, sub: `${k.desc} · 따로 누르지 않아도 저절로`, t: 4.5, color: '#c8e8a0' }); sfx('levelup', { vol: 0.6 }); }
+  if (k.kind === 'skill') learnSkill(k.skill, k.hint);
+  else { renderer.calmBanner({ text: `생활 기술 「${k.name}」을 깨달았다`, sub: k.desc, t: 4.5, color: '#c8e8a0' }); sfx('levelup', { vol: 0.6 }); }
   SELL_BONUS.v = hasKnack(save.knack, 'haggler') ? 1.1 : 1;
   writeSave(save);
 }
