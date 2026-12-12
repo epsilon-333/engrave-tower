@@ -46,8 +46,10 @@ export const HudMethods = {
           this.text(`${w.track.name || ''} ${dist}칸`, ax - Math.cos(a) * (r + 18), ay - Math.sin(a) * (r + 12), Math.max(1, u - 1), '#ffe8a8', 'center', true);
         }
       }
-      for (const e of w.enemies) if (e.def.ai === 'dummy') {
-        this.text(e.def.name, this.sx(e.x), this.sy(e.y + 14), u, '#d8d0e8', 'center');
+      let dLast = -1e9, dRow = 0; // 허수아비가 붙어 서면(수련장) 이름을 한 줄씩 엇갈려 겹치지 않게
+      for (const e of w.enemies.filter((q) => q.def.ai === 'dummy').sort((a, b) => a.x - b.x)) {
+        dRow = e.x - dLast < 64 ? 1 - dRow : 0; dLast = e.x;
+        this.text(e.def.name, this.sx(e.x), this.sy(e.y + 14) + dRow * 11 * u, u, '#d8d0e8', 'center');
         if (e.dps > 0) this.text(`DPS ${Math.round(e.dps)}`, this.sx(e.x), this.sy(e.y - 20), u, '#ffcf5a', 'center', true, true);
       }
       for (const o of w.objects) if (o.kind === 'gate') this.text(o.label.split(' (')[0], this.sx(o.x), this.sy(o.y + 12), u, o.color, 'center');

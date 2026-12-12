@@ -10,7 +10,7 @@ const POST = /altar|library|board|shop|store|trainer|merchant|inn|smith|portMast
 const GUARD = /guard|knight|soldier|rebel|sentry|captain|warrior|mercen/i;
 // 사람: 돌아다니는 NPC + 제자리 사람(가게 · 시설 주인 · 성지 수호자 · 자라 등) — 모두 때릴 수 있다
 const PERSON = new Set(['npc', 'station', 'merchant', 'sanctum', 'turtle']);
-export const isPerson = (o) => PERSON.has(o.kind);
+export const isPerson = (o) => PERSON.has(o.kind) && !(o.kind === 'station' && !o.npc); // 사람 없는 시설(내 집 침대 · 보관함 · 부엌 · 작업대)은 가구 — 걸어 다니지 않는다
 export const roleOf = (o) => (GUARD.test(o.art || o.id || '') ? 'guard' : POST.test(o.art || o.id || '') ? 'post' : 'folk');
 const hashStr = (s) => { let h = 2166136261; for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619); return h >>> 0; };
 const rnd = (seed, k) => { let x = (Math.imul(seed ^ (k * 0x9e3779b1), 2654435761)) >>> 0; x ^= x >>> 15; x = Math.imul(x, 2246822519) >>> 0; x ^= x >>> 13; return (x >>> 0) / 4294967296; };
