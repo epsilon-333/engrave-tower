@@ -202,8 +202,10 @@ export function updateNpcLife(w, DT0) {
     if (o.knockedUntil) { if (w.t < o.knockedUntil) continue; o.knockedUntil = 0; o.away = false; o.x = o.home.x; o.y = o.home.y; o.label = o.label0 || o.label; o.reusable = true; } // 기절했다 돌아온다
     if (o.hostile) { const e = o.hostile; if (e.dead) { o.hostile = null; continue; } o.x = e.x; o.y = e.y; o.act = 'fight'; o.face = e.dir; if (Math.hypot(e.x - p.x, e.y - p.y) > 420) calmDown(w, o); continue; }
     if (o.riding) { o.x = o.riding.x; o.y = o.riding.y; continue; }
-    if (w.questMarks?.[o.id] && !o.asleep) { // 맡길 일 · 들을 일이 있는 사람(「!」 「?」)은 제자리에서 기다린다 (2026-12-08 · 촌장을 쫓아다니던 것)
+    if (w.questMarks?.[o.id]) { // 맡길 일 · 들을 일이 있는 사람(「!」 「?」)은 제자리에서 기다린다 (2026-12-08 · 촌장을 쫓아다니던 것)
       o.goal = null; o.doing = null;
+      // 자러 갔거나 멀리 가 있으면 제자리로 (2026-12-12 사용자: 튜토리얼 화살표 자리에 촌장이 없던 것) — 화면 밖일 때만 옮겨 놓는다
+      if (o.asleep || (far && Math.hypot(o.home.x - o.x, o.home.y - o.y) > 4)) { o.asleep = false; o.away = false; o.x = o.home.x; o.y = o.home.y; }
       if (Math.hypot(o.home.x - o.x, o.home.y - o.y) > 4) { step(w, o, o.home.x, o.home.y, 30, DT); o.act = 'walk'; } else { o.act = 'idle'; o.face = p.x < o.x ? -1 : 1; }
       continue;
     }
