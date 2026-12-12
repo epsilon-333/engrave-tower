@@ -1167,8 +1167,8 @@ export class Renderer {
     else if (art.mirrorSkill && e.mirrorT > 0) kind = 'skill'; // 반사 방패: 방패가 빛나는 그림
     else if (e.windT > 0 || this.lunge.has(e.id)) kind = 'attack';
     else kind = M.still < 0.15 ? 'run' : 'idle'; // 0.15초 넘게 멈춰야 선 자세
-    const full = !!atlas[`${base}_hit_anim_f0`]; // 보내 주신 동작 시트가 있는 보스 (맞음 · 쓰러짐까지)
-    if (full && !e.mv && !(e.introT > 0) && (e.exposedT > 0 || e.st?.stun > 0)) kind = 'hit'; // 기절 · 빈틈: 맞은 자세
+    const full = !!(atlas[`${base}_hit_anim_f0`] || atlas[`${base}_death_anim_f0`]); // 보내 주신 동작 시트가 있는 보스 (맞음 · 쓰러짐까지)
+    if (full && atlas[`${base}_hit_anim_f0`] && !e.mv && !(e.introT > 0) && (e.exposedT > 0 || e.st?.stun > 0)) kind = 'hit'; // 기절 · 빈틈: 맞은 자세
     // 공격 · 기술이 막 끝났으면 마지막 장면을 0.15초 붙든다 (뚝 끊기지 않게)
     if ((kind === 'idle' || kind === 'run') && (M.kind === 'attack' || M.kind === 'skill') && M.last) { if (M.endT < 0) M.endT = w.t; if (w.t - M.endT < 0.28) return M.last; }
     if (kind !== M.kind) { M.kind = kind; M.kT = w.t; M.endT = -1; if (kind === 'run') M.dist = 0; }
