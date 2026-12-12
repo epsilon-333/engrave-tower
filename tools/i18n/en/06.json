@@ -1,4 +1,5 @@
 [
+"Flying Tome",
 "Take Off",
 "Fly up and you won't be hit. Dodge where it lands",
 "Fly up for 1.2 seconds, untouchable and fast. Press again or when time runs out to slam down in flames. Courage 15",
@@ -397,6 +398,5 @@
 "",
 "Received on next login",
 "Next floor",
-"Next crit",
-""
+"Next crit"
 ]

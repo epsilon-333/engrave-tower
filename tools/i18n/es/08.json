@@ -1,4 +1,5 @@
 [
+"Salamandra de cueva",
 "Aguas de cueva",
 "Nudilleras con roca de cueva sujeta sobre el dorso de la mano. La roca resuena cada doce golpes",
 "Huargo de cueva",
@@ -257,6 +258,7 @@
 "Garra de raptor",
 "Fósil de garra de raptor",
 "Domaste un raptor · monta y desmonta con V (botón 「Montura」 en el móvil)",
+"",
 "Montaste el raptor · baja con V",
 "Te caíste del raptor",
 "Garra ganchuda del raptor",
@@ -396,7 +398,5 @@
 "Mar de maná",
 "Cristal morado de maná endurecido. Crece en lo hondo del campo nevado",
 "Esparce tres proyectiles de maná (maná). Combina bien con habilidades mágicas",
-"Margol",
-"",
-""
+"Margol"
 ]

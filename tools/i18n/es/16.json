@@ -1,4 +1,8 @@
 [
+"Débil",
+"",
+"Debilitado. Cada acumulación: daño recibido +2% · daño infligido -3",
+"",
 "Ambas manos",
 "",
 "Atributos solo con armas a dos manos",
@@ -394,9 +398,5 @@
 "Ordes",
 "Orvin",
 "Orsa",
-"Pisos subidos",
-"Ascensos",
-"Mano derecha",
-"Joystick derecho",
-"Mover a la derecha"
+"Pisos subidos"
 ]

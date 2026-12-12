@@ -30,7 +30,7 @@ for (const e of GUIDEBOOK) {
   for (const p of e.body) {
     ok(p.length <= 90, `${e.id}: 문단이 너무 길다 (${p.length})`);
     ok(!/세린|피노/.test(p), `${e.id}: 세린 이야기`);
-    const k = gbKeys(p, false);
+    const k = gbKeys(p);
     ok(!/\[(Key|Mouse|Space|Escape)/.test(k), `${e.id}: 키 표시가 남았다 ${p}`);
   }
 }

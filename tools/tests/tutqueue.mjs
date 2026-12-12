@@ -24,7 +24,7 @@ ok(inFight({ player: { x: 0, y: 0 }, enemies: [{ x: 100, y: 0, def: { ai: 'melee
 ok(!inFight({ player: { x: 0, y: 0 }, enemies: [{ x: 100, y: 0, def: { ai: 'dummy' }, tut: true }] }), '허수아비를 싸움으로 본다');
 // 한 줄 글
 let n = 0;
-for (const touch of [false, true]) for (const t of tutTexts(touch)) {
+for (const t of tutTexts()) {
   const plain = t.replace(/<[^>]+>/g, ''); n++;
   ok(plain.length <= 28, `글이 길다 (${plain.length}자): ${plain}`);
 }

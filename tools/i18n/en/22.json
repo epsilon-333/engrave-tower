@@ -1,4 +1,9 @@
 [
+"Silence",
+"Word of Silence",
+"Seal of Silence",
+"Title 「",
+"",
 "Karnon",
 "Kaspa",
 "Casimir",
@@ -43,6 +48,7 @@
 "Character window",
 "Put in Q·E·R·F in the character window (C)",
 "Conveyor Reverse",
+"ARCHE is playable on PC only",
 "Kesrin",
 "Cade",
 "Keiran",
@@ -392,11 +398,5 @@
 "Plains",
 "You know the hole under the plains? Lately there's a slime stink coming up from it",
 "Composure",
-"Basic attack · weapon skill damage +15",
-"Attack Speed",
-"One basic attack",
-"Basic attack arrows bounce to a nearby enemy up to twice on hit (damage 70 per bounce",
-"Basic attack (right joystick",
-"Basic attacks apply poison",
-"Basic attacks apply curse"
+"Basic attack · weapon skill damage +15"
 ]

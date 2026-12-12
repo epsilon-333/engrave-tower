@@ -4,19 +4,17 @@ import { GB_CATS, GUIDEBOOK, gbOpen } from '../data/guidebook.js';
 import { keyFor, keyLabel } from '../settings.js';
 
 const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-const TOUCH_KEY = { KeyG: '확인', Space: '대시', KeyZ: '물약', KeyH: '음식', KeyQ: '1', KeyE: '2', KeyR: '3', KeyF: '4', KeyJ: '≡', KeyM: '≡', KeyC: '≡', KeyI: '≡', KeyB: '≡', KeyK: '≡', KeyL: '≡', Escape: '✕' };
 // 글 속 [KeyG] · [좌클릭] → 키 그림
-export function gbKeys(text, touch) {
+export function gbKeys(text) {
   const tr = (t) => (typeof window !== 'undefined' && window.__tr ? window.__tr(t) : t);
   return esc(tr(text)).replace(/\[(Key[A-Z]|Space|Escape|Mouse1|Mouse2)\]/g, (m, k) => { /* 번역을 먼저 하고 키 그림으로 (번역이 키 자리를 지나 끊기지 않게) */
-    if (k === 'Mouse1') return `<kbd>${tr(touch ? '조이스틱' : '좌클릭')}</kbd>`;
-    if (k === 'Mouse2') return `<kbd>${tr(touch ? '무기' : '우클릭')}</kbd>`;
-    if (touch) return `<kbd>${TOUCH_KEY[k] || keyLabel(k)}</kbd>`;
+    if (k === 'Mouse1') return `<kbd>${tr('좌클릭')}</kbd>`;
+    if (k === 'Mouse2') return `<kbd>${tr('우클릭')}</kbd>`;
     return `<kbd>${k === 'Escape' ? 'Esc' : keyLabel(keyFor(k))}</kbd>`;
   });
 }
 
-// ctx: { save(), showModal(html, onClose), hideModal(), writeSave(), touch(), sfx(), canPractice(), practice() }
+// ctx: { save(), showModal(html, onClose), hideModal(), writeSave(), sfx(), canPractice(), practice() }
 export function createGuidebook(ctx) {
   let sel = null, toastEl = null, toastT = 0, known = null;
 
@@ -26,13 +24,13 @@ export function createGuidebook(ctx) {
     if (id && list.some((e) => e.id === id)) sel = id;
     if (!sel || !list.some((e) => e.id === sel)) sel = (list.find((e) => !seen[e.id]) || list[0])?.id;
     seen[sel] = 1; ctx.writeSave();
-    const cur = GUIDEBOOK.find((e) => e.id === sel), touch = ctx.touch();
+    const cur = GUIDEBOOK.find((e) => e.id === sel);
     const nav = GB_CATS.map(([c, name]) => {
       const all = GUIDEBOOK.filter((e) => e.cat === c), mine = all.filter((e) => list.includes(e));
       return `<div class="gb-cat"><b>${name}</b> <small>${mine.length}/${all.length}</small></div>`
         + all.map((e) => (list.includes(e) ? `<button class="gb-item${e.id === sel ? ' sel' : ''}" data-gb="${e.id}">${!seen[e.id] ? '<i class="gb-dot"></i>' : ''}${esc(e.title)}</button>` : '<div class="gb-item off">???</div>')).join('');
     }).join('');
-    const body = cur ? cur.body.map((p) => `<p>${gbKeys(p, touch)}</p>`).join('') : '';
+    const body = cur ? cur.body.map((p) => `<p>${gbKeys(p)}</p>`).join('') : '';
     const prac = cur?.practice && ctx.canPractice() ? '<button class="ghost sm" data-gbprac>연습장에서 해 보기</button>' : '';
     ctx.showModal(`<h2>모험 안내서</h2><div class="gbook"><nav class="gb-nav">${nav}</nav><article class="gb-art"><h3>${cur ? esc(cur.title) : ''}</h3>${body}${prac}</article></div>
       <div class="gb-foot"><small class="muted">새로운 걸 해 보거나 만나면 글이 늘어나요</small><button data-close>닫기</button></div>`, () => { ctx.hideModal(); ctx.sfx('close', { vol: 0.4 }); });
@@ -63,7 +61,7 @@ export function createGuidebook(ctx) {
       toastEl = document.createElement('button'); toastEl.id = 'gbToast'; document.body.appendChild(toastEl);
       toastEl.addEventListener('click', () => open());
     }
-    const k = ctx.touch() ? '≡' : keyLabel(keyFor('KeyL'));
+    const k = keyLabel(keyFor('KeyL'));
     toastEl.innerHTML = `${esc(text)} <kbd>${k}</kbd>`; toastEl.hidden = false; toastT = 5;
     ctx.sfx('open', { vol: 0.3, rate: 1.7 });
   }

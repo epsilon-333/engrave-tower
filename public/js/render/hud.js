@@ -18,7 +18,7 @@ import { drawClimbHud } from './climbfx.js';
 import { drawTowerScreen } from './towerfx.js';
 import { REWARDS as CLIMB_REWARDS } from '../data/climb.js';
 import { skyColor, darkness, clockText } from '../sim/time.js';
-const gKeyCap = () => (document.body.classList.contains('touch') ? '' : String(keyLabel(keyFor('KeyG'))).slice(0, 2)); // 상호작용 키 (바꾼 키 · 휴대폰은 단추가 따로 있다)
+const gKeyCap = () => String(keyLabel(keyFor('KeyG'))).slice(0, 2); // 상호작용 키 (바꾼 키)
 import { PASSIVE_NAME, FONT, ROLE_GLYPH, modLines } from './renderer.js';
 
 export const HudMethods = {
@@ -175,9 +175,8 @@ export const HudMethods = {
     const m = 10 * u;
     this.rightCol = null; // 오른쪽 위 기둥 (작은 지도 · 정보띠 · 여정): 지역 배너가 피해 간다
     // 내 상태는 왼쪽 위 한 덩어리 (2026-12-06 · 예전 데스크톱은 왼쪽 아래)
-    const desk = !document.body.classList.contains('touch');
     const R = RACES[w.b.race]?.res;
-    const pw = (desk ? 24 : 26) * u, bw = (desk ? 120 : 110) * u, bh = desk ? 9 * u : Math.max(10 * u, 13 * Math.max(1, u - 1)), gh = desk ? 5 * u : 6 * u; // 모바일 체력 막대는 글씨가 들어갈 만큼
+    const pw = 24 * u, bw = 120 * u, bh = 9 * u, gh = 5 * u;
     const extra = R && (w.b.race === 'undead' || w.b.race === 'wizard') ? 10 * u : 0;
     const frameH = Math.max(pw, bh + (R ? 3 * u + gh : 0) + extra);
     const fx = m, fy = m; // 2026-12-06 사용자: 데스크톱도 왼쪽 위
@@ -210,7 +209,7 @@ export const HudMethods = {
     g.fillStyle = '#ff8a70'; g.fillRect(bx, m0, bw * hpK, u);
     g.fillStyle = 'rgba(0,0,0,0.35)'; for (let i = 1; i < 10; i++) g.fillRect(Math.round(bx + bw * i / 10), m0 + Math.ceil(bh / 2), u, Math.floor(bh / 2));
     if (p.shield > 0) { g.fillStyle = '#a8d8ff'; g.fillRect(bx + u, m0 + bh - 3 * u, (bw - 2 * u) * Math.min(1, p.shield / d.maxHp), 2 * u); }
-    this.text(`${Math.ceil(p.hp)} / ${d.maxHp}`, desk ? bx + bw - 4 * u : bx + bw / 2, m0 + bh / 2, Math.max(1, u - 1), '#ffffff', desk ? 'right' : 'center'); // 글씨가 막대(높이 9~10u)보다 크면 위아래로 삐져나왔다 (모바일)
+    this.text(`${Math.ceil(p.hp)} / ${d.maxHp}`, bx + bw - 4 * u, m0 + bh / 2, Math.max(1, u - 1), '#ffffff', 'right');
     // 종족 자원 게이지
     let ry = m0 + bh + 3 * u;
     if (R) {
@@ -274,10 +273,9 @@ export const HudMethods = {
       GR.party = { x: fx, y: Math.max(ry + 4 * u, fy + frameH + 6 * u), w: pw2, h: py - fy };
       leftY = py + 4 * u;
     }
-    if (desk || w.mode !== 'field' || this.tutActive) this.miniStripBottom = 0; // 모바일 스킬 칸: 작은 지도 정보띠 아래로 (지난 그림의 값)
     this.drawSkillBar(w);
     // 데스크톱: 미니맵 아래 정보띠(시계 · 골드 · 지역)에 시계를 넣는다 · 여정 · 일거리는 왼쪽 줄(나 · 동료 아래)
-    if (desk && w.mode === 'field' && !this.tutActive) { this.drawMinimap(w); this.hudRightY = this.hudRightBottom || 120 * u; }
+    if (w.mode === 'field' && !this.tutActive) { this.drawMinimap(w); this.hudRightY = this.hudRightBottom || 120 * u; }
     else if (w.mode !== 'field') this.drawClock(w); // 바깥(미니맵이 있는 곳)은 미니맵 아래 정보띠에 시계가 있다
     this.journeyBottom = 0; this.jobsBottom = 0; this.leftRight = fx + 160 * u; // 왼쪽 줄 오른쪽 끝 (큰 알림이 피해 간다)
     if (this.journey && ((!w.climb && !w.tower) || (this.journey.pro && w.climb)) && !w.pvp && !w.practice) { // 탑 · 스승의 방(보스 싸움)에서는 여정을 접는다 (첫걸음 중의 탑은 장 목표만)
@@ -288,8 +286,7 @@ export const HudMethods = {
     this.leftBottom = Math.max(leftY, this.journeyBottom || 0, this.jobsBottom || 0); // 큰 알림은 이 아래로
     this.drawTip();
 
-    if (w.mode === 'field' && !desk && !this.tutActive) this.drawMinimap(w);
-    else if (!document.body.classList.contains('touch') && w.t < 8 && !w.climb && !w.pvp && w.map?.indoor && !this.journey?.pro) { /* 안내 띠: 집 · 실내에 들어온 뒤 8초만 (탑 · 보스전 · 첫걸음 중에는 띄우지 않는다: 첫걸음은 안내 한 줄이 알려 준다) */
+    if (w.t < 8 && !w.climb && !w.pvp && w.map?.indoor && !this.journey?.pro) { /* 안내 띠: 집 · 실내에 들어온 뒤 8초만 (탑 · 보스전 · 첫걸음 중에는 띄우지 않는다: 첫걸음은 안내 한 줄이 알려 준다) */
       const hint = 'G 상호작용 · I 장비 · B 가방 · C 캐릭터 · 아래쪽 문으로 나가기';
       g.font = `${11 * u}px ${FONT}`;
       const tw2 = g.measureText(hint).width + 20 * u;
@@ -579,25 +576,24 @@ export const HudMethods = {
   // 스킬바: 대시 + 장착 스킬 4칸 (화면 아래 가운데)
   drawSkillBar(w) {
     const g = this.g, p = w.player, d = w.d, u = this.u, v = Math.max(2, u), W = this.c.width, H = this.c.height;
-    const touch = document.body.classList.contains('touch');
-    const box = (touch ? 16 : 20) * v, gap = (touch ? 6 : 12) * v; // 모바일은 칸 아래 이름이 없어 촘촘하게
+    const box = 20 * v, gap = 12 * v;
     const sk4 = (w.b.skills || []).filter((x) => x !== 'weapon'); while (sk4.length < 4) sk4.push(null); // Q · E · R · F 자리는 늘 그대로 (빈 각인 칸은 빈 칸)
     const slots = [...sk4.slice(0, 4), 'weapon'];
-    const keys = [...['KeyQ', 'KeyE', 'KeyR', 'KeyF'].map((k) => keyLabel(keyFor(k))), touch ? '무기' : '우클릭']; // 키 바꾸기를 따른다
+    const keys = [...['KeyQ', 'KeyE', 'KeyR', 'KeyF'].map((k) => keyLabel(keyFor(k))), '우클릭']; // 키 바꾸기를 따른다
     const n = slots.length + 1;
     const total = n * box + (n - 1) * gap;
     // 데스크톱: 체력 · 자원 글자(왼쪽 아래 약 210) 오른쪽에. 좁은 창이라 거기에 다 들어가지 않으면 가운데 · 체력 덩어리 위로 올린다
-    const leftMin = 8 * u + (w.life?.quickFood ? box + gap : 0), narrow = !touch && leftMin + total > W - 8 * u;
-    const x0 = touch ? W - total - 8 * u - Math.round(box * 0.2) : narrow ? Math.max(8 * u + (w.life?.quickFood ? box + gap : 0), (W - total) / 2) : Math.max((W - total) / 2, leftMin);
-    const y0 = touch ? (this.miniStripBottom ? Math.min(Math.round(H * 0.45), this.miniStripBottom + 8 * v) : Math.round(H * 0.2)) : narrow ? Math.round((this.hudFrameTop ?? H) - box - 16 * v) : H - box - 20 * v; // (이름 두 줄 자리) 모바일: 오른쪽 작은 지도 아래 (체력 · 저장 안내와 겹치지 않게)
+    const leftMin = 8 * u + (w.life?.quickFood ? box + gap : 0), narrow = leftMin + total > W - 8 * u;
+    const x0 = narrow ? Math.max(8 * u + (w.life?.quickFood ? box + gap : 0), (W - total) / 2) : Math.max((W - total) / 2, leftMin);
+    const y0 = narrow ? Math.round((this.hudFrameTop ?? H) - box - 16 * v) : H - box - 20 * v; // (이름 두 줄 자리) 모바일: 오른쪽 작은 지도 아래 (체력 · 저장 안내와 겹치지 않게)
     // 모바일: 이름 · 비용은 터치 버튼에 있으니 여기 작은 칸은 재사용 시간만 (작은 칸 아래 이름이 잘리고 비용이 그림을 덮던 것)
-    if (this.guideRects) this.guideRects.skills = { x: x0, y: y0, w: total, h: box + (touch ? 0 : 12 * v) };
+    if (this.guideRects) this.guideRects.skills = { x: x0, y: y0, w: total, h: box + 12 * v };
     // 대시
     const dashMax = d.dashCd * (1 - d.cdr), dashK = p.dashCharges > 0 ? 1 : Math.min(1, 1 - p.dashRecharge / dashMax);
-    if (!touch) this.cooldownBox(x0, y0, box, dashK, touch ? '대시' : keyLabel(keyFor('Space')), '', null, p.dashCharges > 0 ? 0 : p.dashRecharge);
+    this.cooldownBox(x0, y0, box, dashK, keyLabel(keyFor('Space')), '', null, p.dashCharges > 0 ? 0 : p.dashRecharge);
     // 빠른 칸 음식 (H)
     const qf = w.life?.quickFood;
-    if (qf && !touch) {
+    if (qf) {
       const qx = x0 - box - gap, n = w.life?.bag?.[qf] || 0;
       this.panel(qx, y0, box, box);
       if (n > 0) { g.imageSmoothingEnabled = false; const ic = iconCanvas(qf), s2 = Math.floor((box - 4 * u) / 16); g.drawImage(ic, Math.round(qx + (box - 16 * s2) / 2), Math.round(y0 + (box - 16 * s2) / 2), 16 * s2, 16 * s2); this.text(String(n), qx + box - 3 * v, y0 + box - 5 * v, Math.max(1, u - 1), '#ffffff', 'right'); }
@@ -606,7 +602,7 @@ export const HudMethods = {
     }
     // 물약 (Z): 가진 물약 수 · 다시 마실 때까지
     const pots = ['potion1', 'potion2', 'potion3'].filter((id) => w.life?.bag?.[id] > 0);
-    if (pots.length && !touch) {
+    if (pots.length) {
       const px2 = x0 + n * (box + gap), cnt = pots.reduce((a, id) => a + w.life.bag[id], 0);
       this.cooldownBox(px2, y0, box, p.potionCd > 0 ? 1 - p.potionCd / 8 /* POTION_CD */ : 1, 'Z', '', null, p.potionCd);
       g.imageSmoothingEnabled = false; const ic = iconCanvas(pots[0]), s2 = Math.max(1, Math.floor((box - 8 * u) / 16)); g.drawImage(ic, Math.round(px2 + (box - 16 * s2) / 2), Math.round(y0 + (box - 16 * s2) / 2 + 2 * u), 16 * s2, 16 * s2);
@@ -616,15 +612,13 @@ export const HudMethods = {
     slots.forEach((id, i) => {
       const x = x0 + (i + 1) * (box + gap);
       if (id === 'weapon') {
-        if (touch) return; // 모바일: 큰 「무기」 터치 버튼과 겹치지 않게
         const RA = R_ATK[rFam(w.b)], k = RA && p.skillCd > 0 ? 1 - p.skillCd / p.skillMax : 1;
         this.cooldownBox(x, y0, box, k, keys[i], '', null, RA ? p.skillCd : 0);
         if (!RA) { g.fillStyle = 'rgba(8,6,10,0.62)'; g.fillRect(x + u, y0 + u, box - 2 * u, box - 2 * u); } // 우클릭이 없는 무기: 빈 칸
-        if (!touch) this.fitLines(RA?.name || WCAT_NAME[w.b.wcat] || '무기', box * 1.3, Math.max(1, u - 1)).forEach((ln, li) => this.text(ln, x + box / 2, y0 + box + 7 * v + li * 8 * v, Math.max(1, u - 1), '#dcd2c6', 'center'));
+        this.fitLines(RA?.name || WCAT_NAME[w.b.wcat] || '무기', box * 1.3, Math.max(1, u - 1)).forEach((ln, li) => this.text(ln, x + box / 2, y0 + box + 7 * v + li * 8 * v, Math.max(1, u - 1), '#dcd2c6', 'center'));
         return;
       }
       if (!id) { // 빈 칸: 각인이 없으면 스킬도 없다 (아무것도 채우지 않는다)
-        if (touch) return;
         this.cooldownBox(x, y0, box, 1, keys[i], '', null, 0);
         g.fillStyle = 'rgba(8,6,10,0.62)'; g.fillRect(x + u, y0 + u, box - 2 * u, box - 2 * u);
         return;
@@ -638,12 +632,12 @@ export const HudMethods = {
       const noFit = handFit(sk, w.b).fit <= 0; // 든 무기(보조무기 포함)로는 할 수 없는 동작
       if (noFit) { g.fillStyle = 'rgba(10,8,8,0.72)'; g.fillRect(x + u, y0 + u, box - 2 * u, box - 2 * u); }
       else if (lack && k >= 1) { g.fillStyle = 'rgba(40,0,0,0.4)'; g.fillRect(x + u, y0 + u, box - 2 * u, box - 2 * u); }
-      if (!touch) this.fitLines(sk.name, box * 1.3, Math.max(1, u - 1)).forEach((ln, li) => this.text(ln, x + box / 2, y0 + box + 7 * v + li * 8 * v, Math.max(1, u - 1), noFit ? '#6a625a' : lack ? '#e88a78' : '#dcd2c6', 'center')); // 한 줄 · 작은 글씨 (이웃 칸과 겹치지 않게)
-      if (need && !touch && !(cd > 0.05)) this.text(String(need), x + box - 2 * v, y0 + box - 5 * v, Math.max(1, u - 1), lack ? '#e88a78' : RACES[w.b.race].res.color, 'right'); // 자원 비용은 오른쪽 아래 (왼쪽 위 키 글자와 붙어 「Q15」로 읽히던 것) · 재사용 중엔 그 자리에 남은 초
+      this.fitLines(sk.name, box * 1.3, Math.max(1, u - 1)).forEach((ln, li) => this.text(ln, x + box / 2, y0 + box + 7 * v + li * 8 * v, Math.max(1, u - 1), noFit ? '#6a625a' : lack ? '#e88a78' : '#dcd2c6', 'center')); // 한 줄 · 작은 글씨 (이웃 칸과 겹치지 않게)
+      if (need && !(cd > 0.05)) this.text(String(need), x + box - 2 * v, y0 + box - 5 * v, Math.max(1, u - 1), lack ? '#e88a78' : RACES[w.b.race].res.color, 'right'); // 자원 비용은 오른쪽 아래 (왼쪽 위 키 글자와 붙어 「Q15」로 읽히던 것) · 재사용 중엔 그 자리에 남은 초
     });
     // 시전바
     if (p.castT > 0) {
-      const cw = 90 * v, cx = W / 2 - cw / 2, cy = touch ? H * 0.62 : y0 - 18 * v;
+      const cw = 90 * v, cx = W / 2 - cw / 2, cy = y0 - 18 * v;
       this.panel(cx, cy, cw, 7 * v);
       g.fillStyle = '#7aa8ff'; g.fillRect(cx + u, cy + u, (cw - 2 * u) * (1 - p.castT / p.castMax), 5 * u);
       this.text(`${p.castSkill?.def.name || ''} 시전 중`, W / 2, cy - 6 * v, u, '#c8d8ff', 'center');
@@ -760,7 +754,7 @@ export const HudMethods = {
       for (const line of obj) { y += 14 * u; this.text(line, mx + mw, y, Math.max(1, u - 1), '#e8dcc0', 'right'); }
     }
     this.hudRightBottom = y + 8 * u;
-    this.miniStripBottom = Math.max(this.miniStripBottom, y - 4 * u); // 모바일 스킬 칸은 잔향 목록 아래로
+    this.miniStripBottom = Math.max(this.miniStripBottom, y - 4 * u);
   },
 
   // 큰 지도: 가 본 곳만 보이고, 성지 · 입구 · 마을 · 탑 · 내 위치를 표시

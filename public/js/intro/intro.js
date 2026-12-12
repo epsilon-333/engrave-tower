@@ -25,7 +25,6 @@ export const SCENES = [
   clip(T7, { speed: 3.6 / 2.2, text: '탑이 다시 울린다. 이번에는 너를 부른다.', textAt: 0.15 }),
   clip(T8, { speed: 6.0 / 3.4 }),
 ];
-const TOUCH = typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches;
 const startsOf = (scenes) => { const st = []; let acc = 0; for (const s of scenes) { st.push(acc); acc += s.dur; } return { st, total: acc }; };
 const MAIN = startsOf(SCENES);
 export const TOTAL = MAIN.total;
@@ -60,7 +59,7 @@ function subtitleAlpha(SCENES, i, lt) {
   return Math.min(fin, fout);
 }
 
-export function createIntro(display, { onDone, loop = false, startAt = 0, scenes = SCENES, skipText = TOUCH ? '화면을 누르면 건너뜁니다 ▶' : '아무 키나 누르면 건너뜁니다 ▶' } = {}) {
+export function createIntro(display, { onDone, loop = false, startAt = 0, scenes = SCENES, skipText = '아무 키나 누르면 건너뜁니다 ▶' } = {}) {
   const SCENES = scenes, TOTAL = startsOf(scenes).total;
   const stage = makeStage(scenes), dg = display.getContext('2d');
   let t0 = null, raf = 0, ended = false;

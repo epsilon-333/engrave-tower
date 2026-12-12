@@ -1,4 +1,8 @@
 [
+"Weak",
+"Weak monster horde",
+"Weakened. Each stack: damage taken +2% · damage dealt -3",
+"Double Axe",
 "Both hands",
 "Two-handed weapon: damage +12",
 "Stats only with a two-handed weapon",
@@ -394,9 +398,5 @@
 "Ordes",
 "Orvin",
 "Orsa",
-"Floors climbed",
-"Times climbed",
-"Right hand",
-"Right joystick",
-"Move right"
+"Floors climbed"
 ]

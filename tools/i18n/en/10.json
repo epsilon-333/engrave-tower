@@ -1,4 +1,6 @@
 [
+"Removed from the roster",
+"Fame",
 "Fame +1",
 "Fame +3 · grateful,",
 "",
@@ -85,6 +87,7 @@
 "Collected: ◆",
 "Start adventure",
 "Adventurer's Guide",
+"Adventurer's Guide · L",
 "Open the Adventurer's Guide",
 "New in the Adventurer's Guide: 「",
 "New entry in the Adventurer's Guide: 「{0}」",
@@ -395,8 +398,5 @@
 "The mirrors on the floor awaken",
 "Stand in the tiles between the gold lines on the floor (pipes rise) · wall pipes go horizontal → vertical · roll past rolling gears · lure its charge into a wall to stun it",
 "Seaside",
-"Picked from the beach sand",
-"They say a turtle on the shore talks. Only to those who know a lot of fish",
-"Seaside Turtle",
-"Learned from the seaside turtle · swim in deep water and dive with G"
+"Picked from the beach sand"
 ]

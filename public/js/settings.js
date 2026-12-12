@@ -1,6 +1,5 @@
 // 기기별 설정 (브라우저에만 저장)
-const TOUCH = typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches;
-let autoAim = TOUCH; // 자동 조준: 휴대폰은 켜고, 마우스로 하는 PC는 끈다 (조준도 실력)
+let autoAim = false; // 자동 조준: 기본은 끈다 (조준도 실력)
 try { const v = localStorage.getItem('et-autoaim'); if (v != null) autoAim = v === '1'; } catch { /* 무시 */ }
 export const getAutoAim = () => autoAim;
 export function setAutoAim(v) {

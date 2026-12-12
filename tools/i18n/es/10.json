@@ -1,4 +1,6 @@
 [
+"Quitado del registro",
+"Fama",
 "Fama +1",
 "Fama +3 · agradecido,",
 "",
@@ -84,6 +86,7 @@
 "",
 "Recogido: ◆",
 "Empezar aventura",
+"",
 "",
 "",
 "",
@@ -395,8 +398,5 @@
 "Los espejos del suelo despiertan",
 "Colócate en las casillas entre las líneas doradas del suelo (suben tuberías) · las tuberías de la pared pasan de horizontal → vertical · rueda para esquivar los engranajes rodantes · atrae su carga contra una pared para aturdirlo",
 "Costa",
-"Recogido en la arena de la playa",
-"",
-"Tortuga de la Costa",
-"Aprendido de la tortuga de la costa · nada en aguas profundas y bucea con G"
+"Recogido en la arena de la playa"
 ]

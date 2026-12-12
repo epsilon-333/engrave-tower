@@ -1,4 +1,8 @@
 [
+"Bounce three times toward your aim. Each landing deals 90% · 70% · 60% within 40 · 32 · 26 · untargetable while bouncing",
+"Lava flows six tiles toward your aim, one tile per 0.22s. 35% · 1 burn within 22 per tile; the path burns for 3s",
+"Combo ability",
+"Shackle Flail",
 "The Shackle Flail is gone · Gold",
 "The Shackle Flail is gone · {0} Gold refunded",
 "The chieftain grows one more feather every year",
@@ -394,9 +398,5 @@
 "Kills give for 10s Strength +3",
 "15% chance on kill: resource +8",
 "15% chance on kill: the enemy bursts (60",
-"15% chance on kill: heal 0.8% HP",
-"15% chance on kill: heal 1.2% health",
-"20% chance on kill: poison cloud",
-"20% chance on kill: fire pillar",
-"20% chance on kill: bone spikes"
+"15% chance on kill: heal 0.8% HP"
 ]

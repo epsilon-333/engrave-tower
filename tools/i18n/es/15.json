@@ -1,4 +1,8 @@
 [
+"Se acabó el tiempo",
+"Se acabó el tiempo. Queda la misma salud",
+"Se acabó el tiempo. Te queda más salud",
+"Se acabó el tiempo. Te queda menos salud",
 "",
 "",
 "",
@@ -394,9 +398,5 @@
 "",
 "Saqueo: lucha contra la guardia de impuestos y gana mucho dinero (lucha · infamia",
 "",
-"",
-"Débil",
-"",
-"Debilitado. Cada acumulación: daño recibido +2% · daño infligido -3",
 ""
 ]

@@ -1,4 +1,7 @@
 [
+"Quick stabs and slashes. Scales with agility",
+"Fast weapons hit lighter and slow weapons hit harder. Damage per second is about the same",
+"Quick Hands",
 "Cleared the quick slot",
 "Red Zones",
 "Red zones:",
@@ -211,6 +214,7 @@
 "Bird",
 "New Engraving",
 "New engraving 「",
+"New Engraving 「{0}」",
 "",
 "New record",
 "New record · codex +1",
@@ -394,9 +398,5 @@
 "Captain",
 "Captain Hagel",
 "Talk to the captain · remaining voyage",
-"Crimson Dagger Belt",
-"Crimson Plate",
-"Snowfield",
-"Snowfield Patrol",
-"Snowfield Yeti"
+"Crimson Dagger Belt"
 ]

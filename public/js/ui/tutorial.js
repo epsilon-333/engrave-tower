@@ -34,16 +34,9 @@ export function inFight(w, r = 260) {
   return (w.enemies || []).some((e) => !e.dead && !e.tut && e.def?.ai !== 'dummy' && e.def?.ai !== 'target' && !e.ally && Math.hypot(e.x - p.x, e.y - p.y) < r);
 }
 
-// 안내 글 속 조작 이름을 이 기기에 맞게: 휴대폰이면 버튼 이름, PC면 바꾼 키 이름 (여정 · 배너 글에도 쓴다)
-export function ctlText(text, touch) {
+// 안내 글 속 조작 이름을 바꾼 키 이름으로 (여정 · 배너 글에도 쓴다)
+export function ctlText(text) {
   if (!text) return text;
-  if (touch) return text
-    .replace(/평타\(좌클릭\)/g, '평타(오른쪽 조이스틱)').replace(/무기 기술\(우클릭\)/g, '무기 기술(「무기」 버튼)')
-    .replace(/좌클릭/g, '오른쪽 조이스틱').replace(/우클릭/g, '「무기」 버튼')
-    .replace(/Space로 구르/g, '「대시」로 구르').replace(/Space/g, '「대시」')
-    .replace(/G로 말 걸기/g, '「확인」 버튼으로 말 걸기').replace(/\(G\)/g, '(「확인」 버튼)').replace(/\bG로\b/g, '「확인」 버튼으로')
-    .replace(/\bJ\b/g, '≡ 메뉴 → 퀘스트').replace(/\bM\b/g, '≡ 메뉴 → 지도').replace(/\bH로 먹기/g, '「음식」 버튼으로 먹기')
-    .replace(/\bQ 칸/g, '1번 칸');
   const k = (def) => keyName(def);
   return text
     .replace(/Space/g, k('Space'))
@@ -53,29 +46,27 @@ export function ctlText(text, touch) {
 }
 
 // 단계마다: 어디서(house: 내 집 안 · 아니면 바깥 세계) · 안내 글(휴대폰이면 터치 조작으로) · 준비(setup) · 끝났나(done)
-function steps(touch) {
-  const T = (pc, mobile) => () => (touch() ? mobile : pc());
+function steps() {
   return [
     { id: 'door', house: true,
-      text: T(() => `${kc(moveKeys())} 이동 · <em>문 밖으로</em> 나가기`, `${kc('왼쪽 조이스틱')} 이동 · <em>문 밖으로</em>`),
+      text: () => `${kc(moveKeys())} 이동 · <em>문 밖으로</em> 나가기`,
       more: '밖에서 누가 부르고 있어요',
       done: (w, t, c) => !c.inHouse() },
     { id: 'chief',
-      text: T(() => `${K('KeyG')} <em>촌장에게 말 걸기</em>`, `${kc('확인')} <em>촌장에게 말 걸기</em>`),
+      text: () => `${K('KeyG')} <em>촌장에게 말 걸기</em>`,
       done: (w, t, c) => { const s = c.save(); return !s.npcJourney || !!s.jAccept?.hunt || !!s.journey?.hunt; } },
   ];
 }
 
 // 끝난 뒤 처음 한 번만: 그 조작을 처음 할 때가 된 순간 (when) 띠를 띄우고, 해 보면(done) 또는 시간이 지나면 닫는다
-function tipsOf(touch) {
-  const T = (pc, mobile) => () => (touch() ? mobile : pc());
-  const sp = () => kc(touch() ? '대시' : keyName('Space'));
+function tipsOf() {
+  const sp = () => kc(keyName('Space'));
   const near = (w, r) => (w.enemies || []).some((e) => !e.dead && !e.npcRef && !e.hidden && e.def?.ai !== 'dummy' && Math.hypot(e.x - w.player.x, e.y - w.player.y) < r);
   return [
     // 싸움 조작은 연습 목록이 아니라 처음 그 순간에 (다른 게임처럼: 적이 다가오면 공격 키 · 예고가 깔리면 구르기 키)
     { id: 'attack', t: 8, fight: true,
       when: (w) => w.state === 'play' && near(w, 170),
-      text: T(() => `${kc('좌클릭')} 공격`, `${kc('오른쪽 조이스틱')} 공격`),
+      text: () => `${kc('좌클릭')} 공격`,
       done: (w) => w.player.swingT > 0 },
     { id: 'dodge', t: 4, fight: true,
       when: (w) => w.state === 'play' && w.t - (w.lastTeleT ?? -9) < 0.6,
@@ -83,24 +74,24 @@ function tipsOf(touch) {
       done: (w) => w.player.dashT > 0 },
     { id: 'weapon', t: 8, fight: true,
       when: (w, s) => w.state === 'play' && !!s.tips?.attack && near(w, 140),
-      text: T(() => `${kc('우클릭')} 무기 기술`, `${kc('무기')} 무기 기술`),
+      text: () => `${kc('우클릭')} 무기 기술`,
       done: (w) => w.player.skillCd > 0 || !!w.player.charging },
     { id: 'skill', t: 30,
       when: (w, s) => w.b?.skills?.some(Boolean) && w.state === 'play',
-      text: T(() => `${['KeyQ', 'KeyE', 'KeyR', 'KeyF'].map(K).join(' ')} 스킬 쓰기`, `${['1', '2', '3', '4'].map(kc).join(' ')} 스킬 쓰기`),
+      text: () => `${['KeyQ', 'KeyE', 'KeyR', 'KeyF'].map(K).join(' ')} 스킬 쓰기`,
       done: (w) => Object.keys(w.player.cdMax || {}).length > 0 },
     { id: 'potion', t: 7,
       when: (w) => w.state === 'play' && w.player.hp < w.d.maxHp * 0.4 && ['potion1', 'potion2', 'potion3'].some((id) => w.life?.bag?.[id] > 0),
-      text: T(() => `체력이 낮아요 ${K('KeyZ')} 물약`, `체력이 낮아요 ${kc('물약')}`),
+      text: () => `체력이 낮아요 ${K('KeyZ')} 물약`,
       more: '마시는 동안 느려져요. 조금 물러나서 드세요',
       done: (w) => w.player.hp > w.d.maxHp * 0.7 },
     { id: 'points', t: 14,
       when: (w, s) => (s.points || 0) > 0 && w.state === 'play',
-      text: T(() => `스탯 포인트 획득 ${K('KeyC')} 캐릭터`, `스탯 포인트 획득 ${kc('캐릭터')}`),
+      text: () => `스탯 포인트 획득 ${K('KeyC')} 캐릭터`,
       done: (w, s) => !(s.points > 0) || tutFlags.panel },
     { id: 'map', t: 9,
       when: (w, s) => w.zone?.id === 'world' && !!s.journey?.hunt && w.state === 'play',
-      text: T(() => `${K('KeyM')} 지도 보기`, `${kc('≡')} → <em>지도</em>`),
+      text: () => `${K('KeyM')} 지도 보기`,
       done: () => false },
     { id: 'pickup', t: 7,
       when: (w) => w.state === 'play' && (w.drops || []).some((d) => Math.hypot(d.x - w.player.x, d.y - w.player.y) < 140),
@@ -114,12 +105,12 @@ function tipsOf(touch) {
       done: () => false },
     { id: 'talk', t: 9,
       when: (w) => w.state === 'play' && !!w.near,
-      text: T(() => `${K('KeyG')} 말 걸기 · 열기`, `${kc('확인')} 말 걸기 · 열기`),
+      text: () => `${K('KeyG')} 말 걸기 · 열기`,
       more: '머리 위 <em>!</em> = 부탁할 일, <em>?</em> = 알리러 갈 차례',
       done: () => tutFlags.interact },
     { id: 'eat', t: 9,
       when: (w) => w.state === 'play' && w.player.hp < w.d.maxHp * 0.6 && !!hasFood(),
-      text: T(() => `${K('KeyH')} 음식 먹기`, `${kc('음식')} 먹기`),
+      text: () => `${K('KeyH')} 음식 먹기`,
       more: '먹는 데 1.6초. 맞으면 끊겨요. 탑에서는 요리로만 회복해요',
       done: (w) => w.player.hp > w.d.maxHp * 0.8 },
     { id: 'level', t: 9,
@@ -141,9 +132,9 @@ function tipsOf(touch) {
 }
 let hasFood = () => false;
 
-// ctx: { save(), world(), paused(), touch(), inHouse(), sfx(name, opt), writeSave(), banner(b), follow() }
+// ctx: { save(), world(), paused(), inHouse(), sfx(name, opt), writeSave(), banner(b), follow() }
 export function createTutorial(ctx) {
-  const STEPS = steps(ctx.touch), TIPS = tipsOf(ctx.touch);
+  const STEPS = steps(), TIPS = tipsOf();
   if (ctx.hasFood) hasFood = ctx.hasFood;
   let el = null, rt = null, shown = '', tip = null;
   const c = { save: ctx.save, inHouse: () => !!ctx.inHouse?.() };
@@ -234,7 +225,7 @@ const GUIDES = { // 창을 처음 열 때: 그 창에서 꼭 해야 하는 동�
   fishing: [ { text: '<em>!</em>가 뜨면 바로 <em>좌클릭</em>' } ],
 };
 
-// ctx: { save(), current() → 지금 열린 창 이름, touch(), writeSave(), sfx() }
+// ctx: { save(), current() → 지금 열린 창 이름, writeSave(), sfx() }
 export function createGuide(ctx) {
   let cur = null, box = null, card = null;
   const find = (st) => {
@@ -243,9 +234,8 @@ export function createGuide(ctx) {
     if (st.sel) { for (const el of root.querySelectorAll(st.sel)) { const r = el.getBoundingClientRect(); if (r.width && r.height) return el; } return null; }
     return undefined; // 강조할 것이 없는 단계
   };
-  const QERF = () => (ctx.touch() ? ['1', '2', '3', '4'] : ['KeyQ', 'KeyE', 'KeyR', 'KeyF'].map(keyName)).map(kc).join('');
-  const keyText = (t) => (ctx.touch() ? t.replace(/<em>H<\/em>/g, kc('음식')).replace(/<em>Z<\/em>/g, kc('물약')).replace(/<em>좌클릭<\/em>/g, kc('조이스틱')).replace(/<em>우클릭<\/em>/g, kc('무기'))
-    : t.replace(/<em>H<\/em>/g, K('KeyH')).replace(/<em>Z<\/em>/g, K('KeyZ')).replace(/<em>좌클릭<\/em>/g, kc('좌클릭')).replace(/<em>우클릭<\/em>/g, kc('우클릭'))).replace(/<em>Q E R F<\/em>/g, QERF());
+  const QERF = () => ['KeyQ', 'KeyE', 'KeyR', 'KeyF'].map(keyName).map(kc).join('');
+  const keyText = (t) => t.replace(/<em>H<\/em>/g, K('KeyH')).replace(/<em>Z<\/em>/g, K('KeyZ')).replace(/<em>좌클릭<\/em>/g, kc('좌클릭')).replace(/<em>우클릭<\/em>/g, kc('우클릭')).replace(/<em>Q E R F<\/em>/g, QERF());
   function close(done) {
     if (cur && done) { const s = ctx.save(); (s.guides ||= {})[cur.key] = 1; ctx.writeSave(); }
     cur = null; if (box) box.hidden = true; if (card) card.hidden = true; tutQueue.set('guide', false);
@@ -296,7 +286,7 @@ export function createGuide(ctx) {
     if (phase) { const t = document.getElementById('tut'); if (t) t.hidden = true; } // 아래 띠는 바로 내린다 (다음 프레임을 기다리지 않게)
     if (!phase) { if (fe) { fe = null; card.hidden = true; box.hidden = true; card.classList.remove('forced', 'raise'); } return false; }
     if (!fe || fe.phase !== phase) {
-      fe = { phase, spec: firstEngSpec(phase, s, ctx.touch()), nudgeT: 0, presses0: presses };
+      fe = { phase, spec: firstEngSpec(phase, s), nudgeT: 0, presses0: presses };
       if (phase === 'select') ctx.prepAltar?.(s.flags.firstEng); // 목록을 「새길 수 있음」으로 · 그 각인이 보이게
       if (phase === 'rune' || phase === 'open') { if (!s.follow) s.follow = 'altarEng'; }
       ctx.sfx?.('open', { vol: 0.4, rate: 1.5 });
@@ -376,11 +366,11 @@ export function firstEngPhase(s, ui = {}) {
 }
 
 // 단계마다: 글 · 강조할 것(선택자) · 누르는 단추(있으면 그것이 그 단계의 동작)
-function firstEngSpec(phase, s, touch) {
+function firstEngSpec(phase, s) {
   const eid = s.flags?.firstEng, E = ENGRAVINGS[eid], nm = E ? `「${E.name}」` : '첫 각인';
   const slot = SLOTS.slice(0, 4).findIndex((k) => s.slots?.[k] === eid), sk = E && SKILLS[engravingSkillFor(eid, s.race)];
-  const key = touch ? `${Math.max(0, slot) + 1}` : keyName(['KeyQ', 'KeyE', 'KeyR', 'KeyF'][Math.max(0, slot)]);
-  const G = touch ? '확인' : keyName('KeyG');
+  const key = keyName(['KeyQ', 'KeyE', 'KeyR', 'KeyF'][Math.max(0, slot)]);
+  const G = keyName('KeyG');
   switch (phase) {
     case 'report': return { text: `${kc(G)} <em>촌장에게 알리기</em>` };
     case 'mats': return { text: `종족의 핵 ${nm} 획득!`, btn: '확인', act: 'ack' };
@@ -388,18 +378,18 @@ function firstEngSpec(phase, s, touch) {
     case 'open': return { text: `${kc(G)} <em>공명 제단</em> 열기` };
     case 'select': return { sel: `[data-act="aselect"][data-id="${eid}"]`, text: `목록에서 ${nm} 고르기` };
     case 'equip': return { sel: '[data-guide="altar-equip"]', text: '<em>장착</em> 누르기' };
-    case 'close': return { sel: '[data-guide="hub-close"]', text: `창 닫기 ${kc(touch ? '✕' : 'Esc')}` };
+    case 'close': return { sel: '[data-guide="hub-close"]', text: `창 닫기 ${kc('Esc')}` };
     case 'use': return { text: `${kc(key)} ${sk ? `「${sk.name}」` : '스킬'} 써 보기` };
   }
   return { text: '' };
 }
 
 // 시험용 (tools/tests/tutqueue.mjs): 모든 안내 글 (길이 검사)
-export function tutTexts(touch = false) {
-  const t = () => touch, out = [];
-  for (const d of [...steps(t), ...tipsOf(t)]) out.push(d.text());
+export function tutTexts() {
+  const out = [];
+  for (const d of [...steps(), ...tipsOf()]) out.push(d.text());
   for (const g of Object.values(GUIDES)) for (const st of g) out.push(st.text);
   const s = { flags: { firstEng: Object.keys(ENGRAVINGS)[0] }, race: 'human', slots: {} };
-  for (const ph of ['report', 'mats', 'rune', 'open', 'select', 'equip', 'close', 'use']) out.push(firstEngSpec(ph, s, touch).text);
+  for (const ph of ['report', 'mats', 'rune', 'open', 'select', 'equip', 'close', 'use']) out.push(firstEngSpec(ph, s).text);
   return out;
 }

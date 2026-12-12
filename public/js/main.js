@@ -48,7 +48,6 @@ import { ENGRAVINGS } from './data/engravings.js';
 import { gainCore, coreName, coreMul, migrateCores, isRaceCore, migrateBag } from './data/cores.js';
 import { RACE_ART } from './data/art.js';
 import { unlockAudio, sfx, startMusic, stopMusic, getVolume, setVolume } from './audio.js';
-import { setupTouch, isTouch } from './touch.js';
 import { PORTS, CARGO, CARGO_CAP, destName, buyPrice as portBuy, sellPrice as portSell, noteTrade, rememberPrices, cargoCount, SEA_EVENTS } from './data/trade.js';
 import { SHIP_ZONE, buildShipDeck } from './data/maps/ship.js';
 import { NOKT_ZONE, buildNoktHaven } from './data/maps/nokt.js';
@@ -212,8 +211,7 @@ onNet('chat', (m) => {
 });
 function onlineBadge() {
   chatEl.hidden = !net.up || gameEl.hidden;
-  if (!chatEl.hidden && isTouch()) netInfo.textContent = world?.pvp ? '⚔ 결투 중' : coRun ? `파티 · 동료 ${net.players.size}명` : net.players.size ? `근처 ${net.players.size}명` : ''; // 모바일: 짧게 · 아무도 없으면 띄우지 않는다
-  else if (!chatEl.hidden) netInfo.textContent = world?.pvp ? '⚔ 결투 중' : coRun ? `파티 탑 · 같은 층 동료 ${net.players.size}명 · Enter 채팅 (/p 파티)` : world?.zone?.id === 'world' ? (net.players.size ? `온라인 · 근처 ${net.players.size}명 · Enter 채팅` : '') : ''; // 근처에 아무도 없거나 혼자인 곳(탑 · 던전)에서는 글을 띄우지 않는다
+  if (!chatEl.hidden) netInfo.textContent = world?.pvp ? '⚔ 결투 중' : coRun ? `파티 탑 · 같은 층 동료 ${net.players.size}명 · Enter 채팅 (/p 파티)` : world?.zone?.id === 'world' ? (net.players.size ? `온라인 · 근처 ${net.players.size}명 · Enter 채팅` : '') : ''; // 근처에 아무도 없거나 혼자인 곳(탑 · 던전)에서는 글을 띄우지 않는다
   netInfo.hidden = !netInfo.textContent;
 }
 let lastPP = null;
@@ -723,13 +721,13 @@ function coWipe() {
 }
 
 // ───── 튜토리얼 (ui/tutorial.js) ─────
-const tutorial = createTutorial({ hasFood: () => Object.keys(save?.bag || {}).some((k) => save.bag[k] > 0 && eatInfo(k)), save: () => save, world: () => world, paused: () => paused, touch: () => !!touch, inHouse: () => !!stash, sfx, writeSave: () => writeSave(save), banner: (b) => { renderer.banner = b; },
+const tutorial = createTutorial({ hasFood: () => Object.keys(save?.bag || {}).some((k) => save.bag[k] > 0 && eatInfo(k)), save: () => save, world: () => world, paused: () => paused, inHouse: () => !!stash, sfx, writeSave: () => writeSave(save), banner: (b) => { renderer.banner = b; },
   follow: () => { const J = journeyNow(save); if (J?.step.to && J.stage === 'do' && !save.follow) save.follow = J.step.id; } });
 // 모험 안내서 (ui/guidebook.js · L): 해 보거나 만난 것만 열리는 도움말 책
-const guidebook = createGuidebook({ save: () => save, showModal: (h, c) => showModal(h, c), hideModal: () => hideModal(), writeSave: () => writeSave(save), touch: () => !!touch, sfx,
+const guidebook = createGuidebook({ save: () => save, showModal: (h, c) => showModal(h, c), hideModal: () => hideModal(), writeSave: () => writeSave(save), sfx,
   canPractice: () => !!(world && world.zone?.id === 'world' && !world.climb && world.state === 'play'), practice: () => enterPractice() });
 // 창을 처음 열 때의 안내: 지금 열린 창 이름
-const guide = createGuide({ save: () => save, touch: () => !!touch, writeSave: () => writeSave(save), sfx,
+const guide = createGuide({ save: () => save, writeSave: () => writeSave(save), sfx,
   world: () => world, altarSel: () => hub.altarSel, skillPresses: () => skillPresses, banner: (b) => { renderer.banner = b; },
   prepAltar: () => { hub.altarFilter = 'ready'; hub.altarGrade = 0; hub.altarWeapon = 'all'; hub.altarQ = ''; hub.altarView = 'mon'; if (!panelEl.hidden) hub.render(); }, // 첫 각인 안내: 새길 수 있는 것만 보이게
   current: () => {
@@ -825,7 +823,7 @@ function journeyTick(dt) {
   if (to && following && world.zone?.id === 'world') target = journeyTarget(to);
   const title = J.stage === 'talk' ? `${G.name}에게 말 걸기` : J.stage === 'report' ? `${G.name}에게 알리기` : J.step.title;
   const hint = J.stage === 'talk' ? `${G.name}이(가) 맡길 일이 있다 (머리 위 「!」 · G로 말 걸기)` : J.stage === 'report' ? `끝냈다: ${J.step.title} · 돌아가서 알리자 (머리 위 「?」)` : J.step.hint;
-  renderer.journey = { n: J.i + 1, total: JOURNEY.length, title, hint: ctlText(hint, !!touch), done: J.done, reward: journeyReward(J.step.reward), target, canFollow: !!to, pro: proInfo && J.step.id === P.ch.id && J.stage === 'do' ? proInfo : proInfo && { ...proInfo, count: null } };
+  renderer.journey = { n: J.i + 1, total: JOURNEY.length, title, hint: ctlText(hint), done: J.done, reward: journeyReward(J.step.reward), target, canFollow: !!to, pro: proInfo && J.step.id === P.ch.id && J.stage === 'do' ? proInfo : proInfo && { ...proInfo, count: null } };
 }
 // 여정 목적지 → 화살표 자리 (바깥 세계에서만)
 const HOUSE_NAME = { altar: '공명 제단', forge: '대장간', library: '서고', guild: '의뢰소', shop: '잡화점', dojo: '수련장', home: '내 집' };
@@ -1368,7 +1366,7 @@ function showPrologueEnd() {
   const sec = Math.round(save.prologue?.sec || 0), mm = Math.floor(sec / 60), ss = String(sec % 60).padStart(2, '0');
   const kills = Object.values(save.codex?.kills || {}).reduce((a, n) => a + (+n || 0), 0);
   const cores = Object.keys(save.codex?.cores || {}).length;
-  const bk = isTouch() ? '' : ' <kbd>L</kbd>';
+  const bk = ' <kbd>L</kbd>';
   showModal(`<h2>첫걸음 완료</h2>
     <div class="tut pro-end">
       <div class="pro-stats"><span><b>${mm}:${ss}</b>걸린 시간</span><span><b>${kills}</b>쓰러뜨린 적</span><span><b>${cores}</b>모은 핵</span></div>
@@ -2014,8 +2012,7 @@ function showTutorial() {
       <p><b>4. 등반</b>: 각인의 탑은 층마다 몬스터, 5층마다 수호자, 10층마다 구역의 주인. 탑 안에는 각인 · 보상이 없다. 주인을 쓰러뜨리면 다음부터 그 위층에서 시작한다. 회복은 수호자 · 주인 처치(체력 40%) · 음식(H) · 물약(Z).</p>
       <p><b>5. 수련 · 생활</b>: 종족 성지에서 수련 · 의뢰, 대장간에서 장비 강화. 농사 · 낚시 · 요리(요리 = 탑 안 회복).</p>
       <p>무엇을 할지 모르겠다면 <b>여정(J)</b>과 화면 가장자리의 화살표를 따라가자.</p>
-      ${touch ? '<p class="keys">왼쪽 조이스틱 이동 · 오른쪽 조이스틱 공격(밀면 그 방향, 누르기만 하면 가까운 적) · 스킬 · 무기 · 대시 버튼 · 「≡」 메뉴</p>'
-    : '<p class="keys">WASD 이동 · 마우스 조준 · 좌클릭 평타 · 우클릭 무기 기술 · Q·E·R·F 스킬(차지 스킬은 길게) · Space 구르기(무적) · G 상호작용 · H 음식 · Z 물약 · C 캐릭터 · I 장비 · B 가방 · J 퀘스트 · M 지도 · Esc 메뉴</p>'}
+      ${'<p class="keys">WASD 이동 · 마우스 조준 · 좌클릭 평타 · 우클릭 무기 기술 · Q·E·R·F 스킬(차지 스킬은 길게) · Space 구르기(무적) · G 상호작용 · H 음식 · Z 물약 · C 캐릭터 · I 장비 · B 가방 · J 퀘스트 · M 지도 · Esc 메뉴</p>'}
       <p class="muted">회복: 물약 · 샘 말고는 초당 최대 체력 3%까지 · 싸우는 중 자연 회복 40%</p>
       <p class="muted">큰 공격은 준비 동작 · 바닥의 원과 선 → 구르기</p>
     </div>
@@ -2027,7 +2024,6 @@ function showTutorial() {
 const ALWAYS_TABS = ['char', 'skills', 'gear', 'where', 'bag', 'codex'];
 const STATION_TABS = { altar: ['altar'], shop: ['shop', 'forge'], forge: ['forge', 'shop'], codex: ['codex', 'learn'], char: ['char', 'learn'], quest: ['quest'], trade: ['trade'], hunt: ['hunt'], cook: ['cook', 'storage'], storage: ['storage', 'cook'], craft: ['craft', 'fuse', 'storage'] };
 function openPanel(tab, fromStation = false) {
-  touch?.reset();
   tutFlags.panel = true;
   hub.station = fromStation ? tab : null;
   hub.allowed = fromStation ? [...new Set([...(STATION_TABS[tab] || [tab]), ...ALWAYS_TABS])] : ALWAYS_TABS;
@@ -2044,7 +2040,7 @@ function closePanel() {
 }
 
 function showModal(html, onClose) {
-  touch?.reset(); overlay.classList.remove('dlgmode'); clearInterval(dlgTyping);
+  overlay.classList.remove('dlgmode'); clearInterval(dlgTyping);
   const giver = talkNpc && !html.includes('data-give') && isOpen(save, 'systems', 'politics') ? talkNpc : null; // 돈 건네기 · 평판 줄은 정치 장치라 정치를 뺀 뒤엔 숨긴다
   overlay.innerHTML = `<div class="modal">${html}${giver ? `<div class="give-row">${giver.mem ? `<span class="muted">${esc(giver.label0 || giver.label || '').split(' ')[0]}은(는) ${opinionText(giver.mem.op)}${Object.keys(giver.mem.knows).length ? ` · 들은 소문: ${Object.keys(giver.mem.knows).slice(0, 3).map((d) => ({ assault: '사람을 때림', beatDown: '사람을 때려눕힘', raid: '상단 습격', rob: '세금 마차 약탈', escort: '상단 호위', guard: '마차 호위', donate: '기부', bribe: '뇌물', stop: '싸움 말림', official: '관리 살해', gift: '선물' })[d] || d).join(' · ')}` : ''}</span>` : ''}<span class="muted">돈을 건넨다. ${esc(giveHint(giver))}</span><span>${[10, 50, 200].map((n) => `<button class="sm ghost" data-give="${n}">◆ ${n}</button>`).join('')}</span></div>` : ''}</div>`;
   overlay.hidden = false; paused = true;
@@ -2109,11 +2105,10 @@ function showPause() {
   const canTitle = !world.climb && !world.pvp && !coRun;
   showModal(`<h2 class="pause-h">일시정지</h2>
     <button data-close class="primary">계속하기</button>
-    ${isTouch() ? `<div class="actions col"><button id="tChar" class="ghost">캐릭터 · 스킬 · 스탯</button><button id="tMap" class="ghost">지도</button><button id="tQuest" class="ghost">퀘스트</button><button id="tGear" class="ghost">장비 · 어디서 얻나</button>${net.up ? '<button id="tChat" class="ghost">채팅</button>' : ''}</div>` : ''}
     ${net.up && !world.practice ? '<button id="socialBtn" class="ghost">동료 (파티 · 길드) · O</button><button id="rankBtn" class="ghost">랭킹 · N</button>' : ''}
     ${net.admin ? '<button id="adminBtn" class="ghost">운영자 · 접속한 사람</button>' : ''}
     <button id="settingsBtn" class="ghost">설정</button>
-    <button id="howto" class="ghost">모험 안내서${isTouch() ? '' : ' · L'}</button>
+    <button id="howto" class="ghost">모험 안내서 · L</button>
     ${leave}
     ${canTitle ? '<button id="titleBtn" class="ghost">저장하고 타이틀로</button>' : ''}`);
   const $ = (id) => document.getElementById(id);
@@ -2121,11 +2116,6 @@ function showPause() {
   const on = (id, f) => { const el = $(id); if (el) el.onclick = f; };
   on('settingsBtn', () => showSettings(showPause));
   on('socialBtn', () => showSocial()); on('rankBtn', () => showRank()); on('adminBtn', () => showAdmin());
-  on('tMap', () => { close0(); if (world.map?.outdoor) renderer.bigMap = !renderer.bigMap; });
-  on('tQuest', () => { close0(); showQuestLog(); });
-  on('tGear', () => { close0(); openPanel('gear'); });
-  on('tChat', () => { close0(); openChat(); });
-  on('tChar', () => { close0(); if (!world.practice) openPanel('char'); });
   on('exitPractice', () => { close0(); exitPractice(); });
   on('retreat', () => { overlay.hidden = true; endRun('retreat'); });
   on('howto', () => { close0(); guidebook.open(); });
@@ -2232,26 +2222,14 @@ addEventListener('keydown', (e) => {
 addEventListener('keyup', (e) => keys.delete(logicalKey(e.code) ?? e.code));
 addEventListener('blur', () => { keys.clear(); input.attack = false; });
 canvas.addEventListener('mousemove', (e) => { mouseCX = e.clientX; mouseCY = e.clientY; });
-canvas.addEventListener('mousedown', (e) => { unlockAudio(); if (touch) return; if (e.button === 0 && !paused) input.attack = true; if (e.button === 2 && !paused) { input.wskill = true; input.wHeld = true; } });
+canvas.addEventListener('mousedown', (e) => { unlockAudio(); if (e.button === 0 && !paused) input.attack = true; if (e.button === 2 && !paused) { input.wskill = true; input.wHeld = true; } });
 addEventListener('mouseup', (e) => { if (e.button === 0) input.attack = false; if (e.button === 2) input.wHeld = false; });
 canvas.addEventListener('contextmenu', (e) => e.preventDefault());
 addEventListener('pointerdown', () => unlockAudio(), { once: true });
 
-let touch = null;
-// 터치 G 버튼: 키보드 G와 같은 일을 한다 (창 닫기 · 대화 넘기기 · 사람 만나기 · 상호작용). false면 입력을 넣지 않는다
-function touchInteract() {
-  unlockAudio();
-  if (!world || gameEl.hidden) return false;
-  if (!panelEl.hidden) { closePanel(); return false; }
-  if (modal) { modal(); return false; }
-  if (paused) return false;
-  if (world.near || world.act) tutFlags.interact = true;
-  if (world.nearRemote && !world.near && !world.act) openMeet(world.nearRemote);
-}
 function readInput() {
   input.autoAim = getAutoAim();
   if (DEBUG && window.__bot) { window.__bot(input, world); return; } // 디버그: 자동 플레이
-  if (touch) { touch.apply(); return; }
   if (padNow?.active) { applyPad(padNow, input, world?.player); return; }
   input.moveX = (keys.has('KeyD') || keys.has('ArrowRight') ? 1 : 0) - (keys.has('KeyA') || keys.has('ArrowLeft') ? 1 : 0);
   input.moveY = (keys.has('KeyS') || keys.has('ArrowDown') ? 1 : 0) - (keys.has('KeyW') || keys.has('ArrowUp') ? 1 : 0);
@@ -2459,7 +2437,7 @@ function giverTalk(gid, after) {
         (save.jAccept ||= {})[step.id] = Date.now();
         for (const f of (step.autoReport ? step.set : step.set?.slice(0, 1)) || []) save.story.flags[f] = true; // 알리러 오지 않는 여정은 이때 모두
         if (step.to) save.follow = step.id; // 맡은 일은 바로 따라가기 (화살표)
-        renderer.banner = { text: `여정 · ${step.title}`, sub: ctlText(step.hint, !!touch), t: 5, color: '#f6dfae' };
+        renderer.banner = { text: `여정 · ${step.title}`, sub: ctlText(step.hint), t: 5, color: '#f6dfae' };
         sfx('open', { vol: 0.5 });
       } else {
         for (const f of step.set || []) save.story.flags[f] = true;
@@ -2468,7 +2446,7 @@ function giverTalk(gid, after) {
       world.signals.push({ t: 'codex' });
       writeSave(save);
       after?.();
-    }, { who: gid, card: report ? '' : questCard('여정', step.title, ctlText(step.hint, !!touch), rw), ok: report ? '' : '맡는다' });
+    }, { who: gid, card: report ? '' : questCard('여정', step.title, ctlText(step.hint), rw), ok: report ? '' : '맡는다' });
     return true;
   }
   if (TALKERS[gid] && !after) return villageTalk(gid);
@@ -3225,7 +3203,7 @@ function sanctTalk(id) {
     const need = own ? 6 : 10;
     if (save.mount) { showModal(`<h2>공룡 길들이기</h2><p>"네 랩터는 잘 지내지? 등에 올라타면 바람처럼 달린다."</p><p class="muted">탈것: 랩터 · V · 이동 1.75배 · 공격하거나 세게 맞으면 내린다</p><div class="actions"><button data-close>고맙다</button></div>`); return; }
     showModal(`<h2>공룡 길들이기</h2><p>"새끼 랩터 한 마리가 사람을 잘 따른다. 짐승 고기 ${need}덩이로 배를 채워 주면 너를 태워 줄 거다."</p><p class="muted">짐승 고기 ${save.bag.beastMeat || 0}개</p><div class="actions"><button id="tame" ${(save.bag.beastMeat || 0) >= need ? '' : 'disabled'}>고기를 준다</button><button data-close class="ghost">됐다</button></div>`);
-    document.getElementById('tame').onclick = () => { save.bag.beastMeat -= need; if (!save.bag.beastMeat) delete save.bag.beastMeat; save.mount = true; world.mountKind = 'raptor'; hideModal(); done('랩터를 길들였다 · V(모바일은 「탈것」 버튼)로 타고 내린다'); };
+    document.getElementById('tame').onclick = () => { save.bag.beastMeat -= need; if (!save.bag.beastMeat) delete save.bag.beastMeat; save.mount = true; world.mountKind = 'raptor'; hideModal(); done('랩터를 길들였다 · V로 타고 내린다'); };
     return;
   }
   if (race === 'dragon' && kind === 'uniq') { // 각인 강화: 용암 화로에 각인을 다시 달군다
@@ -4118,14 +4096,10 @@ setInterval(() => {
   chip.hidden = !(important || !titleEl.hidden || Date.now() - (+chip.dataset.at || 0) < 4000);
 }, 500);
 
-// 모바일: 터치 조작 화면 켜기
-if (isTouch()) {
-  document.body.classList.add('touch');
-  touch = setupTouch({ input, getWorld: () => world, onMenu: () => { unlockAudio(); escAction(); }, onBag: () => openPanel('char'), onInteract: touchInteract });
-  addEventListener('pointerdown', () => { try { if (!document.fullscreenElement && innerHeight < 600) document.documentElement.requestFullscreen?.().catch(() => {}); } catch { /* 무시 */ } }, { once: true });
-}
-
-(async () => {
+// 컴퓨터로만 한다 (2026-12-12 사용자): 마우스가 없는 기기(휴대폰 · 태블릿)는 시작하지 않는다
+const PC_ONLY = typeof matchMedia === 'function' && !matchMedia('(any-pointer: fine)').matches;
+if (PC_ONLY) { const d = document.createElement('div'); d.id = 'pcOnly'; d.innerHTML = '<b>ARCHE</b><p>컴퓨터에서만 할 수 있어요</p>'; document.body.appendChild(d); }
+if (!PC_ONLY) (async () => {
   const [, , , remote] = await Promise.all([loadAssets(), document.fonts?.load('11px Galmuri11').catch(() => {}), document.fonts?.load('bold 11px Galmuri11').catch(() => {}), initCloud()]);
   // 서버 저장과 브라우저 저장 중 더 최근 것을 사용. 브라우저 저장이 다른 계정의 진행이면 쓰지 않는다 (그 진행으로 이 계정을 덮지 않게)
   if (save?.acct && cloud.id && save.acct !== cloud.id) save = remote || null;

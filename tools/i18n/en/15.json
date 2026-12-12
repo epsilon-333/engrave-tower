@@ -1,4 +1,8 @@
 [
+"Time's up",
+"Time's up. Equal health left",
+"Time's up. You have more health left",
+"Time's up. You have less health left",
 "Clockmaker",
 "Clockmaker's little screwdriver",
 "Dragon bound deep in the clock tower",
@@ -394,9 +398,5 @@
 "Plunder Charge",
 "Loot: fight the tax guards and win big money (struggle · infamy",
 "Raiders stole three arena banners and planted them in the wastes. Get them back",
-"Raider's Charge",
-"Weak",
-"Weak monster horde",
-"Weakened. Each stack: damage taken +2% · damage dealt -3",
-"Double Axe"
+"Raider's Charge"
 ]

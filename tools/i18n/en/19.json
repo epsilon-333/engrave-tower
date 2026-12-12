@@ -1,4 +1,8 @@
 [
+"Locked",
+"Temporary stats",
+"Sleeping Elder Dragon",
+"Sleeping Dragon's Scale",
 "Dormant portal",
 "Wake the dormant portal",
 "Restless Wraith",
@@ -394,9 +398,5 @@
 "Sink a bell at your aim and ring it three times, 0.7s apart (radius 50 · 70 · 90, 60% each). 2 poison to unpoisoned enemies, 2 curse to those already poisoned",
 "Plant three spore mushrooms at your aim (5s). When an enemy comes within 22, they burst: 90% within 40 · 2 poison stacks (they burst on their own after 5s",
 "Rends the soul of one aimed enemy for 260% magic attack damage. Mana 16",
-"Drive a harpoon 140 toward your aim and fly to it. Enemies in your path are knocked aside for 70%, and you deal 60 within 30 on arrival",
-"Bounce three times toward your aim. Each landing deals 90% · 70% · 60% within 40 · 32 · 26 · untargetable while bouncing",
-"Lava flows six tiles toward your aim, one tile per 0.22s. 35% · 1 burn within 22 per tile; the path burns for 3s",
-"Combo ability",
-"Shackle Flail"
+"Drive a harpoon 140 toward your aim and fly to it. Enemies in your path are knocked aside for 70%, and you deal 60 within 30 on arrival"
 ]

@@ -49,7 +49,6 @@
 "b class=\"dot\" title=\"Puntos de atributo por asignar",
 "",
 "button class=\"close icon\" data-act=\"close\" data-guide=\"hub-close\" title=\"Cerrar (Esc)\"",
-"button class=\"tb menu\" data-btn=\"menu\" aria-label=\"Menú\"",
 "button data-tipclose aria-label=\"Cerrar\"",
 "button data-tutmore aria-label=\"Más\"",
 "cm · registrado en el códice de peces",
@@ -379,6 +378,8 @@
 "",
 "",
 "",
+"",
+"",
 "…Cuando tu mayor poder duplica al siguiente, eso se llama el extremo",
 "",
 "…Graba solo lo que tu cuerpo pueda soportar. El espíritu ensancha ese recipiente",
@@ -397,6 +398,5 @@
 "…La piedra filosofal responde a quien tiene cada poder por encima de veinte",
 "…No he visto nada",
 "…El agua te recuerda. No temas las profundidades",
-"…Cuando fuego y escarcha se encuentran cuatro y cuatro en un cuerpo, ambos se apagan. Cuidado con la codicia",
-"…La luz está partida en ocho fragmentos. El día en que se apaguen todos, la isla volverá al principio y renacerá. El rey está reuniendo los fragmentos. Bien. El fuego reunido en un sitio es fácil de apagar.: Escrito de alguien venido de más allá de la niebla"
+"…Cuando fuego y escarcha se encuentran cuatro y cuatro en un cuerpo, ambos se apagan. Cuidado con la codicia"
 ]

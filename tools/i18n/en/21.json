@@ -1,4 +1,8 @@
 [
+"15% chance on kill: heal 1.2% health",
+"20% chance on kill: poison cloud",
+"20% chance on kill: fire pillar",
+"20% chance on kill: bone spikes",
 "20% chance on kill: the corpse explodes",
 "20% chance on kill: ice bursts",
 "20% chance on kill: resource +6",
@@ -130,6 +134,7 @@
 "Health Potion",
 "Health regen 0",
 "Heal · Gold",
+"Health restored · {0} Gold saved",
 "",
 "Health restored · until 6 PM move +8% · damage taken -5",
 "A film depleted before health. Up to 25% of max health in the tower",
@@ -393,10 +398,5 @@
 "Close Friends",
 "Each hit grants +3% attack speed (max +60%) · lost if you don't hit for 1s",
 "Faster the more you hit. Stop and it resets",
-"Bed · sleep",
-"Silence",
-"Word of Silence",
-"Seal of Silence",
-"Title 「",
-""
+"Bed · sleep"
 ]
