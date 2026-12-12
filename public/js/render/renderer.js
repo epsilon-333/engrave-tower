@@ -1940,7 +1940,7 @@ export class Renderer {
   playerPose(w, p) {
     const wpn = w.b.weapon, wa = weaponArt(w.b.weaponId, ITEMS), dir = p.dir;
     const aimF = Math.atan2(p.aimY, p.aimX * dir); // 조준 방향을 바라보는 쪽 기준으로 (스킬 동작 중에는 조준이 고정됨)
-    const breathe = Math.sin(w.t * 3) * 0.04;
+    const breathe = Math.sin(w.t * 3) > 0 ? 0.04 : 0; // 숨쉬기는 두 자세를 오간다 — 각도가 매 장면 조금씩 돌면 얇은 무기 도트가 지지직 튄다 (2026-12-12 사용자)
     let kind = wa.bow ? 'bow' : wa.crossbow ? 'crossbow' : wa.fist ? 'fist' : wa.whip ? 'whip' : wa.orb ? 'orb' : wa.tome ? 'tome' : wa.great ? 'great' : wa.spear ? 'spear' : wa.thrown ? 'axe' : wpn.kind === 'proj' && wpn.dmg === 'mag' ? 'staff' : wpn.boomerang ? 'axe' : wpn.kind === 'proj' ? 'tube' : 'melee';
     const shield = (wpn.cat || w.b.wcat) === 'shield';
     if (shield) kind = 'shield';
