@@ -30,7 +30,19 @@ for k in (1,):
                 r,g,bb,a=px[x,y]
                 if a and bb>g+12 and r>g+8: px[x,y]=(0,0,0,0)
     M.quantize(fl,8)
-    for f in fl: M.clean(f); M.unhalo(f); M.tidy(f, 4)
+    import spider_cut as SC
+    def specks(f):  # 몸 안의 외톨이 검은 칸 (둘레 6칸 이상이 몸색) → 둘레 색
+        px=f.load(); ch={}
+        for y in range(1,f.height-1):
+            for x in range(1,f.width-1):
+                c=px[x,y]
+                if not c[3] or sum(c[:3])>=90: continue
+                n=[px[x+dx,y+dy] for dx in(-1,0,1) for dy in(-1,0,1) if (dx or dy)]
+                body=[q for q in n if q[3] and sum(q[:3])>=90]
+                if len(body)>=6: ch[x,y]=max(set(body),key=body.count)
+        for k,c in ch.items(): px[k]=c
+    for f in fl:
+        M.clean(f); M.unhalo(f); M.tidy(f, 4); specks(f); SC.despur(f); SC.despur(f); SC.edge_outline(f); M.tidy(f, 2)
     print(k,'dot',round(d,2),[f.getbbox() for f in fl][:2])
     out.append(fl)
 # 눈 맞추기 (사용자: 몇 칸 덧칠은 된다): 가장 밝은 노란 칸 = 눈 · 첫 장면 눈 모양을 모든 장면 눈 자리에 · 그 밖의 노란 칸은 둘레 몸색으로
