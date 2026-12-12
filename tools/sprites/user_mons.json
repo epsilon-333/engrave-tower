@@ -18,7 +18,7 @@
  "u_bat": {
   "img": "mons_v1.png",
   "w": 22,
-  "h": 14,
+  "h": 13,
   "y0": 32,
   "anims": {
    "idle": {
@@ -33,9 +33,9 @@
  },
  "u_iceGolem": {
   "img": "mons_v1.png",
-  "w": 38,
+  "w": 37,
   "h": 25,
-  "y0": 60,
+  "y0": 58,
   "anims": {
    "idle": {
     "row": 0,
@@ -47,7 +47,7 @@
    },
    "attack": {
     "row": 2,
-    "n": 4
+    "n": 2
    },
    "hit": {
     "row": 3,

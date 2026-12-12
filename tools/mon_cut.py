@@ -15,9 +15,9 @@ from boss_cut import grid_fit, dot_size
 SRC = os.path.join(ROOT, 'art', 'source', 'sheet_monsters_v1.webp')
 # 몬스터 → (줄, 묶음 0 왼쪽 / 1 오른쪽)
 PICK = {'shroom': (3, 0), 'bat': (0, 1)}
-# 한 몬스터의 동작 시트 (배경 투명 · 줄마다 4장): 줄 → 동작 이름 · 쓸 장 (2026-12-12 사용자: 얼음 오우거)
+# 한 몬스터의 동작 시트 (배경 투명 · 줄마다 4장 · 얼음 오우거 공격은 앞 두 장만: 휘두르는 두 장은 쓰지 않는다 · 사용자): 줄 → 동작 이름 · 쓸 장 (2026-12-12 사용자: 얼음 오우거)
 FULL = {
-  'iceGolem': ('sheet_ice_ogre.webp', [('idle', [0, 1, 2, 3]), ('run', [0, 1, 2, 3]), ('attack', [0, 1, 2, 3]), ('hit', [0, 1]), ('death', [0, 1, 2, 3])]),
+  'iceGolem': ('sheet_ice_ogre.webp', [('idle', [0, 1, 2, 3]), ('run', [0, 1, 2, 3]), ('attack', [0, 1]), ('hit', [0, 1]), ('death', [0, 1, 2, 3])], 8.05),
 }
 OUTLINE = (20, 14, 18)
 
@@ -46,6 +46,7 @@ def cut_cell(A, d0):
             b = A[int(cy - d * 0.3):int(cy + d * 0.3) + 1, int(cx - d * 0.3):int(cx + d * 0.3) + 1].reshape(-1, 3)
             c = tuple(int(v) for v in np.median(b, 0))
             if not is_bg(c): px[i, j] = c + (255,)
+    cut_cell.grid = (d, ox, oy)
     return im, d
 
 
@@ -120,6 +121,110 @@ def gold(frames):
                 px[x, y] = (int(nr * 255), int(ng * 255), int(nb * 255), 255)
 
 
+
+def comps(mask):
+    """4방향으로 붙은 덩어리들 (점 좌표 배열)"""
+    h, w = mask.shape; seen = np.zeros_like(mask, bool); out = []
+    for y, x in zip(*np.nonzero(mask)):
+        if seen[y, x]: continue
+        st = [(y, x)]; seen[y, x] = True; pts = []
+        while st:
+            cy, cx = st.pop(); pts.append((cy, cx))
+            for dy, dx in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                ny, nx = cy + dy, cx + dx
+                if 0 <= ny < h and 0 <= nx < w and mask[ny, nx] and not seen[ny, nx]: seen[ny, nx] = True; st.append((ny, nx))
+        out.append(np.array(pts))
+    return out
+
+
+def find_eyes(C, F):
+    """원본 셀(흰 바탕 RGB)에서 밝은 얼굴 안에 갇힌 작은 검은 덩어리 = 눈 (왼쪽부터)"""
+    dark = (C.sum(2) < 200) & F; light = (C.mean(2) > 120) & F
+    res = []
+    for p in comps(dark):
+        if not (20 <= len(p) <= 500): continue
+        y0, x0 = p.min(0); y1, x1 = p.max(0)
+        if x1 - x0 > 30 or y1 - y0 > 30: continue
+        sl = (slice(max(0, y0 - 4), y1 + 5), slice(max(0, x0 - 4), x1 + 5))
+        sub = dark[sl]
+        if (light[sl] & ~sub).sum() / max(1, (~sub).sum()) > 0.8: res.append(p)
+    return sorted(res, key=lambda p: p[:, 1].mean())
+
+
+def eye_dots(p, grid, pad):
+    """원본 눈 덩어리 → 도트 칸: 눈이 덮던 칸들 · 새 눈 자리 (가운데 열 · 위 칸)"""
+    d, ox, oy = grid; cnt = {}
+    for y, x in p:
+        k = (int((x + pad - ox) // d), int((y + pad - oy) // d)); cnt[k] = cnt.get(k, 0) + 1
+    old = [k for k, n in cnt.items() if n >= 0.2 * d * d]
+    cx = (p[:, 1].mean() + pad - ox) / d; cy = (p[:, 0].mean() + pad - oy) / d
+    return old, (int(cx), int(round(cy - 1)))
+
+
+def set_eyes(f, eyes, col=None):
+    """눈은 언제나 가로 1 · 세로 2 (2026-12-12 사용자): 예전 눈 칸은 둘레 얼굴 색으로 메우고 새 눈을 찍는다"""
+    px = f.load(); w, h = f.size; col = col or OUTLINE
+    for old, _ in eyes:
+        for (x, y) in old:
+            if not (0 <= x < w and 0 <= y < h) or not px[x, y][3]: continue
+            near = [px[x + dx, y + dy][:3] for dx in (-2, -1, 0, 1, 2) for dy in (-2, -1, 0, 1, 2) if 0 <= x + dx < w and 0 <= y + dy < h and px[x + dx, y + dy][3] and sum(px[x + dx, y + dy][:3]) > 330]
+            if near: px[x, y] = max(set(near), key=near.count) + (255,)
+    for _, (x, y) in eyes:
+        for yy in (y, y + 1):
+            if 0 <= x < w and 0 <= yy < h and px[x, yy][3]: px[x, yy] = col + (255,)
+
+
+def outline_fix(f):
+    """박쥐: 몸 둘레 바깥 가장자리를 모두 외곽선으로 (끊긴 데 없이 1칸) · 몸에 안 붙은 외곽선 점은 지운다"""
+    px = f.load(); w, h = f.size
+    on = lambda x, y: 0 <= x < w and 0 <= y < h and px[x, y][3] > 0
+    edge = [(x, y) for y in range(h) for x in range(w) if on(x, y) and px[x, y][:3] != OUTLINE and any(not on(x + dx, y + dy) for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)))]
+    for x, y in edge: px[x, y] = OUTLINE + (255,)
+    for _ in range(2):
+        lone = [(x, y) for y in range(h) for x in range(w) if on(x, y) and px[x, y][:3] == OUTLINE and not any(on(x + dx, y + dy) and px[x + dx, y + dy][:3] != OUTLINE for dx in (-1, 0, 1) for dy in (-1, 0, 1))]
+        for x, y in lone: px[x, y] = (0, 0, 0, 0)
+
+
+def bat_eyes(f):
+    """박쥐: 빨간 눈 둘 · 눈마다 왼쪽 위에 하얀 점 하나"""
+    px = f.load(); w, h = f.size
+    red = np.array([[px[x, y][3] > 0 and px[x, y][0] > 150 and px[x, y][1] < 130 for x in range(w)] for y in range(h)])
+    hi = [(x, y) for y in range(h) for x in range(w) if px[x, y][3] and min(px[x, y][:3]) > 180]
+    for x, y in hi: red[y, x] = True
+    if not red.any(): return
+    ys, xs = np.nonzero(red); y0 = ys.min(); x0, x1 = xs.min(), xs.max()
+    R, D, Wh = (230, 36, 36), (120, 55, 86), (255, 244, 236)
+    for x, y in zip(xs, ys): px[x, y] = D + (255,)  # 예전 눈은 지우고
+    xr = x0 + 3  # 두 눈 사이 한 칸
+    for ex in (x0, xr):
+        for dx in (0, 1):
+            for dy in (0, 1):
+                if ex + dx < w and y0 + dy < h: px[ex + dx, y0 + dy] = (Wh if dx == 0 and dy == 0 else R) + (255,)
+
+
+# 버섯 (2026-12-12 사용자: 몸 · 갓의 거뭇한 얼룩 없이 · 눈 1×2): 시트 그림을 따라 손으로 그린 16×16 넉 장
+SHROOM_PAL = {'O': OUTLINE, 'R': (226, 38, 44), 'D': (150, 24, 44), 'L': (244, 104, 100), 'W': (252, 244, 236), 'C': (250, 232, 210), 'S': (222, 186, 170), 'T': (170, 140, 132)}
+_CAP = ['......OOOO......', '....OORWWLOO....', '...ORRRWWRRRO...', '..OWWRRRRRLWRO..', '.ORWWRRLRRRRWWO.', '.ORRRRRWWRRRRRO.', '.ODRRRRWWRRRRDO.', '..OODDDDDDDDOO..']
+_BODY = ['....OTTTTTTO....', '....OSCOCOCO....', '....OSCOCOCO....', '....OSCCCCCO....']
+_LEGS = {
+    'a': ['....OSCCCCCO....', '....OSCOOSCO....', '....OOO..OOO....'],
+    'b': ['...OSSCCCCCO....', '..OSSO..OSCO....', '..OOO...OOO.....'],
+    'c': ['....OSCCCCCCO...', '....OSCO..OSCO..', '....OOO...OOOO..'],
+}
+def shroom_frames():
+    fr = []
+    for bob, legs in ((0, 'a'), (0, 'b'), (1, 'a'), (0, 'c')):
+        rows = ['.' * 16] * (1 + bob) + _CAP + _BODY + _LEGS[legs]
+        rows = rows[-16:] if len(rows) > 16 else rows + ['.' * 16] * (16 - len(rows))
+        if bob: rows = ['.' * 16] + _CAP + _BODY[:1] + _BODY[2:] + _LEGS[legs]  # 웅크림: 몸이 한 칸 낮다
+        im = Image.new('RGBA', (16, 16), (0, 0, 0, 0)); px = im.load()
+        for y, r in enumerate(rows[:16]):
+            for x, ch in enumerate(r):
+                if ch != '.': px[x, y] = SHROOM_PAL[ch] + (255,)
+        fr.append(im)
+    return fr
+
+
 def main(preview=None):
     A = np.array(Image.open(SRC).convert('RGB')).astype(float)
     mx, mn = A.max(2), A.min(2)
@@ -139,6 +244,9 @@ def main(preview=None):
         quantize(fl, 11)
         for f in fl: clean(f); unhalo(f)
         if mid == 'goldGoblin': gold(fl)
+        if mid == 'shroom': fl = shroom_frames()
+        if mid == 'bat':
+            for f in fl: outline_fix(f); bat_eyes(f)
         bbs = [f.getbbox() for f in fl]
         W = max(b[2] - b[0] for b in bbs) + 2; H = max(b[3] - b[1] for b in bbs) + 1
         frames = []
@@ -149,20 +257,25 @@ def main(preview=None):
         out[mid] = frames
         print(mid, 'dot', round(d, 2), 'frame', W, 'x', H)
     full = {}
-    for mid, (fn, spec) in FULL.items():
+    for mid, (fn, spec, dot) in FULL.items():
         S = np.array(Image.open(os.path.join(ROOT, 'art', 'source', fn)).convert('RGBA')).astype(float)
         A2 = S[..., :3] * (S[..., 3:] / 255) + 255 * (1 - S[..., 3:] / 255)  # 투명 → 흰 바탕 (is_bg가 지운다)
         fg2 = S[..., 3] > 128
         rows2 = runs(fg2.any(1), 20)
-        cells = []
+        cells, eyes_src = [], []
         for (y0, y1), (anim, pick) in zip(rows2, spec):
             cols = sorted(sorted(runs(fg2[y0:y1].any(0), 4), key=lambda c: c[0] - c[1])[:4])  # 가장 넓은 넷 (맞을 때 「!」 줄은 몸에 붙지 않는다)
             for i in pick:
                 x0, x1 = cols[i]; cells.append((anim, A2[max(0, y0 - 4):y1 + 4, max(0, x0 - 4):x1 + 4]))
-        d0 = float(np.median([dot_size(c) for _, c in cells]))
-        fl = [cut_cell(c, d0)[0] for _, c in cells]
+                eyes_src.append((find_eyes(A2[y0:y1, x0:x1], fg2[y0:y1, x0:x1]), min(4, y0), min(4, x0)))
+        d0 = dot or float(np.median([dot_size(c) for _, c in cells]))  # 도트 크기는 고정 (고르는 장이 바뀌면 재는 값도 흔들려 외곽선이 깨졌다)
+        fl, grids = [], []
+        for _, c in cells: fl.append(cut_cell(c, d0)[0]); grids.append(cut_cell.grid)
         quantize(fl, 12)
-        for f in fl: clean(f); unhalo(f)
+        for f in fl: clean(f); unhalo(f); outline_fix(f)
+        for f, g, (ps, py, pxx) in zip(fl, grids, eyes_src):  # 눈 = 가로 1 · 세로 2
+            d, ox, oy = g
+            set_eyes(f, [eye_dots(p, (d, ox - pxx + 4, oy - py + 4), 4) for p in ps])
         bbs = [f.getbbox() for f in fl]
         W = max(b[2] - b[0] for b in bbs) + 2; H = max(b[3] - b[1] for b in bbs) + 1
         frames = {}
