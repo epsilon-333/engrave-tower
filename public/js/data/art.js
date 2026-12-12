@@ -62,7 +62,7 @@ export const MONSTER_ART = { // 2026-12-12 사용자: 옛 그림(c_ · 짐승) �
   jellyfish: { base: 'c_gasBloat', fly: true, tint: 'hue-rotate(150deg) saturate(1.3)' },
   seaSerpent: { base: 'c_seaSerpent' },
   dragonGuard: { base: 'p_m_dragonGuard', scale: 1.45 },
-  labyrinthLord: { base: 'u_iceGolem', sheet: true, px: 2, tint: 'hue-rotate(130deg) saturate(1.6) brightness(0.65)' },
+  labyrinthLord: { base: 'u_labyrinthLord', sheet: true, px: 2 } /* 사용자 미노타우로스 시트 */,
   orcWarlord: { base: 'p_m_orcWarlord', scale: 1.35 },
   raptorAlpha: { base: 'raptor_alpha', scale: 1.25 },
   // 새 몬스터 2 (직접 그린 그림)

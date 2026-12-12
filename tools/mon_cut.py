@@ -20,6 +20,8 @@ FULL = {
   # 2026-12-12 사용자 새 시트: 서기 · 내려치기 · 얼음 던지기 · 맞음+쓰러짐 (걷기 줄이 없어 서기를 걷기로)
   'iceGolem': ('sheet_ice_ogre_v2.webp', [(0, 'idle', [0, 1, 2, 3]), (0, 'run', [0, 1, 2, 3]), (1, 'attack', [0, 1, 2, 3]), (3, 'death', [1, 2, 3])], 7.2),  # 맞음 · 던지기 그림은 쓰지 않는다 (사용자)
   # 2026-12-12 사용자 시트: 바위 골렘 · 덩굴 정령(식인꽃) — 서기 · 공격 · 던지기/쏘기 · 쓰러짐 (맞음은 쓰러짐 첫 장)
+  # 2026-12-12 사용자: 미궁의 군주 = 미노타우로스 (던지기 · 맞음은 쓰지 않는다)
+  'labyrinthLord': ('sheet_minotaur.webp', [(0, 'idle', [0, 1, 2, 3]), (0, 'run', [0, 1, 2, 3]), (1, 'attack', [0, 1, 2, 3]), (3, 'death', [1, 2, 3])], 0),
   'rockGolem': ('sheet_stone_golem.webp', [(0, 'idle', [0, 1, 2, 3]), (0, 'run', [0, 1, 2, 3]), (1, 'attack', [0, 1, 2, 3]), (2, 'cast', [0, 1, 2, 3]), (3, 'hit', [0]), (3, 'death', [0, 1, 2, 3])], 7.2),
   'vineSpirit': ('sheet_maneater.webp', [(0, 'idle', [0, 1, 2, 3]), (0, 'run', [0, 1, 2, 3]), (1, 'attack', [0, 1, 2, 3]), (2, 'cast', [0, 1, 2, 3]), (3, 'hit', [0]), (3, 'death', [0, 1, 2, 3])], 7.2),
 }
@@ -36,7 +38,9 @@ def runs(a, minw=10):
     return r
 
 
+BG_MIN = 185
 def is_bg(c):  # 바둑판 배경: 밝은 회색 · 흰색
+    if BG_MIN > 250: return min(c) > 250
     return min(c) > 185 and max(c) - min(c) < 22
 
 
@@ -263,7 +267,18 @@ def main(preview=None):
     for mid, (fn, spec, dot) in FULL.items():
         S = np.array(Image.open(os.path.join(ROOT, 'art', 'source', fn)).convert('RGBA')).astype(float)
         A2 = S[..., :3] * (S[..., 3:] / 255) + 255 * (1 - S[..., 3:] / 255)  # 투명 → 흰 바탕 (is_bg가 지운다)
-        fg2 = S[..., 3] > 128
+        global BG_MIN
+        BG_MIN = 185
+        light = (A2.min(2) > 200) & (A2.max(2) - A2.min(2) < 25)
+        if (S[..., 3] > 128).all():  # 투명 없이 밝은 바탕: 가장자리에서 이어진 밝은 곳만 바탕 (도끼날 같은 밝은 회색은 남긴다)
+            bgm = np.zeros_like(light); bgm[0], bgm[-1], bgm[:, 0], bgm[:, -1] = light[0], light[-1], light[:, 0], light[:, -1]
+            while True:  # 가장자리에서 밝은 칸을 따라 번진다
+                g = bgm.copy(); g[1:] |= bgm[:-1]; g[:-1] |= bgm[1:]; g[:, 1:] |= bgm[:, :-1]; g[:, :-1] |= bgm[:, 1:]; g &= light
+                if (g == bgm).all(): break
+                bgm = g
+            A2[bgm] = 255; BG_MIN = 251
+            light = bgm
+        fg2 = (S[..., 3] > 128) & ~light  # 투명 · 밝은 바둑판 바탕은 뺀다
         rows2 = runs(fg2.any(1), 20)
         cells, eyes_src = [], []
         for (ri, anim, pick) in spec:
@@ -277,7 +292,7 @@ def main(preview=None):
         for _, c in cells: fl.append(cut_cell(c, d0)[0]); grids.append(cut_cell.grid)
         quantize(fl, 12)
         for f in fl: clean(f); unhalo(f); outline_fix(f)
-        for f, g, (ps, py, pxx) in ([] if mid == 'vineSpirit' else zip(fl, grids, eyes_src)):  # 꽃은 눈이 없다  # 눈 = 가로 1 · 세로 2
+        for f, g, (ps, py, pxx) in ([] if mid in ('vineSpirit', 'labyrinthLord') else zip(fl, grids, eyes_src)):  # 꽃은 눈이 없다  # 눈 = 가로 1 · 세로 2
             d, ox, oy = g
             set_eyes(f, [eye_dots(p, (d, ox - pxx + 4, oy - py + 4), 4) for p in ps])
         bbs = [f.getbbox() for f in fl]

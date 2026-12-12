@@ -55,11 +55,35 @@
    }
   }
  },
+ "u_labyrinthLord": {
+  "img": "mons_v1.png",
+  "w": 35,
+  "h": 35,
+  "y0": 198,
+  "anims": {
+   "idle": {
+    "row": 0,
+    "n": 4
+   },
+   "run": {
+    "row": 1,
+    "n": 4
+   },
+   "attack": {
+    "row": 2,
+    "n": 4
+   },
+   "death": {
+    "row": 3,
+    "n": 3
+   }
+  }
+ },
  "u_rockGolem": {
   "img": "mons_v1.png",
   "w": 47,
   "h": 33,
-  "y0": 198,
+  "y0": 338,
   "anims": {
    "idle": {
     "row": 0,
@@ -91,7 +115,7 @@
   "img": "mons_v1.png",
   "w": 46,
   "h": 33,
-  "y0": 396,
+  "y0": 536,
   "anims": {
    "idle": {
     "row": 0,
