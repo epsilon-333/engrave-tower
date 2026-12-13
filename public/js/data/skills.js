@@ -71,11 +71,11 @@ export const CLASSES = {
   venomHunter: { race: 'assassin', name: '독침 사냥꾼', desc: '덫을 깔고 미끼로 몬스터를 끌어들인다.', trait: '평타가 독을 건다.', weapons: ['blowgun', 'viperBlowgun'], style: 'poison',
     skills: ['snare', 'retreatShot', 'bait', 'dartFan', 'smokeBomb', 'venomBurst'] },
   spiritcaller: { race: 'elf', name: '정령사', desc: '정령과 계약해 함께 싸운다. 불러낸 정령이 버프를 주고 적을 공격한다.', trait: '정령을 셋까지 함께 데리고 다닌다(둘째 · 셋째는 버프 70%). 세계수 성지의 「정령 계약」에서 코인을 바쳐 정령과 계약한다(속성 6 · 등급 4, 확률 · 엘프만). 같은 정령과 또 계약하면 결속이 올라 강해진다. 「정령 부르기」로 함께하는 정령을 꺼낸다.', weapons: ['spiritBow', 'worldTreeBow'], style: 'wind',
-    skills: ['summonSpirit', 'spiritAbsorb', 'spiritEmpower', 'spiritArrow', 'spiritGuard', 'spiritKing'] },
+    skills: ['summonSpirit', 'spiritAbsorb', 'spiritEmpower', 'spiritArrow', 'spiritGuard'] } /* 정령왕 강림은 뺐다 (2026-12-12 사용자) */,
   ranger: { race: 'elf', name: '숲의 사수', desc: '멈춰서 집중하고 멀리서 꿰뚫는다.', trait: '가만히 서 있으면 집중이 쌓인다(0.5초마다 1단계, 최대 3). 다음 사격 피해 단계당 +25%.', weapons: ['rangerBow', 'galeLongbow'], style: 'wind',
     skills: ['pierceArrow', 'windStep', 'vineSnare', 'pushArrow', 'aimedShot', 'skyPiercer'] },
   dragoon: { race: 'dragon', name: '화룡 전사', desc: '날아올라 내리꽂고, 적을 낚아채 떨어뜨린다.', trait: '화염 피해 +30% (용족).', weapons: ['dragonSpear', 'wyrmFang'], style: 'fire',
-    skills: ['breath', 'dragonClaw', 'soar', 'snatch', 'scales', 'dragonForm'] },
+    skills: ['breath', 'dragonClaw', 'soar', 'snatch', 'scales'] } /* 용화는 뺐다 (2026-12-12 사용자) */,
   dragonSage: { race: 'dragon', name: '용언 술사', desc: '용의 말을 이어 문장을 만든다.', trait: '용언 스킬을 쓸 때마다 단어가 쌓이고, 3개가 차면 문장이 발동한다. 첫 단어가 문장의 몸통이라 순서가 바뀌면 다른 문장이 된다. 마력 언령(불 · 하늘)은 마력으로, 정신 언령(비늘 · 대지 · 날개)은 정신으로 힘이 정해진다. 같은 단어는 강세, 같은 계열은 합성, 다른 계열을 아무렇게나 이으면 말이 엇갈려 약해진다. 용의 혀로만 말할 수 있어 다른 종족은 배우지 못한다.', weapons: ['dragonTome', 'elderHeartstone'], style: 'fire',
     skills: ['wordFire', 'wordWing', 'wordSky', 'wordScale', 'wordEarth', 'wordSilence'] },
 };

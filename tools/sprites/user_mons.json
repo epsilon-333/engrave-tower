@@ -18,7 +18,7 @@
  "u_bat": {
   "img": "mons_v1.png",
   "w": 22,
-  "h": 14,
+  "h": 13,
   "y0": 32,
   "anims": {
    "idle": {
@@ -27,6 +27,118 @@
    },
    "run": {
     "row": 1,
+    "n": 4
+   }
+  }
+ },
+ "u_iceGolem": {
+  "img": "mons_v1.png",
+  "w": 47,
+  "h": 35,
+  "y0": 58,
+  "anims": {
+   "idle": {
+    "row": 0,
+    "n": 4
+   },
+   "run": {
+    "row": 1,
+    "n": 4
+   },
+   "attack": {
+    "row": 2,
+    "n": 4
+   },
+   "death": {
+    "row": 3,
+    "n": 3
+   }
+  }
+ },
+ "u_labyrinthLord": {
+  "img": "mons_v1.png",
+  "w": 35,
+  "h": 35,
+  "y0": 198,
+  "anims": {
+   "idle": {
+    "row": 0,
+    "n": 4
+   },
+   "run": {
+    "row": 1,
+    "n": 4
+   },
+   "attack": {
+    "row": 2,
+    "n": 4
+   },
+   "death": {
+    "row": 3,
+    "n": 3
+   }
+  }
+ },
+ "u_rockGolem": {
+  "img": "mons_v1.png",
+  "w": 47,
+  "h": 33,
+  "y0": 338,
+  "anims": {
+   "idle": {
+    "row": 0,
+    "n": 4
+   },
+   "run": {
+    "row": 1,
+    "n": 4
+   },
+   "attack": {
+    "row": 2,
+    "n": 4
+   },
+   "cast": {
+    "row": 3,
+    "n": 4
+   },
+   "hit": {
+    "row": 4,
+    "n": 1
+   },
+   "death": {
+    "row": 5,
+    "n": 4
+   }
+  }
+ },
+ "u_vineSpirit": {
+  "img": "mons_v1.png",
+  "w": 46,
+  "h": 33,
+  "y0": 536,
+  "anims": {
+   "idle": {
+    "row": 0,
+    "n": 4
+   },
+   "run": {
+    "row": 1,
+    "n": 4
+   },
+   "attack": {
+    "row": 2,
+    "n": 4
+   },
+   "cast": {
+    "row": 3,
+    "n": 4
+   },
+   "hit": {
+    "row": 4,
+    "n": 1
+   },
+   "death": {
+    "row": 5,
     "n": 4
    }
   }

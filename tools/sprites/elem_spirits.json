@@ -1,0 +1,66 @@
+{
+ "u_elemWind": {
+  "img": "elem_spirits.png",
+  "w": 42,
+  "h": 32,
+  "y0": 0,
+  "anims": {
+   "idle": {
+    "row": 0,
+    "n": 4
+   },
+   "run": {
+    "row": 1,
+    "n": 4
+   }
+  }
+ },
+ "u_elemWater": {
+  "img": "elem_spirits.png",
+  "w": 42,
+  "h": 32,
+  "y0": 64,
+  "anims": {
+   "idle": {
+    "row": 0,
+    "n": 4
+   },
+   "run": {
+    "row": 1,
+    "n": 4
+   }
+  }
+ },
+ "u_elemLeaf": {
+  "img": "elem_spirits.png",
+  "w": 42,
+  "h": 32,
+  "y0": 128,
+  "anims": {
+   "idle": {
+    "row": 0,
+    "n": 4
+   },
+   "run": {
+    "row": 1,
+    "n": 4
+   }
+  }
+ },
+ "u_elemFire": {
+  "img": "elem_spirits.png",
+  "w": 42,
+  "h": 32,
+  "y0": 192,
+  "anims": {
+   "idle": {
+    "row": 0,
+    "n": 4
+   },
+   "run": {
+    "row": 1,
+    "n": 4
+   }
+  }
+ }
+}

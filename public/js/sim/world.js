@@ -226,10 +226,10 @@ export class World {
       this.memObjCount = this.objects.length; // 기억(열어 본 것)은 이 순번까지의 오브젝트에만
       if (memory) this.applyMemory(memory);
       // 이동 포탈: 기억(오브젝트 순번) 뒤에 붙인다. 깨어났는지는 이야기 기록(story.flags)에 남는다 (마을 포탈은 처음부터 깨어 있다)
-      // 내 종족 성지에서 가장 가까운 포탈은 처음부터 열려 있다
+      // 내 종족 성지에서 가장 가까운 포탈(home)은 성지가 열리면 저절로 깨어난다 (main unlockTick)
       const myS = m.objects?.find((o) => o.kind === 'sanctum' && o.race === this.b.race);
       const homeWp = myS && (m.waypoints || []).reduce((a, w) => (!a || Math.hypot(w.x - myS.x, w.y - myS.y) < Math.hypot(a.x - myS.x, a.y - myS.y) ? w : a), null);
-      for (const wp of m.waypoints || []) { const on = !!wp.start || wp === homeWp || !!this.story?.flags[`wp:${wp.id}`]; this.objects.push({ kind: 'waypoint', ...wp, active: on, label: on ? '이동 포탈 · 다른 포탈로 가기' : '잠든 포탈 깨우기', reusable: true }); }
+      for (const wp of m.waypoints || []) { const on = !!wp.start || !!this.story?.flags[`wp:${wp.id}`]; this.objects.push({ kind: 'waypoint', ...wp, home: wp === homeWp || undefined, active: on, label: on ? '이동 포탈 · 다른 포탈로 가기' : '잠든 포탈 깨우기', reusable: true }); }
       // 성지 마을: 우두머리 · 주민 · 수련 안내판 (역시 기억 뒤에), 맡고 있는 '찾기' 의뢰의 물건
       for (const [race, v] of Object.entries(m.villages || {})) this.addVillage(race, v);
       if (!this.coop && !this.pvp && !this.tower && !this.raid) initNpcLife(this); // NPC 하루 일과

@@ -1,4 +1,11 @@
 [
+"30% de probabilidad de 2 acumulaciones de veneno al atacar",
+"30% de sangrado al atacar",
+"35% de frío al atacar",
+"35% de quemadura al atacar",
+"40% de frío al atacar",
+"40% de veneno al atacar",
+"",
 "",
 "",
 "",
@@ -329,6 +336,7 @@
 "Glifo del Equilibrio",
 "Amuleto del Equilibrio",
 "",
+"",
 "Esa tierra",
 "Otras cosas",
 "Otros lugares",
@@ -390,13 +398,5 @@
 "Derrota al Espectro Campanero, que solo aparece en el Cementerio de las Sombras durante una hora a partir de la medianoche (hora del juego)",
 "",
 "Murciélago Sombrío",
-"Campana Sombría",
-"Cazador Sombrío",
-"Apóstol Sombrío",
-"",
-"Está en las sombras",
-"Mano Sombría",
-"Bosque Sombrío",
-"Asesino Sombrío",
-"Pies sin Sombra"
+"Campana Sombría"
 ]

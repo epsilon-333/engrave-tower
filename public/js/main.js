@@ -1354,7 +1354,7 @@ function exitHouse() {
   sfx('close', { vol: 0.5 });
   startLoop();
 }
-// 새 게임: 꿈(도트 장면 · 탑 빛 · 팔의 내 종족 문양) → 바람결 마을 내 집에서 눈을 뜬다 (촌장이 문 앞에서 기다린다). 아무 키나 누르면 건너뛴다
+// 새 게임: 꿈(도트 장면 · 탑 빛 · 성인이 되기 전날 밤) → 바람결 마을 내 집에서 눈을 뜬다 (촌장이 문 앞에서 기다린다). 아무 키나 누르면 건너뛴다
 function showDream() {
   save.owTutorial = 1; save.lifeIntro = 1; writeSave(save);
   const wrap = document.createElement('div'), cv = document.createElement('canvas');
@@ -3973,6 +3973,7 @@ function unlockTick() {
   if (world.locksKey !== key) {
     world.locksKey = key; world.locks = makeLocks(save, BIOME_LIST); renderer.sealDirty = true;
     const sc = mySanctumGate(); if (sc) world.locks.keep = [{ x: sc.x, y: sc.y, r: 18 * TILE }]; // 내 종족 성지 둘레는 성지가 열리면 함께 연다
+    if (isOpen(save, 'systems', 'sanctum')) for (const o of world.objects) if (o.kind === 'waypoint' && o.home && !o.active) { o.active = true; o.label = '이동 포탈 · 다른 포탈로 가기'; } // 내 성지 곁 포탈은 성지가 열려야 깨어난다
   }
   if (!save.gated || world.climb || world.zone?.id !== 'world' || world.state !== 'play' || modal || paused) return;
   const seen = save.unlockSeen ?? 0, best = towerBest(save);

@@ -50,7 +50,27 @@ def build_manifest(out=OUT):
         for pre, m in bs.items():
             if pre not in px: add('bosses.png', pre, m, m['y0'])
     for pre, m in px.items(): add(m['img'], pre, m, m.get('y0', 0))
+    for pre, m in (_load('goblin_sage') or {}).items(): add(m['img'], pre, m)  # 고블린 대주술사 (tools/goblin_sage.py)
+    for pre, m in (_load('spider') or {}).items(): add(m['img'], pre, m)  # 거미 (tools/spider_cut.py · 사용자 그림)
+    for pre, m in (_load('spike_slime') or {}).items(): add(m['img'], pre, m)  # 가시 슬라임 (tools/spike_slime.py)
     for pre, m in (_load('user_mons') or {}).items(): add(m['img'], pre, m, m.get('y0', 0))  # 사용자 몬스터 시트 (tools/mon_cut.py)
+    for pre, m in (_load('swamp_giant') or {}).items(): add(m['img'], pre, m)  # 늪의 거인 (tools/swamp_cut.py · 사용자 시트)
+    for pre, m in (_load('elem_spirits') or {}).items(): add(m['img'], pre, m, m.get('y0', 0))  # 원소 정령 (tools/elem_cut.py · 사용자 시트)
+    for pre, m in (_load('critters') or {}).items(): add(m['img'], pre, m, m.get('y0', 0))  # 박쥐 · 개구리 · 두꺼비 (tools/critter_cut.py · 사용자 시트)
+    # 도트 편집기(pixel.html)로 고친 그림 art/edit/<prefix>.png 를 시트에 덮는다 — 그림 도구를 다시 돌려도 사용자가 고친 것이 남게 (2026-12-12)
+    try:
+        from PIL import Image
+        ed_dir = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'art', 'edit')
+        for sh in sheets:
+            ed = os.path.join(ed_dir, sh['prefix'] + '.png')
+            if not os.path.exists(ed) or sh['prefix'].startswith('u_'): continue  # u_ 는 각 도구가 직접
+            n = max(a['n'] + a.get('col', 0) for a in sh['anims'].values()); rows = len(sh['anims'])
+            im = Image.open(ed).convert('RGBA')
+            if im.size != (sh['w'] * n, sh['h'] * rows): print(sh['prefix'], '고친 그림 크기가 달라 쓰지 않는다'); continue
+            p = os.path.join(out, sh['img']); big = Image.open(p).convert('RGBA')
+            big.paste(Image.new('RGBA', im.size, (0, 0, 0, 0)), (0, sh['y0'])); big.alpha_composite(im, (0, sh['y0'])); big.save(p)
+            print(sh['prefix'], '고친 그림을 쓴다')
+    except ImportError: pass
     json.dump({'sheets': sheets, 'meta': meta}, open(os.path.join(out, 'sprites.json'), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
     print('sprites.json:', len(sheets), 'sheets')
 

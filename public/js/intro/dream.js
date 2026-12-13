@@ -1,4 +1,4 @@
-// 새 게임의 꿈: 탑 꼭대기의 빛이 고동친다 → 어둠 속의 나, 팔에 내 종족의 문양이 타오른다 → 누군가 부르는 소리에 눈을 뜬다 (바람결 마을 내 방)
+// 새 게임의 꿈: 탑 꼭대기의 빛이 고동친다 → 성인이 되기 전날 밤의 나, 탑으로 손을 뻗는다 → 누군가 부르는 소리에 눈을 뜬다 (바람결 마을 내 방)
 // 인트로와 같은 320×180 도트 판 · 같은 장면 형식 (createIntro(display, { scenes: dreamScenes(race) }))
 import { IW, IH, H, clamp, lerp, seg, eOut, eIO, hexA, rect, px, poly, circ, ell, vgrad, glow, stars, cover, glyph, RACE_COL, rimmed, bz2, big, bp } from './pix.js';
 import { tower } from './act1.js';
@@ -38,10 +38,10 @@ function dreamer(g, x, y, look, reach, br, wind, c) {
 // ① 꿈: 탑 꼭대기로 다가가며 고동이 빨라진다 (인트로의 「탑이 다시 깨어난다」 그대로, 끝은 하얗게)
 const D1 = { ...T7, dur: 3.6, text: '…꿈속에서, 탑 꼭대기의 빛이 심장처럼 고동친다.', textAt: 0.3, fi: 0.6, fo: 0 };
 
-// ② 어둠 속의 나: 빛이 울릴 때마다 팔의 문양이 타오르고, 탑에서 흘러온 빛 알갱이가 팔로 스며든다
+// ② 어둠 속의 나: 성인이 되기 전날 밤 · 탑 꼭대기로 손을 뻗고, 탑에서 흘러온 빛 알갱이가 손끝으로 모인다 (문양은 없다 · 2026-12-12 사용자)
 function D2(race) {
   const col = RACE_COL[race] || '#9af0e0';
-  return { dur: 5.2, text: '빛이 울릴 때마다, 팔에 새겨진 문양이 타오른다.', textAt: 0.6, fi: 0, fo: 0, draw(g, t, raw) {
+  return { dur: 5.2, text: '날이 밝으면, 저 문이 내게도 열린다.', textAt: 0.6, fi: 0, fo: 0, draw(g, t, raw) {
     const hb = heartbeat(t, 1.25), look = eIO(seg(t, 0.6, 1.8)), reach = eIO(seg(t, 1.6, 3.0)), lit = seg(t, 1.4, 3.4), flare = seg(t, 4.2, 5.2);
     vgrad(g, 0, IH, [[0, '#020208'], [0.7, '#070a1a'], [1, '#0c1024']]);
     stars(g, 70, 611, 150, t, 0.5);
@@ -55,7 +55,7 @@ function D2(race) {
     const X = 104, Y = 160, S = 3.2;
     let arm = [X, Y - 40];
     const fig = (c) => big(g, X, Y, S, () => { arm = dreamer(g, X, Y, look, reach, Math.sin(t * 2.2), t, c).arm; });
-    ell(g, X + 2, Y + 1, 16, 2.5, hexA(col, 0.12 + 0.25 * lit)); // 발밑에 비친 문양 빛
+    ell(g, X + 2, Y + 1, 16, 2.5, hexA(col, 0.12 + 0.25 * lit)); // 발밑에 비친 빛
     rimmed(g, hexA(col, 0.4 + 0.6 * lit), '#05050c', -1, 0, fig);
     const A = bp(X, Y, S, arm);
     if (lit > 0) for (let i = 0; i < 36; i++) {
@@ -63,9 +63,9 @@ function D2(race) {
       const c1 = [lerp(256, A[0], 0.5) + (H(i, 633) - 0.5) * 80, 10 + H(i, 634) * 40], [qx, qy] = bz2([256, 52], c1, A, eIO(u));
       px(g, qx, qy, u > 0.8 ? '#ffffff' : u > 0.4 ? hexA(col, 0.9) : hexA('#9af0e0', 0.6));
     }
-    // 문양: 처음엔 희미하게, 고동마다 번쩍 · 끝에는 온몸이 빛에 잠긴다
+    // 손끝의 빛: 처음엔 희미하게, 고동마다 번쩍 · 끝에는 온몸이 빛에 잠긴다
     const ga = clamp(0.15 + lit * 0.6 + hb * 0.4 * lit);
-    if (lit > 0) { glow(g, A[0], A[1], 8 + 14 * hb * lit + 30 * flare, col, 0.4 * ga + 0.4 * flare); glyph(g, race, A[0], A[1], 1, ga, col); }
+    if (lit > 0) glow(g, A[0], A[1], 8 + 14 * hb * lit + 30 * flare, col, 0.4 * ga + 0.4 * flare); // 손끝에 모인 빛 (문양은 그리지 않는다)
     rect(g, 0, 0, IW, IH, hexA('#ffffff', 1 - seg(t, 0, 0.5))); // 앞 장면의 하얀 빛에서 깨어난다
     if (flare > 0) cover(raw, eIO(flare), '#ffffff');
   } };
@@ -87,7 +87,7 @@ function room(g, t) {
   poly(g, [[0, 150], [120, 142], [170, 160], [170, IH], [0, IH]], '#7a3a2a'); poly(g, [[0, 156], [110, 150], [150, 164], [150, IH], [0, IH]], '#5a2a20');
   rect(g, 10, 120, 8, 60, '#3a2418');
 }
-const D3 = { dur: 3.4, text: '…누군가 부르는 소리. 눈을 떴다. 바람결 마을, 내 방이다.', textAt: 0.5, fi: 0, fo: 0.5, draw(g, t, raw) {
+const D3 = { dur: 3.4, text: '…누군가 부르는 소리. 눈을 떴다. 오늘, 나는 성인이 된다.', textAt: 0.5, fi: 0, fo: 0.5, draw(g, t, raw) {
   room(g, t);
   // 눈꺼풀: 감김 → 조금 → 감김(깜빡) → 활짝 · 처음엔 흐리게(하얀 잔상)
   const o = t < 0.5 ? 0 : t < 1.0 ? eOut(seg(t, 0.5, 1.0)) * 0.35 : t < 1.25 ? 0.35 * (1 - seg(t, 1.0, 1.2)) : eOut(seg(t, 1.25, 2.1));
