@@ -10,9 +10,9 @@ import { DT } from './world.js';
 export const GOLEM = {
   near: 62, far: 150, gap: [1.2, 2.0], comboMul: 1.3, comboCd: 8,
   punch: { r: 50, arc: 1.2, k: 1.4, wind: 0.37, after: 0.2 },          // 때리기: 앞 반원 · 공격력 140% (준비 0.37초)
-  throw: { wind: 0.65, fly: 0.75, r: 30, k: 1.3, cd: 5, side: 3, sideR: 58, sideK: 0.8, sideGap: 0.12 }, // 돌던지기: 내 자리에 큰 돌 (포물선) · 2단계부터 내 둘레에 셋 더
-  meteor: { n: 5, wind: 0.8, fall: 1.0, gap: 0.22, r: 26, k: 1.1, cd: 9, big3: 1.5 }, // 돌떨구기: 하늘에서 돌 다섯 (첫 돌은 내 자리) · 3단계 크기 1.5배
-  charge: { wind: 0.8, run: 0.75, k: 1.4, cd: 9, stun: 1.2, push: 320 },  // 돌진: 맞으면 벽까지 밀려나고 벽에 부딪히면 1.2초 기절
+  throw: { wind: 0.65, fly: 0.75, r: 30, k: 1.3, cd: 5, side: 3, side3: 6, fast3: 0.7, sideR: 58, sideK: 0.8, sideGap: 0.12 }, // 3단계: 옆 작은 돌 여섯 · 더 빠르게 (2026-12-13 사용자) // 돌던지기: 내 자리에 큰 돌 (포물선) · 2단계부터 내 둘레에 셋 더
+  meteor: { n: 5, wind: 0.8, fall: 1.0, gap: 0.22, r: 26, k: 1.1, cd: 9, big3: 1.5, fast3: 0.7 }, // 3단계는 더 빠르게 // 돌떨구기: 하늘에서 돌 다섯 (첫 돌은 내 자리) · 3단계 크기 1.5배
+  charge: { wind: 0.64, run: 0.75, k: 1.4, cd: 9, stun: 1.2, push: 320 },  // 돌진: 맞으면 벽까지 밀려나고 벽에 부딪히면 1.2초 기절
   jump: { t: 0.9, r: 55, k: 1.5, push: 55, cd: 8 },                      // 점프: 내 자리로 · 착지 땅울림(둘레 55) · 밀려남
   scatter: { n: 12, nCombo: 20, speed: 170, k: 0.6, wind: 0.6, cd: 12, bigK: 1.0, bigSpeed: 140 },  // 돌뿌리기: 사방으로 작은 돌 · 2단계부터 사이사이 조금 큰 돌
   slab: { wind: 0.7, speed: 175, life: 1.9, len: 26, rad: 11, k: 1.5, cd: 7 },  // 3단계 돌판: 기다란 돌이 빙글빙글 돌며 날아간다
@@ -69,9 +69,10 @@ export const GolemMethods = {
       case 'punch':
         e.mv = { k, own: 'golem', t: G.punch.wind + G.punch.after, ang: aim, mul }; e.windT = G.punch.wind; e.windMax = G.punch.wind; this.emit({ t: 'windup', id: e.id }); return true;
       case 'throw': { K.cd.throw = G.throw.cd;
-        e.mv = { k, own: 'golem', t: G.throw.wind + 0.25, mul }; e.windT = G.throw.wind; e.windMax = G.throw.wind; return true; }
+        const tw = G.throw.wind * ((e.bphase || 0) >= 2 ? G.throw.fast3 : 1);
+        e.mv = { k, own: 'golem', t: tw + 0.25, mul }; e.windT = tw; e.windMax = tw; return true; }
       case 'meteor': K.cd.meteor = G.meteor.cd;
-        e.mv = { k, own: 'golem', t: G.meteor.wind + 0.35, mul, n: combo ? 3 : G.meteor.n }; e.windT = G.meteor.wind; e.windMax = G.meteor.wind; return true;
+        { const mw = G.meteor.wind * ((e.bphase || 0) >= 2 ? G.meteor.fast3 : 1); e.mv = { k, own: 'golem', t: mw + 0.35, mul, n: combo ? 3 : G.meteor.n }; e.windT = mw; e.windMax = mw; } return true;
       case 'charge': { K.cd.charge = G.charge.cd;
         const run = Math.max(40, this.bodyRay(e, aim, 260));
         e.mv = { k, own: 'golem', t: G.charge.wind + G.charge.run, run: G.charge.run, ang: aim, dist: run, mul }; e.windT = G.charge.wind; e.windMax = G.charge.wind; this.mobPose(e, 'crouch', G.charge.wind);
@@ -86,8 +87,9 @@ export const GolemMethods = {
         e.mv = { k, own: 'golem', t: G.stomp.wind + 0.35, mul }; e.windT = G.stomp.wind; e.windMax = G.stomp.wind; this.mobPose(e, 'rear', G.stomp.wind + 0.1);
         this.emit({ t: 'telegraphCircle', x: e.x, y: e.y, r: G.stomp.r, dur: G.stomp.wind }); return true;
       case 'slab': K.cd.slab = G.slab.cd;
-        e.mv = { k, own: 'golem', t: G.slab.wind + 0.25, ang: aim, mul }; e.windT = G.slab.wind; e.windMax = G.slab.wind;
-        this.emit({ t: 'lineTele', x1: e.x, y1: e.y - 6, x2: e.x + Math.cos(aim) * G.slab.speed * G.slab.life * 0.6, y2: e.y - 6 + Math.sin(aim) * G.slab.speed * G.slab.life * 0.6, dur: G.slab.wind, color: '#ff3a3a', w: G.slab.rad * 2 }); return true;
+        const sa = this.bossLeadAng(e, G.slab.speed);
+        e.mv = { k, own: 'golem', t: G.slab.wind + 0.25, ang: sa, mul }; e.windT = G.slab.wind; e.windMax = G.slab.wind;
+        this.emit({ t: 'lineTele', x1: e.x, y1: e.y - 6, x2: e.x + Math.cos(sa) * G.slab.speed * G.slab.life * 0.6, y2: e.y - 6 + Math.sin(sa) * G.slab.speed * G.slab.life * 0.6, dur: G.slab.wind, color: '#ff3a3a', w: G.slab.rad * 2 }); return true;
       case 'repair': K.cd.repair = G.repair.cd;
         e.mv = { k, own: 'golem', t: G.repair.t, taken: 0, fx: 0, h0: e.hp }; this.emit({ t: 'golemRepairStart', id: e.id }); return true;
     }
@@ -111,12 +113,14 @@ export const GolemMethods = {
       }
       case 'throw': {
         if (!mv.done && mv.t <= 0.25) { // 머리 위로 든 돌을 내 자리로
-          mv.done = true; const q = this.floorNear(p.x, p.y, 6) || { x: p.x, y: p.y }, fly = G.throw.fly, m = mv.mul || 1;
+          const f3 = (e.bphase || 0) >= 2 ? G.throw.fast3 : 1, fly = G.throw.fly * f3, L0 = this.bossLead(e, fly);
+          mv.done = true; const q = this.floorNear(L0.x, L0.y, 6) || { x: p.x, y: p.y }, m = mv.mul || 1;
           this.emit({ t: 'golemThrow', x1: e.x + (e.dir || 1) * 6, y1: e.y - 30, x2: q.x, y2: q.y, dur: fly }); this.emit({ t: 'telegraphCircle', x: q.x, y: q.y, r: G.throw.r, dur: fly });
           this.delayed.push({ t: fly, run: () => { if (e.dead) return; this.enemyArea(e, q.x, q.y, G.throw.r, e.atk * G.throw.k * m, def.type, null); this.emit({ t: 'golemRockLand', x: q.x, y: q.y, r: G.throw.r }); this.emit({ t: 'shake', v: 3 }); } });
           if ((e.bphase || 0) >= 1) { const T = G.throw, a0 = this.rng.range(0, Math.PI * 2); // 2단계부터: 내 둘레에 셋 더 (조금 작게 · 차례로)
-            for (let j = 0; j < T.side; j++) { const a = a0 + (j / T.side) * Math.PI * 2, s2 = this.floorNear(q.x + Math.cos(a) * T.sideR, q.y + Math.sin(a) * T.sideR * 0.75, 6); if (!s2) continue;
-              const f2 = fly + (j + 1) * T.sideGap, r2 = T.r * 0.75;
+            const ns = (e.bphase || 0) >= 2 ? T.side3 : T.side;
+            for (let j = 0; j < ns; j++) { const a = a0 + (j / ns) * Math.PI * 2, s2 = this.floorNear(q.x + Math.cos(a) * T.sideR, q.y + Math.sin(a) * T.sideR * 0.75, 6); if (!s2) continue;
+              const f2 = fly + (j + 1) * T.sideGap * f3, r2 = T.r * 0.75;
               this.emit({ t: 'golemThrow', x1: e.x + (e.dir || 1) * 6, y1: e.y - 30, x2: s2.x, y2: s2.y, dur: f2, small: true }); this.emit({ t: 'telegraphCircle', x: s2.x, y: s2.y, r: r2, dur: f2 });
               this.delayed.push({ t: f2, run: () => { if (e.dead) return; this.enemyArea(e, s2.x, s2.y, r2, e.atk * T.sideK * m, def.type, null); this.emit({ t: 'golemRockLand', x: s2.x, y: s2.y, r: r2 }); } }); } }
           if (!mv.mul || mv.mul === 1) this.golemCombo(e, 'meteor', 0.25); // 돌던지기 → 돌떨구기
@@ -126,13 +130,13 @@ export const GolemMethods = {
       }
       case 'meteor': {
         if (!mv.done && mv.t <= 0.35) {
-          mv.done = true; const m = mv.mul || 1, M = G.meteor, Mr = M.r * ((e.bphase || 0) >= 2 ? M.big3 : 1); // 3단계: 1.5배
+          mv.done = true; const m = mv.mul || 1, M = G.meteor, ph3 = (e.bphase || 0) >= 2, Mr = M.r * (ph3 ? M.big3 : 1), fall = M.fall * (ph3 ? M.fast3 : 1), gap = M.gap * (ph3 ? M.fast3 : 1); // 3단계: 1.5배 · 더 빠르게
           for (let i = 0; i < mv.n; i++) {
-            const tq = i === 0 || mv.n <= 3 ? { x: p.x, y: p.y } : this.floorNear(p.x + this.rng.range(-70, 70), p.y + this.rng.range(-55, 55), 6);
-            if (!tq) continue; const q = { x: tq.x, y: tq.y }, dl = i * M.gap;
+            const tq = i === 0 ? this.bossLead(e, fall) : mv.n <= 3 ? { x: p.x, y: p.y } : this.floorNear(p.x + this.rng.range(-70, 70), p.y + this.rng.range(-55, 55), 6);
+            if (!tq) continue; const q = { x: tq.x, y: tq.y }, dl = i * gap;
             this.delayed.push({ t: dl, run: () => { if (e.dead) return; if (mv.n <= 3) { q.x = this.player.x; q.y = this.player.y; } // 연계: 셋 모두 그때의 내 자리
-              this.emit({ t: 'telegraphCircle', x: q.x, y: q.y, r: Mr, dur: M.fall }); this.emit({ t: 'golemMeteor', x: q.x, y: q.y, r: Mr, dur: M.fall });
-              this.delayed.push({ t: M.fall, run: () => { if (e.dead) return; this.enemyArea(e, q.x, q.y, Mr, e.atk * M.k * m, def.type, null); this.emit({ t: 'golemMeteorHit', x: q.x, y: q.y, r: Mr }); this.emit({ t: 'shake', v: 4 }); } }); } });
+              this.emit({ t: 'telegraphCircle', x: q.x, y: q.y, r: Mr, dur: fall }); this.emit({ t: 'golemMeteor', x: q.x, y: q.y, r: Mr, dur: fall });
+              this.delayed.push({ t: fall, run: () => { if (e.dead) return; this.enemyArea(e, q.x, q.y, Mr, e.atk * M.k * m, def.type, null); this.emit({ t: 'golemMeteorHit', x: q.x, y: q.y, r: Mr }); this.emit({ t: 'shake', v: 4 }); } }); } });
           }
           this.emit({ t: 'golemRoar', id: e.id, x: e.x, y: e.y });
         }

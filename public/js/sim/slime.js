@@ -74,13 +74,13 @@ export const SlimeMethods = {
           this.emit({ t: 'slimeSlam', x: fx, y: fy, ang: mv.ang, r: S.slam.r }); this.emit({ t: 'shake', v: 4 }); }
         break;
       case 'ball': // 슬라임공 셋: 부채꼴로 던진다
-        if (fire) { mv.done = true; const B = S.ball, aim = Math.atan2(p.y - e.y, p.x - e.x);
+        if (fire) { mv.done = true; const B = S.ball, aim = this.bossLeadAng(e, B.speed); // 걷던 쪽을 조금 앞서 겨눈다
           for (let i = 0; i < B.n; i++) { const a = aim + (i - (B.n - 1) / 2) * B.fan, sx = e.x + Math.cos(a) * 12, sy = e.y - 8;
             this.projs.push({ owner: 'e', src: e, x: sx, y: sy, vx: Math.cos(a) * B.speed, vy: Math.sin(a) * B.speed, life: B.dist / B.speed, dmg: e.atk * B.k, type: def.type, status: 'poison', rad: 6, skind: 'slimeBall', hitFx: 'slimeNone', color: '#7ad85a', shatter: { n: B.shards, sp: B.shardSpeed, dmg: e.atk * B.shardK }, seed: this.rng.range(0, 6) }); }
           this.emit({ t: 'slimeThrow', x: e.x, y: e.y - 10, ang: aim }); }
         break;
       case 'big': // 거대 슬라임공 하나: 터지면 방울 · 작은 슬라임 셋
-        if (fire) { mv.done = true; const B = S.big, a = Math.atan2(p.y - e.y, p.x - e.x);
+        if (fire) { mv.done = true; const B = S.big, a = this.bossLeadAng(e, B.speed);
           this.projs.push({ owner: 'e', src: e, x: e.x + Math.cos(a) * 14, y: e.y - 10, vx: Math.cos(a) * B.speed, vy: Math.sin(a) * B.speed, life: B.dist / B.speed, dmg: e.atk * B.k, type: def.type, status: 'poison', rad: B.rad, skind: 'slimeBig', hitFx: 'slimeNone', color: '#7ad85a', shatter: { n: B.shards, sp: 110, dmg: e.atk * S.ball.shardK, slimes: B.slimes, of: e.splitOf || e.id }, seed: this.rng.range(0, 6) });
           this.emit({ t: 'slimeThrow', x: e.x, y: e.y - 10, ang: a }); this.emit({ t: 'shake', v: 3 }); }
         break;

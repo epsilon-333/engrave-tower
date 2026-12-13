@@ -941,6 +941,7 @@ export class World {
       const water = p.boat ? 150 / Math.max(1, d.moveSpeed) : p.swim ? (this.b.abilities?.waterBlessing ? 0.8 : 0.55) * (this.hasKnack('swimmer') ? 1.3 : 1) : this.map.underwater ? 0.8 : 1;
       const spd = p.castT > 0 ? 0 : d.moveSpeed * this.mod('moveSpeed') * (p.boat ? 1 : 1 - slow) * (aiming ? d.aimSlow : 1) * (p.channel ? 0.5 : 1) * (p.charging ? 0.4 : 1) * (p.eating ? 0.35 : 1) * this.predatorSpeed(mx, my, ml) * water;
       this.move(p, mx * spd * DT, my * spd * DT);
+      p.walkVx = mx * spd; p.walkVy = my * spd; // 걸어서 가는 속도만 (보스 예측 사격용 · 대시 · 이동 스킬은 넣지 않는다)
       if (inp.mount) this.toggleMount();
       if (inp.dash && p.boat && this.canSwim) { p.boat.riding = false; p.boat = null; this.emit({ t: 'splash', x: p.x, y: p.y }); } // 배에서 물로 뛰어든다
       else if (inp.dash && (p.boat || p.swim)) { /* 물 위에서는 대시가 없다 */ }
@@ -3030,8 +3031,13 @@ export class World {
     e.hp = 0; this.killEnemy(e, true);
   }
 
+  // 보스의 원거리: 지금 내 자리와 걷던 쪽으로 계속 갔을 때 자리의 중간을 노린다 (2026-12-13 사용자 · 많이는 말고)
+  bossLead(e, t) { const p = this.player; t = Math.max(0, Math.min(1.5, t || 0)); return { x: p.x + (p.walkVx || 0) * t * 0.5, y: p.y + (p.walkVy || 0) * t * 0.5 }; }
+  bossLeadAng(e, speed, x0 = e.x, y0 = e.y) { const p = this.player, q = this.bossLead(e, Math.hypot(p.x - x0, p.y - y0) / Math.max(40, speed || 150)); return Math.atan2(q.y - y0, q.x - x0); }
+  isBossFoe(e) { return !!(e.def?.boss || e.lair || e.kit || e.def?.ownKit || DUNGEON_BOSSES[e.defId]); }
   enemyShot(e, ang, n, spread) {
     const pr = e.def.proj, pat = pr.pat, p = this.player;
+    if (this.isBossFoe(e) && pat !== 'laser') { const d0 = Math.atan2(p.y - e.y, p.x - e.x), dd = Math.atan2(Math.sin(ang - d0), Math.cos(ang - d0)); if (Math.abs(dd) < 0.05) ang = this.bossLeadAng(e, pr.speed); } // 나를 곧장 겨눈 탄만
     if (pat === 'laser') { // 레이저: 0.7초 예고선 뒤 벽까지 곧게 (예고선 밖으로 비키면 피한다)
       const x1 = e.x, y1 = e.y - 6, len = this.rayLen(x1, y1, ang, 260), x2 = x1 + Math.cos(ang) * len, y2 = y1 + Math.sin(ang) * len;
       this.emit({ t: 'lineTele', x1, y1, x2, y2, w: 10, dur: 0.7 });

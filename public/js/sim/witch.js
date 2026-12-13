@@ -126,7 +126,7 @@ export const WitchMethods = {
             this.projs.push({ owner: 'e', src: e, x: sx, y: sy, vx: Math.cos(a) * O.speed, vy: Math.sin(a) * O.speed, life: O.life, dmg: (e.atk * O.k) / 1.2, type: def.type, status: 'poison', burst: O.burst, burstOnly: true, burstFx: 'witchOrbPop', rad: O.rad, skind: 'venomOrb', hitFx: 'witchNone', color: '#9be15d', seed: this.rng.range(0, 6) });
             this.emit({ t: 'witchOrbShot', x: sx, y: sy, ang: a }); };
           if (mv.k === 'orbFan') for (let i = 0; i < O.n; i++) shoot(mv.ang + (i - (O.n - 1) / 2) * O.fan);
-          else for (let i = 0; i < O.n; i++) this.delayed.push({ t: i * O.gapT, run: () => shoot(Math.atan2(this.player.y - e.y, this.player.x - e.x)) }); }
+          else for (let i = 0; i < O.n; i++) this.delayed.push({ t: i * O.gapT, run: () => shoot(this.bossLeadAng(e, O.speed)) }); } // 걷던 쪽을 조금 앞서 겨눈다 (2026-12-13)
         break;
       case 'ring': // 3단계: 보라초록 구슬 여덟이 사방으로
         if (fire) { mv.done = true; const O = W.ring, off = this.rng.range(0, Math.PI);
