@@ -74,7 +74,7 @@ export const RACES = {
   },
   dragon: {
     name: '용족', origin: '화산',
-    desc: '불을 다루는 고대 혈통. 화염 피해 +50%, 화상은 피해 2배 · 지속 2배. 화상 · 냉기에 면역.',
+    desc: '불을 다루는 고대 혈통. 화염 피해 +50%, 화상 지속 2배. 화상 · 냉기에 면역.',
     strong: '화염 피해 +50% · 화상 피해 · 지속 2배 · 화상 · 냉기 면역', weak: '느림 · 회피 낮음',
     base: { str: 13, mag: 13, agi: 10, vit: 11, sen: 6, spi: 7, pres: 7, mres: 9 },
     growth: { str: 1, mag: 1 },
@@ -95,7 +95,7 @@ export const RACE_FX = {
   wizardHp: 1.0,         //        최대 체력 -10%
   dragonFire: 1.5,       // 용족: 화염 피해 +50% (화상은 아래 dragonBurn)
   knightAtkSpd: 0.7,     // 기사: 평타가 느리다 (×0.7) · 대신 한 방이 그만큼 세다 (1초 평균 피해는 같다)
-  dragonBurn: 2,         // 용족: 화상 피해 2배 (2026-11-16)
+  dragonBurn: 1,         // 용족: 화상 피해 배율 (2026-11-16 2배 → 2026-12-13 사용자: 너무 세서 1배 · 지속 2배만 남김)
   dragonBurnT: 2,        // 용족: 화상 지속 시간 2배 (3초 → 6초)
   knightPhys: 0.85,       // 기사: 받는 물리 피해 -20%
   knightHp: 1.35,         //      최대 체력 +50%

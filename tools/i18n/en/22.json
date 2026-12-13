@@ -1,4 +1,5 @@
 [
+"Per second",
 "Heal 0.14% HP per second",
 "Heal 0.18% HP per second",
 "Health per second",
@@ -397,6 +398,5 @@
 "Tower gate 「Climb with party」 · loot and codex for all · downed allies rise when the floor clears · chat /p",
 "Tower only",
 "The light at the tower's heart blazes again",
-"Tower: defeat them all and",
-"Going to the tower? With that weapon"
+"Tower: defeat them all and"
 ]
