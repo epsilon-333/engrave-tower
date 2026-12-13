@@ -1,4 +1,11 @@
 [
+"Shadow Ink",
+"Shadow Graveyard",
+"The catacombs beneath the Shadow Cemetery. A warden with a ring of rusty keys guards the tombs",
+"Defeat the Bell-Ringer Wraith, seen only in the Shadow Cemetery from midnight for one hour (game time)",
+"In the Shadow Graveyard a bell tolls at midnight. Believe only half of what you hear about the bell-ringer",
+"Shadow Bat",
+"Shadow Bell",
 "Shadow Hunter",
 "Shadow Apostle",
 "Slips in and out of the shadows. Fast and sharp, but fragile",
@@ -388,15 +395,8 @@
 "Fishing",
 "Fishing bait. Carry it to use one per fish so fish bite faster and rare ones more often",
 "Angler's Instinct",
+"",
 "Fish",
 "Fishing rod",
-"You need a fishing rod",
-"An old letter is inside a glass bottle caught on the hook",
-"Sometimes a message in a bottle comes up on the hook, they say. Don't toss it. Read it",
-"3 fishing lines",
-"The line snapped",
-"Snatch",
-"Hack",
-"Pummel",
-"Shipwreck Graveyard"
+""
 ]

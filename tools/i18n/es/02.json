@@ -93,6 +93,7 @@
 "「No hace falta ser mago. La luz de las estrellas en el papel no elige a su lector.」",
 "「Estallido de Veneno」 +40% · 「Andanada Venenosa」 +45",
 "「Dispara desde lejos. Una flecha que se acerca no es flecha.」",
+"",
 "Botón 「Arma」",
 "「¡El viento te derribará!」",
 "Daño de 「Golpe de Escudo」·「Contraataque」 +45",
@@ -126,6 +127,7 @@
 "「Los espíritus solo tienden la mano a quienes nacieron bajo el Árbol del Mundo.」",
 "「Flecha Espiritual」",
 "「Flecha Espiritual」 +45% · 「Descenso del Rey Espiritual」 +35",
+"",
 "「Quien recita un hechizo está indefenso.」",
 "Daño de 「Sacudetierra」·「Cabezazo」 +40",
 "Mantén las habilidades de 「Carga」 para acumular 1–3 etapas. Daño recibido al cargar -25",
@@ -168,6 +170,7 @@
 " ",
 "",
 " muestran el camino",
+"",
 "Tienda",
 "Ala de piedra de gárgola",
 "",
@@ -340,6 +343,7 @@
 "Plántate ante la puerta de la Torre del Grabado",
 "Una llave tallada con el emblema de la torre. Nadie sabe aún qué puerta abre",
 "Guardianes · señores de la Torre del Grabado (solo en la torre",
+"",
 "La Torre del Grabado tiene monstruos en cada piso, un guardián cada 5 pisos y un señor de zona cada 10. Dentro no hay grabados ni recompensas. Derrota a un señor para empezar por encima la próxima vez. Te curas derrotando guardianes y señores (40% de salud), con comida (H) y pociones (Z",
 "",
 "Los grabados se han convertido en 「Núcleos」 · los ecos sobrantes pasaron a ser oro",
@@ -394,9 +398,5 @@
 "Cómo te atreves",
 "Caparazón",
 "",
-"",
-"",
-"Armadura",
-"Rompearmadura aplica 2 acumulaciones de golpe",
-"Destrozo de Armadura"
+""
 ]

@@ -1,4 +1,8 @@
 [
+"",
+"Armadura",
+"Rompearmadura aplica 2 acumulaciones de golpe",
+"Destrozo de Armadura",
 "Reparar armadura",
 "Armero Dork",
 "Hablar con el armero Dork · equipo",
@@ -394,9 +398,5 @@
 "20% de frío al atacar",
 "20% de veneno al atacar",
 "20% de quemadura al atacar",
-"25% de frío al atacar",
-"25% de veneno al atacar",
-"25% de sangrado al atacar",
-"25% de quemadura al atacar",
-"30% de maldición al atacar"
+"25% de frío al atacar"
 ]

@@ -645,6 +645,7 @@ export class Hub {
     const t = ev.target.closest('[data-tab],[data-act]');
     if (!t) return;
     const s = this.s;
+    if (t.dataset.act === 'whereFollow') { const to = JSON.parse(t.dataset.to || 'null'); s.followWhere = s.followWhere && JSON.stringify(s.followWhere.to) === t.dataset.to ? null : { to, label: t.dataset.label || '' }; sfx('select', { vol: 0.4 }); this.save(); return this.render(); } // 어디서 얻나 → 따라가기 (화면 화살표)
     if (t.dataset.act === 'whereGo') { this.whereQ = this.root.querySelector('#whereQ')?.value || ''; return this.render(); }
     if (t.dataset.tab) {
       sfx('select', { vol: 0.4 });

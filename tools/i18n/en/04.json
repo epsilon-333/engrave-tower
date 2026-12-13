@@ -1,4 +1,8 @@
 [
+"25% poison on attack",
+"25% bleed on attack",
+"25% burn on attack",
+"30% curse on attack",
 "30% chance of 2 poison stacks on attack",
 "30% bleed on attack",
 "35% chill on attack",
@@ -342,6 +346,7 @@
 "Other places",
 "That star's name is Arche",
 "I don't know that island's prices either",
+"",
 "That child had a habit of keeping a journal. Where it ended up, I couldn't say",
 "That child went through that gate too. …And never came back. You make sure you come back",
 "That kid's hands are precise. Would've made a good smith. If not for the candles",
@@ -350,6 +355,8 @@
 "",
 "A glyph trap on the spot · explodes when stepped on",
 "That race's strongest exclusive technique",
+"",
+"",
 "We don't have that book",
 "There's no money in that topic",
 "That's Rune's business. I only know iron",
@@ -391,12 +398,5 @@
 "Shadow Pierce",
 "Shadow Leap",
 "Shadow Hood",
-"Shadow Cloak",
-"Shadow Ink",
-"Shadow Graveyard",
-"The catacombs beneath the Shadow Cemetery. A warden with a ring of rusty keys guards the tombs",
-"Defeat the Bell-Ringer Wraith, seen only in the Shadow Cemetery from midnight for one hour (game time)",
-"In the Shadow Graveyard a bell tolls at midnight. Believe only half of what you hear about the bell-ringer",
-"Shadow Bat",
-"Shadow Bell"
+"Shadow Cloak"
 ]

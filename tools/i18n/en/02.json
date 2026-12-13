@@ -93,6 +93,7 @@
 "「You needn't be a mage. Starlight on paper doesn't choose its reader.」",
 "「Venom Burst」 +40% · 「Poison Barrage」 +45",
 "「Shoot from afar. An arrow that comes close is no arrow.」",
+"",
 "「Weapon」 button",
 "「The wind will throw you down!」",
 "「Shield Bash」·「Counter」 damage +45",
@@ -126,6 +127,7 @@
 "「Spirits only reach out to those born beneath the World Tree.」",
 "「Spirit Arrow」",
 "「Spirit Arrow」 +45% · 「Spirit King Descent」 +35",
+"",
 "「One who chants a spell is defenseless.」",
 "「Earthshaker」·「Headbutt」 damage +40",
 "Hold 「Charge」 skills to build up 1–3 stages. Damage taken while charging -25",
@@ -168,6 +170,7 @@
 " ",
 "appears, hit",
 " show the way",
+"",
 "Shop",
 "Gargoyle stone wing",
 "Warm up before you go. Five of them on the northern plains. Whatever's in your hand will do",
@@ -340,6 +343,7 @@
 "Stand at the gate of the Tower of Engraving",
 "A key carved with the tower's crest. Nobody knows which door it fits yet",
 "Tower of Engraving guardians · lords (tower only",
+"",
 "The Tower of Engraving has monsters every floor, a guardian every 5 floors and an area lord every 10. No engravings or rewards inside. Defeat a lord to start above it next time. Heal by defeating guardians and lords (40% health), food (H) and potions (Z",
 "The Tower of Engraving has monsters every floor, a guardian every 5 floors and an area lord every 10. No engravings or rewards inside. Defeating a lord sets a checkpoint. Heal by defeating guardians and lords (40% health), food (H) and potions (Z",
 "Engravings have become 「Cores」 · leftover echoes became gold",
@@ -394,9 +398,5 @@
 "How dare",
 "Carapace",
 "",
-"Shelled ones won't take a blade until the shell breaks. Smash the shell first",
-"Blades slide off the shelled ones. Change your angle",
-"Armor",
-"Armor break applies 2 stacks at once",
-"Armor Shatter"
+"Shelled ones won't take a blade until the shell breaks. Smash the shell first"
 ]

@@ -1,4 +1,8 @@
 [
+"Blades slide off the shelled ones. Change your angle",
+"Armor",
+"Armor break applies 2 stacks at once",
+"Armor Shatter",
 "Armor repair",
 "Armorer Dork",
 "Talk to Armorer Dork · gear",
@@ -394,9 +398,5 @@
 "20% chill on attack",
 "20% poison on attack",
 "20% burn on attack",
-"25% chill on attack",
-"25% poison on attack",
-"25% bleed on attack",
-"25% burn on attack",
-"30% curse on attack"
+"25% chill on attack"
 ]

@@ -86,7 +86,7 @@ const titleEl = document.getElementById('title');
 // 타이틀 뒤 움직이는 숲 (2026-12-12 · 사용자 영상 0.7배속 · 되풀이): 화면이 바뀌어도(종족 고르기 · 로그인) 끊기지 않게 #title 밖에 하나만 둔다
 {
   const wrap = document.createElement('div'); wrap.className = 'title-vid';
-  wrap.innerHTML = '<div class="tv-fill"></div><video autoplay muted loop playsinline preload="auto" poster="assets/title_idle.webp?v=3"><source src="assets/title_idle.webm?v=3" type="video/webm"><source src="assets/title_idle.mp4?v=3" type="video/mp4"></video>';
+  wrap.innerHTML = '<div class="tv-fill"></div><video autoplay muted loop playsinline preload="auto" poster="assets/title_idle.webp?v=4"><source src="assets/title_idle.webm?v=4" type="video/webm"><source src="assets/title_idle.mp4?v=4" type="video/mp4"></video>';
   titleEl.after(wrap);
   const v = wrap.querySelector('video'); v.muted = true;
   const go = () => v.play?.().catch(() => { /* 자동 재생이 막히면 첫 장면 그림 그대로 */ });
@@ -828,12 +828,17 @@ function journeyTick(dt) {
   journeyT = 0.5;
   if (world.zone?.id === 'world' && world.near?.kind === 'towerDoor' && !save.flags?.towerSeen) (save.flags ||= {}).towerSeen = 1;
   let J = journeyNow(save);
-  if (!J) { renderer.journey = null; return; }
+  const FW = save.followWhere; // 「어디서 얻나」에서 켠 따라가기: 여정보다 먼저 화살표
+  let fwT = FW && world.zone?.id === 'world' ? journeyTarget(FW.to) : null;
+  if (fwT && Math.hypot(fwT.x - world.player.x, fwT.y - world.player.y) < (FW.to.region ? 120 : 40)) { renderer.note(`도착: ${fwT.label || FW.label}`, '#f0b848'); save.followWhere = null; fwT = null; } // 다 왔다
+  if (fwT) fwT = { ...fwT, label: `${FW.label} · ${fwT.label}` };
+  if (!J) { renderer.journey = fwT ? { title: `${FW.label} 찾으러`, hint: '', target: fwT, canFollow: true } : null; return; }
   if (J.done && !paused && world.state === 'play') { claimJourney(); J = journeyNow(save); if (!J) { renderer.journey = null; return; } } // 끝냈다: 보상 · 다음 목표
   let target = null;
   const G = J.stage !== 'do' && GIVERS[J.step.giver]; // 맡기는 사람에게 가야 하는 때: 화살표는 그 사람에게 (늘)
   const to = G ? G.to : J.step.to, following = G || save.follow === J.step.id; // 따라가기를 켠 여정만 화살표
   if (to && following && world.zone?.id === 'world') target = journeyTarget(to);
+  if (fwT && J.stage === 'do') target = fwT;
   const title = J.stage === 'talk' ? `${G.name}에게 말 걸기` : J.stage === 'report' ? `${G.name}에게 알리기` : J.step.title;
   const hint = J.stage === 'talk' ? `${G.name}이(가) 맡길 일이 있다 (머리 위 「!」 · G로 말 걸기)` : J.stage === 'report' ? `끝냈다: ${J.step.title} · 돌아가서 알리자 (머리 위 「?」)` : J.step.hint;
   renderer.journey = { n: J.i + 1, total: JOURNEY.length, title, hint: ctlText(hint), done: J.done, reward: journeyReward(J.step.reward), target, canFollow: !!to, pro: proInfo && J.step.id === P.ch.id && J.stage === 'do' ? proInfo : proInfo && { ...proInfo, count: null } };
@@ -854,7 +859,7 @@ function journeyTarget(to) {
     const L = BIOME_LIST.filter((b) => names.includes(b.name)).map((b) => ({ x: b.x * 16 + 8, y: b.y * 16 + 8, label: b.name }));
     return L.sort((a, b) => Math.hypot(a.x - p.x, a.y - p.y) - Math.hypot(b.x - p.x, b.y - p.y))[0] || null;
   }
-  const o = world.objects.find((x) => x.kind === to.kind && (!to.id || x.id === to.id) && (!to.house || x.house === to.house) && (!to.mine || x.race === save.race));
+  const o = world.objects.find((x) => x.kind === to.kind && (!to.id || x.id === to.id) && (!to.house || x.house === to.house) && (!to.mine || x.race === save.race) && (!to.race || x.race === to.race));
   return o ? { x: o.x, y: o.y, label: to.kind === 'towerDoor' ? '탑' : to.kind === 'npc' ? (GIVERS[to.id]?.name || '') : to.kind === 'entrance' ? (DUNGEONS[to.id]?.name || '') : to.kind === 'sanctum' ? '성지' : to.kind === 'raidAltar' ? '레이드' : HOUSE_NAME[to.house] || '' } : null;
 }
 // 탑 등반 (본편): 화면과 흐름은 ui/climb.js

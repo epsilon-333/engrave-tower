@@ -1,4 +1,11 @@
 [
+"Tinta Sombría",
+"Cementerio de las Sombras",
+"Las catacumbas bajo el Cementerio de las Sombras. Un guardián con un manojo de llaves oxidadas vigila las tumbas",
+"Derrota al Espectro Campanero, que solo aparece en el Cementerio de las Sombras durante una hora a partir de la medianoche (hora del juego)",
+"",
+"Murciélago Sombrío",
+"Campana Sombría",
 "Cazador Sombrío",
 "Apóstol Sombrío",
 "",
@@ -388,15 +395,8 @@
 "Pesca",
 "Cebo de pesca. Llévalo encima para usar uno por pez: los peces pican antes y los raros más a menudo",
 "Instinto del Pescador",
+"",
 "Pez",
 "Caña de pescar",
-"Necesitas una caña de pescar",
-"Hay una carta antigua dentro de una botella de cristal enganchada en el anzuelo",
-"",
-"3 sedales",
-"El sedal se rompió",
-"Arrebatar",
-"Tajar",
-"Aporrear",
-"Cementerio de Naufragios"
+""
 ]
