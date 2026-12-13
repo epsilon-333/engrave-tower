@@ -23,12 +23,12 @@ export const MONSTER_ART = { // 2026-12-12 사용자: 옛 그림(c_ · 짐승) �
   shroom: { base: 'u_shroom' },
   swampQueen: { base: 'u_swampQueen', sheet: true },  // 사용자 시트 (tools/swamp_cut.py)
   salamander: { base: 'c_salamander' },
-  magmaGolem: { base: 'u_iceGolem', sheet: true, tint: 'hue-rotate(160deg) saturate(1.8) brightness(0.85)' },
+  magmaGolem: { base: 'u_iceGolem', sheet: true, idleRun: true, tint: 'hue-rotate(160deg) saturate(1.8) brightness(0.85)' },
   imp: { base: 'imp' },
   riftGuard: { base: 'big_demon', scale: 1.35 },
   frostWolf: { base: 'c_frostWolf' },
   glassSpider: { base: 'u_spider', tint: 'hue-rotate(160deg) saturate(0.6) brightness(1.5)' },
-  iceGolem: { base: 'u_iceGolem', sheet: true }, // 사용자 동작 시트 (tools/mon_cut.py · 2026-12-12): 서기 · 걷기 · 공격 · 맞음 · 쓰러짐
+  iceGolem: { base: 'u_iceGolem', sheet: true, idleRun: true }, // 사용자 동작 시트 (tools/mon_cut.py · 2026-12-12): 서기 · 걷기 · 공격 · 맞음 · 쓰러짐
   frostWitch: { base: 'p_m_frostWitch', scale: 1.7 },
   skeleton: { base: 'skelet' },
   wraith: { base: 'p_m_wraith', ghost: true },
@@ -85,7 +85,7 @@ export const MONSTER_ART = { // 2026-12-12 사용자: 옛 그림(c_ · 짐승) �
   wraithKnight: { base: 'p_m_wraithKnight', ghost: true },
   boneArcher: { base: 'p_m_boneArcher' },
   iceArcher: { base: 'p_m_iceArcher' },
-  yeti: { base: 'u_iceGolem', sheet: true, tint: 'saturate(0.25) brightness(1.3)' },
+  yeti: { base: 'u_iceGolem', sheet: true, idleRun: true, tint: 'saturate(0.25) brightness(1.3)' },
   rockThrower: { base: 'p_m_rockThrower', scale: 1.15 },
   harpy: { base: 'c_harpy', fly: true },
   lavaLizard: { base: 'p_m_lavaLizard' },
@@ -125,7 +125,7 @@ export const MONSTER_ART = { // 2026-12-12 사용자: 옛 그림(c_ · 짐승) �
   gearSpider: { base: 'u_spider', tint: 'sepia(1) saturate(1.8) hue-rotate(-15deg) brightness(1.1)' },
   timeBat: { base: 'u_bat2s', fly: true, scale: 1, fpsIdle: 9, fpsRun: 9, tint: 'sepia(1) saturate(2.2) hue-rotate(5deg) brightness(1.2)' },
   hourglassSpirit: { beast: 'fireSpirit', fly: true, tint: 'sepia(0.6) saturate(0.9) hue-rotate(15deg) brightness(1.3)' },
-  steamGolem: { base: 'u_iceGolem', sheet: true, tint: 'sepia(0.8) saturate(1.2) brightness(0.95)' },
+  steamGolem: { base: 'u_iceGolem', sheet: true, idleRun: true, tint: 'sepia(0.8) saturate(1.2) brightness(0.95)' },
   clockmaker: { base: 'p_m_goblinShaman', tint: 'sepia(0.9) saturate(1.2) hue-rotate(-20deg)' },
   foreman: { base: 'c_raidGolem', scale: 1.5, tint: 'sepia(1) saturate(1.6) hue-rotate(-10deg) brightness(1.05)' },
   clockKeeper: { base: 'p_m_iceShaman', scale: 2.0, tint: 'sepia(1) saturate(2.2) hue-rotate(5deg) brightness(1.25)' },
