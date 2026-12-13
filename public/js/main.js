@@ -1187,6 +1187,11 @@ function migrateSave(sv) {
     const total = pointsAt(sv.level || 1), spent = Object.values(sv.alloc || {}).reduce((a, v) => a + (v || 0), 0);
     if (spent > total) { sv.alloc = {}; sv.points = total; } else sv.points = total - spent;
   }
+  if (!sv.statFix4) { // 자동 성장 없음 → 레벨마다 2점 (2026-12-13): 찍은 것은 그대로 두고 남은 포인트를 다시 센다
+    sv.statFix4 = true;
+    const total = pointsAt(sv.level || 1), spent = Object.values(sv.alloc || {}).reduce((a, v) => a + (v || 0), 0);
+    if (spent > total) { sv.alloc = {}; sv.points = total; } else sv.points = total - spent;
+  }
   if (!sv.sanctFix1) { // 지금까지 여러 성지에서 쌓은 수련 단계는 모두 내 종족 성지의 수련으로 옮겨 남긴다
     sv.sanctFix1 = true;
     const S2 = (sv.story ||= {}).sanct ||= {};

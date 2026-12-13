@@ -38,10 +38,11 @@ export function computeBuild(lo) {
   const statSrc = {};
   for (const k of BASE_STATS) {
     const grow = Math.round(((race.growth[k] || 0) + (CLASS_STATS[lo.cls]?.[0] === k ? 0.5 : 0)) * GROWTH_MUL * (lo.level - 1)); // 종족 성장 +0.5 · 클래스 주력 스탯 +0.25 (레벨마다) — 나머지는 자유 포인트로
-    const m = race.mult?.[k] || 1, own = race.base[k] + (lo.alloc?.[k] || 0) + grow;
+    // 종족 비율은 기본 · 성장에만 (2026-12-13 사용자: 찍은 포인트까지 곱해 반올림하면 + 한 번에 2가 올랐다) — 찍은 포인트는 1점 = 1
+    const m = race.mult?.[k] || 1, own = race.base[k] + grow, alloc = lo.alloc?.[k] || 0;
     const sanctTrain = (sanct.stats[k] || 0) + (train[k] || 0);
-    stats[k] = Math.round(own * m) + sanctTrain;
-    statSrc[k] = { base: race.base[k], grow, alloc: lo.alloc?.[k] || 0, mult: m, race: Math.round(own * m) - own, sanct: sanctTrain };
+    stats[k] = Math.round(own * m) + alloc + sanctTrain;
+    statSrc[k] = { base: race.base[k], grow, alloc, mult: m, race: Math.round(own * m) - own, sanct: sanctTrain };
   }
   for (const k of Object.keys(SPECIAL_INFO)) stats[k] = 0;
 

@@ -96,7 +96,7 @@ const TEACHER_STATS = {
 const REF = new Map();
 export function teacherRef(lv = 40) {
   lv = Math.max(1, Math.min(100, Math.round(lv || 40))); if (REF.has(lv)) return REF.get(lv);
-  const pts = Math.floor((lv - 1) * 1.75), b = computeBuild({ race: 'orc', level: lv, alloc: { str: Math.ceil(pts * 0.6), vit: Math.floor(pts * 0.4) }, engravings: {}, gear: {} }), d = b.derived;
+  const pts = 2 * (lv - 1), b = computeBuild({ race: 'orc', level: lv, alloc: { str: Math.ceil(pts * 0.6), vit: Math.floor(pts * 0.4) }, engravings: {}, gear: {} }), d = b.derived;
   let hs = 0, hn = 0; for (const race of Object.keys(RACES)) { hs += computeBuild({ race, level: lv, alloc: { str: pts }, engravings: {}, gear: {} }).derived.maxHp; hn++; } // 맞는 쪽 기준 체력: 종족 평균 · 체력에 하나도 안 찍은 몸 (보통 공격 열 대쯤에 쓰러진다)
   const r = { atk: Math.max(d.physAtk, d.dexAtk, d.magAtk), hp: hs / hn }; REF.set(lv, r); return r;
 }

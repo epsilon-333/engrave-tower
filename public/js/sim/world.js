@@ -102,7 +102,7 @@ const GROWTH = new Map();
 export function levelGrowth(lv) {
   lv = Math.max(1, Math.min(100, Math.round(lv)));
   if (GROWTH.has(lv)) return GROWTH.get(lv);
-  const f = (L) => { const pts = Math.floor((L - 1) * 1.75), b = computeBuild({ race: 'orc', level: L, alloc: { str: Math.ceil(pts * 0.6), vit: Math.floor(pts * 0.4) }, engravings: {}, gear: {} }), d = b.derived; return [d.physAtk * (b.wScale?.dmg || 1), d.maxHp / (1 - d.physDR)]; };
+  const f = (L) => { const pts = 2 * (L - 1), b = computeBuild({ race: 'orc', level: L, alloc: { str: Math.ceil(pts * 0.6), vit: Math.floor(pts * 0.4) }, engravings: {}, gear: {} }), d = b.derived; return [d.physAtk * (b.wScale?.dmg || 1), d.maxHp / (1 - d.physDR)]; };
   const [a1, h1] = f(1), [a, h] = f(lv), g = { atk: a / a1, ehp: h / h1 };
   GROWTH.set(lv, g); return g;
 }
