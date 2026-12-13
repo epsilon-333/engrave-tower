@@ -1,4 +1,12 @@
 [
+"You need a watering can",
+"Breath underwater 8s → 45s · swim speed +40%. (You can swim and dive without the blessing, but breath is short",
+"Breath underwater ×",
+"",
+"Max underwater breath +100% · health drains half as fast when out of breath",
+"No way to go underwater (dive · water breathing · water's blessing",
+"Can't go underwater",
+"Breath doesn't drop underwater (unlimited breath",
 "Damage underwater",
 "",
 "Misty Coast",
@@ -390,13 +398,5 @@
 "Button → key (Esc to cancel) · conflicting keys swap",
 "Bracing Stance",
 "Endured force",
-"x",
-" · 15 for 「Legendary Raider」",
-" · best",
-" left",
-" first",
-"/day) · Relic +10 · Gift",
-"Lightning",
-"Lightning-Charged Fingertips",
-"Lightning Imbue"
+"x"
 ]

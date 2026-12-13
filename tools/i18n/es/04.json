@@ -1,4 +1,11 @@
 [
+"Ataque",
+"Ataque +30",
+"",
+"Velocidad de ataque",
+"Velocidad de ataque +10",
+"Velocidad de ataque +15",
+"Velocidad de ataque +15%, evasión +5",
 "Velocidad de ataque +18",
 "Velocidad de ataque +20",
 "Velocidad de ataque +4",
@@ -391,12 +398,5 @@
 "Gráficos 0x72 (CC0) · Sonido Kenney (CC0) · Fuente Galmuri (OFL) · Efectos pixelfx (MIT",
 "",
 "Graven",
-"Grukk",
-"Y",
-"Y trescientos años después",
-"Y esta noche, Aldea Barlovento",
-"",
-"Y… eres digno de ser nombrado caballero",
-"Sombra",
-"Cruce Sombrío"
+"Grukk"
 ]

@@ -1,3 +1,4 @@
+import { SKILLS } from '../data/skills.js';
 // 렌더러 — 대표 기술 연출 (혜성 · 운석 · 폭풍 · 지진 · 심판 · 용 · 시간 정지 …)
 // 「멋진 스킬은 화려하게」: 준비(기가 모이고 하늘이 어두워진다) → 본동작(꼬리를 끌며 비스듬히 내리꽂힘) → 맞는 순간(번쩍 · 흔들림 · 조각난 땅 · 가시) → 여운(서리 · 연기 · 불씨)
 // 층을 겹친다: 뒤 빛(더하기) · 짙은 외곽선 몸통 · 밝은 면 · 앞 파편 · 바닥 자국. 원 · 타원 · 막대 그대로 쓰지 않는다 (들쭉날쭉한 외곽 · 조각 · 결)
@@ -193,7 +194,9 @@ function impact(R, w, ev, C, opt = {}) {
   const now = performance.now() / 1000, first = now - (R._bigT || 0) > 0.35; R._bigT = now; // 연달아 터질 때(폭풍 · 화살비)는 큰 번쩍 · 흔들림을 한 번만
   const onLand = !w.wallAt?.(x, y) && !w.solid?.(x, y);
   A.add('bigBloom', { x, y, r: r * (light ? 0.6 : 0.9), pal: C.pal });
-  if (onLand) A.add('bigShards', { x, y, r: r * 0.9, n: light ? 6 : 12, sz: light ? 0.7 : 1 * (C.big || 1), slab: C.spike === 'ice' || C.pal === 'ice' ? 'ice' : 'earth' });
+  const SK = SKILLS[ev.sk] || {}, fx0 = ev.fx || SK.fx, iceS = C.spike === 'ice' || C.pal === 'ice';
+  const hitsGround = iceS || ['quake', 'meteor', 'pillar', 'skyfall', 'lightRain', 'spikes', 'smash', 'slam', 'rocks', 'zero'].includes(fx0); // 번개 · 독 · 어둠 · 회전 · 화살은 돌 조각을 튀기지 않는다 (2026-12-13 사용자)
+  if (onLand && hitsGround) A.add('bigShards', { x, y, r: r * 0.9, n: light ? 6 : 12, sz: light ? 0.7 : 1 * (C.big || 1), slab: iceS ? 'ice' : 'earth' });
   const sp = SPIKE_PAL[C.spike] || C.pal;
   if (onLand && C.spike === 'bolt') { if (!light) A.add('lightning', { x, y, r: r * 0.6 }); }
   else if (onLand && !keepsSpike(ev.sk) && classHit(R, w, skillClass(ev.sk), x, y, r * 0.9, { tier: 5, hand: true, el: C.pal === 'ice' ? 'ice' : C.pal === 'bolt' ? 'bolt' : 'fire' })) { /* 갈래 그림 */ } // 갈래 그림 (가시는 가시 스킬만 · 2026-11-27)

@@ -384,7 +384,7 @@ export class World {
     const spots = doors.length === 1 ? [C.doorSpots[1]] : doors.length === 2 ? [C.doorSpots[0], C.doorSpots[2]] : C.doorSpots;
     doors.forEach((d, i) => {
       const R = REWARDS[d.kind] || { name: d.kind, desc: '' }, sp = spots[i];
-      this.objects.push({ kind: 'climbDoor', next: d.kind, x: sp.x, y: sp.y, label: `${C.f + 1}층 · ${R.name}: ${R.desc}`, reach: 22, reusable: true, born: this.t });
+      this.objects.push({ kind: 'climbDoor', next: d.kind, x: sp.x, y: sp.y, label: d.kind === 'fight' ? `${C.f + 1}층` : `${C.f + 1}층 · ${R.desc}`, reach: 22, reusable: true, born: this.t });
     });
     this.emit({ t: 'doorsOpen', x: C.doorSpots[1].x, y: C.doorSpots[1].y });
   }

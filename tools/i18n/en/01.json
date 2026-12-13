@@ -1,4 +1,11 @@
 [
+"Physical resistance +60 and damage taken -20% for 6 seconds. Shards fly around when it ends",
+"Damage taken -30% for 6 seconds, attackers get 2 burn stacks. Courage 10",
+"Damage taken -35% for 6 seconds, knocks back enemies that touch you. Instinct +15",
+"Range +50%, crit chance +25%, but move speed -30% for 6 seconds. Spirit power 20",
+"A frost field for 6 seconds. Enemies on it slow down and then freeze",
+"A time-slowing field for 6 seconds. Enemies and enemy projectiles inside are 60% slower and take +20% damage. Mana 20",
+"Fog for 6 seconds. Enemies inside take damage over time, +20% damage taken, and gain 1 curse stack every 0.5s. Soul 20",
 "Floor 70 · Defeat the lord of the Mirror Labyrinth",
 "7 days ◆ 300",
 "Floor 80 · Defeat the lord of the Clockwork Tower",
@@ -391,12 +398,5 @@
 "…When your highest power is double the next, that is called the extreme",
 "…Take it. It's not from selling blades. I don't sell blades. It's just money",
 "…Engrave only as much as your body can bear. Spirit widens that vessel",
-"…That shadow smell. From the guild? Stay away from the archives",
-"…That child stood right here, too",
-"…In the dream, the light atop the tower throbs like a heart",
-"…So you're the one with the mark. Fine. Let's see your face",
-"…Someone is calling. You open your eyes. Windward Village, your own room",
-"…Someone is calling. I open my eyes. Today, I come of age",
-"…Set fire to one steeped in poison and choking smoke rises",
-"…When two resistances balance, the mirror shines twice as bright"
+"…That shadow smell. From the guild? Stay away from the archives"
 ]

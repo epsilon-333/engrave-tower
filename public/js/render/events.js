@@ -351,7 +351,12 @@ export const EventMethods = {
         case 'fall': this.fx.push({ k: 'fall', x: ev.x, y: ev.y, r: ev.r, kind: ev.kind, t: ev.dur, max: ev.dur }); break;
         case 'lineTele': this.fx.push({ k: 'lineTele', ...ev, t: ev.dur, max: ev.dur }); break;
         case 'skillFall': this.anims.onFall(ev); break;
-        case 'skillLine': { const split = this.anims.onLine(ev); // 땅 가르기는 바닥에 갈라짐만 (위에 빛줄기 · 반짝이를 얹지 않는다)
+        case 'skillLine': {
+          // 땅을 가르는 것(바위 · 지진 · 가시 · 기둥 · 땅 성질)만 바닥 갈라짐 · 번개는 도트 번개 · 나머지는 날아가는 일격 (2026-12-13 사용자: 번개 스킬인데 땅이 갈라졌다)
+          const boltL = ev.fx === 'bolt' || ev.elem === 'lightning' || ev.elem === 'shock';
+          const groundL = !boltL && (['quake', 'rocks', 'pillar', 'spikes', 'split', 'fissure', 'slam', 'smash', 'lava'].includes(ev.fx) || ev.elem === 'earth' || (!ev.fx && !ev.elem));
+          if (boltL) { const col0 = ELEM[ev.elem]?.color || '#fff4a0'; this.fx.push({ k: 'bolt', pts: [{ x: ev.x1, y: ev.y1 - 6 }, { x: ev.x2, y: ev.y2 - 6 }], color: col0, t: 0.3, max: 0.3, seed: Math.random() * 1000 }); this.sparkBurst(ev.x2, ev.y2 - 6, col0, 8); sfx('cast', { vol: 0.5, rate: 2 }); this.shake = Math.max(this.shake, ev.ult ? 10 : 4); break; }
+          const split = groundL ? this.anims.onLine(ev) : false;
           const col = ev.fx === 'spikes' ? '#c8f0ff' : ev.fx === 'skyfall' ? '#fff0b0' : ev.fx === 'arrowBeam' ? '#e8ffd0' : ELEM[ev.elem]?.color || '#ffffff';
           if (!split) {
             this.fx.push({ k: 'line', ...ev, color: col, t: ev.ult ? 0.6 : 0.45, max: ev.ult ? 0.6 : 0.45 });

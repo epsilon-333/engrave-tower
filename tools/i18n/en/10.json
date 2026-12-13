@@ -1,4 +1,12 @@
 [
+"Legend of the Bare Body",
+"Legend of the Bare Body: empty slots",
+"",
+"Bare Hands",
+"Circling Bite",
+"Venom Orbs also burst on walls",
+"Venom Burst",
+"Venom Arrow",
 "Venom Arrowhead",
 "Venom: when poison exceeds 5 stacks, poison damage +8% per stack (focus on one target",
 "Knight who keeps the oath",
@@ -390,13 +398,5 @@
 "Each water has different fish. Visit rivers · lakes · the sea · swamps (Codex · Fish",
 "Different waters hold different fish. Try rivers, lakes, the sea and swamps",
 "Every water has different fish. River, lake, sea, swamp. Swamp fish… don't ask how they taste",
-"Watering can",
-"You need a watering can",
-"Breath underwater 8s → 45s · swim speed +40%. (You can swim and dive without the blessing, but breath is short",
-"Breath underwater ×",
-"",
-"Max underwater breath +100% · health drains half as fast when out of breath",
-"No way to go underwater (dive · water breathing · water's blessing",
-"Can't go underwater",
-"Breath doesn't drop underwater (unlimited breath"
+"Watering can"
 ]

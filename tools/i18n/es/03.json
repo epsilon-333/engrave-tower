@@ -1,4 +1,11 @@
 [
+"Ojo Vigía",
+"Globo Ocular Vigía",
+"Envuelve",
+"Prisión",
+"Guardia de prisión",
+"Hablar con el guardia de prisión",
+"Grilletes arrancados de la puerta de una celda. Aún huelen a hierro",
 "Asalto a la prisión",
 "Asalto a la prisión con éxito",
 "Asaltar la prisión (cinco guardias · lucha +35",
@@ -391,12 +398,5 @@
 "lugares repartidos por toda la isla",
 "Una hoja cortada de una grieta en el espacio. Su punta está borrosa",
 "Un bastón que pliega y despliega el espacio",
-"Corta el propio espacio",
-"Ataque",
-"Ataque +30",
-"",
-"Velocidad de ataque",
-"Velocidad de ataque +10",
-"Velocidad de ataque +15",
-"Velocidad de ataque +15%, evasión +5"
+"Corta el propio espacio"
 ]

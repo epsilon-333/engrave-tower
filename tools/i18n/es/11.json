@@ -1,4 +1,12 @@
 [
+"Necesitas una regadera",
+"Respiración bajo el agua 8 s → 45 s · velocidad de nado +40%. (Puedes nadar y bucear sin la bendición, pero la respiración es corta",
+"Respiración bajo el agua ×",
+"",
+"Respiración máx. bajo el agua +100% · sin aire, la vida baja la mitad de rápido",
+"No hay forma de sumergirse (buceo · respiración acuática · bendición del agua",
+"",
+"La respiración no baja bajo el agua (respiración ilimitada",
 "Daño bajo el agua",
 "",
 "Costa Brumosa",
@@ -390,13 +398,5 @@
 "Botón → tecla (Esc para cancelar) · las teclas en conflicto se intercambian",
 "Postura firme",
 "Fuerza aguantada",
-"x",
-" · 15 para 「Asaltante Legendario」",
-" veces · mejor",
-" restantes",
-" veces primero",
-"/día) · Reliquia +10 · Regalo",
-"Rayo",
-"Yemas cargadas de rayos",
-"Imbuir Rayo"
+"x"
 ]

@@ -2607,7 +2607,7 @@ function handleSignals() {
       writeSave(save);
       if (ups) {
         world.setBuild(buildNow());
-        world.player.hp = world.d.maxHp;
+        if (!world.climb) world.player.hp = world.d.maxHp; // 탑 안에서는 레벨 업으로 체력이 차지 않는다 (2026-12-13 사용자: 보스를 잡으면 40%만인데 레벨 업이 겹쳐 풀피가 됐다)
         renderer.levelUp(world, save.level, ups);
       }
     } else if (s.t === 'journal') {

@@ -1,4 +1,12 @@
 [
+"De monstruos de lodo del pantano. Comerlo aligera el cuerpo",
+"Marca del pantano",
+"Corazón del Pantano",
+"Rito de curación del pantano",
+"",
+"Guadaña de Marisma",
+"Daga arrojadiza de marisma",
+"Armadura de escamas del guardián de la marisma",
 "Nyra",
 "Nibel",
 "Nyx",
@@ -390,13 +398,5 @@
 "El veneno se acumula más hondo",
 "Empapado en veneno",
 "Detona a la vez el veneno de todos los enemigos envenenados. Más grande con más acumulaciones y sombra",
-"El veneno se extiende y causa daño con el tiempo",
-"Un combate donde el veneno nunca se pasa",
-"Corona de sacos de veneno",
-"Agujas venenosas ×",
-"",
-"Rana dardo",
-"Lengua de rana dardo",
-"Cola de aguijón",
-"Andanada venenosa"
+"El veneno se extiende y causa daño con el tiempo"
 ]

@@ -1,4 +1,12 @@
 [
+"From swamp mud monsters. Eating it makes the body light",
+"Swamp Mark",
+"Heart of the Swamp",
+"Swamp Healing Rite",
+"The swamp is rotting",
+"Marsh Scythe",
+"Marsh Throwing Dagger",
+"Marshkeeper Scale Armor",
 "Nyra",
 "Nibel",
 "Nyx",
@@ -390,13 +398,5 @@
 "Poison stacks deeper",
 "Poison-soaked",
 "Detonates the poison on every poisoned enemy at once. Bigger with more stacks and shadow",
-"Poison spreads, dealing damage over time for a while",
-"A Fight Where the Poison Never Fades",
-"Poison Sac Crown",
-"Poison Needles ×",
-"",
-"Dart Frog",
-"Dart frog tongue",
-"Stinger Tail",
-"Poison Barrage"
+"Poison spreads, dealing damage over time for a while"
 ]

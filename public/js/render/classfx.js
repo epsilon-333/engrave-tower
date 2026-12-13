@@ -299,7 +299,8 @@ export function classHit(R, w, cls, x, y, r, o = {}) {
   return true;
 }
 // 몸 강화 (2026-12-09 · 몸 위에 바위 · 칼자국 같은 큰 그림을 얹지 않는다): 힘을 주는 순간 발밑에서 흙먼지가 땅을 타고 밀려 나가고 · 갈래 알갱이 조금 · 살짝 흔들림
-export function buffFeel(R, w, cls, x, y, tier = 2, el) {
+export function buffFeel(R, w, cls, x, y, tier = 2, el, shout = false) {
+  if (shout) { R.shake = Math.max(R.shake, tier >= 4 ? 2 : 1); burstParts(R, cls === 'guardian' || cls === 'behemoth' || cls === 'wild' ? 'spiritcaller' : cls, x, y - 6, 14, 1, 0, el); return true; } // 외침 · 도발: 땅을 깨지 않는다 (2026-12-13 사용자)
   const land = landAt(w, x, y + 4), P = R.parts, n = 8 + tier * 2, wet = !land && w?.isWaterAt?.(x, y + 4);
   for (let i = 0; i < n; i++) { const an = (i / n) * TAU + Math.random() * 0.5, v = 40 + Math.random() * 30 + tier * 8;
     P.push({ x: x + Math.cos(an) * 4, y: y + 3 + Math.sin(an) * 2, vx: Math.cos(an) * v, vy: Math.sin(an) * v * 0.45, t: 0.45 + Math.random() * 0.25, max: 0.7, color: wet ? '#d8f0ff' : i % 3 ? '#9a8a70' : '#7a6c58', puff: true, size: 2 + Math.random() * 1.5, g: 0 }); }
@@ -342,10 +343,14 @@ const CLS_EV = new Set(['skillAoe', 'skillCone', 'skillSingle', 'skillLine', 'bu
 // 범용 사건 위에 그 스킬 갈래의 그림을 덧그린다 (events.js consume 이 부른다)
 export function classFx(ev, w, isBig) { // 그렸으면 true (events.js 는 범용 그림을 그리지 않고 소리만 낸다)
   if (!CLS_EV.has(ev.t) || isBig || HANDS_OFF.has(ev.sk)) return false;
-  const cls = skillClass(ev.sk); if (!cls || !CLASS_LOOK[cls]) return false;
+  let cls = skillClass(ev.sk); if (!cls || !CLASS_LOOK[cls]) return false;
+  // 성질이 뚜렷한 스킬(번개 · 얼음 · 불)은 갈래보다 성질 그림 (2026-12-13 사용자: 번개 스킬인데 땅이 갈라졌다)
+  const E0 = ev.elem || SKILLS[ev.sk]?.elem; if ((E0 === 'lightning' || E0 === 'shock' || E0 === 'ice' || E0 === 'frost' || (E0 === 'fire' && cls !== 'dragoon')) && cls !== 'elementalist') cls = 'elementalist';
+  const air = !GROUND_HIT.has(ev.fx);
+  if (air && (cls === 'wild' || cls === 'behemoth') && ev.t !== 'skillSingle' && ev.t !== 'skillCone') return false; // 땅을 치지 않는 스킬에 깨진 땅 · 흙더미를 붙이지 않는다
   const tier = ev.tier || 2, el = cls === 'elementalist' ? elemOf(ev.sk, ev) : null, lite = ev.quiet || ev.lite;
-  if (ev.t === 'skillAoe' && (ev.fx === 'roar' || ev.fx === 'taunt' || ev.fx === 'provoke' || ev.fx === 'buff') && w.player && Math.hypot(ev.x - w.player.x, ev.y - w.player.y) < 10) return buffFeel(this, w, cls, ev.x, ev.y, tier, el); // 내 몸에서 지르는 외침: 몸 위에 발톱 · 흙덩이를 그리지 않고 발밑이 들썩인다
-  if (ev.t === 'skillAoe') { if (lite && tier < 3) return false; return classHit(this, w, cls, ev.x, ev.y, (ev.r || 30) * 0.8, { tier, el, hand: true, air: !GROUND_HIT.has(ev.fx) }); }
+  if (ev.t === 'skillAoe' && (ev.fx === 'roar' || ev.fx === 'taunt' || ev.fx === 'provoke' || ev.fx === 'buff') && w.player && Math.hypot(ev.x - w.player.x, ev.y - w.player.y) < 10) return buffFeel(this, w, cls, ev.x, ev.y, tier, el, ev.fx !== 'buff'); // 내 몸에서 지르는 외침: 몸 위에 발톱 · 흙덩이를 그리지 않고 발밑이 들썩인다
+  if (ev.t === 'skillAoe') { if (lite && tier < 3) return false; return classHit(this, w, cls, ev.x, ev.y, (ev.r || 30) * 0.8, { tier, el, hand: true, air }); }
   if (ev.t === 'skillSingle') return classHit(this, w, cls, ev.x, ev.y, 20, { tier, el, bite: ev.fx === 'bite' });
   if (ev.t === 'skillCone') { const d = (ev.range || 40) * 0.6; return classHit(this, w, cls, ev.x + Math.cos(ev.ang) * d, ev.y + Math.sin(ev.ang) * d * 0.8, (ev.range || 40) * 0.5, { tier, el, ang: ev.ang, dir: ev.ang }); }
   if (ev.t === 'skillLine') { const ang = Math.atan2(ev.y2 - ev.y1, ev.x2 - ev.x1); let ok = false; for (const u of [0.45, 1]) ok = classHit(this, w, cls, ev.x1 + (ev.x2 - ev.x1) * u, ev.y1 + (ev.y2 - ev.y1) * u, (ev.w || 20), { tier: u < 1 ? Math.max(1, tier - 1) : tier, el, ang, dir: ang }) || ok; return ok; }

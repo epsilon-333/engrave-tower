@@ -1,4 +1,11 @@
 [
+"Attack",
+"Attack +30",
+"",
+"Attack speed",
+"Attack speed +10",
+"Attack speed +15",
+"Attack speed +15%, evasion +5",
 "Attack speed +18",
 "Attack speed +20",
 "Attack speed +4",
@@ -391,12 +398,5 @@
 "Graphics 0x72 (CC0) · Sound Kenney (CC0) · Font Galmuri (OFL) · Effects pixelfx (MIT",
 "Ask Rune about that. Once Rune starts on Cores, the sun goes down",
 "Graven",
-"Grukk",
-"And",
-"And three hundred years later",
-"And tonight, Windward Village",
-"And… you are worthy of knighthood",
-"And… you are worthy of being knighted",
-"Shadow",
-"Shadow Crossing"
+"Grukk"
 ]

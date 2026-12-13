@@ -1,4 +1,11 @@
 [
+"Wood (three times",
+"Chop trees",
+"Wooden Dummy",
+"Drops from chopping trees",
+"Chop trees harder once more · chance of extra wood 30",
+"Leaf Wind",
+"Leaf Whirlwind",
 "Nabi",
 "+10% damage per status effect on you · in the tower, +2 damage per oath taken",
 "Naelis",
@@ -255,6 +262,7 @@
 "Noctaris Guard",
 "Noctaris? Never heard of it… is what I should say, but if you came all the way down here you've got sense. I can't trust you yet. I'll watch what you do out there",
 "Noctaris? Never heard of it… is what I meant to say, but you found your way down here, so you're sharp. I can't trust you yet. I'll watch what you do out there",
+"Noctaris? Never heard of it… is what I meant to say, but you found your way down here, so you're sharp. I can't trust you yet. I'll watch what you do out there.{0} Oh, and: {1}",
 "Gunpowder Noctaris brews in secret. The back alleys of the Misty Docks pay for it",
 "Ever heard the name Noctaris? They say a broker hides in the capital's back alleys. Moves every day",
 "You belong to Noctaris. Switching sides makes you a traitor",
@@ -390,13 +398,5 @@
 "While fighting the Swamp Giant (Floor 20), stay poisoned from your first poisoning without it ever wearing off, and finish it inside an ooze pool",
 "The club the swamp giant used. Ground it hits turns to swamp",
 "Swamp Eye",
-"Witch of the Swamp",
-"From swamp mud monsters. Eating it makes the body light",
-"Swamp Mark",
-"Heart of the Swamp",
-"Swamp Healing Rite",
-"The swamp is rotting",
-"Marsh Scythe",
-"Marsh Throwing Dagger",
-"Marshkeeper Scale Armor"
+"Witch of the Swamp"
 ]

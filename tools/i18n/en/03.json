@@ -1,4 +1,11 @@
 [
+"Watcher Eye",
+"Watcher Eyeball",
+"Wraps",
+"Prison",
+"Prison Guard",
+"Talk to the prison guard",
+"Shackles torn from a prison door. They still smell of iron",
 "Prison raid",
 "Prison raid succeeded",
 "Raid the prison (five guards · struggle +35",
@@ -391,12 +398,5 @@
 "places are all over the island",
 "A blade cut from a rift in space. Its tip is blurry",
 "A staff that folds and unfolds space",
-"Cuts through space itself",
-"Attack",
-"Attack +30",
-"",
-"Attack speed",
-"Attack speed +10",
-"Attack speed +15",
-"Attack speed +15%, evasion +5"
+"Cuts through space itself"
 ]

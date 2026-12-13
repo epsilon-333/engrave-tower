@@ -1,4 +1,11 @@
 [
+"Madera (tres veces",
+"Talar árboles",
+"Muñeco de Madera",
+"Cae al talar árboles",
+"Tala el árbol una vez más con fuerza · probabilidad de madera extra 30",
+"Viento de Hojas",
+"Torbellino de Hojas",
 "Nabi",
 "+10% de daño por cada efecto de estado sobre ti · en la torre, +2 de daño por juramento tomado",
 "Naelis",
@@ -266,6 +273,7 @@
 "",
 "",
 "",
+"",
 "Para el granjero ◆ 40",
 "Le diste dinero al granjero",
 "Manos de granjero",
@@ -390,13 +398,5 @@
 "Mientras luchas contra el Gigante del Pantano (piso 20), sigue envenenado desde el primer envenenamiento sin que se te pase y remátalo dentro de un charco de lodo",
 "El garrote que usaba el gigante del pantano. El suelo que golpea se vuelve pantano",
 "Ojo del pantano",
-"Bruja de la Ciénaga",
-"De monstruos de lodo del pantano. Comerlo aligera el cuerpo",
-"Marca del pantano",
-"Corazón del Pantano",
-"Rito de curación del pantano",
-"",
-"Guadaña de Marisma",
-"Daga arrojadiza de marisma",
-"Armadura de escamas del guardián de la marisma"
+"Bruja de la Ciénaga"
 ]
