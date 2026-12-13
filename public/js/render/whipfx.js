@@ -6,7 +6,7 @@ const C = { ink: '#2a0a06', body: '#d8461a', hot: '#ff9a2a', tip: '#ffe060' };
 const R = Math.round;
 // 굽은 채찍 길: 0~1 마디마다 점 (u = 뻗은 정도 · wave = 출렁임 크기)
 function whipPts(x1, y1, x2, y2, u, wave, seed) {
-  const dx = x2 - x1, dy = y2 - y1, L = Math.hypot(dx, dy) || 1, nx = -dy / L, ny = dx / L, n = Math.max(8, Math.floor((L * u) / 3)), pts = [];
+  const dx = x2 - x1, dy = y2 - y1, L = Math.hypot(dx, dy) || 1, nx = -dy / L, ny = dx / L, n = Math.max(8, Math.ceil(L * u)) /* 1칸마다 점: 채찍이 끊기지 않게 (2026-12-13) */, pts = [];
   for (let i = 0; i <= n; i++) { const s = (i / n) * u, sway = Math.sin(s * 9 - u * 12 + seed) * wave * s * (1 - s * 0.5); pts.push({ x: x1 + dx * s + nx * sway, y: y1 + dy * s + ny * sway, s }); }
   return pts;
 }
@@ -27,7 +27,7 @@ export const WhipFxMethods = {
   drawWhipChain(g, pts, fade) {
     g.globalAlpha = fade;
     for (const q of pts) { g.fillStyle = C.ink; g.fillRect(R(q.x) - 1, R(q.y) - 1, 3, 3); }
-    for (const q of pts) { g.fillStyle = q.s > 0.85 ? C.tip : q.s > 0.4 ? C.hot : C.body; g.fillRect(R(q.x), R(q.y), q.s > 0.7 ? 1 : 2, q.s > 0.7 ? 1 : 2); }
+    for (const q of pts) { g.fillStyle = q.s > 0.85 ? C.tip : q.s > 0.4 ? C.hot : C.body; g.fillRect(R(q.x), R(q.y), q.s > 0.85 ? 1 : 2, q.s > 0.85 ? 1 : 2); }
     g.globalAlpha = 1;
   },
   drawWhipFx(w, dt) {
