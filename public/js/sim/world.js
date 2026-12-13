@@ -827,7 +827,7 @@ export class World {
           this.milestones.add(ms);
           const gold = ms * this.zone.floor;
           for (let i = 0; i < 4; i++) this.spawnDrop(p.x, p.y, 'gold', null, Math.ceil(gold / 4));
-          if (ms === 100) { const c = rollCore(this.rng.pick(this.zone.pool), 'boss', () => this.rng.range(0, 1)); if (c) this.spawnDrop(p.x, p.y, 'core', c); } // 다 둘러보면 이 지역 몬스터의 핵 하나 (25%)
+          if (false && ms === 100) { const c = rollCore(this.rng.pick(this.zone.pool), 'boss', () => this.rng.range(0, 1)); if (c) this.spawnDrop(p.x, p.y, 'core', c); } // 다 둘러보면 이 지역 몬스터의 핵 하나 (25%)
           this.emit({ t: 'banner', text: `탐험 ${ms}% 달성!`, color: '#8fd0ff' });
         }
       }
@@ -1472,7 +1472,7 @@ export class World {
           this.emit({ t: 'death', x, y, color: '#ff6060', big: false });
         }
       }
-      if (this.zone?.pool?.length) { const c = rollCore(o.rich && this.zone.elite ? this.zone.elite : this.rng.pick(this.zone.pool), o.rich ? 'boss' : 'elite', () => this.rng.range(0, 1)); if (c) this.spawnDrop(o.x, o.y, 'core', c); } // 상자: 이 지역 몬스터의 핵이 가끔
+      if (false) { const c = rollCore(o.rich && this.zone.elite ? this.zone.elite : this.rng.pick(this.zone.pool), o.rich ? 'boss' : 'elite', () => this.rng.range(0, 1)); if (c) this.spawnDrop(o.x, o.y, 'core', c); } // 상자: 이 지역 몬스터의 핵이 가끔
       const gold = this.climb ? Math.round((o.rich ? 2 : 1) * (22 + this.climb.f * 3)) : Math.round((o.rich ? 40 : 12) * this.zone.floor + this.rng.int(0, 10)); // 탑: 탑 금화 · 바깥 상자도 ×1 (2026-12-04)
       for (let i = 0; i < 5; i++) this.spawnDrop(o.x, o.y, 'gold', null, Math.ceil(gold / 5));
       return;

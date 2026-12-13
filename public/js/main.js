@@ -1458,7 +1458,7 @@ function showSanctum(race, tab = 'bless') {
   const lv = affLevel(st.aff), q = st.cur, def = q && sanctQuestDef(race, q.id);
   const dot = (k) => (k === 'quest' && (q?.done || (!q && st.step < L.quests.length)) ? ' <b class="dot">!</b>' : '');
   // 다른 종족의 성지에서는 그 종족의 기술을 배울 수 있다 · 마탑에서는 주문서를 판다
-  const tabs = [...SANCT_TABS, ...(save.race !== race ? [['learn', '기술 배우기']] : []), ...(race === 'wizard' ? [['scroll', '주문서']] : []), ...(race === 'elf' ? [['spirit', '정령 계약']] : []), ['shop', '종족 상점']];
+  const tabs = [...SANCT_TABS, ...(race === 'wizard' ? [['scroll', '주문서']] : []), ...(race === 'elf' ? [['spirit', '정령 계약']] : []), ['shop', '종족 상점']];
   let html = `<h2>${S.name}</h2><p class="muted">${tab === 'bless' ? S.keeper : L.leader.name} · 친밀도 <b style="color:${S.color}">${AFF_NAME[lv]}</b>${save.race === race ? ` · <b style="color:${S.color}">내 종족의 성지</b>` : ''}</p>
     <div class="tabs sanct-tabs">${tabs.map(([k, n]) => `<button class="${k === tab ? 'on' : ''}" data-st="${k}">${n}${dot(k)}</button>`).join('')}</div>`;
   if (tab === 'bless') html += blessHtml(race);
@@ -1519,7 +1519,7 @@ function raceShopHtml(race, lv) {
   return `<div class="talk"><p>「${S.name}의 물건이오. 이 땅에서만 구할 수 있지.」</p>${own ? '' : `<p class="muted">무기: 친밀도 「${AFF_NAME[2]}」부터 · 다른 종족 +30%</p>`}</div>
     <h4>이 땅의 물건</h4><div class="skill-row">${goods}</div>
     <h4>${S.name}의 무기</h4><div class="skill-row">${weapons || '<p class="muted">없음</p>'}</div>
-    <h4>CC 기술서 <small>누구나 · 어떤 무기로든 · 내 종족의 자원으로 쓴다</small></h4><div class="skill-row">${ccBooksHtml()}</div>`;
+`;
 }
 // CC 기술서: 돈으로 사는 것 · 미션으로 얻는 것
 function ccBooksHtml() {
@@ -1531,7 +1531,7 @@ function ccBooksHtml() {
 }
 const ccMissionProgress = (c) => c.mission === 'quests' ? save.questsDone || 0 : c.mission === 'tower' ? save.climb?.best || 0 : c.mission === 'duel' ? save.pvp?.win || 0 : 0;
 function checkCcMissions() {
-  if (!save) return;
+  return; // 기술은 핵으로만
   for (const [id, c] of Object.entries(CC_EXTRA)) if (c.mission && !(save.learned || []).includes(id) && ccMissionProgress(c) >= c.need) learnSkill(id, `미션 달성: ${c.how}`);
 }
 function buyRaceGood(race, id, n) {
@@ -1568,6 +1568,7 @@ function sanctLearnHtml(race, lv) {
     <p class="muted">맞지 않는 무기는 약하다 · 보조무기는 대장간에서</p></div>${groups}`;
 }
 function learnCross(race, id) {
+  return; // 기술은 핵으로만
   const sk = SKILLS[id], r = crossReq(sk), b = buildNow(), st = sanctState(save.story, race);
   if (!crossOk(id) || (save.learned || []).includes(id) || (b.stats[r.stat] || 0) < r.need || affLevel(st.aff) < r.aff || (sk.unlock || 1) > save.level || save.gold < r.gold) return;
   save.gold -= r.gold; (save.learned ||= []).push(id);
@@ -1913,7 +1914,9 @@ function eatQuick() {
   world.eat(id);
 }
 // 옛 기술 석판 · 물의 정령 · 자라: 기술 배우기
+// 기술은 핵으로만 얻는다 (2026-12-13 · 사용자) — 잠수(헤엄 능력)만 사람에게 배운다
 function learnSkill(id, from) {
+  if (id !== 'dive') return false;
   if ((save.learned ||= []).includes(id)) return false;
   save.learned.push(id); writeSave(save);
   world.setBuild(buildNow());
@@ -2523,7 +2526,7 @@ function handleSignals() {
     }
     else if (s.t === 'skillStone') {
       const sk = SKILLS[s.skill];
-      if (!learnSkill(s.skill, '옛 기술 석판을 읽었다')) showModal(`<h2>옛 기술 석판</h2><p class="lore">돌에 새겨진 기술: <b>${sk.name}</b></p><p>${esc(sk.desc)}</p><p class="muted">이미 배운 기술이다.</p><button data-close>닫기</button>`);
+      if (!learnSkill(s.skill, '옛 기술 석판을 읽었다')) showModal(`<h2>옛 기술 석판</h2><p class="lore">돌에 새겨진 기술: <b>${sk.name}</b></p><p>${esc(sk.desc)}</p><p class="muted">오래된 글귀일 뿐, 기술은 핵으로만 깨우친다.</p><button data-close>닫기</button>`);
       return;
     }
     else if (s.t === 'waterSpirit') { showWaterSpirit(); return; }
