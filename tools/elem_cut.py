@@ -56,13 +56,17 @@ for k,fl in enumerate(res):
 import json
 from sprites import meta_path, build_manifest
 IDS=['u_elemWind','u_elemWater','u_elemLeaf','u_elemFire']
-out=Image.new('RGBA',(W*4,H*8)); meta={}
+out=Image.new('RGBA',(W*6,H*8)); meta={}
 for k,sid in enumerate(IDS):
     row=sh.crop((0,k*H,W*4,k*H+H))
     ed=os.path.join(ROOT,'art','edit',sid+'.png')
-    if os.path.exists(ed) and Image.open(ed).size==(W*4,H*2): out.paste(Image.open(ed).convert('RGBA'),(0,k*2*H)); print(sid,'고친 그림을 쓴다')
+    n=4
+    if os.path.exists(ed) and Image.open(ed).size==(W*4,H*2):  # 사용자가 고친 그림: 서기 넉 장만 1234321 (2026-12-13)
+        e=Image.open(ed).convert('RGBA'); n=6; print(sid,'고친 그림을 쓴다')
+        for j,i in enumerate([0,1,2,3,2,1]):
+            c=e.crop((i*W,0,i*W+W,H)); out.paste(c,(j*W,k*2*H)); out.paste(c,(j*W,k*2*H+H))
     else: out.paste(row,(0,k*2*H)); out.paste(row,(0,k*2*H+H))
-    meta[sid]={'img':'elem_spirits.png','w':W,'h':H,'y0':k*2*H,'anims':{'idle':{'row':0,'n':4},'run':{'row':1,'n':4}}}
+    meta[sid]={'img':'elem_spirits.png','w':W,'h':H,'y0':k*2*H,'anims':{'idle':{'row':0,'n':n},'run':{'row':1,'n':n}}}
 dst=os.path.join(ROOT,'public','assets','custom','elem_spirits.png'); out.save(dst)
 json.dump(meta,open(meta_path('elem_spirits'),'w'),ensure_ascii=False,indent=1)
 build_manifest(os.path.dirname(dst)); print('elem',W,H)
