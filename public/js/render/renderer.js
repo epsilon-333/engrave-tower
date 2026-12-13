@@ -1176,10 +1176,11 @@ export class Renderer {
     let name;
     if (kind === 'run') { const stride = Math.max(8, (e.r || 10) * 0.9) * (charging ? 1.6 : 1) / 2; name = fr[Math.floor(M.dist / stride) % fr.length]; } // 한 장면 = 몇 px 걸음 (사이 그림이 들어가 장면이 두 배: tools/boss_tween.py)
     // 넘기는 빠르기는 사이 그림을 넣은 뒤의 장수 기준 (원래 장면 하나 = 두 장)
-    else if (kind === 'attack') name = full ? (e.windT > 0 || fr.length < 2 ? fr[0] : fr[Math.min(fr.length - 1, 1 + Math.floor((fr.length - 1) * Math.min(1, since / 0.34) ** 1.6))]) // 처음엔 무겁게 · 내려올수록 빨라진다 // 준비 자세는 예고 동안 그대로 → 내려치기 · 따라가기 한 번
+    else if (kind === 'attack') name = full ? (e.windT > 0 || fr.length < 2 ? fr[0] : fr[Math.min(fr.length - 1, 1 + Math.floor((fr.length - 1) * Math.min(1, since / (art.atkT || 0.34)) ** 1.6))]) // 처음엔 무겁게 · 내려올수록 빨라진다 // 준비 자세는 예고 동안 그대로 → 내려치기 · 따라가기 한 번
       : fr.length >= 3 ? (e.windT > 0 ? fr[0] : fr[1 + (Math.floor(since * 12) % (fr.length - 1))]) : fr[Math.floor(since * 4) % fr.length];
     else if (charging && kind === 'dash' && art.as?.charge === 'dash') name = fr[0]; // 용암 거북: 말린 몸 한 장을 굴린다 (drawEnemy가 90도씩 돌린다)
     else if (kind === 'skill' || (art.as && e.mv && kind === art.as[e.mv.k] && kind !== 'idle' && kind !== 'run')) name = full ? fr[Math.min(fr.length - 1, Math.floor(since * 12))] : fr[Math.floor(since * 3) % fr.length]; // 기술: 차례로 넘기고 마지막 장면을 끝까지
+    else if (kind === 'idle' && art.noIdle) name = frames(base, 'run')[0] || fr[0]; // 서기 그림을 안 쓰는 몬스터: 걷기 첫 장면에 멈춰 선다
     else name = fr[Math.floor(since * (fr.length >= 8 ? 4.8 : 2.8)) % fr.length]; // 서기 · 맞음: 자세가 바뀐 때부터 첫 장면
     if (kind === 'attack' && full && fr.length > 2 && name === fr[fr.length - 1] && M.hitAt !== M.kT) { M.hitAt = M.kT; // 내려친 순간: 앞쪽 땅에 흙먼지 · 화면이 한 번 흔들린다
       const fx0 = e.x + (M.vd || 1) * (e.r || 12) * 1.3;
@@ -1540,7 +1541,7 @@ export class Renderer {
     }
     if (art.sheet && atlas[`${art.base}_death_anim_f0`]) { // 보스: 시트의 쓰러지는 장면 → 누운 채 4초 → 흐려진다
       if (!c.sheet) { const big = art.base.startsWith('b_'); c.sheet = true; c.t = c.max = big ? 5 : 2; if (big) this.shake = Math.max(this.shake, 8); } // 보통 몬스터 (얼음 오우거): 짧게 · 흔들림 없이
-      c.t -= dt; const el = c.max - c.t, fr = frames(art.base, 'death'), img = sprite(fr[Math.min(fr.length - 1, Math.floor(el * 10))], art.tint || '', false, c.dir < 0);
+      c.t -= dt; const el = c.max - c.t, fr = frames(art.base, 'death'), img = sprite(fr[Math.min(fr.length - 1, Math.floor(el * (art.dieFps || 10)))], art.tint || '', false, c.dir < 0);
       if (!img) return;
       this.shadow(c.x, c.y + 3, img.width * (art.px || 1) * 0.32);
       const P = art.px || 1; this.g.globalAlpha = Math.min(1, c.t / 0.8); this.g.drawImage(img, Math.round(c.x - img.width * P / 2), Math.round(c.y + 4 - img.height * P), img.width * P, img.height * P); this.g.globalAlpha = 1;
