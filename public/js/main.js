@@ -1364,6 +1364,20 @@ function showDream() {
   // 꿈 영상은 없앴다 (2026-12-13 사용자) · 바로 내 집에서 눈뜬다
   const hd = world.objects.find((o) => o.kind === 'door' && o.house === 'home');
   if (hd) enterHouse('home', hd);
+  playWakeVideo();
+}
+// 눈뜨기 영상 (2026-12-13 · 사용자 영상 art/source/wake_ceiling.mp4를 속도 조절: 천장 → 한 번 깜박 → 고개를 돌려 방): 누르면 건너뛴다
+function playWakeVideo() {
+  const box = document.createElement('div');
+  box.style.cssText = 'position:fixed;inset:0;z-index:9000;background:#000;transition:opacity .7s;opacity:1';
+  const v = document.createElement('video');
+  v.src = 'assets/wake.mp4'; v.muted = true; v.playsInline = true; v.autoplay = true;
+  v.style.cssText = 'width:100%;height:100%;object-fit:cover;image-rendering:auto';
+  box.appendChild(v); document.body.appendChild(box);
+  let done = false;
+  const end = () => { if (done) return; done = true; box.style.opacity = '0'; setTimeout(() => box.remove(), 750); removeEventListener('keydown', end, true); };
+  v.onended = end; v.onerror = end; box.onclick = end; addEventListener('keydown', end, true);
+  v.play()?.catch(end);
 }
 function showWorldIntro() {
   save.owTutorial = 1; writeSave(save);

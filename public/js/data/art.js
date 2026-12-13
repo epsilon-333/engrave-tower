@@ -38,7 +38,7 @@ export const MONSTER_ART = { // 2026-12-12 사용자: 옛 그림(c_ · 짐승) �
   caveLurker: { base: 'c_caveLurker' },
   gasBloat: { base: 'c_gasBloat', fly: true },
   bogWitch: { base: 'p_m_bogWitch' },
-  mudLurker: { base: 'u_mole', scale: 0.5, digArt: true }, // 사용자 두더지 시트 (tools/mole_cut.py · 2026-12-13)
+  mudLurker: { base: 'u_mole', scale: 0.5, digArt: true, idleRun: true }, // 사용자 두더지 시트 (tools/mole_cut.py · 2026-12-13)
   pumpkinFiend: { base: 'pumpkin_dude' },
   chortShaman: { base: 'p_m_chortShaman' },
   shieldDemon: { base: 'p_m_shieldDemon' },

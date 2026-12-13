@@ -85,6 +85,10 @@ for r in range(2):
                 for dx in (0,):
                     if 0<=ex+dx<bw and 0<=eyy+dy<bh: gq[ex+dx,eyy+dy]=EYE
         sm.paste(g,(i*bw,r*bh))
+eds=os.path.join(ROOT,'art','edit','u_bat2s.png')  # 사용자가 고친 미니 박쥐 (2026-12-13)
+if os.path.exists(eds):
+    ei=Image.open(eds).convert('RGBA')
+    if ei.size[1]==bh*2 and ei.size[0]%bw==0: sm=Image.new('RGBA',sm.size); sm.paste(ei,(0,0)); print('u_bat2s 고친 그림을 쓴다')
 sm.save(os.path.join(ROOT,'public','assets','custom','bat2s.png'))
 meta['u_bat2s']={'img':'bat2s.png','w':bw,'h':bh,'y0':0,'anims':meta['u_bat2']['anims']}
 json.dump(meta,open(meta_path('critters'),'w'),ensure_ascii=False,indent=1)
