@@ -103,7 +103,7 @@ export const GolemFxMethods = {
     drawRock(g, pr.x, pr.y - 6, r, (pr.spin * 3) | 0, pr.spin | 0, !!pr.big);
   },
   drawSlab(pr) { // 기다란 돌판: 빙글빙글 돌며 날아간다 (16방향 도트) · 뒤로 흙먼지
-    const g = this.g; pr.spin = (pr.spin || 0) + 0.45; const q = ((pr.spin | 0) % 16 + 16) % 16, img = slabSprite(pr.len || 26, 7, q);
+    const g = this.g; pr.spin = (pr.spin || 0) + 0.45; const q = ((pr.spin | 0) % 16 + 16) % 16, img = slabSprite(pr.len || 26, pr.wid || 7, q);
     shadowAt(g, pr.x, pr.y + 4, (pr.len || 26) * 0.4, 0.3); g.drawImage(img, R(pr.x - img.width / 2), R(pr.y - 10 - img.height / 2));
     if (Math.random() < 0.4) this.parts.push({ x: pr.x - pr.vx * 0.03, y: pr.y - 10, vx: (Math.random() - 0.5) * 10, vy: 8, t: 0.4, max: 0.4, color: '#9a8a76', g: 120, chunk: true, floor: pr.y + 3 });
   },

@@ -3033,7 +3033,7 @@ export class World {
   }
 
   // 보스의 원거리: 지금 내 자리와 걷던 쪽으로 계속 갔을 때 자리의 중간을 노린다 (2026-12-13 사용자 · 많이는 말고)
-  bossLead(e, t) { const p = this.player; t = Math.max(0, Math.min(1.5, t || 0)); return { x: p.x + (p.walkVx || 0) * t * 0.5, y: p.y + (p.walkVy || 0) * t * 0.5 }; }
+  bossLead(e, t, k = 0.5) { const p = this.player; t = Math.max(0, Math.min(1.5, t || 0)); return { x: p.x + (p.walkVx || 0) * t * k, y: p.y + (p.walkVy || 0) * t * k }; } // k: 0.5 = 지금 자리와 갈 자리의 중간 · 1 = 갈 자리 그대로
   bossLeadAng(e, speed, x0 = e.x, y0 = e.y) { const p = this.player, q = this.bossLead(e, Math.hypot(p.x - x0, p.y - y0) / Math.max(40, speed || 150)); return Math.atan2(q.y - y0, q.x - x0); }
   isBossFoe(e) { return !!(e.def?.boss || e.lair || e.kit || e.def?.ownKit || DUNGEON_BOSSES[e.defId]); }
   enemyShot(e, ang, n, spread) {

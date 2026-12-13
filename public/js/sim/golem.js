@@ -8,6 +8,7 @@
 import { DT } from './world.js';
 
 export const GOLEM = {
+  dmgK: 1.75,
   near: 62, far: 150, gap: [1.2, 2.0], comboMul: 1.3, comboCd: 8,
   punch: { r: 50, arc: 1.2, k: 1.4, wind: 0.37, after: 0.2 },          // 때리기: 앞 반원 · 공격력 140% (준비 0.37초)
   throw: { wind: 0.65, fly: 0.75, r: 30, k: 1.3, cd: 5, side: 3, side3: 6, fast3: 0.7, sideR: 58, sideK: 0.8, sideGap: 0.12 }, // 3단계: 옆 작은 돌 여섯 · 더 빠르게 (2026-12-13 사용자) // 돌던지기: 내 자리에 큰 돌 (포물선) · 2단계부터 내 둘레에 셋 더
@@ -15,7 +16,7 @@ export const GOLEM = {
   charge: { wind: 0.64, run: 0.75, k: 1.4, cd: 9, stun: 1.2, push: 320 },  // 돌진: 맞으면 벽까지 밀려나고 벽에 부딪히면 1.2초 기절
   jump: { t: 0.9, r: 55, k: 1.5, push: 55, cd: 8 },                      // 점프: 내 자리로 · 착지 땅울림(둘레 55) · 밀려남
   scatter: { n: 12, nCombo: 20, speed: 170, k: 0.6, wind: 0.6, cd: 12, bigK: 1.0, bigSpeed: 140 },  // 돌뿌리기: 사방으로 작은 돌 · 2단계부터 사이사이 조금 큰 돌
-  slab: { wind: 0.7, speed: 175, life: 1.9, len: 26, rad: 11, k: 1.5, cd: 7 },  // 3단계 돌판: 기다란 돌이 빙글빙글 돌며 날아간다
+  slab: { wind: 0.7, speed: 270, life: 1.45, len: 40, rad: 16, wid: 11, k: 1.5, cd: 7 } /* 2026-12-13 사용자: 더 크게 · 더 빨리 (예전 26 · 11 · 175) */,  // 3단계 돌판: 기다란 돌이 빙글빙글 돌며 날아간다
   shards: { n: 10, speed: 150, k: 0.5 },                                        // 3단계 점프 착지: 사방으로 돌 파편
   stomp: { wind: 0.5, r: 70, k: 1.0, stun: 0.5, cd: 9 },                // 발구르기: 둘레 70 · 맞으면 0.5초 기절
   // 근접 대비 (2026-12-13 사용자): 내가 60 안에 3초 넘게 붙어 있으면 이것부터
@@ -28,6 +29,7 @@ const G = GOLEM;
 
 export const GolemMethods = {
   golemTimers(e) {
+    if (!e.gk) e.atk *= G.dmgK; // 10층 주인 피해 ×1.75 (2026-12-13 사용자)
     const K = (e.gk ||= { cd: { throw: 1, meteor: 4, charge: 2, jump: 2, scatter: 2, stomp: 3, repair: 8, slab: 1, butt: 1, shell: 5 }, comboCd: 0, closeT: 0, meleeT: 0 });
     for (const k in K.cd) K.cd[k] -= DT;
     K.comboCd -= DT;
@@ -44,7 +46,7 @@ export const GolemMethods = {
     const K = e.gk;
     K.meleeT = dist < G.melee.r ? K.meleeT + DT : 0;
     if (e.windT > 0) return false;
-    if (K.meleeT > G.melee.t && !K.next && (K.cd.butt <= 0 || K.cd.shell <= 0)) { K.meleeT = 0; return this.golemStart(e, p, K.cd.butt <= 0 && (K.cd.shell > 0 || this.rng.chance(0.6)) ? 'butt' : 'shell'); } // 붙어서 치기만 하면
+    if (K.meleeT > G.melee.t && !K.next && K.cd.shell <= 0) { K.meleeT = 0; return this.golemStart(e, p, 'shell'); } // 붙어서 치기만 하면 돌껍질 (박치기는 2026-12-13 사용자가 뺐다)
     if (K.next) { const nx = K.next; K.next = null; return this.golemStart(e, p, nx, true); } // 연계: 앞 기술이 끝나자마자 이어서
     if ((e.mvCd ??= 1.2) > 0) { e.mvCd -= DT; return false; }
     if (K.stuckT > 1.2) { K.stuckT = 0; return this.golemStart(e, p, 'jump'); }
@@ -53,7 +55,7 @@ export const GolemMethods = {
     // 자가수복: 체력이 줄었고 내가 멀거나 기절해 있을 때 (가끔)
     if (can('repair') && e.hp < e.maxHp * G.repair.below && (dist > 140 || this.player.ccT > 0) && this.rng.chance(G.repair.chance)) return this.golemStart(e, p, 'repair');
     const aim = Math.atan2(p.y - e.y, p.x - e.x), pool = [];
-    if (dist < G.near) { pool.push('punch', 'punch', 'punch'); if (can('butt')) pool.push('butt'); if (can('scatter')) pool.push('scatter'); if (can('stomp')) pool.push('stomp'); }
+    if (dist < G.near) { pool.push('punch', 'punch', 'punch'); if (can('scatter')) pool.push('scatter'); if (can('stomp')) pool.push('stomp'); }
     else if (dist < G.far) { if (can('jump')) pool.push('jump'); if (can('scatter')) pool.push('scatter'); if (can('throw')) pool.push('throw', 'throw'); if (can('meteor')) pool.push('meteor'); }
     else {
       if (can('throw')) pool.push('throw', 'throw'); if (can('meteor')) pool.push('meteor', 'meteor'); if (can('jump')) pool.push('jump');
@@ -124,7 +126,7 @@ export const GolemMethods = {
       }
       case 'throw': {
         if (!mv.done && mv.t <= 0.25) { // 머리 위로 든 돌을 내 자리로
-          const f3 = (e.bphase || 0) >= 2 ? G.throw.fast3 : 1, fly = G.throw.fly * f3, L0 = this.bossLead(e, fly);
+          const f3 = (e.bphase || 0) >= 2 ? G.throw.fast3 : 1, fly = G.throw.fly * f3, L0 = this.bossLead(e, fly, 1); // 갈 자리 그대로 (2026-12-13 사용자: 너무 못 맞춘다)
           mv.done = true; const q = this.floorNear(L0.x, L0.y, 6) || { x: p.x, y: p.y }, m = mv.mul || 1;
           this.emit({ t: 'golemThrow', x1: e.x + (e.dir || 1) * 6, y1: e.y - 30, x2: q.x, y2: q.y, dur: fly }); this.emit({ t: 'telegraphCircle', x: q.x, y: q.y, r: G.throw.r, dur: fly });
           this.delayed.push({ t: fly, run: () => { if (e.dead) return; this.enemyArea(e, q.x, q.y, G.throw.r, e.atk * G.throw.k * m, def.type, null); this.emit({ t: 'golemRockLand', x: q.x, y: q.y, r: G.throw.r }); this.emit({ t: 'shake', v: 3 }); } });
@@ -143,9 +145,9 @@ export const GolemMethods = {
         if (!mv.done && mv.t <= 0.35) {
           mv.done = true; const m = mv.mul || 1, M = G.meteor, ph3 = (e.bphase || 0) >= 2, Mr = M.r * (ph3 ? M.big3 : 1), fall = M.fall * (ph3 ? M.fast3 : 1), gap = M.gap * (ph3 ? M.fast3 : 1); // 3단계: 1.5배 · 더 빠르게
           for (let i = 0; i < mv.n; i++) {
-            const tq = i === 0 ? this.bossLead(e, fall) : mv.n <= 3 ? { x: p.x, y: p.y } : this.floorNear(p.x + this.rng.range(-70, 70), p.y + this.rng.range(-55, 55), 6);
+            const L = this.bossLead(e, fall + i * gap, 1.2), tq = i === 0 ? L : mv.n <= 3 ? { x: p.x, y: p.y } : this.floorNear(L.x + this.rng.range(-38, 38), L.y + this.rng.range(-30, 30), 6); // 2026-12-13: 걷는 쪽을 더 세게 앞질러 · 나머지 돌도 갈 길 둘레에
             if (!tq) continue; const q = { x: tq.x, y: tq.y }, dl = i * gap;
-            this.delayed.push({ t: dl, run: () => { if (e.dead) return; if (mv.n <= 3) { q.x = this.player.x; q.y = this.player.y; } // 연계: 셋 모두 그때의 내 자리
+            this.delayed.push({ t: dl, run: () => { if (e.dead) return; if (mv.n <= 3) { const L2 = this.bossLead(e, fall, 1.2); q.x = L2.x; q.y = L2.y; } // 연계: 셋 모두 그때 내가 갈 자리
               this.emit({ t: 'telegraphCircle', x: q.x, y: q.y, r: Mr, dur: fall }); this.emit({ t: 'golemMeteor', x: q.x, y: q.y, r: Mr, dur: fall });
               this.delayed.push({ t: fall, run: () => { if (e.dead) return; this.enemyArea(e, q.x, q.y, Mr, e.atk * M.k * m, def.type, null); this.emit({ t: 'golemMeteorHit', x: q.x, y: q.y, r: Mr }); this.emit({ t: 'shake', v: 4 }); } }); } });
           }
@@ -211,7 +213,7 @@ export const GolemMethods = {
       }
       case 'slab': { // 3단계: 기다란 돌을 빙글빙글 돌려 던진다 (벽에 막힌다)
         if (!mv.done && e.windT <= 0) { mv.done = true; const S2 = G.slab, a = mv.ang;
-          this.projs.push({ owner: 'e', src: e, x: e.x + Math.cos(a) * 16, y: e.y - 6 + Math.sin(a) * 10, vx: Math.cos(a) * S2.speed, vy: Math.sin(a) * S2.speed, life: S2.life, dmg: dmg(S2.k), type: def.type, skind: 'stoneSlab', len: S2.len, rad: S2.rad, hitFx: 'pebbleHit', spin: this.rng.range(0, 6), color: '#a89880' });
+          this.projs.push({ owner: 'e', src: e, x: e.x + Math.cos(a) * 16, y: e.y - 6 + Math.sin(a) * 10, vx: Math.cos(a) * S2.speed, vy: Math.sin(a) * S2.speed, life: S2.life, dmg: dmg(S2.k), type: def.type, skind: 'stoneSlab', len: S2.len, wid: S2.wid, rad: S2.rad, hitFx: 'pebbleHit', spin: this.rng.range(0, 6), color: '#a89880' });
           this.emit({ t: 'golemSlab', x: e.x, y: e.y - 20, ang: a }); this.emit({ t: 'shake', v: 3 }); }
         if (mv.t > 0) return true;
         e.mv = null; return true;

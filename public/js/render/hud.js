@@ -618,12 +618,12 @@ export const HudMethods = {
     // 음식 (H) · 물약 (Z): 없어도 칸은 늘 보인다 (흐린 그림) · 없는데 누르면 칸이 흔들린다 (2026-12-12 사용자) · 둘은 회복 대기시간을 함께 쓴다
     const bag = w.life?.bag || {}, cdK = p.potionCd > 0 ? 1 - p.potionCd / 8 /* POTION_CD */ : 1;
     const shakeX = (id) => { const t0 = this.slotShake?.[id]; if (t0 == null) return 0; const a = (performance.now() - t0) / 1000; return a < 0.4 ? Math.sin(a * 55) * 3 * u * (1 - a / 0.4) : 0; };
-    const ico = (id, x, n, dy = 0) => {
+    const ico = (id, x, n, dy = 0, noN = false) => {
       g.imageSmoothingEnabled = false; const ic = iconCanvas(id), s2 = Math.max(1, Math.floor((box - 8 * u) / 16));
       if (!n) g.globalAlpha = 0.35; else if (p.potionCd > 0) g.globalAlpha = 0.3; // 대기 중: 남은 초가 보이게
       g.drawImage(ic, Math.round(x + (box - 16 * s2) / 2), Math.round(y0 + (box - 16 * s2) / 2 + dy), 16 * s2, 16 * s2);
       g.globalAlpha = 1;
-      if (n) this.text(String(n), x + box - 3 * v, y0 + box - 5 * v, Math.max(1, u - 1), '#ffffff', 'right');
+      if (n && !noN) this.text(String(n), x + box - 3 * v, y0 + box - 5 * v, Math.max(1, u - 1), '#ffffff', 'right');
     };
     const keyTag = (code, x) => this.text(String(keyLabel(keyFor(code))).slice(0, 2), x + 4 * v, y0 + 5 * v, Math.max(1, u - 1), '#f6dfae', 'left', true, true);
     {
@@ -638,7 +638,7 @@ export const HudMethods = {
       const pots = ['potion1', 'potion2', 'potion3'].filter((id) => bag[id] > 0), cnt = pots.reduce((a, id) => a + bag[id], 0);
       const px2 = x0 + n * (box + gap) + shakeX('potion');
       this.cooldownBox(px2, y0, box, cnt ? cdK : 1, '', '', null, cnt ? p.potionCd : 0);
-      ico(pots[0] || 'potion1', px2, cnt); keyTag('KeyZ', px2);
+      ico(pots[0] || 'potion1', px2, cnt, 0, true); /* 남은 개수는 안 쓴다: 시계와 겹친다 (2026-12-13 사용자) */ keyTag('KeyZ', px2);
       this.text('물약', px2 + box / 2, y0 + box + 7 * v, Math.max(1, u - 1), '#dcd2c6', 'center');
     }
     slots.forEach((id, i) => {
