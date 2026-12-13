@@ -61,9 +61,9 @@ for k,sid in enumerate(IDS):
     row=sh.crop((0,k*H,W*4,k*H+H))
     ed=os.path.join(ROOT,'art','edit',sid+'.png')
     n=4
-    if os.path.exists(ed) and Image.open(ed).size==(W*4,H*2):  # 사용자가 고친 그림: 서기 넉 장만 1234321 (2026-12-13)
-        e=Image.open(ed).convert('RGBA'); n=6; print(sid,'고친 그림을 쓴다')
-        for j,i in enumerate([0,1,2,3,2,1]):
+    if os.path.exists(ed) and Image.open(ed).size==(W*4,H*2):  # 사용자가 고친 그림: 서기 넉 장만 1234 (2026-12-13)
+        e=Image.open(ed).convert('RGBA'); n=4; print(sid,'고친 그림을 쓴다')
+        for j,i in enumerate([0,1,2,3]):
             c=e.crop((i*W,0,i*W+W,H)); b=c.getbbox(); c=c.crop(b)  # 머리(오른쪽) · 아래 맞춤 — 장면마다 튀지 않게
             x,y=j*W+W-1-c.width,H-c.height; out.alpha_composite(c,(x,k*2*H+y)); out.alpha_composite(c,(x,k*2*H+H+y))
     else: out.paste(row,(0,k*2*H)); out.paste(row,(0,k*2*H+H))
