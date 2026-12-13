@@ -2075,8 +2075,8 @@ export class World {
     for (const o of this.ooze) {
       o.t -= DT; o.tick -= DT;
       const inside = Math.hypot((p.x - o.x) / o.r, (p.y - o.y) / (o.r * 0.6)) < 1;
-      if (inside) p.oozeT = 0.15; // 끈적여서 느려진다
-      if (inside && o.tick <= 0 && p.invuln <= 0) { o.tick = 0.5; this.hurtPlayer(o.atk * 0.3, 'mag', null, { direct: true, status: 'poison' }); }
+      if (inside && !o.lava) p.oozeT = 0.15; // 끈적여서 느려진다
+      if (inside && o.tick <= 0 && p.invuln <= 0) { o.tick = 0.5; this.hurtPlayer(o.atk * 0.3, 'mag', null, { direct: true, status: o.lava ? 'burn' : 'poison' }); } // lava: 용암 거북 껍질 분출의 용암 웅덩이
     }
     this.ooze = this.ooze.filter((o) => o.t > 0);
   }
@@ -2435,7 +2435,7 @@ export class World {
     if (e.dead || e.hidden || e.under || e.begging) return 0;
     if (e.resMark) this.resMarkHit(e); // 공명의 표식 (sim/resource.js)
     if (e.def.trial) return this.trialHit(e, amount, type, opt); // 숨은 스승의 시련: 피해 대신 「맞는 공격」만 센다 (sim/teacher.js)
-    if ((e.mv?.k === 'channel' || e.mv?.k === 'repair') && !opt.fromDot) e.mv.taken = (e.mv.taken || 0) + amount; // 늪의 마녀: 의식 중 받은 피해 (대략)
+    if ((e.mv?.k === 'channel' || e.mv?.k === 'repair' || e.mv?.k === 'shell') && !opt.fromDot) e.mv.taken = (e.mv.taken || 0) + amount; // 늪의 마녀: 의식 중 받은 피해 (대략)
     if (e.invulnT > 0) { if (!opt.fromDot) this.emit({ t: 'text', x: e.x, y: e.y - 18, text: '무적', color: '#c8a8ff' }); return 0; } // 망령: 순간이동 뒤 잠깐 무적
     if (e.dormant) { e.dormant = false; e.state = 'chase'; this.aggro(e); this.emit({ t: 'text', x: e.x, y: e.y - 20, text: '미믹!', color: '#ff5a3a' }); }
     const d = this.d, p = this.player;
@@ -2589,7 +2589,7 @@ export class World {
       if (n >= freezeAt) {
         st.chill = null; st.frozen = this.ccTime(e, (e.def.elite ? 0.6 : 1) * this.d.freezeTime);
         this.emit({ t: 'text', x: e.x, y: e.y - 16, text: '빙결', color: '#9fe3ff' });
-      } else st.chill = { n, t: 3 };
+      } else st.chill = { n, t: 3 * (1 + (this.s.iceAff || 0) * 0.02) }; // 냉기 친화 1마다 지속 +2%
     }
     this.checkReactions(e);
   }
@@ -2835,11 +2835,11 @@ export class World {
   applyPlayerStatus(kind, power) {
     if (this.f.has('statusImmune') || this.mode === 'plaza' || this.player.purifyT > 0) return; // 「정화」 뒤 잠깐
     if (kind === 'poison' && this.f.has('venomImmune')) return; // 만독불침
-    if (RACE_IMMUNE[this.b.race]?.includes(kind)) return;
     if (this.f.has('immune_' + kind)) return; // 면역 각인 (data/passives.js) // 언데드: 독 · 저주 · 출혈 · 용족: 화상 · 냉기
     const dur = (PLAYER_STATUS_DUR[kind] ?? 3) * (1 - this.d.statusRes); // 표에 없는 상태도 끝이 있다 (예전: 저주 · 감전은 NaN이라 영영 안 풀렸다)
     if (!(dur > 0.05)) return;
-    const dps = kind === 'chill' || kind === 'shock' ? 0 : power * 0.18 * (1 - this.d.statusRes * 0.5);
+    const raceRes = RACE_IMMUNE[this.b.race]?.includes(kind) ? 0.7 : 1; // 종족 내성: 그 상태이상 피해 -30% (2026-12-13 사용자 · 예전 면역)
+    const dps = kind === 'chill' || kind === 'shock' ? 0 : power * 0.18 * (1 - this.d.statusRes * 0.5) * raceRes;
     this.player.st[kind] = { t: dur, dps };
   }
 

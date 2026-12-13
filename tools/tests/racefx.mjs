@@ -60,12 +60,13 @@ for (const [race, mul] of [['wizard', R.wizardHp], ['knight', R.knightHp]]) {
   ok(Math.abs(dp - dm - R.undeadPhysDodge) < 0.04, `언데드: 물리 회피 ${(dp * 100).toFixed(1)}% · 마법 회피 ${(dm * 100).toFixed(1)}%`);
 }
 
-// 면역: 언데드 독 · 저주 · 출혈 · 용족 화상 · 냉기
+// 내성 (2026-12-13 · 예전 면역): 언데드 독 · 저주 · 출혈 · 용족 화상 · 냉기 — 걸리지만 피해 -30%
 {
   for (const [race, list, not] of [['undead', ['poison', 'curse', 'bleed'], 'burn'], ['dragon', ['burn', 'chill'], 'poison']]) {
     const w = mk(race), p = w.player;
     for (const k of [...list, not]) w.applyPlayerStatus(k, 10);
-    ok(list.every((k) => !p.st[k]) && p.st[not], `${race}: ${list.join(' · ')} 면역 · ${not}는 걸린다`);
+    const dps = list.find((k) => p.st[k]?.dps > 0);
+    ok(list.every((k) => p.st[k]) && p.st[not] && (!dps || Math.abs(p.st[dps].dps / p.st[not].dps - 0.7) < 0.01), `${race}: ${list.join(' · ')} 피해 -30% · ${not}는 그대로`);
   }
 }
 

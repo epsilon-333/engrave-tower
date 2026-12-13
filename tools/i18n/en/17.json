@@ -1,4 +1,8 @@
 [
+"Can't ride here",
+"Don't draw your blade here. Pick fights in the arena",
+"Wounded rebels rest here. All the wounds are dressed. Stay safe out there",
+"Eight engravings",
 "A volcano erupts on the eighth punch",
 "Multi-hit",
 "Area skills that fell many",
@@ -101,6 +105,7 @@
 "Soul Rend",
 "Soul Drain",
 "Reaps souls to unleash curses. Physical dodge +30%. Immune to poison · curse · bleed",
+"Reaps souls to detonate curses. Physical dodge +5%. Poison · curse · bleed damage -30",
 "Reaps souls to unleash curses. Physical dodge +5%. Immune to poison · curse · bleed",
 "A soul-draining bolt. On hit, souls +12, recover 1.2% health",
 "Crosswind Drive",
@@ -393,10 +398,5 @@
 "Lava Chunk",
 "Lava Lizard",
 "Lava lizard tail",
-"Lava Land",
-"Lava Breath",
-"Lava Scale Plate",
-"Lava Tablet",
-"Lava Heart Hammer",
-"Lava Ogre"
+"Lava Land"
 ]

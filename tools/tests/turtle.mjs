@@ -31,7 +31,7 @@ const fight = (dx, secs, seed = 7, ph = 0) => {
   return { moves, seen, orbMaxR, orbN, drops, push, badBreath };
 };
 const all = {};
-{ const { moves } = fight(40, 15); Object.assign(all, moves); ok(moves.slam && !moves.spikes && !moves.charge, `가까우면 내려치기 · 박치기 · 브레스 (${JSON.stringify(moves)})`); }
+{ const { moves } = fight(40, 15); Object.assign(all, moves); ok(moves.slam && !moves.spikes && !moves.charge, `가까우면 내려치기 · 박치기 · 브레스 (${JSON.stringify(moves)})`); ok(moves.erupt, '붙어 있으면 껍질 분출 (2026-12-13)'); }
 { const r = fight(110, 25); Object.assign(all, r.moves); ok(r.moves.breath && (r.moves.orbs || r.moves.spikes), `가운데 (${JSON.stringify(r.moves)})`); }
 { const r = fight(220, 30); Object.assign(all, r.moves); ok(r.moves.spikes && !r.moves.slam, `멀면 가시 · 구슬 · 구르기 (${JSON.stringify(r.moves)})`);
   ok(r.seen.turtleSpikeBurst?.length >= 3, `가시가 터진다 (${r.seen.turtleSpikeBurst?.length})`);

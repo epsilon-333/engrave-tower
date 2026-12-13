@@ -51,16 +51,17 @@ export const EnemyAiMethods = {
       e.reactCd = Math.max(0, e.reactCd - DT);
       const st = e.st;
 
-      // 지속 피해 (2026-12-13 사용자: 너무 세서 낮춤 · 10중첩이 초당 내 공격력의 약 절반)
+      // 지속 피해 (2026-12-13 사용자: 상태이상 스탯만 따른다 · 화상 화염 친화 · 독 독성 · 출혈 날카로움)
+      const dotK = (v) => 1 + (v || 0) * 0.25;
       let burn = 0, poison = 0, bleed = 0;
-      if (st.burn) { burn = st.burn.n * (1 + d.magAtk * 0.05) * (1 + (s.fireAff || 0) * 0.04) * d.burnMul * (this.b.race === 'dragon' ? RACE_FX.dragonBurn : 1); if ((st.burn.t -= DT) <= 0) st.burn = null; } // 용족: 화염 피해 (화상도)
+      if (st.burn) { burn = st.burn.n * dotK(s.fireAff) * d.burnMul * (this.b.race === 'dragon' ? RACE_FX.dragonBurn : 1); if ((st.burn.t -= DT) <= 0) st.burn = null; } // 용족: 화염 피해 (화상도)
       if (st.poison) {
         const deep = this.f.has('poisonDeep') ? 1 + Math.max(0, st.poison.n - 5) * 0.08 : 1;
-        poison = st.poison.n * (1 + Math.max(d.physAtk, d.magAtk) * 0.04) * (1 + (s.toxicity || 0) * 0.03) * (st.septic > 0 ? 2 : 1) * deep;
+        poison = st.poison.n * dotK(s.toxicity) * (st.septic > 0 ? 2 : 1) * deep;
         if ((st.poison.t -= DT) <= 0) st.poison = null;
       }
       if (e.armorBreakT > 0 && (e.armorBreakT -= DT) <= 0) e.armorBreak = 0;
-      if (st.bleed) { bleed = st.bleed.n * (1 + d.physAtk * 0.05) * d.bleedMul; if ((st.bleed.t -= DT) <= 0) st.bleed = null; }
+      if (st.bleed) { bleed = st.bleed.n * dotK(s.sharp) * d.bleedMul; if ((st.bleed.t -= DT) <= 0) st.bleed = null; }
       if (st.chill && (st.chill.t -= DT) <= 0) st.chill = null;
       let curse = 0;
       if (st.curse && (st.curse.t -= DT) <= 0) st.curse = null; // 저주: 피해는 없다 · 약하게 만든다 (CURSE)
@@ -131,7 +132,7 @@ export const EnemyAiMethods = {
 
       e.atkCd -= DT * e.atkRate; e.shotCd -= DT; e.summonCd -= DT;
       const frozen = st.frozen > 0 || st.stun > 0;
-      let slow = st.chill ? Math.min(0.6, st.chill.n * 0.12 * d.chillMul) : 0;
+      let slow = st.chill ? Math.min(0.7, st.chill.n * 0.12 * d.chillMul * (1 + (s.iceAff || 0) * 0.01)) : 0; // 냉기 친화 1마다 둔화 +1%
       if (this.zone && this.zone.liquid !== 'lava' && this.zone.liquid !== 'mist' && this.tileAt(e.x, e.y + 3) === T_LIQUID && def.shape !== 'flyer') slow = Math.max(slow, 0.3);
       if (st.fear > 0) slow = Math.max(slow, 0.4);
       if (st.slowZ > 0) slow = Math.max(slow, 0.6);

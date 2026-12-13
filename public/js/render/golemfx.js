@@ -88,6 +88,7 @@ export const GolemFxMethods = {
       case 'golemSlam': this.gCrack(ev.x, ev.y, 6, ev.r, 1.4); this.gDust(ev.x, ev.y, 14, 90); sfx('hitHeavy', { vol: 0.9, rate: 0.5 }); return true;
       case 'pebbleHit': this.gChips(ev.x, ev.y, 3, 50); return true;
       case 'golemUncurl': this.gDust(ev.x, ev.y, 8, 40); return true;
+      case 'golemShell': { const e = w.enemies.find((o) => o.id === ev.id); if (e) { this.gDust(e.x, e.y, 14, 60); this.gChips(e.x, e.y, 10, 60); } sfx('hitHeavy', { vol: 0.6, rate: 0.5 }); return true; } // 돌껍질: 몸이 흙빛으로 굳는다
       case 'golemRepairStart': { const e = w.enemies.find((o) => o.id === ev.id); if (e) this.rimFlash = { color: '#9be15d', t: 0.4, max: 0.4 }; sfx('echo', { vol: 0.6, rate: 0.6 }); return true; }
       case 'golemRepair': { // 땅의 돌 조각이 몸으로 날아와 붙고 · 이끼 빛이 돋는다
         for (let i = 0; i < 2; i++) { const a = Math.random() * Math.PI * 2, d = 40 + Math.random() * 30; L.push({ k: 'pull', id: ev.id, x0: ev.x + Math.cos(a) * d, y0: ev.y + Math.sin(a) * d * 0.6, t: 0.45, max: 0.45, v: (Math.random() * 4) | 0, ty: -8 - Math.random() * 22, tx: (Math.random() - 0.5) * 20 }); }

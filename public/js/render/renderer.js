@@ -1214,10 +1214,11 @@ export class Renderer {
     const g = this.g;
     for (const o of w.ooze) {
       const fade = Math.min(1, o.t / 1, (o.max - o.t) / 0.25), R = o.r * Math.min(1, (o.max - o.t) / 0.25 + 0.4);
-      for (let i = 0; i < 10; i++) { const a = (i / 10) * Math.PI * 2, rr = R * (0.55 + 0.12 * Math.sin(i * 2.7 + o.x)); g.fillStyle = `rgba(58,82,18,${0.55 * fade})`; ellipse(g, o.x + Math.cos(a) * rr * 0.55, o.y + Math.sin(a) * rr * 0.3, R * 0.45, R * 0.22); }
-      g.fillStyle = `rgba(110,150,40,${0.5 * fade})`; ellipse(g, o.x, o.y, R * 0.7, R * 0.36);
-      g.fillStyle = `rgba(160,200,70,${0.35 * fade})`; ellipse(g, o.x - R * 0.15, o.y - R * 0.06, R * 0.3, R * 0.1);
-      if (Math.random() < 0.25) { const a = Math.random() * Math.PI * 2, rr = Math.random() * R * 0.7; this.parts.push({ x: o.x + Math.cos(a) * rr, y: o.y + Math.sin(a) * rr * 0.5, vx: 0, vy: -10, t: 0.4, max: 0.4, color: '#b8e070', g: 0, size: 1.5 }); } // 거품
+      const C = o.lava ? ['120,30,10', '230,90,20', '255,200,80', '#ffd070'] : ['58,82,18', '110,150,40', '160,200,70', '#b8e070']; // 용암 웅덩이는 붉게
+      for (let i = 0; i < 10; i++) { const a = (i / 10) * Math.PI * 2, rr = R * (0.55 + 0.12 * Math.sin(i * 2.7 + o.x)); g.fillStyle = `rgba(${C[0]},${0.55 * fade})`; ellipse(g, o.x + Math.cos(a) * rr * 0.55, o.y + Math.sin(a) * rr * 0.3, R * 0.45, R * 0.22); }
+      g.fillStyle = `rgba(${C[1]},${0.5 * fade})`; ellipse(g, o.x, o.y, R * 0.7, R * 0.36);
+      g.fillStyle = `rgba(${C[2]},${0.35 * fade})`; ellipse(g, o.x - R * 0.15, o.y - R * 0.06, R * 0.3, R * 0.1);
+      if (Math.random() < 0.25) { const a = Math.random() * Math.PI * 2, rr = Math.random() * R * 0.7; this.parts.push({ x: o.x + Math.cos(a) * rr, y: o.y + Math.sin(a) * rr * 0.5, vx: 0, vy: -10, t: 0.4, max: 0.4, color: C[3], g: 0, size: 1.5 }); } // 거품
     }
   }
   digHole(x, y, r) { const g = this.g; g.fillStyle = '#7a6448'; ellipse(g, x, y + 3, r + 2, (r + 2) * 0.42); g.fillStyle = '#2a1e14'; ellipse(g, x, y + 3, r, r * 0.38); g.fillStyle = '#4a3828'; ellipse(g, x, y + 2, r * 0.8, r * 0.18); }
@@ -1332,7 +1333,7 @@ export class Renderer {
       : (art.scale || 1) * (e.scale || 1) * (e.morphT > 0 ? 1 + 0.18 * Math.sin((1 - e.morphT / 0.9) * Math.PI) : 1);
     const name = art.sheet ? this.bossFrame(w, e, art) : this.animFrame(art.base, e.moving ? 'run' : 'idle', w.t + e.phase, e.moving ? (art.fpsRun || 10) : (art.fpsIdle || 6));
     const wind = e.windT > 0;
-    const fuse = e.fuse > 0;
+    const fuse = e.fuse > 0 || e.blinkT > 0; // blinkT: 보스 기술 깜박임 신호 (슬라임 왕 부풀기)
     const flash = e.hitFlash > 0 ? true : ((wind && (!e.pose || e.windT < 0.22)) || fuse) && Math.floor(w.t * (fuse ? 30 : 20)) % 2 ? (fuse ? '#ffffff' : '#ff4040') : false; // 몸 기술: 준비 동작이 보이게 마지막 순간에만 번쩍
     // 그림이 없으면 투명해지지 않도록 고블린 그림으로 대체
     const pose = e.pose && art.beast ? e.pose.k : wind ? 'wind' : e.moving ? 'walk' : 'idle', bf = Math.floor((w.t + e.phase) * (e.pose?.k === 'crouch' ? 10 : e.moving || art.fly ? 9 : 3)) % 4; // 몸 기술 동작은 그 동작 그림으로

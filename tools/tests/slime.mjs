@@ -25,7 +25,7 @@ const fight = (dx, secs) => {
   }
   return { w, e, moves, seen };
 };
-{ const { moves } = fight(35, 12); ok(moves.slam >= 2 && !moves.ball, `가까우면 내려치기 (${JSON.stringify(moves)})`); }
+{ const { moves } = fight(35, 12); ok(moves.slam >= 2 && !moves.ball, `가까우면 내려치기 (${JSON.stringify(moves)})`); ok(moves.puff, '붙어 있으면 부풀었다 터지기 (2026-12-13)'); }
 { const { moves, seen } = fight(150, 20); ok(moves.ball >= 1 && moves.sink >= 1 && (moves.big || moves.rain) && !moves.slam, `멀면 슬라임공 · 순간이동 (${JSON.stringify(moves)})`);
   ok(seen.slimePop?.length >= 2, `슬라임공이 터진다 (${seen.slimePop?.length})`); ok(seen.slimeRise?.length >= 1, '순간이동: 내 곁에서 솟는다'); }
 { // 맞아도 슬라임이 안 나온다 · 거대 슬라임공이 터지면 셋

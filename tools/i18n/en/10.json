@@ -1,4 +1,6 @@
 [
+"Clinging Claws",
+"Sends a hawk aloft; 0.9s later it dives at the enemy with the most health within 220 (150% · 2 bleed). The hawk claws that enemy three more times, 0.4s apart (40",
 "Ambush! Protect the caravan",
 "Ambushing bandit",
 "Defeat the ambushing bandits for fame · merit · a fee",
@@ -396,7 +398,5 @@
 "Often dodges physical attacks · Immune to Poison, Curse and Bleed",
 "Physical defense",
 "Physical resist",
-"Physical resist +10",
-"",
-"Per 3 physical resist, Strength +1"
+"Physical resist +10"
 ]

@@ -44,8 +44,8 @@ export const RACES = {
   },
   undead: {
     name: '언데드', origin: '묘지',
-    desc: '영혼을 거둬 저주를 터뜨린다. 물리 공격 회피 +5%. 독 · 저주 · 출혈에 면역.',
-    strong: '물리 회피 +30% · 독 · 저주 · 출혈 면역', weak: '마법 저항 낮음 · 느림',
+    desc: '영혼을 거둬 저주를 터뜨린다. 물리 공격 회피 +5%. 독 · 저주 · 출혈 피해 -30%.',
+    strong: '물리 회피 +30% · 독 · 저주 · 출혈 피해 -30%', weak: '마법 저항 낮음 · 느림',
     base: { str: 6, mag: 17, agi: 6, vit: 11, sen: 6, spi: 10, pres: 15, mres: 6 },
     growth: { mag: 1 },
     mult: { pres: 1.15, mag: 1.2, agi: 0.85, vit: 1.1 }, // 능력치 비율 보정 (높아지는 것 · 낮아지는 것)
@@ -74,8 +74,8 @@ export const RACES = {
   },
   dragon: {
     name: '용족', origin: '화산',
-    desc: '불을 다루는 고대 혈통. 화염 피해 +50%, 화상 지속 2배. 화상 · 냉기에 면역.',
-    strong: '화염 피해 +50% · 화상 피해 · 지속 2배 · 화상 · 냉기 면역', weak: '느림 · 회피 낮음',
+    desc: '불을 다루는 고대 혈통. 화염 피해 +50%, 화상 지속 2배. 화상 · 냉기 피해 -30%.',
+    strong: '화염 피해 +50% · 화상 지속 2배 · 화상 · 냉기 피해 -30%', weak: '느림 · 회피 낮음',
     base: { str: 13, mag: 13, agi: 10, vit: 11, sen: 6, spi: 7, pres: 7, mres: 9 },
     growth: { str: 1, mag: 1 },
     mult: { str: 1.15, mag: 1.1, mres: 1.1, vit: 1.15 }, // 능력치 비율 보정 (높아지는 것 · 낮아지는 것)
@@ -108,7 +108,7 @@ export const RACE_FX = {
   orcHurtMul: 1.3,
   orcRageLs: 10,         //      분노 중 흡혈 (평타 · 범위) (2026-12-08 · 광전사: 맞으며 버틴다)
 };
-// 종족 면역 상태이상
+// 종족 내성 상태이상 (그 피해 -30% · 2026-12-13 예전 면역)
 export const RACE_IMMUNE = { undead: ['poison', 'curse', 'bleed'], dragon: ['burn', 'chill'] };
 
 // 예전 저장 데이터의 종족 이름 변환

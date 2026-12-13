@@ -1,4 +1,11 @@
 [
+"Three bloody claw lines · bite marks · drops of blood",
+"Blood Star Shuriken",
+"Lower · Wandering Blade",
+"One more",
+"Try just one. The pay's guaranteed, and people will remember your face. That's the real pay. Oh, there's money too",
+"Just try one. You get paid, and the villagers get to know your face. And you pocket some money",
+"Hanel",
 "In progress",
 "Sky",
 "Sky Splitter",
@@ -302,6 +309,7 @@
 "Burn damage +25",
 "Burn damage +30",
 "Burn damage +40%, burns spread to enemies near those burned",
+"Burn damage: per stack per second 1 + fire affinity × 0.25",
 "",
 "Consumes burns to create a damage-over-time cloud",
 "Spreads burns to torch the horde",
@@ -330,6 +338,7 @@
 "Fire Explosion",
 "Fire Damage",
 "Fire damage +30% (Dragonkin",
+"Fire damage +50% · burn duration 2x · burn · chill damage -30",
 "Fire damage +50% · burn damage and duration x2 · immune to burn and chill",
 "Strong fire damage, and burns hit harder and last longer · Immune to Burn and Chill",
 "Fires a fireball. Magic word 「Fire」: as the sentence's body, the aimed spot explodes. After Sky it's 「Falling Sun」. Courage 10",
@@ -389,14 +398,5 @@
 "Wasteland Hyena",
 "Wasteland hyena teeth are the tastiest… as decorations",
 "Heal",
-"Heal +18",
-"",
-"Healing rite",
-"",
-"The healing rite can be broken by hitting hard",
-"Healing: except potions and springs, up to 3% max HP per second · natural regen 40",
-"Heal: of max health",
-"Only cooking heals · saves every 10 floors",
-"Spring of Healing",
-"Healing interrupted"
+"Heal +18"
 ]

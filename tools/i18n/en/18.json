@@ -1,4 +1,9 @@
 [
+"Lava Breath",
+"Lava Scale Plate",
+"Lava Tablet",
+"Lava Heart Hammer",
+"Lava Ogre",
 "Lava ogre's hardened lava",
 "Stepping in lava pools burns. Dodge beams beside the warning line",
 "Damage on lava -70% · no lava burns",
@@ -393,10 +398,5 @@
 "Moss Swamp Slime",
 "Moss Swamp Slime · Slug",
 "Moss Cave",
-"Moss Slug",
-"Moss Rain",
-"Moss Deer",
-"A blade buried in moss for a hundred years. It ends the moment it's drawn",
-"Moss Fang",
-"Moss Forest"
+"Moss Slug"
 ]

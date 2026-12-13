@@ -759,3 +759,12 @@ for (const e of Object.values(ENGRAVINGS)) for (const x of e.effects || []) {
     if (d) x.text = `${t} (${d})`;
   } else if (!/\d/.test(t) && x.type === 'flag' && FLAG_DETAIL[x.flag]) x.text = `${t} (${FLAG_DETAIL[x.flag]})`;
 }
+
+// 상태이상 스탯 채우기 (2026-12-13 사용자): 출혈 · 화염 · 독 · 냉기 각인인데 그 스탯이 없으면 2 + 등급
+{
+  const TAG_STAT = { bleed: 'sharp', fire: 'fireAff', poison: 'toxicity', ice: 'iceAff' };
+  for (const e of Object.values(ENGRAVINGS)) for (const [tag, k] of Object.entries(TAG_STAT)) {
+    if (!e.tags?.includes(tag) || e.stats?.[k]) continue;
+    (e.stats ||= {})[k] = 2 + (e.grade || 1);
+  }
+}

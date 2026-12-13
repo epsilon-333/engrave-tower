@@ -18,27 +18,33 @@ export const GOLEM = {
   slab: { wind: 0.7, speed: 175, life: 1.9, len: 26, rad: 11, k: 1.5, cd: 7 },  // 3단계 돌판: 기다란 돌이 빙글빙글 돌며 날아간다
   shards: { n: 10, speed: 150, k: 0.5 },                                        // 3단계 점프 착지: 사방으로 돌 파편
   stomp: { wind: 0.5, r: 70, k: 1.0, stun: 0.5, cd: 9 },                // 발구르기: 둘레 70 · 맞으면 0.5초 기절
+  // 근접 대비 (2026-12-13 사용자): 내가 60 안에 3초 넘게 붙어 있으면 이것부터
+  melee: { r: 60, t: 3 },
+  butt: { wind: 0.35, run: 0.18, dist: 38, k: 1.2, push: 70, cd: 3.5 },       // 박치기: 짧게 들이받는다 · 쿨타임은 다른 기술보다 짧다
+  shell: { t: 2.2, takeK: 0.5, burst: 0.03, n: 14, speed: 160, k: 0.7, cd: 12 }, // 돌껍질: 몸을 굳힌다 · 그동안 3% 맞거나 끝나면 사방으로 돌 파편
   repair: { t: 5, heal: 0.15, cut: 0.05, cd: 25, below: 0.75, chance: 0.5 }, // 자가수복: 5초 동안 15% · 5% 맞으면 끊김
 };
 const G = GOLEM;
 
 export const GolemMethods = {
   golemTimers(e) {
-    const K = (e.gk ||= { cd: { throw: 1, meteor: 4, charge: 2, jump: 2, scatter: 2, stomp: 3, repair: 8, slab: 1 }, comboCd: 0, closeT: 0 });
+    const K = (e.gk ||= { cd: { throw: 1, meteor: 4, charge: 2, jump: 2, scatter: 2, stomp: 3, repair: 8, slab: 1, butt: 1, shell: 5 }, comboCd: 0, closeT: 0, meleeT: 0 });
     for (const k in K.cd) K.cd[k] -= DT;
     K.comboCd -= DT;
     // 걷다가 끼였나 (벽 모서리): 1.2초 넘으면 점프로 넘어온다
     if (!e.mv && !(e.windT > 0) && e.speedMul > 0.3 && Math.hypot(e.x - (K.lx ?? e.x + 1), e.y - (K.ly ?? e.y)) < 0.25 && Math.hypot(this.player.x - e.x, this.player.y - e.y) > G.near) K.stuckT = (K.stuckT || 0) + DT;
     else K.stuckT = Math.max(0, (K.stuckT || 0) - DT * 2);
     K.lx = e.x; K.ly = e.y;
-    if (!e.mv) e.jumpH = 0; // 기술이 끊겼을 때 (얼음 · 기절) 몸을 바로 세운다
+    if (!e.mv) { e.jumpH = 0; e.takeK = 0; } // 기술이 끊겼을 때 (얼음 · 기절) 몸을 바로 세운다
     this.golemAfter(e);
     return K;
   },
   golemGap(e) { const [a, b] = G.gap; e.mvCd = this.rng.range(a, b) / (e.enraged ? 1.3 : 1); },
   golemPick(e, p, dist) {
     const K = e.gk;
+    K.meleeT = dist < G.melee.r ? K.meleeT + DT : 0;
     if (e.windT > 0) return false;
+    if (K.meleeT > G.melee.t && !K.next && (K.cd.butt <= 0 || K.cd.shell <= 0)) { K.meleeT = 0; return this.golemStart(e, p, K.cd.butt <= 0 && (K.cd.shell > 0 || this.rng.chance(0.6)) ? 'butt' : 'shell'); } // 붙어서 치기만 하면
     if (K.next) { const nx = K.next; K.next = null; return this.golemStart(e, p, nx, true); } // 연계: 앞 기술이 끝나자마자 이어서
     if ((e.mvCd ??= 1.2) > 0) { e.mvCd -= DT; return false; }
     if (K.stuckT > 1.2) { K.stuckT = 0; return this.golemStart(e, p, 'jump'); }
@@ -47,7 +53,7 @@ export const GolemMethods = {
     // 자가수복: 체력이 줄었고 내가 멀거나 기절해 있을 때 (가끔)
     if (can('repair') && e.hp < e.maxHp * G.repair.below && (dist > 140 || this.player.ccT > 0) && this.rng.chance(G.repair.chance)) return this.golemStart(e, p, 'repair');
     const aim = Math.atan2(p.y - e.y, p.x - e.x), pool = [];
-    if (dist < G.near) { pool.push('punch', 'punch', 'punch'); if (can('scatter')) pool.push('scatter'); if (can('stomp')) pool.push('stomp'); }
+    if (dist < G.near) { pool.push('punch', 'punch', 'punch'); if (can('butt')) pool.push('butt'); if (can('scatter')) pool.push('scatter'); if (can('stomp')) pool.push('stomp'); }
     else if (dist < G.far) { if (can('jump')) pool.push('jump'); if (can('scatter')) pool.push('scatter'); if (can('throw')) pool.push('throw', 'throw'); if (can('meteor')) pool.push('meteor'); }
     else {
       if (can('throw')) pool.push('throw', 'throw'); if (can('meteor')) pool.push('meteor', 'meteor'); if (can('jump')) pool.push('jump');
@@ -90,6 +96,11 @@ export const GolemMethods = {
         const sa = this.bossLeadAng(e, G.slab.speed);
         e.mv = { k, own: 'golem', t: G.slab.wind + 0.25, ang: sa, mul }; e.windT = G.slab.wind; e.windMax = G.slab.wind;
         this.emit({ t: 'lineTele', x1: e.x, y1: e.y - 6, x2: e.x + Math.cos(sa) * G.slab.speed * G.slab.life * 0.6, y2: e.y - 6 + Math.sin(sa) * G.slab.speed * G.slab.life * 0.6, dur: G.slab.wind, color: '#ff3a3a', w: G.slab.rad * 2 }); return true;
+      case 'butt': K.cd.butt = G.butt.cd; // 박치기: 고개를 숙였다가 짧게 들이받는다
+        e.mv = { k, own: 'golem', t: G.butt.wind + G.butt.run + 0.15, ang: aim, mul }; e.windT = G.butt.wind; e.windMax = G.butt.wind; this.mobPose(e, 'crouch', G.butt.wind);
+        this.emit({ t: 'lineTele', x1: e.x, y1: e.y, x2: e.x + Math.cos(aim) * (G.butt.dist + e.r), y2: e.y + Math.sin(aim) * (G.butt.dist + e.r), dur: G.butt.wind, color: '#ff3a3a', w: e.r * 2 }); return true;
+      case 'shell': K.cd.shell = G.shell.cd; // 돌껍질: 맞을수록 터질 힘이 모인다
+        e.mv = { k, own: 'golem', t: G.shell.t, taken: 0 }; e.takeK = G.shell.takeK; this.emit({ t: 'golemShell', id: e.id, dur: G.shell.t }); this.emit({ t: 'text', x: e.x, y: e.y - 40, text: '돌껍질', color: '#c8b890' }); return true;
       case 'repair': K.cd.repair = G.repair.cd;
         e.mv = { k, own: 'golem', t: G.repair.t, taken: 0, fx: 0, h0: e.hp }; this.emit({ t: 'golemRepairStart', id: e.id }); return true;
     }
@@ -203,6 +214,24 @@ export const GolemMethods = {
           this.projs.push({ owner: 'e', src: e, x: e.x + Math.cos(a) * 16, y: e.y - 6 + Math.sin(a) * 10, vx: Math.cos(a) * S2.speed, vy: Math.sin(a) * S2.speed, life: S2.life, dmg: dmg(S2.k), type: def.type, skind: 'stoneSlab', len: S2.len, rad: S2.rad, hitFx: 'pebbleHit', spin: this.rng.range(0, 6), color: '#a89880' });
           this.emit({ t: 'golemSlab', x: e.x, y: e.y - 20, ang: a }); this.emit({ t: 'shake', v: 3 }); }
         if (mv.t > 0) return true;
+        e.mv = null; return true;
+      }
+      case 'butt': {
+        const B = G.butt;
+        if (mv.t > B.run + 0.15) return true; // 예고
+        e.windT = 0;
+        if (mv.t > 0.15) { const sp = B.dist / B.run * DT, nx = e.x + Math.cos(mv.ang) * sp, ny = e.y + Math.sin(mv.ang) * sp; if (!this.blocked(nx, ny, e.r)) { e.x = nx; e.y = ny; e.moving = true; } }
+        if (!mv.hit) hitAll((q) => Math.hypot(q.x - e.x, q.y - e.y) < e.r + (q.r || 5) + 6, (q) => { mv.hit = true; this.hurtPlayer(dmg(B.k), def.type, e, { fromX: e.x, fromY: e.y }); if (q === this.player && this.hurtLanded) this.knockPlayer(e.x, e.y, B.push, { ang: mv.ang }); this.emit({ t: 'golemImpact', x: (e.x + q.x) / 2, y: (e.y + q.y) / 2 - 6 }); this.emit({ t: 'shake', v: 4 }); });
+        if (mv.t > 0) return true;
+        e.mv = null; return true;
+      }
+      case 'shell': {
+        const S = G.shell;
+        if (mv.taken < e.maxHp * S.burst && mv.t > 0) return true;
+        e.takeK = 0; const off = this.rng.range(0, Math.PI * 2), n = mv.taken >= e.maxHp * S.burst ? S.n + 6 : S.n; // 많이 맞았으면 더 많이
+        for (let i = 0; i < n; i++) { const a = off + (i / n) * Math.PI * 2, sp = S.speed * (i % 2 ? 0.8 : 1);
+          this.projs.push({ owner: 'e', src: e, x: e.x + Math.cos(a) * 12, y: e.y + Math.sin(a) * 9, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: 1.0, dmg: e.atk * S.k, type: def.type, skind: 'pebble', hitFx: 'pebbleHit', spin: this.rng.range(0, 6), color: '#a89880', shard: true }); }
+        this.emit({ t: 'golemSlam', x: e.x, y: e.y, r: 44 }); this.emit({ t: 'shake', v: 5 });
         e.mv = null; return true;
       }
       case 'repair': {

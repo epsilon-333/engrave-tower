@@ -1,4 +1,6 @@
 [
+"Rogna",
+"Log out",
 "Log in",
 "Log in / Sign up (continue on any device",
 "Logged in",
@@ -396,7 +398,5 @@
 "Hawk Dive",
 "Falconer",
 "Falconer's Feather Arrow",
-"Hawk Feather Quiver",
-"Clinging Claws",
-"Sends a hawk aloft; 0.9s later it dives at the enemy with the most health within 220 (150% · 2 bleed). The hawk claws that enemy three more times, 0.4s apart (40"
+"Hawk Feather Quiver"
 ]

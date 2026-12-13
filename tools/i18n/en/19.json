@@ -1,4 +1,9 @@
 [
+"Moss Rain",
+"Moss Deer",
+"A blade buried in moss for a hundred years. It ends the moment it's drawn",
+"Moss Fang",
+"Moss Forest",
 "Moss Forest · Misty Coast · Poison Swamp: recommended levels show under area names",
 "A goblin burrow under the Moss Forest. Deep inside the chieftain's tent lives the chieftain in a moss mask",
 "Inside the great tree of the Moss Forest",
@@ -393,10 +398,5 @@
 "",
 "Enemies are stronger",
 "3 curse stacks where enemies gather (each stack: damage taken +2% · damage dealt -3",
-"Poison spreads around when an enemy falls",
-"Retreat toward where there are no enemies with 0.8s invulnerability. Shadow +25",
-"Slide toward where there are no enemies. Instantly gain 1 focus stage. Spirit power +10",
-"Before a big attack, a red area or line appears on the ground",
-"Scorpion",
-"Scorpion Valley"
+"Poison spreads around when an enemy falls"
 ]

@@ -28,7 +28,7 @@ const fight = (dx, secs, hold = true) => {
   }
   return { w, e, seen, moves };
 };
-{ const { seen, moves } = fight(40, 12); ok(moves.swing && moves.roar, `가까우면 휘두르기 · 포효 (${Object.keys(moves)})`); ok(!moves.jumps3 && !moves.charge && !moves.curse, '가까우면 뛰기 · 돌진 · 저주를 안 쓴다'); ok(seen.chiefRoar?.length, '포효 이펙트'); }
+{ const { seen, moves } = fight(40, 12); ok(moves.swing && moves.roar, `가까우면 휘두르기 · 포효 (${Object.keys(moves)})`); ok(!moves.jumps3 && !moves.charge && !moves.curse, '가까우면 뛰기 · 돌진 · 저주를 안 쓴다'); ok(seen.chiefRoar?.length, '포효 이펙트'); ok(moves.ring && seen.chiefRing?.length, '붙어 있으면 불길 고리 (2026-12-13)'); }
 { const { seen, moves } = fight(180, 25); ok(['jumps3', 'charge', 'curse'].filter((k) => moves[k]).length >= 2, `멀면 뛰기 · 돌진 · 저주 (${Object.keys(moves)})`); ok(!moves.swing && !moves.roar, '멀면 휘두르기 · 포효를 안 쓴다'); ok((seen.voidCast?.length || 0) > 5, `평타는 보라 불덩이 (${seen.voidCast?.length})`); }
 { // 소환 → 5초 뒤 제물: 고블린이 다 남아 있으면 제물 5 · 고블린은 죽는다
   const { w, e, seen } = fight(180, 22, false);

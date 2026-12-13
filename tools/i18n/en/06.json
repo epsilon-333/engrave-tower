@@ -198,6 +198,7 @@
 "Chill effect +15",
 "Chill effect +20",
 "Chill effect +25",
+"Chill: each point slow +1% · duration +2",
 "Chill slows you down. Stun and stagger stop you from moving for a moment",
 "Stacks chill to slow, then freezes to bind",
 "Frosty",
@@ -397,6 +398,5 @@
 "Swamp troll regenerating flesh",
 "Bog Whirl",
 "A swamp willow branch. Touch it to the ground and roots spring up",
-"Swamp Slime Goo",
-"Swamp slime moss lump"
+"Swamp Slime Goo"
 ]

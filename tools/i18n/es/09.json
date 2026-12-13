@@ -1,4 +1,6 @@
 [
+"Rogna",
+"Cerrar sesión",
 "Iniciar sesión",
 "Iniciar sesión / Registrarse (continúa en cualquier dispositivo",
 "Sesión iniciada",
@@ -396,7 +398,5 @@
 "Picado del halcón",
 "",
 "",
-"Carcaj de plumas de halcón",
-"Garras aferradas",
-"Lanza un halcón al aire; 0.9 s después se lanza en picado contra el enemigo con más vida a menos de 220 (150% · 2 de sangrado). Luego araña a ese enemigo tres veces más, cada 0.4 s (40"
+"Carcaj de plumas de halcón"
 ]

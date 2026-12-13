@@ -14,12 +14,16 @@ export const CHIEF = {
   curse: { r: 34, wind: 0.85, t: 6, k: 0.5, cd: 13 },       // 저주 = 받는 피해 +30% (p.markT · 보스 저주의 표식과 같은 규칙)
   summon: { n: 5, n3: 10, first: 7, every: 22, wind: 0.9, ring: 64 },        // 고블린 다섯 · 3단계 열 (사용자 확정 예외)
   sac: { after: 5, mark: 0.6, fly: 0.4, charge: 1.0, k: 0.9, r0: 70, rPer: 18, rPer3: 24, rMax: 280, empty: 2.5 }, // 「제물 선택」 2초 뒤 폭발 · 제물 하나마다 공격력 90% · 둘레 +18 (3단계 +24)
-  jump: { h: 72, top: 0.6 },                                 // 뛰기: 72까지 솟고(60%) 남은 40%에 내리꽂는다
+  jump: { h: 72, top: 0.6 },
+  // 근접 대비 (2026-12-13 사용자): 내가 60 안에 3초 넘게 붙어 있으면 이것부터
+  melee: { r: 60, t: 3 },
+  ring: { cd: 10, wind: 0.6, dur: 3, n: 6, n2: 8, spin: 2.4, r0: 24, r1: 72, grow: 1.2, hit: 11, k: 0.7, every: 0.5 }, // 불길 고리: 시계 방향으로 돌며 넓어진다
+  back: { cd: 8, dist: 120, n: 3, spread: 0.28 },            // 뒤로 뛰어 물러나며 불덩이 셋                                 // 뛰기: 72까지 솟고(60%) 남은 40%에 내리꽂는다
 };
 
 export const ChiefMethods = {
   chiefTimers(e) {
-    const K = (e.ck ||= { cd: { roar: 3, jumps: 1, charge: 0.5, curse: 2 }, sumT: CHIEF.summon.first, sacT: null, closeT: 0 });
+    const K = (e.ck ||= { cd: { roar: 3, jumps: 1, charge: 0.5, curse: 2, ring: 4, back: 2 }, sumT: CHIEF.summon.first, sacT: null, closeT: 0, meleeT: 0 });
     for (const k in K.cd) K.cd[k] -= DT;
     K.sumT -= DT; if (K.sacT != null) K.sacT -= DT;
     // 걷다가 끼였나: 기술 중이 아닌데 0.02초에 0.3px도 못 움직이면 쌓인다 (벽 모서리 · 울타리에 걸림)
@@ -52,7 +56,13 @@ export const ChiefMethods = {
   chiefPick(e, p, dist) {
     const K = e.ck, C = CHIEF;
     K.closeT = dist < C.near ? K.closeT + DT : 0;
+    K.meleeT = dist < C.melee.r ? K.meleeT + DT : 0;
     if (e.windT > 0) return false;
+    if (K.meleeT > C.melee.t && !e.mv && (K.cd.ring <= 0 || K.cd.back <= 0)) { // 붙어서 치기만 하면: 불길 고리 · 뒤로 뛰며 불덩이
+      K.meleeT = 0; this.gap(e);
+      const use = K.cd.ring <= 0 && (K.cd.back > 0 || this.rng.chance(0.55)) ? 'ring' : 'back';
+      return use === 'ring' ? this.chiefRing(e) : this.chiefBack(e, p);
+    }
     if (K.sacT != null && K.sacT <= 0) { // 소환 5초 뒤: 남은 고블린을 제물로 — 내가 폭발 안에 있으면 바로, 멀면 뛰어와서
       K.sacT = null;
       const n = this.enemies.filter((o) => o.sacOf === e.id && !o.dead).length, R = this.chiefSacR(e, n);
@@ -92,6 +102,23 @@ export const ChiefMethods = {
       e.mv = { k: 'curse', own: 'chief', t: C.curse.wind + 0.3, x: p.x, y: p.y }; e.windT = C.curse.wind; e.windMax = C.curse.wind;
       this.emit({ t: 'chiefSigil', x: p.x, y: p.y, r: C.curse.r, dur: C.curse.wind, curse: true });
     }
+    return true;
+  },
+  chiefRing(e) {
+    const R = CHIEF.ring; e.ck.cd.ring = R.cd;
+    const n = (e.bphase || 0) >= 1 ? R.n2 : R.n, a0 = this.rng.range(0, Math.PI * 2);
+    e.mv = { k: 'ring', own: 'chief', t: R.wind + R.dur, n, a0 }; e.windT = R.wind; e.windMax = R.wind;
+    this.emit({ t: 'telegraphCircle', x: e.x, y: e.y, r: R.r1, dur: R.wind });
+    this.emit({ t: 'chiefRing', id: e.id, wind: R.wind, dur: R.dur, n, a0, spin: R.spin, r0: R.r0, r1: R.r1, grow: R.grow });
+    return true;
+  },
+  // 불길 자리 (age: 불이 붙은 뒤 시간) — 화면에서 y가 아래로 커서 각이 늘면 시계 방향
+  chiefRingPos(e, mv, age, i) { const R = CHIEF.ring, r = R.r0 + (R.r1 - R.r0) * Math.min(1, age / R.grow), a = mv.a0 + age * R.spin + (i / mv.n) * Math.PI * 2; return { x: e.x + Math.cos(a) * r, y: e.y + Math.sin(a) * r * 0.75 }; },
+  chiefBack(e, p) {
+    const B = CHIEF.back; e.ck.cd.back = B.cd;
+    const a = Math.atan2(e.y - p.y, e.x - p.x), q = this.floorNear(e.x + Math.cos(a) * B.dist, e.y + Math.sin(a) * B.dist, e.r) || { x: e.x, y: e.y };
+    e.mv = { k: 'hop', own: 'chief', t: 0.7, max: 0.7, x0: e.x, y0: e.y, tx: q.x, ty: q.y, then: 'volley' };
+    this.emit({ t: 'telegraphCircle', x: q.x, y: q.y, r: 30, dur: 0.7 }); this.mobPose(e, 'crouch', 0.2);
     return true;
   },
   gap(e) { const [a, b] = CHIEF.gap; e.mvCd = this.rng.range(a, b) / (e.enraged ? 1.3 : 1); },
@@ -137,8 +164,22 @@ export const ChiefMethods = {
         e.jumpH = 0; e.x = mv.tx; e.y = mv.ty;
         this.enemyArea(e, e.x, e.y, 30, e.atk * 0.8, def.type, null); this.emit({ t: 'land', x: e.x, y: e.y, big: true }); this.emit({ t: 'chiefLand', x: e.x, y: e.y, r: 30 }); this.emit({ t: 'shake', v: 6 });
         e.mv = null;
+        if (mv.then === 'volley' && e.def.proj) { const B = CHIEF.back; this.enemyShot(e, Math.atan2(p.y - e.y, p.x - e.x), B.n, B.spread); this.emit({ t: 'voidCast', id: e.id, x: e.x, y: e.y, ang: Math.atan2(p.y - e.y, p.x - e.x) }); }
         if (mv.then === 'sac') { e.ck.sacSaid = true; const r = this.chiefSacrifice(e); e.ck.sacSaid = false; return r; }
         return true;
+      }
+      case 'ring': { // 불길 고리: 예고 뒤 3초 · 불길이 시계 방향으로 돌며 넓어진다 · 닿으면 0.5초마다 피해
+        const R = C.ring, age = R.wind + R.dur - mv.t - R.wind;
+        if (age >= 0) {
+          const H = (mv.hits ||= new Map());
+          for (const [q, t] of H) H.set(q, t - DT);
+          for (const q of this.coTargets()) {
+            if (H.get(q) > 0) continue;
+            for (let i = 0; i < mv.n; i++) { const f = this.chiefRingPos(e, mv, age, i); if (Math.hypot(q.x - f.x, q.y - f.y) < R.hit + (q.r || 5)) { this.coTgt = q === p ? null : q; this.hurtPlayer(e.atk * R.k, 'mag', e, { fromX: f.x, fromY: f.y, status: 'burn' }); this.coTgt = null; H.set(q, R.every); break; } }
+          }
+        }
+        if (mv.t > 0) return true;
+        e.mv = null; return true;
       }
       case 'swing': {
         if (!mv.done && mv.t <= 0.3) { // 예고가 끝났다: 앞 반원을 휩쓴다

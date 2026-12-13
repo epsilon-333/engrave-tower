@@ -1,4 +1,9 @@
 [
+"Retreat toward where there are no enemies with 0.8s invulnerability. Shadow +25",
+"Slide toward where there are no enemies. Instantly gain 1 focus stage. Spirit power +10",
+"Before a big attack, a red area or line appears on the ground",
+"Scorpion",
+"Scorpion Valley",
 "Scorpion Tail Flurry",
 "Scorpion stinger",
 "A scorpion swarm is coming",
@@ -355,6 +360,7 @@
 "Poison",
 "Poison + Bleed",
 "Poison + Burn",
+"Poison damage: per stack per second 1 + toxicity × 0.25",
 "Defeat poisoned enemies and",
 "No poisoned enemies",
 "Poison cloud when a poisoned enemy dies",
@@ -392,11 +398,5 @@
 "",
 "Money on hand",
 "Up for auction now",
-"With current weapon",
-"Slots your current weapon can't use are dimmed at the bottom of the screen",
-"Stat for current weapon's basic attacks · weapon skills (50: damage +15% · 80: attack speed +10",
-"Received now",
-"Current blessings",
-"Current oath",
-"Nothing is happening on the island now. Check again later"
+"With current weapon"
 ]

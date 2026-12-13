@@ -199,6 +199,7 @@
 "Efecto de frío +20",
 "Efecto de frío +25",
 "",
+"",
 "Acumula frío para ralentizar y luego congela para inmovilizar",
 "Gélido",
 "Ñam",
@@ -397,6 +398,5 @@
 "Carne regenerativa de trol del pantano",
 "Remolino de ciénaga",
 "Una rama de sauce del pantano. Tócale el suelo y brotan raíces",
-"Baba de limo del pantano",
-"Bola de musgo de limo del pantano"
+"Baba de limo del pantano"
 ]

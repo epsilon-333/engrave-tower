@@ -26,7 +26,7 @@ const fight = (dx, secs, hold = true) => {
   }
   return { w, e, moves, seen };
 };
-{ const { moves } = fight(40, 15); ok(moves.punch && moves.stomp && !moves.throw && !moves.meteor && !moves.charge, `가까우면 때리기 · 발구르기 (${JSON.stringify(moves)})`); }
+{ const { moves } = fight(40, 15); ok(moves.punch && (moves.stomp || moves.butt) && !moves.throw && !moves.meteor && !moves.charge, `가까우면 때리기 · 발구르기 (${JSON.stringify(moves)})`); ok(moves.butt || moves.shell, '붙어 있으면 박치기 · 돌껍질 (2026-12-13)'); }
 { const { moves } = fight(110, 20); ok(moves.jump && moves.throw && !moves.punch && !moves.stomp && (moves.scatter || 0) <= (moves.throw || 0) + (moves.meteor || 0), `가운데면 점프 · 돌던지기 · 돌떨구기 · 돌뿌리기(돌뿌리기가 너무 잦지 않게) (${JSON.stringify(moves)})`); }
 { const { moves, seen } = fight(200, 25); ok(['throw', 'meteor', 'charge', 'jump'].filter((k) => moves[k]).length >= 3 && !moves.punch, `멀면 돌던지기 · 돌떨구기 · 돌진 · 점프 (${JSON.stringify(moves)})`); ok(seen.golemMeteorHit?.length >= 3, `돌이 떨어진다 (${seen.golemMeteorHit?.length})`); }
 { // 돌진: 맞으면 벽까지 밀려나고 벽에 부딪히면 기절

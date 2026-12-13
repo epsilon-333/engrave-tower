@@ -49,6 +49,7 @@ export const ChiefFxMethods = {
       case 'chiefSwing': L.push({ k: 'swing', ...ev, t: 0.28, max: 0.28 }); sfx('heavySwing', { vol: 0.8, rate: 0.75 });
         for (let i = 0; i < 8; i++) { const a = ev.ang + (Math.random() - 0.5) * ev.arc * 1.6; this.parts.push({ x: ev.x + Math.cos(a) * ev.r * 0.8, y: ev.y + 2 + Math.sin(a) * ev.r * 0.5, vx: Math.cos(a) * 40, vy: -10 - Math.random() * 20, t: 0.4, max: 0.4, color: '#a89880', g: 60, dust: true, v: (Math.random() * 4) | 0 }); }
         return true;
+      case 'chiefRing': L.push({ k: 'ring', ...ev, t: ev.wind + ev.dur, max: ev.wind + ev.dur }); sfx('windup', { vol: 0.6, rate: 0.8 }); return true; // 불길 고리 (sim/chief.js chiefRingPos와 같은 자리)
       case 'chiefRoarWind': { const e = w.enemies.find((o) => o.id === ev.id); if (e) L.push({ k: 'inhale', id: e.id, t: ev.dur, max: ev.dur }); sfx('windup', { vol: 0.6, rate: 0.6 }); return true; }
       case 'chiefRoar': { // 포효: 입에서 퍼지는 소리 물결(도트 호) · 바닥을 쓸고 나가는 흙먼지 · 튀는 돌
         L.push({ k: 'roar', ...ev, t: 0.5, max: 0.5 });
@@ -135,6 +136,13 @@ export const ChiefFxMethods = {
         }
         for (let i = 0; i < (r > 20 ? 5 : 3); i++) { const a = rot + (i / (r > 20 ? 5 : 3)) * Math.PI * 2, rx = x + Math.cos(a) * r, ry = y + Math.sin(a) * r * 0.6; g.fillStyle = VOID.ink; g.fillRect(R(rx) - 2, R(ry) - 2, 5, 5); g.fillStyle = pulse > 0.7 ? VOID.core : VOID.hot; g.fillRect(R(rx) - 1, R(ry) - 1, 3, 3); }
         if (Math.random() < 0.5 * u) this.vspark(x + (Math.random() - 0.5) * r * 1.4, y + (Math.random() - 0.5) * r * 0.8, 1, 20);
+      } else if (f.k === 'ring') { // 시계 방향으로 도는 보라 불길: 불혀가 자리마다 피어오르고 지나간 자리에 불똥
+        const age = f.max - f.t - f.wind;
+        if (en && age >= 0 && f.t > 0) for (let i = 0; i < f.n; i++) {
+          const r = f.r0 + (f.r1 - f.r0) * Math.min(1, age / f.grow), a = f.a0 + age * f.spin + (i / f.n) * Math.PI * 2, x = en.x + Math.cos(a) * r, y = en.y + Math.sin(a) * r * 0.75;
+          for (let j = 0; j < 2; j++) this.vflame(x + (Math.random() - 0.5) * 6, y - 2 + (Math.random() - 0.5) * 3, -Math.sin(a) * 18, -26 - Math.random() * 20, 0.3 + Math.random() * 0.15, 1.8 + Math.random());
+          if (Math.random() < 0.3) this.vspark(x, y - 4, 1, 40);
+        }
       } else if (f.k === 'flash') { // 하얀 보라 섬광 (짧게)
         g.globalCompositeOperation = 'lighter'; g.globalAlpha = k; dotDisc(g, f.x, f.y, f.r * (0.6 + u * 0.6), '#7a34d0'); dotDisc(g, f.x, f.y, f.r * 0.5 * (0.6 + u * 0.6), '#fbeaff'); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
       } else if (f.k === 'swing') { // 지팡이가 지나간 초승달: 앞쪽부터 그어지고 · 굵은 흰 날 → 보라 꼬리로 식는다

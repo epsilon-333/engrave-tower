@@ -21,13 +21,16 @@ export const TURTLE = {
   flip: { t: 3, up: 0.4, mul: 1.5 },                                               // 뒤집혀 버둥: 3초 · 받는 피해 ×1.5 · 몸 뒤집기 0.4초
   shell: { tin: 0.45, fly: 3.4, out: 0.4, speed: 250, skew: 0.3, k: 1.4, push: 70, again: 0.6, take: 0.7, cd: 11 }, // 등딱지 날기: 0.45초 들어가 3.4초 튕기며 날고(튕길 때마다 조금 비껴 사방으로) 0.4초 나온다 · 받는 피해 -30% · 같은 상대는 0.6초에 한 번
   rocks: { n: [4, 5, 6], gap: 0.14, tele: 0.85, rise: 0.22, k: 1.2, spread: 80, sink: 0.5, cd: 12 }, // 돌 솟기: 넷 · 다섯 · 여섯 · 첫 돌은 내 자리 · 0.85초 예고 · 다시 쓰면 먼저 솟은 돌은 0.5초에 가라앉는다
+  // 근접 대비 (2026-12-13 사용자): 내가 60 안에 3초 넘게 붙어 있으면 이것부터
+  melee: { r: 60, t: 3 },
+  erupt: { wind: 0.8, r: 64, k: 1.3, push: 70, pools: 5, poolR: 22, poolD: 54, poolT: 5, cd: 10 }, // 껍질 분출: 등딱지에서 용암이 터져 둘레를 밀어내고 용암 웅덩이 다섯
   spikes: { n: [5, 5, 8], h: [1, 1.5, 1.5], gap: 0.28, tele: 0.85, r: 18, k: 1.3, burst: 0.45, drops: 8, dropK: 0.5, dropSpeed: 120, cd: 9 }, // 용암 가시: 다섯(3단계 여덟) · 0.85초 예고 · 솟고 0.45초 뒤 터진다 · 2단계부터 키 1.5배 · 터지며 방울 여덟
 };
 const T = TURTLE;
 
 export const TurtleMethods = {
   turtleTimers(e) {
-    const K = (e.tk ||= { cd: { breath: 3, orbs: 4, roll: 2, spikes: 2, shell: 5, rocks: 4 } });
+    const K = (e.tk ||= { cd: { breath: 3, orbs: 4, roll: 2, spikes: 2, shell: 5, rocks: 4, erupt: 3 }, meleeT: 0 });
     for (const k in K.cd) K.cd[k] -= DT;
     if (!e.mv) { e.jumpH = 0; e.takeK = 0; } // 기술이 끊기면(단계 바뀜 등) 등딱지 방어도 끝
     return K;
@@ -35,7 +38,9 @@ export const TurtleMethods = {
   turtleGap(e) { const [a, b] = T.gap; e.mvCd = this.rng.range(a, b) / (e.enraged ? 1.3 : 1); },
   turtlePick(e, p, dist) {
     const K = e.tk;
+    K.meleeT = dist < T.melee.r ? (K.meleeT || 0) + DT : 0;
     if (e.windT > 0) return false;
+    if (K.meleeT > T.melee.t && K.cd.erupt <= 0) { K.meleeT = 0; return this.turtleStart(e, p, 'erupt'); } // 붙어서 치기만 하면
     if ((e.mvCd ??= 1.2) > 0) { e.mvCd -= DT; return false; }
     if (dist > 320) return false;
     const can = (k) => K.cd[k] <= 0, aim = Math.atan2(p.y - e.y, p.x - e.x), pool = [];
@@ -70,6 +75,9 @@ export const TurtleMethods = {
         e.mv = { k, own: 'turtle', t: 0.9 }; e.windT = e.windMax = 0.35; return true;
       case 'shell': { K.cd.shell = T.shell.cd; const H = T.shell; // 등딱지 속으로 → 나를 향해 날아간다
         e.mv = { k, own: 'turtle', t: H.tin + H.fly + H.out, T: H.tin + H.fly + H.out, tin: H.tin, out: H.out, ph: 'in', ang: aim, hitT: new Map() }; e.takeK = H.take; this.emit({ t: 'turtleShellIn', id: e.id, x: e.x, y: e.y }); return true; }
+      case 'erupt': K.cd.erupt = T.erupt.cd;
+        e.mv = { k, own: 'turtle', t: T.erupt.wind + 0.3 }; e.windT = e.windMax = T.erupt.wind; this.mobPose(e, 'crouch', T.erupt.wind);
+        this.emit({ t: 'telegraphCircle', x: e.x, y: e.y, r: T.erupt.r, dur: T.erupt.wind }); this.emit({ t: 'turtleRoar', id: e.id, x: e.x, y: e.y, soft: true }); return true;
       case 'rocks': K.cd.rocks = T.rocks.cd;
         e.mv = { k, own: 'turtle', t: 0.9 }; e.windT = e.windMax = 0.35; return true;
     }
@@ -80,6 +88,15 @@ export const TurtleMethods = {
     if (e.windT > 0) e.windT = Math.max(0, e.windT - DT);
     const hitAll = (test, hit) => { const prev = this.coTgt; for (const q of this.coTargets()) if (test(q)) { this.coTgt = q === this.player ? null : q; hit(q); } this.coTgt = prev; };
     switch (mv.k) {
+      case 'erupt': { // 등딱지에서 용암이 터진다: 둘레를 밀어내고 용암 웅덩이 (걸을 수 있는 땅에만)
+        if (!mv.done && e.windT <= 0) { mv.done = true; const U = T.erupt;
+          hitAll((q) => Math.hypot(q.x - e.x, q.y - e.y) < U.r + (q.r || 5), (q) => { this.hurtPlayer(e.atk * U.k, def.type, e, { fromX: e.x, fromY: e.y, status: 'burn' }); if (q === this.player && this.hurtLanded) this.knockPlayer(e.x, e.y, U.push); });
+          const a0 = this.rng.range(0, Math.PI * 2);
+          for (let i = 0; i < U.pools; i++) { const a = a0 + (i / U.pools) * Math.PI * 2, q = this.floorNear(e.x + Math.cos(a) * U.poolD, e.y + Math.sin(a) * U.poolD * 0.75, 6); if (q) (this.ooze ||= []).push({ x: q.x, y: q.y, r: U.poolR, t: U.poolT, max: U.poolT, tick: 0, atk: e.atk, lava: true }); }
+          this.emit({ t: 'turtleSlam', x: e.x, y: e.y, r: U.r }); this.emit({ t: 'shake', v: 6 }); this.emit({ t: 'hitstop', v: 0.06, id: e.id }); }
+        if (mv.t > 0) return true;
+        e.mv = null; return true;
+      }
       case 'slam': {
         if (!mv.done && mv.t <= T.slam.after) {
           mv.done = true;

@@ -1,10 +1,13 @@
 [
+"",
+"Per 3 physical resist, Strength +1",
 "Per 4 physical resist, health +1",
 "",
 "Dummies with different physical · magic resist",
 "Lowest physical resistance",
 "Physical damage reduction",
 "Physical dodge +30% · immune to poison · curse · bleed",
+"Physical dodge +30% · poison · curse · bleed damage -30",
 "Physical · magic resist +6, slows attackers",
 "Each water has different fish. Visit rivers · lakes · the sea · swamps (Codex · Fish",
 "Different waters hold different fish. Try rivers, lakes, the sea and swamps",
@@ -201,7 +204,7 @@
 "Poison cloud radius 2.1 tiles for 3s (4/s + toxicity×0.8",
 "Half the poison stacks to enemies within 3.8 tiles",
 "",
-"",
+"Poison cloud radius {0} for {1}s (4/s + toxicity×0.8 + 20",
 "Firefly Orb",
 "Four fireflies circle me for 6 seconds burning enemies they touch",
 "Firefly catfish",
@@ -395,8 +398,5 @@
 "",
 "",
 "The sea route got 8 seconds longer",
-"Willow Staff",
-"Abandoned Pier",
-"Abandoned Quarry",
-"Discard"
+"Willow Staff"
 ]

@@ -1,4 +1,10 @@
 [
+"Slots your current weapon can't use are dimmed at the bottom of the screen",
+"Stat for current weapon's basic attacks · weapon skills (50: damage +15% · 80: attack speed +10",
+"Received now",
+"Current blessings",
+"Current oath",
+"Nothing is happening on the island now. Check again later",
 "With what's in hand now",
 "Current infamy",
 "Right here",
@@ -392,11 +398,5 @@
 "Shadow targets within s",
 "Fleeing training raptor within s",
 "Runestones within s",
-"Training fighter within s",
-"Training skeleton within s",
-"Targets moving side to side within s",
-"Braziers within s",
-"s of biting the enemy",
-"s blocking projectiles",
-"Reset"
+"Training fighter within s"
 ]

@@ -16,13 +16,16 @@ export const SLIME = {
   big: { wind: 0.8, speed: 95, dist: 170, rad: 11, k: 1.3, shards: 10, slimes: 3, cd: 13 },     // 거대 슬라임공: 터지면 방울 열 · 작은 슬라임 셋 (보스 부하 최대 4)
   rain: { n: 6, wind: 0.6, fall: 0.9, gap: 0.18, r: 24, k: 1.0, cd: 10 },                // 하늘에서 슬라임공: 첫 공은 내 자리 · 나머지는 둘레
   //                                                                  // 맞아서 떨어지는 슬라임 (너무 몰리지 않게 0.35초에 하나까지)
+  // 근접 대비 (2026-12-13 사용자): 내가 60 안에 3초 넘게 붙어 있으면 이것부터
+  melee: { r: 60, t: 3 },
+  puff: { wind: 1.1, r: 72, k: 1.2, push: 90, cd: 9, spots: 10 },            // 부풀었다 터지기: 몸이 하얗게 깜박이며 부푼다 → 둘레 72를 밀어내고 점액을 남긴다
   trail: { every: 0.15, life: 3, r: 10 },                                              // 지나간 길: 3초 · 밟으면 느려진다
 };
 const S = SLIME;
 
 export const SlimeMethods = {
   slimeTimers(e) {
-    const K = (e.sk ||= { cd: { ball: 1, sink: 3, big: 4, rain: 6 }, trailT: 0 });
+    const K = (e.sk ||= { cd: { ball: 1, sink: 3, big: 4, rain: 6, puff: 3 }, trailT: 0, meleeT: 0 });
     for (const k in K.cd) K.cd[k] -= DT;
     if (!e.isHalf && (e.bphase || 0) >= 2 && !(e.morphT > 0) && !e.dead) { this.slimeSplit(e, true); return K; } // 3단계: 둘로 갈라진다
     if ((K.trailT -= DT) <= 0 && !(e.sinkT > 0) && Math.hypot(e.x - (K.lx ?? e.x + 9), e.y - (K.ly ?? e.y)) > 3) { // 움직였으면 점액 한 점
@@ -33,7 +36,9 @@ export const SlimeMethods = {
   },
   slimePick(e, p, dist) {
     const K = e.sk;
+    K.meleeT = dist < S.melee.r ? K.meleeT + DT : 0;
     if (e.windT > 0) return false;
+    if (K.meleeT > S.melee.t && K.cd.puff <= 0) { K.meleeT = 0; return this.slimeStart(e, p, 'puff'); } // 붙어서 치기만 하면
     if ((e.mvCd ??= 1.0) > 0) { e.mvCd -= DT; return false; }
     if (dist > 320) return false;
     const can = (k) => K.cd[k] <= 0, pool = [];
@@ -53,6 +58,9 @@ export const SlimeMethods = {
         e.mv = { k, own: 'slime', t: S.ball.wind + 0.3, ang: aim }; wind(S.ball.wind); this.emit({ t: 'slimeSwell', id: e.id, dur: S.ball.wind }); return true;
       case 'big': K.cd.big = S.big.cd;
         e.mv = { k, own: 'slime', t: S.big.wind + 0.35, ang: aim }; wind(S.big.wind); this.emit({ t: 'slimeSwell', id: e.id, dur: S.big.wind, big: true }); return true;
+      case 'puff': K.cd.puff = S.puff.cd;
+        e.mv = { k, own: 'slime', t: S.puff.wind + 0.3 }; wind(S.puff.wind); e.blinkT = S.puff.wind; e.morphT = 0.9;
+        this.emit({ t: 'telegraphCircle', x: e.x, y: e.y, r: S.puff.r * (e.isHalf ? 0.75 : 1), dur: S.puff.wind }); this.emit({ t: 'slimeSwell', id: e.id, dur: S.puff.wind, big: true }); return true;
       case 'rain': K.cd.rain = S.rain.cd;
         e.mv = { k, own: 'slime', t: S.rain.wind + 0.4 }; wind(S.rain.wind); this.emit({ t: 'slimeLaunch', id: e.id, dur: S.rain.wind }); return true;
       case 'sink': { K.cd.sink = S.sink.cd; const T = S.sink;
@@ -66,7 +74,14 @@ export const SlimeMethods = {
     if (e.windT > 0) e.windT = Math.max(0, e.windT - DT);
     const hitAll = (test, hit) => { const prev = this.coTgt; for (const q of this.coTargets()) if (test(q)) { this.coTgt = q === this.player ? null : q; hit(q); } this.coTgt = prev; };
     const fire = e.windT <= 0 && !mv.done;
+    if (e.blinkT > 0) e.blinkT -= DT;
     switch (mv.k) {
+      case 'puff': // 터진다: 둘레를 밀어내고 사방에 점액
+        if (fire) { mv.done = true; e.blinkT = 0; const P = S.puff, r = P.r * (e.isHalf ? 0.75 : 1);
+          hitAll((q) => Math.hypot(q.x - e.x, q.y - e.y) < r + (q.r || 5), (q) => { this.hurtPlayer(e.atk * P.k, def.type, e, { fromX: e.x, fromY: e.y, status: 'poison' }); if (q === this.player && this.hurtLanded) this.knockPlayer(e.x, e.y, P.push); });
+          for (let i = 0; i < P.spots; i++) { const a = (i / P.spots) * Math.PI * 2, d = r * (0.45 + 0.4 * (i % 2)); (this.slimeTrail ||= []).push({ x: e.x + Math.cos(a) * d, y: e.y + Math.sin(a) * d * 0.75, t: 4, max: 4, r: 14, s: Math.random() * 100 }); }
+          this.emit({ t: 'slimeSlam', x: e.x, y: e.y, ang: 0, r }); this.emit({ t: 'shake', v: 6 }); this.emit({ t: 'hitstop', v: 0.06, id: e.id }); }
+        break;
       case 'slam':
         if (fire) { mv.done = true; const fx = e.x + Math.cos(mv.ang) * 26, fy = e.y + Math.sin(mv.ang) * 18;
           hitAll((q) => { const dx = q.x - e.x, dy = q.y - e.y; let da = Math.atan2(dy, dx) - mv.ang; da = Math.atan2(Math.sin(da), Math.cos(da)); return Math.hypot(dx, dy) < S.slam.r * (e.isHalf ? 0.8 : 1) + (q.r || 5) && Math.abs(da) < S.slam.arc; },

@@ -4,7 +4,7 @@ export const BASE_STATS = ['str', 'mag', 'agi', 'vit', 'sen', 'spi', 'pres', 'mr
 
 export const STAT_INFO = {
   str: { name: '근력', short: '근', desc: '물리 공격력, 무거운 장비 착용' },
-  mag: { name: '마력', short: '마', desc: '마법 공격력, 화상 피해' },
+  mag: { name: '마력', short: '마', desc: '마법 공격력' },
   agi: { name: '민첩', short: '민', desc: '회피 (20 → 12% · 60 → 30% · 최대 60%), 공격 속도 (최대 +110%), 이동 속도 (최대 +30% · 높을수록 덜 오른다)' },
   vit: { name: '체력', short: '체', desc: '최대 HP, 자연 회복' },
   sen: { name: '감각', short: '감', desc: '치명타 확률 · 피해, 약점 찌르기(방어 무시 최대 30%), 숨은 상자를 멀리서 알아챈다' },
@@ -18,9 +18,11 @@ export const LIFESTEAL_PER = 0.003;
 export const SPECIAL_INFO = {
   lifesteal: { name: '흡혈', unit: '', desc: `1마다 평타로 준 피해의 ${LIFESTEAL_PER * 100}%를 체력으로 (범위 공격 · 한 번에 맞힌 두 번째 적부터는 그 35%, 한 번에 최대 체력 2.5%까지)` },
   reflect: { name: '반사', unit: '%' },
-  toxicity: { name: '독성', unit: '' },
-  fireAff: { name: '화염 친화', unit: '' },
-  iceAff: { name: '냉기 친화', unit: '' },
+  // 상태이상 스탯 (2026-12-13 사용자): 지속 피해 · 둔화는 이 값만 따른다 · 한 중첩 초당 1 + 0.25 × 스탯
+  toxicity: { name: '독성', unit: '', desc: '중독 피해: 한 중첩 초당 1 + 독성 × 0.25' },
+  fireAff: { name: '화염 친화', unit: '', desc: '화상 피해: 한 중첩 초당 1 + 화염 친화 × 0.25' },
+  sharp: { name: '날카로움', unit: '', desc: '출혈 피해: 한 중첩 초당 1 + 날카로움 × 0.25' },
+  iceAff: { name: '냉기 친화', unit: '', desc: '냉기: 1마다 둔화 +1% · 지속 +2%' },
   pierce: { name: '관통', unit: '%' },
   tenacity: { name: '강인함', unit: '' },
 };
