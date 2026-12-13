@@ -627,7 +627,17 @@ export class Renderer {
     const shk = this.shake * opts.shake; // 설정: 화면 흔들림 세기
     // 걸을 때 지지직 · 멀미 (2026-12-11 · 사용자): 세계 판은 1배 칸이라 카메라가 칸 단위로만 움직이면 걷는 동안 바닥이 한 장면에 1칸 · 다음 장면에 2칸씩 들쭉날쭉 튄다(화면 배율만큼 몇 픽셀씩)
     // → 세계는 내림한 카메라 칸으로 그리고, 남은 몫(subX · subY, 0~1칸)은 화면으로 옮길 때 화면 픽셀 단위로 민다: 바닥 · 벽이 매끄럽게 흐른다
-    const ex = Number.isFinite(this.cam.x) ? this.cam.x : 0, ey = Number.isFinite(this.cam.y) ? this.cam.y : 0;
+    let ex = Number.isFinite(this.cam.x) ? this.cam.x : 0, ey = Number.isFinite(this.cam.y) ? this.cam.y : 0;
+    // 걸을 때 내 캐릭터가 앞뒤로 1칸씩 떨림 (2026-12-13 · 사용자): 카메라는 소수 자리까지 부드럽게 가는데 캐릭터는 세계 칸(반올림)에만 그려져서,
+    // 판을 화면 픽셀로 민 몫(sub)만큼 화면 속 캐릭터가 장면마다 +1 · -2 픽셀씩 흔들렸다 → 나를 따라갈 때는 카메라를 내 반올림한 칸에 묶는다(뒤처진 거리도 칸 단위)
+    // 그러면 나와 바닥이 같은 장면에 같은 칸만큼 움직여 서로 떨리지 않는다. 보스를 비출 때만 예전처럼 부드럽게 민다
+    if (!foc && Number.isFinite(p.x) && Number.isFinite(p.y)) {
+      const mw2 = w.tw * TILE, mh2 = w.th * TILE;
+      const lag = (v, o) => (o != null && Math.abs(v - o) < 0.9 ? o : Math.round(v)); // 뒤처진 거리가 반 칸 언저리에서 오락가락하면 칸이 튀므로 조금 더 벌어져야 바꾼다
+      const ox = this.camLagX = lag(ex - p.x, this.camLagX), oy = this.camLagY = lag(ey - p.y, this.camLagY);
+      if (mw2 > VW) ex = Math.max(0, Math.min(Math.floor(mw2 - VW), Math.round(p.x) + ox));
+      if (mh2 > VH) ey = Math.max(0, Math.min(Math.floor(mh2 - VH), Math.round(p.y) + oy));
+    }
     const bx = Math.floor(ex), by = Math.floor(ey);
     this.subX = Math.round((ex - bx) * S) / S; this.subY = Math.round((ey - by) * S) / S; // 화면 픽셀에 맞춘 몫
     const cx = bx + (shk ? Math.round((Math.random() - 0.5) * shk) : 0);
