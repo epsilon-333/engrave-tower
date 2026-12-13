@@ -55,7 +55,7 @@ for k,fl in enumerate(res):
         c=f.crop(f.getbbox()); sh.alpha_composite(c,(i*W+W-c.width-1,k*H+H-c.height))  # 머리(오른쪽) 맞춤
 import json
 from sprites import meta_path, build_manifest
-IDS=[('u_bat2',{'idle':[3,1,2,1],'run':[0,1,2,3,2,1]}),('u_frog',{'idle':[0,0,3,3],'run':[0,1,2,3]}),('u_toad',{'idle':[0,0,3,3],'run':[0,1,2,3]})]  # 박쥐는 1234321로 되돌아 날갯짓
+IDS=[('u_bat2',{'idle':[3,1,2,1],'run':[3,1,2,1]}),('u_frog',{'idle':[0,0,3,3],'run':[0,1,2,3]}),('u_toad',{'idle':[0,0,3,3],'run':[0,1,2,3]})]  # 박쥐는 1234321로 되돌아 날갯짓
 out=Image.new('RGBA',(W*6,H*6)); meta={}
 for k,(sid,an) in enumerate(IDS):
     ed=os.path.join(ROOT,'art','edit',sid+'.png')
