@@ -18,7 +18,7 @@ export const MONSTER_ART = { // 2026-12-12 사용자: 옛 그림(c_ · 짐승) �
   bat: { base: 'u_bat2', fly: true, scale: 0.5, fpsIdle: 9, fpsRun: 9 }, // 버섯 · 박쥐 · 황금 고블린은 사용자 시트(tools/mon_cut.py · 2026-12-12)
   goblin: { base: 'goblin' },
   goblinChief: { base: 'masked_orc', scale: 1.6 },
-  toad: { base: 'c_toad' },
+  toad: { base: 'u_toad', scale: 0.5, fpsIdle: 6, fpsRun: 9 },
   leech: { base: 'c_leech' },
   shroom: { base: 'u_shroom' },
   swampQueen: { base: 'u_swampQueen', sheet: true },  // 사용자 시트 (tools/swamp_cut.py)
@@ -68,7 +68,7 @@ export const MONSTER_ART = { // 2026-12-12 사용자: 옛 그림(c_ · 짐승) �
   // 새 몬스터 2 (직접 그린 그림)
   poisonSpider: { base: 'u_spider' }, chargeBoar: { beast: 'boar' }, iceWolf: { beast: 'wolf' }, fireBat: { base: 'u_bat2', fly: true, scale: 0.5, fpsIdle: 9, fpsRun: 9, tint: 'sepia(1) saturate(4) hue-rotate(-25deg) brightness(1.1)' }, toxShroom: { base: 'u_shroom', tint: 'hue-rotate(280deg) saturate(1.2)' },
   rockGolem: { base: 'u_rockGolem', sheet: true }, // 사용자 시트 (2026-12-12) desertScorpion: { beast: 'scorpion' }, shadeWraith: { beast: 'ghost', ghost: true, fly: true }, spikeSlime: { base: 'u_spikeSlime' },
-  ironBeetle: { beast: 'beetle' }, fireSpirit: { beast: 'fireSpirit', fly: true }, waterSpirit: { beast: 'waterSpirit' }, watcherEye: { beast: 'eye', fly: true }, shadowPanther: { beast: 'panther' },
+  ironBeetle: { beast: 'beetle' }, fireSpirit: { base: 'u_elemFire', fly: true, scale: 0.5, fpsIdle: 9, fpsRun: 9 }, waterSpirit: { base: 'u_elemWater', fly: true, scale: 0.5, fpsIdle: 9, fpsRun: 9 }, watcherEye: { beast: 'eye', fly: true }, shadowPanther: { beast: 'panther' },
   lizardWarrior: { base: 'p_m_lizardWarrior' }, darkArcher: { base: 'p_m_darkArcher' }, mimic: { mimic: true },
   // 레이드 보스
   raidGolem: { base: 'u_rockGolem', sheet: true, px: 2, tint: 'sepia(0.7) brightness(1.05)' },
@@ -90,7 +90,7 @@ export const MONSTER_ART = { // 2026-12-12 사용자: 옛 그림(c_ · 짐승) �
   harpy: { base: 'c_harpy', fly: true },
   lavaLizard: { base: 'p_m_lavaLizard' },
   sandWorm: { base: 'c_sandWorm', scale: 1.1 },
-  venomSpitter: { base: 'c_venomSpitter' },
+  venomSpitter: { base: 'u_frog', scale: 0.5, fpsIdle: 6, fpsRun: 9 },
   fallenKnight: { base: 'p_m_fallenKnight', scale: 1.6 },
   // 탑 등반: 수호자 · 구역의 주인
   climbChief: { base: 'masked_orc', scale: 1.7 },
@@ -104,9 +104,9 @@ export const MONSTER_ART = { // 2026-12-12 사용자: 옛 그림(c_ · 짐승) �
   wraithLord: { base: 'p_m_wraithKnight', scale: 1.8, ghost: true },
   engraveKing: { base: 'p_m_fallenKnight', scale: 2.1, tint: 'sepia(1) saturate(2.6) hue-rotate(-12deg) brightness(1.15)' },
   // 탑 51~100층 (지금은 있는 그림에 색을 입혀 쓴다 · 새 그림은 나중에)
-  windSpirit: { beast: 'waterSpirit', fly: true, tint: 'hue-rotate(-15deg) saturate(0.45) brightness(1.55)' },
+  windSpirit: { base: 'u_elemWind', fly: true, scale: 0.5, fpsIdle: 9, fpsRun: 9 },
   harpyWarrior: { base: 'c_harpy', fly: true, tint: 'hue-rotate(175deg) saturate(0.7) brightness(1.2)' },
-  petalSprite: { base: 'u_vineSpirit', sheet: true, tint: 'hue-rotate(300deg) saturate(1.2) brightness(1.15)' },
+  petalSprite: { base: 'u_elemLeaf', fly: true, scale: 0.5, fpsIdle: 9, fpsRun: 9 },
   cloudSheep: { beast: 'boar', tint: 'grayscale(1) brightness(2.3) contrast(0.75)' },
   hawkRider: { base: 'p_m_forestArcher', tint: 'hue-rotate(110deg) saturate(0.8) brightness(1.15)' },
   gargoyle: { base: 'u_rockGolem', sheet: true, tint: 'hue-rotate(200deg) saturate(0.8) brightness(1.1)' },
