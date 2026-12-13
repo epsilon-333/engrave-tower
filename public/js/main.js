@@ -2275,7 +2275,7 @@ addEventListener('orientationchange', () => setTimeout(fitCanvas, 200));
 window.visualViewport?.addEventListener('resize', fitCanvas);
 
 // 떠돌이 상인: 이 지역 몬스터의 핵을 판다 · 비싸다 · 등급이 높을수록 더 (2026-12-13 · 사용자)
-const MERCHANT_K = 10; // 핵 값 = 파는 값(40 × 등급²) × 10
+const MERCHANT_K = 75; // 핵 값 = 파는 값(40 × 등급²) × 75 = 3000 × 등급² (2026-12-13 사용자: 1등급 3000)
 const coreBuyGold = (eid) => CORE_GOLD(ENGRAVINGS[eid]?.grade || 1) * MERCHANT_K;
 function showMerchant(zoneId) {
   const z0 = ZONES.find((x) => x.id === zoneId) || world.zone, z = z0?.pool && z0.elite && MONSTERS[z0.elite] ? z0 : ZONES[0];
