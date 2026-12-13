@@ -1,4 +1,12 @@
 [
+"",
+"Fishing",
+"Fishing bait. Carry it to use one per fish so fish bite faster and rare ones more often",
+"Angler's Instinct",
+"",
+"Fish",
+"Fishing rod",
+"",
 "You need a fishing rod",
 "An old letter is inside a glass bottle caught on the hook",
 "Sometimes a message in a bottle comes up on the hook, they say. Don't toss it. Read it",
@@ -390,13 +398,5 @@
 "Darg",
 "Remove another engraving or level up",
 "Logged in elsewhere or expired. Progress is kept · Log in again to save",
-"",
-"Other players' bounties appear here when the server is connected",
-"Someone else is top bidder",
-"Rob the other passengers' cargo too · infamy",
-"Busy with something else",
-"Relations with other races",
-"Playing in another window",
-"Playing in another window · Close it and refresh to save again",
-"Running in another window · this window won't save"
+""
 ]

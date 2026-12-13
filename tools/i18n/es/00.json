@@ -170,6 +170,7 @@
 "",
 "",
 "",
+"",
 "\"¿Quieres unirte? Cumple el juramento y no preguntaremos de dónde vienes.\"",
 "",
 "\"¿Necesitas ecos? Te los vendo si el precio es justo.\" · Oro disponible",
@@ -397,6 +398,5 @@
 "Alcance +50%, probabilidad de crítico +25%, pero velocidad -30% durante 6 segundos. Poder espiritual 20",
 "Un campo de escarcha durante 6 segundos. Los enemigos sobre él se ralentizan y luego se congelan",
 "Un campo que ralentiza el tiempo durante 6 segundos. Los enemigos y sus proyectiles dentro son un 60% más lentos y reciben +20% de daño. Maná 20",
-"Niebla durante 6 segundos. Los enemigos dentro reciben daño continuo, +20% de daño recibido y 1 maldición cada 0.5 s. Alma 20",
-"Piso 70 · Derrota al señor del Laberinto de Espejos"
+"Niebla durante 6 segundos. Los enemigos dentro reciben daño continuo, +20% de daño recibido y 1 maldición cada 0.5 s. Alma 20"
 ]

@@ -69,7 +69,7 @@ for (const z of ZONES) for (const m of [...z.pool, z.elite].filter(Boolean)) ok(
   // 핵 스킬
   const shapes = {};
   for (const id of Object.keys(MONSTERS)) for (const x of monCoreSkills(id)) shapes[x.shape] = 1;
-  ok(['dash', 'ray', 'circle', 'nova', 'buff'].every((k) => shapes[k]), `모양 ${Object.keys(shapes)}`);
+  ok(['dash', 'ray', 'circle', 'nova'].every((k) => shapes[k]) && !shapes.buff, `모양 ${Object.keys(shapes)} (몸 강화 · 소환은 안 쓴다)`);
   const mid = Object.keys(MONSTERS).find((id) => !MONSTERS[id].boss && MONSTERS[id].elite && monCoreSkills(id).some((x) => x.shape === 'circle'));
   w.enemies = []; w.drops = [];
   const e = w.makeEnemy(mid, w.player.x + 60, w.player.y); w.enemies.push(e); w.aggro(e);

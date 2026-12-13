@@ -1,4 +1,12 @@
 [
+"El Gremio de las Sombras solo atraviesa el bosque. Los elfos se limitan a mirar",
+"El Gremio de las Sombras es buen cliente. Compra secretos y los guarda",
+"Sal del camino de sombras",
+"Adorno de Plumas Sombrías",
+"Perforación Sombría",
+"Salto Sombrío",
+"Capucha Sombría",
+"Capa Sombría",
 "Tinta Sombría",
 "Cementerio de las Sombras",
 "Las catacumbas bajo el Cementerio de las Sombras. Un guardián con un manojo de llaves oxidadas vigila las tumbas",
@@ -390,13 +398,5 @@
 "Marca",
 "Puja ganadora",
 "",
-"Ganaste la puja pero te falta dinero o espacio en la bolsa, así que queda anulada",
-"",
-"Pesca",
-"Cebo de pesca. Llévalo encima para usar uno por pez: los peces pican antes y los raros más a menudo",
-"Instinto del Pescador",
-"",
-"Pez",
-"Caña de pescar",
-""
+"Ganaste la puja pero te falta dinero o espacio en la bolsa, así que queda anulada"
 ]

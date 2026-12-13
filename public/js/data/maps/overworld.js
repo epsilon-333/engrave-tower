@@ -258,7 +258,7 @@ export function buildOverworld(zone) {
   for (let dx = -1; dx <= 1; dx++) for (let dy = 0; dy < 4; dy++) set(TWR.x + dx, TWR.y + TWR.ry - dy, T_FLOOR, G.STAIRS);
   prop('tower', TWR.x - 2, TWR.y - 3, 5, 4);
   objects.push({ kind: 'towerDoor', ...at(TWR.x, TWR.y + 1), label: '각인의 탑 · 위층으로', reusable: true });
-  objects.push({ kind: 'raidAltar', ...at(TWR.x + 7, TWR.y + 4), label: '레이드 제단 · 보스 레이드', reusable: true }); // 보스 레이드 (탑 옆)
+  // 레이드 제단은 없앴다 (2026-12-13 사용자) · 코드는 남김
   safe.push({ x: TWR.x, y: TWR.y, r: 16 });
   // 종족 성지 8곳: 건물 + 수호자 (앞에 돌바닥)
   const SANCT = [
@@ -423,7 +423,7 @@ export function buildOverworld(zone) {
   const CG = capital.gates; // 왕도로 가는 길은 성문으로 들어온다 (성 안 길은 왕도가 깔아 두었다)
   road([[V.x + 22, V.y - 12], [300, 302], [CG.s.x, CG.s.y + 6], [CG.s.x, CG.s.y + 1]]);
   road([[CG.e.x + 1, CG.e.y], [372, 270], [370, 278], [S.dino.x, S.dino.y], [E.jungleHole.x, E.jungleHole.y + 1]]);
-  road([[CG.w.x - 1, CG.w.y], [262, 262], [244, 252], [TWR.x + 4, TWR.y + TWR.ry + 4]]);
+  road([[CG.w.x - 1, CG.w.y], [262, 262], [244, 252], [238, 240]]); // 왕도 길은 마을 길에 합친다 (2026-12-13 사용자: 탑 앞에서 두 길이 나란히 갈라져 보였다)
   road([[S.orc.x, S.orc.y + 8], [410, 240], [S.dino.x, S.dino.y - 6]]);
   road([[V.x + 21, V.y + 10], [300, 326], [beach.x - 4, beach.y], [beach.x, beach.y]]);
   road([[V.x - 26, V.y - 8], [E.plainsHole.x, E.plainsHole.y + 1]]);
@@ -431,6 +431,21 @@ export function buildOverworld(zone) {
   if (ports.portS) road([[V.x + 1, V.y + 10], [ports.portS.center.x, ports.portS.center.y]]);
   if (ports.portE) road([[CG.e.x + 6, CG.e.y + 4], [460, 330], [BIOMES[B.mistcoast].x, BIOMES[B.mistcoast].y], [ports.portE.center.x, ports.portE.center.y]]);
   smoothRoads();
+  // 길 위에 선 가로등은 길 옆으로 옮기고 그 자리는 길로 메운다 (2026-12-13 사용자: 탑 근처 오솔길에 가로등이 박혀 길이 끊겨 보였다)
+  for (const pr of props) {
+    if (pr.kind !== 'lampPost') continue;
+    const pathN = (x, y) => [[1, 0], [-1, 0], [0, 1], [0, -1]].filter(([a, b]) => inb(x + a, y + b) && onPath[I(x + a, y + b)]).length;
+    if (pathN(pr.x, pr.y) < 2) continue;
+    let best = null;
+    for (let r = 1; r <= 4 && !best; r++) for (let dy = -r; dy <= r && !best; dy++) for (let dx = -r; dx <= r; dx++) {
+      const x = pr.x + dx, y = pr.y + dy;
+      if (!inb(x, y) || onPath[I(x, y)] || occupied[I(x, y)] || t[I(x, y)] !== T_FLOOR || !pathN(x, y)) continue;
+      best = [x, y]; break;
+    }
+    if (!best) continue;
+    const ox = pr.x, oy = pr.y; occupied[I(ox, oy)] = 0; set(ox, oy, T_FLOOR); pr.x = best[0]; pr.y = best[1];
+    set(pr.x, pr.y, T_BUILD); occupied[I(pr.x, pr.y)] = 1; carve(ox, oy);
+  }
   // 선착장: 물가에서 나무 다리를 물로 몇 칸 내고, 끝에 배를 둔다
   const docks = [];
   const pier = (sx, sy, dx, dy, len = 3) => {

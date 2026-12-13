@@ -65,5 +65,27 @@ for k,(sid,an) in enumerate(IDS):
             for i,j in enumerate(pk): out.paste(sh.crop((j*W,k*H,j*W+W,k*H+H)),(i*W,k*2*H+r*H))
     meta[sid]={'img':'critters.png','w':W,'h':H,'y0':k*2*H,'anims':{a:{'row':r,'n':len(pk)} for r,(a,pk) in enumerate(an.items())}}
 dst=os.path.join(ROOT,'public','assets','custom','critters.png'); out.save(dst)
+# 미니 박쥐(크기 0.5): 게임이 반으로 줄이면 눈이 「ㄴ」처럼 깨져서 미리 반으로 줄이고 눈은 가로 1 · 세로 2로 찍는다 (2026-12-13 사용자)
+bw,bh=(W+1)//2,(H+1)//2; sm=Image.new('RGBA',(bw*6,bh*2)); EYE=(240,110,108,255)
+for r in range(2):
+    for i in range(6):
+        f=out.crop((i*W,r*H,i*W+W,r*H+H)); q=f.load(); g=Image.new('RGBA',(bw,bh)); gq=g.load(); ey=[]
+        for y in range(H):
+            for x in range(W):
+                c=q[x,y]
+                if c[3] and c[0]>200 and c[1]<150 and c[2]<150: ey.append((x,y))
+        for y in range(bh):
+            for x in range(bw):
+                c=q[min(W-1,x*2),min(H-1,y*2)]
+                if c[0]>200 and c[1]<150 and c[2]<150: c=(57,46,70,255)  # 원래 눈 칸은 몸 색으로 지우고 아래에서 새로 찍는다
+                gq[x,y]=c
+        if ey:
+            ex=round(sum(a for a,_ in ey)/len(ey)/2-0.5); eyy=round(sum(b for _,b in ey)/len(ey)/2-0.5)
+            for dy in (0,1):
+                for dx in (0,):
+                    if 0<=ex+dx<bw and 0<=eyy+dy<bh: gq[ex+dx,eyy+dy]=EYE
+        sm.paste(g,(i*bw,r*bh))
+sm.save(os.path.join(ROOT,'public','assets','custom','bat2s.png'))
+meta['u_bat2s']={'img':'bat2s.png','w':bw,'h':bh,'y0':0,'anims':meta['u_bat2']['anims']}
 json.dump(meta,open(meta_path('critters'),'w'),ensure_ascii=False,indent=1)
 build_manifest(os.path.dirname(dst)); print('critters',W,H)

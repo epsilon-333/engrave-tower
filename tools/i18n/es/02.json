@@ -1,4 +1,11 @@
 [
+"…Si has entrado, debes conocer el camino",
+"…En cuanto la magia supera a la fuerza, el anillo del erudito convierte el filo en magia",
+"…Tú que llevas algo puro. Dame una perla de las que guarda el mar y el agua ya no te rechazará",
+"…Los nigromantes se ríen de las espadas. Encárgate de ellos con magia o veneno",
+"…Hace unos años despertó la marca de otra niña. Se llamaba Serin. Ella también llevó un Núcleo como este al altar",
+"…La piedra filosofal responde a quien tiene cada poder por encima de veinte",
+"…No he visto nada",
 "…El agua te recuerda. No temas las profundidades",
 "…Cuando fuego y escarcha se encuentran cuatro y cuatro en un cuerpo, ambos se apagan. Cuidado con la codicia",
 "…La luz está partida en ocho fragmentos. El día en que se apaguen todos, la isla volverá al principio y renacerá. El rey está reuniendo los fragmentos. Bien. El fuego reunido en un sitio es fácil de apagar.: Escrito de alguien venido de más allá de la niebla",
@@ -337,6 +344,7 @@
 "",
 "",
 "",
+"",
 "Torre del Grabado · Hacia arriba",
 "Torre del Grabado · Introducción",
 "Alrededores de la Torre del Grabado",
@@ -390,13 +398,5 @@
 "Hablar con el guardia de prisión",
 "Grilletes arrancados de la puerta de una celda. Aún huelen a hierro",
 "Asalto a la prisión",
-"Asalto a la prisión con éxito",
-"Asaltar la prisión (cinco guardias · lucha +35",
-"Patata",
-"Electrocución",
-"Derrota a enemigos electrocutados y",
-"Cómo te atreves",
-"Caparazón",
-"",
-""
+"Asalto a la prisión con éxito"
 ]

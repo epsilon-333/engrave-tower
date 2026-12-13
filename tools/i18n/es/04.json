@@ -1,4 +1,12 @@
 [
+"",
+"",
+"Las habilidades de ataque escalan con esta estadística (40: daño +15% · 70: enfriamiento -20",
+"Al atacar",
+"20% de frío al atacar",
+"20% de veneno al atacar",
+"20% de quemadura al atacar",
+"25% de frío al atacar",
 "25% de veneno al atacar",
 "25% de sangrado al atacar",
 "25% de quemadura al atacar",
@@ -390,13 +398,5 @@
 "Los del Gremio de las Sombras te apuñalan por la espalda. Los caballeros luchan de frente",
 "Avísame enseguida si ves a alguien del Gremio de las Sombras. Debemos recuperar el mapa estelar",
 "El Gremio de las Sombras lo fundaron discípulos expulsados de la Torre de Magos. Desde que el gremio robó el 「Mapa Estelar」 de la torre, ambos se dan caza",
-"El Gremio de las Sombras lo fundaron discípulos expulsados de la Torre de Magos. Su crimen fue estudiar la sombra en vez de la luz",
-"El Gremio de las Sombras solo atraviesa el bosque. Los elfos se limitan a mirar",
-"El Gremio de las Sombras es buen cliente. Compra secretos y los guarda",
-"Sal del camino de sombras",
-"Adorno de Plumas Sombrías",
-"Perforación Sombría",
-"Salto Sombrío",
-"Capucha Sombría",
-"Capa Sombría"
+"El Gremio de las Sombras lo fundaron discípulos expulsados de la Torre de Magos. Su crimen fue estudiar la sombra en vez de la luz"
 ]

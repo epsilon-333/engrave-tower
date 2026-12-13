@@ -1,4 +1,13 @@
 [
+"Thick clothes that never shake off stone dust",
+"Charge",
+"Charger's Hardened Hide",
+"Charger's Momentum",
+"Stonewing",
+"Stonewing Gargoyle",
+"Spinning Smash",
+"Stoneshield",
+"Stoneheart",
 "Back",
 "Go back and report (「?」 overhead",
 "Go back",
@@ -327,6 +336,7 @@
 "Lea",
 "Raid",
 "",
+"",
 "Raid · Ancient Golem",
 "Raid · Frost Queen",
 "Raid · Fire Dragon King",
@@ -388,15 +398,5 @@
 " below",
 "as health (area attacks · from the second enemy hit at once it's 35% of that, up to 2.5% max health at once",
 "Linar",
-"Lianel",
-"Lich",
-"Summon Lich",
-"Lich's Reliquary",
-"Lich's Staff",
-"Lindiel",
-"MAG",
-"Deadline",
-"M.Atk",
-"Magris",
-"Magma Crab"
+"Lianel"
 ]

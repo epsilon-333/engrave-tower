@@ -170,6 +170,7 @@
 "",
 "",
 "",
+"",
 "\"Want to join? Keep the oath and we won't ask where you're from.\"",
 "",
 "\"Need echoes? I'll sell if the price is right.\" · Gold held",
@@ -397,6 +398,5 @@
 "Range +50%, crit chance +25%, but move speed -30% for 6 seconds. Spirit power 20",
 "A frost field for 6 seconds. Enemies on it slow down and then freeze",
 "A time-slowing field for 6 seconds. Enemies and enemy projectiles inside are 60% slower and take +20% damage. Mana 20",
-"Fog for 6 seconds. Enemies inside take damage over time, +20% damage taken, and gain 1 curse stack every 0.5s. Soul 20",
-"Floor 70 · Defeat the lord of the Mirror Labyrinth"
+"Fog for 6 seconds. Enemies inside take damage over time, +20% damage taken, and gain 1 curse stack every 0.5s. Soul 20"
 ]

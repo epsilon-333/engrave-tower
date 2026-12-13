@@ -1,4 +1,14 @@
 [
+"Lightning jumps between enemies five times. Dragon word 16",
+"Breath at the Cliff's Edge",
+"Slammed into a wall",
+"Slammed into a wall",
+"Stunned by hitting a wall",
+"Hit a wall",
+"Bounces off walls twice",
+"Steam pipes in the wall",
+"Star Splitter",
+"Star Observer",
 "Star Slam",
 "Starfall Maul",
 "Star-shaped stone",
@@ -388,15 +398,5 @@
 "Glacier Spike",
 "Glacier Prison",
 "Glacier Knight Sword",
-"Glacier Halberd",
-"Glacier Cave",
-"Glacier Hammer",
-"Glacier Collapse",
-"Glacier Fortress",
-"Glacier Spear Formation",
-"Carved whole from a block of glacier. Frozen enemies shatter easily",
-"Glacier Canyon",
-"Strikes and shatters the glacier. 1s freeze",
-"King who shatters glaciers",
-"Heart of the Glacier"
+"Glacier Halberd"
 ]

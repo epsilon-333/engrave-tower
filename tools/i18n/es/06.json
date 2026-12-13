@@ -1,4 +1,12 @@
 [
+"",
+"Pesca",
+"Cebo de pesca. Llévalo encima para usar uno por pez: los peces pican antes y los raros más a menudo",
+"Instinto del Pescador",
+"",
+"Pez",
+"Caña de pescar",
+"",
 "Necesitas una caña de pescar",
 "Hay una carta antigua dentro de una botella de cristal enganchada en el anzuelo",
 "",
@@ -390,13 +398,5 @@
 "Darg",
 "Quita otro grabado o sube de nivel",
 "Sesión iniciada en otro lugar o caducada. El progreso se conserva · Inicia sesión de nuevo para guardar",
-"",
-"Las recompensas por otros jugadores aparecen aquí cuando el servidor está conectado",
-"Otra persona tiene la puja más alta",
-"Robar también el equipaje de los demás pasajeros · infamia",
-"Ocupado con otra cosa",
-"Relaciones con otras razas",
-"Jugando en otra ventana",
-"Jugando en otra ventana · Ciérrala y recarga para volver a guardar",
-"En curso en otra ventana · esta ventana no guardará"
+""
 ]

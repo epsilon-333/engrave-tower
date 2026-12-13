@@ -6,7 +6,6 @@ import { MONSTERS, ZONES, ALL_ZONES } from '../data/monsters.js';
 import { ENTRANCES, BIOME_LIST } from '../data/maps/overworld.js';
 import { LABY_ZONE, PALACE_ZONE } from '../data/maps/interiors.js';
 import { ACTS } from '../data/climb.js';
-import { RAIDS } from '../data/raid.js';
 import { RACE_SHOP, SANCTUMS } from '../data/sanctums.js';
 import { CLASSES } from '../data/skills.js';
 
@@ -24,7 +23,6 @@ function homesOf(mid) {
   for (const z of [LABY_ZONE, PALACE_ZONE]) if ([...(z.pool || []), z.elite].includes(mid)) out.push({ t: z.name });
   const fl = ACTS.filter((a) => { const z = ALL_ZONES.find((x) => x.id === a.zone); return z && (z.pool.includes(mid) || z.elite === mid); });
   if (fl.length) out.push({ t: `각인의 탑 ${fl.map((a) => `${a.from}~${a.to}층`).join(' · ')}`, to: { kind: 'towerDoor' } });
-  for (const r of Object.values(RAIDS)) if (r.boss === mid) out.push({ t: `레이드 · ${r.name} (권장 Lv ${r.rec})`, to: { kind: 'raidAltar' } });
   return out.filter((x) => !SHELVED_NAMES.some((n) => x.t.includes(n)));
 }
 const LV = (b) => (b.lv ? `(Lv ${b.lv[0]}~${b.lv[1]})` : "");

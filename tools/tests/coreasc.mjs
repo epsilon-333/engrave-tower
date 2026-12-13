@@ -47,7 +47,7 @@ for (const [k, P] of Object.entries(sample)) {
   try {
     if (k === 'stealth') { w.corePerk(P, es[0], es[0]); ok(w.player.stealthT > 0 && w.player.cpAmbush > 1, '그늘 숨기'); continue; }
     w.corePerk(P, es[0], es[0]);
-    if (k === 'orbit' || k === 'ring') { /* 둘레를 도는 것: 적을 곁에 */ for (const e of es) { e.x = w.player.x + 26; e.y = w.player.y - 5; } }
+    if (k === 'orbit' || k === 'ring' || k === 'nova' || k === 'coin') { /* 둘레를 도는 것: 적을 곁에 */ for (const e of es) { e.x = w.player.x + 26; e.y = w.player.y - 5; } }
     for (let i = 0; i < 240; i++) { w.step(idle); w.events.length = 0; }
   } catch (e) { err = e; }
   ok(!err, `${k} 실행: ${err?.stack?.split('\n').slice(0, 3).join(' | ')}`);

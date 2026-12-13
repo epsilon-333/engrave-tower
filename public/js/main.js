@@ -145,7 +145,7 @@ setInterval(rankSend, 60000);
 let rankTab = 'gold';
 function showRank() { if (lockedMsg('systems', 'rank')) return; if (!net.up) { renderer.banner = { text: '랭킹', sub: '서버와 이어져 있을 때만 볼 수 있다', t: 2.2, color: '#c8b8a0' }; return; } rankSend(); netSend({ t: 'rankGet' }); }
 onNet('rank', (m) => {
-  const tabs = [['gold', '돈'], ['tower', '각인의 탑'], ...Object.entries(RANK_RAID).map(([k, n]) => [k, `레이드 · ${n}`])];
+  const tabs = [['gold', '돈'], ['tower', '각인의 탑']]; // 레이드는 없앴다 (2026-12-13)
   const list = rankTab === 'gold' ? m.gold : rankTab === 'tower' ? m.tower : m.raid[rankTab] || [];
   const fmt = (v) => rankTab === 'gold' ? `◆ ${v.toLocaleString()}` : rankTab === 'tower' ? `${v}층` : fmtTime(v);
   const rows = list.map((r, i) => `<tr><td>${i + 1}</td><td>${esc(r.name)}</td><td class="muted">${RACES[r.race]?.name || ''}</td><td style="text-align:right">${fmt(r.v)}</td></tr>`).join('') || '<tr><td colspan="4" class="muted">아직 기록이 없다</td></tr>';
@@ -1700,7 +1700,7 @@ function questHtml(race, st, q, def) {
   }
   if (st.step < L.quests.length) {
     const d = L.quests[st.step];
-    return `${say}<div class="sq" style="--c:${S.color}"><b>${st.step + 1}. ${esc(d.title)}</b><p>${esc(d.text)}</p><p class="muted">보상: ${rew(d)}</p></div><button id="sqAccept">맡는다</button>`;
+    return `${say}<div class="sq" style="--c:${S.color}"><b>${st.step + 1}. ${esc(d.title)}</b><p>${esc(d.text)}</p><p class="muted">보상: ${rew(d)}</p></div><button id="sqAccept">확인</button>`;
   }
   const d = L.daily, doneToday = st.dailyDay === today();
   return `${say}<p class="lvup">${S.name}의 이야기 의뢰를 모두 마쳤다.</p>
@@ -2368,7 +2368,7 @@ function talkLines(name, lines, done, opt = {}) {
   const show = () => {
     const last = i >= lines.length - 1;
     sfx('select', { vol: 0.4 });
-    showDlg({ who: opt.who || Object.keys(TALKERS).find((k) => TALKERS[k].name === name), name, text: lines[i], card: last ? opt.card : '', choices: last && opt.card ? [['ok', opt.ok || '맡는다', 'vt-ready']] : null, esc: 'ok' }, () => {
+    showDlg({ who: opt.who || Object.keys(TALKERS).find((k) => TALKERS[k].name === name), name, text: lines[i], card: last ? opt.card : '', choices: last && opt.card ? [['ok', opt.ok || '확인', 'vt-ready']] : null, esc: 'ok' }, () => {
       if (!last) { i++; show(); } else { hideModal(); done?.(); }
     });
   };
@@ -2383,7 +2383,7 @@ const TALK_MARK = { chief: ['chief'], theo: ['rumor_village'], rune: ['house:alt
 const tellTo = (nm) => `${nm}에게 알리기`;
 const jobsReady = () => Object.keys(save?.jobs || {}).filter((id) => jobDone(save, save.jobs[id]));
 // 첫걸음(튜토리얼) 중에는 가게 · 제단이 바로 열린다 (안내가 그 창을 기다린다)
-const talkWindowOk = () => !!save && !prologueNow(save) && !(save.tutorial && !save.tutorial.done);
+const talkWindowOk = () => !!save; // 시설 사람에게 가면 언제나 이야기 창부터 (2026-12-13 사용자 · 첫걸음 중에도) → 「각인하기」 같은 단추로 창을 연다
 function villageTalk(id, station = null) {
   const P = TALKERS[id]; if (!P) return false;
   const hour = Math.floor((save.time?.min ?? 720) / 60);
@@ -2404,7 +2404,7 @@ function villageTalk(id, station = null) {
     const tier = bondTier(bondOf(save, id));
     let acts;
     if (mode === 'topics') acts = [...topicsFor(save, id).map((t) => ['kw:' + t.id, t.name]), ['back', '돌아가기', 'ghost']];
-    else if (mode === 'offer') acts = [['take', '맡는다', 'vt-ready'], ['back', '다음에', 'ghost']];
+    else if (mode === 'offer') acts = [['take', '확인', 'vt-ready'], ['back', '다음에', 'ghost']];
     else {
       acts = [];
       if (station) acts.push(['open', STATION_ACT[station] || '열기']);
@@ -2465,7 +2465,7 @@ function giverTalk(gid, after) {
       world.signals.push({ t: 'codex' });
       writeSave(save);
       after?.();
-    }, { who: gid, card: report ? '' : questCard('여정', step.title, ctlText(step.hint), rw), ok: report ? '' : '맡는다' });
+    }, { who: gid, card: report ? '' : questCard('여정', step.title, ctlText(step.hint), rw), ok: report ? '' : '확인' });
     return true;
   }
   if (TALKERS[gid] && !after) return villageTalk(gid);

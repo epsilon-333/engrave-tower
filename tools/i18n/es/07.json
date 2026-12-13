@@ -1,4 +1,12 @@
 [
+"Las recompensas por otros jugadores aparecen aquí cuando el servidor está conectado",
+"Otra persona tiene la puja más alta",
+"Robar también el equipaje de los demás pasajeros · infamia",
+"Ocupado con otra cosa",
+"Relaciones con otras razas",
+"Jugando en otra ventana",
+"Jugando en otra ventana · Ciérrala y recarga para volver a guardar",
+"En curso en otra ventana · esta ventana no guardará",
 "Otra ventana guardó esta cuenta. Esta ventana deja de guardar (para que el progreso antiguo no lo sobrescriba",
 "En otro grupo",
 "Los otros puertos muestran el último precio que viste · Los precios actuales, del informante mercante a bordo",
@@ -305,6 +313,7 @@
 "Capucha del bandido",
 "Estandarte del desafío",
 "",
+"",
 "Doppelgänger",
 "Veneno",
 "",
@@ -389,14 +398,5 @@
 "Corona de piedra",
 "Rey Goblin de la Corona de Piedra",
 "Majestad de la Corona de Piedra",
-"Un pozo viejo con el borde de piedra derruido. De abajo sube una brisa fresca con un leve olor a antorchas",
-"Ropa gruesa de la que nunca se va el polvo de piedra",
-"Carga",
-"Piel endurecida del embestidor",
-"Impulso del embestidor",
-"Alapiedra",
-"Gárgola alapiedra",
-"",
-"Escudo de piedra",
-"Corazón de piedra"
+"Un pozo viejo con el borde de piedra derruido. De abajo sube una brisa fresca con un leve olor a antorchas"
 ]

@@ -1,4 +1,12 @@
 [
+"Asaltar la prisión (cinco guardias · lucha +35",
+"Patata",
+"Electrocución",
+"Derrota a enemigos electrocutados y",
+"Cómo te atreves",
+"Caparazón",
+"",
+"",
 "",
 "Armadura",
 "Rompearmadura aplica 2 acumulaciones de golpe",
@@ -390,13 +398,5 @@
 "Velocidad de ataque +4",
 "Velocidad de ataque +5",
 "Velocidad de ataque +6",
-"Velocidad de ataque +8",
-"",
-"",
-"Las habilidades de ataque escalan con esta estadística (40: daño +15% · 70: enfriamiento -20",
-"Al atacar",
-"20% de frío al atacar",
-"20% de veneno al atacar",
-"20% de quemadura al atacar",
-"25% de frío al atacar"
+"Velocidad de ataque +8"
 ]

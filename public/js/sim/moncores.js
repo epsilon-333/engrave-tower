@@ -25,6 +25,7 @@ export function monCoreSkills(defId) {
   for (const eid of MONSTER_CORES[o] || []) {
     const sk = ENGRAVING_SKILLS[eid], d = sk && SKILLS[sk]; if (!d) continue;
     const shape = BUFF_ROLES.has(d.role) ? 'buff' : SHAPE_OF[d.fx] || (d.kind === 'spell' ? 'circle' : d.kind === 'shoot' || d.kind === 'throw' ? 'ray' : 'nova');
+    if (shape === 'buff') continue; // 몬스터가 써도 의미 없는 스킬(소환 · 강화 · 방어)은 안 쓴다 — 핵은 떨구기만
     out.push({ eid, sk, name: d.name, shape, elem: d.elem || null });
   }
   return (CACHE[o] = out);

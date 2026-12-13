@@ -1,4 +1,12 @@
 [
+"Other players' bounties appear here when the server is connected",
+"Someone else is top bidder",
+"Rob the other passengers' cargo too · infamy",
+"Busy with something else",
+"Relations with other races",
+"Playing in another window",
+"Playing in another window · Close it and refresh to save again",
+"Running in another window · this window won't save",
 "Another window saved this account. This window stops saving (so old progress won't overwrite it",
 "In another party",
 "Other ports show the last price you saw · Current prices from the merchant informant on board",
@@ -305,6 +313,7 @@
 "Bandit's Hood",
 "Banner of Challenge",
 "",
+"",
 "Doppelganger",
 "Poison",
 "Immune to Poison, Curse and Bleed · Physical dodge +5",
@@ -389,14 +398,5 @@
 "Stone Crown",
 "Stone-Crowned Goblin King",
 "Majesty of the Stone Crown",
-"An old well with a crumbled stone rim. A cool breeze rises from below with a faint smell of torches",
-"Thick clothes that never shake off stone dust",
-"Charge",
-"Charger's Hardened Hide",
-"Charger's Momentum",
-"Stonewing",
-"Stonewing Gargoyle",
-"Spinning Smash",
-"Stoneshield",
-"Stoneheart"
+"An old well with a crumbled stone rim. A cool breeze rises from below with a faint smell of torches"
 ]

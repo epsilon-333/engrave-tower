@@ -255,12 +255,16 @@ export function createGuide(ctx) {
     card.hidden = false; place();
     ctx.sfx?.('open', { vol: 0.35, rate: 1.6 });
   }
+  // 강조 상자는 매 장면 따라간다 (2026-12-13 사용자: 0.25초마다 옮겨서 뚝뚝 끊겼다)
+  let boxEl = null;
+  function fitBox(r) { Object.assign(box.style, { left: `${r.left - 4}px`, top: `${r.top - 4}px`, width: `${r.width + 8}px`, height: `${Math.min(r.height, innerHeight - r.top) + 8}px` }); }
+  (function follow() { if (box && !box.hidden && boxEl?.isConnected) { const r = boxEl.getBoundingClientRect(); if (r.width) fitBox(r); } requestAnimationFrame(follow); })();
   function place() {
     const el = cur?.el;
     if (!el || !el.isConnected) { box.hidden = true; card.classList.remove('near'); return; }
     const r = el.getBoundingClientRect();
     if (!r.width) { box.hidden = true; return; }
-    Object.assign(box.style, { left: `${r.left - 4}px`, top: `${r.top - 4}px`, width: `${r.width + 8}px`, height: `${Math.min(r.height, innerHeight - r.top) + 8}px` });
+    boxEl = el; fitBox(r);
     box.hidden = false;
   }
   // ── 첫 각인 안내 (건너뛸 수 없다 · 그 동작을 해야 넘어간다) ──
@@ -291,7 +295,7 @@ export function createGuide(ctx) {
     card.hidden = false; card.classList.add('forced'); card.classList.toggle('raise', !ALTAR_PHASES.has(phase)); card.classList.toggle('nudge', nudge);
     cur = null;
     const el = fe.el;
-    if (el && el.isConnected && el.getBoundingClientRect().width) { const r = el.getBoundingClientRect(); Object.assign(box.style, { left: `${r.left - 4}px`, top: `${r.top - 4}px`, width: `${r.width + 8}px`, height: `${Math.min(r.height, innerHeight - r.top) + 8}px` }); box.hidden = false; }
+    if (el && el.isConnected && el.getBoundingClientRect().width) { boxEl = el; fitBox(el.getBoundingClientRect()); box.hidden = false; }
     else box.hidden = true;
     // 강조한 것을 가리지 않게: 그것이 아래쪽이면 카드는 위로
     const er = el?.isConnected ? el.getBoundingClientRect() : null;

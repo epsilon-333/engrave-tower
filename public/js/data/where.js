@@ -4,7 +4,6 @@ import { ZONES, ALL_ZONES, MONSTERS } from './monsters.js';
 import { BIOME_LIST, ENTRANCES } from './maps/overworld.js';
 import { LABY_ZONE, PALACE_ZONE } from './maps/interiors.js';
 import { ACTS } from './climb.js';
-import { RAIDS } from './raid.js';
 
 let cache = null;
 function build() {
@@ -23,7 +22,6 @@ function build() {
     add(a.guardian, { kind: 'tower', name: `각인의 탑 ${a.from + 4}층 수호자`, tower: true });
     add(a.lord, { kind: 'tower', name: `각인의 탑 ${a.to}층 주인`, tower: true });
   }
-  for (const r of Object.values(RAIDS)) add(r.boss, { kind: 'raid', name: `레이드 · ${r.name}` });
   return W;
 }
 export function monsterWhere(id) { cache ||= build(); return cache[id] || []; }

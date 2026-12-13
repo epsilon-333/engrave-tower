@@ -1,4 +1,13 @@
 [
+"Ropa gruesa de la que nunca se va el polvo de piedra",
+"Carga",
+"Piel endurecida del embestidor",
+"Impulso del embestidor",
+"Alapiedra",
+"Gárgola alapiedra",
+"",
+"Escudo de piedra",
+"Corazón de piedra",
 "",
 "Vuelve e informa (「?」 sobre la cabeza",
 "Volver",
@@ -327,6 +336,7 @@
 "Lea",
 "Incursión",
 "",
+"",
 "Incursión · Gólem Antiguo",
 "Incursión · Reina de la Escarcha",
 "Incursión · Rey Dragón de Fuego",
@@ -388,15 +398,5 @@
 " o menos",
 "como vida (ataques en área · desde el segundo enemigo golpeado a la vez es el 35% de eso, hasta un 2.5% de la vida máxima a la vez",
 "Linar",
-"Lianel",
-"Liche",
-"Invocar liche",
-"Filacteria del liche",
-"Bastón del liche",
-"Lindiel",
-"MAG",
-"Plazo",
-"Atq. mág.",
-"Magris",
-"Cangrejo de magma"
+"Lianel"
 ]

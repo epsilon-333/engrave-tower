@@ -36,7 +36,6 @@ export const JOURNEY = [
   { id: 'lv20', title: '레벨 20 되기 · 궁극기', hint: '종족 궁극기의 핵을 받는다. 공명 제단에서 끼우자', check: (s) => (s.level || 1) >= 20, reward: { mats: 'ult', gold: 800 } },
   { id: 'lord3', title: '30층 · 화산 균열의 주인 쓰러뜨리기', hint: '용암 웅덩이에 들어가면 화상. 광선은 예고선 옆으로 피한다', to: { kind: 'towerDoor' }, check: (s) => lords(s, 3), reward: { mats: 1, gold: 1400 } },
   { id: 'open30', title: '메마른 황야나 북쪽 바위산에 가 보기', hint: '탑 30층을 넘으면 열린다. 항해 · 탈것 · 레이드도 이때 열린다', to: { region: ['메마른 황야', '북쪽 바위산'] }, check: (s) => ['메마른 황야', '북쪽 바위산'].some((n) => visited(s, n)), reward: { gold: 800 } },
-  { id: 'raid', title: '레이드 보스 하나 쓰러뜨리기', hint: '탑 옆의 레이드 제단. 친구와 파티로 가면 쉽다', to: { kind: 'raidAltar' }, check: (s) => Object.values(s.raid?.clears || {}).some((v) => v > 0), reward: { gold: 1000 } },
   { id: 'lv30', title: '레벨 30 되기', hint: '종족 성지의 수련 · 레이드 · 사냥으로 모은 핵이 강해지는 길이다', check: (s) => (s.level || 1) >= 30, reward: { gold: 1500 } },
   { id: 'lord4', title: '40층 · 서리 회랑의 주인 쓰러뜨리기', hint: '서리 마녀의 표식은 끝날 때 구르면 피한다', to: { kind: 'towerDoor' }, check: (s) => lords(s, 4), reward: { gold: 2100 } },
   { id: 'open40', title: '서리 설원이나 그림자 묘지에 가 보기', hint: '탑 40층을 넘으면 열린다. 레이드 · 서리 여왕도 이때 열린다', to: { region: ['서리 설원', '그림자 묘지'] }, check: (s) => ['서리 설원', '그림자 묘지'].some((n) => visited(s, n)), reward: { gold: 1200 } },
