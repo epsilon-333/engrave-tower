@@ -1,4 +1,5 @@
 [
+"The club the swamp giant used. Ground it hits turns to swamp",
 "Swamp Eye",
 "Witch of the Swamp",
 "From swamp mud monsters. Eating it makes the body light",
@@ -220,6 +221,7 @@
 "Grand Chief Urgash",
 "Grand chief's",
 "High Chieftain's Shout",
+"Archshaman's Bell Chant",
 "High Shaman's Skull Rattle",
 "Earth",
 "Earth Split",
@@ -396,7 +398,5 @@
 "Venom echo",
 "Immune to poison",
 "Body That Drank Poison",
-"Enemies full of poison burst",
-"Poison stacks deeper",
-"Poison-soaked"
+"Enemies full of poison burst"
 ]

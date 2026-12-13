@@ -1,4 +1,5 @@
 [
+"El garrote que usaba el gigante del pantano. El suelo que golpea se vuelve pantano",
 "Ojo del pantano",
 "Bruja de la Ciénaga",
 "De monstruos de lodo del pantano. Comerlo aligera el cuerpo",
@@ -220,6 +221,7 @@
 "Gran Cacique Urgash",
 "del gran cacique",
 "Grito del Gran Cacique",
+"",
 "Sonajero de calavera del gran chamán",
 "Tierra",
 "División de la Tierra",
@@ -396,7 +398,5 @@
 "Eco venenoso",
 "Inmune al veneno",
 "Cuerpo que bebió veneno",
-"Los enemigos llenos de veneno revientan",
-"El veneno se acumula más hondo",
-"Empapado en veneno"
+"Los enemigos llenos de veneno revientan"
 ]

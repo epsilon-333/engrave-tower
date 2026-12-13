@@ -139,14 +139,35 @@ for (const e of Object.keys(FROM).filter((x) => RAIDB.has(FROM[x]) || (!PART_ENG
 }
 // 9) 레이드에서 옮긴 핵 중 이름이 뚜렷한 것은 손으로 (2026-12-13)
 const BY_NAME = { '화룡의 역린': 'lavaLizard', '떨어지는 불꽃': 'fireSpirit', '금모래': 'desertScorpion', '삼킨 빛': 'lightEater', '별빛 핵': 'starlightSpirit', '별 지도': 'stargazer', '타락한 맹세': 'wraithKnight', '균형의 문양': 'mirrorKnight' };
-for (const [n, m] of Object.entries(BY_NAME)) { const e = Object.keys(ENGRAVINGS).find((x) => ENGRAVINGS[x].name === n); if (e && MONSTERS[m]) FROM[e] = m; }
+for (const [n, m] of []) { const e = Object.keys(ENGRAVINGS).find((x) => ENGRAVINGS[x].name === n); if (e && MONSTERS[m]) FROM[e] = m; }
+// 10) 세기가 먼저 (2026-12-13 · 사용자: 「언뜻 봐도 몬스터 강함이 차이나는데」): 핵 등급은 떨구는 몬스터의 세기 등급을 넘지 않고 한 칸 아래까지만
+//     (5등급 = 세기 5 몬스터만) · 어긋나면 그 등급에 맞는 몬스터 중 어울리는 곳 → 없으면 이름 · 소환 규칙만 맞는 곳 → 그래도 없으면 등급만 맞는 곳(이름은 핵 이름을 고친다)
+const gOk = (e, m) => PG[m] != null && G(e) <= PG[m] + (PART_ENG.has(e) && C.BASE_FROM[e] === m && G(e) < 5 ? 1 : 0) && G(e) >= PG[m] - 2; // 제 부산물 핵은 한 칸 위까지 (5등급은 안 된다)
+for (const e of Object.keys(FROM).filter((x) => !gOk(x, FROM[x])).sort((a, b) => G(b) - G(a) || (a < b ? -1 : 1))) {
+  const g = G(e), by = (a, b) => coresOf(a).length - coresOf(b).length || (a < b ? -1 : 1);
+  const ok = pool.filter((m) => !RAIDB.has(m) && gOk(e, m));
+  const c = ok.filter((m) => fits(e, m)).sort(by)[0] || ok.filter((m) => summonOk(e, m) && !CREATURE_HAND(e, m) && themesOf(m).has(themeOf(e))).sort(by)[0] || ok.filter((m) => summonOk(e, m) && !CREATURE_HAND(e, m)).sort(by)[0];
+  if (c) FROM[e] = c;
+}
+// 11) 그 때문에 핵이 없어진 몬스터: 핵이 둘 이상인 몬스터에게서 세기가 맞는 핵 하나 (어울리는 것 먼저)
+for (const m of pool.filter((x) => !RAIDB.has(x) && !coresOf(x).length)) {
+  const give = Object.keys(FROM).filter((e) => !PART_ENG.has(e) && coresOf(FROM[e]).length > 1 && gOk(e, m) && summonOk(e, m) && nameOk(e, m) && !CREATURE_HAND(e, m))
+    .sort((a, b) => (fits(b, m) ? 1 : 0) - (fits(a, m) ? 1 : 0) || coresOf(FROM[b]).length - coresOf(FROM[a]).length || (a < b ? -1 : 1));
+  if (give[0]) FROM[give[0]] = m;
+}
+// 12) 5등급 핵 중 이름으로 몬스터를 정한 것 (세기 5 몬스터 안에서 · 2026-12-13 사용자: 외형 · 이름 · 세기가 다 맞게)
+const PIN = { '좀먹은 심장': 'bookworm', '책벌레의 맥박': 'bookworm', '용궁의 왕관': 'dragonGuard', '얼어붙은 시간': 'timeBat', '얼어붙은 모래시계': 'hourglassSpirit', '얼어붙은 먹물': 'inkWraith', '잉크 왕관': 'inkWraith', '서고의 찬 숨': 'archiveKeeper', '타오르는 장': 'grimoire', '심판의 불길': 'wingedApostle', '망령의 성물함': 'engravedShade', '태엽 군단의 깃발': 'clockSoldier' };
+for (const [n, m] of Object.entries(PIN)) { const e = Object.keys(ENGRAVINGS).find((x) => ENGRAVINGS[x].name === n); if (!e || !MONSTERS[m]) { console.log('PIN 없음', n); continue; } if (!gOk(e, m)) console.log('PIN 세기 어긋남', n, m); else FROM[e] = m; }
 if (process.argv[2] === "nowhere") for (const e of Object.keys(FROM)) if (PG[FROM[e]] == null) console.log("나오지 않는 몬스터:", ENGRAVINGS[e].name, FROM[e]);
 const misfit = Object.keys(FROM).filter((e) => !fits(e, FROM[e]));
+if (process.argv[2] === 'part') for (const e of PART_ENG) { const m = C.BASE_FROM[e]; if (PG[m] != null && G(e) > PG[m]) console.log('부산물', ENGRAVINGS[e].name, G(e), MONSTERS[m]?.name, PG[m]); }
+if (process.argv[2] === 'pg5') console.log(pool.filter((m) => PG[m] === 5 && !RAIDB.has(m)).map((m) => m + ':' + MONSTERS[m].name + '[' + coresOf(m).map((e) => ENGRAVINGS[e].name + G(e)).join(',') + ']').join('\n'));
+if (process.argv[2] === 'names') for (const e of Object.keys(FROM)) if (!nameOk(e, FROM[e])) console.log('이름 어긋남', e, ENGRAVINGS[e].name, '·', SKILLS[ENGRAVING_SKILLS[e]]?.name || '', '→', MONSTERS[FROM[e]]?.name);
 
 // 결과
 const MAP = {}; for (const [e, m] of Object.entries(FROM)) if (m !== C.BASE_FROM[e]) MAP[e] = m;
-const bad = [...new Set(Object.values(FROM))].filter((m) => !okSet(m, coresOf(m).map(G)));
-const empty = mons.filter((m) => !coresOf(m).length);
+const bad = [...new Set(Object.values(FROM))].filter((m) => coresOf(m).some((e) => !gOk(e, m)));
+const empty = mons.filter((m) => !coresOf(m).length && !RAIDB.has(m) && PG[m] != null);
 const byG = {}; for (const m of Object.keys(PG)) { const gs = coresOf(m).map(G); if (gs.length) byG[PG[m]] = (byG[PG[m]] || 0) + 1; }
 console.log(`안 어울림 ${misfit.length}${misfit.length ? ' ' + misfit.map((e) => ENGRAVINGS[e].name + '→' + MONSTERS[FROM[e]]?.name).join(', ') : ''}`);
 console.log(`옮김 ${Object.keys(MAP).length} · 규칙 어김 ${bad.length}${bad.length ? ' ' + bad.join(',') : ''} · 핵 없는 몬스터 ${empty.length}${empty.length ? ' ' + empty.join(',') : ''}`);

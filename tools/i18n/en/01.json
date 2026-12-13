@@ -1,4 +1,5 @@
 [
+"Vanish for 6 seconds. Enemies lose you, and the first attack from stealth deals 2x. Attacking ends it. Shadow 20",
 "Physical resistance +60 and damage taken -20% for 6 seconds. Shards fly around when it ends",
 "Damage taken -30% for 6 seconds, attackers get 2 burn stacks. Courage 10",
 "Damage taken -35% for 6 seconds, knocks back enemies that touch you. Instinct +15",
@@ -397,6 +398,5 @@
 "",
 "…When your highest power is double the next, that is called the extreme",
 "…Take it. It's not from selling blades. I don't sell blades. It's just money",
-"…Engrave only as much as your body can bear. Spirit widens that vessel",
-"…That shadow smell. From the guild? Stay away from the archives"
+"…Engrave only as much as your body can bear. Spirit widens that vessel"
 ]

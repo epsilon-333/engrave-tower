@@ -1,4 +1,6 @@
 [
+"El veneno se acumula más hondo",
+"Empapado en veneno",
 "Detona a la vez el veneno de todos los enemigos envenenados. Más grande con más acumulaciones y sombra",
 "El veneno se extiende y causa daño con el tiempo",
 "Un combate donde el veneno nunca se pasa",
@@ -396,7 +398,5 @@
 "Iniciar sesión / Registrarse (continúa en cualquier dispositivo",
 "Sesión iniciada",
 "Sesión cerrada: no se guarda en el servidor",
-"Sesión cerrada",
-"Sesión cerrada · inicia sesión de nuevo para guardar",
-"Roderic"
+"Sesión cerrada"
 ]

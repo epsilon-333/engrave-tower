@@ -59,7 +59,7 @@ export const ENGRAVINGS = {
     recipe: { venom: 5 },
   },
   leechFang: {
-    name: '거머리 송곳니', slot: 'arm', grade: 2, load: 3, tags: ['drain', 'bleed'],
+    name: '하이에나 송곳니', slot: 'arm', grade: 2, load: 3, tags: ['drain', 'bleed'],
     stats: { lifesteal: 6 },
     effects: [
       { type: 'on', event: 'hit', chance: 0.3, action: { status: 'bleed', stacks: 1 }, text: '공격 시 30% 출혈' },
@@ -77,7 +77,7 @@ export const ENGRAVINGS = {
     recipe: { spore: 4, goo: 3 },
   },
   queenCrown: {
-    name: '늪 거인의 왕관', slot: 'head', grade: 4, load: 7, tags: ['poison'],
+    name: '용궁의 왕관', slot: 'head', grade: 4, load: 7, tags: ['poison'],
     stats: { toxicity: 8, spi: 6, mag: 4 },
     effects: [
       { type: 'add', key: 'poisonCap', v: 10, text: '독 최대 중첩 +10' },
@@ -259,7 +259,7 @@ export const ENGRAVINGS = {
     recipe: { spore: 5 },
   },
   leechLordMaw: {
-    name: '거머리 군주의 입', slot: 'head', grade: 4, load: 7, tags: ['drain', 'bleed'],
+    name: '유리 거미의 송곳니', slot: 'head', grade: 4, load: 7, tags: ['drain', 'bleed'],
     stats: { lifesteal: 8, sen: 4 },
     effects: [
       { type: 'on', event: 'crit', chance: 1, action: { heal: 0.008 }, text: '치명타 시 HP 0.8% 회복' },
@@ -268,7 +268,7 @@ export const ENGRAVINGS = {
     recipe: { queen: 1, blood: 8 },
   },
   giantHeart: {
-    name: '늪 거인의 심장', slot: 'heart', grade: 5, load: 10, tags: ['poison', 'giant'],
+    name: '좀먹은 심장', slot: 'heart', grade: 5, load: 10, tags: ['poison', 'giant'],
     stats: { vit: 15, toxicity: 10 },
     effects: [
       { type: 'add', key: 'poisonCap', v: 10, text: '독 최대 중첩 +10' },
@@ -314,7 +314,7 @@ export const ENGRAVINGS = {
     recipe: { core: 1, ember: 6 },
   },
   volcanoRage: {
-    name: '화산의 분노', slot: 'heart', grade: 5, load: 11, tags: ['fire', 'brawl'],
+    name: '심판의 불길', slot: 'heart', grade: 5, load: 11, tags: ['fire', 'brawl'],
     stats: { str: 14, fireAff: 10 },
     effects: [{ when: { stat: 'str', gte: 60 }, type: 'on', event: 'hit', chance: 1, action: { status: 'burn', stacks: 1 }, text: '모든 공격에 화상' }],
     recipe: { core: 2, magma: 8 },
@@ -354,7 +354,7 @@ export const ENGRAVINGS = {
     recipe: { witch: 1, icecore: 4 },
   },
   witchCrown: {
-    name: '서리 마녀의 관', slot: 'head', grade: 5, load: 10, tags: ['ice', 'curse'],
+    name: '얼어붙은 시간', slot: 'head', grade: 5, load: 10, tags: ['ice', 'curse'],
     stats: { mag: 14, iceAff: 12 },
     effects: [
       { type: 'on', event: 'hit', chance: 0.4, action: { status: 'chill', stacks: 1 }, text: '공격 시 40% 냉기' },
@@ -624,7 +624,7 @@ export const ENGRAVINGS = {
     recipe: { cinder: 8, wing: 8, core: 1 },
   },
   glacierCore: {
-    name: '빙하의 심장', slot: 'heart', grade: 5, load: 10, tags: ['ice', 'giant'],
+    name: '얼어붙은 모래시계', slot: 'heart', grade: 5, load: 10, tags: ['ice', 'giant'],
     stats: { vit: 10, mres: 8, iceAff: 6 },
     effects: [{ type: 'mul', key: 'dmgTakenMul', v: 0.85, text: '받는 피해 -15%' }, { type: 'flag', flag: 'frozenVuln', text: '얼어붙은 적에게 주는 피해 +50%' }, { type: 'on', event: 'hurt', chance: 1, action: { status: 'chill', stacks: 2 }, text: '나를 때린 적에게 냉기 2중첩' }],
     recipe: { icecore: 6, witch: 1 },

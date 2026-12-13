@@ -1,4 +1,6 @@
 [
+"Poison stacks deeper",
+"Poison-soaked",
 "Detonates the poison on every poisoned enemy at once. Bigger with more stacks and shadow",
 "Poison spreads, dealing damage over time for a while",
 "A Fight Where the Poison Never Fades",
@@ -396,7 +398,5 @@
 "Log in / Sign up (continue on any device",
 "Logged in",
 "Logged out: not saving to the server",
-"Logged out",
-"Logged out · log in again to save",
-"Roderic"
+"Logged out"
 ]

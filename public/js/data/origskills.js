@@ -222,7 +222,7 @@ export const ORIG_SKILLS = {
     desc: '거울 속의 내가 적 건너편에 나타나 0.5초마다 다섯 번, 둘이 마주 달리며 적을 사이에 두고 벤다(가운데 적 75% · 길 위 30%). 끝에 둘레 70에 75%. 대가: 최대 체력 10%.', do: O('mirrorPincer', { mul: 0.3, mul2: 0.75 }), price: { hp: 0.1 }, marks: ['crit', 'multi'] },
   m_starlightSpirit: { id: 'o_prism', name: '별빛 프리즘', mo: 'cast', fx: 'holy', elem: 'light',
     desc: '빛살(150)이 처음 맞힌 적에서(110%) 세 갈래로 갈라져 뒤로 110씩 뻗는다(갈래 위 70%).', do: O('prismSplit', { mul: 1.1, mul2: 0.7 }), marks: ['ranged', 'scale:sen'] },
-  m_dgGoblinSage: { id: 'o_skullRattle', name: '해골 방울 흔들기', mo: 'cast', fx: 'rune', elem: 'dark',
+  m_dgGoblinSage: { id: 'o_skullRattle', name: '주술 방울 흔들기', mo: 'cast', fx: 'rune', elem: 'dark',
     desc: '방울을 0.3초마다 여섯 번 흔든다: 둘레 120의 아무 적에게 해골 표식(35% · 저주 1). 같은 적이 세 번 받으면 해골이 터진다(둘레 40 · 90%).', do: O('skullRattle', { mul: 0.35, mul2: 0.9 }), marks: ['multi'] },
   m_mirrorKnight: { id: 'o_glare', name: '은빛 눈부심', mo: 'bash', fx: 'holy', elem: 'light',
     desc: '방패로 빛을 비춰 앞쪽 100의 적을 2초 약하게 하고(30% · 약화) 앞의 적을 친다(120% · 약한 적엔 1.3배 · 밀쳐냄).', do: O('glareBash', { mul: 0.3, mul2: 1.2 }) },

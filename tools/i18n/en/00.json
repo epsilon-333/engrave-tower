@@ -206,6 +206,7 @@
 "",
 "\"A coin, please… thank you. In return, a tip. That sewer grate in the corner — the third bar comes out.\"",
 "",
+"\"Need a Core? I don't sell cheap",
 "\"Need a Core? I don't sell cheap.\" · Gold",
 "",
 "\"It's hard to get past the upper floors of the tower alone. Found a guild and you can hire mercenaries to climb with you.\"",
@@ -397,6 +398,5 @@
 "For 6 seconds, an afflicted enemy that attacks you takes 2x that attack as damage. Soul 12",
 "Attack speed +40% for 6s, and 「Tireless Arms」 stacks fill instantly",
 "Attack +20 for 6s",
-"For 6 seconds every elemental attack also leaves the next element (fire→cold→lightning). Mana 30",
-"Vanish for 6 seconds. Enemies lose you, and the first attack from stealth deals 2x. Attacking ends it. Shadow 20"
+"For 6 seconds every elemental attack also leaves the next element (fire→cold→lightning). Mana 30"
 ]

@@ -1,4 +1,7 @@
 [
+"Setas a la parrilla",
+"Botón → tecla (Esc para cancelar) · las teclas en conflicto se intercambian",
+"Postura firme",
 "Fuerza aguantada",
 "x",
 " · 15 para 「Asaltante Legendario」",
@@ -226,6 +229,7 @@
 "",
 "",
 "",
+"",
 "Carga",
 "",
 "",
@@ -394,9 +398,5 @@
 "",
 "",
 "",
-"",
-"",
-"",
-"",
-"Vira"
+""
 ]
