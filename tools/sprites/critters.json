@@ -1,0 +1,50 @@
+{
+ "u_bat2": {
+  "img": "critters.png",
+  "w": 47,
+  "h": 34,
+  "y0": 0,
+  "anims": {
+   "idle": {
+    "row": 0,
+    "n": 6
+   },
+   "run": {
+    "row": 1,
+    "n": 6
+   }
+  }
+ },
+ "u_frog": {
+  "img": "critters.png",
+  "w": 47,
+  "h": 34,
+  "y0": 68,
+  "anims": {
+   "idle": {
+    "row": 0,
+    "n": 4
+   },
+   "run": {
+    "row": 1,
+    "n": 4
+   }
+  }
+ },
+ "u_toad": {
+  "img": "critters.png",
+  "w": 47,
+  "h": 34,
+  "y0": 136,
+  "anims": {
+   "idle": {
+    "row": 0,
+    "n": 4
+   },
+   "run": {
+    "row": 1,
+    "n": 4
+   }
+  }
+ }
+}
