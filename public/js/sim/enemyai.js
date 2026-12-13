@@ -51,16 +51,16 @@ export const EnemyAiMethods = {
       e.reactCd = Math.max(0, e.reactCd - DT);
       const st = e.st;
 
-      // 지속 피해
+      // 지속 피해 (2026-12-13 사용자: 너무 세서 낮춤 · 10중첩이 초당 내 공격력의 약 절반)
       let burn = 0, poison = 0, bleed = 0;
-      if (st.burn) { burn = st.burn.n * (2 + d.magAtk * 0.12) * (1 + (s.fireAff || 0) * 0.04) * d.burnMul * (this.b.race === 'dragon' ? RACE_FX.dragonBurn : 1); if ((st.burn.t -= DT) <= 0) st.burn = null; } // 용족: 화염 피해 (화상도)
+      if (st.burn) { burn = st.burn.n * (1 + d.magAtk * 0.05) * (1 + (s.fireAff || 0) * 0.04) * d.burnMul * (this.b.race === 'dragon' ? RACE_FX.dragonBurn : 1); if ((st.burn.t -= DT) <= 0) st.burn = null; } // 용족: 화염 피해 (화상도)
       if (st.poison) {
         const deep = this.f.has('poisonDeep') ? 1 + Math.max(0, st.poison.n - 5) * 0.08 : 1;
-        poison = st.poison.n * (1.5 + (s.toxicity || 0) * 0.6) * (st.septic > 0 ? 2 : 1) * deep;
+        poison = st.poison.n * (1 + Math.max(d.physAtk, d.magAtk) * 0.04) * (1 + (s.toxicity || 0) * 0.03) * (st.septic > 0 ? 2 : 1) * deep;
         if ((st.poison.t -= DT) <= 0) st.poison = null;
       }
       if (e.armorBreakT > 0 && (e.armorBreakT -= DT) <= 0) e.armorBreak = 0;
-      if (st.bleed) { bleed = st.bleed.n * (1.5 + d.physAtk * 0.1) * d.bleedMul; if ((st.bleed.t -= DT) <= 0) st.bleed = null; }
+      if (st.bleed) { bleed = st.bleed.n * (1 + d.physAtk * 0.05) * d.bleedMul; if ((st.bleed.t -= DT) <= 0) st.bleed = null; }
       if (st.chill && (st.chill.t -= DT) <= 0) st.chill = null;
       let curse = 0;
       if (st.curse && (st.curse.t -= DT) <= 0) st.curse = null; // 저주: 피해는 없다 · 약하게 만든다 (CURSE)
