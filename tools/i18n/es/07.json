@@ -1,4 +1,6 @@
 [
+"Gigante del Pantano",
+"Mientras luchas contra el Gigante del Pantano (piso 20), sigue envenenado desde el primer envenenamiento sin que se te pase y remátalo dentro de un charco de lodo",
 "El garrote que usaba el gigante del pantano. El suelo que golpea se vuelve pantano",
 "Ojo del pantano",
 "Bruja de la Ciénaga",
@@ -272,6 +274,7 @@
 "Semilla de espíritu de enredadera",
 "Si manejas enredaderas y hierba el tiempo suficiente,",
 "Las enredaderas se extienden del enemigo al enemigo más cercano y encadenan hasta cuatro (60% · 1 de frío). Durante 2 s los enemigos atrapados se arrastran entre sí y chocan cada 0.5 s por 30%. Un enemigo atrapado solo es estrujado cada 0.5 s por 60",
+"",
 " trozos caen (radio",
 "se parte en trozos que se lanzan contra otros enemigos",
 "",
@@ -395,8 +398,5 @@
 "Toxicidad",
 "Tajo de niebla venenosa",
 "Cura un 2% de vida por segundo mientras estás en lodo · nubes venenosas",
-"Eco venenoso",
-"Inmune al veneno",
-"Cuerpo que bebió veneno",
-"Los enemigos llenos de veneno revientan"
+"Eco venenoso"
 ]

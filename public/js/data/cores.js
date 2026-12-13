@@ -99,7 +99,7 @@ export function gainCore(s, eid) {
 }
 // 작업대: 같은 단계 둘 → 한 단계 위 하나
 export function mergeCore(s, eid, lv, other = eid) { // 같은 색 등급 · 같은 단계 둘 → 왼쪽(eid)이 한 단계 위 · 오른쪽(other)은 재료로 사라진다 (2026-12-05)
-  if (!ENGRAVINGS[eid] || !ENGRAVINGS[other] || ENGRAVINGS[eid].grade !== ENGRAVINGS[other].grade) return null;
+  if (!ENGRAVINGS[eid] || other !== eid) return null; // 완전히 같은 핵 · 같은 단계 둘만 (2026-12-13 사용자)
   ensureBag(s, eid); ensureBag(s, other); const a = coreBag(s, eid), b = coreBag(s, other);
   if (!(lv >= 1 && lv < CORE_LV_MAX) || (other === eid ? a[lv] < 2 : a[lv] < 1 || b[lv] < 1)) return null;
   if (other !== eid && coreCount(s, other) <= 1) return null; // 마지막 하나는 재료로 못 쓴다 (각인을 잃는다)

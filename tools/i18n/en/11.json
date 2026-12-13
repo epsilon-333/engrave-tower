@@ -1,4 +1,10 @@
 [
+"Per 4 physical resist, health +1",
+"",
+"Dummies with different physical · magic resist",
+"Lowest physical resistance",
+"Physical damage reduction",
+"Physical dodge +30% · immune to poison · curse · bleed",
 "Physical · magic resist +6, slows attackers",
 "Each water has different fish. Visit rivers · lakes · the sea · swamps (Codex · Fish",
 "Different waters hold different fish. Try rivers, lakes, the sea and swamps",
@@ -392,11 +398,5 @@
 "Willow Staff",
 "Abandoned Pier",
 "Abandoned Quarry",
-"Discard",
-"Mushroom",
-"Mushroom meat hot pot",
-"Mushroom field",
-"Mushroom fish hot pot",
-"Mushroom Forest",
-"Mushroom medicinal porridge"
+"Discard"
 ]

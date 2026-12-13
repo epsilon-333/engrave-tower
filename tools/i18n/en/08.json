@@ -1,4 +1,7 @@
 [
+"Immune to poison",
+"Body That Drank Poison",
+"Enemies full of poison burst",
 "Poison stacks deeper",
 "Poison-soaked",
 "Detonates the poison on every poisoned enemy at once. Bigger with more stacks and shadow",
@@ -151,9 +154,11 @@
 "Snuff out the light within 140: enemies lose you for 2.5s (50% · 3 curse), then darkness closes in for 200% · +10% per curse stack on that enemy. Cost: curses you too",
 "Brings enemies within 140 to their knees for 1s (50% · stun). Each kneeling enemy grants +4% damage dealt for 5s (max +24%). After 1s, the stone crown presses down on any still kneeling for 90",
 "Shout to pull enemies within 150 toward you and make them target you (20%). 0.8s later, 60% · 0.5s stun to enemies within 45",
+"Marks a star on up to 5 foes within 160 (40%). After 1.2s the stars link with lines and shine: 80% per star, 100% to foes on a line. Cost: 7% max HP",
 "Carve stars on up to five enemies within 160 (40%). 1.2s later the stars link with lines and blaze: 80% per star, 100% to enemies on the lines. Cost: max health 7",
 "Enemies within 75 are terrified and flee for 2.5s (30% attack damage",
-"Drive tentacles into up to four enemies within 80. They stab every 0.3s for 1.5s (30% · 1 chill). A tentacle snaps if its enemy gets farther than 100",
+"Plants tendrils in up to 4 foes within 80. Stabs with them every 0.3s for 1.5s (30% · Poison 1). A tendril snaps if its foe moves farther than 100",
+"",
 "Enemies within 90 can't attack or use techniques for 3s",
 "Pushes nearby enemies away (radius",
 "",
@@ -393,10 +398,5 @@
 "rose to",
 "and get back up (90s",
 "Rogna",
-"Log out",
-"Log in",
-"Log in / Sign up (continue on any device",
-"Logged in",
-"Logged out: not saving to the server",
-"Logged out"
+"Log out"
 ]

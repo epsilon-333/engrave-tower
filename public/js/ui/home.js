@@ -182,7 +182,7 @@ export function fuseTab(s, ui) {
   const name = done ? `${esc(ENGRAVINGS[fx.id].name)} ${fx.lv}단계${fx.tier ? ` · <b class="hi">${esc(fx.tier)}</b>` : ''}` : [nm(line[0]), line[1] && line[1].id !== line[0]?.id ? `<small>재료 ${nm(line[1])}</small>` : ''].filter(Boolean).join(' ');
   const bar = `<div class="fz-line">${slotHtml(line[0], 0)}<span class="fz-op">+</span>${slotHtml(line[1], 1)}<span class="fz-op">→</span>${res}<span class="fz-go">${go}</span><span class="fz-name">${name}</span></div>`;
   // 가방: 핵 · 단계마다 한 칸 · 색 등급 · 단계 순 (왼쪽 칸에 넣은 것과 합칠 수 있는 칸은 밝게)
-  const A = line[0], fits = (id, lv) => A && !line[1] && ENGRAVINGS[id].grade === ENGRAVINGS[A.id].grade && lv === A.lv;
+  const A = line[0], fits = (id, lv) => A && !line[1] && id === A.id && lv === A.lv;
   const cells = [];
   for (const id of ids) { const bag = coreBag(s, id); for (let lv = 1; lv <= CORE_LV_MAX; lv++) { const have = bag[lv] || 0; if (have > 0) cells.push({ id, lv, have, n: have - (used[id + '|' + lv] || 0) }); } }
   cells.sort((a, b) => ENGRAVINGS[b.id].grade - ENGRAVINGS[a.id].grade || b.lv - a.lv || ENGRAVINGS[a.id].name.localeCompare(ENGRAVINGS[b.id].name));
@@ -191,7 +191,7 @@ export function fuseTab(s, ui) {
     const tip = `${E.name} · ${coreName(c.id)} · ${c.lv}단계` + openTiers(c.id, top).map((P) => `\n${P.lv} ${tierName(P)} — ${tierText(P)}`).join('');
     return `<button class="fz-cell ${fits(c.id, c.lv) ? 'pair' : ''}" ${c.n > 0 ? '' : 'disabled'} data-act="fuseIn" data-id="${c.id}" data-n="${c.lv}" title="${esc(tip)}">${coreIco(c.id, c.lv)}<span class="fz-n">×${c.n}</span><span class="fz-cn" style="color:${GRADES[E.grade]?.color || '#fff'}">${esc(E.name)}</span></button>`;
   }).join('') || '<p class="muted">가진 핵이 없다</p>';
-  return `<section class="panel fz"><h3>작업대 · 핵 합치기${help('같은 색 · 같은 단계 둘 → 왼쪽 핵이 한 단계 위. 하나만 넣으면 금화.')}</h3><div class="fz-lines">${bar}</div></section>
+  return `<section class="panel fz"><h3>작업대 · 핵 합치기${help('같은 핵 · 같은 단계 둘 → 한 단계 위. 하나만 넣으면 금화.')}</h3><div class="fz-lines">${bar}</div></section>
     <section class="panel fz"><h3>핵</h3><div class="fz-grid">${grid}</div></section>`;
 }
 function fuseIn(hub, s, id, lv) {
@@ -199,6 +199,7 @@ function fuseIn(hub, s, id, lv) {
   if ((coreBag(s, id)?.[lv] || 0) - (used[id + '|' + lv] || 0) <= 0) return;
   const side = !line[0] ? 0 : !line[1] ? 1 : -1;
   if (side < 0) { hub.toast('칸이 가득 찼다'); return; }
+  if (side === 1 && (line[0].id !== id || line[0].lv !== lv)) { hub.toast('같은 핵 · 같은 단계만 합칠 수 있다'); return; }
   line[side] = { id, lv }; hub.fuseFx = null;
 }
 

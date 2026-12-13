@@ -1,4 +1,9 @@
 [
+"Ambush! Protect the caravan",
+"Ambushing bandit",
+"Defeat the ambushing bandits for fame · merit · a fee",
+"Very low",
+"Very high",
 "Full of arrows fletched with hawk feathers",
 "Hawk Eye",
 "Hawk Eye Ring",
@@ -27,7 +32,8 @@
 "Form three droplets overhead. Every 0.5s one falls on the nearest enemy within 140 (80% · 1 chill). Each droplet with no enemy to fall on heals up to 2% max health",
 "Clear-headed",
 "Lingering Blade Wheel",
-"Fires an ink drop (60%). Where it hits or stops, ink spreads every 0.4s for 2.4s (radius 20 → 70 · 25% · 1 chill",
+"Fires an ink drop (60%). Where it hits or stops, ink spreads every 0.4s for 2.4s (radius 20 → 70 · 25% · Curse 1",
+"",
 "Ink echo",
 "Get hit while eating or drinking and you stop! Get clear of enemies before you eat",
 "Eat",
@@ -392,11 +398,5 @@
 "Physical resist",
 "Physical resist +10",
 "",
-"Per 3 physical resist, Strength +1",
-"Per 4 physical resist, health +1",
-"",
-"Dummies with different physical · magic resist",
-"Lowest physical resistance",
-"Physical damage reduction",
-"Physical dodge +30% · immune to poison · curse · bleed"
+"Per 3 physical resist, Strength +1"
 ]

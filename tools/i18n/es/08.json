@@ -1,4 +1,7 @@
 [
+"Inmune al veneno",
+"Cuerpo que bebió veneno",
+"Los enemigos llenos de veneno revientan",
 "El veneno se acumula más hondo",
 "Empapado en veneno",
 "Detona a la vez el veneno de todos los enemigos envenenados. Más grande con más acumulaciones y sombra",
@@ -151,9 +154,11 @@
 "Apaga la luz a menos de 140: los enemigos te pierden durante 2.5 s (50% · 3 maldiciones) y luego la oscuridad se cierra: 200% · +10% por cada maldición de ese enemigo. Coste: también te maldice a ti",
 "Pone de rodillas a los enemigos a menos de 140 durante 1 s (50% · aturdimiento). Cada enemigo arrodillado otorga +4% de daño infligido durante 5 s (máx. +24%). Tras 1 s, la corona de piedra aplasta a los que sigan de rodillas por 90",
 "Un grito atrae hacia ti a los enemigos a menos de 150 y hace que te ataquen (20%). 0.8 s después, 60% · aturdimiento de 0.5 s a los enemigos a menos de 45",
+"",
 "Graba estrellas en hasta cinco enemigos a menos de 160 (40%). 1.2 s después, las estrellas se unen con líneas y arden: 80% por estrella, 100% a los enemigos sobre las líneas. Coste: vida máx. 7",
 "Los enemigos a menos de 75 se aterrorizan y huyen 2.5 s (30% del ataque",
 "Clava tentáculos en hasta cuatro enemigos a menos de 80. Apuñalan cada 0.3 s durante 1.5 s (30% · 1 de frío). Un tentáculo se rompe si su enemigo se aleja más de 100",
+"",
 "Los enemigos a menos de 90 no pueden atacar ni usar técnicas durante 3 s",
 "Aparta a los enemigos cercanos (radio",
 "",
@@ -393,10 +398,5 @@
 "subió a",
 "y se levanta (90 s",
 "Rogna",
-"Cerrar sesión",
-"Iniciar sesión",
-"Iniciar sesión / Registrarse (continúa en cualquier dispositivo",
-"Sesión iniciada",
-"Sesión cerrada: no se guarda en el servidor",
-"Sesión cerrada"
+"Cerrar sesión"
 ]

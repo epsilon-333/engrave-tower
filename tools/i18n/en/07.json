@@ -1,4 +1,6 @@
 [
+"Swamp Giant",
+"While fighting the Swamp Giant (Floor 20), stay poisoned from your first poisoning without it ever wearing off, and finish it inside an ooze pool",
 "The club the swamp giant used. Ground it hits turns to swamp",
 "Swamp Eye",
 "Witch of the Swamp",
@@ -271,7 +273,8 @@
 "Vine Spirit",
 "Vine spirit seed",
 "Handle vines and grass long enough and",
-"Vines wrap from the enemy to the nearest enemy, chaining up to four (60% · 1 chill). For 2s, wrapped enemies are dragged together, colliding every 0.5s for 30%. An enemy wrapped alone is squeezed every 0.5s for 60",
+"Vines wrap from the target to the nearest foe, up to 4 (60%). For 2s, wrapped foes are dragged together and collide every 0.5s for 30%. A foe wrapped alone is squeezed every 0.5s for 60",
+"",
 "chunks fall (radius",
 "splits into chunks that rush at other enemies",
 "",
@@ -395,8 +398,5 @@
 "Toxicity",
 "Poison Fog Slash",
 "Heal 2% health per second while standing in ooze · poison clouds",
-"Venom echo",
-"Immune to poison",
-"Body That Drank Poison",
-"Enemies full of poison burst"
+"Venom echo"
 ]

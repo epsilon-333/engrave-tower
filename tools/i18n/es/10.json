@@ -1,4 +1,9 @@
 [
+"¡Emboscada! Protege la caravana",
+"Bandido emboscado",
+"Derrota a los bandidos emboscados por fama · méritos · una paga",
+"Muy bajo",
+"Muy alto",
 "Lleno de flechas con plumas de halcón",
 "Ojo de halcón",
 "Anillo de ojo de halcón",
@@ -28,6 +33,7 @@
 "Que despeja la mente",
 "Rueda de hojas persistente",
 "Dispara una gota de tinta (60%). Donde impacta o se detiene, la tinta se extiende cada 0.4 s durante 2.4 s (radio 20 → 70 · 25% · 1 de frío",
+"",
 "Eco de tinta",
 "",
 "Tienes",
@@ -392,11 +398,5 @@
 "Resistencia física",
 "Resistencia física +10",
 "",
-"Por cada 3 de resistencia física, Fuerza +1",
-"Por cada 4 de resistencia física, vida +1",
-"",
-"Muñecos con distinta resistencia física · mágica",
-"La resistencia física más baja",
-"Reducción de daño físico",
-"Esquiva física +30% · inmune a veneno · maldición · sangrado"
+"Por cada 3 de resistencia física, Fuerza +1"
 ]

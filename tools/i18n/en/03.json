@@ -61,6 +61,8 @@
 "Same race, so",
 "",
 "Same party",
+"Two identical Cores of the same Stage → one Stage up. Put in just one for gold",
+"Only identical Cores of the same Stage can be merged",
 "Picking up a Core you already have stacks it in your bag",
 "Take along",
 "Let's do it together. Don't let your hands shake. …Oh, that's mine shaking",
@@ -396,7 +398,5 @@
 "Golush",
 "Troublemakers, all of them. Clear them out and I'll pay you well, guaranteed",
 "Don't ask about the bear",
-" places",
-"places are all over the island",
-"A blade cut from a rift in space. Its tip is blurry"
+" places"
 ]

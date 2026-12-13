@@ -87,8 +87,8 @@ for (const [k, P] of Object.entries(sample)) {
   const id2 = ids.find((x) => x !== id && ENGRAVINGS[x].grade === 2), id3 = ids.find((x) => ENGRAVINGS[x].grade === 3);
   const t = { owned: {}, coreLv: {}, gold: 0 }; C.gainCore(t, id); C.gainCore(t, id2); C.gainCore(t, id2); C.gainCore(t, id3);
   ok(!C.mergeCore(t, id, 1, id3), '색이 다르면 못 합친다');
-  ok(C.mergeCore(t, id, 1, id2)?.lv === 2 && t.coreLv[id] === 2 && t.coreBag[id2][1] === 1, '다른 핵 · 같은 색: 왼쪽이 2단계');
-  C.gainCore(t, id); ok(!C.mergeCore(t, id, 1, id2), '재료가 마지막 하나면 못 합친다');
+  ok(!C.mergeCore(t, id, 1, id2), '다른 핵은 같은 색이어도 못 합친다');
+  
   ok(A.openTiers(id, 3).length === 2 && A.openTiers(id, 1).length === 0, '열린 능력: 3단계면 둘');
 }
 console.log(`kinds ${kinds.size}`);

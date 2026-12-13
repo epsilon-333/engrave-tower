@@ -744,7 +744,7 @@ const MORE_SKILLS = {
   hexer: {
     soulRend: { name: '영혼 찢기', role: '공격', cd: 5, cost: 16, cast: 0.3, elem: 'dark', scale: 'mag', fx: 'rune', mo: 'cast', unlock: 15,
       desc: '조준한 적 하나의 영혼을 찢어 마법 공격력의 260% 피해. 마력 16.', do: [{ op: 'single', range: 180, mul: 2.6, fx: 'rune' }] },
-    plagueNova: { name: '역병 파동', role: '마무리', cd: 14, cost: 35, cast: 0.5, elem: 'dark', scale: 'mag', fx: 'fog', mo: 'castBig', unlock: 30,
+    plagueNova: { name: '역병 파동', role: '마무리', cd: 14, cost: 35, cast: 0.5, elem: 'poison', scale: 'mag', fx: 'fog', mo: 'castBig', unlock: 30,
       desc: '내 둘레 6칸에 역병이 퍼져 마법 공격력의 240% 피해 · 독 3중첩. 마력 35.', do: [{ op: 'aoe', at: 'self', r: 100, mul: 2.4, status: 'poison', stacks: 3, fx: 'doom' }] },
   },
   shadowblade: {

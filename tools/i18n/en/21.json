@@ -1,4 +1,11 @@
 [
+"Current infamy",
+"Right here",
+"This is now your respawn point",
+"People in their seats now",
+"Now! G",
+"Save everything collected so far",
+"Uses every technique of all guardians so far",
 "Closed for now",
 "The ship's stopped now! Clear the ones on deck first",
 "Can't train now",
@@ -391,12 +398,5 @@
 "s of biting the enemy",
 "s blocking projectiles",
 "Reset",
-"Per second",
-"Heal 0.14% HP per second",
-"Heal 0.18% HP per second",
-"Health per second",
-"Heal 0.07% health per second",
-"",
-"Heal 0.03% max HP per second",
-"Heal 0.07% max HP per second"
+"Per second"
 ]

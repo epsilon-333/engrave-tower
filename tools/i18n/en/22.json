@@ -1,4 +1,11 @@
 [
+"Heal 0.14% HP per second",
+"Heal 0.18% HP per second",
+"Health per second",
+"Heal 0.07% health per second",
+"",
+"Heal 0.03% max HP per second",
+"Heal 0.07% max HP per second",
 "Heal 0.1% max HP per second",
 "Heal 0.11% max HP per second",
 "Heal 0.18% max HP per second",
@@ -391,12 +398,5 @@
 "Tower only",
 "The light at the tower's heart blazes again",
 "Tower: defeat them all and",
-"Going to the tower? With that weapon",
-"There are forty books on the tower. They all disagree. That's what makes them fun",
-"I came to see the sea before climbing the tower. I grilled a fish, and they say this is what will keep me alive in the tower. There's nowhere to rest inside, so only food made in advance restores your health",
-"Pack some cooked food before you climb the tower. There's nowhere to rest inside",
-"You're climbing the tower? With that weapon",
-"If you get hurt in the tower, don't push it. Come out. The tower isn't going anywhere",
-"If the tower has you stuck, go see the island. Every monster drops different Cores",
-"Withdrew from the tower"
+"Going to the tower? With that weapon"
 ]

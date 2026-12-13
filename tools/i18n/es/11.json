@@ -1,4 +1,10 @@
 [
+"Por cada 4 de resistencia física, vida +1",
+"",
+"Muñecos con distinta resistencia física · mágica",
+"La resistencia física más baja",
+"Reducción de daño físico",
+"Esquiva física +30% · inmune a veneno · maldición · sangrado",
 "Resistencia física · mágica +6, ralentiza a los atacantes",
 "Cada agua tiene sus peces. Visita ríos · lagos · el mar · pantanos (Códice · Peces",
 "",
@@ -392,11 +398,5 @@
 "Bastón de sauce",
 "Muelle abandonado",
 "Cantera Abandonada",
-"Tirar",
-"Seta",
-"Guiso de setas con carne",
-"Campo de setas",
-"Guiso de setas con pescado",
-"Bosque de Setas",
-"Gachas medicinales de setas"
+"Tirar"
 ]
