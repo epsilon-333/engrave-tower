@@ -28,7 +28,7 @@ const put = (id, l) => { if (!id || l == null || !MONSTERS[id]) return; const o 
 for (const b of BIOME_LIST) for (const id of b.pool || []) put(id, b.lv?.[0]);
 for (const [k, en] of Object.entries(ENTRANCES)) { const d = DUNGEONS[k]; if (!d) continue; const z = ZONES.find((x) => x.id === en.theme); for (const id of en.pool || z?.pool || []) put(id, d.lv); put(d.boss, d.lv + 2); }
 for (const a of ACTS) { const z = ALL_ZONES.find((x) => x.id === a.zone); for (const id of z.pool) put(id, a.rec); put(z.elite, a.rec + 2); put(a.guardian, a.rec + 4); put(a.lord, a.rec + 9); }
-for (const r of Object.values(RAIDS)) put(r.boss, r.rec);
+const RAIDB = new Set([...Object.values(RAIDS).map((r) => r.boss), 'fallenKnight', 'mirrorShade']); // 타락한 기사(정치 · 안 나온다) · 거울 그림자(소환체)도 // 레이드는 없앴다 (2026-12-13) — 레이드 보스의 핵은 다른 몬스터에게
 for (const z of [LABY_ZONE, PALACE_ZONE]) { for (const id of z.pool || []) put(id, z.rec); put(z.elite, z.rec + 2); }
 const powerOf = (m) => LV[m] ?? null;
 const gradeOf = (p) => 1 + POWER_CUT.filter((t) => p >= t).length;
@@ -133,10 +133,14 @@ for (const m of mons) {
 }
 if (process.argv[2] === "bad") for (const m of [...new Set(Object.values(FROM))].filter((m) => !okSet(m, coresOf(m).map(G)))) console.log(MONSTERS[m].name, PG[m], coresOf(m).map((e) => ENGRAVINGS[e].name + G(e) + (fixed.has(e) ? "*" : "")).join(" "));
 // 8) 그래도 어울리는 곳이 없으면 등급 규칙을 조금 넘더라도 어울리는 몬스터에게 (이름 · 모습이 먼저 · 2026-12-13 사용자)
-for (const e of Object.keys(FROM).filter((x) => !PART_ENG.has(x) && !fits(x, FROM[x]))) {
-  const g = G(e), cs = pool.filter((m) => fits(e, m)).concat(pool.filter((m) => summonOk(e, m) && nameOk(e, m) && !CREATURE_HAND(e, m))).sort((a, b) => Math.abs(g - PG[a]) - Math.abs(g - PG[b]) || coresOf(a).length - coresOf(b).length || (a < b ? -1 : 1));
+for (const e of Object.keys(FROM).filter((x) => RAIDB.has(FROM[x]) || (!PART_ENG.has(x) && !fits(x, FROM[x])))) {
+  const g = G(e), cs = pool.filter((m) => !RAIDB.has(m) && fits(e, m)).concat(pool.filter((m) => !RAIDB.has(m) && summonOk(e, m) && nameOk(e, m) && !CREATURE_HAND(e, m))).sort((a, b) => Math.abs(g - PG[a]) - Math.abs(g - PG[b]) || coresOf(a).length - coresOf(b).length || (a < b ? -1 : 1));
   if (cs[0]) FROM[e] = cs[0];
 }
+// 9) 레이드에서 옮긴 핵 중 이름이 뚜렷한 것은 손으로 (2026-12-13)
+const BY_NAME = { '화룡의 역린': 'lavaLizard', '떨어지는 불꽃': 'fireSpirit', '금모래': 'desertScorpion', '삼킨 빛': 'lightEater', '별빛 핵': 'starlightSpirit', '별 지도': 'stargazer', '타락한 맹세': 'wraithKnight', '균형의 문양': 'mirrorKnight' };
+for (const [n, m] of Object.entries(BY_NAME)) { const e = Object.keys(ENGRAVINGS).find((x) => ENGRAVINGS[x].name === n); if (e && MONSTERS[m]) FROM[e] = m; }
+if (process.argv[2] === "nowhere") for (const e of Object.keys(FROM)) if (PG[FROM[e]] == null) console.log("나오지 않는 몬스터:", ENGRAVINGS[e].name, FROM[e]);
 const misfit = Object.keys(FROM).filter((e) => !fits(e, FROM[e]));
 
 // 결과
