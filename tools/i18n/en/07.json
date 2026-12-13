@@ -1,4 +1,6 @@
 [
+"Swamp Eye",
+"Witch of the Swamp",
 "From swamp mud monsters. Eating it makes the body light",
 "Swamp Mark",
 "Heart of the Swamp",
@@ -396,7 +398,5 @@
 "Body That Drank Poison",
 "Enemies full of poison burst",
 "Poison stacks deeper",
-"Poison-soaked",
-"Detonates the poison on every poisoned enemy at once. Bigger with more stacks and shadow",
-"Poison spreads, dealing damage over time for a while"
+"Poison-soaked"
 ]

@@ -1,4 +1,6 @@
 [
+"Journey complete",
+"",
 "Journey complete ×",
 "",
 "Journey (J",
@@ -127,6 +129,7 @@
 "Already trained today",
 "Already trained today (once a day · any sanctum",
 "Already received a blessing today",
+"No Cores to sell today",
 "Today's hunt",
 "Already received today's relic shard",
 "Today's patrol. 8 from the field packs",
@@ -395,8 +398,5 @@
 "Dragon Word: Wings",
 "Dragon Word: Cataclysm",
 "Dragon Word: Earth",
-"Dragon Word: Thunder",
-"Dragon Word: Fire",
-"Dragon Word: Scale",
-"Dragon Word: Silence"
+"Dragon Word: Thunder"
 ]

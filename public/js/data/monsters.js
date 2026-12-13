@@ -76,7 +76,7 @@ export const MONSTERS = {
 
   gasBloat: { name: '가스 부풀이', shape: 'blob', pal: { a: '#d8d04a' }, hp: 60, atk: 16, type: 'mag', speed: 48, ai: 'kamikaze', boom: { r: 40, color: '#c8e04a', cloud: true }, r: 7, xp: 10, gold: 5, pres: 0, mres: 10, echo: { id: 'spore', rate: 0.4 } },
   bogWitch: { name: '늪 마녀', shape: 'humanoid', pal: { a: '#3a7a3a' }, hp: 90, atk: 10, type: 'mag', speed: 36, ai: 'summoner', summon: 'leech', range: 130, proj: { speed: 120, color: '#9be15d', status: 'poison' }, r: 6, xp: 14, gold: 8, pres: 10, mres: 25, echo: { id: 'venom', rate: 0.45 } },
-  mudLurker: { name: '진흙 잠복자', shape: 'blob', pal: { a: '#7a5a3a' }, hp: 85, atk: 14, type: 'phys', speed: 62, ai: 'burrow', status: 'bleed', r: 7, xp: 12, gold: 7, pres: 15, mres: 10, echo: { id: 'blood', rate: 0.45 } },
+  mudLurker: { name: '진흙 두더지', shape: 'blob', pal: { a: '#7a5a3a' }, hp: 85, atk: 14, type: 'phys', speed: 62, ai: 'burrow', status: 'bleed', r: 7, xp: 12, gold: 7, pres: 15, mres: 10, echo: { id: 'blood', rate: 0.45 } },
 
   pumpkinFiend: { name: '불꽃 호박귀', shape: 'humanoid', pal: { a: '#ff8a2a' }, hp: 95, atk: 30, type: 'mag', speed: 70, ai: 'kamikaze', boom: { r: 44, color: '#ff7a2a', status: 'burn' }, r: 6, xp: 16, gold: 9, pres: 10, mres: 20, echo: { id: 'cinder', rate: 0.4 } },
   chortShaman: { name: '악귀 술사', shape: 'humanoid', pal: { a: '#c0302a' }, hp: 150, atk: 13, type: 'mag', speed: 40, ai: 'summoner', summon: 'imp', range: 130, proj: { speed: 140, color: '#ff7a2a', status: 'burn' }, r: 6, xp: 22, gold: 12, pres: 15, mres: 40, echo: { id: 'ember', rate: 0.45 } },

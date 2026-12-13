@@ -37,7 +37,7 @@ const P = [
   // ── 독늪 ──
   ['bogWitch', '늪 마녀의 저주 인형', '늪 마녀의 저주', 'head', 2, ['curse', 'poison'], { mag: 3, toxicity: 2 }, [on('hit', 0.12, st('curse'), '공격하면 12% 확률로 저주')], 'curse'],
   ['bogHag', '마녀 수장의 환영 거울', '환영 분신', 'head', 4, ['curse', 'shadow'], { mag: 6, spi: 4 }, [on('hurt', 0.2, buff('hag', 2, { dodge: 1.5 }, '환영', '#a8ff9a'), '맞으면 20% 확률로 2초 동안 회피 1.5배')], 'blinkBlast'],
-  ['mudLurker', '진흙 잠복자의 이빨', '진흙 속 송곳니', 'arm', 2, ['bleed'], { str: 3, agi: 2 }, [on('crit', 0.3, st('bleed', 2), '치명타면 30% 확률로 출혈 2중첩')], 'pounce'],
+  ['mudLurker', '진흙 두더지의 이빨', '진흙 속 송곳니', 'arm', 2, ['bleed'], { str: 3, agi: 2 }, [on('crit', 0.3, st('bleed', 2), '치명타면 30% 확률로 출혈 2중첩')], 'pounce'],
   ['sandScorpion', '모래 전갈 독침', '전갈의 꼬리', 'arm', 2, ['poison'], { toxicity: 3, agi: 2 }, [on('hit', 0.18, st('poison'), '공격하면 18% 확률로 중독')], 'toxicArrow'],
   ['desertScorpion', '사막 전갈 집게', '사막의 집게', 'arm', 3, ['poison', 'brawl'], { str: 4, toxicity: 3 }, [on('crit', 0.4, st('poison', 2), '치명타면 40% 확률로 중독 2중첩'), add('critDmg', 0.1, '치명타 피해 +10%')], 'crushingBlows'],
   ['jungleWasp', '말벌 독침', '말벌 떼', 'back', 2, ['poison', 'wind'], { agi: 3, toxicity: 2 }, [mul('atkSpeed', 1.05, '공격 속도 +5%'), on('hit', 0.08, st('poison'), '공격하면 8% 확률로 중독'), on('cast', 1, ts('agi', 4, 5), '스킬을 쓰면 5초 동안 민첩 +4')], 'dartFan'],

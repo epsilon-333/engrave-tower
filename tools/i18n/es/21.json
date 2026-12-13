@@ -1,5 +1,8 @@
 [
 "",
+"Zyrath",
+"",
+"",
 "",
 "",
 "",
@@ -41,6 +44,8 @@
 "Progreso",
 "En curso",
 "El progreso se conserva",
+"",
+"",
 "",
 "",
 "",
@@ -393,10 +398,5 @@
 "",
 "Jefe de la aldea",
 "",
-"",
-"Habla con el jefe de la aldea",
-"",
-"",
-"El jefe me lo contó. Tu marca ha despertado",
 ""
 ]

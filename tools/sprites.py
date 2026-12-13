@@ -54,6 +54,7 @@ def build_manifest(out=OUT):
     for pre, m in (_load('spider') or {}).items(): add(m['img'], pre, m)  # 거미 (tools/spider_cut.py · 사용자 그림)
     for pre, m in (_load('spike_slime') or {}).items(): add(m['img'], pre, m)  # 가시 슬라임 (tools/spike_slime.py)
     for pre, m in (_load('user_mons') or {}).items(): add(m['img'], pre, m, m.get('y0', 0))  # 사용자 몬스터 시트 (tools/mon_cut.py)
+    for pre, m in (_load('mole') or {}).items(): add(m['img'], pre, m)  # 두더지 (tools/mole_cut.py · 사용자 시트)
     for pre, m in (_load('swamp_giant') or {}).items(): add(m['img'], pre, m)  # 늪의 거인 (tools/swamp_cut.py · 사용자 시트)
     for pre, m in (_load('elem_spirits') or {}).items(): add(m['img'], pre, m, m.get('y0', 0))  # 원소 정령 (tools/elem_cut.py · 사용자 시트)
     for pre, m in (_load('critters') or {}).items(): add(m['img'], pre, m, m.get('y0', 0))  # 박쥐 · 개구리 · 두꺼비 (tools/critter_cut.py · 사용자 시트)

@@ -1,4 +1,6 @@
 [
+"Detona a la vez el veneno de todos los enemigos envenenados. Más grande con más acumulaciones y sombra",
+"El veneno se extiende y causa daño con el tiempo",
 "Un combate donde el veneno nunca se pasa",
 "Corona de sacos de veneno",
 "Agujas venenosas ×",
@@ -396,7 +398,5 @@
 "Sesión cerrada: no se guarda en el servidor",
 "Sesión cerrada",
 "Sesión cerrada · inicia sesión de nuevo para guardar",
-"Roderic",
-"Rosie",
-"Rosien"
+"Roderic"
 ]

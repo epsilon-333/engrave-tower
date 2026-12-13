@@ -1156,6 +1156,12 @@ export class Renderer {
       if (!busy && (e.dir || 1) !== M.vd) { M.flipT = (M.flipT || 0) + Math.max(0, w.t - (M.ft ?? w.t)); if (M.flipT > 0.15) { M.vd = e.dir || 1; M.flipT = 0; } } else M.flipT = 0;
       M.ft = w.t;
     }
+    if (art.digArt) { // 두더지 (사용자 시트 · 2026-12-13): 파고들기 · 솟기 그림을 차례로
+      const sk = e.digInT > 0 ? 1 - e.digInT / 0.5 : e.mv?.k === 'burrow' && e.mv.ph === 'dig' ? 1 - Math.max(0, e.mv.t) / 0.5 : -1, pop = this.pops?.get(e.id);
+      const dg = frames(base, 'dig'), ri = frames(base, 'rise');
+      if (sk >= 0 && dg.length) { M.kind = 'dig'; M.last = null; return dg[Math.min(dg.length - 1, Math.floor(sk * dg.length))]; }
+      if (pop && ri.length) { M.kind = 'rise'; M.last = null; return ri[Math.min(ri.length - 1, Math.floor((1 - pop.t / 0.55) * ri.length))]; }
+    }
     if (e.mv?.own === 'turtle' && (e.mv.k === 'flip' || e.mv.k === 'shell')) { // 용암 거북 (시트 3장): 뒤집혀 버둥 · 등딱지에 들어가 날기
       const mv = e.mv, fl = frames(base, 'flail'), si = frames(base, 'shellIn'), up = frames(base, 'flipUp');
       if (fl.length && si.length) {
@@ -1226,6 +1232,10 @@ export class Renderer {
       return { alpha: 1 - 0.3 * s, sink: Math.min(1, s), lift: 0, shadow: 1 - s };
     }
     const R = e.r || 8;
+    if (MONSTER_ART[e.defId]?.digArt) { // 두더지: 그림이 흙더미까지 그린다 — 몸을 가라앉히지 않는다
+      const pop = this.pops?.get(e.id); if (pop) { pop.t -= dt; if (pop.t <= 0) this.pops.delete(e.id); }
+      return null;
+    }
     const sinkK = e.digInT > 0 ? 1 - e.digInT / 0.5 : e.mv?.k === 'burrow' && e.mv.ph === 'dig' ? 1 - Math.max(0, e.mv.t) / 0.5 : -1;
     if (sinkK >= 0) {
       this.digHole(e.x, e.y, R * (0.6 + 0.6 * Math.min(1, sinkK * 2)));

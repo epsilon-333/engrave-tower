@@ -1,4 +1,7 @@
 [
+"Move speed +8",
+"Move speed +8% · damage taken -5",
+"",
 "",
 "",
 "Travel scroll",
@@ -395,8 +398,5 @@
 "Legendary Agility",
 "Legendary Raider",
 "Legendary Spirit",
-"Legendary Health",
-"Contagion",
-"Battlefield Voice",
-"War Horn"
+"Legendary Health"
 ]

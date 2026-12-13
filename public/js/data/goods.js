@@ -164,7 +164,7 @@ Object.assign(GOODS, {
   batWing: PT('박쥐 날개', 'wing', ['#6a5aa8', '#9a8cff', '#3a2e6a'], '동굴 박쥐 · 동굴 잠복자', 8),
   goblinTooth: PT('고블린 이빨', 'fang', ['#e8dca0', '#ffffff', '#a89a5a'], '고블린 · 고블린 주술사', 8),
   poisonGland: PT('독샘', 'gland', ['#9be15d', '#e0ffb0', '#4a7a2a'], '진흙 괴물 · 늪 마녀', 12),
-  leechFang: PT('거머리 이빨', 'fang', ['#e0445a', '#ffb0b8', '#7a1a28'], '거대 거머리 · 진흙 잠복자', 12),
+  leechFang: PT('거머리 이빨', 'fang', ['#e0445a', '#ffb0b8', '#7a1a28'], '거대 거머리 · 진흙 두더지', 12),
   sporeSac: PT('포자 주머니', 'sac', ['#d9b36b', '#fff0b0', '#8a6a2a'], '포자 버섯 · 가스 부풀이', 12),
   salaTail: PT('불도롱뇽 꼬리', 'tail', ['#ff7a2a', '#ffd08a', '#a83a0a'], '화염 악귀 · 악귀 술사', 18),
   emberDust: PT('불씨 가루', 'dust', ['#ffb066', '#fff0c0', '#c85a1a'], '화염 임프 · 불꽃 호박귀', 18),

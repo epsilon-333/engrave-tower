@@ -44,7 +44,7 @@ import { spiritIconURL } from './render/spirits.js';
 import { getAutoAim, setAutoAim, getNpcAttack, setNpcAttack, opts, setOpt, KEY_ACTIONS, keyFor, keyLabel, logicalKey, bindKey, resetKeys } from './settings.js';
 import { witness, opinionText } from './sim/npclife.js';
 import { ENGRAVINGS } from './data/engravings.js';
-import { gainCore, coreName, coreMul, migrateCores, isRaceCore, migrateBag } from './data/cores.js';
+import { gainCore, coreName, coreMul, migrateCores, isRaceCore, migrateBag, MONSTER_CORES, CORE_GOLD } from './data/cores.js';
 import { RACE_ART } from './data/art.js';
 import { unlockAudio, sfx, startMusic, setMusicMood, stopMusic, getVolume, setVolume } from './audio.js';
 import { PORTS, CARGO, CARGO_CAP, destName, buyPrice as portBuy, sellPrice as portSell, noteTrade, rememberPrices, cargoCount, SEA_EVENTS } from './data/trade.js';
@@ -2274,26 +2274,29 @@ addEventListener('resize', fitCanvas);
 addEventListener('orientationchange', () => setTimeout(fitCanvas, 200));
 window.visualViewport?.addEventListener('resize', fitCanvas);
 
-// 떠돌이 상인: 이 층 몬스터의 잔향을 골드로 판다 (산 것은 바로 안전하게 보관)
+// 떠돌이 상인: 이 지역 몬스터의 핵을 판다 · 비싸다 · 등급이 높을수록 더 (2026-12-13 · 사용자)
+const MERCHANT_K = 10; // 핵 값 = 파는 값(40 × 등급²) × 10
+const coreBuyGold = (eid) => CORE_GOLD(ENGRAVINGS[eid]?.grade || 1) * MERCHANT_K;
 function showMerchant(zoneId) {
-  const z0 = ZONES.find((x) => x.id === zoneId) || world.zone, z = z0?.pool && z0.elite && MONSTERS[z0.elite] ? { ...z0, floor: z0.floor || 1 } : ZONES[0]; // 바깥 세계 광장: 동굴 상인의 물건
-  const ids = [...new Set(z.pool.map((m) => MONSTERS[m].echo.id))];
-  const rare = MONSTERS[z.elite].echo.id;
-  world.merchantStock ||= [...ids.slice(0, 4).map((id) => ({ id, price: 18 * z.floor + 10, left: 3 })), { id: rare, price: 160 * z.floor, left: 1 }];
+  const z0 = ZONES.find((x) => x.id === zoneId) || world.zone, z = z0?.pool && z0.elite && MONSTERS[z0.elite] ? z0 : ZONES[0];
+  if (!world.merchantStock) {
+    const pool = [...new Set([...z.pool, z.elite].flatMap((m) => MONSTER_CORES[m] || []))].filter((eid) => ENGRAVINGS[eid] && !ENGRAVINGS[eid].hidden);
+    for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
+    world.merchantStock = pool.slice(0, 5).sort((x, y) => ENGRAVINGS[x].grade - ENGRAVINGS[y].grade).map((eid) => ({ eid, price: coreBuyGold(eid), left: 1 }));
+  }
   const render = () => {
     showModal(`<h2>떠돌이 상인 오반</h2>
-      <p class="muted">"잔향이 필요하오? 값만 맞으면 드리지." · 보유 골드 ${save.gold}</p>
-      <div class="shop-list">${world.merchantStock.map((it, i) => `<div class="shop-row" style="--c:${ECHOES[it.id].color}">
-        <span>◇ ${ECHOES[it.id].name}</span><span class="muted">남은 수량 ${it.left}</span>
-        <button data-buy="${i}" ${it.left && save.gold >= it.price ? '' : 'disabled'}>${it.price} 골드</button></div>`).join('')}</div>
-      
+      <p class="muted">"핵이 필요하오? 싸게는 못 드리오." · 보유 골드 ${save.gold}</p>
+      <div class="shop-list">${world.merchantStock.map((it, i) => { const E = ENGRAVINGS[it.eid]; return `<div class="shop-row" style="--c:${CORE_COL[E.grade]?.[1] || '#fff'}">
+        <span>◇ ${esc(coreName(it.eid))} <small class="muted">「${esc(E.name)}」</small></span><span class="muted">${it.left ? '남은 수량 1' : '팔림'}</span>
+        <button data-buy="${i}" ${it.left && save.gold >= it.price ? '' : 'disabled'}>${it.price} 골드</button></div>`; }).join('') || '<p class="muted">오늘은 팔 핵이 없소.</p>'}</div>
       <button data-close>닫기</button>`);
     overlay.querySelectorAll('[data-buy]').forEach((b) => (b.onclick = () => {
       const it = world.merchantStock[+b.dataset.buy];
       if (!it.left || save.gold < it.price) return;
-      save.gold -= it.price; it.left--;
-      save.echoes[it.id] = (save.echoes[it.id] || 0) + 1;
-      save.codex.echoes[it.id] = true;
+      save.gold -= it.price; it.left = 0;
+      const r = gainCore(save, it.eid), E = ENGRAVINGS[it.eid];
+      if (r?.isNew) { world.setBuild(buildNow()); renderer.banner = { text: coreName(it.eid), sub: `새 각인 「${E.name}」`, t: 3, color: CORE_COL[E.grade]?.[1] || '#fff' }; }
       writeSave(save); sfx('coin');
       render();
     }));

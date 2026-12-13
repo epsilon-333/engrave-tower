@@ -1,4 +1,7 @@
 [
+"Dragon Word: Fire",
+"Dragon Word: Scale",
+"Dragon Word: Silence",
 "Dragon Word: Sky",
 "Dragon King Ignis",
 "They say the Dragon King's scales bounce off blades",
@@ -395,8 +398,5 @@
 "Move speed +20",
 "Move speed +4",
 "Move speed +5",
-"Move speed +6",
-"Move speed +8",
-"Move speed +8% · damage taken -5",
-""
+"Move speed +6"
 ]
