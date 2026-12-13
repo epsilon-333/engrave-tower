@@ -3205,7 +3205,7 @@ export class World {
   }
   // 보스 변신: 더 세지고 · 새 패시브 · 새 기술 · 모습이 바뀐다. 변신하는 동안(0.9초) 잠깐 무적
   bossTransform(e, n) {
-    const v = e.forms?.[n]; e.bphase = n; e.raidPhase = n;
+    const v = e.forms?.[n]; e.bphase = n; e.raidPhase = n; e.invulnT = Math.max(e.invulnT || 0, 1); // 단계가 바뀌면 1초 무적 (2026-12-13 사용자)
     if (!v) return;
     e.atk *= v.atk || 1; e.speedMul *= v.speed || 1; e.atkRate *= v.speed || 1;
     if (v.passives) for (const k of v.passives) if (!e.passives.includes(k)) e.passives.push(k);
