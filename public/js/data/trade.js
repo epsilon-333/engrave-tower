@@ -159,7 +159,7 @@ export const SEA_EVENTS = {
   },
   castaway: {
     title: '표류자', chance: 0.12,
-    text: '부서진 나무판에 매달린 사람이 손을 흔든다. 선장은 "시간이 빠듯한데…" 하며 당신을 본다.',
+    text: '부서진 나무판에 매달린 사람이 손을 흔든다. 선장이 "시간이 빠듯한데…"라며 당신을 바라본다.',
     choices: [
       { id: 'save', label: '건져 올린다', hint: '명성 · 고맙다며 무언가를 줄지도' },
       { id: 'pass', label: '지나친다', hint: '아무 일도 없다' },

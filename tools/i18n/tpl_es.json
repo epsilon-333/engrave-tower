@@ -1,5 +1,5 @@
 [
-"\"{0}, ¿eh?… Sinceramente, los de arriba no tienen buena opinión de los tuyos. Tendrás que completar una misión de prueba.\"",
+"",
 "+{0} fragmentos",
 "0.5 s después la misma habilidad se lanza otra vez sola (poder {0}) · alcance de la habilidad ×1.3",
 "Suelta una bomba que explota tras 1.2 s (radio {0})",
@@ -385,6 +385,7 @@
 "Mi camino · {0}",
 "{0} púas brotan a tu alrededor (radio {1})",
 "Mi arma · {0}",
+"",
 "Aceptaste un soborno · Infamia -{0}",
 "Estadísticas +{0}%",
 "Siguiente habilidad +{0}%",

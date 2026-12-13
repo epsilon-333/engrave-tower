@@ -1,4 +1,7 @@
 [
+"Nabi",
+"+10% de daño por cada efecto de estado sobre ti · en la torre, +2 de daño por juramento tomado",
+"Naelis",
 "Mi reflejo y yo cortamos una vez cada uno",
 "Las ilusiones y yo cortamos tres veces. 1 acumulación de maldición cada una",
 "Tu Sombra",
@@ -262,6 +265,7 @@
 "",
 "",
 "",
+"",
 "Para el granjero ◆ 40",
 "Le diste dinero al granjero",
 "Manos de granjero",
@@ -394,9 +398,5 @@
 "",
 "Guadaña de Marisma",
 "Daga arrojadiza de marisma",
-"Armadura de escamas del guardián de la marisma",
-"Nyra",
-"Nibel",
-"Nyx",
-" monedas salen disparadas en todas direcciones y golpean a los enemigos · oro"
+"Armadura de escamas del guardián de la marisma"
 ]

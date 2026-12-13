@@ -1670,10 +1670,12 @@ export class World {
       const elem = this.f.has('elemAttune') ? p.elem : null;
       const spiritCol = p.spirits.length ? ELEM[p.spirits[p.spirits.length - 1].elem]?.color : null; // 정령 활: 깃든 정령의 빛
       const rangeMul = this.mod('projRange');
+      // 손 · 무기 끝에서 마우스가 가리킨 자리로 (2026-12-13 사용자: 몸 가운데 방향 그대로 쏘면 손 높이만큼 위로 비껴 나갔다)
+      const ang0 = this.aimFix(ang), mz0 = this.muzzle(ang);
       for (let i = 0; i < n; i++) {
-        const a = ang + (i - (n - 1) / 2) * spread;
+        const a = ang0 + (i - (n - 1) / 2) * spread;
         const sp = w.projSpeed * d.projMul * (RF === 'crossbow' ? XBOW.speed : 1);
-        const mz = this.muzzle(a);
+        const mz = i === (n - 1) / 2 ? mz0 : this.muzzle(a);
         this.projs.push({
           owner: 'p', x: mz.x, y: mz.y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp,
           life: (w.range * d.projMul * rangeMul) / sp, maxLife: (w.range * d.projMul * rangeMul) / sp, dmg: base, type, pierce: w.boomerang ? 99 : (w.pierce || 0) + wind + (RF === 'crossbow' ? XBOW.pierce : 0), hit: new Set(), heavy, splash: w.splash || 0,
@@ -1692,6 +1694,15 @@ export class World {
     const p = this.player;
     if (from === 'mouth') return { x: p.x + p.dir * 3 + Math.cos(ang) * 3, y: p.y + (MOUTH_Y[this.b.race] ?? -9) + Math.sin(ang) * 2 };
     return this.muzzle(ang);
+  }
+  // 몸 가운데에서 본 조준 각을 손 · 무기 끝에서 마우스 자리로 가는 각으로 (2026-12-13 사용자)
+  aimFix(ang) {
+    const p = this.player, mz = this.muzzle(ang), ux = Math.cos(ang), uy = Math.sin(ang);
+    let L = null, bl = 1e9; // 겨눈 줄 위에 적이 있으면 그 적까지 · 없으면 마우스까지
+    for (const e of this.enemies) { if (e.dead) continue; const dx = e.x - p.x, dy = e.y - p.y, f = dx * ux + dy * uy, side = Math.abs(dx * uy - dy * ux); if (f > 8 && side < (e.r || 8) + 10 && f < bl) { bl = f; L = f; } }
+    if (L == null) { if (!Number.isFinite(this.aimDist)) return ang; L = this.aimDist; }
+    L = Math.max(40, L);
+    return Math.atan2(p.y + Math.sin(ang) * L - mz.y, p.x + Math.cos(ang) * L - mz.x);
   }
   muzzle(ang) {
     const p = this.player, id = this.b.weaponId || '', w = this.b.weapon;

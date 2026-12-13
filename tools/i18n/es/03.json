@@ -225,6 +225,7 @@
 "Marca Sagrada Negra",
 "Gente vestida de negro forma un círculo, con lámparas apagadas, cantando en voz baja. Una marca con forma de ojo dibujada en el suelo brilla débilmente",
 "La espada se lleva para proteger. No lo olvides",
+"",
 "Flecha Negra",
 "Huyó despavorido",
 "Barquero Asustado",
@@ -397,6 +398,5 @@
 "Velocidad de ataque",
 "Velocidad de ataque +10",
 "Velocidad de ataque +15",
-"Velocidad de ataque +15%, evasión +5",
-"Velocidad de ataque +18"
+"Velocidad de ataque +15%, evasión +5"
 ]

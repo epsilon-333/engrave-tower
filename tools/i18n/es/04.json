@@ -1,4 +1,5 @@
 [
+"Velocidad de ataque +18",
 "Velocidad de ataque +20",
 "Velocidad de ataque +4",
 "Velocidad de ataque +5",
@@ -197,6 +198,7 @@
 "Tierras del Culto",
 "Confianza del culto (camino oculto",
 "Rastros del culto",
+"",
 "El culto te recuerda · confianza del culto +1",
 "Capucha Negra de Cultista",
 "Látigo del Verdugo",
@@ -393,10 +395,8 @@
 "Y",
 "Y trescientos años después",
 "Y esta noche, Aldea Barlovento",
+"",
 "Y… eres digno de ser nombrado caballero",
 "Sombra",
-"Cruce Sombrío",
-"Paso Sombrío",
-"Cultista Sombrío",
-"Plegaria Sombría"
+"Cruce Sombrío"
 ]

@@ -1,4 +1,8 @@
 [
+"Nyra",
+"Nibel",
+"Nyx",
+" monedas salen disparadas en todas direcciones y golpean a los enemigos · oro",
 "Vuelve a invocar cuando todos caen",
 "",
 "Hecho · vuelve al santuario a informar",
@@ -110,6 +114,8 @@
 "",
 "He visto mucho tu nombre en los libros del reino. No puedo fiarme de ti así como así. Trae bienes del reino: un libro de impuestos o el sello de un funcionario, y confiaré en ti",
 "",
+"",
+"",
 "Tu recompensa: ◆",
 "Amistoso contigo",
 "No apareces en ningún cartel de búsqueda",
@@ -117,6 +123,7 @@
 "Te adora",
 "Apenas te conoce",
 "Te odia",
+"",
 "",
 "",
 "No hay enemigos al alcance",
@@ -224,6 +231,7 @@
 "Unos golpes más y se interrumpe",
 "Mazmorra",
 "Jefe de mazmorra",
+"",
 "",
 "",
 "",
@@ -390,13 +398,5 @@
 "Rana dardo",
 "Lengua de rana dardo",
 "Cola de aguijón",
-"Andanada venenosa",
-"Avispa aguijonera",
-"Abanico de Aguijones",
-"Cazador de aguijones",
-"Ráfaga de aguijones",
-"Dispara cinco dardos venenosos a lo ancho. 2 acumulaciones de veneno",
-"Una ballesta que dispara dardos venenosos. Las puntas están untadas de veneno del pantano",
-"Dinero",
-"Algo de dinero · infamia"
+"Andanada venenosa"
 ]

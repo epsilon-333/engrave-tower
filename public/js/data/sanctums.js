@@ -186,7 +186,7 @@ export const SANCT_LIFE = {
   },
   knight: {
     leader: { name: '왕녀 아델하이트', base: 'p_lead_knight', baked: true, crown: 'crown', cape: '#2a4a9a', hi: '#ffe8a0',
-      lines: ['왕국은 무너졌어도, 맹세는 아직 서 있어요.', '이 성벽을 다시 쌓는 날, 당신 이름도 새길게요.', '검은 지키라고 드는 거예요. 잊지 마세요.'] },
+      lines: ['왕국은 무너졌어도 맹세는 남아 있어요.', '언젠가 성벽을 다시 세우면, 그때 그대 이름도 새길게요.', '검은 지키려고 드는 거예요. 꼭 기억해요.'] },
     house: 'knight', ambient: 'doves',
     residents: [
       { name: '기사 로렌', base: 'p_res_knight_0', act: 'spar', at: [-4, 7], face: 1, pair: 1 },
@@ -278,7 +278,7 @@ export const SANCT_LIFE = {
       { name: '사냥꾼 타오', base: 'p_res_dino_2', act: 'spar', at: [6, 7], face: -1, pair: 1 },
       { name: '새끼 도마뱀 쿠', base: 'p_res_dino_3', act: 'wander', at: [-5, 11], small: true },
     ],
-    talk: ['쉬잇, 알이 듣고 있어요.', '크르릉! (덤벼 보라는 뜻이다)', '원시림의 말벌은 알을 노려요. 조심하세요.', '족장님 깃털은 해마다 하나씩 늘어요.'],
+    talk: ['쉿, 알이 듣고 있어요.', '크르릉! (덤비라는 뜻이다)', '원시림 말벌은 알을 노려요. 조심해요.', '족장님 깃털은 해마다 하나씩 늘어요.'],
     likes: ['beastMeat', 'raptorClaw', 'frogLeg'],
     quests: [
       { id: 'din1', kind: 'kill', targets: ['jungleWasp', 'bigBeetle'], n: 10, title: '알을 노리는 벌레들', text: '말벌과 딱정벌레가 둥지의 알을 노린다. 10마리.', reward: { gold: 130, aff: 15 } },

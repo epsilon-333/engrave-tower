@@ -1,4 +1,12 @@
 [
+"Stinger Wasp",
+"Stinger Fan",
+"Stinger Hunter",
+"Stinger Volley",
+"Fires five poison darts widely. 2 poison stacks",
+"A crossbow that shoots poison darts. Bolt tips are coated in swamp poison",
+"Money",
+"A little money · infamy",
 "Hand over money",
 "Collect money",
 "Not enough money",
@@ -149,6 +157,7 @@
 "Shoves nearby enemies away",
 "Split in two",
 "Boom! Boom! When the drums stop, the fight stops",
+"The Nest folk call us brothers. The Dragon King doesn't seem to like that",
 "The nest folk call us brothers. The Dragon King hates that",
 "Nest Elder Kra",
 "The nest elder brought a hatchling last month. It was so cute",
@@ -389,14 +398,5 @@
 "Lugar",
 "That kid Rune and those candles. There'll be a fire someday. So I left a water bucket by the door. Rune doesn't know",
 "Rune buys two hundred candles a month. My best customer. Also, I worry",
-"Rune? Good kid. Wish the candles went out at night, though",
-"Rune borrowed a book. “Principles of Resonance,” Volume 3. I know it's not coming back. I'm just waiting. Volume 4 is not leaving this library",
-"Rune talks to Cores at night. That's fact. That the Cores answer, that's rumor",
-"Rune's arms are thin! I said do push-ups and Rune picked up a candle! That counts as training too",
-"Rune won't sell Cores. I respect that. I don't understand it, but I respect it",
-"Talk to Rune",
-"Ask Rune. No, don't. That's three hours",
-"Ruby",
-"Ruby Ring",
-"Ruku"
+"Rune? Good kid. Wish the candles went out at night, though"
 ]

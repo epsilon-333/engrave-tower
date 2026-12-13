@@ -225,6 +225,7 @@
 "Black Holy Mark",
 "People in black stand in a circle, holding unlit lamps and singing low. An eye-shaped mark drawn on the ground glows faintly",
 "A sword is carried to protect. Don't forget",
+"You raise a sword to protect. Remember that",
 "Black Arrow",
 "Fled in fear",
 "Frightened Boatman",
@@ -397,6 +398,5 @@
 "Attack speed",
 "Attack speed +10",
 "Attack speed +15",
-"Attack speed +15%, evasion +5",
-"Attack speed +18"
+"Attack speed +15%, evasion +5"
 ]

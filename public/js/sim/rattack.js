@@ -225,6 +225,7 @@ export const RAttackMethods = {
 
   // 무기 탄 한 발 (평타 탄과 같은 모양 · 속도 · 사거리는 무기에서)
   rShoot(a, dmg, type, o = {}) {
+    a = this.aimFix(a);
     const p = this.player, d = this.d, w = this.b.weapon, sp = (w.projSpeed || 260) * d.projMul * (o.speedMul || 1), mz = this.muzzle(a), life = ((w.range || 200) * d.projMul * (o.rangeMul || 1)) / sp;
     this.projs.push({ owner: 'p', x: mz.x, y: mz.y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life, maxLife: life, dmg, type, pierce: o.pierce ?? (w.pierce || 0), hit: new Set(), heavy: !!o.heavy, splash: w.splash || 0,
       color: type === 'mag' ? '#b58cff' : '#e8e2cf', kind: o.bolt ? 'bolt' : w.projKind || (w.boomerang ? 'axe' : type === 'phys' ? 'arrow' : 'orb'), ox: p.x, oy: p.y, boomerang: !!w.boomerang, weaponHit: true, focusShot: !!o.heavy });

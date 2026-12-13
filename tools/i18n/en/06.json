@@ -1,4 +1,7 @@
 [
+"Nabi",
+"+10% damage per status effect on you · in the tower, +2 damage per oath taken",
+"Naelis",
 "Me and my mirror image each slash once",
 "Me and illusions slash three times. 1 curse stack each",
 "Your Shadow",
@@ -251,6 +254,7 @@
 "They say the Noctaris broker moves every day",
 "Noctaris Guard",
 "Noctaris? Never heard of it… is what I should say, but if you came all the way down here you've got sense. I can't trust you yet. I'll watch what you do out there",
+"Noctaris? Never heard of it… is what I meant to say, but you found your way down here, so you're sharp. I can't trust you yet. I'll watch what you do out there",
 "Gunpowder Noctaris brews in secret. The back alleys of the Misty Docks pay for it",
 "Ever heard the name Noctaris? They say a broker hides in the capital's back alleys. Moves every day",
 "You belong to Noctaris. Switching sides makes you a traitor",
@@ -394,9 +398,5 @@
 "The swamp is rotting",
 "Marsh Scythe",
 "Marsh Throwing Dagger",
-"Marshkeeper Scale Armor",
-"Nyra",
-"Nibel",
-"Nyx",
-"coins scatter in all directions, hitting enemies · gold"
+"Marshkeeper Scale Armor"
 ]

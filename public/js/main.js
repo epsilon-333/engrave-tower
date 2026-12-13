@@ -2926,7 +2926,7 @@ function noktTalk(id) {
   if (role.startsWith('exit_')) { exitNokt(role.slice(5)); return true; }
   if (role === 'broker') {
     const k = learnNoktWay();
-    say('중개인 벡', `녹타리스? 그런 이름은 처음 듣는군… 하고 시치미를 떼야 하는데, 여기까지 내려온 걸 보니 눈치는 있는 사람이구려. 아직 당신을 믿을 수는 없소. 밖에서 무슨 일을 하고 다니는지 지켜보겠소.${k ? ` 아, 그리고: ${NOKT_WAYS[k].rumor}` : ''}`, k ? `<p class="muted">새로 안 곳: ${esc(NOKT_WAYS[k].name)}</p>` : '');
+    say('중개인 벡', `녹타리스? 처음 듣는 이름이오…라고 잡아떼려 했는데, 여기까지 내려온 걸 보니 눈치가 빠르구려. 아직은 믿기 어렵소. 밖에서 뭘 하는지 좀 지켜보겠소.${k ? ` 아, 그리고: ${NOKT_WAYS[k].rumor}` : ''}`, k ? `<p class="muted">새로 안 곳: ${esc(NOKT_WAYS[k].name)}</p>` : '');
     return true;
   }
   if (role === 'black') { portShowTrade('noktBlack'); return true; }
@@ -3182,7 +3182,7 @@ function sanctTalk(id) {
   }
   if (race === 'knight') {
     const P = polOf(), dub = P.faction === 'aurelion' && P.rank >= 2 && !P.dubbed;
-    showModal(`<h2>마상 창 시합장</h2><p>"말 위에서 창을 겨루는 오래된 시합이오. 이기면 상금과 명예를!"${dub ? ' 그리고… 당신은 서임식을 받을 자격이 있구려.' : ''}</p>
+    showModal(`<h2>마상 창 시합장</h2><p>"말을 타고 창을 겨루는 오래된 시합이오. 이기면 상금과 명예를 얻지!"${dub ? ' 그리고… 그대는 서임식을 받을 자격이 있구려.' : ''}</p>
       <div class="actions"><button id="joust">시합에 나간다 (상대 Lv ${Math.max(10, save.level)})</button>${dub ? '<button id="dubbing">기사 서임식을 받는다</button>' : ''}<button data-close class="ghost">됐다</button></div>`);
     document.getElementById('joust').onclick = () => { hideModal(); startDuel({ foe: 'royalGuard', lv: Math.max(10, save.level), hp: 4, name: '창 시합 기사', onEnd: (win) => { if (win) { const g = 60 + save.level * 4; save.gold += g; repOf().fame += 2; if (P.faction === 'aurelion') P.merit += 15; done(`창 시합에서 이겼다 · ◆ ${g}`); } else done('말에서 떨어졌다'); } }); };
     if (dub) document.getElementById('dubbing').onclick = () => { P.dubbed = true; P.merit += 50; addChronicle(`${heroName()}이(가) 왕성에서 기사 서임식을 받았다`); hideModal(); done('기사로 서임되었다 · 공훈 +50'); };
@@ -3418,7 +3418,7 @@ function giveMoney(o, n) {
   if (k === 'bribe') { const cut = Math.max(1, Math.round(n / 25)); R.infamy = Math.max(0, R.infamy - cut); text = `뇌물을 받았다 · 악명 -${cut}`; }
   else if (k === 'gift') { const g = Math.max(1, Math.round(n / 40)); P.merit += g; text = `선물을 받았다 · 공훈 +${g}`; }
   else if (k === 'rebel') { const g = Math.max(1, Math.round(n / 30)); P.struggle += g; text = `후원을 받았다 · 투쟁 +${g}`; }
-  else if (k === 'cult') { if (n >= 50) { P.cult = (P.cult || 0) + 1; text = '교단이 당신을 기억한다 · 교단의 신뢰 +1'; } else text = '교단 신도가 동전을 집어넣는다'; }
+  else if (k === 'cult') { if (n >= 50) { P.cult = (P.cult || 0) + 1; text = '교단이 당신 이름을 기억한다 · 신뢰 +1'; } else text = '교단 신도가 동전을 집어넣는다'; }
   else if (k === 'tip') { const g = n >= 50 ? 1 : 0; R.fame += g; text = `수고비를 받았다${g ? ' · 명성 +1' : ''}`; }
   else { const g = Math.max(1, Math.round(n / 40)); R.fame += g; text = `기부했다 · 명성 +${g}`; }
   witness(world, o.x, o.y, k === 'bribe' ? 'bribe' : k === 'donate' ? 'donate' : 'gift', k === 'bribe' ? 10 : -8, o); // 본 사람들이 기억한다
@@ -3479,7 +3479,7 @@ function joinFaction(fid) {
 function recruiterTalk() {
   const P = polOf(), L = LOYALTY[save.race] || LOYALTY.elf, R = repOf();
   if (P.faction === 'aurelion') { showModal(`<h2>아우렐리온 모병관</h2>${factionPanel(P)}`); bindFaction(P, recruiterTalk); return; }
-  const tone = L.lv >= 1 ? '"오, 왕성의 피를 이은 분이군요! 아우렐리온은 당신 같은 분을 기다려 왔습니다."' : L.lv >= 0 ? '"입단을 원하시오? 맹세만 지킨다면 출신은 묻지 않소."' : L.lv >= -1 ? `"${RACES[save.race].name}이라… 솔직히 말하지. 위에선 당신네를 좋게 보지 않소. 시험 임무 하나는 해 내야 하오."` : '"언데드가 왕의 기사가 되겠다고? …농담이 아니라면, 남보다 두 배는 증명해야 할 거요."';
+  const tone = L.lv >= 1 ? '"오, 왕가의 피를 이은 분이군요! 아우렐리온은 이런 분을 기다려 왔습니다."' : L.lv >= 0 ? '"입단을 원하시오? 맹세만 지키면 출신은 묻지 않소."' : L.lv >= -1 ? `"${RACES[save.race].name}이라… 솔직히 말하리다. 윗분들은 그대 종족을 반기지 않소. 시험 임무를 하나 해내야 하오."` : '"언데드가 왕의 기사가 되겠다고? …농담이 아니라면 남들보다 두 배는 더 증명해야 할 거요."';
   const block = R.infamy >= 20 || bounty(save) ? '악명이 너무 높다. 입단을 거절당한다' : P.faction === 'noctaris' ? '녹타리스에 몸담고 있다. 넘어오면 배신자가 된다' : '';
   const test = !P.tested ? '<p class="muted">시험 임무: 섬의 사건 하나를 왕국 편으로 (호위 · 세금 마차 · 교단 의식 · 순찰대)</p>' : '';
   showModal(`<h2>아우렐리온 모병관</h2><p>${tone}</p><p class="muted">${esc(RACES[save.race].name)}의 왕실 충성도: <b>${L.name}</b> (${esc(L.why)}) · 명성 ${R.fame} · 악명 ${R.infamy}</p>${test}${block ? `<p class="warn">${block}</p>` : ''}
@@ -3490,7 +3490,7 @@ function brokerJoin() {
   const P = polOf();
   if (P.faction === 'noctaris') { showModal(`<h2>중개인 벡</h2>${factionPanel(P)}`); bindFaction(P, brokerJoin); return; }
   const wary = P.merit >= 100, hasProof = (save.bag.taxLedger || 0) > 0 || (save.bag.officialSeal || 0) > 0;
-  showModal(`<h2>중개인 벡</h2><p>"${wary ? '당신 이름은 왕국 장부에서 많이 봤소. 그냥은 못 믿지. 왕국 물건: 세금 장부나 관리의 인장, 을 가져오면 믿어 주겠소.' : '여기까지 내려와 날 찾았으면 쓸 만한 사람이오. 녹타리스에 들겠소? 밤에 움직이고, 왕의 마차를 털고, 언젠가는 왕좌를 엎는 일이오.'}"</p>
+  showModal(`<h2>중개인 벡</h2><p>"${wary ? '왕국 장부에서 당신 이름은 봤소. 그래도 아직은 못 믿겠군. 세금 장부나 관리의 인장을 가져오면 생각해 보겠소.' : '여기까지 내려와 날 찾았으면 쓸 만한 사람이오. 녹타리스에 들겠소? 밤에 움직이고, 왕의 마차를 털고, 언젠가는 왕좌를 엎는 일이오.'}"</p>
     <p class="muted">녹타리스 계급: ${RANKS.noctaris.map((r) => r.name).join(' → ')}</p>
     <div class="actions"><button id="joinN" ${wary && !hasProof ? 'disabled' : ''}>${P.faction === 'aurelion' ? '배신하고 들어간다' : '들어간다'}${wary ? ' (증거를 넘긴다)' : ''}</button>${(save.bag.taxLedger || 0) > 0 && !wary ? '<button id="sellLedger">세금 장부를 판다 (◆ 120)</button>' : ''}<button data-close class="ghost">돌아간다</button></div>`);
   document.getElementById('joinN').onclick = () => { if (wary) { const k = (save.bag.taxLedger || 0) > 0 ? 'taxLedger' : 'officialSeal'; save.bag[k]--; if (!save.bag[k]) delete save.bag[k]; } joinFaction('noctaris'); hideModal(); };
@@ -3823,7 +3823,7 @@ const CAP_LINES = {
   cap_fruit: ['"사과 하나 들고 가요, 공짜야. 우리 손자가 성문 경비병이거든."', '"과일 값 올린 건 내가 아니라 세리장이야."'],
   cap_cloth: ['"세계수 숲 실로 짠 천이에요. 귀족 아가씨들이 줄을 서죠."'],
   cap_fish: ['"안개 부두 생선이 사흘이면 여기 오지. 마차가 털리지만 않으면."'],
-  cap_prisonerYard: ['"나는 별을 읽은 죄로 갇혔소. 왕의 별이 지는 걸 봤다고 말했을 뿐인데."', '"간수장 그롬은 돈이면 다 되는 사람이오. 당신 이름이 수배지에 오르면 그를 찾으시오."'],
+  cap_prisonerYard: ['"나는 별을 읽은 죄로 갇혔소. 왕의 별이 지는 걸 봤다고 말했을 뿐인데."', '"간수장 그롬은 돈이면 다 되는 사람이오. 수배지에 이름이 오르면 그를 찾아가시오."'],
   cap_guard_prison: ['"면회는 간수장에게 말하시오."'], cap_guard_s1: ['"왕도에 온 것을 환영하오. 밀수품은 성문에서 빼앗소."'], cap_guard_s2: ['"수배지에 이름이 오른 자는 성 안에서 곧바로 잡아들인다."'],
   cap_guard_w: ['"서문 밖으로 가면 각인의 탑이오."'], cap_guard_e: ['"동문 밖은 원시림과 안개 부두로 가는 길이오."'],
 };
@@ -3840,13 +3840,13 @@ function capitalTalk(id) {
     const held = CONTRA.filter((k) => (save.bag[k] || 0) > 0);
     showModal(`<h2>성문 대장 로웰</h2><p>"왕도 아우렐리온이오. 규칙은 셋. 밀수품은 성문에서 빼앗고, 수배지에 오른 자는 잡아들이며, 왕의 사람에게 칼을 뽑으면 목이 처형대에 오르오."</p>
       <ul><li>북서쪽: 귀족 거리, 고위 관계자들의 저택</li><li>북동쪽: 감옥, 간수장 그롬 (벌금)</li><li>남서쪽: 처형장, 전령 피에르 (포고문)</li><li>남동쪽: 시장, 교역소 · 빵집 · 갑옷 장인</li></ul>
-      <p class="muted">${bounty(save) ? `당신 현상금: ◆ ${bounty(save)}: 성 안에서 경비대가 달려든다` : '당신은 수배지에 없다'}${held.length ? ' · 짐에 밀수품이 있다' : ''}</p><div class="actions"><button data-close>알겠다</button></div>`);
+      <p class="muted">${bounty(save) ? `현상금: ◆ ${bounty(save)} · 성 안에 들어가면 경비대가 달려든다` : '수배 중이 아니다'}${held.length ? ' · 짐에 밀수품이 있다' : ''}</p><div class="actions"><button data-close>알겠다</button></div>`);
     return;
   }
   if (id === 'cap_jailer') {
     const fineEach = 25, fine = R.infamy * fineEach, canRaid = P.faction === 'noctaris' && P.rank >= 2, raidCool = Date.now() - (save.capital?.raidT || 0) < 30 * 60e3;
     showModal(`<h2>간수장 그롬</h2><p>"갇힌 놈은 지금 ${3 + Math.floor((Date.now() / 36e5) % 4)}명. 반란군 둘, 밀수꾼 하나… 면회? 그런 건 없소. 벌금이라면 받지."</p>
-      <p class="muted">당신 악명 ${R.infamy}${bounty(save) ? ` · 현상금 ◆ ${bounty(save)}` : ''} · 악명 1마다 벌금 ◆ ${fineEach}</p>${portGoldRow()}
+      <p class="muted">악명 ${R.infamy}${bounty(save) ? ` · 현상금 ◆ ${bounty(save)}` : ''} · 악명 1마다 벌금 ◆ ${fineEach}</p>${portGoldRow()}
       <div class="actions">${R.infamy ? `<button id="jFine" ${save.gold >= fine ? '' : 'disabled'}>벌금을 내고 악명을 지운다 (◆ ${fine})</button><button id="jHalf" ${save.gold >= Math.ceil(fine / 2) ? '' : 'disabled'}>절반만 낸다 (◆ ${Math.ceil(fine / 2)} · 악명 절반)</button>` : ''}
       ${canRaid ? `<button id="jRaid" ${raidCool ? 'disabled' : ''}>감옥을 습격한다 (경비 다섯 · 투쟁 +35)${raidCool ? ': 아직 경비가 삼엄하다' : ''}</button>` : ''}<button data-close class="ghost">됐다</button></div>`);
     document.getElementById('jFine')?.addEventListener('click', () => { save.gold -= fine; R.infamy = 0; done(); sfx('coin', { vol: 0.5 }); renderer.banner = { text: '벌금을 냈다', sub: '악명이 지워졌다 · 수배지에서 이름이 내려갔다', t: 3, color: '#9fe8b0' }; });

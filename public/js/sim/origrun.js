@@ -136,7 +136,7 @@ export const OrigMethods = {
         break;
       }
       case 'rotSeed': { // 쓰러지면 독 폭발 · 버티면 씨앗이 터진다
-        const mz0 = W.muzzle(ang); shoot(mz0.x, mz0.y, ang, 300, 220, 'dart', (e) => {
+        const mz0 = W.muzzle(ang); shoot(mz0.x, mz0.y, W.aimFix(ang), 300, 220, 'dart', (e) => {
           H(e, op.mul);
           if (e.dead) { AOE(e.x, e.y, 50, 'fog'); F('burst', { x: e.x, y: e.y, r: 36, pal: 'poison', n: 14 }); for (const o of W.enemiesNear(e.x, e.y, 50)) H(o, op.mul2, { status: 'poison', stacks: 2 }); return; }
           E({ t: 'inkBind', x: e.x, y: e.y, r: e.r, dur: 3 }); F('splat', { x: e.x, y: e.y + 2, r: 12, pal: 'poison', dur: 3, bubble: true });
@@ -639,7 +639,7 @@ export const OrigMethods = {
         break;
       }
       case 'wedgeHeat': { // 박힌 쐐기가 달궈져 녹아 터진다
-        const mz = W.muzzle(ang); shoot(mz.x, mz.y, ang, 280, 180, 'knife', (e) => {
+        const mz = W.muzzle(ang); shoot(mz.x, mz.y, W.aimFix(ang), 280, 180, 'knife', (e) => {
           H(e, op.mul); F('mark', { x: e.x, y: e.y + 6, icon: 'brand', pal: 'metal', dur: 3 });
           every(1, 3, () => { if (!AT(e)) return false; W.applyStatus(e, 'burn', 1); E({ t: 'emberPop', x: e.x, y: e.y - 4 }); F('mark', { x: e.x, y: e.y + 6, icon: 'brand', pal: 'fire', dur: 1 }); F('rays', { x: e.x, y: e.y, r: 12, pal: 'fire', n: 6 }); },
             () => { const n = e.st.burn?.n || 0, x = e.x, y = e.y; AOE(x, y, 40, 'burst'); F('burst', { x, y, r: 36, pal: 'fire', n: 16 }); F('splat', { x, y: y + 2, r: 24, pal: 'lava', dur: 1.2, bubble: true }); for (const o of W.enemiesNear(x, y, 40)) H(o, op.per * Math.max(1, n)); });

@@ -165,7 +165,7 @@ export const SkillMethods = {
         if (op.focus && this.f.has('focus') && p.focus > 0) { ctx = { ...ctx, bonus: ctx.bonus * (1 + 0.25 * p.focus) }; p.focus = 0; p.focusT = 0; }
         if (op.fullPierce && ctx.charge >= 3) op = { ...op, pierce: 99, mul: op.mul * 1.2 };
         for (let i = 0; i < (op.n || 1); i++) {
-          const a = ang + (i - ((op.n || 1) - 1) / 2) * (op.spread || 0);
+          const a = this.aimFix(ang) + (i - ((op.n || 1) - 1) / 2) * (op.spread || 0);
           const mz = this.muzzle(a);
           this.projs.push({
             owner: 'p', x: mz.x, y: mz.y, vx: Math.cos(a) * op.speed, vy: Math.sin(a) * op.speed,

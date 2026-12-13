@@ -1,4 +1,12 @@
 [
+"Avispa aguijonera",
+"Abanico de Aguijones",
+"Cazador de aguijones",
+"Ráfaga de aguijones",
+"Dispara cinco dardos venenosos a lo ancho. 2 acumulaciones de veneno",
+"Una ballesta que dispara dardos venenosos. Las puntas están untadas de veneno del pantano",
+"Dinero",
+"Algo de dinero · infamia",
 "Entregar dinero",
 "Recoger dinero",
 "No tienes suficiente dinero",
@@ -149,6 +157,7 @@
 "Empuja lejos a los enemigos cercanos",
 "Se partió en dos",
 "¡Bum! ¡Bum! Cuando paran los tambores, para la pelea",
+"",
 "La gente del nido nos llama hermanos. El Rey Dragón lo detesta",
 "Kra, anciano del nido",
 "El mes pasado el anciano del nido trajo una cría. Era una monada",
@@ -389,14 +398,5 @@
 "Lugar",
 "",
 "",
-"",
-"",
-"",
-"",
-"",
-"",
-"",
-"Rubí",
-"Anillo de rubí",
-"Ruku"
+""
 ]
