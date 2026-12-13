@@ -2036,8 +2036,9 @@ export class Renderer {
         if (wpn.shape === 'thrust') { const back = easeOut(Math.min(1, k / 0.36)), fw = k < 0.36 ? 0 : easeOut(Math.min(1, (k - 0.36) / 0.16)), ret = k < 0.7 ? 0 : (k - 0.7) / 0.3; P.a = aimF; P.hx = k < 0.36 ? 2 - 7 * back : -5 + 17 * fw - 7 * ret; P.hy = -7; P.lean = k < 0.36 ? -2 * back : 3 * fw * (1 - ret); P.ox = Math.cos(p.swingAng) * (k < 0.36 ? -2 * back : 4 * fw * (1 - ret)); P.behind = false; } // 찌르기: 당겼다가 곧게
       } else if (kind === 'staff') {
         // 세워 든 지팡이를 뒤로 젖혔다가 조준 방향으로 휘두른다
-        if (k < 0.35) { const q = k / 0.35; P.a = -1.5 - 0.6 * q; P.hx = 4; P.hy = -8; P.lean = -1.2 * q; P.glow = q; }
-        else { const q0 = Math.min(1, (k - 0.35) / 0.3), q = q0 * q0 * (3 - 2 * q0); P.a = -2.1 + (aimF + 2.1) * q; P.hx = 4 + 4 * Math.sin(q * Math.PI); P.hy = -8; P.lean = -1.2 + 3 * Math.sin(q * Math.PI * 0.8); P.glow = 1 - q; } // 멈춘 데서 빨라졌다가 겨눈 쪽에서 멈춘다
+        // 2026-12-13 사용자: 수직으로 꺾지 말고 30°쯤 살짝 · 천천히 — 조금 젖혔다가(0.4) 앞으로 30° 기울였다 제자리로 (동작 전체에 걸쳐)
+        if (k < 0.4) { const q = k / 0.4, e = q * q * (3 - 2 * q); P.a = -1.5 - 0.22 * e; P.hx = 4; P.hy = -8; P.lean = -0.8 * e; P.glow = e; }
+        else { const q = (k - 0.4) / 0.6; P.a = -1.5 - 0.22 * (1 - q) + 0.52 * Math.sin(q * Math.PI); P.hx = 4 + 2 * Math.sin(q * Math.PI); P.hy = -8; P.lean = -0.8 * (1 - q) + 1.5 * Math.sin(q * Math.PI); P.glow = 1 - q; }
       } else if (kind === 'tube') {
         // 바람총을 입에 대고 분다: 볼이 부풀듯 몸이 살짝 뒤로 젖혀진다
         P.a = aimF; P.hx = 4; P.hy = (MOUTH_Y[w.b.race] ?? -9); P.tubeMouth = true; P.lean = k < 0.4 ? -1.5 : -1.5 + 2 * (k - 0.4); P.sy = k < 0.3 ? 1.03 : 1;

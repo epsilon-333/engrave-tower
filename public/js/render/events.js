@@ -695,6 +695,7 @@ export const EventMethods = {
         const plant = ['herb', 'berry', 'mushroom', 'frostLily', 'fireBloom'].includes(ev.type);
         for (let i = 0; i < (plant ? 8 : 10); i++) { const an = -Math.PI * rnd(); P({ x: ev.x, y: ev.y, vx: Math.cos(an) * (30 + rnd() * 50), vy: Math.sin(an) * (40 + rnd() * 50), t: 0.45, max: 0.45, color: plant ? (rnd() < 0.5 ? '#5aa848' : '#3e7a2a') : rnd() < 0.6 ? '#8a8680' : '#5a5650', g: 220 }); }
         if (ore) for (let i = 0; i < 5; i++) P({ x: ev.x, y: ev.y - 2, vx: (rnd() - 0.5) * 120, vy: -40 - rnd() * 60, t: 0.3, max: 0.3, color: ore, g: 200, glow: true, size: 1 });
+        if (ev.tool === 'hand') return true; // 마을 사람이 캐는 소리 · 흔들림은 없다 (2026-12-13 사용자: 대장간 앞에서 땅땅 소리가 계속 들렸다)
         if (!plant) { this.shake = Math.max(this.shake, 1.2); sfx(ev.type === 'crystal' ? 'freeze' : 'crack', { vol: 0.6, rate: 0.9 + rnd() * 0.2 }); } else sfx('dash', { vol: 0.4, rate: 1.3 });
         return true;
       }

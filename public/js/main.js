@@ -10,7 +10,6 @@ import { loadAssets, sprite, frames } from './render/assets.js';
 import { NPC_ART } from './data/art.js';
 import { Hub, renderRaceSelect } from './ui/hub.js';
 import { createIntro } from './intro/intro.js';
-import { dreamScenes } from './intro/dream.js';
 import { padState, applyPad, padMenu } from './gamepad.js';
 import { grantDailyRaceCore, LAB, newSave, newLife, loadSave, writeSave, clearSave, toLoadout, applyRun, refreshQuests, progressQuests, setSaveHook, syncLevel, grantClassEngravings, grantRaceSkills, grantRaceMats, raceSkills, classEngravingFor, setStaleHook, onLocalSave, isStale } from './save.js';
 import { JOURNALS, newStory } from './data/story.js';
@@ -1362,14 +1361,9 @@ function exitHouse() {
 // 새 게임: 꿈(도트 장면 · 탑 빛 · 성인이 되기 전날 밤) → 바람결 마을 내 집에서 눈을 뜬다 (촌장이 문 앞에서 기다린다). 아무 키나 누르면 건너뛴다
 function showDream() {
   save.owTutorial = 1; save.lifeIntro = 1; writeSave(save);
-  const wrap = document.createElement('div'), cv = document.createElement('canvas');
-  wrap.className = 'intro-wrap'; wrap.appendChild(cv); document.body.appendChild(wrap);
-  paused = true;
-  createIntro(cv, { scenes: dreamScenes(save.race), skipText: '건너뛰기 ▶', onDone: () => {
-    wrap.remove(); paused = false;
-    const hd = world.objects.find((o) => o.kind === 'door' && o.house === 'home');
-    if (hd) enterHouse('home', hd);
-  } }).start();
+  // 꿈 영상은 없앴다 (2026-12-13 사용자) · 바로 내 집에서 눈뜬다
+  const hd = world.objects.find((o) => o.kind === 'door' && o.house === 'home');
+  if (hd) enterHouse('home', hd);
 }
 function showWorldIntro() {
   save.owTutorial = 1; writeSave(save);

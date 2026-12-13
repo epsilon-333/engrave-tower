@@ -844,8 +844,7 @@ export function renderRaceSelect(root, onPick, onIntro, onBack) {
   const pick = (id) => { cur = id; body.innerHTML = info(id); root.querySelectorAll('.race').forEach((b) => b.classList.toggle('sel', b.dataset.race === id)); };
   pick(cur);
   root.querySelectorAll('.race').forEach((b) => {
-    b.addEventListener('click', () => { if (cur === b.dataset.race && b.dataset.armed) onPick(cur); else { pick(b.dataset.race); root.querySelectorAll('.race').forEach((x) => delete x.dataset.armed); b.dataset.armed = '1'; } });
-    b.addEventListener('dblclick', () => onPick(b.dataset.race));
+    b.addEventListener('click', () => pick(b.dataset.race)); // 고르기만 (2026-12-13 사용자: 두 번 눌러 시작하면 잘못 고르기 쉽다) · 시작은 「시작」 단추로
   });
   root.querySelector('.ri-go').addEventListener('click', () => onPick(cur));
   root.querySelector('#rsBack')?.addEventListener('click', onBack);
