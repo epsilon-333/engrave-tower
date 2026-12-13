@@ -2,7 +2,7 @@
 // 맨 선 · 원을 쓰지 않는다: 채찍은 2칸 도트를 굽은 길을 따라 찍고(짙은 테 · 주황 몸 · 노란 끝) 불티 입자를 흩는다. Renderer.prototype 에 붙는다 — this 는 Renderer
 import { sfx } from '../audio.js';
 
-const C = { ink: '#2a0a06', body: '#d8461a', hot: '#ff9a2a', tip: '#ffe060' };
+const C = { ink: '#4d1b1d', edge: '#8a2c32', body: '#dc4c41', hot: '#ee7453', tip: '#fccc86', glow: '#f7a167' }; // 시트의 채찍 색 그대로 (tools/boss_cut.py climbRift)
 const R = Math.round;
 // 굽은 채찍 길: 0~1 마디마다 점 (u = 뻗은 정도 · wave = 출렁임 크기)
 function whipPts(x1, y1, x2, y2, u, wave, seed) {
@@ -24,10 +24,15 @@ export const WhipFxMethods = {
     }
     return false;
   },
-  drawWhipChain(g, pts, fade) {
+  drawWhipChain(g, pts, fade, K = 0.8) { // K: 보스 그림 배율만큼 굵게 (시트 채찍 두께에 맞춘다) // 시트의 채찍처럼: 손 쪽은 굵은 불띠(4칸) → 끝으로 가늘어진다 · 짙은 붉은 테 · 붉은 몸 · 가운데 밝은 줄 · 군데군데 불꽃 혀
     g.globalAlpha = fade;
-    for (const q of pts) { g.fillStyle = C.ink; g.fillRect(R(q.x) - 1, R(q.y) - 1, 3, 3); }
-    for (const q of pts) { g.fillStyle = q.s > 0.85 ? C.tip : q.s > 0.4 ? C.hot : C.body; g.fillRect(R(q.x), R(q.y), q.s > 0.85 ? 1 : 2, q.s > 0.85 ? 1 : 2); }
+    const wAt = (s) => Math.max(1, R((3 * (1 - s) + 1) * K)), dot = (x, y, w, c) => { g.fillStyle = c; g.fillRect(R(x - w / 2), R(y - w / 2), w, w); };
+    for (const q of pts) dot(q.x, q.y, wAt(q.s) + 2 * K, C.ink);
+    for (const q of pts) dot(q.x, q.y, wAt(q.s) + K, C.edge);
+    for (const q of pts) dot(q.x, q.y, wAt(q.s), q.s > 0.75 ? C.hot : C.body);
+    for (const q of pts) if (wAt(q.s) >= 3) dot(q.x, q.y - K * 0.6, Math.max(1, R(wAt(q.s) * 0.35)), q.s > 0.5 ? C.tip : C.glow);
+    for (let i = 0; i < pts.length; i += 9) { const q = pts[i], h = R(2 + (1 - q.s) * 3); g.fillStyle = C.glow; g.fillRect(R(q.x), R(q.y) - wAt(q.s) - h, 1, h); g.fillStyle = C.tip; g.fillRect(R(q.x), R(q.y) - wAt(q.s) - 1, 1, 1); }
+    const t = pts[pts.length - 1]; if (t) dot(t.x, t.y, 2, C.tip);
     g.globalAlpha = 1;
   },
   drawWhipFx(w, dt) {
