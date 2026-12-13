@@ -1389,6 +1389,7 @@ export class World {
     if (o.kind === 'trainBoard') { this.signals.push({ t: 'sanctTrain', race: o.race }); return; }
     if (o.kind === 'questThing') { this.findQuestThing(o); return; }
     if (o.kind === 'waypoint') { // 이동 포탈: 처음 만지면 깨어나고, 깨어난 포탈에서는 다른 포탈로 건너간다
+      if (o.sealed) { this.emit({ t: 'text', x: o.x, y: o.y - 24, text: this.locks?.text?.('systems', 'sanctum') || '아직 잠들어 있다', color: '#c8b0ff' }); return; } // 내 성지 곁 포탈: 성지가 열려야
       if (!o.active) {
         o.active = true; o.label = '이동 포탈 · 다른 포탈로 가기';
         if (this.story) this.story.flags[`wp:${o.id}`] = 1;

@@ -14,7 +14,7 @@ const { TOWER_WEAPONS } = await import(root + '/data/weapons.js');
 
 // ── 목표 (여기만 바꾸면 곡선이 바뀐다) ──
 export const TARGET = {
-  hits: (f) => (4 + 3 * (f - 1) / 99) * 1.5,                  // 보통 몬스터를 평타 몇 대에: 1층 6대 → 100층 10.5대 (2026-12-13 사용자: 체력 ×1.5)
+  hits: (f) => (4 + 3 * (f - 1) / 99) * 2.25,                 // 보통 몬스터를 평타 몇 대에: 1층 9대 → 100층 15.75대 (2026-12-13 사용자: 체력 ×2~2.5)
   dmg: (f) => 0.10 + 0.04 * Math.pow((f - 1) / 99, 1.2),     // 보통 몬스터 한 대에 최대 체력의: 1층 10% → 100층 14% (열 대쯤 맞으면 쓰러진다 · 예전 2% → 8%)
 };
 const CLS = ['greatsword', 'berserker', 'elementalist', 'ranger', 'shadowblade', 'guardian', 'necromancer', 'dragoon'];

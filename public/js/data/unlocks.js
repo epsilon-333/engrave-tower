@@ -29,7 +29,7 @@ export const towerBest = (save) => save?.climb?.best || 0;
 export const SHELVED = new Set(['politics']);
 export function isOpen(save, kind, id) {
   if (kind === 'systems' && SHELVED.has(id)) return false;
-  if (!save?.gated) return true;
+  if (!save?.gated && !(kind === 'systems' && id === 'sanctum')) return true; // 종족 성지는 어느 저장이든 탑 10층부터 (2026-12-13 사용자)
   return towerBest(save) >= need(kind, id);
 }
 // 잠겼을 때 보여 줄 글 (열려 있으면 null)
