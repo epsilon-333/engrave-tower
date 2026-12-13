@@ -1,4 +1,13 @@
 [
+"Mi reflejo y yo cortamos una vez cada uno",
+"Las ilusiones y yo cortamos tres veces. 1 acumulación de maldición cada una",
+"Tu Sombra",
+"Naku",
+"Rayo Atronador",
+"Marca",
+"Puja ganadora",
+"",
+"Ganaste la puja pero te falta dinero o espacio en la bolsa, así que queda anulada",
 "",
 "Pesca",
 "Cebo de pesca. Llévalo encima para usar uno por pez: los peces pican antes y los raros más a menudo",
@@ -339,6 +348,7 @@
 "Sin ralentización en pantanos · agua · charcos de aceite · tinta o campos nevados · sin veneno de pantano",
 "Una guadaña para cortar juncos del pantano. El agua del pantano empapa la hoja",
 "del Gigante del Pantano",
+"",
 "Pulso del Gigante del Pantano",
 "Garrote del Gigante del Pantano",
 "Corazón del Gigante del Pantano",
@@ -388,15 +398,5 @@
 "Nyra",
 "Nibel",
 "Nyx",
-" monedas salen disparadas en todas direcciones y golpean a los enemigos · oro",
-"Vuelve a invocar cuando todos caen",
-"",
-"Hecho · vuelve al santuario a informar",
-"",
-"Solo cuentan las estocadas avanzando (cargando) · las estocadas al retroceder son débiles",
-"",
-"Darg",
-"Quita otro grabado o sube de nivel",
-"Sesión iniciada en otro lugar o caducada. El progreso se conserva · Inicia sesión de nuevo para guardar",
-""
+" monedas salen disparadas en todas direcciones y golpean a los enemigos · oro"
 ]

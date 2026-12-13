@@ -1,4 +1,11 @@
 [
+"Gremio de las Sombras",
+"Gremio de las Sombras · Trabajos secretos",
+"Esas ratas del Gremio de las Sombras… traidores que robaron el mapa estelar de nuestros archivos",
+"Los del Gremio de las Sombras te apuñalan por la espalda. Los caballeros luchan de frente",
+"Avísame enseguida si ves a alguien del Gremio de las Sombras. Debemos recuperar el mapa estelar",
+"El Gremio de las Sombras lo fundaron discípulos expulsados de la Torre de Magos. Desde que el gremio robó el 「Mapa Estelar」 de la torre, ambos se dan caza",
+"El Gremio de las Sombras lo fundaron discípulos expulsados de la Torre de Magos. Su crimen fue estudiar la sombra en vez de la luz",
 "El Gremio de las Sombras solo atraviesa el bosque. Los elfos se limitan a mirar",
 "El Gremio de las Sombras es buen cliente. Compra secretos y los guarda",
 "Sal del camino de sombras",
@@ -327,6 +334,8 @@
 "Dispara tres flechas perforantes en abanico",
 "Extrae la sangre de lo que atraviesa",
 "Flecha Ensartadora",
+"",
+"",
 "Gota Pegajosa",
 "Pegajoso",
 "Pegajoso y resistente. Lo que envuelve no escapa fácilmente",
@@ -389,14 +398,5 @@
 "Torbellino de Hojas",
 "Nabi",
 "+10% de daño por cada efecto de estado sobre ti · en la torre, +2 de daño por juramento tomado",
-"Naelis",
-"Mi reflejo y yo cortamos una vez cada uno",
-"Las ilusiones y yo cortamos tres veces. 1 acumulación de maldición cada una",
-"Tu Sombra",
-"Naku",
-"Rayo Atronador",
-"Marca",
-"Puja ganadora",
-"",
-"Ganaste la puja pero te falta dinero o espacio en la bolsa, así que queda anulada"
+"Naelis"
 ]

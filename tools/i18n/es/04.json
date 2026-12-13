@@ -1,4 +1,9 @@
 [
+"Velocidad de ataque +20",
+"Velocidad de ataque +4",
+"Velocidad de ataque +5",
+"Velocidad de ataque +6",
+"Velocidad de ataque +8",
 "",
 "",
 "Las habilidades de ataque escalan con esta estadística (40: daño +15% · 70: enfriamiento -20",
@@ -232,6 +237,8 @@
 "Tras rodar, embiste hacia delante",
 "derrota por completo. Del esqueleto caído",
 "Puente de Nubes",
+"",
+"",
 "Mar de Nubes",
 "El mar de nubes se desvanece",
 "Una ballena que nada en el mar de nubes",
@@ -391,12 +398,5 @@
 "Cruce Sombrío",
 "Paso Sombrío",
 "Cultista Sombrío",
-"Plegaria Sombría",
-"Gremio de las Sombras",
-"Gremio de las Sombras · Trabajos secretos",
-"Esas ratas del Gremio de las Sombras… traidores que robaron el mapa estelar de nuestros archivos",
-"Los del Gremio de las Sombras te apuñalan por la espalda. Los caballeros luchan de frente",
-"Avísame enseguida si ves a alguien del Gremio de las Sombras. Debemos recuperar el mapa estelar",
-"El Gremio de las Sombras lo fundaron discípulos expulsados de la Torre de Magos. Desde que el gremio robó el 「Mapa Estelar」 de la torre, ambos se dan caza",
-"El Gremio de las Sombras lo fundaron discípulos expulsados de la Torre de Magos. Su crimen fue estudiar la sombra en vez de la luz"
+"Plegaria Sombría"
 ]

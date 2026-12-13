@@ -58,7 +58,7 @@ const L = [
   // ── 사령술사 ──
   ['eRaiseSouls', '망자의 명부', 'head', 3, ['undying'], { spi: 6, mag: 3 }, [on('kill', 0.15, { heal: 0.012 }, '처치하면 15% 확률로 체력 1.2% 회복')], { bone: 5, soul: 4 }, 'raiseSouls'],
   ['eDeathCall', '부름의 종', 'head', 2, ['undying', 'reflect'], { spi: 3, pres: 3 }, [mul('dmgTakenMul', 0.96, '받는 피해 -4%')], { bone: 4, soul: 3 }, 'deathCall'],
-  ['eSkeletons', '덜그럭 뼈 주머니', 'back', 2, ['undying'], { spi: 3, vit: 3 }, [add('regen', 0.0003, '초당 최대 HP 0.03% 회복')], { bone: 5, rot: 2 }, 'skeletons'],
+  ['eSkeletons', '족장의 뼈 주머니', 'back', 2, ['undying'], { spi: 3, vit: 3 }, [add('regen', 0.0003, '초당 최대 HP 0.03% 회복')], { bone: 5, rot: 2 }, 'skeletons'],
   ['eWraiths', '망령의 실', 'back', 2, ['shadow'], { spi: 4, agi: 2 }, [add('dodge', 0.02, '회피 +2%')], { soul: 4, rot: 3 }, 'wraiths'],
   ['eSoulDrain', '영혼 빨대', 'arm', 2, ['drain'], { mag: 3, spi: 3, lifesteal: 2 }, [on('kill', 0.15, { res: 8 }, '처치하면 15% 확률로 자원 +8')], { soul: 4, blood: 3 }, 'soulDrain'],
   ['eBoneCage', '뼈 창살', 'leg', 2, ['undying', 'curse'], { pres: 3, spi: 3 }, [on('hurt', 0.15, st('curse'), '맞으면 15% 확률로 때린 적에게 저주')], { bone: 5, soul: 2 }, 'boneCage'],
@@ -82,7 +82,7 @@ const L = [
   ['eSpiritGuard', '정령의 품', 'back', 3, ['reflect'], { spi: 5, mres: 4 }, [on('hurt', 0.15, { shield: 0.04 }, '맞으면 15% 확률로 보호막(최대 체력 4%)')], { goo: 4, mirror: 4 }, 'spiritGuard'],
   ['eSpiritAbsorb', '생기 거두기', 'arm', 2, ['drain'], { spi: 3, vit: 3 }, [on('kill', 0.2, { heal: 0.008 }, '처치하면 20% 확률로 체력 0.8% 회복')], { goo: 4, spore: 3 }, 'spiritAbsorb'],
   ['eSpiritArrow', '정령의 깃', 'arm', 3, ['wind'], { sen: 5, spi: 4 }, [add('crit', 0.04, '치명타 +4%')], { wing: 5, mirror: 3 }, 'spiritArrow'],
-  ['eSpiritKing', '정령왕의 왕관', 'head', 5, ['wind', 'giant'], { spi: 12, mag: 8 }, [mul('magAtk', 1.07, '마법 공격력 +7%'), on('cast', 0.2, strike(40, 1.0, 'wind', 'gale'), '스킬을 쓰면 20% 확률로 정령의 바람이 몰아친다')], { wing: 6, goo: 5, queen: 1, core: 1 }, 'spiritKing'],
+  ['eSpiritKing', '책 딱정벌레의 왕관', 'head', 5, ['wind', 'giant'], { spi: 12, mag: 8 }, [mul('magAtk', 1.07, '마법 공격력 +7%'), on('cast', 0.2, strike(40, 1.0, 'wind', 'gale'), '스킬을 쓰면 20% 확률로 정령의 바람이 몰아친다')], { wing: 6, goo: 5, queen: 1, core: 1 }, 'spiritKing'],
   ['eSpiritBurst', '터지는 정령석', 'heart', 3, ['wind'], { spi: 5, mag: 4 }, [on('crit', 0.2, strike(30, 0.8, 'wind', 'gale'), '치명타면 20% 확률로 바람이 터진다')], { wing: 4, mirror: 4 }, 'spiritBurst'],
   // ── 순찰자 ──
   ['ePushArrow', '밀어내는 깃', 'arm', 2, ['wind'], { sen: 4, agi: 2 }, [add('knockback', 30, '넉백 +30')], { wing: 4, goo: 2 }, 'pushArrow'],

@@ -24,8 +24,8 @@ export function monCoreSkills(defId) {
   const out = [];
   for (const eid of MONSTER_CORES[o] || []) {
     const sk = ENGRAVING_SKILLS[eid], d = sk && SKILLS[sk]; if (!d) continue;
-    const shape = BUFF_ROLES.has(d.role) ? 'buff' : SHAPE_OF[d.fx] || (d.kind === 'spell' ? 'circle' : d.kind === 'shoot' || d.kind === 'throw' ? 'ray' : 'nova');
-    if (shape === 'buff') continue; // 몬스터가 써도 의미 없는 스킬(소환 · 강화 · 방어)은 안 쓴다 — 핵은 떨구기만
+    const shape = d.role === '소환' || d.fx === 'summon' ? 'summon' : BUFF_ROLES.has(d.role) ? 'buff' : SHAPE_OF[d.fx] || (d.kind === 'spell' ? 'circle' : d.kind === 'shoot' || d.kind === 'throw' ? 'ray' : 'nova');
+    if (shape === 'buff') continue; // 몬스터가 써도 의미 없는 스킬(강화 · 방어)은 안 쓴다 — 핵은 떨구기만 · 소환은 제 동족을 부른다 (2026-12-13 사용자)
     out.push({ eid, sk, name: d.name, shape, elem: d.elem || null });
   }
   return (CACHE[o] = out);
@@ -50,9 +50,15 @@ export const MonCoreMethods = {
     if (!near) { M.cd = 0.3; return false; }
     const [a, b] = M.strong ? MON_CORE.eliteCd : MON_CORE.cd; M.cd = this.rng.range(a, b);
     const k = (MON_CORE.k[sh] || 1.5) * e.atk, w = MON_CORE.wind[sh] || 0.8, el = S.elem, type = el && el !== 'phys' ? 'mag' : 'phys';
-    this.emit({ t: 'text', x: e.x, y: e.y - e.r - 16, text: S.name, color: '#ffcf7a', small: true });
+    // 기술 이름은 띄우지 않는다 (2026-12-13 사용자)
     this.emit({ t: 'windup', id: e.id });
     if (Math.abs(p.x - e.x) > 1) e.dir = p.x > e.x ? 1 : -1;
+    if (sh === 'summon') { // 제 동족을 둘까지 부른다 (해골이 아니라 고블린이면 고블린) · 소환체 한도 그대로
+      const n = Math.min(2, this.summonRoom(e)); M.t = 0.6;
+      for (let i = 0; i < n; i++) { const a = this.rng.range(0, Math.PI * 2); let x = e.x + Math.cos(a) * 24, y = e.y + Math.sin(a) * 24; if (this.blocked(x, y, 6)) { x = e.x; y = e.y; }
+        const m = this.makeEnemy(def.summon || def.adds || e.defId, x, y, { summoned: true, noAffix: true }); m.summoner = e.id; m.state = 'chase'; m.home = { ...(e.home || { x: e.x, y: e.y }) }; m.noLoot = true; m.mc = null; this.enemies.push(m); this.emit({ t: 'summon', x, y }); }
+      return true;
+    }
     if (sh === 'buff') { // 몸 강화: 6초 동안 공격 +30%
       M.t = 0.5; if (!(e.mcBuffT > 0)) e.atk *= 1.3; e.mcBuffT = 6;
       this.emit({ t: 'buff', x: e.x, y: e.y, color: '#ffcf7a' });

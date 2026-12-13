@@ -3140,7 +3140,7 @@ export class World {
       if (boss && this.climb?.kind === 'lord' && this.rng.chance(0.05)) this.spawnDrop(e.x, e.y, 'tweapon', 'bloodEater'); // 숨은 각인 「혈귀」의 칼: 층의 주인이 드물게 (5%)
     }
     if (def.onDeath?.cloud) { const c = def.onDeath.cloud, x = e.x, y = e.y; this.emit({ t: 'telegraphCircle', x, y, r: c.r, dur: 0.6 }); this.delayed.push({ t: 0.6, run: () => this.addCloud(x, y, c.r, c.dps, c.dur, 'e') }); } // 독구름은 0.6초 예고 뒤에 피어난다 (쓰러뜨린 근접이 피할 틈)
-    if (def.onDeath?.blast) { const b = def.onDeath.blast, x = e.x, y = e.y; this.emit({ t: 'telegraphCircle', x, y, r: b.r, dur: 0.7 }); this.emit({ t: 'text', x, y: y - 20, text: '증기가 샌다!', color: '#f0e8d8' }); this.delayed.push({ t: 0.7, run: () => { this.enemyArea(e, x, y, b.r, e.atk * b.mul, 'mag', null); this.emit({ t: 'skillAoe', x, y, r: b.r, fx: 'burst' }); } }); } // 증기 골렘: 쓰러지면 0.7초 뒤 터진다
+    if (def.onDeath?.blast) { const b = def.onDeath.blast, x = e.x, y = e.y; this.emit({ t: 'telegraphCircle', x, y, r: b.r, dur: 0.7 }); this.emit({ t: 'text', x, y: y - 20, text: '증기가 샌다!', color: '#f0e8d8' }); this.delayed.push({ t: 0.7, run: () => { this.enemyArea(e, x, y, b.r, e.atk * b.mul, 'mag', null); this.emit({ t: 'skillAoe', x, y, r: b.r, fx: 'burst' }); } }); } // 증기 오우거: 쓰러지면 0.7초 뒤 터진다
     if (this.life && !this.practice) {
       const luck = 1 + this.modAdd('luck'), extra = e.champion ? 2 : e.affix ? 1.5 : 1;
       for (const [gid, ch] of MONSTER_DROPS[e.defId] || []) {

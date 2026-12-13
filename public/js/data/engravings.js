@@ -23,7 +23,7 @@ export const ENGRAVINGS = {
     recipe: { goo: 4 },
   },
   batWing: {
-    name: '워골의 발놀림', slot: 'back', grade: 1, load: 2, tags: ['wind', 'drain'],
+    name: '하피의 발놀림', slot: 'back', grade: 1, load: 2, tags: ['wind', 'drain'],
     stats: { agi: 5, lifesteal: 3 },
     effects: [
       { when: { stat: 'agi', gte: 30 }, type: 'add', key: 'dodge', v: 0.06, text: '회피 +6%' },
@@ -132,7 +132,7 @@ export const ENGRAVINGS = {
     recipe: { frost: 5 },
   },
   mirrorShell: {
-    name: '거울 정령의 파편', slot: 'back', grade: 3, load: 5, tags: ['reflect'],
+    name: '거울 거미의 파편', slot: 'back', grade: 3, load: 5, tags: ['reflect'],
     stats: { reflect: 12, mres: 6 },
     effects: [
       { when: { diff: ['pres', 'mres'], lte: 10 }, type: 'stat', stat: 'reflect', v: 12, text: '반사 +12%' },
@@ -185,7 +185,7 @@ export const ENGRAVINGS = {
     recipe: { soul: 6 },
   },
   ghoulHunger: {
-    name: '구울의 굶주림', slot: 'arm', grade: 2, load: 3, tags: ['drain', 'undying'],
+    name: '독거미의 굶주림', slot: 'arm', grade: 2, load: 3, tags: ['drain', 'undying'],
     stats: { str: 5, lifesteal: 5 },
     effects: [
       { type: 'flag', flag: 'lowHpDrain', text: 'HP 50% 이하일 때 흡혈 2배' },
@@ -210,7 +210,7 @@ export const ENGRAVINGS = {
     recipe: { goo: 5 },
   },
   wogolEye: {
-    name: '워골의 눈', slot: 'head', grade: 1, load: 2, tags: ['shadow'],
+    name: '늪 거인의 눈', slot: 'head', grade: 1, load: 2, tags: ['shadow'],
     stats: { sen: 5 },
     effects: [{ type: 'on', event: 'crit', chance: 0.4, action: { status: 'bleed', stacks: 1 }, text: '치명타 시 40% 출혈' }],
     recipe: { wing: 5 },
@@ -299,7 +299,7 @@ export const ENGRAVINGS = {
     recipe: { magma: 6, cinder: 2 },
   },
   impWings: {
-    name: '임프의 날개', slot: 'back', grade: 2, load: 3, tags: ['fire', 'wind'],
+    name: '물 정령의 날개', slot: 'back', grade: 2, load: 3, tags: ['fire', 'wind'],
     stats: { agi: 5 },
     effects: [
       { type: 'mul', key: 'dashCd', v: 0.8, text: '대시 쿨타임 -20%' },
@@ -376,7 +376,7 @@ export const ENGRAVINGS = {
     recipe: { soul: 5 },
   },
   ghoulTeeth: {
-    name: '구울 이빨', slot: 'head', grade: 2, load: 3, tags: ['drain', 'poison'],
+    name: '진흙 괴물의 독침', slot: 'head', grade: 2, load: 3, tags: ['drain', 'poison'],
     stats: { lifesteal: 4, toxicity: 3 },
     effects: [{ type: 'on', event: 'hit', chance: 0.25, action: { status: 'poison', stacks: 1 }, text: '공격 시 25% 중독' }],
     recipe: { rot: 5 },

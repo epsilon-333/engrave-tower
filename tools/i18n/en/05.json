@@ -1,4 +1,11 @@
 [
+"Shadow Guild",
+"Shadow Guild · Secret jobs",
+"Those Shadow Guild rats… traitors who stole the star map from our archives",
+"Shadow Guild types stab you in the back. Knights fight from the front",
+"Tell me right away if you see anyone from the Shadow Guild. We must get the star map back",
+"The Shadow Guild was founded by disciples expelled from the Mage Tower. Since the guild stole the tower's 「Star Map」, the two hunt each other",
+"The Shadow Guild was founded by disciples expelled from the Mage Tower. Their crime was studying shadow instead of light",
 "The Shadow Guild only passes through the forest. The elves just watch",
 "The Shadow Guild are good customers. They buy secrets and keep them",
 "Get off the shadow path",
@@ -327,6 +334,8 @@
 "Fires three piercing arrows in a fan",
 "Draws up the blood of what it pierces",
 "Skewering Arrow",
+"Sticky Goblin Boss",
+"Sticky Goblin Boss's Jelly Crown",
 "Sticky Drop",
 "Sticky",
 "Sticky and tough. What it wraps can't easily escape",
@@ -389,14 +398,5 @@
 "Leaf Whirlwind",
 "Nabi",
 "+10% damage per status effect on you · in the tower, +2 damage per oath taken",
-"Naelis",
-"Me and my mirror image each slash once",
-"Me and illusions slash three times. 1 curse stack each",
-"Your Shadow",
-"Naku",
-"Thunderbolt",
-"Brand",
-"Winning bid",
-"",
-"Won the bid but not enough money or bag space, so it's void"
+"Naelis"
 ]

@@ -16,6 +16,8 @@ const { RAIDS } = await import(root + '/data/raid.js');
 const { LABY_ZONE, PALACE_ZONE } = await import(root + '/data/maps/interiors.js');
 const C = await import(root + '/data/cores.js');
 const { themeOf, themeStrict, textThemes } = await import(root + '/data/coreasc.js');
+const { MONSTER_ART } = await import(root + '/data/art.js');
+const { SKILLS, ENGRAVING_SKILLS } = await import(root + '/data/skills.js');
 
 export const POWER_CUT = [12, 24, 38, 52]; // 이 세기 이상이면 초록 · 파랑 · 보라 · 금색
 const RANK = (m) => (MONSTERS[m]?.boss ? 15 : MONSTERS[m]?.elite || DUNGEON_BOSSES[m] ? 8 : 0);
@@ -76,11 +78,15 @@ for (const m of mons) {
 
 // 6) 몬스터 성격에 맞는 핵만 (2026-12-08 · 사용자: 「멧돼지가 왜 시간감속장을 쓰니」)
 //    성격 = 이름에 든 말(불 · 얼음 · 독 …) · 짐승 · 무기 든 자 · 상태이상 · 그 몬스터의 부산물 · 정해 둔 핵의 테마
-const BEAST = /멧돼지|늑대|랩터|곰|거미|전갈|딱정벌레|도마뱀|박쥐|워골|말벌|벌레|개구리|거머리|하피|예티|오우거|트롤|뱀|두더지|쥐|새|짐승|갑충|사마귀/;
+const BEAST = /식인꽃|멧돼지|늑대|랩터|곰|거미|전갈|딱정벌레|도마뱀|박쥐|워골|말벌|벌레|개구리|거머리|하피|예티|오우거|트롤|뱀|두더지|쥐|새|짐승|갑충|사마귀/;
 const ARMED = /고블린|오크|도적|기사|궁수|족장|병|파수|수문장|전사|사냥꾼|악귀|골렘|기수/;
 const ST_TH = { poison: ['poison'], burn: ['fire'], chill: ['ice'], bleed: ['blood'], slow: ['slime', 'sand'], curse: ['curse'], shock: ['bolt'] };
+const LOOK = [[/bat/, ['beast', 'blood', 'wind']], [/spider/, ['poison', 'beast']], [/Golem|labyrinth|golem/, ['earth', 'beast']], [/vineSpirit|shroom/, ['poison']], [/elemFire|salamander|imp/, ['fire']], [/elemWater/, ['water']], [/elemWind|harpy/, ['wind']], [/elemLeaf/, ['wind', 'poison']], [/boar|wolf|panther|raptor|hyena/, ['beast', 'blood']], [/frog|toad|slug|leech/, ['poison', 'slime']], [/swampy|slime|Slime/, ['slime']], [/gasBloat/, ['poison', 'water']], [/skelet|zombie|ghost|wraith|necro|graveKeeper/, ['curse']], [/beetle|Scorpion/, ['beast', 'poison']]];
 const fitOf = (m) => {
   const d = MONSTERS[m] || {}, nm = DUNGEON_BOSSES[m]?.name || d.name || '', f = new Set(textThemes(nm));
+  // 모습(그림)에 맞는 테마 (2026-12-13 사용자: 외형에 맞게)
+  const a = MONSTER_ART[m], base = DUNGEON_BOSSES[m] ? (MONSTER_ART[DUNGEON_BOSSES[m].from] || {}).base || '' : (a?.base || a?.beast || '');
+  for (const [rx, ts] of LOOK) if (rx.test(base)) for (const t of ts) f.add(t);
   if (BEAST.test(nm)) { f.add('beast'); f.add('blood'); }
   if (ARMED.test(nm)) { f.add('metal'); f.add('beast'); }
   for (const t of ST_TH[d.status] || []) f.add(t);
@@ -91,7 +97,27 @@ const fitOf = (m) => {
   return f;
 };
 const FIT = {}; for (const m of new Set([...pool, ...mons])) FIT[m] = fitOf(m);
-const fits = (e, m) => { const t = themeStrict(e); return !t || FIT[m]?.has(t); };
+// 사람 손이 필요한 핵(투척 · 칼 · 깃발 · 주문 …)은 짐승 · 식물 · 골렘 모습에게 안 준다 (2026-12-13 사용자)
+const HAND = /고블린|투척|칼|검|창|활|화살|깃발|의식|마력|주문|방패|도끼|망치|단검|마법|책|부적/;
+const CREATURE = (m) => { const a = MONSTER_ART[DUNGEON_BOSSES[m]?.from || m] || {}, b = a.base || a.beast || ''; return LOOK.some(([rx]) => rx.test(b)) && !/skelet|zombie|ghost|wraith|necro|graveKeeper|imp/.test(b); };
+// 소환 핵은 부를 줄 아는 몬스터에게만 · 부르는 것이 그 몬스터와 같은 무리여야 한다 (몬스터는 제 동족을 부른다 · 2026-12-13 사용자)
+const SUMMONER = /주술사|술사|족장|사령|교도|마녀|대장|왕|여왕|군주|사제|묘지기|망령|수련생|소환/;
+const UNDEAD_W = /해골|망자|망령|리치|시체|뼈|원혼|사령/, UNDEAD_M = /해골|망자|망령|시체|구울|사령|묘지|뼈|리치|교도|망령술사/, SPIRIT_W = /정령/, SPIRIT_M = /정령|요정/;
+const summonOk = (e, m) => {
+  const sk = SKILLS[ENGRAVING_SKILLS[e]]; if (!sk || !(sk.role === '소환' || sk.fx === 'summon')) return true;
+  const mn = DUNGEON_BOSSES[m]?.name || MONSTERS[m]?.name || '', txt = (ENGRAVINGS[e].name || '') + ' ' + (sk.name || '');
+  if (SPIRIT_W.test(txt)) return SPIRIT_M.test(mn); // 정령은 정령이 부른다
+  if (!(SUMMONER.test(mn) || MONSTERS[m]?.ai === 'summoner' || MONSTERS[m]?.summon)) return false;
+  if (UNDEAD_W.test(txt)) return UNDEAD_M.test(mn);
+  return true;
+};
+// 핵 · 스킬 이름에 다른 몬스터가 들어 있으면 그 몬스터(이름에 그 말이 든)에게만 (2026-12-13 사용자: 외형 · 스킬 · 핵 이름이 다 맞게)
+const MON_W = /고블린|오크|워골|박쥐|구울|트롤|해골|망령|늑대|멧돼지|거미|전갈|하피|골렘|오우거|슬라임|임프|악귀|정령|요정|랩터|도마뱀|딱정벌레|말벌|개구리|두꺼비|버섯|식인꽃|표범|가고일|부풀이|도적|교도|민달팽이|거머리|족장/g;
+const nameOk = (e, m) => { const sk = SKILLS[ENGRAVING_SKILLS[e]], txt = (ENGRAVINGS[e].name || '') + ' ' + (sk?.name || ''), mn = DUNGEON_BOSSES[m]?.name || MONSTERS[m]?.name || ''; return [...txt.matchAll(MON_W)].every(([w]) => mn.includes(w)); };
+const CREATURE_HAND = (e, m) => HAND.test(ENGRAVINGS[e].name) && CREATURE(m);
+const fits = (e, m) => { if (!fixed.has(e) && (!summonOk(e, m) || !nameOk(e, m))) return false; const t = themeStrict(e); if (!fixed.has(e) && HAND.test(ENGRAVINGS[e].name) && CREATURE(m)) return false; return !t || FIT[m]?.has(t); };
+const PART_ENG = new Set(PART_LIST.map((p) => p.eng));
+for (const e of [...fixed]) if (!PART_ENG.has(e) && (!summonOk(e, FROM[e]) || !nameOk(e, FROM[e]))) fixed.delete(e); // 정해 둔 몬스터와 이름이 어긋나면 풀어 준다
 for (const e of Object.keys(FROM).filter((x) => !fixed.has(x) && !fits(x, FROM[x])).sort((a, b) => G(b) - G(a) || (a < b ? -1 : 1))) {
   const g = G(e), cs = pool.filter((m) => m !== FROM[e] && fits(e, m));
   const score = (m) => { const n = coresOf(m).length; return (okSet(m, [...coresOf(m).map(G), g]) ? 0 : 30) + Math.abs(g - PG[m]) * 2 + n / cap(m) * 3 + (n >= cap(m) ? 12 + (n - cap(m)) * 6 : 0); };
@@ -106,6 +132,11 @@ for (const m of mons) {
   if (give[0]) FROM[give[0]] = m;
 }
 if (process.argv[2] === "bad") for (const m of [...new Set(Object.values(FROM))].filter((m) => !okSet(m, coresOf(m).map(G)))) console.log(MONSTERS[m].name, PG[m], coresOf(m).map((e) => ENGRAVINGS[e].name + G(e) + (fixed.has(e) ? "*" : "")).join(" "));
+// 8) 그래도 어울리는 곳이 없으면 등급 규칙을 조금 넘더라도 어울리는 몬스터에게 (이름 · 모습이 먼저 · 2026-12-13 사용자)
+for (const e of Object.keys(FROM).filter((x) => !PART_ENG.has(x) && !fits(x, FROM[x]))) {
+  const g = G(e), cs = pool.filter((m) => fits(e, m)).concat(pool.filter((m) => summonOk(e, m) && nameOk(e, m) && !CREATURE_HAND(e, m))).sort((a, b) => Math.abs(g - PG[a]) - Math.abs(g - PG[b]) || coresOf(a).length - coresOf(b).length || (a < b ? -1 : 1));
+  if (cs[0]) FROM[e] = cs[0];
+}
 const misfit = Object.keys(FROM).filter((e) => !fits(e, FROM[e]));
 
 // 결과

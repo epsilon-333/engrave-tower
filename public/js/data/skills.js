@@ -302,7 +302,7 @@ export const SKILLS = {
     desc: '함께하는 정령이 8초 동안 강해진다: 공격이 2배 빠르고 피해 +60%, 버프 1.5배. 정령이 나와 있지 않으면 강해진 채로 불러낸다(20초). 정령력 20.', do: [{ op: 'spiritEmpower', dur: 8 }] },
   spiritGuard: { name: '정령의 품', role: '방어', cd: 14, cost: 20, scale: 'best', fx: 'spiritIn', aim: 'none', mo: 'castBig',
     desc: '함께하는 정령이 나를 감싸 4초 동안 받는 피해 -40%, 다가온 적을 밀쳐낸다. 정령이 나와 있지 않으면 불러낸다(20초). 정령력 20.', do: [{ op: 'spiritGuard', dur: 4 }] },
-  spiritAbsorb: { name: '정령 흡수', role: '준비', cd: 7, cost: 1, scale: 'best', fx: 'absorb', mo: 'channel',
+  spiritAbsorb: { name: '생기 흡수', role: '준비', cd: 7, cost: 1, scale: 'best', fx: 'absorb', mo: 'channel',
     desc: '1.2초 동안 주변 적의 생기를 빨아들인다 (0.3초마다 공격력 45%). 맞힌 적 하나마다 정령력 +4.',
     do: [{ op: 'channel', dur: 1.2, every: 0.3, sub: { op: 'aoe', at: 'self', r: 80, mul: 0.45, gainPerHit: 4, fx: 'absorb' } }] },
   spiritArrow: { name: '정령의 화살', role: '공격', cd: 3.5, cost: 15, scale: 'best', fx: 'bolt', mo: 'shoot',
