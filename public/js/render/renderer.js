@@ -188,6 +188,7 @@ import { GolemFxMethods } from './golemfx.js';
 import { WitchFxMethods } from './witchfx.js';
 import { SlimeFxMethods } from './slimefx.js';
 import { TurtleFxMethods } from './turtlefx.js';
+import { WhipFxMethods } from './whipfx.js';
 const DILATE = new WeakMap(), NOBUFF = Object.freeze({});
 const NOCOMBO = new Set(['fist', 'great', 'whip', 'bow', 'crossbow', 'orb', 'tome', 'staff', 'tube', 'shield']);
 const PI = Math.PI;
@@ -840,7 +841,7 @@ export class Renderer {
     this.drawGolemFx(w, dt, false);
     this.drawTurtleFx(w, dt, false);
     this.drawWitchFx(w, dt, false);
-    this.drawSlimeAir(w, dt);
+    this.drawSlimeAir(w, dt); this.drawWhipFx(w, dt); // 불채찍 (render/whipfx.js)
     this.anims.draw(this.g, dt);
 
     if (w.climb) drawTowerOver(this, w, g, cx, cy); // 회오리 · 시간 칼날 · 되감기 잔상 · 고래 그림자 · 돌풍 예고
@@ -3981,4 +3982,4 @@ function drawWeb(g, x, y, t, a) {
 }
 
 // 나눠 둔 메서드를 Renderer 에 붙인다
-Object.assign(Renderer.prototype, HudMethods, FxMethods, EventMethods, DecalMethods, AtmosMethods, OrigFxMethods, ChiefFxMethods, GolemFxMethods, WitchFxMethods, SlimeFxMethods, TurtleFxMethods);
+Object.assign(Renderer.prototype, HudMethods, FxMethods, EventMethods, DecalMethods, AtmosMethods, OrigFxMethods, ChiefFxMethods, GolemFxMethods, WitchFxMethods, SlimeFxMethods, TurtleFxMethods, WhipFxMethods);

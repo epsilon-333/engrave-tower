@@ -89,6 +89,7 @@ export const EventMethods = {
       if (this.turtleEvent(w, ev)) continue; // 용암 거북 (render/turtlefx.js)
       if (this.golemEvent(w, ev)) continue; // 이끼 골렘 (render/golemfx.js)
       if (this.witchEvent(w, ev)) continue; // 늪 마녀 (render/witchfx.js)
+      if (this.whipEvent(w, ev)) continue; // 불채찍 악마 (render/whipfx.js)
       if (this.slimeEvent(w, ev)) continue; // 슬라임 왕 (render/slimefx.js)
       if (w.climb && towerEvent(this, w, ev)) continue; // 탑 51~100층 장치 · 보스 등장
       this._evSk = ev.foe ? null : ev.sk; // 갈래 그림이 스킬을 알도록 (origfx 가시 → 갈래 그림)

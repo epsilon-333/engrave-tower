@@ -46,7 +46,7 @@ export const GolemMethods = {
     const K = e.gk;
     K.meleeT = dist < G.melee.r ? K.meleeT + DT : 0;
     if (e.windT > 0) return false;
-    if (K.meleeT > G.melee.t && !K.next && K.cd.shell <= 0) { K.meleeT = 0; return this.golemStart(e, p, 'shell'); } // 붙어서 치기만 하면 돌껍질 (박치기는 2026-12-13 사용자가 뺐다)
+    if (K.meleeT > G.melee.t && !K.next && (K.cd.butt <= 0 || K.cd.shell <= 0)) { K.meleeT = 0; return this.golemStart(e, p, K.cd.butt <= 0 && (K.cd.shell > 0 || this.rng.chance(0.6)) ? 'butt' : 'shell'); } // 붙어서 치기만 하면 박치기 · 돌껍질
     if (K.next) { const nx = K.next; K.next = null; return this.golemStart(e, p, nx, true); } // 연계: 앞 기술이 끝나자마자 이어서
     if ((e.mvCd ??= 1.2) > 0) { e.mvCd -= DT; return false; }
     if (K.stuckT > 1.2) { K.stuckT = 0; return this.golemStart(e, p, 'jump'); }
@@ -55,7 +55,7 @@ export const GolemMethods = {
     // 자가수복: 체력이 줄었고 내가 멀거나 기절해 있을 때 (가끔)
     if (can('repair') && e.hp < e.maxHp * G.repair.below && (dist > 140 || this.player.ccT > 0) && this.rng.chance(G.repair.chance)) return this.golemStart(e, p, 'repair');
     const aim = Math.atan2(p.y - e.y, p.x - e.x), pool = [];
-    if (dist < G.near) { pool.push('punch', 'punch', 'punch'); if (can('scatter')) pool.push('scatter'); if (can('stomp')) pool.push('stomp'); }
+    if (dist < G.near) { pool.push('punch', 'punch', 'punch'); if (can('butt')) pool.push('butt'); if (can('scatter')) pool.push('scatter'); if (can('stomp')) pool.push('stomp'); }
     else if (dist < G.far) { if (can('jump')) pool.push('jump'); if (can('scatter')) pool.push('scatter'); if (can('throw')) pool.push('throw', 'throw'); if (can('meteor')) pool.push('meteor'); }
     else {
       if (can('throw')) pool.push('throw', 'throw'); if (can('meteor')) pool.push('meteor', 'meteor'); if (can('jump')) pool.push('jump');

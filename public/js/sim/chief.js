@@ -230,13 +230,13 @@ export const ChiefMethods = {
           mv.stage = 1; mv.n = 0;
           for (const id of mv.ids) { const m = this.enemies.find((o) => o.id === id && !o.dead); if (!m) continue; mv.n++; m.dead = true; m.hp = 0; this.emit({ t: 'chiefSacBurn', x: m.x, y: m.y, tx: e.x, ty: e.y, from: e.id, fly: S.fly }); }
           if (!mv.n) { this.chiefSay(e, '제물이 없다!', '#ffe066'); this.exposeBoss(e, S.empty, 1.5); return false; } // 표식 동안 다 잡았다
-          mv.r = this.chiefSacR(e, mv.n);
+          mv.r = this.chiefSacR(e, mv.n); mv.cx = e.x; mv.cy = e.y; // 예고를 그린 자리에서 터진다
           this.emit({ t: 'telegraphCircle', x: e.x, y: e.y, r: mv.r, dur: S.fly + S.charge }); this.emit({ t: 'chiefSacCharge', id: e.id, x: e.x, y: e.y, r: mv.r, dur: S.fly + S.charge, n: mv.n });
           this.emit({ t: 'text', x: e.x, y: e.y - 44, text: `제물 ${mv.n}`, color: '#e2a8ff' });
         }
         if (mv.t > 0) return true;
-        this.enemyArea(e, e.x, e.y, mv.r, e.atk * S.k * mv.n, 'mag', null);
-        this.emit({ t: 'chiefSacBlast', x: e.x, y: e.y, r: mv.r, n: mv.n }); this.emit({ t: 'shake', v: 6 + mv.n }); this.emit({ t: 'hitstop', v: 0.12 });
+        this.enemyArea(e, mv.cx, mv.cy, mv.r - 8, e.atk * S.k * mv.n, 'mag', null); // 예고 원 밖이면 안 맞는다(몸 둘레를 빼 준다 · 2026-12-13)
+        this.emit({ t: 'chiefSacBlast', x: mv.cx, y: mv.cy, r: mv.r, n: mv.n }); this.emit({ t: 'shake', v: 6 + mv.n }); this.emit({ t: 'hitstop', v: 0.12 });
         e.mv = null; return true;
       }
     }

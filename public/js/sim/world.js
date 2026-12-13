@@ -43,6 +43,7 @@ import { GolemMethods } from './golem.js';
 import { WitchMethods } from './witch.js';
 import { SlimeMethods } from './slime.js';
 import { TurtleMethods } from './turtle.js';
+import { WhipMethods } from './whip.js';
 import { TILE, T_FLOOR, T_WALL, T_LIQUID, T_CRACK, T_BUILD, T_GATE, T_DEEP, generateField } from './mapgen.js';
 import { buildOverworld, G, WORLD_ZONE, BIOME_LIST, ENTRANCES } from '../data/maps/overworld.js';
 import { BIOME_SANCTUM, SANCTUMS, SANCT_LIFE, sanctQuestDef, FIND_NAME, trainSpec } from '../data/sanctums.js';
@@ -1601,7 +1602,7 @@ export class World {
       const hits = w.hits || 1;
       const strike = (slam = false, mulK = 1, ov = null) => {
       const RG = w.range * (ov?.range || 1), AR = ov?.arc ?? w.arc, TH = ov ? !!ov.thrust : thrust, FULL = !!ov?.full || great;
-      { // 탄 쳐내기: 휘두른 범위 안의 적 탄은 사라진다 (근접이 원거리 몬스터에게 일방적으로 맞지 않게)
+      if (false) { // 탄 쳐내기는 없앴다 (2026-12-13 · 사용자)
         const R = RG + 10;
         for (const pr of this.projs) {
           if (pr.owner !== 'e' || pr.life <= 0) continue;
@@ -3658,4 +3659,4 @@ export function distToSeg(px, py, x1, y1, x2, y2) {
 export { ECHOES, T_FLOOR, T_WALL, T_LIQUID, T_CRACK, T_BUILD, T_GATE, T_DEEP };
 
 // 나눠 둔 메서드를 World 에 붙인다
-Object.assign(World.prototype, OrigMethods, EnemyAiMethods, SkillMethods, AllyMethods, TraitMethods, HiddenMethods, TeacherMethods, ResMethods, TeacherSkillMethods, MonCoreMethods, MercMethods, CorePerkMethods, RAttackMethods, ChiefMethods, GolemMethods, WitchMethods, SlimeMethods, TurtleMethods);
+Object.assign(World.prototype, OrigMethods, EnemyAiMethods, SkillMethods, AllyMethods, TraitMethods, HiddenMethods, TeacherMethods, ResMethods, TeacherSkillMethods, MonCoreMethods, MercMethods, CorePerkMethods, RAttackMethods, ChiefMethods, GolemMethods, WitchMethods, SlimeMethods, TurtleMethods, WhipMethods);

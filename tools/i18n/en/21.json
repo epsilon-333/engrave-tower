@@ -1,4 +1,6 @@
 [
+"Up for auction now",
+"With current weapon",
 "Slots your current weapon can't use are dimmed at the bottom of the screen",
 "Stat for current weapon's basic attacks · weapon skills (50: damage +15% · 80: attack speed +10",
 "Received now",
@@ -170,8 +172,11 @@
 "Gatherer",
 "Gatherables",
 "Whip",
+"Lava boils in every whip mark",
 "Whip Wrap",
+"If the whip catches you, you're dragged in. Step aside",
 "Whirls the whip around, slashing everything nearby",
+"The whip cracks twice",
 "Chat",
 "Book Beetle",
 "Book Beetle's Crown",
@@ -393,10 +398,5 @@
 "s",
 "s around you",
 "s to get back up. Hit once more before then to finish",
-"s then vanishes, and red eyes",
-"s stopped",
-"Shadow targets within s",
-"Fleeing training raptor within s",
-"Runestones within s",
-"Training fighter within s"
+"s then vanishes, and red eyes"
 ]

@@ -1,4 +1,6 @@
 [
+"En subasta ahora",
+"Con el arma actual",
 "",
 "Atributo para ataques básicos del arma actual · habilidades de arma (50: daño +15% · 80: velocidad de ataque +10",
 "Recibido ahora",
@@ -162,6 +164,9 @@
 "Si no hay coincidencias, se muestran los objetos de tu bolsa",
 "",
 "Cada hallazgo, códice +2",
+"",
+"",
+"",
 "",
 "",
 "",
@@ -391,11 +396,6 @@
 "",
 "",
 "s",
-"",
-"",
-"",
-"",
-"",
 "",
 "",
 ""

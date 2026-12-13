@@ -67,10 +67,19 @@ for (const [eid, mid] of Object.entries(CORE_MAP)) {
   CORE_FROM[eid] = mid; (MONSTER_CORES[mid] ||= []).push(eid);
 }
 
-export const coreName = (eid) => { const m = CORE_FROM[eid]; return m && MONSTERS[m] ? `${MONSTERS[m].name}의 핵` : isRaceCore(eid) ? `종족의 핵 · ${ENGRAVINGS[eid]?.name || ''}` : `${ENGRAVINGS[eid]?.name || ''}의 핵`; };
+// 숨은 각인의 핵도 몬스터가 떨군다 (2026-12-13 · 사용자): 탑 보스 · 던전 우두머리 하나에 숨은 핵 하나 · 쓰러뜨릴 때 3% · 조건을 채워 받는 길도 그대로
+export const HIDDEN_RATE = 0.03;
+export const HIDDEN_FROM = {}; const HIDDEN_OF = {};
+{
+  const hid = Object.keys(ENGRAVINGS).filter((id) => ENGRAVINGS[id].hidden).sort();
+  const bosses = [...Object.keys(MONSTERS).filter((id) => MONSTERS[id].boss && !MONSTERS[id].summonOnly && !MONSTERS[id].townsfolk), ...Object.keys(DUNGEON_BOSSES).sort()];
+  hid.forEach((eid, i) => { const m = bosses[(bosses.length - 1 - i) % bosses.length]; if (!m || HIDDEN_OF[m]) return; HIDDEN_FROM[eid] = m; HIDDEN_OF[m] = eid; }); // 센 보스(뒤쪽)부터
+}
+export const coreName = (eid) => { const m = CORE_FROM[eid] || HIDDEN_FROM[eid]; return m && MONSTERS[m] ? `${MONSTERS[m].name}의 핵` : isRaceCore(eid) ? `종족의 핵 · ${ENGRAVINGS[eid]?.name || ''}` : `${ENGRAVINGS[eid]?.name || ''}의 핵`; };
 
 // 이 몬스터를 쓰러뜨렸을 때 떨어질 핵 (없으면 null). rnd: 0~1 난수 함수
 export function rollCore(mid, rank, rnd) {
+  const h = HIDDEN_OF[mid]; if (h && rnd() < HIDDEN_RATE) return h;
   const list = MONSTER_CORES[coreOwner(mid)]; if (!list?.length) return null;
   if (rnd() >= (CORE_RATE[rank] ?? CORE_RATE.normal)) return null;
   return list[Math.floor(rnd() * list.length) % list.length];

@@ -1,4 +1,9 @@
 [
+"You can't change Engravings inside the tower. Set them before you climb",
+"They say there's nowhere to rest in the tower. You recover health only with food or potions. Potions are pricey, so food is better! Cooking needs ingredients… and you can get those by fishing",
+"They say there's nowhere to rest in the Tower. So bring food and potions. Potions… oh look, I have some right here",
+"There's nowhere to rest in the tower, they say. So pack food. Ingredients… why, they're right here",
+"They say there's nowhere to rest in the Tower. Only food and potions restore health. Potions are pricey, so food! For that you need ingredients! For ingredients… fishing",
 "There's nowhere to rest in the tower, they say. Only food restores health. So, cooking! For that, ingredients! For ingredients… fishing",
 "It's quieter inside the tower than I thought. Open a door and monsters pour out in packs; you have to defeat them all before the next door opens",
 "The raid altar beside the tower. Easier with friends in a party",
@@ -393,10 +398,5 @@
 "",
 "Damage numbers",
 "Damage×",
-"An attack with greatly increased damage (chance rises with Sense · gear",
-"Dodged",
-"Required → no effect",
-"Drop of Blood",
-"Bloodflower Plate",
-"Blood Moon Ring"
+"An attack with greatly increased damage (chance rises with Sense · gear"
 ]

@@ -1,4 +1,5 @@
 [
+"Moss Slug",
 "Moss Rain",
 "Moss Deer",
 "A blade buried in moss for a hundred years. It ends the moment it's drawn",
@@ -210,6 +211,7 @@
 "Sleeping Elder Dragon",
 "Sleeping Dragon's Scale",
 "Dormant portal",
+"",
 "Wake the dormant portal",
 "Restless Wraith",
 "Lurker's hook claw",
@@ -396,7 +398,5 @@
 "Enemies are 25% faster",
 "40% more enemies",
 "",
-"Enemies are stronger",
-"3 curse stacks where enemies gather (each stack: damage taken +2% · damage dealt -3",
-"Poison spreads around when an enemy falls"
+"Enemies are stronger"
 ]

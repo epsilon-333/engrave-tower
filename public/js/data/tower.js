@@ -68,8 +68,8 @@ export const CLIMB_SIGS = {
     passives: [], phase2: { text: '왕관이 기울었다', atk: 1.2, speed: 1.15 }, phase3: { text: '몸이 끓어오른다', atk: 1.2, speed: 1.15 }, looks: [] },
   lavaTurtle: { add: [[], [], []], names: {}, hint: '구르다 벽 · 돌에 부딪히면 뒤집힌다', // 기술은 sim/turtle.js가 고른다 (add · 패시브 없음 · 그림 색은 그대로)
     passives: [], phase2: { text: '등딱지가 달아올랐다', atk: 1.2, speed: 1.1 }, phase3: { text: '용암이 끓어 넘친다', atk: 1.25, speed: 1.15 }, looks: [] },
-  climbRift: { add: [['sweep'], ['sweep', 'crossBeam'], ['sweep', 'crossBeam']], names: { sweep: '회전 균열 광선', crossBeam: '십자 균열' }, hint: '도는 광선은 같은 방향으로 돌며 피해라',
-    passives: ['hunt', 'shieldPulse'], phase2: { text: '균열이 넓어졌다', atk: 1.25, add: ['crossBeam', 'meteorRain'] }, phase3: { text: '균열이 수호자를 집어삼킨다', atk: 1.25, speed: 1.15, passives: ['curseMark'], add: ['ripple'] }, looks: ['hue-rotate(220deg) saturate(2) brightness(1.2)', 'hue-rotate(250deg) saturate(2.4) brightness(0.55) contrast(1.6)'] },
+  climbRift: { add: [[], [], []], names: {}, hint: '채찍에 감기면 끌려간다. 옆으로 비켜라', // 불채찍 악마: 기술은 sim/whip.js가 고른다 (add · 패시브 없음 · 그림 색은 그대로)
+    passives: [], phase2: { text: '채찍이 두 번 운다', atk: 1.2, speed: 1.1 }, phase3: { text: '채찍 자국마다 용암이 끓는다', atk: 1.25, speed: 1.15 }, looks: [] },
   frostOgre: { vent: 3, ventText: '숨이 찼다! 약점이 드러났다', add: [['grab'], ['jumps3', 'grab'], ['jumps3', 'grab']], names: { grab: '얼음 손아귀', jumps3: '눈사태 뜀' }, hint: '기술을 몇 번 쓰면 숨을 고른다 (피해 2배)',
     passives: ['hunt', 'frostAura'], phase2: { text: '오우거가 분노했다', atk: 1.35, speed: 1.2, add: ['jumps3'] }, phase3: { text: '오우거가 얼음 갑옷을 깨뜨렸다', atk: 1.3, speed: 1.25, passives: ['frenzy'], add: ['cleave'] }, looks: ['hue-rotate(170deg) saturate(1.8) brightness(1.2)', 'hue-rotate(190deg) saturate(2.4) brightness(0.65) contrast(1.4)'] },
   climbWitch: { add: [['donut'], ['donut', 'ripple'], ['donut', 'ripple', 'meteorRain']], names: { donut: '서리 고리', ripple: '서리 파문', meteorRain: '우박' }, hint: '서리 고리는 바깥이 위험하다. 마녀 곁으로',

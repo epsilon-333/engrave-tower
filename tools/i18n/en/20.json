@@ -1,4 +1,6 @@
 [
+"3 curse stacks where enemies gather (each stack: damage taken +2% · damage dealt -3",
+"Poison spreads around when an enemy falls",
 "Retreat toward where there are no enemies with 0.8s invulnerability. Shadow +25",
 "Slide toward where there are no enemies. Instantly gain 1 focus stage. Spirit power +10",
 "Before a big attack, a red area or line appears on the ground",
@@ -396,7 +398,5 @@
 "Now",
 "Now Lv",
 "",
-"Money on hand",
-"Up for auction now",
-"With current weapon"
+"Money on hand"
 ]

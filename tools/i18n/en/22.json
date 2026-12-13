@@ -1,4 +1,9 @@
 [
+"s stopped",
+"Shadow targets within s",
+"Fleeing training raptor within s",
+"Runestones within s",
+"Training fighter within s",
 "Training skeleton within s",
 "Targets moving side to side within s",
 "Braziers within s",
@@ -393,10 +398,5 @@
 "There are no shops, altars or rest spots in the tower. Food is your only way to heal",
 "There are no shops, altars or resting places in the Tower. Only food and potions restore health",
 "They say there's nowhere to rest inside the tower. Cooking is the only way to recover health",
-"There are no rest spots in the tower. Pack some food before you climb",
-"You can't change Engravings inside the tower. Set them before you climb",
-"They say there's nowhere to rest in the tower. You recover health only with food or potions. Potions are pricey, so food is better! Cooking needs ingredients… and you can get those by fishing",
-"They say there's nowhere to rest in the Tower. So bring food and potions. Potions… oh look, I have some right here",
-"There's nowhere to rest in the tower, they say. So pack food. Ingredients… why, they're right here",
-"They say there's nowhere to rest in the Tower. Only food and potions restore health. Potions are pricey, so food! For that you need ingredients! For ingredients… fishing"
+"There are no rest spots in the tower. Pack some food before you climb"
 ]

@@ -49,7 +49,7 @@ for (const h of HIDDEN) {
   for (const e of foes) { e.hp = e.maxHp = 1e6; w.enemies.push(e); }
   p.aimX = 1; p.aimY = 0;
   ok(w.b.skills.includes(h.skill), `${h.title}: 칸에 스킬`);
-  w.castSkillId(h.skill, 0);
+  w.player.res = 999; w.castSkillId(h.skill, 0); // 숨은 스킬도 자원을 쓴다 (2026-12-13)
   let dealt = 0;
   for (let i = 0; i < 120; i++) { w.step(idle); for (const ev of w.events) if (ev.t === 'dmg' && ev.who !== 'p') dealt += ev.v || 0; w.events.length = 0; }
   ok(p.cds[h.skill] != null || dealt > 0 || Object.keys(p.buffs).length, `${h.title}: 「${SKILLS[h.skill].name}」를 썼다`);
@@ -143,7 +143,7 @@ ok(feats(50, 'lord', {}, {}, { oath: maxOath }).includes('rebel') && !feats(50, 
   const ws = mk(3, { engravings: { head: hiddenEngId('seaWitch') } });
   ok(ws.f.has('deepBreath'), '심해의 마녀: 숨 무한 플래그');
   { const e = ws.makeEnemy('slime', ws.player.x + 40, ws.player.y); e.hp = e.maxHp = 1000; ws.enemies.forEach((o) => (o.dead = true)); ws.enemies.push(e); ws.player.aimX = 1; ws.player.aimY = 0;
-    ws.castSkillId('hBubble', 0); for (let i = 0; i < 60 * 3.5; i++) { ws.player.hp = ws.d.maxHp; ws.step(idle); }
+    ws.player.res = 999; ws.castSkillId('hBubble', 0); for (let i = 0; i < 60 * 3.5; i++) { ws.player.hp = ws.d.maxHp; ws.step(idle); }
     ok(e.hp <= 1000 * (1 - 0.04 * 2.5), `물풍선: 3초 동안 체력 %로 깎였다 (${Math.round(e.hp)})`); }
   // 만독불침: 독에 걸리지 않는다
   const wv = mk(3, { engravings: { head: hiddenEngId('venomless') } }); wv.applyPlayerStatus('poison', 10);
@@ -165,11 +165,11 @@ ok(feats(50, 'lord', {}, {}, { oath: maxOath }).includes('rebel') && !feats(50, 
   ok(wm.player.buffs.hSurge && wm.player.res >= 10.5 && wm.player.res <= 13.5, `마력 폭주: 1초에 자원 +10 (+기본 2) → ${wm.player.res.toFixed(1)}`);
   // 대족장: 스킬을 쓰면 받은 피해를 터뜨린다
   const wc = mk(3, { engravings: { head: hiddenEngId('warchief') } }); const e2 = wc.makeEnemy('slime', wc.player.x + 30, wc.player.y); e2.hp = e2.maxHp = 1e6; wc.enemies.push(e2);
-  wc.hid.pay.push([wc.t, 200]); wc.castSkillId('hChiefCall', 0); ok(e2.hp < 1e6 - 300, `피로 쓴 함성: 받은 피해를 되갚는다 (${Math.round(1e6 - e2.hp)})`);
+  wc.hid.pay.push([wc.t, 200]); wc.player.res = 999; wc.castSkillId('hChiefCall', 0); ok(e2.hp < 1e6 - 300, `피로 쓴 함성: 받은 피해를 되갚는다 (${Math.round(1e6 - e2.hp)})`);
   // 그림자 왕: 나보다 체력이 낮은 적은 쓰러진다
   const wk = mk(3, { engravings: { head: hiddenEngId('shadowKing') } }); wk.enemies.forEach((o) => (o.dead = true));
   const lo2 = wk.makeEnemy('slime', wk.player.x + 80, wk.player.y); lo2.hp = 10; const hi2 = wk.makeEnemy('slime', wk.player.x + 120, wk.player.y); hi2.hp = hi2.maxHp = 1e6; wk.enemies.push(lo2, hi2);
-  wk.castSkillId('hShadowHands', 0); for (let i = 0; i < 45; i++) wk.step(idle); // 끌려와 피해 · 살아남으면 경직
+  wk.player.res = 999; wk.castSkillId('hShadowHands', 0); for (let i = 0; i < 45; i++) wk.step(idle); // 끌려와 피해 · 살아남으면 경직
   ok(lo2.dead && !hi2.dead && Math.hypot(hi2.x - wk.player.x, hi2.y - wk.player.y) < 50 && (hi2.st?.stun || hi2.stunT || 0) > 0.5, '그림자 손: 약한 적은 쓰러지고 센 적은 끌려와 경직');
   // 천궁: 평타 화살이 튕긴다
   const wr = mk(3, { race: 'elf', engravings: { head: hiddenEngId('skyBow') }, gear: { weapon: 'huntBow' } }); wr.enemies.forEach((o) => (o.dead = true));

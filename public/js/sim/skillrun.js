@@ -2,7 +2,7 @@
 // World.prototype 에 그대로 붙는다 (sim/world.js 끝). 메서드 안의 this 는 World
 
 import { WEAPON_SKILLS } from '../data/items.js';
-import { SKILLS, ELEM, ELEM_CYCLE, handFit, crossMul, CANT_TEXT, SKILL_BAL, engravingSkillFor, gradeCost, skillBase, kindOf } from '../data/skills.js';
+import { SKILLS, ELEM, ELEM_CYCLE, handFit, crossMul, CANT_TEXT, SKILL_BAL, engravingSkillFor, gradeCost, usesCost, skillBase, kindOf } from '../data/skills.js';
 import { ENGRAVINGS } from '../data/engravings.js';
 import { PASSIVE_FX, skillMarks, MARK_SCALE_PER, SELF_STATUS } from '../data/passives.js';
 import { SPIRITS, SPIRIT_GRADES } from '../data/spirits.js';
@@ -723,11 +723,11 @@ export const SkillMethods = {
     if (def.needSpirit && !p.spirits.length) { this.emit({ t: 'noRes', x: p.x, y: p.y, name: '깃든 정령', text: '깃든 정령이 없다' }); p.cds[id] = 0.3; return; }
     if (def.do.some((o) => SPIRIT_OPS.has(o.op)) && !SPIRITS[this.b.spirit?.id]) { this.emit({ t: 'noRes', x: p.x, y: p.y, name: def.name, text: '계약한 정령이 없다 · 세계수 성지의 「정령 계약」' }); p.cds[id] = 0.5; return; }
     let spent = 0;
-    if (this.f.has('brimPower') && p.res >= 100 && (def.cost || def.costAll)) p.buffs.brimPower = { t: PASSIVE_FX.brimT, max: PASSIVE_FX.brimT, mods: { dmgMul: PASSIVE_FX.brimMul }, name: '넘치는 힘', color: '#ffe08a' }; // 넘치는 힘: 자원이 가득일 때 쓴 스킬 +25%
+    if (this.f.has('brimPower') && p.res >= 100 && (usesCost(def) || def.costAll)) p.buffs.brimPower = { t: PASSIVE_FX.brimT, max: PASSIVE_FX.brimT, mods: { dmgMul: PASSIVE_FX.brimMul }, name: '넘치는 힘', color: '#ffe08a' }; // 넘치는 힘: 자원이 가득일 때 쓴 스킬 +25%
     if (surge) { /* 마력 폭주: 마법은 자원을 쓰지 않는다 */ } else if (def.costAll) {
       if (p.res < def.costAll.min) { this.emit({ t: 'noRes', x: p.x, y: p.y, name: this.raceRes?.name || '자원' }); p.cds[id] = 0.3; return; }
       spent = p.res; p.res = 0;
-    } else if (def.cost) {
+    } else if (usesCost(def)) {
       const cost = gradeCost(def, this.skillTier(id)) * (this.d.costMul || 1) * (def.price?.res || 1); // 각인 등급에 맞춘 소모 · 정신 70: -30%
       if (p.res < cost && !this.bloodPay(cost - p.res)) { this.emit({ t: 'noRes', x: p.x, y: p.y, name: this.raceRes?.name || '자원' }); p.cds[id] = 0.3; return; }
       p.res = Math.max(0, p.res - cost); spent = cost;
