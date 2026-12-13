@@ -32,7 +32,7 @@ export function levelGap(f, level) {
   return { gap, atk: 1 + Math.min(GAP_ATK_MAX, GAP_ATK * gap), hp: 1 + Math.min(GAP_HP_MAX, GAP_HP * gap) };
 }
 
-export const BOSS_HP = { guardian: 1.4, lord: 1.0 }; // 수호자 · 주인 체력 배율 (보통 몬스터 체력은 data/curve.js 표)
+export const BOSS_HP = { guardian: 1.4 / 1.5, lord: 1.0 / 1.5 }; // 2026-12-13: 표(보통 몬스터) 체력을 ×1.5 했으니 보스는 나눠서 그대로 (보스 ×1.5는 makeEnemy에서 따로) // 수호자 · 주인 체력 배율 (보통 몬스터 체력은 data/curve.js 표)
 // 보스 컨셉: 단단한 보스는 약하게 때리고, 세게 때리는 보스는 무르다 [체력, 공격]
 export const BOSS_STYLE = {
   mossLord: [1.2, 0.8], climbQueen: [1.2, 0.8], lavaTurtle: [1.25, 0.75], frostOgre: [1.2, 0.8], // 단단함
