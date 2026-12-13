@@ -1,0 +1,25 @@
+{
+ "u_hornKnight": {
+  "img": "horn_knight.png",
+  "w": 62,
+  "h": 43,
+  "anims": {
+   "idle": {
+    "row": 0,
+    "n": 4
+   },
+   "run": {
+    "row": 1,
+    "n": 4
+   },
+   "attack": {
+    "row": 2,
+    "n": 4
+   },
+   "spin": {
+    "row": 3,
+    "n": 4
+   }
+  }
+ }
+}

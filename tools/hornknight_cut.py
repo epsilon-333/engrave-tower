@@ -1,0 +1,51 @@
+# 뿔 기사 사용자 시트 (art/source/sheet_horn_knight.png · 4×4 · 어두운 바탕) → horn_knight.png (u_hornKnight)  ·  python3 tools/hornknight_cut.py (2026-12-13)
+# 줄: 서기(첫 줄 넉 장) · 달리기(둘째 줄) · 공격(셋째 줄) · 회전 베기(넷째 줄)
+# 바탕이 어두운 그라데이션이라: 도트로 먼저 줄인 뒤 가장자리에서 「옆 도트와 색이 비슷한 곳」을 따라 바탕을 지운다 (외곽선에서 멈추고, 지워진 외곽선은 edge_outline이 다시 그린다) · 흰 바람 자국은 지운다
+import sys, os, json, numpy as np
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from PIL import Image
+import mon_cut as M
+from boss_cut import dot_size
+from sprites import meta_path, build_manifest
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+A = np.array(Image.open(os.path.join(ROOT, 'art', 'source', 'sheet_horn_knight.png')).convert('RGB')).astype(float)
+H, W = A.shape[:2]; CH, CW = H // 4, W // 4
+M.is_bg = lambda c: False
+cells = [A[r * CH:(r + 1) * CH, c * CW:(c + 1) * CW] for r in range(4) for c in range(4)]
+d = float(np.median([dot_size(c) for c in cells[:4]])); print('dot', round(d, 2))
+d = 5.0  # 시트가 부드럽게 늘린 그림이라 dot_size가 크게 잡힌다 · 외곽선 두께로 맞춘 값
+def bgmask(c):  # 바탕 = 가장자리에서 「부드럽게 이어지는 곳」 (원본 해상도에서 · 옆 칸과 거의 같은 색)
+    L = c.sum(2); g = np.zeros_like(L)
+    g[1:] = np.maximum(g[1:], abs(L[1:] - L[:-1])); g[:-1] = np.maximum(g[:-1], abs(L[1:] - L[:-1]))
+    g[:, 1:] = np.maximum(g[:, 1:], abs(L[:, 1:] - L[:, :-1])); g[:, :-1] = np.maximum(g[:, :-1], abs(L[:, 1:] - L[:, :-1]))
+    ok = g < 9; m = np.zeros_like(ok); m[0], m[-1], m[:, 0], m[:, -1] = ok[0], ok[-1], ok[:, 0], ok[:, -1]
+    while True:
+        n = m.copy(); n[1:] |= m[:-1]; n[:-1] |= m[1:]; n[:, 1:] |= m[:, :-1]; n[:, :-1] |= m[:, 1:]; n &= ok
+        if (n == m).all(): return m
+        m = n
+frames = []
+for c in cells:
+    bg = bgmask(c); c = c.copy(); c[bg] = (255, 255, 255)
+    white = (c.min(2) > 120) & (c.max(2) - c.min(2) < 70); c[white] = (255, 255, 255)  # 흰 바람 자국 · 회전 고리
+    M.is_bg = lambda q: min(q) > 230
+    f, _ = M.cut_cell(c, d); f = f.copy(); M.clean(f); frames.append(f)
+M.quantize(frames, 14)
+def thin(f):  # 바람 자국이 남긴 가는 줄: 둘레(8칸)에 몸이 둘 이하인 칸을 몇 번 깎는다
+    for _ in range(4):
+        px = f.load(); w, h = f.size
+        cut = [(x, y) for y in range(h) for x in range(w) if px[x, y][3] and sum(1 for dx in (-1, 0, 1) for dy in (-1, 0, 1) if (dx or dy) and 0 <= x + dx < w and 0 <= y + dy < h and px[x + dx, y + dy][3]) <= 2]
+        for k in cut: px[k] = (0, 0, 0, 0)
+for f in frames: thin(f); M.clean(f); M.edge_outline(f)
+bb = [f.getbbox() for f in frames]
+FW = max(b[2] - b[0] for b in bb) + 2; FH = max(b[3] - b[1] for b in bb) + 2
+names = ['idle', 'run', 'attack', 'spin']
+sh = Image.new('RGBA', (FW * 4, FH * 4))
+for i, f in enumerate(frames):
+    c = f.crop(f.getbbox()); r, k = divmod(i, 4)
+    sh.alpha_composite(c, (k * FW + (FW - c.width) // 2, r * FH + FH - c.height))
+ed = os.path.join(ROOT, 'art', 'edit', 'u_hornKnight.png')
+if os.path.exists(ed) and Image.open(ed).size == sh.size: sh = Image.open(ed).convert('RGBA'); print('고친 그림을 쓴다')
+dst = os.path.join(ROOT, 'public', 'assets', 'custom', 'horn_knight.png'); sh.save(dst)
+json.dump({'u_hornKnight': {'img': 'horn_knight.png', 'w': FW, 'h': FH, 'anims': {n: {'row': r, 'n': 4} for r, n in enumerate(names)}}}, open(meta_path('horn_knight'), 'w'), ensure_ascii=False, indent=1)
+build_manifest(os.path.dirname(dst)); print('hornKnight', FW, FH)
+sh.resize((sh.width * 6, sh.height * 6), Image.NEAREST).save('/tmp/claude-0/s/471429781511/scratchpad/hk.png')
