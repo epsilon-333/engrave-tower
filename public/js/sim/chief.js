@@ -9,7 +9,7 @@ import { DT } from './world.js';
 export const CHIEF = {
   near: 75, far: 130, gap: [1.3, 2.1],                     // 가까움 · 멂의 경계 · 기술 사이 쉬는 시간
   swing: { r: 54, arc: 1.4, k: 1.3, wind: 0.45 },           // 앞 반원(반각 1.4) · 공격력 130%
-  roar: { r: 85, k: 0.6, push: 60, stun: 0.5, wind: 0.5, cd: 9 },
+  roar: { r: 85, k: 0.6, push: 60, stun: 2.5, wind: 0.5, cd: 9 },
   jumps: { cd: 11 }, charge: { cd: 8 },
   curse: { r: 34, wind: 0.85, t: 6, k: 0.5, cd: 13 },       // 저주 = 받는 피해 +30% (p.markT · 보스 저주의 표식과 같은 규칙)
   summon: { n: 5, n3: 10, first: 7, every: 22, wind: 0.9, ring: 64 },        // 고블린 다섯 · 3단계 열 (사용자 확정 예외)

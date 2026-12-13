@@ -65,7 +65,7 @@ const fight = (dx, secs, ph = 0) => {
   ok(rise >= 1 && gone + slam === rise, `쓰러지면 솟은 줄기가 사라진다 (솟음 ${rise} · 사라짐 ${gone} · 내려침 ${slam})`);
 }
 { // 2단계 속박 범위 1.5배
-  const { w, e } = mk(100); e.wk.cd = ALL(99); e.bphase = 1; w.witchStart(e, w.player, 'bind'); ok(e.mv.r === 30, `2단계 속박 범위 ${e.mv.r}`);
+  const { w, e } = mk(100); e.wk.cd = ALL(99); e.bphase = 1; w.witchStart(e, w.player, 'bind'); ok(e.mv.r === 60, `2단계 속박 범위 ${e.mv.r}`);
 }
 { // 3단계: 가까운 물부터 독늪 · 구슬 여덟 · 파동 두 번
   const { w, e } = mk(110); e.wk.cd = ALL(99); const p = w.player;
@@ -78,4 +78,11 @@ const fight = (dx, secs, ph = 0) => {
   ok(n2 > 3 && n2 < 17, `3단계 파동: 두 번 나간 판 ${n2}/${tries}`);
 }
 { const { w, e } = mk(30); w.damageEnemy(e, 10, 'phys', {}); ok(Number.isFinite(e.hp) && e.def.mres > 0, '피해 뒤 체력이 숫자'); }
+{ // 2026-12-13: 붙고 1초면 파동 · 맞으면 기절 / 독 뿜기 부채꼴
+  const { w, e } = mk(30); e.speedMul = 0.05; let waved = false, stun = 0, sprayed = 0;
+  for (let f = 0; f < 55 * 4; f++) { w.player.hp = w.d.maxHp; w.step({ moveX: 0, moveY: 0, aimX: w.player.x + 9, aimY: w.player.y, attack: false }); if (e.mv?.k === 'wave') waved = true; stun = Math.max(stun, w.player.ccT || 0); w.events.length = 0; }
+  ok(waved && stun > 1, `붙으면 파동 · 기절 (${stun.toFixed(2)})`);
+  const r = mk(90); r.e.wk.cd = ALL(99); r.e.wk.cd.spray = 0; r.w.witchStart(r.e, r.w.player, 'spray'); for (let f = 0; f < 60; f++) { r.w.step({ moveX: 0, moveY: 0, aimX: 0, aimY: 0, attack: false }); } sprayed = r.w.projs.filter((q) => q.owner === 'e' && q.rad === 4).length;
+  ok(sprayed >= 5, `독 뿜기 방울 (${sprayed})`);
+}
 if (fails) { console.log(`${fails} FAIL`); process.exit(1); } else console.log('ALL OK');

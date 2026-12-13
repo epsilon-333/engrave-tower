@@ -2895,7 +2895,7 @@ export class World {
   makeEnemy(id, x, y, opt = {}) {
     const def = ALL_MONSTERS[id];
     const tm = this.climb ? climbMul(this.climb.f, this.zone?.id, this.climb.oath) : this.tower ? towerMul(this.tower.f) : null; // 탑: 층마다 강해진다
-    const soft = !tm && !def.elite && !def.raid && def.ai !== 'dummy' && def.ai !== 'target' && def.ai !== 'trial' ? 1.7 : 1; // 바깥 · 던전의 보통 몬스터: 한 대에 쓰러지지 않게 (두세 번은 때려야)
+    const soft = !tm && !def.boss && !def.raid && def.ai !== 'dummy' && def.ai !== 'target' && def.ai !== 'trial' ? (def.elite ? 3 : 5.1) : 1; // 2026-12-13 사용자: 바깥 · 던전 몬스터 체력 ×3 (평타 한 번에 죽었다 · 예전 보통 1.7 · 정예 1) // 바깥 · 던전의 보통 몬스터: 한 대에 쓰러지지 않게 (두세 번은 때려야)
     // 등반: 난이도 표(data/curve.js)가 체력 · 공격력을 그대로 정한다 (예전엔 여기서 공격 ×3.8이 한 번 더 붙어 표보다 4배 아팠다)
     // 바깥 · 던전 · 예전 탑: 공격은 낮추고 체력은 높여 서로 덜 죽게 (예전 체력 ×0.8 · 공격 ×3.8)
     const dm = this.climb ? tm.hp : 1.4 * soft * (tm ? tm.hp : 1 + 0.4 * this.depth), am = this.climb ? tm.atk : AM_FIELD * (tm ? tm.atk : 1 + 0.25 * this.depth);
@@ -2907,6 +2907,7 @@ export class World {
       dmgLog: [], lastHit: -9, wobble: 0, windT: 0, windMax: 0.4, speedMul: 1, atkRate: 1, scale: 1,
       hidden: def.ai === 'burrow', summonCd: 3, fuse: 0, summoned: !!opt.summoned,
     };
+    if (def.boss) e.hp = e.maxHp = e.maxHp * 1.5; // 보스 체력 ×1.5 (2026-12-13 사용자)
     if (opt.champion) {
       e.champion = `${opt.champion}의 우두머리`;
       e.hp = e.maxHp = e.maxHp * 6; e.atk *= 1.6; e.scale = 1.5; e.r = def.r * 1.4; e.hidden = false;

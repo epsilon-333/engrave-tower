@@ -192,15 +192,16 @@ export const WitchFxMethods = {
         const n = f.gas ? 4 : 2;
         for (let i = 0; i < n; i++) { if (Math.random() > 0.7) continue; const a = Math.random() * Math.PI * 2, d = Math.sqrt(Math.random()) * f.r, x = f.x + Math.cos(a) * d, y = f.y + Math.sin(a) * d * 0.7; if (!this.wWater(x, y)) continue;
           this.parts.push({ x, y, vx: 0, vy: -8, t: 0.4, max: 0.4, color: Math.random() < 0.5 ? '#a8c050' : '#c8e070', g: 0 }); }
-      } else if (f.k === 'wave') { // 늪의 파동: 늪액이 출렁이며 둥글게 퍼진다 (덩이마다 오르내리고 · 마루에서 방울이 튄다 · 벽에서 끊긴다)
-        const s = Math.min(1, (f.max - f.t) / f.dur), rr = f.r * (1 - (1 - s) * (1 - s)), fade = Math.min(1, f.t / 0.25), n = Math.max(16, R(rr * 1.1));
+      } else if (f.k === 'wave') { // 늪의 파동 (2026-12-13 사용자: 확 퍼지게): 두꺼운 늪물 너울이 밀려 나가고 · 마루가 부서지며 물보라 · 뒤로 늪물이 깔린다 · 벽에서 끊긴다
+        const s = Math.min(1, (f.max - f.t) / f.dur), rr = f.r * (1 - Math.pow(1 - s, 3)), fade = Math.min(1, f.t / 0.25), n = Math.max(20, R(rr * 1.3));
         g.globalAlpha = fade;
-        for (let i = 0; i < n; i++) { const a = (i / n) * Math.PI * 2, x = f.x + Math.cos(a) * rr, y = f.y + Math.sin(a) * rr * 0.62; if (w.wallAt?.(x, y)) continue;
-          const h = (4 + 3 * Math.sin(i * 1.9 + w.t * 18 + f.seed)) * (1 - s * 0.55), bw = 3 + (1 - s) * 3;
-          const ix = f.x + Math.cos(a) * (rr - 6), iy = f.y + Math.sin(a) * (rr - 6) * 0.62; if (i % 2 === 0 && rr > 10) { g.fillStyle = V.dark; g.fillRect(R(ix), R(iy), 2, 1); } // 지나간 자리에 남는 늪액
-          blob(g, x, y + 1, bw + 1, 2, V.ink); blob(g, x, y - h * 0.5, bw, Math.max(1.5, h * 0.6), V.dark); blob(g, x, y - h * 0.7, bw * 0.7, Math.max(1, h * 0.35), V.mid);
-          g.fillStyle = i % 2 ? V.hi : V.glow; g.fillRect(R(x - 1), R(y - h - 0.5), 2, 1); // 출렁이는 마루의 거품
-          if (Math.random() < 0.07 * (1 - s)) this.parts.push({ x, y: y - h, vx: Math.cos(a) * 30, vy: -50 - Math.random() * 40, t: 0.45, max: 0.45, color: V.hi, g: 280, chunk: true, floor: y + 2 }); }
+        for (let i = 0; i < n; i++) { const a = (i / n) * Math.PI * 2 + Math.sin(i * 3.1 + f.seed) * 0.03, wob = 1 + 0.08 * Math.sin(i * 2.3 + f.seed), r0 = rr * wob, x = f.x + Math.cos(a) * r0, y = f.y + Math.sin(a) * r0 * 0.62; if (w.wallAt?.(x, y)) continue;
+          const thick = Math.max(6, r0 * 0.45 * (1 - s * 0.5)); // 너울 두께: 마루 뒤로 늪물이 넓게 밀려온다
+          for (let d = thick; d > 2; d -= 4) { const bx = f.x + Math.cos(a) * (r0 - d), by = f.y + Math.sin(a) * (r0 - d) * 0.62; if (w.wallAt?.(bx, by)) break; const q = d / thick; blob(g, bx, by, 3, 1.5, q > 0.6 ? V.ink : V.dark); if (q < 0.5 && (i + (d | 0)) % 3 === 0) { g.fillStyle = V.mid; g.fillRect(R(bx), R(by), 1, 1); } }
+          const h = (6 + 4 * Math.sin(i * 1.9 + w.t * 20 + f.seed)) * (1 - s * 0.6), bw = 3.5 + (1 - s) * 3;
+          blob(g, x, y + 1, bw + 1, 2.5, V.ink); blob(g, x, y - h * 0.5, bw, Math.max(2, h * 0.65), V.dark); blob(g, x, y - h * 0.75, bw * 0.75, Math.max(1, h * 0.4), V.mid);
+          g.fillStyle = i % 2 ? V.hi : V.glow; g.fillRect(R(x - 1), R(y - h - 0.5), 3, 1); g.fillRect(R(x), R(y - h - 1.5), 1, 1); // 부서지는 마루 거품
+          if (Math.random() < 0.22 * (1 - s)) this.parts.push({ x, y: y - h, vx: Math.cos(a) * (60 + Math.random() * 60), vy: -60 - Math.random() * 60, t: 0.5, max: 0.5, color: Math.random() < 0.5 ? V.hi : V.mid, g: 300, chunk: true, floor: y + 2 }); }
         g.globalAlpha = 1;
       }
     }

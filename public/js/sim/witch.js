@@ -9,11 +9,12 @@ import { DT, T_LIQUID } from './world.js';
 export const WITCH = {
   near: 58, far: 140, gap: [1.0, 1.7],
   melee: { r: 46, arc: 1.3, k: 1.3, wind: 0.38, after: 0.22 },               // 지팡이 휘두르기: 앞 반원 · 공격력 130%
-  bind: { wind: 0.5, r: 20, stiff: 1.2, ticks: 4, k: 0.3, cd: 11 },          // 속박: 발밑에서 덩굴 · 1.2초 경직 · 그동안 4번 30%
+  bind: { wind: 0.5, r: 40, stiff: 1.2, ticks: 4, k: 0.3, cd: 11 },          // 속박: 발밑에서 덩굴 (범위 2배 2026-12-13) · 1.2초 경직 · 그동안 4번 30%
   swamp: { wind: 0.7, r: 72, t: 12, spread: 0.7, slow: 0.5, tick: 0.5, k: 0.2, cd: 15 }, // 늪 바꾸기: 둘레 72의 물 칸 · 12초
   roots: { n: 3, wind: 0.45, gap: 0.5, rise: 0.45, aim: 0.25, whip: 0.22, len: 80, w: 8, k: 1.2, cd: 8 }, // 뿌리 조종: 내 자리에 줄기가 길게 솟고(0.45초) → 내 쪽으로 겨눠(0.25초) 내려친다 · 셋 차례로
   orbs: { n: 3, wind: 0.6, speed: 78, life: 2.6, rad: 8, burst: 34, k: 1.1, gapT: 0.28, fan: 0.42, cd: 8 }, // 맹독 구슬: 내 몸의 1.5배 · 벽 · 시간 · 나에 닿으면 터진다
-  wave: { wind: 0.55, r: 120, t: 0.85, w: 12, k: 0.9, push: 38, cd: 9, again: 0.5, gapT: 0.3 }, // 늪의 파동: 사방으로 출렁이며 퍼진다 · 조금 밀고 중독 · 3단계 50%로 한 번 더
+  wave: { wind: 0.55, r: 120, t: 0.6, w: 18, k: 0.9, push: 90, stun: 1.5, cd: 5, close: 1, again: 0.5, gapT: 0.3 }, // 늪의 파동: 사방으로 확 퍼진다 · 밀려나고 1.5초 기절 · 중독 · 내가 붙고 1초면 쓴다 (2026-12-13 사용자) · 3단계 50%로 한 번 더
+  spray: { wind: 0.5, n: 9, fan: 1.1, speed: 190, life: 0.75, rad: 4, k: 0.45, cd: 7 }, // 독 뿜기: 부채꼴로 독 방울 아홉 (2026-12-13 사용자)
   ring: { n: 8, wind: 0.7, speed: 70, life: 3.2, rad: 8, burst: 34, k: 1.0, cd: 10 }, // 3단계 보라초록 구슬: 여덟이 사방으로
   bog3: { r: 520, speed: 150, t: 600 },                                         // 3단계가 되는 순간: 가까운 물부터 초당 150씩 퍼지며 독늪 (싸움 끝까지)
 };
@@ -21,7 +22,7 @@ const W = WITCH;
 
 export const WitchMethods = {
   witchTimers(e) {
-    const K = (e.wk ||= { cd: { bind: 2, swamp: 3, roots: 1, orbs: 0.5, wave: 2, ring: 1.5 } });
+    const K = (e.wk ||= { cd: { bind: 2, swamp: 3, roots: 1, orbs: 0.5, wave: 2, ring: 1.5, spray: 1 }, closeT: 0 });
     for (const k in K.cd) K.cd[k] -= DT;
     if ((e.bphase || 0) >= 2 && !K.bog3 && !(e.morphT > 0)) { // 3단계가 되는 순간: 마녀에게 가까운 물부터 차례로 독늪
       K.bog3 = true; const B = W.bog3, bog = (this.bog ||= new Map()); this.bogAtk = e.atk; this.bogOwner = e;
@@ -39,13 +40,15 @@ export const WitchMethods = {
   },
   witchPick(e, p, dist) {
     const K = e.wk;
+    K.closeT = dist < W.near ? (K.closeT || 0) + DT : 0;
     if (e.windT > 0) return false;
+    if (K.closeT > W.wave.close && K.cd.wave <= 0) { K.closeT = 0; return this.witchStart(e, p, 'wave'); } // 붙고 1초: 늪의 파동
     if ((e.mvCd ??= 1.0) > 0) { e.mvCd -= DT; return false; }
     if (dist > 320) return false;
     const ph = e.bphase || 0, can = (k) => K.cd[k] <= 0 && (k !== 'roots' || ph >= 1) && (k !== 'ring' || ph >= 2), pool = []; // 뿌리는 2단계부터 · 구슬 고리는 3단계
     const water = can('swamp') && this.witchWater(p.x, p.y, W.swamp.r).filter(([i]) => !(this.bog?.get(i)?.t > 3)).length >= 6; // 내 둘레에 늪으로 바꿀 물이 넉넉할 때
-    if (dist < W.near) { pool.push('melee', 'melee', 'melee'); if (can('wave')) pool.push('wave', 'wave'); if (can('bind')) pool.push('bind'); }
-    else if (dist < W.far) { if (can('roots')) pool.push('roots', 'roots'); if (can('orbs')) pool.push('orbs', 'orbFan'); if (can('bind')) pool.push('bind'); if (can('wave') && dist < 100) pool.push('wave'); if (water) pool.push('swamp', this.player.onLiquid ? 'swamp' : 'roots'); }
+    if (dist < W.near) { pool.push('melee', 'melee', 'melee'); if (can('bind')) pool.push('bind'); if (can('spray')) pool.push('spray'); }
+    else if (dist < W.far) { if (can('roots')) pool.push('roots', 'roots'); if (can('orbs')) pool.push('orbs', 'orbFan'); if (can('spray') && dist < 120) pool.push('spray', 'spray'); if (can('bind')) pool.push('bind'); if (can('wave') && dist < 100) pool.push('wave'); if (water) pool.push('swamp', this.player.onLiquid ? 'swamp' : 'roots'); }
     else { if (can('orbs')) pool.push('orbs', 'orbFan', 'orbs'); if (can('roots')) pool.push('roots'); if (can('bind')) pool.push('bind'); if (water) pool.push('swamp', 'swamp'); }
     if (can('ring') && dist < 200) pool.push('ring', 'ring'); // 3단계: 구슬 고리
     const pick = pool.filter((k) => k === 'melee' || k === 'orbFan' ? true : can(k));
@@ -67,6 +70,9 @@ export const WitchMethods = {
         this.emit({ t: 'witchCast', id: e.id, dur: W.swamp.wind, big: true }); this.emit({ t: 'witchSwampTele', x: p.x, y: p.y, r: W.swamp.r, dur: W.swamp.wind }); return true;
       case 'roots': K.cd.roots = W.roots.cd;
         e.mv = { k, own: 'witch', t: W.roots.wind + 0.3 }; wind(W.roots.wind); this.emit({ t: 'witchCast', id: e.id, dur: W.roots.wind }); return true;
+      case 'spray': K.cd.spray = W.spray.cd;
+        e.mv = { k, own: 'witch', t: W.spray.wind + 0.3, ang: aim }; wind(W.spray.wind); this.emit({ t: 'witchCast', id: e.id, dur: W.spray.wind, orb: true });
+        this.emit({ t: 'lineTele', x1: e.x, y1: e.y - 6, x2: e.x + Math.cos(aim) * 110, y2: e.y - 6 + Math.sin(aim) * 110, dur: W.spray.wind, color: '#9be15d', w: 10 }); return true;
       case 'orbs': case 'orbFan': K.cd.orbs = W.orbs.cd;
         e.mv = { k, own: 'witch', t: W.orbs.wind + 0.3, ang: aim }; wind(W.orbs.wind); this.emit({ t: 'witchCast', id: e.id, dur: W.orbs.wind, orb: true }); return true;
       case 'ring': K.cd.ring = W.ring.cd;
@@ -128,6 +134,12 @@ export const WitchMethods = {
           if (mv.k === 'orbFan') for (let i = 0; i < O.n; i++) shoot(mv.ang + (i - (O.n - 1) / 2) * O.fan);
           else for (let i = 0; i < O.n; i++) this.delayed.push({ t: i * O.gapT, run: () => shoot(this.bossLeadAng(e, O.speed)) }); } // 걷던 쪽을 조금 앞서 겨눈다 (2026-12-13)
         break;
+      case 'spray': // 독 뿜기: 부채꼴로 작은 독 방울
+        if (fire) { mv.done = true; const S2 = W.spray;
+          for (let i = 0; i < S2.n; i++) { const a = mv.ang + (i / (S2.n - 1) - 0.5) * S2.fan + this.rng.range(-0.05, 0.05), sp = S2.speed * this.rng.range(0.85, 1.1), sx = e.x + Math.cos(a) * 10, sy = e.y - 10 + Math.sin(a) * 6;
+            this.projs.push({ owner: 'e', src: e, x: sx, y: sy, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: S2.life, dmg: e.atk * S2.k, type: def.type, status: 'poison', rad: S2.rad, skind: 'venomOrb', hitFx: 'witchNone', color: '#9be15d', seed: this.rng.range(0, 6) }); }
+          this.emit({ t: 'witchOrbShot', x: e.x + Math.cos(mv.ang) * 10, y: e.y - 10, ang: mv.ang }); }
+        break;
       case 'ring': // 3단계: 보라초록 구슬 여덟이 사방으로
         if (fire) { mv.done = true; const O = W.ring, off = this.rng.range(0, Math.PI);
           for (let i = 0; i < O.n; i++) { const a = off + (i / O.n) * Math.PI * 2, sx = e.x + Math.cos(a) * 12, sy = e.y - 10 + Math.sin(a) * 8;
@@ -139,10 +151,10 @@ export const WitchMethods = {
         if (mv.pause > 0) { mv.pause -= DT; break; }
         if (mv.u >= 1 && mv.again) { mv.again = false; mv.u = 0; mv.started = false; mv.hit = new Set(); mv.pause = W.wave.gapT; this.emit({ t: 'telegraphCircle', x: e.x, y: e.y, r: W.wave.r, dur: W.wave.gapT }); break; } // 3단계: 한 번 더
         if (!mv.started) { mv.started = true; this.emit({ t: 'witchWave', x: e.x, y: e.y, r: W.wave.r, dur: W.wave.t }); this.emit({ t: 'shake', v: 3 }); }
-        mv.u = Math.min(1, mv.u + DT / W.wave.t); const rr = W.wave.r * (1 - (1 - mv.u) * (1 - mv.u));
+        mv.u = Math.min(1, mv.u + DT / W.wave.t); const rr = W.wave.r * (1 - Math.pow(1 - mv.u, 3)); // 확 퍼졌다가 끝에서 느려진다
         hitAll((q) => !(mv.hit ||= new Set()).has(q) && Math.abs(Math.hypot(q.x - e.x, q.y - e.y) - rr) < W.wave.w + (q.r || 5) && this.clearLine(e.x, e.y, q.x, q.y), (q) => {
           mv.hit.add(q); this.hurtPlayer(e.atk * W.wave.k, def.type, e, { fromX: e.x, fromY: e.y, status: 'poison' });
-          if (q === this.player && this.hurtLanded) this.knockPlayer(e.x, e.y, W.wave.push); });
+          if (q === this.player && this.hurtLanded) { this.knockPlayer(e.x, e.y, W.wave.push); this.ccPlayer({ stun: W.wave.stun }); } });
         break; }
     }
     if (mv.t > 0) return true;
