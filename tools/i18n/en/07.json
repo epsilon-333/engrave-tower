@@ -1,4 +1,8 @@
 [
+"Snowstorm Bow",
+"Press to close",
+"Vs slowed or frozen enemies damage +20",
+"Slowed",
 "A big axe that flies slowly. Pierces every enemy, 3 armor break stacks",
 "A big axe that flies slowly. Pierces every enemy, 3 armor break stacks. Rage 20",
 "Raised slowly, brought down hard. A charged blow shakes the ground",
@@ -394,9 +398,5 @@
 "Fled",
 "Sea bream",
 "Taunt",
-"Taunted",
-"Leap",
-"Leap Smash",
-"Leaping Legs",
-"Help me"
+"Taunted"
 ]

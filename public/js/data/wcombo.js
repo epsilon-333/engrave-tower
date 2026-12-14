@@ -27,11 +27,10 @@ export const WCOMBO = {
     { m: 'chop', t: 1.0, hit: 0.65, mul: 1.05, arc: 1.5, stop: 0.12 },
     { m: 'aside', t: 0.95, hit: 0.6, mul: 0.95, arc: 2.6, kb: 1.2 },
   ] },
-  blade: { min: 0.22, list: [ // 한손검: 내려 베기 → 가로 베기 → 아래에서 되베기 → 짧게 찌르기 (2026-12-11 · 매번 다른 방향)
+  blade: { min: 0.22, list: [ // 한손검: 내려 베기 → 가로 베기 → 아래에서 되베기 (찌르기는 우클릭 돌진 찌르기 · 2026-12-14) (2026-12-11 · 매번 다른 방향)
     { m: 'slash', t: 1.0, hit: 0.3, mul: 0.95, arc: 1.9 },
     { m: 'hcut', t: 1.0, hit: 0.32, mul: 0.9, arc: 2.4 },
     { m: 'rslash', t: 1.0, hit: 0.3, mul: 0.95, arc: 1.9 },
-    { m: 'stab', t: 1.1, hit: 0.4, mul: 1.15, range: 1.15, thrust: true, step: 6 },
   ] },
   dagger: { min: 0.14, list: [ // 단검: 찌르기 → 가로로 긋기 → 칼을 거꾸로 쥐고 올려 베기 (2026-12-11 · 매번 다른 방향)
     { m: 'stab', t: 0.9, hit: 0.35, mul: 0.9, thrust: true, step: 4 },

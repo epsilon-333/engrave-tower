@@ -1,4 +1,10 @@
 [
+"Paper Charm",
+"The bell rings and nearby enemies",
+"",
+"Squire Finn",
+"Receive your race's Ultimate Core. Socket it at the Resonance Altar",
+"Race smithy",
 "Race modifier ×",
 "",
 "Between races",
@@ -392,11 +398,5 @@
 "15% chance on kill: resource +8",
 "15% chance on kill: the enemy bursts (60",
 "15% chance on kill: heal 0.8% HP",
-"15% chance on kill: heal 1.2% health",
-"20% chance on kill: poison cloud",
-"20% chance on kill: fire pillar",
-"20% chance on kill: bone spikes",
-"20% chance on kill: the corpse explodes",
-"20% chance on kill: ice bursts",
-"20% chance on kill: resource +6"
+"15% chance on kill: heal 1.2% health"
 ]

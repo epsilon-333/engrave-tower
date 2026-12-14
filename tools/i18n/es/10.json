@@ -1,4 +1,8 @@
 [
+"15% de probabilidad al recibir un golpe: 2 de frío al atacante",
+"15% de probabilidad al recibir un golpe de maldecir al atacante",
+"15% de probabilidad al recibir un golpe de hacer sangrar al atacante",
+"15% de probabilidad al recibir un golpe de aterrorizar al atacante 1.5 s",
 "15% de probabilidad al recibir un golpe: escudo (vida máx. 3",
 "15% de probabilidad al recibir un golpe: escudo (vida máx. 4",
 "15% de probabilidad al recibir un golpe: escudo (vida máx. 5",
@@ -394,9 +398,5 @@
 "Piel de hierro",
 "",
 "¿Qué estás haciendo?",
-"Desenvainar",
-"Si no sabes qué hacer",
-"Rey del comercio",
-"Sin sombra",
-"Paso sin sombra"
+"Desenvainar"
 ]

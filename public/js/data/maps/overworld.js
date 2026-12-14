@@ -657,11 +657,17 @@ export function buildOverworld(zone) {
     // 탑 지역: 탑 앞(남쪽)에 둔다 — 탑 뒤는 높은 탑 그림에 가려 안 보인다
     const behindTower = (x, y) => Math.abs(x - OW.TOWER.x) <= 6 && y <= OW.TOWER.y + 3 && y >= OW.TOWER.y - 17;
     const SPOTS = [['village', '바람결 마을', V.x + 12, V.y + 8, -1], ...Object.values(ports).map((P) => [P.id, P.id === 'portS' ? '바람결 항구' : '안개 부두', P.center.x, P.center.y - 4, -1]), ...BIOMES.map((b) => [b.id, b.name, b.id === 'tower' ? b.x + 8 : b.x, b.id === 'tower' ? b.y + 9 : b.y, B[b.id]])];
-    for (const [id, name, cx, cy, bi] of SPOTS) {
-      const cand = [];
-      for (let y = cy - 34; y <= cy + 34; y++) for (let x = cx - 34; x <= cx + 34; x++) if (inb(x, y) && (bi < 0 || BI[I(x, y)] === bi) && t[I(x, y)] === T_FLOOR && !occupied[I(x, y)] && seen2[I(x, y)] && !behindTower(x, y)) cand.push({ x, y, d: Math.hypot(x - cx, y - cy) + (roadNear(x, y) ? 0 : 14) });
-      cand.sort((a, c) => a.d - c.d);
-      const best = cand.find((c) => flat(c.x, c.y) && free(c.x, c.y));
+    // 종족 성지가 있는 지역은 그 지역 포탈을 성지 마을 안으로 옮긴다 (2026-12-14 사용자: 성지로 바로 가는 대신 포탈로)
+    const sanctIn = (bi) => bi >= 0 && Object.values(sanctums).find((d) => BI[I(d.x, d.y)] === bi);
+    for (const [id, name, cx0, cy0, bi] of SPOTS) {
+      const sd = sanctIn(bi);
+      const find = (cx, cy, R, sd) => {
+        const cand = [];
+        for (let y = cy - R; y <= cy + R; y++) for (let x = cx - R; x <= cx + R; x++) if (inb(x, y) && (bi < 0 || BI[I(x, y)] === bi) && t[I(x, y)] === T_FLOOR && !occupied[I(x, y)] && seen2[I(x, y)] && !behindTower(x, y)) cand.push({ x, y, d: Math.hypot(x - cx, y - cy) + (roadNear(x, y) || sd ? 0 : 14) });
+        cand.sort((a, c) => a.d - c.d);
+        return cand.find((c) => flat(c.x, c.y) && (sd ? !near(objTiles, c.x, c.y, 3) && !near(chests, c.x, c.y, 4) && !near(waypoints, c.x, c.y, 24) : free(c.x, c.y)));
+      };
+      const best = (sd && find(sd.x + 9, sd.y + 10, 12, sd)) || find(cx0, cy0, 34, null);
       if (!best) continue;
       for (const dx of [-1, 1]) set(best.x + dx, best.y, T_BUILD); // 두 돌기둥은 막히고, 가운데 문으로 드나든다
       for (let dy = -2; dy <= 0; dy++) for (let dx = -1; dx <= 1; dx++) occupied[I(best.x + dx, best.y + dy)] = 1;

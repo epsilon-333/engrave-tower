@@ -16,7 +16,7 @@ const LOOK = {
   undead: { path: 'STONE', deco: [['grave', 7], ['candles', 2]] },
   assassin: { path: 'COBBLE', deco: [['crates', 3], ['lamp', 2]] },
   dino: { path: 'DIRT', deco: [['fernBig', 4], ['bonePile', 2]] },
-  dragon: { path: 'BLACKROCK', deco: [['brazier', 3], ['bonePile', 2]] },
+  dragon: { path: 'BLACKROCK', deco: [['brazier', 3]] }, // 뼈 무더기 · 해골 둥지는 뺐다 (2026-12-14 사용자)
 };
 
 export function buildSanctumVillages(c) {
@@ -96,6 +96,10 @@ export function buildSanctumVillages(c) {
       leader: ls ? at(ls.x, ls.y) : null, board: board ? at(board.x, board.y) : null,
       train: { ...at(tc.x, tc.y), r: 5.5 * TILE }, residents,
     };
+    if (race === 'dragon') { // 용의 둥지(해골 얼굴) 상징물은 없앤다 (2026-12-14 사용자: 못생겼다) · 그 자리는 마당
+      for (let y = pr.y; y < pr.y + pr.h; y++) for (let x = pr.x; x < pr.x + pr.w; x++) if (inb(x, y)) { t[I(x, y)] = T_FLOOR; occupied[I(x, y)] = 0; gr[I(x, y)] = path; }
+      props.splice(props.indexOf(pr), 1);
+    }
   }
   return villages;
 }

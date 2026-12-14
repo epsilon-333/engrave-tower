@@ -322,8 +322,7 @@ export const HudMethods = {
       if (rp.say && rp.say.until > performance.now()) {
         g.font = `${10 * Math.max(1, u - 1)}px ${FONT}`;
         const tw2 = Math.min(220 * u, g.measureText(rp.say.text).width + 12 * u), by = ty - 16 * u;
-        g.fillStyle = 'rgba(250,246,236,0.95)'; g.fillRect(Math.round(tx - tw2 / 2), Math.round(by - 7 * u), Math.round(tw2), Math.round(13 * u));
-        this.text(rp.say.text.length > 34 ? rp.say.text.slice(0, 33) + '…' : rp.say.text, tx, by, Math.max(1, u - 1), '#2a2230', 'center', false);
+        this.text(rp.say.text.length > 34 ? rp.say.text.slice(0, 33) + '…' : rp.say.text, tx, by, Math.max(1, u - 1), '#f0e0c0', 'center', true);
       }
     }
     // 상호작용 안내

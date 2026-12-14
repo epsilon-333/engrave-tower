@@ -1,4 +1,10 @@
 [
+"20% chance on kill: poison cloud",
+"20% chance on kill: fire pillar",
+"20% chance on kill: bone spikes",
+"20% chance on kill: the corpse explodes",
+"20% chance on kill: ice bursts",
+"20% chance on kill: resource +6",
 "20% chance on kill: ooze bursts",
 "20% chance on kill: heal 0.6% HP",
 "20% chance on kill: heal 0.8% health",
@@ -392,11 +398,5 @@
 "Healing Hands",
 "Friend",
 "Affinity",
-"",
-"Affinity 「",
-"At affinity 「Friend」 +5",
-"Affinity: requests +15~20 · daily +8 · training",
-"Affinity increased",
-"Close Friends",
-"Each hit grants +3% attack speed (max +60%) · lost if you don't hit for 1s"
+""
 ]

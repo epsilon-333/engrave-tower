@@ -32,5 +32,5 @@ for (const id of ids) {
   if (!(dealt > 0) || !okCd) bad++;
 }
 console.log(Object.keys(R_ATK).filter((k) => !seen[k]).length ? '무기 없는 갈래: ' + Object.keys(R_ATK).filter((k) => !seen[k]) : '');
-if (R_ATK.blade || R_ATK.long) { console.log('한손 칼 · 장검 우클릭이 남아 있다'); bad++; }
+if (!R_ATK.blade || !R_ATK.long) { console.log('한손검 돌진 찌르기 · 장검 X자 베기가 없다'); bad++; } // 2026-12-14 사용자: 다시 넣었다
 console.log(bad ? 'FAIL ' + bad : 'ALL OK'); process.exit(bad ? 1 : 0);

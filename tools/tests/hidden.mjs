@@ -174,7 +174,7 @@ ok(feats(50, 'lord', {}, {}, { oath: maxOath }).includes('rebel') && !feats(50, 
   // 천궁: 평타 화살이 튕긴다
   const wr = mk(3, { race: 'elf', engravings: { head: hiddenEngId('skyBow') }, gear: { weapon: 'huntBow' } }); wr.enemies.forEach((o) => (o.dead = true));
   const t1 = wr.makeEnemy('slime', wr.player.x + 50, wr.player.y), t2 = wr.makeEnemy('slime', wr.player.x + 100, wr.player.y); t1.hp = t1.maxHp = t2.hp = t2.maxHp = 1e6; wr.enemies.push(t1, t2);
-  for (let i = 0; i < 60 * 2; i++) wr.step({ moveX: 0, moveY: 0, attack: true, aimX: t1.x, aimY: t1.y });
+  for (let i = 0; i < 60 * 4; i++) wr.step({ moveX: 0, moveY: 0, attack: i % 40 < 8, aimX: t1.x, aimY: t1.y });
   ok(t2.hp < 1e6, '천궁: 화살이 다른 적에게 튕긴다');
   // 원시의 왕: 벽에 박으면 세다
   // 스승 갈래

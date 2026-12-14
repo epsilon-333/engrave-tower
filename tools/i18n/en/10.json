@@ -1,4 +1,8 @@
 [
+"15% chance when hit: 2 chill stacks on the attacker",
+"15% chance when hit to curse the attacker",
+"15% chance when hit to bleed the attacker",
+"15% chance when hit to terrify the attacker 1.5s",
 "15% chance when hit: shield (max health 3",
 "15% chance when hit: shield (max health 4",
 "15% chance when hit: shield (max health 5",
@@ -394,9 +398,5 @@
 "Iron Hide",
 "What about",
 "What are you doing",
-"Draw",
-"If you don't know what to do",
-"Trade King",
-"Shadowless",
-"Shadowless Step"
+"Draw"
 ]

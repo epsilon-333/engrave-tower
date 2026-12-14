@@ -1,4 +1,8 @@
 [
+"Estrella fugaz",
+"Chispas que caen",
+"Alba que cae",
+"Sol que cae",
 "Soltó 「",
 "Soltado",
 "",
@@ -394,9 +398,5 @@
 "15% de probabilidad al recibir un golpe: durante 1.5 s, daño recibido -50",
 "15% de probabilidad al recibir un golpe de liberar gas venenoso",
 "15% de probabilidad al recibir un golpe de barrer la zona con viento (120% de daño · aturdimiento de 0.4 s",
-"15% de probabilidad al recibir un golpe de enfriar al atacante",
-"15% de probabilidad al recibir un golpe: 2 de frío al atacante",
-"15% de probabilidad al recibir un golpe de maldecir al atacante",
-"15% de probabilidad al recibir un golpe de hacer sangrar al atacante",
-"15% de probabilidad al recibir un golpe de aterrorizar al atacante 1.5 s"
+"15% de probabilidad al recibir un golpe de enfriar al atacante"
 ]

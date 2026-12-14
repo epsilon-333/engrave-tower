@@ -4,7 +4,7 @@ import { esc } from '../text.js';
 import { KNACKS } from '../data/knacks.js';
 import { BASE_STATS, STAT_INFO, SPECIAL_INFO, GRADES, TIERS } from '../data/stats.js';
 import { RACES } from '../data/races.js';
-import { WORLD_HISTORY, relation, REL_NAME, REL_COLOR } from '../data/lore.js';
+import { WORLD_HISTORY } from '../data/lore.js';
 import { SANCTUMS as SANCT_ALL } from '../data/sanctums.js';
 import { codexPoints, levelFor, codexTotals, monsterStage, STAGE_KILLS, STAGE_MAX, zonePlaces, placeKey, PLACE_ZONES } from '../data/codex.js';
 import { JOURNALS, PEOPLE, STORY_ITEMS, SERIN_ON } from '../data/story.js';
@@ -559,11 +559,7 @@ export class Hub {
     } else if (sec === 'places') {
       body = PLACE_ZONES.map((z) => `<h4>${z.id === 'world' ? '' : `${z.floor}층 · `}${z.name}</h4><div class="list">${zonePlaces(z).map((n) => c.places?.[placeKey(z.id, n)] ? `<div class="li on"><b>${n}</b></div>` : '<div class="li off mini" title="아직 찾지 못한 장소">???</div>').join('')}</div>`).join('');
     } else if (sec === 'records') {
-      const sr = Object.keys(SANCT_ALL), relRows = [];
-      for (let i = 0; i < sr.length; i++) for (let j = i + 1; j < sr.length; j++) { const r = relation(sr[i], sr[j]); if (r.v) relRows.push([sr[i], sr[j], r]); }
-      relRows.sort((p, q) => p[2].v - q[2].v);
-      const story = `<h4>바람결의 섬 이야기</h4><div class="list">${WORLD_HISTORY.map((h) => `<details class="li on"><summary><b>${h.title}</b></summary><p>${esc(h.text)}</p></details>`).join('')}</div>
-        <h4>종족 사이 <small>성지 창의 「이야기」에서 더 자세히</small></h4><div class="list">${relRows.map(([a2, b2, r]) => `<div class="li"><b style="color:${SANCT_ALL[a2].color}">${RACES[a2]?.name || a2}</b> · <b style="color:${SANCT_ALL[b2].color}">${RACES[b2]?.name || b2}</b> <span class="rel-tag" style="--c:${REL_COLOR[r.v]}">${REL_NAME[r.v]}</span><br><small>${esc(r.why)}</small></div>`).join('')}</div>`;
+      const story = `<h4>바람결의 섬 이야기</h4><div class="list">${WORLD_HISTORY.map((h) => `<details class="li on"><summary><b>${h.title}</b></summary><p>${esc(h.text)}</p></details>`).join('')}</div>`;
       body = story + `${SERIN_ON ? '<h4>낡은 일지</h4>' : ''}<div class="list"${SERIN_ON ? '' : ' hidden'}>${Object.entries(JOURNALS).map(([id, j]) => c.journals?.[id] ? `<details class="li on"><summary><b>${j.title}</b> <small>${j.where}</small></summary><p class="journal">${esc(j.text).replace(/\n/g, '<br>')}</p></details>` : '<div class="li off">??? <small>찢겨 나간 일지 한 장</small></div>').join('')}</div>
         <h4>고대 석판</h4><div class="list">${(c.lore || []).map((t) => `<div class="li lore">${esc(t)}</div>`).join('') || '<div class="li off">아직 읽은 석판이 없다</div>'}</div>
         <h4>가지고 있는 이야기 물건</h4><div class="list">${Object.entries(items).filter(([, n]) => n > 0).map(([id, n]) => `<div class="li"><b style="color:${STORY_ITEMS[id].color}">${STORY_ITEMS[id].name}</b>${n > 1 ? ` ×${n}` : ''} <small>${STORY_ITEMS[id].desc}</small></div>`).join('') || '<div class="li off">없음</div>'}</div>`;

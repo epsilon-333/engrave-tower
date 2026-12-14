@@ -299,10 +299,7 @@ export function drawBubbles(r, w) {
     const a = Math.min(1, o.say.t / 0.4), u = r.u, n = Math.max(1, u - (u > 2 ? 1 : 0)), g = r.g;
     const px = r.sx(o.x), py = r.sy(o._top - 4), tw = o.say.text.length * 10.5 * n + 12 * u, th = 15 * n;
     g.globalAlpha = a;
-    g.fillStyle = '#3a3040'; g.fillRect(Math.round(px - tw / 2) - u, Math.round(py - th - 4 * u) - u, Math.round(tw) + 2 * u, Math.round(th) + 2 * u);
-    g.fillStyle = '#faf6ec'; g.fillRect(Math.round(px - tw / 2), Math.round(py - th - 4 * u), Math.round(tw), Math.round(th));
-    g.beginPath(); g.moveTo(px - 3 * u, py - 4 * u); g.lineTo(px + 3 * u, py - 4 * u); g.lineTo(px, py); g.fill();
-    r.text(o.say.text, px, py - 4 * u - th / 2, n, '#2a2230', 'center', false);
+    r.text(o.say.text, px, py - 4 * u - th / 2, n, '#f0e0c0', 'center', true); // 흰 바탕 없이 외곽선 글씨만 (2026-12-14 사용자)
     g.globalAlpha = 1;
   }
 }

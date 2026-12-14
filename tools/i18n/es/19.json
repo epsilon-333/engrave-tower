@@ -1,4 +1,10 @@
 [
+"Núcleo",
+"Misión",
+"Tablón de misiones",
+"Abandonar misión",
+"Misión completada",
+"",
 "",
 "Terminaste la misión",
 "Aceptaste la misión",
@@ -392,11 +398,5 @@
 "Accesorio 1",
 "Accesorio 2",
 "",
-"",
-"",
-"Puntos fuertes:",
-"Equipar",
-"Al equipar",
-"Sin cambios al equipar",
-"Equipo puesto"
+""
 ]

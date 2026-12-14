@@ -1,4 +1,6 @@
 [
+"Envoltura Pegajosa",
+"Vida Tenaz",
 "Puño Inquebrantable",
 "Rómpelo",
 "Arrastrado",
@@ -225,6 +227,7 @@
 "No has ofrecido suficientes objetos",
 "Avanza con un tajo ascendente · ligero empuje",
 "",
+"",
 "Bajar",
 "Golpe descendente",
 "",
@@ -365,6 +368,7 @@
 "Una bota que alguien perdió. Chorrea agua",
 "Alguien te espera en la puerta de la torre",
 "Mantén para cargar hasta 3 etapas y suelta para golpear · la etapa 3 aturde 1.2 s",
+"",
 "Pulsa",
 "Mientras lo mantienes, daño frontal -70% · un golpe justo al alzarlo se contraataca y aturde 1 s",
 "",
@@ -394,9 +398,5 @@
 "Arco de Copo de Nieve",
 "Un corte invisible. El tajo se extiende hacia delante e inflige 600% del ataque a todos los enemigos en línea",
 "Vista aguda",
-"Disparo de cellisca",
-"Arco de Cellisca",
-"Pulsa para cerrar",
-"Daño contra enemigos ralentizados o congelados +20",
-"Ralentizado"
+"Disparo de cellisca"
 ]

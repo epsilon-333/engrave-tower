@@ -32,7 +32,9 @@ export const R_ATK = {
   fist: { name: '어깨 밀치기', desc: '둘레의 적을 밀어낸다', cd: 1.2, mo: ['shove', 0.34] },
   dagger: { name: '등 뒤 찌르기', desc: '아주 가까운 적의 등 뒤로 · 0.5초 경직 · 치명타', cd: 2, pose: ['drop', 0.36, 0.45], mo: ['thrust', 0.26] },
   dual: { name: '회전 베기', desc: '두 바퀴 돌며 두 번 벤다', cd: 1.8, pose: ['twirl', 0.5, 0.6], mo: ['spin', 0.38] },
-  great: { name: '내려찍기', desc: '머리 위로 들어 내려찍는다', cd: 2.2, pose: ['cleave', 0.75, 0.55], mo: ['overhead', 0.5] },
+  great: { name: '회전 베기', desc: '칼을 메고 한 바퀴 돌며 둘레를 벤다', cd: 2.2, pose: ['wheel', 0.6, 0.5], mo: ['spin', 0.45] },
+  blade: { name: '돌진 찌르기', desc: '앞으로 미끄러져 들어가며 찌른다', cd: 1.6, pose: ['skewer', 0.42, 0.5], mo: ['thrust', 0.3] },
+  long: { name: 'X자 베기', desc: '엇갈려 두 번 벤다', cd: 1.8, pose: ['twirl', 0.5, 0.35], mo: ['sweep', 0.45] },
   axe: { name: '어깨 쳐 내기', desc: '어깨로 들이받고 도끼 등으로 쳐 내 밀어낸다', cd: 1.8, pose: ['ram', 0.42, 0.36], mo: ['sweep', 0.4] },
   blunt: { name: '돌려치기', desc: '몸을 한 바퀴 돌려 후려쳐 날려 보낸다', cd: 2, pose: ['wheel', 0.55, 0.45], mo: ['sweep', 0.4] },
   spear: { name: '창대 쓸기', desc: '머리 위로 창을 돌려 둘레를 쓸어 밀어낸다', cd: 1.8, pose: ['helix', 0.45, 0.5], mo: ['spin', 0.38] },
@@ -50,7 +52,7 @@ export const R_ATK = {
 // 좌클릭이 하는 일 (장비 창 · 2026-12-14 사용자: 기능을 다 써 둔다)
 export const L_ATK = {
   fist: '잽 · 잽 · 스트레이트 · 훅 · 어퍼컷 연타 · 가까운 적에게 붙으며 친다',
-  blade: '내려 베기 · 가로 베기 · 올려 베기 · 찌르기를 번갈아',
+  blade: '내려 베기 · 가로 베기 · 올려 베기를 번갈아',
   long: '대각 베기 · 가로 베기 · 올려 베기 · 찌르기를 번갈아',
   dagger: '빠른 찌르기 둘 · 베기',
   dual: '두 자루로 찌르고 긋는다',
@@ -60,7 +62,7 @@ export const L_ATK = {
   spear: '높게 · 낮게 · 몸을 던져 깊게 찌른다',
   scythe: '거두기 · 반대로 거두기 · 머리 위로 한 바퀴',
   whip: '멀리 휘감아 후려친다',
-  bow: '화살 한 발',
+  bow: '누르고 있으면 시위를 당겨 세진다 · 놓으면 쏜다',
   crossbow: '장전된 화살 한 발 (최대 3발 · 1.2초마다 장전)',
   throw: '던지고 돌아온다',
   staff: '마력 탄 한 발',
@@ -173,10 +175,18 @@ export const RAttackMethods = {
         for (const k of [0.2, 0.3]) later(k, () => { swing(r, 6.3); hitList(this.enemiesNear(p.x, p.y, r), 0.75); });
         break;
       }
-      case 'great': { // 휘두른 기세 그대로 머리 위로 들어 내려찍는다
-        const cx = p.x + Math.cos(ang) * 26, cy = p.y + Math.sin(ang) * 26, r = 40;
-        p.windupT = chained ? 0.25 : 0.41;
-        later(0.41, () => { p.windupT = 0; this.emit({ t: 'slam', x: cx, y: cy, r }); this.emit({ t: 'hitstop', v: 0.09 }); this.emit({ t: 'shake', v: 6 }); for (const e of this.enemiesNear(cx, cy, r)) { this.rHit(e, base * 2.4, type, { heavy: true }); this.rKnock(e, cx, cy, 120); } });
+      case 'great': { // 칼을 메고 한 바퀴 돌며 둘레를 벤다 (2026-12-14 사용자)
+        const r = rg + 12;
+        later(0.3, () => { swing(r, 6.3, { dur: 0.25 }); this.emit({ t: 'hitstop', v: 0.06 }); this.emit({ t: 'shake', v: 3 }); for (const e of this.enemiesNear(p.x, p.y, r)) { this.rHit(e, base * 2, type, { heavy: true }); this.rKnock(e, p.x, p.y, 160); } });
+        break;
+      }
+      case 'blade': { // 앞으로 미끄러져 들어가며 찌른다 · 대시 절반 거리 (2026-12-14 사용자)
+        this.rStep(ang, 32, 0.1);
+        later(0.12, () => { swing(rg + 8, 0.4, { thrust: true }); hitList(this.rCone(rg + 8, 0.6, Math.atan2(p.aimY, p.aimX)), 1.6, { heavy: true }); });
+        break;
+      }
+      case 'long': { // 엇갈려 두 번 벤다 (X자)
+        for (const [k, dir] of [[0.12, 1], [0.3, -1]]) later(k, () => { swing(rg + 4, 1.8, { dir, dur: 0.12 }); hitList(this.rCone(rg + 4, 1.8, ang), 0.95); });
         break;
       }
       case 'axe': { // 허리를 돌려 옆으로 쳐 낸다 (밀려남)

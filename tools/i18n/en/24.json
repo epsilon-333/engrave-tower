@@ -1,4 +1,11 @@
 [
+"Roll up your sleeve. …Yes, that's the mark. It's awake",
+"Let me see your arm. …Just as I thought. Your Engraving has awakened",
+"Sell",
+"Sell ◆",
+"Sold",
+"",
+"Sells for ◆",
 "Sweep your arm from one side to the other, scattering seven blades in a fan (70°) every 0.05s (35 per blade",
 "Losses",
 "Defeat",
@@ -391,12 +398,5 @@
 "Talk to spice merchant Lana · trade goods",
 "Dummy",
 "Dummy (shows DPS",
-"Deal damage to the dummy",
-"Heh heh, a guest from the land. Beneath that sea lies the Dragon King's palace, the Dragon Palace",
-"Heren",
-"Hessa",
-"Swim speed +30% · breath underwater +6s",
-"Can't use while swimming",
-"Couldn't swim, so came out to shore",
-"Helga"
+"Deal damage to the dummy"
 ]

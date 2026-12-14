@@ -1,4 +1,8 @@
 [
+"Falling Star",
+"Falling Sparks",
+"Falling Dawn",
+"Falling Sun",
 "Dropped 「",
 "Dropped",
 "Walk over",
@@ -394,9 +398,5 @@
 "15% chance when hit: for 1.5s, damage taken -50",
 "15% chance when hit for poison gas to burst",
 "15% chance when hit to blow away the area with wind (120% damage · 0.4s stun",
-"15% chance when hit to chill the attacker",
-"15% chance when hit: 2 chill stacks on the attacker",
-"15% chance when hit to curse the attacker",
-"15% chance when hit to bleed the attacker",
-"15% chance when hit to terrify the attacker 1.5s"
+"15% chance when hit to chill the attacker"
 ]

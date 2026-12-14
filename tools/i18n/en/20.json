@@ -1,4 +1,10 @@
 [
+"Fires every loaded bolt at once",
+"Strengths:",
+"Equip",
+"When equipped",
+"No change when equipped",
+"Equipped gear",
 "Equipped",
 "No gear equipped",
 "Field",
@@ -392,11 +398,5 @@
 "One slot per item type · Expand at the general store",
 "",
 "Squire",
-"The bell has stopped",
-"Paper Charm",
-"The bell rings and nearby enemies",
-"",
-"Squire Finn",
-"Receive your race's Ultimate Core. Socket it at the Resonance Altar",
-"Race smithy"
+"The bell has stopped"
 ]

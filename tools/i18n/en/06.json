@@ -1,4 +1,6 @@
 [
+"Sticky Wrap",
+"Tenacious Life",
 "Unbroken Fist",
 "Break it",
 "Dragged",
@@ -225,6 +227,7 @@
 "Not enough items offered",
 "Steps in with a rising slash · slight knockback",
 "Alternates a downward cut · side cut · rising cut · thrust",
+"Alternates a downward cut, a horizontal cut, and a rising cut",
 "Go down",
 "Downward Strike",
 "Overhead smash · side swing · stuns for 0.35s",
@@ -365,6 +368,7 @@
 "A boot someone lost. Water pours out",
 "Someone is waiting at the tower gate",
 "Hold to charge up to 3 stages, release to smash · stage 3 stuns for 1.2s",
+"Hold to draw the bowstring for more power · Release to shoot",
 "Press",
 "While held, damage from the front -70% · a hit right as you raise it is parried and stuns for 1s",
 "Drops a mana orb where you click that burns a wide area",
@@ -394,9 +398,5 @@
 "Snowflake Bow",
 "An unseen single cut. A slash extends forward, dealing 600% attack damage to every enemy in a line",
 "Keen-eyed",
-"Snowstorm Shot",
-"Snowstorm Bow",
-"Press to close",
-"Vs slowed or frozen enemies damage +20",
-"Slowed"
+"Snowstorm Shot"
 ]

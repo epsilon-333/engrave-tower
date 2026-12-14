@@ -32,7 +32,7 @@ import { SANCTUMS, SANCTUM_MAX, TIER_COST, PERK_TIER, TREASURE_TIER, SHARDS_PER_
 import { initCloud, cloudSave, cloudSaveNow, cloudDelete, onCloud, cloudLabel, cloud, isClaudePage, login, register, logout, errorText, relogin, setReconnectHandler, markStale, cloudFlushOnHide } from './cloud.js';
 import { ECHOES, ZONES, MONSTERS } from './data/monsters.js';
 import { RACES, RACE_MIGRATE, pointsAt } from './data/races.js';
-import { RACE_STORY, relation, allies, ALLY_AFF, REL_NAME, REL_COLOR } from './data/lore.js';
+import { RACE_STORY } from './data/lore.js';
 import { ITEMS, WEAPON_SKILLS, addItem, WCAT_NAME } from './data/items.js';
 import './data/weapons.js'; // 탑의 무기 100종을 장비 목록에 올린다
 import './data/towergear.js'; // 탑의 방어구 · 장신구 · 부적 30종
@@ -1503,8 +1503,7 @@ function showSanctum(race, tab = 'bless') {
   else if (tab === 'spirit') html += spiritHtml();
   else if (tab === 'shop') html += raceShopHtml(race, lv);
   else html += trainHtml(race, st, lv);
-  const enclave = race === save.race && world.locks?.keep; // 잠긴 지역 안의 내 성지: 마을로 돌아가는 길
-  html += `${enclave ? '<button id="sanctHome" class="ghost">바람결 마을로 돌아간다</button>' : ''}<button data-close class="mx" title="닫기">×</button>`;
+  html += '<button data-close class="mx" title="닫기">×</button>'; // 마을로 바로 가는 단추는 없앴다 · 성지 마을 안의 포탈로 (2026-12-14)
   showModal(html);
   const sh = document.getElementById('sanctHome');
   if (sh) sh.onclick = () => { hideModal(); const v = world.objects.find((o) => o.kind === 'waypoint' && o.start); if (v ? world.warpTo(v.x, v.y + 18, v) : world.warpTo(world.map.start.x * TILE + 8, world.map.start.y * TILE + 8)) renderer.banner = { text: '바람결 마을', sub: '성지에서 돌아왔다', t: 1.8, color: '#bfefff' }; };
@@ -1675,12 +1674,7 @@ function pullSpirits(n) {
 function storyHtml(race) {
   const RS = RACE_STORY[race];
   if (!RS) return '';
-  const rel = Object.keys(SANCTUMS).filter((r) => r !== race).map((r) => ({ r, ...relation(race, r) })).sort((a, b) => b.v - a.v);
-  const al = allies(race);
-  return `<div class="talk">${RS.history.map((p) => `<p>${esc(p)}</p>`).join('')}</div>
-    <h4>다른 종족과의 사이</h4>
-    <div class="rel-list">${rel.map(({ r, v, why }) => `<div class="rel"><b style="color:${SANCTUMS[r].color}">${RACES[r]?.name || r}</b> <span class="rel-tag" style="--c:${REL_COLOR[v]}">${REL_NAME[v]}</span><small>${esc(why)}</small></div>`).join('')}</div>
-    ${al.length ? `<p class="muted">동맹 ${al.map((r) => SANCTUMS[r].name).join(' · ')}: 의뢰마다 친밀도 +${ALLY_AFF}</p>` : ''}`;
+  return `<div class="talk">${RS.history.map((p) => `<p>${esc(p)}</p>`).join('')}</div>`; // 종족 사이는 없앴다 (2026-12-14 사용자)
 }
 function blessHtml(race) {
   const S = SANCTUMS[race], own = save.race === race;
@@ -1721,9 +1715,8 @@ function offerRelic(race) {
 function questHtml(race, st, q, def) {
   const S = SANCTUMS[race], L = SANCT_LIFE[race];
   // 우두머리의 말: 사이가 나쁜 종족이면 처음엔 차갑게, 아니면 날마다 다른 말 (다른 종족을 두고 하는 말도 섞인다)
-  const RS = RACE_STORY[race], alv = affLevel(st.aff), cold = RS?.cold?.[save.race];
-  const pool = [...L.leader.lines.slice(0, alv + 1), ...(RS?.rival || [])];
-  const say = `<div class="talk"><p>「${esc(cold && alv < 2 ? cold : pool[(today() + (st.step || 0)) % pool.length])}」</p></div>`;
+  const alv = affLevel(st.aff), pool = L.leader.lines.slice(0, alv + 1); // 다른 종족을 두고 하는 말은 뺐다 (2026-12-14)
+  const say = `<div class="talk"><p>「${esc(pool[(today() + (st.step || 0)) % pool.length])}」</p></div>`;
   const prog = (d, q2) => d.kind === 'bring' ? `${GOODS[d.item]?.name || d.item} ${Math.min(d.n, save.bag[d.item] || 0)} / ${d.n} (가방)` : d.kind === 'find' ? `${FIND_NAME[d.look]} ${q2.progress || 0} / ${d.n}` : `${q2.progress || 0} / ${d.n}`;
   const rew = (d) => [`골드 ${d.reward.gold}`, `친밀도 +${d.reward.aff}`, ...Object.entries(d.reward.goods || {}).map(([id, n]) => `${GOODS[id]?.name || id} ${n}개`)].join(' · ');
   if (q && def) {
@@ -1768,11 +1761,9 @@ function claimSanctQuest(race) {
   st.cur = null;
   world.syncQuestThings?.();
   addAff(race, d.reward.aff);
-  const al = allies(race); // 동맹 성지에도 소문이 퍼진다
-  for (const r of al) addAff(r, ALLY_AFF);
   writeSave(save); cloudSaveNow(save);
   save.questsDone = (save.questsDone || 0) + 1; checkCcMissions(); // CC 기술 미션
-  renderer.banner = { text: `의뢰 완료 · ${d.title}`, sub: `골드 +${d.reward.gold}${coreTxt} · 친밀도 +${d.reward.aff}${al.length ? ` · 소문이 퍼졌다: ${al.map((r) => SANCTUMS[r].name).join(' · ')} +${ALLY_AFF}` : ''}${Object.keys(d.reward.goods || {}).length ? ' · ' + Object.entries(d.reward.goods).map(([id, n]) => `${GOODS[id]?.name} ${n}`).join(' · ') : ''}`, t: 3.4, color: SANCTUMS[race].color };
+  renderer.banner = { text: `의뢰 완료 · ${d.title}`, sub: `골드 +${d.reward.gold}${coreTxt} · 친밀도 +${d.reward.aff}${Object.keys(d.reward.goods || {}).length ? ' · ' + Object.entries(d.reward.goods).map(([id, n]) => `${GOODS[id]?.name} ${n}`).join(' · ') : ''}`, t: 3.4, color: SANCTUMS[race].color };
   sfx('levelup', { vol: 0.6 });
 }
 // 친밀도: 오를 때마다 단계 보상
@@ -4056,7 +4047,7 @@ function unlockTick() {
   const key = save.gated ? towerBest(save) : -1;
   if (world.locksKey !== key) {
     world.locksKey = key; world.locks = makeLocks(save, BIOME_LIST); renderer.sealDirty = true;
-    const sc = mySanctumGate(); if (sc) world.locks.keep = [{ x: sc.x, y: sc.y, r: 18 * TILE }]; // 내 종족 성지 둘레는 성지가 열리면 함께 연다
+    const sc = mySanctumGate(); if (sc) world.locks.keep = [{ x: sc.x, y: sc.y, r: 24 * TILE }]; // 내 종족 성지 둘레는 성지가 열리면 함께 연다
     const sOpen = isOpen(save, 'systems', 'sanctum');
     for (const o of world.objects) if (o.kind === 'waypoint' && o.home) { o.sealed = !sOpen; if (sOpen && !o.active) { o.active = true; o.label = '이동 포탈 · 다른 포탈로 가기'; } else if (!sOpen) { o.active = false; o.label = '잠든 포탈 · 성지가 열리면 깨어난다'; } } // 2026-12-13: 성지가 닫혀 있으면 곁 포탈도 잠든다 (예전에 깨운 것도) // 내 성지 곁 포탈은 성지가 열려야 깨어난다
   }

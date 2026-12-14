@@ -1,4 +1,10 @@
 [
+"Affinity 「",
+"At affinity 「Friend」 +5",
+"Affinity: requests +15~20 · daily +8 · training",
+"Affinity increased",
+"Close Friends",
+"Each hit grants +3% attack speed (max +60%) · lost if you don't hit for 1s",
 "Faster the more you hit. Stop and it resets",
 "One dart",
 "Bed · sleep",
@@ -40,6 +46,7 @@
 "",
 "You don't throw a blade, you send it",
 "Spin your blade and throw it at your aim (up to 110) (12% along the path). It spins in place for 1s (radius 26 · 12% every 0.2s), then returns to you (15 along the path",
+"Shoulders the blade and spins once, cutting all around",
 "The moment the blade is empty",
 "Lightning in the Sheath",
 "Rest a hand on the sheath, catch your breath for 0.3s, then a single cut that extends forward. 400 attack to every enemy in a line",
@@ -391,12 +398,5 @@
 "Wider timing window and 4 fishing lines",
 "Slightly more lenient timing · Rare fish bite a little more",
 "Arm",
-"Nothing to sell",
-"Roll up your sleeve. …Yes, that's the mark. It's awake",
-"Let me see your arm. …Just as I thought. Your Engraving has awakened",
-"Sell",
-"Sell ◆",
-"Sold",
-"",
-"Sells for ◆"
+"Nothing to sell"
 ]

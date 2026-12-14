@@ -1,4 +1,8 @@
 [
+"A greatsword carved from a fallen ancient tree. You don't swing it, you topple it",
+"A seal taken from a fallen high official. Usable as evidence or as loot",
+"No fallen companions",
+"Revives all fallen companions on the spot. Cannot be used inside the tower",
 "Shadows of the Fallen",
 "The souls of the fallen weep in your ear",
 "Orbs fly from fallen enemies, health",
@@ -222,6 +226,7 @@
 "A long thrust forward, then a wide slash",
 "Advance and spin, slashing three times. Each spin cuts and knocks back enemies around you; the third is strongest",
 "Ram forward, driving the first enemy hit. Slam it into a wall for 500% attack · 1.5s stun, otherwise 280% attack",
+"Slides forward and thrusts",
 "Slides forward stabbing, 2 poison stacks",
 "A glacier rises far ahead. 3 chill stacks · 1s freeze",
 "A slash extending ahead deals 600% attack damage to every enemy in a line",
@@ -393,10 +398,5 @@
 "Ice Spinning Wheel",
 "Ice Slug",
 "Ice slug shell",
-"Ice chains pierce 2 enemies, 3 chill stacks, 1.2s bind",
-"Ice chains pierce 2 enemies, 3 chill stacks, 1.2s bind. Mana 18",
-"Torn from the gate of the ice citadel",
-"Ice Grip",
-"Ice Fang",
-"Ice crystal"
+"Ice chains pierce 2 enemies, 3 chill stacks, 1.2s bind"
 ]
