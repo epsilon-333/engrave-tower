@@ -28,7 +28,7 @@ const FAM_K = {};
   const allPlain = med(Object.values(plain).flat());
   for (const f of new Set([...Object.keys(r), ...Object.keys(plain)])) FAM_K[f] = r[f] ? med(r[f]) : med(plain[f]) / allPlain;
 }
-const grade = (it) => (it.weapon.mul || 1) / FAM_K[weaponFamily(it)];
+const grade = (it) => it.weapon.mul || 1; // 2026-12-14 사용자: 종류 구별 없이 희귀도(mul)만 — 같은 희귀도면 1초 평균 피해가 같다
 
 function dps(id) {
   const it = ITEMS[id], w = it.weapon, main = w.dmg === 'mag' ? 'mag' : w.scale === 'agi' ? 'agi' : 'str';
@@ -60,7 +60,7 @@ const base = med(rows.filter((r) => !r.ranged).map((r) => r.v));
 const out = {};
 const odd = (r) => r.v < base * 0.3 || r.v > base * 10; // 재는 방식으로 못 잰 무기(돌아오는 무기 · 특수 탄 · 독 바람총 등)는 건드리지 않는다
 // 지금 보정을 건 채로 재고 그 위에 곱한다 (피해가 무기 배율에 정비례하지 않는 무기 — 맞힐 때 붙는 효과 · 콤보 — 도 몇 번 돌리면 맞는다)
-for (const r of rows) { const cur = WPN_BAL[r.id] ?? 1; if (odd(r)) { r.k = 1; continue; } const tgt = base * (r.ranged ? RANGED_K : 1); r.k = Math.round(Math.min(3, Math.max(0.05, cur * tgt / r.v)) * 100) / 100; if (Math.abs(r.k - 1) > 0.02) out[r.id] = r.k; }
+for (const r of rows) { const cur = WPN_BAL[r.id] ?? 1; if (odd(r)) { r.k = 1; continue; } const tgt = base * (r.ranged ? RANGED_K : 1); r.k = Math.round(Math.min(6, Math.max(0.05, cur * tgt / r.v)) * 100) / 100; if (Math.abs(r.k - 1) > 0.02) out[r.id] = r.k; }
 for (const r of rows.sort((a, b) => a.ranged - b.ranged || a.cat.localeCompare(b.cat))) console.log(`${odd(r) ? '(제외) ' : ''}${r.ranged ? '원거리' : '근접  '} ${r.cat.padEnd(8)} ${r.name.padEnd(12)} 등급당 초당 ${r.v.toFixed(2).padStart(6)}${GEN ? `  → 보정 ×${r.k}` : `  (보정 ×${WPN_BAL[r.id] ?? 1})`}`);
 if (process.env.FAMK) console.log(FAM_K);
 if (GEN) { writeFileSync(new URL('../public/js/data/wpnbal.js', import.meta.url), `// 자동 생성: node tools/wpnbal.mjs gen — 무기마다 평타 1초 평균 피해를 맞춘다 (손으로 고치지 않는다)\nexport const WPN_BAL = ${JSON.stringify(out)};\n`); console.log(`\n무기 ${Object.keys(out).length}개 보정 · 근접 기준 ${base.toFixed(1)} · 원거리 ×${RANGED_K}`); }

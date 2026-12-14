@@ -19,7 +19,7 @@ export function mountGearPreview(root, renderer, s) {
   const cv0 = root.querySelector('canvas.gp-cv');
   const wid = s.gear.weapon || 'bareHands', it = ITEMS[wid];
   // 창을 다시 그려도 같은 무기 · 같은 종족이면 동작을 처음부터 다시 하지 않고 이어서 그린다 (2026-12-14 사용자: 끊기지 않게)
-  if (live && cv0 && live.key === wid + s.race) { live.cv = cv0; return; }
+  if (live && cv0 && live.key === wid + s.race) { live.cv = cv0; live.paint?.(); return; } // 새 그림판에 바로 마지막 장면을 그려 빈 틈이 없게
   if (live) { cancelAnimationFrame(live.raf); live = null; }
   let cv = cv0;
   if (!cv || !renderer) return;
@@ -45,9 +45,14 @@ export function mountGearPreview(root, renderer, s) {
   e.x = ranged ? 14 : 22; dummy.x = W + 10;
   const stopX = ranged ? W - 16 : e.x + reach;
   const H_ = e.held;
+  const paint = () => { const g = (live?.cv || cv).getContext('2d'); g.imageSmoothingEnabled = false; g.clearRect(0, 0, cv.width, cv.height); g.drawImage(lo, 0, 0, cv.width, cv.height); };
   const tick = (now) => {
     if (live?.cv && live.cv !== cv) cv = live.cv;
-    if (!cv.isConnected) { if (live?.cv === cv) live = null; return; }
+    if (!cv.isConnected) { // 창을 다시 그리는 사이 잠깐 떨어진 그림판: 바로 멈추지 않고 기다린다 (다시 붙으면 이어서)
+      if ((live.goneT ??= now) && now - live.goneT > 1500) { if (live?.cv === cv) live = null; return; }
+      last = now; live.raf = requestAnimationFrame(tick); return;
+    }
+    live.goneT = null;
     const g = cv.getContext('2d');
     const dt = Math.min(0.05, (now - last) / 1000); last = now; fw.t = now / 1000; pt += dt;
     if (ph === 'walk') { // 허수아비를 향해 걸어간다
@@ -84,8 +89,8 @@ export function mountGearPreview(root, renderer, s) {
     try { if (img) renderer.heldFighter(fw, e, img, name, 1); } catch { /* 그림 하나가 실패해도 창은 그대로 */ }
     for (let i = sparks.length - 1; i >= 0; i--) { const q = sparks[i]; q.t -= dt; if (q.t <= 0) { sparks.splice(i, 1); continue; } q.vy += 120 * dt; q.x += q.vx * dt; q.y += q.vy * dt; lg.fillStyle = q.c; lg.fillRect(Math.round(q.x), Math.round(q.y), 1, 1); } // 맞는 순간 불티 (1도트)
     renderer.g = keep.g; renderer.parts.length = Math.min(renderer.parts.length, keep.parts); renderer.fx.length = Math.min(renderer.fx.length, keep.fx); // 미리보기의 불티는 세계에 남기지 않는다
-    g.imageSmoothingEnabled = false; g.clearRect(0, 0, cv.width, cv.height); g.drawImage(lo, 0, 0, cv.width, cv.height);
+    paint();
     live.raf = requestAnimationFrame(tick);
   };
-  live = { raf: requestAnimationFrame(tick), key: wid + s.race, cv };
+  live = { raf: requestAnimationFrame(tick), key: wid + s.race, cv, paint };
 }

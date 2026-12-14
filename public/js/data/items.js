@@ -261,9 +261,9 @@ export const STYLES = {
   // 희귀도 힘 · 값 (2026-12-14 사용자): 피해는 일반의 희귀 1.5 · 영웅 2배 (예전 손 값은 1 · 1.15 · 1.35 꼴이었다) · 상점 값은 일반 800~1300 · 희귀 3500~5000 · 영웅 8000~12000 (같은 희귀도 안에서 셀수록 비싸게 · 세기 = 한 번 피해 × 맞는 수, 쌍도끼는 도끼 둘) · 전설 · 신화는 팔지 않는다
   const OLD = [1, 1.15, 1.35], NEW = [1, 1.5, 2], PRICE = [[800, 1300], [3500, 5000], [8000, 12000]];
   const shop = Object.values(ITEM_DEFS).filter((it) => it.weapon && !it.towerWeapon && it.rarity != null && it.rarity <= 2);
-  for (const it of shop) it.weapon.mul = Math.round(it.weapon.mul * NEW[it.rarity] / OLD[it.rarity] * 100) / 100;
+  for (const it of shop) { it.weapon.mul0 = it.weapon.mul; it.weapon.mul = NEW[it.rarity]; } // 피해는 희귀도만 (2026-12-14 사용자 · 종류 구별 없음 · 1초 평균은 wpnbal) · mul0은 같은 희귀도 안의 값 매기기에만
   for (let r = 0; r <= 2; r++) {
-    const list = shop.filter((it) => it.rarity === r && (it.price > 0 || r === 0) && it !== ITEM_DEFS.bareHands), pw = (it) => it.weapon.mul * (it.weapon.hits || 1), ms = list.map(pw), lo = Math.min(...ms), hi = Math.max(...ms);
+    const list = shop.filter((it) => it.rarity === r && (it.price > 0 || r === 0) && it !== ITEM_DEFS.bareHands), pw = (it) => it.weapon.mul0 * (it.weapon.hits || 1), ms = list.map(pw), lo = Math.min(...ms), hi = Math.max(...ms);
     for (const it of list) { const k = hi > lo ? (pw(it) - lo) / (hi - lo) : 0.5; it.price = Math.round((PRICE[r][0] + (PRICE[r][1] - PRICE[r][0]) * k) / 50) * 50; }
   }
 }

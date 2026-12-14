@@ -104,11 +104,11 @@ export class Hub {
     const s = this.s, b = computeBuild(toLoadout(s));
     this.b = b;
     // 그 집(시설)에서 연 창이면 그 시설의 탭 + 언제나 쓸 수 있는 탭(캐릭터 · 가방 · 도감)만 보인다
-    const tabs = [['char', '캐릭터'], ['skills', '스킬'], ['gear', '장비'], ['where', '어디서 얻나'], ['altar', '공명 제단'], ['shop', '대장간'], ['forge', '제작'], ['craft', '무기 만들기'], ['fuse', '핵 합치기'], ['trade', '잡화점'], ['learn', '기술 배우기'], ['cook', '부엌'], ['storage', '보관함'], ['quest', '의뢰'], ['hunt', '관문 정보'], ['bag', '가방'], ['codex', '도감']]
+    const tabs = [['char', '캐릭터'], ['skills', '스킬'], ['gear', '장비'], ['where', '어디서 얻나'], ['altar', '공명 제단'], ['shop', '대장간'], ['forge', '제작'], ['fuse', '핵 합치기'], ['trade', '잡화점'], ['learn', '기술 배우기'], ['cook', '부엌'], ['storage', '보관함'], ['quest', '의뢰'], ['hunt', '관문 정보'], ['bag', '가방'], ['codex', '도감']]
       .filter(([k]) => !this.allowed || this.allowed.includes(k));
     if (!tabs.some(([k]) => k === this.tab)) this.tab = tabs[0][0];
     // 왼쪽 세로 탭 (묶음별): 나 · 세계 · 시설 — 시설 탭은 그 시설에서 열었을 때만 보인다
-    const GROUPS = [['나', ['char', 'skills', 'gear', 'bag', 'altar']], ['세계', ['codex', 'quest', 'where', 'hunt']], ['시설', ['shop', 'forge', 'craft', 'fuse', 'trade', 'learn', 'cook', 'storage']]];
+    const GROUPS = [['나', ['char', 'skills', 'gear', 'bag', 'altar']], ['세계', ['codex', 'quest', 'where', 'hunt']], ['시설', ['shop', 'forge', 'fuse', 'trade', 'learn', 'cook', 'storage']]];
     const tabName = Object.fromEntries(tabs);
     const dot = (k) => `${k === 'char' && s.points ? ` <b class="dot" title="나눌 스탯 포인트 ${s.points}점">${s.points}</b>` : ''}${k === 'quest' && TALKER_IDS.some((id) => jobState(s, id) === 'ready') ? ' <b class="dot" title="다 한 일거리가 있다">!</b>' : ''}`;
     const rail = GROUPS.map(([gname, ks]) => { const list = ks.filter((k) => tabName[k]); return list.length ? `<div class="rail-g"><div class="rail-h">${gname}</div>${list.map((k) => `<button data-tab="${k}" class="${this.tab === k ? 'on' : ''}">${tabName[k]}${dot(k)}</button>`).join('')}</div>` : ''; }).join('');
@@ -486,19 +486,18 @@ export class Hub {
     // 두 단: 왼쪽 한 줄 목록(가진 것 · 장착 중 표시, 부위 · 무기 종류 · 등급 거르기), 오른쪽 고른 장비의 카드와 비교
     const slotF = this.gearSlot || 'weapon', catF = this.gearCat || 'all', rarF = this.gearRar ?? -1;
     const RC = ['#c8c0d0', '#5ab0ff', '#c070ff', '#ffb030', '#ff4a6a'];
-    const all = idsOf(slotF).filter((id) => (catF === 'all' || gearKind(ITEMS[id]) === catF) && (rarF < 0 || (ITEMS[id].rarity ?? -1) === rarF));
+    const all = idsOf(slotF).filter((id) => (rarF < 0 || (ITEMS[id].rarity ?? -1) === rarF));
     const equippedIds = new Set(Object.values(gear));
     all.sort((x, y) => (equippedIds.has(y) - equippedIds.has(x)) || ((ITEMS[y].rarity ?? -1) - (ITEMS[x].rarity ?? -1)) || ((ITEMS[y].tier || 0) - (ITEMS[x].tier || 0)) || (ITEMS[y].weapon?.mul || 0) - (ITEMS[x].weapon?.mul || 0));
     const sel = all.includes(this.gearSel) ? this.gearSel : all[0];
     const gearRowItem = (id) => { const it = ITEMS[id], rc = it.rarityColor || RC[it.rarity] || '#c8c0d0';
       const rf = s.reinforce?.[id] || 0, dup = s.items.filter((x) => baseId(x) === baseId(id)).length > 1 ? ` (${id.includes('#') ? id.split('#')[1] : 1})` : '';
       return `<button class="eng-row gear-row ${sel === id ? 'on' : ''}" data-act="gsel" data-id="${id}" style="--g:${rc}"><span class="er-name">${gearIco(id)}${esc(it.name)}${rf ? ` <b class="up">+${rf}</b>` : ''}${dup}</span>
-        <span class="er-tags">${it.weapon ? `<i style="--c:#c9beb2">${WCAT_NAME[swordKind(it) || gearKind(it)] || ''}</i><i style="--c:#f0c878">위력 ×${it.weapon.mul}</i>` : Object.entries(it.stats || {}).slice(0, 3).map(([k, v]) => `<i style="--c:#c9beb2">${(STAT_INFO[k] || SPECIAL_INFO[k])?.name || k} +${v}</i>`).join('')}</span>
+        <span class="er-tags">${it.weapon ? '' : Object.entries(it.stats || {}).slice(0, 3).map(([k, v]) => `<i style="--c:#c9beb2">${(STAT_INFO[k] || SPECIAL_INFO[k])?.name || k} +${v}</i>`).join('')}</span>
         <span class="er-skill">${it.rarity != null ? ['일반', '희귀', '영웅', '전설', '신화'][it.rarity] : ''}</span><span class="er-state">${equippedIds.has(id) ? '<b class="ok">장착 중</b>' : s.items.includes(id) ? '보유' : it.price ? `◆ ${it.price}` : ''}</span></button>`; };
-    const cats = [...new Set(idsOf('weapon').map((id) => gearKind(ITEMS[id])))];
     const chip = (act, val, cur, label) => `<button class="sm ${cur === val ? 'on' : 'ghost'}" data-act="${act}" data-id="${val}">${label}</button>`;
     const gearFilters = `<div class="filters">${[['weapon', '무기'], ['off', '보조무기'], ['armor', '방어구'], ['acc', '장신구']].map(([k, n]) => chip('gslot', k, slotF, `${n} ${idsOf(k).length}`)).join('')}</div>
-      ${slotF === 'weapon' ? `<div class="filters"><span class="muted">종류 </span>${chip('gcat', 'all', catF, '전체')}${cats.map((c) => chip('gcat', c, catF, WCAT_NAME[c] || c)).join('')}</div>` : ''}
+      
       <div class="filters"><span class="muted">등급 </span>${chip('grar', '-1', String(rarF), '전체')}${['일반', '희귀', '영웅', '전설', '신화'].map((n, i) => chip('grar', String(i), String(rarF), n)).join('')}</div>`;
     return `
       <section class="panel"><h3>장착 장비 <small>${s.race === 'dwarf' ? '드워프: 장비 스탯 ×1.5' : ''}</small></h3><div data-guide="gear-slots">${gearRow}</div>

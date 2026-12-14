@@ -71,7 +71,6 @@ export function sourcesOf(id) {
     else if (it.towerWeapon || it.towerGear) out.push(['각인의 탑', [{ t: '각인의 탑 안', how: '몬스터가 드물게 떨군다 · 높은 층일수록 높은 등급이 잘 나온다', to: { kind: 'towerDoor' } }]]);
     else if (it.forged) out.push(['대장간', [{ t: '바람결 마을 대장간 (브론)', how: '「제작」에서 재료로 만든다', to: { kind: 'door', house: 'forge' } }]]);
     else if (it.price > 0) out.push(['대장간', [{ t: '바람결 마을 대장간 (브론)', how: `산다 · ◆ ${it.price}`, to: { kind: 'door', house: 'forge' } }]]);
-    if (it.crafted) out.push(['무기 만들기', [{ t: '내 집 · 대장간의 작업대', how: '「무기 만들기」에서 재료와 몬스터 부산물로 만든다', to: { kind: 'door', house: 'forge' } }]]);
   }
   return out;
 }

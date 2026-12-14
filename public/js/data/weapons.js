@@ -445,7 +445,7 @@ for (const [id, x] of Object.entries(TOWER_WEAPONS)) {
   const T = WTYPES[x.base], R = W_RARITY[x.r];
   const sid = 'wx_' + id;
   const weapon = { ...T.weapon, ...(x.w || {}), cat: T.cat, skill: sid };
-  weapon.mul = round(T.weapon.mul * R.mul); // 피해는 같은 종류 일반 무기 × 희귀도만 (2026-12-14 사용자: 신화 = 일반의 5배 · 단계 곱 · 무기마다 손 값은 피해에 안 쓴다)
+  weapon.mul = R.mul; // 피해는 희귀도만 (2026-12-14 사용자: 종류 구별 없이 · 1초 평균 피해는 wpnbal이 맞춘다)
   const stats = { ...(T.stats || {}) };
   for (const [k, v] of Object.entries(x.st || {})) stats[k] = (stats[k] || 0) + (k === 'lifesteal' ? v : Math.round(v * statScale(x.t) * NERF * STAT_NERF));
   const theme = themeOf(x, T); retheme(x.fx, theme); retheme(x.sk?.do, theme);
@@ -453,7 +453,7 @@ for (const [id, x] of Object.entries(TOWER_WEAPONS)) {
   ITEMS[id] = {
     name: x.name, slot: 'weapon', price: 0, towerWeapon: true, tier: x.t, rarity: x.r, rarityColor: R.color, cat: T.cat, hands: T.hands, base: x.base, weapon, stats, tags: x.tags || [],
     effects: fx, art: { ...T.art, s: x.s || T.art.s, tint: x.tint || '', tintKey: Object.keys(TINT).find((k) => TINT[k] === x.tint), glow: R.glow }, desc: x.lore,
-    lines: [`${R.name} · ${x.t}단계 (${x.t * 10 - 9}~${x.t * 10}층) · 위력 ×${weapon.mul}`, ...fx.map((f) => f.text)],
+    lines: [`${R.name} · ${x.t}단계 (${x.t * 10 - 9}~${x.t * 10}층)`, ...fx.map((f) => f.text)],
   };
   const sk = x.sk;
   SKILLS[sid] = { ...sk, weaponSkill: true, role: '무기', scale: weapon.dmg === 'mag' ? 'mag' : 'phys', mo: sk.mo || MO[T.cat], kind: 'weapon', fx: sk.fx || (sk.elem === 'fire' ? 'bolt' : sk.elem === 'ice' ? 'ice' : 'slash') };
