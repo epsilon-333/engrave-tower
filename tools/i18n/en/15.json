@@ -1,12 +1,4 @@
 [
-"Inn",
-"Inn · rest · respawn point",
-"Rested at the inn · it's now your respawn point",
-"Nemesis",
-"Instant Freeze",
-"Teleport",
-"Only cuts made right after (1.2s) a teleport · charge · dash · stealth land properly",
-"Teleports. The afterimage left behind causes an arcane explosion after 1.5s. Mana 12",
 "Pilgrim's Coat",
 "Pilgrim's Longsword",
 "Turnip",
@@ -307,7 +299,6 @@
 "You walk out of the fallen lord's shadow",
 "When you fall",
 "Summons a giant corpse that fights until it falls (only one). Slow but with lots of health, it slams for damage and curse to nearby enemies. Follows you elsewhere",
-"",
 "Summons a lich, a skeleton mage that fights until it falls (only one). It fires dark bolts from afar and raises a skeleton soldier every 8s (lich skeletons last 15s · max 3). Stronger with more souls. Follows you elsewhere",
 "Summons 2 skeleton soldiers that fight until they fall (max 4). They have health and can take enemy attacks",
 "When you take a lethal blow, play dead and rise with health",
@@ -398,5 +389,14 @@
 "Nothing engraved yet",
 "You don't smell like iron yet",
 "Not yet",
-"None yet"
+"None yet",
+"None yet",
+"No mercenaries yet. Hire one in 「Hire Mercenaries」",
+"No tablets read yet",
+"Still locked",
+"Still-dormant portal",
+"",
+"Not sleepy yet",
+"",
+"Not yet?! That's fine! Breathe"
 ]

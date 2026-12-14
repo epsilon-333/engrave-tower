@@ -1,14 +1,4 @@
 [
-"",
-"en un cuartito junto a la puerta de la torre",
-"「La Sala del Maestro」 en la puerta de la torre",
-"",
-"",
-"Fuera de la torre",
-"",
-"",
-"",
-"",
 "Dicen que en la torre no hay dónde descansar. Solo la comida recupera la vida",
 "",
 "",
@@ -398,5 +388,15 @@
 "",
 "",
 "Daño",
-"Daño +15"
+"Daño +15",
+"",
+"",
+"Daño +6",
+"",
+"",
+"",
+"Daño ×",
+"",
+"",
+"Números de daño"
 ]

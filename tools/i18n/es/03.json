@@ -1,10 +1,4 @@
 [
-"Sentidos",
-"Por cada 3 de Sentidos, maná +1",
-"Enredadera Envolvente",
-"Cadena Envolvente",
-"Muelle Tensado",
-"Martillo de Vapor del Capataz",
 "Haz Vigía",
 "Ojo Vigía",
 "Globo Ocular Vigía",
@@ -398,5 +392,11 @@
 "Oro obtenido +20",
 "No tienes suficiente oro",
 "",
-"Recuperaste todo tu oro"
+"Recuperaste todo tu oro",
+"Solo conservaste el 70% de tu oro",
+"Perdiste la mitad de tu oro",
+"Golush",
+"",
+"",
+" lugares"
 ]

@@ -1,11 +1,4 @@
 [
-"Ataque físico +8",
-"Ataque físico, lleva equipo pesado",
-"Convierte los ataques físicos en daño mágico",
-"",
-"Defensa física",
-"Resistencia física",
-"Resistencia física +10",
 "",
 "Por cada 3 de resistencia física, Fuerza +1",
 "Por cada 4 de resistencia física, vida +1",
@@ -398,5 +391,12 @@
 "Aprendido ✔",
 "Aprendido ✔ · ponlo en Q·E·R·F en la ventana de personaje (C)",
 "Aprendido · ponlo desde la ventana de personaje (C)",
-"Galopa como un caballo blanco: 220% del ataque · 3 de frío a los enemigos del camino; el camino queda congelado 3 s"
+"Galopa como un caballo blanco: 220% del ataque · 3 de frío a los enemigos del camino; el camino queda congelado 3 s",
+"Puño al rojo blanco",
+"Conde",
+"Ruta marítima",
+"",
+"",
+"La ruta marítima se alargó 8 segundos",
+"Bastón de sauce"
 ]

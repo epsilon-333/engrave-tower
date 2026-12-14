@@ -1,14 +1,4 @@
 [
-"Sent me to the tower door. \"If it gets hard, just come back out.\"",
-"in a small room beside the tower gate",
-"「The Master's Room」 at the tower gate",
-"The first knight sword given to an apprentice tower gatekeeper",
-"Outside the tower, a sky never seen",
-"Out of the tower",
-"I don't sell tower rumors. There are so many they're worth dirt",
-"In the Tower, only food and potions heal. Saves every 10 floors",
-"There are no shops, altars or rest spots in the tower. Food is your only way to heal",
-"There are no shops, altars or resting places in the Tower. Only food and potions restore health",
 "They say there's nowhere to rest inside the tower. Cooking is the only way to recover health",
 "There are no rest spots in the tower. Pack some food before you climb",
 "You can't change Engravings inside the tower. Set them before you climb",
@@ -398,5 +388,15 @@
 "Dodging triggers a mirror counter around you",
 "Reflects dodged attacks back",
 "Damage",
-"Damage +15"
+"Damage +15",
+"Damage +15% (versatile",
+"Damage +20",
+"Damage +6",
+"",
+"",
+"",
+"Damage ×",
+"",
+"",
+"Damage numbers"
 ]

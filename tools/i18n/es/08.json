@@ -1,17 +1,10 @@
 [
-"Colmillo de víbora",
-"Envenenador",
-"Glándula venenosa",
-"Toxicidad",
-"Tajo de niebla venenosa",
-"Cura un 2% de vida por segundo mientras estás en lodo · nubes venenosas",
 "Eco venenoso",
 "Inmune al veneno",
 "Cuerpo que bebió veneno",
 "Los enemigos llenos de veneno revientan",
 "El veneno se acumula más hondo",
 "Empapado en veneno",
-"",
 "Detona a la vez el veneno de todos los enemigos envenenados. Más grande con más acumulaciones y sombra",
 "El veneno se extiende y causa daño con el tiempo",
 "Un combate donde el veneno nunca se pasa",
@@ -398,5 +391,12 @@
 " ",
 "camino de",
 "mejorado a",
-"bajó a"
+"bajó a",
+"",
+"entrar",
+"",
+"cambiado a",
+" para repartir puntos de atributo",
+"subió a",
+"y se levanta (90 s"
 ]

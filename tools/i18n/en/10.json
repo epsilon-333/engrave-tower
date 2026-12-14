@@ -1,11 +1,4 @@
 [
-"Available",
-"Hawk Rider",
-"Hawk rider's feathered arrow",
-"Hawk Dive",
-"Falconer",
-"Falconer's Feather Arrow",
-"Hawk Feather Quiver",
 "Clinging Claws",
 "Sends a hawk aloft; 0.9s later it dives at the enemy with the most health within 220 (150% · 2 bleed). The hawk claws that enemy three more times, 0.4s apart (40",
 "Ambush! Protect the caravan",
@@ -398,5 +391,12 @@
 "Physical attack +20%, damage taken -5",
 "Physical attack +4",
 "Physical attack +5",
-"Physical attack +6"
+"Physical attack +6",
+"Physical attack +8",
+"Physical attack, wears heavy gear",
+"Turns physical attacks into magic damage",
+"Often dodges physical attacks · Immune to Poison, Curse and Bleed",
+"Physical defense",
+"Physical resist",
+"Physical resist +10"
 ]

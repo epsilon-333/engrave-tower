@@ -1,9 +1,4 @@
 [
-"Piso 60 · Derrota al señor del Jardín Celeste",
-"Durante 6 segundos, un enemigo afectado que te ataque recibe el doble del daño de ese ataque. Alma 12",
-"Velocidad de ataque +40% durante 6 s, y las acumulaciones de 「Brazos Incansables」 se llenan al instante",
-"Ataque +20 durante 6 s",
-"Durante 6 segundos cada ataque elemental deja también el siguiente elemento (fuego→frío→rayo). Maná 30",
 "Desapareces 6 segundos. Los enemigos te pierden y el primer ataque desde el sigilo inflige el doble. Atacar lo termina. Sombra 20",
 "Resistencia física +60 y daño recibido -20% durante 6 segundos. Al terminar salen fragmentos volando",
 "Daño recibido -30% durante 6 segundos, los atacantes reciben 2 quemaduras. Coraje 10",
@@ -17,7 +12,6 @@
 "Piso 80 · Derrota al señor de la Torre del Reloj",
 "Erupción volcánica cada 8º golpe",
 "Invoca dos clones de sombra que luchan a tu lado 8 s (ataque 50",
-"",
 "Durante 8 segundos seis hachas giran a mi alrededor tajando enemigos, y con cada ataque básico salen volando tres hachas. Más fuerte con más furia",
 "Daño recibido -25% durante 8 segundos. Los atacantes reciben 3 de frío",
 "Durante 8 segundos la furia no decae y velocidad de ataque +35%. Furia 20",
@@ -398,5 +392,11 @@
 "",
 "",
 "",
-""
+"",
+"",
+"",
+"",
+"…Cuando tu mayor poder duplica al siguiente, eso se llama el extremo",
+"",
+"…Graba solo lo que tu cuerpo pueda soportar. El espíritu ensancha ese recipiente"
 ]

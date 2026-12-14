@@ -1,14 +1,4 @@
 [
-"Steam Ogre's Pressure Plate",
-"Steam echo",
-"Steam Explosion",
-"Steam explosion damage 2x, wider range",
-"Steam is leaking",
-"Venting steam! The weakness is exposed",
-"Tectonic Hammer",
-"Trade goods you can carry",
-"Now",
-"Now Lv",
 "",
 "Money on hand",
 "Up for auction now",
@@ -398,5 +388,15 @@
 "The lower the HP, the harder it hits (up to +80",
 "Heals the most wounded (12% max health every 4s) and casts shields (15 every 10s",
 "Checkpoint",
-"Knock Away"
+"Knock Away",
+"Small enough to parry",
+"Parried",
+"s",
+"s (4/s + toxicity×0.8 + magic attack × 20",
+"s · sell cargo at a trading post",
+"s trapped",
+"s remaining",
+"s turned to stone · shatters on release",
+"s",
+"s around you"
 ]

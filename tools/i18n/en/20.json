@@ -1,14 +1,4 @@
 [
-"Fires a homing mana bolt (mana",
-"Fires 7 homing arcane arrows in a row. Mana 14",
-"Strike enemies from behind and",
-"Reveals an enemy's weakness. Damage taken +35% for 8s. Shadow +10",
-"+3 crit chance against an enemy for each curse stack on it",
-"Enemies",
-"Enemies are 25% faster",
-"40% more enemies",
-"",
-"Enemies are stronger",
 "3 curse stacks where enemies gather (each stack: damage taken +2% · damage dealt -3",
 "Poison spreads around when an enemy falls",
 "Retreat toward where there are no enemies with 0.8s invulnerability. Shadow +25",
@@ -398,5 +388,15 @@
 "Steam Hammer",
 "Steam-Launch Slam",
 "Steam Pressure",
-"Steam Ogre"
+"Steam Ogre",
+"Steam Ogre's Pressure Plate",
+"Steam echo",
+"Steam Explosion",
+"Steam explosion damage 2x, wider range",
+"Steam is leaking",
+"Venting steam! The weakness is exposed",
+"Tectonic Hammer",
+"Trade goods you can carry",
+"Now",
+"Now Lv"
 ]
