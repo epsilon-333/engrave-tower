@@ -1,4 +1,5 @@
 [
+"What are you doing",
 "Draw",
 "If you don't know what to do",
 "Trade King",
@@ -16,6 +17,7 @@
 "Door",
 "I was about to close, but since it's you, I'll only close halfway",
 "Head out the door",
+"Waiting outside your door",
 "Suddenly realized",
 "",
 "Rain of Glyphs",
@@ -396,7 +398,5 @@
 "A dagger visible only at night. Sticks fine in daylight too",
 "I hammer quieter at night. Toby complains about the noise. Toby could pay the tab instead",
 "I keep my voice down at night! …This IS down",
-"I keep the shop lit at night because I can hear monsters. I'm scared. Tell people it's for business",
-"Jobs get riskier at night. Pay goes up too. So does my fee",
-"The people of the night will remember"
+"I keep the shop lit at night because I can hear monsters. I'm scared. Tell people it's for business"
 ]

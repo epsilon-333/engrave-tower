@@ -287,6 +287,7 @@
 "Pulls enemies toward the aimed spot",
 "Instantly appear behind the targeted enemy (or the nearest one) and stab 3 times. Hits from behind deal x1.5, cause bleed and stagger for 1s (0.35s on elites and bosses)",
 "Instantly appear behind the targeted enemy (or the nearest one) and stab 3 times. Hits from behind deal x1.5, cause bleed and stagger for 1s (0.35s on elites and bosses). Shadow +10",
+"Instantly appear behind the targeted enemy (or the nearest one) and stab 3 times. Bleed · 1s stagger",
 "Winter Scythe",
 "Apprentice Robe",
 "Apprentice Mage Mira",
@@ -397,6 +398,5 @@
 "Goblin · Goblin Shaman",
 "Great Goblin Summon",
 "Goblin High Shaman",
-"Summon Goblins",
-"Goblin Camp"
+"Summon Goblins"
 ]

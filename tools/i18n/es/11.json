@@ -1,4 +1,5 @@
 [
+"¿Qué estás haciendo?",
 "Desenvainar",
 "Si no sabes qué hacer",
 "Rey del comercio",
@@ -14,6 +15,7 @@
 "Atado",
 "Atado",
 "Puerta",
+"",
 "",
 "",
 "De pronto lo comprendiste",
@@ -396,7 +398,5 @@
 "Una daga que solo se ve de noche. De día también pincha igual",
 "",
 "",
-"",
-"",
-"La gente de la noche lo recordará"
+""
 ]

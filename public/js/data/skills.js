@@ -267,7 +267,7 @@ export const SKILLS = {
   weakMark: { name: '약점 표식', role: '준비', cd: 7, cost: 1, scale: 'phys', fx: 'rune', aim: 'fresh', mo: 'point',
     desc: '8초 동안 받는 피해 +35%. 감각 +10% (8초).', do: [{ op: 'single', range: 180, mul: 0.2, weak: 8 }] },
   ambush: { name: '급습', role: '연타', cd: 6, cost: 1, scale: 'phys', fx: 'dash', mo: 'stab',
-    desc: '겨눈 적(없으면 가장 가까운 적)의 등 뒤로 순식간에 옮겨 가 3번 찌른다. 등 뒤에서 치니 1.5배, 출혈, 1초 경직(정예 · 보스는 0.35초).',
+    desc: '겨눈 적(없으면 가장 가까운 적)의 등 뒤로 순식간에 옮겨 가 3번 찌른다. 출혈 · 1초 경직.',
     do: [{ op: 'behind', range: 220 }, { op: 'channel', dur: 0.36, every: 0.12, sub: { op: 'single', range: 40, mul: 0.8, backstab: true, status: 'bleed', stacks: 1, stun: 1, fx: 'stab' } }] },
   stealth: { name: '은신', role: '방어', cd: 14, cost: 20, scale: 'phys', fx: 'smoke', aim: 'none', mo: 'crouch',
     desc: '6초 동안 모습을 감춘다. 적이 나를 놓치고, 은신 중 첫 공격은 2배. 공격하면 풀린다. 감각 +20% (6초).', do: [{ op: 'stealth', dur: 6 }] },

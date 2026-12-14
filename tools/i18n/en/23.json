@@ -1,4 +1,7 @@
 [
+"3 bleed stacks on crit",
+"Heal",
+"Healing Boost",
 "Healing Pulse",
 "Healing Potion",
 "Healing Hands",
@@ -395,8 +398,5 @@
 "You go along when the party leader enters",
 "The party leader opens it",
 "The party leader left the tower",
-"The party leader left the party. Climbing on alone",
-"Shards",
-"Shard Wave",
-"Shard Bird"
+"The party leader left the party. Climbing on alone"
 ]

@@ -318,7 +318,7 @@ export class Hub {
         <div class="c-act">${btn}</div>
       </div>`;
     };
-    const race = all.map(([id, sk]) => card(id, sk, !b.available.includes(id))).join('');
+    // 2026-12-14 사용자: 종족 스킬 목록은 빼고 내 스킬(끼운 칸)만
     const wsk = R_ATK[rFam(b)];
     let wcard = '';
     if (wsk) {
@@ -335,8 +335,6 @@ export class Hub {
         <button class="sm" data-act="practice">연습장</button>
       </div>
       <div class="skill-row" data-guide="skill-slots">${now}${wcard}</div>
-      <h4>${RACES[s.race].name} 스킬 </h4>
-      <div class="skill-row" data-guide="skill-race">${race}</div>
     </section>`;
   }
 

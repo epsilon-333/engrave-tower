@@ -1,4 +1,6 @@
 [
+"You keep everything picked up even if you fall",
+"Fell",
 "You fell. The master keeps waiting in the room beside the tower gate",
 "Explodes big around it 1.4s after falling",
 "Fall, and you're sent back outside. Each Lord you beat every 10 floors lets you start from the floor after it next time",
@@ -396,7 +398,5 @@
 "Ice Shadow",
 "Ice Breaker",
 "Ice Wolf",
-"Ice wolf fang",
-"Ice Chunk Throw",
-"Throws an ice chunk. Frost spreads where it lands, 2 chill stacks"
+"Ice wolf fang"
 ]

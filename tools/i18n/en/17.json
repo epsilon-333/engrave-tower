@@ -1,4 +1,6 @@
 [
+"Ice Chunk Throw",
+"Throws an ice chunk. Frost spreads where it lands, 2 chill stacks",
 "Ice Axe Throw",
 "Ice Cave",
 "Ice Spinning Wheel",
@@ -396,7 +398,5 @@
 "Kingdom Soldier",
 "Kingdom soldier's crest",
 "Give it to kingdom folk as a gift: merit rises a little",
-"A kingdom patrol overturned a farmer's cart, saying 「taxes are short」. The farmer's child is crying",
-"Kingdom Patrol",
-"In the kingdom's day the Shadow Guild sold blades to the king's enemies. Knights don't forgive those who stab from behind"
+"A kingdom patrol overturned a farmer's cart, saying 「taxes are short」. The farmer's child is crying"
 ]

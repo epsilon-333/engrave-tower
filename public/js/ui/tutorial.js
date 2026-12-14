@@ -54,6 +54,7 @@ function steps() {
       done: (w, t, c) => !c.inHouse() },
     { id: 'chief',
       text: () => `${K('KeyG')} <em>촌장에게 말 걸기</em>`,
+      setup: (w, rt) => { if (!rt.big) { rt.big = 1; CTX?.banner({ text: '촌장에게 가 보자', sub: '문 앞에서 기다리고 있다', t: 4, color: '#f0b848' }); } }, // 2026-12-14 사용자: 촌장을 못 보고 딴 데로 가서 크게
       done: (w, t, c) => { const s = c.save(); return !s.npcJourney || !!s.jAccept?.hunt || !!s.journey?.hunt; } },
   ];
 }
@@ -124,7 +125,9 @@ function tipsOf() {
 let hasFood = () => false;
 
 // ctx: { save(), world(), paused(), inHouse(), sfx(name, opt), writeSave(), banner(b), follow() }
+let CTX = null;
 export function createTutorial(ctx) {
+  CTX = ctx;
   const STEPS = steps(), TIPS = tipsOf();
   if (ctx.hasFood) hasFood = ctx.hasFood;
   let el = null, rt = null, shown = '', tip = null;

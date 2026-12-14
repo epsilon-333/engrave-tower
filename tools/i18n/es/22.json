@@ -67,6 +67,8 @@
 "",
 "",
 "",
+"",
+"",
 "Ejecución",
 "Arrastran a un prisionero al cadalso",
 "Guardia del Patíbulo",
@@ -214,6 +216,7 @@
 "",
 "",
 "El jefe me lo contó. Tu marca ha despertado",
+"",
 "",
 "",
 "",
@@ -395,8 +398,5 @@
 "",
 "",
 "",
-"",
-"",
-"Curar",
 ""
 ]
