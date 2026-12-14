@@ -17,7 +17,7 @@ export const CHIEF = {
   jump: { h: 72, top: 0.6 },
   // 근접 대비 (2026-12-13 사용자): 내가 60 안에 3초 넘게 붙어 있으면 이것부터
   melee: { r: 60, t: 2 },
-  ring: { cd: 10, wind: 0.6, dur: 3, n: 6, n2: 8, spin: 2.4, r0: 24, r1: 72, grow: 1.2, hit: 11, k: 0.7, every: 0.5 }, // 불길 고리: 시계 방향으로 돌며 넓어진다
+  ring: { cd: 10, wind: 0.6, sweep: 1.1, burn: 3, r1: 76, r2: 92, hit: 8, k: 0.7, flare: 0.9, burnK: 0.15, every: 0.5 }, // 불길 시계바늘 (2026-12-14 사용자): 내 자리를 가운데로 불막대가 시계처럼 한 바퀴 → 원 전체가 확 타오르고 3초 불장판(화상)
   back: { cd: 8, dist: 120, n: 3, spread: 0.28 },            // 뒤로 뛰어 물러나며 불덩이 셋                                 // 뛰기: 72까지 솟고(60%) 남은 40%에 내리꽂는다
 };
 
@@ -26,6 +26,12 @@ export const ChiefMethods = {
     const K = (e.ck ||= { cd: { roar: 3, jumps: 1, charge: 0.5, curse: 2, ring: 4, back: 2 }, sumT: CHIEF.summon.first, sacT: null, closeT: 0, meleeT: 0 });
     for (const k in K.cd) K.cd[k] -= DT;
     K.sumT -= DT; if (K.sacT != null) K.sacT -= DT;
+    if (K.fire) { // 불길 시계바늘이 남긴 불장판: 안에 있으면 0.5초마다 화상
+      const F = K.fire, R = CHIEF.ring; F.t -= DT;
+      for (const [q, t] of F.hits) F.hits.set(q, t - DT);
+      for (const q of this.coTargets()) if (!(F.hits.get(q) > 0) && Math.hypot(q.x - F.cx, (q.y - F.cy) / 0.75) < F.r + (q.r || 5) * 0.5) { this.coTgt = q === this.player ? null : q; this.hurtPlayer(e.atk * R.burnK, 'mag', e, { fromX: F.cx, fromY: F.cy, status: 'burn' }); this.coTgt = null; F.hits.set(q, R.every); }
+      if (F.t <= 0) K.fire = null;
+    }
     // 걷다가 끼였나: 기술 중이 아닌데 0.02초에 0.3px도 못 움직이면 쌓인다 (벽 모서리 · 울타리에 걸림)
     if (!e.mv && !(e.windT > 0) && e.speedMul > 0.3 && Math.hypot(e.x - (K.lx ?? e.x + 1), e.y - (K.ly ?? e.y)) < 0.3 && Math.hypot(this.player.x - e.x, this.player.y - e.y) > CHIEF.near) K.stuckT = (K.stuckT || 0) + DT;
     else K.stuckT = Math.max(0, (K.stuckT || 0) - DT * 2);
@@ -106,15 +112,15 @@ export const ChiefMethods = {
     return true;
   },
   chiefRing(e) {
-    const R = CHIEF.ring; e.ck.cd.ring = R.cd;
-    const n = (e.bphase || 0) >= 1 ? R.n2 : R.n, a0 = this.rng.range(0, Math.PI * 2);
-    e.mv = { k: 'ring', own: 'chief', t: R.wind + R.dur, n, a0 }; e.windT = R.wind; e.windMax = R.wind;
-    this.emit({ t: 'telegraphCircle', x: e.x, y: e.y, r: R.r1, dur: R.wind });
-    this.emit({ t: 'chiefRing', id: e.id, wind: R.wind, dur: R.dur, n, a0, spin: R.spin, r0: R.r0, r1: R.r1, grow: R.grow });
+    const R = CHIEF.ring, p = this.player; e.ck.cd.ring = R.cd;
+    const r = (e.bphase || 0) >= 1 ? R.r2 : R.r1, a0 = this.rng.range(0, Math.PI * 2);
+    e.mv = { k: 'ring', own: 'chief', t: R.wind + R.sweep, cx: p.x, cy: p.y, r, a0 }; e.windT = R.wind; e.windMax = R.wind;
+    this.emit({ t: 'telegraphCircle', x: p.x, y: p.y, r, dur: R.wind + R.sweep });
+    this.emit({ t: 'chiefRing', id: e.id, wind: R.wind, sweep: R.sweep, burn: R.burn, cx: p.x, cy: p.y, r, a0 });
     return true;
   },
-  // 불길 자리 (age: 불이 붙은 뒤 시간) — 화면에서 y가 아래로 커서 각이 늘면 시계 방향
-  chiefRingPos(e, mv, age, i) { const R = CHIEF.ring, r = R.r0 + (R.r1 - R.r0) * Math.min(1, age / R.grow), a = mv.a0 + age * R.spin + (i / mv.n) * Math.PI * 2; return { x: e.x + Math.cos(a) * r, y: e.y + Math.sin(a) * r * 0.75 }; },
+  // 막대 끝 각 (age: 돌기 시작한 뒤) — 화면에서 y가 아래로 커서 각이 늘면 시계 방향
+  chiefRingAng(mv, age) { return mv.a0 + Math.min(1, age / CHIEF.ring.sweep) * Math.PI * 2; },
   chiefBack(e, p) {
     const B = CHIEF.back; e.ck.cd.back = B.cd;
     // 장애물 없는 쪽으로: 나에게서 먼 쪽부터 돌려 보며 가는 길 · 내릴 자리가 비어 있는 방향 (없으면 가장 멀리 갈 수 있는 쪽)
@@ -177,16 +183,23 @@ export const ChiefMethods = {
         if (mv.then === 'sac') { e.ck.sacSaid = true; const r = this.chiefSacrifice(e); e.ck.sacSaid = false; return r; }
         return true;
       }
-      case 'ring': { // 불길 고리: 예고 뒤 3초 · 불길이 시계 방향으로 돌며 넓어진다 · 닿으면 0.5초마다 피해
-        const R = C.ring, age = R.wind + R.dur - mv.t - R.wind;
-        if (age >= 0) {
-          const H = (mv.hits ||= new Map());
-          for (const [q, t] of H) H.set(q, t - DT);
+      case 'ring': { // 불길 시계바늘: 예고 → 막대가 한 바퀴(닿으면 피해 · 화상) → 원 전체가 확 타오름 → 불장판(안에 있으면 0.5초마다 화상)
+        const R = C.ring, age = R.wind + R.sweep - mv.t - R.wind, H = (mv.hits ||= new Map());
+        for (const [q, t] of H) H.set(q, t - DT);
+        const inR = (q) => Math.hypot(q.x - mv.cx, (q.y - mv.cy) / 0.75) < mv.r + (q.r || 5) * 0.5;
+        const hurt = (q, k) => { this.coTgt = q === p ? null : q; this.hurtPlayer(e.atk * k, 'mag', e, { fromX: mv.cx, fromY: mv.cy, status: 'burn' }); this.coTgt = null; };
+        if (age >= 0 && age < R.sweep) {
+          const a = this.chiefRingAng(mv, age), ux = Math.cos(a), uy = Math.sin(a) * 0.75;
           for (const q of this.coTargets()) {
             if (H.get(q) > 0) continue;
-            for (let i = 0; i < mv.n; i++) { const f = this.chiefRingPos(e, mv, age, i); if (Math.hypot(q.x - f.x, q.y - f.y) < R.hit + (q.r || 5)) { this.coTgt = q === p ? null : q; this.hurtPlayer(e.atk * R.k, 'mag', e, { fromX: f.x, fromY: f.y, status: 'burn' }); this.coTgt = null; H.set(q, R.every); break; } }
+            const dx = q.x - mv.cx, dy = q.y - mv.cy, t = Math.max(0, Math.min(mv.r, (dx * ux + dy * uy) / (ux * ux + uy * uy)));
+            if (Math.hypot(dx - ux * t, dy - uy * t) < R.hit + (q.r || 5)) { hurt(q, R.k); H.set(q, 0.4); }
           }
         }
+        if (mv.t > 0) return true;
+        // 원 전체가 확 타오르고 불장판이 남는다 (족장은 이제 다시 움직인다 · 장판은 chiefTimers가 태운다)
+        H.clear(); for (const q of this.coTargets()) if (inR(q)) { hurt(q, R.flare); H.set(q, R.every); }
+        e.ck.fire = { cx: mv.cx, cy: mv.cy, r: mv.r, t: R.burn, hits: H }; this.emit({ t: 'shake', v: 4 });
         if (mv.t > 0) return true;
         e.mv = null; return true;
       }

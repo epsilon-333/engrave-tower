@@ -97,4 +97,15 @@ const fight = (dx, secs, hold = true) => {
   ok(dMax > d0 + 60, `3단계 거리 벌리기 ${d0.toFixed(0)} → ${dMax.toFixed(0)}`);
   ok(tSum != null && tSum < 3, `3단계 곧바로 대소환 ${tSum?.toFixed(2)}초`);
 }
+{ // 불길 시계바늘: 내 자리를 가운데로 · 막대에 맞으면 화상 · 끝나면 불장판에 서 있으면 화상
+  const { w, e } = mk(40); e.forms = null; w.chiefTimers(e); const px = w.player.x, py = w.player.y;
+  w.chiefRing(e); ok(Math.abs(e.mv.cx - px) < 1 && Math.abs(e.mv.cy - py) < 1, '시계바늘 가운데 = 내 자리');
+  let hit = 0; const hp0 = () => (w.player.hp = w.d.maxHp);
+  for (let f = 0; f < 60 * 2.5; f++) { hp0(); w.player.x = px + 30; w.player.y = py; const h = w.player.hp; w.step({ moveX: 0, moveY: 0, aimX: 0, aimY: 0 }); if (w.player.hp < h) hit++; if (e.mv?.k !== 'ring') break; }
+  ok(hit >= 1 && e.mv?.k !== 'ring', `막대 · 타오름에 맞음 ${hit}`);
+  ok(!!e.ck.fire, '불장판 남음');
+  delete w.player.st.burn; let burnHits = 0;
+  for (let f = 0; f < 55 * 2; f++) { const h = (w.player.hp = w.d.maxHp); w.player.x = px + 30; w.player.y = py; e.mv = null; e.mvCd = 9; w.step({ moveX: 0, moveY: 0, aimX: 0, aimY: 0 }); if (w.player.hp < h) burnHits++; }
+  ok(burnHits >= 2 && !!w.player.st.burn, `불장판 화상 ${burnHits}번`);
+}
 if (fails) { console.log(`${fails} FAIL`); process.exit(1); } else console.log('ALL OK');

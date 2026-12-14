@@ -49,7 +49,7 @@ export const ChiefFxMethods = {
       case 'chiefSwing': L.push({ k: 'swing', ...ev, t: 0.28, max: 0.28 }); sfx('heavySwing', { vol: 0.8, rate: 0.75 });
         for (let i = 0; i < 8; i++) { const a = ev.ang + (Math.random() - 0.5) * ev.arc * 1.6; this.parts.push({ x: ev.x + Math.cos(a) * ev.r * 0.8, y: ev.y + 2 + Math.sin(a) * ev.r * 0.5, vx: Math.cos(a) * 40, vy: -10 - Math.random() * 20, t: 0.4, max: 0.4, color: '#a89880', g: 60, dust: true, v: (Math.random() * 4) | 0 }); }
         return true;
-      case 'chiefRing': L.push({ k: 'ring', ...ev, t: ev.wind + ev.dur, max: ev.wind + ev.dur }); sfx('windup', { vol: 0.6, rate: 0.8 }); return true; // 불길 고리 (sim/chief.js chiefRingPos와 같은 자리)
+      case 'chiefRing': L.push({ k: 'ring', ...ev, t: ev.wind + ev.sweep + ev.burn, max: ev.wind + ev.sweep + ev.burn }); sfx('windup', { vol: 0.6, rate: 0.8 }); return true; // 불길 시계바늘 (sim/chief.js chiefRingAng와 같은 각)
       case 'chiefRoarWind': { const e = w.enemies.find((o) => o.id === ev.id); if (e) L.push({ k: 'inhale', id: e.id, t: ev.dur, max: ev.dur }); sfx('windup', { vol: 0.6, rate: 0.6 }); return true; }
       case 'chiefRoar': { // 포효: 입에서 퍼지는 소리 물결(도트 호) · 바닥을 쓸고 나가는 흙먼지 · 튀는 돌
         L.push({ k: 'roar', ...ev, t: 0.5, max: 0.5 });
@@ -136,12 +136,17 @@ export const ChiefFxMethods = {
         }
         for (let i = 0; i < (r > 20 ? 5 : 3); i++) { const a = rot + (i / (r > 20 ? 5 : 3)) * Math.PI * 2, rx = x + Math.cos(a) * r, ry = y + Math.sin(a) * r * 0.6; g.fillStyle = VOID.ink; g.fillRect(R(rx) - 2, R(ry) - 2, 5, 5); g.fillStyle = pulse > 0.7 ? VOID.core : VOID.hot; g.fillRect(R(rx) - 1, R(ry) - 1, 3, 3); }
         if (Math.random() < 0.5 * u) this.vspark(x + (Math.random() - 0.5) * r * 1.4, y + (Math.random() - 0.5) * r * 0.8, 1, 20);
-      } else if (f.k === 'ring') { // 시계 방향으로 도는 보라 불길: 불혀가 자리마다 피어오르고 지나간 자리에 불똥
-        const age = f.max - f.t - f.wind;
-        if (en && age >= 0 && f.t > 0) for (let i = 0; i < f.n; i++) {
-          const r = f.r0 + (f.r1 - f.r0) * Math.min(1, age / f.grow), a = f.a0 + age * f.spin + (i / f.n) * Math.PI * 2, x = en.x + Math.cos(a) * r, y = en.y + Math.sin(a) * r * 0.75;
-          for (let j = 0; j < 2; j++) this.vflame(x + (Math.random() - 0.5) * 6, y - 2 + (Math.random() - 0.5) * 3, -Math.sin(a) * 18, -26 - Math.random() * 20, 0.3 + Math.random() * 0.15, 1.8 + Math.random());
-          if (Math.random() < 0.3) this.vspark(x, y - 4, 1, 40);
+      } else if (f.k === 'ring') { // 불길 시계바늘: 내 자리를 가운데로 보라 불막대가 시계처럼 한 바퀴 → 원 전체가 확 타오르고 불장판
+        const age = f.max - f.t - f.wind, sq = 0.75, P = (a, d) => [f.cx + Math.cos(a) * d, f.cy + Math.sin(a) * d * sq];
+        if (age >= 0 && age < f.sweep) {
+          const a = f.a0 + (age / f.sweep) * Math.PI * 2;
+          for (let d = 4; d <= f.r; d += 5) { const [x, y] = P(a, d); this.vflame(x + (Math.random() - 0.5) * 3, y, -Math.sin(a) * 10, -22 - Math.random() * 14, 0.12 + Math.random() * 0.06, 1.7 + Math.random() * 0.8); }
+          for (let i = 0; i < 3; i++) { const [x, y] = P(a - Math.random() * 0.5, 6 + Math.random() * (f.r - 6)); this.vflame(x, y, 0, -14 - Math.random() * 10, 0.4, 1.1 + Math.random() * 0.6); } // 지나간 자리에 남는 잔불
+          const [ex, ey] = P(a, f.r); this.vspark(ex, ey - 2, 2, 50);
+        } else if (age >= f.sweep) {
+          const bt = age - f.sweep;
+          if (!f.flared) { f.flared = true; L.push({ k: 'flash', x: f.cx, y: f.cy, r: f.r, t: 0.25, max: 0.25 }); for (let i = 0; i < 60; i++) { const a = Math.random() * Math.PI * 2, d = Math.sqrt(Math.random()) * f.r, [x, y] = P(a, d); this.vflame(x, y, (Math.random() - 0.5) * 20, -50 - Math.random() * 40, 0.5 + Math.random() * 0.3, 2.2 + Math.random()); } }
+          if (f.t > 0) { const n = bt < 0.4 ? 10 : 5; for (let i = 0; i < n; i++) { const a = Math.random() * Math.PI * 2, d = Math.sqrt(Math.random()) * f.r, [x, y] = P(a, d); this.vflame(x, y, 0, -20 - Math.random() * 20, 0.3 + Math.random() * 0.2, 1.3 + Math.random() * 0.8); } }
         }
       } else if (f.k === 'flash') { // 하얀 보라 섬광 (짧게)
         g.globalCompositeOperation = 'lighter'; g.globalAlpha = k; dotDisc(g, f.x, f.y, f.r * (0.6 + u * 0.6), '#7a34d0'); dotDisc(g, f.x, f.y, f.r * 0.5 * (0.6 + u * 0.6), '#fbeaff'); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
