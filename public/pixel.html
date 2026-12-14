@@ -111,6 +111,7 @@ function pickAnim(a) { anim = a; fi = 0; $('anims').querySelectorAll('button').f
 const cell = (f = fi) => ({ x: f * S.w, y: S.anims[anim].row * S.h });
 const bctx = () => block.getContext('2d');
 
+const EXTRA = [[255, 168, 72], [236, 98, 50], [200, 52, 40], [132, 36, 34]];
 function palette() {
   const d = bctx().getImageData(0, 0, block.width, block.height).data, seen = new Map();
   for (let i = 0; i < d.length; i += 4) if (d[i + 3]) { const k = `${d[i]},${d[i + 1]},${d[i + 2]}`; seen.set(k, (seen.get(k) || 0) + 1); }
@@ -118,7 +119,8 @@ function palette() {
   const box = $('pal'); box.innerHTML = '';
   const cur = color.join(',');
   const add = (c, cls) => { const el = document.createElement('div'); if (cls) el.className = cls; else el.style.background = `rgb(${c})`; el.title = cls ? '지우개(투명)' : `rgb(${c})`; if ((c ? [...c, 255] : [0, 0, 0, 0]).join(',') === cur) el.classList.add('on'); el.onclick = () => { color = c ? [...c, 255] : [0, 0, 0, 0]; palette(); }; box.append(el); };
-  add(null, 'clear'); for (const c of cols) add(c);
+  add(null, 'clear'); for (const c of EXTRA) add(c);  // 늘 맨 앞에 주황 · 빨강 (갈라진 금)
+  for (const c of cols) if (!EXTRA.some((e) => e.join(',') === c.join(','))) add(c);  // 늘 있는 주황 · 빨강 (갈라진 금)
   if (color[3] && !seen.has(color.slice(0, 3).join(','))) add(color.slice(0, 3));
 }
 $('pick').oninput = (e) => { const h = e.target.value; color = [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)).concat(255); palette(); };

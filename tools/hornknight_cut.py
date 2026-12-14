@@ -55,6 +55,24 @@ if os.path.exists(ed):  # 사용자가 고친 그림: 서기 · 달리기 · 공
         if bx: c = c.crop(bx); sh.alpha_composite(c, (k * FW + (FW - c.width) // 2, r * FH + FH - c.height))
     print('고친 그림을 쓴다')
 # 몸통을 어둑하게 (2026-12-14 사용자: 퀄리티 좋아 보이게) — 잿빛 보라 몸만 · 아래로 갈수록 더 어둡게 · 밝은 반사광은 살린다
+def soften(sh):  # 몸 안쪽 검은 선(외곽선 색)을 둘레 색에 녹여 흐리게 — 바깥 외곽선은 그대로
+    px = sh.load(); w, h = sh.size; ol = (20, 14, 18)
+    isol = lambda p: p[3] and abs(p[0] - ol[0]) + abs(p[1] - ol[1]) + abs(p[2] - ol[2]) < 18
+    todo = []
+    for y in range(1, h - 1):
+        for x in range(1, w - 1):
+            p = px[x, y]
+            if not isol(p): continue
+            nb = [px[x + dx, y + dy] for dx in (-2, -1, 0, 1, 2) for dy in (-2, -1, 0, 1, 2) if (dx or dy) and 0 <= x + dx < w and 0 <= y + dy < h]
+            if any(not q[3] for q in nb if abs(q[0]) >= 0) and any(not px[x + dx, y + dy][3] for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1), (1, 1), (-1, -1), (1, -1), (-1, 1))): continue  # 바깥 외곽선
+            col = [q for q in nb if q[3] and not isol(q)]
+            if len(col) < 3: continue
+            r = sum(q[0] for q in col) / len(col); g = sum(q[1] for q in col) / len(col); b = sum(q[2] for q in col) / len(col)
+            todo.append((x, y, (int(r * 0.62), int(g * 0.6), int(b * 0.62), 255)))
+    for x, y, c in todo: px[x, y] = c
+    return sh
+
+
 def darken(sh, FW, FH):
     px = sh.load()
     for r in range(4):
@@ -72,6 +90,7 @@ def darken(sh, FW, FH):
                     px[k*FW + x, r*FH + y] = (int(R*f), int(G*f*0.97), int(B*f), A)
     return sh
 sh = darken(sh, FW, FH)
+sh = soften(sh)  # 몸 안쪽 검은 선을 흐리게
 dst = os.path.join(ROOT, 'public', 'assets', 'custom', 'horn_knight.png'); sh.save(dst)
 json.dump({'u_hornKnight': {'img': 'horn_knight.png', 'w': FW, 'h': FH, 'anims': {n: {'row': r, 'n': 4} for r, n in enumerate(names)}}}, open(meta_path('horn_knight'), 'w'), ensure_ascii=False, indent=1)
 build_manifest(os.path.dirname(dst)); print('hornKnight', FW, FH)
