@@ -47,6 +47,33 @@ export const R_ATK = {
   shield: { name: '막기', desc: '누르는 동안 앞에서 오는 피해 -70% · 막 들었을 때 맞으면 받아쳐 1초 경직', cd: 0.8, mo: ['guard', 0.5] },
   tube: { name: '관통 침', desc: '숨을 크게 모아 모든 적을 꿰뚫는 침', cd: 3, mo: ['gulp', 0.4] },
 };
+// 좌클릭이 하는 일 (장비 창 · 2026-12-14 사용자: 기능을 다 써 둔다)
+export const L_ATK = {
+  fist: '잽 · 잽 · 스트레이트 · 훅 · 어퍼컷 연타 · 가까운 적에게 붙으며 친다',
+  blade: '내려 베기 · 가로 베기 · 올려 베기 · 찌르기를 번갈아',
+  long: '대각 베기 · 가로 베기 · 올려 베기 · 찌르기를 번갈아',
+  dagger: '빠른 찌르기 둘 · 베기',
+  dual: '두 자루로 찌르고 긋는다',
+  great: '느리지만 크게 휘둘러 내리친다 (피해 ×1.6)',
+  axe: '내리찍기 · 허리를 돌려 옆으로 베기',
+  blunt: '천천히 들어 빠르게 내려친다 · 맞은 적이 밀려난다',
+  spear: '높게 · 낮게 · 몸을 던져 깊게 찌른다',
+  scythe: '거두기 · 반대로 거두기 · 머리 위로 한 바퀴',
+  whip: '멀리 휘감아 후려친다',
+  bow: '화살 한 발',
+  crossbow: '장전된 화살 한 발 (최대 3발 · 1.2초마다 장전)',
+  throw: '던지고 돌아온다',
+  staff: '마력 탄 한 발',
+  tome: '누른 자리에 마력구가 떨어져 넓게 탄다',
+  hammer: '내려찍기 · 옆으로 후려치기 · 맞은 적 0.35초 경직',
+  shield: '방패로 후려친다',
+  tube: '침 한 발',
+};
+export function lAtkOf(it, id = '') {
+  if (!it?.weapon) return L_ATK.fist;
+  const w = it.weapon, c = w.cat || it.cat || (w.kind === 'proj' ? (w.dmg === 'mag' ? 'staff' : 'bow') : 'blade');
+  return L_ATK[rFam({ weapon: w, wcat: c, weaponId: id, weaponItem: it })] || '';
+}
 // 무기 하나의 우클릭 (장비 창 · HUD 글)
 export function rAtkOf(it, id = '') {
   if (!it?.weapon) return R_ATK.fist;

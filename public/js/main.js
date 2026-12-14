@@ -56,7 +56,7 @@ import { SHIPS, cargoCap, GUILD_RANKS, guildRank } from './data/trade.js';
 import { econOf, econTick, planCaravan, deliver, caravanLost, taxArrived, taxLost, marketGossip, TOWNS } from './data/econ.js';
 import { ENG_STEP, ENG_MAX } from './sim/build.js';
 import { createClimb } from './ui/climb.js';
-import { showGuild, showMercs, guildParty, guildOnCleared, guildActivity, pickMercCores } from './ui/guild.js';
+import { showGuild, showMercs, showParty, guildParty, guildOnCleared, guildActivity, pickMercCores } from './ui/guild.js';
 import { mercRoster, ROLES as MERC_ROLES, renameOldMercs } from './data/guild.js';
 import { grantHidden, setHiddenSource } from './sim/hidden.js';
 import { HIDDEN_BY_ID, TEACHERS, HIDDEN_COUNTS, HIDDEN, hiddenEngId } from './data/hidden.js';
@@ -279,6 +279,7 @@ onNet('down', () => { if (duel) duelOver(false, 'net'); });
 function enterDuel(m) {
   if (world?.zone?.id === 'world') { save.zoneMemory.world = world.exportMemory(); duelBack = { x: world.player.x, y: world.player.y }; }
   hideModal(); closeChat();
+  keepMercs();
   world = new World({ build: buildNow(), mode: 'field', zone: DUEL_ZONE, zoneId: 'duel', seed: 900 + m.id, map: buildDuelArena(), pvp: { opp: m.opp }, story: save.story, codex: save.codex, ...shared() });
   world.enemies = []; world.camps = []; world.objects = []; world.explored.fill(1); world.milestones = new Set([50, 80, 100]); world.regionSeen.add(0); // 결투장: 탐험 달성 · 보상이 뜨지 않게 // 결투장: 상대만 남긴다 (포탈 · 상자 없음)
   const cx = (world.tw * TILE) / 2, cy = (world.th * TILE) / 2, L = cx - 90, R = cx + 90;
@@ -578,6 +579,7 @@ function enterRaid(id, co = null) {
   if (world?.zone?.id === 'world') { curInterior = { id: 'raid', x: world.player.x, y: world.player.y }; save.zoneMemory.world = world.exportMemory(); }
   const seed = co?.seed ?? ((Math.random() * 1e9) >>> 0);
   raidT0 = performance.now(); // 처치 시간을 잰다
+  keepMercs();
   world = new World({ build: buildNow(), mode: 'field', zone: r.zone, zoneId: r.zone.id, seed, map: buildRaidArena(), raid: { id }, coop: co ? { role: co.role } : null, story: save.story, codex: save.codex, ...shared() });
   world.enemies = []; world.camps = []; world.objects = []; world.explored.fill(1); world.milestones = new Set([50, 80, 100]);
   if (co?.role !== 'member') { const b = world.makeEnemy(r.boss, world.map.lair.x * 16 + 8, world.map.lair.y * 16 + 8, { noAffix: true }); b.champion = r.name; b.home = { x: b.x, y: b.y }; world.enemies.push(b); }
@@ -1283,7 +1285,9 @@ function enterWorld(at = null, first = false) {
   goOnline();
   { const el = document.getElementById('practicePanel'); if (el) el.hidden = true; }
   save.zoneMemory ||= {};
+  keepMercs();
   world = new World({ build: buildNow(), mode: 'field', zoneId: 'world', seed: 77, memory: save.zoneMemory.world, story: save.story, codex: save.codex, ...shared() });
+  fieldMercs();
   world.respawnPending = !at && !first;
   worldExtras(world);
   if (!save.villageMapped) { // 바람결 마을은 처음부터 지도에 (안 가 본 까만 칸이 아니게 · 2026-12-12 사용자)
@@ -1308,6 +1312,7 @@ function enterWorld(at = null, first = false) {
 // 마을의 집: 문으로 들어가면 방 안 (바깥 세계는 그대로 멈춰 둔다)
 function enterHouse(id, door) {
   stash = { world, door };
+  keepMercs();
   world = new World({ build: buildNow(), mode: 'plaza', seed: 1, map: buildHouse(id), ...shared() });
   world.questReady = jobsReady().length > 0;
   renderer.setWorld(world);
@@ -1322,6 +1327,7 @@ function enterSeabed(x, y) {
   save.zoneMemory ||= {};
   save.zoneMemory.world = ow.exportMemory();
   seaStash = { world: ow };
+  keepMercs();
   world = new World({ build: buildNow(), mode: 'field', zone: SEABED_ZONE, zoneId: 'seabed', seed: 91, map: seabedMap(overworldBase()), memory: save.zoneMemory.seabed, story: save.story, codex: save.codex, ...shared() });
   world.player.x = x; world.player.y = y; world.player.hp = ow.player.hp; world.player.res = ow.player.res;
   world.loot = ow.loot; world.discovered = ow.discovered; world.codexStart = ow.codexStart;
@@ -1446,7 +1452,9 @@ function enterInterior(id, depth = 0, carry = null, co = null) { // co: 파티 �
   const seed = co?.seed ?? (depth ? (save.zoneSeeds[id] + depth * 104729 + Math.floor(Math.random() * 1e6)) >>> 0 : save.zoneSeeds[id]);
   let map = null;                                                     // 이끼 동굴 1층은 직접 설계한 맵 (World가 만든다)
   if (!(id === 'mossCave' && !depth)) map = !depth && def.theme === 'labyrinth' ? buildLabyrinth(zone, seed) : !depth && def.theme === 'palace' ? buildPalace(zone, seed) : generateField(zone, seed, depth, def.size || null);
+  keepMercs();
   world = new World({ build: buildNow(), mode: 'field', zone, zoneId: base.id, seed, depth, map, memory: depth || co || DUNGEONS[id] ? null : save.zoneMemory[memKeyOf(id)], coop: co ? { role: co.role } : null, story: save.story, codex: save.codex, ...shared() });
+  fieldMercs();
   if (co?.role === 'member') { world.enemies = []; world.camps = []; } // 몬스터는 파티가 함께 본다 (상자 · 채집은 각자)
   coRun = co ? { role: co.role, host: co.role === 'host' ? net.id : co.host, party: net.party?.id || 0, key: `d${net.party?.id || 0}${id.slice(0, 10)}${depth}`, zone: id, depth, snapT: 0, flushT: 0, meT: 0, lastSnap: performance.now() } : null;
   world.mapKnown = false;
@@ -1479,7 +1487,7 @@ function showSanctum(race, tab = 'bless') {
   const dot = (k) => (k === 'quest' && (q?.done || (!q && st.step < L.quests.length)) ? ' <b class="dot">!</b>' : '');
   // 다른 종족의 성지에서는 그 종족의 기술을 배울 수 있다 · 마탑에서는 주문서를 판다
   const tabs = [...SANCT_TABS, ...(race === 'wizard' ? [['scroll', '주문서']] : []), ...(race === 'elf' ? [['spirit', '정령 계약']] : []), ['shop', '종족 상점']];
-  let html = `<h2>${S.name}</h2><p class="muted">${tab === 'bless' ? S.keeper : L.leader.name} · 친밀도 <b style="color:${S.color}">${AFF_NAME[lv]}</b>${save.race === race ? ` · <b style="color:${S.color}">내 종족의 성지</b>` : ''}</p>
+  let html = `<h2>${S.name}</h2><p class="muted">${tab === 'bless' ? S.keeper : L.leader.name}${save.race === race ? ` · <b style="color:${S.color}">내 종족의 성지</b>` : ''}</p>
     <div class="tabs sanct-tabs">${tabs.map(([k, n]) => `<button class="${k === tab ? 'on' : ''}" data-st="${k}">${n}${dot(k)}</button>`).join('')}</div>`;
   if (tab === 'bless') html += blessHtml(race);
   else if (tab === 'quest') html += questHtml(race, st, q, def);
@@ -1491,7 +1499,7 @@ function showSanctum(race, tab = 'bless') {
   else if (tab === 'shop') html += raceShopHtml(race, lv);
   else html += trainHtml(race, st, lv);
   const enclave = race === save.race && world.locks?.keep; // 잠긴 지역 안의 내 성지: 마을로 돌아가는 길
-  html += `${enclave ? '<button id="sanctHome" class="ghost">바람결 마을로 돌아간다</button>' : ''}<button data-close class="ghost">떠난다</button>`;
+  html += `${enclave ? '<button id="sanctHome" class="ghost">바람결 마을로 돌아간다</button>' : ''}<button data-close class="mx" title="닫기">×</button>`;
   showModal(html);
   const sh = document.getElementById('sanctHome');
   if (sh) sh.onclick = () => { hideModal(); const v = world.objects.find((o) => o.kind === 'waypoint' && o.start); if (v ? world.warpTo(v.x, v.y + 18, v) : world.warpTo(world.map.start.x * TILE + 8, world.map.start.y * TILE + 8)) renderer.banner = { text: '바람결 마을', sub: '성지에서 돌아왔다', t: 1.8, color: '#bfefff' }; };
@@ -1772,7 +1780,7 @@ function addAff(race, n) {
     let sub = AFF_REWARD[l];
     if (l === 1 && !st.welcome) { st.welcome = true; save.gold += 150; for (const id of L.likes.slice(0, 2)) save.bag[id] = (save.bag[id] || 0) + 2; }
     if (l === 4 && !st.token) { st.token = true; if (!save.items.includes(L.token)) save.items.push(L.token); sub = `종족의 증표 「${ITEMS[L.token].name}」 (대장간에서 장착)`; }
-    renderer.banner = { text: `${S.name} · ${AFF_NAME[l]}`, sub, t: 4, color: S.color };
+    renderer.banner = { text: `${S.name} · 친밀도가 올랐다`, sub, t: 4, color: S.color };
     sfx('levelup', { vol: 0.7 });
   }
 }
@@ -1782,8 +1790,7 @@ function affHtml(race, st, lv) {
   const giftsLeft = st.giftDay === today() ? GIFTS_PER_DAY - st.gifts : GIFTS_PER_DAY;
   const gifts = L.likes.map((id) => `<button class="sm" data-gift="${id}" ${(save.bag[id] || 0) > 0 && giftsLeft > 0 ? '' : 'disabled'}>${GOODS[id]?.name || id} <small>${save.bag[id] || 0}개</small></button>`).join('');
   return `<div class="aff"><div class="aff-bar" style="--c:${S.color}"><i style="width:${pct}%"></i></div>
-      <p><b style="color:${S.color}">${AFF_NAME[lv]}</b> · ${st.aff}${next ? ` / ${next} (다음: ${AFF_NAME[lv + 1]})` : ' (가장 높은 단계)'}</p></div>
-    <ul class="c-eff" style="text-align:left">${AFF_REWARD.slice(1).map((r, i) => `<li class="${lv >= i + 1 ? 'got' : ''}">${AFF_NAME[i + 1]}: ${i + 1 === 4 ? `종족의 증표 「${ITEMS[L.token].name}」` : r}${lv >= i + 1 ? ' ✔' : ''}</li>`).join('')}</ul>
+      <p>친밀도 <b style="color:${S.color}">${st.aff}${next ? ` / ${next}` : ''}</b></p></div>
     <p class="muted">친밀도: 의뢰 +15~20 · 매일 의뢰 +8 · 수련 +${TRAIN_AFF} (하루 ${TRAINS_PER_DAY}번) · 성물 +10 · 선물 +${GIFT_AFF}</p>
     <h4>좋아하는 것을 선물한다 <small>오늘 ${Math.max(0, giftsLeft)}번 남음</small></h4><div class="gift-row">${gifts}</div>
     ${lv >= 3 ? (st.shardDay === today() ? '<p class="muted">오늘의 성물 조각은 받았다.</p>' : `<button id="dailyShard">${L.leader.name}에게 오늘의 성물 조각 받기</button>`) : ''}`;
@@ -1945,13 +1952,33 @@ function learnSkill(id, from) {
   return true;
 }
 
+// ───── 들판 · 던전의 동료 (2026-12-14 사용자): 탑 밖에서도 함께 다닌다. 쓰러지면 야영지 · 쉼터 · 혼의 촛불로 일어난다 ─────
+function keepMercs() {
+  if (!world || world.climb || !world.mercRoster) return;
+  const st = (save.mercState ||= {});
+  for (const m of world.mercSnapshot(world.mercRoster)) st[m.id] = { hpFrac: m.hpFrac, down: m.down };
+}
+function fieldMercs() {
+  if (!save || !world || world.climb || world.pvp || world.practice || world.raid || world.mode !== 'field') return;
+  const w = world, st = save.mercState || {}, snaps = guildParty(save).map((m) => ({ ...m, hpFrac: st[m.id]?.hpFrac ?? 1, down: !!st[m.id]?.down }));
+  if (snaps.length) queueMicrotask(() => { if (world === w && !w.mercRoster) w.addMercs(snaps); }); // 내 자리가 정해진 뒤에 곁에 세운다
+}
+function syncFieldMercs() {
+  if (!world || world.climb) return;
+  keepMercs();
+  world.allies = world.allies.filter((a) => a.kind !== 'merc'); world.mercRoster = null; world.mercN = 0; world.mercHpMul = 0;
+  fieldMercs();
+}
+
 function enterZone(id, depth = 0, carry = null) {
   const z = ZONES.find((x) => x.id === id);
   save.zoneSeeds ||= {}; save.zoneMemory ||= {};
   if (save.zoneSeeds[id] == null) { save.zoneSeeds[id] = ((save.seed >>> 0) + z.floor * 7919 + Math.floor(Math.random() * 1e6)) >>> 0; writeSave(save); }
   // 지하층은 매번 새로 생성 (기억은 1층만)
   const seed = depth ? (save.zoneSeeds[id] + depth * 104729 + Math.floor(Math.random() * 1e6)) >>> 0 : save.zoneSeeds[id];
+  keepMercs();
   world = new World({ build: buildNow(), mode: 'field', zoneId: id, seed, depth, memory: depth ? null : save.zoneMemory[id], story: save.story, codex: save.codex, ...shared() });
+  fieldMercs();
   world.mapKnown = false;
   world.codexStart = carry?.codexStart ?? codexPoints(save);
   if (carry) {
@@ -1980,6 +2007,7 @@ function practiceBuild() {
 }
 function enterPractice() {
   practice.cls ||= save.cls; practice.skills ||= CLASSES[practice.cls].skills.slice(0, 4);
+  keepMercs();
   world = new World({ build: practiceBuild(), mode: 'field', zone: ARENA_ZONE, zoneId: 'arena', seed: 4242, map: buildArena(), practice });
   world.explored.fill(1);
   spawnArena(practice.arena);
@@ -2149,6 +2177,7 @@ function showPause() {
     <button data-close class="primary">계속하기</button>
     ${net.up && !world.practice ? '<button id="socialBtn" class="ghost">동료 (파티 · 길드) · O</button><button id="rankBtn" class="ghost">랭킹 · N</button>' : ''}
     ${net.admin ? '<button id="adminBtn" class="ghost">운영자 · 접속한 사람</button>' : ''}
+    ${!world.climb && !world.pvp ? '<button id="partyBtn" class="ghost">동료</button>' : ''}
     <button id="settingsBtn" class="ghost">설정</button>
     <button id="howto" class="ghost">모험 안내서 · L</button>
     ${leave}
@@ -2157,6 +2186,7 @@ function showPause() {
   const close0 = hideModal;
   const on = (id, f) => { const el = $(id); if (el) el.onclick = f; };
   on('settingsBtn', () => showSettings(showPause));
+  on('partyBtn', () => showParty({ save, showModal, hideModal, writeSave, sfx, overlay, onParty: syncFieldMercs, downMercs: () => Object.keys(save.mercState || {}).filter((k) => save.mercState[k].down) }));
   on('socialBtn', () => showSocial()); on('rankBtn', () => showRank()); on('adminBtn', () => showAdmin());
   on('exitPractice', () => { close0(); exitPractice(); });
   on('retreat', () => { overlay.hidden = true; endRun('retreat'); });
@@ -2814,6 +2844,7 @@ function startVoyage(from, to, route) {
   if (ISLAND_DEFS[ow.zoneId]) save.zoneMemory[ow.zoneId] = ow.exportMemory();
   save.atIsland = null;
   voyStash = { world: ow, from, to };
+  keepMercs();
   world = new World({ build: buildNow(), mode: 'field', zone: SHIP_ZONE, zoneId: 'ship', seed: (Date.now() % 1e6) | 0, map: buildShipDeck(), story: save.story, codex: save.codex, ...shared() });
   world.player.hp = ow.player.hp; world.player.res = ow.player.res;
   world.loot = ow.loot; world.discovered = ow.discovered; world.codexStart = ow.codexStart;
@@ -3032,6 +3063,7 @@ function enterNokt(way) {
   save.zoneMemory ||= {};
   if (ow.zoneId === 'world') save.zoneMemory.world = ow.exportMemory();
   noktStash = { world: ow, way };
+  keepMercs();
   world = new World({ build: buildNow(), mode: 'field', zone: NOKT_ZONE, zoneId: 'nokt', seed: 333, map: buildNoktHaven(), memory: save.zoneMemory.nokt, story: save.story, codex: save.codex, ...shared() });
   const ex = world.map.exits[way];
   world.player.x = ex.x * TILE + 8; world.player.y = ex.y * TILE + 8 + 10;
@@ -3081,7 +3113,9 @@ const freeSpot = (w, x, y) => {
 function islandLife(id) { const L = lifeOf(); L.chopped = ((save.islandChop ||= {})[id] ||= {}); return L; }
 function enterIsland(id, carry = null) {
   save.zoneMemory ||= {};
+  keepMercs();
   world = new World({ build: buildNow(), mode: 'field', zone: islandZone(id), zoneId: id, seed: 700 + id.length * 13, map: islandMap(id), memory: save.zoneMemory[id], story: save.story, codex: save.codex, ...shared(), life: islandLife(id) });
+  fieldMercs();
   const m = world.map;
   world.player.x = m.arrive.x; world.player.y = m.arrive.y;
   if (carry) { world.player.hp = Math.min(world.d.maxHp, carry.hp); world.player.res = carry.res; world.loot = carry.loot || world.loot; }
@@ -4082,6 +4116,7 @@ if (DEBUG) window.__game = { get world() { return world; }, get paused() { retur
 // ───── 체험실(lab.html?lab): 저장은 따로, 서버는 쓰지 않는다. 캐릭터를 꾸미고 장면(스승 · 보스 · 층 · 지역 · 몬스터)을 바로 연다 ─────
 if (LAB) window.__lab = {
   get save() { return save; },
+  sanct(race, tab) { showSanctum(race, tab); }, // 성지 창 (체험실 확인용)
   // 종족 · 레벨 · 무기 · 각인 칸을 정해 새 캐릭터로 마을에 선다
   build(cfg) {
     const race = cfg.race, cs = RACE_CLASSES(race), c0 = CLASSES[cs[0]];

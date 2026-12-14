@@ -1,5 +1,5 @@
 // 마을 화면 (DOM). 캐릭터 / 공명 제단 / 상점 / 사냥터 / 도감
-import { R_ATK, rFam, rAtkOf } from '../sim/rattack.js';
+import { R_ATK, rFam, rAtkOf, lAtkOf } from '../sim/rattack.js';
 import { esc } from '../text.js';
 import { KNACKS } from '../data/knacks.js';
 import { BASE_STATS, STAT_INFO, SPECIAL_INFO, GRADES, TIERS } from '../data/stats.js';
@@ -804,9 +804,9 @@ function zoneOfEcho(eid) {
 
 // 무기 설명: 우클릭 무기 능력 · (마법사만) 한 번 쏠 때 드는 마력 · 근접/원거리 성질
 function w2t(w, race) {
-  const sk = rAtkOf({ weapon: w });
+  const sk = rAtkOf({ weapon: w }), lt = lAtkOf({ weapon: w });
   // 한 줄 숫자만 · 풀이는 ? 안으로 (다른 게임의 장비 카드처럼)
-  return `피해 ×${w.mul} · 속도 ${w.speed} · ${w.kind === 'melee' ? '근접' : '원거리'}${help(w.kind === 'melee' ? '근접: 받는 피해 -20% · 적중 시 적 공격 끊기' : '원거리: 쏘는 동안 이동 -35% · 근거리 피해 -30% · 먼 거리 +10%')} · ${w.dmg === 'phys' ? '물리' : '마법'}${w.mana && race === 'wizard' ? ` · 한 발에 마력 ${w.mana}` : ''}${sk ? `<br>우클릭 <b>${sk.name}</b>${help(sk.desc)}` : ''}${w.count ? ` · ${w.count}발` : ''}${w.pierce ? ` · 관통 ${w.pierce}` : ''}`;
+  return `피해 ×${w.mul} · 속도 ${w.speed} · ${w.kind === 'melee' ? '근접' : '원거리'}${help(w.kind === 'melee' ? '근접: 받는 피해 -20% · 적중 시 적 공격 끊기' : '원거리: 쏘는 동안 이동 -35% · 근거리 피해 -30% · 먼 거리 +10%')} · ${w.dmg === 'phys' ? '물리' : '마법'}${w.mana && race === 'wizard' ? ` · 한 발에 마력 ${w.mana}` : ''}${w.count ? ` · ${w.count}발` : ''}${w.pierce ? ` · 관통 ${w.pierce}` : ''}${lt ? `<br>좌클릭 ${lt}` : ''}${sk ? `<br>우클릭 <b>${sk.name}</b> ${sk.desc} · 재사용 ${sk.cd}초` : ''}`;
 }
 
 // 종족 선택 화면

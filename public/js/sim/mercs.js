@@ -78,6 +78,18 @@ export const MercMethods = {
     const v = (px, py) => this.tileAt(px, py) === T_LIQUID;
     return v(x, y + 3) || v(x - 8, y + 3) || v(x + 8, y + 3) || v(x, y - 5) || v(x, y + 11);
   },
+  // 쓰러진 동료를 일으킨다 (야영지 · 쉼터 · 혼의 촛불) · 탑 안에서는 안 된다. 일으킨 수
+  reviveMercs() {
+    const r = this.mercRoster; if (!r?.length || this.climb) return 0;
+    const snaps = this.mercSnapshot(r), n = snaps.filter((m) => m.down).length;
+    if (!n) return 0;
+    const keep = new Map(this.mercList().filter((a) => a.hp > 0).map((a) => [a.mid, a]));
+    this.allies = this.allies.filter((a) => a.kind !== 'merc');
+    this.addMercs(snaps.map((m) => ({ ...m, down: false, hpFrac: m.down ? 1 : m.hpFrac })));
+    for (const a of this.mercList()) { const o = keep.get(a.mid); if (o) { a.x = o.x; a.y = o.y; } this.emit({ t: 'buff', x: a.x, y: a.y, color: '#9ad8ff' }); }
+    this.emit({ t: 'text', x: this.player.x, y: this.player.y - 30, text: '동료가 일어났다', color: '#9ad8ff' });
+    return n;
+  },
   mercList() { return this.allies.filter((a) => a.kind === 'merc'); },
   // 층을 나갈 때: 체력 비율 · 쓰러짐을 다음 층으로
   mercSnapshot(snaps) {

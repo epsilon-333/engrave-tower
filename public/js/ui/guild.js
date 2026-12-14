@@ -137,6 +137,21 @@ function showGift(ctx, mid) {
   document.getElementById('gBack').onclick = () => showGuild(ctx);
 }
 
+// 동료: 어디서나 함께할 용병을 고른다 (계약 · 해지는 길드 회관 · 2026-12-14)
+export function showParty(ctx) {
+  const { save: s } = ctx, g = G(s);
+  if (!g || !g.members.length) { ctx.showModal(`<h2>동료</h2><p class="muted">${g ? '명부에 용병이 없다. 왕도 길드 회관에서 계약한다.' : '왕도 길드 회관에서 길드를 세우면 용병과 함께할 수 있다.'}</p><button data-close class="mx" title="닫기">×</button>`); return; }
+  const L = guildLv(s), party = new Set(g.party || []), down = new Set(ctx.downMercs?.() || []);
+  const rows = g.members.map((m) => mercCard(m, s, `<button class="sm ${party.has(m.id) ? 'on' : ''}" data-pp="${m.id}">${party.has(m.id) ? '함께한다 ✓' : '함께하기'}</button>${down.has(m.id) ? '<span class="muted">쓰러짐</span>' : ''}`)).join('');
+  ctx.showModal(`<h2>동료 <small>${party.size} / ${L.party}</small></h2><div class="cards">${rows}</div><button data-close class="mx" title="닫기">×</button>`);
+  ctx.overlay.querySelector('.modal')?.style.setProperty('position', 'relative');
+  ctx.overlay.querySelectorAll('[data-pp]').forEach((b) => (b.onclick = () => {
+    const id = b.dataset.pp; g.party = (g.party || []).filter((x) => mercById(s, x));
+    if (g.party.includes(id)) g.party = g.party.filter((x) => x !== id); else { if (g.party.length >= L.party) g.party.shift(); g.party.push(id); }
+    ctx.writeSave(s); ctx.onParty?.(); showParty(ctx);
+  }));
+}
+
 export function showMercs(ctx) {
   const s = ctx.save, g = G(s), day = ctx.today();
   if (!g) return showGuild(ctx); // 용병은 길드에서 뽑는다

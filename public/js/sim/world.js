@@ -1150,6 +1150,8 @@ export class World {
     if (id !== 'trainTarget' && id !== 'trainPost') {
       e.trainee = true; e.maxHp = e.hp = Math.round(tr.atk * (sp.hpMul || 2.6)); e.atk = Math.max(2, Math.round(tr.atk * (sp.atkMul ?? 0.08))); e.state = 'chase';
       if (tr.mode === 'flee') { e.trainFlee = true; e.atk = 0; e.state = 'idle'; }
+      if (e.trait === 'shield') e.shieldHp = e.maxHp * 2;
+      if (tr.mode === 'keepLit') { e.douser = true; e.state = 'idle'; }
     }
     this.enemies.push(e);
     this.emit({ t: 'trainPop', x, y, look: tr.look, trainee: !!e.trainee });
@@ -1215,6 +1217,10 @@ export class World {
     } else if (tr.mode === 'keepLit') { // 불이 꺼지기 전에 모두 타오르게
       for (const e of tr.braziers) if (e.lit > 0 && (e.lit -= DT) <= 0) { e.lit = 0; this.emit({ t: 'trainOut', x: e.x, y: e.y }); }
       tr.got = tr.braziers.filter((e) => e.lit > 0).length;
+      const ds = alive.filter((e) => e.douser); // 물 정령: 타는 화로로 가서 불을 끈다
+      for (const e of ds) this.trainDouseStep(e, tr);
+      tr.spawnCd = (tr.spawnCd || 2.5) - DT;
+      if (ds.length < sp.douse && tr.spawnCd <= 0) { tr.spawnCd = 3; const s2 = this.trainSpot(); this.spawnTrain(tr.foe, s2.x, s2.y); }
     }
     if (tr.mode === 'guard' ? tr.dealt >= tr.need : tr.got >= tr.n) return this.endTraining(true);
     if (tr.t <= 0) return this.endTraining(false, '시간이 다 됐다');
@@ -1231,6 +1237,16 @@ export class World {
     const vl = Math.hypot(vx, vy) || 1, spd = Math.min(sp.speed, this.d.moveSpeed * 0.92) * (e.st.chill ? 0.55 : 1) * (dd < 120 ? 1 : 0.3);
     this.move(e, (vx / vl) * spd * DT, (vy / vl) * spd * DT);
     e.dir = vx < 0 ? -1 : 1; e.moving = spd > 1; e.walkT = (e.walkT || 0) + DT;
+  }
+  trainDouseStep(e, tr) {
+    if (e.st.stun > 0 || e.st.frozen > 0 || e.rooted > 0) { e.moving = false; return; }
+    let b = null, bd = 1e9;
+    for (const o of tr.braziers) if (o.lit > 0) { const d = Math.hypot(o.x - e.x, o.y - e.y); if (d < bd) { bd = d; b = o; } }
+    if (!b) { e.moving = false; return; }
+    if (bd < 14) { b.lit = 0; this.emit({ t: 'trainOut', x: b.x, y: b.y }); this.emit({ t: 'text', x: b.x, y: b.y - 22, text: '불이 꺼졌다', color: '#8ad0ff' }); return; }
+    const spd = 34 * (e.st.chill ? 0.55 : 1);
+    this.move(e, ((b.x - e.x) / bd) * spd * DT, ((b.y - e.y) / bd) * spd * DT);
+    e.dir = b.x < e.x ? -1 : 1; e.moving = true; e.walkT = (e.walkT || 0) + DT;
   }
   // 수련 상대에게 피해가 들어갈 때 (허수아비 · 화로)
   trainDamage(e, dmg) {
@@ -1363,6 +1379,7 @@ export class World {
       // 야영지: 지금까지 모은 잔향과 골드를 맡긴다 (죽어도 잃지 않음) + 처음 한 번 체력 회복
       this.loot.banked = { echoes: { ...this.loot.echoes }, gold: this.loot.gold };
       if (!o.rested) { o.rested = true; this.player.hp = this.d.maxHp; }
+      this.reviveMercs();
       this.emit({ t: 'camp', x: o.x, y: o.y });
       this.emit({ t: 'text', x: o.x, y: o.y - 20, text: '잔향을 맡겼다', color: '#ffd88a' });
       return;
@@ -1404,7 +1421,7 @@ export class World {
       }
       this.signals.push({ t: 'waypoint', id: o.id }); return;
     }
-    if (o.kind === 'rest') { this.player.hp = this.d.maxHp; this.emit({ t: 'camp', x: o.x, y: o.y }); this.signals.push({ t: 'rest' }); return; }
+    if (o.kind === 'rest') { this.player.hp = this.d.maxHp; this.reviveMercs(); this.emit({ t: 'camp', x: o.x, y: o.y }); this.signals.push({ t: 'rest' }); return; }
     if (o.kind === 'caveDoor') { this.signals.push({ t: 'enterZone', zone: o.zone, from: 'cave' }); return; }
     if (o.kind === 'towerDoor') { this.signals.push({ t: 'tower' }); return; }
     if (o.kind === 'raidAltar') { this.signals.push({ t: 'raid' }); return; } // 레이드 제단 // 각인의 탑 100층 (예전 층 고르기는 보류)
@@ -2360,6 +2377,8 @@ export class World {
       if (!this._consumeNow) return this.startConsume('drink', EAT_T.potion, () => this.useItem(id));
       this.heal(this.d.maxHp * u.heal, 'potion'); p.potionCd = POTION_CD;
       this.emit({ t: 'potion', x: p.x, y: p.y, color: g.icon.c[0] });
+    } else if (u.kind === 'mercRevive') {
+      if (!this.reviveMercs()) { say('쓰러진 동료가 없다'); return false; }
     } else if (u.kind === 'buff') {
       p.buffs[u.buff] = { t: u.t, max: u.t, mods: u.mods || {}, color: u.color, name: u.name };
       this.emit({ t: 'buff', x: p.x, y: p.y, color: u.color });

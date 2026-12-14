@@ -61,6 +61,7 @@ export const GOODS = {
   scroll_haste: { name: '바람의 주문서', cat: 'scroll', price: 35, desc: '읽으면 3분 동안 이동 속도 +25%.', use: { kind: 'buff', buff: 'scrollHaste', t: 180, mods: { moveSpeed: 1.25 }, color: '#bfffd0', name: '바람의 주문서' }, icon: { t: 'scroll', c: ['#3ab878'] } },
   scroll_reveal: { name: '탐색 주문서', cat: 'scroll', price: 60, desc: '읽으면 지금 있는 던전 층의 지도가 모두 드러난다. 바깥 세계에서는 둘레의 넓은 땅이 드러난다.', use: { kind: 'reveal' }, icon: { t: 'scroll', c: ['#c83a3a'] } },
   // ── 물약 (가방에서 '마시기' · Z로 빨리 마시기 · 한 번 마시면 8초 뒤에 다시) ──
+  soulCandle: { name: '혼의 촛불', cat: 'potion', price: 300, buy: 1000, desc: '쓰러진 동료를 모두 그 자리에서 일으킨다. 탑 안에서는 쓸 수 없다.', use: { kind: 'mercRevive' }, icon: { t: 'potion', c: ['#9ad8ff'] } },
   potion1: { name: '체력 포션', cat: 'potion', price: 20, buy: 50, desc: '마시면 체력을 30% 되찾는다.', use: { kind: 'potion', heal: 0.3 }, icon: { t: 'potion', c: ['#e04a4a'] } },
   potion2: { name: '상급 체력 포션', cat: 'potion', price: 60, buy: 500, desc: '마시면 체력을 55% 되찾는다.', use: { kind: 'potion', heal: 0.55 }, icon: { t: 'potion', c: ['#d8306a'], k: 2 } },
   potion3: { name: '최상급 체력 포션', cat: 'potion', price: 150, buy: 1000, desc: '마시면 체력을 모두 되찾는다.', use: { kind: 'potion', heal: 1 }, icon: { t: 'potion', c: ['#f0c040'], k: 3 } },

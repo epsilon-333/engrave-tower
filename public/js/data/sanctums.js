@@ -70,7 +70,7 @@ export const RACE_SHOP = {
   elf: ['herb', 'spiritStone', 'potion1', 'emerald', 'truffle'],
   knight: ['ironOre', 'potion2', 'potion3', 'silverOre', 'scroll_return'],
   orc: ['beastMeat', 'orcTusk', 'potion1', 'ironOre', 'hyenaFang'],
-  undead: ['bone', 'soulDust', 'boneShard', 'scroll_light', 'potion2'],
+  undead: ['soulCandle', 'bone', 'soulDust', 'boneShard', 'scroll_light', 'potion2'],
   assassin: ['poisonGland', 'scroll_haste', 'banditCloth', 'potion1', 'oldCoin'],
   dino: ['beastMeat', 'raptorClaw', 'berry', 'waspSting', 'potion1'],
   dragon: ['obsidian', 'fireBloom', 'emberDust', 'ruby', 'magmaCore'],
@@ -100,6 +100,10 @@ export function trainSpec(race, rank, own = false) {
       S.time = 20; S.needMul = r1(16 + e * 2.4); S.sw = e >= 2 ? r1(Math.max(1.8, 4.2 - e * 0.18)) : 0;
       S.desc = `20초 동안 근위대 허수아비 두 개에 피해를 넣는다 (내 공격력 ×${S.needMul}).${S.sw ? ` 방패를 든 쪽은 피해가 15%만 들어가고, 방패는 ${S.sw}초마다 다른 허수아비로 옮겨 간다.` : ''}`; break;
     }
+    case 'shieldWall': { // 왕성: 방패 든 근위병 · 앞은 막고 등 뒤는 1.5배 — 돌아 들어가야 한다
+      S.n = 5 + Math.floor(e * 0.8); S.live = Math.min(4, 2 + Math.floor(e / 3)); S.time = Math.max(30, Math.round(S.n * 6.5 - e * 0.6)); S.hpMul = r1(1.6 + e * 0.2); S.atkMul = 0.07 + e * 0.012;
+      S.desc = `${S.time}초 안에 방패 근위병 ${S.n}명을 쓰러뜨린다. 방패는 앞에서 오는 피해를 막고, 등 뒤를 치면 1.5배.`; break;
+    }
     case 'arena': { // 투기장: 갈수록 여럿이 세게 덤비고, 마지막엔 챔피언
       S.n = 8 + e; S.live = Math.min(5, 2 + Math.floor(e / 3)); S.time = Math.max(30, Math.round(S.n * 4.4 - e * 0.6)); S.hpMul = r1(2.2 + e * 0.3); S.atkMul = 0.06 + e * 0.014; S.champion = e >= 3;
       S.desc = `${S.time}초 안에 수련 투사 ${S.n}명을 쓰러뜨린다. 한 번에 ${S.live}명씩 덤비고${S.champion ? ', 마지막엔 투기장 챔피언(체력 3배)이 나온다' : ''}. 투사는 단계마다 단단해진다.`; break;
@@ -117,8 +121,8 @@ export function trainSpec(race, rank, own = false) {
       S.desc = `${S.time}초 안에 달아나는 수련 랩터 ${S.n}마리를 잡는다. 랩터는 나를 피해 수련장을 돌며, 단계가 오를수록 빠르다 (초당 ${S.speed}칸). 얼리거나 묶으면 멈춘다.`; break;
     }
     case 'keepLit': { // 용의 둥지: 화로를 모두 한꺼번에 타오르게
-      S.k = Math.min(6, 3 + Math.floor(e / 3)); S.burn = r1(Math.max(2.6, 8 - e * 0.4)); S.time = Math.max(18, Math.round(32 - e * 0.8)); S.n = S.k;
-      S.desc = `${S.time}초 안에 화로 ${S.k}개가 한꺼번에 타오르게 한다. 화로는 치면 불이 붙고, ${S.burn}초면 꺼진다.`; break;
+      S.k = Math.min(6, 3 + Math.floor(e / 3)); S.burn = r1(Math.max(3, 9 - e * 0.4)); S.time = Math.max(20, Math.round(34 - e * 0.8)); S.n = S.k; S.douse = Math.min(4, 1 + Math.floor(e / 3)); S.hpMul = r1(0.8 + e * 0.1); S.atkMul = 0.04;
+      S.desc = `${S.time}초 안에 화로 ${S.k}개가 한꺼번에 타오르게 한다. 화로는 치면 불이 붙고 ${S.burn}초면 꺼진다. 물 정령 ${S.douse}이 불을 끄러 온다.`; break;
     }
   }
   return S;
@@ -202,7 +206,7 @@ export const SANCT_LIFE = {
       { id: 'kni3', kind: 'find', n: 3, look: 'oldShield', title: '흩어진 근위대 방패', text: '왕성이 무너지던 날, 근위대 방패 셋이 들판에 버려졌어요. 찾아 주시겠어요?', reward: { gold: 240, aff: 20 } },
     ],
     daily: { kind: 'kill', targets: ['goblin', 'slime', 'mudLurker'], n: 8, title: '들판 순찰', text: '오늘의 순찰이에요. 들판의 무리 8마리.', reward: { gold: 70, aff: 8 } },
-    train: { name: '방패 허수아비', kind: 'damage', mode: 'guard', look: 'post' },
+    train: { name: '방패벽 돌파', kind: 'waves', mode: 'shieldWall', foe: 'royalGuard' },
     token: 'tokenKnight',
   },
   orc: {
@@ -307,7 +311,7 @@ export const SANCT_LIFE = {
       { id: 'drg3', kind: 'find', n: 3, look: 'emberStone', title: '식어 버린 불씨 돌', text: '둥지를 데우던 불씨 돌 셋이 화산 지대로 굴러갔다. 붉게 숨 쉬는 돌을 찾아라.', reward: { gold: 250, aff: 20 } },
     ],
     daily: { kind: 'kill', targets: ['salamander', 'imp', 'magmaGolem', 'pumpkinFiend', 'chortShaman'], n: 8, title: '화산 순찰', text: '오늘도 둥지 아래가 소란하다. 8마리.', reward: { gold: 90, aff: 8 } },
-    train: { name: '꺼지지 않는 화로', kind: 'keep', mode: 'keepLit', look: 'brazier' },
+    train: { name: '꺼지지 않는 화로', kind: 'keep', mode: 'keepLit', look: 'brazier', foe: 'waterSpirit' },
     token: 'tokenDragon',
   },
 };
