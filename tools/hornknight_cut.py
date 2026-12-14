@@ -54,6 +54,24 @@ if os.path.exists(ed):  # 사용자가 고친 그림: 서기 · 달리기 · 공
         sh.paste((0, 0, 0, 0), (k * FW, r * FH, (k + 1) * FW, (r + 1) * FH))
         if bx: c = c.crop(bx); sh.alpha_composite(c, (k * FW + (FW - c.width) // 2, r * FH + FH - c.height))
     print('고친 그림을 쓴다')
+# 몸통을 어둑하게 (2026-12-14 사용자: 퀄리티 좋아 보이게) — 잿빛 보라 몸만 · 아래로 갈수록 더 어둡게 · 밝은 반사광은 살린다
+def darken(sh, FW, FH):
+    px = sh.load()
+    for r in range(4):
+        for k in range(4):
+            box = sh.crop((k*FW, r*FH, (k+1)*FW, (r+1)*FH)).getbbox()
+            if not box: continue
+            y0, y1 = box[1], box[3]
+            for y in range(y0, y1):
+                t = (y - y0) / max(1, y1 - y0 - 1)  # 0 머리 → 1 발
+                for x in range(box[0], box[2]):
+                    R, G, B, A = px[k*FW + x, r*FH + y]
+                    if not A or R > 140 or abs(R - B) > 10 or R < 40: continue  # 몸통(잿빛 보라)만 · 외곽선 · 망토 · 눈 · 이펙트는 그대로
+                    f = 0.86 - 0.22 * t  # 위는 조금 · 아래로 갈수록 더 어둡게
+                    if R >= 110: f += 0.08  # 밝은 반사광은 살린다
+                    px[k*FW + x, r*FH + y] = (int(R*f), int(G*f*0.97), int(B*f), A)
+    return sh
+sh = darken(sh, FW, FH)
 dst = os.path.join(ROOT, 'public', 'assets', 'custom', 'horn_knight.png'); sh.save(dst)
 json.dump({'u_hornKnight': {'img': 'horn_knight.png', 'w': FW, 'h': FH, 'anims': {n: {'row': r, 'n': 4} for r, n in enumerate(names)}}}, open(meta_path('horn_knight'), 'w'), ensure_ascii=False, indent=1)
 build_manifest(os.path.dirname(dst)); print('hornKnight', FW, FH)
