@@ -1,10 +1,17 @@
 [
+"Viper's Fang",
+"Poisoner",
+"Poison Gland",
+"Toxicity",
+"Poison Fog Slash",
+"Heal 2% health per second while standing in ooze · poison clouds",
 "Venom echo",
 "Immune to poison",
 "Body That Drank Poison",
 "Enemies full of poison burst",
 "Poison stacks deeper",
 "Poison-soaked",
+"",
 "Detonates the poison on every poisoned enemy at once. Bigger with more stacks and shadow",
 "Poison spreads, dealing damage over time for a while",
 "A Fight Where the Poison Never Fades",
@@ -391,12 +398,5 @@
 " ",
 "heading to",
 "enhanced to",
-"lowered to",
-" refunded",
-"enter",
-"",
-"changed to",
-"to assign stat points",
-"rose to",
-"and get back up (90s"
+"lowered to"
 ]

@@ -1,4 +1,11 @@
 [
+"Physical attack +8",
+"Physical attack, wears heavy gear",
+"Turns physical attacks into magic damage",
+"Often dodges physical attacks · Immune to Poison, Curse and Bleed",
+"Physical defense",
+"Physical resist",
+"Physical resist +10",
 "",
 "Per 3 physical resist, Strength +1",
 "Per 4 physical resist, health +1",
@@ -391,12 +398,5 @@
 "Learned ✔",
 "Learned ✔ · put it in Q·E·R·F in the character window (C)",
 "Learned · put it in from the character window (C)",
-"Gallop like a white horse, dealing 220% attack · 3 chill stacks to enemies in your path; the path stays frozen for 3s",
-"White-Hot Fist",
-"Count",
-"Sea route",
-"",
-"",
-"The sea route got 8 seconds longer",
-"Willow Staff"
+"Gallop like a white horse, dealing 220% attack · 3 chill stacks to enemies in your path; the path stays frozen for 3s"
 ]

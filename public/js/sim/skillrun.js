@@ -221,7 +221,7 @@ export const SkillMethods = {
       case 'dive': this.tryDive(true); break;
       case 'buff': {
         const mods = { ...op.mods };
-        if (op.scaleRes && mods.dmgMul) mods.dmgMul = 1 + (mods.dmgMul - 1) * (1 + ctx.spent / 100);
+        /* 자원 비례 강화 없앰 (2026-12-14) */
         for (const k of ['dmgMul', 'atkSpeed']) if (mods[k] > 1 && ctx.bal != null) mods[k] = 1 + (mods[k] - 1) * ctx.bal; // 각인 등급 보정은 버프의 「+%」에 걸린다
         p.buffs[op.id] = { t: op.dur, max: op.dur, mods, color: op.color, bubble: op.bubble, power: op.power };
         if (op.frenzyFill) { p.hFrenzyN = 20; p.hFrenzyT = op.dur; } // 「광란」: 멈추지 않는 팔 가득
@@ -778,7 +778,7 @@ export const SkillMethods = {
     const sc = opt.weapon ? this.b.wScale : skillScale(id, this.b); // 스탯 계수 (이 스킬 · 무기가 따라가는 스탯)
     const ctxBal = this.skillBalOff === id ? 1 : SKILL_BAL[id] ?? 1; // 각인 등급 보정 (tools/skillbal.mjs)
     const ctx = { bal: ctxBal, def, id, spent, elem, bonus: bonus * boost * fit * cross * ctxBal * (sc?.dmg ?? 1), // SKILL_BAL: 종족 스킬 밸런스 보정
-      fit, hand: hf.hand, atk: this.skillAtk(def.scale), resMul: 1 + spent / 100, charge: lvl, slot: opt.slot, tier: this._tier };
+      fit, hand: hf.hand, atk: this.skillAtk(def.scale), resMul: 1, /* 자원을 많이 쓸수록 세지는 것은 없앴다 (2026-12-14 사용자) */ charge: lvl, slot: opt.slot, tier: this._tier };
     if (opt.echo) ctx.bonus *= opt.echo; // 핵 5단계 「메아리」
     if (!opt.weapon) this.corePerkCast(id, ctx, def, opt); // 핵 단계 능력 (sim/coreperks.js)
     if (hf.hand === 'off') p.offShowT = this.t + Math.max(0.6, (def.cast || 0) + 0.5); else if (!opt.weapon) p.offShowT = 0; // 왼손 장비로 쓰는 스킬: 그동안만 왼손 장비가 보인다

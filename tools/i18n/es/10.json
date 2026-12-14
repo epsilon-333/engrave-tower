@@ -1,4 +1,11 @@
 [
+"",
+"Jinete de halcón",
+"Flecha emplumada del jinete de halcón",
+"Picado del halcón",
+"",
+"",
+"Carcaj de plumas de halcón",
 "Garras aferradas",
 "Lanza un halcón al aire; 0.9 s después se lanza en picado contra el enemigo con más vida a menos de 220 (150% · 2 de sangrado). Luego araña a ese enemigo tres veces más, cada 0.4 s (40",
 "¡Emboscada! Protege la caravana",
@@ -391,12 +398,5 @@
 "Ataque físico +20%, daño recibido -5",
 "Ataque físico +4",
 "Ataque físico +5",
-"Ataque físico +6",
-"Ataque físico +8",
-"Ataque físico, lleva equipo pesado",
-"Convierte los ataques físicos en daño mágico",
-"",
-"Defensa física",
-"Resistencia física",
-"Resistencia física +10"
+"Ataque físico +6"
 ]

@@ -1,4 +1,13 @@
 [
+"Lava Rift",
+"Lava Tail",
+"Lava fishing needs a fire fishing rod",
+"Lava Slam",
+"Lava Strike",
+"Magma Smith's Maul",
+"Lava Chunk",
+"Lava Lizard",
+"Lava lizard tail",
 "Lava Land",
 "Lava Breath",
 "Lava Scale Plate",
@@ -33,6 +42,7 @@
 "Dragon King's carp",
 "Dragon Eye Ring",
 "Dragon Charge",
+"",
 "Commands silence in the dragon tongue. All nearby enemies can't attack for 4s. Longer with more courage (max 8s",
 "Dragon words are short. That's why they're heavy",
 "Strings dragon words into sentences",
@@ -388,15 +398,5 @@
 "Moss Golem's Regrowing Flesh",
 "Moss Lord",
 "Moss Lord's root",
-"Moss Burrow",
-"A dagger carved from a moss burrow spider's fang. The poison isn't dry yet",
-"An orb holding a moss burrow firefly. Call it and it circles you",
-"You beat the Lord of the Moss Cave? I turned back at that door. Well, well",
-"The Lord of the Moss Cave. I like that chapter. I wanted to know what came next",
-"I defeated the lord of the Moss Cave. Its health was split into three, and it used a different technique each time a part was lost. Don't panic at a technique you've never seen. There's always a warning",
-"Mossy doll",
-"Moss-Covered War Mask",
-"Moss Swamp Slime",
-"Moss Swamp Slime · Slug",
-"Moss Cave"
+"Moss Burrow"
 ]

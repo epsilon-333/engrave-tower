@@ -97,7 +97,7 @@ export const SKILLS = {
   devour: { name: '포식', role: '마무리', cd: 7, cost: 30, scale: 'phys', fx: 'bite', aim: 'stack', mo: 'bite',
     desc: '크게 문다. 그 적의 출혈 중첩만큼 체력을 회복한다(중첩당 0.6% · 다섯 중첩까지). 출혈은 그대로 남는다. 본능 30.', do: [{ op: 'single', range: 54, mul: 2.6, healPerBleed: 0.006, fx: 'bite' }] },
   apexPredator: { name: '최상위 포식자', role: '궁극', cd: 30, costAll: { min: 60 }, scale: 'phys', fx: 'buff', ult: true, mo: 'roar',
-    desc: '12초 동안 이동 속도 +40%, 모든 공격에 출혈 2중첩, 흡혈 +4(평타 피해의 1.2%를 체력으로). 본능이 많을수록 공격력도 오른다.',
+    desc: '12초 동안 이동 속도 +40%, 모든 공격에 출혈 2중첩, 흡혈 +4(평타 피해의 1.2%를 체력으로).',
     do: [{ op: 'aoe', at: 'self', r: 90, mul: 1.0, status: 'bleed', stacks: 2, fx: 'roar' }, { op: 'buff', id: 'apex', dur: 12, mods: { moveSpeed: 1.4, lifesteal: 4, dmgMul: 1.1 }, color: '#e0445a', scaleRes: true }] },
 
   // ══════ 공룡 수인 · 대지 거수 ══════
@@ -113,7 +113,7 @@ export const SKILLS = {
     desc: '6초 동안 받는 피해 -35%, 나에게 닿는 적을 튕겨낸다. 본능 +15.',
     do: [{ op: 'buff', id: 'shell', dur: 6, mods: { dmgTakenMul: 0.65 }, color: '#c8b088', bubble: true }] },
   extinction: { name: '대멸종', role: '궁극', cd: 32, costAll: { min: 60 }, scale: 'phys', fx: 'quake', ult: true, mo: 'stomp',
-    desc: '10초 동안 거대해지고 빨라진다. 받는 피해 -40%, 닿는 적을 모두 들이받아 튕겨낸다. 본능이 많을수록 강하다.',
+    desc: '10초 동안 거대해지고 빨라진다. 받는 피해 -40%, 닿는 적을 모두 들이받아 튕겨낸다.',
     do: [{ op: 'aoe', at: 'self', r: 110, mul: 2.2, stun: 1.0, scaleRes: true, knock: 260, fx: 'quake' }, { op: 'buff', id: 'giant', dur: 10, mods: { dmgTakenMul: 0.6, moveSpeed: 1.45, dmgMul: 1.2 }, color: '#ffb066', scaleRes: true }] },
 
   // ══════ 마법사 · 원소술사 (시전 중 이동 불가) ══════
@@ -184,7 +184,7 @@ export const SKILLS = {
     desc: '[차지] 대검을 내리찍는다. 방어 50% 무시, 갑옷 부수기 3중첩. 오러 40.',
     do: [{ op: 'aoe', at: 'front', dist: 34, r: 50, mul: 2.8, pen: 0.5, armorBreak: 3, fx: 'quake' }] },
   skyfall: { name: '천붕참', role: '궁극', cd: 30, costAll: { min: 60 }, cast: 0.5, scale: 'phys', fx: 'skyfall', ult: true, aim: 'cluster', mo: 'overhead',
-    desc: '하늘을 가르는 거대한 일격. 앞으로 16칸 뻗는 참격이 일직선의 적 모두에게 공격력의 500% 피해 · 0.8초 기절 (오러가 많을수록 강하다).',
+    desc: '하늘을 가르는 거대한 일격. 앞으로 16칸 뻗는 참격이 일직선의 적 모두에게 공격력의 500% 피해 · 0.8초 기절.',
     do: [{ op: 'line', len: 260, w: 40, mul: 5.0, scaleRes: true, stun: 0.8, delay: 0.15, fx: 'skyfall' }] },
 
   // ══════ 오크 · 광전사 (분노) ══════
@@ -201,7 +201,7 @@ export const SKILLS = {
     desc: '8초 동안 분노가 저절로 줄지 않고 공격 속도 +35%. 분노 20.',
     do: [{ op: 'buff', id: 'berserk', dur: 8, mods: { atkSpeed: 1.35 }, color: '#ff3a2a' }] },
   rageBurst: { name: '분노 폭발', role: '궁극', cd: 20, costAll: { min: 50 }, scale: 'phys', fx: 'rage', ult: true, mo: 'overhead',
-    desc: '분노를 모두 쏟아 주변을 내려친다. 몸에서 붉은 기운이 터져 나와 땅이 갈라진다. 분노가 많을수록 강하다.', do: [{ op: 'aoe', at: 'self', r: 92, mul: 3.4, scaleRes: true, knock: 220, fx: 'rage' }] },
+    desc: '분노를 모두 쏟아 주변을 내려친다. 몸에서 붉은 기운이 터져 나와 땅이 갈라진다.', do: [{ op: 'aoe', at: 'self', r: 92, mul: 3.4, scaleRes: true, knock: 220, fx: 'rage' }] },
 
   // ══════ 오크 · 투척 전사 ══════
   harpoon: { name: '작살', role: '제어', cd: 7, cost: 10, scale: 'phys', fx: 'throw', aim: 'tank', mo: 'throw',
@@ -216,7 +216,7 @@ export const SKILLS = {
   leap: { name: '도약', role: '이동', cd: 7, cost: 1, scale: 'phys', fx: 'slam', aim: 'cluster', mo: 'leap',
     desc: '조준한 곳으로 뛰어올라 착지하며 주변 적을 밀쳐낸다. 공중에서는 무적.', do: [{ op: 'leap', dist: 130, air: 0.38, r: 52, mul: 1.3, knock: 170 }] },
   axeLegion: { name: '도끼 군단', role: '궁극', cd: 28, costAll: { min: 50 }, scale: 'phys', fx: 'throw', ult: true, aim: 'none', mo: 'power',
-    desc: '8초 동안 도끼 6자루가 내 주위를 돌며 적을 베고, 평타를 휘두를 때마다 도끼 3자루가 함께 날아간다. 분노가 많을수록 강하다.',
+    desc: '8초 동안 도끼 6자루가 내 주위를 돌며 적을 베고, 평타를 휘두를 때마다 도끼 3자루가 함께 날아간다.',
     do: [{ op: 'buff', id: 'axeLegion', dur: 8, mods: {}, color: '#e8e0f4', scaleRes: true }, { op: 'orbit', n: 6, dur: 8, r: 30, mul: 0.6 }] },
 
   // ══════ 언데드 · 사령술사 ══════
@@ -243,7 +243,7 @@ export const SKILLS = {
     desc: '내 뒤쪽 멀리(약 125) 떠 있는 망령을 부른다 (하나만 · 쓰러질 때까지). 5초 동안 기를 모은 뒤 팔을 길게 뻗어, 나와 가장 가까운 적(200 안)을 망령 앞까지 끝까지 끌고 간다. 나에게서 떼어 놓는다. 영혼 20.',
     do: [{ op: 'summon', kind: 'grasper', n: 1, dur: 15, mul: 0.4, perm: true, max: 1 }] },
   lichLord: { name: '리치 소환', role: '궁극', cd: 40, costAll: { min: 60 }, scale: 'mag', fx: 'summon', ult: true,
-    desc: '쓰러질 때까지 싸우는 해골 마법사 리치를 부른다 (하나만). 떨어져서 어둠 탄을 쏘고, 8초마다 해골 병사를 하나 일으킨다 (리치의 해골은 15초 · 최대 3). 영혼이 많을수록 강하다. 다른 곳에 가도 따라온다.',
+    desc: '쓰러질 때까지 싸우는 해골 마법사 리치를 부른다 (하나만). 떨어져서 어둠 탄을 쏘고, 8초마다 해골 병사를 하나 일으킨다 (리치의 해골은 15초 · 최대 3). 다른 곳에 가도 따라온다.',
     do: [{ op: 'summon', kind: 'lichMage', n: 1, dur: 15, mul: 1.5, scaleRes: true, perm: true, max: 1 }] },
 
   // ══════ 언데드 · 저주술사 ══════
@@ -277,7 +277,7 @@ export const SKILLS = {
     desc: '발밑 그림자에 칼을 꽂으면 그림자 먹물이 둘레(반경 90)로 확 번진다. 먹물에 닿은 적은 3초 동안 움직이지도 공격하지도 못하고(정예 · 보스는 1초), 그 3초 동안 받은 피해의 30%가 끝날 때 한 번 더 터진다. 그림자 +20.',
     do: [{ op: 'aoe', at: 'self', r: 90, mul: 0.6, stun: 3, bind: 3, fx: 'ink' }] },
   shadowDance: { name: '그림자 춤', role: '궁극', cd: 24, costAll: { min: 50 }, scale: 'phys', fx: 'slashX', ult: true, aim: 'none', mo: 'stab',
-    desc: '1.3초 동안 무적 상태로 주변 적 사이를 오가며 8번 벤다. 그림자가 많을수록 강하다.',
+    desc: '1.3초 동안 무적 상태로 주변 적 사이를 오가며 8번 벤다.',
     do: [{ op: 'channel', dur: 4 / 3, every: 1 / 6, invuln: true, sub: { op: 'danceStrike', r: 130, mul: 1.2, scaleRes: true } }] },
 
   // ══════ 암살자 · 독침 사냥꾼 ══════
@@ -293,7 +293,7 @@ export const SKILLS = {
     desc: '발밑에 연막을 터뜨린다. 6초 동안 연기가 퍼진 자리에 있으면 적이 나를 놓친다 (바로 붙어 있는 적은 그래도 친다). 4초 동안 회피 +50%. 그림자 +20.',
     do: [{ op: 'zone', kind: 'smoke', r: 66, dur: 6, at: 'self', max: 2 }, { op: 'buff', id: 'smoke', dur: 4, mods: { dodge: 0.5 }, color: '#8a8aa0' }] },
   venomBurst: { name: '맹독 폭발', role: '궁극', cd: 16, costAll: { min: 40 }, scale: 'phys', elem: 'poison', fx: 'burst', ult: true, aim: 'none', mo: 'power',
-    desc: '독이 쌓인 모든 적의 독을 한꺼번에 터뜨린다. 중첩과 그림자가 많을수록 크다.', do: [{ op: 'detonate', what: 'poison', mul: 1.1, r: 46, scaleRes: true }] },
+    desc: '독이 쌓인 모든 적의 독을 한꺼번에 터뜨린다. 중첩과', do: [{ op: 'detonate', what: 'poison', mul: 1.1, r: 46, scaleRes: true }] },
 
   // ══════ 엘프 · 정령사 (깃드는 정령) ══════
   summonSpirit: { name: '정령 부르기', role: '소환', cd: 12, cost: 15, scale: 'best', fx: 'spiritIn', aim: 'none', mo: 'castBig',
@@ -308,7 +308,7 @@ export const SKILLS = {
   spiritArrow: { name: '정령의 화살', role: '공격', cd: 3.5, cost: 15, scale: 'best', fx: 'bolt', mo: 'shoot',
     desc: '정령의 힘으로 관통하는 큰 화살을 쏜다. 정령이 나와 있으면 그 정령의 속성이 붙고 피해 +50% (등급 · 결속이 높을수록 더). 정령력 15.', do: [{ op: 'spiritArrow', speed: 340, range: 260, mul: 1.7, per: 0.45 }] },
   spiritKing: { name: '정령왕 강림', role: '궁극', cd: 36, costAll: { min: 60 }, scale: 'best', fx: 'summon', ult: true, mo: 'castBig',
-    desc: '15초 동안 정령왕이 나타나 주먹으로 싸운다. 함께하는 정령이 불 · 바람 · 숲이면 그 왕이, 아니면 불→바람→숲 차례로 온다. 바람은 멀리 날려 버리고, 불은 화염으로 태우고, 숲은 덩굴로 묶는다. 정령력이 많을수록 강하다.',
+    desc: '15초 동안 정령왕이 나타나 주먹으로 싸운다. 함께하는 정령이 불 · 바람 · 숲이면 그 왕이, 아니면 불→바람→숲 차례로 온다. 바람은 멀리 날려 버리고, 불은 화염으로 태우고, 숲은 덩굴로 묶는다.',
     do: [{ op: 'kingDescend', dur: 15, mul: 1.1, scaleRes: true }] },
 
   // ══════ 엘프 · 숲의 사수 ══════
@@ -324,7 +324,7 @@ export const SKILLS = {
     desc: '6초 동안 사거리 +50%, 치명타 확률 +25%, 대신 이동 속도 -30%. 정령력 20.',
     do: [{ op: 'buff', id: 'aimed', dur: 6, mods: { crit: 0.25, moveSpeed: 0.7, projRange: 1.5 }, color: '#ffe080' }] },
   skyPiercer: { name: '천공의 한 발', role: '궁극', cd: 26, costAll: { min: 50 }, cast: 1.0, scale: 'phys', fx: 'skyfall', ult: true, aim: 'cluster', mo: 'aim',
-    desc: '1초 동안 조준한 뒤 끝까지 꿰뚫는 거대한 화살을 쏜다. 정령력이 많을수록 강하다.',
+    desc: '1초 동안 조준한 뒤 끝까지 꿰뚫는 거대한 화살을 쏜다.',
     do: [{ op: 'line', len: 420, w: 26, mul: 4.2, scaleRes: true, fx: 'arrowBeam' }] },
 
   // ══════ 용족 · 화룡 전사 ══════
@@ -355,7 +355,7 @@ export const SKILLS = {
   wordEarth: { name: '용언: 대지', role: '제어', cd: 7, cost: 20, scale: 'mag', fx: 'quake', mo: 'stomp', word: 'earth',
     desc: '주변 적을 0.8초 기절시킨다. 정신 언령 「대지」: 몸통이면 넓은 지진과 기절. 대지 → 불은 「용암 땅」. 용기 20.', do: [{ op: 'aoe', at: 'self', r: 60, mul: 0.8, stun: 0.8 }] },
   wordSilence: { name: '용언: 침묵', role: '궁극', cd: 34, costAll: { min: 60 }, cast: 0.6, scale: 'mag', fx: 'roar', ult: true, aim: 'none', mo: 'castBig',
-    desc: '용의 말로 침묵을 명한다. 주변의 모든 적이 4초 동안 공격하지 못한다. 용기가 많을수록 오래(최대 8초).', do: [{ op: 'silence', r: 150, dur: 4 }] },
+    desc: '용의 말로 침묵을 명한다. 주변의 모든 적이 4초 동안 공격하지 못한다.', do: [{ op: 'silence', r: 150, dur: 4 }] },
 
   // ══════ 골렘족 · 바위 수호자 ══════
   stoneSkin: { name: '암석 갑옷', role: '방어', cd: 14, cost: 1, scale: 'phys', fx: 'bubble',
