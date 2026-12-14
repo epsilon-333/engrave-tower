@@ -18,7 +18,7 @@ export const CHIEF = {
   // 근접 대비 (2026-12-13 사용자): 내가 60 안에 3초 넘게 붙어 있으면 이것부터
   melee: { r: 60, t: 2 },
   ring: { cd: 10, wind: 0.6, sweep: 1.1, burn: 3, r1: 76, r2: 92, hit: 8, k: 0.7, flare: 0.9, burnK: 0.15, every: 0.5 }, // 불길 시계바늘 (2026-12-14 사용자): 내 자리를 가운데로 불막대가 시계처럼 한 바퀴 → 원 전체가 확 타오르고 3초 불장판(화상)
-  move: { lo: 85, hi: 150, side: [1, 2.2], dodgeSee: 120, dodgeT: 0.45, dodgeCd: 1.6, dodgeK: 2.2 },
+  move: { lo: 95, early: 30, panic: 55, backK: 1.35, room: 70, backAng: [0, 0.45, -0.45, 0.9, -0.9, 1.4, -1.4], hi: 150, side: [1, 2.2], dodgeSee: 120, dodgeT: 0.45, dodgeCd: 1.6, dodgeK: 2.2 },
   back: { cd: 8, dist: 120, n: 3, spread: 0.28 },            // 뒤로 뛰어 물러나며 불덩이 셋                                 // 뛰기: 72까지 솟고(60%) 남은 40%에 내리꽂는다
 };
 
@@ -61,6 +61,14 @@ export const ChiefMethods = {
       if (along < 0 || along > M.dodgeSee) continue;
       const off = (rx * pr.vy - ry * pr.vx) / v; if (Math.abs(off) > e.r + 10) continue;
       K.dodgeT = M.dodgeT; K.dodgeCd = M.dodgeCd; K.dside = off >= 0 ? 1 : -1; K.dvx = pr.vx / v; K.dvy = pr.vy / v; break;
+    }
+    // 붙어 오면 사람처럼 물러선다: 다가오는 속도까지 보고 일찍 · 뒤쪽 여러 방향 중 가장 트인 쪽으로 뒷걸음 (구석이면 옆으로 빠져나간다)
+    const p = this.player, close = l - (K.lastL ?? l); K.lastL = l;
+    const backAt = M.lo + (close < -0.4 ? M.early : 0);
+    if (!(K.dodgeT > 0) && l < backAt) {
+      const away = Math.atan2(-uy, -ux); let best = null, room = -1;
+      for (const o of M.backAng) { const a = away + o * K.side, r = this.bodyRay(e, a, M.room) - Math.abs(o) * 6; if (r > room) { room = r; best = a; } }
+      if (room > 10) { e.speedBoost = l < M.panic ? M.backK * 1.25 : M.backK; return [Math.cos(best), Math.sin(best)]; }
     }
     let tx = -uy * K.side, ty = ux * K.side;
     if (K.dodgeT > 0) { tx = -K.dvy * K.dside; ty = K.dvx * K.dside; e.speedBoost = M.dodgeK; }
