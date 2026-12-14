@@ -101,7 +101,7 @@ export function craftTab(s, ui) {
   const w = it.weapon, sk = rAtkOf(it);
   const matsHtml = Object.entries(cost.mats).map(([id, n]) => { const h = s.bag?.[id] || 0; return `<span class="mat ${h >= n ? 'ok' : 'no'}" title="${esc(GOODS[id]?.name || id)}">${ico(id)}<em>${esc(GOODS[id]?.name || id)}</em> ${h}/${n}</span>`; }).join('') + `<span class="mat ${s.gold >= cost.gold ? 'ok' : 'no'}">◆ ${cost.gold}</span>`;
   const crafted = s.items.filter((id) => ITEMS[id]?.crafted);
-  const own = crafted.map((id) => { const c = ITEMS[id], eq = s.gear?.weapon === id; return `<div class="trow r3"><span><b${c.rarityColor ? ` style="color:${c.rarityColor}"` : ''}>${c.name}</b><small>${WCAT_NAME[c.cat]} · 피해 ×${c.weapon.mul} · 속도 ${c.weapon.speed}${c.lines.length ? ' · ' + c.lines.join(' · ') : ''}</small></span>
+  const own = crafted.map((id) => { const c = ITEMS[id], eq = s.gear?.weapon === id; return `<div class="trow r3"><span><b${c.rarityColor ? ` style="color:${c.rarityColor}"` : ''}>${c.name}</b><small>${WCAT_NAME[c.cat]} · 속도 ${c.weapon.speed}${c.lines.length ? ' · ' + c.lines.join(' · ') : ''}</small></span>
     <button class="sm" data-act="equipG" data-id="${id}" data-slot="weapon" ${eq ? 'disabled' : ''}>${eq ? '장착 중' : '장착'}</button><button class="sm ghost" data-act="scrap" data-id="${id}" ${eq ? 'disabled' : ''}>버리기</button></div>`; }).join('');
   return `<section class="panel"><h3>작업대 · 무기 만들기</h3>
       <h4>종류</h4><div class="chips">${types}</div><p class="muted">${T.desc} · 스킬 갈래: <b>${WCAT_NAME[T.cat]}</b></p>
@@ -109,7 +109,7 @@ export function craftTab(s, ui) {
       <h4>몬스터 부산물 <small>2개까지 · 그 몬스터를 닮은 능력이 붙는다. 같은 것 둘은 능력이 깊어지고, 서로 다른 둘이 맞물리면 조합 능력</small></h4>
       <div class="pot">${chosen}</div><div class="goods">${partBtns}</div></section>
     <section class="panel"><h3>${esc(it.name)}</h3>
-      <p>${w.kind === 'melee' ? '근접' : '원거리'} · ${w.dmg === 'phys' ? '물리' : '마법'} · 피해 ×${w.mul} · 속도 ${w.speed}${w.count ? ` · ${w.count}발` : ''}${w.pierce ? ` · 관통 ${w.pierce}` : ''}${w.mana && s.race === 'wizard' ? ` · 한 발에 마력 ${w.mana}` : ''}${sk ? ` · 우클릭: ${sk.name}` : ''}</p>
+      <p>${w.kind === 'melee' ? '근접' : '원거리'} · ${w.dmg === 'phys' ? '물리' : '마법'} · 속도 ${w.speed}${w.count ? ` · ${w.count}발` : ''}${w.pierce ? ` · 관통 ${w.pierce}` : ''}${w.mana && s.race === 'wizard' ? ` · 한 발에 마력 ${w.mana}` : ''}${sk ? ` · 우클릭: ${sk.name}` : ''}</p>
       <ul class="c-eff">${it.lines.map((l) => `<li>${esc(l)}</li>`).join('') || '<li class="muted">부산물을 넣으면 능력이 붙는다</li>'}</ul>
       <div class="mats">${matsHtml}</div><button data-act="craftW" ${ok ? '' : 'disabled'}>만들기</button></section>
     ${own ? `<section class="panel"><h3>만든 무기</h3><div class="tlist">${own}</div></section>` : ''}

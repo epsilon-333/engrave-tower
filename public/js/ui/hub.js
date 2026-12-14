@@ -807,7 +807,7 @@ function zoneOfEcho(eid) {
 function w2t(w, race) {
   const sk = rAtkOf({ weapon: w }), lt = lAtkOf({ weapon: w });
   // 한 줄 숫자만 · 풀이는 ? 안으로 (다른 게임의 장비 카드처럼)
-  return `피해 ×${w.mul} · 속도 ${w.speed} · ${w.kind === 'melee' ? '근접' : '원거리'}${help(w.kind === 'melee' ? '근접: 받는 피해 -20% · 적중 시 적 공격 끊기' : '원거리: 쏘는 동안 이동 -35% · 근거리 피해 -30% · 먼 거리 +10%')} · ${w.dmg === 'phys' ? '물리' : '마법'}${w.mana && race === 'wizard' ? ` · 한 발에 마력 ${w.mana}` : ''}${w.count ? ` · ${w.count}발` : ''}${w.pierce ? ` · 관통 ${w.pierce}` : ''}${lt ? `<br>좌클릭 ${lt}` : ''}${sk ? `<br>우클릭 <b>${sk.name}</b> ${sk.desc} · 재사용 ${sk.cd}초` : ''}`;
+  return `속도 ${w.speed} · ${w.kind === 'melee' ? '근접' : '원거리'}${help(w.kind === 'melee' ? '근접: 받는 피해 -20% · 적중 시 적 공격 끊기' : '원거리: 쏘는 동안 이동 -35% · 근거리 피해 -30% · 먼 거리 +10%')} · ${w.dmg === 'phys' ? '물리' : '마법'}${w.mana && race === 'wizard' ? ` · 한 발에 마력 ${w.mana}` : ''}${w.count ? ` · ${w.count}발` : ''}${w.pierce ? ` · 관통 ${w.pierce}` : ''}${lt ? `<br>좌클릭 ${lt}` : ''}${sk ? `<br>우클릭 <b>${sk.name}</b> ${sk.desc} · 재사용 ${sk.cd}초` : ''}`;
 }
 
 // 종족 선택 화면

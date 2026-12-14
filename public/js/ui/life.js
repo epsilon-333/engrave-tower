@@ -15,7 +15,7 @@ const statText = (st) => Object.entries(st || {}).map(([k, v]) => `${(STAT_INFO[
 function weaponText(w) {
   if (!w) return '';
   const sk = rAtkOf({ weapon: w });
-  return `${w.kind === 'melee' ? '근접' : '원거리'} · ${w.dmg === 'phys' ? '물리' : '마법'} · 피해 ×${w.mul} · 속도 ${w.speed}${w.count ? ` · ${w.count}발` : ''}${w.pierce ? ` · 관통 ${w.pierce}` : ''}${sk ? ` · 우클릭: ${sk.name}` : ''}`;
+  return `${w.kind === 'melee' ? '근접' : '원거리'} · ${w.dmg === 'phys' ? '물리' : '마법'} · 속도 ${w.speed}${w.count ? ` · ${w.count}발` : ''}${w.pierce ? ` · 관통 ${w.pierce}` : ''}${sk ? ` · 우클릭: ${sk.name}` : ''}`;
 }
 // 재료 목록: 가진 수 / 필요한 수
 function matsHtml(s, mats, gold) {
