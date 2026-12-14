@@ -2643,6 +2643,7 @@ export class World {
   // 스킬 · 각인이 잠깐 스탯을 올리면 빌드를 다시 계산한다 (0.2초에 한 번까지) → 각인 조건 · 각성 문턱이 그 자리에서 켜지고 꺼진다
   addTemp(stat, v, dur, name) {
     const p = this.player; p.tmp ||= [];
+    v = Math.max(1, Math.min(v, Math.round((this.s?.[stat] || 0) * v / 100))); // 지금 스탯의 v%까지 · 많아야 v (2026-12-14 사용자: 1레벨에 근력 +20이면 공격력이 세 배가 됐다)
     const cur = p.tmp.filter((x) => x.stat === stat).reduce((a, x) => a + x.v, 0), room = TEMP_MAX - cur;
     if (room <= 0) { const old = p.tmp.find((x) => x.stat === stat); if (old) old.t = Math.max(old.t, dur); return; } // 한도: 시간만 늘린다
     p.tmp.push({ stat, v: Math.min(v, room), t: dur }); this.tmpDirty = true;

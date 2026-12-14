@@ -3,7 +3,7 @@ const root = new URL('../../public/js', import.meta.url).href;
 const { World } = await import(root + '/sim/world.js');
 const { computeBuild } = await import(root + '/sim/build.js');
 let ok = true;
-// 1) 잠깐 스탯: 전투 함성(근력 +20) → 근력 30 문턱(단련)이 켜진다
+// 1) 잠깐 스탯: 전투 함성(근력 +20%까지 · 많아야 +20) → 근력 30 문턱(단련)이 켜진다
 {
   const lo = { race: 'orc', cls: 'berserker', level: 10, alloc: { str: 2 }, engravings: {}, gear: { weapon: 'handAxe' }, skills: ['warCry'] };
   const w = new World({ build: computeBuild(lo), mode: 'field', zoneId: 'world', seed: 7 }), p = w.player;
@@ -13,7 +13,7 @@ let ok = true;
   for (let i = 0; i < 40; i++) w.step(inp);
   const s1 = w.s.str, on1 = w.b.awakenings.filter((a) => a.on).length;
   console.log('근력', s0, '→', s1, '· 켜진 각성', on0, '→', on1);
-  if (!(s1 >= s0 + 19)) { ok = false; console.log('FAIL 잠깐 스탯이 오르지 않음'); }
+  if (!(s1 >= s0 + Math.max(1, Math.round(s0 * 0.2)) - 1 && s1 > s0)) { /* 지금 근력의 20% (2026-12-14) */ ok = false; console.log('FAIL 잠깐 스탯이 오르지 않음'); }
   for (let i = 0; i < 60 * 9; i++) w.step(inp);
   console.log('9초 뒤 근력', w.s.str); if (w.s.str !== s0) { ok = false; console.log('FAIL 잠깐 스탯이 돌아오지 않음'); }
 }
