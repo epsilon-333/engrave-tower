@@ -308,6 +308,7 @@
 "Pulls nearby enemies in, for 5s reflect +40",
 "Weakens nearby enemies (damage taken +20%, 5s",
 "Weakens nearby enemies (damage taken +50%, 5s",
+"Weakens nearby enemies (damage taken +50%, 5s) · Stuns for 1.5s",
 "Nearby enemies target only you for 6s. Ranged enemies close in too. Aura 10",
 "2 chill stacks and damage around you",
 "Explodes mana around you",
@@ -397,6 +398,5 @@
 "Tectonic Hammer",
 "Trade goods you can carry",
 "Now",
-"Now Lv",
-""
+"Now Lv"
 ]

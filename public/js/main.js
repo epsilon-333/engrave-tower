@@ -2475,12 +2475,16 @@ function giverTalk(gid, after) {
   if (J && J.step.giver === gid && (J.stage === 'talk' || J.stage === 'report')) {
     const step = J.step, report = J.stage === 'report';
     const rw = step.reward ? journeyReward(step.reward) : '';
+    if (!report) { // 말을 걸면 바로 맡는다 (2026-12-14 사용자: 대화 끝을 기다리지 않게)
+      save.story.flags ||= {};
+      (save.jAccept ||= {})[step.id] = Date.now();
+      for (const f of (step.autoReport ? step.set : step.set?.slice(0, 1)) || []) save.story.flags[f] = true; // 알리러 오지 않는 여정은 이때 모두
+      if (step.to) save.follow = step.id; // 맡은 일은 바로 따라가기 (화살표)
+      writeSave(save);
+    }
     talkLines(G.name, (report ? step.report : step.talk) || ['…'], () => {
       save.story.flags ||= {};
       if (!report) {
-        (save.jAccept ||= {})[step.id] = Date.now();
-        for (const f of (step.autoReport ? step.set : step.set?.slice(0, 1)) || []) save.story.flags[f] = true; // 알리러 오지 않는 여정은 이때 모두
-        if (step.to) save.follow = step.id; // 맡은 일은 바로 따라가기 (화살표)
         renderer.banner = { text: `여정 · ${step.title}`, sub: ctlText(step.hint), t: 5, color: '#f6dfae' };
         sfx('open', { vol: 0.5 });
       } else {
