@@ -10,8 +10,33 @@ import { BEAST, BEAST_CAN, BEAST_KIT, BEAST_NAMES } from './beastmoves.js';
 import { TILE, T_WALL, T_LIQUID, T_CRACK, T_BUILD, T_GATE, T_DEEP } from './mapgen.js';
 import { ACTIVE_RANGE, AI_MOVES, DT, N8, STATUS_COLOR, distToSeg } from './world.js';
 
+const BACK_OFF = { t: 0.75, crouch: 0.3, dist: 130, h: 34, cd: 10 }; // 보스 물러서기: 웅크렸다 뒤로 130 뛰기 · 쿨 10초
 export const SUMMON_MAX = 3, SUMMON_AREA_MAX = 6, BOSS_ADDS_MAX = 4; // 몬스터 소환체 최대 수
 export const EnemyAiMethods = {
+  // 보스 물러서기 (2026-12-14 사용자): 붙어서 계속 치면 먼저 밀쳐내고(각 보스 기술) 그래도 붙어 있으면 뒤로 크게 뛰어 거리를 벌린다
+  bossBackOff(e, p, dist) {
+    if (e.def.ownKit === 'chief' || e.isHalf) return false; // 족장은 제 「뒤로 뛰며 불덩이」가 있다
+    e.boCd = (e.boCd ?? 4) - DT; e.boT = dist < 70 ? (e.boT || 0) + DT : 0;
+    if (e.boT < 4.5 || e.boCd > 0 || e.windT > 0) return false;
+    const B = BACK_OFF, a0 = Math.atan2(e.y - p.y, e.x - p.x);
+    let q = null;
+    for (const da of [0, 0.6, -0.6, 1.2, -1.2]) { const a = a0 + da, L = this.bodyRay ? this.bodyRay(e, a, B.dist) : B.dist; if (L < B.dist * 0.6) continue; q = this.floorNear(e.x + Math.cos(a) * L * 0.95, e.y + Math.sin(a) * L * 0.95, e.r); if (q) break; }
+    if (!q) return false;
+    e.boCd = B.cd; e.boT = 0;
+    e.mv = { k: 'backOff', t: B.t, max: B.t, x0: e.x, y0: e.y, tx: q.x, ty: q.y };
+    this.emit({ t: 'telegraphCircle', x: q.x, y: q.y, r: 26, dur: B.t }); this.mobPose(e, 'crouch', B.t * B.crouch);
+    return true;
+  },
+  bossBackOffTick(e, p, mv) {
+    const B = BACK_OFF, k = 1 - Math.max(0, mv.t) / mv.max, a = Math.max(0, (k - B.crouch) / (1 - B.crouch)), pos = 1 - (1 - a) * (1 - a);
+    if (k >= B.crouch) { e.x = mv.x0 + (mv.tx - mv.x0) * pos; e.y = mv.y0 + (mv.ty - mv.y0) * pos; e.moving = true; }
+    e.jumpH = k < B.crouch ? 0 : B.h * Math.sin(a * Math.PI);
+    if (mv.t > 0) return true;
+    e.jumpH = 0; e.x = mv.tx; e.y = mv.ty; e.mv = null;
+    this.emit({ t: 'land', x: e.x, y: e.y, big: true }); this.emit({ t: 'shake', v: 3 });
+    return true;
+  },
+
   // 소환체를 몇 마리 더 부를 수 있나: 보스는 부하 4까지 · 그 밖은 한 소환사당 3 · 둘레 200 안에 모두 6
   summonRoom(e) {
     const mine = this.enemies.filter((o) => o.summoner === e.id && !o.dead).length;
@@ -571,7 +596,7 @@ export const EnemyAiMethods = {
       this.emit({ t: 'text', x: e.x, y: e.y - 30, text: '분노!', color: '#ff5a3a' }); this.emit({ t: 'shake', v: 3 });
     }
     const mv = e.mv;
-    if (def.ownKit) { this[def.ownKit + 'Timers'](e); if (!mv) return this[def.ownKit + 'Pick'](e, p, dist); } // 제 기술을 상황에 맞춰 고르는 보스: 가면 족장(sim/chief.js) · 이끼 골렘(sim/golem.js)
+    if (def.ownKit) { this[def.ownKit + 'Timers'](e); if (!mv && this.bossBackOff(e, p, dist)) return true; if (!mv) return this[def.ownKit + 'Pick'](e, p, dist); } // 제 기술을 상황에 맞춰 고르는 보스: 가면 족장(sim/chief.js) · 이끼 골렘(sim/golem.js)
     if (!mv) {
       if ((e.mvCd = (e.mvCd ?? 2 + this.rng.range(0, 2)) - DT) > 0 || e.windT > 0 || dist > 200) return false;
       if (!def.elite && !e.champion && this.t - (this.lastMobMoveT ?? -9) < 0.7) { e.mvCd = 0.3 + this.rng.range(0, 0.4); return false; } // 보통 몬스터는 기술을 번갈아 쓴다 (여럿이 한꺼번에 예고 원을 그리지 않게)
@@ -649,6 +674,7 @@ export const EnemyAiMethods = {
       return false;
     }
     mv.t -= DT;
+    if (mv.k === 'backOff') return this.bossBackOffTick(e, p, mv);
     if (mv.own) return this[mv.own + 'Tick'](e, p, mv);
     if (mv.boss) return this.bossMoveTick(e, p, mv);
     if (BEAST[mv.k]) return BEAST[mv.k].tick(this, e, mv, p);

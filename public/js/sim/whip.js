@@ -16,7 +16,7 @@ export const WHIP = {
   grab: { wind: 0.55, len: 210, w: 9, k: 0.7, stun: 0.6, near: 34, cd: 9 },      // 휘감아 끌기: 맞으면 보스 앞 34까지 끌려온다
   crack: { n: [3, 3, 5], wind: 0.85, len: 260, spread: 0.32, w: 14, k: 1.2, cd: 8 }, // 용암 균열: 나를 가운데 두고 부채꼴로
   embers: { n: 7, wind: 0.5, fan: 0.9, speed: 150, life: 1.6, k: 0.8, cd: 6 },  // 불티 뿌리기
-  melee: { r: 60, t: 3 },
+  melee: { r: 60, t: 2 },
 };
 const W = WHIP;
 const hand = (e, a) => ({ x: e.x + Math.cos(a) * 10, y: e.y - 14 + Math.sin(a) * 6 }); // 채찍을 쥔 손
