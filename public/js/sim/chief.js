@@ -195,7 +195,7 @@ export const ChiefMethods = {
         if (!mv.done && e.windT <= 0) {
           mv.done = true;
           const f = (q) => Math.hypot(q.x - e.x, q.y - e.y) < C.roar.r + (q.r || 5);
-          f.hit = (q) => { this.hurtPlayer(e.atk * C.roar.k, def.type, e, { fromX: e.x, fromY: e.y }); if (q === this.player && this.hurtLanded) { this.knockPlayer(e.x, e.y, C.roar.push); this.ccPlayer({ stun: C.roar.stun }); } };
+          f.hit = (q) => { this.hurtPlayer(e.atk * C.roar.k, def.type, e, { fromX: e.x, fromY: e.y, sure: true }); /* 포효는 회피로 못 피한다 (2026-12-14 사용자) */ if (q === this.player && this.hurtLanded) { this.knockPlayer(e.x, e.y, C.roar.push); this.ccPlayer({ stun: C.roar.stun }); } };
           hitAll(f);
           this.emit({ t: 'chiefRoar', x: e.x, y: e.y, r: C.roar.r, dir: e.dir || 1 }); this.emit({ t: 'shake', v: 7 }); this.emit({ t: 'hitstop', v: 0.06, id: e.id });
         }

@@ -2758,7 +2758,7 @@ export class World {
     }
     if (!opt.direct) {
       if (p.invuln > 0) return;
-      if (this.rng.chance(d.dodge + this.modAdd('dodge') + (this.b.race === 'undead' && type === 'phys' ? RACE_FX.undeadPhysDodge : 0))) {
+      if (!opt.sure && this.rng.chance(d.dodge + this.modAdd('dodge') + (this.b.race === 'undead' && type === 'phys' ? RACE_FX.undeadPhysDodge : 0))) {
         if (this.raceRes?.dodge) this.addRes(this.raceRes.dodge);
         this.emit({ t: 'dodgeFx', x: p.x, y: p.y, fx: fx ?? attacker?.x ?? p.x - p.dir }); // 회피: 크게 보이게 (글씨 · 비켜서는 잔영)
         p.invuln = 0.15;
