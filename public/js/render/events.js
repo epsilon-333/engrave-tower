@@ -648,8 +648,9 @@ export const EventMethods = {
       this.fx.push({ k: 'ring', x: ev.x, y: ev.y, r: ev.r, color: col, t: 0.35, max: 0.35, w: 4 });
       this.burst(ev.x, ev.y, fx === 'rocks' ? '#a89880' : col, 26, 140);
       sfx(fx === 'rocks' ? 'crack' : 'reaction', { vol: 0.6, rate: 1.2 });
-    } else if (fx === 'roar') {
-      // 시전자 연출에서 처리
+    } else if (fx === 'roar') { // 함성 · 포효 스킬: 가면 족장 포효처럼 입에서 퍼지는 소리 물결 · 흙먼지 (2026-12-14 사용자)
+      const p = this.world?.player, dir = p ? ((p.aimX ?? 1) >= 0 ? 1 : -1) : 1;
+      this.chiefEvent(this.world, { t: 'chiefRoar', x: ev.x, y: ev.y, r: Math.min(ev.r || 80, 110), dir, mx: 4, my: 11 });
     } else if (fx === 'spin') {
       this.sparkBurst(ev.x, ev.y - 4, '#ffffff', 6);
     } else {

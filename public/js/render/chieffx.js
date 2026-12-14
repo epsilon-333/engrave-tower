@@ -157,7 +157,7 @@ export const ChiefFxMethods = {
       } else if (f.k === 'inhale') { // 포효 준비: 숨을 들이켜며 둘레의 먼지가 입으로 빨려 든다
         if (en && Math.random() < 0.8) { const a = Math.random() * Math.PI * 2, d = 50 + Math.random() * 30; this.parts.push({ x: en.x + Math.cos(a) * d, y: en.y - 16 + Math.sin(a) * d * 0.6, vx: -Math.cos(a) * d * 2.4, vy: -Math.sin(a) * d * 1.4, t: 0.35, max: 0.35, color: '#c8b8a0', g: 0, line: true }); }
       } else if (f.k === 'roar') { // 소리 물결: 입 앞으로 퍼지는 겹 호 셋 (몸 둘레가 아니라 바라보는 쪽으로)
-        const hx = f.x + f.dir * 8, hy = f.y - 20;
+        const hx = f.x + f.dir * (f.mx ?? 8), hy = f.y - (f.my ?? 20);
         for (let j = 0; j < 3; j++) { const v = u * 1.4 - j * 0.18; if (v <= 0 || v > 1) continue; const rr = 10 + v * f.r, ca = f.dir > 0 ? 0 : Math.PI; g.globalAlpha = (1 - v) * 0.9;
           dotArc(g, hx, hy, rr, ca - 0.9, ca + 0.9, j === 0 ? '#fff6e0' : '#e8d8b8', 0.9, 2); dotArc(g, hx - f.dir * 2, hy, rr * 0.92, ca + Math.PI - 0.5, ca + Math.PI + 0.5, '#e8d8b8', 0.9, 1); }
         g.globalAlpha = 1;
