@@ -445,7 +445,7 @@ for (const [id, x] of Object.entries(TOWER_WEAPONS)) {
   const T = WTYPES[x.base], R = W_RARITY[x.r];
   const sid = 'wx_' + id;
   const weapon = { ...T.weapon, ...(x.w || {}), cat: T.cat, skill: sid };
-  weapon.mul = round((x.w?.mul ?? T.weapon.mul) * tierPower(x.t) * R.mul * NERF);
+  weapon.mul = round(T.weapon.mul * R.mul); // 피해는 같은 종류 일반 무기 × 희귀도만 (2026-12-14 사용자: 신화 = 일반의 5배 · 단계 곱 · 무기마다 손 값은 피해에 안 쓴다)
   const stats = { ...(T.stats || {}) };
   for (const [k, v] of Object.entries(x.st || {})) stats[k] = (stats[k] || 0) + (k === 'lifesteal' ? v : Math.round(v * statScale(x.t) * NERF * STAT_NERF));
   const theme = themeOf(x, T); retheme(x.fx, theme); retheme(x.sk?.do, theme);
