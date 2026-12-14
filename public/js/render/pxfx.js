@@ -106,3 +106,56 @@ export function dustSprite(stage, hex, v = 0) {
 }
 // 빛 번짐 디더링에 쓰는 4×4 바둑 문턱값 (0~1)
 export const BAYER4 = [[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]].map((r) => r.map((v) => (v + 0.5) / 16));
+
+// 불장판 (가면 족장 불길 시계바늘 · 2026-12-14 사용자: 불꽃 입자를 뿌리지 말고 그린 그림 하나로): 납작한 도트 땅불 + 그 위에 박힌 불혀들.
+// 크기 · 장면 · 열기마다 한 번만 그려 둔다 · 그림판 가운데 아래가 장판 가운데(c.ox · c.oy)
+export function fireFieldSprite(r, frame, heat, hue = 'void') {
+  r = Math.max(8, Math.round(r / 2) * 2); frame &= 3; heat = Math.max(0, Math.min(3, heat | 0));
+  const key = `ff${r}|${frame}|${heat}|${hue}`;
+  let c = cache.get(key);
+  if (c) return c;
+  const ry = Math.round(r * 0.75), top = 12, w = r * 2 + 3, h = ry * 2 + top + 3, cx = r + 1, cy = ry + top + 1;
+  const pal = (hue === 'void' ? FLAME_VOID : FLAME);
+  const hot = pal[heat], cool = pal[Math.min(3, heat + 1)], ash = pal[3];
+  const base = paint(w, h, (x, y) => {
+    const dx = (x - cx) / r, dy = (y - cy) / ry, rawd = Math.hypot(dx, dy);
+    const a = Math.atan2(dy, dx), edge = 1 - 0.07 * H(Math.round(a * 9), r, 5) - 0.04 * H(Math.round(a * 23), frame, 6); // 울퉁불퉁한 가장자리
+    if (rawd > edge) return null;
+    const d = rawd / edge, n = H(x, y, frame), b = BAYER4[y & 3][x & 3];
+    if (d > 0.82) return b < 0.55 ? [...ash[1], 255] : null; // 그을린 가장자리 (바둑판으로 성겨진다)
+    const crack = H(x >> 1, y >> 1, 9) > 0.86 || H((x + y) >> 2, (x - y) >> 2, 11) > 0.9; // 붉게 벌어진 틈
+    if (crack) return [...(n > 0.5 ? hot[1] : hot[2]), 255];
+    const k = d + (n - 0.5) * 0.25;
+    return [...(k < 0.35 ? cool[1] : k < 0.6 ? cool[2] : b < 0.6 ? cool[3] : ash[2]), 255];
+  });
+  c = canvasOf(w, h); const g = c.getContext('2d'); g.imageSmoothingEnabled = false; g.drawImage(base, 0, 0);
+  const n = Math.max(6, Math.round((r * ry) / 70)), spots = [];
+  for (let i = 0; i < n; i++) { const a = H(i, r, 21) * Math.PI * 2, d = Math.sqrt(H(i, r, 22)) * 0.85; spots.push([cx + Math.cos(a) * d * r, cy + Math.sin(a) * d * ry, i]); }
+  spots.sort((p, q) => p[1] - q[1]); // 뒤(위)부터
+  for (const [x, y, i] of spots) { const R = 2 + Math.round(H(i, 3, 23) * 2), f = flameSprite(R, frame + i, Math.min(3, heat + (H(i, 7, 24) > 0.7 ? 1 : 0)), hue); g.drawImage(f, Math.round(x - f.width / 2), Math.round(y - f.height + R)); }
+  c.ox = cx; c.oy = cy; cache.set(key, c);
+  return c;
+}
+// 늪의 파동 너울 (2026-12-14 사용자: 렉 · 새로 그려): 퍼지는 반지름마다 한 장 — 앞쪽 마루는 거품 · 뒤로 갈수록 짙은 늪물이 성겨진다
+export function swampWaveSprite(rr, thick, cols) {
+  rr = Math.max(6, Math.round(rr / 3) * 3); thick = Math.max(4, Math.round(thick / 2) * 2);
+  const key = `sw${rr}|${thick}|${cols.join()}`;
+  let c = cache.get(key);
+  if (c) return c;
+  const [ink, dark, mid, hi, glow] = cols.map(rgbOf), ry = 0.62, w = rr * 2 + 5, h = Math.ceil(rr * 2 * ry) + 9, cx = rr + 2, cy = Math.ceil(rr * ry) + 6;
+  c = paint(w, h, (x, y) => {
+    const dx = x - cx, dy = (y - cy) / ry, d = Math.hypot(dx, dy), a = Math.atan2(dy, dx);
+    const crest = rr * (1 + 0.05 * Math.sin(a * 7 + rr * 0.3) + 0.03 * (H(Math.round(a * 30), rr, 3) - 0.5)); // 물결치는 마루
+    const lift = d > crest - 3 && dy < 0 ? 2 : 0; // 마루는 조금 솟아 보인다 (위쪽 반)
+    const t = (crest + lift - d) / thick; // 0 = 마루 끝 · 1 = 뒤쪽 끝
+    if (t < -0.02 || t > 1) return null;
+    const n = H(x, y, rr), b = BAYER4[y & 3][x & 3];
+    if (t < 0.08) return n > 0.35 ? [...(n > 0.75 ? glow : hi), 255] : [...mid, 255]; // 부서지는 거품
+    if (t < 0.2) return [...(b < 0.3 ? hi : mid), 255];
+    if (t < 0.45) return [...(b < 0.25 ? mid : dark), 255];
+    if (t < 0.75) return b < 0.75 - t * 0.6 ? [...dark, 255] : [...ink, 230];
+    return b < (1 - t) * 1.6 ? [...ink, 200] : null; // 뒤로 갈수록 성겨진다
+  });
+  c.ox = cx; c.oy = cy; cache.set(key, c);
+  return c;
+}

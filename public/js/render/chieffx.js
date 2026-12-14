@@ -1,7 +1,7 @@
 // 가면 족장 이펙트: 보라 불덩이 · 지팡이 휘두르기 · 포효 · 저주 마법진 · 고블린 소환진 · 제물 선택(표식 → 보라 불에 타 죽고 넋이 날아가 → 모아 터뜨린다)
 // 모두 도트로 직접 찍는다 (몸 둘레 고리 · 빛나는 막대 없이). Renderer.prototype 에 붙는다 — this 는 Renderer
 import { sfx } from '../audio.js';
-import { flameSprite } from './pxfx.js';
+import { flameSprite, fireFieldSprite } from './pxfx.js';
 
 const VOID = { core: '#fbeaff', hot: '#e2a8ff', mid: '#b56cff', deep: '#7a34d0', dark: '#3a1a5a', ink: '#1a0e24' };
 const R = Math.round;
@@ -121,7 +121,7 @@ export const ChiefFxMethods = {
     if (!ground && w.player.markT > 0 && Math.random() < 0.35) { const p = w.player; this.vflame(p.x + (Math.random() - 0.5) * 10, p.y - 4 - Math.random() * 12, 0, -24, 0.4, 1.1); } // 저주받은 동안: 몸에서 보라 불이 피어오른다
     if (!L) return;
     for (const f of L) {
-      if ((f.k === 'sigil') !== !!ground) continue;
+      if ((f.k === 'sigil' || f.k === 'ring') !== !!ground) continue;
       f.t -= dt; const k = Math.max(0, f.t / f.max), u = 1 - k;
       const en = f.id != null ? w.enemies.find((o) => o.id === f.id) : null;
       if (f.k === 'sigil') { // 마법진: 바깥 원이 그려지며 차오르고 · 룬 다섯이 돌고 · 다 차면 번쩍
@@ -136,17 +136,19 @@ export const ChiefFxMethods = {
         }
         for (let i = 0; i < (r > 20 ? 5 : 3); i++) { const a = rot + (i / (r > 20 ? 5 : 3)) * Math.PI * 2, rx = x + Math.cos(a) * r, ry = y + Math.sin(a) * r * 0.6; g.fillStyle = VOID.ink; g.fillRect(R(rx) - 2, R(ry) - 2, 5, 5); g.fillStyle = pulse > 0.7 ? VOID.core : VOID.hot; g.fillRect(R(rx) - 1, R(ry) - 1, 3, 3); }
         if (Math.random() < 0.5 * u) this.vspark(x + (Math.random() - 0.5) * r * 1.4, y + (Math.random() - 0.5) * r * 0.8, 1, 20);
-      } else if (f.k === 'ring') { // 불길 시계바늘: 내 자리를 가운데로 보라 불막대가 시계처럼 한 바퀴 → 원 전체가 확 타오르고 불장판
-        const age = f.max - f.t - f.wind, sq = 0.75, P = (a, d) => [f.cx + Math.cos(a) * d, f.cy + Math.sin(a) * d * sq];
+      } else if (f.k === 'ring') { // 불길 시계바늘 (그린 그림 한 장씩 · 입자 없이): 지나간 부채꼴만 불장판이 드러나고 · 바늘은 불혀 줄 · 다 돌면 원 전체가 확 타오른다
+        const age = f.max - f.t - f.wind, fr = Math.floor(w.t * 10), sq = 0.75;
+        const field = (heat, a) => { const im = fireFieldSprite(f.r, fr, heat); g.globalAlpha = a; g.drawImage(im, Math.round(f.cx - im.ox), Math.round(f.cy - im.oy)); g.globalAlpha = 1; };
         if (age >= 0 && age < f.sweep) {
-          const a = f.a0 + (age / f.sweep) * Math.PI * 2;
-          for (let d = 4; d <= f.r; d += 5) { const [x, y] = P(a, d); this.vflame(x + (Math.random() - 0.5) * 3, y, -Math.sin(a) * 10, -22 - Math.random() * 14, 0.12 + Math.random() * 0.06, 1.7 + Math.random() * 0.8); }
-          for (let i = 0; i < 3; i++) { const [x, y] = P(a - Math.random() * 0.5, 6 + Math.random() * (f.r - 6)); this.vflame(x, y, 0, -14 - Math.random() * 10, 0.4, 1.1 + Math.random() * 0.6); } // 지나간 자리에 남는 잔불
-          const [ex, ey] = P(a, f.r); this.vspark(ex, ey - 2, 2, 50);
-        } else if (age >= f.sweep) {
+          const a1 = f.a0 + (age / f.sweep) * Math.PI * 2;
+          g.save(); g.beginPath(); g.moveTo(f.cx, f.cy); for (let i = 0; i <= 24; i++) { const a = f.a0 + ((a1 - f.a0) * i) / 24; g.lineTo(f.cx + Math.cos(a) * (f.r + 4), f.cy + Math.sin(a) * (f.r + 4) * sq); } g.closePath(); g.clip();
+          field(2, 0.85); g.restore();
+          const n = Math.max(6, Math.round(f.r / 7)); // 바늘: 가운데에서 끝까지 불혀를 줄지어 (끝으로 갈수록 크다)
+          for (let i = 0; i <= n; i++) { const d = (i / n) * f.r, x = f.cx + Math.cos(a1) * d, y = f.cy + Math.sin(a1) * d * sq, R = 2 + Math.round((i / n) * 2), im = flameSprite(R, fr + i, i % 3 ? 1 : 0, 'void'); g.drawImage(im, Math.round(x - im.width / 2), Math.round(y - im.height + R)); }
+        } else if (age >= f.sweep && f.t > 0) {
           const bt = age - f.sweep;
-          if (!f.flared) { f.flared = true; L.push({ k: 'flash', x: f.cx, y: f.cy, r: f.r, t: 0.25, max: 0.25 }); for (let i = 0; i < 60; i++) { const a = Math.random() * Math.PI * 2, d = Math.sqrt(Math.random()) * f.r, [x, y] = P(a, d); this.vflame(x, y, (Math.random() - 0.5) * 20, -50 - Math.random() * 40, 0.5 + Math.random() * 0.3, 2.2 + Math.random()); } }
-          if (f.t > 0) { const n = bt < 0.4 ? 10 : 5; for (let i = 0; i < n; i++) { const a = Math.random() * Math.PI * 2, d = Math.sqrt(Math.random()) * f.r, [x, y] = P(a, d); this.vflame(x, y, 0, -20 - Math.random() * 20, 0.3 + Math.random() * 0.2, 1.3 + Math.random() * 0.8); } }
+          field(bt < 0.25 ? 0 : 1, Math.min(1, f.t / 0.5)); // 확 타오름(희게) → 불장판 → 끝 0.5초에 사그라든다
+          if (bt < 0.12 && !f.flared) { f.flared = true; L.push({ k: 'flash', x: f.cx, y: f.cy, r: f.r * 0.6, t: 0.2, max: 0.2 }); }
         }
       } else if (f.k === 'flash') { // 하얀 보라 섬광 (짧게)
         g.globalCompositeOperation = 'lighter'; g.globalAlpha = k; dotDisc(g, f.x, f.y, f.r * (0.6 + u * 0.6), '#7a34d0'); dotDisc(g, f.x, f.y, f.r * 0.5 * (0.6 + u * 0.6), '#fbeaff'); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';

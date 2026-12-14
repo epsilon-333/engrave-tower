@@ -1,6 +1,7 @@
 // 늪 마녀 이펙트: 맹독 구슬 · 터지는 독액 · 덩굴 속박 · 땅을 뚫는 뿌리 · 늪으로 바뀐 물 · 출렁이며 퍼지는 늪의 파동 · 지팡이 휘두르기
 // 모두 도트로 직접 찍는다 (몸 둘레 고리 · 빛나는 막대 없이). 바닥이 물이면 물보라 · 물결, 땅이면 흙. Renderer.prototype 에 붙는다 — this 는 Renderer
 import { sfx } from '../audio.js';
+import { swampWaveSprite } from './pxfx.js';
 
 const V = { ink: '#12200a', dark: '#2c5418', mid: '#4f8a22', hi: '#8fd84a', glow: '#d4ff92', purple: '#6a3f78' }; // 독 (마녀의 초록 구슬 색)
 const BARK = { ink: '#1a120c', dark: '#3e2c1c', mid: '#5e4428', hi: '#86643e', moss: '#5f7f2a' };
@@ -192,17 +193,10 @@ export const WitchFxMethods = {
         const n = f.gas ? 4 : 2;
         for (let i = 0; i < n; i++) { if (Math.random() > 0.7) continue; const a = Math.random() * Math.PI * 2, d = Math.sqrt(Math.random()) * f.r, x = f.x + Math.cos(a) * d, y = f.y + Math.sin(a) * d * 0.7; if (!this.wWater(x, y)) continue;
           this.parts.push({ x, y, vx: 0, vy: -8, t: 0.4, max: 0.4, color: Math.random() < 0.5 ? '#a8c050' : '#c8e070', g: 0 }); }
-      } else if (f.k === 'wave') { // 늪의 파동 (2026-12-13 사용자: 확 퍼지게): 두꺼운 늪물 너울이 밀려 나가고 · 마루가 부서지며 물보라 · 뒤로 늪물이 깔린다 · 벽에서 끊긴다
-        const s = Math.min(1, (f.max - f.t) / f.dur), rr = f.r * (1 - Math.pow(1 - s, 3)), fade = Math.min(1, f.t / 0.25), n = Math.max(20, R(rr * 1.3));
-        g.globalAlpha = fade;
-        for (let i = 0; i < n; i++) { const a = (i / n) * Math.PI * 2 + Math.sin(i * 3.1 + f.seed) * 0.03, wob = 1 + 0.08 * Math.sin(i * 2.3 + f.seed), r0 = rr * wob, x = f.x + Math.cos(a) * r0, y = f.y + Math.sin(a) * r0 * 0.62; if (w.wallAt?.(x, y)) continue;
-          const thick = Math.max(6, r0 * 0.45 * (1 - s * 0.5)); // 너울 두께: 마루 뒤로 늪물이 넓게 밀려온다
-          for (let d = thick; d > 2; d -= 4) { const bx = f.x + Math.cos(a) * (r0 - d), by = f.y + Math.sin(a) * (r0 - d) * 0.62; if (w.wallAt?.(bx, by)) break; const q = d / thick; blob(g, bx, by, 3, 1.5, q > 0.6 ? V.ink : V.dark); if (q < 0.5 && (i + (d | 0)) % 3 === 0) { g.fillStyle = V.mid; g.fillRect(R(bx), R(by), 1, 1); } }
-          const h = (6 + 4 * Math.sin(i * 1.9 + w.t * 20 + f.seed)) * (1 - s * 0.6), bw = 3.5 + (1 - s) * 3;
-          blob(g, x, y + 1, bw + 1, 2.5, V.ink); blob(g, x, y - h * 0.5, bw, Math.max(2, h * 0.65), V.dark); blob(g, x, y - h * 0.75, bw * 0.75, Math.max(1, h * 0.4), V.mid);
-          g.fillStyle = i % 2 ? V.hi : V.glow; g.fillRect(R(x - 1), R(y - h - 0.5), 3, 1); g.fillRect(R(x), R(y - h - 1.5), 1, 1); // 부서지는 마루 거품
-          if (Math.random() < 0.22 * (1 - s)) this.parts.push({ x, y: y - h, vx: Math.cos(a) * (60 + Math.random() * 60), vy: -60 - Math.random() * 60, t: 0.5, max: 0.5, color: Math.random() < 0.5 ? V.hi : V.mid, g: 300, chunk: true, floor: y + 2 }); }
-        g.globalAlpha = 1;
+      } else if (f.k === 'wave') { // 늪의 파동 (2026-12-14 사용자: 렉 · 새로 그려): 반지름마다 한 번 그려 둔 너울 한 장 · 마루에서 가끔 물방울
+        const s = Math.min(1, (f.max - f.t) / f.dur), rr = f.r * (1 - Math.pow(1 - s, 3)), fade = Math.min(1, f.t / 0.25);
+        if (rr > 5) { const im = swampWaveSprite(rr, Math.max(6, rr * 0.45 * (1 - s * 0.5)), [V.ink, V.dark, V.mid, V.hi, V.glow]); g.globalAlpha = fade; g.drawImage(im, R(f.x - im.ox), R(f.y - im.oy)); g.globalAlpha = 1;
+          if (s < 0.8 && Math.random() < 0.5) { const a = Math.random() * Math.PI * 2, x = f.x + Math.cos(a) * rr, y = f.y + Math.sin(a) * rr * 0.62; this.parts.push({ x, y: y - 4, vx: Math.cos(a) * 80, vy: -70, t: 0.45, max: 0.45, color: Math.random() < 0.5 ? V.hi : V.mid, g: 300, chunk: true, floor: y + 2 }); } }
       }
     }
     this.wfx = L.filter((f) => f.t > 0);
