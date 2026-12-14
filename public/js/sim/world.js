@@ -3467,7 +3467,7 @@ export class World {
   coRevive(frac = 0.3) {
     const p = this.player;
     if (!p.down) return;
-    p.down = false; p.hp = Math.max(1, this.d.maxHp * frac); p.invuln = 2;
+    p.down = false; p.skyDead = false; p.hp = Math.max(1, this.d.maxHp * frac); p.invuln = 2;
     this.emit({ t: 'text', x: p.x, y: p.y - 24, text: '다시 일어났다', color: '#9fe6ff' });
   }
 

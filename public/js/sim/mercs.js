@@ -5,6 +5,7 @@
 // - 쓰러지면 그 등반에서 빠진다
 import { DT } from './world.js';
 import { computeBuild } from './build.js';
+import { T_LIQUID } from './mapgen.js';
 import { pointsAt } from '../data/races.js';
 import { ROLES, mercAlloc, GUILD } from '../data/guild.js';
 import { ENGRAVING_SKILLS, SKILLS } from '../data/skills.js';
@@ -70,12 +71,19 @@ export const MercMethods = {
     if (!this.mercHpMul || e.mercScaled) return;
     e.mercScaled = true; e.maxHp *= this.mercHpMul; e.hp *= this.mercHpMul; e.atk *= this.mercAtkMul || 1;
   },
+  // 용병이 걷는 곳: 벽 · 그리고 하늘 층의 낭떠러지 가장자리(8 안)는 피한다 (2026-12-14 사용자: 동료가 하늘을 날아다닌다)
+  mercBlocked(x, y, r) {
+    if (this.blocked(x, y, r)) return true;
+    if (!this.voidZone) return false;
+    const v = (px, py) => this.tileAt(px, py) === T_LIQUID;
+    return v(x, y + 3) || v(x - 8, y + 3) || v(x + 8, y + 3) || v(x, y - 5) || v(x, y + 11);
+  },
   mercList() { return this.allies.filter((a) => a.kind === 'merc'); },
   // 층을 나갈 때: 체력 비율 · 쓰러짐을 다음 층으로
   mercSnapshot(snaps) {
     const live = new Map(this.mercList().map((a) => [a.mid, a]));
-    // 쓰러진 용병은 층을 깨면 체력 30%로 일어난다 (2026-12-08 · 예전엔 그 등반에서 빠졌다 — 한 번 쓰러지면 끝이라 용병을 아끼기만 했다)
-    return snaps.map((m) => { const a = live.get(m.id); return a && a.hp > 0 ? { ...m, hpFrac: Math.max(0.05, a.hp / a.maxHp), down: false } : { ...m, hpFrac: MERC_K.revive, down: false }; });
+    // 쓰러진 용병은 이번 등반 동안 일어나지 않는다 (2026-12-14 사용자: 탑을 나갔다 다시 들어와야 함께한다)
+    return snaps.map((m) => { if (m.down) return m; const a = live.get(m.id); return a && a.hp > 0 ? { ...m, hpFrac: Math.max(0.05, a.hp / a.maxHp), down: false } : { ...m, hpFrac: 0, down: true }; });
   },
   // 용병이 맞았다: 방어 · 보호막 (hurtPlayer · 도발 평타가 부른다)
   mercHurt(al, amount, type) {
@@ -98,7 +106,7 @@ export const MercMethods = {
     const H = al.held; if (H.swingT > 0) H.swingT = Math.max(0, H.swingT - DT);
     if (al.dashT > 0) { // 돌진: 순간이동하지 않고 0.18초 동안 달려 들어간다
       al.dashT -= DT; const nx = al.x + al.dashV.x * DT, ny = al.y + al.dashV.y * DT;
-      if (!this.blocked(nx, ny, 4)) { al.x = nx; al.y = ny; } else al.dashT = 0;
+      if (!this.mercBlocked(nx, ny, 4)) { al.x = nx; al.y = ny; } else al.dashT = 0;
       al.moving = true; if (al.dashT <= 0) al.dashDone?.(); return;
     }
     if (this.mercDodge(al)) return; // 예고가 보이면 먼저 피한다
@@ -153,13 +161,13 @@ export const MercMethods = {
     const mx = gx - al.x, my = gy - al.y, md = Math.hypot(mx, my);
     // 다른 용병과 겹치지 않게 살짝 비켜선다
     let sx = 0, sy = 0; for (const o of [...this.mercList(), p]) { if (o === al || o.hp <= 0) continue; const ox = al.x - o.x, oy = al.y - o.y, od = Math.hypot(ox, oy); if (od > 0.01 && od < 14) { sx += ox / od * (14 - od); sy += oy / od * (14 - od); } } // 나와도 겹치지 않게
-    if (sx || sy) { const nx = al.x + sx * 4 * DT, ny = al.y + sy * 4 * DT; if (!this.blocked(nx, ny, 4)) { al.x = nx; al.y = ny; } }
+    if (sx || sy) { const nx = al.x + sx * 4 * DT, ny = al.y + sy * 4 * DT; if (!this.mercBlocked(nx, ny, 4)) { al.x = nx; al.y = ny; } }
     // 넘치게 가지 않는다 (제자리에서 떨리지 않게)
     if (md > want) { // 벽을 돌아서 간다 (칸 단위 길찾기 · 몸이 걸리면 잠깐 길찾기로만) · 실제로 움직였을 때만 걷는 그림
       const sp = Math.min(md - want, al.speed * (md > 120 ? 1.5 : 1) * DT), [ux, uy] = this.pathDir(al, gx, gy), nx = al.x + ux * sp, ny = al.y + uy * sp, x0 = al.x, y0 = al.y;
       if (al.forcePath > 0) al.forcePath -= DT;
       if (this.mercInDanger(nx, ny) && !this.mercInDanger(al.x, al.y)) { al.moving = false; } else {
-        if (!this.blocked(nx, al.y, 4)) al.x = nx; if (!this.blocked(al.x, ny, 4)) al.y = ny;
+        if (!this.mercBlocked(nx, al.y, 4)) al.x = nx; if (!this.mercBlocked(al.x, ny, 4)) al.y = ny;
         const moved = Math.hypot(al.x - x0, al.y - y0);
         if (moved < sp * 0.25) { al.stuckT = (al.stuckT || 0) + DT; if (al.stuckT > 0.25) al.forcePath = 1.2; } else al.stuckT = Math.max(0, (al.stuckT || 0) - DT * 2);
         if (al.stuckT > 2.5 && !tgt) { al.x = p.x; al.y = p.y; al.stuckT = 0; } // 오래 끼면 (싸움 밖에서만) 내 곁으로
@@ -210,7 +218,7 @@ export const MercMethods = {
     const sp = al.speed * 1.4 * DT, a0 = Math.atan2(ey, ex);
     for (const da of [0, 0.6, -0.6, 1.2, -1.2, 1.8, -1.8, Math.PI]) { // 벽에 막히면 옆으로 비껴 나간다
       const nx = al.x + Math.cos(a0 + da) * sp, ny = al.y + Math.sin(a0 + da) * sp;
-      if (!this.blocked(nx, ny, 4)) { al.x = nx; al.y = ny; break; }
+      if (!this.mercBlocked(nx, ny, 4)) { al.x = nx; al.y = ny; break; }
     }
     al.moving = true; if (Math.abs(ex) > 0.1) al.dir = ex > 0 ? 1 : -1;
     return true;

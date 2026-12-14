@@ -1611,6 +1611,7 @@ export class Renderer {
   }
   drawPlayer(w, p, dt) {
     const g = this.g;
+    if (p.skyDead) return; // 하늘로 떨어져 쓰러졌다: 가장자리에 다시 나타나지 않는다 (2026-12-14)
     if (p.skyFall) { const art0 = RACE_ART[w.b.race], im = sprite(this.animFrame(art0.base, 'run', w.t, 16), art0.tint || '', false, p.dir < 0); if (im) this.drawSkyFall(im, p.skyFall.x, p.skyFall.y, Math.min(1, p.skyFall.t / p.skyFall.dur), p.skyFall.spin); return; } // 하늘로 떨어지는 중 (허우적대는 달리기 그림)
     if (this.castGather && dt > 0) { // 시전 중: 둘레에서 손끝으로 빨려 드는 원소 알갱이 (끝으로 갈수록 빽빽하게)
       const cg = this.castGather; cg.t -= dt;

@@ -1871,7 +1871,7 @@ function restAndSave() {
 function showWaypoints(here) {
   const all = world.objects.filter((o) => o.kind === 'waypoint'), open = all.filter((o) => o.active), shut = all.length - open.length;
   showModal(`<h2>이동 포탈</h2><p class="muted">깨운 포탈 ${open.length} / ${all.length}${shut ? ` · 아직 잠든 포탈 ${shut}곳이 섬 곳곳에 있다` : ''}</p>
-    <div class="wp-list">${open.map((o) => `<button class="wp ${o.id === here ? 'here' : ''}" data-wp="${o.id}" ${o.id === here ? 'disabled' : ''}>${esc(o.name)}${o.id === here ? '<small>지금 여기</small>' : ''}</button>`).join('')}${world.locks?.keep ? `<button class="wp" id="wpSanct">${esc(SANCTUMS[save.race].name)}<small>내 종족 성지 · 둘레만 열려 있다</small></button>` : ''}</div>
+    <div class="wp-list">${open.map((o) => `<button class="wp ${o.id === here ? 'here' : ''}" data-wp="${o.id}" ${o.id === here ? 'disabled' : ''}>${esc(o.name)}${o.id === here ? '<small>지금 여기</small>' : ''}</button>`).join('')}</div>
     <button data-close class="ghost">닫기</button>`);
   overlay.querySelectorAll('[data-wp]').forEach((b) => (b.onclick = () => { hideModal(); travelTo(b.dataset.wp); }));
   const ws = document.getElementById('wpSanct'); if (ws) ws.onclick = () => { hideModal(); const k = world.locks.keep[0]; if (world.warpTo(k.x, k.y + 24)) renderer.banner = { text: SANCTUMS[save.race].name, sub: '성지로 가는 길을 건너왔다 · 돌아갈 때는 성지 수호자에게', t: 2.4, color: SANCTUMS[save.race].color }; };

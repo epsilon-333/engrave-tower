@@ -35,11 +35,15 @@ export function zoneTick(w) {
   if ((Z.histT = (Z.histT || 0) - DT) <= 0) { Z.histT = 0.1; Z.hist.push({ x: p.x, y: p.y }); if (Z.hist.length > 25) Z.hist.shift(); }
   // 하늘: 떨어짐 · 돌풍
   if (w.voidZone) {
-    const onVoid = isVoid(w, p.x, p.y + 3), air = p.airT > 0 || p.leap || p.dashT > 0 || p.down;
+    // 몸이 다 허공에 나가야 떨어진다 (발밑 한 점만 보면 땅 위에 서 있는데 떨어졌다 · 2026-12-14) · 돌진 · 대시 · 도약 · 이동 스킬 중엔 허공을 지나가도 된다
+    const onVoid = isVoid(w, p.x, p.y + 3) && isVoid(w, p.x - 4, p.y + 3) && isVoid(w, p.x + 4, p.y + 3) && isVoid(w, p.x, p.y);
+    const air = p.airT > 0 || p.leap || p.dashT > 0 || p.down || p.rush || p.hop || p.soar || p.charging || (p.knockT > 0) || p.motion?.lock;
     if (p.skyFall) skyFallTick(w);
     else if (!onVoid && w.tileAt(p.x, p.y + 3) === T_FLOOR) { Z.safe.x = p.x; Z.safe.y = p.y; }
     else if (onVoid && !air) playerFall(w); // 구르기 · 도약 중에는 하늘을 건너갈 수 있다 (내려앉은 자리가 하늘이면 떨어진다)
     if (Z.fallCd > 0) Z.fallCd -= DT;
+    for (const al of w.allies) if (al.kind === 'merc' && al.hp > 0 && !(al.dashT > 0) && isVoid(w, al.x, al.y + 3) && isVoid(w, al.x, al.y)) { // 용병도 허공에 나가면 떨어진다 · 이번 등반에서 빠진다
+      w.emit({ t: 'skyFall', x: al.x, y: al.y, enemy: true }); w.emit({ t: 'text', x: al.x, y: al.y - 20, text: '추락!', color: '#bfe8ff' }); al.hp = 0; al.t = 0; al.fell = true; }
     for (const e of w.enemies) if (!e.dead && !e.def.boss && !flyer(e) && !e.summonedBoss && isVoid(w, e.x, e.y + 3) && !(e.mv?.k === 'leap')) enemyFall(w, e);
     if (fight && Z.g === 'gust') {
       Z.gustT -= DT;
