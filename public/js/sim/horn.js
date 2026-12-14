@@ -11,23 +11,27 @@ import { DT, distToSeg } from './world.js';
 
 export const HORN = {
   near: 70, far: 170, gap: [1.0, 1.7],
-  butt: { wind: 0.45, dist: 80, dur: 0.22, w: 16, k: 1.3, push: 70, cd: 4 },               // 뿔 박치기: 짧게 들이받고 밀어낸다
+  butt: { wind: 0.45, dist: 80, dur: 0.22, w: 16, k: 1.3, push: 420, fly: 0.7, stun: 0.8, cd: 4 }, // 뿔 박치기: 맞으면 벽 · 불벽에 부딪힐 때까지 날아간다 (부딪히면 기절)
   rush: { back: 34, backT: 0.22, wind: 0.3, dist: 120, dur: 0.45, hits: 4, r: 28, k: 0.45, cd: 7 }, // 연속 펀치: 뒤로 뺐다가 돌진하며 네 번
   spin: { wind: 0.4, dur: 0.7, every: 0.23, r: 62, k: 0.5, cd: 6 },                       // 회전 베기: 둘레 62 · 세 번
   leap: { wind: 0.35, air: 0.6, r: 46, k: 1.5, h: 46, cd: 6 },                             // 도약 내려찍기: 내 자리에 예고 원 → 내리꽂는다
   dash: { wind: 0.5, dist: 170, dur: 0.6, w: 22, k: 0.6, every: 0.15, cd: 8 },              // 돌진 회전: 돌며 일직선으로
   wave: { wind: 0.55, len: 160, spd: 260, arc: 1.1, band: 12, k: 1.2, cd: 7 },               // 화염 파동: 앞 부채꼴로 퍼진다
   rain: { wind: 0.6, n: [6, 8, 10], r: 24, fall: 0.9, gap: 0.12, spread: 75, k: 1.0, cd: 10 }, // 불꽃 세례: 첫 불덩이는 내 자리
-  slash: { wind: 0.4, n: [1, 2, 3], gap: 0.22, spd: 230, life: 1.0, rad: 9, k: 1.1, cd: 4 },   // 불꽃검기: 단계마다 하나씩 더
+  slash: { wind: 0.4, n: [1, 2, 3], gap: 0.22, spd: 345, life: 0.8, rad: 20, k: 1.1, cd: 4 },  // 불꽃검기: 크고 빠르게 (2026-12-14 사용자 ×2.5 · ×1.5) · 단계마다 하나씩 더
+  pillars: { wind: 0.5, n: 7, step: 30, gap: 0.1, r: 16, k: 1.2, cd: 9 },                   // 불기둥 행진: 나를 향해 차례로 솟는다
+  tornado: { wind: 0.6, life: 4, spd: 70, r: 18, tick: 0.4, k: 0.55, cd: 12 },              // 불꽃 회오리: 나를 천천히 쫓는다
+  orb: { wind: 0.7, spd: 95, life: 2.4, r: 14, boom: 52, k: 1.6, n: 8, bspd: 160, bk: 0.6, cd: 11 }, // 폭염구: 느린 큰 불덩이 → 터지며 사방으로 불꽃
   ignite: { hp: 0.7, wind: 0.9, dur: 20, k: 1.15 },                                          // 불꽃화
   cage: { hp: 0.4, wind: 0.9, r: 95, band: 10, dur: 5, k: 0.5, tick: 0.4, cd: 22 },          // 화염장막
+  flare: { wind: 0.5, r: 90, k: 1.0, push: 110, cd: 7 },                                    // 화염 분출: 사방으로 불을 확 내뿜으며 밀어낸다
   melee: { r: 60, t: 2 },
 };
 const H = HORN;
 
 export const HornMethods = {
   hornTimers(e) {
-    const K = (e.hk ||= { cd: { butt: 1, rush: 3, spin: 3, leap: 2, dash: 3, wave: 2, rain: 4, slash: 1, cage: 0 }, meleeT: 0 });
+    const K = (e.hk ||= { cd: { butt: 1, rush: 3, spin: 3, leap: 2, dash: 3, wave: 2, rain: 4, slash: 1, cage: 0, pillars: 3, tornado: 5, orb: 4, flare: 2 }, meleeT: 0 });
     for (const k in K.cd) K.cd[k] -= DT;
     if (e.fireT > 0) e.fireT = Math.max(0, e.fireT - DT);
     return K;
@@ -38,13 +42,13 @@ export const HornMethods = {
     if (e.windT > 0) return false;
     if (!K.ignited && hp < H.ignite.hp) { K.ignited = true; return this.hornStart(e, p, 'ignite'); } // 체력 70% 아래: 불꽃화 한 번
     if (hp < H.cage.hp && K.cd.cage <= 0 && dist < 260) return this.hornStart(e, p, 'cage'); // 체력 40% 아래: 화염장막
-    if (K.meleeT > H.melee.t && K.cd.spin <= 0) { K.meleeT = 0; return this.hornStart(e, p, 'spin'); } // 붙어서 치기만 하면
+    if (K.meleeT > H.melee.t && (K.cd.flare <= 0 || K.cd.spin <= 0)) { K.meleeT = 0; return this.hornStart(e, p, K.cd.flare <= 0 ? 'flare' : 'spin'); } // 붙어서 치면 불을 내뿜어 밀어낸다 // 붙어서 치기만 하면
     if ((e.mvCd ??= 1.0) > 0) { e.mvCd -= DT; return false; }
     if (dist > 320) return false;
     const can = (k) => K.cd[k] <= 0, pool = [];
-    if (dist < H.near) { if (can('butt')) pool.push('butt', 'butt'); if (can('rush')) pool.push('rush', 'rush'); if (can('spin')) pool.push('spin'); if (can('wave')) pool.push('wave'); }
-    else if (dist < H.far) { if (can('leap')) pool.push('leap', 'leap'); if (can('dash')) pool.push('dash'); if (can('wave')) pool.push('wave', 'wave'); if (can('slash')) pool.push('slash'); if (can('rush')) pool.push('rush'); }
-    else { if (can('rain')) pool.push('rain', 'rain'); if (can('slash')) pool.push('slash', 'slash'); if (can('dash')) pool.push('dash'); if (can('leap') && dist < 230) pool.push('leap'); }
+    if (dist < H.near) { if (can('butt')) pool.push('butt', 'butt'); if (can('rush')) pool.push('rush', 'rush'); if (can('spin')) pool.push('spin'); if (can('wave')) pool.push('wave'); if (can('flare')) pool.push('flare', 'flare'); }
+    else if (dist < H.far) { if (can('leap')) pool.push('leap', 'leap'); if (can('dash')) pool.push('dash'); if (can('wave')) pool.push('wave', 'wave'); if (can('slash')) pool.push('slash'); if (can('rush')) pool.push('rush'); if (can('pillars')) pool.push('pillars', 'pillars'); if (can('tornado')) pool.push('tornado'); }
+    else { if (can('rain')) pool.push('rain', 'rain'); if (can('slash')) pool.push('slash', 'slash'); if (can('dash')) pool.push('dash'); if (can('leap') && dist < 230) pool.push('leap'); if (can('pillars')) pool.push('pillars'); if (can('orb')) pool.push('orb', 'orb'); if (can('tornado')) pool.push('tornado'); }
     if (!pool.length) return false; // 걸어서 다가온다
     return this.hornStart(e, p, pool[this.rng.int(0, pool.length - 1)]);
   },
@@ -52,11 +56,11 @@ export const HornMethods = {
     const K = e.hk || this.hornTimers(e), aim = Math.atan2(p.y - e.y, p.x - e.x), wind = (t) => { e.windT = t; e.windMax = t; }, ph = Math.min(2, e.bphase || 0);
     const [a, b] = H.gap; e.mvCd = this.rng.range(a, b) / (e.enraged ? 1.3 : 1); e.dir = Math.cos(aim) >= 0 ? 1 : -1;
     const ray = (ang, len) => (this.bodyRay ? Math.min(len, this.bodyRay(e, ang, len)) : len);
-    const line = (ang, len, w, dur) => this.emit({ t: 'lineTele', x1: e.x, y1: e.y, x2: e.x + Math.cos(ang) * len, y2: e.y + Math.sin(ang) * len, dur, color: '#ff3a3a', w: w * 2 });
+    const line = (ang, len, w, dur) => this.emit({ t: 'lineTele', x1: e.x, y1: e.y, x2: e.x + Math.cos(ang) * len, y2: e.y + Math.sin(ang) * len, dur, color: '#ff3a3a', w: 3 }); // 예고선은 가늘게 (2026-12-14 사용자)
     if (K.cd[k] != null && H[k]?.cd) K.cd[k] = H[k].cd;
     switch (k) {
       case 'butt': { const L = ray(aim, H.butt.dist); line(aim, L, H.butt.w, H.butt.wind);
-        e.mv = { k, own: 'horn', t: H.butt.wind + H.butt.dur + 0.2, ang: aim, L, x0: e.x, y0: e.y }; wind(H.butt.wind); this.emit({ t: 'windup', id: e.id }); return true; }
+        e.mv = { k, own: 'horn', t: H.butt.wind + H.butt.dur + 0.2, ang: aim, L, x0: e.x, y0: e.y }; wind(H.butt.wind); this.emit({ t: 'hornCharge', id: e.id, dur: e.windT || 0.3 }); return true; }
       case 'rush': { const R = H.rush, back = aim + Math.PI, B = ray(back, R.back);
         e.mv = { k, own: 'horn', t: R.backT + R.wind + R.dur + 0.2, ang: aim, ph: 'back', x0: e.x, y0: e.y, bx: e.x + Math.cos(back) * B, by: e.y + Math.sin(back) * B, n: 0 }; return true; }
       case 'spin':
@@ -68,16 +72,27 @@ export const HornMethods = {
       case 'dash': { const L = ray(aim, H.dash.dist); line(aim, L, H.dash.w, H.dash.wind);
         e.mv = { k, own: 'horn', t: H.dash.wind + H.dash.dur + 0.2, ang: aim, L, x0: e.x, y0: e.y, tick: 0 }; wind(H.dash.wind); return true; }
       case 'wave': { const W = H.wave;
-        for (const da of [-W.arc / 2, 0, W.arc / 2]) line(aim + da, W.len, 6, W.wind); // 부채꼴 예고: 가장자리 둘 · 가운데
-        e.mv = { k, own: 'horn', t: W.wind + W.len / W.spd + 0.2, ang: aim }; wind(W.wind); this.emit({ t: 'windup', id: e.id }); return true; }
+        this.emit({ t: 'hornFanTele', x: e.x, y: e.y, ang: aim, arc: W.arc, r: W.len, dur: W.wind }); // 부채꼴로 나가니 예고도 부채꼴
+        e.mv = { k, own: 'horn', t: W.wind + W.len / W.spd + 0.2, ang: aim }; wind(W.wind); this.emit({ t: 'hornCharge', id: e.id, dur: e.windT || 0.3 }); return true; }
       case 'rain': { const R = H.rain, n = R.n[ph], spots = [{ x: p.x, y: p.y }];
         for (let i = 1; i < n * 3 && spots.length < n; i++) { const q = this.floorNear?.(p.x + this.rng.range(-R.spread, R.spread), p.y + this.rng.range(-R.spread, R.spread), 4); if (q) spots.push(q); }
         spots.forEach((s, i) => { const at = R.wind + i * R.gap; this.emit({ t: 'telegraphCircle', x: s.x, y: s.y, r: R.r, dur: at + R.fall });
           this.delayed.push({ t: at, run: () => { if (!e.dead) this.emit({ t: 'hornMeteor', x: s.x, y: s.y, fall: R.fall }); } });
           this.delayed.push({ t: at + R.fall, run: () => { if (e.dead) return; this.hornHit(e, (q) => Math.hypot(q.x - s.x, q.y - s.y) < R.r + (q.r || 5), R.k, s.x, s.y, true); this.emit({ t: 'hornBlast', x: s.x, y: s.y, r: R.r }); this.emit({ t: 'shake', v: 2 }); } }); });
-        e.mv = { k, own: 'horn', t: R.wind + 0.3 }; wind(R.wind); this.emit({ t: 'windup', id: e.id }); return true; }
+        e.mv = { k, own: 'horn', t: R.wind + 0.3 }; wind(R.wind); this.emit({ t: 'hornCharge', id: e.id, dur: e.windT || 0.3 }); return true; }
       case 'slash':
-        e.mv = { k, own: 'horn', t: H.slash.wind + H.slash.gap * H.slash.n[ph] + 0.15, n: H.slash.n[ph], done: 0, ang: aim }; wind(H.slash.wind); this.emit({ t: 'windup', id: e.id }); return true;
+        e.mv = { k, own: 'horn', t: H.slash.wind + H.slash.gap * H.slash.n[ph] + 0.15, n: H.slash.n[ph], done: 0, ang: aim }; wind(H.slash.wind); this.emit({ t: 'hornCharge', id: e.id, dur: e.windT || 0.3 }); return true;
+      case 'pillars': { const P = H.pillars, spots = [];
+        for (let i = 1; i <= P.n; i++) { const x = e.x + Math.cos(aim) * P.step * i, y = e.y + Math.sin(aim) * P.step * i; if (this.blocked(x, y, 2)) break; spots.push({ x, y }); }
+        spots.forEach((s, i) => { const at = P.wind + i * P.gap; this.emit({ t: 'telegraphCircle', x: s.x, y: s.y, r: P.r, dur: at });
+          this.delayed.push({ t: at, run: () => { if (e.dead) return; this.hornHit(e, (q) => Math.hypot(q.x - s.x, q.y - s.y) < P.r + (q.r || 5), P.k, s.x, s.y, true); this.emit({ t: 'hornPillar', x: s.x, y: s.y }); if (i % 2 === 0) this.emit({ t: 'shake', v: 2 }); } }); });
+        e.mv = { k, own: 'horn', t: P.wind + 0.3 }; wind(P.wind); this.emit({ t: 'hornCharge', id: e.id, dur: P.wind }); return true; }
+      case 'flare':
+        e.mv = { k, own: 'horn', t: H.flare.wind + 0.4 }; wind(H.flare.wind); this.emit({ t: 'telegraphCircle', x: e.x, y: e.y, r: H.flare.r, dur: H.flare.wind }); this.emit({ t: 'hornCharge', id: e.id, dur: H.flare.wind, big: true }); return true;
+      case 'tornado':
+        e.mv = { k, own: 'horn', t: H.tornado.wind + 0.3, ang: aim }; wind(H.tornado.wind); this.emit({ t: 'hornCharge', id: e.id, dur: H.tornado.wind }); return true;
+      case 'orb':
+        e.mv = { k, own: 'horn', t: H.orb.wind + 0.3, ang: aim }; wind(H.orb.wind); this.emit({ t: 'hornCharge', id: e.id, dur: H.orb.wind, big: true }); return true;
       case 'ignite':
         e.mv = { k, own: 'horn', t: H.ignite.wind }; wind(H.ignite.wind); this.emit({ t: 'hornIgnite', id: e.id, wind: H.ignite.wind }); return true;
       case 'cage': { const C = H.cage;
@@ -91,6 +106,23 @@ export const HornMethods = {
     for (const q of this.coTargets()) if (test(q)) { this.coTgt = q === this.player ? null : q; this.hurtPlayer(e.atk * k * (lit ? H.ignite.k : 1), lit || fire ? 'mag' : e.def.type, e, { fromX: fx ?? e.x, fromY: fy ?? e.y, status: lit || fire ? 'burn' : undefined }); if (lit && !fire) this.emit({ t: 'hornBlast', x: q.x, y: q.y, r: 12 }); }
     this.coTgt = prev;
   },
+  // 뿔 기사가 남긴 것: 불꽃 회오리 · 폭염구
+  updateHornObjs() {
+    const L = this.hornObjs; if (!L?.length) return;
+    const pl = this.player;
+    for (const o of L) {
+      o.t -= DT; const e = o.src; if (!e || e.dead) { o.t = 0; continue; }
+      if (o.k === 'tornado') { const T = H.tornado, a = Math.atan2(pl.y - o.y, pl.x - o.x), nx = o.x + Math.cos(a) * T.spd * DT, ny = o.y + Math.sin(a) * T.spd * DT;
+        if (!this.blocked(nx, ny, 4)) { o.x = nx; o.y = ny; }
+        if ((o.tick -= DT) <= 0) { o.tick = T.tick; this.hornHit(e, (q) => Math.hypot(q.x - o.x, q.y - o.y) < T.r + (q.r || 5), T.k, o.x, o.y, true); }
+      } else if (o.k === 'orb') { const O = H.orb, nx = o.x + o.vx * DT, ny = o.y + o.vy * DT, near = Math.hypot(pl.x - o.x, pl.y - o.y) < O.r + 6;
+        if (this.blocked(nx, ny + 12, 3) || near || o.t <= 0) { o.t = 0; // 터진다: 큰 불 · 사방으로 불꽃
+          this.hornHit(e, (q) => Math.hypot(q.x - o.x, q.y - o.y) < O.boom + (q.r || 5), O.k, o.x, o.y, true); this.emit({ t: 'hornBoom', x: o.x, y: o.y + 10, r: O.boom }); this.emit({ t: 'shake', v: 6 });
+          for (let i = 0; i < O.n; i++) { const b = (i / O.n) * Math.PI * 2; this.projs.push({ owner: 'e', src: e, x: o.x, y: o.y, vx: Math.cos(b) * O.bspd, vy: Math.sin(b) * O.bspd, life: 0.9, dmg: e.atk * O.bk, type: 'mag', status: 'burn', rad: 6, color: '#ffb040', skind: 'hornSpark' }); }
+        } else { o.x = nx; o.y = ny; } }
+    }
+    this.hornObjs = L.filter((o) => o.t > 0);
+  },
   hornMove(e, x, y) { if (!this.blocked(x, y, e.r)) { e.x = x; e.y = y; e.moving = true; return true; } return false; },
   hornTick(e, p, mv) {
     if (e.windT > 0) e.windT = Math.max(0, e.windT - DT);
@@ -99,17 +131,17 @@ export const HornMethods = {
       case 'butt': { const B = H.butt;
         if (fire && !mv.done) { const s = Math.min(1, (el - B.wind) / B.dur);
           this.hornMove(e, mv.x0 + Math.cos(mv.ang) * mv.L * s, mv.y0 + Math.sin(mv.ang) * mv.L * s);
-          const pl = this.player; if (!mv.hit && Math.hypot(pl.x - e.x, pl.y - e.y) < B.w + e.r * 0.5) { mv.hit = true; this.hornHit(e, (q) => q === pl, B.k); if (this.hurtLanded) this.knockPlayer(e.x, e.y, B.push); this.emit({ t: 'shake', v: 4 }); }
+          const pl = this.player; if (!mv.hit && Math.hypot(pl.x - e.x, pl.y - e.y) < B.w + e.r * 0.5) { mv.hit = true; this.hornHit(e, (q) => q === pl, B.k); this.emit({ t: 'hornPunch', x: e.x + Math.cos(mv.ang) * 14, y: e.y - 12 + Math.sin(mv.ang) * 8, ang: mv.ang, lit: e.fireT > 0, n: 0 }); if (this.hurtLanded) { this.knockPlayer(e.x, e.y, B.push, { t: B.fly, wallStun: B.stun }); this.player.kb && (this.player.kb.horn = B.stun); } this.emit({ t: 'shake', v: 4 }); }
           if (s >= 1) { mv.done = true; if (!mv.hit) this.hornHit(e, (q) => Math.hypot(q.x - e.x, q.y - e.y) < B.w + (q.r || 5) + e.r * 0.5, B.k); } }
         break; }
       case 'rush': { const R = H.rush;
         if (mv.ph === 'back') { const s = Math.min(1, el / R.backT), ea = 1 - (1 - s) * (1 - s); this.hornMove(e, mv.x0 + (mv.bx - mv.x0) * ea, mv.y0 + (mv.by - mv.y0) * ea);
           if (s >= 1) { mv.ph = 'wind'; mv.ang = Math.atan2(p.y - e.y, p.x - e.x); e.dir = Math.cos(mv.ang) >= 0 ? 1 : -1; const dP = Math.hypot(p.x - e.x, p.y - e.y) + 8; mv.L = Math.min(R.dist, dP, this.bodyRay ? this.bodyRay(e, mv.ang, R.dist) : R.dist); /* 나를 지나치지 않게 */ mv.x0 = e.x; mv.y0 = e.y; mv.e0 = el;
-            this.emit({ t: 'lineTele', x1: e.x, y1: e.y, x2: e.x + Math.cos(mv.ang) * mv.L, y2: e.y + Math.sin(mv.ang) * mv.L, dur: R.wind, color: '#ff3a3a', w: R.r * 2 }); this.emit({ t: 'windup', id: e.id }); } }
+            this.emit({ t: 'lineTele', x1: e.x, y1: e.y, x2: e.x + Math.cos(mv.ang) * mv.L, y2: e.y + Math.sin(mv.ang) * mv.L, dur: R.wind, color: '#ff3a3a', w: 3 }); this.emit({ t: 'hornCharge', id: e.id, dur: e.windT || 0.3 }); } }
         else { const s = Math.min(1, (el - mv.e0 - R.wind) / R.dur);
           if (s > 0) { this.hornMove(e, mv.x0 + Math.cos(mv.ang) * mv.L * s, mv.y0 + Math.sin(mv.ang) * mv.L * s);
             if (s * R.hits >= mv.n + 0.5 && mv.n < R.hits) { mv.n++; const fx = e.x + Math.cos(mv.ang) * 14, fy = e.y + Math.sin(mv.ang) * 14; // 주먹 한 번
-              this.hornHit(e, (q) => Math.hypot(q.x - fx, q.y - fy) < R.r + (q.r || 5), R.k, fx, fy); this.emit({ t: 'hornPunch', x: fx, y: fy - 10, ang: mv.ang, lit: e.fireT > 0 }); } } }
+              this.hornHit(e, (q) => Math.hypot(q.x - fx, q.y - fy) < R.r + (q.r || 5), R.k, fx, fy); this.emit({ t: 'hornPunch', x: fx, y: fy - 10, ang: mv.ang, lit: e.fireT > 0, n: mv.n }); } } }
         break; }
       case 'spin': { const S = H.spin;
         if (fire) { mv.tick -= DT; if (mv.tick <= 0 && el < S.wind + S.dur) { mv.tick = S.every; this.hornHit(e, (q) => Math.hypot(q.x - e.x, q.y - e.y) < S.r + (q.r || 5), S.k); this.emit({ t: 'hornSpin', id: e.id, x: e.x, y: e.y, r: S.r, lit: e.fireT > 0 }); } }
@@ -137,6 +169,18 @@ export const HornMethods = {
           this.projs.push({ owner: 'e', src: e, x, y, vx: Math.cos(a) * S.spd, vy: Math.sin(a) * S.spd, life: S.life, dmg: e.atk * S.k * (e.fireT > 0 ? H.ignite.k : 1), type: 'mag', status: 'burn', rad: S.rad, color: '#ffb040', skind: 'hornSlash', pierce: 9, hit: new Set() });
           mv.done++; this.emit({ t: 'hornSwing', id: e.id, ang: a }); }
         break; }
+      case 'flare':
+        if (fire && !mv.done) { mv.done = true; const F = H.flare, pl = this.player;
+          this.hornHit(e, (q) => Math.hypot(q.x - e.x, q.y - e.y) < F.r + (q.r || 5), F.k, e.x, e.y, true);
+          if (Math.hypot(pl.x - e.x, pl.y - e.y) < F.r + 8) this.knockPlayer(e.x, e.y, F.push, { t: 0.4 });
+          this.emit({ t: 'hornFlare', x: e.x, y: e.y, r: F.r }); this.emit({ t: 'shake', v: 8 }); this.emit({ t: 'hitstop', v: 0.06, id: e.id }); }
+        break;
+      case 'tornado':
+        if (fire && !mv.done) { mv.done = true; const a = mv.ang; (this.hornObjs ||= []).push({ k: 'tornado', x: e.x + Math.cos(a) * 20, y: e.y + Math.sin(a) * 20, t: H.tornado.life, tick: 0, src: e }); }
+        break;
+      case 'orb':
+        if (fire && !mv.done) { mv.done = true; const a = this.bossLeadAng ? this.bossLeadAng(e, H.orb.spd) : mv.ang; (this.hornObjs ||= []).push({ k: 'orb', x: e.x + Math.cos(a) * 16, y: e.y - 12 + Math.sin(a) * 8, vx: Math.cos(a) * H.orb.spd, vy: Math.sin(a) * H.orb.spd, t: H.orb.life, src: e }); this.emit({ t: 'hornSwing', id: e.id, ang: a }); }
+        break;
       case 'ignite':
         if (fire && !mv.done) { mv.done = true; e.fireT = H.ignite.dur; this.emit({ t: 'hornBlast', x: e.x, y: e.y, r: 40 }); this.emit({ t: 'shake', v: 6 }); this.emit({ t: 'text', x: e.x, y: e.y - 40, text: '불꽃화', color: '#ff8a3a' }); }
         break;
@@ -155,6 +199,7 @@ export const HornMethods = {
       c.t -= DT; c.tick -= DT; if (c.src?.dead) c.t = Math.min(c.t, 0);
       const pl = this.player, d = Math.hypot(pl.x - c.x, pl.y - c.y), on = Math.abs(d - c.r) < H.cage.band + (pl.r || 5), inside = d < c.r;
       const crossed = c.ins != null && c.ins !== inside; c.ins = inside;
+      if (crossed && pl.kb && c.t > 0) { const st = pl.kb.horn; pl.kb = null; const a = Math.atan2(pl.y - c.y, pl.x - c.x), rr = c.r + (inside ? 8 : -8); pl.x = c.x + Math.cos(a) * rr; pl.y = c.y + Math.sin(a) * rr * 1; c.ins = !inside; if (st) this.ccPlayer({ stun: st }); this.emit({ t: 'hornBlast', x: pl.x, y: pl.y, r: 18 }); } // 날아가다 불벽에 부딪혔다
       if ((on || crossed) && (c.tick <= 0 || crossed) && c.t > 0) { c.tick = H.cage.tick; this.hurtPlayer((c.src?.atk || 30) * H.cage.k, 'mag', c.src, { fromX: c.x, fromY: c.y, status: 'burn' }); }
     }
     this.hornCages = L.filter((c) => c.t > 0);

@@ -92,6 +92,6 @@ def darken(sh, FW, FH):
     return sh
 if not whole: sh = darken(sh, FW, FH); sh = soften(sh)  # 몸 안쪽 검은 선을 흐리게
 dst = os.path.join(ROOT, 'public', 'assets', 'custom', 'horn_knight.png'); sh.save(dst)
-json.dump({'u_hornKnight': {'img': 'horn_knight.png', 'w': FW, 'h': FH, 'anims': {**{n: {'row': r, 'n': 4} for r, n in enumerate(names)}, 'skill': {'row': 3, 'n': 4}}}}, open(meta_path('horn_knight'), 'w'), ensure_ascii=False, indent=1)
+json.dump({'u_hornKnight': {'img': 'horn_knight.png', 'w': FW, 'h': FH, 'anims': {**{n: {'row': r, 'n': 4} for r, n in enumerate(names)}, 'run': {'row': 0, 'n': 4}, 'skill': {'row': 3, 'n': 4}}}}, open(meta_path('horn_knight'), 'w'), ensure_ascii=False, indent=1)  # 걷기 = 서기 넉 장 (사용자)
 build_manifest(os.path.dirname(dst)); print('hornKnight', FW, FH)
 sh.resize((sh.width * 6, sh.height * 6), Image.NEAREST).save('/tmp/claude-0/s/471429781511/scratchpad/hk.png')

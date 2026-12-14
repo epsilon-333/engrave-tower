@@ -51,4 +51,14 @@ ok(new World({ build: computeBuild({ race: c.race, cls: 'guardian', level: 1, al
   const { w, e } = mk(150); e.bphase = 2; w.hornStart(e, w.player, 'slash'); let n = 0;
   for (let f = 0; f < 90; f++) { w.player.hp = w.d.maxHp; w.step(idle(w)); n += w.events.filter((v) => v.t === 'hornSwing').length; w.events.length = 0; }
   ok(n === 3, `3단계 검기 셋 (${n})`); }
+{ // 새 기술: 불기둥 · 회오리 · 폭염구 · 화염 분출 (밀어낸다)
+  for (const k of ['pillars', 'tornado', 'orb', 'flare']) { const { w, e } = mk(k === 'flare' ? 40 : 150); const d0 = Math.hypot(w.player.x - e.x, w.player.y - e.y); w.hornStart(e, w.player, k); let hurt = 0, ev = {};
+    for (let f = 0; f < 60 * 3; f++) { const h0 = w.player.hp = w.d.maxHp; w.step(idle(w)); if (w.player.hp < h0) hurt++; for (const v of w.events) ev[v.t] = 1; w.events.length = 0; }
+    ok(hurt > 0, `${k}: 맞는다`); if (k === 'flare') ok(Math.hypot(w.player.x - e.x, w.player.y - e.y) > d0 + 50, '화염 분출이 밀어낸다'); }
+}
+{ // 박치기: 벽 · 불벽까지 날아가 부딪히면 기절
+  const { w, e } = mk(100); (w.hornCages ||= []).push({ x: e.x, y: e.y, r: 90, t: 5, max: 5, tick: 9, src: e, ins: true }); w.player.x = e.x + 30; w.player.y = e.y;
+  w.knockPlayer(e.x, e.y, 420, { t: 0.7, wallStun: 0.8 }); w.player.kb.horn = 0.8; let stop = 0;
+  for (let f = 0; f < 60; f++) { w.step(idle(w)); if (!w.player.kb && !stop) stop = Math.hypot(w.player.x - e.x, w.player.y - e.y); w.events.length = 0; }
+  ok(stop > 70 && stop < 100, `불벽에 부딪혀 멈춘다 (${Math.round(stop)})`); }
 console.log(fails ? `${fails} FAIL` : 'ALL OK'); process.exit(fails ? 1 : 0);

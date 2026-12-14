@@ -159,3 +159,118 @@ export function swampWaveSprite(rr, thick, cols) {
   c.ox = cx; c.oy = cy; cache.set(key, c);
   return c;
 }
+
+// ── 뿔 기사의 불 그림 (2026-12-14 사용자: 다양한 불꽃) — 크기 · 장면마다 한 번만 그려 둔다 ──
+// 불기둥: 땅에서 솟는 굵은 불줄기 · 가운데는 희게 뜨겁고 가장자리는 붉게 흔들리며 · 꼭대기는 혀로 갈라진다 (그림판 가운데 아래가 밑동)
+export function pillarSprite(h, frame) {
+  h = Math.max(12, Math.round(h / 4) * 4); frame &= 3;
+  const key = `pl${h}|${frame}`; let c = cache.get(key); if (c) return c;
+  const W = 15, cx = 7, P = FLAME;
+  c = paint(W, h, (x, y) => {
+    const v = 1 - y / h; // 0 밑동 → 1 꼭대기
+    const sway = Math.sin(y * 0.45 + frame * 1.6) * 1.2 * v;
+    let half = 6.5 * (1 - v * 0.55) - (v > 0.7 ? (v - 0.7) * 14 * H(Math.round(y / 3), frame, 31) : 0);
+    half -= H(y, frame, 32) * 1.2;
+    const dx = Math.abs(x - cx - sway);
+    if (dx > half || half < 0.5) return null;
+    const z = dx / half, n = H(x, y + frame * 7, 33);
+    const heat = v > 0.85 ? 2 : v > 0.6 ? 1 : 0;
+    return [...P[heat][z < 0.28 + n * 0.1 ? 0 : z < 0.55 ? 1 : z < 0.82 ? 2 : 3], 255];
+  });
+  cache.set(key, c); return c;
+}
+// 불덩이: 희게 달아오른 속 · 노란 테 · 주황 껍질 · 가장자리마다 들쭉날쭉한 불혀 (위로 솟는 혀가 더 길다)
+export function fireballSprite(R, frame) {
+  R = Math.max(4, Math.min(24, R | 0)); frame &= 3;
+  const key = `fb${R}|${frame}`; let c = cache.get(key); if (c) return c;
+  const S = R * 2 + Math.ceil(R * 0.9) + 2, cx = S / 2, cy = S / 2 + R * 0.25, P = FLAME[0], P1 = FLAME[1];
+  c = paint(S, S, (x, y) => {
+    const dx = x + 0.5 - cx, dy = y + 0.5 - cy, d = Math.hypot(dx, dy) / R, a = Math.atan2(dy, dx);
+    const up = Math.max(0, -Math.sin(a)); // 위쪽일수록 혀가 길다
+    const tongue = 1 + (0.12 + 0.45 * up) * H(Math.round((a + Math.PI) * 5), frame, 41) + 0.08 * Math.sin(a * 7 + frame * 2);
+    if (d > tongue) return null;
+    const k = d / tongue, n = H(x, y, frame + 42) * 0.12;
+    return [...(k < 0.32 + n ? P[0] : k < 0.55 + n ? P[1] : k < 0.78 ? P[2] : k < 0.92 ? P1[3] : FLAME[2][3]), 255];
+  });
+  c.ox = cx; c.oy = cy; cache.set(key, c); return c;
+}
+// 불꽃 회오리: 아래는 가늘고 위로 벌어지는 깔때기 · 비스듬한 띠가 돌며 올라간다 (그림판 가운데 아래가 발밑)
+export function tornadoSprite(h, frame) {
+  h = Math.max(16, Math.round(h / 4) * 4); frame &= 7;
+  const key = `tn${h}|${frame}`; let c = cache.get(key); if (c) return c;
+  const W = Math.round(h * 0.75) | 1, cx = W / 2, P = FLAME;
+  c = paint(W, h, (x, y) => {
+    const v = 1 - y / h, sway = Math.sin(v * 5 + frame * 0.8) * 2.5 * v;
+    const half = 2 + v * v * (W / 2 - 3) + Math.sin(y * 0.9 + frame) * 0.8;
+    const dx = x + 0.5 - cx - sway; if (Math.abs(dx) > half) return null;
+    const u = dx / half, band = Math.sin(y * 0.55 - u * 2.2 + frame * (Math.PI / 4)); // 돌며 올라가는 띠
+    const edge = Math.abs(u) > 0.8;
+    if (edge && H(x, y, frame + 51) > 0.65) return null; // 가장자리는 성기게
+    const heat = band > 0.45 ? 0 : band > -0.2 ? 1 : 2;
+    return [...P[heat][edge ? 3 : Math.abs(u) > 0.5 ? 2 : 1], 255];
+  });
+  cache.set(key, c); return c;
+}
+// ── 큰 불 그림 한 장씩 (2026-12-14 사용자: 큰 스킬을 작은 불을 촘촘히 겹쳐 만들지 말 것) ──
+// 띠 불: band(x, y) → 띠 안이면 0~1(가운데일수록 1) · 아니면 -1. 띠에서 (dx, dy) 쪽으로 불혀가 길이 T까지 솟는다 (혀마다 길이가 다르다)
+function bandFire(w, h, band, dx, dy, T, frame) {
+  return paint(w, h, (x, y) => {
+    for (let k = 0; k <= T; k++) {
+      const bx = Math.round(x - dx * k), by = Math.round(y - dy * k), d = band(bx, by);
+      if (d < 0) continue;
+      const lim = T * (0.3 + 0.7 * H(Math.round(bx / 3), Math.round(by / 3), frame + 61)), z = k / Math.max(1, lim);
+      if (k > lim) return null;
+      if (z > 0.55 && H(x, y, frame + 62) > 1.25 - z) return null; // 혀 끝은 갈라진다
+      if (k === 0) return [...FLAME[0][d > 0.45 ? 0 : 1], 255];
+      return [...(z < 0.22 ? FLAME[0][1] : z < 0.45 ? FLAME[0][2] : z < 0.7 ? FLAME[1][2] : FLAME[2][z < 0.88 ? 2 : 3]), 255];
+    }
+    return null;
+  });
+}
+// 불 고리 (화염장막 · 힘 모으기): 납작한 고리 둘레에서 불혀가 위로 솟는다 · 가운데(c.ox, c.oy)가 고리 가운데
+export function fireRingSprite(r, frame, T = 18) {
+  r = Math.max(10, Math.round(r / 2) * 2); frame &= 3;
+  const key = `fr${r}|${frame}|${T}`; let c = cache.get(key); if (c) return c;
+  const w = r * 2 + 10, cx = w / 2, cy = T + 4 + Math.ceil(r * 0.75), h = cy + Math.ceil(r * 0.75) + 6;
+  c = bandFire(w, h, (x, y) => { const d = Math.hypot(x + 0.5 - cx, (y + 0.5 - cy) / 0.75), e = Math.abs(d - r); return e < 3.5 ? 1 - e / 3.5 : -1; }, 0, -1, T, frame);
+  c.ox = cx; c.oy = cy; cache.set(key, c); return c;
+}
+// 불벽 부채꼴 (화염 파동 · 불꽃검기): +x 쪽을 보는 부채꼴 띠 · 불혀는 앞으로 · 그릴 때 돌린다 (c.ox, c.oy = 부채꼴 꼭짓점)
+export function fireArcSprite(r, arc, frame, T = 18, thick = 6) {
+  r = Math.max(8, Math.round(r / 6) * 6); frame &= 3;
+  const key = `fa${r}|${arc}|${frame}|${T}|${thick}`; let c = cache.get(key); if (c) return c;
+  const half = Math.ceil(r * Math.sin(Math.min(Math.PI / 2, arc / 2))) + T + 4, w = r + T + 4, h = half * 2, ox = 0, oy = half;
+  c = bandFire(w, h, (x, y) => { const X = x + 0.5 - ox, Y = y + 0.5 - oy, d = Math.hypot(X, Y), a = Math.abs(Math.atan2(Y, X)); if (a > arc / 2 || d > r || d < r - thick) return -1; const edge = Math.min(1, (arc / 2 - a) * r / 6); return ((d - (r - thick)) / thick) * edge; }, 1, 0, T, frame);
+  c.ox = ox; c.oy = oy; cache.set(key, c); return c;
+}
+// 화염 분출: 가운데에서 사방으로 뻗는 굵은 불줄기 열여섯 (납작하게 · 가운데 c.ox, c.oy)
+export function flareSprite(r, frame) {
+  r = Math.max(12, Math.round(r / 4) * 4); frame &= 3;
+  const key = `fl${r}|${frame}`; let c = cache.get(key); if (c) return c;
+  const w = r * 2 + 6, h = Math.ceil(r * 1.5) + 6, cx = w / 2, cy = h / 2, N = 16;
+  c = paint(w, h, (x, y) => {
+    const X = x + 0.5 - cx, Y = (y + 0.5 - cy) / 0.72, d = Math.hypot(X, Y), a = Math.atan2(Y, X);
+    if (d < r * 0.22) return [...FLAME[0][d < r * 0.12 ? 0 : 1], 255]; // 희게 터지는 가운데
+    const i = Math.round((a / (Math.PI * 2)) * N), da = Math.abs(a - (i / N) * Math.PI * 2), L = r * (0.6 + 0.4 * H(i & (N - 1), frame, 71));
+    if (d > L) return null;
+    const t = d / L, wid = (1 - t) * 0.22 + 0.05; if (da > wid) return null;
+    const z = t + (da / wid) * 0.25 + (H(x, y, frame + 72) - 0.5) * 0.12;
+    return [...(z < 0.35 ? FLAME[0][1] : z < 0.6 ? FLAME[0][2] : z < 0.85 ? FLAME[1][2] : FLAME[2][3]), 255];
+  });
+  c.ox = cx; c.oy = cy; cache.set(key, c); return c;
+}
+// 불꼬리 (떨어지는 불덩이 · 폭염구 뒤): +x 쪽이 머리 · 뒤로 가늘어지며 흔들린다 · 그릴 때 돌린다 (c.ox, c.oy = 머리)
+export function cometSprite(len, R, frame) {
+  len = Math.max(12, Math.round(len / 4) * 4); frame &= 3;
+  const key = `cm${len}|${R}|${frame}`; let c = cache.get(key); if (c) return c;
+  const w = len + R + 2, h = R * 2 + 6, ox = len, oy = h / 2;
+  c = paint(w, h, (x, y) => {
+    const t = (ox - x) / len; if (t < 0 || t > 1) return null;
+    const half = R * Math.pow(1 - t, 0.7) * (0.85 + 0.3 * H(Math.round(x / 3), frame, 81)), off = Math.sin(t * 9 + frame * 1.6) * 1.5 * t;
+    const e = Math.abs(y + 0.5 - oy - off); if (e > half) return null;
+    const z = t + (e / Math.max(1, half)) * 0.3;
+    if (z > 0.7 && H(x, y, frame + 82) > 0.5) return null;
+    return [...(z < 0.25 ? FLAME[0][1] : z < 0.5 ? FLAME[0][2] : z < 0.75 ? FLAME[1][2] : FLAME[2][3]), 255];
+  });
+  c.ox = ox; c.oy = oy; cache.set(key, c); return c;
+}
