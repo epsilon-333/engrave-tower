@@ -205,13 +205,25 @@ export const HudMethods = {
     // 체력 막대 (시안 2번): 놋쇠 테 · 어두운 홈 · 두 겹 빨강 + 위 밝은 줄 · 10% 눈금 · 깎인 몫은 종이색으로 잠깐 남는다
     this.brassBar(bx, m0, bw, bh);
     const hpK = Math.max(0, Math.min(1, p.hp / d.maxHp));
-    this.hpLag = Math.max(hpK, Math.min(1, (this.hpLag ?? hpK) - 0.6 * (dt || 0.016)));
+    // 깎일 때: 빨강은 바로 줄고 깎인 몫(종이색)은 0.4초 멈췄다가 부드럽게 빠진다 · 회복: 초록 몫이 먼저 보이고 빨강이 차오른다
+    const ft = dt || 0.016, prev = this.hpPrev ?? hpK;
+    if (hpK < prev - 1e-4) { this.hpHold = 0.4; this.hpFlash = 0.12; if (this.hpFill > hpK) this.hpFill = hpK; }
+    this.hpPrev = hpK;
+    this.hpHold = Math.max(0, (this.hpHold || 0) - ft); this.hpFlash = Math.max(0, (this.hpFlash || 0) - ft);
+    let lag = Math.max(hpK, this.hpLag ?? hpK);
+    if (!this.hpHold) lag = Math.max(hpK, lag - Math.max(0.08, (lag - hpK) * 4) * ft);
+    this.hpLag = lag;
+    let show = Math.min(hpK, this.hpFill ?? hpK);
+    if (show < hpK) show = Math.min(hpK, show + Math.max(0.12, (hpK - show) * 5) * ft);
+    this.hpFill = show;
     g.fillStyle = '#1c0c0c'; g.fillRect(bx, m0, bw, bh);
-    g.fillStyle = '#e8d6b0'; g.fillRect(bx, m0, bw * this.hpLag, bh);
+    g.fillStyle = '#e8d6b0'; g.fillRect(bx, m0, bw * lag, bh);
+    if (hpK > show) { g.fillStyle = '#7ee08a'; g.fillRect(bx, m0, bw * hpK, bh); }
     const blink = hpK < 0.3 && Math.floor(w.t * 3) % 2;
-    g.fillStyle = blink ? '#e8504c' : '#c83c38'; g.fillRect(bx, m0, bw * hpK, bh);
-    g.fillStyle = blink ? '#c83c38' : '#9c2a2a'; g.fillRect(bx, m0 + Math.ceil(bh / 2), bw * hpK, Math.floor(bh / 2));
-    g.fillStyle = '#ff8a70'; g.fillRect(bx, m0, bw * hpK, u);
+    g.fillStyle = blink ? '#e8504c' : '#c83c38'; g.fillRect(bx, m0, bw * show, bh);
+    g.fillStyle = blink ? '#c83c38' : '#9c2a2a'; g.fillRect(bx, m0 + Math.ceil(bh / 2), bw * show, Math.floor(bh / 2));
+    if (this.hpFlash > 0) { g.fillStyle = '#ffffff'; g.fillRect(bx + bw * show - 2 * u, m0, 2 * u, bh); }
+    g.fillStyle = '#ff8a70'; g.fillRect(bx, m0, bw * show, u);
     g.fillStyle = 'rgba(0,0,0,0.35)'; for (let i = 1; i < 10; i++) g.fillRect(Math.round(bx + bw * i / 10), m0 + Math.ceil(bh / 2), u, Math.floor(bh / 2));
     if (p.shield > 0) { g.fillStyle = '#a8d8ff'; g.fillRect(bx + u, m0 + bh - 3 * u, (bw - 2 * u) * Math.min(1, p.shield / d.maxHp), 2 * u); }
     this.text(`${Math.ceil(p.hp)} / ${d.maxHp}`, bx + bw - 4 * u, m0 + bh / 2, Math.max(1, u - 1), '#ffffff', 'right');
