@@ -276,6 +276,7 @@ export function createGuide(ctx) {
     let phase = firstEngPhase(s, { panel: key, altarSel: ctx.altarSel?.(), used });
     if (phase === 'done') { s.firstEngTut = { ...(s.firstEngTut || {}), used: 1, done: 1 }; (s.guides ||= {})['tab:altar'] = 1; ctx.writeSave(); ctx.banner?.({ text: '첫 스킬!', sub: '노란 화살표를 따라가세요', t: 5, color: '#f6dfae' }); phase = null; }
     if (phase && !(w && (w.state === 'play' || key))) phase = null; // 싸움 밖 화면(죽음 등)에선 잠깐 숨긴다
+    if (phase === 'rune' && document.querySelector('.dlgmode')) phase = null; // 루네와 말하는 중이면 「루네에게 말 걸기」는 바로 내린다 (2026-12-14 사용자)
     firstEngState.phase = phase; tutQueue.set('forced', !!phase);
     if (phase) { const t = document.getElementById('tut'); if (t) t.hidden = true; } // 아래 띠는 바로 내린다 (다음 프레임을 기다리지 않게)
     if (!phase) { if (fe) { fe = null; card.hidden = true; box.hidden = true; card.classList.remove('forced', 'raise'); } return false; }

@@ -1,4 +1,5 @@
 [
+"Money on hand",
 "Up for auction now",
 "With current weapon",
 "Slots your current weapon can't use are dimmed at the bottom of the screen",
@@ -397,6 +398,5 @@
 "s turned to stone · shatters on release",
 "s",
 "s around you",
-"s to get back up. Hit once more before then to finish",
-"s then vanishes, and red eyes"
+"s to get back up. Hit once more before then to finish"
 ]
