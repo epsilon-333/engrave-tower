@@ -24,10 +24,11 @@ def bgmask(c):  # 바탕 = 가장자리에서 「부드럽게 이어지는 곳�
         if (n == m).all(): return m
         m = n
 frames = []
-for c in cells:
+for i, c in enumerate(cells):
     bg = bgmask(c); c = c.copy(); c[bg] = (255, 255, 255)
-    white = (c.min(2) > 120) & (c.max(2) - c.min(2) < 70); c[white] = (255, 255, 255)  # 흰 바람 자국 · 회전 고리
-    M.is_bg = lambda q: min(q) > 230
+    if i < 12:  # 회전 베기(넷째 줄)는 흰 회전 이펙트를 남긴다 (2026-12-14 사용자)
+        white = (c.min(2) > 120) & (c.max(2) - c.min(2) < 70); c[white] = (255, 255, 255)  # 흰 바람 자국
+    M.is_bg = lambda q: min(q) > 254 if i >= 12 else min(q) > 230
     f, _ = M.cut_cell(c, d); f = f.copy(); M.clean(f); frames.append(f)
 M.quantize(frames, 14)
 def thin(f):  # 바람 자국이 남긴 가는 줄: 둘레(8칸)에 몸이 둘 이하인 칸을 몇 번 깎는다
@@ -35,7 +36,9 @@ def thin(f):  # 바람 자국이 남긴 가는 줄: 둘레(8칸)에 몸이 둘 �
         px = f.load(); w, h = f.size
         cut = [(x, y) for y in range(h) for x in range(w) if px[x, y][3] and sum(1 for dx in (-1, 0, 1) for dy in (-1, 0, 1) if (dx or dy) and 0 <= x + dx < w and 0 <= y + dy < h and px[x + dx, y + dy][3]) <= 2]
         for k in cut: px[k] = (0, 0, 0, 0)
-for f in frames: thin(f); M.clean(f); M.edge_outline(f)
+for i, f in enumerate(frames):
+    if i < 12: thin(f)
+    M.clean(f); M.edge_outline(f)
 bb = [f.getbbox() for f in frames]
 FW = max(b[2] - b[0] for b in bb) + 2; FH = max(b[3] - b[1] for b in bb) + 2
 names = ['idle', 'run', 'attack', 'spin']
