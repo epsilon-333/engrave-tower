@@ -45,7 +45,7 @@ const fight = (dx, secs, hold = true) => {
   ok(exposed, '제물이 없으면 빈틈');
 }
 
-{ // 벽 너머에 있으면 돌아오거나(길찾기) 뛰어넘어서 온다
+{ // 벽 너머에 있으면 돌아오거나(길찾기) 뛰어넘어서 온다 (2026-12-14: 무빙 — 85~150을 지키므로 120 안까지)
   let tried = 0, came = 0;
   for (let seed = 1; seed <= 6 && tried < 4; seed++) {
     const { w, e } = mk(0, seed); const p = w.player;
@@ -55,7 +55,7 @@ const fight = (dx, secs, hold = true) => {
     e.x = spot.x; e.y = spot.y; w.step({ moveX: 0, moveY: 0, aimX: p.x, aimY: p.y, attack: false });
     e.ck.cd = { roar: 99, jumps: 99, charge: 99, curse: 99 }; e.ck.sumT = 99; let best = 1e9;
     for (let f = 0; f < 10 * 55; f++) { p.hp = w.d.maxHp; w.step({ moveX: 0, moveY: 0, aimX: p.x, aimY: p.y, attack: false }); best = Math.min(best, Math.hypot(p.x - e.x, p.y - e.y)); w.events.length = 0; }
-    if (best < 60) came++; else console.log('     못 옴', seed, Math.round(best));
+    if (best < 120) came++; else console.log('     못 옴', seed, Math.round(best));
   }
   ok(tried && came === tried, `벽 너머에서 다가온다 (${came}/${tried})`);
 }

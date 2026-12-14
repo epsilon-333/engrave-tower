@@ -18,6 +18,7 @@ export const CHIEF = {
   // 근접 대비 (2026-12-13 사용자): 내가 60 안에 3초 넘게 붙어 있으면 이것부터
   melee: { r: 60, t: 2 },
   ring: { cd: 10, wind: 0.6, sweep: 1.1, burn: 3, r1: 76, r2: 92, hit: 8, k: 0.7, flare: 0.9, burnK: 0.15, every: 0.5 }, // 불길 시계바늘 (2026-12-14 사용자): 내 자리를 가운데로 불막대가 시계처럼 한 바퀴 → 원 전체가 확 타오르고 3초 불장판(화상)
+  move: { lo: 85, hi: 150, side: [1, 2.2], dodgeSee: 120, dodgeT: 0.45, dodgeCd: 1.6, dodgeK: 2.2 },
   back: { cd: 8, dist: 120, n: 3, spread: 0.28 },            // 뒤로 뛰어 물러나며 불덩이 셋                                 // 뛰기: 72까지 솟고(60%) 남은 40%에 내리꽂는다
 };
 
@@ -43,8 +44,34 @@ export const ChiefMethods = {
   // 걷는 방향: 몸이 곧장 갈 수 있으면 직진, 아니면 칸 단위 길찾기로 벽을 돌아온다
   chiefWalk(e) {
     const p = this.player, dx = p.x - e.x, dy = p.y - e.y, l = Math.hypot(dx, dy) || 1;
-    if (this.bodyRay(e, Math.atan2(dy, dx), l) >= l - 6) { e.path = null; return [dx / l, dy / l]; }
+    if (this.bodyRay(e, Math.atan2(dy, dx), l) >= l - 6) { e.path = null; return e.def.ownKit === 'chief' ? this.chiefStrafe(e, dx / l, dy / l, l) : [dx / l, dy / l]; }
     e.forcePath = 1; return this.pathDir(e, p.x, p.y);
+  },
+  // 무빙 (2026-12-14 사용자: 근접에도 원거리에도 약했다): 곧장 걸어오지 않고 거리를 재며 옆으로 돈다
+  //   가까우면 비스듬히 물러나고 · 멀면 비스듬히 다가오고 · 사이면 옆걸음 (1~2초마다 · 막히면 방향을 바꾼다)
+  //   내 탄이 날아오면 옆으로 비킨다 (0.5초 · 쿨 1.6)
+  chiefStrafe(e, ux, uy, l) {
+    const K = e.ck ||= {}, M = CHIEF.move;
+    K.sideT = (K.sideT ?? 0) - DT; K.dodgeCd = (K.dodgeCd ?? 0) - DT;
+    if (K.sideT <= 0) { K.side = this.rng.chance(0.5) ? 1 : -1; K.sideT = this.rng.range(M.side[0], M.side[1]); }
+    if (K.dodgeT > 0) K.dodgeT -= DT;
+    else if (K.dodgeCd <= 0) for (const pr of this.projs) {
+      if (pr.owner !== 'p') continue;
+      const rx = e.x - pr.x, ry = e.y - pr.y, v = Math.hypot(pr.vx, pr.vy) || 1, along = (rx * pr.vx + ry * pr.vy) / v;
+      if (along < 0 || along > M.dodgeSee) continue;
+      const off = (rx * pr.vy - ry * pr.vx) / v; if (Math.abs(off) > e.r + 10) continue;
+      K.dodgeT = M.dodgeT; K.dodgeCd = M.dodgeCd; K.dside = off >= 0 ? 1 : -1; K.dvx = pr.vx / v; K.dvy = pr.vy / v; break;
+    }
+    let tx = -uy * K.side, ty = ux * K.side;
+    if (K.dodgeT > 0) { tx = -K.dvy * K.dside; ty = K.dvx * K.dside; e.speedBoost = M.dodgeK; }
+    else {
+      e.speedBoost = 1;
+      const k = l < M.lo ? -0.8 : l > M.hi ? 0.85 : 0; // 가까우면 물러나며 · 멀면 다가가며
+      tx = tx * (1 - Math.abs(k) * 0.6) + ux * k; ty = ty * (1 - Math.abs(k) * 0.6) + uy * k;
+    }
+    const n = Math.hypot(tx, ty) || 1; tx /= n; ty /= n;
+    if (this.bodyRay(e, Math.atan2(ty, tx), 20) < 16) { K.side = -K.side; K.sideT = M.side[0]; if (K.dodgeT > 0) K.dodgeT = 0; return [ux, uy]; }
+    return [tx, ty];
   },
   // 뛰어 내릴 자리: 나에게서 stop만큼 앞 (벽 위면 가까운 땅)
   chiefLanding(e, stop = 0) {

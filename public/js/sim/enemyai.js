@@ -290,7 +290,7 @@ export const EnemyAiMethods = {
           const ai = e.ai;
           ai.t -= DT;
           if (ai.mode === 'move') {
-            vx = ux; vy = uy;
+            vx = ux; vy = uy; if (e.speedBoost > 1) spd *= e.speedBoost; // 족장 무빙: 탄을 옆으로 비킬 때 (sim/chief.js chiefStrafe)
             if (def.ai === 'boss' && def.proj && !frozen && e.shotCd <= 0 && dist < (def.proj.range ?? 220)) { e.shotCd = (def.proj.cd ?? 2.4) / (e.enraged ? 1.25 : 1); this.enemyShot(e, Math.atan2(dyp, dxp), def.proj.spread, 0.22); }
             if (ai.t <= 0 && dist < 180 && !def.ownKit) { ai.mode = 'wind'; ai.t = 0.6; ai.dx = dxp / dist; ai.dy = dyp / dist; this.emit({ t: 'telegraph', id: e.id, x: e.x, y: e.y, dx: ai.dx, dy: ai.dy }); }
           } else if (ai.mode === 'wind') {
