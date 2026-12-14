@@ -2557,7 +2557,7 @@ function handleSignals() {
     if (s.t === 'hiddenCount') { hiddenCount(s.key); continue; }
     if (s.t === 'trialDone') { trialDone(s); return; }
     if (world.climb && climbUi.signal(s)) { if (s.t === 'climbCleared') continue; return; } // 탑 등반
-    if (s.t === 'openPanel') { const gid = s.station && Object.keys(GIVERS).find((k) => GIVERS[k].station === s.station); const J = gid && save.npcJourney ? journeyNow(save) : null; if (J && J.step.giver === gid && J.stage !== 'do') { giverTalk(gid, () => openPanel(s.panel, true)); return; } const tid = STATION_TALKER[s.station]; if (tid && talkWindowOk() && PANEL_OF[s.station] === s.panel) { villageTalk(tid, s.station); return; } openPanel(s.panel, true); } // 집 안 사람이 맡길 일 · 들을 일이 있으면 먼저 이야기
+    if (s.t === 'openPanel') { const gid = s.station && Object.keys(GIVERS).find((k) => GIVERS[k].station === s.station); const J = gid && save.npcJourney ? journeyNow(save) : null; const tid = STATION_TALKER[s.station]; if (J && J.step.giver === gid && J.stage !== 'do') { giverTalk(gid, () => (tid && TALKERS[tid] && s.station !== 'altar' ? villageTalk(tid, s.station) : openPanel(s.panel, true))); return; } /* 여정 이야기 뒤엔 그 사람 이야기 창으로 (가게 창이 바로 뜨지 않게 · 2026-12-14 사용자) */ if (tid && talkWindowOk() && PANEL_OF[s.station] === s.panel) { villageTalk(tid, s.station); return; } openPanel(s.panel, true); } // 집 안 사람이 맡길 일 · 들을 일이 있으면 먼저 이야기
     if (s.t === 'tower') { showTower(); return; }
     if (s.t === 'raid') { if (!lockedMsg('systems', 'raid:golem')) showRaid(); return; }
     if (s.t === 'raidClear') { raidClear(s); return; }
