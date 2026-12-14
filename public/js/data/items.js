@@ -230,9 +230,11 @@ Object.assign(ITEMS, {
 // 장비 값: 예전보다 두 배 (돈이 너무 쉽게 남지 않게)
 for (const it of Object.values(ITEMS)) if (it.price) it.price = Math.round(it.price * 3 / 10) * 10; // ×3 (2026-12-04 · 처치 금화를 ×0.55 → ×1로 올리며 ×2 → ×3)
 export const OFF_LOOK = { curseDoll: 'doll', talisman: 'charm', starCharm: 'charm', handCrossbow: 'xbow', repeatCrossbow: 'xbow', buckler: 'buckler', knightBuckler: 'buckler', throwPouch: 'pouch', knifeBelt: 'pouch' };
-export const WCAT_NAME = { blade: '한손검', great: '대검', axe: '도끼', blunt: '둔기', polearm: '창', fist: '주먹', bow: '활 · 석궁', tube: '바람총', throw: '투척 무기', staff: '지팡이', tome: '마도서', whip: '채찍', scythe: '낫', hammer: '두 손 망치', shield: '방패' };
+export const WCAT_NAME = { blade: '장검', sword: '검', dagger: '단검', great: '대검', axe: '도끼', blunt: '둔기', polearm: '창', fist: '주먹', bow: '활 · 석궁', tube: '바람총', throw: '투척 무기', staff: '지팡이', tome: '마도서', whip: '채찍', scythe: '낫', hammer: '두 손 망치', shield: '방패' };
 // 장비 창 종류 거르기: 두 손으로 드는 칼(장검 · 카타나)은 「대검」 쪽에 (쌍검은 한손검 둘이라 한손검) — 2026-12-14 사용자
-export const gearKind = (it) => { const c = weaponCat(it); return c === 'blade' && weaponHands(it) >= 2 && !(it?.weapon?.hits >= 2) ? 'great' : c; };
+// 검 하나로 묶고 (2026-12-14 사용자) 그 안에서 장검 · 대검 · 단검으로 나눈다
+export const swordKind = (it) => { if (!it?.weapon || it.slot !== 'weapon') return null; const c = weaponCat(it), w = it?.weapon || {}; if (c === 'great' || (c === 'blade' && weaponHands(it) >= 2 && !(w.hits >= 2))) return 'great'; if (c !== 'blade') return null; return w.scale === 'agi' || /단검|송곳/.test(it.name || '') ? 'dagger' : 'blade'; };
+export const gearKind = (it) => (swordKind(it) ? 'sword' : weaponCat(it));
 export const weaponHands = (it) => it?.hands || CAT_HANDS[it?.weapon?.cat || it?.cat] || 1;
 export const weaponCat = (it) => it?.weapon?.cat || it?.cat || (it?.weapon?.kind === 'proj' ? (it.weapon.dmg === 'mag' ? 'staff' : 'bow') : 'blade');
 
@@ -255,5 +257,13 @@ export const STYLES = {
   for (const [id, it] of Object.entries(ITEM_DEFS)) {
     if (!it.weapon || it.rarity != null) continue;
     it.rarity = it.forged ? (HERO_FORGED.has(id) ? 2 : BASIC_FORGED.has(id) ? 0 : 1) : (it.price || 0) >= 780 ? 2 : (it.price || 0) > 0 ? 1 : 0;
+  }
+  // 희귀도 힘 · 값 (2026-12-14 사용자): 피해는 일반의 희귀 1.5 · 영웅 2배 (예전 손 값은 1 · 1.15 · 1.35 꼴이었다) · 상점 값은 일반 800~1300 · 희귀 3500~5000 · 영웅 8000~12000 (같은 희귀도 안에서 셀수록 비싸게) · 전설 · 신화는 팔지 않는다
+  const OLD = [1, 1.15, 1.35], NEW = [1, 1.5, 2], PRICE = [[800, 1300], [3500, 5000], [8000, 12000]];
+  const shop = Object.values(ITEM_DEFS).filter((it) => it.weapon && !it.towerWeapon && it.rarity != null && it.rarity <= 2);
+  for (const it of shop) it.weapon.mul = Math.round(it.weapon.mul * NEW[it.rarity] / OLD[it.rarity] * 100) / 100;
+  for (let r = 0; r <= 2; r++) {
+    const list = shop.filter((it) => it.rarity === r && (it.price > 0 || r === 0) && it !== ITEM_DEFS.bareHands), ms = list.map((it) => it.weapon.mul), lo = Math.min(...ms), hi = Math.max(...ms);
+    for (const it of list) { const k = hi > lo ? (it.weapon.mul - lo) / (hi - lo) : 0.5; it.price = Math.round((PRICE[r][0] + (PRICE[r][1] - PRICE[r][0]) * k) / 50) * 50; }
   }
 }

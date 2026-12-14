@@ -12,7 +12,7 @@ import { ENGRAVINGS, TAGS, REACTIONS } from '../data/engravings.js';
 import { HIDDEN, hiddenEngId, hiddenEcho } from '../data/hidden.js';
 import { engravingWeapons } from '../data/engweapons.js';
 import { monsterWhere, whereText, towerOnly, echoSources } from '../data/where.js';
-import { ITEMS, STYLES, WEAPON_SKILLS, weaponHands, WCAT_NAME, weaponCat, gearKind, addItem, baseId } from '../data/items.js';
+import { ITEMS, STYLES, WEAPON_SKILLS, weaponHands, WCAT_NAME, weaponCat, gearKind, swordKind, addItem, baseId } from '../data/items.js';
 import { MONSTERS, ECHOES, ZONES, TOWER_ZONES, ALL_ZONES } from '../data/monsters.js';
 import { WORLD_ZONE, ENTRANCES } from '../data/maps/overworld.js';
 import { LABY_ZONE, PALACE_ZONE } from '../data/maps/interiors.js';
@@ -472,7 +472,8 @@ export class Hub {
       const req = it.req ? `<div class="c-meta warn">착용 조건: ${Object.entries(it.req).map(([k, v]) => `${STAT_INFO[k].name} ${v}`).join(', ')}</div>` : '';
       const effs = (it.effects || []).map((x) => `<li>${x.when ? `<em>[${esc(condText(x.when))}]</em> ` : ''}${esc(x.text)}</li>`).join('');
       const equipped = Object.values(gear).includes(id);
-      const btn = !has
+      const btn = !has && (!(it.price > 0) || (it.rarity ?? 0) >= 3) ? '<span class="muted">살 수 없다</span>'
+        : !has
         ? `<button class="sm" data-act="buy" data-id="${id}" ${s.gold >= it.price ? '' : 'disabled'}>구매 ${it.price}</button>`
         : it.slot === 'acc'
           ? `<button class="sm" data-act="equipG" data-id="${id}" data-slot="acc1" ${equipped ? 'disabled' : ''}>장신구1</button><button class="sm" data-act="equipG" data-id="${id}" data-slot="acc2" ${equipped ? 'disabled' : ''}>장신구2</button>`
@@ -492,7 +493,7 @@ export class Hub {
     const gearRowItem = (id) => { const it = ITEMS[id], rc = it.rarityColor || RC[it.rarity] || '#c8c0d0';
       const rf = s.reinforce?.[id] || 0, dup = s.items.filter((x) => baseId(x) === baseId(id)).length > 1 ? ` (${id.includes('#') ? id.split('#')[1] : 1})` : '';
       return `<button class="eng-row gear-row ${sel === id ? 'on' : ''}" data-act="gsel" data-id="${id}" style="--g:${rc}"><span class="er-name">${gearIco(id)}${esc(it.name)}${rf ? ` <b class="up">+${rf}</b>` : ''}${dup}</span>
-        <span class="er-tags">${it.weapon ? `<i style="--c:#c9beb2">${WCAT_NAME[gearKind(it)] || ''}</i><i style="--c:#f0c878">위력 ×${it.weapon.mul}</i>` : Object.entries(it.stats || {}).slice(0, 3).map(([k, v]) => `<i style="--c:#c9beb2">${(STAT_INFO[k] || SPECIAL_INFO[k])?.name || k} +${v}</i>`).join('')}</span>
+        <span class="er-tags">${it.weapon ? `<i style="--c:#c9beb2">${WCAT_NAME[swordKind(it) || gearKind(it)] || ''}</i><i style="--c:#f0c878">위력 ×${it.weapon.mul}</i>` : Object.entries(it.stats || {}).slice(0, 3).map(([k, v]) => `<i style="--c:#c9beb2">${(STAT_INFO[k] || SPECIAL_INFO[k])?.name || k} +${v}</i>`).join('')}</span>
         <span class="er-skill">${it.rarity != null ? ['일반', '희귀', '영웅', '전설', '신화'][it.rarity] : ''}</span><span class="er-state">${equippedIds.has(id) ? '<b class="ok">장착 중</b>' : s.items.includes(id) ? '보유' : it.price ? `◆ ${it.price}` : ''}</span></button>`; };
     const cats = [...new Set(idsOf('weapon').map((id) => gearKind(ITEMS[id])))];
     const chip = (act, val, cur, label) => `<button class="sm ${cur === val ? 'on' : 'ghost'}" data-act="${act}" data-id="${val}">${label}</button>`;
@@ -716,7 +717,7 @@ export class Hub {
       case 'skillUp': { const cur = [...this.curSkills()], i = cur.indexOf(id); if (i > 0) { [cur[i - 1], cur[i]] = [cur[i], cur[i - 1]]; s.skills = cur; } break; }
       case 'buy': {
         const it = ITEMS[id];
-        if (it.price > 0 && s.gold >= it.price) { s.gold -= it.price; addItem(s, id); this.toast(`${it.name} 구매`); }
+        if (it.price > 0 && (it.rarity ?? 0) < 3 && s.gold >= it.price) { s.gold -= it.price; addItem(s, id); this.toast(`${it.name} 구매`); }
         break;
       }
       case 'equipG':
