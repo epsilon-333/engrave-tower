@@ -788,7 +788,7 @@ function claimJourney() {
     if (r.gold) { save.gold += r.gold; sum.gold += r.gold; }
     if (r.potion) { bagAdd(lifeOf(), r.potion, 1); sum.potion = r.potion; }
     if (r.firstMats) { // 첫 각인: 종족의 처음 스킬 각인을 새길 재료를 준다 (새기는 것은 여정 2)
-      const sk = raceSkills(save.race).find((id) => SKILLS[id] && (SKILLS[id].unlock || 1) <= 1), eid = sk && classEngravingFor(sk);
+      const gOf = (k) => ENGRAVINGS[classEngravingFor(k)]?.grade || 9, sk = raceSkills(save.race).filter((id) => SKILLS[id] && !SKILLS[id].ult && classEngravingFor(id)).sort((a, b) => Math.abs(gOf(a) - 2) - Math.abs(gOf(b) - 2) || gOf(a) - gOf(b) || (SKILLS[a].unlock || 1) - (SKILLS[b].unlock || 1))[0], eid = sk && classEngravingFor(sk);
       if (eid) { (save.flags ||= {}).firstEng = eid; (save.classEng ||= {})[sk] = eid; (save.engUnlocked ||= {})[eid] = 1; gainCore(save, eid); sum.names = [...(sum.names || []), coreName(eid)]; sum.firstMats = true; }
     }
     if (r.mats) { const eid = grantRaceMats(save, r.mats, world.b.cls); if (eid) sum.names = [...(sum.names || []), coreName(eid)]; } // 종족의 핵 (공명 제단에서 끼운다)
@@ -2098,7 +2098,7 @@ function openPanel(tab, fromStation = false) {
   tutFlags.panel = true;
   hub.station = fromStation ? tab : null;
   hub.allowed = fromStation ? [...new Set([...(STATION_TABS[tab] || [tab]), ...ALWAYS_TABS])] : ALWAYS_TABS;
-  hub.tab = tab; hub.render();
+  hub.tab = tab; if (tab === 'altar') hub.altarFilter = 'mine'; hub.render(); // 핵 창은 열 때마다 내 각인부터 (2026-12-14 사용자)
   panelEl.hidden = false; paused = true;
   input.attack = false;
   sfx('open', { vol: 0.5 });

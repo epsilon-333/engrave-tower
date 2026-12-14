@@ -161,13 +161,17 @@ export function grantDailyRaceCore(s, rnd = Math.random) {
   return gainCore(s, eid);
 }
 // 여정 보상: 종족 스킬 각인 하나의 핵(「종족의 핵」) (열리는 레벨 차례로 · 'ult'면 그 갈래의 궁극기). 고른 각인은 적어 둬서 다시 고르지 않는다
+const QUEST_GRADE = [2, 3, 4];
 export function grantRaceMats(s, kind, cls) {
   s.classEng ||= {};
   let list = raceSkills(s.race).filter((sk) => SKILLS[sk] && !s.classEng[sk] && (kind === 'ult' ? SKILLS[sk].ult : !SKILLS[sk].ult)).sort((a, b) => (SKILLS[a].unlock || 1) - (SKILLS[b].unlock || 1));
   if (kind === 'ult' && cls) list = list.sort((a, b) => (CLASSES[cls]?.skills.includes(b) ? 1 : 0) - (CLASSES[cls]?.skills.includes(a) ? 1 : 0));
+  // 2026-12-14 사용자: 종족마다 등급이 달랐다 → 여정 차례마다 같은 등급 (10층 주인 2 · 20층 주인 3 · 30층 주인 4 · 궁극 5), 없으면 가까운 등급(낮은 쪽 먼저)
+  const want = kind === 'ult' ? 5 : (QUEST_GRADE[s.raceMatsN || 0] || 4), gOf = (k) => ENGRAVINGS[classEngravingFor(k)]?.grade || 1;
+  list = list.filter((k) => classEngravingFor(k)).map((k, i) => [k, Math.abs(gOf(k) - want) * 2 + (gOf(k) > want ? 1 : 0), i]).sort((a, b) => a[1] - b[1] || a[2] - b[2]).map((x) => x[0]);
   const sk = list[0]; if (!sk) return null;
   const eid = classEngravingFor(sk); if (!eid) return null;
-  s.classEng[sk] = eid;
+  s.classEng[sk] = eid; if (kind !== 'ult') s.raceMatsN = (s.raceMatsN || 0) + 1;
   (s.engUnlocked ||= {})[eid] = 1; // 여정으로 받은 각인은 제단에서 잠금 해제 (몬스터를 아직 못 만났어도 보인다)
   gainCore(s, eid); // 핵 (2026-12-03): 재료가 아니라 종족의 핵을 바로 준다
   return eid;

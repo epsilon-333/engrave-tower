@@ -226,7 +226,7 @@ export class Hub {
     // 그 계열의 잔향을 주는 몬스터가 사는 바깥 세계의 던전들
     const placesOf = (zid) => { const ps = Object.values(ENTRANCES).filter((en) => en.theme === zid).map((en) => en.name); return ps.length ? ps.slice(0, 3).join(' · ') + (ps.length > 3 ? ' 등' : '') : '바깥 세계'; };
     // 거르기: 기본은 지금 클래스에 맞는 각인. 같은 종족의 다른 클래스 · 전체 · 찜 · 새길 수 있음도 고를 수 있다
-    let filter = this.altarFilter || `cls:${b.cls}`;
+    let filter = this.altarFilter || 'mine';
     if (filter.startsWith('cls:') && !CLASS_TAGS[filter.slice(4)]) filter = `cls:${b.cls}`;
     const fcls = filter.startsWith('cls:') ? filter.slice(4) : null, ftags = fcls ? CLASS_TAGS[fcls] : null;
     const pass = (id) => {

@@ -32,12 +32,12 @@ export function levelGap(f, level) {
   return { gap, atk: 1 + Math.min(GAP_ATK_MAX, GAP_ATK * gap), hp: 1 + Math.min(GAP_HP_MAX, GAP_HP * gap) };
 }
 
-export const BOSS_HP = { guardian: 1.4 / 2.25, lord: 1.0 / 2.25 }; // 2026-12-13: 표(보통 몬스터) 체력을 ×2.25 했으니 보스는 나눠서 그대로 (보스 ×1.5는 makeEnemy에서 따로) // 수호자 · 주인 체력 배율 (보통 몬스터 체력은 data/curve.js 표)
+export const BOSS_HP = { guardian: 2 * 1.4 / 2.25, lord: 2 * 1.0 / 2.25 }; // 2026-12-14 사용자: 보스가 10~30초에 끝나서 ×2 (여정 각인만 낀 봇 · 권장 레벨에서 30~90초) // 2026-12-13: 표(보통 몬스터) 체력을 ×2.25 했으니 보스는 나눠서 그대로 (보스 ×1.5는 makeEnemy에서 따로) // 수호자 · 주인 체력 배율 (보통 몬스터 체력은 data/curve.js 표)
 // 보스 컨셉: 단단한 보스는 약하게 때리고, 세게 때리는 보스는 무르다 [체력, 공격]
 export const BOSS_STYLE = {
   mossLord: [1.2, 0.8], climbQueen: [1.2, 0.8], lavaTurtle: [1.25, 0.75], frostOgre: [1.2, 0.8], // 단단함
   climbChief: [0.75, 1.25], bogHag: [0.75, 1.25], climbWitch: [0.75, 1.25], wraithLord: [0.7, 1.3], // 날카로움
-  climbRift: [1, 1], engraveKing: [1, 1], // 균형
+  climbRift: [1, 0.8], engraveKing: [1, 1], // 균형
   skyWhale: [1.2, 0.8], foreman: [1.25, 0.8], archivist: [1.1, 0.9], // 단단함
   stormHarpy: [0.8, 1.2], mirrorSelf: [0.75, 1.25], clockKeeper: [0.85, 1.15], highPriest: [0.8, 1.2], // 날카로움
   shardQueen: [1, 1], starReader: [1, 1], lastKing: [1, 1], // 균형
