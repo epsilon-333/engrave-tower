@@ -1,4 +1,12 @@
 [
+"Shadows of the Fallen",
+"The souls of the fallen weep in your ear",
+"Orbs fly from fallen enemies, health",
+"",
+"Souls fly from fallen enemies to strike others",
+"The fallen can't rest in peace before this sword",
+"Fallen enemies",
+"",
 "You walk out of the fallen lord's shadow",
 "When you fall",
 "Summons a giant corpse that fights until it falls (only one). Slow but with lots of health, it slams for damage and curse to nearby enemies. Follows you elsewhere",
@@ -390,13 +398,5 @@
 "Torn from the gate of the ice citadel",
 "Ice Grip",
 "Ice Fang",
-"Ice crystal",
-"Ice Thread Wrap",
-"Ice Ogre",
-"Ice Ogre · Ice Slug",
-"Ice Ogre King",
-"Ice ogre's ice core",
-"Ice Ogre's Fist",
-"Ice Current",
-"Ice Ooze"
+"Ice crystal"
 ]

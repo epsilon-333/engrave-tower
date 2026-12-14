@@ -1,4 +1,15 @@
 [
+"Race modifier ×",
+"",
+"Between races",
+"Race shop",
+"Race shop technique book · 1200 gold",
+"Race shop technique book · 1500 gold",
+"Race shop technique book · 1800 gold",
+"Racial Sanctums",
+"Race sanctum · training",
+"Your race's sanctum hands out a quest every day, I hear",
+"Train and take quests at race sanctums, enhance gear at the smithy. Farming · fishing · cooking (cooking = healing in the tower",
 "Sanctum training, raids, and the Cores you hunt are how you grow stronger",
 "Race skill engraving",
 "Race Skill Core",
@@ -387,16 +398,5 @@
 "20% chance on kill: bone spikes",
 "20% chance on kill: the corpse explodes",
 "20% chance on kill: ice bursts",
-"20% chance on kill: resource +6",
-"20% chance on kill: ooze bursts",
-"20% chance on kill: heal 0.6% HP",
-"20% chance on kill: heal 0.8% health",
-"20% chance on kill: heal 1.2% health",
-"20% chance on kill: heal 1.6% health",
-"25% chance on kill: for 3s move +15",
-"25% chance on kill: a boulder falls",
-"25% chance on kill: pillar of light",
-"25% chance on kill: the enemy explodes",
-"25% chance on kill: race resource +15",
-"25% chance on kill: spore cloud"
+"20% chance on kill: resource +6"
 ]

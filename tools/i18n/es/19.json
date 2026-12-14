@@ -1,5 +1,15 @@
 [
 "",
+"Terminaste la misión",
+"Aceptaste la misión",
+"Renunciar a la misión",
+"Afinidad por encargo",
+"Oficina de misiones",
+"Comisionista Marco",
+"",
+"",
+"",
+"",
 "",
 "",
 " ",
@@ -388,15 +398,5 @@
 "Equipar",
 "Al equipar",
 "Sin cambios al equipar",
-"Equipo puesto",
-"Equipado",
-"Sin equipo puesto",
-"Campo",
-"",
-"",
-"Materiales",
-"Sin materiales",
-"",
-"Añadir materiales",
-"Cada ingrediente da un plato distinto, con su propia curación · mejora. Lleva algunos antes de subir a la torre"
+"Equipo puesto"
 ]

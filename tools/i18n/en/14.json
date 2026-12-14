@@ -1,4 +1,10 @@
 [
+"Greater Health Potion",
+"Caravan",
+"",
+"Stick close to the caravan and you'll end up helping when bandits strike",
+"Caravan raid",
+"Caravan escort",
 "Protect the caravan",
 "A caravan is passing",
 "The caravan was robbed",
@@ -392,11 +398,5 @@
 "Chef's Touch",
 "Wrist Lock",
 "Hand Crossbow",
-"30% chance to get one more when gathering by hand",
-"Solen",
-"Fluffy Cloud",
-"Fluffy Cloud Body",
-"Rising Crystal",
-"Fang Thrust",
-"Truffle"
+"30% chance to get one more when gathering by hand"
 ]

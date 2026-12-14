@@ -1,4 +1,9 @@
 [
+"Flame spirit core",
+"Flame Burst",
+"Flame Tongue",
+"Flame Pumpkin Ghost",
+"Flame Spin",
 "Charges forward with a thrust wrapped in flame. 2 burn stacks",
 "Charges forward with a thrust wrapped in flame. 2 burn stacks. Dragon blood +12",
 "Flames",
@@ -370,6 +375,7 @@
 "Coral Garden",
 "Coral fragment",
 "Coral Pincer",
+"Coral Spear",
 "Coralfish",
 "Can't buy",
 "Sp-spare me! Anything you want",
@@ -392,11 +398,5 @@
 "You need a shovel",
 "Bought",
 "Prize money! For what? For staying alive a long time",
-"Advanced · Lizard Fighter",
-"Greater Health Potion",
-"Caravan",
-"",
-"Stick close to the caravan and you'll end up helping when bandits strike",
-"Caravan raid",
-"Caravan escort"
+"Advanced · Lizard Fighter"
 ]

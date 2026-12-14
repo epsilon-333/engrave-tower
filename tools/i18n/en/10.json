@@ -1,4 +1,9 @@
 [
+"15% chance when hit: shield (max health 3",
+"15% chance when hit: shield (max health 4",
+"15% chance when hit: shield (max health 5",
+"15% chance when hit: dark portal (damage 120",
+"15% chance when hit for death energy to burst",
 "15% chance when hit for steam to burst (damage 90",
 "18% chance when hit for lava to burst under the attacker",
 "20% chance when hit: for 2s, damage taken -30",
@@ -393,10 +398,5 @@
 "If you don't know what to do",
 "Trade King",
 "Shadowless",
-"Shadowless Step",
-"Invulnerable",
-"Rainbow trout",
-"Stay",
-"Heavy hit: good at staggering",
-"A heavy one-handed knight sword. Pairs well with a shield in the left hand"
+"Shadowless Step"
 ]

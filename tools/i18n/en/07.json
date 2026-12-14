@@ -1,4 +1,8 @@
 [
+"A big axe that flies slowly. Pierces every enemy, 3 armor break stacks",
+"A big axe that flies slowly. Pierces every enemy, 3 armor break stacks. Rage 20",
+"Raised slowly, brought down hard. A charged blow shakes the ground",
+"Slow but strong bolts pierce up to three",
 "Slow but heavy. Stronger the more you charge",
 "Slow but huge downward swings (×1.6 damage",
 "Slow Wingbeat",
@@ -394,9 +398,5 @@
 "Leap",
 "Leap Smash",
 "Leaping Legs",
-"Help me",
-"Help! Bandits",
-"Doyun",
-"Bandit",
-"Bandit Archer"
+"Help me"
 ]

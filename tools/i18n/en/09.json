@@ -1,4 +1,9 @@
 [
+"Dropped 「",
+"Dropped",
+"Walk over",
+"Fallen Starstone",
+"The fallen star was named Arche",
 "Another Me",
 "Or",
 "Talk to Timo, the playing child",
@@ -393,10 +398,5 @@
 "15% chance when hit: 2 chill stacks on the attacker",
 "15% chance when hit to curse the attacker",
 "15% chance when hit to bleed the attacker",
-"15% chance when hit to terrify the attacker 1.5s",
-"15% chance when hit: shield (max health 3",
-"15% chance when hit: shield (max health 4",
-"15% chance when hit: shield (max health 5",
-"15% chance when hit: dark portal (damage 120",
-"15% chance when hit for death energy to burst"
+"15% chance when hit to terrify the attacker 1.5s"
 ]

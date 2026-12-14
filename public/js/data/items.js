@@ -26,7 +26,7 @@ const ITEM_DEFS = {
   // ── 근접 무기 ──
   knightSword: { name: '기사의 검', slot: 'weapon', price: 0, starter: true, weapon: { kind: 'melee', dmg: 'phys', mul: 1.0, speed: 1.5, range: 30, arc: 1.9, skill: 'spin' }, stats: { pres: 3 }, tags: [] },
   rustySword: { name: '녹슨 검', slot: 'weapon', price: 0, weapon: { kind: 'melee', dmg: 'phys', mul: 0.9, speed: 1.6, range: 30, arc: 1.9, skill: 'spin' }, stats: {}, tags: [] },
-  ironLongsword: { name: '강철 장검', slot: 'weapon', price: 170, hands: 2, desc: '두 손으로 쥐는 긴 칼. 한손검보다 멀리 · 세게, 대검보다 빠르게 벤다.', weapon: { kind: 'melee', dmg: 'phys', mul: 1.25, speed: 1.15, range: 36, arc: 2.1, skill: 'spin' }, stats: { str: 3, sen: 2 }, tags: [] },
+  ironLongsword: { name: '강철 레이피어', slot: 'weapon', price: 170, hands: 2, desc: '가늘고 긴 칼날. 멀리서 빠르게 벤다.', weapon: { kind: 'melee', dmg: 'phys', mul: 1.25, speed: 1.15, range: 36, arc: 2.1, skill: 'spin' }, stats: { str: 3, sen: 2 }, tags: [] },
   bareHands: { name: '맨손', slot: 'weapon', price: 0, desc: '아무것도 쥐지 않은 두 주먹. 누구나 늘 가지고 있다.', weapon: { scale: 'agi', kind: 'melee', dmg: 'phys', mul: 0.5, speed: 4.2, range: 24, arc: 1.6, skill: 'flurry' }, stats: {}, tags: [] }, // 숨은 각인 「맨몸의 전설」
   dagger: { name: '단검', slot: 'weapon', price: 0, starter: true, weapon: { scale: 'agi', kind: 'melee', dmg: 'phys', mul: 0.7, speed: 3.0, range: 24, arc: 1.5, skill: 'dashStab' }, stats: { agi: 3 }, tags: [] },
   heavySword: { name: '무거운 검', slot: 'weapon', price: 0, starter: true, weapon: { kind: 'melee', dmg: 'phys', mul: 1.3, speed: 0.95, range: 36, arc: 2.2, skill: 'slam' }, stats: { vit: 3 }, tags: [] },
@@ -142,9 +142,9 @@ Object.assign(ITEMS, {
   huntersBow: F('사냥꾼의 활', 'weapon', { weapon: { scale: 'agi', kind: 'proj', dmg: 'phys', mul: 1.35, speed: 1.6, projSpeed: 320, range: 220, pierce: 1, skill: 'volley' }, stats: { sen: 4, agi: 2 }, tags: ['wind'] }),
   ironSword: F('철 장검', 'weapon', { weapon: { kind: 'melee', dmg: 'phys', mul: 1.25, speed: 1.5, range: 33, arc: 2.0, skill: 'spin' }, stats: { str: 5, vit: 2 } }),
   ironWaraxe: F('철 전투도끼', 'weapon', { weapon: { kind: 'melee', dmg: 'phys', mul: 1.6, speed: 0.95, range: 34, arc: 2.3, skill: 'slam' }, stats: { str: 7 }, tags: ['brawl'] }),
-  silverRapier: F('은 레이피어', 'weapon', { weapon: { scale: 'agi', kind: 'melee', dmg: 'phys', mul: 1.0, speed: 2.2, range: 40, shape: 'thrust', width: 8, crit: 0.1, critDmg: 0.3, skill: 'dashStab' }, stats: { agi: 5, sen: 5 }, tags: ['shadow'] }),
+  silverRapier: F('은빛 보석검', 'weapon', { weapon: { scale: 'agi', kind: 'melee', dmg: 'phys', mul: 1.0, speed: 2.2, range: 40, shape: 'thrust', width: 8, crit: 0.1, critDmg: 0.3, skill: 'dashStab' }, stats: { agi: 5, sen: 5 }, tags: ['shadow'] }),
   crystalStaff: F('수정 지팡이', 'weapon', { weapon: { kind: 'proj', dmg: 'mag', mul: 1.9, speed: 1.5, projSpeed: 260, range: 200, splash: 26, mana: 5, skill: 'nova' }, stats: { mag: 7, spi: 3 } }),
-  coralTrident: F('산호 삼지창', 'weapon', { weapon: { kind: 'melee', dmg: 'phys', mul: 1.45, speed: 1.35, range: 48, shape: 'thrust', width: 12, onHit: { status: 'chill', stacks: 1, chance: 0.3 }, skill: 'dashStab' }, stats: { str: 5, agi: 4 }, tags: ['ice'] }),
+  coralTrident: F('산호 창', 'weapon', { weapon: { kind: 'melee', dmg: 'phys', mul: 1.45, speed: 1.35, range: 48, shape: 'thrust', width: 12, onHit: { status: 'chill', stacks: 1, chance: 0.3 }, skill: 'dashStab' }, stats: { str: 5, agi: 4 }, tags: ['ice'] }),
   obsidianBlade: F('흑요석 대검', 'weapon', { weapon: { kind: 'melee', dmg: 'phys', mul: 1.95, speed: 0.85, range: 42, arc: 2.6, armorBreak: true, skill: 'slam' }, stats: { str: 10 }, tags: ['giant'] }),
   starTome: F('별빛 마도서', 'weapon', { weapon: { kind: 'proj', dmg: 'mag', mul: 0.75, speed: 1.5, projSpeed: 250, range: 200, count: 3, spread: 0.2, splash: 22, mana: 6, skill: 'meteor' }, stats: { mag: 9, spi: 5 },
     effects: [{ type: 'mul', key: 'reactionMul', v: 1.15, text: '원소 반응 피해 +15%' }] }),
@@ -160,25 +160,25 @@ const W = (cls, name, weapon, stats, extra = {}) => ({ name, slot: 'weapon', cls
 Object.assign(ITEMS, {
   boneKnuckle: W('predator', '뼈 송곳니 너클', { scale: 'agi', kind: 'melee', dmg: 'phys', mul: 0.72, speed: 3.8, range: 25, arc: 1.5, onHit: { status: 'bleed', stacks: 1, chance: 0.3 }, skill: 'dashStab' }, { agi: 3 }),
   predatorFang: W('predator', '포식왕의 이빨', { scale: 'agi', kind: 'melee', dmg: 'phys', mul: 0.9, speed: 3.8, range: 26, arc: 1.6, onHit: { status: 'bleed', stacks: 1, chance: 0.45 }, skill: 'dashStab' }, { agi: 6, str: 3 }, { price: 280, tags: ['bleed'], boost: { devour: 0.4, pounce: 0.4 }, bdesc: '「포식」·「덮치기」 피해 +40%' }),
-  stoneClub: W('behemoth', '돌 곤봉', { kind: 'melee', dmg: 'phys', mul: 1.3, speed: 1.0, range: 34, arc: 2.2, skill: 'slam' }, { vit: 3 }),
+  stoneClub: W('behemoth', '돌 망치', { kind: 'melee', dmg: 'phys', mul: 1.3, speed: 1.0, range: 34, arc: 2.2, skill: 'slam' }, { vit: 3 }),
   tectonicHammer: W('behemoth', '지각판 망치', { kind: 'melee', dmg: 'phys', mul: 1.6, speed: 0.95, range: 36, arc: 2.4, armorBreak: true, skill: 'slam' }, { vit: 5, str: 4 }, { price: 280, tags: ['giant'], boost: { tremor: 0.4, headbutt: 0.4 }, bdesc: '「지축 울림」·「박치기」 피해 +40%' }),
   elemStaff: W('elementalist', '원소 지팡이', { kind: 'proj', dmg: 'mag', mul: 1.4, speed: 1.5, projSpeed: 250, range: 190, splash: 24, mana: 5, skill: 'nova' }, { mag: 3 }),
   triOrb: W('elementalist', '삼원소 보주', { kind: 'proj', dmg: 'mag', mul: 1.85, speed: 1.5, projSpeed: 260, range: 200, splash: 28, mana: 5, skill: 'nova' }, { mag: 7, spi: 3 }, { price: 300, boost: { grandFireball: 0.35, flameBurst: 0.35 }, bdesc: '「거대 화염구」·「화염 작렬」 피해 +35%' }),
-  hourglassStaff: W('chronomancer', '모래시계 지팡이', { kind: 'proj', dmg: 'mag', mul: 1.15, speed: 1.9, projSpeed: 280, range: 200, pierce: 1, mana: 4, skill: 'nova' }, { mag: 2, spi: 2 }),
-  aeonPendulum: W('chronomancer', '영겁의 시계추', { kind: 'proj', dmg: 'mag', mul: 1.5, speed: 2.0, projSpeed: 300, range: 210, pierce: 2, mana: 4, skill: 'nova' }, { mag: 6, spi: 4 }, { price: 300, boost: { arcaneBarrage: 0.4, gravityCollapse: 0.4 }, bdesc: '「비전 연발」·「중력 붕괴」 피해 +40%' }),
+  hourglassStaff: W('chronomancer', '시간의 달 지팡이', { kind: 'proj', dmg: 'mag', mul: 1.15, speed: 1.9, projSpeed: 280, range: 200, pierce: 1, mana: 4, skill: 'nova' }, { mag: 2, spi: 2 }),
+  aeonPendulum: W('chronomancer', '영겁의 달 지팡이', { kind: 'proj', dmg: 'mag', mul: 1.5, speed: 2.0, projSpeed: 300, range: 210, pierce: 2, mana: 4, skill: 'nova' }, { mag: 6, spi: 4 }, { price: 300, boost: { arcaneBarrage: 0.4, gravityCollapse: 0.4 }, bdesc: '「비전 연발」·「중력 붕괴」 피해 +40%' }),
   guardSword: W('guardian', '기사 장검', { kind: 'melee', dmg: 'phys', mul: 1.0, speed: 1.5, range: 30, arc: 1.9, skill: 'spin' }, { pres: 5 }),
   bastionBlade: W('guardian', '철벽의 장검', { kind: 'melee', dmg: 'phys', mul: 1.25, speed: 1.5, range: 32, arc: 2.0, skill: 'spin' }, { pres: 10, vit: 4 }, { price: 280, tags: ['reflect'], boost: { shieldBash: 0.45, riposte: 0.45 }, bdesc: '「방패 강타」·「받아치기」 피해 +45%' }),
   steelGreatsword: W('greatsword', '강철 대검', { kind: 'melee', dmg: 'phys', mul: 1.4, speed: 0.9, range: 40, arc: 2.4, skill: 'slam' }, { str: 3 }),
   mountainCleaver: W('greatsword', '산을 가르는 검', { kind: 'melee', dmg: 'phys', mul: 1.8, speed: 0.88, range: 44, arc: 2.6, skill: 'slam' }, { str: 8 }, { price: 300, tags: ['giant'], boost: { skyfall: 0.35, swordWave: 0.4 }, bdesc: '「천붕참」 +35% · 「검기 날리기」 +40%' }),
   twoHandAxe: W('berserker', '양손 전투도끼', { kind: 'melee', dmg: 'phys', mul: 1.45, speed: 0.95, range: 34, arc: 2.2, skill: 'spin' }, { str: 3 }),
   bloodthirstAxe: W('berserker', '피에 굶주린 도끼', { kind: 'melee', dmg: 'phys', mul: 1.7, speed: 1.0, range: 36, arc: 2.3, onHit: { status: 'bleed', stacks: 1, chance: 0.3 }, skill: 'spin' }, { str: 7 }, { price: 290, tags: ['drain'], boost: { rageBurst: 0.4, crushingBlows: 0.4 }, bdesc: '「분노 폭발」·「분쇄 연타」 피해 +40%' }),
-  throwHatchet: W('thrower', '투척 손도끼', { kind: 'melee', dmg: 'phys', mul: 1.15, speed: 1.3, range: 32, arc: 2.0, skill: 'axeStorm' }, { str: 3 }),
-  twinReturnAxe: W('thrower', '귀환하는 쌍도끼', { kind: 'melee', dmg: 'phys', mul: 0.8, hits: 2, speed: 1.35, range: 34, arc: 2.2, skill: 'axeStorm' }, { str: 7 }, { price: 290, tags: ['brawl'], boost: { greatAxe: 0.45, axeLegion: 0.35 }, bdesc: '「거대 도끼」 +45% · 「도끼 군단」 +35%' }),
+  throwHatchet: W('thrower', '날 선 손도끼', { kind: 'melee', dmg: 'phys', mul: 1.15, speed: 1.3, range: 32, arc: 2.0, skill: 'axeStorm' }, { str: 3 }),
+  twinReturnAxe: W('thrower', '귀환하는 전투도끼', { kind: 'melee', dmg: 'phys', mul: 0.8, hits: 2, speed: 1.35, range: 34, arc: 2.2, skill: 'axeStorm' }, { str: 7 }, { price: 290, tags: ['brawl'], boost: { greatAxe: 0.45, axeLegion: 0.35 }, bdesc: '「거대 도끼」 +45% · 「도끼 군단」 +35%' }),
   skullStaff: W('necromancer', '해골 지팡이', { kind: 'proj', dmg: 'mag', mul: 1.1, speed: 1.4, projSpeed: 220, range: 185, skill: 'nova' }, { mag: 3 }),
   deadScepter: W('necromancer', '망자의 홀', { kind: 'proj', dmg: 'mag', mul: 1.45, speed: 1.4, projSpeed: 230, range: 195, skill: 'nova' }, { mag: 6, spi: 4 }, { price: 300, boost: { corpseBlast: 0.45, lichLord: 0.35 }, bdesc: '「시체 폭발」 +45% · 「사령 군주」 +35%' }),
-  cursedDoll: W('hexer', '저주 인형', { kind: 'proj', dmg: 'mag', mul: 1.0, speed: 1.4, projSpeed: 210, range: 185, onHit: { status: 'curse', stacks: 1, chance: 0.5 }, skill: 'poisonPool' }, { mag: 3 }),
+  cursedDoll: W('hexer', '저주 해골 지팡이', { kind: 'proj', dmg: 'mag', mul: 1.0, speed: 1.4, projSpeed: 210, range: 185, onHit: { status: 'curse', stacks: 1, chance: 0.5 }, skill: 'poisonPool' }, { mag: 3 }),
   doomTome: W('hexer', '파멸의 서', { kind: 'proj', dmg: 'mag', mul: 1.3, speed: 1.4, projSpeed: 220, range: 195, onHit: { status: 'curse', stacks: 1, chance: 0.7 }, skill: 'poisonPool' }, { mag: 6, spi: 4 }, { price: 300, tags: ['curse'], boost: { contagion: 0.4, doomBrand: 0.35 }, bdesc: '「전염」 +40% · 「파멸의 낙인」 +35%' }),
-  twinDaggers: W('shadowblade', '쌍단검', { scale: 'agi', kind: 'melee', dmg: 'phys', mul: 0.55, hits: 2, speed: 2.2, range: 24, arc: 1.6, skill: 'dashStab' }, { agi: 3 }),
+  twinDaggers: W('shadowblade', '쌍 레이피어', { scale: 'agi', kind: 'melee', dmg: 'phys', mul: 0.55, hits: 2, speed: 2.2, range: 24, arc: 1.6, skill: 'dashStab' }, { agi: 3 }),
   nightPiercer: W('shadowblade', '밤의 송곳', { scale: 'agi', kind: 'melee', dmg: 'phys', mul: 0.7, hits: 2, speed: 2.3, range: 26, arc: 1.6, crit: 0.08, critDmg: 0.3, skill: 'dashStab' }, { agi: 6, sen: 4 }, { price: 290, tags: ['shadow'], boost: { shadowDance: 0.4, ambush: 0.4 }, bdesc: '「그림자 춤」·「급습」 피해 +40%' }),
   blowgun: W('venomHunter', '바람총', { scale: 'agi', kind: 'proj', dmg: 'phys', mul: 0.55, speed: 2.8, projSpeed: 340, range: 190, onHit: { status: 'poison', stacks: 1, chance: 1 }, skill: 'volley' }, { agi: 2, toxicity: 2 }),
   viperBlowgun: W('venomHunter', '독사 송곳 바람총', { scale: 'agi', kind: 'proj', dmg: 'phys', mul: 0.5, speed: 2.8, projSpeed: 360, range: 200, count: 2, spread: 0.1, onHit: { status: 'poison', stacks: 1, chance: 0.6 }, skill: 'volley' }, { agi: 5, toxicity: 5 }, { price: 290, tags: ['poison'], boost: { venomBurst: 0.4, dartFan: 0.45 }, bdesc: '「맹독 폭발」 +40% · 「독침 난사」 +45%' }),
@@ -233,8 +233,8 @@ export const OFF_LOOK = { curseDoll: 'doll', talisman: 'charm', starCharm: 'char
 export const WCAT_NAME = { blade: '장검', sword: '검', dagger: '단검', great: '대검', axe: '도끼', blunt: '둔기', polearm: '창', fist: '주먹', bow: '활 · 석궁', tube: '바람총', throw: '투척 무기', staff: '지팡이', tome: '마도서', whip: '채찍', scythe: '낫', hammer: '두 손 망치', shield: '방패' };
 // 장비 창 종류 거르기: 두 손으로 드는 칼(장검 · 카타나)은 「대검」 쪽에 (쌍검은 한손검 둘이라 한손검) — 2026-12-14 사용자
 // 검 하나로 묶고 (2026-12-14 사용자) 그 안에서 장검 · 대검 · 단검으로 나눈다
-export const swordKind = (it) => { if (!it?.weapon || it.slot !== 'weapon') return null; const c = weaponCat(it), w = it?.weapon || {}; if (c === 'great' || (c === 'blade' && weaponHands(it) >= 2 && !(w.hits >= 2))) return 'great'; if (c !== 'blade') return null; return w.scale === 'agi' || /단검|송곳/.test(it.name || '') ? 'dagger' : 'blade'; };
-export const gearKind = (it) => (swordKind(it) ? 'sword' : weaponCat(it));
+export const swordKind = (it) => { if (!it?.weapon || it.slot !== 'weapon') return null; if (it.look) return SWORD_LOOK.has(it.look) ? it.look : null; const c = weaponCat(it), w = it?.weapon || {}; if (c === 'great' || (c === 'blade' && weaponHands(it) >= 2 && !(w.hits >= 2))) return 'great'; if (c !== 'blade') return null; return w.scale === 'agi' || /단검|송곳/.test(it.name || '') ? 'dagger' : 'blade'; };
+export const gearKind = (it) => (swordKind(it) ? 'sword' : it.look || weaponCat(it));
 export const weaponHands = (it) => it?.hands || CAT_HANDS[it?.weapon?.cat || it?.cat] || 1;
 export const weaponCat = (it) => it?.weapon?.cat || it?.cat || (it?.weapon?.kind === 'proj' ? (it.weapon.dmg === 'mag' ? 'staff' : 'bow') : 'blade');
 
@@ -267,3 +267,7 @@ export const STYLES = {
     for (const it of list) { const k = hi > lo ? (pw(it) - lo) / (hi - lo) : 0.5; it.price = Math.round((PRICE[r][0] + (PRICE[r][1] - PRICE[r][0]) * k) / 50) * 50; }
   }
 }
+
+// 장비 창 분류는 그림(외형)대로 (2026-12-14 사용자 · 게임 판정의 weaponCat은 그대로)
+const SWORD_LOOK = new Set(['blade', 'great', 'dagger']);
+for (const [id, k] of Object.entries({ ironLongsword: 'blade', katana: 'blade', silverRapier: 'blade', dualBlades: 'blade', twinDaggers: 'blade', throwingAxe: 'axe', tectonicHammer: 'hammer' })) if (ITEMS[id]) ITEMS[id].look = k;

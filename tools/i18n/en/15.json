@@ -1,4 +1,10 @@
 [
+"Solen",
+"Fluffy Cloud",
+"Fluffy Cloud Body",
+"Rising Crystal",
+"Fang Thrust",
+"Truffle",
 "Trout",
 "Pine mushroom",
 "Iron sparks · wood splinters · split earth",
@@ -254,6 +260,7 @@
 "hours ago",
 "Time Stop",
 "Slows, rewinds time and folds space",
+"Moonstaff of Time",
 "Echo of time",
 "Bell of Time",
 "Blade of Time",
@@ -341,6 +348,7 @@
 "Broke up a fight",
 "A fight broke out",
 "Fight",
+"Twin Rapiers",
 "Twin Swords",
 "Twin swords: attack speed +6% · damage +4",
 "Twin Daggers",
@@ -390,13 +398,5 @@
 "A greatsword carved from a fallen ancient tree. You don't swing it, you topple it",
 "A seal taken from a fallen high official. Usable as evidence or as loot",
 "No fallen companions",
-"Revives all fallen companions on the spot. Cannot be used inside the tower",
-"Shadows of the Fallen",
-"The souls of the fallen weep in your ear",
-"Orbs fly from fallen enemies, health",
-"",
-"Souls fly from fallen enemies to strike others",
-"The fallen can't rest in peace before this sword",
-"Fallen enemies",
-""
+"Revives all fallen companions on the spot. Cannot be used inside the tower"
 ]

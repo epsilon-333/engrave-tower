@@ -1,4 +1,7 @@
 [
+"Unbroken Fist",
+"Break it",
+"Dragged",
 "Dragged-in prisoner",
 "",
 "Pull",
@@ -79,6 +82,7 @@
 "Pummel",
 "Shipwreck Graveyard",
 "Throws two blades. They pierce and return",
+"Keen Hatchet",
 "Keen Breath",
 "Wings",
 "Winged Apostle",
@@ -394,9 +398,5 @@
 "Snowstorm Bow",
 "Press to close",
 "Vs slowed or frozen enemies damage +20",
-"Slowed",
-"A big axe that flies slowly. Pierces every enemy, 3 armor break stacks",
-"A big axe that flies slowly. Pierces every enemy, 3 armor break stacks. Rage 20",
-"Raised slowly, brought down hard. A charged blow shakes the ground",
-"Slow but strong bolts pierce up to three"
+"Slowed"
 ]

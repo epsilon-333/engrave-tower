@@ -1,4 +1,6 @@
 [
+"Chamán Goblin",
+"Lanzamiento Goblin",
 "La cuchilla de un carnicero goblin. Las manos se aceleran al oler la sangre",
 "Los goblins talan árboles jóvenes para hogueras. Expulsa del bosque a 10 goblins y chamanes goblin",
 "Los goblins que no mueran en 5 s se convierten en sacrificios",
@@ -380,6 +382,7 @@
 "Portal de regreso (conserva todos los ecos",
 "",
 "Hachas Gemelas Retornantes",
+"",
 "Grieta",
 "Vigía de la Grieta",
 "Rayo de la Grieta",
@@ -395,8 +398,5 @@
 "Proyectil de la Grieta",
 "Esquirla de la Grieta",
 "Custodio de la Grieta",
-"La espada del guardián que custodiaba la grieta. Convierte la fuerza de los golpes en poder arcano",
-"Mandoble de la Grieta",
-"Corazón de la Grieta",
-"Núcleo de la Grieta"
+"La espada del guardián que custodiaba la grieta. Convierte la fuerza de los golpes en poder arcano"
 ]

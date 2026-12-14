@@ -1,4 +1,13 @@
 [
+"The princess walks the walls every morning",
+"Capital",
+"The capital guard rushes in · pay the prison warden a fine to be released",
+"Defeated the capital guard",
+"Capital Guard",
+"Talk to capital trader Mathilde · buy and sell trade goods",
+"You can hire Mercenaries at the guild hall in the capital. You're not buying people, you're buying time",
+"At the Guild Hall in the Capital you can hire Mercenaries. You're not buying people. You're buying time",
+"at the Royal Capital Guild Hall",
 "Found a guild at the Royal Capital Guild Hall to travel with mercenaries",
 "I hear you can hire mercenaries at the guild hall in the capital",
 "Go to the capital recruiter and you can join Aurelion",
@@ -317,6 +326,7 @@
 "Silver",
 "Silver Glare",
 "Silver Shield",
+"Silver Gem Sword",
 "Stealth",
 "First attack from stealth 3x",
 "Hideout",
@@ -388,15 +398,5 @@
 "Quest board",
 "Abandon quest",
 "Quest complete",
-"",
-"",
-"Finished the quest",
-"Accepted the quest",
-"Give up the quest",
-"Affinity per request",
-"Quest office",
-"Quest giver Marco",
-"Talk to quest giver Marco · quests",
-"Ritual scroll: One who would go beyond the fog must have seen the unlit lamp three times. Then the sea opens the way",
-"Ritual failed! The guardian collapses"
+""
 ]

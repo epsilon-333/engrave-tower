@@ -1,4 +1,14 @@
 [
+"",
+"Finished the quest",
+"Accepted the quest",
+"Give up the quest",
+"Affinity per request",
+"Quest office",
+"Quest giver Marco",
+"Talk to quest giver Marco · quests",
+"Ritual scroll: One who would go beyond the fog must have seen the unlit lamp three times. Then the sea opens the way",
+"Ritual failed! The guardian collapses",
 "Ritual complete",
 "The ritual was broken",
 "Defeat all the offerings before the ritual ends",
@@ -388,15 +398,5 @@
 "Equip",
 "When equipped",
 "No change when equipped",
-"Equipped gear",
-"Equipped",
-"No gear equipped",
-"Field",
-"Feathers that blaze again from the ashes",
-"Ash echo",
-"Materials",
-"No materials",
-"Out of ingredients! Customers bought everything. That's a good thing. Right now it's a bad thing",
-"Add materials",
-"Each ingredient makes a different dish, each with its own healing · buffs. Pack some before climbing the tower"
+"Equipped gear"
 ]

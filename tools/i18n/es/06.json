@@ -1,4 +1,7 @@
 [
+"Puño Inquebrantable",
+"Rómpelo",
+"Arrastrado",
 "Prisionero arrastrado",
 "",
 "Tirón",
@@ -79,6 +82,7 @@
 "Aporrear",
 "Cementerio de Naufragios",
 "Lanza dos hojas. Atraviesan y regresan",
+"",
 "Aliento Agudo",
 "Alas",
 "Apóstol Alado",
@@ -394,9 +398,5 @@
 "Arco de Cellisca",
 "Pulsa para cerrar",
 "Daño contra enemigos ralentizados o congelados +20",
-"Ralentizado",
-"",
-"Una gran hacha que vuela despacio. Atraviesa a todos los enemigos, 3 acumulaciones de rotura de armadura. Furia 20",
-"Se alza despacio y cae con fuerza. Un golpe cargado sacude el suelo",
-"Virotes lentos pero potentes que atraviesan hasta tres"
+"Ralentizado"
 ]
