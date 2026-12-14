@@ -2315,7 +2315,7 @@ function showMerchant(zoneId) {
       if (!it.left || save.gold < it.price) return;
       save.gold -= it.price; it.left = 0;
       const r = gainCore(save, it.eid), E = ENGRAVINGS[it.eid];
-      if (r?.isNew) { world.setBuild(buildNow()); renderer.banner = { text: coreName(it.eid), sub: `새 각인 「${E.name}」`, t: 3, color: CORE_COL[E.grade]?.[1] || '#fff' }; }
+      if (r?.isNew) { world.setBuild(buildNow()); renderer.note(coreName(it.eid), CORE_COL[E.grade]?.[1] || '#fff'); }
       writeSave(save); sfx('coin');
       render();
     }));
@@ -2568,7 +2568,7 @@ function handleSignals() {
     else if (s.t === 'core') { // 핵: 처음이면 그 각인 · 있으면 한 단계 강해진다 · 최대면 금화
       const r = gainCore(save, s.eid); if (r) {
         const E = ENGRAVINGS[s.eid], col = CORE_COL[E.grade]?.[1] || '#ffffff';
-        if (r.isNew) renderer.banner = { text: coreName(s.eid), sub: `새 각인 「${E.name}」`, t: 3, color: col };
+        if (r.isNew) renderer.note(coreName(s.eid), col);
         else renderer.note(`${coreName(s.eid)} · 1단계 ${r.n1}개${r.n1 >= 2 ? ' · 작업대에서 합칠 수 있다' : ''}`, col);
         writeSave(save);
       }

@@ -69,6 +69,7 @@ export const ChiefMethods = {
       if (!n || dist < R - 20) return this.chiefSacrifice(e);
       this.emit({ t: 'banner', text: '제물 선택', color: '#c27cff' }); return this.chiefHop(e, 'sac');
     }
+    if ((e.bphase || 0) >= 2 && !K.p3) { K.p3 = true; K.sumT = 0; e.mvCd = 0; this.gap(e); return this.chiefBack(e, p); } // 3단계가 되면: 뒤로 뛰어 거리를 벌리고 곧바로 대소환
     if (K.stuckT > 1.2) { K.stuckT = 0; return this.chiefHop(e, null); } // 벽에 끼여 못 오면 뛰어넘는다
     if ((e.mvCd ??= 1.5) > 0) { e.mvCd -= DT; return false; }
     if (K.sumT <= 0) { K.sumT = C.summon.every; return this.gap(e), this.chiefSummon(e); }
@@ -116,7 +117,15 @@ export const ChiefMethods = {
   chiefRingPos(e, mv, age, i) { const R = CHIEF.ring, r = R.r0 + (R.r1 - R.r0) * Math.min(1, age / R.grow), a = mv.a0 + age * R.spin + (i / mv.n) * Math.PI * 2; return { x: e.x + Math.cos(a) * r, y: e.y + Math.sin(a) * r * 0.75 }; },
   chiefBack(e, p) {
     const B = CHIEF.back; e.ck.cd.back = B.cd;
-    const a = Math.atan2(e.y - p.y, e.x - p.x), q = this.floorNear(e.x + Math.cos(a) * B.dist, e.y + Math.sin(a) * B.dist, e.r) || { x: e.x, y: e.y };
+    // 장애물 없는 쪽으로: 나에게서 먼 쪽부터 돌려 보며 가는 길 · 내릴 자리가 비어 있는 방향 (없으면 가장 멀리 갈 수 있는 쪽)
+    const a0 = Math.atan2(e.y - p.y, e.x - p.x); let best = null;
+    for (const da of [0, 0.4, -0.4, 0.8, -0.8, 1.2, -1.2, 1.6, -1.6, 2.2, -2.2]) {
+      const a = a0 + da; let k = 0;
+      for (let i = 1; i <= 8; i++) { if (this.blocked(e.x + Math.cos(a) * B.dist * i / 8, e.y + Math.sin(a) * B.dist * i / 8, e.r)) break; k = i; }
+      if (!best || k > best.k) best = { a, k };
+      if (k === 8) break;
+    }
+    const d = Math.max(20, B.dist * best.k / 8), q = this.floorNear(e.x + Math.cos(best.a) * d, e.y + Math.sin(best.a) * d, e.r) || { x: e.x, y: e.y };
     e.mv = { k: 'hop', own: 'chief', t: 0.7, max: 0.7, x0: e.x, y0: e.y, tx: q.x, ty: q.y, then: 'volley' };
     this.emit({ t: 'telegraphCircle', x: q.x, y: q.y, r: 30, dur: 0.7 }); this.mobPose(e, 'crouch', 0.2);
     return true;

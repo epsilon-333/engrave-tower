@@ -80,7 +80,7 @@ const fight = (dx, secs, hold = true) => {
   }
 }
 { // 3단계: 고블린 열 · 제물 선택 2초 뒤 폭발 · 둘레가 더 넓다
-  const { w, e } = mk(40); e.forms = null; e.bphase = 2; e.mvCd = 0; w.chiefTimers(e); e.ck.sumT = 0; e.ck.cd = { roar: 99, jumps: 99, charge: 99, curse: 99 };
+  const { w, e } = mk(40); e.forms = null; e.bphase = 2; e.mvCd = 0; w.chiefTimers(e); e.ck.p3 = true; e.ck.sumT = 0; e.ck.cd = { roar: 99, jumps: 99, charge: 99, curse: 99 };
   w.chiefPick(e, w.player, 40); for (let f = 0; f < 1.2 * 55; f++) { w.player.hp = w.d.maxHp; w.step({ moveX: 0, moveY: 0, aimX: 0, aimY: 0 }); w.events.length = 0; }
   const gob = w.enemies.filter((o) => o.sacOf === e.id && !o.dead).length; ok(gob === 10, `3단계 고블린 ${gob}`);
   for (const o of w.enemies) if (o.sacOf === e.id) o.speedMul = 0;
@@ -89,5 +89,12 @@ const fight = (dx, secs, hold = true) => {
     for (const v of w.events) { if (v.t === 'chiefSacMark' && tSel == null) tSel = w.t; if (v.t === 'chiefSacBlast' && tBlast == null) { tBlast = w.t; r = v.r; } } w.events.length = 0; if (tBlast) break; }
   ok(tSel != null && tBlast != null && Math.abs(tBlast - tSel - 2) < 0.1, `제물 선택 → 폭발 ${(tBlast - tSel).toFixed(2)}초`);
   ok(r > 70 + 18 * 10, `3단계 폭발 둘레 ${r}`);
+}
+{ // 3단계가 되면 뒤로 뛰어 거리를 벌리고 곧바로 대소환
+  const { w, e } = mk(40); e.forms = null; w.chiefTimers(e); e.ck.sumT = 20; e.bphase = 2; e.mvCd = 0;
+  const d0 = Math.hypot(e.x - w.player.x, e.y - w.player.y); let tSum = null, dMax = d0;
+  for (let f = 0; f < 4 * 55; f++) { e.bphase = 2; w.player.hp = w.d.maxHp; w.step({ moveX: 0, moveY: 0, aimX: 0, aimY: 0 }); dMax = Math.max(dMax, Math.hypot(e.x - w.player.x, e.y - w.player.y)); if (tSum == null && e.mv?.k === 'summon') tSum = w.t; }
+  ok(dMax > d0 + 60, `3단계 거리 벌리기 ${d0.toFixed(0)} → ${dMax.toFixed(0)}`);
+  ok(tSum != null && tSum < 3, `3단계 곧바로 대소환 ${tSum?.toFixed(2)}초`);
 }
 if (fails) { console.log(`${fails} FAIL`); process.exit(1); } else console.log('ALL OK');
