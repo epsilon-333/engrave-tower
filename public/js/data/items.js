@@ -230,7 +230,9 @@ Object.assign(ITEMS, {
 // 장비 값: 예전보다 두 배 (돈이 너무 쉽게 남지 않게)
 for (const it of Object.values(ITEMS)) if (it.price) it.price = Math.round(it.price * 3 / 10) * 10; // ×3 (2026-12-04 · 처치 금화를 ×0.55 → ×1로 올리며 ×2 → ×3)
 export const OFF_LOOK = { curseDoll: 'doll', talisman: 'charm', starCharm: 'charm', handCrossbow: 'xbow', repeatCrossbow: 'xbow', buckler: 'buckler', knightBuckler: 'buckler', throwPouch: 'pouch', knifeBelt: 'pouch' };
-export const WCAT_NAME = { blade: '한손 칼', great: '대검', axe: '도끼', blunt: '둔기', polearm: '창', fist: '주먹', bow: '활 · 석궁', tube: '바람총', throw: '던지는 무기', staff: '지팡이', tome: '마도서', whip: '채찍', scythe: '낫', hammer: '두 손 망치', shield: '방패' };
+export const WCAT_NAME = { blade: '한손검', great: '대검', axe: '도끼', blunt: '둔기', polearm: '창', fist: '주먹', bow: '활 · 석궁', tube: '바람총', throw: '투척 무기', staff: '지팡이', tome: '마도서', whip: '채찍', scythe: '낫', hammer: '두 손 망치', shield: '방패' };
+// 장비 창 종류 거르기: 두 손으로 드는 칼(장검 · 카타나)은 「대검」 쪽에 (쌍검은 한손검 둘이라 한손검) — 2026-12-14 사용자
+export const gearKind = (it) => { const c = weaponCat(it); return c === 'blade' && weaponHands(it) >= 2 && !(it?.weapon?.hits >= 2) ? 'great' : c; };
 export const weaponHands = (it) => it?.hands || CAT_HANDS[it?.weapon?.cat || it?.cat] || 1;
 export const weaponCat = (it) => it?.weapon?.cat || it?.cat || (it?.weapon?.kind === 'proj' ? (it.weapon.dmg === 'mag' ? 'staff' : 'bow') : 'blade');
 

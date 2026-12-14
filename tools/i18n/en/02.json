@@ -3,8 +3,11 @@
 "",
 "",
 "",
+"Defeat {1} Shield Guards within {0}s. Shields block damage from the front; hits from behind deal 1.5×",
 "",
 "",
+"",
+"Keep {1} braziers lit at the same time within {0}s. Strike a brazier to light it; it goes out after {2}s. {3} Water Spirits come to put out the fires",
 "",
 "",
 "",
@@ -395,8 +398,5 @@
 "Engravings have become 「Cores」 · leftover echoes became gold",
 "",
 "Those with an awakened Engraving may climb the tower. But first, let's get you warmed up",
-"The engraving blazes",
-"What an engraving triggers (explosions · shields · awakenings…) wakes other engravings again. No stage limit",
-"Saying the tower had rung last night, they came to find me, my mark awakened",
-"Warden Grom"
+"The engraving blazes"
 ]

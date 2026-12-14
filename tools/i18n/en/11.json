@@ -1,4 +1,7 @@
 [
+"Binds an enemy and slams it onto the ground behind you",
+"Bound",
+"Bound",
 "Door",
 "I was about to close, but since it's you, I'll only close halfway",
 "Head out the door",
@@ -395,8 +398,5 @@
 "Wanderer",
 "Bulwark",
 "Defense",
-"Stat for defense · setup · control skills",
-"Armor",
-"Shake the rattle six times, 0.3s apart: a skull mark on a random enemy within 120 (35% · 1 curse). When the same enemy gets three, the skull bursts (radius 40 · 90",
-"Shield"
+"Stat for defense · setup · control skills"
 ]

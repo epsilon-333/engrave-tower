@@ -1,4 +1,7 @@
 [
+"Summons a lich, a skeleton mage that fights until it falls (only one). It fires dark bolts from afar and raises a skeleton soldier every 8s (lich skeletons last 15s · max 3). Stronger with more souls. Follows you elsewhere",
+"Summons 2 skeleton soldiers that fight until they fall (max 4). They have health and can take enemy attacks",
+"When you take a lethal blow, play dead and rise with health",
 "",
 "Down",
 "Also on you",
@@ -395,8 +398,5 @@
 "Ice Ooze",
 "Ice shard",
 "Ice Shard Whip",
-"Ice Shard Whirlwind",
-"Ice Fist",
-"Ice shamans call blizzards to veil the Mage Tower's starlight. Defeat 8 ice shamans, frost slugs and snow ambushers in the snowfield",
-"Ice Shard"
+"Ice Shard Whirlwind"
 ]

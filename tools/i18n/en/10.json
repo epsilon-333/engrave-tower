@@ -1,4 +1,7 @@
 [
+"18% chance when hit for lava to burst under the attacker",
+"20% chance when hit: for 2s, damage taken -30",
+"20% chance when hit: evasion 1.5x for 2s",
 "20% chance when hit: 4 spikes fly",
 "20% chance when hit for vines to spring up",
 "20% chance when hit: freeze the area (100% damage · 2 chill stacks",
@@ -395,8 +398,5 @@
 "Stay",
 "Heavy hit: good at staggering",
 "A heavy one-handed knight sword. Pairs well with a shield in the left hand",
-"Bind and Slam",
-"Binds an enemy and slams it onto the ground behind you",
-"Bound",
-"Bound"
+"Bind and Slam"
 ]

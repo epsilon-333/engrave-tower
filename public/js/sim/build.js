@@ -298,7 +298,7 @@ export function weaponFamily(it) {
   if (c === 'blade') return it.weapon?.scale === 'agi' ? 'dagger' : 'sword';
   return c;
 }
-export const FAMILY_NAME = { magic: '마법 무기', dagger: '단검', sword: '검', axe: '도끼', blunt: '둔기', throw: '던지는 무기', whip: '채찍' };
+export const FAMILY_NAME = { magic: '마법 무기', dagger: '단검', sword: '검', axe: '도끼', blunt: '둔기', throw: '투척 무기', whip: '채찍' };
 // 양손 무기: 쌍검은 빠르게, 무거운 것은 세게, 활 · 지팡이는 조금 세게
 export function twoHandBonus(id, it) {
   const c = weaponCat(it);

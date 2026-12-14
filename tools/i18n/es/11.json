@@ -1,4 +1,7 @@
 [
+"Ata a un enemigo y lo estampa contra el suelo a tu espalda",
+"Atado",
+"Atado",
 "Puerta",
 "",
 "",
@@ -395,8 +398,5 @@
 "Vagabundo",
 "Baluarte",
 "Defensa",
-"Atributo para habilidades de defensa · colocación · control",
-"Armadura",
-"Agita el sonajero seis veces, cada 0.3 s: una marca de calavera en un enemigo aleatorio a menos de 120 (35% · 1 maldición). Cuando un mismo enemigo tiene tres, la calavera estalla (radio 40 · 90",
-"Escudo"
+"Atributo para habilidades de defensa · colocación · control"
 ]

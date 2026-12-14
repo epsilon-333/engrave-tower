@@ -1,4 +1,7 @@
 [
+"O",
+"Habla con Timo, el niño que juega",
+"Salta y golpea como si cerrara la tapa de un ataúd. Aturdimiento de 1 s",
 "Salta y golpea, quemando todo alrededor (3 acumulaciones de quemadura",
 "Salta y cae como un rayo, y las descargas saltan ocho veces entre enemigos",
 "Salta y aplasta, 3 acumulaciones de veneno · aturdimiento de 0.8 s",
@@ -395,8 +398,5 @@
 "15% de probabilidad al recibir un golpe: escudo (vida máx. 5",
 "15% de probabilidad al recibir un golpe: portal oscuro (daño 120",
 "15% de probabilidad al recibir un golpe de liberar energía de muerte",
-"15% de probabilidad al recibir un golpe de liberar vapor (daño 90",
-"18% de probabilidad al recibir un golpe de que brote lava bajo el atacante",
-"20% de probabilidad al recibir un golpe: durante 2 s, daño recibido -30",
-"20% de probabilidad al recibir un golpe: evasión ×1.5 durante 2 s"
+"15% de probabilidad al recibir un golpe de liberar vapor (daño 90"
 ]

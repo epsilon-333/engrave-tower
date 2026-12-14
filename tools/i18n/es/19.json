@@ -1,4 +1,7 @@
 [
+" ",
+"Sobrescribir el servidor con el progreso de este dispositivo",
+"Este dispositivo: Nv",
 "No se guarda en este dispositivo",
 "",
 "despierta. Jardín Celeste · Laberinto de Espejos · Torre del Reloj · Archivo Estelar · Cumbre de la Luz: cuanto más subes, más cerca estás de la verdad de aquel día",
@@ -395,8 +398,5 @@
 "Cada ingrediente da un plato distinto, con su propia curación · mejora. Lleva algunos antes de subir a la torre",
 "Ministro de finanzas",
 "",
-"",
-"Enfriamiento",
-"Reutilización -20",
-"Sin enfriamiento"
+""
 ]

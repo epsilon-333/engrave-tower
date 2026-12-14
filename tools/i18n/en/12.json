@@ -1,4 +1,7 @@
 [
+"Armor",
+"Shake the rattle six times, 0.3s apart: a skull mark on a random enemy within 120 (35% · 1 curse). When the same enemy gets three, the skull bursts (radius 40 · 90",
+"Shield",
 "Shield · damage from the front -15% · full power for shield and parry skills",
 "Shield · damage from the front -20% · full power for shield and parry skills",
 "Shield · damage from the front -25% · full power for shield and parry skills",
@@ -395,8 +398,5 @@
 "Flame Tongue",
 "Flame Pumpkin Ghost",
 "Flame Spin",
-"Charges forward with a thrust wrapped in flame. 2 burn stacks",
-"Charges forward with a thrust wrapped in flame. 2 burn stacks. Dragon blood +12",
-"Flames",
-"When the flame goes out"
+"Charges forward with a thrust wrapped in flame. 2 burn stacks"
 ]

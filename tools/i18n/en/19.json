@@ -1,4 +1,7 @@
 [
+" ",
+"Overwrite the server with this device's progress",
+"This device: Lv",
 "Not saving on this device",
 "awakens. The higher you climb, the closer you come to the truth of that day",
 "awakens. Sky Garden · Mirror Labyrinth · Clockwork Tower · Star Archive · Summit of Light: the higher you climb, the closer to the truth of that day",
@@ -395,8 +398,5 @@
 "Each ingredient makes a different dish, each with its own healing · buffs. Pack some before climbing the tower",
 "Finance minister",
 "Quick",
-"Quickness",
-"Cooldown",
-"Cooldown -20",
-"No cooldown"
+"Quickness"
 ]

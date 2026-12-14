@@ -1190,6 +1190,7 @@ function migrateSave(sv) {
     const total = pointsAt(sv.level || 1), spent = Object.values(sv.alloc || {}).reduce((a, v) => a + (v || 0), 0);
     if (spent > total) { sv.alloc = {}; sv.points = total; } else sv.points = total - spent;
   }
+  if (sv.gear?.off && ITEMS[sv.gear.off]?.slot !== 'off') delete sv.gear.off; // 보조무기 칸에 든 무기는 뺀다 (2026-12-14 사용자 · 가방에 남는다)
   if (!sv.statFix4) { // 자동 성장 없음 → 레벨마다 2점 (2026-12-13): 찍은 것은 그대로 두고 남은 포인트를 다시 센다
     sv.statFix4 = true;
     const total = pointsAt(sv.level || 1), spent = Object.values(sv.alloc || {}).reduce((a, v) => a + (v || 0), 0);

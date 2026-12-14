@@ -1,4 +1,7 @@
 [
+"18% de probabilidad al recibir un golpe de que brote lava bajo el atacante",
+"20% de probabilidad al recibir un golpe: durante 2 s, daño recibido -30",
+"20% de probabilidad al recibir un golpe: evasión ×1.5 durante 2 s",
 "20% de probabilidad al recibir un golpe: salen volando 4 púas",
 "20% de probabilidad al recibir un golpe de que broten enredaderas",
 "20% de probabilidad al recibir un golpe: congela la zona (100% de daño · 2 de frío",
@@ -395,8 +398,5 @@
 "Quedarse",
 "Golpe pesado: aturde con facilidad",
 "Una pesada espada de caballero a una mano. Combina bien con un escudo en la mano izquierda",
-"Atar y estampar",
-"Ata a un enemigo y lo estampa contra el suelo a tu espalda",
-"Atado",
-"Atado"
+"Atar y estampar"
 ]

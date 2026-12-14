@@ -32,6 +32,9 @@
 "",
 "",
 "",
+"",
+"",
+"",
 "Arde y recibe daño cada segundo. Más fuerte con acumulaciones. El agua lo apaga",
 "Arde y recibe daño con el tiempo. El agua lo apaga",
 "",
@@ -395,8 +398,5 @@
 "Mantente cerca de la caravana y acabarás ayudando cuando ataquen los bandidos",
 "Asalto a la caravana",
 "Escolta de caravana",
-"Protege la caravana",
-"",
-"La caravana fue asaltada",
-"Una caravana"
+"Protege la caravana"
 ]
