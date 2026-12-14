@@ -47,7 +47,13 @@ for i, f in enumerate(frames):
     c = f.crop(f.getbbox()); r, k = divmod(i, 4)
     sh.alpha_composite(c, (k * FW + (FW - c.width) // 2, r * FH + FH - c.height))
 ed = os.path.join(ROOT, 'art', 'edit', 'u_hornKnight.png')
-if os.path.exists(ed) and Image.open(ed).size == sh.size: sh = Image.open(ed).convert('RGBA'); print('고친 그림을 쓴다')
+if os.path.exists(ed):  # 사용자가 고친 그림: 서기 · 달리기 · 공격 줄은 그것을 · 회전 베기는 이펙트를 남긴 새로 자른 것 (2026-12-14)
+    E = Image.open(ed).convert('RGBA'); ew, eh = E.width // 4, E.height // 4
+    for i in range(16 if E.size == sh.size else 12):
+        r, k = divmod(i, 4); c = E.crop((k * ew, r * eh, (k + 1) * ew, (r + 1) * eh)); bx = c.getbbox()
+        sh.paste((0, 0, 0, 0), (k * FW, r * FH, (k + 1) * FW, (r + 1) * FH))
+        if bx: c = c.crop(bx); sh.alpha_composite(c, (k * FW + (FW - c.width) // 2, r * FH + FH - c.height))
+    print('고친 그림을 쓴다')
 dst = os.path.join(ROOT, 'public', 'assets', 'custom', 'horn_knight.png'); sh.save(dst)
 json.dump({'u_hornKnight': {'img': 'horn_knight.png', 'w': FW, 'h': FH, 'anims': {n: {'row': r, 'n': 4} for r, n in enumerate(names)}}}, open(meta_path('horn_knight'), 'w'), ensure_ascii=False, indent=1)
 build_manifest(os.path.dirname(dst)); print('hornKnight', FW, FH)
