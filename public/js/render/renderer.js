@@ -2412,6 +2412,7 @@ export class Renderer {
       g.fillStyle = '#16121c'; g.fillRect(-2, -2, 4, 4); g.fillStyle = skinB; g.fillRect(-1, -1, 2, 2);
     } else {
       g.rotate(ang + Math.PI / 2);
+      if (dir < 0) g.scale(-1, 1); // 왼쪽을 보면 날도 거울로: 도끼날 · 갈고리가 언제나 휘두르는 쪽을 향한다 (2026-12-14 사용자)
       const { sc, grip } = this.bladeGeom(wa, P, img, gs);
       if (P.kind === 'tube' && P.tubeMouth) { g.restore(); g.save(); g.translate(Math.round(bx + dir * 2), Math.round(by + P.hy * gs)); g.rotate(ang + Math.PI / 2); g.drawImage(img, Math.round(-img.width / 2), -img.height); g.restore(); g.save(); g.translate(Math.round(hx), Math.round(hy)); g.globalAlpha = 0; }
       const ls = Math.max(0.35, P.len || 1), ws = Math.max(0.7, P.wid || 1), cat = w.b.wcat || weaponCat(ITEMS[w.b.weaponId]);
