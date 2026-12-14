@@ -1,4 +1,5 @@
 [
+"Bind and Slam",
 "Binds an enemy and slams it onto the ground behind you",
 "Bound",
 "Bound",
@@ -397,6 +398,5 @@
 "Just now",
 "Wanderer",
 "Bulwark",
-"Defense",
-"Stat for defense · setup · control skills"
+"Defense"
 ]

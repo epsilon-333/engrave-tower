@@ -1,4 +1,5 @@
 [
+"Protect the caravan",
 "A caravan is passing",
 "The caravan was robbed",
 "A caravan",
@@ -372,6 +373,8 @@
 "Summon · minions",
 "Summons · hit the nearest enemies first",
 "Speed",
+"",
+"",
 "Bind",
 "You hear whispers. Mostly true",
 "Element",
@@ -395,8 +398,5 @@
 "Fluffy Cloud Body",
 "Rising Crystal",
 "Fang Thrust",
-"Truffle",
-"Trout",
-"Pine mushroom",
-"Iron sparks · wood splinters · split earth"
+"Truffle"
 ]

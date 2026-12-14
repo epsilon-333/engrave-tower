@@ -1,4 +1,7 @@
 [
+"25% chance on kill: blood spikes",
+"30% chance on kill: for 3s attack speed +12",
+"30% chance on kill: for 4s attack speed +15",
 "30% chance on kill: for 8s Strength +4",
 "30% chance on kill: the spot is crushed and bursts",
 "30% chance on kill: poison cloud",
@@ -395,8 +398,5 @@
 "",
 "Karnon",
 "Kaspa",
-"Casimir",
-"Caelos",
-"Caelin",
-"Kai"
+"Casimir"
 ]

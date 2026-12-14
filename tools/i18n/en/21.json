@@ -1,4 +1,7 @@
 [
+"Sanctum training, raids, and the Cores you hunt are how you grow stronger",
+"Race skill engraving",
+"Race Skill Core",
 "Race resource +10",
 "If race resource runs short, skills use health for the shortfall (per 1, max HP 0.5",
 "Every race has a sanctum. Training there toughens you up",
@@ -395,8 +398,5 @@
 "25% chance on kill: pillar of light",
 "25% chance on kill: the enemy explodes",
 "25% chance on kill: race resource +15",
-"25% chance on kill: spore cloud",
-"25% chance on kill: blood spikes",
-"30% chance on kill: for 3s attack speed +12",
-"30% chance on kill: for 4s attack speed +15"
+"25% chance on kill: spore cloud"
 ]

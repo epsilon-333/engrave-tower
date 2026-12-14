@@ -1,4 +1,7 @@
 [
+"Ritual complete",
+"The ritual was broken",
+"Defeat all the offerings before the ritual ends",
 " ",
 "Overwrite the server with this device's progress",
 "This device: Lv",
@@ -395,8 +398,5 @@
 "No materials",
 "Out of ingredients! Customers bought everything. That's a good thing. Right now it's a bad thing",
 "Add materials",
-"Each ingredient makes a different dish, each with its own healing · buffs. Pack some before climbing the tower",
-"Finance minister",
-"Quick",
-"Quickness"
+"Each ingredient makes a different dish, each with its own healing · buffs. Pack some before climbing the tower"
 ]

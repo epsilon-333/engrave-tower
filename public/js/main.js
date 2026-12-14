@@ -2809,7 +2809,7 @@ function portShowTrade(pid) {
         if (save.gold < p || cargoCount(save.bag) >= cargoCap(save) || !bagAdd(lifeOf(), id, 1)) break;
         save.gold -= p; noteTrade(save, pid, id, 'buy', 1); got++;
       }
-      if (!got) renderer.banner = { text: cargoCount(save.bag) >= cargoCap(save) ? '짐이 너무 많다' : '살 수 없다', t: 1.4, color: '#ffb0a0' };
+      if (!got) renderer.banner = { text: cargoCount(save.bag) >= cargoCap(save) ? '짐이 너무 많다' : '구매 불가', t: 1.4, color: '#ffb0a0' };
       else sfx('coin', { vol: 0.5 });
       writeSave(save); draw();
     }));

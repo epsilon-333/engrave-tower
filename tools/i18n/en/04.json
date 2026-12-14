@@ -311,6 +311,7 @@
 "Copper Shovel",
 "Copper Breastplate",
 "Buy",
+"Not for Sale",
 "A tiny storm is trapped inside the orb",
 "Zone 1",
 "Zone 2",
@@ -397,6 +398,5 @@
 "The sword of the guardian who kept the rift. It turns the force of blows back as arcane power",
 "Rift Greatsword",
 "Rift Heart",
-"Rift Core",
-"The rift widened"
+"Rift Core"
 ]

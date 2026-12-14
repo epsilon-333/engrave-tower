@@ -1,4 +1,5 @@
 [
+"Protege la caravana",
 "",
 "La caravana fue asaltada",
 "Una caravana",
@@ -374,6 +375,8 @@
 "Velocidad",
 "",
 "",
+"",
+"",
 "Elemento",
 "",
 "",
@@ -395,8 +398,5 @@
 "",
 "",
 "",
-"",
-"",
-"Matsutake",
 ""
 ]

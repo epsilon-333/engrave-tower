@@ -472,7 +472,7 @@ export class Hub {
       const req = it.req ? `<div class="c-meta warn">착용 조건: ${Object.entries(it.req).map(([k, v]) => `${STAT_INFO[k].name} ${v}`).join(', ')}</div>` : '';
       const effs = (it.effects || []).map((x) => `<li>${x.when ? `<em>[${esc(condText(x.when))}]</em> ` : ''}${esc(x.text)}</li>`).join('');
       const equipped = Object.values(gear).includes(id);
-      const btn = !has && (!(it.price > 0) || (it.rarity ?? 0) >= 3) ? '<span class="muted">살 수 없다</span>'
+      const btn = !has && (!(it.price > 0) || (it.rarity ?? 0) >= 3) ? '<span class="muted">구매 불가</span>'
         : !has
         ? `<button class="sm" data-act="buy" data-id="${id}" ${s.gold >= it.price ? '' : 'disabled'}>구매 ${it.price}</button>`
         : it.slot === 'acc'

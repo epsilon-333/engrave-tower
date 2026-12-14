@@ -1,4 +1,5 @@
 [
+"Stat for defense · setup · control skills",
 "Armor",
 "Shake the rattle six times, 0.3s apart: a skull mark on a random enemy within 120 (35% · 1 curse). When the same enemy gets three, the skull bursts (radius 40 · 90",
 "Shield",
@@ -397,6 +398,5 @@
 "Flame Burst",
 "Flame Tongue",
 "Flame Pumpkin Ghost",
-"Flame Spin",
-"Charges forward with a thrust wrapped in flame. 2 burn stacks"
+"Flame Spin"
 ]

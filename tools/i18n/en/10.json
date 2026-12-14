@@ -1,4 +1,5 @@
 [
+"15% chance when hit for steam to burst (damage 90",
 "18% chance when hit for lava to burst under the attacker",
 "20% chance when hit: for 2s, damage taken -30",
 "20% chance when hit: evasion 1.5x for 2s",
@@ -397,6 +398,5 @@
 "Rainbow trout",
 "Stay",
 "Heavy hit: good at staggering",
-"A heavy one-handed knight sword. Pairs well with a shield in the left hand",
-"Bind and Slam"
+"A heavy one-handed knight sword. Pairs well with a shield in the left hand"
 ]
