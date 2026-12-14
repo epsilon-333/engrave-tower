@@ -12,6 +12,7 @@
 "",
 "",
 "",
+"",
 "Arde y recibe daño cada segundo. Más fuerte con acumulaciones. El agua lo apaga",
 "Arde y recibe daño con el tiempo. El agua lo apaga",
 "",
@@ -397,6 +398,5 @@
 "Tienda (otras razas, desde afinidad 「Amigo」",
 "",
 "",
-"Efecto de estado",
-""
+"Efecto de estado"
 ]

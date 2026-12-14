@@ -134,7 +134,9 @@ export function generateField(zone, seed, depth = 0, size = null) {
     for (let y = cy - 1; y <= cy + 1; y++) for (let x = cx - 1; x <= cx + 1; x++) t[idx(x, y)] = T_FLOOR;
     for (let k = 2; k < L - 1; k++) t[idx(fx + dx * k, fy + dy * k)] = T_FLOOR;
     t[idx(fx + dx, fy + dy)] = T_CRACK;
-    secrets.push({ x: cx, y: cy });
+    const vt = []; for (let y = cy - 2; y <= cy + 2; y++) for (let x = cx - 2; x <= cx + 2; x++) vt.push(idx(x, y)); // 금 간 벽을 깨기 전엔 새까맣게 (2026-12-14)
+    for (let k = 2; k < L - 1; k++) for (let l = -1; l <= 1; l++) vt.push(idx(fx + dx * k + dy * l, fy + dy * k + dx * l));
+    secrets.push({ x: cx, y: cy, crack: idx(fx + dx, fy + dy), veil: vt });
   }
 
   // 9) 몬스터 무리: 구역의 몬스터 종류로 채운다. 구역마다 우두머리 1
@@ -197,7 +199,13 @@ export function generateField(zone, seed, depth = 0, size = null) {
   const shrines = place(Math.max(1, Math.round(2 * AF)), 18, 8);
   const goblins = place(2, 25, 8);
   const stairs = { x: lair.x + 3, y: lair.y };
-  if (get(stairs.x, stairs.y) !== T_FLOOR) { stairs.x = lair.x; stairs.y = lair.y + 3; }
+  if (get(stairs.x, stairs.y) !== T_FLOOR) { // 벽 속 · 맵 밖이면 둥지 둘레에서 걸어서 닿는 가장 가까운 바닥 (2026-12-14 · 계단이 벽에 박혀 막히던 것)
+    let bd = 1e9;
+    for (let y = lair.y - 8; y <= lair.y + 8; y++) for (let x = lair.x - 8; x <= lair.x + 8; x++) {
+      if (get(x, y) !== T_FLOOR || !(dist[idx(x, y)] >= 0)) continue;
+      const d = Math.abs(Math.hypot(x - lair.x, y - lair.y) - 3); if (d < bd) { bd = d; stairs.x = x; stairs.y = y; }
+    }
+  }
 
   // 11) 장식
   const deco = [];

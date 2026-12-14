@@ -950,7 +950,7 @@ export const SkillMethods = {
       p.x = F.x0 + (F.tx - F.x0) * e; p.y = F.y0 + (F.ty - F.y0) * e;
       p.air = k < 0.4 ? Math.sin(q * Math.PI) * 12 : 0;
       p.invuln = 1; p.moving = false;
-      if (k >= 1 && !F.sent) { F.sent = true; this.signals.push({ t: 'enterZone', entrance: F.id, x: F.ox, y: F.oy }); }
+      if (k >= 1 && !F.sent) { F.sent = true; this.signals.push({ t: 'enterZone', entrance: F.id, x: F.ox, y: F.oy, jumped: true }); }
       return true;
     }
     if (p.drop) { // 위에서 떨어져 내린다 (구멍 아래 · 천장에서)

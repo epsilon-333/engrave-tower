@@ -1,4 +1,6 @@
 [
+"",
+"Adela",
 "Araku",
 "Arandir",
 "a la puerta de abajo",
@@ -50,6 +52,7 @@
 "Todavía no",
 "La guardia sigue estricta",
 "Aún no hay registros",
+"",
 "Aún no puedes beber",
 "",
 "",
@@ -395,8 +398,5 @@
 "Entrar",
 " se puede entrar · abajo a la izquierda de la aldea:",
 "Entraste",
-"Haz una ofrenda para recibir una bendición",
-"Haz una ofrenda para recibir una bendición (tienes",
-"Pasa un carro de impuestos. Qué gusto daría que alguien lo asaltara",
-"escondido en"
+"Haz una ofrenda para recibir una bendición"
 ]

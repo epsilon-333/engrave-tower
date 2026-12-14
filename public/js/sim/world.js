@@ -205,7 +205,7 @@ export class World {
       }
       if (!m.outdoor && !m.ship && !m.nokt && !m.noPortal) this.objects.push({ kind: 'portal', x: sx, y: sy - 14, label: '귀환 포탈', color: this.zone.portal });
       for (const o of m.objects || []) this.objects.push({ ...o });
-      for (const c of m.chests) this.objects.push({ kind: 'chest', x: c.x * TILE + 8, y: c.y * TILE + 8, rich: c.rich, trap: c.trap, hidden: !!(c.rich && m.outdoor), label: c.rich ? '숨겨진 보물 상자' : '보물 상자' });
+      for (const c of m.chests) this.objects.push({ kind: 'chest', x: c.x * TILE + 8, y: c.y * TILE + 8, rich: c.rich, trap: c.trap, hidden: !!(c.rich && m.outdoor), veiled: !!this.veil?.has(c.y * this.tw + c.x), label: c.rich ? '숨겨진 보물 상자' : '보물 상자' });
       for (const c of m.camp || []) this.objects.push({ kind: 'camp', x: c.x * TILE + 8, y: c.y * TILE + 8, label: '야영지 · 잔향 맡기고 쉬기', reusable: true });
       for (const c of m.merchant || []) this.objects.push({ kind: 'merchant', x: c.x * TILE + 8, y: c.y * TILE + 8, label: '떠돌이 상인', reusable: true, npc: { name: '떠돌이 상인 오반' } });
       for (const c of m.shrines || []) this.objects.push({ kind: 'shrine', x: c.x * TILE + 8, y: c.y * TILE + 8, label: '낡은 제단 · 축복 받기' });
@@ -219,6 +219,9 @@ export class World {
         if (this.story?.flags[`open:${b.id}`]) this.openBarrier(o, true);
       }
       if (m.veil?.length) this.veil = new Set(m.veil); // 금 간 벽 너머 숨은 방 (깨면 걷힌다)
+      this.secretVeil = new Map(); // 던전 비밀방: 금 간 벽 칸 → 덮인 칸 (그 벽을 깨면 그 방만 걷힌다)
+      for (const sc of m.secrets || []) if (sc.veil) { this.secretVeil.set(sc.crack, sc.veil); this.veil ||= new Set(); for (const i of sc.veil) this.veil.add(i); }
+      if (this.secretVeil.size) for (const o of this.objects) if (o.kind === 'chest' && this.veil.has(Math.floor(o.y / TILE) * this.tw + Math.floor(o.x / TILE))) o.veiled = true;
       for (const j of m.journals || []) {
         const def = JOURNALS[j.id];
         this.objects.push({ kind: 'journal', id: j.id, veiled: !!j.veiled, look: def.look, x: j.x * TILE + 8, y: j.y * TILE + 8, label: def.look === 'campfire' ? '꺼진 모닥불 · 일지 읽기' : `${def.title} 읽기`, reusable: true, read: !!this.codex?.journals?.[j.id] });
@@ -411,6 +414,7 @@ export class World {
       v: 1, tw: this.tw, th: this.th, explored: btoa(bin), sig: this.objSig(),
       opened: this.objects.map((o, i) => (o.opened ? i : -1)).filter((i) => i >= 0),
       broken: [...(this.broken || [])],
+      chestAt: Object.fromEntries(this.objects.map((o, i) => [i, o]).filter(([, o]) => o.kind === 'chest' && o.opened && o.openAt).map(([i, o]) => [i, o.openAt])),
       regions: [...this.regionSeen], milestones: [...this.milestones],
     };
   }
@@ -437,11 +441,12 @@ export class World {
       for (let i = 0; i < this.explored.length; i++) if (bin.charCodeAt(i >> 3) & (1 << (i & 7))) this.explored[i] = 1;
     } catch { /* 손상된 기록은 무시 */ }
     // 오브젝트 배치가 바뀐 기억(예전 버전)이면 '열어 본 것'은 적용하지 않는다 (엉뚱한 것이 열린 채로 남지 않게)
-    if (m.sig === this.objSig()) for (const i of m.opened || []) if (this.objects[i] && this.objects[i].kind !== 'portal') this.objects[i].opened = true;
+    // 상자는 열고 10분이 지나면 다시 찬다 (2026-12-14 사용자: 다시 와도 열린 채로 남던 것)
+    if (m.sig === this.objSig()) for (const i of m.opened || []) { const o = this.objects[i]; if (!o || o.kind === 'portal') continue; if (o.kind === 'chest') { const at = m.chestAt?.[i]; if (!at || Date.now() - at > CHEST_REFILL) continue; o.openAt = at; } o.opened = true; }
     this.broken = new Set(m.broken || []);
     this.regionSeen = new Set(m.regions || []);
     this.milestones = new Set(m.milestones || []);
-    for (const i of this.broken) if (this.tiles[i] === T_CRACK) this.tiles[i] = T_FLOOR;
+    for (const i of this.broken) { if (this.tiles[i] === T_CRACK) this.tiles[i] = T_FLOOR; if (this.secretVeil?.has(i)) this.unveilSecret(i); }
   }
 
   setBuild(build) {
@@ -1011,7 +1016,7 @@ export class World {
     let bd = 1e9;
     const nearR = Math.max(240, this.d.senseR || 30); // 닿는 거리(reach 최대 172) · 숨은 상자 감지보다 넉넉히
     for (const o of this.objects) {
-      if (o.opened && !o.reusable) continue;
+      if ((o.opened && !o.reusable) || o.veiled) continue;
       if (o.noPrompt || o.riding || o.away || o.hostile) continue; // 기절 · 마차 안 · 화난 NPC에게는 말을 걸 수 없다
       if (Math.abs(o.x - p.x) > nearR || Math.abs(o.y - p.y) > nearR) continue; // 멀리 있는 것은 셈하지 않는다 (바깥 세계엔 물건이 천 개 넘게)
       const dd = Math.hypot(o.x - p.x, o.y - p.y);
@@ -1367,7 +1372,6 @@ export class World {
     if (o.kind === 'coach') { this.signals.push({ t: 'coach' }); return; } // 역마차 타기
     if (o.kind === 'npc' || o.kind === 'priceBoard' || o.kind === 'ladderUp' || o.kind === 'hiddenWay' || o.kind === 'chronicle') { this.signals.push({ t: 'npc', id: o.id }); return; }
     if (o.kind === 'entrance') {
-      if (ENTRANCES[o.id]?.prop === 'hole') { const p = this.player; p.fallInto = { t: 0, dur: 0.75, x0: p.x, y0: p.y, tx: o.x, ty: o.y - 14, id: o.id, ox: o.x, oy: o.y }; this.motion('leap', 0.4); this.emit({ t: 'hopStart', x: p.x, y: p.y }); return; }
       this.signals.push({ t: 'enterZone', entrance: o.id, x: o.x, y: o.y }); return;
     }
     if (o.kind === 'door') { this.signals.push({ t: 'enterHouse', house: o.house, x: o.x, y: o.y }); return; }
@@ -1456,7 +1460,7 @@ export class World {
       return;
     }
     if (o.kind === 'chest') {
-      o.opened = true;
+      o.opened = true; o.openAt = Date.now();
       this.loot.chests++;
       this.emit({ t: 'chest', x: o.x, y: o.y, rich: o.rich });
       if (o.trap) {
@@ -1475,8 +1479,14 @@ export class World {
         }
       }
       if (false) { const c = rollCore(o.rich && this.zone.elite ? this.zone.elite : this.rng.pick(this.zone.pool), o.rich ? 'boss' : 'elite', () => this.rng.range(0, 1)); if (c) this.spawnDrop(o.x, o.y, 'core', c); } // 상자: 이 지역 몬스터의 핵이 가끔
-      const gold = this.climb ? Math.round((o.rich ? 2 : 1) * (22 + this.climb.f * 3)) : Math.round((o.rich ? 40 : 12) * this.zone.floor + this.rng.int(0, 10)); // 탑: 탑 금화 · 바깥 상자도 ×1 (2026-12-04)
-      for (let i = 0; i < 5; i++) this.spawnDrop(o.x, o.y, 'gold', null, Math.ceil(gold / 5));
+      const gold = this.climb ? Math.round((o.rich ? 2 : 1) * (22 + this.climb.f * 3)) : Math.round((o.rich ? 90 : 12) * this.zone.floor + this.rng.int(0, o.rich ? 40 : 10)); // 탑: 탑 금화 · 숨은 상자는 금화 더 (2026-12-14)
+      const nG = o.rich ? 9 : 5; for (let i = 0; i < nG; i++) this.spawnDrop(o.x, o.y, 'gold', null, Math.ceil(gold / nG));
+      if (o.rich && !this.climb) { // 숨은 상자: 가끔 물약 · 광석 · 아주 가끔 무기 (2026-12-14 사용자)
+        const fl = this.zone.floor || 1, lv = this.zone.dungeonLv || fl * 8;
+        if (this.rng.chance(0.35)) this.spawnDrop(o.x, o.y, 'good', lv >= 30 ? 'potion3' : lv >= 15 ? 'potion2' : 'potion1', 1);
+        if (this.rng.chance(0.3)) { const ores = lv >= 30 ? ['goldOre', 'manaCrystal', 'obsidian'] : lv >= 15 ? ['ironOre', 'silverOre', 'goldOre'] : ['copperOre', 'ironOre', 'coal']; const id = this.rng.pick(ores); for (let i = 0, n = this.rng.int(1, 3); i < n; i++) this.spawnDrop(o.x, o.y, 'good', id, 1); }
+        if (this.rng.chance(0.05)) { const rnd = () => this.rng.range(0, 1); this.spawnDrop(o.x, o.y, 'tweapon', rollTowerWeapon(Math.max(1, Math.min(100, Math.round(lv))), rnd)); }
+      }
       return;
     }
     if (o.kind === 'lore') {
@@ -1789,6 +1799,8 @@ export class World {
   }
   dismount() { const p = this.player; if (!p.riding) return; p.riding = null; this.emit({ t: 'mountOff', x: p.x, y: p.y }); }
 
+  // 구멍으로 뛰어든다 (알림에서 「들어간다」를 고른 뒤 · 2026-12-14): 끝나면 enterZone(jumped)
+  jumpIntoHole(id, ox, oy) { const p = this.player; if (p.fallInto) return; p.fallInto = { t: 0, dur: 0.75, x0: p.x, y0: p.y, tx: ox, ty: oy - 14, id, ox, oy }; this.motion('leap', 0.4); this.emit({ t: 'hopStart', x: p.x, y: p.y }); }
   castSkillId(id, slot) { this.pHit = true; const tok = this.curTok = (this.tokN = (this.tokN || 0) + 1), n0 = this.projs.length; try { if (this.player.eating) return false; const P0 = this.player; if (P0.hop || P0.drop || P0.fallInto || P0.leap) return false; /* 뛰어내리는 · 도약하는 중엔 다른 기술을 못 쓴다 (돌진 · 연속베기가 먼저 돌아 공중에 멈춘 채 남던 버그) */ return this.castSkillId0(id, slot); } finally { for (let i = n0; i < this.projs.length; i++) if (this.projs[i].owner === 'p') this.projs[i].tok = tok; this.pHit = false; this.curTok = null; } } // 조준해서 쓴 스킬 한 번 = 표 하나
   // 캐릭터 몸 동작 (렌더러가 읽는다): kind, 진행 시간, 길이
   motion(kind, dur, extra = {}) {
@@ -2183,6 +2195,11 @@ export class World {
     this.delayed = this.delayed.filter((a) => !a.done);
   }
 
+  unveilSecret(i) {
+    for (const k of this.secretVeil.get(i) || []) this.veil?.delete(k);
+    this.secretVeil.delete(i);
+    for (const o of this.objects) if (o.veiled && !this.veil.has(Math.floor(o.y / TILE) * this.tw + Math.floor(o.x / TILE))) o.veiled = false;
+  }
   hitCrack(x, y, dmg) {
     const tx = Math.floor(x / TILE), ty = Math.floor(y / TILE), i = ty * this.tw + tx;
     const hp = (this.crackHp.get(i) ?? 3) - 1;
@@ -2193,7 +2210,8 @@ export class World {
       (this.broken ||= new Set()).add(i);
       this.emit({ t: 'crackBreak', x: tx * TILE + 8, y: ty * TILE + 8, tile: i });
       this.emit({ t: 'text', x: tx * TILE + 8, y: ty * TILE - 4, text: '숨겨진 통로!', color: '#ffe080' });
-      if (this.veil?.size) { this.veil.clear(); for (const o of this.objects) if (o.veiled) o.veiled = false; } // 숨은 방이 드러난다
+      if (this.secretVeil?.has(i)) this.unveilSecret(i);
+      else if (this.veil?.size) { this.veil.clear(); for (const o of this.objects) if (o.veiled) o.veiled = false; } // 숨은 방이 드러난다
     } else this.crackHp.set(i, hp);
   }
 
@@ -3657,6 +3675,7 @@ export function distToSeg(px, py, x1, y1, x2, y2) {
   return Math.hypot(px - (x1 + t * dx), py - (y1 + t * dy));
 }
 
+export const CHEST_REFILL = 10 * 60 * 1000;
 export { ECHOES, T_FLOOR, T_WALL, T_LIQUID, T_CRACK, T_BUILD, T_GATE, T_DEEP };
 
 // 나눠 둔 메서드를 World 에 붙인다

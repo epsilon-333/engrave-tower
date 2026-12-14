@@ -1,4 +1,5 @@
 [
+"25% chance when hit for the engraving to burst into a pillar of light",
 "25% chance when hit: poison cloud",
 "25% chance when hit: ice ring around you",
 "25% chance when hit to chill the attacker",
@@ -397,6 +398,5 @@
 "Bell Beneath the Water",
 "Water Bloat",
 "Surface",
-"Can't read on the water",
-"Water Spirit's Wings"
+"Can't read on the water"
 ]

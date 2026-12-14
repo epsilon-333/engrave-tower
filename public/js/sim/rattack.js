@@ -153,7 +153,7 @@ export const RAttackMethods = {
         break;
       }
       case 'axe': { // 허리를 돌려 옆으로 쳐 낸다 (밀려남)
-        later(0.14, () => { swing(rg + 6, 2.6, { dir: -(p.swingDir || 1) }); for (const e of this.rCone(rg + 6, 2.6, ang)) { this.rHit(e, base * 1.5, type); this.rKnock(e, p.x, p.y, 220); } this.emit({ t: 'shake', v: 2 }); });
+        later(0.14, () => { swing(rg + 6, 2.6, { dir: -(p.swingDir || 1) }); for (const e of this.rCone(rg + 6, 2.6, ang)) { this.rHit(e, base * 1.5, type); this.rKnock(e, p.x, p.y, 300); if (!e.def.boss) { e.flyT = e.flyMax = 0.42; e.flyH = e.def.elite ? 6 : 11;  } /* 살짝 떠서 날아간다 (2026-12-14 사용자) */ } this.emit({ t: 'shake', v: 2 }); });
         break;
       }
       case 'blunt': { // 몸을 한 바퀴 돌려 후려치며 날려 보낸다 (넉백)

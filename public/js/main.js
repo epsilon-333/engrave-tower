@@ -843,6 +843,7 @@ function journeyTick(dt) {
   renderer.journey = { n: J.i + 1, total: JOURNEY.length, title, hint: ctlText(hint), done: J.done, reward: journeyReward(J.step.reward), target, canFollow: !!to, pro: proInfo && J.step.id === P.ch.id && J.stage === 'do' ? proInfo : proInfo && { ...proInfo, count: null } };
 }
 // 여정 목적지 → 화살표 자리 (바깥 세계에서만)
+let holeHard = false; // 구멍 던전 어려움을 골랐는지 (뛰어드는 동작 동안 기억)
 const HOUSE_NAME = { altar: '공명 제단', forge: '대장간', library: '서고', guild: '의뢰소', shop: '잡화점', dojo: '수련장', home: '내 집' };
 function journeyTarget(to) {
   if (to.water) { // 낚시: 가장 가까운 물가 (걸어서 설 수 있는 땅 바로 옆의 물)
@@ -2412,7 +2413,7 @@ const talkWindowOk = () => !!save; // 시설 사람에게 가면 언제나 이�
 function villageTalk(id, station = null) {
   const P = TALKERS[id]; if (!P) return false;
   const hour = Math.floor((save.time?.min ?? 720) / 60);
-  let say = greetLine(save, id, hour).text, extra = '', mode = 'main';
+  let say = greetLine(save, id, hour).text, extra = '', mode = 'main', tgt = id; // tgt: 일거리를 줄 사람 (의뢰소에선 마을 누구든)
   const bondUp = (t) => { if (t) { renderer.banner = { text: BOND[t].name, sub: P.name, t: 3, color: '#f0b848' }; sfx('levelup', { vol: 0.5 }); } };
   const gift = () => { // 친한 사이가 되면 한 번 선물
     if (!giftDue(save, id)) return false;
@@ -2430,9 +2431,14 @@ function villageTalk(id, station = null) {
     let acts;
     if (mode === 'topics') acts = [...topicsFor(save, id).map((t) => ['kw:' + t.id, t.name]), ['back', '돌아가기', 'ghost']];
     else if (mode === 'offer') acts = [['take', '확인', 'vt-ready'], ['back', '다음에', 'ghost']];
+    else if (mode === 'board') { // 의뢰소: 마을 사람 모두의 일거리를 맡고 · 알린다 (2026-12-14 사용자)
+      acts = TALKER_IDS.map((t) => [t, jobState(save, t), save.jobs?.[t]]).filter(([, st]) => st && st !== 'rest').map(([t, st, J]) => ['bj:' + t, `${TALKERS[t].name} · ${st === 'offer' ? jobGoal(jobOffer(save, t)) : st === 'doing' ? `${jobGoal(J)} (${jobProgress(save, J)}/${J.n})` : jobGoal(J) + ' · 다 했다'}`, st === 'ready' ? 'vt-ready' : '']);
+      acts.push(['back', '돌아가기', 'ghost']);
+    }
     else {
       acts = [];
       if (station) acts.push(['open', STATION_ACT[station] || '열기']);
+      if (id === 'marco') acts.push(['board', '의뢰 게시판']);
       acts.push(['chat', '잡담']);
       if (id === 'theo') { if (save.gold >= THEO_PRICE) acts.push(['rumor', `소문 듣기 (◆ ${THEO_PRICE})`]); }
       else acts.push(['rumor', '근처 소문']);
@@ -2441,13 +2447,14 @@ function villageTalk(id, station = null) {
       if (st && st !== 'rest') acts.push(['job', st === 'offer' ? '일거리' : st === 'doing' ? `일거리 (${jobProgress(save, J)}/${J.n})` : '일거리 · 다 했다', st === 'ready' ? 'vt-ready' : '']);
       acts.push(['bye', '작별', 'ghost']);
     }
-    showDlg({ who: id, name: P.name, sub: BOND[tier].name, text: say, card: extra, choices: acts, esc: mode === 'main' ? 'bye' : 'back' }, (k) => (k.startsWith('kw:') ? act('kw', k.slice(3)) : act(k)));
+    showDlg({ who: id, name: P.name, sub: BOND[tier].name, text: say, card: extra, choices: acts, esc: mode === 'main' ? 'bye' : 'back' }, (k) => (k.startsWith('kw:') ? act('kw', k.slice(3)) : k.startsWith('bj:') ? act('job', k.slice(3)) : act(k)));
   };
   const act = (a, k) => {
     sfx('select', { vol: 0.4 }); extra = '';
     if (a === 'bye') { hideModal(); writeSave(save); return; }
     if (a === 'open') { hideModal(); writeSave(save); openPanel(PANEL_OF[station], true); return; }
-    if (a === 'back') mode = 'main';
+    if (a === 'back') { mode = mode === 'offer' && tgt !== id ? 'board' : 'main'; tgt = id; if (mode === 'board') say = '오늘 붙은 일이에요.'; }
+    else if (a === 'board') { mode = 'board'; say = '오늘 붙은 일이에요.'; }
     else if (a === 'topics') { mode = 'topics'; say = '무슨 얘기?'; }
     else if (a === 'kw') { const r = topicLine(save, id, k); say = r.text; bondUp(r.up); }
     else if (a === 'chat') { const r = chatLine(save, id); say = r.text; bondUp(r.up); gift(); }
@@ -2455,11 +2462,11 @@ function villageTalk(id, station = null) {
       if (id === 'theo') { save.gold -= THEO_PRICE; sfx('coin', { vol: 0.5 }); }
       say = rumorLine(save, id);
     } else if (a === 'job') {
-      const st = jobState(save, id), J = save.jobs?.[id];
-      if (st === 'offer') { const O = jobOffer(save, id); say = P.job[O.kind]; extra = questCard('일거리', jobGoal(O), jobWhere(O), `보수 ◆ ${O.gold}`); mode = 'offer'; }
-      else if (st === 'doing') { say = P.job.wait; extra = questCard('일거리', jobGoal(J), `${jobProgress(save, J)} / ${J.n}`, ''); }
-      else if (st === 'ready') { const r = payJob(save, id); say = P.job.done; extra = `<div class="dlg-card gift"><div class="dq-rew">◆ ${r.gold}</div></div>`; sfx('coin', { vol: 0.6 }); bondUp(r.up); gift(); world.questReady = jobsReady().length > 0; }
-    } else if (a === 'take') { const O = jobOffer(save, id); if (O) { takeJob(save, O); renderer.banner = { text: '일거리', sub: jobGoal(O), t: 3, color: '#f6dfae' }; sfx('open', { vol: 0.5 }); } mode = 'main'; say = P.job.wait; }
+      if (k) tgt = k; const T = TALKERS[tgt], st = jobState(save, tgt), J = save.jobs?.[tgt], who = tgt !== id ? `${T.name} · ` : '';
+      if (st === 'offer') { const O = jobOffer(save, tgt); say = tgt === id ? P.job[O.kind] : `${T.name} 쪽 일이에요.`; extra = questCard('일거리', who + jobGoal(O), jobWhere(O), `보수 ◆ ${O.gold}`); mode = 'offer'; }
+      else if (st === 'doing') { say = tgt === id ? P.job.wait : '아직 덜 됐네요.'; extra = questCard('일거리', who + jobGoal(J), `${jobProgress(save, J)} / ${J.n}`, ''); tgt = id; }
+      else if (st === 'ready') { const r = payJob(save, tgt); say = tgt === id ? P.job.done : '수고했어요. 전해 둘게요.'; extra = `<div class="dlg-card gift"><div class="dq-rew">◆ ${r.gold}</div></div>`; sfx('coin', { vol: 0.6 }); if (tgt === id) { bondUp(r.up); gift(); } world.questReady = jobsReady().length > 0; tgt = id; }
+    } else if (a === 'take') { const O = jobOffer(save, tgt); if (O) { takeJob(save, O); renderer.banner = { text: '일거리', sub: jobGoal(O), t: 3, color: '#f6dfae' }; sfx('open', { vol: 0.5 }); } mode = tgt !== id ? 'board' : 'main'; say = tgt !== id ? '오늘 붙은 일이에요.' : P.job.wait; tgt = id; }
     writeSave(save); render();
   };
   sfx('select', { vol: 0.4 });
@@ -2522,9 +2529,13 @@ function handleSignals() {
     else if (s.t === 'exitHouse') { exitHouse(); return; }
     else if (s.t === 'enterZone' && s.entrance) {
       // 입구: 안쪽 세계로 (권장 레벨보다 많이 낮으면 한 번 묻는다)
-      if (world.zone?.id === 'world') save.zoneMemory.world = world.exportMemory();
-      if (world.zone?.id === 'seabed') { save.zoneMemory.seabed = world.exportMemory(); seaStash = null; }
-      const { zone: iz } = interiorZone(s.entrance), go = (hard = false) => { curInterior = { id: s.entrance, x: s.x, y: s.y, hard }; if (isPartyLeader() && net.party.members.length > 1 && ENTRANCES[s.entrance]?.theme !== 'palace') startCoZone(s.entrance); else enterInterior(s.entrance); if (ENTRANCES[s.entrance]?.prop === 'hole') world.player.drop = { h: 170, v: 0 }; }; // 구멍: 위에서 떨어져 내린다
+      const isHole = ENTRANCES[s.entrance]?.prop === 'hole';
+      const { zone: iz } = interiorZone(s.entrance), go = (hard = false) => {
+        if (isHole && !s.jumped) { world.player.fallInto = null; world.jumpIntoHole(s.entrance, s.x, s.y); holeHard = hard; return; } // 구멍: 알림 → 「들어간다」 → 뛰어드는 동작 → 들어간다 (2026-12-14)
+        if (world.zone?.id === 'world') save.zoneMemory.world = world.exportMemory();
+        if (world.zone?.id === 'seabed') { save.zoneMemory.seabed = world.exportMemory(); seaStash = null; }
+        curInterior = { id: s.entrance, x: s.x, y: s.y, hard }; if (isPartyLeader() && net.party.members.length > 1 && ENTRANCES[s.entrance]?.theme !== 'palace') startCoZone(s.entrance); else enterInterior(s.entrance); if (ENTRANCES[s.entrance]?.prop === 'hole') world.player.drop = { h: 170, v: 0 }; }; // 구멍: 위에서 떨어져 내린다
+      if (s.jumped) { go(holeHard); holeHard = false; return; }
       if (iz.dungeon) { // 던전: 들어가기 전에 우두머리 · 그곳에서만 나는 부산물 · 정복 기록을 보여 준다 (ui/dungeons.js)
         showModal(dungeonCardHtml(s.entrance, save, { go: save.level < iz.rec - 2 ? '그래도 들어간다' : '들어간다' }));
         document.getElementById('dgGo').onclick = () => { hideModal(); go(); };

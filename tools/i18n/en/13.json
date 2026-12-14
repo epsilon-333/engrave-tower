@@ -1,4 +1,5 @@
 [
+"Ember",
 "Ember dust",
 "Ember Strike",
 "Ember stone",
@@ -397,6 +398,5 @@
 "Shop (for other races, from affinity 「Friend」",
 "Bind your wounds. Instantly heal 20% max health (ignores the healing cap",
 "Status Effects",
-"Status effect",
-"Status immunity"
+"Status effect"
 ]

@@ -60,6 +60,7 @@
 " monedas salen disparadas en todas direcciones y golpean a los enemigos · oro",
 "Vuelve a invocar cuando todos caen",
 "",
+"",
 "Hecho · vuelve al santuario a informar",
 "",
 "Solo cuentan las estocadas avanzando (cargando) · las estocadas al retroceder son débiles",
@@ -397,6 +398,5 @@
 "Cuando muere un enemigo envenenado, sus acumulaciones de veneno se extienden sin cambios a los enemigos a menos de 80",
 "Nube venenosa",
 "Tamaño de la nube venenosa +50",
-"Aura venenosa",
-"Lluvia de dagas envenenadas"
+"Aura venenosa"
 ]

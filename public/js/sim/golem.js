@@ -22,7 +22,7 @@ export const GOLEM = {
   // 근접 대비 (2026-12-13 사용자): 내가 60 안에 3초 넘게 붙어 있으면 이것부터
   melee: { r: 60, t: 2 },
   butt: { wind: 0.35, run: 0.18, dist: 38, k: 1.2, push: 70, cd: 3.5 },       // 박치기: 짧게 들이받는다 · 쿨타임은 다른 기술보다 짧다
-  shell: { t: 2.2, takeK: 0.5, burst: 0.03, n: 14, speed: 160, k: 0.7, cd: 12 }, // 돌껍질: 몸을 굳힌다 · 그동안 3% 맞거나 끝나면 사방으로 돌 파편
+  shell: { t: 2.2, heal: 0.07, takeK: 0.5, burst: 0.03, n: 14, speed: 160, k: 0.7, cd: 12 }, // 돌껍질: 몸을 굳힌다 · 그동안 3% 맞거나 끝나면 사방으로 돌 파편
   repair: { t: 5, heal: 0.15, cut: 0.05, cd: 25, below: 0.75, chance: 0.5 }, // 자가수복: 5초 동안 15% · 5% 맞으면 끊김
 };
 const G = GOLEM;
@@ -145,9 +145,9 @@ export const GolemMethods = {
         if (!mv.done && mv.t <= 0.35) {
           mv.done = true; const m = mv.mul || 1, M = G.meteor, ph3 = (e.bphase || 0) >= 2, Mr = M.r * (ph3 ? M.big3 : 1), fall = M.fall * (ph3 ? M.fast3 : 1), gap = M.gap * (ph3 ? M.fast3 : 1); // 3단계: 1.5배 · 더 빠르게
           for (let i = 0; i < mv.n; i++) {
-            const L = this.bossLead(e, fall + i * gap, 1.2), tq = i === 0 ? L : mv.n <= 3 ? { x: p.x, y: p.y } : this.floorNear(L.x + this.rng.range(-38, 38), L.y + this.rng.range(-30, 30), 6); // 2026-12-13: 걷는 쪽을 더 세게 앞질러 · 나머지 돌도 갈 길 둘레에
+            const L = this.bossLead(e, fall + i * gap, 0.4), tq = i === 0 ? L : mv.n <= 3 ? { x: p.x, y: p.y } : this.floorNear(L.x + this.rng.range(-38, 38), L.y + this.rng.range(-30, 30), 6); // 2026-12-14 사용자: 앞지르기는 조금만(0.4) · 지금 자리에 가깝게 · 나머지 돌도 갈 길 둘레에
             if (!tq) continue; const q = { x: tq.x, y: tq.y }, dl = i * gap;
-            this.delayed.push({ t: dl, run: () => { if (e.dead) return; if (mv.n <= 3) { const L2 = this.bossLead(e, fall, 1.2); q.x = L2.x; q.y = L2.y; } // 연계: 셋 모두 그때 내가 갈 자리
+            this.delayed.push({ t: dl, run: () => { if (e.dead) return; if (mv.n <= 3) { const L2 = this.bossLead(e, fall, 0.4); q.x = L2.x; q.y = L2.y; } // 연계: 셋 모두 그때 내가 갈 자리
               this.emit({ t: 'telegraphCircle', x: q.x, y: q.y, r: Mr, dur: fall }); this.emit({ t: 'golemMeteor', x: q.x, y: q.y, r: Mr, dur: fall });
               this.delayed.push({ t: fall, run: () => { if (e.dead) return; this.enemyArea(e, q.x, q.y, Mr, e.atk * M.k * m, def.type, null); this.emit({ t: 'golemMeteorHit', x: q.x, y: q.y, r: Mr }); this.emit({ t: 'shake', v: 4 }); } }); } });
           }
@@ -229,6 +229,7 @@ export const GolemMethods = {
       }
       case 'shell': {
         const S = G.shell;
+        if (e.hp < e.maxHp) { e.hp = Math.min(e.maxHp, e.hp + e.maxHp * S.heal / S.t * DT); if ((mv.fx = (mv.fx ?? 0) - DT) <= 0) { mv.fx = 0.25; this.emit({ t: 'golemRepair', id: e.id, x: e.x, y: e.y }); } } // 굳은 동안 자가수복도 함께 (2026-12-14 사용자)
         if (mv.taken < e.maxHp * S.burst && mv.t > 0) return true;
         e.takeK = 0; const off = this.rng.range(0, Math.PI * 2), n = mv.taken >= e.maxHp * S.burst ? S.n + 6 : S.n; // 많이 맞았으면 더 많이
         for (let i = 0; i < n; i++) { const a = off + (i / n) * Math.PI * 2, sp = S.speed * (i % 2 ? 0.8 : 1);

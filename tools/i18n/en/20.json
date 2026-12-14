@@ -1,4 +1,8 @@
 [
+"saved",
+"No save ID, so just this once",
+"Save copy failed, saving without the broken part",
+"Save failed · retrying",
 "Saving",
 "Not saving",
 "Save was corrupted and restored from backup",
@@ -394,9 +398,5 @@
 "",
 "Heal 3% of damage dealt · nearby allies heal the same",
 "Fist",
-"Quick double punches. Scales with agility",
-"Spell",
-"Spell lab · make scrolls",
-"No Moving While Casting",
-"Spell Amplify"
+"Quick double punches. Scales with agility"
 ]

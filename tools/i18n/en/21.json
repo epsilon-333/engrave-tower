@@ -1,4 +1,8 @@
 [
+"Spell",
+"Spell lab · make scrolls",
+"No Moving While Casting",
+"Spell Amplify",
 "Scroll",
 "Only magic damage dealt while chanting lands properly",
 "Chant spells again and again and",
@@ -220,6 +224,7 @@
 "Short teleport. Spirit word 「Wings」: as the body, wind blades in all directions. Wings → Sky is 「Sky Step」. Courage +10",
 "Splitting Boulder",
 "Split Anvil",
+"'s job",
 "comes from",
 "A caravan is heading toward, they say. Lots of cargo",
 "Seeking Bolt",
@@ -393,10 +398,5 @@
 "Kills give for 5s damage +12",
 "Kills give for 6s Agility +3",
 "Kills give for 6s move · attack speed +15",
-"Kills give for 8s Sense +3",
-"Strength +3 for 8s on kill",
-"Kills give for 8s Strength +4",
-"Kills give for 8s Agility +3",
-"A pillar of light on the kill spot (radius 3 tiles · 120% attack magic damage",
-"Pillar of light on kill"
+"Kills give for 8s Sense +3"
 ]

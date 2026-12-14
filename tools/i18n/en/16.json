@@ -1,4 +1,6 @@
 [
+"Acquaintance",
+"Adela",
 "Araku",
 "Arandir",
 "to the door below",
@@ -50,6 +52,7 @@
 "Not yet",
 "The guard is still tight",
 "No records yet",
+"Not done yet",
 "Can't drink yet",
 "",
 "",
@@ -395,8 +398,5 @@
 "Enter",
 " can be entered · In the lower-left of the village:",
 "Entered",
-"Offer to receive a blessing",
-"Offer to receive a blessing (have",
-"A tax carriage passes by. It'd be satisfying if someone robbed it",
-"hiding in"
+"Offer to receive a blessing"
 ]

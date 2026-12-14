@@ -215,7 +215,7 @@ const CPOSE = {
   whirl: { A: { th: PI, r: 2, hy: -12, lean: -1.2, sy: 1.04 }, B: { th: PI - 4 * PI, r: 6, hy: -11, lean: 2, f: 1 } },
   chop: { heavy: true, hold: 0.45, A: { a: -2.5, hx: -2, hy: -13, lean: -1.6, f: -1, behind: true }, B: { a: 1.2, hx: 7, hy: -5, lean: 3, sy: 0.94, f: 2.5 } },
   hack: { hold: 0.4, A: { a: -0.6, hx: -4, hy: -9, lean: -2, behind: true }, B: { a: 1.0, hx: 6, hy: -3, lean: 2.5, f: 2 } },
-  aside: { heavy: true, A: { th: PI - 0.5, r: 3, hy: -8, lean: -2.4, f: -1 }, B: { th: -1.2, r: 7, hy: -7, lean: 3, f: 2 } },
+  aside: { heavy: true, rev: true, A: { th: PI - 0.5, r: 3, hy: -8, lean: -2.4, f: -1 }, B: { th: -1.2, r: 7, hy: -7, lean: 3, f: 2 } },
   sweep: { A: { th: PI - 0.3, r: 5, hy: -7, lean: -2.2, f: -1 }, B: { th: -1.2, r: 7, hy: -7, lean: 3, f: 2 } },
   // ── 우클릭 전용 (2026-12-11 사용자: 좌클릭 콤보와 한눈에 다르게 · 몸 전체를 크게 쓰는 한 방) ──
   // 한손검: 무릎을 굽혀 칼을 뒤 아래로 내렸다가 → 아래에서 위로 크게 베어 올리며 살짝 뛰어오른다
@@ -778,7 +778,7 @@ export class Renderer {
     this.clipTiles(w, cx, cy, true); this.drawDecals(g, dt); this.anims.drawGround(g, dt); this.drawShadowWalk(w, dt); this.drawOoze(w); this.drawFx(w, dt, true, true); g.restore();
     this.clipTiles(w, cx, cy, false); this.drawFx(w, dt, true, false); this.drawBog(w, cx, cy); this.drawChiefFx(w, dt, true); this.drawGolemFx(w, dt, true); this.drawTurtleFx(w, dt, true); this.drawWitchFx(w, dt, true); this.drawSlimeGround(w, dt); g.restore();
     if (w.veil?.size) { // 금 간 벽 너머 숨은 방: 깨기 전에는 벽 속 어둠처럼 덮어 둔다 (세린의 일지)
-      for (const k of w.veil) { const x = (k % w.tw) * 16, y = ((k / w.tw) | 0) * 16; if (x < cx - 16 || x > cx + VW || y < cy - 16 || y > cy + VH) continue; g.fillStyle = '#0f0c13'; g.fillRect(x, y, 16, 16); g.fillStyle = '#17131c'; for (let q = 0; q < 6; q++) g.fillRect(x + ((k * 7 + q * 5) % 15), y + ((k * 3 + q * 11) % 15), 1, 1); }
+      for (const k of w.veil) { const x = (k % w.tw) * 16, y = ((k / w.tw) | 0) * 16; if (x < cx - 16 || x > cx + VW || y < cy - 16 || y > cy + VH) continue; g.fillStyle = '#000'; g.fillRect(x, y, 16, 16); } // 새까맣게 (2026-12-14)
     }
     // 엔티티 (y 정렬)
     const vis = (x, y) => x > cx - 48 && x < cx + VW + 48 && y > cy - 48 && y < cy + VH + 64;
@@ -1272,7 +1272,12 @@ export class Renderer {
     this.drawBody(img, bx, by, gs, P, dir);
     if (!P.behind) this.drawWeapon(fw, fp, P, bx, by, gs);
   }
-  drawEnemy(w, e, dt) {
+  drawEnemy(w, e, dt) { // 떠올라 날아가는 중이면 (도끼 우클릭 · e.flyT) 그만큼 위에 그린다
+    if (!(e.flyT > 0)) return this.drawEnemy0(w, e, dt);
+    e.flyT = Math.max(0, e.flyT - dt); const h = Math.sin(Math.PI * (1 - e.flyT / e.flyMax)) * (e.flyH || 10);
+    e.y -= h; try { return this.drawEnemy0(w, e, dt); } finally { e.y += h; }
+  }
+  drawEnemy0(w, e, dt) {
     const g = this.g, def = e.def;
     { const kv = Math.hypot(e.kbx || 0, e.kby || 0); // 밀려나는 몸: 발이 땅을 긁으며 흙먼지 · 미끄러진 자국 (2026-12-09 · 맞으면 땅 위에서 밀린다)
       if (kv > 70 && dt > 0 && !e.flying && !def.fly && !w.isWaterAt?.(e.x, e.y)) {
@@ -1923,6 +1928,7 @@ export class Renderer {
   comboPose(p, P, k, aimF) {
     const mv = p.rMove || WCOMBO[p.cmbFam]?.list[p.cmbN]; if (!mv) return; // 우클릭 평타도 같은 자세표로 (sim/rattack.js rMove)
     const pose = CPOSE[mv.m]; if (!pose) return;
+    P.bladeRev = !!pose.rev; // 뒤에서 앞으로 쓸어 오는 동작: 날이 가는 쪽을 보게 뒤집는다 (도끼 2타 · 2026-12-14)
     const h = mv.hit, dur = p.cmbDur || p.swingMax || 0.5, W0 = Math.max(0.05, h * 0.55, h - (pose.sw ?? 0.075) / dur), S1 = Math.min(0.97, h + 0.02 / dur); // sw: 휘두름에 걸리는 시간 (한 바퀴 도는 동작은 길게) // 휘두름은 0.075초 안에 (준비는 길게 · 내려칠 때는 순식간에)
     const I = { a: P.a, hx: P.hx, hy: P.hy, lean: P.lean, sy: P.sy, f: 0, len: 1, behind: P.behind, lift: 0, ey: -7, ao: 0 };
     const conv = (X, th) => { if (th == null) return { a: X.a === 'aim' ? aimF : X.a, hx: X.hx, hy: X.hy, lean: X.lean, sy: X.sy ?? 1, f: X.f || 0, len: 1, behind: !!X.behind, lift: X.lift || 0, ey: X.ey ?? -7, ao: X.ao || 0 };
@@ -2412,7 +2418,7 @@ export class Renderer {
       g.fillStyle = '#16121c'; g.fillRect(-2, -2, 4, 4); g.fillStyle = skinB; g.fillRect(-1, -1, 2, 2);
     } else {
       g.rotate(ang + Math.PI / 2);
-      if (dir < 0) g.scale(-1, 1); // 왼쪽을 보면 날도 거울로: 도끼날 · 갈고리가 언제나 휘두르는 쪽을 향한다 (2026-12-14 사용자)
+      if ((dir < 0) !== !!P.bladeRev) g.scale(-1, 1); // 왼쪽을 보면 날도 거울로: 도끼날 · 갈고리가 언제나 휘두르는 쪽을 향한다 (2026-12-14 사용자)
       const { sc, grip } = this.bladeGeom(wa, P, img, gs);
       if (P.kind === 'tube' && P.tubeMouth) { g.restore(); g.save(); g.translate(Math.round(bx + dir * 2), Math.round(by + P.hy * gs)); g.rotate(ang + Math.PI / 2); g.drawImage(img, Math.round(-img.width / 2), -img.height); g.restore(); g.save(); g.translate(Math.round(hx), Math.round(hy)); g.globalAlpha = 0; }
       const ls = Math.max(0.35, P.len || 1), ws = Math.max(0.7, P.wid || 1), cat = w.b.wcat || weaponCat(ITEMS[w.b.weaponId]);

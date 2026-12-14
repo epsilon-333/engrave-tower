@@ -1,4 +1,9 @@
 [
+"Strength +3 for 8s on kill",
+"Kills give for 8s Strength +4",
+"Kills give for 8s Agility +3",
+"A pillar of light on the kill spot (radius 3 tiles · 120% attack magic damage",
+"Pillar of light on kill",
 "Resource +10 on kill",
 "Heal 0.8% health on kill",
 "Heal on Kill",
@@ -393,10 +398,5 @@
 "Character",
 "Character · skills · stats",
 "Character window",
-"Put in Q·E·R·F in the character window (C)",
-"Conveyor Reverse",
-"ARCHE is playable on PC only",
-"Kesrin",
-"Cade",
-"Keiran"
+"Put in Q·E·R·F in the character window (C)"
 ]

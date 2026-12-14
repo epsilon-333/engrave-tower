@@ -538,7 +538,7 @@ export const HudMethods = {
   },
   // 마을 일거리: 맡은 것마다 한 줄 (할 일 · 진행도) · 다 했으면 초록 「누구에게 알리기」 (2026-12-10 · 다른 게임의 퀘스트 추적 칸처럼)
   drawJobs(w, x, y, right = null) {
-    const u = this.u, tu = Math.max(1, u - 1), g = this.g, L = this.jobs.slice(0, 3);
+    const u = this.u, tu = Math.max(1, u - 1), g = this.g, L = this.jobs; // 맡은 것 모두 (2026-12-14 · 셋까지만 보이던 것)
     g.font = `${11 * tu}px ${FONT}`;
     const tr = (t) => (window.__tr ? window.__tr(t) : t);
     const rows = L.map((j) => ({ a: tr(j.ready ? j.tell : j.title), b: j.ready ? '' : `${j.cur}/${j.n}`, ok: j.ready, tip: j.title, who: j.who }));
