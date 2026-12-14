@@ -1,4 +1,5 @@
 [
+"There are no shops, altars or resting places in the Tower. Only food and potions restore health",
 "They say there's nowhere to rest inside the tower. Cooking is the only way to recover health",
 "There are no rest spots in the tower. Pack some food before you climb",
 "You can't change Engravings inside the tower. Set them before you climb",
@@ -397,6 +398,5 @@
 "",
 "Damage ×",
 "",
-"",
-"Damage numbers"
+""
 ]

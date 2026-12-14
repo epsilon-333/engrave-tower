@@ -189,7 +189,7 @@ export const SKILLS = {
 
   // ══════ 오크 · 광전사 (분노) ══════
   warCry: { name: '전투 함성', role: '준비', cd: 12, cost: 1, scale: 'phys', fx: 'roar', mo: 'roar',
-    desc: '주변 적을 약화시킨다(받는 피해 +50%, 5초) · 1.5초 경직.', do: [{ op: 'aoe', at: 'self', r: 84, mul: 0.3, weak: 5, weakK: 1.5, stun: 1.5 }] },
+    desc: '주변 적을 약화시킨다(받는 피해 +30%, 5초) · 1.5초 경직.', do: [{ op: 'aoe', at: 'self', r: 84, mul: 0.3, weak: 5, weakK: 1.3, stun: 1.5 }] },
   chargeSmash: { name: '돌진 강타', role: '이동', cd: 6, cost: 1, scale: 'phys', fx: 'dash', aim: 'crowd', mo: 'leap',
     desc: '돌진한 뒤 도착한 곳을 내려찍는다.', do: [{ op: 'dash', dist: 110, mul: 0.8 }, { op: 'aoe', at: 'self', r: 50, mul: 1.6, delay: 0.18, fx: 'slam' }] },
   crushingBlows: { name: '분쇄 연타', role: '연타', cd: 7, cost: 15, scale: 'phys', fx: 'smash', mo: 'chop',

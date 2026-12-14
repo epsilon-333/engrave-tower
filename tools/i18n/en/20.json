@@ -307,6 +307,7 @@
 "Stuns nearby enemies 0.8s. Spirit word 「Earth」: as the body, a wide quake and stun. Earth → Fire is 「Lava Land」. Courage 20",
 "Pulls nearby enemies in, for 5s reflect +40",
 "Weakens nearby enemies (damage taken +20%, 5s",
+"Weakens nearby enemies (damage taken +30%, 5s) · Stuns for 1.5s",
 "Weakens nearby enemies (damage taken +50%, 5s",
 "Weakens nearby enemies (damage taken +50%, 5s) · Stuns for 1.5s",
 "Nearby enemies target only you for 6s. Ranged enemies close in too. Aura 10",
@@ -397,6 +398,5 @@
 "Venting steam! The weakness is exposed",
 "Tectonic Hammer",
 "Trade goods you can carry",
-"Now",
-"Now Lv"
+"Now"
 ]
