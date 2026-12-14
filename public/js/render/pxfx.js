@@ -197,17 +197,22 @@ export function fireballSprite(R, frame) {
 // 불꽃 회오리: 아래는 가늘고 위로 벌어지는 깔때기 · 비스듬한 띠가 돌며 올라간다 (그림판 가운데 아래가 발밑)
 export function tornadoSprite(h, frame) {
   h = Math.max(16, Math.round(h / 4) * 4); frame &= 7;
-  const key = `tn${h}|${frame}`; let c = cache.get(key); if (c) return c;
-  const W = Math.round(h * 0.75) | 1, cx = W / 2, P = FLAME;
+  const key = `tn2${h}|${frame}`; let c = cache.get(key); if (c) return c;
+  const W = Math.round(h * 0.8) | 1, cx = W / 2, P = FLAME, ph = frame * (Math.PI / 4);
   c = paint(W, h, (x, y) => {
-    const v = 1 - y / h, sway = Math.sin(v * 5 + frame * 0.8) * 2.5 * v;
-    const half = 2 + v * v * (W / 2 - 3) + Math.sin(y * 0.9 + frame) * 0.8;
+    const v = 1 - y / h, sway = Math.sin(v * 4 + ph) * 3 * v;
+    // 가장자리는 줄마다 들쭉날쭉 (불혀가 바깥으로 튀어나온다)
+    const rough = (H(Math.round(y / 2), frame, 91) - 0.5) * (2 + v * 5);
+    const half = 3 + Math.pow(v, 1.1) * (W / 2 - 4) + rough;
     const dx = x + 0.5 - cx - sway; if (Math.abs(dx) > half) return null;
-    const u = dx / half, band = Math.sin(y * 0.55 - u * 2.2 + frame * (Math.PI / 4)); // 돌며 올라가는 띠
-    const edge = Math.abs(u) > 0.8;
-    if (edge && H(x, y, frame + 51) > 0.65) return null; // 가장자리는 성기게
-    const heat = band > 0.45 ? 0 : band > -0.2 ? 1 : 2;
-    return [...P[heat][edge ? 3 : Math.abs(u) > 0.5 ? 2 : 1], 255];
+    const u = dx / Math.max(1, half);
+    // 비스듬히 감아 올라가는 결 · 결마다 두께가 다르다
+    const tw = y * 0.42 - u * 2.6 + ph + (H(Math.round(y / 5), frame & 3, 92) - 0.5) * 1.6, band = Math.sin(tw);
+    if (band < -0.8 && Math.abs(u) > 0.4) return null; // 결 사이로 뒤가 비친다
+    if (Math.abs(u) > 0.8 && H(x, y, frame + 93) > 0.7) return null;
+    if (v > 0.85 && H(x, y, frame + 94) > (1 - v) * 6) return null; // 꼭대기는 흩어진다
+    const heat = band > 0.5 ? (Math.abs(u) < 0.45 ? 0 : 1) : band > -0.1 ? 1 : 2;
+    return [...P[heat][Math.abs(u) > 0.8 ? 3 : Math.abs(u) > 0.45 ? 2 : 1], 255];
   });
   cache.set(key, c); return c;
 }

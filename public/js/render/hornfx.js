@@ -7,6 +7,8 @@ import { flameSprite, fireFieldSprite, pillarSprite, fireballSprite, tornadoSpri
 const R = Math.round;
 const now = () => performance.now() / 1000;
 const GROUND = new Set(['cage', 'blast', 'fan', 'scorch']);
+// 몸을 둘러싸는 이펙트: 뒤쪽 반은 몸 뒤(바닥 층) · 앞쪽 반만 몸 앞(공중 층)에 그린다 (2026-12-14 사용자: 고리가 보스 앞을 다 덮었다)
+const SPLIT = new Set(['cage', 'charge', 'flare', 'gust']);
 
 export const HornFxMethods = {
   hornEvent(w, ev) {
@@ -38,17 +40,26 @@ export const HornFxMethods = {
       for (const e of w.enemies) { // 불꽃화: 온몸에서 불이 타오른다
         if (e.dead || !(e.fireT > 0) || e.def?.ownKit !== 'horn') continue;
         const d = e._bm?.vd ?? e.dir ?? 1, y0 = e.y - (e.jumpH || 0);
-        this.hFl(g, e.x - d * 4, y0 - 22, 9, fr, 1); this.hFl(g, e.x + d * 10, y0 - 32, 6, fr + 1, 0); this.hFl(g, e.x - d * 18, y0 - 12, 7, fr + 2, 1);
+        this.hFl(g, e.x - d * 18, y0 - 12, 6, fr + 2, 1); // 몸 앞은 작은 불 하나만 (큰 불은 몸 뒤에서 솟는다)
       }
       for (const o of w.hornObjs || []) {
-        if (o.k === 'tornado') { const im = tornadoSprite(56, fr); g.drawImage(im, R(o.x - im.width / 2), R(o.y - im.height + 4)); }
+        if (o.k === 'tornado') { const im = tornadoSprite(84, fr); g.drawImage(im, R(o.x - im.width / 2), R(o.y - im.height + 4)); }
         else if (o.k === 'orb') { const a = Math.atan2(o.vy, o.vx); this.hRot(g, cometSprite(44, 12, fr), o.x, o.y, a); const im = fireballSprite(16, fr); g.drawImage(im, R(o.x - im.ox), R(o.y - im.oy)); } // 큰 불덩이 + 불꼬리 (그림 두 장)
       }
     }
+    if (ground) for (const o of w.hornObjs || []) if (o.k === 'tornado') { const im = fireFieldSprite(26, fr, 2, ''); g.drawImage(im, R(o.x - im.ox), R(o.y - im.oy)); } // 회오리 밑동의 불바닥
+    if (ground) for (const e of w.enemies) { // 불꽃화의 큰 불은 몸 뒤에서
+      if (e.dead || !(e.fireT > 0) || e.def?.ownKit !== 'horn') continue;
+      const d = e._bm?.vd ?? e.dir ?? 1, y0 = e.y - (e.jumpH || 0);
+      this.hFl(g, e.x - d * 4, y0 - 24, 10, fr, 1); this.hFl(g, e.x + d * 10, y0 - 34, 7, fr + 1, 0);
+    }
     const L = this.hfx; if (!L?.length) return;
     for (const f of L) {
-      if (GROUND.has(f.k) !== ground) continue;
-      f.t -= dt; const u = 1 - Math.max(0, f.t / f.max);
+      const sp = SPLIT.has(f.k);
+      if (!sp && GROUND.has(f.k) !== ground) continue;
+      if (!sp || !ground) f.t -= dt;
+      const u = 1 - Math.max(0, f.t / f.max);
+      if (sp) { const cy = f.k === 'charge' ? w.enemies.find((o) => o.id === f.id)?.y ?? 0 : f.y; g.save(); g.beginPath(); g.rect(-1e5, ground ? cy - 2e5 : cy, 2e5, 2e5); g.clip(); }
       switch (f.k) {
         case 'blast': { const im = fireFieldSprite(f.r * (0.6 + 0.4 * Math.min(1, u * 4)), fr, f.cool ? 3 : Math.min(3, (u * 3.5) | 0), '');
           g.globalAlpha = u > 0.6 ? (1 - u) / 0.4 : 1; g.drawImage(im, R(f.x - im.ox), R(f.y - im.oy)); g.globalAlpha = 1; break; }
@@ -92,6 +103,7 @@ export const HornFxMethods = {
           const e = w.enemies.find((o) => o.id === f.id); if (!e) { f.t = 0; break; }
           const im = fireRingSprite((f.big ? 30 : 22) * (1 - u * 0.35), fr, R(4 + u * (f.big ? 16 : 10))); g.globalAlpha = 0.5 + 0.5 * u; g.drawImage(im, R(e.x - im.ox), R(e.y - im.oy)); g.globalAlpha = 1; break; }
       }
+      if (sp) g.restore();
     }
     this.hfx = L.filter((f) => f.t > 0);
   },
