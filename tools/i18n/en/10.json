@@ -1,4 +1,5 @@
 [
+"15% chance when hit to chill the attacker",
 "15% chance when hit: 2 chill stacks on the attacker",
 "15% chance when hit to curse the attacker",
 "15% chance when hit to bleed the attacker",
@@ -397,6 +398,5 @@
 "I didn't come back because I was scared. …No. I was scared. That's the truth",
 "Iron Hide",
 "What about",
-"What are you doing",
-"Draw"
+"What are you doing"
 ]

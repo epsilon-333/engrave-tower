@@ -1,4 +1,10 @@
 [
+"Accessory 1",
+"Accessory 2",
+"Accessory 1",
+"Accessory 2",
+"Reloading",
+"Fires one loaded bolt (up to 3 · reloads every 1.2s",
 "Fires every loaded bolt at once",
 "Strengths:",
 "Equip",
@@ -392,11 +398,5 @@
 "Moth-Eaten Heart",
 " kinds",
 "kinds · normal 3% · elite 10% · boss 25",
-" kinds defeated",
-"Toll the Bell",
-"Type",
-"One slot per item type · Expand at the general store",
-"",
-"Squire",
-"The bell has stopped"
+" kinds defeated"
 ]

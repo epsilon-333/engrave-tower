@@ -461,7 +461,7 @@ export const BOSS_INTRO = {
   bogHag: { title: '가라앉은 사원의 마녀', line: '「늪이 네 이름을 기억하게 해 주마」', style: 'form' },
   climbQueen: { title: '늪 그 자체', line: '', style: 'rise' },
   lavaTurtle: { title: '화산 균열의 늙은 거북', line: '', style: 'rise' },
-  climbRift: { title: '균열을 지키는 자', line: '', style: 'rise' },
+  climbRift: { title: '불꽃을 두른 기사', line: '', style: 'rise' },
   frostOgre: { title: '빙하를 부수는 왕', line: '「크르르… 작다. 부서진다.」', style: 'drop' },
   climbWitch: { title: '서리 궁전의 주인', line: '「추위에 떨며 잠들어라」', style: 'form' },
   wraithLord: { title: '죽지 못한 기사단의 장', line: '「기사단이여, 다시 칼을 들어라」', style: 'rise' },

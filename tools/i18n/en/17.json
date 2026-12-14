@@ -1,4 +1,10 @@
 [
+"Ice Axe Throw",
+"Ice Cave",
+"Ice Spinning Wheel",
+"Ice Slug",
+"Ice slug shell",
+"Ice chains pierce 2 enemies, 3 chill stacks, 1.2s bind",
 "Ice chains pierce 2 enemies, 3 chill stacks, 1.2s bind. Mana 18",
 "Torn from the gate of the ice citadel",
 "Ice Grip",
@@ -392,11 +398,5 @@
 "Give it to kingdom folk as a gift: merit rises a little",
 "A kingdom patrol overturned a farmer's cart, saying 「taxes are short」. The farmer's child is crying",
 "Kingdom Patrol",
-"In the kingdom's day the Shadow Guild sold blades to the king's enemies. Knights don't forgive those who stab from behind",
-"Defeat a kingdom officer (tax chief etc.",
-"I've seen your name in the kingdom's ledgers. I still can't trust you. Bring me a tax ledger or an official's seal and I'll think about it",
-"Defeat a kingdom leader (finance minister · knight commander · royal mage",
-"",
-"For crimes against the kingdom, the sentence will be carried out!\"",
-"The kingdom fell, but the oath remains"
+"In the kingdom's day the Shadow Guild sold blades to the king's enemies. Knights don't forgive those who stab from behind"
 ]

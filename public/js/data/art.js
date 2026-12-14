@@ -180,6 +180,8 @@ Object.assign(BOSS_SHEET, {
   lastKing: { atk: ['flameCrescent', 'combo', 'charge', 'leap'], skl: ['spinBeam', 'raceArt', 'lightCore', 'ripple', 'adds'] },
 });
 for (const [id, o] of Object.entries(BOSS_SHEET)) MONSTER_ART[id] = { base: 'b_' + id, sheet: true, ...o };
+// 30층 주인 뿔 기사 (2026-12-14 사용자 시트 · tools/hornknight_cut.py): 공격 줄 = 뛰어오르기 · 회전 베기 줄
+MONSTER_ART.climbRift = { base: 'u_hornKnight', sheet: true, atk: ['leap'], skl: [], as: { butt: 'run', rush: 'run', dash: 'spin', spin: 'spin', slash: 'spin', wave: 'spin', rain: 'idle', ignite: 'idle', cage: 'idle' } };
 // 각인 망령 · 마지막 왕이 빌려 쓰는 8종족의 옛 전사 그림
 export const RACE_LOOK = { wizard: 'p_keep_wizard', elf: 'p_keep_elf', knight: 'p_keep_knight', orc: 'p_keep_orc', undead: 'p_keep_undead', assassin: 'p_keep_assassin', dino: 'p_keep_dino', dragon: 'p_keep_dragon' };
 

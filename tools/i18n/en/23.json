@@ -1,4 +1,10 @@
 [
+"Healing Pulse",
+"Healing Potion",
+"Healing Hands",
+"Friend",
+"Affinity",
+"",
 "Affinity 「",
 "At affinity 「Friend」 +5",
 "Affinity: requests +15~20 · daily +8 · training",
@@ -392,11 +398,5 @@
 "The party leader left the party. Climbing on alone",
 "Shards",
 "Shard Wave",
-"Shard Bird",
-"Shard bird's glass feather",
-"Plates rise for a shield (max health",
-"Wider timing window and 4 fishing lines",
-"Slightly more lenient timing · Rare fish bite a little more",
-"Arm",
-"Nothing to sell"
+"Shard Bird"
 ]

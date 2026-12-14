@@ -1,4 +1,10 @@
 [
+"You fell. The master keeps waiting in the room beside the tower gate",
+"Explodes big around it 1.4s after falling",
+"Fall, and you're sent back outside. Each Lord you beat every 10 floors lets you start from the floor after it next time",
+"Fall, and you're sent back outside. Beat the Lord every 10 floors to set a checkpoint",
+"When you fall, rise with 1 health and 3s of invulnerability · double attack for 10s (in the tower, once per climb · outside, once per outing",
+"Revives once at 30% health when falling",
 "A greatsword carved from a fallen ancient tree. You don't swing it, you topple it",
 "A seal taken from a fallen high official. Usable as evidence or as loot",
 "No fallen companions",
@@ -392,11 +398,5 @@
 "Ice Wolf",
 "Ice wolf fang",
 "Ice Chunk Throw",
-"Throws an ice chunk. Frost spreads where it lands, 2 chill stacks",
-"Ice Axe Throw",
-"Ice Cave",
-"Ice Spinning Wheel",
-"Ice Slug",
-"Ice slug shell",
-"Ice chains pierce 2 enemies, 3 chill stacks, 1.2s bind"
+"Throws an ice chunk. Frost spreads where it lands, 2 chill stacks"
 ]

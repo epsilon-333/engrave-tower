@@ -1,0 +1,54 @@
+// 뿔 기사 (sim/horn.js · 30층 주인): 거리마다 기술 · 불꽃화 · 화염장막 · 단계
+const root = new URL('../../public/js', import.meta.url).href;
+const { World } = await import(root + '/sim/world.js');
+const { computeBuild } = await import(root + '/sim/build.js');
+const { CLASSES } = await import(root + '/data/skills.js');
+const { ZONES } = await import(root + '/data/monsters.js');
+const { HORN } = await import(root + '/sim/horn.js');
+let fails = 0;
+const ok = (v, m) => { if (!v) { fails++; console.log('FAIL', m); } else console.log('ok  ', m); };
+const c = CLASSES.guardian;
+const idle = (w) => ({ moveX: 0, moveY: 0, aimX: w.player.x + 10, aimY: w.player.y, attack: false });
+const mk = (dx, hp = 1e9) => {
+  const b = computeBuild({ race: c.race, cls: 'guardian', level: 30, alloc: { vit: 30 }, engravings: {}, gear: { weapon: c.weapons[0], off: c.off } });
+  const w = new World({ build: b, mode: 'field', zoneId: ZONES[0].id, seed: 7 });
+  for (const o of w.enemies) o.dead = true; w.enemies = [];
+  const e = w.makeEnemy('climbRift', w.player.x + dx, w.player.y, { noAffix: true }); e.state = 'chase'; e.hp = e.maxHp = hp; e.speedMul = 0.0001; w.enemies.push(e);
+  w.step(idle(w)); return { w, e };
+};
+const fight = (dx, secs, setup) => {
+  const { w, e } = mk(dx), moves = {}, seen = {}; setup?.(w, e);
+  for (let f = 0; f < secs * 60; f++) {
+    w.player.hp = w.d.maxHp; w.player.ccT = 0;
+    if (!e.mv) { const a = Math.atan2(w.player.y - e.y, w.player.x - e.x); w.player.x = e.x + Math.cos(a) * dx; w.player.y = e.y + Math.sin(a) * dx; }
+    const before = e.mv; w.step(idle(w)); if (e.mv && e.mv !== before) moves[e.mv.k] = (moves[e.mv.k] || 0) + 1;
+    for (const v of w.events) (seen[v.t] ||= []).push(v); w.events.length = 0;
+  }
+  return { w, e, moves, seen };
+};
+ok(new World({ build: computeBuild({ race: c.race, cls: 'guardian', level: 1, alloc: {}, engravings: {}, gear: {} }), mode: 'field', zoneId: ZONES[0].id, seed: 1 }).makeEnemy('climbRift', 0, 0).def.name === '뿔 기사', '이름 뿔 기사');
+{ const { moves } = fight(40, 16); ok((moves.butt || 0) + (moves.rush || 0) >= 2 && !moves.rain, `가까우면 박치기 · 연속 펀치 (${JSON.stringify(moves)})`); ok(moves.spin, '붙어 있으면 회전 베기'); }
+{ const { moves, seen } = fight(120, 22); ok(moves.leap && moves.wave && moves.slash, `가운데 도약 · 화염 파동 · 검기 (${JSON.stringify(moves)})`); ok(seen.hornWave && seen.hornLand, '파동 · 착지가 그려진다'); }
+{ const { moves, seen } = fight(220, 22); ok(moves.rain && !moves.butt, `멀면 불꽃 세례 (${JSON.stringify(moves)})`); ok(seen.hornBlast?.length >= 6, '불덩이가 떨어져 터진다'); }
+{ // 연속 펀치: 뒤로 뺐다가 앞으로 · 네 번
+  const { w, e } = mk(50); const D = () => Math.hypot(w.player.x - e.x, w.player.y - e.y), d0 = D(); w.hornStart(e, w.player, 'rush'); let far = d0, punches = 0;
+  for (let f = 0; f < 90; f++) { w.player.hp = w.d.maxHp; w.step(idle(w)); far = Math.max(far, D()); punches += w.events.filter((v) => v.t === 'hornPunch').length; w.events.length = 0; }
+  ok(far > d0 + 20 && D() < 20, `뒤로 뺐다가 돌진 (${Math.round(d0)} → ${Math.round(far)} → ${Math.round(D())})`); ok(punches === HORN.rush.hits, `주먹 ${punches}번`); }
+{ // 불꽃화: 70% 아래에서 한 번 · 20초 · 화상
+  const { w, e } = mk(40); e.hp = e.maxHp * 0.65; let ign = 0, burned = false;
+  for (let f = 0; f < 60 * 8; f++) { w.player.hp = w.d.maxHp; const b = e.mv; w.step(idle(w)); if (e.mv && e.mv !== b && e.mv.k === 'ignite') ign++; if (w.player.st?.burn) burned = true; w.events.length = 0; }
+  ok(ign === 1 && e.fireT > 10, `불꽃화 한 번 (${ign} · ${e.fireT?.toFixed(1)}초 남음)`); ok(burned, '불꽃화 중 근접 공격도 화상'); }
+{ // 화염장막: 40% 아래 · 고리를 넘으면 피해 · 5초 뒤 사라진다
+  const { w, e } = mk(100); e.hp = e.maxHp * 0.35; e.hk = null; w.hornTimers(e); e.hk.ignited = true; e.mvCd = 0;
+  let cage = null; for (let f = 0; f < 120 && !cage; f++) { w.step(idle(w)); cage = w.hornCages?.[0]; w.events.length = 0; }
+  ok(cage && Math.abs(cage.r - HORN.cage.r) < 1, '내 둘레에 불 고리');
+  e.speedMul = 0; e.mv = { k: 'rain', own: 'horn', t: 99 }; w.player.x = cage.x; w.player.y = cage.y; w.step(idle(w));
+  const hp0 = w.player.hp = w.d.maxHp; w.player.x = cage.x + cage.r + 30; w.player.y = cage.y; e.speedMul = 0; e.mv = { k: 'rain', own: 'horn', t: 99 }; w.step(idle(w));
+  ok(w.player.hp < hp0, `고리를 넘으면 피해 (${Math.round(hp0 - w.player.hp)})`);
+  for (let f = 0; f < 60 * 5.5; f++) { w.step(idle(w)); w.events.length = 0; }
+  ok(!w.hornCages?.length, '5초 뒤 사라진다'); }
+{ // 단계: 검기 1 → 3
+  const { w, e } = mk(150); e.bphase = 2; w.hornStart(e, w.player, 'slash'); let n = 0;
+  for (let f = 0; f < 90; f++) { w.player.hp = w.d.maxHp; w.step(idle(w)); n += w.events.filter((v) => v.t === 'hornSwing').length; w.events.length = 0; }
+  ok(n === 3, `3단계 검기 셋 (${n})`); }
+console.log(fails ? `${fails} FAIL` : 'ALL OK'); process.exit(fails ? 1 : 0);

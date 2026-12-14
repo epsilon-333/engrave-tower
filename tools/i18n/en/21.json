@@ -1,4 +1,10 @@
 [
+"Toll the Bell",
+"Type",
+"One slot per item type · Expand at the general store",
+"",
+"Squire",
+"The bell has stopped",
 "Paper Charm",
 "The bell rings and nearby enemies",
 "",
@@ -392,11 +398,5 @@
 "Kill Heal",
 "Each kill: damage +8% for 10s (max +60",
 "Each kill: damage +6% for 8s (max +30",
-"Breath of the Kill",
-"On kill",
-"Kills give for 10s Strength +3",
-"15% chance on kill: resource +8",
-"15% chance on kill: the enemy bursts (60",
-"15% chance on kill: heal 0.8% HP",
-"15% chance on kill: heal 1.2% health"
+"Breath of the Kill"
 ]
