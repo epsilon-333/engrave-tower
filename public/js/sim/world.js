@@ -220,7 +220,8 @@ export class World {
       }
       if (m.veil?.length) this.veil = new Set(m.veil); // 금 간 벽 너머 숨은 방 (깨면 걷힌다)
       this.secretVeil = new Map(); // 던전 비밀방: 금 간 벽 칸 → 덮인 칸 (그 벽을 깨면 그 방만 걷힌다)
-      for (const sc of m.secrets || []) if (sc.veil) { this.secretVeil.set(sc.crack, sc.veil); this.veil ||= new Set(); for (const i of sc.veil) this.veil.add(i); }
+      this.veilTile = new Map(); // 덮인 칸은 깨기 전까지 벽 칸으로 둔다 (2026-12-14 사용자: 까만 칸이 티 났다)
+      for (const sc of m.secrets || []) if (sc.veil) { this.secretVeil.set(sc.crack, sc.veil); this.veil ||= new Set(); for (const i of sc.veil) { this.veil.add(i); if (!this.veilTile.has(i)) { this.veilTile.set(i, this.tiles[i]); this.tiles[i] = T_WALL; } } }
       if (this.secretVeil.size) for (const o of this.objects) if (o.kind === 'chest' && this.veil.has(Math.floor(o.y / TILE) * this.tw + Math.floor(o.x / TILE))) o.veiled = true;
       for (const j of m.journals || []) {
         const def = JOURNALS[j.id];
@@ -2213,7 +2214,7 @@ export class World {
   }
 
   unveilSecret(i) {
-    for (const k of this.secretVeil.get(i) || []) this.veil?.delete(k);
+    for (const k of this.secretVeil.get(i) || []) { this.veil?.delete(k); if (this.veilTile?.has(k)) { this.tiles[k] = this.veilTile.get(k); this.veilTile.delete(k); } }
     this.secretVeil.delete(i);
     for (const o of this.objects) if (o.veiled && !this.veil.has(Math.floor(o.y / TILE) * this.tw + Math.floor(o.x / TILE))) o.veiled = false;
   }

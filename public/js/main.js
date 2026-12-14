@@ -1456,6 +1456,10 @@ function enterInterior(id, depth = 0, carry = null, co = null) { // co: 파티 �
   keepMercs();
   world = new World({ build: buildNow(), mode: 'field', zone, zoneId: base.id, seed, depth, map, memory: depth || co || DUNGEONS[id] ? null : save.zoneMemory[memKeyOf(id)], coop: co ? { role: co.role } : null, story: save.story, codex: save.codex, ...shared() });
   fieldMercs();
+  if (DUNGEONS[id] && !depth && !co) {
+    world.dgSeen = id; const m = save.dgSeen?.[id];
+    if (m && m.tw === world.tw && m.th === world.th) try { const bin = atob(m.explored); for (let i = 0; i < world.explored.length; i++) if (bin.charCodeAt(i >> 3) & (1 << (i & 7))) world.explored[i] = 1; } catch { /* 손상된 기록 */ }
+  }
   if (co?.role === 'member') { world.enemies = []; world.camps = []; } // 몬스터는 파티가 함께 본다 (상자 · 채집은 각자)
   coRun = co ? { role: co.role, host: co.role === 'host' ? net.id : co.host, party: net.party?.id || 0, key: `d${net.party?.id || 0}${id.slice(0, 10)}${depth}`, zone: id, depth, snapT: 0, flushT: 0, meT: 0, lastSnap: performance.now() } : null;
   world.mapKnown = false;
@@ -1954,7 +1958,12 @@ function learnSkill(id, from) {
 }
 
 // ───── 들판 · 던전의 동료 (2026-12-14 사용자): 탑 밖에서도 함께 다닌다. 쓰러지면 야영지 · 쉼터 · 혼의 촛불로 일어난다 ─────
+function keepDgSeen() { // 던전 1층에서 밝힌 곳은 다시 와도 밝다 (2026-12-14 사용자)
+  if (!world?.dgSeen) return;
+  const m = world.exportMemory(); (save.dgSeen ||= {})[world.dgSeen] = { tw: m.tw, th: m.th, explored: m.explored };
+}
 function keepMercs() {
+  keepDgSeen();
   if (!world || world.climb || !world.mercRoster) return;
   const st = (save.mercState ||= {});
   for (const m of world.mercSnapshot(world.mercRoster)) st[m.id] = { hpFrac: m.hpFrac, down: m.down };
