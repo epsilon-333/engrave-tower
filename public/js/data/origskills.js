@@ -274,7 +274,7 @@ export function registerOrigSkills(SKILLS, ENGRAVING_SKILLS, ENGRAVINGS, SKILL_B
     const bid = ENGRAVING_SKILLS[eid], base = SKILLS[bid]; if (!base || !ENGRAVINGS[eid]) continue;
     const def = {}; for (const k of KEEP) if (base[k] !== undefined) def[k] = base[k];
     if (base.cost && base.cost > 1) def.cost = base.cost; // 자원을 쓰던 스킬은 그대로 · 자원을 모으던 스킬(+)도 그대로
-    Object.assign(def, { name: o.name, desc: `【${ENGRAVINGS[eid].name}】 ${o.desc}`, mo: o.mo, fx: o.fx, do: o.do, marks: o.marks || [], orig: true, fromEng: eid });
+    Object.assign(def, { name: o.name, desc: o.desc, mo: o.mo, fx: o.fx, do: o.do, marks: o.marks || [], orig: true, fromEng: eid });
     if (o.elem) def.elem = o.elem;
     if (o.kind) def.kind = o.kind; // 동작이 원래 스킬과 다르면 무기 조건도 다르게 (기공 주먹은 방패 없이)
     if (def.aim === 'away') delete def.aim; // 물러나는 뼈대(그림자 회피 등)의 「반대로 겨눔」은 따르지 않는다

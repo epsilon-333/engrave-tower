@@ -4014,7 +4014,7 @@ function unlockTick() {
   const name = (kind, id) => kind === 'regions' ? BIOME_LIST.find((b) => b.id === id)?.name : kind === 'entrances' ? ENTRANCES[id]?.name || (id === 'palace' ? '용궁' : id) : SYSTEM_NAME[id];
   const rows = list.map((u) => `<li><b>${u.f}층</b>: ${['regions', 'entrances', 'systems'].flatMap((k) => (u[k] || []).map((id) => esc(name(k, id) || id))).join(' · ')}</li>`).join('');
   sfx('levelup', { vol: 0.7 });
-  showModal(`<h2>탑의 빛이 섬으로 퍼진다</h2><p>탑을 올라 새로 열렸다. 지도(M)에서 밝아진 곳으로 가 보자.</p><ul class="unlock-list">${rows}</ul><div class="actions"><button data-close>좋다</button></div>`);
+  showModal(`<h2>탑의 빛이 섬으로 퍼진다</h2><p>탑을 올라 새로 열렸다. 지도(M)에서 밝아진 곳으로 가 보자.</p><ul class="unlock-list">${rows}</ul><div class="actions"><button data-close>확인</button></div>`);
 }
 function tick(ts) {
   const dt = Math.min(0.1, (ts - last) / 1000 || 0);
