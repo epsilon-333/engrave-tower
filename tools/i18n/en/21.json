@@ -1,4 +1,5 @@
 [
+"Quick double punches. Scales with agility",
 "Spell",
 "Spell lab · make scrolls",
 "No Moving While Casting",
@@ -397,6 +398,5 @@
 "50% chance on kill: ice rupture",
 "Kills give for 5s damage +12",
 "Kills give for 6s Agility +3",
-"Kills give for 6s move · attack speed +15",
-"Kills give for 8s Sense +3"
+"Kills give for 6s move · attack speed +15"
 ]

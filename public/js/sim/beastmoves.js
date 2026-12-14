@@ -141,15 +141,18 @@ export const BEAST = {
   burrow: {
     start(w, e) { e.mv = { k: 'burrow', ph: 'dig', t: 0.5 }; pose(e, 'burrow', 0.5); w.emit({ t: 'burst', x: e.x, y: e.y, color: '#a89880' }); },
     tick(w, e, mv, p) {
-      if (mv.ph === 'dig') { if (mv.t > 0) return true; mv.ph = 'under'; mv.t = 1.1; e.under = true; return true; }
-      if (mv.ph === 'under') {
-        if (mv.t > 0.8) { const a = ang(e, p), sp = e.def.speed * 2.2 * DT; if (!w.blocked(e.x + Math.cos(a) * sp, e.y + Math.sin(a) * sp, e.r)) { e.x += Math.cos(a) * sp; e.y += Math.sin(a) * sp; } return true; }
-        if (!mv.marked) { mv.marked = true; mv.x = p.x; mv.y = p.y; w.tele(e, true, { t: 'telegraphCircle', x: p.x, y: p.y, r: 26, dur: 0.8 }); w.emit({ t: 'text', x: p.x, y: p.y - 22, text: '땅이 들썩인다!', color: '#e8c890' }); }
-        if (mv.t > 0) return true;
-        e.under = false; if (!w.blocked(mv.x, mv.y, e.r)) { e.x = mv.x; e.y = mv.y; }
+      if (mv.ph === 'dig') { if (mv.t > 0) return true; mv.ph = 'under'; mv.t = 1.8; e.under = true; return true; }
+      if (mv.ph === 'under') { // 땅속으로 빠르게 파고 온다 (순간이동 없이 · 흙이 들썩이며 지나간다 · 2026-12-14 사용자)
+        const a = ang(e, p), sp = e.def.speed * 2.6 * DT, d = Math.hypot(p.x - e.x, p.y - e.y);
+        if (d > 14 && mv.t > 0) { if (!w.blocked(e.x + Math.cos(a) * sp, e.y + Math.sin(a) * sp, e.r)) { e.x += Math.cos(a) * sp; e.y += Math.sin(a) * sp; } if ((mv.dust = (mv.dust || 0) - DT) <= 0) { mv.dust = 0.09; w.emit({ t: 'burst', x: e.x, y: e.y + 2, color: '#a89880' }); } return true; }
+        mv.ph = 'warn'; mv.t = 0.4; w.tele(e, true, { t: 'telegraphCircle', x: e.x, y: e.y, r: 26, dur: 0.4 }); w.emit({ t: 'text', x: e.x, y: e.y - 22, text: '땅이 들썩인다!', color: '#e8c890' }); return true;
+      }
+      if (mv.ph === 'warn') {
+        if (mv.t > 0) { if ((mv.dust = (mv.dust || 0) - DT) <= 0) { mv.dust = 0.1; w.emit({ t: 'burst', x: e.x, y: e.y + 2, color: '#a89880' }); } return true; }
+        e.under = false; e.flyT = e.flyMax = 0.55; e.flyH = 28; // 하늘로 쑥 솟구쳤다 떨어진다
         hitP(w, e, e.atk * 1.5, { x: e.x, y: e.y, r: 26, stun: 0.5 });
         w.emit({ t: 'emerge', x: e.x, y: e.y, id: e.id }); w.emit({ t: 'skillAoe', x: e.x, y: e.y, r: 26, fx: 'rocks', lite: true }); w.emit({ t: 'shake', v: 3 });
-        mv.ph = 'recover'; mv.t = 0.7; pose(e, 'recover', 0.7); return true;
+        mv.ph = 'recover'; mv.t = 0.8; pose(e, 'recover', 0.8); return true;
       }
       if (mv.t > 0) return true;
       e.mv = null; e.atkCd = 0.6; return true;

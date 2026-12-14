@@ -1,4 +1,5 @@
 [
+"Status effect",
 "Status immunity",
 "Status resist",
 "Status resist +15",
@@ -397,6 +398,5 @@
 "Defeat the training opponent",
 "Training succeeded",
 "",
-"Training failed",
-"Training limit 5 → 10 stages"
+"Training failed"
 ]

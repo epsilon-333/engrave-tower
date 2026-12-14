@@ -1,4 +1,5 @@
 [
+"22% de probabilidad al recibir un golpe de que broten enredaderas",
 "25% de probabilidad al recibir un golpe de que el grabado estalle en un pilar de luz",
 "25% de probabilidad al recibir un golpe: nube venenosa",
 "25% de probabilidad al recibir un golpe: anillo de hielo a tu alrededor",
@@ -397,6 +398,5 @@
 "Agua",
 "Campana bajo el agua",
 "",
-"Salir a la superficie",
-"No se puede leer sobre el agua"
+"Salir a la superficie"
 ]

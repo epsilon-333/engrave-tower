@@ -601,7 +601,8 @@ export const EnemyAiMethods = {
       if ((e.mvCd = (e.mvCd ?? 2 + this.rng.range(0, 2)) - DT) > 0 || e.windT > 0 || dist > 200) return false;
       if (!def.elite && !e.champion && this.t - (this.lastMobMoveT ?? -9) < 0.7) { e.mvCd = 0.3 + this.rng.range(0, 0.4); return false; } // 보통 몬스터는 기술을 번갈아 쓴다 (여럿이 한꺼번에 예고 원을 그리지 않게)
       const melee = e.r + (p.r || 5) + 10, tx = p.x, ty = p.y;
-      const can = { combo: dist < melee + 16, leap: dist > 40 && dist < 170, fan: dist < 190, retreat: dist < 70, pool: dist < 200, blink: dist > 60,
+      const can = { combo: dist < melee + 16, leap: dist > 40 && dist < 170, fan: dist < 190, retreat: dist < 70, pool: dist < 200, blink: dist > 120 && this.rng.chance(0.35), // 순간이동은 드물게 (2026-12-14 사용자)
+       
         heal: this.enemies.some((o) => !o.dead && !o.remote && Math.hypot(o.x - e.x, o.y - e.y) < 100 && o.hp < o.maxHp * 0.7) };
       const phm = e.phaseMoves || def.phaseMoves;
       const phase = phm ? (e.hp > e.maxHp * 0.66 ? 0 : e.hp > e.maxHp * 0.33 ? 1 : 2) : 0;

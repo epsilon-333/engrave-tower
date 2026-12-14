@@ -1,4 +1,5 @@
 [
+"22% chance when hit for vines to spring up",
 "25% chance when hit for the engraving to burst into a pillar of light",
 "25% chance when hit: poison cloud",
 "25% chance when hit: ice ring around you",
@@ -397,6 +398,5 @@
 "Water",
 "Bell Beneath the Water",
 "Water Bloat",
-"Surface",
-"Can't read on the water"
+"Surface"
 ]

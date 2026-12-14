@@ -1,4 +1,5 @@
 [
+"Expand",
 "Stats",
 "",
 "Half stats · bonus if both are the same type",
@@ -397,6 +398,5 @@
 "Immune to Poison, Curse and Bleed · Physical dodge +5",
 "When a poisoned enemy dies, its poison stacks spread unchanged to enemies within 80",
 "Poison cloud",
-"Poison cloud size +50",
-"Poison Aura"
+"Poison cloud size +50"
 ]

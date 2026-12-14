@@ -13,7 +13,7 @@ export const WITCH = {
   swamp: { wind: 0.7, r: 72, t: 12, spread: 0.7, slow: 0.5, tick: 0.5, k: 0.2, cd: 15 }, // 늪 바꾸기: 둘레 72의 물 칸 · 12초
   roots: { n: 3, wind: 0.45, gap: 0.5, rise: 0.45, aim: 0.25, whip: 0.22, len: 80, w: 8, k: 1.2, cd: 8 }, // 뿌리 조종: 내 자리에 줄기가 길게 솟고(0.45초) → 내 쪽으로 겨눠(0.25초) 내려친다 · 셋 차례로
   orbs: { n: 3, wind: 0.6, speed: 78, life: 2.6, rad: 8, burst: 34, k: 1.1, gapT: 0.28, fan: 0.42, cd: 8 }, // 맹독 구슬: 내 몸의 1.5배 · 벽 · 시간 · 나에 닿으면 터진다
-  wave: { wind: 0.55, r: 120, t: 0.6, w: 18, k: 0.9, push: 90, stun: 1.5, cd: 5, close: 1, again: 0.5, gapT: 0.3 }, // 늪의 파동: 사방으로 확 퍼진다 · 밀려나고 1.5초 기절 · 중독 · 내가 붙고 1초면 쓴다 (2026-12-13 사용자) · 3단계 50%로 한 번 더
+  wave: { wind: 0.55, r: 120, t: 0.9, w: 18, k: 0.9, push: 90, stun: 1.5, cd: 5, close: 1, again: 0.5, gapT: 0.3 }, // 늪의 파동: 사방으로 확 퍼진다 · 밀려나고 1.5초 기절 · 중독 · 내가 붙고 1초면 쓴다 (2026-12-13 사용자) · 3단계 50%로 한 번 더
   spray: { wind: 0.5, n: 9, fan: 1.1, speed: 190, life: 0.75, rad: 4, k: 0.45, cd: 7 }, // 독 뿜기: 부채꼴로 독 방울 아홉 (2026-12-13 사용자)
   ring: { n: 8, wind: 0.7, speed: 70, life: 3.2, rad: 8, burst: 34, k: 1.0, cd: 10 }, // 3단계 보라초록 구슬: 여덟이 사방으로
   bog3: { r: 520, speed: 150, t: 600 },                                         // 3단계가 되는 순간: 가까운 물부터 초당 150씩 퍼지며 독늪 (싸움 끝까지)
@@ -154,7 +154,10 @@ export const WitchMethods = {
         mv.u = Math.min(1, mv.u + DT / W.wave.t); const rr = W.wave.r * (1 - Math.pow(1 - mv.u, 3)); // 확 퍼졌다가 끝에서 느려진다
         hitAll((q) => !(mv.hit ||= new Set()).has(q) && Math.abs(Math.hypot(q.x - e.x, q.y - e.y) - rr) < W.wave.w + (q.r || 5) && this.clearLine(e.x, e.y, q.x, q.y), (q) => {
           mv.hit.add(q); this.hurtPlayer(e.atk * W.wave.k, def.type, e, { fromX: e.x, fromY: e.y, status: 'poison' });
-          if (q === this.player && this.hurtLanded) { this.knockPlayer(e.x, e.y, W.wave.push); this.ccPlayer({ stun: W.wave.stun }); } });
+          if (q === this.player && this.hurtLanded) { mv.ride = Math.atan2(q.y - e.y, q.x - e.x); this.ccPlayer({ stun: W.wave.stun + W.wave.t * (1 - mv.u) }); } }); // 물결에 실려 끝까지 떠밀려 간다 (저항 못 함 · 2026-12-14 사용자)
+        if (mv.ride != null) { const P = this.player, tx = e.x + Math.cos(mv.ride) * rr, ty = e.y + Math.sin(mv.ride) * rr, d = Math.hypot(tx - P.x, ty - P.y);
+          if (d > 0.5) for (let i = 0, n = Math.ceil(d / 2); i < n; i++) { const nx = P.x + (tx - P.x) / (n - i), ny = P.y + (ty - P.y) / (n - i); if (this.blocked(nx, ny, P.r || 5)) break; P.x = nx; P.y = ny; }
+          if (mv.u >= 1) mv.ride = null; }
         break; }
     }
     if (mv.t > 0) return true;

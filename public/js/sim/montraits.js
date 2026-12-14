@@ -51,7 +51,7 @@ export const TraitMethods = {
         if (l > 14 && e.digT > 0.5) this.move(e, (dx / l) * e.def.speed * 1.6 * DT, (dy / l) * e.def.speed * 1.6 * DT);
         if (e.digT <= 0.5 && !e.digTele) { e.digTele = true; this.emit({ t: 'telegraphCircle', x: e.x, y: e.y, r: 34, dur: 0.5 }); }
         if (e.digT <= 0) {
-          e.under = false; e.digTele = false;
+          e.under = false; e.digTele = false; e.flyT = e.flyMax = 0.5; e.flyH = 22; // 솟구쳐 나온다 (2026-12-14)
           this.emit({ t: 'emerge', x: e.x, y: e.y, id: e.id }); this.emit({ t: 'shake', v: 3 });
           this.enemyArea(e, e.x, e.y, 34, e.atk * 1.3, e.def.type);
         }

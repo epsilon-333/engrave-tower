@@ -1,4 +1,5 @@
 [
+"Shield Dummy",
 "Shield broken",
 "The shield blazes",
 "Hitting it while the shield glows hurts you",
@@ -397,6 +398,5 @@
 "Burn it",
 "Phoenix Lamp",
 "Phoenix Arrow",
-"Phoenix Bow",
-"Phoenix Feather Necklace"
+"Phoenix Bow"
 ]
