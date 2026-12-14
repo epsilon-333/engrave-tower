@@ -166,6 +166,7 @@ export function createTutorial(ctx) {
       tip.t -= dt;
       if (tip.def.done(w, s) || tip.t <= 0) { (s.tips ||= {})[tip.def.id] = 1; tip = null; hide(); ctx.writeSave(); return; }
       tutQueue.set('tip', true);
+      if (!tip.seen) { tip.seen = true; (s.tips ||= {})[tip.def.id] = 1; ctx.writeSave(); } // 한 번 뜬 알림은 다시 안 뜬다 (2026-12-14 사용자)
       show(`<b>${tip.def.text()}</b>${moreBtn(tip.def.more)}`, false);
       return;
     }
