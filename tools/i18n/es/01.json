@@ -1,4 +1,5 @@
 [
+"Cada 5 segundos la zona late (círculo de aviso de 1.1 s · retrocede un paso o dos para esquivar) · al alcanzarte inflige daño y frío",
 "Cada 5 segundos la zona late (círculo de aviso de 1.1 s · retrocede un paso o dos para esquivar) · al alcanzarte inflige daño y veneno",
 "Cada 5 segundos la zona late (círculo de aviso de 1.1 s · retrocede un paso o dos para esquivar) · al alcanzarte inflige daño y quemadura",
 "Guardián del piso 5 · Señor del piso 10 (al derrotarlo: 40% de salud · la siguiente escalada empieza en la zona superior) · Comida en la bolsa",
@@ -132,7 +133,6 @@
 "span class=\"help\" data-tip=\"Los mercenarios llegan sin núcleos. Comparte núcleos mediante 「Registro → Regalo」 para que puedan usar habilidades. Crecen hasta tu nivel mientras escaláis juntos. Su nivel inicial depende del grado del gremio (Nv",
 "span class=\"help\" data-tip=\"Una ranura por tipo. Come con 「Comer」 o ponla en la ranura rápida (H) para comer en combate.\"",
 "span class=\"xp\" title=\"Puntos del códice",
-"",
 "",
 "",
 "",

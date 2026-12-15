@@ -354,6 +354,7 @@
 "Daño recibido -45% durante 3 segundos, empuja todo alrededor",
 "Daño recibido -50% durante 3 segundos, barro ralentizador delante durante 4 segundos",
 "Registra el daño recibido durante 3 s. Al final cura un 60% de él y salen engranajes disparados: 60 en 60",
+"",
 "Enemigos un 30% más lentos durante 3 segundos · tus reutilizaciones 2 veces más rápidas",
 "Empieza en 3 segundos · duelo: daño 60% · curación 50% · escudos 60% · control 60",
 "",
@@ -397,6 +398,5 @@
 "Cura un 6% de la salud máxima cada segundo durante 5 s (30% en total) · puedes moverte y luchar · también a los aliados cercanos",
 "Si no te golpean en 5 s, el siguiente ataque básico inflige ×3",
 "Devuelve el 80% del daño recibido durante 5 segundos",
-"Bloquea por completo el daño frontal durante 5 s y devuelve el 80% al atacante",
-"Cada 5 segundos la zona late (círculo de aviso de 1.1 s · retrocede un paso o dos para esquivar) · al alcanzarte inflige daño y frío"
+"Bloquea por completo el daño frontal durante 5 s y devuelve el 80% al atacante"
 ]

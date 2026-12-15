@@ -1,4 +1,5 @@
 [
+"",
 "Slab Flip",
 "Builds aura with every hit and kill, then unleashes it in a smash. Max HP +35%, physical damage taken -15",
 "Hitting and felling enemies builds aura, which you load into heavy blows. Max health +50%, physical damage taken -20",
@@ -397,6 +398,5 @@
 "Register of the Dead",
 "Ring of the Dead",
 "Shield of the Dead",
-"Wall of the Dead",
-"Call of the Dead"
+"Wall of the Dead"
 ]

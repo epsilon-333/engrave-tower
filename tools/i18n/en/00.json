@@ -354,6 +354,7 @@
 "Damage taken -45% for 3 seconds, pushes back everything around",
 "Damage taken -50% for 3 seconds, slowing mud ahead for 4 seconds",
 "Record the damage taken for 3s. At the end, heal 60% of it and gears burst out: 60 within 60",
+"Catch your breath for 3s (-30% move speed). +15 Resource per second, 45 in total",
 "Enemies 30% slower for 3 seconds · your cooldowns 2x faster",
 "Starts in 3 seconds · duel: damage 60% · healing 50% · shields 60% · CC 60",
 "Return to your position and health from 3 seconds ago (kept if current health is higher)",
@@ -397,6 +398,5 @@
 "Heal 6% max health every second for 5s (30% total) · you can move and fight · nearby allies too",
 "If not hit for 5s, next basic attack damage ×3",
 "Returns 80% of damage taken for 5 seconds",
-"Fully block frontal damage for 5s and return 80% of it to the attacker",
-"Every 5 seconds the area pulses (1.1s warning circle · step back a pace or two to dodge) · hit for damage and chill"
+"Fully block frontal damage for 5s and return 80% of it to the attacker"
 ]

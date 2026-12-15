@@ -1,4 +1,5 @@
 [
+"Aim",
 "Charges in the aim direction, stabbing enemies in the path (invulnerable while charging",
 "A giant pillar of light where you aim. 1.5s stun",
 "Vines spring up where you aim, binding 1.4s",
@@ -397,6 +398,5 @@
 "Charge] Slams the greatsword down. Ignores 50% defense, 3 armor break stacks",
 "Charge] Slams the greatsword down. Ignores 50% defense, 3 armor break stacks. Aura 40",
 "Charge] Charges forward and slashes. The longer you charge, the farther you go",
-"Requirements",
-"Kick"
+"Requirements"
 ]

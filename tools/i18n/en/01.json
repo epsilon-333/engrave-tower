@@ -1,4 +1,5 @@
 [
+"Every 5 seconds the area pulses (1.1s warning circle · step back a pace or two to dodge) · hit for damage and chill",
 "Every 5 seconds the area pulses (1.1s warning circle · step back a pace or two to dodge) · hit for damage and poison",
 "Every 5 seconds the area pulses (1.1s warning circle · step back a pace or two to dodge) · hit for damage and burn",
 "Floor 5 guardian · Floor 10 lord (defeat: 40% HP · next climb starts from the zone above) · Food in bag",
@@ -353,7 +354,6 @@
 "",
 "",
 "Offer it at the {1} of {0} for a blessing · {2} owned",
-"",
 "",
 "",
 "",

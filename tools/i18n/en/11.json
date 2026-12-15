@@ -1,4 +1,5 @@
 [
+"Weapon doesn't fit · damage",
 "",
 "Anyone can wield any weapon. Each weapon type has its own basic attack and weapon art",
 "A weapon takes after its wielder. Want a good weapon? Be a good person. Not a joke",
@@ -397,6 +398,5 @@
 "Accept",
 "Take it. I was saving it for the roof. The roof can wait till next year",
 "Countered",
-"Counter",
-"Received"
+"Counter"
 ]

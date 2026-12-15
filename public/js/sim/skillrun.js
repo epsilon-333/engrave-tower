@@ -201,7 +201,7 @@ export const SkillMethods = {
         this.emit({ t: 'bolt', pts, color: ELEM[ctx.elem]?.color || '#f8f070' });
         break;
       }
-      case 'channel': p.channel = { t: op.dur, every: op.every, tick: 0, sub: op.sub, ctx, invuln: op.invuln }; break;
+      case 'channel': p.channel = { t: op.dur, spd: op.spd ?? 0.5, every: op.every, tick: 0, sub: op.sub, ctx, invuln: op.invuln }; break;
       case 'comboSpin': p.combo = { op: this.b.weapon?.great ? { ...op, every: op.every * 1.45 } : op, ctx, i: 0, t: this.b.weapon?.great ? 0.25 : 0, ang }; break; // 대검: 첫 회전 전에 몸을 비틀어 모으고, 한 바퀴씩 무겁게
       case 'enchant': { // 무기에 속성을 입힌다 (평타 · 무기 기술에 그 속성 피해가 더해진다)
         p.buffs.enchant = { t: op.dur, max: op.dur, mods: {}, color: ELEM[op.elem].color, name: ctx.def.name, elem: op.elem, pow: op.pow, stacks: op.stacks || 1 };

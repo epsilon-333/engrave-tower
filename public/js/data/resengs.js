@@ -25,7 +25,7 @@ export const RES_ENGS = [
 
 export const RES_SKILLS = {
   quietBreath: { engraving: true, name: '고요한 호흡', role: '준비', cd: 14, cost: 1, scale: 'best', fx: 'buff', mo: 'crouch',
-    desc: '4초 동안 숨을 고른다(움직임 절반). 1초마다 자원 +8, 모두 32.', do: [{ op: 'channel', dur: 4, every: 1, sub: { op: 'resGain', n: 8 } }] },
+    desc: '3초 동안 숨을 고른다(이동 속도 -30%). 1초마다 자원 +15, 모두 45.', do: [{ op: 'channel', dur: 3, every: 1, spd: 0.7, sub: { op: 'resGain', n: 15 } }] }, // 2026-12-15 사용자: 모두 45 · 이속 -30%
   resMark: { engraving: true, name: '공명의 표식', role: '준비', cd: 10, cost: 1, scale: 'best', fx: 'rune', aim: 'near', mo: 'point',
     desc: '적 하나에 8초 동안 표식을 새긴다. 표식 맞은 적이 피해를 입을 때마다 자원 +2.', do: [{ op: 'resMark', dur: 8, n: 2 }] },
   absorbArrow: { engraving: true, name: '흡수의 화살', role: '공격', cd: 9, cost: 1, scale: 'phys', fx: 'arrow', mo: 'shoot',

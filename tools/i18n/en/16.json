@@ -1,4 +1,5 @@
 [
+"Abyssal Robe",
 "Abyssal fire breathes inside the blade",
 "Heart",
 "Freeze your heart: for 2s, every 0.5s, 1 chill to enemies within 90 (20%). At the end the ice bursts: 100% + 25% per chill stack on that enemy · 1s freeze. Cost: chills you too",
@@ -397,6 +398,5 @@
 "Some Cores drop from only one monster. If you want one, go hunt that monster",
 "Give it to someone in need as a donation: fame rises",
 "Hand money to people in need and everyone notices",
-"Hard",
-"Hard (Lv"
+"Hard"
 ]

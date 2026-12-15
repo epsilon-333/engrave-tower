@@ -948,7 +948,7 @@ export class World {
     } else {
       const aiming = this.f.has('aimSlow') && (inp.attack || p.atkCd > 0.05);
       const water = p.boat ? 150 / Math.max(1, d.moveSpeed) : p.swim ? (this.b.abilities?.waterBlessing ? 0.8 : 0.55) * (this.hasKnack('swimmer') ? 1.3 : 1) : this.map.underwater ? 0.8 : 1;
-      const spd = p.castT > 0 ? 0 : d.moveSpeed * this.mod('moveSpeed') * (p.boat ? 1 : 1 - slow) * (aiming ? d.aimSlow : 1) * (p.channel ? 0.5 : 1) * (p.charging ? 0.4 : 1) * (p.eating ? 0.35 : 1) * this.predatorSpeed(mx, my, ml) * water;
+      const spd = p.castT > 0 ? 0 : d.moveSpeed * this.mod('moveSpeed') * (p.boat ? 1 : 1 - slow) * (aiming ? d.aimSlow : 1) * (p.channel ? p.channel.spd ?? 0.5 : 1) * (p.charging ? 0.4 : 1) * (p.eating ? 0.35 : 1) * this.predatorSpeed(mx, my, ml) * water;
       this.move(p, mx * spd * DT, my * spd * DT);
       p.walkVx = mx * spd; p.walkVy = my * spd; // 걸어서 가는 속도만 (보스 예측 사격용 · 대시 · 이동 스킬은 넣지 않는다)
       if (inp.mount) this.toggleMount();
