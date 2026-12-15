@@ -3201,7 +3201,7 @@ export class World {
     if (def.elite || e.champion) { this.emit({ t: 'hitstop', v: 0.25 }); this.emit({ t: 'banner', text: `${e.champion || def.name} 처치!`, color: '#ffcf5a' }); }
     if (this.raid && RAID_BOSS.has(e.defId)) this.signals.push({ t: 'raidClear', id: this.raid.id }); // 레이드 보스를 쓰러뜨렸다
     const bossFloor = this.dg ? this.dg.final : !this.depth; // 우두머리가 사는 층 (던전은 마지막 층)
-    if (e.lair && this.zone?.relic && bossFloor) this.signals.push({ t: 'relic', race: this.zone.relic, rid: `${this.zone.relic}_boss` });
+    if (false && e.lair && this.zone?.relic && bossFloor) this.signals.push({ t: 'relic', race: this.zone.relic, rid: `${this.zone.relic}_boss` });
     if (e.keyHolder && this.dg) { this.dg.key = true; this.emit({ t: 'banner', text: '열쇠를 얻었다', sub: this.dg.final ? '우두머리의 방을 열 수 있다' : '아래층 계단이 열렸다', color: '#f0d070' }); this.emit({ t: 'text', x: e.x, y: e.y - 26, text: '열쇠', color: '#f0d070' }); }
     if (e.lair && this.dg?.final && !this.practice) { // 던전 정복 (data/dungeons.js): 우두머리의 보물 상자 · 귀환 포탈
       this.signals.push({ t: 'dungeonClear', id: this.zone.key, depth: this.depth, boss: e.defId, hard: this.dg.hard });
@@ -3212,7 +3212,7 @@ export class World {
     }
     // 성물 조각: 그 성지의 땅에서만 나온다 (바깥은 그 지역의 몬스터, 지하는 그 던전의 몬스터와 우두머리)
     const sr = this.map.outdoor ? BIOME_SANCTUM[BIOME_LIST[e.region]?.id] : this.zone?.relic;
-    if (sr && !this.practice) {
+    if (false && sr && !this.practice) { // 성물 조각 없앰 (2026-12-15)
       let n = 0;
       if (e.lair) n = bossFloor && !this.bossRelicTaken ? 0 : 3 + this.depth; // 처음 잡으면 성물 하나 통째로, 그다음부터는 조각
       else if (e.champion) n = 3;
@@ -3243,7 +3243,7 @@ export class World {
       }
       // 정령석: 어디서나 가끔, 숲(이끼 숲 · 원시림 · 이끼 동굴)에서는 더 자주, 우두머리는 꼭
       const bi = this.map.biome?.[Math.floor(e.y / TILE) * this.tw + Math.floor(e.x / TILE)], green = this.zone?.id === 'cave' || [2, 10].includes(bi);
-      // 정령석은 없앴다 (2026-12-15 사용자 · 정령 뽑기 없음)
+      if (def.elite || e.champion || this.rng.chance((green ? 0.05 : 0.018) * luck * extra)) this.spawnDrop(e.x, e.y, 'good', 'spiritStone', 1); // 정령석: 엘프 성지 속성 강화에 쓴다 (2026-12-15)
     }
 
     for (const tr of this.b.triggers.kill) if (this.trig(tr)) this.doAction(tr.action, null, e);

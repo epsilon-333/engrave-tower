@@ -1,4 +1,11 @@
 [
+"Throws eight piercing discs in all directions",
+"Piercing Gaze",
+"Piercing Load",
+"Piercing Javelin",
+"Fires three piercing arrows in a fan",
+"Draws up the blood of what it pierces",
+"Skewering Arrow",
 "Sticky Goblin Boss",
 "Sticky Goblin Boss's Jelly Crown",
 "Sticky Drop",
@@ -391,12 +398,5 @@
 "Snowball Roll",
 "Roll a snowball 160. Enemies it hits ride along with it and it bursts at the end (radius 40 · 130% + 20% per enemy carried · 2 chill). Hitting an elite or boss makes it burst there",
 "Awakening",
-"Blind Cavefish",
-"Blizzard",
-"In this tower standing beyond the blizzard, mages have read the flow of the stars",
-"Blizzard Hill",
-"Blizzard Arrow",
-"A blizzard rages",
-"The blizzard blew away three pages of the star book. They'll be glowing blue somewhere in the snowfield",
-"Heart of the Blizzard"
+"Blind Cavefish"
 ]

@@ -87,7 +87,7 @@ function heldItem(g, h, x, y, face, t) {
     g.strokeStyle = '#8a5a32'; g.lineWidth = 1.5; g.beginPath(); g.arc(-2, 0, 8, -1.2, 1.2); g.stroke();
     const sx = 1 - h.pull * 8; g.strokeStyle = '#e8e2cf'; g.lineWidth = 1; g.beginPath(); g.moveTo(1, -7.5); g.lineTo(sx, 0); g.lineTo(1, 7.5); g.stroke();
     if (h.pull > 0.15) { R(g, '#d8c8a0', sx, -0.5, 12, 1); R(g, '#e8eef4', sx + 11, -1, 2, 2); }
-  } else if (h.item === 'staff') { g.rotate(-1.2 - h.up * 0.5); R(g, OL, -1, -16, 3, 20); R(g, '#6a4a2e', 0, -15, 1, 18); disc(g, 0.5, -17, 3, OL); disc(g, 0.5, -17, 2, '#c9a8ff'); glowAt(g, 0.5, -17, 7, 'rgba(200,170,255,A)', 0.3 + h.up * 0.4); }
+  } else if (h.item === 'staff') { g.scale(-face, 1); g.rotate(-1.2 - h.up * 0.5); /* 바라보는 쪽으로 */ R(g, OL, -1, -16, 3, 20); R(g, '#6a4a2e', 0, -15, 1, 18); disc(g, 0.5, -17, 3, OL); disc(g, 0.5, -17, 2, '#c9a8ff'); glowAt(g, 0.5, -17, 7, 'rgba(200,170,255,A)', 0.3 + h.up * 0.4); }
   else if (h.item === 'knife') { g.rotate(face > 0 ? -0.5 - h.wind * 1.6 : Math.PI + 0.5 + h.wind * 1.6); R(g, OL, -1, -1, 9, 3); R(g, '#d0d8e4', 2, 0, 6, 1); R(g, '#5a3a5a', -1, 0, 3, 1); }
   else if (h.item === 'sword' || h.item === 'axe' || h.item === 'spear') {
     g.scale(face, 1); g.rotate(-0.9 + h.swing * 1.9);

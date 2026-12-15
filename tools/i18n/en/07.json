@@ -1,4 +1,11 @@
 [
+"Blizzard",
+"In this tower standing beyond the blizzard, mages have read the flow of the stars",
+"Blizzard Hill",
+"Blizzard Arrow",
+"A blizzard rages",
+"The blizzard blew away three pages of the star book. They'll be glowing blue somewhere in the snowfield",
+"Heart of the Blizzard",
 "Avalanche",
 "Avalanche Axe",
 "Avalanche Charge",
@@ -115,6 +122,7 @@
 "Advances while spinning five times. The last spin is strongest",
 "Throws five blades in a fan",
 "Heard you got past the 5th-floor Guardian. …You eating properly",
+"Imbue Again",
 "Reached the summit again",
 "Heart That Beats Again",
 "Log in again",
@@ -191,6 +199,7 @@
 "Heating Wedge",
 "Rushes in, rams, then slams down",
 "Charges and rams. Enemies sent flying are stunned if they hit a wall or another enemy",
+"Moonlight",
 "Moonlight Trout",
 "Achieved",
 "Glowing Claws",
@@ -389,14 +398,5 @@
 "Axe Rain",
 "Axe Storm",
 "You need an axe",
-"Magma flows unhardened inside the axe blade",
-"",
-"Swing axes, throw them, drag enemies in with a harpoon and subdue them",
-"Halberd",
-"Spins the halberd and slashes three times. The last is strongest",
-"Dodge spinning beams by circling the same way",
-"Spinning Iron",
-"Turning Blade",
-"Reached: underground",
-"Stolen seal"
+"Magma flows unhardened inside the axe blade"
 ]

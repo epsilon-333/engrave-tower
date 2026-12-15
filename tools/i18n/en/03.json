@@ -1,4 +1,6 @@
 [
+"A key carved with the tower's crest. Nobody knows which door it fits yet",
+"Tower of Engraving guardians · lords (tower only",
 "",
 "The Tower of Engraving has monsters every floor, a guardian every 5 floors and an area lord every 10. No engravings or rewards inside. Defeat a lord to start above it next time. Heal by defeating guardians and lords (40% health), food (H) and potions (Z",
 "The Tower of Engraving has monsters every floor, a guardian every 5 floors and an area lord every 10. No engravings or rewards inside. Defeating a lord sets a checkpoint. Heal by defeating guardians and lords (40% health), food (H) and potions (Z",
@@ -11,6 +13,7 @@
 "Warden Grom",
 "Talk to Warden Grom · fines · prison",
 "Imprisoned rebels freed · struggle +35 · infamy +10",
+"Click where to go on the map",
 "Hook Claw",
 "Reed Repeating Crossbow",
 "Reed Quiver",
@@ -395,8 +398,5 @@
 "Ancient Wood Greatsword",
 "Fell the Ancient Tree",
 "The moss king dwelling in the ancient tree",
-"A clump of ancient roots. Every third hit, roots burst from the ground",
-"Root Chamber of the Ancient Tree",
-"The ancient tree rots and collapses",
-"Goblin"
+"A clump of ancient roots. Every third hit, roots burst from the ground"
 ]

@@ -1,5 +1,6 @@
 // 빌드 계산: 로드아웃(종족·레벨·배분·각인·장비) → 최종 스탯, 파생 수치, 플래그, 트리거.
 // DOM을 쓰지 않는 순수 함수라 서버에서도 그대로 돌릴 수 있다.
+import { WELEM } from '../data/welem.js';
 import { coreMul } from '../data/cores.js';
 import { openTiers, AW } from '../data/coreasc.js';
 import { BASE_STATS, SPECIAL_INFO, AWAKENINGS, EXTREME, eff } from '../data/stats.js';
@@ -67,6 +68,7 @@ export function computeBuild(lo) {
     if (id && ITEMS[id]) sources.push({ kind: 'item', id, def: ITEMS[id], mul: (s === 'off' && offIsWeapon ? 0.5 : 1) * rfK }); // 양손이라고 더 세지 않다 (2026-12-06 · 예전 ×1.3 · 양손 보너스도 없앰)
   }
 
+  { const el = lo.gear?.weapon && lo.welem?.[lo.gear.weapon]; if (el && WELEM[el]) sources.push({ kind: 'elem', id: el, def: { name: `속성 · ${WELEM[el].name}`, effects: WELEM[el].fx } }); } // 엘프 성지 속성 강화
   // 1) 고정 스탯
   for (const src of sources) {
     for (const [k0, v] of Object.entries(src.def.stats || {})) { const k = fk(k0); stats[k] = (stats[k] || 0) + Math.round(v * (src.mul ?? 1)); }

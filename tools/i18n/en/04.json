@@ -1,4 +1,7 @@
 [
+"Root Chamber of the Ancient Tree",
+"The ancient tree rots and collapses",
+"Goblin",
 "Goblin · Goblin Shaman",
 "Great Goblin Summon",
 "Goblin High Shaman",
@@ -175,6 +178,7 @@
 "Change notice",
 "Fear",
 "Cry of Terror",
+"Void",
 "Void Collapse",
 "Void Strike",
 "Void Hide",
@@ -394,9 +398,5 @@
 "Rift",
 "Rift Watcher",
 "Rift Beam",
-"Rift Lord's Staff",
-"Rift Dagger",
-"Rift Halberd",
-"Rift Cave",
-"Rift Rampart"
+"Rift Lord's Staff"
 ]

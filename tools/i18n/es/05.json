@@ -1,4 +1,8 @@
 [
+"Daga de la Grieta",
+"Alabarda de la Grieta",
+"Cueva de la Grieta",
+"Muralla de la Grieta",
 "Colapso de la Grieta",
 "Espada del Guardia de la Grieta",
 "Guardián de la Grieta",
@@ -32,6 +36,7 @@
 "",
 "Una trampa de glifo en el lugar · explota al pisarla",
 "La técnica exclusiva más fuerte de esa raza",
+"",
 "",
 "",
 "",
@@ -76,6 +81,7 @@
 "Perforación Sombría",
 "Salto Sombrío",
 "Capucha Sombría",
+"",
 "Capa Sombría",
 "Tinta Sombría",
 "Cementerio de las Sombras",
@@ -294,6 +300,7 @@
 "Líder del gremio Nocturne",
 "Espíritu vinculado",
 "Sin espíritu vinculado",
+"",
 "Plumas · Brisa",
 "Pies de Pluma",
 "",
@@ -391,12 +398,5 @@
 "Láser Perforante",
 "Un disparo de viento perforante (120%) empuja 90 a los enemigos golpeados en 0.3 s. Tras el empuje, 170% + 170% por cada 90 empujados; aturde 0.8 s si chocan contra un muro. Coste: recurso ×1.5",
 "Lanza seis shuriken perforantes dos veces seguidas",
-"Mirada Perforante",
-"Lanza ocho discos perforantes en todas direcciones",
-"Mirada Perforante",
-"Carga Perforante",
-"Jabalina Perforante",
-"Dispara tres flechas perforantes en abanico",
-"Extrae la sangre de lo que atraviesa",
-"Flecha Ensartadora"
+"Mirada Perforante"
 ]

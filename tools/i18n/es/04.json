@@ -1,4 +1,7 @@
 [
+"Cámara de Raíces del Árbol Antiguo",
+"El árbol antiguo se pudre y se derrumba",
+"Goblin",
 "Goblin · Chamán Goblin",
 "",
 "Sumo Chamán Goblin",
@@ -175,6 +178,7 @@
 "Aviso de cambios",
 "Miedo",
 "Grito de Terror",
+"",
 "Colapso del Vacío",
 "Golpe del Vacío",
 "Escondite del Vacío",
@@ -394,9 +398,5 @@
 "Grieta",
 "Vigía de la Grieta",
 "Rayo de la Grieta",
-"Bastón del Señor de la Grieta",
-"Daga de la Grieta",
-"Alabarda de la Grieta",
-"Cueva de la Grieta",
-"Muralla de la Grieta"
+"Bastón del Señor de la Grieta"
 ]

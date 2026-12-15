@@ -1,4 +1,6 @@
 [
+"Una llave tallada con el emblema de la torre. Nadie sabe aún qué puerta abre",
+"Guardianes · señores de la Torre del Grabado (solo en la torre",
 "",
 "La Torre del Grabado tiene monstruos en cada piso, un guardián cada 5 pisos y un señor de zona cada 10. Dentro no hay grabados ni recompensas. Derrota a un señor para empezar por encima la próxima vez. Te curas derrotando guardianes y señores (40% de salud), con comida (H) y pociones (Z",
 "",
@@ -11,6 +13,7 @@
 "Alcaide Grom",
 "Hablar con el alcaide Grom · multas · prisión",
 "Rebeldes presos liberados · lucha +35 · infamia +10",
+"",
 "Garra Gancho",
 "Ballesta de Repetición de Junco",
 "Carcaj de Junco",
@@ -395,8 +398,5 @@
 "Gran Espada de Madera Antigua",
 "Talar el Árbol Antiguo",
 "El rey del musgo que habita el árbol antiguo",
-"Una maraña de raíces antiguas. Cada tercer golpe brotan raíces del suelo",
-"Cámara de Raíces del Árbol Antiguo",
-"El árbol antiguo se pudre y se derrumba",
-"Goblin"
+"Una maraña de raíces antiguas. Cada tercer golpe brotan raíces del suelo"
 ]

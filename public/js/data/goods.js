@@ -52,7 +52,7 @@ export const GOODS = {
   // ── 잡동사니 ──
   oldBoot: { name: '낡은 장화', cat: 'junk', price: 1, desc: '누군가 잃어버린 장화. 물이 줄줄 샌다.', icon: { t: 'boot', c: ['#6a4a32', '#8a6a4a', '#3a2818'] } },
   // ── 정령석: 세계수 성지에서 정령과 계약할 때 바친다 (몬스터가 가끔 떨어뜨리고, 숲에서 더 자주) ──
-  spiritStone: { name: '정령석', cat: 'gem', price: 40, desc: '정령의 숨이 깃든 맑은 돌. 세계수 성지의 「정령 계약」에서 코인 대신 하나를 바치면 정령 하나와 계약한다.', icon: { t: 'crystal', c: ['#9bffb0', '#e8fff0', '#3a9a6a'] } },
+  spiritStone: { name: '정령석', cat: 'gem', price: 40, desc: '정령의 숨이 깃든 맑은 돌. 세계수 숲에서 무기에 속성을 깃들인다.', icon: { t: 'crystal', c: ['#9bffb0', '#e8fff0', '#3a9a6a'] } },
   // ── 마탑 주문서 (1회용 · 가방에서 '읽기') ──
   scroll_breath: { name: '수중 호흡 주문서', cat: 'scroll', price: 30, desc: '읽으면 3분 동안 물속에서 숨이 줄지 않는다.', use: { kind: 'buff', buff: 'waterBreath', t: 180, color: '#7ad8ff', name: '수중 호흡' }, icon: { t: 'scroll', c: ['#3a8ad8'] } },
   scroll_return: { name: '귀환 주문서', cat: 'scroll', price: 40, desc: '읽으면 바람결 마을로 돌아간다. 던전에서 읽으면 얻은 것을 모두 지킨 채 밖으로 나온다.', use: { kind: 'return' }, icon: { t: 'scroll', c: ['#e8a83a'] } },
@@ -60,6 +60,7 @@ export const GOODS = {
   scroll_light: { name: '빛의 주문서', cat: 'scroll', price: 25, desc: '읽으면 5분 동안 내 둘레가 환히 밝아진다. 어두운 던전과 밤에.', use: { kind: 'buff', buff: 'scrollLight', t: 300, color: '#fff0a0', name: '빛의 주문서' }, icon: { t: 'scroll', c: ['#d8b830'] } },
   scroll_haste: { name: '바람의 주문서', cat: 'scroll', price: 35, desc: '읽으면 3분 동안 이동 속도 +25%.', use: { kind: 'buff', buff: 'scrollHaste', t: 180, mods: { moveSpeed: 1.25 }, color: '#bfffd0', name: '바람의 주문서' }, icon: { t: 'scroll', c: ['#3ab878'] } },
   scroll_fly: { name: '비행 주문서', cat: 'scroll', price: 100, buy: 300, desc: '읽으면 3분 동안 허공 위를 걷는다.', use: { kind: 'buff', buff: 'skyWalk', t: 180, color: '#bfe8ff', name: '비행' }, icon: { t: 'scroll', c: ['#8ad8ff'] } },
+  shadowScroll: { name: '그림자 두루마리', cat: 'scroll', price: 100, buy: 400, desc: '지도에서 밝힌 곳 아무 데로 그림자처럼 옮겨 간다.', use: { kind: 'shadowWarp' }, icon: { t: 'scroll', c: ['#5a3a7a'] } },
   scroll_reveal: { name: '탐색 주문서', cat: 'scroll', price: 60, desc: '읽으면 지금 있는 던전 층의 지도가 모두 드러난다. 바깥 세계에서는 둘레의 넓은 땅이 드러난다.', use: { kind: 'reveal' }, icon: { t: 'scroll', c: ['#c83a3a'] } },
   // ── 물약 (가방에서 '마시기' · Z로 빨리 마시기 · 한 번 마시면 8초 뒤에 다시) ──
   soulCandle: { name: '혼의 촛불', cat: 'potion', price: 300, buy: 1000, desc: '쓰러진 동료를 모두 그 자리에서 일으킨다. 탑 안에서는 쓸 수 없다.', use: { kind: 'mercRevive' }, icon: { t: 'potion', c: ['#9ad8ff'] } },

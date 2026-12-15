@@ -143,6 +143,7 @@
 "「Dispara desde lejos. Una flecha que se acerca no es flecha.」",
 "",
 "Botón 「Arma」",
+"",
 "「¡El viento te derribará!」",
 "Daño de 「Golpe de Escudo」·「Contraataque」 +45",
 "「Las estrellas ya conocen tu final」",
@@ -171,6 +172,7 @@
 "Cómelo con el botón 「Comida」",
 "「Equipar」",
 "「Contagio」 +40% · 「Marca de la Ruina」 +35",
+"",
 "「Los espíritus no vienen solo porque llames. Un espíritu que te va bien te tiende la mano por sí solo.」",
 "「Los espíritus solo tienden la mano a quienes nacieron bajo el Árbol del Mundo.」",
 "「Flecha Espiritual」",
@@ -396,7 +398,5 @@
 "Torre del Grabado · Hacia arriba",
 "Torre del Grabado · Introducción",
 "Alrededores de la Torre del Grabado",
-"Plántate ante la puerta de la Torre del Grabado",
-"Una llave tallada con el emblema de la torre. Nadie sabe aún qué puerta abre",
-"Guardianes · señores de la Torre del Grabado (solo en la torre"
+"Plántate ante la puerta de la Torre del Grabado"
 ]

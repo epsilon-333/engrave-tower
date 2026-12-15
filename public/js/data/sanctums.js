@@ -71,7 +71,7 @@ export const RACE_SHOP = {
   knight: ['ironOre', 'potion2', 'potion3', 'silverOre', 'scroll_return'],
   orc: ['beastMeat', 'orcTusk', 'potion1', 'ironOre', 'hyenaFang'],
   undead: ['soulCandle', 'bone', 'soulDust', 'boneShard', 'scroll_light', 'potion2'],
-  assassin: ['poisonGland', 'scroll_haste', 'banditCloth', 'potion1', 'oldCoin'],
+  assassin: ['shadowScroll', 'poisonGland', 'scroll_haste', 'banditCloth', 'potion1', 'oldCoin'],
   dino: ['beastMeat', 'raptorClaw', 'berry', 'waspSting', 'potion1'],
   dragon: ['obsidian', 'fireBloom', 'emberDust', 'ruby', 'magmaCore'],
 };

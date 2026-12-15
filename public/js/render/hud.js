@@ -813,6 +813,7 @@ export const HudMethods = {
     for (let y = 40; y < w.th; y += 40) g.fillRect(mx, Math.round(my + y * s), mw, 1);
     g.imageSmoothingEnabled = false;
     g.drawImage(this.mini, mx, my, mw, mh);
+    this.bigMapRect = { mx, my, s }; // 그림자 이동: 지도에서 누른 자리
     const labels = []; // 이름표는 모아 두었다가 겹치지 않게 놓는다
     const lab = (text, x, y, color, sub = null, subColor = null) => labels.push({ text, x, y, color, sub, subColor });
     if (w.locks?.regions.size && w.map.regions) { // 해방되지 않은 지역: 안개 + 「이름 · 탑 N층」 한 줄

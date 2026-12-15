@@ -1,4 +1,8 @@
 [
+"Rift Dagger",
+"Rift Halberd",
+"Rift Cave",
+"Rift Rampart",
 "Rift Collapse",
 "Rift Guard Sword",
 "Rift Guardian",
@@ -39,6 +43,7 @@
 "That's Rune's business. I only know iron",
 "Not even a rumor on that. How rare",
 "Don't sell that. I mean, don't know it",
+"You can't stand there",
 "Just pass by",
 "They never came back",
 "Shade Veil",
@@ -76,6 +81,7 @@
 "Shadow Pierce",
 "Shadow Leap",
 "Shadow Hood",
+"Shadow Scroll",
 "Shadow Cloak",
 "Shadow Ink",
 "Shadow Graveyard",
@@ -294,6 +300,7 @@
 "Guild leader Nocturne",
 "Bonded spirit",
 "No bonded spirit",
+"Imbue",
 "Feathers · Breeze",
 "Feather Feet",
 "",
@@ -391,12 +398,5 @@
 "Piercing Laser",
 "A piercing wind shot (120%) pushes enemies hit back 90 over 0.3s. After the push, 170% + 170% per 90 pushed; 0.8s stun if slammed into a wall. Cost: resource ×1.5",
 "Throws six piercing shuriken twice in a row",
-"Piercing Gaze",
-"Throws eight piercing discs in all directions",
-"Piercing Gaze",
-"Piercing Load",
-"Piercing Javelin",
-"Fires three piercing arrows in a fan",
-"Draws up the blood of what it pierces",
-"Skewering Arrow"
+"Piercing Gaze"
 ]

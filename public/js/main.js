@@ -1,4 +1,5 @@
 // 진입점: 화면 전환(광장 ↔ 필드), 입력, 고정 틱 게임 루프
+import { WELEM, ELEM_COST, rollElem, elemText } from './data/welem.js';
 import { rAtkOf } from './sim/rattack.js';
 import { esc, josa } from './text.js';
 import { World, DT, overworldBase } from './sim/world.js';
@@ -1237,7 +1238,7 @@ function migrateSave(sv) {
   renameOldMercs(sv.guild); // 용병 이름: 판타지 이름 하나 (2026-12-09)
   { const g = migrateCores(sv, (ex) => (ex.startsWith('hx_') ? hiddenEngId(ex.slice(3)) : null)); if (g) sv.migrateNote = `각인이 「핵」으로 바뀌었다 · 남은 잔향은 금화 ${g}로 바꿨다`; } // 핵 (2026-12-03)
   migrateBag(sv); // 핵 가방 (2026-12-05 · 작업대에서 합치기)
-  if (sv.bag?.spiritStone) { const g = sv.bag.spiritStone * STONE_PRICE; sv.gold = (sv.gold || 0) + g; delete sv.bag.spiritStone; sv.migrateNote = `정령석이 없어졌다 · 금화 ${g}`; } // 정령 뽑기를 없앴다 (2026-12-15 사용자)
+  if (!sv.stone2 && sv.bag?.spiritStone) { const g = sv.bag.spiritStone * STONE_PRICE; sv.gold = (sv.gold || 0) + g; delete sv.bag.spiritStone; sv.migrateNote = `정령석이 없어졌다 · 금화 ${g}`; } sv.stone2 = true; // 한 번만 (정령석은 속성 강화로 다시 쓴다) // 정령 뽑기를 없앴다 (2026-12-15 사용자)
   { // 족쇄 철퇴를 없앴다 (2026-12-11 · 사용자): 가진 것은 금화로 돌려주고 · 들고 있으면 맨손 · 용병이 들었으면 그 용병도 맨손
     const GONE = new Set(['shackleFlail', 'rustFlail', 'graveFlail', 'bogFlail', 'stormFlail']);
     for (const [id, rec] of Object.entries(sv.crafted || {})) if (rec?.type === 'flail') { GONE.add(id); delete sv.crafted[id]; }
@@ -1497,7 +1498,7 @@ function showSanctum(race, tab = 'quest') {
   const lv = affLevel(st.aff), q = st.cur, def = q && sanctQuestDef(race, q.id);
   const dot = (k) => (k === 'quest' && (q?.done || (!q && st.step < L.quests.length)) ? ' <b class="dot">!</b>' : '');
   // 다른 종족의 성지에서는 그 종족의 기술을 배울 수 있다 · 마탑에서는 주문서를 판다
-  const tabs = [...SANCT_TABS, ...(race === 'wizard' ? [['scroll', '주문서']] : []), ...(race === 'orc' ? [['load', '부하 단련']] : []), ['shop', '종족 상점']];
+  const tabs = [...SANCT_TABS, ...(race === 'wizard' ? [['scroll', '주문서']] : []), ...(race === 'orc' ? [['load', '부하 단련']] : []), ...(race === 'elf' ? [['elem', '속성 강화']] : []), ['shop', '종족 상점']];
   let html = `<h2>${S.name}</h2><p class="muted">${tab === 'bless' ? S.keeper : L.leader.name}${save.race === race ? ` · <b style="color:${S.color}">내 종족의 성지</b>` : ''}</p>
     <div class="tabs sanct-tabs">${tabs.map(([k, n]) => `<button class="${k === tab ? 'on' : ''}" data-st="${k}">${n}${dot(k)}</button>`).join('')}</div>`;
   if (tab === 'bless') html += blessHtml(race);
@@ -1507,6 +1508,7 @@ function showSanctum(race, tab = 'quest') {
   else if (tab === 'learn') html += sanctLearnHtml(race, lv);
   else if (tab === 'scroll') html += scrollShopHtml();
   else if (tab === 'load') html += loadHtml();
+  else if (tab === 'elem') html += elemHtml();
   else if (tab === 'spirit') html += spiritHtml();
   else if (tab === 'shop') html += raceShopHtml(race, lv);
   else html += trainHtml(race, st, lv);
@@ -1519,6 +1521,7 @@ function showSanctum(race, tab = 'quest') {
   // 축복
   on('offerRelic', () => offerRelic(race));
   on('loadUp', () => { if (raiseLoad()) showSanctum(race, 'load'); });
+  on('elemUp', () => { if (imbueElem()) showSanctum(race, 'elem'); });
   // 의뢰
   on('sqAccept', () => { acceptSanctQuest(race, st.step < L.quests.length ? L.quests[st.step].id : 'daily'); showSanctum(race, 'quest'); });
   on('sqDaily', () => { acceptSanctQuest(race, 'daily'); showSanctum(race, 'quest'); });
@@ -1630,6 +1633,24 @@ function loadHtml() {
     <p>부하 한도 <b>${cap}</b> → <b class="up">${cap + 1}</b> · ${n} / ${LOAD_MAX}</p>
     <ul class="muted">${rows.map(([id, k]) => `<li>${GOODS[id].name} ${have(id)} / ${k}</li>`).join('')}<li>금화 ${save.gold} / ${c.gold}</li></ul>
     <div class="actions"><button id="loadUp" ${ok ? '' : 'disabled'}>단련한다</button></div>`;
+}
+// 엘프 성지 · 속성 강화 (2026-12-15 사용자): 정령석 10개 → 든 무기에 속성 하나 (지금 것은 다시 안 나온다)
+function elemHtml() {
+  const wid = save.gear?.weapon, W = wid && ITEMS[wid], cur = wid && save.welem?.[wid], have = save.bag?.spiritStone || 0;
+  if (!W || wid === 'bareHands') return `<div class="talk"><p>「무기를 들고 오렴.」</p></div>`;
+  const E = cur && WELEM[cur];
+  return `<div class="talk"><p>「정령은 변덕스러워. 무엇이 깃들지는 정령 마음이란다.」</p></div>
+    <div class="skc"><div class="c-head"><b>${esc(W.name)}</b><span class="role" ${E ? `style="color:${E.color}"` : ''}>${E ? E.name : '속성 없음'}</span></div>${E ? `<div class="c-sum">${esc(elemText(cur))}</div>` : ''}</div>
+    <p class="muted">정령석 ${have} / ${ELEM_COST}</p>
+    <div class="actions"><button id="elemUp" ${have >= ELEM_COST ? '' : 'disabled'}>${E ? '다시 깃들인다' : '깃들인다'}</button></div>`;
+}
+function imbueElem() {
+  const wid = save.gear?.weapon; if (!wid || wid === 'bareHands' || (save.bag?.spiritStone || 0) < ELEM_COST) return false;
+  save.bag.spiritStone -= ELEM_COST; if (!save.bag.spiritStone) delete save.bag.spiritStone;
+  const el = rollElem((save.welem ||= {})[wid]); save.welem[wid] = el;
+  world.setBuild(buildNow()); writeSave(save); sfx('reaction', { vol: 0.6 });
+  renderer.banner = { text: `속성 · ${WELEM[el].name}`, sub: elemText(el), t: 2.6, color: WELEM[el].color };
+  return true;
 }
 function raiseLoad() {
   const n = save.loadBonus || 0; if (n >= LOAD_MAX) return false;
@@ -1912,6 +1933,20 @@ function showWaypoints(here) {
   const ws = document.getElementById('wpSanct'); if (ws) ws.onclick = () => { hideModal(); const k = world.locks.keep[0]; if (world.warpTo(k.x, k.y + 24)) renderer.banner = { text: SANCTUMS[save.race].name, sub: '성지로 가는 길을 건너왔다 · 돌아갈 때는 성지 수호자에게', t: 2.4, color: SANCTUMS[save.race].color }; };
 }
 // 귀환 · 이동 주문서: 실제로 옮겨 간 뒤에 한 장 쓴다
+// 그림자 이동 (암살자 성지 · 2026-12-15 사용자): 큰 지도에서 밝힌 곳을 눌러 그곳으로 · 한 번 쓰면 사라진다
+let shadowPick = null;
+function shadowWarpAt(e) {
+  const R = renderer.bigMapRect; if (!R) return;
+  const k = canvas.width / canvas.clientWidth, px = e.offsetX * k, py = e.offsetY * k;
+  const tx = Math.floor((px - R.mx) / R.s), ty = Math.floor((py - R.my) / R.s);
+  if (tx < 0 || ty < 0 || tx >= world.tw || ty >= world.th || !world.explored[ty * world.tw + tx]) { renderer.banner = { text: '밝힌 곳만 갈 수 있다', t: 1.4, color: '#c8b8a0' }; return; }
+  const s = freeSpot(world, tx * TILE + 8, ty * TILE + 8);
+  if (!s || world.blocked(s.x, s.y, 4) || world.isWaterAt(s.x, s.y)) { renderer.banner = { text: '그곳엔 설 수 없다', t: 1.4, color: '#c8b8a0' }; return; }
+  const id = shadowPick; shadowPick = null; renderer.bigMap = false;
+  if (--save.bag[id] <= 0) delete save.bag[id];
+  world.emit({ t: 'shadowBlink', x1: world.player.x, y1: world.player.y, x2: s.x, y2: s.y });
+  world.warpTo(s.x, s.y); writeSave(save);
+}
 function useScroll(kind, id) {
   const spend = () => { if (--save.bag[id] <= 0) delete save.bag[id]; writeSave(save); };
   const outdoor = world.zone?.id === 'world', p = world.player;
@@ -1922,6 +1957,10 @@ function useScroll(kind, id) {
     if (outdoor) { if (world.teleportTo('wp_village')) renderer.banner = { text: '바람결 마을', sub: '귀환 주문서를 읽었다', t: 2, color: '#f6dfae' }; return; }
     endRun('clear'); // 던전 · 궁전: 얻은 것을 모두 지키고 밖으로
     return;
+  }
+  if (kind === 'shadowWarp') {
+    if (!outdoor) { renderer.banner = { text: '바깥 세계에서만 쓸 수 있다', t: 1.8, color: '#c8b8a0' }; return; }
+    hideModal?.(); shadowPick = id; renderer.bigMap = true; renderer.banner = { text: '갈 곳을 지도에서 누른다', t: 2.4, color: '#c8a8ff' }; return;
   }
   if (kind === 'teleport') {
     if (!outdoor) { renderer.banner = { text: '바깥 세계에서만 읽을 수 있다', t: 1.8, color: '#c8b8a0' }; return; }
@@ -2327,7 +2366,7 @@ addEventListener('keydown', (e) => {
 addEventListener('keyup', (e) => keys.delete(logicalKey(e.code) ?? e.code));
 addEventListener('blur', () => { keys.clear(); input.attack = false; });
 canvas.addEventListener('mousemove', (e) => { mouseCX = e.clientX; mouseCY = e.clientY; });
-canvas.addEventListener('mousedown', (e) => { unlockAudio(); if (e.button === 0 && !paused) input.attack = true; if (e.button === 2 && !paused) { input.wskill = true; input.wHeld = true; } });
+canvas.addEventListener('mousedown', (e) => { unlockAudio(); if (shadowPick && renderer.bigMap && e.button === 0) { shadowWarpAt(e); return; } if (e.button === 0 && !paused) input.attack = true; if (e.button === 2 && !paused) { input.wskill = true; input.wHeld = true; } });
 addEventListener('mouseup', (e) => { if (e.button === 0) input.attack = false; if (e.button === 2) input.wHeld = false; });
 canvas.addEventListener('contextmenu', (e) => e.preventDefault());
 addEventListener('pointerdown', () => unlockAudio(), { once: true });

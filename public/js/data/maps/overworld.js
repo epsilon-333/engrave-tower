@@ -557,7 +557,8 @@ export function buildOverworld(zone) {
     let n = 0;
     for (const c of cand) { if (n >= 2) break; if (relics.some((r) => Math.hypot(r.x - c.x, r.y - c.y) < 22)) continue; relics.push({ x: c.x, y: c.y, race, id: `${race}_${n + 1}` }); n++; }
   }
-  for (const r of relics) objects.push({ kind: 'relic', race: r.race, rid: r.id, ...at(r.x, r.y), label: '빛나는 성물 줍기' });
+  // 성물은 없앴다 (축복이 없어서 · 2026-12-15 사용자)
+  if (false) for (const r of relics) objects.push({ kind: 'relic', race: r.race, rid: r.id, ...at(r.x, r.y), label: '빛나는 성물 줍기' });
   { // 남쪽 해안 서쪽 끝: 작살
     let best = null;
     for (let y = TH - 40; y < TH - 6; y++) for (let x = 40; x < 200; x++) {

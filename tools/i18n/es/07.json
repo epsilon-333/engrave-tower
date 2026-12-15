@@ -1,4 +1,11 @@
 [
+"Ventisca",
+"En esta torre, más allá de la ventisca, los magos han leído el curso de las estrellas",
+"Colina de la Ventisca",
+"Flecha de ventisca",
+"Azota una ventisca",
+"La ventisca se llevó tres páginas del libro estelar. Estarán brillando en azul en algún lugar del campo nevado",
+"Corazón de la Ventisca",
 "Avalancha",
 "Hacha de Avalancha",
 "Carga de avalancha",
@@ -115,6 +122,7 @@
 "Avanza girando cinco veces. El último giro es el más fuerte",
 "Lanza cinco hojas en abanico",
 "",
+"",
 "Llegaste a la cima otra vez",
 "Corazón que vuelve a latir",
 "Iniciar sesión de nuevo",
@@ -191,6 +199,7 @@
 "Cuña que se calienta",
 "Embiste, choca y luego golpea hacia abajo",
 "Embiste y choca. Los enemigos lanzados quedan aturdidos si chocan con una pared u otro enemigo",
+"",
 "Trucha de luz de luna",
 "Logrado",
 "Garras incandescentes",
@@ -389,14 +398,5 @@
 "Lluvia de hachas",
 "Tormenta de hachas",
 "Necesitas un hacha",
-"Dentro del filo del hacha fluye magma sin endurecer",
-"",
-"Blande hachas, lánzalas, arrastra enemigos con un arpón y sométalos",
-"Alabarda",
-"Gira la alabarda y corta tres veces. El último es el más fuerte",
-"Esquiva los rayos giratorios rodeando en el mismo sentido",
-"Hierro giratorio",
-"Hoja giratoria",
-"Alcanzado: subsuelo",
-"Sello robado"
+"Dentro del filo del hacha fluye magma sin endurecer"
 ]

@@ -1,4 +1,11 @@
 [
+"Lanza ocho discos perforantes en todas direcciones",
+"Mirada Perforante",
+"Carga Perforante",
+"Jabalina Perforante",
+"Dispara tres flechas perforantes en abanico",
+"Extrae la sangre de lo que atraviesa",
+"Flecha Ensartadora",
 "",
 "",
 "Gota Pegajosa",
@@ -391,12 +398,5 @@
 "Bola de nieve rodante",
 "Haz rodar una bola de nieve 160. Los enemigos que golpea se van con ella y estalla al final (radio 40 · 130% + 20% por enemigo arrastrado · 2 de frío). Si choca con un élite o un jefe, estalla allí",
 "",
-"Pez ciego de cueva",
-"Ventisca",
-"En esta torre, más allá de la ventisca, los magos han leído el curso de las estrellas",
-"Colina de la Ventisca",
-"Flecha de ventisca",
-"Azota una ventisca",
-"La ventisca se llevó tres páginas del libro estelar. Estarán brillando en azul en algún lugar del campo nevado",
-"Corazón de la Ventisca"
+"Pez ciego de cueva"
 ]

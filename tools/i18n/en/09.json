@@ -1,4 +1,14 @@
 [
+"Slab Flip",
+"Builds aura with every hit and kill, then unleashes it in a smash. Max HP +35%, physical damage taken -15",
+"Hitting and felling enemies builds aura, which you load into heavy blows. Max health +50%, physical damage taken -20",
+"Hit to fight · money to bribe · donate",
+"Don't hit",
+"Floating Flower Garden",
+"Leave",
+"Floating forbidden book",
+"Wandering",
+"",
 "Those tormenting the wandering soul",
 "Drifting curse glyphs · flowing ink drops",
 "Wandering Merchant",
@@ -388,15 +398,5 @@
 "Ring of the Dead",
 "Shield of the Dead",
 "Wall of the Dead",
-"Call of the Dead",
-"Breath of the Dead",
-"Mordecai, King of the Dead",
-"Crown of the Dead",
-"Scepter of the Dead",
-"Hammer",
-"A volcano's heart is set in the hammer head",
-"Nothing fits",
-"Matching weapon",
-"Counter",
-"Fight back"
+"Call of the Dead"
 ]
