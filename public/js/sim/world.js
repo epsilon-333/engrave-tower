@@ -2287,7 +2287,7 @@ export class World {
     this.aggro(e);
     let charge = 1;
     if (p.buffs.charged && !opt.skill) { charge = p.buffs.charged.power || 2.5; p.buffs.charged.t = Math.min(p.buffs.charged.t, 0.05); heavy = true; }
-    if (p.stealthStrike) { charge *= 2; heavy = true; p.stealthStrike = false; this.emit({ t: 'text', x: e.x, y: e.y - 22, text: '기습!', color: '#b89aff' }); }
+    if (p.stealthStrike) { charge *= 2; heavy = true; p.stealthStrike = false; }
     let extra = 0;
     if (p.stored > 0) { extra = p.stored * 3; p.stored = 0; heavy = true; this.emit({ t: 'text', x: e.x, y: e.y - 24, text: '버틴 힘!', color: '#ffe080' }); }
     const bleeding = !!e.st.bleed;

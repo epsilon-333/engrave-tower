@@ -1,4 +1,7 @@
 [
+"Sticky Goblin Boss",
+"Sticky Goblin Boss's Jelly Crown",
+"Sticky Drop",
 "Sticky",
 "Sticky and tough. What it wraps can't easily escape",
 "Sticky Ooze",
@@ -30,6 +33,7 @@
 "Wear it and you hear frogs croaking. Better take it off",
 "Wear it and your hair stands on end",
 "Equipped",
+"Not Equipped",
 "A socketed Core becomes an Engraving, and each Engraving grants a skill or an ability",
 "Choose a Core to socket",
 "Me",
@@ -394,9 +398,5 @@
 "Blizzard Arrow",
 "A blizzard rages",
 "The blizzard blew away three pages of the star book. They'll be glowing blue somewhere in the snowfield",
-"Heart of the Blizzard",
-"Avalanche",
-"Avalanche Axe",
-"Avalanche Charge",
-"Avalanche Leap"
+"Heart of the Blizzard"
 ]

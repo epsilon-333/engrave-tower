@@ -1,6 +1,12 @@
 [
 "",
 "",
+"Congelado, no puede moverse ni atacar por un momento",
+"Hielo",
+"",
+"",
+"",
+"",
 "",
 "",
 "",
@@ -392,11 +398,5 @@
 "",
 "",
 "",
-"Regicidio",
-"",
-"",
-"",
-"Combo de la Hoja Real",
-"Giro de la Hoja Real",
-"Corona"
+"Regicidio"
 ]

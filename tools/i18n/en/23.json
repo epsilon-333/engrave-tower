@@ -1,4 +1,11 @@
 [
+"30% chance on crit: World Tree vines wrap",
+"30% chance on crit: crystal shards",
+"30% chance on crit: crystal shards burst",
+"30% chance on crit: ice storm",
+"30% chance on crit: 2 poison stacks",
+"30% chance on crit: 2 bleed stacks",
+"30% chance on crit: blood spikes",
 "30% chance on crit: a phantom arrow once more (damage 80",
 "35% chance on crit: 2 bleed stacks",
 "35% chance on crit: blood spikes",
@@ -391,12 +398,5 @@
 "Watchman's glowing core",
 "Watch Lantern",
 "Pakura",
-"Party",
-"Party · companions",
-"",
-"Party dungeon",
-"Party climb",
-"No party · G on another player or invite below (up to 4",
-"Party invite",
-"Party tower · same-floor companions"
+"Party"
 ]

@@ -1,4 +1,9 @@
 [
+"Pouring Feathers",
+"pours down",
+"if used, and if it's a charging technique",
+"Use",
+"Defeated",
 "",
 "",
 "Heal 40% health on kill",
@@ -282,6 +287,7 @@
 "A huge slash ahead. 280% attack · heal 3% health per enemy hit",
 "Claws ahead for 2 bleed stacks and leaps back",
 "Claws ahead for 2 bleed stacks and leaps back. Instinct +6",
+"Active Skills",
 "In-app browser",
 "Yagro",
 "Yaro",
@@ -392,11 +398,5 @@
 "Damage to frozen enemies",
 "",
 "More damage to frozen enemies",
-"Defeat frozen enemies and",
-"A hammer for breaking frozen lakes. Frost blooms where it lands",
-"Frozen Corridor",
-"Frozen, briefly unable to move or attack",
-"Ice",
-"Ice Prison",
-"Ice Armor"
+"Defeat frozen enemies and"
 ]

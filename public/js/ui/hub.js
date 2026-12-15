@@ -326,6 +326,15 @@ export class Hub {
       const ws = b.wScale, wst = weaponStat(b.weaponItem);
       wcard = `<div class="skc on" style="--c:#aab0c0"><div class="c-head"><b>[우클릭] ${wsk.name}</b><span class="role">무기</span></div><div class="c-sum">${esc(wsk.desc || '')}</div><div class="sk-scale">${sn(wst)} <b>×${(ws?.dmg || 1).toFixed(2)}</b>${help(WEAPON_PERKS.map((pk) => `${sn(wst)} ${pk.at}: ${pk.text}${(ws?.v || 0) >= pk.at ? ' (켜짐)' : ''}`).join(' · '))}</div></div>`;
     }
+    // 액티브 · 패시브 나눠 모두 보이기 (2026-12-15 사용자)
+    const slotted = new Set(Object.values(s.slots || {}).filter(Boolean));
+    const ownedIds = Object.keys(s.owned || {}).filter((eid) => (s.owned[eid] || 0) > 0 && ENGRAVINGS[eid]);
+    const restAct = ownedIds.map((eid) => [eid, engravingSkillFor(eid, s.race)]).filter(([, id]) => id && SKILLS[id] && !b.skills.includes(id))
+      .map(([eid, id]) => { const sk = SKILLS[id]; return `<div class="skc" style="--c:${ROLE_COLOR[sk.role]}"><div class="c-head"><b>${sk.name}</b><span class="role">${sk.role}</span></div><div class="muted">${ENGRAVINGS[eid].name} · 재사용 ${sk.cd}초</div><div class="c-sum">${esc(sk.desc)}</div></div>`; }).join('');
+    const pasCard = (eid, on) => { const e = ENGRAVINGS[eid], fx = (e.effects || []).map((x) => x.text).filter(Boolean); if (!fx.length) return ''; return `<div class="skc ${on ? 'on' : ''}" style="--c:#8fb07a"><div class="c-head"><b>${e.name}</b><span class="role">패시브</span></div><div class="c-sum">${fx.map(esc).join('<br>')}</div></div>`; };
+    const raceP = RACE_FEEL[s.race] ? `<div class="skc on" style="--c:#c9a46a"><div class="c-head"><b>${RACES[s.race].name}</b><span class="role">종족</span></div><div class="c-sum">${esc(RACE_FEEL[s.race])}</div></div>` : '';
+    const pasOn = raceP + [...slotted].filter((eid) => ENGRAVINGS[eid]).map((eid) => pasCard(eid, true)).join('');
+    const pasOff = ownedIds.filter((eid) => !slotted.has(eid)).map((eid) => pasCard(eid, false)).join('');
     const auto = getAutoAim();
     const now = SLOT_KEYS.slice(0, 4).map((k, i) => { const id = b.skills[i], sk = id && SKILLS[id]; return `<div class="skc ${sk ? 'on' : 'empty'}" style="--c:${sk ? ROLE_COLOR[sk.role] : '#5a5068'}"><div class="c-head"><b>[${k}] ${sk ? sk.name : '비어 있음'}</b>${sk ? `<span class="role">${sk.role}</span>` : ''}</div><div class="c-sum">${sk ? esc(sk.desc) : ''}</div>${sk ? scaleLine(id) : ''}</div>`; }).join('');
     return `<section class="panel">
@@ -334,7 +343,12 @@ export class Hub {
         <label class="toggle"><input type="checkbox" data-act="autoAim" ${auto ? 'checked' : ''}> 자동 조준 <small>(T)</small></label>
         <button class="sm" data-act="practice">연습장</button>
       </div>
+      <h4>액티브 스킬</h4>
       <div class="skill-row" data-guide="skill-slots">${now}${wcard}</div>
+      ${restAct ? `<h4>가진 스킬 <small class="muted">끼우지 않음</small></h4><div class="skill-row">${restAct}</div>` : ''}
+      <h4>패시브 스킬</h4>
+      <div class="skill-row">${pasOn || '<div class="muted">없음</div>'}</div>
+      ${pasOff ? `<h4>가진 패시브 <small class="muted">끼우지 않음</small></h4><div class="skill-row">${pasOff}</div>` : ''}
     </section>`;
   }
 

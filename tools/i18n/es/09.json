@@ -1,4 +1,8 @@
 [
+"Los que atormentan al alma errante",
+"Glifos de maldición a la deriva · gotas de tinta que fluyen",
+"Mercader Errante",
+"Mercader errante Oban",
 "Botín",
 "",
 "Soltar",
@@ -153,6 +157,7 @@
 "Tiene esquirlas de hielo incrustadas en cada articulación",
 "Maren",
 "Magia",
+"",
 "Magia · Espíritu · daño mágico +10",
 "Despertar de maná",
 "Casi sin magia · resistencia mágica baja",
@@ -393,10 +398,5 @@
 "Nada encaja",
 "Arma adecuada",
 "Contragolpe",
-"Defenderse",
-"Te golpearon y dejaste de comer",
-"Al recibir un golpe",
-"10% de probabilidad al recibir un golpe: escudo (vida máx. 3",
-"12% de probabilidad al recibir un golpe de rodar y empujar",
-"12% de probabilidad al recibir un golpe: el atacante queda aturdido 0.4 s"
+"Defenderse"
 ]

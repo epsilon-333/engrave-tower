@@ -1,4 +1,8 @@
 [
+"Those tormenting the wandering soul",
+"Drifting curse glyphs · flowing ink drops",
+"Wandering Merchant",
+"Wandering merchant Oban",
 "Drops",
 "",
 "Falling",
@@ -153,6 +157,7 @@
 "Ice shards are embedded in every joint",
 "Maren",
 "Magic",
+"Magic +{0}",
 "Magic · Spirit · magic damage +10",
 "Mana Awakening",
 "Almost no magic · low magic resist",
@@ -393,10 +398,5 @@
 "Nothing fits",
 "Matching weapon",
 "Counter",
-"Fight back",
-"Got hit and stopped eating",
-"When hit",
-"10% chance when hit: shield (max health 3",
-"12% chance when hit to roll and push back",
-"12% chance when hit: attacker is stunned for 0.4s"
+"Fight back"
 ]

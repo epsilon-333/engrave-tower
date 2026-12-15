@@ -1,6 +1,11 @@
 [
 "",
 "",
+"si se usó, y si es una técnica de carga",
+"",
+"Derrotado",
+"",
+"",
 "Cura el 40% de la vida al matar",
 "",
 "",
@@ -282,6 +287,7 @@
 "",
 "",
 "",
+"",
 "Navegador integrado",
 "Yagro",
 "Yaro",
@@ -391,12 +397,6 @@
 "",
 "",
 "",
-"",
-"",
-"",
-"",
-"Congelado, no puede moverse ni atacar por un momento",
-"Hielo",
 "",
 ""
 ]

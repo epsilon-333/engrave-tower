@@ -1,4 +1,11 @@
 [
+"",
+"First clear grants ◆",
+"",
+"Show guides for first-time actions · first-opened windows",
+"Start over from the beginning",
+"Start with rage",
+"Kill",
 "40% on kill: 3 soul bullets",
 "50% on kill: poison cloud",
 "50% on kill: 2 soul bullets",
@@ -391,12 +398,5 @@
 "30% chance on crit: lightning",
 "30% chance on crit: a star falls (damage 180",
 "30% chance on crit: pillar of light (damage 220",
-"30% chance on crit: bone spikes",
-"30% chance on crit: World Tree vines wrap",
-"30% chance on crit: crystal shards",
-"30% chance on crit: crystal shards burst",
-"30% chance on crit: ice storm",
-"30% chance on crit: 2 poison stacks",
-"30% chance on crit: 2 bleed stacks",
-"30% chance on crit: blood spikes"
+"30% chance on crit: bone spikes"
 ]

@@ -1,4 +1,11 @@
 [
+"Party · companions",
+"",
+"Party dungeon",
+"Party climb",
+"No party · G on another player or invite below (up to 4",
+"Party invite",
+"Party tower · same-floor companions",
 "",
 "The party tower ended",
 "The whole party fell",
@@ -33,6 +40,7 @@
 "Defeat",
 "Passive",
 "Passive Engraving",
+"Passive Skills",
 "Passive only",
 "Sepsis",
 "Sepsis Claw",
@@ -390,13 +398,5 @@
 "Jellyfish tentacle",
 "Core",
 "",
-"Cores 「",
-"When you fuse two Cores, one disappears, right? I still don't know where it goes. Thinking about it keeps me up. That's why I don't sleep",
-"Core prices? Rune says there's no such thing. So I made some up. Nobody buys",
-"No core",
-"Merge Cores",
-"",
-"Cores and Engravings",
-"A Core only works once it's socketed at the Resonance Altar. A socketed Core is called an Engraving",
-"I don't buy Cores. Rune would cry"
+"Cores 「"
 ]

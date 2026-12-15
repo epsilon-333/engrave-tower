@@ -26,7 +26,7 @@ const P = [
   ['shroom', '포자 버섯의 갓', '썩은 갓', 'back', 1, ['poison', 'undying'], { vit: 3, toxicity: 1 }, [on('kill', 0.25, { cloud: { r: 32, dur: 3 } }, '처치하면 25% 확률로 포자 구름')], 'toxicArrow'],
   ['swampQueen/climbQueen', '늪 거인의 심장 덩이', '책벌레의 맥박', 'heart', 5, ['giant', 'poison'], { vit: 10, toxicity: 5, pres: 4 }, [mul('maxHp', 1.12, '최대 HP +12%'), on('hurt', 0.2, { cloud: { r: 44, dur: 4 } }, '맞으면 20% 확률로 둘레에 독 웅덩이')], 'extinction'],
   ['mossSlug', '민달팽이 점액주머니', '터지는 점액', 'leg', 1, ['slime'], { vit: 2, pres: 2 }, [on('kill', 0.2, strike(34, 0.7, 'phys', 'splash', { status: 'chill' }), '처치하면 20% 확률로 점액이 터진다')], 'snare'],
-  ['caveLurker', '잠복자의 갈고리 발톱', '땅속 기습', 'arm', 2, ['shadow'], { agi: 3, sen: 2 }, [on('dash', 1, buff('lurk', 2, { physAtk: 1.2 }, '기습', '#b8a0ff'), '대시 뒤 2초 동안 물리 공격력 +20%')], 'ambush'],
+  ['caveLurker', '잠복자의 갈고리 발톱', '땅속 기습', 'arm', 2, ['shadow'], { agi: 3, sen: 2 }, [on('dash', 1, buff('lurk', 2, { physAtk: 1.2 }, '', '#b8a0ff'), '대시 뒤 2초 동안 물리 공격력 +20%')], 'ambush'],
   ['gasBloat', '부풀이의 가스 주머니', '부푼 독가스', 'back', 2, ['poison'], { toxicity: 4 }, [on('hurt', 0.15, strike(40, 0.8, 'poison', 'miasma', { status: 'poison', stacks: 2 }), '맞으면 15% 확률로 독가스가 터진다')], 'deathFog'],
   ['chargeBoar', '멧돼지 엄니', '멧돼지 돌진', 'leg', 1, ['brawl'], { str: 2, vit: 2 }, [add('knockback', 40, '넉백 +40')], 'chargeSmash'],
   ['boarRunner', '돌격병의 굳은 가죽', '돌격병의 기세', 'leg', 2, ['brawl', 'giant'], { str: 3, pres: 3 }, [on('dash', 1, buff('boar', 1.5, { dmgTakenMul: 0.8 }, '기세', '#d8a060'), '대시 뒤 1.5초 동안 받는 피해 -20%')], 'rush'],

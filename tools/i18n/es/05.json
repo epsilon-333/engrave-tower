@@ -1,4 +1,6 @@
 [
+"Colapso de la Grieta",
+"Espada del Guardia de la Grieta",
 "Guardián de la Grieta",
 "Fragmento del núcleo del guardián de la grieta",
 "Proyectil de la Grieta",
@@ -130,6 +132,7 @@
 "FUE",
 "Fuerza",
 "Fuerza +10%, empuje más fuerte",
+"",
 "Por cada 3 de Fuerza, salud +1",
 "",
 "Fuerza · Agilidad",
@@ -395,8 +398,5 @@
 "Jabalina Perforante",
 "Dispara tres flechas perforantes en abanico",
 "Extrae la sangre de lo que atraviesa",
-"Flecha Ensartadora",
-"",
-"",
-"Gota Pegajosa"
+"Flecha Ensartadora"
 ]

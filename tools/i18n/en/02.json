@@ -328,6 +328,8 @@
 "Gold held",
 "Money held",
 "Parts owned",
+"Owned Skills",
+"Owned Passives",
 "Cores owned",
 "Remove owned core",
 "Only cores you own are shown. Defeated monsters rarely drop their core",
@@ -396,7 +398,5 @@
 "Around the Tower of Engraving",
 "Stand at the gate of the Tower of Engraving",
 "A key carved with the tower's crest. Nobody knows which door it fits yet",
-"Tower of Engraving guardians · lords (tower only",
-"",
-"The Tower of Engraving has monsters every floor, a guardian every 5 floors and an area lord every 10. No engravings or rewards inside. Defeat a lord to start above it next time. Heal by defeating guardians and lords (40% health), food (H) and potions (Z"
+"Tower of Engraving guardians · lords (tower only"
 ]

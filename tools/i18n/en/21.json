@@ -1,4 +1,10 @@
 [
+"The chieftain grows one more feather every year",
+"The chieftain's fist splits rocks",
+"Chieftain's",
+"Chieftain's Mask",
+"Chieftain's broken mask",
+"Chief's Leap",
 "Chieftain's Charge",
 "Chief's Bone Pouch",
 "Chieftain's Triple Jump",
@@ -24,6 +30,7 @@
 "The bell rings and nearby enemies",
 "",
 "Squire Finn",
+"Race",
 "Receive your race's Ultimate Core. Socket it at the Resonance Altar",
 "Race smithy",
 "Race modifier ×",
@@ -391,12 +398,5 @@
 "Monsters you hunt (your 1st, 5th and 15th of each), new places and new people are all recorded in the Codex",
 "New monsters, places and people are recorded in the Codex",
 "First clear",
-"First clear ◆",
-"",
-"First clear grants ◆",
-"",
-"Show guides for first-time actions · first-opened windows",
-"Start over from the beginning",
-"Start with rage",
-"Kill"
+"First clear ◆"
 ]
