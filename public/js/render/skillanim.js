@@ -3,6 +3,7 @@
 // 어둠의 문과 촉수 · 자라났다 시드는 덩굴 · 화살비 · 하늘에서 떨어지는 벼락 · 독구름 · 모여드는 비전 문양 · 칼날 초승달
 // 평타에는 쓰지 않는다 (스킬 · 무기 기술 · 보스 기술만)
 import { hexA } from './color.js';
+import { ditherShape, ditherPattern } from './dither.js';
 import { PixelCtx } from './pixelctx.js';
 import { PxFx, preload } from './pxbridge.js';
 import { sprite } from './assets.js';
@@ -425,18 +426,20 @@ const DRAW = {
   bladeArc(R, g, a, k) {
     const half = Math.min(Math.PI * 0.95, (a.angle || 2) / 2), prog = ease.out(Math.min(1, k / 0.5)), fade = k > 0.5 ? 1 - (k - 0.5) / 0.5 : 1;
     const a0 = a.ang - half, a1 = a0 + half * 2 * prog, Rr = (a.range || 40) * 0.95, tailA = Math.max(a0, a1 - half * 2 * 0.85), col = a.col || '#f4f0ff';
-    const crescent = (rOut, thick, al, c) => { // 앞(a1)이 가장 두껍고 꼬리로 갈수록 0
-      const N = 14; g.fillStyle = hexA(c, al); g.beginPath();
-      for (let i = 0; i <= N; i++) { const u = tailA + (a1 - tailA) * (i / N); g.lineTo(Math.cos(u) * rOut, Math.sin(u) * rOut); }
-      for (let i = N; i >= 0; i--) { const u = tailA + (a1 - tailA) * (i / N), th = thick * Math.pow(i / N, 1.4); g.lineTo(Math.cos(u) * (rOut - th), Math.sin(u) * (rOut - th)); }
-      g.closePath(); g.fill();
-    };
-    g.save(); g.translate(a.x, a.y - 6); g.scale(1, 0.75); g.globalCompositeOperation = a.lite ? 'source-over' : 'lighter'; // 겹치는 칼자국은 더해 하얗게 타지 않게
-    const th = a.lite ? 0.5 : 1; // lite: 핵 단계로 겹치는 칼자국 (넓은 빛 덩이 없이 날만)
+    // 초승달: 가운데는 진하게 · 가장자리는 점이 성겨지며 녹고(디더) · 칼 결이 끊어진 줄로 (2026-12-15 사용자)
+    const ptsAt = (rOut, thick) => (sc) => { const N = 16, pts = [], t2 = thick * sc, r2 = rOut + (sc - 1) * thick * 0.3;
+      for (let i = 0; i <= N; i++) { const u = tailA + (a1 - tailA) * (i / N); pts.push([Math.cos(u) * r2, Math.sin(u) * r2]); }
+      for (let i = N; i >= 0; i--) { const u = tailA + (a1 - tailA) * (i / N), th = t2 * Math.pow(i / N, 1.2); pts.push([Math.cos(u) * (r2 - th), Math.sin(u) * (r2 - th)]); }
+      return pts; };
+    const grain = (rOut, thick, al, c) => { const N = 18; for (const [f, cc, d] of [[0.2, '#ffffff', 0.8], [0.55, c, 0.5], [0.8, '#ffffff', 0.35]]) { g.fillStyle = ditherPattern(g, cc, d, al);
+      for (let i = 2; i < N; i++) { if ((i * 7 + f * 10) % 4 < 1.2) continue; const u = tailA + (a1 - tailA) * (i / N), r = rOut - thick * f * Math.pow(i / N, 1.2); g.fillRect(Math.round(Math.cos(u) * r), Math.round(Math.sin(u) * r), 2, 1); } } };
+    g.save(); g.translate(a.x, a.y - 6); g.scale(1, 0.75);
+    const th = a.lite ? 0.55 : 1;
     for (const o of a.claws ? [-6, 0, 6] : [0]) {
-      if (!a.lite) crescent(Rr + o + 2, Rr * (a.claws ? 0.25 : 0.42), 0.28 * fade, col);
-      crescent(Rr + o, Rr * (a.claws ? 0.14 : 0.24) * th, (a.lite ? 0.38 : 0.65) * fade, col);
-      if (!a.lite || a.core) crescent(Rr + o, a.claws ? 2 : 3.5, (a.lite ? 0.3 : 0.95) * fade, '#ffffff');
+      const thick = Rr * (a.claws ? 0.16 : 0.26) * th;
+      ditherShape(g, ptsAt(Rr + o, thick), col, (a.lite ? 0.6 : 0.85) * fade, 1.9);
+      ditherShape(g, ptsAt(Rr + o, Math.max(1.5, thick * 0.22)), '#ffffff', (a.lite && !a.core ? 0.45 : 0.85) * fade, 1.6);
+      grain(Rr + o, thick, 0.8 * fade, col);
     }
     g.restore();
     if (!a.spk && k > 0.3) { a.spk = true; const ex = a.x + Math.cos(a1) * Rr, ey = a.y - 6 + Math.sin(a1) * Rr * 0.75; for (let i = 0; i < 4; i++) { const tn = a1 + Math.PI / 2 + (Math.random() - 0.5) * 0.8, v = 50 + Math.random() * 50; R.parts.push({ x: ex, y: ey, vx: Math.cos(tn) * v, vy: Math.sin(tn) * v * 0.7, t: 0.25, max: 0.25, color: i ? col : '#ffffff', g: 80, size: 1 }); } }

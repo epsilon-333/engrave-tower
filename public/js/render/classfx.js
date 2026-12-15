@@ -5,6 +5,7 @@
 // 시공술사(시간 정지 · 감속장 · 특이점 · 중력 붕괴 · 순간이동 · 공허 일격)는 따로 손보는 중이라 건드리지 않는다.
 // 기본 도형 금지: 모양은 들쭉날쭉한 외곽 + 짙은 테 + 밝은 면. this 는 Renderer
 import { hexA } from './color.js';
+import { ditherShape, ditherPattern } from './dither.js';
 import { SKILLS, CLASSES, kindOf } from '../data/skills.js';
 
 const TAU = Math.PI * 2;
@@ -82,13 +83,18 @@ function shape(g, pts, P, al, hi = true) {
   if (hi) { g.fillStyle = hexA(P[4], al * 0.9); poly(g, pts.map(([x, y]) => [cx + (x - cx) * 0.45 - 1, cy + (y - cy) * 0.45 - 1])); g.fill(); }
 }
 // 가늘어지는 휜 줄 (발톱 · 칼자국 · 바람결): a0 에서 a1 까지 휘어 가며 두께 w
-function gash(g, x, y, ang, L, w, bend, P, al, outline = true) {
-  const ux = Math.cos(ang), uy = Math.sin(ang), nx = -uy, ny = ux, N = 9, top = [], bot = [];
-  for (let i = 0; i <= N; i++) { const u = i / N, b = Math.sin(u * Math.PI) * bend, ww = Math.sin(u * Math.PI) ** 0.7 * w, px = x + ux * L * (u - 0.5) + nx * b, py = y + uy * L * (u - 0.5) + ny * b; top.push([px + nx * ww, py + ny * ww]); bot.push([px - nx * ww * 0.5, py - ny * ww * 0.5]); }
-  const pts = top.concat(bot.reverse());
-  if (outline) { g.strokeStyle = hexA(P[0], al); g.lineWidth = 2; poly(g, pts); g.stroke(); }
-  g.fillStyle = hexA(P[3], al); poly(g, pts); g.fill();
-  g.fillStyle = hexA(P[5], al * 0.9); poly(g, top.slice(2, N - 1).concat(top.slice(2, N - 1).reverse().map(([px, py]) => [px - nx * w * 0.35, py - ny * w * 0.35]))); g.fill();
+function gash(g, x, y, ang, L, w, bend, P, al, outline = true, outer = 1.9, grains = 3) {
+  const ux = Math.cos(ang), uy = Math.sin(ang), nx = -uy, ny = ux, N = 9;
+  const ptsAt = (sc) => { const top = [], bot = []; for (let i = 0; i <= N; i++) { const u = i / N, b = Math.sin(u * Math.PI) * bend, ww = Math.sin(u * Math.PI) ** 0.7 * w * sc, px = x + ux * L * (u - 0.5) * (0.92 + 0.08 * sc) + nx * b, py = y + uy * L * (u - 0.5) * (0.92 + 0.08 * sc) + ny * b; top.push([px + nx * ww, py + ny * ww]); bot.push([px - nx * ww * 0.5, py - ny * ww * 0.5]); } return top.concat(bot.reverse()); };
+  if (outline) { g.strokeStyle = hexA(P[0], al); g.lineWidth = 2; poly(g, ptsAt(1)); g.stroke(); }
+  if (outline) { g.fillStyle = hexA(P[3], al); poly(g, ptsAt(1)); g.fill(); }
+  else ditherShape(g, ptsAt, P[3], al, outer); // 테두리 없는 것: 가장자리는 점이 성겨지며 녹는다
+  { const t = ptsAt(1).slice(2, N - 1); g.fillStyle = hexA(P[5], al * 0.85); poly(g, t.concat(t.slice().reverse().map(([px, py]) => [px - nx * w * 0.4, py - ny * w * 0.4]))); g.fill(); } // 날 쪽 밝은 띠
+  // 결: 칼이 지나간 쪽으로 가는 밝은 줄 · 어두운 줄이 끊어지며 (매끄럽지 않게)
+  for (const [o, c, d] of [[0.45, P[5], 0.9], [-0.1, P[2], 0.55], [0.15, P[5], 0.45]].slice(0, grains)) {
+    g.fillStyle = ditherPattern(g, c, d, al);
+    for (let i = 3; i < N * 3 - 3; i++) { if ((i + (o > 0 ? 0 : 2)) % 5 < 2) continue; const u = i / (N * 3), b = Math.sin(u * Math.PI) * bend, ww = Math.sin(u * Math.PI) ** 0.7 * w * o, px = x + ux * L * (u - 0.5) + nx * (b + ww), py = y + uy * L * (u - 0.5) + ny * (b + ww); g.fillRect(Math.round(px), Math.round(py), 1, 1); }
+  }
 }
 const ease = (k) => 1 - (1 - k) ** 3;
 const fade = (k, a = 0.6) => (k < a ? 1 : 1 - (k - a) / (1 - a));
@@ -110,8 +116,8 @@ const DRAWS = {
     }
     for (let i = 0; i < 3; i++) {
       const d = Math.min(1, Math.max(0, (k - i * 0.05) / 0.14)); if (d <= 0) continue;
-      const o = (i - 1) * (5 + a.tier), nx = -Math.sin(a.ang), ny = Math.cos(a.ang);
-      gash(g, a.x + nx * o, a.y + ny * o * 0.7, a.ang + 0.9, L * ease(d), 2.4 + a.tier * 0.3, -6, P, al * 0.75, false); // 휘어짐은 바깥쪽으로: 오른쪽을 보면 「)」 (2026-12-15 사용자)
+      const o = (i - 1) * (5 + a.tier), nx = -Math.sin(a.ang + 0.9), ny = Math.cos(a.ang + 0.9); // 세 줄은 자국의 옆으로 나란히
+      gash(g, a.x + nx * o, a.y + ny * o, a.ang + 0.9, L * ease(d), 2 + a.tier * 0.3, -6, P, al * 0.95, false, 1.35, 0); // 휘어짐은 바깥쪽으로: 오른쪽을 보면 「)」 (2026-12-15 사용자)
     }
   },
   // 대지 거수: 땅을 타고 굴러가는 흙먼지 덩이(바깥으로 · 낮게) + 땅의 발굽 자국
@@ -172,7 +178,7 @@ const DRAWS = {
   cleave(R, g, a, k, P) {
     const al = fade(k, 0.15) * (k < 0.5 ? 1 : 0), L = Math.min(46, a.r * 1.3), sw = ease(Math.min(1, k / 0.1)); // 2026-12-09: 칼이 지나간 자리만 짧게 (몸보다 큰 초승달이 오래 떠 있지 않게) · 남는 것은 바닥 긁힘
     if (a.land) { g.fillStyle = hexA('#140e08', 0.55 * fade(k, 0.6)); for (let i = 0; i < 3; i++) { const o = (i - 1) * 4; poly(g, [[a.x - L * 0.4, a.y + 6 + o], [a.x + L * 0.4, a.y + 4 + o * 0.6], [a.x + L * 0.38, a.y + 6 + o * 0.6], [a.x - L * 0.36, a.y + 7 + o]]); g.fill(); } }
-    for (let i = 1; i >= 0; i--) gash(g, a.x - Math.cos(a.ang) * i * 4, a.y - Math.sin(a.ang) * i * 3, a.ang + Math.PI / 2 + i * 0.15, L * sw, (4 + a.tier * 0.6) * (1 - i * 0.25), -10, P, al * 0.5 * (1 - i * 0.3), false); // 검기는 연하게 · 테두리 없이 (2026-12-15 사용자: 쨍하면 그 세계에서 일어난 것 같지 않다)
+    for (let i = 1; i >= 0; i--) gash(g, a.x - Math.cos(a.ang) * i * 4, a.y - Math.sin(a.ang) * i * 3, a.ang + Math.PI / 2 + i * 0.15, L * sw, (4 + a.tier * 0.6) * (1 - i * 0.25), -10, P, al * 0.92 * (1 - i * 0.3), false); // 검기는 연하게 · 테두리 없이 (2026-12-15 사용자: 쨍하면 그 세계에서 일어난 것 같지 않다)
     const push = ease(k) * a.r * 1.2; g.fillStyle = hexA(P[4], 0.6 * al); // 압력 줄
     for (let i = 0; i < 5; i++) { const o = (i - 2) * 6, nx = -Math.sin(a.ang), ny = Math.cos(a.ang), x = a.x + Math.cos(a.ang) * push + nx * o, y = a.y + Math.sin(a.ang) * push + ny * o; poly(g, [[x, y], [x - Math.cos(a.ang) * 12 + nx, y - Math.sin(a.ang) * 12 + ny], [x - Math.cos(a.ang) * 12 - nx, y - Math.sin(a.ang) * 12 - ny]]); g.fill(); }
   },
