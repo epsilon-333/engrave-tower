@@ -191,7 +191,7 @@ export function fuseTab(s, ui) {
     const tip = `${E.name} · ${coreName(c.id)} · ${c.lv}단계` + openTiers(c.id, top).map((P) => `\n${P.lv} ${tierName(P)} — ${tierText(P)}`).join('');
     return `<button class="fz-cell ${fits(c.id, c.lv) ? 'pair' : ''}" ${c.n > 0 ? '' : 'disabled'} data-act="fuseIn" data-id="${c.id}" data-n="${c.lv}" title="${esc(tip)}">${coreIco(c.id, c.lv)}<span class="fz-n">×${c.n}</span><span class="fz-cn" style="color:${GRADES[E.grade]?.color || '#fff'}">${esc(E.name)}</span></button>`;
   }).join('') || '<p class="muted">가진 핵이 없다</p>';
-  return `<section class="panel fz"><h3>작업대 · 핵 합치기${help('같은 핵 · 같은 단계 둘 → 한 단계 위. 하나만 넣으면 금화.')}</h3><div class="fz-lines">${bar}</div></section>
+  return `<section class="panel fz"><h3>용암 화로 · 핵 합치기${help('같은 핵 · 같은 단계 둘 → 한 단계 위. 하나만 넣으면 금화.')}</h3><div class="fz-lines">${bar}</div></section>
     <section class="panel fz"><h3>핵</h3><div class="fz-grid">${grid}</div></section>`;
 }
 function fuseIn(hub, s, id, lv) {

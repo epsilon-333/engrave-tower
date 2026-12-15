@@ -2125,7 +2125,7 @@ function showTutorial() {
 // ───── 패널 (마을 시설) ─────
 // 그 시설(집)에서 열면 그 시설의 탭까지, 키로 열면 캐릭터 · 가방 · 도감만
 const ALWAYS_TABS = ['char', 'skills', 'gear', 'where', 'bag', 'codex'];
-const STATION_TABS = { altar: ['altar'], shop: ['shop', 'forge'], forge: ['forge', 'shop'], codex: ['codex', 'learn'], char: ['char', 'learn'], quest: ['quest'], trade: ['trade'], hunt: ['hunt'], cook: ['cook', 'storage'], storage: ['storage', 'cook'], craft: ['fuse', 'storage'] };
+const STATION_TABS = { altar: ['altar'], shop: ['shop', 'forge'], forge: ['forge', 'shop'], codex: ['codex', 'learn'], char: ['char', 'learn'], quest: ['quest'], trade: ['trade'], hunt: ['hunt'], cook: ['cook', 'storage'], storage: ['storage', 'cook'], craft: ['storage'], dragonFuse: ['fuse'] }; // 핵 합치기는 용의 둥지 카스에게만
 function openPanel(tab, fromStation = false) {
   tutFlags.panel = true;
   hub.station = fromStation ? tab : null;
@@ -3207,8 +3207,7 @@ function worldExtras(w) {
       };
       put({ kind: 'npc', id: 'sanct_inn_' + race, art: 'innkeeper', label: `${SANCTUMS[race].name} 숙소 · 쉬기 · 부활 지점` }, -9, 14);
       put({ kind: 'npc', id: 'sanct_forge_' + race, art: 'smith', label: `${SANCTUMS[race].name} 종족 대장간` }, 9, 14);
-      put({ kind: 'npc', id: 'sanct_uniq_' + race, art: UNIQ[race].art, label: UNIQ[race].label }, 0, 17);
-      if (race === 'dragon') put({ kind: 'npc', id: 'sanct_egg_dragon', art: 'dragonElder', label: '용알 부화장 · 작은 용 동료' }, 6, 19);
+      if (UNIQ[race]) put({ kind: 'npc', id: 'sanct_uniq_' + race, art: UNIQ[race].art, label: UNIQ[race].label }, 0, 17);
     }
     if (save.respawnAt && w.respawnPending) { const v = ow.villages?.[save.respawnAt]; if (v?.door) { const s = freeSpot(w, v.door.x - 9 * TILE, v.door.y + 16 * TILE); w.player.x = s.x; w.player.y = s.y; w.reveal(true); } }
   }
@@ -3257,10 +3256,10 @@ function bindQuest(key, def, after) { const b = document.getElementById('kq_' + 
 
 // ── 성지 고유 콘텐츠 ──
 const UNIQ = {
-  wizard: { art: 'altar', label: '주문 연구실 · 주문서 만들기' }, elf: { art: 'library', label: '정령 교감소 · 정령석 바꾸기' },
-  knight: { art: 'trainer', label: '마상 창 시합장 · 기사 서임식' }, orc: { art: 'pitBoss', label: '투기 대회 등급전' },
-  undead: { art: 'healer', label: '강령 의식 · 떠도는 영혼의 사연' }, assassin: { art: 'broker', label: '그림자 길드 · 비밀 의뢰' },
-  dino: { art: 'dinoTamer', label: '공룡 길들이기 · 탈것' }, dragon: { art: 'res_dragon_0', label: '용족 대장장이 카스 · 각인 강화' },
+  // 엘프 정령 교감소 · 기사 창 시합 · 오크 등급전(나중에 온라인 대전) · 언데드 강령 의식 · 용알 부화장은 없앴다 (2026-12-15 사용자 · 코드는 남김)
+  wizard: { art: 'altar', label: '주문 연구실 · 주문서 만들기' },
+  assassin: { art: 'broker', label: '그림자 길드 · 비밀 의뢰' },
+  dino: { art: 'dinoTamer', label: '공룡 길들이기 · 탈것' }, dragon: { art: 'res_dragon_0', label: '용족 대장장이 카스 · 핵 합치기' },
 };
 function sanctTalk(id) {
   const [, kind, race] = id.split('_');
@@ -3320,13 +3319,14 @@ function sanctTalk(id) {
     return;
   }
   if (race === 'dino') {
-    const need = own ? 6 : 10;
+    const need = 50; // 짐승 고기 50 (2026-12-15 사용자)
     if (save.mount) { showModal(`<h2>공룡 길들이기</h2><p>"네 랩터는 잘 지내지? 등에 올라타면 바람처럼 달린다."</p><p class="muted">탈것: 랩터 · V · 이동 1.75배 · 공격하거나 세게 맞으면 내린다</p><div class="actions"><button data-close>고맙다</button></div>`); return; }
     showModal(`<h2>공룡 길들이기</h2><p>"새끼 랩터 한 마리가 사람을 잘 따른다. 짐승 고기 ${need}덩이로 배를 채워 주면 너를 태워 줄 거다."</p><p class="muted">짐승 고기 ${save.bag.beastMeat || 0}개</p><div class="actions"><button id="tame" ${(save.bag.beastMeat || 0) >= need ? '' : 'disabled'}>고기를 준다</button><button data-close class="ghost">됐다</button></div>`);
     document.getElementById('tame').onclick = () => { save.bag.beastMeat -= need; if (!save.bag.beastMeat) delete save.bag.beastMeat; save.mount = true; world.mountKind = 'raptor'; hideModal(); done('랩터를 길들였다 · V로 타고 내린다'); };
     return;
   }
-  if (race === 'dragon' && kind === 'uniq') { // 각인 강화: 용암 화로에 각인을 다시 달군다
+  if (race === 'dragon' && kind === 'uniq') { openPanel('dragonFuse', true); return; } // 핵 합치기는 용의 둥지에서 (2026-12-15 사용자)
+  if (race === 'dragon' && kind === 'uniq_old') { // (예전) 각인 강화
     const owned = Object.keys(save.owned || {}).filter((k) => save.owned[k] > 0 && ENGRAVINGS[k]);
     const L = (save.engLv ||= {}), disc = own ? 0.7 : 1;
     const cost = (lv) => ({ gold: Math.round(150 * (lv + 1) * (lv + 1) * disc), obsidian: lv + 1, fireBloom: lv });
@@ -4167,7 +4167,7 @@ if (LAB) window.__lab = {
     save.owTutorial = 1; save.lifeIntro = 1;
     writeSave(save); titleEl.hidden = true; closePanel?.(); enterWorld(null, false);
   },
-  bench() { if (!save) return; openPanel('craft', true); hub.tab = 'fuse'; hub.render(); }, // 작업대 · 핵 합치기
+  bench() { if (!save) return; openPanel('dragonFuse', true); }, // 체험실: 핵 합치기 (용의 둥지)
   house(id) { if (!save || !HOUSES[id]) return; enterHouse(id, { x: world.player.x, y: world.player.y }); }, // 마을 집 안 (내 집 · 대장간 · 제단 …)
   dream(race) { startAs(race); }, // 새 게임: 꿈 → 내 집 → 촌장 (처음 시작하는 사람이 보는 그대로)
   trial(fam) { if (!save) return; climbUi.startTrial(fam); },

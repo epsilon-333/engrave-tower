@@ -1,4 +1,6 @@
 [
+"Bounce three times toward your aim. Each landing deals 90% · 70% · 60% within 40 · 32 · 26 · untargetable while bouncing",
+"Lava flows six tiles toward your aim, one tile per 0.22s. 35% · 1 burn within 22 per tile; the path burns for 3s",
 "Combo ability",
 "Shackle Flail",
 "The Shackle Flail is gone · Gold",
@@ -396,7 +398,5 @@
 "When you come back from meeting a monster you've never seen, the altar rings a little differently. I'm collecting those sounds. Go meet some new ones for me",
 "When you meet a new monster, your mark rings a little differently. I'm collecting those sounds. Go meet some new ones",
 "Strangers",
-"Splits in two when first defeated",
-"First-time guides",
-"First kills · places visited · people met"
+"Splits in two when first defeated"
 ]
