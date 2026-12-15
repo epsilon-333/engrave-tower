@@ -887,7 +887,7 @@ export const SkillMethods = {
       if (B.name && !prev) this.emit({ t: 'text', x: p.x, y: p.y - 26, text: B.name, color: B.color || '#ffd27a' });
     }
     if (a.strike && pos) { // 내리치는 일격: 그 자리에 속성 폭발 (번개 · 불기둥 · 얼음 가시 …)
-      const S = a.strike, base = (S.type === 'mag' ? d.magAtk : d.physAtk) * S.mul;
+      const S = a.strike, base = (S.type === 'mag' ? d.magAtk : this.skillAtk('phys')) * S.mul;
       this.emit({ t: 'skillAoe', x: pos.x, y: pos.y, r: S.r, elem: S.elem, fx: S.fx || 'burst', lite: true, rar: S.rar ?? (this.b.weaponItem?.towerWeapon ? this.b.weaponItem.rarity : undefined) }); // 평타 · 맞음 · 처치로 저절로 터지는 효과: 연출은 작게 (우클릭 무기 스킬만 화려하게)
       for (const o of this.enemiesNear(pos.x, pos.y, S.r)) { this.damageEnemy(o, base, S.type || 'phys', { src: 'aoe', color: S.elem ? ELEM[S.elem]?.color : null }); if (S.status) this.applyStatus(o, S.status, S.stacks || 1); if (S.stun && !o.dead) this.stunE(o, o.def.elite ? S.stun * 0.35 : S.stun); if (!o.dead) this.chainEvent('hit', o, o); } // 일격에 맞은 적: 맞힘 효과가 다음 순간 다시 깨어난다 (연쇄)
     }
