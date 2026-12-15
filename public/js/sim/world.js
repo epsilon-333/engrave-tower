@@ -1832,8 +1832,9 @@ export class World {
   skillAtk(scale) {
     const d = this.d;
     if (scale === 'mag') return d.magAtk;
-    if (scale === 'phys') return Math.max(d.physAtk, d.dexAtk || 0);
-    return Math.max(d.physAtk, d.dexAtk || 0, d.magAtk);
+    if (scale === 'phys') return d.physAtk; // 물리 = 근력 · 특수(마법 · 정령 · 소환) = 마력 (2026-12-15 사용자)
+    if (scale === 'any') return Math.max(d.physAtk, d.dexAtk || 0, d.magAtk);
+    return d.magAtk;
   }
 
   // ═══════ 스킬 사용 ═══════

@@ -172,7 +172,7 @@ export const CorePerkMethods = {
   cpDmg(P, e, mul, dot) {
     if (!AT(e) || !(mul > 0)) return;
     let k = 1; const p = this.player; if (p.cpAmbush && !dot) { k = p.cpAmbush; p.cpAmbush = 0; this.emit({ t: 'text', x: e.x, y: e.y - 22, text: '기습!', color: '#b89aff' }); }
-    this.damageEnemy(e, this.skillAtk() * mul * k, P.type, { src: dot ? 'dot' : 'aoe', elem: ELEM_OF[P.pal] });
+    this.damageEnemy(e, this.skillAtk(P.type === 'phys' ? 'phys' : 'mag') * mul * k, P.type, { src: dot ? 'dot' : 'aoe', elem: ELEM_OF[P.pal] });
     if (!e.dead && P.st && !dot) { if (P.st === 'slow') e.st.slowZ = Math.max(e.st.slowZ || 0, 1.5); else if (P.st === 'weak') e.st.weak = Math.max(e.st.weak || 0, 2); else this.applyStatus(e, P.st, 1); }
   },
   cpBlast(P, x, y, r, mul, big) {
