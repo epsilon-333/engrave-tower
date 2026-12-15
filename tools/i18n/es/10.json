@@ -1,4 +1,6 @@
 [
+"Registro de los muertos",
+"Anillo de los muertos",
 "Escudo de los muertos",
 "Muro de los muertos",
 "Llamada de los muertos",
@@ -396,7 +398,5 @@
 "Habilidad de arma (botón 「Arma」",
 "Habilidad del arma",
 "Fabricar armas",
-"Dar arma",
-"",
-"Derrota al Señor del piso 30 sin arma (a mano desnuda), armadura, arma secundaria ni accesorios"
+"Dar arma"
 ]

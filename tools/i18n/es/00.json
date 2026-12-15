@@ -384,6 +384,7 @@
 "",
 "Bloquea por completo el daño frontal durante 4 segundos y devuelve el 80% al atacante. Aura obtenida ×2 mientras tanto. Aura 15",
 "",
+"",
 "5. Entrena · Vida",
 "Piso 50 · Derrota al Rey del Grabado",
 "Se desbloquea tras el piso 50. En la puerta de la torre → 「Juramento」. Escala con más dificultad y deja una puntuación de juramento en el registro",
@@ -397,6 +398,5 @@
 "Cada 5 golpes, velocidad de ataque +10% durante 3 segundos (máx. +50",
 "Cada 5º golpe, un pilar de luz",
 "5 hojas ◆",
-"Cura un 6% de la salud máxima cada segundo durante 5 s (30% en total) · puedes moverte y luchar · también a los aliados cercanos",
-"Si no te golpean en 5 s, el siguiente ataque básico inflige ×3"
+"Cura un 6% de la salud máxima cada segundo durante 5 s (30% en total) · puedes moverte y luchar · también a los aliados cercanos"
 ]

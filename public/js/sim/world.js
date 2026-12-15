@@ -89,6 +89,7 @@ function overworldMap(zone) {
 
 import { EnemyAiMethods } from './enemyai.js';
 import { SkillMethods } from './skillrun.js';
+import { SkillStageMethods } from './skillstage.js';
 import { AllyMethods } from './allies.js';
 import { TraitMethods } from './montraits.js';
 import { HiddenMethods } from './hidden.js';
@@ -795,7 +796,7 @@ export class World {
     this.hidTick(DT);
     this.updateVillages();
     this.updateTraining();
-    this.updateProjs();
+    this.updateProjs(); this.updateStgZones();
     this.updateClouds();
     this.updateDrops();
     this.updateCamps();
@@ -3625,6 +3626,7 @@ export class World {
       let ps = 1;
       if (pr.owner !== 'p' && this.zones.length) for (const z of this.zones) if (z.kind === 'slow' && Math.hypot(pr.x - z.x, pr.y - z.y) < z.r) ps = 0.4;
       pr.x += pr.vx * DT * ps; pr.y += pr.vy * DT * ps; pr.life -= DT * ps;
+      if (pr.onFly && pr.life > 0) pr.onFly(pr); // 핵 단계: 날아가는 동안 (sim/skillstage.js)
       if (this.map.outdoor && pr.owner === 'p' && pr.elem === 'ice') {
         // 지나간 칸만 언다. 대각선으로 날아도 칸끼리 변으로 이어지게 (걸어서 건널 수 있게)
         let tx = Math.floor(pr.x / TILE), ty = Math.floor(pr.y / TILE);
@@ -3696,6 +3698,7 @@ export class World {
       this.igniteArea(pr.x, pr.y, r);
       this.emit({ t: 'emberPop', x: pr.x, y: pr.y, r });
     }
+    for (const pr of this.projs) if (pr.life <= 0 && pr.onEnd && !pr.ended) { pr.ended = true; pr.onEnd(pr); } // 핵 단계: 터진 · 끝난 자리
     this.projs = this.projs.filter((pr) => pr.life > 0);
   }
 
@@ -3733,4 +3736,4 @@ export const CHEST_REFILL = 10 * 60 * 1000;
 export { ECHOES, T_FLOOR, T_WALL, T_LIQUID, T_CRACK, T_BUILD, T_GATE, T_DEEP };
 
 // 나눠 둔 메서드를 World 에 붙인다
-Object.assign(World.prototype, OrigMethods, EnemyAiMethods, SkillMethods, AllyMethods, TraitMethods, HiddenMethods, TeacherMethods, ResMethods, TeacherSkillMethods, MonCoreMethods, MercMethods, CorePerkMethods, RAttackMethods, ChiefMethods, GolemMethods, WitchMethods, SlimeMethods, TurtleMethods, WhipMethods, HornMethods);
+Object.assign(World.prototype, OrigMethods, EnemyAiMethods, SkillMethods, AllyMethods, TraitMethods, HiddenMethods, TeacherMethods, ResMethods, TeacherSkillMethods, MonCoreMethods, MercMethods, CorePerkMethods, SkillStageMethods, RAttackMethods, ChiefMethods, GolemMethods, WitchMethods, SlimeMethods, TurtleMethods, WhipMethods, HornMethods);

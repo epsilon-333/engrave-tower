@@ -1,4 +1,6 @@
 [
+"Piercing Burst Spear",
+"Piercing Laser",
 "A piercing wind shot (120%) pushes enemies hit back 90 over 0.3s. After the push, 170% + 170% per 90 pushed; 0.8s stun if slammed into a wall. Cost: resource ×1.5",
 "Throws six piercing shuriken twice in a row",
 "Piercing Gaze",
@@ -396,7 +398,5 @@
 "Snow Ambush",
 "Snow Stalk",
 "A blue flower that blooms only in snow",
-"Sink into the snow and hide for 0.9s (untargetable), then burst up within 110 of your aim: 140% within 44 · 2 chill · 0.4s stun",
-"Snowflake Sprite",
-"Snowball Roll"
+"Sink into the snow and hide for 0.9s (untargetable), then burst up within 110 of your aim: 140% within 44 · 2 chill · 0.4s stun"
 ]

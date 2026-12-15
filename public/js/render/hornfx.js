@@ -28,6 +28,10 @@ export const HornFxMethods = {
       case 'hornCage': add({ k: 'cage', x: ev.x, y: ev.y, r: ev.r, t: ev.dur, max: ev.dur }); sfx('crack', { vol: 0.7, rate: 0.7 }); return true;
       case 'hornPillar': add({ k: 'pillar', x: ev.x, y: ev.y, t: 0.6, max: 0.6, s: (Math.random() * 4) | 0 }); add({ k: 'scorch', x: ev.x, y: ev.y, r: 18, t: 1.4, max: 1.4 }); sfx('crack', { vol: 0.4, rate: 1.4 }); return true;
       case 'hornBoom': add({ k: 'blast', x: ev.x, y: ev.y, r: ev.r * 1.2, t: 1.2, max: 1.2 }); add({ k: 'burst', x: ev.x, y: ev.y, r: ev.r * 1.2, t: 0.55, max: 0.55, lit: true }); sfx('hitHeavy', { vol: 0.9, rate: 0.5 }); return true;
+      // 스킬 핵 단계 (sim/skillstage.js): 뿔 기사의 불 그림을 그대로 빌린다
+      case 'stgScorch': add({ k: 'scorch', x: ev.x, y: ev.y, r: ev.r, t: ev.dur, max: ev.dur }); return true;
+      case 'stgPillar': add({ k: 'pillar', x: ev.x, y: ev.y, t: 0.6, max: 0.6, s: (Math.random() * 4) | 0, h: ev.h }); add({ k: 'scorch', x: ev.x, y: ev.y, r: (ev.h || 80) * 0.22, t: 1.2, max: 1.2 }); if (!ev.quiet) sfx('crack', { vol: 0.35, rate: 1.5 }); return true;
+      case 'stgBurst': add({ k: 'burst', x: ev.x, y: ev.y, r: ev.r, t: 0.4, max: 0.4 }); if (ev.field) add({ k: 'blast', x: ev.x, y: ev.y, r: ev.r * 1.2, t: 0.8, max: 0.8 }); sfx('hitHeavy', { vol: 0.45, rate: 1.3 }); return true;
       case 'hornFlare': add({ k: 'flare', x: ev.x, y: ev.y, r: ev.r, t: 0.55, max: 0.55 }); add({ k: 'blast', x: ev.x, y: ev.y, r: ev.r * 0.9, t: 1.0, max: 1.0 }); sfx('hitHeavy', { vol: 0.9, rate: 0.6 }); sfx('crack', { vol: 0.7, rate: 0.8 }); return true;
     }
     return false;
@@ -80,7 +84,7 @@ export const HornFxMethods = {
         case 'meteor': { // 하늘에서 큰 불덩이가 비스듬히 떨어진다 (불덩이 + 긴 불꼬리 두 장)
           const k = u * u, x = f.x + (1 - k) * 60, y = f.y - (1 - k) * 170, a = Math.atan2(170, -60);
           this.hRot(g, cometSprite(56, 12, fr + f.s), x, y, a); const im = fireballSprite(13, fr + f.s); g.drawImage(im, R(x - im.ox), R(y - im.oy)); break; }
-        case 'pillar': { const hh = 80 * (u < 0.25 ? u / 0.25 : 1 - (u - 0.25) / 0.75 * 0.8), im = pillarSprite(hh, fr + f.s); g.drawImage(im, R(f.x - im.width / 2), R(f.y - im.height + 3)); break; }
+        case 'pillar': { const hh = (f.h || 80) * (u < 0.25 ? u / 0.25 : 1 - (u - 0.25) / 0.75 * 0.8), im = pillarSprite(hh, fr + f.s); g.drawImage(im, R(f.x - im.width / 2), R(f.y - im.height + 3)); break; }
         case 'wave': { // 화염 파동: 부채꼴 불벽 한 장이 앞으로 밀려간다
           const r = Math.min(f.len, (f.max - f.t) * f.spd); if (r < 10) break;
           g.globalAlpha = u > 0.8 ? (1 - u) / 0.2 : 1; this.hRot(g, fireArcSprite(r, f.arc, fr, 22, 10), f.x, f.y, f.ang, 0.8); g.globalAlpha = 1; break; }

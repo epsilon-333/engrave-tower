@@ -1,4 +1,6 @@
 [
+"Duendecillo de nieve",
+"Bola de nieve rodante",
 "Haz rodar una bola de nieve 160. Los enemigos que golpea se van con ella y estalla al final (radio 40 · 130% + 20% por enemigo arrastrado · 2 de frío). Si choca con un élite o un jefe, estalla allí",
 "",
 "Pez ciego de cueva",
@@ -396,7 +398,5 @@
 "",
 "",
 "Lanza 3 hachas seguidas. Las hachas vuelan hasta el final y cortan una vez más al volver. Furia 15",
-"Legión del Hacha",
-"Estandarte de la Legión del Hacha",
-"Lluvia de hachas"
+"Legión del Hacha"
 ]

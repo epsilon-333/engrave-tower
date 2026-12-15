@@ -1,4 +1,9 @@
 [
+"Charge] Launches a giant sword wave. Charged to stage 3 it pierces every enemy",
+"Charge] Launches a giant sword wave. Charged to stage 3 it pierces every enemy. Aura 15",
+"Charge] Cleaves a wide half-circle and knocks enemies back. The longer you charge, the bigger the area and damage",
+"Charge] Slams the greatsword down. Ignores 50% defense, 3 armor break stacks",
+"Charge] Slams the greatsword down. Ignores 50% defense, 3 armor break stacks. Aura 40",
 "Charge] Charges forward and slashes. The longer you charge, the farther you go",
 "Requirements",
 "Kick",
@@ -393,10 +398,5 @@
 "Floor lord",
 "Floor clear",
 "F) · power ×",
-"F: stronger enemies, more EXP · gold, and cores drop more often",
-"Defeat every foe on a floor to open the door to the next",
-"from F",
-"Climb again from F",
-"Can start from F",
-"Climb with the party from F"
+"F: stronger enemies, more EXP · gold, and cores drop more often"
 ]

@@ -1,4 +1,6 @@
 [
+"Estandarte de la Legión del Hacha",
+"Lluvia de hachas",
 "Tormenta de hachas",
 "Necesitas un hacha",
 "Dentro del filo del hacha fluye magma sin endurecer",
@@ -396,7 +398,5 @@
 "Golpea el suelo y aparta a los enemigos cercanos",
 "",
 "Un golpe que parte el suelo y se extiende muy lejos hacia delante. Aturdimiento de 0.55 s. Furia 30",
-"Golpea el suelo y abre cuatro grietas: hacia el punto de mira, detrás y a ambos lados. Las grietas se extienden a 100 en 0.3 s e infligen 90 a los enemigos sobre ellas",
-"Sale al cavar",
-"25% de probabilidad de volver a cavar al cavar"
+"Golpea el suelo y abre cuatro grietas: hacia el punto de mira, detrás y a ambos lados. Las grietas se extienden a 100 en 0.3 s e infligen 90 a los enemigos sobre ellas"
 ]

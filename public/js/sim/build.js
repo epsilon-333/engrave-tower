@@ -225,6 +225,7 @@ export function computeBuild(lo) {
     const id = lo.engravings?.[s], lv = lo.coreLv?.[id] || 1; if (!id || !ENGRAVINGS[id] || lv < 2) continue;
     const sk = engravingSkillFor(id, lo.race);
     for (const T of openTiers(id, lv)) {
+      if (T.k === 'stage') continue; // 손으로 짠 단계는 스킬이 직접 쓴다 (sim/skillstage.js)
       const P = { ...T, key: `${id}:${T.lv}:${lv}`, eid: id };
       if (lv >= 5 && T.lv < 5) { if (P.mul) P.mul = Math.round(P.mul * AW * 100) / 100; if (P.n) P.n = Math.ceil(P.n * 1.5); if (P.r) P.r = Math.round(P.r * 1.2); if (P.v) P.v = Math.min(0.8, P.v * 1.3); P.aw = true; }
       if (['cast', 'skHit', 'skKill'].includes(P.on)) { if (!sk) continue; P.sk = sk; corePerks.push(P); }

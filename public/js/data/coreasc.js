@@ -9,6 +9,7 @@ import { ENGRAVINGS } from './engravings.js';
 import { ENGRAVING_SKILLS, SKILLS } from './skills.js';
 import { MONSTERS } from './monsters.js';
 import { CORE_FROM } from './cores.js';
+import { STAGES } from './skillstage.js';
 
 export const STEP = [0, 0, 0.2, 0.45, 1.0, 2.4];
 export const GR = [0, 0.75, 0.9, 1, 1.15, 1.3];
@@ -248,7 +249,8 @@ function build() {
       if (tries < 59 && !hasSkill && signs.some((x) => x.th === th && x.sig.filter((y) => sig.includes(y)).length >= 3)) continue;
       best = tiers;
     }
-    for (const P of best) { tune(P, E.grade, P.lv); const key = (P.lv === 5 ? 'aw' : th) + P.k; kindUse[key] = (kindUse[key] || 0) + 1; }
+    if (hasSkill && STAGES[sk]) best = [2, 3, 4, 5].map((lv) => ({ k: 'stage', on: 'stage', lv, sk, name: STAGES[sk][lv].name, d: STAGES[sk][lv].d })); // 손으로 짠 단계 (data/skillstage.js)
+    for (const P of best) { if (P.k === 'stage') continue; tune(P, E.grade, P.lv); const key = (P.lv === 5 ? 'aw' : th) + P.k; kindUse[key] = (kindUse[key] || 0) + 1; }
     signs.push({ th, sig: best.map(sigKey), id });
     TABLE[id] = { id, theme: th, skill: hasSkill ? sk : null, skind, tiers: best };
   }
@@ -259,6 +261,7 @@ export function allCoreAsc() { if (!TABLE) build(); return TABLE; }
 
 // 한 단계 능력의 글 (짧게 · 숫자만)
 export function tierText(P) {
+  if (P.k === 'stage') return P.d;
   const K = KINDS[P.k], tr = P.on === 'tick' ? `${P.cd}초마다` : TRIG[P.on]?.text || '';
   let s = `${tr ? tr + ' · ' : ''}${K.d(P)}`;
   if (P.mul && K.dmg !== false && !['horde', 'stealth'].includes(P.k)) s += ` · 공격력 ${Math.round(P.mul * 100)}%${['zone', 'rain', 'bugs', 'trail', 'storm'].includes(P.k) ? '/초' : ''}`;
@@ -267,6 +270,6 @@ export function tierText(P) {
   if (P.k === 'stealth') s = `${TRIG[P.on].text} · 2초 숨는다 · 다음 한 방 피해 ×${P.mulK}`;
   return s;
 }
-export const tierName = (P) => KINDS[P.k].name(P.th);
+export const tierName = (P) => P.k === 'stage' ? P.name : KINDS[P.k].name(P.th);
 // lv 까지 열린 능력 (2단계부터) — 다음 단계는 보여 주지 않는다
 export function openTiers(eid, lv) { const A = coreAsc(eid); return A ? A.tiers.filter((P) => P.lv <= (lv || 1)) : []; }

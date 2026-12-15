@@ -18,7 +18,7 @@ import { SANCTUMS } from '../data/sanctums.js';
 import { drawLeader, drawResident, drawVfx, drawFlyers, drawTrainTarget, drawTrainBoard, drawQuestThing, drawTrainHud, drawBubbles, drawBonePile } from './village.js';
 import { LANDMARK_BOX } from './landmarks.js';
 import { PixelCtx } from './pixelctx.js';
-import { flameSprite, puffSprite, sparkSprite, dustSprite, BAYER4 } from './pxfx.js';
+import { flameSprite, puffSprite, sparkSprite, dustSprite, fireballSprite, BAYER4 } from './pxfx.js';
 import { spiritSprite } from './spirits.js';
 import { G } from '../data/maps/overworld.js';
 import { beastImg } from './beasts.js';
@@ -3001,13 +3001,14 @@ export class Renderer {
 
   // 마법 투사체: 바깥 빛무리 → 꼬리 → 원소 모양 심 → 흰 중심. lighter 로 겹쳐 빛나게
   drawMagicProj(pr) {
+    if (pr.stgKid) { const im = fireballSprite(6, ((this.world.t * 12) | 0) + (pr.ph * 3 | 0)); this.g.drawImage(im, Math.round(pr.x - im.ox), Math.round(pr.y - im.oy)); return; } // 핵 5단계 「작은 태양」: 둘레를 도는 작은 불덩이 (꼬리 없이 또렷하게)
     if (pr.skind === 'ice' && !pr.oskin && !pr.weaponHit) { pr.oskin = 'shard'; pr.opal = 'ice'; } // 얼음 파편: 푸른 번짐 덩이 대신 외곽선 얼음 조각
     if (pr.oskin) { this.drawOrigProj(pr); if (pr.oskin === 'shard' && Math.random() < 0.3) this.parts.push({ x: pr.x, y: pr.y, vx: 0, vy: 8, t: 0.3, max: 0.3, color: '#eef9ff', g: 30, size: 1 }); return; }
     { // pixelfx 탄: 불은 불덩이(꼬리를 끄는 불꽃), 나머지는 그 속성 색의 플라스마 덩이 — 평타 · 정령 탄은 작게
       const el0 = pr.elem || (pr.skind === 'fireball' ? 'fire' : pr.skind === 'icerock' || pr.skind === 'ice' ? 'ice' : pr.skind === 'arcane' ? 'arcane' : null);
       if (!pr.pxe) {
         const fire = el0 === 'fire', small = pr.kind === 'orb' || pr.skind === 'spiritBolt' || pr.weaponHit;
-        pr.pxe = this.anims.px.add(fire ? 'fire/fireball' : 'projectiles/plasma-shot', pr.x, pr.y, { palette: fire ? undefined : PAL[el0] || (pr.skind === 'spiritBolt' ? PAL.forest : PAL.arcane), scale: small ? 0.45 : pr.big || pr.skind === 'fireball' ? 0.9 : 0.65, floor: 0, max: 99 }) || 'none';
+        pr.pxe = this.anims.px.add(fire ? 'fire/fireball' : 'projectiles/plasma-shot', pr.x, pr.y, { palette: fire ? undefined : PAL[el0] || (pr.skind === 'spiritBolt' ? PAL.forest : PAL.arcane), scale: (small ? 0.45 : pr.big || pr.skind === 'fireball' ? 0.9 : 0.65) * (pr.pxScale || 1), floor: 0, max: 99 }) || 'none';
       }
       if (pr.pxe !== 'none') { this.anims.px.hold(pr.pxe, pr.x, pr.y, Math.atan2(pr.vy, pr.vx)); return; }
     }

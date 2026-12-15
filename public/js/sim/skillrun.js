@@ -185,6 +185,7 @@ export const SkillMethods = {
               }
             },
           });
+          this.stageProj(this.projs[this.projs.length - 1], op, ctx); // 핵 단계 (sim/skillstage.js)
         }
         break;
       }
@@ -778,7 +779,7 @@ export const SkillMethods = {
     const sc = opt.weapon ? this.b.wScale : skillScale(id, this.b); // 스탯 계수 (이 스킬 · 무기가 따라가는 스탯)
     const ctxBal = this.skillBalOff === id ? 1 : SKILL_BAL[id] ?? 1; // 각인 등급 보정 (tools/skillbal.mjs)
     const ctx = { bal: ctxBal, def, id, spent, elem, bonus: bonus * boost * fit * cross * ctxBal * (sc?.dmg ?? 1), // SKILL_BAL: 종족 스킬 밸런스 보정
-      fit, hand: hf.hand, atk: this.skillAtk(def.scale), resMul: 1 + spent / 100, charge: lvl, slot: opt.slot, tier: this._tier };
+      fit, hand: hf.hand, atk: this.skillAtk(def.scale), resMul: 1 + spent / 100, charge: lvl, slot: opt.slot, tier: this._tier, cs: opt.weapon ? 1 : this.coreStage(id) }; // cs: 이 스킬을 준 핵의 단계 (sim/skillstage.js)
     if (!opt.weapon && wizHeavy(def, this.b)) ctx.bonus *= WIZ_HEAVY.dmg;
     if (opt.echo) ctx.bonus *= opt.echo; // 핵 5단계 「메아리」
     if (!opt.weapon) this.corePerkCast(id, ctx, def, opt); // 핵 단계 능력 (sim/coreperks.js)

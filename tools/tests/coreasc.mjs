@@ -17,6 +17,7 @@ ok(ids.every((id) => T[id]?.tiers.length === 4), '모든 핵에 단계 능력 �
 const kinds = new Set();
 for (const id of ids) {
   const a = T[id];
+  if (a.tiers[0]?.k === 'stage') { ok(a.tiers.every((P, i) => P.lv === i + 2 && P.name && P.d), `${id}: 손으로 짠 단계`); continue; } // data/skillstage.js
   a.tiers.forEach((P, i) => { ok(P.lv === i + 2, `${id} 단계 순서`); ok(A.KINDS[P.k], `${id} 능력 ${P.k}`); kinds.add(P.k); ok(A.tierText(P).length > 4 && !/NaN|undefined/.test(A.tierText(P) + A.tierName(P)), `${id} 글: ${A.tierName(P)} — ${A.tierText(P)}`); });
   ok(new Set(a.tiers.map((P) => P.k)).size === 4, `${id}: 단계마다 다른 능력`);
   const sum = a.tiers.some((P) => A.KINDS[P.k].sum);
@@ -41,7 +42,7 @@ const idle = { moveX: 0, moveY: 0, attack: false };
 const NO_DMG = new Set(['shell', 'healorb', 'mend', 'feign', 'plates', 'echo', 'more', 'bigger', 'horde', 'stealth']);
 const sample = {}; for (const id of ids) for (const P of T[id].tiers) if (!sample[P.k] || P.pal !== sample[P.k].pal) sample[P.k] ||= { ...P, mul: Math.max(0.5, P.mul || 0) };
 for (const [k, P] of Object.entries(sample)) {
-  if (['echo', 'more', 'bigger', 'horde', 'feign'].includes(k)) continue;
+  if (['echo', 'more', 'bigger', 'horde', 'feign', 'stage'].includes(k)) continue; // stage: 스킬이 직접 (tools/tests/skillstage.mjs)
   const w = mkW(), es = [spawn(w, 30), spawn(w, -26, 10), spawn(w, 10, -30)];
   let err = null;
   try {
