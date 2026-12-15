@@ -1016,7 +1016,7 @@ export class World {
     if (atkWant && p.atkCd <= 0 && p.castT <= 0 && !p.channel && !p.charging && !p.rush && !p.leap && !(p.windupT > 0) && !p.swim && !p.combo && !p.fallInto && !p.drop && !p.hop) {
       const mom = this.mod('atkSpeed');
       p.atkCd = 1 / (this.b.weapon.speed * d.atkSpeed * mom * (this.b.race === 'knight' ? RACE_FX.knightAtkSpd : 1));
-      if (this.b.weapon.kind === 'proj' && this.b.wcat !== 'tome') p.atkCd = Math.max(RANGED_CD_MIN, p.atkCd / RANGED_SLOW); // 원거리 · 투척은 느리게 쏜다 (2026-12-08 · 한 발은 wpnbal 이 그만큼 세게)
+      if (this.b.weapon.kind === 'proj' && this.b.wcat !== 'tome') { p.atkCd = Math.max(RANGED_CD_MIN, p.atkCd / RANGED_SLOW); if (this.b.wcat === 'staff') p.atkCd *= 1.5; } // 원거리 · 투척은 느리게 쏜다 (2026-12-08 · 한 발은 wpnbal 이 그만큼 세게)
       p.atkPeriod = p.atkCd;
       this.attack(0);
       p.atkPressFired = true;

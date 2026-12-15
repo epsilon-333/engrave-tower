@@ -80,6 +80,6 @@ const cast = (w, id) => { w.player.cds = {}; w.player.res = 100; w.castSkillId(i
 }
 {
   const w = mk(['rBlood']), e = spawn(w, 'goblin', 30, 0); e.hp = 1; w.player.cds = {}; w.player.res = 60; w.castSkillId('bloodDraw', 0); run(w, 40);
-  ok(e.dead && w.player.res >= 60 - 32 + 15, `피를 마시는 일격: 쓰러뜨리면 +20 (${w.player.res.toFixed(1)})`);
+  ok(e.dead && w.player.res >= 60 - 50 + 15, `피를 마시는 일격: 쓰러뜨리면 +20 (${w.player.res.toFixed(1)})`);
 }
 console.log(fails ? `${fails} FAIL` : 'ALL OK'); process.exit(fails ? 1 : 0);

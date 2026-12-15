@@ -2,7 +2,7 @@
 // World.prototype 에 그대로 붙는다 (sim/world.js 끝). 메서드 안의 this 는 World
 
 import { WEAPON_SKILLS } from '../data/items.js';
-import { SKILLS, ELEM, ELEM_CYCLE, handFit, crossMul, CANT_TEXT, SKILL_BAL, engravingSkillFor, gradeCost, usesCost, skillBase, kindOf } from '../data/skills.js';
+import { WIZ_HEAVY, wizHeavy, SKILLS, ELEM, ELEM_CYCLE, handFit, crossMul, CANT_TEXT, SKILL_BAL, engravingSkillFor, gradeCost, usesCost, skillBase, kindOf } from '../data/skills.js';
 import { ENGRAVINGS } from '../data/engravings.js';
 import { PASSIVE_FX, skillMarks, MARK_SCALE_PER, SELF_STATUS } from '../data/passives.js';
 import { SPIRITS, SPIRIT_GRADES } from '../data/spirits.js';
@@ -734,7 +734,7 @@ export const SkillMethods = {
     }
     if (def.price?.hp) p.hp = Math.max(1, p.hp - this.d.maxHp * def.price.hp); // 대가: 체력 (독창 스킬 price)
     if (def.gain) this.addRes(def.gain);
-    let cd = def.cd * this.d.skillCdMul * (1 - this.d.cdr) * skillScale(id, this.b).cd; // 스탯 70: 재사용 -20%
+    let cd = def.cd * this.d.skillCdMul * (1 - this.d.cdr) * skillScale(id, this.b).cd * (wizHeavy(def, this.b) ? WIZ_HEAVY.cd : 1); // 스탯 70: 재사용 -20% · 마법사 마법은 느리고 세게
     if (bid === 'breath' && p.buffs.dragonForm) cd = 0.3;
     if (this.practice?.noCd) cd = Math.min(cd, 0.25);
     if (surge) cd = 1; // 마력 폭주 중 마법의 쿨타임은 1초
@@ -779,6 +779,7 @@ export const SkillMethods = {
     const ctxBal = this.skillBalOff === id ? 1 : SKILL_BAL[id] ?? 1; // 각인 등급 보정 (tools/skillbal.mjs)
     const ctx = { bal: ctxBal, def, id, spent, elem, bonus: bonus * boost * fit * cross * ctxBal * (sc?.dmg ?? 1), // SKILL_BAL: 종족 스킬 밸런스 보정
       fit, hand: hf.hand, atk: this.skillAtk(def.scale), resMul: 1 + spent / 100, charge: lvl, slot: opt.slot, tier: this._tier };
+    if (!opt.weapon && wizHeavy(def, this.b)) ctx.bonus *= WIZ_HEAVY.dmg;
     if (opt.echo) ctx.bonus *= opt.echo; // 핵 5단계 「메아리」
     if (!opt.weapon) this.corePerkCast(id, ctx, def, opt); // 핵 단계 능력 (sim/coreperks.js)
     if (hf.hand === 'off') p.offShowT = this.t + Math.max(0.6, (def.cast || 0) + 0.5); else if (!opt.weapon) p.offShowT = 0; // 왼손 장비로 쓰는 스킬: 그동안만 왼손 장비가 보인다

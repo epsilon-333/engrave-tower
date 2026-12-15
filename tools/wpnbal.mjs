@@ -13,7 +13,7 @@ const { weaponFamily } = await import(root + '/sim/build.js');
 const { TOWER_WEAPONS } = await import(root + '/data/weapons.js');
 const { weaponStat, weaponScale } = await import(root + '/data/statscale.js');
 
-export const RANGED_K = 0.75;
+export const RANGED_K = 0.9;
 const GEN = process.argv[2] === 'gen', SECS = 12, LEVEL = 20, FRESH = 180;
 const ids = Object.keys(ITEMS).filter((id) => ITEMS[id].weapon && !ITEMS[id].weapon.noAttack);
 // 무기의 등급 (2026-11-24): mul에는 예전 「빠른 무기는 한 대가 약하게」가 계열마다 섞여 있어서(주먹 · 단검 · 바람총은 mul이 낮다)
