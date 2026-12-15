@@ -73,9 +73,9 @@ for (const [race, mul] of [['wizard', R.wizardHp], ['knight', R.knightHp]]) {
 // 공룡 수인: 처치마다 최대 체력 2%
 {
   const w = mk('dino'), p = w.player, e = w.enemies[0];
-  p.hp = w.d.maxHp * 0.5; p.healBank = w.d.maxHp; e.x = p.x + 20; e.y = p.y; e.hp = 1;
-  const before = p.hp; w.damageEnemy(e, 999, 'true', { src: 'attack' });
-  ok(e.dead && near(p.hp - before, w.d.maxHp * R.dinoKillHeal, 0.6), `공룡 수인: 처치 회복 ${(p.hp - before).toFixed(1)} (최대 체력 ${w.d.maxHp}의 2%)`);
+  p.hp = w.d.maxHp * 0.5; p.healBank = w.d.maxHp; e.x = p.x + 20; e.y = p.y; e.hp = 1e6;
+  const before = p.hp; w.damageEnemy(e, 10, 'true', { src: 'attack' });
+  ok(near(p.hp - before, w.d.maxHp * R.dinoHitHeal, 0.6), `공룡 수인: 때림 회복 ${(p.hp - before).toFixed(1)} (최대 체력 ${w.d.maxHp}의 2%)`);
 }
 
 // 암살자: 대시가 순간이동 (그 자리에서 바로 옮겨 가고, 벽은 넘지 않는다)

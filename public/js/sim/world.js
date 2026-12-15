@@ -2608,7 +2608,9 @@ export class World {
     if (opt.src === 'attack' || opt.src === 'aoe') {
       let ls = (this.s.lifesteal || 0) + this.modAdd('lifesteal');
       if (this.f.has('lowHpDrain') && p.hp < d.maxHp / 2) ls *= 2;
-      const more = p.lsT === this.t; p.lsT = this.t; // 한 번 휘둘러 여러 적을 맞히면 두 번째 적부터는 범위 공격처럼 약하게
+      const more = p.lsT === this.t; p.lsT = this.t;
+      if (this.b.race === 'dino' && !more && dmg > 0) this.heal(d.maxHp * RACE_FX.dinoHitHeal, 'drain'); // 공룡 수인: 때릴 때마다 0.5% (한 번 휘둘러 여럿 맞혀도 한 번 · 2026-12-15 사용자)
+      // 한 번 휘둘러 여러 적을 맞히면 두 번째 적부터는 범위 공격처럼 약하게
       if (ls > 0) this.heal(Math.min(dmg * ls * LIFESTEAL_PER * (opt.src === 'aoe' || more ? 0.35 : 1), d.maxHp * 0.025), 'steal'); // 범위 공격 흡혈은 약하게, 한 번에 최대 체력 2.5%까지
     }
     if (d.lifeLink && dmg > 0 && opt.src !== 'dot' && opt.src !== 'merc') { const v = Math.min(dmg * d.lifeLink, d.maxHp * 0.02); this.heal(v, 'steal'); for (const m of this.mates()) this.healMate(m, Math.min(dmg * d.lifeLink, m.maxHp * 0.02)); } // 지원 각인 「생명 연결」: 한 대에 최대 2%
@@ -3247,7 +3249,6 @@ export class World {
     if (st.poison && this.f.has('poisonSpread')) for (const o of this.enemiesNear(e.x, e.y, 60)) this.applyStatus(o, 'poison', Math.ceil(st.poison.n / 2));
     if (st.burn && this.f.has('burnSpread')) for (const o of this.enemiesNear(e.x, e.y, 60)) this.applyStatus(o, 'burn', 2);
     if (st.poison && this.f.has('poisonBurst')) this.addCloud(e.x, e.y, 34 * (1 + d.cloudSize), 4 + (this.s.toxicity || 0) * 0.8, 3, 'p');
-    if (this.b.race === 'dino') this.heal(d.maxHp * RACE_FX.dinoKillHeal, 'drain');
     if (this.raceRes?.kill) this.addRes(this.raceRes.kill);
     this.lastKills = (this.lastKills || 0) + 1;
     if (this.climb?.mod === 'bloodmoon' && e.climb) this.heal(d.maxHp * 0.008, 'drain'); // 피의 달

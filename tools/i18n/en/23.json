@@ -1,4 +1,6 @@
 [
+"3 chill stacks on crit",
+"Lightning falls on crit",
 "2 bleed stacks · heal 0.6% health on crit",
 "3 bleed stacks on crit",
 "Heal",
@@ -396,7 +398,5 @@
 "Pass party leadership",
 "Lost contact with the party leader. Climbing on alone",
 "Everyone goes down when the party leader goes down",
-"You go along when the party leader enters",
-"The party leader opens it",
-"The party leader left the tower"
+"You go along when the party leader enters"
 ]

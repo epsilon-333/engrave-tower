@@ -36,7 +36,7 @@ export const BOSS_HP = { guardian: 2 * 1.4 / 2.25, lord: 2 * 1.0 / 2.25 }; // 20
 // 보스 컨셉: 단단한 보스는 약하게 때리고, 세게 때리는 보스는 무르다 [체력, 공격]
 export const BOSS_STYLE = {
   mossLord: [1.2, 0.8], climbQueen: [1.2, 0.8], lavaTurtle: [1.25, 0.75], frostOgre: [1.2, 0.8], // 단단함
-  climbChief: [0.75, 1.25], bogHag: [0.75, 1.25], climbWitch: [0.75, 1.25], wraithLord: [0.7, 1.3], // 날카로움
+  climbChief: [0.55, 1.25], bogHag: [0.75, 1.25], climbWitch: [0.75, 1.25], wraithLord: [0.7, 1.3], // 날카로움
   climbRift: [1, 0.8], engraveKing: [1, 1], // 균형
   skyWhale: [1.2, 0.8], foreman: [1.25, 0.8], archivist: [1.1, 0.9], // 단단함
   stormHarpy: [0.8, 1.2], mirrorSelf: [0.75, 1.25], clockKeeper: [0.85, 1.15], highPriest: [0.8, 1.2], // 날카로움

@@ -14,6 +14,7 @@ const { TOWER_WEAPONS } = await import(root + '/data/weapons.js');
 const { weaponStat, weaponScale } = await import(root + '/data/statscale.js');
 
 export const RANGED_K = 0.9;
+export const FIST_K = 1.3; // 주먹 · 너클은 가장 짧아 더 붙어야 하니 1초 피해 ×1.3 (2026-12-15 사용자: 너클이 약하다)
 const GEN = process.argv[2] === 'gen', SECS = 12, LEVEL = 20, FRESH = 180;
 const ids = Object.keys(ITEMS).filter((id) => ITEMS[id].weapon && !ITEMS[id].weapon.noAttack);
 // 무기의 등급 (2026-11-24): mul에는 예전 「빠른 무기는 한 대가 약하게」가 계열마다 섞여 있어서(주먹 · 단검 · 바람총은 mul이 낮다)
@@ -60,7 +61,7 @@ const base = med(rows.filter((r) => !r.ranged).map((r) => r.v));
 const out = {};
 const odd = (r) => r.v < base * 0.3 || r.v > base * 10; // 재는 방식으로 못 잰 무기(돌아오는 무기 · 특수 탄 · 독 바람총 등)는 건드리지 않는다
 // 지금 보정을 건 채로 재고 그 위에 곱한다 (피해가 무기 배율에 정비례하지 않는 무기 — 맞힐 때 붙는 효과 · 콤보 — 도 몇 번 돌리면 맞는다)
-for (const r of rows) { const cur = WPN_BAL[r.id] ?? 1; if (odd(r)) { r.k = 1; continue; } const tgt = base * (r.ranged ? RANGED_K : 1); r.k = Math.round(Math.min(6, Math.max(0.05, cur * tgt / r.v)) * 100) / 100; if (Math.abs(r.k - 1) > 0.02) out[r.id] = r.k; }
+for (const r of rows) { const cur = WPN_BAL[r.id] ?? 1; if (odd(r)) { r.k = 1; continue; } const tgt = base * (r.ranged ? RANGED_K : 1) * (r.cat === 'fist' ? FIST_K : 1); r.k = Math.round(Math.min(6, Math.max(0.05, cur * tgt / r.v)) * 100) / 100; if (Math.abs(r.k - 1) > 0.02) out[r.id] = r.k; }
 for (const r of rows.sort((a, b) => a.ranged - b.ranged || a.cat.localeCompare(b.cat))) console.log(`${odd(r) ? '(제외) ' : ''}${r.ranged ? '원거리' : '근접  '} ${r.cat.padEnd(8)} ${r.name.padEnd(12)} 등급당 초당 ${r.v.toFixed(2).padStart(6)}${GEN ? `  → 보정 ×${r.k}` : `  (보정 ×${WPN_BAL[r.id] ?? 1})`}`);
 if (process.env.FAMK) console.log(FAM_K);
 if (GEN) { writeFileSync(new URL('../public/js/data/wpnbal.js', import.meta.url), `// 자동 생성: node tools/wpnbal.mjs gen — 무기마다 평타 1초 평균 피해를 맞춘다 (손으로 고치지 않는다)\nexport const WPN_BAL = ${JSON.stringify(out)};\n`); console.log(`\n무기 ${Object.keys(out).length}개 보정 · 근접 기준 ${base.toFixed(1)} · 원거리 ×${RANGED_K}`); }

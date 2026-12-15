@@ -1,4 +1,5 @@
 [
+"Gear and Upgrades",
 "Places",
 "",
 "Accessory",
@@ -135,6 +136,7 @@
 "",
 "Traps an enemy in crystal for 2.5s. Trapped enemies' damage taken +30",
 "20% chance on hit: move speed +10 for 1s",
+"Each hit restores HP (0.5% of max HP",
 "Defeat every foe and the",
 "Heals on every kill (max HP 0.5",
 "Heal 4% max health on kill",
@@ -396,7 +398,5 @@
 "Chieftain's tent",
 "Chieftain's Fighting Spirit",
 "Chieftain's Shout",
-"The chieftain took off his mask",
-"The chieftain is covered in blood",
-"Moth-Eaten Heart"
+"The chieftain took off his mask"
 ]

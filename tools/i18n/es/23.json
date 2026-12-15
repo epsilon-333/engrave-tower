@@ -1,6 +1,8 @@
 [
 "",
 "",
+"",
+"",
 "Curar",
 "",
 "",
@@ -396,7 +398,5 @@
 "Ceder el liderazgo",
 "Se perdió el contacto con el líder del grupo. Sigues subiendo en solitario",
 "",
-"Vas con el líder del grupo cuando entra",
-"",
-"El líder del grupo salió de la torre"
+"Vas con el líder del grupo cuando entra"
 ]

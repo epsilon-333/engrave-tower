@@ -1,4 +1,6 @@
 [
+"The party leader opens it",
+"The party leader left the tower",
 "The party leader left the party. Climbing on alone",
 "Shards",
 "Shard Wave",
@@ -396,7 +398,5 @@
 "Saw me with the Core equipped and said, \"Your face has changed\"",
 "You've socketed your Core. Now the real journey begins",
 "If I could trade Cores, I'd be rich. Rune would curse me",
-"Core Pulse",
-"Your core beats four times, 1s apart: 60% · 80% · 100% · 160% within 40 · 60 · 80 · 100; the last beat stuns 1s. Damage taken -30% during the 4s of beating. Cost: max health 6",
-"Core slots are full (remove one to give another"
+"Core Pulse"
 ]
