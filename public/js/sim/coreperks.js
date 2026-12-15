@@ -9,7 +9,7 @@ const AT = (e) => e && !e.dead && !e.hidden;
 const ELEM_OF = { fire: 'fire', lava: 'fire', ice: 'ice', water: 'ice', poison: 'poison', slime: 'poison', shadow: 'dark', curse: 'dark', ink: 'dark', holy: 'light', bolt: 'lightning', steam: 'fire', petal: 'poison' };
 const ZONE_OF = { fire: 'fire', lava: 'fire', steam: 'fire', ice: 'frost', water: 'frost', poison: 'poison', petal: 'poison', slime: 'poison', shadow: 'fog', curse: 'fog', ink: 'fog' };
 
-const WET = new Set(['blood', 'slime', 'poison', 'lava', 'ink', 'water', 'petal', 'curse', 'shadow']);
+const WET = new Set(['blood', 'slime', 'poison', 'lava', 'ink', 'water']); // 물기 있는 것만 웅덩이
 export const CorePerkMethods = {
   // 빌드가 바뀔 때 (setBuild): 스킬마다 · 늘 · N초마다 목록
   corePerkSetup() {

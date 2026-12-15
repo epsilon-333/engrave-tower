@@ -261,13 +261,21 @@ export const OrigFxMethods = {
         const cl = loc(Math.sin(age * 20) * rr * 0.25, rr * 1.2); blob(g, cl[0], cl[1], 2.2, pal, Math.min(1, k * 2));
         return;
       }
-      case 'fall': { // 하늘에서 떨어져 땅에 꽂히는 도끼 (도끼 비): 돌며 떨어지고 → 날이 박혀 기울어 선다 → 흐려진다
-        const fall = Math.min(1, age / 0.32), sy = y - 80 * (1 - fall * fall), img = sprite('weapon_throwing_axe'), fade = Math.min(1, f.t / 0.25);
-        g.fillStyle = hexA('#000000', (0.12 + 0.2 * fall) * fade); g.fillRect(Math.round(x - 3 - fall * 2), Math.round(y + 1), Math.round(6 + fall * 4), 2);
+      case 'fall': { // 하늘에서 떨어져 땅에 꽂히는 무기: 도끼(돌며 떨어져 날이 박힌다) · 칼(칼끝을 아래로 곧게 내리꽂힌다 · sword)
+        const ft = f.fallT || 0.32, fall = Math.min(1, age / ft), H = f.h || 80, sy = y - H * (1 - fall * fall), img = sprite(f.img || 'weapon_throwing_axe'), fade = Math.min(1, f.t / 0.25), sc = f.sc || 1;
+        g.fillStyle = hexA('#000000', (0.12 + 0.2 * fall) * fade); g.fillRect(Math.round(x - 3 * sc - fall * 2), Math.round(y + 1), Math.round(6 * sc + fall * 4), 2);
         if (!img) return;
-        if (fall < 1) { g.save(); g.translate(Math.round(x), Math.round(sy)); g.rotate(age * 22 + f.seed); g.drawImage(img, -img.width / 2, -img.height / 2); g.restore(); return; }
+        const W = img.width * sc, Hh = img.height * sc;
+        if (f.sword) { // 칼: 칼끝이 아래 · 떨어지는 동안 뒤로 빛 줄 · 꽂히면 살짝 떨린다
+          const land = fall >= 1, by = land ? y + 3 : sy, shake = land && age - ft < 0.15 ? Math.sin(age * 90) * 1 : 0;
+          if (!land) for (let i = 1; i <= 3; i++) { g.globalAlpha = 0.25 / i; g.save(); g.translate(Math.round(x), Math.round(by - i * 12 * sc)); g.scale(sc, -sc); g.drawImage(img, -img.width / 2, 0); g.restore(); }
+          g.globalAlpha = fade; g.save(); g.translate(Math.round(x + shake), Math.round(by)); g.scale(sc, -sc); g.drawImage(img, -img.width / 2, 0); g.restore(); g.globalAlpha = 1;
+          if (land && !f.landed) { f.landed = true; for (let i = 0; i < 10; i++) { const a = Math.PI + Math.random() * Math.PI; this.parts.push({ x, y, vx: Math.cos(a) * 70, vy: Math.sin(a) * 50 - 40, t: 0.4, max: 0.4, color: i % 3 ? pal[1] : pal[2], g: 260, floor: y + 3, size: 1, glow: i % 3 === 0 }); } }
+          return;
+        }
+        if (fall < 1) { g.save(); g.translate(Math.round(x), Math.round(sy)); g.rotate(age * 22 + f.seed); g.scale(sc, sc); g.drawImage(img, -img.width / 2, -img.height / 2); g.restore(); return; }
         if (!f.landed) { f.landed = true; for (let i = 0; i < 6; i++) { const a = Math.PI + Math.random() * Math.PI; this.parts.push({ x, y, vx: Math.cos(a) * 50, vy: Math.sin(a) * 40 - 30, t: 0.35, max: 0.35, color: i % 2 ? '#7a6a58' : '#fff2c0', g: 300, floor: y + 2, size: 1, chunk: i % 2 === 0 }); } }
-        g.globalAlpha = fade; g.save(); g.translate(Math.round(x), Math.round(y - 4)); g.rotate(2.4 + (rnd(f.seed) - 0.5) * 0.5); g.drawImage(img, -img.width / 2, -img.height / 2); g.restore(); g.globalAlpha = 1;
+        g.globalAlpha = fade; g.save(); g.translate(Math.round(x), Math.round(y - 4)); g.rotate(2.4 + (rnd(f.seed) - 0.5) * 0.5); g.scale(sc, sc); g.drawImage(img, -img.width / 2, -img.height / 2); g.restore(); g.globalAlpha = 1;
         g.fillStyle = hexA('#2a1e14', 0.6 * fade); g.fillRect(Math.round(x - 3), Math.round(y + 1), 6, 1); // 박힌 자리의 금
         return;
       }

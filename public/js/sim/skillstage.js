@@ -69,7 +69,7 @@ const STG_KINDS = {
   // 겨눈 쪽으로 줄지어 기둥 · 바위가 차례로 솟는다 (내 자리부터)
   row(w, P, x, y, tg, o) {
     const p = w.player, a = AT(tg) ? Math.atan2(tg.y - p.y, tg.x - p.x) : Math.atan2(p.aimY, p.aimX), n = o.n || 4, step = o.step || 34;
-    for (let i = 1; i <= n; i++) { const px = p.x + Math.cos(a) * step * i, py = p.y + Math.sin(a) * step * i; STG_KINDS.pillars(w, P, px, py, null, { ...o, n: 1, at: (o.at || 0.05) + i * (o.gap ?? 0.08), gap: 0 }); }
+    for (let i = 1; i <= n; i++) { const px = p.x + Math.cos(a) * step * i, py = p.y + Math.sin(a) * step * i; if (o.as) { w.delayed.push({ t: (o.at || 0.05) + i * (o.gap ?? 0.08), run: () => { if (w.state === 'play' && !w.solid(px, py)) STG_KINDS[o.as](w, P, px, py, null, { ...o, n: 1 }); } }); continue; } STG_KINDS.pillars(w, P, px, py, null, { ...o, n: 1, at: (o.at || 0.05) + i * (o.gap ?? 0.08), gap: 0 }); }
   },
   // 내 자리에서 부채꼴로 땅이 갈라진다
   fan(w, P, x, y, tg, o) {
@@ -87,6 +87,19 @@ const STG_KINDS = {
       w.delayed.push({ t: i * 0.14, run: () => { if (w.state !== 'play') return; if (P.pal === 'fire' || P.pal === 'lava') w.emit({ t: 'hornMeteor', x: gx, y: gy, fall: 0.55 }); else if (EARTHY.has(P.pal)) w.emit({ t: 'golemMeteor', x: gx, y: gy, r: Math.min(22, (o.r || 28) * 0.6), dur: 0.55 }); else w.cpF(P, P.skin === 'arrow' ? 'star' : 'rock', { x: gx, y: gy, r: 8 + P.lv, h: 90, dur: 0.55 }); w.cpLater(0.55, () => { if (P.pal === 'fire' || P.pal === 'lava') w.emit({ t: 'stgBurst', x: gx, y: gy, r: o.r || 24, field: true }); else if (EARTHY.has(P.pal)) w.emit({ t: 'golemMeteorHit', x: gx, y: gy, r: Math.min(22, (o.r || 28) * 0.6) }); w.cpBlast(P, gx, gy, o.r || 28, P.mul, true); w.emit({ t: 'shake', v: 2 + P.lv * 0.4 }); }); } });
     }
   },
+  // 하늘에서 칼이 떨어져 꽂힌다 (성검 낙하): 칼끝이 닿는 순간 둘레 피해 · 금빛 조각 · 땅 금
+  sword(w, P, x, y, tg, o) {
+    const n = o.n || 1, img = o.img || (P.pal === 'holy' || P.pal === 'gold' ? 'weapon_golden_sword' : P.pal === 'curse' || P.pal === 'shadow' || P.pal === 'blood' ? 'weapon_red_gem_sword' : P.pal === 'bolt' ? 'weapon_lavish_sword' : 'weapon_knight_sword');
+    for (let i = 0; i < n; i++) {
+      const sp = o.spread || 60, gx = x + (i ? (SR(w) - 0.5) * sp : 0), gy = y + (i ? (SR(w) - 0.5) * sp * 0.6 : 0), c = w.groundPoint(gx, gy);
+      w.delayed.push({ t: i * (o.gap ?? 0.12), run: () => {
+        if (w.state !== 'play') return;
+        w.cpF(P, 'fall', { x: c.x, y: c.y, sword: true, img, sc: o.sc || 2, h: 110, fallT: 0.28, dur: o.stay || 1.1 });
+        w.cpLater(0.28, () => { w.cpF(P, 'rays', { x: c.x, y: c.y - 6, r: (o.r || 26) * 0.6, n: 10 }); w.cpF(P, 'crack', { x1: c.x - 10, y1: c.y + 2, x2: c.x + 10, y2: c.y + 3, dur: 0.6 }); w.emit({ t: 'shake', v: 2 + P.lv * 0.3 });
+          for (const e of w.enemiesNear(c.x, c.y, o.r || 26)) { w.cpDmg(P, e, P.mul); if (o.stun) w.stunE(e, e.def.elite || e.def.boss ? o.stun * 0.35 : o.stun); } });
+      } });
+    }
+  },
   // 그 자리로 빨아들였다 터진다
   vortex(w, P, x, y, tg, o) {
     const r = o.r || 56; w.cpF(P, 'swirl', { x, y, r, n: 4, dur: 0.9 });
@@ -98,7 +111,7 @@ const STG_KINDS = {
   // 사방 불줄기 (불) · 사방 빛살 (그 밖)
   flare(w, P, x, y, tg, o) {
     const r = o.r || 56;
-    if (P.pal === 'fire' || P.pal === 'lava') w.emit({ t: 'hornFlare', x, y, r }); else if (EARTHY.has(P.pal)) { w.emit({ t: 'golemLand', x, y, r: r * 0.9 }); w.emit({ t: 'golemRepairBreak', x, y: y + 6 }); } else { w.cpF(P, 'rays', { x, y: y - 4, r: r * 0.8, n: 12 }); w.cpF(P, 'burst', { x, y: y - 4, r: r * 0.6 }); }
+    if (P.pal === 'fire' || P.pal === 'lava') w.emit({ t: 'hornFlare', x, y, r }); else if (HARD.has(P.pal)) { w.emit({ t: 'golemLand', x, y, r: r * 0.9 }); w.emit({ t: 'golemRepairBreak', x, y: y + 6 }); if (!EARTHY.has(P.pal)) w.cpF(P, 'rays', { x, y: y - 4, r: r * 0.6, n: 12 }); } else { w.cpF(P, 'rays', { x, y: y - 4, r: r * 0.8, n: 12 }); w.cpF(P, 'burst', { x, y: y - 4, r: r * 0.6 }); }
     for (const e of w.enemiesNear(x, y, r)) { w.cpDmg(P, e, P.mul); if (o.knock && !e.def.elite) { const dx = e.x - x, dy = e.y - y, l = Math.hypot(dx, dy) || 1; e.kbx += dx / l * o.knock; e.kby += dy / l * o.knock; } }
     w.emit({ t: 'shake', v: 3 });
   },
@@ -127,11 +140,11 @@ const STG_KINDS = {
   bell(w, P, x, y, tg, o) { w.cpF(P, 'bell', { x, y: y - 30, r: 10, dur: 1 }); for (const e of w.enemiesNear(x, y, o.r || 50)) { w.cpDmg(P, e, P.mul); w.stunE(e, e.def.elite || e.def.boss ? (o.stun || 1) * 0.35 : o.stun || 1); } },
   rain(w, P, x, y, tg, o) { (w.cpZones ||= []).push({ x, y, r: o.r || 40, t: o.dur || 3, tick: 0, mul: P.mul, P, rain: true }); },
   // 내 둘레로 퍼지는 고리
-  ring(w, P, x, y, tg, o) { const r = o.r || 50; if (EARTHY.has(P.pal)) w.emit({ t: 'golemLand', x, y, r: r * 0.8 }); else { w.cpF(P, 'burst', { x, y: y - 4, r: r * 0.5 }); w.cpF(P, 'rays', { x, y: y - 4, r: r * 0.9, n: 14 }); } for (const e of w.enemiesNear(x, y, r)) { w.cpDmg(P, e, P.mul); if (o.knock && !e.def.elite && !e.def.boss) { const dx = e.x - x, dy = e.y - y, l = Math.hypot(dx, dy) || 1; e.kbx += dx / l * o.knock; e.kby += dy / l * o.knock; } if (o.stun) w.stunE(e, e.def.elite ? o.stun * 0.35 : o.stun); } },
+  ring(w, P, x, y, tg, o) { const r = o.r || 50; if (HARD.has(P.pal)) { w.emit({ t: 'golemLand', x, y, r: r * 0.8 }); if (!EARTHY.has(P.pal)) w.cpF(P, 'rays', { x, y: y - 4, r: r * 0.5, n: 10 }); } else { w.cpF(P, 'burst', { x, y: y - 4, r: r * 0.5 }); w.cpF(P, 'rays', { x, y: y - 4, r: r * 0.9, n: 14 }); } for (const e of w.enemiesNear(x, y, r)) { w.cpDmg(P, e, P.mul); if (o.knock && !e.def.elite && !e.def.boss) { const dx = e.x - x, dy = e.y - y, l = Math.hypot(dx, dy) || 1; e.kbx += dx / l * o.knock; e.kby += dy / l * o.knock; } if (o.stun) w.stunE(e, e.def.elite ? o.stun * 0.35 : o.stun); } },
   // 잔상이 그 적을 한 번 더 벤다
   clone(w, P, x, y, tg, o) { const n = o.n || 1; for (let i = 0; i < n; i++) w.cpLater(i * 0.12, () => { const t = AT(tg) ? tg : w.stgNear(x, y, 120); if (t) w.corePerk(P, t, t); }); },
   // 나에게: 보호막 · 회복
-  guard(w, P, x, y, tg, o) { const p = w.player; p.shield = Math.min(w.d.maxHp * 0.8, (p.shield || 0) + w.d.maxHp * (o.v || 0.1)); w.cpF(P, 'wall', { x1: p.x - 10, y1: p.y + 2, x2: p.x + 10, y2: p.y + 2, h: 14, dur: 0.8 }); w.emit({ t: 'text', x: p.x, y: p.y - 26, text: `보호막 ${Math.round((o.v || 0.1) * 100)}%`, color: '#cfe8ff' }); },
+  guard(w, P, x, y, tg, o) { const p = w.player; p.shield = Math.min(w.d.maxHp * 0.8, (p.shield || 0) + w.d.maxHp * (o.v || 0.1)); w.cpF(P, 'rays', { x: p.x, y: p.y - 10, r: 16, n: 10 }); /* 보호막은 몸 테두리 빛으로 (석판으로 몸을 가리지 않게) */ w.emit({ t: 'text', x: p.x, y: p.y - 26, text: `보호막 ${Math.round((o.v || 0.1) * 100)}%`, color: '#cfe8ff' }); },
   mend(w, P, x, y, tg, o) { const p = w.player; w.cpF(P, 'pillar', { x: p.x, y: p.y + 2, r: 10, h: 30 }); w.heal(w.d.maxHp * (o.v || 0.05), 'support'); for (const m of w.mates()) w.healMate(m, m.maxHp * (o.v || 0.05)); },
 };
 

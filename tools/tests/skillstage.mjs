@@ -6,7 +6,7 @@ const { STAGES } = await import(root + '/data/skillstage.js');
 const { ENGRAVINGS } = await import(root + '/data/engravings.js');
 const { engravingSkillFor, kindOf, SKILLS } = await import(root + '/data/skills.js');
 const WPN = { spell: 'apprenticeStaff', shoot: 'huntBow', throw: 'handAxe', shield: 'towerShield' };
-const NODMG = new Set(['rewind']); // 피해 없이 단계가 붙는 것(보호막 · 회복)도 있다
+const NODMG = new Set(['rewind', 'riposte']); // 피해 없이 단계가 붙는 것(보호막 · 회복)도 있다
 let fails = 0; const ok = (v, m) => { if (!v) { fails++; console.log('FAIL', m); } };
 const RACES = ['wizard', 'orc', 'knight', 'elf', 'undead', 'assassin', 'dino', 'dragon'];
 for (const sk of Object.keys(STAGES)) {
