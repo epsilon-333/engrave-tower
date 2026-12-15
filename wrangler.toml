@@ -1,4 +1,0 @@
-# Cloudflare Pages: 게임은 public 폴더를 그대로 올리는 정적 사이트 (빌드 없음 · 온라인 중계 서버 server.js는 쓰지 않는다)
-name = "arche"
-pages_build_output_dir = "public"
-compatibility_date = "2026-12-15"
