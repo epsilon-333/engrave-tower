@@ -303,6 +303,10 @@ export const EnemyAiMethods = {
         }
       }
       if (e.windT > 0) spd *= 0.15;
+      if (e.zigzag && e.state === 'chase' && dist > 40 && (vx || vy)) { // 제물 고블린: 좌우로 와리가리 하며 다가온다 (2026-12-15 사용자)
+        const s = Math.sin(this.t * 4.2 + e.id * 1.7) * 0.9, L = Math.hypot(vx, vy) || 1, nx = -vy / L, ny = vx / L;
+        vx += nx * s; vy += ny * s; const L2 = Math.hypot(vx, vy) || 1; vx /= L2; vy /= L2;
+      }
       e.moving = (vx || vy) && spd > 0;
       if (e.moving) e.walkT += DT;
       if (Math.abs(vx) > 0.1) e.dir = vx > 0 ? 1 : -1;

@@ -275,7 +275,7 @@ export const ChiefMethods = {
         if (mv.t > 0) return true;
         for (const q of mv.spots) {
           const m = this.makeEnemy('goblin', q.x, q.y, { summoned: true });
-          m.summoner = e.id; m.sacOf = e.id; m.noLoot = true; m.hp = m.maxHp = Math.max(1, m.maxHp * 0.3); // 제물 고블린은 약하게 (2026-12-15 사용자) m.state = 'chase'; m.home = { ...e.home };
+          m.summoner = e.id; m.sacOf = e.id; m.noLoot = true; m.hp = m.maxHp = Math.max(1, m.maxHp * 0.3); /* 제물 고블린은 약하게 (2026-12-15 사용자) */ m.state = 'chase'; m.zigzag = true; m.home = { ...e.home };
           this.enemies.push(m); this.emit({ t: 'chiefRise', x: q.x, y: q.y });
         }
         e.ck.sacT = C.sac.after;
