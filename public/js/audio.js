@@ -65,6 +65,43 @@ function whoosh(t, dur, vol, f0, f1) {
   g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol, t + dur * 0.3); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
   src.connect(f); f.connect(g); g.connect(sfxGain); src.start(t); src.stop(t + dur + 0.02);
 }
+
+// 의식 소리 (2026-12-15 사용자: 강화 · 합치기 · 속성 · 뽑기에 소리) — 합성이라 파일이 없다
+function clang(t, f, v, dur = 0.7) { // 쇠 두드림: 어긋난 배음 여럿이 빨리 줄고 · 맨 앞은 딱 소리
+  for (const [m, a] of [[1, 1], [2.76, 0.5], [5.4, 0.3], [8.9, 0.18]]) { const o = ctx.createOscillator(), g = ctx.createGain(); o.type = 'sine'; o.frequency.value = f * m; g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.22 * v * a, t + 0.004); g.gain.exponentialRampToValueAtTime(0.0001, t + dur / m ** 0.4); o.connect(g); g.connect(sfxGain); o.start(t); o.stop(t + dur + 0.05); }
+  whoosh(t, 0.05, 0.25 * v, 3000, 6000);
+}
+function note(t, f, v, dur = 0.35, type = 'triangle') { const o = ctx.createOscillator(), g = ctx.createGain(); o.type = type; o.frequency.value = f; g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.16 * v, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + dur); o.connect(g); g.connect(sfxGain); o.start(t); o.stop(t + dur + 0.05); }
+function hum(t, f0, f1, dur, v) { const o = ctx.createOscillator(), o2 = ctx.createOscillator(), g = ctx.createGain(); o.type = 'sawtooth'; o2.type = 'sine'; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + dur); o2.frequency.setValueAtTime(f0 * 1.5, t); o2.frequency.exponentialRampToValueAtTime(f1 * 1.5, t + dur); const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.setValueAtTime(400, t); lp.frequency.exponentialRampToValueAtTime(2400, t + dur); g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.08 * v, t + dur * 0.8); g.gain.exponentialRampToValueAtTime(0.0001, t + dur + 0.05); o.connect(lp); o2.connect(lp); lp.connect(g); g.connect(sfxGain); o.start(t); o2.start(t); o.stop(t + dur + 0.1); o2.stop(t + dur + 0.1); }
+const PENTA = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24];
+const hz = (base, k) => base * 2 ** (PENTA[k % PENTA.length] / 12);
+export function jingle(kind, { lv = 1, grade = 1, pitch = 1 } = {}) {
+  if (!ctx) return; const t = ctx.currentTime + 0.02;
+  switch (kind) {
+    case 'forgeOk': // 망치 셋(점점 높게) → 맑게 울리는 오름 화음
+      for (let i = 0; i < 3; i++) clang(t + i * 0.32, 520 + i * 90, 1 - i * 0.1);
+      for (let i = 0; i < 4; i++) note(t + 1.0 + i * 0.07, hz(523, i * 2 + Math.min(4, lv >> 1)), 0.8, 0.6, 'sine');
+      break;
+    case 'forgeFail': // 망치 하나 → 둔하게 깨지는 소리 · 김 빠지는 소리
+      clang(t, 380, 1); clang(t + 0.42, 180, 0.8, 0.4); whoosh(t + 0.5, 0.7, 0.12, 2200, 400);
+      note(t + 0.5, 196, 0.6, 0.5, 'square'); note(t + 0.66, 147, 0.6, 0.7, 'square');
+      break;
+    case 'fuse': // 두 핵이 돌며 차오르는 웅웅 → 부딪는 순간 등급만큼 높은 화음 · 단계만큼 방울
+      hum(t, 70, 260 * pitch, 1.1, 1); clang(t + 1.1, 900 * pitch, 0.7, 1.2);
+      for (let i = 0; i < 3; i++) note(t + 1.12, hz(262 * pitch, i * 2 + grade), 0.7, 1.4, 'sine');
+      for (let i = 0; i < lv; i++) note(t + 1.5 + i * 0.12, hz(1046, i + 2), 0.5, 0.25, 'sine');
+      break;
+    case 'elem': // 바람이 감아 오르고 → 성질 높이로 세 음
+      whoosh(t, 1.0, 0.18, 300, 4000);
+      for (let i = 0; i < 3; i++) note(t + 0.75 + i * 0.13, hz(392 * pitch, i * 3), 0.8, 0.8, i === 2 ? 'sine' : 'triangle');
+      break;
+    case 'obtain': // 동전 쏟는 소리 → 희귀도만큼 길어지는 반짝 음
+      for (let i = 0; i < 3; i++) note(t + i * 0.05, 1800 + i * 200, 0.35, 0.08, 'square');
+      for (let i = 0; i < 2 + grade; i++) note(t + 0.28 + i * 0.09, hz(659, i * (grade >= 3 ? 2 : 1)), 0.6, 0.45, 'sine');
+      if (grade >= 3) clang(t + 0.28 + (2 + grade) * 0.09, 1200, 0.5, 1.2);
+      break;
+  }
+}
 const lastPlay = new Map();
 export function sfx(name, { vol: v = 1, rate = 1, jitter = 0.08 } = {}) {
   if (ctx && SYNTH[name]) { const now = ctx.currentTime; if ((lastPlay.get(name) || 0) > now - 0.05) return; lastPlay.set(name, now); SYNTH[name](now, v, rate * (1 + (Math.random() * 2 - 1) * jitter)); return; }

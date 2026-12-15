@@ -1,5 +1,6 @@
 // 진입점: 화면 전환(광장 ↔ 필드), 입력, 고정 틱 게임 루프
-import { WELEM, ELEM_COST, rollElem, elemText } from './data/welem.js';
+import { ceremony } from './ui/ceremony.js';
+import { WELEM, WELEM_IDS, ELEM_COST, rollElem, elemText } from './data/welem.js';
 import { rAtkOf } from './sim/rattack.js';
 import { esc, josa } from './text.js';
 import { World, DT, overworldBase } from './sim/world.js';
@@ -1650,7 +1651,8 @@ function imbueElem() {
   const wid = save.gear?.weapon; if (!wid || wid === 'bareHands' || (save.bag?.spiritStone || 0) < ELEM_COST) return false;
   save.bag.spiritStone -= ELEM_COST; if (!save.bag.spiritStone) delete save.bag.spiritStone;
   const el = rollElem((save.welem ||= {})[wid]); save.welem[wid] = el;
-  world.setBuild(buildNow()); writeSave(save); sfx('reaction', { vol: 0.6 });
+  world.setBuild(buildNow()); writeSave(save);
+  { const c = WELEM[el].color, mix = (k) => '#' + [1, 3, 5].map((i) => Math.round(parseInt(c.slice(i, i + 2), 16) * (1 - Math.abs(k)) + (k > 0 ? 255 : 0) * Math.abs(k)).toString(16).padStart(2, '0')).join(''); ceremony('elem', document.getElementById('elemUp'), { color: [mix(-0.55), c, mix(0.6)], pitch: 0.8 + (WELEM_IDS.indexOf(el) % 7) * 0.08 }); } // 정령이 깃드는 연출 · 소리
   renderer.banner = { text: `속성 · ${WELEM[el].name}`, sub: elemText(el), t: 2.6, color: WELEM[el].color };
   return true;
 }
@@ -2429,7 +2431,7 @@ function showRaceForge(race) {
     overlay.querySelectorAll('[data-buy]').forEach((b) => (b.onclick = () => {
       const i = +b.dataset.buy, id = R.ids[i], it = ITEMS[id];
       if (R.sold.includes(i) || save.gold < it.price) return;
-      save.gold -= it.price; R.sold.push(i); addItem(save, id); writeSave(save); sfx('coin'); render();
+      save.gold -= it.price; R.sold.push(i); addItem(save, id); writeSave(save); ceremony('obtain', b, { grade: it.rarity || 0 }); render();
     }));
     document.getElementById('rfOpen').onclick = () => { hideModal(); openPanel('shop', true); window.__forgeAt = { race }; };
   };
@@ -2456,7 +2458,7 @@ function showMerchant(zoneId) {
       save.gold -= it.price; it.left = 0;
       const r = gainCore(save, it.eid), E = ENGRAVINGS[it.eid];
       if (r?.isNew) { world.setBuild(buildNow()); renderer.note(coreName(it.eid), CORE_COL[E.grade]?.[1] || '#fff'); }
-      writeSave(save); sfx('coin');
+      writeSave(save); ceremony('obtain', b, { grade: (E.grade || 1) - 1 });
       render();
     }));
   };

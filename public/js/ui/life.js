@@ -1,4 +1,5 @@
 // 생활 화면: 가방 · 잡화점(사고팔기, 시세) · 대장간 제작(도구 강화 · 장비 만들기 · 무기 강화)
+import { ceremony } from './ceremony.js';
 import { rAtkOf } from '../sim/rattack.js';
 import { esc, josa } from '../text.js';
 import { GOODS, GOOD_CATS, TOOLS, FORGE, REINFORCE, REINFORCE_MAX, rfKey, REINFORCE_STEP, REINFORCE_ARMOR, REINFORCE_GEAR, SHOP_STOCK, buyPrice, sellPrice, market, toolUpgradeCost, FISH, ARTIFACTS } from '../data/goods.js';
@@ -132,12 +133,12 @@ export function lifeClick(hub, act, t) {
       pay(s, rc.mats, rc.gold);
       for (const [e, n] of Object.entries(rc.echoes || {})) s.echoes[e] -= n;
       const fa = typeof window !== 'undefined' && window.__forgeAt, fit = fa && window.__forgeFits?.(fa.race, wid);
-      if (Math.random() < Math.min(1, (rc.rate ?? 1) + (fit ? 0.03 : 0))) { (s.reinforce ||= {})[key] = lv + 1; hub.toast(`${ITEMS[wid].name} +${lv + 1} 강화 성공!`); }
+      if (Math.random() < Math.min(1, (rc.rate ?? 1) + (fit ? 0.03 : 0))) { (s.reinforce ||= {})[key] = lv + 1; hub.toast(`${ITEMS[wid].name} +${lv + 1} 강화 성공!`); ceremony('forgeOk', t, { lv: lv + 1 }); }
       else { // 실패: 단계 그대로 · 코인은 잃고 광석 · 몬스터 부산물은 반(올림)을 돌려받는다
         const back = [];
         for (const [g, n] of Object.entries(rc.mats)) { const k = Math.ceil(n / 2); s.bag[g] = (s.bag[g] || 0) + k; back.push(`${GOODS[g]?.name || g} ${k}`); }
         for (const [e, n] of Object.entries(rc.echoes || {})) { const k = Math.ceil(n / 2); s.echoes[e] += k; back.push(`${ECHOES[e]?.name || e} ${k}`); }
-        hub.toast(`강화 실패… +${lv} 그대로 · 돌려받음: ${back.join(' · ')}`);
+        hub.toast(`강화 실패… +${lv} 그대로 · 돌려받음: ${back.join(' · ')}`); ceremony('forgeFail', t);
       }
       return true;
     }

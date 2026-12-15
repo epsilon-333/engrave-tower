@@ -1,4 +1,5 @@
 // 집 · 생활 화면: 보관함(가방 ↔ 보관함) · 부엌(요리) · 작업대/대장간(무기 만들기) · 기술 배우기 · 먹기
+import { ceremony } from './ceremony.js';
 import { rAtkOf } from '../sim/rattack.js';
 import { esc, josa } from '../text.js';
 import { GOODS, GOOD_CATS, BAG_START, BAG_UPGRADES, bagUsed, bagFits } from '../data/goods.js';
@@ -263,8 +264,9 @@ export function homeClick(hub, act, t) {
         const E = ENGRAVINGS[R.id], P = r.top === r.lv && r.lv >= 2 ? openTiers(R.id, r.lv).find((x) => x.lv === r.lv) : null;
         line[0] = line[1] = null;
         hub.fuseFx = { id: R.id, lv: r.lv, tier: P ? tierName(P) : '', t: performance.now() };
+        ceremony('fuse', t, { grade: E.grade || 1, lv: r.lv, pitch: 1 + (E.grade || 1) * 0.06 });
         hub.toast(P ? `「${E.name}」 ${r.lv}단계 · ${tierName(P)}` : `${r.lv}단계 핵이 되었다`);
-      } else if (R.sell) { const g = sellCore(s, R.id, R.lv); line[0] = line[1] = null; if (g) hub.toast(`금화 ${g}`); }
+      } else if (R.sell) { const g = sellCore(s, R.id, R.lv); line[0] = line[1] = null; if (g) { hub.toast(`금화 ${g}`); ceremony('obtain', t, { grade: 0 }); } }
       return true;
     }
     case 'cType': hub.craft = { ...(hub.craft || {}), type: id, parts: hub.craft?.parts || [] }; return true;
