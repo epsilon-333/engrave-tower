@@ -5,6 +5,7 @@ import { classHit, skillClass, keepsSpike, palClass, CLASS_LOOK, KEEP_SPIKE } fr
 import { hexA } from './color.js';
 import { disc } from './renderer.js';
 import { sfx } from '../audio.js';
+import { sprite } from './assets.js';
 
 export const OPAL = { // [외곽선, 가운데, 밝은 면]
   fire: ['#4a1206', '#ff6a1a', '#ffe08a'], lava: ['#2e0802', '#e0401a', '#ffd070'], ice: ['#123056', '#78c4ff', '#eef9ff'],
@@ -364,6 +365,7 @@ export const OrigFxMethods = {
     const g = this.g, pal = P(pr.opal), a = Math.atan2(pr.vy, pr.vx), t = this.world.t, s = pr.oskin, x = pr.x, y = pr.y;
     const tail = (n, gap, r0, col) => { for (let i = n; i >= 1; i--) { g.fillStyle = hexA(col, 0.5 * (1 - i / (n + 1))); disc(g, x - Math.cos(a) * i * gap, y - Math.sin(a) * i * gap, r0 * (1 - i / (n + 2))); } };
     const dir = (pts) => pts.map(([u, v]) => [x + Math.cos(a) * u - Math.sin(a) * v, y + Math.sin(a) * u + Math.cos(a) * v]);
+    if (s === 'axe') { const img = sprite('weapon_throwing_axe'); if (img) { g.save(); g.translate(Math.round(x), Math.round(y)); g.rotate(t * 18 + (pr.phase || 0)); g.drawImage(img, -img.width / 2, -img.height / 2); g.restore(); } return; } // 도끼 스킬 핵: 진짜 도끼
     if (s === 'glob') { tail(4, 3, 4, pal[1]); const w = Math.sin(t * 18) * 0.6; const pts = []; for (let i = 0; i < 10; i++) { const b = (i / 10) * TAU; pts.push([Math.cos(b) * (5 + w) * (Math.cos(b) < 0 ? 1.25 : 1), Math.sin(b) * (4.2 - w)]); } outlined(g, dir(pts), pal); if (Math.random() < 0.3) this.parts.push({ x, y, vx: 0, vy: 0, t: 0.4, max: 0.4, color: pal[1], g: 200, size: 1, floor: y + 8 }); }
     else if (s === 'seed') { tail(3, 3, 3, pal[1]); outlined(g, dir([[5, 0], [0, 3], [-4, 0], [0, -3]]), pal); this.glow(x, y, 8, pal[1], 0.4); }
     else if (s === 'thorn' || s === 'feather' || s === 'shard' || s === 'spine') { tail(3, 3.5, 2, pal[1]); const L = s === 'feather' ? 8 : 6; outlined(g, dir(s === 'feather' ? [[L, 0], [0, 2.6], [-L, 0.6], [-L + 2, 0], [-L, -0.6], [0, -2.6]] : s === 'shard' ? [[L, 0], [1, 2.4], [-L * 0.6, 1], [-L * 0.4, -2]] : [[L, 0], [-2, 2.2], [-L * 0.5, 0], [-2, -2.2]]), pal); }

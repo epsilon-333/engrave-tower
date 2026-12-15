@@ -1,4 +1,5 @@
 [
+"Weapons: affinity 「",
 "Weapon doesn't fit · damage",
 "",
 "Anyone can wield any weapon. Each weapon type has its own basic attack and weapon art",
@@ -397,6 +398,5 @@
 "Deflect",
 "Accept",
 "Take it. I was saving it for the roof. The roof can wait till next year",
-"Countered",
-"Counter"
+"Countered"
 ]

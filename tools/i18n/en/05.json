@@ -1,4 +1,5 @@
 [
+"Rift Beam",
 "Rift Lord's Staff",
 "Rift Dagger",
 "Rift Halberd",
@@ -397,6 +398,5 @@
 "Piercing Arrowhead",
 "Piercing Burst Spear",
 "Piercing Laser",
-"A piercing wind shot (120%) pushes enemies hit back 90 over 0.3s. After the push, 170% + 170% per 90 pushed; 0.8s stun if slammed into a wall. Cost: resource ×1.5",
-"Throws six piercing shuriken twice in a row"
+"A piercing wind shot (120%) pushes enemies hit back 90 over 0.3s. After the push, 170% + 170% per 90 pushed; 0.8s stun if slammed into a wall. Cost: resource ×1.5"
 ]

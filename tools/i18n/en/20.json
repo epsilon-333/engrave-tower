@@ -1,4 +1,5 @@
 [
+"Throw a harpoon that pulls the hit enemy to you and stuns for 0.45s. Rage 10",
 "Fights with a harpoon",
 "Workbench",
 "Workbench · craft weapons",
@@ -397,6 +398,5 @@
 "Watch yourself",
 "Joel",
 "Joystick",
-"Controls",
-"Controls · help"
+"Controls"
 ]

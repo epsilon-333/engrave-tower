@@ -1,4 +1,5 @@
 [
+"Necesitas un hacha",
 "Dentro del filo del hacha fluye magma sin endurecer",
 "",
 "Blande hachas, lánzalas, arrastra enemigos con un arpón y sométalos",
@@ -397,6 +398,5 @@
 "Golpea el suelo y abre cuatro grietas: hacia el punto de mira, detrás y a ambos lados. Las grietas se extienden a 100 en 0.3 s e infligen 90 a los enemigos sobre ellas",
 "Sale al cavar",
 "25% de probabilidad de volver a cavar al cavar",
-"El suelo se alza",
-"El suelo se parte hacia delante (longitud"
+"El suelo se alza"
 ]

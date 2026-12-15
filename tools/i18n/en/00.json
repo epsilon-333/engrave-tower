@@ -30,6 +30,7 @@
 "",
 "",
 "",
+"",
 "\"The Duchy always pays for a good blade. Nobody asks where you're from. Twelve of them: Frost Ghouls, Snowfield Ogres, Ice Ogres. Quiet the border and you get paid.\"",
 "",
 "",
@@ -397,6 +398,5 @@
 "5 sheets ◆",
 "Heal 6% max health every second for 5s (30% total) · you can move and fight · nearby allies too",
 "If not hit for 5s, next basic attack damage ×3",
-"Returns 80% of damage taken for 5 seconds",
-"Fully block frontal damage for 5s and return 80% of it to the attacker"
+"Returns 80% of damage taken for 5 seconds"
 ]

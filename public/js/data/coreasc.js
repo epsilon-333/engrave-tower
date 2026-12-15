@@ -91,7 +91,7 @@ export const KINDS = {
   pillar: { trig: ['crit', 'hit', 'tick'], T: 1.3, cd: 2.2, r: 20, name: (h) => `${h.noun} 기둥`, d: (P) => `적 발밑에서 ${P.th.noun} 기둥이 솟는다` },
   zone: { trig: ['kill', 'dash', 'hit'], T: 1.4, cd: 3, r: 30, dur: 4, name: (h) => `${h.noun} 웅덩이`, d: (P) => `${P.dur}초 동안 ${P.th.noun} 웅덩이 (반경 ${P.r})` },
   trail: { trig: ['move'], T: 0.6, cd: 0.3, r: 12, dur: 2.5, name: (h) => `${h.noun} 발자국`, d: (P) => `지나간 자리에 ${P.th.noun} 자국이 ${P.dur}초 남는다` },
-  orbit: { trig: ['always'], T: 0.6, cd: 0, n: 2, r: 26, name: (h) => `떠도는 ${h.noun}`, d: (P) => `${P.th.noun} ${P.n}개가 내 둘레를 돌며 벤다` },
+  orbit: { trig: ['kill', 'hurt', 'dash'], T: 0.6, cd: 8, n: 2, r: 26, name: (h) => `떠도는 ${h.noun}`, d: (P) => `${P.th.noun} ${P.n}개가 내 둘레를 돌며 벤다` },
   more: { trig: ['cast'], T: 0, cd: 0, dmg: false, name: () => '하나 더', d: (P) => `부르는 수 +${P.n}`, sum: true },
   bigger: { trig: ['cast'], T: 0, cd: 0, dmg: false, name: () => '덩치', d: (P) => `불려 나온 것이 ${P.v}배 크고 그만큼 세다`, sum: true },
   horde: { trig: ['cast'], T: 0, cd: 0, dmg: false, name: (h) => `${h.noun}의 군세`, d: (P) => `부르는 수 +${P.n} · 불려 나온 것이 쓰러질 때 ${P.th.noun} 폭발 (공격력 ${Math.round(P.mul * 100)}%)`, sum: true },
@@ -129,7 +129,7 @@ export const KINDS = {
   frontwall: { trig: ['hurt', 'tick'], T: 0, cd: 9, dmg: false, dur: 3, name: (h) => `${h.noun} 방벽`, d: (P) => `앞에 벽이 솟아 ${P.dur}초 탄을 막는다`, trait: 'shield' },
   // 5단계(각성)
   storm: { trig: ['tick'], T: 1.6, cd: 18, dur: 6, name: (h) => `${h.noun} 폭풍`, d: (P) => `${P.dur}초 동안 내 둘레에 ${jo(P.th.bit, '이', '가')} 쏟아진다` },
-  ring: { trig: ['always'], T: 0.6, cd: 0, n: 6, r: 34, big: true, name: (h) => `${h.noun} 왕관`, d: (P) => `${P.th.noun} ${P.n}개가 크게 둘레를 돌며 벤다` },
+  ring: { trig: ['kill', 'hurt'], T: 0.6, cd: 10, n: 6, r: 34, big: true, name: (h) => `${h.noun} 왕관`, d: (P) => `${P.th.noun} ${P.n}개가 크게 둘레를 돌며 벤다` },
   echo: { trig: ['cast'], T: 0, cd: 0, dmg: false, name: () => '메아리', d: (P) => `0.5초 뒤 같은 스킬이 저절로 한 번 더 (위력 ${pct(P.kk)}) · 스킬 범위 ×1.3` },
 };
 const patText = (p) => (p ? { split: ' · 날아가다 세 갈래', homing: ' · 끝까지 쫓아간다', bounce: ' · 벽에서 두 번 튕김', helix: ' · 두 줄로 꼬여 날아간다', laser: ' · 꿰뚫는 레이저', burst: ' · 끝에서 터진다' }[p] : '');
@@ -170,7 +170,7 @@ function tune(P, grade, lv) {
   const rate = P.on === 'orbitCast' ? 1 : P.on === 'tick' ? 1 / P.cd : P.on === 'always' ? 1 : Math.min(TRIG[P.on].rate, P.cd > 0 ? 1 / P.cd : 9);
   P.val = budgetOf(grade, lv);
   switch (P.k) {
-    case 'orbit': case 'ring': P.mul = B / (P.n * 0.7 * (P.on === 'cast' ? Math.min(1, 6 * rate) : 1)); break; // 쓸 때 6초 동안만 돈다 // 하나가 초당 0.7번쯤 닿는다
+    case 'orbit': case 'ring': P.mul = B / (P.n * 0.7 * (P.on !== 'always' ? Math.min(1, 6 * rate) : 1)); break; // 깨어나면 6초 동안만 돈다 (늘 도는 것은 없앴다 · 2026-12-15 사용자) // 하나가 초당 0.7번쯤 닿는다
     case 'trail': P.mul = B / (1.2 * (P.on === 'cast' ? Math.min(1, 4 * rate) : 1)); break; // 쓴 뒤 4초 동안 // 자국 안 적에게 초당
     case 'zone': case 'rain': case 'bugs': P.mul = B / (rate * P.dur * (K.T || 1)); break; // 초당 피해
     case 'storm': P.mul = B / (rate * P.dur * 2.5); break; // 0.4초마다 한 덩이 × 1.0명
@@ -232,6 +232,7 @@ function build() {
     pairs.sort((a, b) => score(a) - score(b));
     const mk = (k, on, lv) => { const K = KINDS[k]; const P = { k, on, lv, pal: TH.pal, skin: TH.skin, st: TH.st, type: TH.type, th: TH, thId: th, cd: K.cd, n: K.n, r: K.r, dur: K.dur, len: K.len };
       if (k === 'bolt' && shot) P.pat = shot;
+      if (hasSkill && /도끼/.test(SKILLS[sk].name)) P.skin = 'axe'; // 도끼 스킬의 능력은 진짜 도끼가 날고 돈다 (2026-12-15 사용자)
       if (on === 'tick' && k !== 'storm') P.cd = Math.max(P.cd, 4 + (lv - 2) * 0.5);
       if (['cast', 'skHit', 'skKill'].includes(on)) P.cd = 0; // 스킬에 붙은 것은 그 스킬의 쿨타임을 따른다
       return P; };
@@ -242,7 +243,7 @@ function build() {
       if (skind === 'summon') { chosen.splice(1, 0, ['more', 'cast']); chosen.splice(2, 0, ['bigger', 'cast']); chosen.length = 3; }
       if (chosen.length < 3) break;
       const awK = skind === 'summon' ? 'horde' : skind === 'hit' ? 'echo' : chosen.some((c) => c[0] === 'orbit') ? 'storm' : (kindUse.awring || 0) <= (kindUse.awstorm || 0) ? 'ring' : 'storm';
-      const tiers = [mk(chosen[0][0], chosen[0][1], 2), mk(chosen[1][0], chosen[1][1], 3), mk(chosen[2][0], chosen[2][1], 4), mk(awK, skind === 'self' && awK === 'storm' ? 'cast' : KINDS[awK].trig[0], 5)];
+      const tiers = [mk(chosen[0][0], chosen[0][1], 2), mk(chosen[1][0], chosen[1][1], 3), mk(chosen[2][0], chosen[2][1], 4), mk(awK, (skind === 'self' && awK === 'storm') || (hasSkill && awK === 'ring') ? 'cast' : KINDS[awK].trig[0], 5)];
       const sig = tiers.map(sigKey);
       if (tries < 59 && !hasSkill && signs.some((x) => x.th === th && x.sig.filter((y) => sig.includes(y)).length >= 3)) continue;
       best = tiers;

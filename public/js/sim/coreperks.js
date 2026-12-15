@@ -116,7 +116,7 @@ export const CorePerkMethods = {
       case 'pillar': { const t = foe; if (!t) break; const gx = t.x, gy = t.y; this.cpF(P, 'crack', { x1: gx - 8, y1: gy + 2, x2: gx + 8, y2: gy + 2, dur: 0.35 }); this.cpLater(0.3, () => { this.cpF(P, 'pillar', { x: gx, y: gy + 2, r: P.r, h: 40 + P.lv * 6 }); for (const o of this.enemiesNear(gx, gy, P.r)) { this.cpDmg(P, o, P.mul); o.kbx += 0; } }); break; }
       case 'zone': this.cpZone(P, x, y, P.r, P.dur); break;
       case 'trail': this.cpZone(P, p.x, p.y + 2, P.r, 4, false, true); break;
-      case 'orbit': this.cpOrbit(P, P.on === 'cast' ? 6 : 1e9); break;
+      case 'orbit': case 'ring': this.cpOrbit(P, 6); break;
       case 'chain': {
         let cur = foe, last = { x: p.x, y: p.y - 6 }; const seen = new Set();
         for (let i = 0; i < n && cur; i++) { seen.add(cur.id); this.cpF(P, P.pal === 'bolt' ? 'bolt' : 'tether', { x1: last.x, y1: last.y, x2: cur.x, y2: cur.y - 6, w: 2 }); this.cpDmg(P, cur, P.mul); last = { x: cur.x, y: cur.y - 6 }; cur = near(cur.x, cur.y, 90, seen); }
@@ -152,7 +152,6 @@ export const CorePerkMethods = {
       case 'crack': { const a = foe ? Math.atan2(foe.y - p.y, foe.x - p.x) : Math.atan2(p.aimY, p.aimX), L = this.rayLen(p.x, p.y, a, P.len); const x2 = p.x + Math.cos(a) * L, y2 = p.y + Math.sin(a) * L; this.cpF(P, 'crack', { x1: p.x, y1: p.y + 2, x2, y2: y2 + 2 }); for (const o of this.enemies) if (AT(o) && distToSeg(o.x, o.y, p.x, p.y, x2, y2) < o.r + 8) this.cpDmg(P, o, P.mul); break; }
       case 'rain': { const c = foe ? { x: foe.x, y: foe.y } : { x, y }; (this.cpZones ||= []).push({ x: c.x, y: c.y, r: P.r, t: P.dur, tick: 0, mul: P.mul, P, rain: true }); break; }
       case 'storm': (this.cpZones ||= []).push({ follow: true, x: p.x, y: p.y, r: 70, t: P.dur, tick: 0, mul: P.mul, P, rain: true }); this.emit({ t: 'text', x: p.x, y: p.y - 30, text: KINDS.storm.name(P.th), color: '#ffe08a' }); break;
-      case 'ring': this.cpOrbit(P, 1e9); break;
       case 'healorb': { const a = this.rng.range(0, Math.PI * 2); this.allies.push({ id: this.nextId++, perk: 'orb', kind: 'perkFx', P, v: P.v, x, y: y - 6, t: 4, max: 4, age: 0, phase: a, cd: 0, dir: 1 }); break; }
       case 'mend': { this.cpF(P, 'pillar', { x: p.x, y: p.y + 2, r: 10, h: 30 }); this.heal(this.d.maxHp * P.v, 'support'); for (const m of this.mates()) this.healMate(m, m.maxHp * P.v); this.emit({ t: 'text', x: p.x, y: p.y - 26, text: `+${Math.round(P.v * 100)}%`, color: '#8aff9a' }); break; }
       case 'petrify': { const t = foe; if (!t || t.def.boss) break; t.tintX = 'grayscale(1) brightness(0.95) contrast(1.2)'; this.stunE(t, t.def.elite ? P.dur * 0.4 : P.dur); this.emit({ t: 'crackHit', x: t.x, y: t.y }); (this.cpStone ||= []).push({ e: t, t: P.dur, P }); break; }
@@ -199,6 +198,7 @@ export const CorePerkMethods = {
   },
   cpOrbit(P, dur) {
     const n = P.n || 2, p = this.player;
+    for (const al of this.allies) if (al.perk === 'orbitP' && al.P === P) al.t = 0; // 다시 깨어나면 새로 (겹쳐 쌓이지 않게)
     for (let i = 0; i < n; i++) this.allies.push({ id: this.nextId++, perk: 'orbitP', kind: 'perkFx', P, x: p.x, y: p.y, t: dur, max: dur, age: 0, phase: (i / n) * Math.PI * 2, r: P.r || 26, hitCd: {}, cd: 0, dir: 1 });
   },
   cpTrapLoop() { if (this._cpTrapOn) return; this._cpTrapOn = true; const go = () => { const L = this.cpTraps || []; for (const tr of L) { tr.t -= 0.1; if (tr.t > 0 && this.enemiesNear(tr.x, tr.y, 14).length) { tr.t = 0; this.cpBlast(tr.P, tr.x, tr.y, tr.P.r, tr.P.mul, true); } } this.cpTraps = L.filter((t) => t.t > 0); if (this.cpTraps.length) this.delayed.push({ t: 0.1, run: go }); else this._cpTrapOn = false; }; this.delayed.push({ t: 0.1, run: go }); },

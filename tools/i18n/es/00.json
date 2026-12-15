@@ -33,6 +33,7 @@
 "",
 "",
 "",
+"",
 "\"No fui yo quien subió el precio de la fruta, fue el jefe de impuestos.\"",
 "",
 "\"Tráeme mineral y te forjo lo que quieras.\"",
@@ -397,6 +398,5 @@
 "5 hojas ◆",
 "Cura un 6% de la salud máxima cada segundo durante 5 s (30% en total) · puedes moverte y luchar · también a los aliados cercanos",
 "Si no te golpean en 5 s, el siguiente ataque básico inflige ×3",
-"Devuelve el 80% del daño recibido durante 5 segundos",
-"Bloquea por completo el daño frontal durante 5 s y devuelve el 80% al atacante"
+"Devuelve el 80% del daño recibido durante 5 segundos"
 ]

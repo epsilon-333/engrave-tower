@@ -1,4 +1,5 @@
 [
+"Controls · help",
 "Aim",
 "Charges in the aim direction, stabbing enemies in the path (invulnerable while charging",
 "A giant pillar of light where you aim. 1.5s stun",
@@ -397,6 +398,5 @@
 "Charge] Cleaves a wide half-circle and knocks enemies back. The longer you charge, the bigger the area and damage",
 "Charge] Slams the greatsword down. Ignores 50% defense, 3 armor break stacks",
 "Charge] Slams the greatsword down. Ignores 50% defense, 3 armor break stacks. Aura 40",
-"Charge] Charges forward and slashes. The longer you charge, the farther you go",
-"Requirements"
+"Charge] Charges forward and slashes. The longer you charge, the farther you go"
 ]
