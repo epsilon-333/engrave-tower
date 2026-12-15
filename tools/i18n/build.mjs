@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { ROOT } from './extract.mjs';
+const { STAGES } = await import(new URL('../../public/js/data/skillstage.js', import.meta.url).href);
 const HERE = fileURLToPath(new URL('.', import.meta.url));
 const ko = JSON.parse(fs.readFileSync(path.join(HERE, 'ko.json'), 'utf8'));
 // 언어: 영어가 기본 · 나머지(중국어 간체 · 러시아어 · 스페인어)는 빈 칸이면 영어로 (2026-12-08 · 스팀에서 많이 쓰는 셋)
@@ -28,6 +29,8 @@ Object.assign(dict, {
   '그래픽 0x72 (CC0)': 'Graphics 0x72 (CC0)', '글꼴 갈무리 (OFL)': 'Font Galmuri (OFL)', '이펙트 pixelfx (MIT)': 'Effects pixelfx (MIT)',
   화상면역: 'Burn Immunity', 독면역: 'Poison Immunity', '빙결(냉기)면역': 'Freeze (Chill) Immunity', 출혈면역: 'Bleed Immunity', 기절면역: 'Stun Immunity', 둔화면역: 'Slow Immunity',
 });
+// 스킬 핵 단계 (data/skillstage.js): 이름 · 설명의 영어는 데이터의 en 에 함께 적는다 — 글 통째로 (끝의 % 까지) · 다른 언어도 영어로
+for (const S of Object.values(STAGES)) for (let st = 2; st <= 5; st++) { const t = S[st]; if (!t?.en) continue; dict[t.name] = t.en[0]; dict[t.d] = t.en[1]; }
 // 문장 틀({0}의 보물 상자 열기 → Open the treasure chest of {0}): 이름 · 숫자가 낀 문장의 어순을 영어로 바꾼다
 const tk = JSON.parse(fs.readFileSync(path.join(HERE, 'tpl.json'), 'utf8')), te0 = JSON.parse(fs.readFileSync(path.join(HERE, 'tpl_en.json'), 'utf8'));
 const tf = path.join(HERE, `tpl_${L}.json`), te1 = L !== 'en' && fs.existsSync(tf) ? JSON.parse(fs.readFileSync(tf, 'utf8')) : [];
