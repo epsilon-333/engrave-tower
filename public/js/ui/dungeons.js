@@ -5,7 +5,6 @@ import { MONSTERS, ECHOES } from '../data/monsters.js';
 import { ENGRAVINGS } from '../data/engravings.js';
 import { ENTRANCES } from '../data/maps/overworld.js';
 
-const SLOT = { head: '머리', arm: '팔', heart: '심장', back: '등', leg: '다리' };
 // 우두머리 → 그곳에서만 나는 부산물 · 그것으로 새기는 각인
 export function dungeonLoot(id) {
   const D = DUNGEONS[id]; if (!D) return null;
@@ -34,7 +33,7 @@ export function dungeonCardHtml(id, save, opts = {}) {
     <div class="sq"><p>권장 Lv <b>${D.lv}</b> · 지금 Lv ${save.level}${low ? ' <span class="warn">(위험하다)</span>' : ''}</p>
     <p>가장 깊은 곳의 우두머리: <b>${esc(boss.name)}</b></p>
     <p>이곳에서만 나는 부산물: <b>${esc(partName)}</b> <small class="muted">(우두머리가 꼭 떨어뜨린다 · 다른 곳에서는 나지 않는다)</small></p>
-    ${eng ? `<p>→ 공명 제단에서 각인 「<b>${esc(eng.name)}</b>」 <small class="muted">(${'★'.repeat(eng.grade)} · ${SLOT[eng.slot] || eng.slot} · 가진 부산물 ${have}개)</small></p>` : ''}
+    ${eng ? `<p>→ 공명 제단에서 각인 「<b>${esc(eng.name)}</b>」 <small class="muted">(${'★'.repeat(eng.grade)} · 가진 부산물 ${have}개)</small></p>` : ''}
     <p>${dgFloorText(dgFloors(id))}</p>
     <p class="muted">${rec.clears ? `정복 ${rec.clears}번${rec.hard ? ` · 어려움 ${rec.hard}번` : ''}` : `처음 정복하면 ◆ ${D.first}`} · 시작 지점의 포탈로 언제든 밖에 나갈 수 있다</p></div>
     <div class="actions"><button id="dgGo">${opts.go || '들어간다'}</button>${rec.clears ? `<button id="dgHard">어려움 (Lv ${D.lv + DG_HARD_LV})</button>` : ''}<button data-close class="ghost">돌아간다</button></div>`;

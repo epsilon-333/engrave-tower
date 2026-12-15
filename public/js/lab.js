@@ -18,13 +18,13 @@ const root = $('#lab');
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const toast = (t) => { const el = $('#toast'); el.textContent = t; el.style.display = 'block'; clearTimeout(toast.t); toast.t = setTimeout(() => (el.style.display = 'none'), 2200); };
 const lab = () => window.__lab;
-const SLOT_NAME = { head: '머리', arm: '팔', heart: '심장', leg: '다리', back: '등' };
+const SLOT_NAME = { head: 'Q', arm: 'E', heart: 'R', leg: 'F', back: '패시브' };
 const KIND_LABEL = { guardian: '수호자', lord: '주인' };
 
 const weapons = Object.entries(ITEMS).filter(([, it]) => it.weapon && it.slot === 'weapon').sort((a, b) => (WCAT_NAME[a[1].cat] || '').localeCompare(WCAT_NAME[b[1].cat] || '', 'ko'));
 const offs = Object.entries(ITEMS).filter(([, it]) => it.slot === 'off');
 // 패시브 칸(등)에서는 패시브 각인을 모두 고를 수 있다
-const engBySlot = (sl) => Object.entries(ENGRAVINGS).filter(([, e]) => e.slot === sl || (sl === 'back' && e.passiveOnly)).sort((a, b) => a[1].grade - b[1].grade || a[1].name.localeCompare(b[1].name, 'ko'));
+const engBySlot = (sl) => Object.entries(ENGRAVINGS).filter(([, e]) => sl !== 'back' || e.passiveOnly).sort((a, b) => a[1].grade - b[1].grade || a[1].name.localeCompare(b[1].name, 'ko'));
 const bossFloors = []; for (let f = 1; f <= CLIMB_TOP; f++) { const k = floorKind(f); if (k === 'guardian' || k === 'lord') bossFloors.push(f); }
 const mons = Object.entries(MONSTERS).filter(([, d]) => !d.gone).sort((a, b) => (b[1].boss ? 1 : 0) - (a[1].boss ? 1 : 0) || a[1].name.localeCompare(b[1].name, 'ko'));
 
