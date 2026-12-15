@@ -1670,7 +1670,7 @@ export class Renderer {
     if (this.rimFlash) { this.rimFlash.t -= dt; if (this.rimFlash.t <= 0) this.rimFlash = null; else rims.push([this.rimFlash.color, this.rimFlash.t / this.rimFlash.max]); }
     this.shadow(p.x, p.y + 4, lift > 4 ? Math.max(3, 6 - lift / 8) : 6);
     if (p.stealthT > 0) g.globalAlpha = 0.32 + 0.08 * Math.sin(w.t * 9);
-    let gs = p.buffs?.giant ? 1.5 : p.buffs?.dragonForm ? 1.2 : 1;
+    let gs = p.buffs?.dragonForm ? 1.2 : 1; // 거대화(giant)는 몸을 키우지 않는다 (2026-12-15 사용자: 공룡 수인만 커서 어색)
     let fallA = 1;
     if (p.fallInto) { const k = Math.min(1, p.fallInto.t / p.fallInto.dur); if (k > 0.4) { const q = (k - 0.4) / 0.6; gs *= 1 - 0.85 * q * q; fallA = 1 - q * 0.8; } }
     if (this.dodgeLean) { this.dodgeLean.t -= dt; if (this.dodgeLean.t <= 0) this.dodgeLean = null; }
