@@ -16,6 +16,25 @@ function goo(r, sq) {
   cache.set(key, c); return c;
 }
 
+// 점액 웅덩이 한 장: 고르지 않은 덩이 몇 개를 겹친 테 · 그늘 · 빛 · 옆에 튄 작은 덩이 (2026-12-15 사용자: 잔해가 대충)
+export function puddle(r, seed) {
+  const key = `p${r}|${seed}`; let c = cache.get(key); if (c) return c;
+  let s = seed * 9301 + 49297; const rnd = () => ((s = (s * 9301 + 49297) % 233280) / 233280);
+  const W = r * 3 + 8, H = r * 2 + 8; c = document.createElement('canvas'); c.width = W; c.height = H;
+  const g = c.getContext('2d'), cx = W / 2, cy = H / 2, lobes = [];
+  for (let i = 0; i < 5; i++) { const a = rnd() * Math.PI * 2, d = r * (0.2 + rnd() * 0.45); lobes.push([cx + Math.cos(a) * d, cy + Math.sin(a) * d * 0.45, r * (0.45 + rnd() * 0.3), r * (0.2 + rnd() * 0.12)]); }
+  const drops = []; for (let i = 0; i < 4; i++) { const a = rnd() * Math.PI * 2, d = r * (1.05 + rnd() * 0.35); drops.push([cx + Math.cos(a) * d, cy + Math.sin(a) * d * 0.45, 1 + rnd() * 1.4]); }
+  for (const [x, y, rx, ry] of lobes) blob(g, x, y, rx + 1, ry + 1, G.ink);
+  for (const [x, y, rr] of drops) blob(g, x, y, rr + 1, rr * 0.6 + 1, G.ink);
+  for (const [x, y, rx, ry] of lobes) blob(g, x, y, rx, ry, G.dark);
+  for (const [x, y, rr] of drops) blob(g, x, y, rr, rr * 0.6, G.dark);
+  for (const [x, y, rx, ry] of lobes) blob(g, x - rx * 0.12, y - ry * 0.3, rx * 0.62, ry * 0.5, G.mid);
+  for (const [x, y, rx, ry] of lobes.slice(0, 3)) { blob(g, x - rx * 0.35, y - ry * 0.5, rx * 0.25, Math.max(0.6, ry * 0.18), G.hi); g.fillStyle = G.shine; g.fillRect(R(x - rx * 0.45), R(y - ry * 0.6), 1, 1); }
+  for (const [x, y] of drops.slice(0, 2)) { g.fillStyle = G.hi; g.fillRect(R(x) - 1, R(y) - 1, 1, 1); }
+  const b = lobes[1]; g.fillStyle = G.ink; g.fillRect(R(b[0] + 2), R(b[1] - 1), 2, 1); g.fillStyle = G.hi; g.fillRect(R(b[0] + 2), R(b[1] - 2), 2, 1); // 거품 하나
+  cache.set(key, c); return c;
+}
+
 export const SlimeFxMethods = {
   sWater(x, y) { return !!this.world?.isWaterAt?.(x, y); },
   sDrops(x, y, n, sp = 80, up = 100) { for (let i = 0; i < n; i++) { const a = Math.random() * Math.PI * 2, s = sp * (0.4 + Math.random() * 0.8); this.parts.push({ x, y: y - 3, vx: Math.cos(a) * s, vy: -up * (0.3 + Math.random() * 0.8), t: 0.6, max: 0.6, color: Math.random() < 0.6 ? G.hi : G.mid, g: 320, chunk: true, floor: y + 1 + Math.sin(a) * 6 }); } },
@@ -51,15 +70,14 @@ export const SlimeFxMethods = {
   drawSlimeGround(w, dt) {
     const g = this.g;
     for (const o of w.slimeTrail || []) { const a = Math.min(1, o.t / 0.8, (o.max - o.t) / 0.15) * 0.8; if (a <= 0) continue; g.globalAlpha = a;
-      blob(g, o.x, o.y, o.r, o.r * 0.42, G.dark); blob(g, o.x - 1, o.y - 0.5, o.r * 0.7, o.r * 0.25, G.mid); if ((o.s | 0) % 3 === 0) { g.fillStyle = G.hi; g.fillRect(R(o.x - o.r * 0.3), R(o.y - 1), 2, 1); } }
+      const img = puddle(Math.max(4, R(o.r)), (o.s | 0) % 12); g.drawImage(img, R(o.x - img.width / 2), R(o.y - img.height / 2)); }
     g.globalAlpha = 1;
     const L = this.sfx2; if (!L?.length) return;
     for (const f of L) {
       if (f.k !== 'splat' && f.k !== 'puddle') continue;
       f.t -= dt; const k = Math.max(0, f.t / f.max);
       if (f.k === 'splat') { g.globalAlpha = Math.min(1, k * 2.5) * 0.85;
-        for (let i = 0; i < 6; i++) { const an = (i / 6) * Math.PI * 2 + f.seed, d = f.r * (0.55 + 0.3 * Math.sin(f.seed + i * 2.3)); blob(g, f.x + Math.cos(an) * d, f.y + Math.sin(an) * d * 0.45, f.r * 0.28, f.r * 0.13, G.dark); }
-        blob(g, f.x, f.y, f.r * 0.6, f.r * 0.26, G.dark); blob(g, f.x - 1, f.y - 1, f.r * 0.4, f.r * 0.14, G.mid); g.globalAlpha = 1; }
+        { const img = puddle(Math.max(4, R(f.r * 0.8)), (f.seed | 0) % 12); g.drawImage(img, R(f.x - img.width / 2), R(f.y - img.height / 2)); } g.globalAlpha = 1; }
       else { const e = f.id != null ? w.enemies.find((o) => o.id === f.id) : null, u = Math.min(1, (f.max - f.t) / f.grow), rr = 22 * u * Math.min(1, f.t / 0.4), x = e && f.id != null ? f.x : f.x; // 웅덩이: 퍼지고 · 끓는다
         if (rr > 1) { blob(g, x, f.y + 2, rr + 1, rr * 0.4 + 1, G.ink); blob(g, x, f.y + 2, rr, rr * 0.4, G.dark); blob(g, x - rr * 0.15, f.y + 1, rr * 0.6, rr * 0.18, G.mid); }
         if (f.boil && Math.random() < 0.5) this.parts.push({ x: x + (Math.random() - 0.5) * rr * 1.4, y: f.y + 2 + (Math.random() - 0.5) * rr * 0.5, vx: 0, vy: -20, t: 0.3, max: 0.3, color: G.hi, g: 120, chunk: true, floor: f.y + 3 }); }

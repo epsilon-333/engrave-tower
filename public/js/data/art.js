@@ -23,7 +23,7 @@ export const MONSTER_ART = { // 2026-12-12 사용자: 옛 그림(c_ · 짐승) �
   shroom: { base: 'u_shroom' },
   swampQueen: { base: 'u_swampQueen', sheet: true },  // 사용자 시트 (tools/swamp_cut.py)
   salamander: { base: 'c_salamander' },
-  magmaGolem: { base: 'u_iceGolem', sheet: true, idleRun: true, tint: 'hue-rotate(160deg) saturate(1.8) brightness(0.85)' },
+  magmaGolem: { base: 'u_iceGolem', sheet: true, idleRun: true, tint: 'lava:hue-rotate(150deg) saturate(1.4) brightness(0.38) contrast(1.5)' },
   imp: { base: 'imp' },
   riftGuard: { base: 'big_demon', scale: 1.35 },
   frostWolf: { base: 'c_frostWolf' },

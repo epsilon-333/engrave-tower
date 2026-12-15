@@ -89,6 +89,7 @@ export function sprite(name, tint = '', flash = false, flip = false) {
   const g = c.getContext('2d');
   g.imageSmoothingEnabled = false;
   if (flip) { g.translate(a.w, 0); g.scale(-1, 1); }
+  const lava = tint.startsWith('lava:'); if (lava) tint = tint.slice(5); // 용암 몸: 거뭇한 몸에 갈라진 붉은 줄 (용암 오우거 · 2026-12-15 사용자)
   let mat = tint.startsWith('mat:') ? tint.slice(4) : null; // 무기 재질 (data/wpnmat.js)
   const kl = tint.startsWith('kl:') || !!mat?.endsWith(':kl');
   if (mat?.endsWith(':kl')) mat = mat.slice(0, -3); // kl: = 색을 입혀도 흰 칸(활 시위 등)은 그대로
@@ -98,6 +99,7 @@ export function sprite(name, tint = '', flash = false, flip = false) {
   g.filter = 'none';
   if (mat) recolorMat(g, a.w, a.h, mat);
   if (kl) keepLight(g, a, flip);
+  if (lava) lavaVeins(g, a.w, a.h, flip);
   if (flash) {
     g.setTransform(1, 0, 0, 1, 0, 0);
     g.globalCompositeOperation = 'source-atop';
@@ -108,3 +110,36 @@ export function sprite(name, tint = '', flash = false, flip = false) {
   return c;
 }
 
+
+// 용암 줄: 몸 안쪽에만 · 모든 장면에서 같은 자리 (줄은 몸의 테두리 상자에 맞춘 비율 좌표로 한 번 정해 두고 장면마다 그 몸 상자에 펼친다 · 2026-12-15 사용자)
+let VEINS = null;
+function veinPaths() {
+  if (VEINS) return VEINS;
+  let s = 7; const rnd = () => ((s = (s * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff);
+  VEINS = [];
+  const SEED = [[0.15, 0.35], [0.3, 0.25], [0.55, 0.2], [0.8, 0.3], [0.88, 0.5], [0.12, 0.6], [0.4, 0.5], [0.65, 0.55], [0.3, 0.8], [0.7, 0.85], [0.5, 0.35]];
+  for (let k = 0; k < SEED.length; k++) { let [x, y] = SEED[k], a = rnd() * Math.PI * 2; const pts = [];
+    for (let j = 0; j < 4 + Math.floor(rnd() * 3); j++) { pts.push([x, y]); a += (rnd() - 0.5) * 1.3; x += Math.cos(a) * 0.035; y += Math.sin(a) * 0.04; }
+    VEINS.push(pts); }
+  return VEINS;
+}
+function lavaVeins(g, W, H, flip) {
+  g.setTransform(1, 0, 0, 1, 0, 0);
+  const im = g.getImageData(0, 0, W, H), d = im.data;
+  const op = (x, y) => x >= 0 && y >= 0 && x < W && y < H && d[(y * W + x) * 4 + 3] > 200;
+  let x0 = W, y0 = H, x1 = -1, y1 = -1;
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (op(x, y)) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+  if (x1 < 0) return;
+  const inner = (x, y) => op(x, y) && op(x - 1, y) && op(x + 1, y) && op(x, y - 1) && op(x, y + 1) && op(x - 1, y - 1) && op(x + 1, y + 1) && op(x + 1, y - 1) && op(x - 1, y + 1);
+  const put = (x, y, r, gg, b) => { if (!inner(x, y)) return; const i = (y * W + x) * 4; d[i] = r; d[i + 1] = gg; d[i + 2] = b; };
+  const core = [];
+  for (const pts of veinPaths()) for (let j = 0; j < pts.length; j++) {
+    const [u, v] = pts[j], px = Math.round(x0 + (flip ? 1 - u : u) * (x1 - x0)), py = Math.round(y0 + v * (y1 - y0));
+    if (j) { const [pu, pv] = pts[j - 1], qx = Math.round(x0 + (flip ? 1 - pu : pu) * (x1 - x0)), qy = Math.round(y0 + pv * (y1 - y0)), n = Math.max(Math.abs(px - qx), Math.abs(py - qy), 1);
+      for (let t = 1; t <= n; t++) core.push([Math.round(qx + (px - qx) * t / n), Math.round(qy + (py - qy) * t / n)]); } else core.push([px, py]);
+  }
+  for (const [x, y] of core) for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) put(x + dx, y + dy, 120, 24, 12);
+  for (const [x, y] of core) put(x, y, 240, 80, 18);
+  for (let i = 0; i < core.length; i += 4) put(core[i][0], core[i][1], 255, 210, 90);
+  g.putImageData(im, 0, 0);
+}
