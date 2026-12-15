@@ -111,7 +111,7 @@ const DRAWS = {
     for (let i = 0; i < 3; i++) {
       const d = Math.min(1, Math.max(0, (k - i * 0.05) / 0.14)); if (d <= 0) continue;
       const o = (i - 1) * (5 + a.tier), nx = -Math.sin(a.ang), ny = Math.cos(a.ang);
-      gash(g, a.x + nx * o, a.y + ny * o * 0.7, a.ang + 0.9, L * ease(d), 2.4 + a.tier * 0.3, 5, P, al);
+      gash(g, a.x + nx * o, a.y + ny * o * 0.7, a.ang + 0.9, L * ease(d), 2.4 + a.tier * 0.3, -6, P, al); // 휘어짐은 바깥쪽으로: 오른쪽을 보면 「)」 (2026-12-15 사용자)
     }
   },
   // 대지 거수: 땅을 타고 굴러가는 흙먼지 덩이(바깥으로 · 낮게) + 땅의 발굽 자국

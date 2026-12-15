@@ -12,6 +12,8 @@ import { G } from '../data/maps/overworld.js';
 import { renderMap } from './tiles.js';
 import { ECHOES } from '../data/monsters.js';
 import { ELEM } from '../data/skills.js';
+import { STAGES } from '../data/skillstage.js';
+const TH_COL = { curse: '#b45ad8', fire: '#ff7a2a', ice: '#7fd0ff', glass: '#9fe8ff', bolt: '#f0e060', sand: '#e0b870', holy: '#ffd860', steam: '#c8dce8', blood: '#e03848', earth: '#c89858', metal: '#6f86a8', wind: '#80e8b0', bone: '#e0d4b0', gold: '#ffc040', petal: '#ff90c0', water: '#58a8ff', poison: '#8ee050', shadow: '#9060e0', ink: '#7a68b8', beast: '#e08840', lava: '#ff5a20', slime: '#7ee0a0' }; // 핵 단계 휘두름 색
 import { PAL } from './skillanim.js';
 import { STORY_ITEMS } from '../data/story.js';
 import { sfx, tone } from '../audio.js';
@@ -93,6 +95,7 @@ export const EventMethods = {
       if (this.whipEvent(w, ev)) continue; // 불채찍 악마 (render/whipfx.js)
       if (this.slimeEvent(w, ev)) continue; // 슬라임 왕 (render/slimefx.js)
       if (w.climb && towerEvent(this, w, ev)) continue; // 탑 51~100층 장치 · 보스 등장
+      if (ev.t === 'skillCone' && ev.sk && !ev.foe) this.stageSwing(w, ev); // 핵 단계만큼 휘두름 자체가 굵고 화려해진다
       this._evSk = ev.foe ? null : ev.sk; // 갈래 그림이 스킬을 알도록 (origfx 가시 → 갈래 그림)
       if (ev.sk && !ev.foe && spacetimeFx.call(this, ev, w) === 'own') continue; // 시공 스킬은 세계가 뒤틀린다 (render/warpfx.js)
       const clsDrew = ev.sk && !ev.foe && !SPACETIME.has?.(ev.sk) && classFx.call(this, ev, w, !!BIG[ev.sk]); // 갈래마다 다른 시각 언어 (render/classfx.js)
@@ -527,6 +530,28 @@ export const EventMethods = {
   // ───── 스킬 연출 등급 (각인 1~5등급) ─────
   // 1 · 2등급은 수수하게: 불티를 덜고 흔들림 · 멈춤을 줄인다. 3등급은 그대로. 4 · 5등급은 화려하게: 불티가 늘고, 땅이 반응한다
   // (바닥에 금 · 그을음이 남고, 돌 조각이 튀어 떨어지고, 물에서는 물보라가 인다 — 허공에 뜬 빛이 아니라 맵에 닿는 것들)
+  // 근접 휘두름은 핵 단계를 따라 커진다 (2026-12-15 사용자: 5단계인데 근접 이펙트가 수수하다)
+  // 2 단계 색 잔상 · 3 겹 칼자국 + 끝 불똥 · 4 양옆으로 갈라지는 칼자국 + 흔들림 · 5 큰 초승달 + 번쩍이는 별 + 떠오르는 불티 + 화면 번쩍
+  stageSwing(w, ev) {
+    const cs = w.coreStage?.(ev.sk) || 1; if (cs < 2) return;
+    const th = STAGES[ev.sk]?.th, col = TH_COL[th] || (ELEM[ev.elem]?.color && ev.elem !== 'phys' ? ELEM[ev.elem].color : '#e8c890');
+    const claws = ev.fx === 'claws', R0 = ev.range || 40, A0 = ev.angle || 2, A = this.anims, P = this.parts;
+    const arc = (k, da, o = {}) => A.add('bladeArc', { x: ev.x, y: ev.y, ang: ev.ang + da, range: R0 * k, angle: A0 * (o.w || 1), col, claws, lite: true, core: !!o.core, max: o.max || 0.3 });
+    arc(1.06, 0);
+    if (cs >= 3) arc(1.16, 0, { max: 0.36 });
+    if (cs >= 4) { arc(1.1, 0.34, { w: 0.6 }); arc(1.1, -0.34, { w: 0.6 }); this.shake = Math.max(this.shake, 4); }
+    if (cs >= 5) arc(1.28, 0, { max: 0.42, w: 1.1, core: true });
+    const tipN = [0, 0, 0, 6, 10, 16][cs];
+    for (let i = 0; i < tipN; i++) { const u = ev.ang + (Math.random() - 0.5) * A0, d = R0 * (0.95 + Math.random() * 0.5), v = 50 + Math.random() * 80;
+      P.push({ x: ev.x + Math.cos(u) * d, y: ev.y - 6 + Math.sin(u) * d * 0.75, vx: Math.cos(u) * v, vy: Math.sin(u) * v * 0.7 - 20, t: 0.4, max: 0.4, color: i % 4 ? col : '#ffffff', g: 90, size: cs >= 5 ? 2 : 1 }); }
+    if (cs >= 5) {
+      const gx = ev.x + Math.cos(ev.ang) * R0 * 1.2, gy = ev.y + Math.sin(ev.ang) * R0 * 0.85;
+      A.add('glint', { x: gx, y: gy, r: 16, col, max: 0.45 });
+      for (let i = 0; i < 12; i++) { const u = ev.ang + (Math.random() - 0.5) * A0 * 1.1, d = R0 * (0.3 + Math.random() * 1.1);
+        P.push({ x: ev.x + Math.cos(u) * d, y: ev.y + Math.sin(u) * d * 0.7, vx: (Math.random() - 0.5) * 16, vy: -18 - Math.random() * 26, t: 0.9, max: 0.9, color: col, g: -10, size: 1.5 }); }
+      this.shake = Math.max(this.shake, 6); this.hitstop = Math.max(this.hitstop, 0.04);
+    }
+  },
   tierPolish(w, m) {
     const ev = m.ev, T = ev.tier, P = this.parts, A = this.anims;
     if (T === 3) return;
