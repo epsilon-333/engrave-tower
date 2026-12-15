@@ -114,7 +114,9 @@ hub.renderer = renderer; // 장비 창 미리보기가 캐릭터 그림을 빌�
 hub.getWorld = () => world;
 // ───── 온라인: 바깥 세계에서 다른 사람이 보이고, 채팅하고, 결투하고, 파티 · 길드를 맺는다 ─────
 const onlineInfo = () => ({ name: cloud.name || `${RACES[save.race]?.name || ''} 여행자`, race: save.race, cls: save.cls, weapon: save.gear?.weapon, lv: save.level, uid: save.uid, guild: save.netGuild || null, adminKey: (() => { try { return localStorage.getItem('adminKey') || ''; } catch { return ''; } })() });
-function goOnline() { if (isClaudePage() || !save) return; netConnect(onlineInfo); }
+// 온라인(같은 지도 · 채팅 · 파티 · 결투)은 잠시 끈다 (2026-12-15 사용자: 무료 서버가 터질까 봐 · 혼자 하기로). 다시 켜려면 true
+const NET_ON = false;
+function goOnline() { if (!NET_ON || isClaudePage() || !save) return; netConnect(onlineInfo); }
 // 채팅 창 (Enter로 열고 보낸다)
 const chatEl = document.createElement('div');
 chatEl.id = 'chat'; chatEl.hidden = true;
