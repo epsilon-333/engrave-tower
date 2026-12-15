@@ -1614,7 +1614,7 @@ function learnCross(race, id) {
 // 마탑의 주문서: 물속 숨 · 귀환 · 이동 · 빛 · 바람 · 탐색 (1회용, 가방에서 읽는다)
 // 부하 단련 (2026-12-15 사용자): 오크 성지에서 귀한 보석으로 각인 부하 한도를 1씩 올린다 · 오를수록 값이 크게 뛴다
 const LOAD_MAX = 5, LOAD_GEMS = ['ruby', 'sapphire', 'emerald'];
-const loadCost = (n) => ({ gems: 2 * 3 ** n, pearl: n >= 2 ? 2 ** (n - 1) : 0, gold: 5000 * 2 ** n }); // n = 지금 올린 수: 보석 각 2 · 6 · 18 · 54 · 162 · 진주 0 · 0 · 2 · 4 · 8 · 금화 5000 · 10000 · 20000 · 40000 · 80000
+const loadCost = (n) => ({ gems: 5 * 2 ** n, pearl: 2 * 2 ** n, gold: 5000 * 2 ** n }); // n = 지금 올린 수: 보석 각 5 · 10 · 20 · 40 · 80 · 진주 2 · 4 · 8 · 16 · 32 · 금화 5000 · 10000 · 20000 · 40000 · 80000 (2026-12-15 사용자)
 function loadHtml() {
   const n = save.loadBonus || 0, cap = 25 + n;
   if (n >= LOAD_MAX) return `<div class="talk"><p>「더 담을 그릇은 없다. 이제 네 몸이 그릇이다.」</p></div><p>부하 한도 <b>${cap}</b> (최대)</p>`;

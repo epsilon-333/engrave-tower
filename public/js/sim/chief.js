@@ -44,7 +44,7 @@ export const ChiefMethods = {
   // 걷는 방향: 몸이 곧장 갈 수 있으면 직진, 아니면 칸 단위 길찾기로 벽을 돌아온다
   chiefWalk(e) {
     const p = this.player, dx = p.x - e.x, dy = p.y - e.y, l = Math.hypot(dx, dy) || 1;
-    if (this.bodyRay(e, Math.atan2(dy, dx), l) >= l - 6) { e.path = null; return e.def.ownKit === 'chief' ? this.chiefStrafe(e, dx / l, dy / l, l) : [dx / l, dy / l]; }
+    if (this.bodyRay(e, Math.atan2(dy, dx), l) >= l - 6) { e.path = null; return this.chiefStrafe(e, dx / l, dy / l, l); } /* 모든 보스가 거리를 재며 옆으로 돌고 붙으면 물러선다 (2026-12-15 사용자) */
     e.forcePath = 1; return this.pathDir(e, p.x, p.y);
   },
   // 무빙 (2026-12-14 사용자: 근접에도 원거리에도 약했다): 곧장 걸어오지 않고 거리를 재며 옆으로 돈다
@@ -53,7 +53,7 @@ export const ChiefMethods = {
   chiefStrafe(e, ux, uy, l) {
     const K = e.ck ||= {}, M = CHIEF.move;
     K.sideT = (K.sideT ?? 0) - DT; K.dodgeCd = (K.dodgeCd ?? 0) - DT;
-    if (K.sideT <= 0) { K.side = this.rng.chance(0.5) ? 1 : -1; K.sideT = this.rng.range(M.side[0], M.side[1]); }
+    if (K.sideT <= 0) { const r = e.def.ownKit === 'chief' ? () => this.rng.next() : () => ((K.sr = ((K.sr ?? (e.id * 2654435761 >>> 0)) * 1103515245 + 12345) >>> 0) / 4294967296); K.side = r() < 0.5 ? 1 : -1; K.sideT = M.side[0] + r() * (M.side[1] - M.side[0]); } // 세계의 rng를 쓰지 않는다 (다른 기술의 무작위가 흔들리지 않게)
     if (K.dodgeT > 0) K.dodgeT -= DT;
     else if (K.dodgeCd <= 0) for (const pr of this.projs) {
       if (pr.owner !== 'p') continue;

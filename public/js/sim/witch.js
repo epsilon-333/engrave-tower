@@ -7,12 +7,12 @@
 import { DT, T_LIQUID } from './world.js';
 
 export const WITCH = {
-  near: 58, far: 140, gap: [1.0, 1.7],
+  near: 58, far: 140, gap: [0.55, 1.0], // 기술 사이를 줄였다 (2026-12-15 사용자: 스킬을 너무 안 쓴다)
   melee: { r: 46, arc: 1.3, k: 1.3, wind: 0.38, after: 0.22 },               // 지팡이 휘두르기: 앞 반원 · 공격력 130%
   bind: { wind: 0.5, r: 40, stiff: 1.2, ticks: 4, k: 0.3, cd: 11 },          // 속박: 발밑에서 덩굴 (범위 2배 2026-12-13) · 1.2초 경직 · 그동안 4번 30%
   swamp: { wind: 0.7, r: 72, t: 12, spread: 0.7, slow: 0.5, tick: 0.5, k: 0.2, cd: 15 }, // 늪 바꾸기: 둘레 72의 물 칸 · 12초
   roots: { n: 3, wind: 0.45, gap: 0.5, rise: 0.45, aim: 0.25, whip: 0.22, len: 80, w: 8, k: 1.2, cd: 8 }, // 뿌리 조종: 내 자리에 줄기가 길게 솟고(0.45초) → 내 쪽으로 겨눠(0.25초) 내려친다 · 셋 차례로
-  orbs: { n: 3, wind: 0.6, speed: 78, life: 2.6, rad: 8, burst: 34, k: 1.1, gapT: 0.28, fan: 0.42, cd: 8 }, // 맹독 구슬: 내 몸의 1.5배 · 벽 · 시간 · 나에 닿으면 터진다
+  orbs: { n: 3, wind: 0.6, speed: 78, life: 2.6, rad: 8, burst: 34, k: 1.1, gapT: 0.28, fan: 0.42, cd: 5 }, // 맹독 구슬: 내 몸의 1.5배 · 벽 · 시간 · 나에 닿으면 터진다
   wave: { wind: 0.55, r: 120, t: 0.9, w: 18, k: 0.9, push: 90, stun: 0.5, cd: 5, close: 1, again: 0.5, gapT: 0.3 }, // 늪의 파동: 사방으로 확 퍼진다 · 밀려나고 1.5초 기절 · 중독 · 내가 붙고 1초면 쓴다 (2026-12-13 사용자) · 3단계 50%로 한 번 더
   spray: { wind: 0.5, n: 9, fan: 1.1, speed: 190, life: 0.75, rad: 4, k: 0.45, cd: 7 }, // 독 뿜기: 부채꼴로 독 방울 아홉 (2026-12-13 사용자)
   ring: { n: 8, wind: 0.7, speed: 70, life: 3.2, rad: 8, burst: 34, k: 1.0, cd: 10 }, // 3단계 보라초록 구슬: 여덟이 사방으로
@@ -47,7 +47,7 @@ export const WitchMethods = {
     if (dist > 320) return false;
     const ph = e.bphase || 0, can = (k) => K.cd[k] <= 0 && (k !== 'roots' || ph >= 1) && (k !== 'ring' || ph >= 2), pool = []; // 뿌리는 2단계부터 · 구슬 고리는 3단계
     const water = can('swamp') && this.witchWater(p.x, p.y, W.swamp.r).filter(([i]) => !(this.bog?.get(i)?.t > 3)).length >= 6; // 내 둘레에 늪으로 바꿀 물이 넉넉할 때
-    if (dist < W.near) { pool.push('melee', 'melee', 'melee'); if (can('bind')) pool.push('bind'); if (can('spray')) pool.push('spray'); }
+    if (dist < W.near) { pool.push('melee'); if (can('bind')) pool.push('bind'); if (can('spray')) pool.push('spray', 'spray'); if (can('orbs')) pool.push('orbFan', 'orbs'); } // 가까이에서도 구슬 (2026-12-15 사용자)
     else if (dist < W.far) { if (can('roots')) pool.push('roots', 'roots'); if (can('orbs')) pool.push('orbs', 'orbFan'); if (can('spray') && dist < 120) pool.push('spray', 'spray'); if (can('bind')) pool.push('bind'); if (can('wave') && dist < 100) pool.push('wave'); if (water) pool.push('swamp', this.player.onLiquid ? 'swamp' : 'roots'); }
     else { if (can('orbs')) pool.push('orbs', 'orbFan', 'orbs'); if (can('roots')) pool.push('roots'); if (can('bind')) pool.push('bind'); if (water) pool.push('swamp', 'swamp'); }
     if (can('ring') && dist < 200) pool.push('ring', 'ring'); // 3단계: 구슬 고리
@@ -153,8 +153,9 @@ export const WitchMethods = {
         if (!mv.started) { mv.started = true; this.emit({ t: 'witchWave', x: e.x, y: e.y, r: W.wave.r, dur: W.wave.t }); this.emit({ t: 'shake', v: 3 }); }
         mv.u = Math.min(1, mv.u + DT / W.wave.t); const rr = W.wave.r * (1 - Math.pow(1 - mv.u, 3)); // 확 퍼졌다가 끝에서 느려진다
         hitAll((q) => !(mv.hit ||= new Set()).has(q) && Math.abs(Math.hypot(q.x - e.x, q.y - e.y) - rr) < W.wave.w + (q.r || 5) && this.clearLine(e.x, e.y, q.x, q.y), (q) => {
-          mv.hit.add(q); this.hurtPlayer(e.atk * W.wave.k, def.type, e, { fromX: e.x, fromY: e.y, status: 'poison' });
-          if (q === this.player && this.hurtLanded) { mv.ride = Math.atan2(q.y - e.y, q.x - e.x); this.ccPlayer({ stun: W.wave.stun + W.wave.t * (1 - mv.u) }); } }); // 물결에 실려 끝까지 떠밀려 간다 (저항 못 함 · 2026-12-14 사용자)
+          mv.hit.add(q); this.hurtPlayer(e.atk * W.wave.k, def.type, e, { fromX: e.x, fromY: e.y, status: 'poison', sure: true });
+          if (q === this.player && !(q.airT > 0) && !q.dead) { q.dashT = 0; q.dvx = q.dvy = 0; q.shadowWalk = null; // 대시 중이어도 끊기고 실려 간다 (2026-12-15 사용자)
+            mv.ride = Math.atan2(q.y - e.y, q.x - e.x); this.ccPlayer({ stun: W.wave.stun + W.wave.t * (1 - mv.u) }); } }); // 물결에 실려 끝까지 떠밀려 간다 (저항 못 함 · 2026-12-14 사용자)
         if (mv.ride != null) { const P = this.player, tx = e.x + Math.cos(mv.ride) * rr, ty = e.y + Math.sin(mv.ride) * rr, d = Math.hypot(tx - P.x, ty - P.y);
           if (d > 0.5) for (let i = 0, n = Math.ceil(d / 2); i < n; i++) { const nx = P.x + (tx - P.x) / (n - i), ny = P.y + (ty - P.y) / (n - i); if (this.blocked(nx, ny, P.r || 5)) break; P.x = nx; P.y = ny; }
           if (mv.u >= 1) mv.ride = null; }

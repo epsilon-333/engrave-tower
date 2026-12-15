@@ -27,7 +27,7 @@ const fight = (dx, secs, ph = 0) => {
   }
   return { w, e, moves, seen };
 };
-{ const { moves } = fight(35, 15); ok(moves.melee && moves.wave && !moves.orbs && !moves.orbFan && !moves.swamp, `가까우면 휘두르기 · 늪의 파동 (${JSON.stringify(moves)})`); }
+{ const { moves } = fight(35, 15); ok(moves.melee && moves.wave && !moves.swamp, `가까우면 휘두르기 · 늪의 파동 · 구슬도 (${JSON.stringify(moves)})`); }
 { const { moves } = fight(200, 20); ok(!moves.roots, `1단계: 뿌리 조종 없음 (${JSON.stringify(moves)})`); }
 { const { moves, seen } = fight(200, 20, 1); ok((moves.orbs || 0) + (moves.orbFan || 0) >= 2 && moves.roots && !moves.melee && !moves.wave, `2단계 멀면 맹독 구슬 · 뿌리 (${JSON.stringify(moves)})`);
   ok(seen.witchOrbPop?.length >= 3, `맹독 구슬이 터진다 (${seen.witchOrbPop?.length})`); ok(seen.witchRootSlam?.length >= 3, `줄기가 내려친다 (${seen.witchRootSlam?.length})`); }
