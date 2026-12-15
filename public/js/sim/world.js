@@ -364,7 +364,7 @@ export class World {
           if (C.waveT <= 0 && C.waveI > 0 && !C.teleT) { C.waveT = 0.9; C.teleT = true; for (const sp of C.waves[C.waveI]) this.emit({ t: 'telegraphCircle', x: sp.x, y: sp.y, r: sp.champ ? 18 : 12, dur: 0.9 }); }
           if ((C.waveT -= DT) <= 0) { if (C.waveI > 0) shiftShelves(this); this.climbSpawn(C.waves[C.waveI]); C.waveI++; C.teleT = false; C.waveT = 0; }
         }
-      } else if (!this.enemies.some((e) => !e.dead && e.climb && !e.summoned)) this.climbCleared();
+      } else if (!this.enemies.some((e) => !e.dead && (e.climb || e.summoned) && !e.def.dummy && !(e.summoned && (e.summoner?.def?.boss || e.slimeOf?.def?.boss) && (e.summoner || e.slimeOf).dead))) this.climbCleared(); // 분열 · 도움 요청으로 나온 적도 다 잡아야 열린다 (보스의 부하만 보스와 함께 흩어진다 · 2026-12-15)
       // 조급한 탑: 한 층에 90초가 넘으면 초마다 최대 체력 2%
       if (C.oath.haste && this.tower.t > 90 && (C.hasteT -= DT) <= 0) { C.hasteT = 1; this.hurtPlayer(this.d.maxHp * 0.02, 'true', null, { direct: true }); }
     }

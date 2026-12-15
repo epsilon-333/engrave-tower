@@ -44,13 +44,7 @@ export function zoneTick(w) {
     if (Z.fallCd > 0) Z.fallCd -= DT;
     for (const al of w.allies) if (al.kind === 'merc' && al.hp > 0 && !(al.dashT > 0) && isVoid(w, al.x, al.y + 3) && isVoid(w, al.x, al.y)) { // 용병도 허공에 나가면 떨어진다 · 이번 등반에서 빠진다
       w.emit({ t: 'skyFall', x: al.x, y: al.y, enemy: true }); w.emit({ t: 'text', x: al.x, y: al.y - 20, text: '추락!', color: '#bfe8ff' }); al.hp = 0; al.t = 0; al.fell = true; }
-    for (const e of w.enemies) { // 적은 내가 밀어낸 것만 떨어진다 · 제 발 · 기술로 허공에 나가면 마지막 땅으로 되돌린다 (안 죽인 적이 갑자기 죽고 층이 열렸다 · 2026-12-15)
-      if (e.dead || e.def.boss || flyer(e) || e.summonedBoss || e.mv?.k === 'leap') continue;
-      if (!isVoid(w, e.x, e.y + 3)) { e.safeX = e.x; e.safeY = e.y; continue; }
-      if (!isVoid(w, e.x, e.y)) continue;
-      if ((e.kbHot > 0 || e.pushT > 0 || Math.hypot(e.kbx || 0, e.kby || 0) > 20) && e.safeX != null) enemyFall(w, e);
-      else if (e.safeX != null) { e.x = e.safeX; e.y = e.safeY; if (e.mv) e.mv = null; }
-    }
+    for (const e of w.enemies) if (!e.dead && !e.def.boss && !flyer(e) && !e.summonedBoss && isVoid(w, e.x, e.y + 3) && !(e.mv?.k === 'leap')) enemyFall(w, e);
     if (fight && Z.g === 'gust') {
       Z.gustT -= DT;
       if (Z.gustT <= GUST_TELE && !Z.gustTele) { Z.gustTele = true; Z.gustAng = Math.floor(w.rng.range(0, 8)) * Math.PI / 4; w.emit({ t: 'gustTele', ang: Z.gustAng, dur: GUST_TELE }); }
