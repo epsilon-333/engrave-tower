@@ -383,6 +383,7 @@
 "Catch your breath for 4s (half movement). +8 resource every second, 32 total",
 "Fully blocks frontal damage for 4 seconds and returns 80% of it to the attacker. Gain aura 2x meanwhile. Physical Resistance +25% (for 4s",
 "Fully blocks frontal damage for 4 seconds and returns 80% of it to the attacker. Gain aura 2x meanwhile. Aura 15",
+"For 4s, the ground I pass over",
 "5. Train · Life",
 "Floor 50 · Defeat the King of Engraving",
 "Unlocks past floor 50. At the tower gate → 「Oath」. Climb harder and leave an oath score on the record",
@@ -397,6 +398,5 @@
 "Every 5th hit a pillar of light",
 "5 sheets ◆",
 "Heal 6% max health every second for 5s (30% total) · you can move and fight · nearby allies too",
-"If not hit for 5s, next basic attack damage ×3",
-"Returns 80% of damage taken for 5 seconds"
+"If not hit for 5s, next basic attack damage ×3"
 ]

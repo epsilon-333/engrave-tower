@@ -1,4 +1,5 @@
 [
+"Devuelve el 80% del daño recibido durante 5 segundos",
 "Bloquea por completo el daño frontal durante 5 s y devuelve el 80% al atacante",
 "Cada 5 segundos la zona late (círculo de aviso de 1.1 s · retrocede un paso o dos para esquivar) · al alcanzarte inflige daño y frío",
 "Cada 5 segundos la zona late (círculo de aviso de 1.1 s · retrocede un paso o dos para esquivar) · al alcanzarte inflige daño y veneno",
@@ -134,7 +135,6 @@
 "span class=\"help\" data-tip=\"Los mercenarios llegan sin núcleos. Comparte núcleos mediante 「Registro → Regalo」 para que puedan usar habilidades. Crecen hasta tu nivel mientras escaláis juntos. Su nivel inicial depende del grado del gremio (Nv",
 "span class=\"help\" data-tip=\"Una ranura por tipo. Come con 「Comer」 o ponla en la ranura rápida (H) para comer en combate.\"",
 "span class=\"xp\" title=\"Puntos del códice",
-"",
 "",
 "",
 "",

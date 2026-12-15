@@ -85,22 +85,22 @@ export const SK_TRIG = {
 };
 // ── 능력 종류 ── trig: 어울리는 때 · T: 한 번에 맞는 적 수(어림) · cd: 다시 깨어나기까지 · dmg: 피해를 주는가 · th: 이 테마에서만
 export const KINDS = {
-  bolt: { trig: ['hit', 'crit', 'dash', 'tick'], T: 0.8, cd: 1.2, n: 2, name: (h) => `${h.noun} 탄`, d: (P) => `가까운 적에게 ${P.th.noun} 탄 ${P.n}발${patText(P.pat)}` },
+  bolt: { trig: ['hit', 'crit', 'dash'], T: 0.8, cd: 1.2, n: 2, name: (h) => `${h.noun} 탄`, d: (P) => `가까운 적에게 ${P.th.noun} 탄 ${P.n}발${patText(P.pat)}` },
   nova: { trig: ['kill', 'dash', 'hurt', 'crit'], T: 0.35, cd: 1.5, n: 6, name: (h) => `${h.noun} 파편`, d: (P) => `사방으로 ${P.th.bit} ${P.n}개` },
   blast: { trig: ['hit', 'crit', 'kill'], T: 1.6, cd: 1.6, r: 30, name: (h) => `${h.noun} 폭발`, d: (P) => `그 자리가 터진다 (반경 ${P.r})` },
-  pillar: { trig: ['crit', 'hit', 'tick'], T: 1.3, cd: 2.2, r: 20, name: (h) => `${h.noun} 기둥`, d: (P) => `적 발밑에서 ${P.th.noun} 기둥이 솟는다` },
+  pillar: { trig: ['crit', 'hit'], T: 1.3, cd: 2.2, r: 20, name: (h) => `${h.noun} 기둥`, d: (P) => `적 발밑에서 ${P.th.noun} 기둥이 솟는다` },
   zone: { trig: ['kill', 'dash', 'hit'], T: 1.4, cd: 3, r: 30, dur: 4, name: (h) => `${h.noun} 웅덩이`, d: (P) => `${P.dur}초 동안 ${P.th.noun} 웅덩이 (반경 ${P.r})` },
-  trail: { trig: ['move'], T: 0.6, cd: 0.3, r: 12, dur: 2.5, name: (h) => `${h.noun} 발자국`, d: (P) => `지나간 자리에 ${P.th.noun} 자국이 ${P.dur}초 남는다` },
+  trail: { trig: ['dash', 'kill', 'hurt'], T: 0.6, cd: 0.3, r: 12, dur: 2.5, name: (h) => `${h.noun} 발자국`, d: (P) => `4초 동안 지나간 자리에 ${P.th.noun} 자국이 ${P.dur}초 남는다` },
   orbit: { trig: ['kill', 'hurt', 'dash'], T: 0.6, cd: 8, n: 2, r: 26, name: (h) => `떠도는 ${h.noun}`, d: (P) => `${P.th.noun} ${P.n}개가 내 둘레를 돌며 벤다` },
   more: { trig: ['cast'], T: 0, cd: 0, dmg: false, name: () => '하나 더', d: (P) => `부르는 수 +${P.n}`, sum: true },
   bigger: { trig: ['cast'], T: 0, cd: 0, dmg: false, name: () => '덩치', d: (P) => `불려 나온 것이 ${P.v}배 크고 그만큼 세다`, sum: true },
   horde: { trig: ['cast'], T: 0, cd: 0, dmg: false, name: (h) => `${h.noun}의 군세`, d: (P) => `부르는 수 +${P.n} · 불려 나온 것이 쓰러질 때 ${P.th.noun} 폭발 (공격력 ${Math.round(P.mul * 100)}%)`, sum: true },
   chain: { trig: ['crit', 'hit'], T: 0.8, cd: 2, n: 3, name: (h) => `${h.noun} 사슬`, d: (P) => `적 ${P.n}명을 잇는 ${P.th.noun} 사슬` },
-  beam: { trig: ['tick', 'crit', 'dash'], T: 1.6, cd: 5, len: 140, name: (h) => `${h.noun} 광선`, d: (P) => `가장 가까운 적 쪽으로 ${P.th.noun} 광선 (길이 ${P.len})` },
-  meteor: { trig: ['tick', 'kill', 'crit'], T: 1.8, cd: 6, r: 34, name: (h) => `떨어지는 ${h.noun}`, d: (P) => `하늘에서 ${P.th.noun} 덩이가 떨어진다 (반경 ${P.r})` },
+  beam: { trig: ['crit', 'dash', 'kill'], T: 1.6, cd: 5, len: 140, name: (h) => `${h.noun} 광선`, d: (P) => `가장 가까운 적 쪽으로 ${P.th.noun} 광선 (길이 ${P.len})` },
+  meteor: { trig: ['kill', 'crit'], T: 1.8, cd: 6, r: 34, name: (h) => `떨어지는 ${h.noun}`, d: (P) => `하늘에서 ${P.th.noun} 덩이가 떨어진다 (반경 ${P.r})` },
   spikes: { trig: ['hurt', 'dash', 'kill'], T: 1.5, cd: 3, r: 30, th: ['ice', 'bone'], name: (h) => `${h.noun} 가시`, d: (P) => `내 둘레에서 ${P.th.noun} 가시가 솟는다 (반경 ${P.r})` },
   wave: { trig: ['hurt', 'dash', 'low'], T: 1.8, cd: 4, r: 44, name: (h) => `${h.noun} 파동`, d: (P) => `둘레 적을 밀쳐 낸다 (반경 ${P.r})` },
-  vortex: { trig: ['crit', 'tick', 'kill'], T: 1.8, cd: 7, r: 56, name: (h) => `${h.noun} 소용돌이`, d: (P) => `적들을 한데 빨아들였다 터진다 (반경 ${P.r})` },
+  vortex: { trig: ['crit', 'kill'], T: 1.8, cd: 7, r: 56, name: (h) => `${h.noun} 소용돌이`, d: (P) => `적들을 한데 빨아들였다 터진다 (반경 ${P.r})` },
   mark: { trig: ['hit', 'crit'], T: 1.2, cd: 2.5, name: (h) => `${h.noun} 낙인`, d: () => `적에게 낙인 · 2초 뒤 터진다` },
   cage: { trig: ['crit', 'hit', 'hurt'], T: 1, cd: 5, dur: 2, name: (h) => `${h.noun} 감옥`, d: (P) => `적을 ${P.dur}초 가둔다` },
   clone: { trig: ['hit', 'crit', 'dash'], T: 1, cd: 2, name: (h) => `${h.noun} 분신`, d: () => `분신이 튀어나와 한 번 더 벤다` },
@@ -108,27 +108,27 @@ export const KINDS = {
   bell: { trig: ['crit', 'kill', 'hurt'], T: 1.8, cd: 8, r: 50, name: (h) => `${h.noun} 종`, d: (P) => `종이 울려 둘레 적이 ${P.stun}초 멈춘다` },
   ghost: { trig: ['kill'], T: 1, cd: 0.5, name: (h) => `${h.noun} 넋`, d: () => `쓰러진 적에게서 넋이 날아가 다른 적을 친다` },
   bugs: { trig: ['hit', 'kill', 'crit'], T: 1, cd: 3, dur: 4, th: ['poison', 'petal', 'sand', 'beast', 'slime', 'blood'], name: () => '벌레 떼', d: (P) => `벌레 떼가 ${P.dur}초 적을 물어뜯는다` },
-  fist: { trig: ['crit', 'tick'], T: 1.5, cd: 6, r: 28, name: (h) => `${h.noun} 주먹`, d: () => `거대한 주먹이 내리친다` },
-  blade: { trig: ['crit', 'dash', 'tick'], T: 1.8, cd: 5, r: 40, name: (h) => `${h.noun} 칼바퀴`, d: (P) => `칼바퀴가 앞으로 굴러간다 (반경 ${P.r})` },
-  star: { trig: ['tick', 'kill'], T: 0.8, cd: 5, n: 3, name: (h) => `${h.noun} 별똥`, d: (P) => `별똥 ${P.n}개가 적에게 떨어진다` },
-  glyph: { trig: ['dash', 'kill', 'tick'], T: 1.6, cd: 4, r: 28, name: (h) => `${h.noun} 덫`, d: () => `그 자리에 문양 덫 · 밟으면 터진다` },
+  fist: { trig: ['crit', 'kill'], T: 1.5, cd: 6, r: 28, name: (h) => `${h.noun} 주먹`, d: () => `거대한 주먹이 내리친다` },
+  blade: { trig: ['crit', 'dash'], T: 1.8, cd: 5, r: 40, name: (h) => `${h.noun} 칼바퀴`, d: (P) => `칼바퀴가 앞으로 굴러간다 (반경 ${P.r})` },
+  star: { trig: ['kill', 'crit'], T: 0.8, cd: 5, n: 3, name: (h) => `${h.noun} 별똥`, d: (P) => `별똥 ${P.n}개가 적에게 떨어진다` },
+  glyph: { trig: ['dash', 'kill'], T: 1.6, cd: 4, r: 28, name: (h) => `${h.noun} 덫`, d: () => `그 자리에 문양 덫 · 밟으면 터진다` },
   crack: { trig: ['crit', 'dash'], T: 1.6, cd: 4, len: 110, name: (h) => `${h.noun} 균열`, d: (P) => `땅이 앞으로 갈라진다 (길이 ${P.len})` },
-  rain: { trig: ['tick', 'kill'], T: 1.6, cd: 8, r: 40, dur: 3, name: (h) => `${h.noun} 비`, d: (P) => `${P.dur}초 동안 ${jo(P.th.bit, '이', '가')} 비처럼 쏟아진다 (반경 ${P.r})` },
+  rain: { trig: ['kill', 'crit'], T: 1.6, cd: 8, r: 40, dur: 3, name: (h) => `${h.noun} 비`, d: (P) => `${P.dur}초 동안 ${jo(P.th.bit, '이', '가')} 비처럼 쏟아진다 (반경 ${P.r})` },
   coin: { trig: ['kill', 'crit'], T: 0.5, cd: 1.5, n: 6, th: ['gold'], name: () => '금화 소나기', d: (P) => `금화 ${P.n}닢이 사방으로 튀어 적을 친다 · 금화 +${P.n}` },
   healorb: { trig: ['kill'], T: 0, cd: 1, dmg: false, name: (h) => `${h.noun} 생명 구슬`, d: (P) => `쓰러진 적에게서 구슬이 날아와 체력 ${pct(P.v)}` },
   // 몬스터 특성 · 탄에서 온 능력
   petrify: { trig: ['crit', 'hit'], T: 1, cd: 6, dur: 2.5, name: () => '석화의 눈', d: (P) => `적이 ${P.dur}초 돌이 되고 · 풀릴 때 부서진다`, trait: 'stone' },
-  burrow: { trig: ['dash', 'tick'], T: 1.6, cd: 6, r: 32, name: () => '땅굴 습격', d: () => '땅속으로 숨어 가까운 적 발밑에서 솟는다', trait: 'dig' },
+  burrow: { trig: ['dash', 'kill'], T: 1.6, cd: 6, r: 32, name: () => '땅굴 습격', d: () => '땅속으로 숨어 가까운 적 발밑에서 솟는다', trait: 'dig' },
   feign: { trig: ['lethal'], T: 0, cd: 90, dmg: false, name: () => '죽은 척', d: (P) => `쓰러질 피해를 받으면 쓰러진 척했다가 체력 ${pct(P.v)}로 일어난다 (90초)`, trait: 'feign' },
   split: { trig: ['kill'], T: 0.8, cd: 1, n: 2, name: (h) => `${h.noun} 분열`, d: (P) => `쓰러진 적이 ${P.n}덩이로 갈라져 다른 적에게 달려든다`, trait: 'split' },
   rammer: { trig: ['dash'], T: 1.6, cd: 3, len: 70, name: () => '돌진', d: () => '구른 뒤 그대로 앞으로 들이받는다', trait: 'rammer' },
-  mend: { trig: ['tick', 'low'], T: 0, cd: 8, dmg: false, name: (h) => `${h.noun} 치유의 맥`, d: (P) => `${P.th.noun} 꽃이 피어 체력 ${pct(P.v)} · 함께하는 동료도`, trait: 'healer' },
+  mend: { trig: ['low', 'hurt'], T: 0, cd: 8, dmg: false, name: (h) => `${h.noun} 치유의 맥`, d: (P) => `${P.th.noun} 꽃이 피어 체력 ${pct(P.v)} · 함께하는 동료도`, trait: 'healer' },
   bomb: { trig: ['hurt', 'dash', 'kill'], T: 1.8, cd: 4, r: 38, name: (h) => `${h.noun} 폭탄`, d: (P) => `1.2초 뒤 터지는 폭탄을 떨군다 (반경 ${P.r})`, trait: 'bomber' },
   stealth: { trig: ['kill', 'low'], T: 1, cd: 8, name: () => '그늘 숨기', d: (P) => `2초 숨는다 · 다음 한 방 피해 ×${P.k}`, trait: 'stalker' },
   plates: { trig: ['hurt'], T: 0, cd: 1, dmg: false, n: 4, name: (h) => `${h.noun} 갑각`, d: (P) => `맞을 때마다 판이 붙는다 (하나에 받는 피해 -${Math.round(P.v * 100)}% · ${P.n}장까지)`, trait: 'carapace' },
-  frontwall: { trig: ['hurt', 'tick'], T: 0, cd: 9, dmg: false, dur: 3, name: (h) => `${h.noun} 방벽`, d: (P) => `앞에 벽이 솟아 ${P.dur}초 탄을 막는다`, trait: 'shield' },
+  frontwall: { trig: ['hurt', 'low'], T: 0, cd: 9, dmg: false, dur: 3, name: (h) => `${h.noun} 방벽`, d: (P) => `앞에 벽이 솟아 ${P.dur}초 탄을 막는다`, trait: 'shield' },
   // 5단계(각성)
-  storm: { trig: ['tick'], T: 1.6, cd: 18, dur: 6, name: (h) => `${h.noun} 폭풍`, d: (P) => `${P.dur}초 동안 내 둘레에 ${jo(P.th.bit, '이', '가')} 쏟아진다` },
+  storm: { trig: ['kill', 'hurt'], T: 1.6, cd: 18, dur: 6, name: (h) => `${h.noun} 폭풍`, d: (P) => `${P.dur}초 동안 내 둘레에 ${jo(P.th.bit, '이', '가')} 쏟아진다` },
   ring: { trig: ['kill', 'hurt'], T: 0.6, cd: 10, n: 6, r: 34, big: true, name: (h) => `${h.noun} 왕관`, d: (P) => `${P.th.noun} ${P.n}개가 크게 둘레를 돌며 벤다` },
   echo: { trig: ['cast'], T: 0, cd: 0, dmg: false, name: () => '메아리', d: (P) => `0.5초 뒤 같은 스킬이 저절로 한 번 더 (위력 ${pct(P.kk)}) · 스킬 범위 ×1.3` },
 };
@@ -171,7 +171,7 @@ function tune(P, grade, lv) {
   P.val = budgetOf(grade, lv);
   switch (P.k) {
     case 'orbit': case 'ring': P.mul = B / (P.n * 0.7 * (P.on !== 'always' ? Math.min(1, 6 * rate) : 1)); break; // 깨어나면 6초 동안만 돈다 (늘 도는 것은 없앴다 · 2026-12-15 사용자) // 하나가 초당 0.7번쯤 닿는다
-    case 'trail': P.mul = B / (1.2 * (P.on === 'cast' ? Math.min(1, 4 * rate) : 1)); break; // 쓴 뒤 4초 동안 // 자국 안 적에게 초당
+    case 'trail': P.mul = B / (1.2 * Math.min(1, 4 * rate)); break; // 쓴 뒤 4초 동안 // 자국 안 적에게 초당
     case 'zone': case 'rain': case 'bugs': P.mul = B / (rate * P.dur * (K.T || 1)); break; // 초당 피해
     case 'storm': P.mul = B / (rate * P.dur * 2.5); break; // 0.4초마다 한 덩이 × 1.0명
     case 'more': P.n = P.lv >= 4 ? 2 : 1; break;
@@ -223,7 +223,7 @@ function build() {
       for (const [tr, ks] of Object.entries(SK_TRIG)) for (const k of ks) if (fits(k) && (skind === 'hit' || tr === 'cast')) pairs.push([k, tr]);
     } else {
       const evs = passiveTrigs(E);
-      for (const k of POOL[th]) if (fits(k)) for (const tr of KINDS[k].trig) if (evs.includes(tr) || ['always', 'move', 'lethal', 'low', 'tick'].includes(tr)) pairs.push([k, tr]);
+      for (const k of POOL[th]) if (fits(k)) for (const tr of KINDS[k].trig) if (evs.includes(tr) || ['kill', 'hurt', 'dash', 'lethal', 'low'].includes(tr)) pairs.push([k, tr]);
       for (const k of Object.keys(KINDS)) if (fits(k) && KINDS[k].trait && k === traitK) for (const tr of KINDS[k].trig) pairs.push([k, tr]);
     }
     const inPool = (k) => POOL[th].includes(k) || k === traitK;
@@ -243,7 +243,7 @@ function build() {
       if (skind === 'summon') { chosen.splice(1, 0, ['more', 'cast']); chosen.splice(2, 0, ['bigger', 'cast']); chosen.length = 3; }
       if (chosen.length < 3) break;
       const awK = skind === 'summon' ? 'horde' : skind === 'hit' ? 'echo' : chosen.some((c) => c[0] === 'orbit') ? 'storm' : (kindUse.awring || 0) <= (kindUse.awstorm || 0) ? 'ring' : 'storm';
-      const tiers = [mk(chosen[0][0], chosen[0][1], 2), mk(chosen[1][0], chosen[1][1], 3), mk(chosen[2][0], chosen[2][1], 4), mk(awK, (skind === 'self' && awK === 'storm') || (hasSkill && awK === 'ring') ? 'cast' : KINDS[awK].trig[0], 5)];
+      const tiers = [mk(chosen[0][0], chosen[0][1], 2), mk(chosen[1][0], chosen[1][1], 3), mk(chosen[2][0], chosen[2][1], 4), mk(awK, hasSkill ? 'cast' : KINDS[awK].trig[0], 5)];
       const sig = tiers.map(sigKey);
       if (tries < 59 && !hasSkill && signs.some((x) => x.th === th && x.sig.filter((y) => sig.includes(y)).length >= 3)) continue;
       best = tiers;

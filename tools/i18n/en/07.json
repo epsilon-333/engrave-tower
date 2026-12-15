@@ -1,4 +1,5 @@
 [
+"Roll a snowball 160. Enemies it hits ride along with it and it bursts at the end (radius 40 · 130% + 20% per enemy carried · 2 chill). Hitting an elite or boss makes it burst there",
 "Awakening",
 "Blind Cavefish",
 "Blizzard",
@@ -397,6 +398,5 @@
 "Throws 3 axes in a row. Axes fly to the end and slash once more on the way back. Rage 15",
 "Axe Legion",
 "Banner of the Axe Legion",
-"Axe Rain",
-"Axe Storm"
+"Axe Rain"
 ]

@@ -1,4 +1,5 @@
 [
+"Axe Storm",
 "You need an axe",
 "Magma flows unhardened inside the axe blade",
 "",
@@ -397,6 +398,5 @@
 "A ground-splitting blow that stretches far forward. 0.55s stun. Rage 30",
 "Strike the ground to open four cracks: toward your aim, behind it, and to either side. The cracks spread to 100 over 0.3s, dealing 90 to enemies on them",
 "Drops from digging",
-"25% chance to dig again when digging",
-"The ground heaves"
+"25% chance to dig again when digging"
 ]

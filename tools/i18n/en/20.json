@@ -1,4 +1,5 @@
 [
+"Throw a harpoon that pulls the hit enemy to you and stuns for 0.45s",
 "Throw a harpoon that pulls the hit enemy to you and stuns for 0.45s. Rage 10",
 "Fights with a harpoon",
 "Workbench",
@@ -397,6 +398,5 @@
 "Talk to shipwright Drek · my ship",
 "Watch yourself",
 "Joel",
-"Joystick",
-"Controls"
+"Joystick"
 ]
