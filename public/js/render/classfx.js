@@ -172,7 +172,7 @@ const DRAWS = {
   cleave(R, g, a, k, P) {
     const al = fade(k, 0.15) * (k < 0.5 ? 1 : 0), L = Math.min(46, a.r * 1.3), sw = ease(Math.min(1, k / 0.1)); // 2026-12-09: 칼이 지나간 자리만 짧게 (몸보다 큰 초승달이 오래 떠 있지 않게) · 남는 것은 바닥 긁힘
     if (a.land) { g.fillStyle = hexA('#140e08', 0.55 * fade(k, 0.6)); for (let i = 0; i < 3; i++) { const o = (i - 1) * 4; poly(g, [[a.x - L * 0.4, a.y + 6 + o], [a.x + L * 0.4, a.y + 4 + o * 0.6], [a.x + L * 0.38, a.y + 6 + o * 0.6], [a.x - L * 0.36, a.y + 7 + o]]); g.fill(); } }
-    for (let i = 1; i >= 0; i--) gash(g, a.x - Math.cos(a.ang) * i * 4, a.y - Math.sin(a.ang) * i * 3, a.ang + Math.PI / 2 + i * 0.15, L * sw, (4 + a.tier * 0.6) * (1 - i * 0.25), 10, P, al * (1 - i * 0.3), i === 0);
+    for (let i = 1; i >= 0; i--) gash(g, a.x - Math.cos(a.ang) * i * 4, a.y - Math.sin(a.ang) * i * 3, a.ang + Math.PI / 2 + i * 0.15, L * sw, (4 + a.tier * 0.6) * (1 - i * 0.25), -10, P, al * (1 - i * 0.3), i === 0);
     const push = ease(k) * a.r * 1.2; g.fillStyle = hexA(P[4], 0.6 * al); // 압력 줄
     for (let i = 0; i < 5; i++) { const o = (i - 2) * 6, nx = -Math.sin(a.ang), ny = Math.cos(a.ang), x = a.x + Math.cos(a.ang) * push + nx * o, y = a.y + Math.sin(a.ang) * push + ny * o; poly(g, [[x, y], [x - Math.cos(a.ang) * 12 + nx, y - Math.sin(a.ang) * 12 + ny], [x - Math.cos(a.ang) * 12 - nx, y - Math.sin(a.ang) * 12 - ny]]); g.fill(); }
   },
