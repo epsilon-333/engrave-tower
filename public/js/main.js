@@ -2166,6 +2166,7 @@ function showTutorial() {
 const ALWAYS_TABS = ['char', 'skills', 'gear', 'where', 'bag', 'codex'];
 const STATION_TABS = { altar: ['altar'], shop: ['shop', 'forge'], forge: ['forge', 'shop'], codex: ['codex', 'learn'], char: ['char', 'learn'], quest: ['quest'], trade: ['trade'], hunt: ['hunt'], cook: ['cook', 'storage'], storage: ['storage', 'cook'], craft: ['storage'], dragonFuse: ['fuse'] }; // 핵 합치기는 용의 둥지 카스에게만
 function openPanel(tab, fromStation = false) {
+  window.__forgeAt = null; /* 종족 대장간 강화는 그 대장간 창에서만 */
   tutFlags.panel = true;
   hub.station = fromStation ? tab : null;
   hub.allowed = fromStation ? [...new Set([...(STATION_TABS[tab] || [tab]), ...ALWAYS_TABS])] : ALWAYS_TABS;
@@ -2175,6 +2176,7 @@ function openPanel(tab, fromStation = false) {
   sfx('open', { vol: 0.5 });
 }
 function closePanel() {
+  window.__forgeAt = null;
   if (panelEl.hidden) return;
   panelEl.hidden = true; paused = false;
   sfx('close', { vol: 0.5 });
@@ -2404,7 +2406,6 @@ const RACE_WCAT = { wizard: ['staff', 'tome'], knight: ['blade', 'great', 'shiel
 const raceFits = (race, id) => (RACE_WCAT[race] || []).includes(weaponCat(ITEMS[String(id).split('#')[0]]));
 window.__forgeFits = raceFits;
 function showRaceForge(race) {
-  window.__forgeAt = { race, t: Date.now() };
   const day = Math.floor(Date.now() / 864e5), fr = (save.forgeRoll ||= {});
   if (fr[race]?.day !== day) {
     const pool = Object.keys(ITEMS).filter((id) => ITEMS[id].weapon && ITEMS[id].slot === 'weapon' && ITEMS[id].price > 0);
@@ -2428,7 +2429,7 @@ function showRaceForge(race) {
       if (R.sold.includes(i) || save.gold < it.price) return;
       save.gold -= it.price; R.sold.push(i); addItem(save, id); writeSave(save); sfx('coin'); render();
     }));
-    document.getElementById('rfOpen').onclick = () => { hideModal(); window.__forgeAt = { race, t: Date.now() }; openPanel('shop', true); };
+    document.getElementById('rfOpen').onclick = () => { hideModal(); openPanel('shop', true); window.__forgeAt = { race }; };
   };
   render();
 }

@@ -207,11 +207,11 @@ export const HudMethods = {
     const hpK = Math.max(0, Math.min(1, p.hp / d.maxHp));
     // 깎일 때: 빨강은 바로 줄고 깎인 몫(종이색)은 0.4초 멈췄다가 부드럽게 빠진다 · 회복: 초록 몫이 먼저 보이고 빨강이 차오른다
     const ft = dt || 0.016, prev = this.hpPrev ?? hpK;
-    if (hpK < prev - 1e-4) { this.hpHold = 0.6; this.hpFlash = 0.12; if (this.hpFill > hpK) this.hpFill = hpK; }
+    if (hpK < prev - 1e-4) { this.hpFlash = 0.12; if (this.hpFill > hpK) this.hpFill = hpK; }
     this.hpPrev = hpK;
     this.hpHold = Math.max(0, (this.hpHold || 0) - ft); this.hpFlash = Math.max(0, (this.hpFlash || 0) - ft);
     let lag = Math.max(hpK, this.hpLag ?? hpK);
-    if (!this.hpHold) lag = Math.max(hpK, lag - Math.max(0.035, (lag - hpK) * 1.4) * ft);
+    lag = Math.max(hpK, lag - 0.06 * ft); /* 멈추지 않고 늘 같은 빠르기로 따로 줄어든다 (2026-12-15 사용자) */
     this.hpLag = lag;
     let show = Math.min(hpK, this.hpFill ?? hpK);
     if (show < hpK) show = Math.min(hpK, show + Math.max(0.05, (hpK - show) * 1.4) * ft);

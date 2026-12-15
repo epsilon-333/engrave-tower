@@ -1191,7 +1191,7 @@ export class Renderer {
     // 공격 · 기술이 막 끝났으면 마지막 장면을 0.15초 붙든다 (뚝 끊기지 않게)
     if ((kind === 'idle' || kind === 'run') && (M.kind === 'attack' || M.kind === 'skill') && M.last) { if (M.endT < 0) M.endT = w.t; if (w.t - M.endT < 0.28) return M.last; }
     if (kind !== M.kind) { M.kind = kind; M.kT = w.t; M.endT = -1; if (kind === 'run') M.dist = 0; }
-    const fr = frames(base, kind), since = w.t - M.kT;
+    const fr = frames(base, kind === 'run' && art.runIdle ? 'idle' : kind), since = w.t - M.kT; // runIdle: 걸을 때도 서기 넉 장 (가스 부풀이 · 2026-12-15 사용자)
     let name;
     if (kind === 'run') { const stride = Math.max(8, (e.r || 10) * 0.9) * (charging ? 1.6 : 1) / 2; name = fr[Math.floor(M.dist / stride) % fr.length]; } // 한 장면 = 몇 px 걸음 (사이 그림이 들어가 장면이 두 배: tools/boss_tween.py)
     // 넘기는 빠르기는 사이 그림을 넣은 뒤의 장수 기준 (원래 장면 하나 = 두 장)

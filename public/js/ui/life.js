@@ -131,7 +131,7 @@ export function lifeClick(hub, act, t) {
       if (!wid || lv >= REINFORCE_MAX || !canPayR(s, rc)) return true;
       pay(s, rc.mats, rc.gold);
       for (const [e, n] of Object.entries(rc.echoes || {})) s.echoes[e] -= n;
-      const fa = typeof window !== 'undefined' && window.__forgeAt, fit = fa && Date.now() - fa.t < 6e5 && window.__forgeFits?.(fa.race, wid);
+      const fa = typeof window !== 'undefined' && window.__forgeAt, fit = fa && window.__forgeFits?.(fa.race, wid);
       if (Math.random() < Math.min(1, (rc.rate ?? 1) + (fit ? 0.03 : 0))) { (s.reinforce ||= {})[key] = lv + 1; hub.toast(`${ITEMS[wid].name} +${lv + 1} 강화 성공!`); }
       else { // 실패: 단계 그대로 · 코인은 잃고 광석 · 몬스터 부산물은 반(올림)을 돌려받는다
         const back = [];

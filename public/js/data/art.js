@@ -36,7 +36,7 @@ export const MONSTER_ART = { // 2026-12-12 사용자: 옛 그림(c_ · 짐승) �
   mossSlug: { base: 'c_mossSlug' },
   goblinShaman: { base: 'p_m_goblinShaman' },
   caveLurker: { base: 'c_caveLurker' },
-  gasBloat: { base: 'c_gasBloat', fly: true },
+  gasBloat: { base: 'c_gasBloat', fly: true, runIdle: true },
   bogWitch: { base: 'p_m_bogWitch' },
   mudLurker: { base: 'u_mole', scale: 0.5, digArt: true, idleRun: true }, // 사용자 두더지 시트 (tools/mole_cut.py · 2026-12-13)
   pumpkinFiend: { base: 'pumpkin_dude' },
@@ -59,7 +59,7 @@ export const MONSTER_ART = { // 2026-12-12 사용자: 옛 그림(c_ · 짐승) �
   bandit: { base: 'p_m_bandit' },
   royalGuard: { base: 'p_royalGuard' },
   coralCrab: { base: 'c_coralCrab' },
-  jellyfish: { base: 'c_gasBloat', fly: true, tint: 'hue-rotate(150deg) saturate(1.3)' },
+  jellyfish: { base: 'c_gasBloat', fly: true, runIdle: true, tint: 'hue-rotate(150deg) saturate(1.3)' },
   seaSerpent: { base: 'c_seaSerpent' },
   dragonGuard: { base: 'p_m_dragonGuard', scale: 1.45 },
   labyrinthLord: { base: 'u_labyrinthLord', sheet: true, px: 2, atkT: 0.18, dieFps: 20, noIdle: true } /* 사용자 미노타우로스 시트 */,
