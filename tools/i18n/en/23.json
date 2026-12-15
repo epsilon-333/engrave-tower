@@ -1,4 +1,5 @@
 [
+"Crit +12%, dash cooldown -25%, first attack after dash is a guaranteed crit",
 "Crit +2",
 "Crit +3",
 "Crit +4",
@@ -397,6 +398,5 @@
 "Gear Corridor",
 "Bouncing Ember",
 "Extort a toll",
-"Combat tournament ranked match",
-"Arena Survival"
+"Combat tournament ranked match"
 ]

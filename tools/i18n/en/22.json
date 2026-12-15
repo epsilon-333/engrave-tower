@@ -1,4 +1,5 @@
 [
+"Jousting Knight",
 "Won the joust · ◆",
 "",
 "Shaft Sweep",
@@ -397,6 +398,5 @@
 "Crit",
 "Survive a fatal blow at 1 HP (every 90s",
 "Critical",
-"Crit +10",
-"Crit +12%, dash cooldown -25%, first attack after dash is a guaranteed crit"
+"Crit +10"
 ]

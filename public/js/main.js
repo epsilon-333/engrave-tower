@@ -34,7 +34,7 @@ import { initCloud, cloudSave, cloudSaveNow, cloudDelete, onCloud, cloudLabel, c
 import { ECHOES, ZONES, MONSTERS } from './data/monsters.js';
 import { RACES, RACE_MIGRATE, pointsAt } from './data/races.js';
 import { RACE_STORY } from './data/lore.js';
-import { ITEMS, WEAPON_SKILLS, addItem, WCAT_NAME } from './data/items.js';
+import { ITEMS, WEAPON_SKILLS, addItem, WCAT_NAME, weaponCat } from './data/items.js';
 import './data/weapons.js'; // 탑의 무기 100종을 장비 목록에 올린다
 import './data/towergear.js'; // 탑의 방어구 · 장신구 · 부적 30종
 import { CC_EXTRA, CLASSES, ENGRAVING_SKILLS, RACE_CLASSES, SKILLS, crossReq, crossOk, handFit, fitText, KIND_NAME, plainDesc, engravingSkillFor } from './data/skills.js';
@@ -2399,6 +2399,40 @@ window.visualViewport?.addEventListener('resize', fitCanvas);
 // 떠돌이 상인: 이 지역 몬스터의 핵을 판다 · 비싸다 · 등급이 높을수록 더 (2026-12-13 · 사용자)
 const MERCHANT_K = 75; // 핵 값 = 파는 값(40 × 등급²) × 75 = 3000 × 등급² (2026-12-13 사용자: 1등급 3000)
 const coreBuyGold = (eid) => CORE_GOLD(ENGRAVINGS[eid]?.grade || 1) * MERCHANT_K;
+// 종족 대장간: 하루 다섯 무기 (귀한 것일수록 드물게 · 그 종족 무기가 더 자주) (2026-12-15 사용자)
+const RACE_WCAT = { wizard: ['staff', 'tome'], knight: ['blade', 'great', 'shield'], orc: ['axe', 'blunt', 'hammer'], undead: ['staff', 'blade'], assassin: ['blade', 'throw'], elf: ['bow', 'tube'], dino: ['fist', 'polearm'], dragon: ['polearm', 'great'] };
+const raceFits = (race, id) => (RACE_WCAT[race] || []).includes(weaponCat(ITEMS[String(id).split('#')[0]]));
+window.__forgeFits = raceFits;
+function showRaceForge(race) {
+  window.__forgeAt = { race, t: Date.now() };
+  const day = Math.floor(Date.now() / 864e5), fr = (save.forgeRoll ||= {});
+  if (fr[race]?.day !== day) {
+    const pool = Object.keys(ITEMS).filter((id) => ITEMS[id].weapon && ITEMS[id].slot === 'weapon' && ITEMS[id].price > 0);
+    const ids = [];
+    while (ids.length < 5 && pool.length) {
+      const w = pool.map((id) => [60, 25, 10, 4, 1][ITEMS[id].rarity || 0] * (raceFits(race, id) ? 3 : 1));
+      let r = Math.random() * w.reduce((a, b) => a + b, 0), i = 0;
+      while ((r -= w[i]) > 0) i++;
+      ids.push(pool.splice(Math.min(i, pool.length - 1), 1)[0]);
+    }
+    fr[race] = { day, ids, sold: [] }; writeSave(save);
+  }
+  const R = fr[race];
+  const render = () => {
+    showModal(`<h2>대장간</h2><p class="muted">보유 골드 ${save.gold}</p>
+      <div class="shop-list">${R.ids.map((id, i) => { const it = ITEMS[id], sold = R.sold.includes(i); return `<div class="shop-row"><span>${esc(it.name)}</span><span class="muted">${sold ? '팔림' : ''}</span>
+        <button data-buy="${i}" ${!sold && save.gold >= it.price ? '' : 'disabled'}>${it.price} 골드</button></div>`; }).join('')}</div>
+      <button id="rfOpen">강화</button> <button data-close>닫기</button>`);
+    overlay.querySelectorAll('[data-buy]').forEach((b) => (b.onclick = () => {
+      const i = +b.dataset.buy, id = R.ids[i], it = ITEMS[id];
+      if (R.sold.includes(i) || save.gold < it.price) return;
+      save.gold -= it.price; R.sold.push(i); addItem(save, id); writeSave(save); sfx('coin'); render();
+    }));
+    document.getElementById('rfOpen').onclick = () => { hideModal(); window.__forgeAt = { race, t: Date.now() }; openPanel('shop', true); };
+  };
+  render();
+}
+
 function showMerchant(zoneId) {
   const z0 = ZONES.find((x) => x.id === zoneId) || world.zone, z = z0?.pool && z0.elite && MONSTERS[z0.elite] ? z0 : ZONES[0];
   if (!world.merchantStock) {
@@ -3310,7 +3344,7 @@ function sanctTalk(id) {
     document.getElementById('innRest').onclick = () => { save.gold -= cost; save.respawnAt = race; world.player.hp = world.d.maxHp; save.zoneMemory.world = world.exportMemory(); hideModal(); done(`${S.name} 숙소에서 쉬었다 · 부활 지점이 되었다`); sfx('levelup', { vol: 0.4 }); };
     return;
   }
-  if (kind === 'forge') { openPanel('shop', true); return; }
+  if (kind === 'forge') { showRaceForge(race); return; }
   // 고유
   if (race === 'wizard') {
     const cost = own ? 20 : 40;

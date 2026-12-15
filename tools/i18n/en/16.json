@@ -1,4 +1,5 @@
 [
+"Heart",
 "Freeze your heart: for 2s, every 0.5s, 1 chill to enemies within 90 (20%). At the end the ice bursts: 100% + 25% per chill stack on that enemy · 1s freeze. Cost: chills you too",
 "Judgment",
 "Ring of Judgment",
@@ -397,6 +398,5 @@
 "Hand money to people in need and everyone notices",
 "Hard",
 "Hard (Lv",
-"It's easy. Let's do it together",
-"As a kid I dreamed of climbing the tower. My mark never woke, so now I work with the hands of people whose marks did. It's not bad"
+"It's easy. Let's do it together"
 ]
