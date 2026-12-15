@@ -431,12 +431,12 @@ const DRAW = {
       for (let i = N; i >= 0; i--) { const u = tailA + (a1 - tailA) * (i / N), th = thick * Math.pow(i / N, 1.4); g.lineTo(Math.cos(u) * (rOut - th), Math.sin(u) * (rOut - th)); }
       g.closePath(); g.fill();
     };
-    g.save(); g.translate(a.x, a.y - 6); g.scale(1, 0.75); g.globalCompositeOperation = 'lighter';
+    g.save(); g.translate(a.x, a.y - 6); g.scale(1, 0.75); g.globalCompositeOperation = a.lite ? 'source-over' : 'lighter'; // 겹치는 칼자국은 더해 하얗게 타지 않게
     const th = a.lite ? 0.5 : 1; // lite: 핵 단계로 겹치는 칼자국 (넓은 빛 덩이 없이 날만)
     for (const o of a.claws ? [-6, 0, 6] : [0]) {
       if (!a.lite) crescent(Rr + o + 2, Rr * (a.claws ? 0.25 : 0.42), 0.28 * fade, col);
-      crescent(Rr + o, Rr * (a.claws ? 0.14 : 0.24) * th, (a.lite ? 0.8 : 0.65) * fade, col);
-      if (!a.lite || a.core) crescent(Rr + o, a.claws ? 2 : 3.5, 0.95 * fade, '#ffffff');
+      crescent(Rr + o, Rr * (a.claws ? 0.14 : 0.24) * th, (a.lite ? 0.38 : 0.65) * fade, col);
+      if (!a.lite || a.core) crescent(Rr + o, a.claws ? 2 : 3.5, (a.lite ? 0.3 : 0.95) * fade, '#ffffff');
     }
     g.restore();
     if (!a.spk && k > 0.3) { a.spk = true; const ex = a.x + Math.cos(a1) * Rr, ey = a.y - 6 + Math.sin(a1) * Rr * 0.75; for (let i = 0; i < 4; i++) { const tn = a1 + Math.PI / 2 + (Math.random() - 0.5) * 0.8, v = 50 + Math.random() * 50; R.parts.push({ x: ex, y: ey, vx: Math.cos(tn) * v, vy: Math.sin(tn) * v * 0.7, t: 0.25, max: 0.25, color: i ? col : '#ffffff', g: 80, size: 1 }); } }
