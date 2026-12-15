@@ -22,7 +22,7 @@ export function skillStat(id, cls) {
   const sk = SKILLS[id]; if (!sk) return null;
   const own = CLASS_STATS[SKILL_CLASS[sk.base || id]] || CLASS_STATS[cls];
   if (own) return SUPPORT.has(sk.role) ? own[1] : own[0];
-  return sk.scale === 'mag' ? 'mag' : sk.scale === 'phys' ? 'str' : (CLASS_STATS[cls]?.[0] || 'str');
+  return sk.scale === 'mag' ? 'mag' : sk.scale === 'dex' ? 'agi' : sk.scale === 'phys' ? 'str' : (CLASS_STATS[cls]?.[0] || 'str');
 }
 // 무기 계열이 따라가는 스탯 (평타 · 우클릭 무기 기술)
 const WEAPON_STAT = { blade: 'str', axe: 'str', polearm: 'agi', blunt: 'vit', great: 'str', bow: 'sen', throw: 'agi', staff: 'mag', tome: 'spi', fist: 'agi', shield: 'pres', tube: 'sen' };

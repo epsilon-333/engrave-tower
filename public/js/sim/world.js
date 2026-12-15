@@ -1832,7 +1832,8 @@ export class World {
   skillAtk(scale) {
     const d = this.d;
     if (scale === 'mag') return d.magAtk;
-    if (scale === 'phys') return this.b.weapon?.scale === 'agi' ? d.dexAtk : d.physAtk; // 물리 = 든 무기의 스탯(민첩 무기면 민첩 · 아니면 근력) · 특수(마법 · 정령 · 소환) = 마력 (2026-12-15 사용자)
+    if (scale === 'phys') return d.physAtk; // 물리 = 근력 · 급습 · 사격처럼 민첩에 어울리는 스킬(scale 'dex') = 민첩 · 특수(마법 · 정령 · 소환) = 마력 (2026-12-15 사용자)
+    if (scale === 'dex') return d.dexAtk;
     if (scale === 'any') return Math.max(d.physAtk, d.dexAtk || 0, d.magAtk);
     return d.magAtk;
   }
@@ -2454,7 +2455,7 @@ export class World {
     if (r.n >= 3) { r.imm = now + 3; r.n = 0; }
     return dur * k * (this.pvp ? PVP.cc : 1);
   }
-  stunE(e, dur) { if (e.puppet) { this.coop.out.push({ k: 'cc', to: e.owner, id: e.id, cc: 'stun', dur: Math.round(dur * 100) / 100 }); return dur; } const d = this.ccTime(e, dur); if (d > 0) { if (e.remote) this.pvp?.out.push({ t: 'dhit', dmg: 0, cc: 'stun', dur: d }); else e.st.stun = Math.max(e.st.stun || 0, d); } return d; }
+  stunE(e, dur) { if (e.puppet) { this.coop.out.push({ k: 'cc', to: e.owner, id: e.id, cc: 'stun', dur: Math.round(dur * 100) / 100 }); return dur; } const d = this.ccTime(e, dur * (this.d.staggerMul || 1)); if (d > 0) { if (e.remote) this.pvp?.out.push({ t: 'dhit', dmg: 0, cc: 'stun', dur: d }); else e.st.stun = Math.max(e.st.stun || 0, d); } return d; }
   fearE(e, dur) { if (e.puppet) { this.coop.out.push({ k: 'cc', to: e.owner, id: e.id, cc: 'fear', dur: Math.round(dur * 100) / 100 }); return dur; } const d = this.ccTime(e, dur); if (d > 0) { if (e.remote) this.pvp?.out.push({ t: 'dhit', dmg: 0, cc: 'stun', dur: d * 0.7 }); else e.st.fear = Math.max(e.st.fear || 0, d); } return d; }
   // 결투: 상대 화면에서 온 공격을 내 몸으로 받는다 (내 방어 · 회피 · 받아치기 · 대전 보정)
   pvpHit(m) {

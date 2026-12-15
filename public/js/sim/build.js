@@ -28,6 +28,8 @@ function scaleEffect(e, m) {
   return e;
 }
 // loadout: { race, level, alloc:{str..}, engravings:{slot:id}, gear:{slot:id} }
+// 물리 · 마법 저항 스탯은 없앴다 (2026-12-15 사용자): 장비 · 각인 · 성지가 주던 물리 저항은 근력 · 마법 저항은 마력으로
+const FOLD = { pres: 'str', mres: 'mag' }; const fk = (k) => FOLD[k] || k;
 export function computeBuild(lo) {
   if (RACE_MIGRATE[lo.race]) lo = { ...lo, race: RACE_MIGRATE[lo.race] };
   const race = RACES[lo.race];
@@ -67,10 +69,10 @@ export function computeBuild(lo) {
 
   // 1) 고정 스탯
   for (const src of sources) {
-    for (const [k, v] of Object.entries(src.def.stats || {})) stats[k] = (stats[k] || 0) + Math.round(v * (src.mul ?? 1));
+    for (const [k0, v] of Object.entries(src.def.stats || {})) { const k = fk(k0); stats[k] = (stats[k] || 0) + Math.round(v * (src.mul ?? 1)); }
   }
   // 싸우는 중에 잠깐 오른 스탯 (스킬 · 각인이 준다) — 각인 조건 · 각성 문턱이 이 값으로 다시 판정된다
-  for (const [k, v] of Object.entries(lo.tempStats || {})) stats[k] = (stats[k] || 0) + v;
+  for (const [k0, v] of Object.entries(lo.tempStats || {})) { const k = fk(k0); stats[k] = (stats[k] || 0) + v; }
 
   // 2) 태그
   const tags = {};
@@ -89,7 +91,7 @@ export function computeBuild(lo) {
   }
   for (const src of sources) {
     if (!disabled.has(src.id)) continue;
-    for (const [k, v] of Object.entries(src.def.stats || {})) stats[k] -= Math.round(v * (src.mul ?? 1));
+    for (const [k0, v] of Object.entries(src.def.stats || {})) stats[fk(k0)] -= Math.round(v * (src.mul ?? 1));
     for (const t of src.def.tags || []) tags[t]--;
   }
   const active = sources.filter((s) => !disabled.has(s.id));
@@ -151,12 +153,12 @@ export function computeBuild(lo) {
   }
   // 6) 2차 스탯 효과 반영
   for (const e of effects) {
-    if (e.type === 'stat') stats[e.stat] = (stats[e.stat] || 0) + e.v;
-    if (e.type === 'statPct') stats[e.stat] = Math.round(stats[e.stat] * (1 + e.v));
+    if (e.type === 'stat') stats[fk(e.stat)] = (stats[fk(e.stat)] || 0) + e.v;
+    if (e.type === 'statPct') stats[fk(e.stat)] = Math.round(stats[fk(e.stat)] * (1 + e.v));
   }
   // 스탯 바꾸기: 한 스탯이 오르면 다른 스탯도 따라 오른다 (예: 체력 3마다 근력 +1)
   const convBase = { ...stats };
-  for (const e of effects) if (e.type === 'conv') stats[e.to] = (stats[e.to] || 0) + Math.floor(Math.max(0, convBase[e.from] || 0) / e.per) * (e.v || 1);
+  for (const e of effects) if (e.type === 'conv') stats[fk(e.to)] = (stats[fk(e.to)] || 0) + Math.floor(Math.max(0, convBase[fk(e.from)] || 0) / e.per) * (e.v || 1);
 
   // 6.5) 종족 비율 보정: 종족마다 잘 크는 능력치는 더, 못 크는 능력치는 덜
 
@@ -189,9 +191,11 @@ export function computeBuild(lo) {
     statusRes: E.spi / (E.spi + 90),
     cdr: E.spi / (E.spi + 160),
     loadCap: loadCapAt(lo.level || 1, lo.loadBonus || 0), // 레벨로만 오른다 (2026-11-25: 정신을 다시 찍어 낮추면 한도가 줄어 끼운 각인이 넘치던 것)
-    physDR: E.pres / (E.pres + 200), // 저항도 몰아 올릴수록 한 점이 커진다 (구간 배율 · 2026-11-16: 20 → 9% · 60 → 29% · 100 → 46%)
-    magDR: E.mres / (E.mres + 200),
-    physPen: 0, magPen: 0, knockback: 30, regen: 0,
+    physDR: 0.25 * E.str / (E.str + 150), // 근력의 덤: 물리 방어 (살짝 · 최대 25% · 높을수록 덜 오른다 · 2026-12-15 사용자 · 물리 저항 스탯은 없앴다)
+    magDR: 0.25 * E.mag / (E.mag + 150),  // 마력의 덤: 마법 방어
+    staggerMul: 1 + 0.3 * E.str / (E.str + 150), // 근력의 덤: 경직 (내가 거는 기절 · 경직 시간 최대 +30%)
+    areaMul: 1 + 0.2 * E.mag / (E.mag + 150),    // 마력의 덤: 스킬 범위 (최대 +20%)
+    physPen: 0, magPen: 0, knockback: 30 * (1 + 0.3 * E.str / (E.str + 150)), /* 근력의 덤: 넉백 살짝 */ regen: 0,
     dmgMul: 1, dmgTakenMul: 1, burnMul: 1, bleedMul: 1, chillMul: 1, reactionMul: 1, statusDmgMul: 1, reflectMul: 1,
     poisonCap: 10, freezeReduce: 0, cloudSize: 0, dashCd: 1.2, goldMul: 1, projMul: 1,
     resGain: 1, hurtRes: 0, lowHunt: 0, curseMul: 1, skillCdMul: 1, aimSlow: 0.65,

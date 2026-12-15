@@ -1,16 +1,16 @@
 // 스탯 정의, 구간 효율, 각성. 서버와 클라이언트가 함께 쓰는 순수 데이터.
 
-export const BASE_STATS = ['str', 'mag', 'agi', 'vit', 'sen', 'spi', 'pres', 'mres'];
+export const BASE_STATS = ['str', 'mag', 'agi', 'vit', 'sen', 'spi'];
 
 export const STAT_INFO = {
-  str: { name: '근력', short: '근', desc: '물리 공격력, 무거운 장비 착용' },
-  mag: { name: '마력', short: '마', desc: '마법 공격력' },
+  str: { name: '근력', short: '근', desc: '물리 공격력 · 덤: 물리 방어 · 넉백 · 경직 (살짝)' },
+  mag: { name: '마력', short: '마', desc: '마법 공격력 · 덤: 마법 방어 · 스킬 범위 (살짝)' },
   agi: { name: '민첩', short: '민', desc: '회피 (20 → 12% · 60 → 30% · 최대 60%), 공격 속도 (최대 +110%), 이동 속도 (최대 +30% · 높을수록 덜 오른다)' },
   vit: { name: '체력', short: '체', desc: '최대 HP, 자연 회복' },
   sen: { name: '감각', short: '감', desc: '치명타 확률 · 피해, 약점 찌르기(방어 무시 최대 30%), 숨은 상자를 멀리서 알아챈다' },
   spi: { name: '정신', short: '정', desc: '상태이상 저항·지속 감소, 쿨타임' },
-  pres: { name: '물리 저항', short: '물저', desc: '받는 물리 피해 감소' },
-  mres: { name: '마법 저항', short: '마저', desc: '받는 마법 피해 감소' },
+  pres: { name: '근력', short: '근', desc: '받는 물리 피해 감소' },
+  mres: { name: '마력', short: '마', desc: '받는 마법 피해 감소' },
 };
 
 // 흡혈 1 = 평타로 준 피해의 0.3%를 체력으로 되찾는다 (세계 계산과 화면 설명이 이 값 하나를 쓴다)

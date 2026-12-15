@@ -1,4 +1,6 @@
 [
+"40% on kill: 3 soul bullets",
+"50% on kill: poison cloud",
 "50% on kill: 2 soul bullets",
 "50% chance on kill to heal 1.2% HP",
 "Heal 1.6% HP on kill",
@@ -396,7 +398,5 @@
 "30% chance on crit: ice storm",
 "30% chance on crit: 2 poison stacks",
 "30% chance on crit: 2 bleed stacks",
-"30% chance on crit: blood spikes",
-"30% chance on crit: a phantom arrow once more (damage 80",
-"35% chance on crit: 2 bleed stacks"
+"30% chance on crit: blood spikes"
 ]

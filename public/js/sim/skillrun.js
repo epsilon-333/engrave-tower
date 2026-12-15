@@ -19,7 +19,7 @@ export const WEAPON_MOTION = { slam: ['overhead', 0.5], dashStab: ['thrust', 0.3
 
 export const SkillMethods = {
   runOp(op, ctx) {
-    if (ctx.sizeK && !op._sz) op = scaleOp(op, ctx.sizeK); // 핵 5단계: 스킬 범위 ×1.3
+    { const k = (ctx.sizeK || 1) * (this.d.areaMul || 1); if (k !== 1 && !op._sz) op = scaleOp(op, k); } // 마력: 스킬 범위 살짝 · // 핵 5단계: 스킬 범위 ×1.3
     if (op.op === 'summon' && (ctx.moreSum || ctx.sumScale) && !op._sm) op = { ...op, _sm: 1, n: (op.n || 1) + (ctx.moreSum || 0), max: op.max ? op.max + (ctx.moreSum || 0) : op.max, mul: (op.mul || 0) * (ctx.sumScale || 1) };
     const p = this.player;
     if (ctx.auto) {
@@ -887,7 +887,7 @@ export const SkillMethods = {
       if (B.name && !prev) this.emit({ t: 'text', x: p.x, y: p.y - 26, text: B.name, color: B.color || '#ffd27a' });
     }
     if (a.strike && pos) { // 내리치는 일격: 그 자리에 속성 폭발 (번개 · 불기둥 · 얼음 가시 …)
-      const S = a.strike, base = (S.type === 'mag' ? d.magAtk : this.skillAtk('phys')) * S.mul;
+      const S = a.strike, base = (S.type === 'mag' ? d.magAtk : this.skillAtk(S.type === 'dex' ? 'dex' : 'phys')) * S.mul;
       this.emit({ t: 'skillAoe', x: pos.x, y: pos.y, r: S.r, elem: S.elem, fx: S.fx || 'burst', lite: true, rar: S.rar ?? (this.b.weaponItem?.towerWeapon ? this.b.weaponItem.rarity : undefined) }); // 평타 · 맞음 · 처치로 저절로 터지는 효과: 연출은 작게 (우클릭 무기 스킬만 화려하게)
       for (const o of this.enemiesNear(pos.x, pos.y, S.r)) { this.damageEnemy(o, base, S.type || 'phys', { src: 'aoe', color: S.elem ? ELEM[S.elem]?.color : null }); if (S.status) this.applyStatus(o, S.status, S.stacks || 1); if (S.stun && !o.dead) this.stunE(o, o.def.elite ? S.stun * 0.35 : S.stun); if (!o.dead) this.chainEvent('hit', o, o); } // 일격에 맞은 적: 맞힘 효과가 다음 순간 다시 깨어난다 (연쇄)
     }

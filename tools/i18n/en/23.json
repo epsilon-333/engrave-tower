@@ -1,4 +1,6 @@
 [
+"30% chance on crit: a phantom arrow once more (damage 80",
+"35% chance on crit: 2 bleed stacks",
 "35% chance on crit: blood spikes",
 "40% chance on crit: 2 poison stacks",
 "50% chance on crit: shadow slash in a 28 radius (60",
@@ -396,7 +398,5 @@
 "Party climb",
 "No party · G on another player or invite below (up to 4",
 "Party invite",
-"Party tower · same-floor companions",
-"",
-"The party tower ended"
+"Party tower · same-floor companions"
 ]

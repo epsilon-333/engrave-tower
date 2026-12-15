@@ -1,4 +1,6 @@
 [
+"",
+"",
 "Heal 40% health on kill",
 "The blade glows blacker with the heat of those it felled",
 "Plate said to drink the blood of those it felled",
@@ -396,7 +398,5 @@
 "Frozen, briefly unable to move or attack",
 "Ice",
 "Ice Prison",
-"Ice Armor",
-"Ice pike",
-"Ice Ring"
+"Ice Armor"
 ]

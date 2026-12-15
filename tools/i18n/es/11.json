@@ -1,4 +1,5 @@
 [
+"Volviste sano y salvo",
 "",
 "Piel de hierro",
 "",
@@ -84,6 +85,7 @@
 "Ataque físico +5",
 "Ataque físico +6",
 "Ataque físico +8",
+"",
 "Ataque físico, lleva equipo pesado",
 "Convierte los ataques físicos en daño mágico",
 "",
@@ -396,7 +398,5 @@
 "",
 "",
 "Fuego fatuo que vaga de noche",
-"Daño de noche",
-"",
-"Una daga que solo se ve de noche. De día también pincha igual"
+"Daño de noche"
 ]

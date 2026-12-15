@@ -3936,7 +3936,7 @@ const pctS = (v) => `${v > 0 ? '+' : ''}${Math.round(v * 100)}%`;
 const MOD_TEXT = {
   dmgMul: (v) => `주는 피해 ${pctS(v - 1)}`, dmgTakenMul: (v) => `받는 피해 ${pctS(v - 1)}`, moveSpeed: (v) => `이동 속도 ${pctS(v - 1)}`, atkSpeed: (v) => `공격 속도 ${pctS(v - 1)}`,
   cdRate: (v) => `스킬 재사용 대기 -${Math.round((1 - 1 / v) * 100)}%`, regen: (v) => `초당 체력 ${(v * 100).toFixed(1)}% 회복`, crit: (v) => `치명타 확률 ${pctS(v)}`, dodge: (v) => `공격을 ${Math.round(v * 100)}% 확률로 피한다`,
-  lifesteal: (v) => `준 피해의 ${v}%만큼 체력 회복`, reflect: (v) => `받은 피해의 ${v}%를 되돌려준다`, pres: (v) => `물리 저항 +${v}`, mres: (v) => `마법 저항 +${v}`, projRange: (v) => `투사체 사거리 ${pctS(v - 1)}`,
+  lifesteal: (v) => `준 피해의 ${v}%만큼 체력 회복`, reflect: (v) => `받은 피해의 ${v}%를 되돌려준다`, pres: (v) => `근력 +${v}`, mres: (v) => `마력 +${v}`, projRange: (v) => `투사체 사거리 ${pctS(v - 1)}`,
   breath: (v) => `물속 숨 ×${v}`, luck: (v) => `귀한 물고기 · 부산물 확률 ${pctS(v)}`,
 };
 export function fogSprites() { // 네 모서리(0 밝음 · 1 어둠)를 이어 칸 안을 채운 16가지 점묘 그림

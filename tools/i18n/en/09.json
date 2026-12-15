@@ -205,6 +205,7 @@
 "Magic attack +6",
 "Magic attack +7",
 "Magic attack +8",
+"Magic attack · Bonus: magic defense · skill area (slight",
 "Magic attack, burn damage",
 "Stronger magic and faster casting (magic damage +20% · cast time -20",
 "Magic Orb",
@@ -397,6 +398,5 @@
 "When hit",
 "10% chance when hit: shield (max health 3",
 "12% chance when hit to roll and push back",
-"12% chance when hit: attacker is stunned for 0.4s",
-"12% chance when hit to trap the attacker in a crystal for 0.5s"
+"12% chance when hit: attacker is stunned for 0.4s"
 ]

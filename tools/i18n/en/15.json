@@ -1,4 +1,6 @@
 [
+"Speed",
+"",
 "",
 "Bind",
 "You hear whispers. Mostly true",
@@ -396,7 +398,5 @@
 "pours down",
 "if used, and if it's a charging technique",
 "Use",
-"Defeated",
-"",
-""
+"Defeated"
 ]

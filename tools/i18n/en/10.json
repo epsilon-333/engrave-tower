@@ -1,4 +1,5 @@
 [
+"12% chance when hit to trap the attacker in a crystal for 0.5s",
 "12% chance when hit for red energy to burst",
 "15% chance when hit: for 1.5s, damage taken -50",
 "15% chance when hit for poison gas to burst",
@@ -397,6 +398,5 @@
 "Calls the pack",
 "A place to sweep a horde all at once",
 "Floor of Hordes",
-"Nameless Hero",
-"Returned safely"
+"Nameless Hero"
 ]

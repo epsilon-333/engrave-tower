@@ -1,4 +1,5 @@
 [
+"Returned safely",
 "I didn't come back because I was scared. …No. I was scared. That's the truth",
 "Iron Hide",
 "What about",
@@ -84,6 +85,7 @@
 "Physical attack +5",
 "Physical attack +6",
 "Physical attack +8",
+"Physical attack · Bonus: physical defense · knockback · stagger (slight",
 "Physical attack, wears heavy gear",
 "Turns physical attacks into magic damage",
 "Often dodges physical attacks · Immune to Poison, Curse and Bleed",
@@ -396,7 +398,5 @@
 "I stayed up all night. No, I slept. About an hour",
 "I like night visitors. It's quiet, so I can hear the Cores better",
 "Will-o'-wisp wandering at night",
-"Damage at night",
-"",
-"A dagger visible only at night. Sticks fine in daylight too"
+"Damage at night"
 ]

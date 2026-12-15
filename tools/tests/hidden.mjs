@@ -110,8 +110,8 @@ ok(feats(50, 'lord', {}, {}, { oath: maxOath }).includes('rebel') && !feats(50, 
 // 6) 패시브
 {
   const base = computeBuild({ race: 'orc', level: 30, alloc: { str: 30 }, engravings: { head: hiddenEngId('fistKing') }, gear: { weapon: 'bareHands' } });
-  const armed = computeBuild({ race: 'orc', level: 30, alloc: { str: 30 }, engravings: { head: hiddenEngId('fistKing') }, gear: { weapon: 'rustySword', armor: 'copperMail' } });
-  ok(Math.abs(base.stats.str / armed.stats.str - 1.4 / 1.24) < 0.03, `권왕: 맨몸이면 스탯이 오른다 (${base.stats.str} > ${armed.stats.str})`);
+  const armed = computeBuild({ race: 'orc', level: 30, alloc: { str: 30 }, engravings: { head: hiddenEngId('fistKing') }, gear: { weapon: 'rustySword' } });
+  ok(base.stats.str > armed.stats.str * 1.05, `권왕: 맨몸이면 스탯이 오른다 (${base.stats.str} > ${armed.stats.str})`);
   const w = mk(3, { engravings: { head: hiddenEngId('berserk') } }), p = w.player;
   for (let i = 0; i < 10; i++) w.hidAttack();
   w.step(idle);

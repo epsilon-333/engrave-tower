@@ -1,4 +1,5 @@
 [
+"12% de probabilidad al recibir un golpe de encerrar al atacante en un cristal 0.5 s",
 "12% de probabilidad al recibir un golpe de liberar energía roja",
 "15% de probabilidad al recibir un golpe: durante 1.5 s, daño recibido -50",
 "15% de probabilidad al recibir un golpe de liberar gas venenoso",
@@ -397,6 +398,5 @@
 "Llama a la manada",
 "Un lugar para barrer una horda de una vez",
 "Piso de las hordas",
-"Héroe sin nombre",
-"Volviste sano y salvo"
+"Héroe sin nombre"
 ]

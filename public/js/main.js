@@ -1196,6 +1196,10 @@ function migrateSave(sv) {
     const total = pointsAt(sv.level || 1), spent = Object.values(sv.alloc || {}).reduce((a, v) => a + (v || 0), 0);
     if (spent > total) { sv.alloc = {}; sv.points = total; } else sv.points = total - spent;
   }
+  if (!sv.statFix5) { // 물리 · 마법 저항 스탯을 없앴다 (2026-12-15): 거기 찍은 포인트는 돌려준다
+    sv.statFix5 = true; const a = sv.alloc || {}, back = (a.pres || 0) + (a.mres || 0);
+    if (back) { delete a.pres; delete a.mres; sv.points = (sv.points || 0) + back; }
+  }
   if (!sv.sanctFix1) { // 지금까지 여러 성지에서 쌓은 수련 단계는 모두 내 종족 성지의 수련으로 옮겨 남긴다
     sv.sanctFix1 = true;
     const S2 = (sv.story ||= {}).sanct ||= {};
@@ -1832,7 +1836,7 @@ function giveGift(race, id) {
 const trainGold = (rank) => 20 + rank * 10;
 function trainHtml(race, st, lv) {
   const S = SANCTUMS[race], own = save.race === race, cap = trainCap(lv, own), rank = st.train || 0, T = trainSpec(race, rank, own);
-  const stat = Object.keys(S.unit).map((k) => ({ str: '근력', mag: '마력', agi: '민첩', vit: '체력', sen: '감각', spi: '정신', pres: '물리 저항', mres: '마법 저항' }[k])).join(' · ');
+  const stat = Object.keys(S.unit).map((k) => ({ str: '근력', mag: '마력', agi: '민첩', vit: '체력', sen: '감각', spi: '정신', pres: '근력', mres: '마력' }[k])).join(' · ');
   const left = st.trainDay === today() ? TRAINS_PER_DAY - st.trainToday : TRAINS_PER_DAY;
   const capNote = [lv < 2 ? '친밀도 「친구」가 되면 +5' : '', own ? `같은 종족이라 +${OWN_TRAIN_CAP}` : ''].filter(Boolean).join(' · ');
   return `<div class="sq" style="--c:${S.color}"><b>${T.name} · ${rank + 1}단계 도전</b><p>${esc(T.desc)}</p>
@@ -1855,7 +1859,7 @@ function finishTraining(s) {
   if (affOk) addAff(race, TRAIN_AFF);
   writeSave(save);
   world.setBuild(buildNow());
-  const stat = Object.keys(S.unit).map((k) => ({ str: '근력', mag: '마력', agi: '민첩', vit: '체력', sen: '감각', spi: '정신', pres: '물리 저항', mres: '마법 저항' }[k])).join(' · ');
+  const stat = Object.keys(S.unit).map((k) => ({ str: '근력', mag: '마력', agi: '민첩', vit: '체력', sen: '감각', spi: '정신', pres: '근력', mres: '마력' }[k])).join(' · ');
   renderer.banner = { text: `수련 성공 · ${L.train.name}`, sub: `${rankUp ? `수련 ${st.train}단계 · ${stat} +1 · 다음 단계는 더 어렵다` : doneToday ? '오늘은 이미 수련으로 강해졌다' : '수련 한도에 닿았다'} · 골드 +${gold}${affOk ? ` · 친밀도 +${TRAIN_AFF}` : ''}`, t: 3.6, color: S.color };
   sfx('levelup');
 }
@@ -4144,7 +4148,7 @@ if (LAB) window.__lab = {
     const race = cfg.race, cs = RACE_CLASSES(race), c0 = CLASSES[cs[0]];
     save = newSave(race); save.cls = cs[0]; save.style = c0.style; save.journeySkills = 1; save.gated = 0; save.gold = 99999;
     save.level = cfg.level; save.points = 0; save.alloc = {};
-    const keys = ['str', 'mag', 'agi', 'vit', 'sen', 'spi', 'pres'], pts = pointsAt(cfg.level);
+    const keys = ['str', 'mag', 'agi', 'vit', 'sen', 'spi'], pts = pointsAt(cfg.level);
     for (const k of keys) save.alloc[k] = Math.floor(pts / keys.length);
     save.items = [...new Set(['rustySword', 'bareHands', ...cs.map((id) => CLASSES[id].weapons[0]), cfg.weapon].filter(Boolean))];
     save.gear = { weapon: cfg.weapon || c0.weapons[0], ...(cfg.off ? { off: cfg.off } : c0.off ? { off: c0.off } : {}) };
