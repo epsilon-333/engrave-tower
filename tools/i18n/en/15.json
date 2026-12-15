@@ -1,4 +1,10 @@
 [
+"",
+"Bind",
+"You hear whispers. Mostly true",
+"Element",
+"",
+"Fooled you",
 "Your mark sounds a bit different. Low and long. That's a compliment. Probably",
 "I write down the days you come by. When you don't, I worry. …About sales. Half about sales",
 "I took your name off the 「Watch Out」 page of my ledger. You're on the Regulars page now",
@@ -392,11 +398,5 @@
 "Use",
 "Defeated",
 "",
-"",
-"Heal 40% health on kill",
-"The blade glows blacker with the heat of those it felled",
-"Plate said to drink the blood of those it felled",
-"Foes defeated",
-"An engraving is carved for every enemy felled",
-"Each kill grants +5% damage for 5s (max 10 stacks · +50"
+""
 ]

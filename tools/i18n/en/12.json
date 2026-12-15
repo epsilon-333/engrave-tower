@@ -1,4 +1,7 @@
 [
+"I hammer quieter at night. Toby complains about the noise. Toby could pay the tab instead",
+"I keep my voice down at night! …This IS down",
+"I keep the shop lit at night because I can hear monsters. I'm scared. Tell people it's for business",
 "Jobs get riskier at night. Pay goes up too. So does my fee",
 "The people of the night will remember",
 "Night Awl",
@@ -341,6 +344,9 @@
 "Load",
 "",
 "",
+"Load Forging",
+"Load limit",
+"Load limit +1",
 "Removed over the load limit",
 "Call Minions",
 "Too many minions",
@@ -392,11 +398,5 @@
 "Fire pillars fall on one spot three times. The last is strongest",
 "Fire pillars fall on one spot three times. The last is strongest. Dragon word 40",
 "Flame",
-"",
-"Reap Flames",
-"Flame Giant",
-"Flame flower",
-"Flame Rush",
-"Flame Tome",
-"Flame Body"
+""
 ]

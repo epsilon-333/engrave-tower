@@ -121,6 +121,7 @@
 "",
 "「…Basta. Tómalo.」",
 "「…Así que has llegado hasta aquí. Veamos si eres digno de guardar la luz」",
+"",
 "「Hacha Gigante」 +45% · 「Legión de Hachas」 +35",
 "Daño de 「Gran Bola de Fuego」·「Estallido de Fuego」 +35",
 "「Todo lo que refleje el espejo será cortado」",
@@ -136,6 +137,7 @@
 "「Haré que el pantano recuerde tu nombre」",
 "「Impulso」",
 "「Impulso」 para rodar",
+"",
 "「No hace falta ser mago. La luz de las estrellas en el papel no elige a su lector.」",
 "「Estallido de Veneno」 +40% · 「Andanada Venenosa」 +45",
 "「Dispara desde lejos. Una flecha que se acerca no es flecha.」",
@@ -396,7 +398,5 @@
 "Una llave tallada con el emblema de la torre. Nadie sabe aún qué puerta abre",
 "Guardianes · señores de la Torre del Grabado (solo en la torre",
 "",
-"La Torre del Grabado tiene monstruos en cada piso, un guardián cada 5 pisos y un señor de zona cada 10. Dentro no hay grabados ni recompensas. Derrota a un señor para empezar por encima la próxima vez. Te curas derrotando guardianes y señores (40% de salud), con comida (H) y pociones (Z",
-"",
-"Los grabados se han convertido en 「Núcleos」 · los ecos sobrantes pasaron a ser oro"
+"La Torre del Grabado tiene monstruos en cada piso, un guardián cada 5 pisos y un señor de zona cada 10. Dentro no hay grabados ni recompensas. Derrota a un señor para empezar por encima la próxima vez. Te curas derrotando guardianes y señores (40% de salud), con comida (H) y pociones (Z"
 ]

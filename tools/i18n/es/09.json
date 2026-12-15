@@ -1,4 +1,7 @@
 [
+"Botín",
+"",
+"Soltar",
 "",
 "Lugar de botín",
 "Estrella fugaz",
@@ -395,8 +398,5 @@
 "10% de probabilidad al recibir un golpe: escudo (vida máx. 3",
 "12% de probabilidad al recibir un golpe de rodar y empujar",
 "12% de probabilidad al recibir un golpe: el atacante queda aturdido 0.4 s",
-"12% de probabilidad al recibir un golpe de encerrar al atacante en un cristal 0.5 s",
-"12% de probabilidad al recibir un golpe de liberar energía roja",
-"15% de probabilidad al recibir un golpe: durante 1.5 s, daño recibido -50",
-"15% de probabilidad al recibir un golpe de liberar gas venenoso"
+"12% de probabilidad al recibir un golpe de encerrar al atacante en un cristal 0.5 s"
 ]

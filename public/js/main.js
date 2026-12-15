@@ -1492,7 +1492,7 @@ function showSanctum(race, tab = 'bless') {
   const lv = affLevel(st.aff), q = st.cur, def = q && sanctQuestDef(race, q.id);
   const dot = (k) => (k === 'quest' && (q?.done || (!q && st.step < L.quests.length)) ? ' <b class="dot">!</b>' : '');
   // 다른 종족의 성지에서는 그 종족의 기술을 배울 수 있다 · 마탑에서는 주문서를 판다
-  const tabs = [...SANCT_TABS, ...(race === 'wizard' ? [['scroll', '주문서']] : []), ['shop', '종족 상점']];
+  const tabs = [...SANCT_TABS, ...(race === 'wizard' ? [['scroll', '주문서']] : []), ...(race === 'orc' ? [['load', '부하 단련']] : []), ['shop', '종족 상점']];
   let html = `<h2>${S.name}</h2><p class="muted">${tab === 'bless' ? S.keeper : L.leader.name}${save.race === race ? ` · <b style="color:${S.color}">내 종족의 성지</b>` : ''}</p>
     <div class="tabs sanct-tabs">${tabs.map(([k, n]) => `<button class="${k === tab ? 'on' : ''}" data-st="${k}">${n}${dot(k)}</button>`).join('')}</div>`;
   if (tab === 'bless') html += blessHtml(race);
@@ -1501,6 +1501,7 @@ function showSanctum(race, tab = 'bless') {
   else if (tab === 'story') html += storyHtml(race);
   else if (tab === 'learn') html += sanctLearnHtml(race, lv);
   else if (tab === 'scroll') html += scrollShopHtml();
+  else if (tab === 'load') html += loadHtml();
   else if (tab === 'spirit') html += spiritHtml();
   else if (tab === 'shop') html += raceShopHtml(race, lv);
   else html += trainHtml(race, st, lv);
@@ -1512,6 +1513,7 @@ function showSanctum(race, tab = 'bless') {
   const on = (id, fn) => { const b = document.getElementById(id); if (b) b.onclick = fn; };
   // 축복
   on('offerRelic', () => offerRelic(race));
+  on('loadUp', () => { if (raiseLoad()) showSanctum(race, 'load'); });
   // 의뢰
   on('sqAccept', () => { acceptSanctQuest(race, st.step < L.quests.length ? L.quests[st.step].id : 'daily'); showSanctum(race, 'quest'); });
   on('sqDaily', () => { acceptSanctQuest(race, 'daily'); showSanctum(race, 'quest'); });
@@ -1610,6 +1612,30 @@ function learnCross(race, id) {
   sfx('levelup', { vol: 0.7 });
 }
 // 마탑의 주문서: 물속 숨 · 귀환 · 이동 · 빛 · 바람 · 탐색 (1회용, 가방에서 읽는다)
+// 부하 단련 (2026-12-15 사용자): 오크 성지에서 귀한 보석으로 각인 부하 한도를 1씩 올린다 · 오를수록 값이 크게 뛴다
+const LOAD_MAX = 5, LOAD_GEMS = ['ruby', 'sapphire', 'emerald'];
+const loadCost = (n) => ({ gems: 2 * 3 ** n, pearl: n >= 2 ? 2 ** (n - 1) : 0, gold: 5000 * 2 ** n }); // n = 지금 올린 수: 보석 각 2 · 6 · 18 · 54 · 162 · 진주 0 · 0 · 2 · 4 · 8 · 금화 5000 · 10000 · 20000 · 40000 · 80000
+function loadHtml() {
+  const n = save.loadBonus || 0, cap = 25 + n;
+  if (n >= LOAD_MAX) return `<div class="talk"><p>「더 담을 그릇은 없다. 이제 네 몸이 그릇이다.」</p></div><p>부하 한도 <b>${cap}</b> (최대)</p>`;
+  const c = loadCost(n), have = (id) => save.bag?.[id] || 0;
+  const rows = [...LOAD_GEMS.map((id) => [id, c.gems]), ...(c.pearl ? [['pearl', c.pearl]] : [])];
+  const ok = rows.every(([id, k]) => have(id) >= k) && save.gold >= c.gold;
+  return `<div class="talk"><p>「각인은 몸에 지는 짐이다. 짐을 더 지려면 몸을 다시 두드려야지. 돌을 가져와라.」</p></div>
+    <p>부하 한도 <b>${cap}</b> → <b class="up">${cap + 1}</b> · ${n} / ${LOAD_MAX}</p>
+    <ul class="muted">${rows.map(([id, k]) => `<li>${GOODS[id].name} ${have(id)} / ${k}</li>`).join('')}<li>금화 ${save.gold} / ${c.gold}</li></ul>
+    <div class="actions"><button id="loadUp" ${ok ? '' : 'disabled'}>단련한다</button></div>`;
+}
+function raiseLoad() {
+  const n = save.loadBonus || 0; if (n >= LOAD_MAX) return false;
+  const c = loadCost(n), rows = [...LOAD_GEMS.map((id) => [id, c.gems]), ...(c.pearl ? [['pearl', c.pearl]] : [])];
+  if (!rows.every(([id, k]) => (save.bag?.[id] || 0) >= k) || save.gold < c.gold) return false;
+  for (const [id, k] of rows) { save.bag[id] -= k; if (!save.bag[id]) delete save.bag[id]; }
+  save.gold -= c.gold; save.loadBonus = n + 1;
+  world.setBuild(buildNow()); writeSave(save);
+  renderer.banner = { text: '부하 한도 +1', sub: `${25 + save.loadBonus}`, t: 2.4, color: '#ff8a4a' };
+  return true;
+}
 function scrollShopHtml() {
   const cards = SCROLL_SHOP.map((id) => {
     const g = GOODS[id], price = buyPrice(id), have = save.bag?.[id] || 0;

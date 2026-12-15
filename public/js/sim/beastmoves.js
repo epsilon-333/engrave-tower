@@ -145,7 +145,7 @@ export const BEAST = {
       if (mv.ph === 'under') { // 땅속으로 빠르게 파고 온다 (순간이동 없이 · 흙이 들썩이며 지나간다 · 2026-12-14 사용자)
         const a = ang(e, p), sp = e.def.speed * 2.6 * DT, d = Math.hypot(p.x - e.x, p.y - e.y);
         if (d > 14 && mv.t > 0) { if (!w.blocked(e.x + Math.cos(a) * sp, e.y + Math.sin(a) * sp, e.r)) { e.x += Math.cos(a) * sp; e.y += Math.sin(a) * sp; } if ((mv.dust = (mv.dust || 0) - DT) <= 0) { mv.dust = 0.09; w.emit({ t: 'burst', x: e.x, y: e.y + 2, color: '#a89880' }); } return true; }
-        mv.ph = 'warn'; mv.t = 0.4; w.tele(e, true, { t: 'telegraphCircle', x: e.x, y: e.y, r: 26, dur: 0.4 }); w.emit({ t: 'text', x: e.x, y: e.y - 22, text: '땅이 들썩인다!', color: '#e8c890' }); return true;
+        mv.ph = 'warn'; mv.t = 0.4; w.tele(e, true, { t: 'telegraphCircle', x: e.x, y: e.y, r: 26, dur: 0.4 }); return true; // 「땅이 들썩인다!」 글은 뺐다 (2026-12-15 사용자)
       }
       if (mv.ph === 'warn') {
         if (mv.t > 0) { if ((mv.dust = (mv.dust || 0) - DT) <= 0) { mv.dust = 0.1; w.emit({ t: 'burst', x: e.x, y: e.y + 2, color: '#a89880' }); } return true; }

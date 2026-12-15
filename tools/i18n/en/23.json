@@ -1,4 +1,11 @@
 [
+"35% chance on crit: blood spikes",
+"40% chance on crit: 2 poison stacks",
+"50% chance on crit: shadow slash in a 28 radius (60",
+"Crits give for 6s Sense +2",
+"Crits give for 6s Sense +3",
+"Crits give for 6s Agility +2",
+"Void bursts on crit",
 "A rift bursts on crit",
 "3 chill stacks on crit",
 "Lightning falls on crit",
@@ -391,12 +398,5 @@
 "Party invite",
 "Party tower · same-floor companions",
 "",
-"The party tower ended",
-"The whole party fell",
-"No party",
-"Enter with party",
-"Party leader",
-"Pass party leadership",
-"Lost contact with the party leader. Climbing on alone",
-"Everyone goes down when the party leader goes down"
+"The party tower ended"
 ]

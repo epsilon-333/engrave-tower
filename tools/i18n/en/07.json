@@ -1,4 +1,6 @@
 [
+"Snowflake Bow",
+"An unseen single cut. A slash extends forward, dealing 600% attack damage to every enemy in a line",
 "Keen-eyed",
 "Snowstorm Shot",
 "Snowstorm Bow",
@@ -172,6 +174,7 @@
 "Dagger belt",
 "Every dagger is coated in poison",
 "Training",
+"Forge",
 "Clue",
 "A place to measure single-target damage over time",
 "Weaknesses:",
@@ -395,8 +398,5 @@
 "Dorak",
 "Doren",
 "Slaughter",
-"Lizard Warrior",
-"Lizard warrior's scale shield",
-"Fled",
-"Sea bream"
+"Lizard Warrior"
 ]

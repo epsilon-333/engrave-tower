@@ -1,4 +1,11 @@
 [
+"50% on kill: 2 soul bullets",
+"50% chance on kill to heal 1.2% HP",
+"Heal 1.6% HP on kill",
+"Chill wave on kill",
+"Fire explosion in a 50 radius on kill (magic attack 80",
+"4 ice shards on kill",
+"On kill, race resource +8",
 "Heal 1.2% health on kill",
 "Shield of 5% max HP on kill",
 "Kill Heal",
@@ -391,12 +398,5 @@
 "30% chance on crit: 2 bleed stacks",
 "30% chance on crit: blood spikes",
 "30% chance on crit: a phantom arrow once more (damage 80",
-"35% chance on crit: 2 bleed stacks",
-"35% chance on crit: blood spikes",
-"40% chance on crit: 2 poison stacks",
-"50% chance on crit: shadow slash in a 28 radius (60",
-"Crits give for 6s Sense +2",
-"Crits give for 6s Sense +3",
-"Crits give for 6s Agility +2",
-"Void bursts on crit"
+"35% chance on crit: 2 bleed stacks"
 ]

@@ -1,4 +1,11 @@
 [
+"The whole party fell",
+"No party",
+"Enter with party",
+"Party leader",
+"Pass party leadership",
+"Lost contact with the party leader. Climbing on alone",
+"Everyone goes down when the party leader goes down",
 "You go along when the party leader enters",
 "The party leader opens it",
 "The party leader left the tower",
@@ -391,12 +398,5 @@
 "A Core only works once it's socketed at the Resonance Altar. A socketed Core is called an Engraving",
 "I don't buy Cores. Rune would cry",
 "You never lose cores",
-"I don't know much about Cores! I use my body",
-"Once you get a Core, it never disappears, even if you take it out. So swap them around as much as you like. That's my favorite thing to watch",
-"Choose a core",
-"",
-"Saw me with the Core equipped and said, \"Your face has changed\"",
-"You've socketed your Core. Now the real journey begins",
-"If I could trade Cores, I'd be rich. Rune would curse me",
-"Core Pulse"
+"I don't know much about Cores! I use my body"
 ]

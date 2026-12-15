@@ -1,4 +1,7 @@
 [
+"Drops",
+"",
+"Falling",
 "",
 "Where it lands",
 "Falling Star",
@@ -395,8 +398,5 @@
 "10% chance when hit: shield (max health 3",
 "12% chance when hit to roll and push back",
 "12% chance when hit: attacker is stunned for 0.4s",
-"12% chance when hit to trap the attacker in a crystal for 0.5s",
-"12% chance when hit for red energy to burst",
-"15% chance when hit: for 1.5s, damage taken -50",
-"15% chance when hit for poison gas to burst"
+"12% chance when hit to trap the attacker in a crystal for 0.5s"
 ]

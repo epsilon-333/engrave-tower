@@ -1,4 +1,10 @@
 [
+"Gear enhancement",
+"Craft gear",
+"Swap in the gear window (I)",
+"Pick gear",
+"Can be equipped in Gear",
+"Can be swapped in Gear",
 "Gear and Upgrades",
 "Places",
 "",
@@ -246,6 +252,7 @@
 "Spirit stones ×3",
 "Received a spirit stone",
 "Spirit Stones are gone · Gold",
+"",
 "Spirit King Descent",
 "Spirit King's Crown",
 "Brings up to three spirits along (second and third give 70% buff). Offer coins at the World Tree sanctum's 「Spirit Pact」 to form pacts (6 elements · 4 grades, chance-based · elves only). Pacting with the same spirit again raises the bond and strengthens it. 「Call Spirit」 brings out your bonded spirit",
@@ -391,12 +398,5 @@
 "Chieftain's broken mask",
 "Chief's Leap",
 "Chieftain's Charge",
-"Chief's Bone Pouch",
-"Chieftain's Triple Jump",
-"Chieftain's tusk",
-"Chieftain's Disc",
-"Chieftain echo",
-"Chieftain's tent",
-"Chieftain's Fighting Spirit",
-"Chieftain's Shout"
+"Chief's Bone Pouch"
 ]

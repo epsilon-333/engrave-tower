@@ -1,4 +1,10 @@
 [
+"Heal 40% health on kill",
+"The blade glows blacker with the heat of those it felled",
+"Plate said to drink the blood of those it felled",
+"Foes defeated",
+"An engraving is carved for every enemy felled",
+"Each kill grants +5% damage for 5s (max 10 stacks · +50",
 "Defeated",
 "You keep everything picked up even if you fall",
 "Fell",
@@ -392,11 +398,5 @@
 "Ice Prison",
 "Ice Armor",
 "Ice pike",
-"Ice Ring",
-"Ice rings are dangerous on the outside. Stay close to the queen",
-"Ice Archer",
-"Ice archer's arrowhead",
-"Ice Shadow",
-"Ice Breaker",
-"Ice Wolf"
+"Ice Ring"
 ]

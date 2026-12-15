@@ -1,4 +1,6 @@
 [
+"Arco de Copo de Nieve",
+"Un corte invisible. El tajo se extiende hacia delante e inflige 600% del ataque a todos los enemigos en línea",
 "Vista aguda",
 "Disparo de cellisca",
 "Arco de Cellisca",
@@ -172,6 +174,7 @@
 "Cinturón de dagas",
 "Cada daga está untada de veneno",
 "Entrenamiento",
+"",
 "Pista",
 "Un lugar para medir el daño a un solo objetivo a lo largo del tiempo",
 "Debilidades:",
@@ -395,8 +398,5 @@
 "Dorak",
 "Doren",
 "Matanza",
-"Guerrero lagarto",
-"Escudo de escamas del guerrero lagarto",
-"Huyó",
-"Besugo"
+"Guerrero lagarto"
 ]
