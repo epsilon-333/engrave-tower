@@ -99,7 +99,7 @@ export function sprite(name, tint = '', flash = false, flip = false) {
   g.filter = 'none';
   if (mat) recolorMat(g, a.w, a.h, mat);
   if (kl) keepLight(g, a, flip);
-  if (lava) lavaVeins(g, a.w, a.h, flip);
+  if (lava) lavaVeins(g, a.w, a.h, flip, name);
   if (flash) {
     g.setTransform(1, 0, 0, 1, 0, 0);
     g.globalCompositeOperation = 'source-atop';
@@ -123,7 +123,13 @@ function veinPaths() {
     VEINS.push(pts); }
   return VEINS;
 }
-function lavaVeins(g, W, H, flip) {
+// 장면마다 얼굴 자리(눈 · 입 · 머리 테, 오른쪽을 본 그림의 칸 좌표 x0 y0 x1 y1) — 장면을 하나씩 보고 정했다 (2026-12-15 사용자)
+const LAVA_FACE = {
+  u_iceGolem_idle_anim_f0: [21, 7, 35, 18], u_iceGolem_idle_anim_f1: [22, 11, 35, 21], u_iceGolem_idle_anim_f2: [23, 10, 36, 21], u_iceGolem_idle_anim_f3: [24, 11, 37, 21],
+  u_iceGolem_run_anim_f0: [25, 12, 35, 21], u_iceGolem_run_anim_f1: [24, 11, 34, 20], u_iceGolem_run_anim_f2: [25, 11, 35, 21], u_iceGolem_run_anim_f3: [24, 13, 34, 22],
+  u_iceGolem_attack_anim_f0: [20, 14, 30, 23], u_iceGolem_attack_anim_f1: [24, 18, 35, 28], u_iceGolem_attack_anim_f2: [22, 15, 34, 26], u_iceGolem_attack_anim_f3: [25, 16, 35, 24],
+};
+function lavaVeins(g, W, H, flip, name) {
   g.setTransform(1, 0, 0, 1, 0, 0);
   const im = g.getImageData(0, 0, W, H), d = im.data;
   const op = (x, y) => x >= 0 && y >= 0 && x < W && y < H && d[(y * W + x) * 4 + 3] > 200;
@@ -136,7 +142,8 @@ function lavaVeins(g, W, H, flip) {
   const hsh = (a, b) => { let h = (a * 374761393 + b * 668265263) | 0; h = (h ^ (h >>> 13)) * 1274126177; return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
   const bw = Math.max(1, x1 - x0), bh = Math.max(1, y1 - y0);
   // 얼굴(오른쪽 위 머리)은 결 · 줄을 넣지 않는다 — 눈 · 입이 보이게
-  const face = (x, y) => { const u = (flip ? x1 - x : x - x0) / bw, v = (y - y0) / bh; return u > 0.42 && u < 0.84 && v > 0.05 && v < 0.5; };
+  const fb = LAVA_FACE[name];
+  const face = (x, y) => { if (!fb) return false; const fx = flip ? W - 1 - x : x; return fx >= fb[0] && fx <= fb[2] && y >= fb[1] && y <= fb[3]; };
   for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
     if (face(x, y)) { const i = (y * W + x) * 4; if (d[i + 3] > 200) { d[i] = Math.min(255, d[i] * 1.6 + 10); d[i + 1] = Math.min(255, d[i + 1] * 1.4); d[i + 2] = Math.min(255, d[i + 2] * 1.3); } continue; } // 얼굴은 조금 밝게
     if (!inner(x, y)) continue;
