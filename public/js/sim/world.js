@@ -15,7 +15,7 @@ export const POTION_CD = 8; // 물약 · 회복 요리 대기시간 (함께 쓴�
 import { climbMul, setZoneRef, floorFoes, rollDoors, actOf, REWARDS, BOSS_HEAL, BOSS_HP, BOSS_ATK, BOSS_STYLE, levelGap, rollFloorMod, BOSS_DMG } from '../data/climb.js';
 import { RAID_BOSS } from '../data/raid.js';
 import { initNpcLife, updateNpcLife, pokeNpcs, npcDown, isPerson } from './npclife.js';
-import { SKILLS, ELEM, ZONE_ELEM, aimRule, PVP, WORD_FAMILY, WORD_COMBO, CLASS_BAL, CLASS_BAL_PVE, RACE_BAL_PVE, CURSE } from '../data/skills.js';
+import { SKILLS, ELEM, ZONE_ELEM, aimRule, PVP, WORD_FAMILY, WORD_COMBO, CLASS_BAL, CLASS_BAL_PVE, RACE_BAL_PVE, CURSE, aimShape } from '../data/skills.js';
 import { SPIRITS, SPIRIT_ELEMS, SPIRIT_GRADES, spiritPower } from '../data/spirits.js';
 export const SPIRIT_OPS = new Set(['summonSpirit', 'spiritEmpower', 'spiritGuard']);
 export const SPIRIT_DMG_ELEM = { fire: 'fire', ice: 'ice', lightning: 'lightning', wind: 'wind', forest: 'poison', dark: 'dark' };
@@ -847,7 +847,7 @@ export class World {
   updatePlayer(inp0) {
     const p = this.player, d = this.d, f = this.f;
     // 캐거나 낚시하는 동안에는 걷기 · 공격 · 스킬을 쉰다 (G · 클릭은 생활 동작이 쓴다)
-    const inp = p.gather || p.fish ? { ...inp0, moveX: 0, moveY: 0, attack: false, dash: false, s1: false, s2: false, s3: false, s4: false, wskill: false, skill: false, interact: false } : inp0;
+    let inp = p.gather || p.fish ? { ...inp0, moveX: 0, moveY: 0, attack: false, dash: false, s1: false, s2: false, s3: false, s4: false, wskill: false, skill: false, interact: false } : inp0;
     this.inpHold = inp;
     for (const k of ['atkCd', 'dashCd', 'invuln', 'hitFlash', 'lastStandCd', 'swingT', 'liquidT', 'skillCd', 'spinT', 'stealthT', 'storedT']) p[k] = Math.max(0, p[k] - DT);
     this.tickAmmo(DT);
@@ -982,6 +982,16 @@ export class World {
       else { p.focusT += DT; if (p.focusT >= 0.5) { p.focusT = 0; if (p.focus < 3) { p.focus++; this.emit({ t: 'focus', x: p.x, y: p.y, n: p.focus }); } } }
       if (p.dashT <= 0 && p.moving) p.focusKeep = false;
     }
+    // 스킬 조준 (2026-12-15 사용자): 자동 조준을 끄면 조준 스킬은 키로 준비 → 좌클릭으로 쏜다 · 우클릭 · 같은 키로 취소 · 준비 중 좌클릭은 평타가 아니다
+    this.aimPt = { x: inp.aimX, y: inp.aimY };
+    { const slots0 = this.b.skills || [], A = p.armed;
+      if (A && (slots0[A.slot] !== A.id || p.dead || p.swim)) p.armed = null;
+      const edge = inp.attack && !p.rawAtkHeld; p.rawAtkHeld = !!inp.attack;
+      if (p.armed && edge) { const B = p.armed; p.armed = null; p.armEat = true; this.castSkillId(B.id, B.slot); }
+      if (p.armed && inp.wskill) { p.armed = null; inp = { ...inp, wskill: false }; }
+      if (p.armEat && !inp.attack) p.armEat = false;
+      if (p.armed || p.armEat) inp = { ...inp, attack: false };
+    }
     // 한 번 누름 = 한 번 공격. 누른 채로 0.25초가 넘어야 이어서 친다(짧은 클릭이 두 번 나가던 문제)
     if (inp.attack && !p.attackHeld) { p.atkPressT = 0; p.atkPressFired = false; }
     else if (inp.attack) p.atkPressT = (p.atkPressT || 0) + DT;
@@ -1014,7 +1024,11 @@ export class World {
     }
 
     const slots = this.b.skills || [];
-    for (let i = 0; i < 4; i++) if (inp['s' + (i + 1)] && slots[i]) this.castSkillId(slots[i], i);
+    for (let i = 0; i < 4; i++) if (inp['s' + (i + 1)] && slots[i]) {
+      const id = slots[i], sh = !this.autoAim && !(p.cds[id] > 0) && aimShape(SKILLS[id]);
+      if (!sh) { this.castSkillId(id, i); continue; }
+      p.armed = p.armed?.slot === i ? null : { slot: i, id, shape: sh }; // 같은 키 = 취소 · 다른 키 = 바꾸기
+    }
     if (inp.wskill) this.rAttack(); // 우클릭 = 두 번째 평타 (sim/rattack.js)
     this.tickRHold(inp, DT);
     if (inp.skill && slots[0]) this.castSkillId(slots[0]);

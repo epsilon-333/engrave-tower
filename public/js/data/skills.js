@@ -815,3 +815,26 @@ export const ORIG_SKILL_IDS = registerOrigSkills(SKILLS, ENGRAVING_SKILLS, ENG_A
 export const skillBase = (id) => SKILLS[id]?.base || id;
 // 그 스킬을 쓸 수 있는 무기 하나 (시험 · 체험실용)
 export const fitWeapon = (def, ITEMS, weaponCat) => (skillFit(def, 'blade') > 0 ? null : Object.keys(ITEMS).find((k) => ITEMS[k].weapon && skillFit(def, weaponCat(ITEMS[k])) > 0) || null);
+
+// 스킬 조준 (2026-12-15 사용자): 방향 · 자리가 중요한 스킬만 「눌러서 조준」(자동 조준을 껐을 때) — 키를 누르면 준비 → 좌클릭으로 쏜다
+//   line 일직선(탄 · 화살 · 숨결 · 부채꼴) · spot 고른 자리(떨어지는 원 · 장판 · 도약) · dash 돌진 · 순간이동 / null = 바로 쓰는 스킬
+const AIM_LINE_MO = new Set(['shoot', 'throw', 'point', 'aim', 'breath']);
+export function aimShape(def) {
+  if (!def?.do?.length) return null;
+  const o0 = def.do[0], o = o0.op === 'channel' ? o0.sub || o0 : o0;
+  if (def.orig) {
+    if (def.mo === 'castBig' || def.mo === 'leap') return { k: 'spot', range: 220, r: o.r || 50 };
+    if (def.mo === 'dash' || def.mo === 'charge') return { k: 'dash', range: o.dist || 100 };
+    if (def.marks?.includes('ranged') || AIM_LINE_MO.has(def.mo)) return { k: 'line', range: o.range || 240, w: 6 };
+    return null;
+  }
+  switch (o.op) {
+    case 'proj': case 'line': case 'chain': case 'spiritArrow': return { k: 'line', range: o.range || o.len || 260, w: o.w || 6 };
+    case 'cone': return { k: 'cone', range: o.range || 60, angle: o.angle || 1.2 };
+    case 'aoe': case 'zone': return o.at === 'aim' ? { k: 'spot', range: o.range || 220, r: o.r || 40 } : null;
+    case 'dash': return o.dist > 0 ? { k: 'dash', range: o.dist } : null;
+    case 'teleport': return { k: 'dash', range: o.dist || 120, blink: true };
+    case 'leap': return { k: 'spot', range: o.dist || o.range || 160, r: o.r || 50 };
+    default: return null;
+  }
+}

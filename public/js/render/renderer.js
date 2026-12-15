@@ -837,7 +837,7 @@ export class Renderer {
       if (!pr.noShadow && !w.wallAt?.(pr.x, pr.y + 6) && !w.isWaterAt?.(pr.x, pr.y + 6)) { const X = Math.round(pr.x), Y = Math.round(pr.y + 6); g.fillStyle = 'rgba(12,8,6,0.32)'; g.fillRect(X - 2, Y, 5, 1); g.fillRect(X - 1, Y + 1, 3, 1); }
       this.drawProj(pr);
     }
-    this.drawFx(w, dt);
+    this.drawFx(w, dt); this.drawSkillAim(w);
     this.drawChiefFx(w, dt, false);
     this.drawGolemFx(w, dt, false);
     this.drawTurtleFx(w, dt, false);
@@ -1211,6 +1211,27 @@ export class Renderer {
   }
   // 땅 파고들기 (특성 · 짐승 기술): 구멍을 파며 몸이 땅 밑으로 내려가고 · 튀어나올 때는 흙을 뚫고 하늘로 솟았다 떨어진다
   // 보스가 남긴 독액 웅덩이 (걸을 수 있는 땅에만 · 가장자리가 울퉁불퉁 · 거품이 터진다 · 끝날 때 마른다)
+  // 스킬 조준선 (2026-12-15 사용자): 준비한 조준 스킬만 · 내 쪽 연한 금색 도트 점선 (적의 빨간 예고와 다르게)
+  drawSkillAim(w) {
+    const A = w.player?.armed; if (!A || !w.aimPt) return; this.g.save(); this.g.globalAlpha = 1; this.g.globalCompositeOperation = "source-over"; try { this.drawSkillAim0(w, A); } finally { this.g.restore(); }
+  }
+  drawSkillAim0(w, A) {
+    const p = w.player, g = this.g, S = A.shape, t = performance.now() / 1000, x0 = p.x, y0 = p.y - 4;
+    let ax = w.aimPt.x - x0, ay = w.aimPt.y - y0; const L0 = Math.hypot(ax, ay) || 1; ax /= L0; ay /= L0;
+    const ang = Math.atan2(ay, ax), dot = (x, y, a, s = 2) => { const X = Math.round(x), Y = Math.round(y); g.fillStyle = `rgba(36,22,8,${a * 0.55})`; g.fillRect(X, Y + 1, s, s); g.fillStyle = `rgba(255,224,132,${Math.min(1, a + 0.15)})`; g.fillRect(X, Y, s, s); };
+    const march = (t * 24) % 6; // 점선이 앞으로 흐른다
+    const line = (len, w2) => { const L = w.rayLen ? w.rayLen(x0, y0, ang, len) : len, nx = -ay, ny = ax;
+      for (let d = march; d < L; d += 6) for (const s of [-w2, w2]) { dot(x0 + ax * d + nx * s, y0 + ay * d + ny * s, 0.75); dot(x0 + ax * (d + 1) + nx * s, y0 + ay * (d + 1) + ny * s, 0.45); }
+      return L; };
+    const ring = (cx, cy, r) => { const n = Math.max(14, Math.round(r * 0.55)); for (let i = 0; i < n; i++) { const a = (i / n) * Math.PI * 2 + t * 0.6, rr = r + ((i * 7) % 3) - 1; dot(cx + Math.cos(a) * rr, cy + Math.sin(a) * rr * 0.75, i % 2 ? 0.5 : 0.85); }
+      for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2 + Math.PI / 4; for (let k = 2; k < 6; k++) dot(cx + Math.cos(a) * k, cy + Math.sin(a) * k * 0.75, 0.8); } };
+    if (S.k === 'line') { const L = line(S.range, Math.max(2, (S.w || 6) * 0.6)); for (let k = -3; k <= 3; k++) dot(x0 + ax * L + -ay * k, y0 + ay * L + ax * k, 0.9); }
+    else if (S.k === 'cone') { const n = 9; for (let i = 0; i <= n; i++) { const a = ang - S.angle / 2 + (S.angle * i) / n; dot(x0 + Math.cos(a) * S.range, y0 + Math.sin(a) * S.range, 0.85); }
+      for (const s of [-1, 1]) { const a = ang + s * S.angle / 2; for (let d = march; d < S.range; d += 6) dot(x0 + Math.cos(a) * d, y0 + Math.sin(a) * d, 0.6); } }
+    else if (S.k === 'dash') { const L = line(S.range, 1); ring(x0 + ax * L, y0 + ay * L + 4, 8); }
+    else if (S.k === 'spot') { const d = Math.min(L0, S.range); ring(x0 + ax * d, y0 + ay * d + 4, S.r);
+      for (let k = march; k < d - S.r; k += 9) dot(x0 + ax * k, y0 + ay * k, 0.35); }
+  }
   drawOoze(w) {
     if (!w.ooze?.length) return;
     const g = this.g;
@@ -1444,7 +1465,7 @@ export class Renderer {
     e._top = e.y + 4 - h0;
     if (e.def?.boss) e._vis = h0 * (1 - opaqueTop(img)); // 보스: 그림 속 몸의 실제 키 (광선이 가슴께에서 나가게)
     // 체력바: 맞은 뒤 3초 동안만 (무리일 때 막대가 화면을 덮지 않게)
-    if (e.hp < e.maxHp && !def.elite && !e.champion && (this.hpShow.get(e.id) ?? 0) > w.t) {
+    if (e.hp < e.maxHp && !def.elite && !e.champion) { // 다친 몬스터는 체력바를 계속 (2026-12-15 사용자: 맞고 3초 뒤 사라져 피가 찬 것처럼 보였다)
       const bw = Math.max(16, Math.round(w0 * 0.9));
       const bx = Math.round(e.x - bw / 2), by = Math.round(e._top - 5);
       g.fillStyle = '#0d0b10'; g.fillRect(bx - 1, by - 1, bw + 2, 4);
