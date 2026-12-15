@@ -1,4 +1,7 @@
 [
+"30% chance on crit: lightning",
+"30% chance on crit: a star falls (damage 180",
+"30% chance on crit: pillar of light (damage 220",
 "30% chance on crit: bone spikes",
 "30% chance on crit: World Tree vines wrap",
 "30% chance on crit: crystal shards",
@@ -395,8 +398,5 @@
 "Watch",
 "Watch Shadow",
 "Watchman Os",
-"Watchman's cracked eye",
-"The Warden's Rusty Key Ring",
-"Watchman's glowing core",
-"Watch Lantern"
+"Watchman's cracked eye"
 ]

@@ -1487,10 +1487,11 @@ function enterInterior(id, depth = 0, carry = null, co = null) { // co: 파티 �
 
 // 종족 성지: 수호자의 이야기 · 성물을 바쳐 축복을 쌓는다 (어느 종족이든, 내 종족의 성지는 1.5배)
 // 성지 창: 축복(성물) · 의뢰 · 친밀도 · 수련. 수호자는 축복, 우두머리는 의뢰, 수련장 안내판은 수련 쪽으로 연다
-const SANCT_TABS = [['bless', '축복'], ['quest', '의뢰'], ['aff', '친밀도'], ['train', '수련'], ['story', '이야기']];
+const SANCT_TABS = [['quest', '의뢰'], ['aff', '친밀도'], ['story', '이야기']]; // 축복 · 수련은 없앴다 (2026-12-15 사용자)
 const today = () => save.time?.day || 1;
 const bagTake = (id, n) => { save.bag[id] = (save.bag[id] || 0) - n; if (save.bag[id] <= 0) delete save.bag[id]; };
-function showSanctum(race, tab = 'bless') {
+function showSanctum(race, tab = 'quest') {
+  if (tab === 'bless' || tab === 'train') tab = 'quest';
   (save.flags ||= {})['sanct:' + race] = 1;
   const S = SANCTUMS[race], L = SANCT_LIFE[race], st = sanctState(save.story, race);
   const lv = affLevel(st.aff), q = st.cur, def = q && sanctQuestDef(race, q.id);
@@ -2507,7 +2508,7 @@ function villageTalk(id, station = null) {
       acts.push(['topics', '이야기 주제']);
       const st = jobState(save, id), J = save.jobs?.[id];
       if (st && st !== 'rest') acts.push(['job', st === 'offer' ? '일거리' : st === 'doing' ? `일거리 (${jobProgress(save, J)}/${J.n})` : '일거리 · 다 했다', st === 'ready' ? 'vt-ready' : '']);
-      acts.push(['bye', '작별', 'ghost']);
+      acts.push(['bye', '작별']);
     }
     showDlg({ who: id, name: P.name, sub: BOND[tier].name, text: say, card: extra, choices: acts, esc: mode === 'main' ? 'bye' : 'back' }, (k) => (k.startsWith('kw:') ? act('kw', k.slice(3)) : k.startsWith('bj:') ? act('job', k.slice(3)) : act(k)));
   };

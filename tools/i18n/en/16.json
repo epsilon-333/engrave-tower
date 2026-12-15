@@ -1,4 +1,6 @@
 [
+"No slowdown while shooting, dash cooldown -40",
+"Reloads while shooting. Never stops",
 "Arrows fly as phoenixes",
 "Pouring Feathers",
 "pours down",
@@ -396,7 +398,5 @@
 "Frozen Time",
 "Queen of the frozen throne. Rains ice, drops ice on one target, and freezes the area",
 "Damage to frozen enemies +50",
-"Damage to frozen enemies",
-"",
-"More damage to frozen enemies"
+"Damage to frozen enemies"
 ]
