@@ -189,7 +189,7 @@ export function computeBuild(lo) {
     sensePen: 0.3 * E.sen / (E.sen + 120),               // 감각: 약점을 찔러 방어 무시 (최대 30%)
     senseR: 30 + E.sen * 0.8,                            // 감각: 숨은 상자 · 함정을 알아채는 거리
     statusRes: E.spi / (E.spi + 90),
-    cdr: E.spi / (E.spi + 160),
+    cdr: 0, // 정신은 쿨타임을 줄이지 않는다 · 캐스팅 시간을 줄인다 (2026-12-15 사용자)
     loadCap: loadCapAt(lo.level || 1, lo.loadBonus || 0), // 레벨로만 오른다 (2026-11-25: 정신을 다시 찍어 낮추면 한도가 줄어 끼운 각인이 넘치던 것)
     physDR: 0.25 * E.str / (E.str + 150), // 근력의 덤: 물리 방어 (살짝 · 최대 25% · 높을수록 덜 오른다 · 2026-12-15 사용자 · 물리 저항 스탯은 없앴다)
     magDR: 0.25 * E.mag / (E.mag + 150),  // 마력의 덤: 마법 방어
@@ -202,6 +202,7 @@ export function computeBuild(lo) {
     freezeTime: 1.6, castMul: 1, costMul: 1, healMul: 1,
   };
   // 종족 고유 수치
+  d.castMul *= 1 - 0.4 * E.spi / (E.spi + 120); // 정신: 캐스팅 시간 최대 -40%
   if (lo.race === 'wizard') { d.maxHp *= RACE_FX.wizardHp; d.castMul *= RACE_FX.wizardCast; }
   if (lo.race === 'knight') d.maxHp *= RACE_FX.knightHp;
   if (lo.race === 'assassin') d.dodge += RACE_FX.assassinDodge;

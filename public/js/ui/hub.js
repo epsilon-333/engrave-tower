@@ -186,7 +186,7 @@ export class Hub {
           <div>공격 속도 <b>×${d.atkSpeed.toFixed(2)}</b></div><div>이동 속도 <b>${Math.round(d.moveSpeed)}</b></div>
           <div>치명타 <b>${pct(d.crit)}</b> · ×${d.critDmg.toFixed(2)}</div><div>회피 <b>${pct(d.dodge)}</b></div>
           <div>물리 피해 감소 <b>${pct(d.physDR)}</b></div><div>마법 피해 감소 <b>${pct(d.magDR)}</b></div>
-          <div>상태이상 저항 <b>${pct(d.statusRes)}</b></div><div>쿨타임 감소 <b>${pct(d.cdr)}</b></div>
+          <div>상태이상 저항 <b>${pct(d.statusRes)}</b></div><div>캐스팅 시간 감소 <b>${pct(1 - d.castMul)}</b></div>
           <div>모든 피해 <b>×${d.dmgMul.toFixed(2)}</b></div><div>받는 피해 <b>×${d.dmgTakenMul.toFixed(2)}</b></div>
         </div>
         <div class="load ${b.overload ? 'over' : ''}">각인 부하 <b>${b.load} / ${d.loadCap}</b><span class="bar"><i style="width:${Math.min(100, (b.load / d.loadCap) * 100)}%"></i></span></div>

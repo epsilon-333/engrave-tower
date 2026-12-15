@@ -60,6 +60,7 @@
 "Status resist",
 "Status resist +15",
 "Status resist +30",
+"Status resistance, shorter status duration, cast time",
 "Status effect resistance · shorter duration, cooldowns",
 "Status damage +10",
 "Status damage +12",
@@ -397,6 +398,5 @@
 "Care for a rumor",
 "Refunding your rumor money. Half. Half of it came true",
 "Rumormonger Theo",
-"If the rumors are true, Noct Haven is below",
-"The rumor spread"
+"If the rumors are true, Noct Haven is below"
 ]

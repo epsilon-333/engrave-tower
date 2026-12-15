@@ -6,6 +6,7 @@ import { registerResSkills } from './resengs.js';
 import { registerSupSkills } from './supporteng.js';
 import { stripPassiveSkills } from './passives.js';
 import { registerOrigSkills } from './origskills.js';
+import { SKILL_COST } from './skillcost.js';
 import { ENGRAVINGS as ENG_ALL } from './engravings.js';
 // 클래스와 액티브 스킬. 종족마다 클래스 2개, 클래스마다 스킬 6개(1·1·3·6·10·15레벨에 배움). 최대 4개 장착(Q·E·R·F).
 // 콤보 역할: 준비(자원·약화) → 강화(버프) → 마무리(자원 소모 큰 한 방), 궁극(15레벨, 자원 전부)
@@ -545,8 +546,8 @@ export const WIZ_HEAVY = { cd: 1.6, dmg: 1.9 };
 export const wizHeavy = (def, b) => b?.race === 'wizard' && def?.kind === 'spell';
 // 모든 스킬은 자원을 쓴다 (2026-12-13 · 사용자): cost가 안 적힌 스킬(숨은 · 독창 일부)도 등급 값. 잠수 · 무기 능력 · 전부 쓰기(costAll)만 뺀다
 export const usesCost = (def) => !!def && !def.costAll && !def.weaponSkill && !def.noCost && def.name !== '잠수';
-export const gradeCost = (def, tier) => (usesCost(def) ? GRADE_COST[tier] || def.cost || GRADE_COST[3] : 0);
-export const costTxt = (def, grade) => (grade && GRADE_COST[grade] ? `${GRADE_COST[grade]}` : `${GRADE_COST[1]}~${GRADE_COST[5]}`);
+export const gradeCost = (def, tier) => (usesCost(def) ? def.rc || GRADE_COST[tier] || def.cost || GRADE_COST[3] : 0); // 스킬마다 정한 값(rc)이 먼저
+export const costTxt = (def, grade) => (def?.rc ? `${def.rc}` : grade && GRADE_COST[grade] ? `${GRADE_COST[grade]}` : `${GRADE_COST[1]}~${GRADE_COST[5]}`);
 export const KIND_NAME = { strike: '일격', slash: '베기', smash: '내려찍기', thrust: '찌르기', shoot: '쏘기', throw: '던지기', spell: '마법', parry: '받아치기', shield: '방패', body: '몸' };
 export const CANT_TEXT = { shoot: '활 · 석궁 · 바람총이 있어야 쏠 수 있다', throw: '던질 무기(도끼 · 창 · 단검 · 부메랑)가 있어야 한다', shield: '방패가 있어야 쓸 수 있다', slash: '이 무기로는 벨 수 없다', smash: '이 무기로는 내려찍을 수 없다', thrust: '이 무기로는 찌를 수 없다' };
 export function skillFit(def, wcat) {
@@ -814,6 +815,8 @@ if (FLAT_CD) for (const s of Object.values(SKILLS)) if (!s.hidden) { s.cd0 = s.c
 
 // 독창 스킬 (data/origskills.js): 스킬을 나눠 쓰던 각인 127개는 동작부터 새로 만든 자기 스킬 — 같은 스킬을 쓰는 각인 0개
 export const ORIG_SKILL_IDS = registerOrigSkills(SKILLS, ENGRAVING_SKILLS, ENG_ALL, SKILL_BAL, SKILL_BAL_GEN);
+// 스킬마다 자원 · 재사용 (2026-12-15 사용자: 등급으로 묶지 않는다 · tools/skillcost.mjs) — 재사용이 바뀐 것은 한 방을 그만큼 맞춘다
+for (const [id, [c, cd]] of Object.entries(SKILL_COST)) { const d = SKILLS[id]; if (!d) continue; d.rc = c; if (cd != null && d.cd) { const k = cd / d.cd; d.cd = cd; if (d.cd0) d.cd0 = Math.min(d.cd0, cd); SKILL_BAL[id] = (SKILL_BAL[id] ?? 1) * k; } }
 // 뼈대 스킬 id (def.base가 없으면 그대로): 스킬 id로 정해 둔 규칙(쿨타임 · 잠깐 오르는 스탯 · 무기 강화 · 갈래)은 뼈대를 따라간다
 export const skillBase = (id) => SKILLS[id]?.base || id;
 // 그 스킬을 쓸 수 있는 무기 하나 (시험 · 체험실용)

@@ -1,6 +1,7 @@
 [
 "",
 "",
+"",
 "Congelado, no puede moverse ni atacar por un momento",
 "Hielo",
 "",
@@ -397,6 +398,5 @@
 "",
 "",
 "",
-"",
-"Regicidio"
+""
 ]

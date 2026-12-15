@@ -1,4 +1,5 @@
 [
+"Talk to fence Lucy · trade goods",
 "Fence Skra",
 "Talk to fence Skra · black market",
 "I keep three ledgers. One for goods, one for money, one for the chief",
@@ -397,6 +398,5 @@
 "Lava flows six tiles toward your aim, one tile per 0.22s. 35% · 1 burn within 22 per tile; the path burns for 3s",
 "Combo ability",
 "Shackle Flail",
-"The Shackle Flail is gone · Gold",
-"The Shackle Flail is gone · {0} Gold refunded"
+"The Shackle Flail is gone · Gold"
 ]
