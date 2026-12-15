@@ -21,7 +21,7 @@ export const ISLAND_DEFS = {
   frost: {
     name: '서리왕관 섬', nation: '하얀 왕관 공국', mood: '눈 덮인 요새 도시 · 빙하', tw: 190, th: 150, biome: 'snow', ground: G.SNOW, road: G.STONE, wild: G.SNOW,
     trees: 0.05, kinds: ['snowpine'], lv: [35, 50], elite: 'iceGolem', roof: ['#5a7a9a', '#3a4a6a', '#e8eef8'], fortress: true,
-    regions: ['하얀 왕관 요새 도시', '얼음 평원', '빙하 협곡', '서리 늑대 숲'], pools: [null, ['iceWolf', 'frostWolf', 'frostSlug', 'snowLurker'], ['iceGolem', 'glassSpider', 'iceShaman', 'iceArcher'], ['frostWolf', 'yeti', 'iceWolf', 'iceArcher']],
+    regions: ['하얀 왕관 요새 도시', '얼음 평원', '빙하 협곡', '서리 늑대 숲'], pools: [null, ['frostWolf', 'frostSlug', 'snowLurker'], ['iceGolem', 'glassSpider', 'iceShaman', 'iceArcher'], ['frostWolf', 'yeti', 'iceArcher']],
     npcs: [['frost_master', 'frostHarbor', -6, 6, '항구 관리관 이스벤과 이야기 · 배 타기'], ['frost_trade', 'frostTrader', 6, -6, '교역상 니엘과 이야기 · 교역품'], ['frost_board', null, 9, -6, '시세판 보기'],
       ['frost_merc', 'mercCaptain', -8, -6, '용병대장 하르크와 이야기 · 용병 의뢰']],
     lore: ['공국 비밀 장부: 녹타리스로 보낸 장검 200자루, 석궁 80정. 왕관 공께서 말씀하시길 「에드릭이 약해질수록 우리 국경은 넓어진다.」'],
@@ -45,7 +45,7 @@ export const ISLAND_DEFS = {
   mist: {
     name: '안개 너머의 섬', nation: '교단의 땅', mood: '늘 안개 · 고대 유적', tw: 190, th: 150, biome: 'graveyard', ground: G.DEADGRASS, road: G.STONE, wild: G.DEADGRASS,
     trees: 0.04, kinds: ['dead'], lv: [50, 60], elite: 'wraithKnight', roof: ['#4a4a5a', '#3a3a4a'], ruins: true, hidden: true,
-    regions: ['버려진 선착장', '안개 숲', '고대 유적', '꺼진 등불의 제단'], pools: [null, ['shadeWraith', 'shadowPanther', 'wraith', 'ghoul'], ['cultist', 'necroAcolyte', 'watcherEye', 'wraithKnight'], ['cultist', 'wraithKnight', 'boneGuard', 'shadeWraith']],
+    regions: ['버려진 선착장', '안개 숲', '고대 유적', '꺼진 등불의 제단'], pools: [null, ['shadeWraith', 'wraith', 'ghoul'], ['cultist', 'necroAcolyte', 'watcherEye', 'wraithKnight'], ['cultist', 'wraithKnight', 'boneGuard', 'shadeWraith']],
     npcs: [['mist_master', 'ferryman', -6, 6, '겁먹은 뱃사공과 이야기 · 돌아가는 배'], ['mist_cult', 'cultist', 8, -6, '안개 속의 신도와 이야기']],
     lore: ['꺼진 등불의 제단 비문: 빛이 모두 꺼지는 날 섬은 처음으로 돌아간다. 우리는 끄는 자, 다시 켜는 자. 탑 꼭대기의 불꽃은 마지막에 끈다.', '교단 신도의 일기: 왕이 조각을 한곳에 모으고 있다. 스승님은 웃으셨다. 「모아 주니 고맙지 않은가.」'],
   },

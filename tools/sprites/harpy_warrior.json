@@ -1,0 +1,33 @@
+{
+ "u_harpyWarrior": {
+  "img": "harpy_warrior.png",
+  "w": 49,
+  "h": 38,
+  "anims": {
+   "idle": {
+    "row": 0,
+    "n": 4
+   },
+   "run": {
+    "row": 1,
+    "n": 4
+   },
+   "attack": {
+    "row": 2,
+    "n": 4
+   },
+   "cast": {
+    "row": 3,
+    "n": 4
+   },
+   "hit": {
+    "row": 4,
+    "n": 1
+   },
+   "death": {
+    "row": 5,
+    "n": 1
+   }
+  }
+ }
+}

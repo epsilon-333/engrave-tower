@@ -28,6 +28,8 @@ export const isRaceCore = (eid) => { const e = ENGRAVINGS[eid]; return !!(e && (
 const ALIAS = {}; // 몬스터 id → 핵 주인 id
 for (const p of PART_LIST) for (const id of p.ids) ALIAS[id] = p.ids[0];
 for (const [id, B] of Object.entries(DUNGEON_BOSSES)) if (B.base && !ALIAS[id]) ALIAS[id] = id; // 던전 우두머리는 따로 (자기 핵)
+export const GONE_TO = { iceWolf: 'frostWolf', shadowPanther: 'lightEater' }; // 없앤 몬스터(gone · 2026-12-15 사용자)의 핵은 닮은 몬스터가 떨군다
+for (const [a, b] of Object.entries(GONE_TO)) ALIAS[a] = b;
 export const coreOwner = (mid) => ALIAS[mid] || mid;
 
 // 핵 → 떨구는 몬스터(주인 id) · 몬스터 → 핵 목록
@@ -36,7 +38,7 @@ export const MONSTER_CORES = {};
 {
   const add = (eid, mid) => { CORE_FROM[eid] = mid; (MONSTER_CORES[mid] ||= []).push(eid); };
   // 1) 몬스터 부산물 각인: 그 몬스터 · 떨굴 몬스터를 정해 둔 각인(coreFrom · 지원 각인)
-  for (const p of PART_LIST) if (ENGRAVINGS[p.eng]) add(p.eng, p.ids[0]);
+  for (const p of PART_LIST) if (ENGRAVINGS[p.eng]) add(p.eng, coreOwner(p.ids[0]));
   for (const [id, e] of Object.entries(ENGRAVINGS)) if (e.coreFrom && !CORE_FROM[id] && MONSTERS[e.coreFrom]) add(id, coreOwner(e.coreFrom));
   // 2) 나머지(문양 · 패시브 · 자원 각인): 재료 잔향을 주는 몬스터 중 핵이 가장 적은 몬스터 (센 각인은 정예 · 보스에게 먼저)
   const echoMons = {};

@@ -118,7 +118,7 @@ export const MONSTERS = {
 Object.assign(MONSTERS, {
   poisonSpider: { name: '독거미', shape: 'quad', pal: { a: '#8a40b8' }, hp: 110, atk: 12, type: 'phys', speed: 82, ai: 'chase', status: 'poison', moves: ['leap', 'combo'], r: 6, xp: 18, gold: 9, pres: 10, mres: 10, echo: {'id': 'venom', 'rate': 0.4} },
   chargeBoar: { name: '돌진 멧돼지', shape: 'quad', pal: { a: '#8a5a34' }, hp: 90, atk: 11, type: 'phys', speed: 60, ai: 'chase', moves: ['charge'], r: 7, xp: 10, gold: 5, pres: 12, mres: 0, echo: {'id': 'goo', 'rate': 0.4} },
-  iceWolf: { name: '얼음 늑대', shape: 'quad', pal: { a: '#6a9ac8' }, hp: 180, atk: 18, type: 'phys', speed: 100, ai: 'chase', status: 'chill', moves: ['combo', 'leap'], r: 6, xp: 30, gold: 16, pres: 20, mres: 30, echo: {'id': 'frost', 'rate': 0.4} },
+  iceWolf: { gone: true, name: '얼음 늑대', shape: 'quad', pal: { a: '#6a9ac8' }, hp: 180, atk: 18, type: 'phys', speed: 100, ai: 'chase', status: 'chill', moves: ['combo', 'leap'], r: 6, xp: 30, gold: 16, pres: 20, mres: 30, echo: {'id': 'frost', 'rate': 0.4} },
   fireBat: { name: '화염 박쥐', shape: 'flyer', pal: { a: '#ff7a2a' }, hp: 90, atk: 16, type: 'mag', speed: 112, ai: 'erratic', status: 'burn', proj: { speed: 170, color: '#ff7a2a', status: 'burn' }, moves: ['leap', 'fan'], r: 5, xp: 22, gold: 12, pres: 0, mres: 40, echo: {'id': 'cinder', 'rate': 0.4} },
   toxShroom: { name: '독버섯', shape: 'quad', pal: { a: '#9a3ab0' }, hp: 140, atk: 10, type: 'mag', speed: 30, ai: 'chase', status: 'poison', moves: ['pool'], r: 7, xp: 16, gold: 8, pres: 10, mres: 20, echo: {'id': 'spore', 'rate': 0.4} },
   rockGolem: { name: '바위 골렘', shape: 'golem', pal: { a: '#7a7680' }, hp: 420, atk: 24, type: 'phys', speed: 32, ai: 'chase', moves: ['quake', 'combo'], r: 9, xp: 46, gold: 24, pres: 120, mres: 30, echo: {'id': 'rust', 'rate': 0.4} },
@@ -131,7 +131,7 @@ Object.assign(MONSTERS, {
   fireSpirit: { name: '불꽃 정령', shape: 'flyer', pal: { a: '#ff7a2a' }, hp: 70, atk: 30, type: 'mag', speed: 60, ai: 'ranged', status: 'burn', proj: { speed: 190, color: '#ff7a2a', status: 'burn' }, r: 5, xp: 30, gold: 16, pres: 0, mres: 30, echo: {'id': 'ember', 'rate': 0.4} },
   waterSpirit: { name: '물의 정령', shape: 'flyer', pal: { a: '#3a9ae0' }, hp: 160, atk: 12, type: 'mag', speed: 55, ai: 'ranged', status: 'chill', proj: { speed: 170, color: '#4aa8e8', status: 'chill' }, moves: ['heal'], splitAt: 0.5, r: 6, xp: 18, gold: 9, pres: 10, mres: 40, echo: {'id': 'frost', 'rate': 0.4} },
   watcherEye: { name: '감시안', shape: 'flyer', pal: { a: '#f0e8ec' }, hp: 180, atk: 22, type: 'mag', speed: 50, ai: 'ranged', proj: { speed: 200, color: '#ff3a3a' }, moves: ['beam'], r: 7, xp: 32, gold: 17, pres: 20, mres: 50, echo: {'id': 'mirror', 'rate': 0.4} },
-  shadowPanther: { name: '그림자 표범', shape: 'quad', pal: { a: '#2a2434' }, hp: 200, atk: 22, type: 'phys', speed: 120, ai: 'chase', status: 'bleed', moves: ['leap', 'leap', 'combo'], r: 7, xp: 36, gold: 19, pres: 20, mres: 20, echo: {'id': 'blood', 'rate': 0.4} },
+  shadowPanther: { gone: true, name: '그림자 표범', shape: 'quad', pal: { a: '#2a2434' }, hp: 200, atk: 22, type: 'phys', speed: 120, ai: 'chase', status: 'bleed', moves: ['leap', 'leap', 'combo'], r: 7, xp: 36, gold: 19, pres: 20, mres: 20, echo: {'id': 'blood', 'rate': 0.4} },
   mimic: { name: '미믹', shape: 'quad', pal: { a: '#a8743e' }, hp: 300, atk: 26, type: 'phys', speed: 70, ai: 'chase', moves: ['combo', 'leap'], mimic: true, r: 7, xp: 40, gold: 60, pres: 40, mres: 40, echo: {'id': 'rust', 'rate': 1} },
 });
 
@@ -356,7 +356,7 @@ export const MON_TRAIT = {
   rammer: ['goblinChief', 'orcRaider', 'ruinSentinel'],
   healer: ['vineSpirit', 'waterSpirit', 'petalSprite', 'starlightSpirit', 'necroAcolyte'],
   bomber: ['mossSlug', 'gasBloat', 'pumpkinFiend', 'frostSlug', 'tinyCorpse'],
-  stalker: ['shadowPanther', 'shadeWraith', 'poisonSpider', 'mirrorShade', 'lightEater'],
+  stalker: ['shadeWraith', 'poisonSpider', 'mirrorShade', 'lightEater'],
   carapace: ['bigBeetle', 'coralCrab', 'glassCrawler', 'gearSpider', 'yeti'],
 };
 for (const [t, ids] of Object.entries(MON_TRAIT)) for (const id of ids) if (MONSTERS[id]) MONSTERS[id].trait = t;

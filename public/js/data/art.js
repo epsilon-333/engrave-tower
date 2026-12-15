@@ -105,7 +105,7 @@ export const MONSTER_ART = { // 2026-12-12 사용자: 옛 그림(c_ · 짐승) �
   engraveKing: { base: 'p_m_fallenKnight', scale: 2.1, tint: 'sepia(1) saturate(2.6) hue-rotate(-12deg) brightness(1.15)' },
   // 탑 51~100층 (지금은 있는 그림에 색을 입혀 쓴다 · 새 그림은 나중에)
   windSpirit: { base: 'u_elemWind', fly: true, scale: 0.5, fpsIdle: 9, fpsRun: 9 },
-  harpyWarrior: { base: 'c_harpy', fly: true, tint: 'hue-rotate(175deg) saturate(0.7) brightness(1.2)' },
+  harpyWarrior: { base: 'u_harpyWarrior', fly: true, sheet: true }, // 사용자 검은 새 시트 (tools/harpy_cut.py · 2026-12-15)
   petalSprite: { base: 'u_elemLeaf', fly: true, scale: 0.5, fpsIdle: 9, fpsRun: 9 },
   cloudSheep: { beast: 'boar', tint: 'grayscale(1) brightness(2.3) contrast(0.75)' },
   hawkRider: { base: 'p_m_forestArcher', tint: 'hue-rotate(110deg) saturate(0.8) brightness(1.15)' },
@@ -124,7 +124,7 @@ export const MONSTER_ART = { // 2026-12-12 사용자: 옛 그림(c_ · 짐승) �
   clockSoldier: { base: 'p_royalGuard', tint: 'sepia(0.9) saturate(1.5) hue-rotate(-12deg) brightness(0.95)' },
   gearSpider: { base: 'u_spider', tint: 'sepia(1) saturate(1.8) hue-rotate(-15deg) brightness(1.1)' },
   timeBat: { base: 'u_bat2s', fly: true, scale: 1, fpsIdle: 9, fpsRun: 9, tint: 'sepia(1) saturate(2.2) hue-rotate(5deg) brightness(1.2)' },
-  hourglassSpirit: { beast: 'fireSpirit', fly: true, tint: 'sepia(0.6) saturate(0.9) hue-rotate(15deg) brightness(1.3)' },
+  hourglassSpirit: { base: 'u_elemFire', fly: true, scale: 0.5, fpsIdle: 9, fpsRun: 9, tint: 'sepia(1) saturate(1.6) hue-rotate(8deg) brightness(1.25)' }, // 불 정령 그림에 금모래 색 (2026-12-15 사용자)
   steamGolem: { base: 'u_iceGolem', sheet: true, idleRun: true, tint: 'sepia(0.8) saturate(1.2) brightness(0.95)' },
   clockmaker: { base: 'p_m_goblinShaman', tint: 'sepia(0.9) saturate(1.2) hue-rotate(-20deg)' },
   foreman: { base: 'c_raidGolem', scale: 1.5, tint: 'sepia(1) saturate(1.6) hue-rotate(-10deg) brightness(1.05)' },

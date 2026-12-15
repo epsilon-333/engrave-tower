@@ -59,6 +59,7 @@ def build_manifest(out=OUT):
     for pre, m in (_load('horn_knight') or {}).items(): add(m['img'], pre, m)  # 뿔 기사 (tools/hornknight_cut.py · 사용자 시트)
     for pre, m in (_load('elem_spirits') or {}).items(): add(m['img'], pre, m, m.get('y0', 0))  # 원소 정령 (tools/elem_cut.py · 사용자 시트)
     for pre, m in (_load('critters') or {}).items(): add(m['img'], pre, m, m.get('y0', 0))  # 박쥐 · 개구리 · 두꺼비 (tools/critter_cut.py · 사용자 시트)
+    for pre, m in (_load('harpy_warrior') or {}).items(): add(m['img'], pre, m)  # 하피 전사 검은 새 (tools/harpy_cut.py · 사용자 시트)
     # 도트 편집기(pixel.html)로 고친 그림 art/edit/<prefix>.png 를 시트에 덮는다 — 그림 도구를 다시 돌려도 사용자가 고친 것이 남게 (2026-12-12)
     try:
         from PIL import Image

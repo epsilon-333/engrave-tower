@@ -52,7 +52,7 @@ export function levelFor(points) {
 // 도감 전체 칸 수 (진행률 표시용)
 export function codexTotals(s) {
   const c = s.codex || {};
-  const mons = Object.keys(MONSTERS);
+  const mons = Object.keys(MONSTERS).filter((id) => !MONSTERS[id].gone);
   return {
     monsters: { done: mons.filter((id) => monsterStage(id, c.kills?.[id]) >= STAGE_MAX).length, seen: mons.filter((id) => c.kills?.[id]).length, all: mons.length },
     places: { done: Object.keys(c.places || {}).length, all: PLACE_ZONES.reduce((a, z) => a + zonePlaces(z).length, 0) },

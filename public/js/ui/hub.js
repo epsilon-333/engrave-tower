@@ -796,8 +796,8 @@ function codexGroups() {
     { name: '각인의 탑 수호자 · 주인 (탑 전용)', ids: Object.keys(MONSTERS).filter((id) => towerOnly(id)) },
   ];
   const seen = new Set();
-  for (const g of groups) g.ids = g.ids.filter((id) => MONSTERS[id] && !seen.has(id) && seen.add(id));
-  const rest = Object.keys(MONSTERS).filter((id) => !seen.has(id));
+  for (const g of groups) g.ids = g.ids.filter((id) => MONSTERS[id] && !MONSTERS[id].gone && !seen.has(id) && seen.add(id));
+  const rest = Object.keys(MONSTERS).filter((id) => !seen.has(id) && !MONSTERS[id].gone);
   if (rest.length) groups.push({ name: '그 밖의 것', ids: rest });
   return groups.filter((g) => g.ids.length);
 }
