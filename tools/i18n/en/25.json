@@ -1,4 +1,14 @@
 [
+"Join",
+"Allies with you too",
+"Bonded spirit",
+"Your bonded spirit strengthens for 8s: attacks 2x faster, damage +60%, buff 1.5x. If not out, it's called already strengthened (20s). Spirit power 20",
+"Your bonded spirit strengthens for 8s: attacks 2x faster, damage +60%, buff 1.5x. If not out, it's called already strengthened (20s). Spirit +20% (for 8s",
+"Your bonded spirit wraps you: damage taken -40% for 4s, pushes away approaching enemies. If not out, it's called (20s)",
+"Your bonded spirit wraps you: damage taken -40% for 4s, pushes away approaching enemies. If not out, it's called (20s). Spirit power 20",
+"Together ✓",
+"It's a trap",
+"Joined",
 "Compound",
 "Merge",
 "Harbor overseer Zaid",
@@ -388,15 +398,5 @@
 "Haggle",
 "Scattering Petals",
 "Scatter Throw",
-"Scattering Blades",
-"Scattering and Gathering Slime",
-"Scattered royal guard shield",
-"Scattered bones",
-"I want to gather the scattered bones and bury them properly. 6 old bones",
-"Rare",
-"White Wings",
-"White Wing Glide",
-"Clownfish",
-"Hilda",
-"Power"
+"Scattering Blades"
 ]

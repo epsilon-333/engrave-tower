@@ -14,6 +14,7 @@ const HAND = {
   o_stickyGlob: [28], // 끈적 방울: 가볍게 던지는 방울
   hManaSurge: [40], waterBreath: [25], healSpring: [53, 22], // 회복의 샘은 오래 가는 장판이라 그대로
 };
+const GAIN = /resGain|resMark|hpToRes|gainPerKill|"absorb"/;
 const CC = /stun|silence|root|freeze|knock|pull|bind/;
 const out = {};
 for (const [id, s] of Object.entries(SKILLS)) {
@@ -32,6 +33,8 @@ for (const [id, s] of Object.entries(SKILLS)) {
   if (!ult && s.role !== '소환' && s.role !== '강화' && s.role !== '방어' && s.role !== '지원' && cd > 16) cd = 16; // 공격 스킬이 너무 오래 쉬지 않게
   if (!ult && cd < 3) cd = 3;
   c = Math.max(25, Math.min(90, Math.round(c)));
+  // 자원 모으는 스킬 (2026-12-15 사용자): 쓰는 자원은 10 · 대신 재사용 2배 (한 방은 그대로 — 세 번째 값 0)
+  if (GAIN.test(js)) { out[id] = [10, Math.round((s.cd || 6) * 2), 0]; continue; }
   const h = HAND[id]; if (h) { if (h[0] != null) c = h[0]; if (h[1] != null) cd = h[1]; }
   out[id] = cd !== s.cd ? [c, cd] : [c];
 }

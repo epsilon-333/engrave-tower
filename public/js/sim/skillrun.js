@@ -725,11 +725,11 @@ export const SkillMethods = {
     let spent = 0;
     if (this.f.has('brimPower') && p.res >= 100 && (usesCost(def) || def.costAll)) p.buffs.brimPower = { t: PASSIVE_FX.brimT, max: PASSIVE_FX.brimT, mods: { dmgMul: PASSIVE_FX.brimMul }, name: '넘치는 힘', color: '#ffe08a' }; // 넘치는 힘: 자원이 가득일 때 쓴 스킬 +25%
     if (surge) { /* 마력 폭주: 마법은 자원을 쓰지 않는다 */ } else if (def.costAll) {
-      if (p.res < def.costAll.min) { this.emit({ t: 'noRes', x: p.x, y: p.y, name: this.raceRes?.name || '자원' }); p.cds[id] = 0.3; return; }
+      if (p.res < def.costAll.min) { p.noResT = this.t; this.emit({ t: 'noRes', x: p.x, y: p.y, name: this.raceRes?.name || '자원' }); p.cds[id] = 0.3; return; }
       spent = p.res; p.res = 0;
     } else if (usesCost(def)) {
       const cost = gradeCost(def, this.skillTier(id)) * (this.d.costMul || 1) * (def.price?.res || 1); // 각인 등급에 맞춘 소모 · 정신 70: -30%
-      if (p.res < cost && !this.bloodPay(cost - p.res)) { this.emit({ t: 'noRes', x: p.x, y: p.y, name: this.raceRes?.name || '자원' }); p.cds[id] = 0.3; return; }
+      if (p.res < cost && !this.bloodPay(cost - p.res)) { p.noResT = this.t; this.emit({ t: 'noRes', x: p.x, y: p.y, name: this.raceRes?.name || '자원' }); p.cds[id] = 0.3; return; }
       p.res = Math.max(0, p.res - cost); spent = cost;
     }
     if (def.price?.hp) p.hp = Math.max(1, p.hp - this.d.maxHp * def.price.hp); // 대가: 체력 (독창 스킬 price)

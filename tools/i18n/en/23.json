@@ -1,4 +1,13 @@
 [
+"F's",
+"Hit and Run",
+"Hit-and-Run Habit",
+"Healer Elle",
+"Talk to healer Elle · rest",
+"Crit",
+"Survive a fatal blow at 1 HP (every 90s",
+"Critical",
+"Crit +10",
 "Crit +12%, dash cooldown -25%, first attack after dash is a guaranteed crit",
 "Crit +2",
 "Crit +3",
@@ -389,14 +398,5 @@
 "Toby? Cute little competitor… oh, I said competitor. Take it back",
 "Three saw blades orbit you for 2.5s (35% on contact · same enemy every 0.35s). Each blade hit grants +6% to the next skill used within 6s (max +60%). Cost: resource ×1.5",
 "Gear Spider",
-"Gear spider's gear leg",
-"Gear Roll",
-"Gear Leg",
-"Gear floors carry you · bell of time",
-"Gearwheel Legs",
-"A sword that drinks blood between its teeth. The blade reddens with use",
-"Gear Corridor",
-"Bouncing Ember",
-"Extort a toll",
-"Combat tournament ranked match"
+"Gear spider's gear leg"
 ]

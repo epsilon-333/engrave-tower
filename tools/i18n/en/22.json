@@ -1,4 +1,12 @@
 [
+"",
+"Oak Shield",
+"Tuna",
+"Spear",
+"Large window text",
+"Window Shortcuts",
+"Close window",
+"Windowed mode",
 "Jousting Knight",
 "Won the joust · ◆",
 "",
@@ -221,6 +229,7 @@
 "Several high-health enemies",
 "One high-health enemy",
 "Fully restore health",
+"The bar under your HP is your Resource. Each skill costs a different amount",
 "Health Potion",
 "Health regen 0",
 "Heal · Gold",
@@ -389,14 +398,5 @@
 "Climb with the party from F",
 "On F",
 "Can start on F",
-"Got on F · power ×",
-"F's",
-"Hit and Run",
-"Hit-and-Run Habit",
-"Healer Elle",
-"Talk to healer Elle · rest",
-"Crit",
-"Survive a fatal blow at 1 HP (every 90s",
-"Critical",
-"Crit +10"
+"Got on F · power ×"
 ]

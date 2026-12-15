@@ -1,4 +1,12 @@
 [
+"Workbench",
+"Workbench · craft weapons",
+"Workbench · Craft Weapons · Merge Cores",
+"Workbench · Merge Cores",
+"At the Workbench (「Craft Weapon」) from materials and monster parts",
+"Can be merged at the workbench",
+"Searing Ember",
+"Small Shield",
 "Small Sailboat",
 "Scatters five small fireballs in a fan",
 "Many small islands · pirate den",
@@ -390,13 +398,5 @@
 "Joystick",
 "Controls",
 "Controls · help",
-"Aim",
-"Charges in the aim direction, stabbing enemies in the path (invulnerable while charging",
-"A giant pillar of light where you aim. 1.5s stun",
-"Vines spring up where you aim, binding 1.4s",
-"Poison rain falls four times where you aim. 2 poison stacks each",
-"Shooting stars fall four times where you aim",
-"A fire pillar where you aim. 3 burn stacks",
-"Fire arrows pour down three times where you aim",
-"A strike of light where you aim. 1s stun"
+"Aim"
 ]

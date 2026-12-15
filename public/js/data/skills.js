@@ -816,7 +816,7 @@ if (FLAT_CD) for (const s of Object.values(SKILLS)) if (!s.hidden) { s.cd0 = s.c
 // 독창 스킬 (data/origskills.js): 스킬을 나눠 쓰던 각인 127개는 동작부터 새로 만든 자기 스킬 — 같은 스킬을 쓰는 각인 0개
 export const ORIG_SKILL_IDS = registerOrigSkills(SKILLS, ENGRAVING_SKILLS, ENG_ALL, SKILL_BAL, SKILL_BAL_GEN);
 // 스킬마다 자원 · 재사용 (2026-12-15 사용자: 등급으로 묶지 않는다 · tools/skillcost.mjs) — 재사용이 바뀐 것은 한 방을 그만큼 맞춘다
-for (const [id, [c, cd]] of Object.entries(SKILL_COST)) { const d = SKILLS[id]; if (!d) continue; d.rc = c; if (cd != null && d.cd) { const k = cd / d.cd; d.cd = cd; if (d.cd0) d.cd0 = Math.min(d.cd0, cd); SKILL_BAL[id] = (SKILL_BAL[id] ?? 1) * k; } }
+for (const [id, [c, cd, keep]] of Object.entries(SKILL_COST)) { const d = SKILLS[id]; if (!d) continue; d.rc = c; if (cd != null && d.cd) { const k = cd / d.cd; d.cd = cd; if (d.cd0) d.cd0 = Math.min(d.cd0, cd); if (keep !== 0) SKILL_BAL[id] = (SKILL_BAL[id] ?? 1) * k; } }
 // 뼈대 스킬 id (def.base가 없으면 그대로): 스킬 id로 정해 둔 규칙(쿨타임 · 잠깐 오르는 스탯 · 무기 강화 · 갈래)은 뼈대를 따라간다
 export const skillBase = (id) => SKILLS[id]?.base || id;
 // 그 스킬을 쓸 수 있는 무기 하나 (시험 · 체험실용)

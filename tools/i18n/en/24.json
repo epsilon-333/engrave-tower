@@ -1,4 +1,13 @@
 [
+"Gear Roll",
+"Gear Leg",
+"Gear floors carry you · bell of time",
+"Gearwheel Legs",
+"A sword that drinks blood between its teeth. The blade reddens with use",
+"Gear Corridor",
+"Bouncing Ember",
+"Extort a toll",
+"Combat tournament ranked match",
 "Arena Survival",
 "Arena master Grom",
 "Talk to arena master Grom · betting duels",
@@ -131,6 +140,7 @@
 "Basic attacks apply curse",
 "Basic attacks follow the element of the last skill used. Fire+cold steam explosion, cold+lightning instant freeze, fire+lightning overload",
 "Basic attacks swing an axe. Right-click is an axe storm throwing axes in all directions",
+"Fight with basic attacks to refill",
 "Attacks and Weapon Arts",
 "Lungfish",
 "Ruins",
@@ -388,15 +398,5 @@
 "Mercenaries climbing with you",
 "",
 "Not climbing together",
-"Climbing together ✓",
-"Join",
-"Allies with you too",
-"Bonded spirit",
-"Your bonded spirit strengthens for 8s: attacks 2x faster, damage +60%, buff 1.5x. If not out, it's called already strengthened (20s). Spirit power 20",
-"Your bonded spirit strengthens for 8s: attacks 2x faster, damage +60%, buff 1.5x. If not out, it's called already strengthened (20s). Spirit +20% (for 8s",
-"Your bonded spirit wraps you: damage taken -40% for 4s, pushes away approaching enemies. If not out, it's called (20s)",
-"Your bonded spirit wraps you: damage taken -40% for 4s, pushes away approaching enemies. If not out, it's called (20s). Spirit power 20",
-"Together ✓",
-"It's a trap",
-"Joined"
+"Climbing together ✓"
 ]
