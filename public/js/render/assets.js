@@ -55,8 +55,12 @@ export function frames(base, kind) {
   if (r.length > 1 || atlas[r[0]]) FRAMES.set(fk, r);
   return r;
 }
+// 서기 넉 장을 아예 쓰지 않는 그림 (얼음 오우거 · 2026-12-15 사용자): 서기 · 없는 동작은 걷기 그림으로
+const SKIP_IDLE = new Set(['u_iceGolem']);
 function framesOf(base, kind) {
-  for (const key of [`${base}_${kind}_anim`, `${base}_idle_anim`, `${base}_anim`]) {
+  const idle = SKIP_IDLE.has(base) ? 'run' : 'idle';
+  if (kind === 'idle') kind = idle;
+  for (const key of [`${base}_${kind}_anim`, `${base}_${idle}_anim`, `${base}_anim`]) {
     if (atlas[key + '_f0']) {
       const out = [];
       for (let i = 0; atlas[`${key}_f${i}`]; i++) out.push(`${key}_f${i}`);
