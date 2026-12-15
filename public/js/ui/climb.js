@@ -96,6 +96,7 @@ export function createClimb(ctx) {
     w.codexStart = same ? prev.codexStart : ctx.codexNow();
     w.player.hp = Math.max(1, Math.round((r.hpFrac ?? 1) * w.d.maxHp));
     if (r.res != null) w.player.res = r.res;
+    if (same) for (const k of ['skyWalk', 'scrollHaste', 'scrollLight', 'waterBreath']) if (prev.player.buffs[k]?.t > 0) w.player.buffs[k] = { ...prev.player.buffs[k] }; // 주문서는 층을 넘어가도 남은 시간만큼 (2026-12-15 사용자)
     if (r.mercs?.length) w.addMercs(r.mercs); // 함께 오르는 용병 (쓰러진 용병은 다음 층에서 30%로 일어난다)
     ctx.setWorld(w, co);
     const rec = recLevel(f), low = S().level < rec;
