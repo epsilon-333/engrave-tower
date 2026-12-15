@@ -71,7 +71,7 @@ export const MOTION_DUR = { blow3: 0.68, slash: 0.3, sweep: 0.42, overhead: 0.5,
 export const STATUS_COLOR = { burn: '#ff7a2a', poison: '#9be15d', bleed: '#e0445a', chill: '#9fe3ff', true: '#ffffff' };
 export const ACTIVE_RANGE = 440;
 // 몬스터 기술: 종류마다 2~3가지를 섞어 쓴다 (모두 빨간 예고가 먼저 나온다) · 몬스터 정의의 moves 로 바꿀 수 있다
-export const AI_MOVES = { chase: ['combo', 'whirl', 'shove'], erratic: ['combo', 'shove'], burrow: ['combo', 'quake'], /* 뛰어들기는 몸에 맞는 몬스터만 (기본으로 다 뛰면 멀리서 내 발밑에 원이 쉴 새 없이 생겼다) */ ranged: ['fan', 'retreat', 'spiral', 'split'], summoner: ['pool', 'heal', 'blink', 'spiral'], charge: ['leap', 'combo', 'pool', 'whirl', 'quake'], boss: ['leap', 'pool', 'fan', 'combo', 'split', 'whirl'] };
+export const AI_MOVES = { chase: ['combo', 'whirl', 'shove'], erratic: ['combo', 'shove'], burrow: ['combo', 'quake'], /* 뛰어들기는 몸에 맞는 몬스터만 (기본으로 다 뛰면 멀리서 내 발밑에 원이 쉴 새 없이 생겼다) */ ranged: ['fan', 'retreat', 'spiral', 'split'], summoner: ['pool', 'heal', 'spiral'], charge: ['leap', 'combo', 'pool', 'whirl', 'quake'], boss: ['leap', 'pool', 'fan', 'combo', 'split', 'whirl'] };
 export const N8 = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]];
 const ALL_MONSTERS = { ...MONSTERS, ...DUMMIES };
 // 파티 탑: 방장의 적이 낸 사건 중 동료 화면에도 보여 줄 것

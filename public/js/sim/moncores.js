@@ -91,13 +91,15 @@ export const MonCoreMethods = {
     // 돌진: 겨눴다가 뚫고 지나간다 (지나간 길에 있으면 맞는다)
     const len = Math.min(170, dist + 50); M.t = w + 0.35;
     this.emit({ t: 'telegraph', id: e.id, x: e.x, y: e.y, dx, dy, len, w: e.r + 4 });
-    this.delayed.push({ t: w, run: () => {
-      if (e.dead) return;
-      const x0 = e.x, y0 = e.y; let hit = false;
-      for (let i = 1; i <= 10; i++) { const nx = x0 + dx * len * i / 10, ny = y0 + dy * len * i / 10; if (this.blocked(nx, ny, e.r)) break; e.x = nx; e.y = ny; }
-      this.emit({ t: 'swing', x: e.x, y: e.y, ang, range: 34, arc: 0.5, type, dir: 1, dur: 0.14, thrust: true });
-      const ex = e.x - x0, ey = e.y - y0, L2 = ex * ex + ey * ey || 1;
-      for (const q of this.coTargets()) { const t = Math.max(0, Math.min(1, ((q.x - x0) * ex + (q.y - y0) * ey) / L2)); if (!hit && Math.hypot(q.x - (x0 + ex * t), q.y - (y0 + ey * t)) < e.r + (q.r || 5) + 4) { const pv = this.coTgt; this.coTgt = q === this.player ? null : q; this.hurtPlayer(k, type, e, { fromX: x0, fromY: y0 }); this.coTgt = pv; hit = q === this.player; } }
+    // 한 장면에 건너뛰면 순간이동처럼 보였다 (2026-12-15 사용자) → 0.22초 동안 실제로 달린다
+    const N = 11, step = 0.02; let hit = false, stop = false;
+    for (let i = 1; i <= N; i++) this.delayed.push({ t: w + step * i, run: () => {
+      if (e.dead || stop) return;
+      const nx = e.x + dx * len / N, ny = e.y + dy * len / N;
+      if (this.blocked(nx, ny, e.r)) { stop = true; return; }
+      e.x = nx; e.y = ny; e.face = dx < 0 ? -1 : 1;
+      if (i === 1) this.emit({ t: 'swing', x: e.x, y: e.y, ang, range: 34, arc: 0.5, type, dir: 1, dur: 0.2, thrust: true });
+      for (const q of this.coTargets()) if (!hit && Math.hypot(q.x - e.x, q.y - e.y) < e.r + (q.r || 5) + 4) { const pv = this.coTgt; this.coTgt = q === this.player ? null : q; this.hurtPlayer(k, type, e, { fromX: e.x - dx * 20, fromY: e.y - dy * 20 }); this.coTgt = pv; hit = q === this.player; }
     } });
     return true;
   },
