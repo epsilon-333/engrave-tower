@@ -374,7 +374,10 @@ export const OrigFxMethods = {
     else if (s === 'snow') { tail(4, 3, 4, '#ffffff'); blob(g, x, y - 1, 5, pal); if (Math.random() < 0.4) this.parts.push({ x, y, vx: 0, vy: 10, t: 0.4, max: 0.4, color: '#ffffff', g: 60, size: 1 }); }
     else if (s === 'arrow' || s === 'harpoon') { tail(4, 3, 1.6, pal[1]); const L = s === 'harpoon' ? 10 : 8; outlined(g, dir([[L, 0], [L - 4, 3], [L - 4, 1], [-L, 1], [-L - 2, 3], [-L + 1, 0], [-L - 2, -3], [-L, -1], [L - 4, -1], [L - 4, -3]]), pal, 1, false); const [hx, hy] = dir([[L - 2, 0]])[0]; g.fillStyle = pal[2]; g.fillRect(Math.round(hx), Math.round(hy), 1, 1); }
     else if (s === 'knife') { tail(3, 3, 2, pal[1]); const r = t * 30; const d2 = (pts) => pts.map(([u, v]) => [x + Math.cos(r) * u - Math.sin(r) * v, y + Math.sin(r) * u + Math.cos(r) * v]); outlined(g, d2([[6, 0], [0, 2], [-4, 1.5], [-6, 0], [-4, -1.5], [0, -2]]), pal); }
-    else if (s === 'rock' || s === 'bone') { tail(3, 3, 3, pal[1]); const r = t * 12, pts = []; for (let i = 0; i < 7; i++) { const b = (i / 7) * TAU + r, d = (s === 'bone' ? (i % 2 ? 2 : 4.5) : 4.5) * (0.85 + rnd(i) * 0.3); pts.push([x + Math.cos(b) * d, y + Math.sin(b) * d]); } outlined(g, pts, pal); }
+    else if (s === 'bone') { tail(3, 3, 2, pal[1]); const r = t * 14 + (pr.phase || 0), k = 0.85; // 뼈다귀: 양 끝이 둥근 막대가 빙글빙글 (예전 일곱 각은 흰 옷처럼 보였다 · 2026-12-15)
+      const H = [[4.5, -1.2], [5.5, -3], [7.5, -3.2], [8.5, -1.8], [8, 0], [8.5, 1.8], [7.5, 3.2], [5.5, 3], [4.5, 1.2]];
+      const pts = [...H, ...H.map(([u, v]) => [-u, -v])].map(([u, v]) => [x + (Math.cos(r) * u - Math.sin(r) * v) * k, y + (Math.sin(r) * u + Math.cos(r) * v) * k]); outlined(g, pts, pal); }
+    else if (s === 'rock') { tail(3, 3, 3, pal[1]); const r = t * 12, pts = []; for (let i = 0; i < 7; i++) { const b = (i / 7) * TAU + r, d = 4.5 * (0.85 + rnd(i) * 0.3); pts.push([x + Math.cos(b) * d, y + Math.sin(b) * d]); } outlined(g, pts, pal); }
     else if (s === 'gale') { tail(7, 2.5, 4, pal[2]); for (let j = 0; j < 3; j++) { const pts = []; for (let i = 0; i <= 6; i++) { const u = -i * 3, v = Math.sin(i * 0.9 + t * 20 + j * 2) * (2 + i * 0.5); pts.push(dir([[u, v + (j - 1) * 3]])[0]); } rope(g, pts, 2.4, 0.4, pal, 0.9); } blob(g, x, y, 3.5, pal); }
     else blob(g, x, y, 4, pal);
   },
