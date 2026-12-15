@@ -1,4 +1,5 @@
 [
+"2 bleed stacks · heal 0.6% health on crit",
 "3 bleed stacks on crit",
 "Heal",
 "Healing Boost",
@@ -397,6 +398,5 @@
 "Everyone goes down when the party leader goes down",
 "You go along when the party leader enters",
 "The party leader opens it",
-"The party leader left the tower",
-"The party leader left the party. Climbing on alone"
+"The party leader left the tower"
 ]

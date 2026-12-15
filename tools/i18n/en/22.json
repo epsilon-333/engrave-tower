@@ -1,4 +1,5 @@
 [
+"Each kill: damage +8% for 10s (max +60",
 "Each kill: damage +6% for 8s (max +30",
 "Breath of the Kill",
 "On kill",
@@ -397,6 +398,5 @@
 "Void bursts on crit",
 "A rift bursts on crit",
 "3 chill stacks on crit",
-"Lightning falls on crit",
-"2 bleed stacks · heal 0.6% health on crit"
+"Lightning falls on crit"
 ]

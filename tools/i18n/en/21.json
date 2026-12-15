@@ -1,4 +1,5 @@
 [
+" kinds",
 "kinds · normal 3% · elite 10% · boss 25",
 " kinds defeated",
 "Toll the Bell",
@@ -397,6 +398,5 @@
 "On kill, race resource +8",
 "Heal 1.2% health on kill",
 "Shield of 5% max HP on kill",
-"Kill Heal",
-"Each kill: damage +8% for 10s (max +60"
+"Kill Heal"
 ]
