@@ -131,7 +131,22 @@ function lavaVeins(g, W, H, flip) {
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (op(x, y)) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
   if (x1 < 0) return;
   const inner = (x, y) => op(x, y) && op(x - 1, y) && op(x + 1, y) && op(x, y - 1) && op(x, y + 1) && op(x - 1, y - 1) && op(x + 1, y + 1) && op(x + 1, y - 1) && op(x - 1, y + 1);
-  const put = (x, y, r, gg, b) => { if (!inner(x, y)) return; const i = (y * W + x) * 4; d[i] = r; d[i + 1] = gg; d[i + 2] = b; };
+  const put = (x, y, r, gg, b) => { if (!inner(x, y) || face(x, y)) return; const i = (y * W + x) * 4; d[i] = r; d[i + 1] = gg; d[i + 2] = b; };
+  // 울퉁불퉁한 바위 결: 몸 상자 비율 좌표로 정한 덩이마다 검정 · 검붉음 · 밝은 모서리 (장면마다 같은 자리)
+  const hsh = (a, b) => { let h = (a * 374761393 + b * 668265263) | 0; h = (h ^ (h >>> 13)) * 1274126177; return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
+  const bw = Math.max(1, x1 - x0), bh = Math.max(1, y1 - y0);
+  // 얼굴(오른쪽 위 머리)은 결 · 줄을 넣지 않는다 — 눈 · 입이 보이게
+  const face = (x, y) => { const u = (flip ? x1 - x : x - x0) / bw, v = (y - y0) / bh; return u > 0.42 && u < 0.84 && v > 0.05 && v < 0.5; };
+  for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
+    if (face(x, y)) { const i = (y * W + x) * 4; if (d[i + 3] > 200) { d[i] = Math.min(255, d[i] * 1.6 + 10); d[i + 1] = Math.min(255, d[i + 1] * 1.4); d[i + 2] = Math.min(255, d[i + 2] * 1.3); } continue; } // 얼굴은 조금 밝게
+    if (!inner(x, y)) continue;
+    const u = (flip ? x1 - x : x - x0) / bw, v = (y - y0) / bh, cu = Math.floor(u * 9), cv = Math.floor(v * 9), r = hsh(cu, cv), i = (y * W + x) * 4;
+    const fu = u * 9 - cu, fv = v * 9 - cv, edge = fu < 0.18 || fv < 0.18; // 덩이 사이 금
+    if (edge && hsh(cu * 7, cv * 3) < 0.7) { d[i] = d[i] * 0.35; d[i + 1] = d[i + 1] * 0.25; d[i + 2] = d[i + 2] * 0.25; continue; }
+    if (r < 0.35) { d[i] = d[i] * 0.55; d[i + 1] = d[i + 1] * 0.45; d[i + 2] = d[i + 2] * 0.45; }
+    else if (r < 0.65) { d[i] = Math.min(255, d[i] * 1.15 + 18); d[i + 1] = d[i + 1] * 0.6; d[i + 2] = d[i + 2] * 0.55; }
+    if (fu > 0.7 && fv > 0.55 && r > 0.5) { d[i] = Math.min(255, d[i] + 26); d[i + 1] = Math.min(255, d[i + 1] + 12); d[i + 2] = Math.min(255, d[i + 2] + 8); } // 덩이 밝은 모서리
+  }
   const core = [];
   for (const pts of veinPaths()) for (let j = 0; j < pts.length; j++) {
     const [u, v] = pts[j], px = Math.round(x0 + (flip ? 1 - u : u) * (x1 - x0)), py = Math.round(y0 + v * (y1 - y0));
