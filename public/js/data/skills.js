@@ -539,7 +539,7 @@ export const FIT = { // 실제로 그 무기로 할 수 있는 동작이면 1, �
   body: { _: 1 },
 };
 // 자원 소모는 스킬을 준 각인의 등급을 따른다 (2026-11-19). 궁극기(costAll)는 그대로
-export const GRADE_COST = { 1: 30, 2: 35, 3: 42, 4: 50, 5: 60 }; // 2026-12-15 사용자: 가장 싼 것이 30
+export const GRADE_COST = { 1: 25, 2: 30, 3: 36, 4: 43, 5: 52 }; // 2026-12-15 사용자: 가장 싼 것이 25
 // 마법사 마법은 「원거리 대검」 (2026-12-15 사용자): 쿨 ×1.6 · 한 방 ×1.9
 export const WIZ_HEAVY = { cd: 1.6, dmg: 1.9 };
 export const wizHeavy = (def, b) => b?.race === 'wizard' && def?.kind === 'spell';

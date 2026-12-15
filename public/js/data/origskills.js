@@ -279,9 +279,14 @@ export function registerOrigSkills(SKILLS, ENGRAVING_SKILLS, ENGRAVINGS, SKILL_B
     if (o.kind) def.kind = o.kind; // 동작이 원래 스킬과 다르면 무기 조건도 다르게 (기공 주먹은 방패 없이)
     if (def.aim === 'away') delete def.aim; // 물러나는 뼈대(그림자 회피 등)의 「반대로 겨눔」은 따르지 않는다
     if (o.price) def.price = o.price;
-    if (def.role === '준비' || def.role === '방어' && !['spineShell', 'absorbWave', 'blurGuard', 'repairWound', 'petrify', 'reflectShots', 'wristLock'].includes(o.do[0].k)) def.role = '공격';
+    let cdK = 1;
+    if (def.role === '준비' || def.role === '방어' && !['spineShell', 'absorbWave', 'blurGuard', 'repairWound', 'petrify', 'reflectShots', 'wristLock'].includes(o.do[0].k)) {
+      def.role = '공격';
+      // 방어 · 준비 뼈대의 긴 재사용(12초 등)을 공격 스킬답게 7초까지로 (2026-12-15 사용자: 끈적 방울 12초) — 1초 평균 피해는 그대로가 되게 한 방을 그만큼 줄인다
+      if (def.cd > 7) { cdK = 7 / def.cd; def.cd = 7; if (def.cd0 > 7) def.cd0 = 7; }
+    }
     SKILLS[o.id] = def; ENGRAVING_SKILLS[eid] = o.id; made.push(o.id);
-    SKILL_BAL[o.id] = SKILL_BAL_GEN[o.id] ?? 1;
+    SKILL_BAL[o.id] = (SKILL_BAL_GEN[o.id] ?? 1) * cdK;
   }
   return made;
 }
