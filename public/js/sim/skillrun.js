@@ -206,7 +206,7 @@ export const SkillMethods = {
       case 'channel': p.channel = { t: op.dur, spd: op.spd ?? 0.5, every: op.every, tick: 0, sub: op.sub, ctx, invuln: op.invuln }; break;
       case 'comboSpin': p.combo = { op: this.b.weapon?.great ? { ...op, every: op.every * 1.45 } : op, ctx, i: 0, t: this.b.weapon?.great ? 0.25 : 0, ang }; break; // 대검: 첫 회전 전에 몸을 비틀어 모으고, 한 바퀴씩 무겁게
       case 'enchant': { // 무기에 속성을 입힌다 (평타 · 무기 기술에 그 속성 피해가 더해진다)
-        p.buffs.enchant = { t: op.dur, max: op.dur, mods: {}, color: ELEM[op.elem].color, name: ctx.def.name, elem: op.elem, pow: op.pow, stacks: op.stacks || 1 };
+        p.buffs.enchant = { t: op.dur, max: op.dur, mods: {}, color: ELEM[op.elem].color, name: ctx.def.name, elem: op.elem, pow: op.pow * (ctx.stg?.pow || 1), stacks: (op.stacks || 1) + (ctx.stkAdd || 0), sctx: ctx.stg?.has.swing ? ctx : null, scd: {} }; // 핵 단계: 세기 · 중첩 · 칠 때 기술
         this.emit({ t: 'enchant', x: p.x, y: p.y, elem: op.elem });
         break;
       }
@@ -225,6 +225,7 @@ export const SkillMethods = {
         const mods = { ...op.mods };
         if (op.scaleRes && mods.dmgMul) mods.dmgMul = 1 + (mods.dmgMul - 1) * (1 + ctx.spent / 100);
         for (const k of ['dmgMul', 'atkSpeed']) if (mods[k] > 1 && ctx.bal != null) mods[k] = 1 + (mods[k] - 1) * ctx.bal; // 각인 등급 보정은 버프의 「+%」에 걸린다
+        { const sp = ctx.stg?.pow; if (sp && sp !== 1) { for (const k of ['dmgMul', 'atkSpeed', 'speedMul']) if (mods[k] > 1) mods[k] = 1 + (mods[k] - 1) * sp; if (mods.dmgTakenMul < 1) mods.dmgTakenMul = Math.max(0.2, 1 - (1 - mods.dmgTakenMul) * sp); if (mods.reflect) mods.reflect *= sp; } } // 핵 단계 「효과 +%」
         p.buffs[op.id] = { t: op.dur, max: op.dur, mods, color: op.color, bubble: op.bubble, power: op.power };
         if (op.frenzyFill) { p.hFrenzyN = 20; p.hFrenzyT = op.dur; } // 「광란」: 멈추지 않는 팔 가득
         if (op.id !== 'nextCrit') this.emit({ t: 'buff', x: p.x, y: p.y, color: op.color || '#ffffff', bubble: op.bubble });

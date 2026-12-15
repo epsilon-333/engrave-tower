@@ -50,7 +50,7 @@ const ZK = { ice: ['frost', 0.15], water: ['frost', 0.15], poison: ['poison', 0.
 // 단계 기술의 무작위는 따로 굴린다 (World 의 rng 를 흔들지 않고 · 같은 seed 면 같은 결과)
 const SR = (w) => (w._stgRng ||= createRng(7331)).next();
 const EARTHY = new Set(['earth', 'sand']); // 흙 · 모래: 돌기둥 · 바위 그림 (거북 · 골렘 그림)
-const HARD = new Set(['earth', 'sand', 'metal', 'bone']); // 단단한 것: 터지는 빛 대신 쇳조각 · 흙먼지 · 금
+const HARD = new Set(['earth', 'sand', 'metal']); // 뼈는 땅을 깨지 않는다 (2026-12-15) // 단단한 것: 터지는 빛 대신 쇳조각 · 흙먼지 · 금
 const STG_KINDS = {
   // 둘레에서 기둥이 차례로 솟는다
   pillars(w, P, x, y, tg, o) {
@@ -137,7 +137,7 @@ const STG_KINDS = {
   // 하늘에서 벼락 (그 자리 · 가까운 적 여럿)
   strike(w, P, x, y, tg, o) {
     const n = o.n || 1, skip = new Set();
-    for (let i = 0; i < n; i++) { const t = i === 0 && tg ? tg : w.stgNear(x, y, o.r || 110); const gx = t ? t.x : x, gy = t ? t.y : y; if (t) { if (skip.has(t.id) && i) continue; skip.add(t.id); }
+    for (let i = 0; i < n; i++) { let t = i === 0 && tg ? tg : null; if (!t) { let bd = o.r || 110; for (const e of w.enemies) { if (!e || e.dead || e.hidden || skip.has(e.id)) continue; const d = Math.hypot(e.x - x, e.y - y); if (d < bd) { bd = d; t = e; } } } if (!t && i) continue; /* 벼락마다 다른 적 (예전엔 늘 가장 가까운 하나라 n이 먹지 않았다) */ const gx = t ? t.x : x, gy = t ? t.y : y; if (t) skip.add(t.id);
       w.delayed.push({ t: i * 0.1, run: () => { if (w.state !== 'play') return; w.cpF(P, 'bolt', { x1: gx + 4, y1: gy - 80, x2: gx, y2: gy - 2, w: 2 + P.lv * 0.4 }); w.cpF(P, 'rays', { x: gx, y: gy - 2, r: 10, n: 6 }); for (const e of w.enemiesNear(gx, gy, 14)) { w.cpDmg(P, e, P.mul); if (o.stun) w.stunE(e, e.def.elite ? o.stun * 0.35 : o.stun); } } }); }
   },
   // 그 자리에 문양 · 종 · 감옥 · 주먹: 가까운 적에게

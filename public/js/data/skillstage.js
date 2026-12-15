@@ -16,7 +16,7 @@ export const STAGES = {
   ...RACE_STAGES,
 };
 
-const TRIGS = ['cast', 'aim', 'first', 'hit', 'kill', 'end', 'trail'];
+const TRIGS = ['cast', 'aim', 'first', 'hit', 'kill', 'end', 'trail', 'swing']; // swing = 부여(enchant) 중 무기로 칠 때 (o.every 초에 한 번)
 const cache = new Map();
 // 그 단계까지 물려받아 합친 것 (sim/skillstage.js)
 export function stageSpec(sk, st) {

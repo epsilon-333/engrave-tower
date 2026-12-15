@@ -5,7 +5,7 @@
 // 시공술사(시간 정지 · 감속장 · 특이점 · 중력 붕괴 · 순간이동 · 공허 일격)는 따로 손보는 중이라 건드리지 않는다.
 // 기본 도형 금지: 모양은 들쭉날쭉한 외곽 + 짙은 테 + 밝은 면. this 는 Renderer
 import { hexA } from './color.js';
-import { SKILLS, CLASSES } from '../data/skills.js';
+import { SKILLS, CLASSES, kindOf } from '../data/skills.js';
 
 const TAU = Math.PI * 2;
 const rnd = (seed) => { let s = seed >>> 0 || 1; return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296); };
@@ -62,7 +62,9 @@ const CLS_OF = {};
 for (const [c, d] of Object.entries(CLASSES)) for (const s of d.skills) CLS_OF[s] = c;
 const ELEM_CLS = { fire: 'elementalist', ice: 'elementalist', frost: 'elementalist', lightning: 'elementalist', shock: 'elementalist', dark: 'hexer', curse: 'hexer', poison: 'venomHunter', holy: 'guardian', nature: 'spiritcaller', wind: 'ranger', blood: 'predator' };
 // 갈래가 없는 각인 스킬(몬스터 · 장비 각인)은 성질로 · 그것도 없으면 야수(깨진 땅 판)
-export function skillClass(sk) { const d = SKILLS[sk]; if (!d) return null; return d.cls || CLS_OF[sk] || ELEM_CLS[d.elem] || 'wild'; }
+const KIND_CLS = { slash: 'greatsword', shoot: 'ranger', throw: 'thrower' }; // 갈래 없는 스킬(숨은 각인 등)은 동작으로 — 칼에 바위 더미가 튀지 않게 (2026-12-15)
+export function skillClass(sk) { const d = SKILLS[sk]; if (!d) return null; return d.cls || CLS_OF[sk] || ELEM_CLS[d.elem] || KIND_CLS[kindOf(d)] || ((d.do || []).some((o) => GROUNDY_FX.has(o.fx)) ? 'wild' : null); } // 땅을 치는 것만 야수의 깨진 땅 · 나머지는 범용 그림 (2026-12-15: 피 뽑기에 바위 더미)
+const GROUNDY_FX = new Set(['quake', 'smash', 'slam', 'stomp', 'rocks', 'pillar', 'meteor', 'leap', 'skyfall']);
 export function keepsSpike(sk) { return !sk || KEEP_SPIKE.has(sk) || SPIKY.test(sk) || HANDS_OFF.has(sk) || skillClass(sk) === 'chronomancer'; }
 const elemOf = (sk, ev) => { const e = ev?.elem || SKILLS[sk]?.elem || SKILLS[sk]?.scale; return e === 'ice' || e === 'frost' ? 'ice' : e === 'lightning' || e === 'shock' || e === 'bolt' ? 'bolt' : 'fire'; };
 // 색 이름(origfx · skfx 의 pal) → 갈래 (스킬 id 를 모를 때)
@@ -347,7 +349,8 @@ export function classFx(ev, w, isBig) { // 그렸으면 true (events.js 는 범�
   // 성질이 뚜렷한 스킬(번개 · 얼음 · 불)은 갈래보다 성질 그림 (2026-12-13 사용자: 번개 스킬인데 땅이 갈라졌다)
   const E0 = ev.elem || SKILLS[ev.sk]?.elem; if ((E0 === 'lightning' || E0 === 'shock' || E0 === 'ice' || E0 === 'frost' || (E0 === 'fire' && cls !== 'dragoon')) && cls !== 'elementalist') cls = 'elementalist';
   const air = !GROUND_HIT.has(ev.fx);
-  if (air && (cls === 'wild' || cls === 'behemoth') && ev.t !== 'skillSingle' && ev.t !== 'skillCone') return false; // 땅을 치지 않는 스킬에 깨진 땅 · 흙더미를 붙이지 않는다
+  if (air && (cls === 'wild' || cls === 'behemoth') && ev.t !== 'skillSingle' && ev.t !== 'skillCone') return false;
+  if ((cls === 'wild' || cls === 'behemoth') && ['sweep', 'slash', 'spin', 'arc', 'cleave', 'fist'].includes(ev.fx)) return false; // 베기 · 돌기 · 주먹은 땅을 치지 않는다 (2026-12-15: 횡베기에 바위 더미가 쌓였다) // 땅을 치지 않는 스킬에 깨진 땅 · 흙더미를 붙이지 않는다
   const tier = ev.tier || 2, el = cls === 'elementalist' ? elemOf(ev.sk, ev) : null, lite = ev.quiet || ev.lite;
   if (ev.t === 'skillAoe' && (ev.fx === 'roar' || ev.fx === 'taunt' || ev.fx === 'provoke' || ev.fx === 'buff') && w.player && Math.hypot(ev.x - w.player.x, ev.y - w.player.y) < 10) return buffFeel(this, w, cls, ev.x, ev.y, tier, el, ev.fx !== 'buff'); // 내 몸에서 지르는 외침: 몸 위에 발톱 · 흙덩이를 그리지 않고 발밑이 들썩인다
   if (ev.t === 'skillAoe') { if (lite && tier < 3) return false; return classHit(this, w, cls, ev.x, ev.y, (ev.r || 30) * 0.8, { tier, el, hand: true, air }); }

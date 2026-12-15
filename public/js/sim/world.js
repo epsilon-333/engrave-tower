@@ -2350,6 +2350,7 @@ export class World {
       if (ench.elem === 'fire') this.igniteArea(e.x, e.y, 9);
       this.damageEnemy(e, base * ench.pow, 'mag', { src: 'enchant', elem: ench.elem, color: ELEM[ench.elem].color });
       if (!e.dead && ELEM[ench.elem].status) this.applyStatus(e, ELEM[ench.elem].status, ench.stacks || 1);
+      if (ench.sctx) ench.sctx.stg.byT.swing.forEach((f, i) => { const now = ench.max - ench.t; if (now - (ench.scd[i] ?? -99) < (f[2]?.every || 1)) return; ench.scd[i] = now; this.stgDo(f, ench.sctx, e.x, e.y, e); }); // 핵 단계 「칠 때」
       if (ench.elem === 'lightning' && this.rng.chance(0.3)) { // 가까운 적 하나에게 튄다
         let o = null, od = 70;
         for (const x of this.enemies) { if (x === e || x.dead || x.hidden) continue; const dd = Math.hypot(x.x - e.x, x.y - e.y); if (dd < od) { od = dd; o = x; } }

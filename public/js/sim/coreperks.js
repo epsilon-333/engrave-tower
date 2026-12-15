@@ -9,7 +9,7 @@ const AT = (e) => e && !e.dead && !e.hidden;
 const ELEM_OF = { fire: 'fire', lava: 'fire', ice: 'ice', water: 'ice', poison: 'poison', slime: 'poison', shadow: 'dark', curse: 'dark', ink: 'dark', holy: 'light', bolt: 'lightning', steam: 'fire', petal: 'poison' };
 const ZONE_OF = { fire: 'fire', lava: 'fire', steam: 'fire', ice: 'frost', water: 'frost', poison: 'poison', petal: 'poison', slime: 'poison', shadow: 'fog', curse: 'fog', ink: 'fog' };
 
-const GROUNDY = new Set(['earth', 'sand', 'metal', 'bone', 'fire', 'lava', 'gold']); // 땅을 치는 것만 금 · 돌 조각 (저주 · 그림자 폭발에 흙빛 돌이 튀었다)
+const GROUNDY = new Set(['earth', 'sand', 'metal', 'fire', 'lava', 'gold']); // 땅을 치는 것만 금 · 돌 조각 (저주 · 그림자 폭발에 흙빛 돌이 튀었다)
 const WET = new Set(['blood', 'slime', 'poison', 'lava', 'ink', 'water']); // 물기 있는 것만 웅덩이
 export const CorePerkMethods = {
   // 빌드가 바뀔 때 (setBuild): 스킬마다 · 늘 · N초마다 목록

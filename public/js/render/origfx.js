@@ -119,9 +119,9 @@ export const OrigFxMethods = {
       }
     }
     if ((ev.s === 'rays' || ev.s === 'burst') && (ev.r || 20) >= 40 && ev.spread == null) { // 큰 빛살 · 별 터짐 (2026-12-09 · 몸 둘레에 뜬 커다란 가시 별) → 땅을 타고 밀려 나가는 충격 (흙먼지 · 짧은 바람 자국 · 땅 자국)
-      const x = ev.x, y = ev.y, r = Math.min(90, ev.r), n = 14 + (ev.tier || 2) * 2, w = this.world, wet = w?.isWaterAt?.(x, y + 3), C = P(ev.pal); const dusty = !ev.pal || ['earth', 'sand', 'metal', 'bone', 'fire', 'lava', 'gold'].includes(ev.pal); // 흙먼지는 땅을 치는 것만 (저주 · 그림자 폭발에 흙빛 덩이가 섰다 2026-12-15)
+      const x = ev.x, y = ev.y, r = Math.min(90, ev.r), n = 14 + (ev.tier || 2) * 2, w = this.world, wet = w?.isWaterAt?.(x, y + 3), C = P(ev.pal); const dusty = !ev.pal || ['earth', 'sand', 'metal', 'fire', 'lava', 'gold'].includes(ev.pal); const airy = ['wind', 'holy', 'bolt', 'glass', 'ice', 'water', 'steam', 'bone'].includes(ev.pal); // 가벼운 것은 옅고 작은 김 // 흙먼지는 땅을 치는 것만 (저주 · 그림자 폭발에 흙빛 덩이가 섰다 2026-12-15)
       for (let i = 0; i < n; i++) { const an = (i / n) * TAU + Math.random() * 0.4, v = r * (1.6 + Math.random() * 0.9);
-        this.parts.push({ x: x + Math.cos(an) * 6, y: y + 3 + Math.sin(an) * 3, vx: Math.cos(an) * v, vy: Math.sin(an) * v * 0.45, t: 0.5 + Math.random() * 0.3, max: 0.8, color: wet ? '#d8f0ff' : !dusty ? (i % 3 ? C[1] : C[0]) || '#8a7aa0' : i % 3 ? '#a8946e' : '#7c6648', puff: true, size: 2.5 + Math.random() * 2, g: 0 });
+        this.parts.push({ x: x + Math.cos(an) * 6, y: y + 3 + Math.sin(an) * 3, vx: Math.cos(an) * v, vy: Math.sin(an) * v * 0.45, t: 0.5 + Math.random() * 0.3, max: 0.8, color: wet ? '#d8f0ff' : airy ? (i % 3 ? C[2] : '#ffffff') || '#ffffff' : !dusty ? (i % 3 ? C[1] : C[0]) || '#8a7aa0' : i % 3 ? '#a8946e' : '#7c6648', puff: true, size: airy ? 1.5 + Math.random() * 1.5 : 2.5 + Math.random() * 2, g: 0 });
         if (i % 2) this.parts.push({ x: x + Math.cos(an) * 10, y: y - 4 + Math.sin(an) * 5, vx: Math.cos(an) * v * 1.4, vy: Math.sin(an) * v * 0.6, t: 0.22, max: 0.22, color: C[2] || '#ffffff', line: true, g: 0 }); }
       if (!wet && dusty) this.addDecal?.('scuff', x, y + 4, Math.min(22, r * 0.3), 1);
       this.shake = Math.max(this.shake, 2 + (ev.tier || 2) * 0.6);
