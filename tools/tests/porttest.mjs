@@ -23,7 +23,7 @@ for (const id of ['portS', 'portE']) {
   const reach = objs.map(near);
   const arrive = near(P.arrive);
   console.log(id, 'center', P.center, 'arrive', arrive, 'objs', objs.map((o) => o.id).join(','), 'reach', reach.join(''), 'wp', m.waypoints.some((w) => w.id === 'wp_' + id));
-  if (!arrive || reach.includes(0) || objs.length < 3) ok = false;
+  if (!arrive || reach.includes(0)) ok = false; // 항해 · 교역을 닫아 항구 사람은 없다 (2026-12-15)
 }
 console.log('ships', m.props.filter((p) => p.kind === 'ship').length);
 console.log(ok ? 'PORTS OK' : 'PORTS FAIL');

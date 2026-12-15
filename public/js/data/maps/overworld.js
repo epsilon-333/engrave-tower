@@ -68,6 +68,7 @@ function noise2(seed) {
   return (x, y, oct = 3) => { let s = 0, a = 0.5, fr = 1, n = 0; for (let i = 0; i < oct; i++) { s += v(x * fr, y * fr) * a; n += a; a *= 0.5; fr *= 2; } return s / n; };
 }
 
+const SAIL_ON = false; // 다른 섬 항해 · 교역은 닫아 둔다 (2026-12-15 사용자 · 코드는 남김)
 export function buildOverworld(zone) {
   const rng = createRng(0x0b0a7), N1 = noise2(11), N2 = noise2(23), N3 = noise2(37), N4 = noise2(51);
   const t = new Uint8Array(TW * TH), gr = new Uint8Array(TW * TH), LV = new Int8Array(TW * TH), BI = new Int8Array(TW * TH).fill(-1);
@@ -340,9 +341,9 @@ export function buildOverworld(zone) {
     const masterT = { x: pier0.x - dx * 2 + side.x * 3, y: pier0.y - dy * 2 + side.y * 3 };
     const office = { x: c.x - side.x * 6 - (dx ? 2 : 3), y: c.y - side.y * 6 - (dx ? 3 : 2) };
     prop('house', office.x, office.y, 6, 3, { roof: '#3a6a9a' });
-    objects.push({ kind: 'npc', id: id + '_master', art: id === 'portS' ? 'portMaster' : 'shipCaptainE', ...at(masterT.x, masterT.y), label: `${id === 'portS' ? '항구지기 오렌' : '선장 하겔'}과 이야기 · 배 타기`, reusable: true });
-    objects.push({ kind: 'npc', id: id + '_trade', art: 'trader', ...at(office.x + 3, office.y + 4), label: `${id === 'portS' ? '교역상 미라' : '교역상 브린'}과 이야기 · 교역품 사고팔기`, reusable: true });
-    objects.push({ kind: 'priceBoard', id: id + '_board', ...at(office.x + 6, office.y + 4), label: '시세판 보기', reusable: true });
+    if (SAIL_ON) objects.push({ kind: 'npc', id: id + '_master', art: id === 'portS' ? 'portMaster' : 'shipCaptainE', ...at(masterT.x, masterT.y), label: `${id === 'portS' ? '항구지기 오렌' : '선장 하겔'}과 이야기 · 배 타기`, reusable: true });
+    if (SAIL_ON) objects.push({ kind: 'npc', id: id + '_trade', art: 'trader', ...at(office.x + 3, office.y + 4), label: `${id === 'portS' ? '교역상 미라' : '교역상 브린'}과 이야기 · 교역품 사고팔기`, reusable: true });
+    if (SAIL_ON) objects.push({ kind: 'priceBoard', id: id + '_board', ...at(office.x + 6, office.y + 4), label: '시세판 보기', reusable: true });
     for (const [lx, ly] of [[pier0.x - dx + side.x * 2, pier0.y - dy + side.y * 2], [pier0.x - dx - side.x * 2, pier0.y - dy - side.y * 2], [c.x + side.x * 7, c.y + side.y * 7]]) if (inb(lx, ly) && t[I(lx, ly)] === T_FLOOR) prop('lampPost', lx, ly, 1, 1);
     safe.push({ x: c.x, y: c.y, r: 16 });
     ports[id] = P;
