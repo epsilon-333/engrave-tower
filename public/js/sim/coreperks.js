@@ -9,6 +9,7 @@ const AT = (e) => e && !e.dead && !e.hidden;
 const ELEM_OF = { fire: 'fire', lava: 'fire', ice: 'ice', water: 'ice', poison: 'poison', slime: 'poison', shadow: 'dark', curse: 'dark', ink: 'dark', holy: 'light', bolt: 'lightning', steam: 'fire', petal: 'poison' };
 const ZONE_OF = { fire: 'fire', lava: 'fire', steam: 'fire', ice: 'frost', water: 'frost', poison: 'poison', petal: 'poison', slime: 'poison', shadow: 'fog', curse: 'fog', ink: 'fog' };
 
+const GROUNDY = new Set(['earth', 'sand', 'metal', 'bone', 'fire', 'lava', 'gold']); // 땅을 치는 것만 금 · 돌 조각 (저주 · 그림자 폭발에 흙빛 돌이 튀었다)
 const WET = new Set(['blood', 'slime', 'poison', 'lava', 'ink', 'water']); // 물기 있는 것만 웅덩이
 export const CorePerkMethods = {
   // 빌드가 바뀔 때 (setBuild): 스킬마다 · 늘 · N초마다 목록
@@ -58,7 +59,7 @@ export const CorePerkMethods = {
         if (z.on) { if (!AT(z.on)) z.t = 0; else { z.x = z.on.x; z.y = z.on.y; } }
         if (z.follow) { z.x = p.x; z.y = p.y; } // 폭풍: 나를 따라온다 (예전엔 도는 구슬이 있을 때만 따라왔다)
         z.t -= DT; z.tick -= DT; if (z.tick > 0) continue; z.tick = 0.5;
-        if (z.rain) for (let i = z.P.skin === 'axe' ? 3 : 1; i > 0; i--) { const a = this.rng.range(0, Math.PI * 2), d = this.rng.range(0, z.r); const x = z.x + Math.cos(a) * d, y = z.y + Math.sin(a) * d * 0.7; this.emit({ t: 'ofx', s: z.P.k === 'storm' ? 'rock' : z.P.skin === 'axe' ? 'fall' : 'rays', pal: z.P.pal, x, y, r: 10, h: 40, tier: z.P.lv }); } // 도끼 비는 한 번에 셋
+        if (z.rain) for (let i = z.P.skin === 'axe' || z.P.skin === 'knife' || z.P.skin === 'arrow' ? 3 : 1; i > 0; i--) { const a = this.rng.range(0, Math.PI * 2), d = this.rng.range(0, z.r); const x = z.x + Math.cos(a) * d, y = z.y + Math.sin(a) * d * 0.7; this.emit({ t: 'ofx', s: z.P.k === 'storm' ? 'rock' : z.P.skin === 'axe' || z.P.skin === 'knife' || z.P.skin === 'arrow' ? 'fall' : 'rays', pal: z.P.pal, x, y, r: 10, h: 40, tier: z.P.lv, ...(z.P.skin === 'knife' || z.P.skin === 'arrow' ? { sword: true, img: z.P.skin === 'arrow' ? 'weapon_arrow' : 'weapon_knife', sc: 1.5, h: 70, fallT: 0.2, dur: 0.6 } : null) }); } // 도끼 비는 한 번에 셋 · 칼비는 칼끝이 아래로
         for (const e of this.enemiesNear(z.x, z.y, z.r)) this.cpDmg(z.P, e, z.mul * 0.5, true);
       }
       this.cpZones = this.cpZones.filter((z) => z.t > 0);
@@ -177,7 +178,7 @@ export const CorePerkMethods = {
   },
   cpBlast(P, x, y, r, mul, big) {
     this.cpF(P, 'burst', { x, y: y - 4, r: r * 0.7 }); if (WET.has(P.pal)) this.cpF(P, 'splat', { x, y: y + 2, r: r * 0.6, dur: 0.9 }); // 웅덩이는 물기 있는 것만 (쇠 · 빛 · 번개가 땅에 고이지 않게)
-    this.emit({ t: 'skillAoe', x, y, r, elem: ELEM_OF[P.pal], fx: big ? 'smash' : 'burst', lite: true, quiet: true });
+    this.emit({ t: 'skillAoe', x, y, r, elem: ELEM_OF[P.pal], fx: !P.pal || GROUNDY.has(P.pal) ? (big ? 'smash' : 'burst') : 'pop', lite: true, quiet: true });
     for (const o of this.enemiesNear(x, y, r)) this.cpDmg(P, o, mul);
   },
   cpBeam(P, foe, len) {

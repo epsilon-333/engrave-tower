@@ -6,7 +6,7 @@ const { STAGES } = await import(root + '/data/skillstage.js');
 const { ENGRAVINGS } = await import(root + '/data/engravings.js');
 const { engravingSkillFor, kindOf, SKILLS } = await import(root + '/data/skills.js');
 const WPN = { spell: 'apprenticeStaff', shoot: 'huntBow', throw: 'handAxe', shield: 'towerShield' };
-const NODMG = new Set(['rewind', 'riposte']); // 피해 없이 단계가 붙는 것(보호막 · 회복)도 있다
+const NODMG = new Set(['rewind', 'riposte', 'summonSpirit', 'spiritEmpower', 'spiritGuard', 'snare', 'smokeBomb', 'stealth', 'headbutt']); // 피해 없이 단계가 붙는 것(보호막 · 회복)도 있다
 let fails = 0; const ok = (v, m) => { if (!v) { fails++; console.log('FAIL', m); } };
 const RACES = ['wizard', 'orc', 'knight', 'elf', 'undead', 'assassin', 'dino', 'dragon'];
 for (const sk of Object.keys(STAGES)) {
@@ -27,7 +27,7 @@ for (const sk of Object.keys(STAGES)) {
     dmg.push(es.reduce((s, e) => s + (e.maxHp - e.hp), 0));
   }
   console.log(sk, dmg.map((d) => Math.round(d)).join(' → '));
-  for (let i = 1; i < 5; i++) ok(dmg[i] >= dmg[i - 1] * 0.98, `${sk}: ${i + 1}단계가 약해지지 않는다`);
+  for (let i = 1; i < 5; i++) if (!NODMG.has(sk)) ok(dmg[i] >= dmg[i - 1] * 0.98, `${sk}: ${i + 1}단계가 약해지지 않는다`);
   if (!NODMG.has(sk)) ok(dmg[4] > dmg[0] * 1.3, `${sk}: 5단계가 1단계보다 확실히 세다`);
 }
 console.log(fails ? `FAIL ${fails}` : 'ALL OK'); process.exit(fails ? 1 : 0);

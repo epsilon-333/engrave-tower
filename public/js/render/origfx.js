@@ -6,6 +6,7 @@ import { hexA } from './color.js';
 import { disc } from './renderer.js';
 import { sfx } from '../audio.js';
 import { sprite } from './assets.js';
+import { tornadoSprite, TWIST } from './pxfx.js';
 
 export const OPAL = { // [외곽선, 가운데, 밝은 면]
   fire: ['#4a1206', '#ff6a1a', '#ffe08a'], lava: ['#2e0802', '#e0401a', '#ffd070'], ice: ['#123056', '#78c4ff', '#eef9ff'],
@@ -74,6 +75,20 @@ function crystal(g, bx, by, h, w, lean, a, seed) {
   g.fillStyle = hexA(ICE[4], a * 0.7); g.fillRect(Math.round(L[0] + (LS[0] - L[0]) * 0.5 + 2), Math.round(L[1] + (LS[1] - L[1]) * 0.5), 1, 3);
 }
 
+// 가시 덩굴 하나 (꽃잎 갈래): 밑동에서 휘어 오르는 초록 줄기 · 옆으로 뻗은 가시 · 다 솟으면 끝에 분홍 봉오리
+const VINE = ['#10200c', '#2c5a1e', '#4e8c2c', '#8cc850', '#6a3a1a'], BUD = ['#4a1638', '#e0609e', '#ffc8e4'];
+function thornVine(g, bx, by, h, w, lean, up, seed) {
+  const n = Math.max(3, Math.round(h / 2)), pts = [];
+  for (let i = 0; i <= n; i++) { const u = i / n; pts.push([bx + lean * h * u * u + Math.sin(u * 3.2 + seed) * w * 0.6 * u, by - h * u, Math.max(1, w * (1 - u * 0.8))]); }
+  g.fillStyle = 'rgba(0,0,0,0.3)'; g.fillRect(Math.round(bx - w - 1), Math.round(by), Math.round(w * 2 + 2), 2);
+  const seg = Math.ceil(h / n) + 1; // 마디마다 다음 마디까지 이어 칠한다 (줄무늬 없이)
+  for (const [x, y, ww] of pts) { g.fillStyle = VINE[0]; g.fillRect(Math.round(x - ww - 1), Math.round(y - 1), Math.round(ww * 2 + 2), seg + 1); }
+  pts.forEach(([x, y, ww], i) => { const W2 = Math.max(1, Math.round(ww * 2)); g.fillStyle = VINE[1]; g.fillRect(Math.round(x - ww), Math.round(y), W2, seg); g.fillStyle = VINE[2]; g.fillRect(Math.round(x - ww), Math.round(y), Math.max(1, Math.round(ww * 0.8)), seg); if (i % 4 === 1) { g.fillStyle = VINE[3]; g.fillRect(Math.round(x - ww), Math.round(y), 1, 1); } });
+  for (let i = 2; i < n; i += 2) { const [x, y, ww] = pts[i], sd = (i / 2) % 2 ? 1 : -1, L = 2 + Math.round(rnd(seed + i) * 2); // 옆 가시
+    for (let j = 0; j <= L; j++) { g.fillStyle = j === L ? VINE[4] : VINE[0]; g.fillRect(Math.round(x + sd * (ww + j)), Math.round(y - j * 0.6), 1, 1); } }
+  if (up >= 0.95 && h > 8) { const [x, y] = pts[n]; g.fillStyle = BUD[0]; g.fillRect(Math.round(x - 2), Math.round(y - 3), 4, 4); g.fillStyle = BUD[1]; g.fillRect(Math.round(x - 1), Math.round(y - 2), 2, 2); g.fillStyle = BUD[2]; g.fillRect(Math.round(x - 1), Math.round(y - 2), 1, 1); }
+}
+
 export const OrigFxMethods = {
   // 얼음 감옥: 발밑이 하얗게 얼고 → 둘레에서 얼음 결정이 차례로 솟아 몸을 감싼다 → 끝에 깨져 흩어진다
   iceCage(g, f, x, y, R, age, big) {
@@ -94,7 +109,7 @@ export const OrigFxMethods = {
 
   // 사건 → fx 목록 (+ 조각)
   origFx(ev) {
-    if (ev.s === 'spikes' && ev.pal !== 'ice' && ev.pal !== 'bone') { // 가시는 가시 스킬만 (2026-11-27): 나머지는 그 갈래의 그림으로
+    if (ev.s === 'spikes' && ev.pal !== 'ice' && ev.pal !== 'bone' && ev.pal !== 'petal' && ev.pal !== 'glass') { // 꽃잎은 가시 덩굴 그림 (2026-12-15) // 가시는 가시 스킬만 (2026-11-27): 나머지는 그 갈래의 그림으로
       const sk = ev.sk || this._evSk, cls = sk ? skillClass(sk) : null;
       if (!(sk && keepsSpike(sk) && (KEEP_SPIKE.has(sk) || cls === 'chronomancer' || /thorn|spike|spine|vine|bramble|caltrop/i.test(sk) || !cls))) {
         const c = CLASS_LOOK[cls] ? cls : palClass(ev.pal), w = this.world, o = { tier: ev.tier || 2, hand: true, max: Math.min(1.2, ev.dur || 0.6) };
@@ -104,17 +119,17 @@ export const OrigFxMethods = {
       }
     }
     if ((ev.s === 'rays' || ev.s === 'burst') && (ev.r || 20) >= 40 && ev.spread == null) { // 큰 빛살 · 별 터짐 (2026-12-09 · 몸 둘레에 뜬 커다란 가시 별) → 땅을 타고 밀려 나가는 충격 (흙먼지 · 짧은 바람 자국 · 땅 자국)
-      const x = ev.x, y = ev.y, r = Math.min(90, ev.r), n = 14 + (ev.tier || 2) * 2, w = this.world, wet = w?.isWaterAt?.(x, y + 3), C = P(ev.pal);
+      const x = ev.x, y = ev.y, r = Math.min(90, ev.r), n = 14 + (ev.tier || 2) * 2, w = this.world, wet = w?.isWaterAt?.(x, y + 3), C = P(ev.pal); const dusty = !ev.pal || ['earth', 'sand', 'metal', 'bone', 'fire', 'lava', 'gold'].includes(ev.pal); // 흙먼지는 땅을 치는 것만 (저주 · 그림자 폭발에 흙빛 덩이가 섰다 2026-12-15)
       for (let i = 0; i < n; i++) { const an = (i / n) * TAU + Math.random() * 0.4, v = r * (1.6 + Math.random() * 0.9);
-        this.parts.push({ x: x + Math.cos(an) * 6, y: y + 3 + Math.sin(an) * 3, vx: Math.cos(an) * v, vy: Math.sin(an) * v * 0.45, t: 0.5 + Math.random() * 0.3, max: 0.8, color: wet ? '#d8f0ff' : i % 3 ? '#a8946e' : '#7c6648', puff: true, size: 2.5 + Math.random() * 2, g: 0 });
+        this.parts.push({ x: x + Math.cos(an) * 6, y: y + 3 + Math.sin(an) * 3, vx: Math.cos(an) * v, vy: Math.sin(an) * v * 0.45, t: 0.5 + Math.random() * 0.3, max: 0.8, color: wet ? '#d8f0ff' : !dusty ? (i % 3 ? C[1] : C[0]) || '#8a7aa0' : i % 3 ? '#a8946e' : '#7c6648', puff: true, size: 2.5 + Math.random() * 2, g: 0 });
         if (i % 2) this.parts.push({ x: x + Math.cos(an) * 10, y: y - 4 + Math.sin(an) * 5, vx: Math.cos(an) * v * 1.4, vy: Math.sin(an) * v * 0.6, t: 0.22, max: 0.22, color: C[2] || '#ffffff', line: true, g: 0 }); }
-      if (!wet) this.addDecal?.('scuff', x, y + 4, Math.min(22, r * 0.3), 1);
+      if (!wet && dusty) this.addDecal?.('scuff', x, y + 4, Math.min(22, r * 0.3), 1);
       this.shake = Math.max(this.shake, 2 + (ev.tier || 2) * 0.6);
       return;
     }
     const pal = P(ev.pal), T = ev.dur || { fall: 0.9, rays: 0.32, burst: 0.4, spikes: 0.7, wall: ev.dur || 2, tether: 0.3, bolt: 0.22, beam: 0.35, cage: 1.2, star: 1, bell: 1, rock: 0.6, mark: 1, glyph: 1, blade: 1, column: 0.9, gust: 0.6, mirage: 2, pillar: 0.6, orb: 0.6, swirl: 1, slash: 0.25, splat: 1.2, trap: 3, sigil: 1.5, web: 1.6, crack: 0.9, path: 1.4, fist: 0.3, wing: 0.35, ghost: 0.4 }[ev.s] || 0.4;
     const tier = ev.tier || 2, big = tier >= 4 ? 1.25 : tier >= 3 ? 1.1 : 1;
-    const f = { k: GROUND.has(ev.s) ? 'ofxG' : 'ofx', ...ev, icy: ev.pal === 'ice' || ev.pal === 'glass', pal, t: T, max: T, big, seed: Math.random() * 99 };
+    const f = { k: GROUND.has(ev.s) ? 'ofxG' : 'ofx', ...ev, icy: ev.pal === 'ice' || ev.pal === 'glass', vine: ev.pal === 'petal', pid: ev.pal, pal, t: T, max: T, big, seed: Math.random() * 99 };
     this.fx.push(f);
     const x = ev.x ?? ev.x1, y = ev.y ?? ev.y1, r = (ev.r || 20) * big;
     // 함께 튀는 조각
@@ -151,6 +166,7 @@ export const OrigFxMethods = {
           else { const a = rnd(f.seed + i) * TAU, d = Math.sqrt(rnd(f.seed + i * 5)) * R; sx = x + Math.cos(a) * d; sy = y + Math.sin(a) * d * 0.6; }
           const h = (f.h || 16) * big * (0.6 + rnd(f.seed + i * 7) * 0.6) * up, w = 2.5 + rnd(f.seed + i * 9) * 2; if (h < 1) continue;
           if (f.icy) { crystal(g, sx, sy + 1, Math.max(h * 1.6, w * 3.2 * up), w * 0.6, (rnd(f.seed + i * 3) - 0.5) * 0.35, 1, f.seed + i); continue; } // 얼음은 면이 있는 결정
+          if (f.vine) { thornVine(g, sx, sy + 1, h * 1.1, w * 0.6, (rnd(f.seed + i * 3) - 0.5) * 0.5, up, f.seed + i); continue; } // 꽃잎은 가시 덩굴
           g.fillStyle = 'rgba(0,0,0,0.3)'; g.fillRect(Math.round(sx - w - 1), Math.round(sy), Math.round(w * 2 + 2), 2);
           outlined(g, [[sx - w, sy + 1], [sx + (rnd(i) - 0.5) * 2, sy - h], [sx + w, sy + 1]], pal, 1, false);
           g.fillStyle = pal[2]; g.fillRect(Math.round(sx - 1), Math.round(sy - h * 0.8), 1, Math.round(h * 0.6));
@@ -200,7 +216,8 @@ export const OrigFxMethods = {
         blob(g, x, oy, rr, pal, Math.min(1, k * 3));
         return;
       }
-      case 'swirl': { // 소용돌이: 안으로 감겨 드는 팔 (가늘어지는 꼬리 · 고리 없이)
+      case 'swirl': { // 소용돌이: 안으로 감겨 드는 팔 (가늘어지는 꼬리 · 고리 없이) · 바람 · 저주 같은 결이면 가운데에 회오리 한 장
+        if (f.twist && TWIST[f.pid]) { const a1 = Math.min(1, age / 0.12) * Math.min(1, f.t / 0.25), im = tornadoSprite(Math.min(76, R * 1.15), (t * 14) | 0, f.pid); g.globalAlpha = a1; g.drawImage(im, Math.round(x - im.width / 2), Math.round(y + 4 - im.height * (0.4 + a1 * 0.6))); g.globalAlpha = 1; }
         const arms = Math.min(4, f.n || 4), Rs = Math.min(R, 48), spin = (f.ccw ? -1 : 1) * t * 6, a0 = Math.min(1, age / 0.15) * Math.min(1, f.t / 0.3);
         for (let j = 0; j < arms; j++) { const pts = []; for (let i = 0; i <= 10; i++) { const u = i / 10, a = spin + (j / arms) * TAU + u * 2.6, d = Rs * (1 - u * 0.85); pts.push([x + Math.cos(a) * d, y - 6 + Math.sin(a) * d * 0.55]); } for (let i = 0; i < pts.length; i += 1) { if ((i + Math.floor(t * 20)) % 3 === 2) continue; const [px, py] = pts[i], s2 = i > 6 ? 1 : 2; g.fillStyle = hexA(pal[1], 0.5 * a0); g.fillRect(Math.round(px), Math.round(py), s2 + 1, s2); g.fillStyle = hexA(pal[2], 0.8 * a0); g.fillRect(Math.round(px), Math.round(py), s2, 1); } } // 2026-12-09: 외곽선 밧줄 팔(촉수 · 고리처럼 보였다) 대신 빨려 드는 알갱이 줄
         g.fillStyle = hexA(pal[2], a0); disc(g, x, y - 6, 2.5 * big);

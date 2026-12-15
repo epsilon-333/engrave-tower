@@ -61,6 +61,9 @@ const STG_KINDS = {
         if (w.state !== 'play' || w.solid(px, py)) return;
         if (P.pal === 'fire' || P.pal === 'lava') w.emit({ t: 'stgPillar', x: px, y: py, h, quiet: i > 0 });
         else if (EARTHY.has(P.pal)) w.emit({ t: 'stgRock', x: px, y: py, hold: o.hold ?? 0.6, seed: (SR(w) * 6) | 0 });
+        else if (P.pal === 'curse' || P.pal === 'shadow' || P.pal === 'ink') { w.cpF(P, 'spikes', { x: px, y: py + 2, r: o.r || 16, n: 4, h: h * 0.4, dur: (o.hold ?? 0.6) + 0.3 }); } /* 저주 · 그림자는 빛기둥 대신 그 갈래의 터짐 (저주 글자 · 먹물) */
+        else if (P.pal === 'bolt') { w.cpF(P, 'bolt', { x1: px + 4, y1: py - 80, x2: px, y2: py, w: 2 + P.lv * 0.4 }); w.cpF(P, 'rays', { x: px, y: py - 2, r: 10, n: 6 }); } /* 번개는 기둥 대신 하늘에서 내리꽂는 벼락 */
+        else if (P.pal === 'petal' || P.pal === 'bone' || P.pal === 'ice' || P.pal === 'glass') { w.cpF(P, 'crack', { x1: px - 7, y1: py + 2, x2: px + 7, y2: py + 2, dur: 0.3 }); w.cpF(P, 'spikes', { x: px, y: py + 2, r: (o.r || 14) * 0.55, n: P.pal === 'petal' ? 3 : 4, h: h * (P.pal === 'petal' ? 0.32 : 0.42), dur: (o.hold ?? 0.6) + 0.4 }); } /* 덩굴 · 뼈 · 얼음은 빛기둥 대신 굵은 가시 무더기 */
         else { w.cpF(P, 'crack', { x1: px - 7, y1: py + 2, x2: px + 7, y2: py + 2, dur: 0.3 }); w.cpF(P, 'pillar', { x: px, y: py + 2, r: o.r || 14, h }); }
         for (const e of w.enemiesNear(px, py, o.r || 16)) { w.cpDmg(P, e, P.mul); if (o.stun) w.stunE(e, e.def.elite ? o.stun * 0.35 : o.stun); }
       } });
@@ -76,6 +79,7 @@ const STG_KINDS = {
     const p = w.player, a0 = AT(tg) ? Math.atan2(tg.y - p.y, tg.x - p.x) : Math.atan2(p.aimY, p.aimX), n = o.n || 3, hit = new Set();
     for (let i = 0; i < n; i++) { const a = a0 + (i - (n - 1) / 2) * (o.spread || 0.35), L = w.rayLen(p.x, p.y, a, o.len || 140), x2 = p.x + Math.cos(a) * L, y2 = p.y + Math.sin(a) * L;
       w.cpF(P, o.beam ? 'beam' : 'crack', o.beam ? { x1: p.x, y1: p.y - 6, x2, y2: y2 - 6, w: 3 + P.lv * 0.5 } : { x1: p.x, y1: p.y + 2, x2, y2: y2 + 2 });
+      if (!o.beam && (P.pal === 'ice' || P.pal === 'glass')) for (let d = 30, k = 0; d < L; d += 44, k++) { const sx = p.x + Math.cos(a) * d, sy = p.y + Math.sin(a) * d; w.delayed.push({ t: 0.04 + k * 0.05, run: () => { if (w.state === 'play') w.cpF(P, 'spikes', { x: sx, y: sy + 2, r: 5, n: 2, h: 10, dur: 0.7 }); } }); } // 얼음 금은 결정이 따라 솟는다
       for (const e of w.enemies) if (AT(e) && !hit.has(e.id) && distToSeg(e.x, e.y, p.x, p.y, x2, y2) < e.r + 10) { hit.add(e.id); w.cpDmg(P, e, P.mul); if (o.stun) w.stunE(e, e.def.elite ? o.stun * 0.35 : o.stun); } }
     w.emit({ t: 'shake', v: 2 });
   },
@@ -84,7 +88,7 @@ const STG_KINDS = {
     const n = o.n || 1;
     for (let i = 0; i < n; i++) {
       const gx = x + (i ? (SR(w) - 0.5) * (o.spread || 60) : 0), gy = y + (i ? (SR(w) - 0.5) * (o.spread || 60) * 0.7 : 0);
-      w.delayed.push({ t: i * 0.14, run: () => { if (w.state !== 'play') return; if (P.pal === 'fire' || P.pal === 'lava') w.emit({ t: 'hornMeteor', x: gx, y: gy, fall: 0.55 }); else if (EARTHY.has(P.pal)) w.emit({ t: 'golemMeteor', x: gx, y: gy, r: Math.min(22, (o.r || 28) * 0.6), dur: 0.55 }); else w.cpF(P, P.skin === 'arrow' ? 'star' : 'rock', { x: gx, y: gy, r: 8 + P.lv, h: 90, dur: 0.55 }); w.cpLater(0.55, () => { if (P.pal === 'fire' || P.pal === 'lava') w.emit({ t: 'stgBurst', x: gx, y: gy, r: o.r || 24, field: true }); else if (EARTHY.has(P.pal)) w.emit({ t: 'golemMeteorHit', x: gx, y: gy, r: Math.min(22, (o.r || 28) * 0.6) }); w.cpBlast(P, gx, gy, o.r || 28, P.mul, true); w.emit({ t: 'shake', v: 2 + P.lv * 0.4 }); }); } });
+      w.delayed.push({ t: i * 0.14, run: () => { if (w.state !== 'play') return; if (P.pal === 'fire' || P.pal === 'lava') w.emit({ t: 'hornMeteor', x: gx, y: gy, fall: 0.55 }); else if (EARTHY.has(P.pal)) w.emit({ t: 'golemMeteor', x: gx, y: gy, r: Math.min(22, (o.r || 28) * 0.6), dur: 0.55 }); else if (P.skin === 'arrow') w.cpF(P, 'fall', { x: gx, y: gy, sword: true, img: 'weapon_arrow', sc: 2, h: 120, fallT: 0.55, dur: 0.9 }); /* 하늘에서 큰 화살이 꽂힌다 */ else w.cpF(P, 'rock', { x: gx, y: gy, r: 8 + P.lv, h: 90, dur: 0.55 }); w.cpLater(0.55, () => { if (P.pal === 'fire' || P.pal === 'lava') w.emit({ t: 'stgBurst', x: gx, y: gy, r: o.r || 24, field: true }); else if (EARTHY.has(P.pal)) w.emit({ t: 'golemMeteorHit', x: gx, y: gy, r: Math.min(22, (o.r || 28) * 0.6) }); w.cpBlast(P, gx, gy, o.r || 28, P.mul, true); w.emit({ t: 'shake', v: 2 + P.lv * 0.4 }); }); } });
     }
   },
   // 하늘에서 칼이 떨어져 꽂힌다 (성검 낙하): 칼끝이 닿는 순간 둘레 피해 · 금빛 조각 · 땅 금
@@ -102,7 +106,7 @@ const STG_KINDS = {
   },
   // 그 자리로 빨아들였다 터진다
   vortex(w, P, x, y, tg, o) {
-    const r = o.r || 56; w.cpF(P, 'swirl', { x, y, r, n: 4, dur: 0.9 });
+    const r = o.r || 56; w.cpF(P, 'swirl', { x, y, r, n: 4, dur: 0.9, twist: true });
     for (const e of w.enemiesNear(x, y, r)) if (!e.def.boss) { const dx = x - e.x, dy = y - e.y, l = Math.hypot(dx, dy) || 1; e.kbx += dx / l * Math.min(300, l * 6); e.kby += dy / l * Math.min(300, l * 6); }
     w.cpLater(0.8, () => w.cpBlast(P, x, y, r * 0.6, P.mul, true));
   },

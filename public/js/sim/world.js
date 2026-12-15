@@ -1954,7 +1954,7 @@ export class World {
 
   // 계약한 정령: 불러내면 어깨 위를 떠다니며 버프를 주고, 가까운 적을 그 속성으로 공격한다
   summonFamiliar(dur, emp = 0) {
-    const p = this.player, sp = this.b.spirit, S = SPIRITS[sp?.id];
+    const p = this.player, sp = this.b.spirit || { id: 'wind0', star: 1, lv: 1 } /* 계약한 정령이 없으면 (정령 뽑기를 없앤 뒤) 바람 정령 */, S = SPIRITS[sp?.id];
     if (!S) return;
     const old = p.familiar;
     p.familiar = { id: S.id, elem: S.elem, grade: S.grade, star: sp.star || 1, lv: sp.lv || 1, t: dur, max: dur, emp, guard: 0, cd: 0.4, x: old?.x ?? p.x - p.dir * 12, y: old?.y ?? p.y - 18, phase: old?.phase || 0 };

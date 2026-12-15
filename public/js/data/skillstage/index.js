@@ -1,4 +1,10 @@
 import { WIZARD } from './wizard.js';
 import { ORC } from './orc.js';
 import { KNIGHT } from './knight.js';
-export const RACE_STAGES = { ...WIZARD, ...ORC, ...KNIGHT };
+import { ELF } from './elf.js';
+import { UNDEAD } from './undead.js';
+import { ASSASSIN } from './assassin.js';
+import { DINO } from './dino.js';
+import { DRAGON } from './dragon.js';
+import { WILD } from './wild.js';
+export const RACE_STAGES = { ...WIZARD, ...ORC, ...KNIGHT, ...ELF, ...UNDEAD, ...ASSASSIN, ...DINO, ...DRAGON, ...WILD };

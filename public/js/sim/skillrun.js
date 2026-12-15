@@ -20,7 +20,7 @@ export const WEAPON_MOTION = { slam: ['overhead', 0.5], dashStab: ['thrust', 0.3
 export const SkillMethods = {
   runOp(op, ctx) {
     { const k = (ctx.sizeK || 1) * (this.d.areaMul || 1); if (k !== 1 && !op._sz) op = scaleOp(op, k); } // 마력: 스킬 범위 살짝 · // 핵 5단계: 스킬 범위 ×1.3
-    if ((ctx.moreN || ctx.durK) && !op._stg) { op = { ...op, _stg: 1 }; if (ctx.moreN && typeof op.n === 'number' && op.op !== 'channel') op.n += ctx.moreN; if (ctx.moreN && typeof op.jumps === 'number') op.jumps += ctx.moreN; if (ctx.durK && typeof op.dur === 'number' && op.op !== 'channel') op.dur *= ctx.durK; } // 스킬 핵 단계: 수 · 시간
+    if ((ctx.moreN || ctx.durK) && !op._stg) { op = { ...op, _stg: 1 }; if (ctx.moreN && typeof op.n === 'number' && op.op !== 'channel') op.n += ctx.moreN; if (ctx.moreN && typeof op.jumps === 'number') op.jumps += ctx.moreN; if (ctx.durK && typeof op.dur === 'number') op.dur *= ctx.durK; /* 계속 쓰는 스킬(숨결 · 천 갈래 베기)도 길어진다 */ } // 스킬 핵 단계: 수 · 시간
     if (op.op === 'summon' && (ctx.moreSum || ctx.sumScale) && !op._sm) op = { ...op, _sm: 1, n: (op.n || 1) + (ctx.moreSum || 0), max: op.max ? op.max + (ctx.moreSum || 0) : op.max, mul: (op.mul || 0) * (ctx.sumScale || 1) };
     const p = this.player;
     if (ctx.auto) {
@@ -487,8 +487,8 @@ export const SkillMethods = {
         break;
       }
       case 'summonSpirit': this.summonFamiliar(op.dur, 0); break;
-      case 'spiritEmpower': { if (!p.familiar) this.summonFamiliar(20, op.dur); else { p.familiar.emp = op.dur; this.emit({ t: 'spiritIn', x: p.familiar.x, y: p.familiar.y + 10, elem: p.familiar.elem, n: 3 }); } this.emit({ t: 'text', x: p.x, y: p.y - 30, text: '정령 강화!', color: SPIRIT_GRADES[SPIRITS[this.b.spirit.id].grade].color }); break; }
-      case 'spiritGuard': { if (!p.familiar) this.summonFamiliar(20, 0); p.familiar.guard = op.dur; p.familiar.pushT = 0; this.emit({ t: 'buff', x: p.x, y: p.y, color: ELEM[SPIRIT_DMG_ELEM[p.familiar.elem]]?.color || '#9bffb0' }); break; }
+      case 'spiritEmpower': { if (!p.familiar) this.summonFamiliar(20, op.dur); else { p.familiar.emp = op.dur; this.emit({ t: 'spiritIn', x: p.familiar.x, y: p.familiar.y + 10, elem: p.familiar.elem, n: 3 }); } this.emit({ t: 'text', x: p.x, y: p.y - 30, text: '정령 강화!', color: SPIRIT_GRADES[p.familiar?.grade || 0].color }); break; }
+      case 'spiritGuard': { if (!p.familiar) this.summonFamiliar(20, 0); if (p.familiar) p.familiar.guard = op.dur; p.familiar.pushT = 0; this.emit({ t: 'buff', x: p.x, y: p.y, color: ELEM[SPIRIT_DMG_ELEM[p.familiar.elem]]?.color || '#9bffb0' }); break; }
       case 'spiritArrow': {
         const f = p.familiar, n = p.spirits.length;
         const cnt = (k) => this.spiritCount(k);

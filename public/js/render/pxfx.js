@@ -195,10 +195,18 @@ export function fireballSprite(R, frame) {
   c.ox = cx; c.oy = cy; cache.set(key, c); return c;
 }
 // 불꽃 회오리: 아래는 가늘고 위로 벌어지는 깔때기 · 비스듬한 띠가 돌며 올라간다 (그림판 가운데 아래가 발밑)
-export function tornadoSprite(h, frame) {
+// 회오리 색 (불 말고): 밝은 결 → 가운데 → 그늘 → 바깥 테 · 네 줄 (불과 같은 꼴)
+const TW = (a, b, c, d) => [[a, b, b, c], [b, b, c, d], [c, c, d, d], [d, d, d, d]].map((row) => row.map(rgbOf));
+export const TWIST = {
+  wind: TW('#ffffff', '#d8fff0', '#8ee8c8', '#3a9a80'), curse: TW('#f4d8ff', '#c27cff', '#7a34d0', '#3a1a5a'), shadow: TW('#c8b8e0', '#6a5a8a', '#3a2c52', '#1a1226'),
+  poison: TW('#e8ffb0', '#9ee050', '#4a9a2a', '#1e4a18'), petal: TW('#fff0f8', '#ffb0d8', '#e060a0', '#6a2a4a'), water: TW('#f0fbff', '#9ad8ff', '#3a8ae0', '#163a7a'),
+  holy: TW('#ffffff', '#fff2b0', '#f0c850', '#9a6a1a'), blood: TW('#ffd0d0', '#e05050', '#9a1a2a', '#4a0a14'), ice: TW('#ffffff', '#c8ecff', '#6ab0e8', '#24508a'),
+  bolt: TW('#ffffff', '#fff8a0', '#a8a0ff', '#4a3a9a'), sand: TW('#fff4d0', '#e8c880', '#b08a40', '#5a4020'), ink: TW('#a0a0b8', '#4a4a62', '#26263a', '#0e0e18'),
+};
+export function tornadoSprite(h, frame, pal) {
   h = Math.max(16, Math.round(h / 4) * 4); frame &= 7;
-  const key = `tn2${h}|${frame}`; let c = cache.get(key); if (c) return c;
-  const W = Math.round(h * 0.8) | 1, cx = W / 2, P = FLAME, ph = frame * (Math.PI / 4);
+  const key = `tn2${h}|${frame}|${pal || ''}`; let c = cache.get(key); if (c) return c;
+  const W = Math.round(h * 0.8) | 1, cx = W / 2, P = TWIST[pal] || FLAME, ph = frame * (Math.PI / 4);
   c = paint(W, h, (x, y) => {
     const v = 1 - y / h, sway = Math.sin(v * 4 + ph) * 3 * v;
     // 가장자리는 줄마다 들쭉날쭉 (불혀가 바깥으로 튀어나온다)
