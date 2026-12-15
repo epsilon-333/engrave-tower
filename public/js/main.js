@@ -601,7 +601,7 @@ function raidClear(s) {
   if (raidT0 && took > 5) { if (!best[s.id] || took < best[s.id]) { best[s.id] = Math.round(took); rec = ' · 새 기록!'; } rankSend(); }
   const gold = 300 + r.rec * 20, chest = R.week[s.id] !== wk, extra = [];
   save.gold += gold;
-  if (chest) { R.week[s.id] = wk; const g2 = 600 + r.rec * 40; save.gold += g2; extra.push(`주간 보물상자: ◆ ${g2}`); if (bagAdd(lifeOf(), 'spiritStone', 3)) extra.push('정령석 ×3'); }
+  if (chest) { R.week[s.id] = wk; const g2 = 600 + r.rec * 40; save.gold += g2; extra.push(`주간 보물상자: ◆ ${g2}`); }
   writeSave(save); cloudSaveNow(save);
   renderer.banner = { text: `${r.name} 쓰러뜨림!`, sub: `${fmtTime(took)}${rec} · ◆ ${gold}${extra.length ? ' · ' + extra.join(' · ') : ''} · 떨어진 「${GOODS[{ raidGolem: 'golemHeart', raidQueen: 'queenTear', raidDragon: 'dragonCrest' }[r.boss]]?.name}」를 줍자 · 귀환 포탈이 열렸다`, t: 6, color: r.color };
   sfx('levelup', { vol: 0.8 });
@@ -1233,6 +1233,7 @@ function migrateSave(sv) {
   renameOldMercs(sv.guild); // 용병 이름: 판타지 이름 하나 (2026-12-09)
   { const g = migrateCores(sv, (ex) => (ex.startsWith('hx_') ? hiddenEngId(ex.slice(3)) : null)); if (g) sv.migrateNote = `각인이 「핵」으로 바뀌었다 · 남은 잔향은 금화 ${g}로 바꿨다`; } // 핵 (2026-12-03)
   migrateBag(sv); // 핵 가방 (2026-12-05 · 작업대에서 합치기)
+  if (sv.bag?.spiritStone) { const g = sv.bag.spiritStone * STONE_PRICE; sv.gold = (sv.gold || 0) + g; delete sv.bag.spiritStone; sv.migrateNote = `정령석이 없어졌다 · 금화 ${g}`; } // 정령 뽑기를 없앴다 (2026-12-15 사용자)
   { // 족쇄 철퇴를 없앴다 (2026-12-11 · 사용자): 가진 것은 금화로 돌려주고 · 들고 있으면 맨손 · 용병이 들었으면 그 용병도 맨손
     const GONE = new Set(['shackleFlail', 'rustFlail', 'graveFlail', 'bogFlail', 'stormFlail']);
     for (const [id, rec] of Object.entries(sv.crafted || {})) if (rec?.type === 'flail') { GONE.add(id); delete sv.crafted[id]; }
@@ -1266,7 +1267,7 @@ function migrateSave(sv) {
       .sort((a, b) => ((had.includes(b[0]) - had.includes(a[0])) || (ENGRAVINGS[a[1]].load - ENGRAVINGS[b[1]].load)));
     for (const sl of SLOTS.slice(0, 4)) if (!sv.slots[sl] && cand.length) sv.slots[sl] = cand.shift()[1];
   }
-  fitEngravings(sv, toLoadout); // 각인 칸: 부하 한도(25 + 레벨 15마다 1)를 넘으면 뒤 칸부터 뺀다
+  fitEngravings(sv, toLoadout); // 각인 칸: 부하 한도(25)를 넘으면 뒤 칸부터 뺀다
   return sv;
 }
 
@@ -1491,7 +1492,7 @@ function showSanctum(race, tab = 'bless') {
   const lv = affLevel(st.aff), q = st.cur, def = q && sanctQuestDef(race, q.id);
   const dot = (k) => (k === 'quest' && (q?.done || (!q && st.step < L.quests.length)) ? ' <b class="dot">!</b>' : '');
   // 다른 종족의 성지에서는 그 종족의 기술을 배울 수 있다 · 마탑에서는 주문서를 판다
-  const tabs = [...SANCT_TABS, ...(race === 'wizard' ? [['scroll', '주문서']] : []), ...(race === 'elf' ? [['spirit', '정령 계약']] : []), ['shop', '종족 상점']];
+  const tabs = [...SANCT_TABS, ...(race === 'wizard' ? [['scroll', '주문서']] : []), ['shop', '종족 상점']];
   let html = `<h2>${S.name}</h2><p class="muted">${tab === 'bless' ? S.keeper : L.leader.name}${save.race === race ? ` · <b style="color:${S.color}">내 종족의 성지</b>` : ''}</p>
     <div class="tabs sanct-tabs">${tabs.map(([k, n]) => `<button class="${k === tab ? 'on' : ''}" data-st="${k}">${n}${dot(k)}</button>`).join('')}</div>`;
   if (tab === 'bless') html += blessHtml(race);
@@ -3249,12 +3250,6 @@ function sanctTalk(id) {
     overlay.querySelectorAll('[data-scroll]').forEach((b) => (b.onclick = () => { if (!bagAdd(lifeOf(), b.dataset.scroll, 1)) return; save.bag.manaCrystal--; if (!save.bag.manaCrystal) delete save.bag.manaCrystal; save.gold -= cost; sfx('reaction', { vol: 0.5 }); writeSave(save); sanctTalk(id); }));
     return;
   }
-  if (race === 'elf') {
-    const need = own ? 6 : 8, day = new Date().toDateString(), E = (save.elfDew ||= {}); if (E.day !== day) { E.day = day; E.n = 0; }
-    showModal(`<h2>세계수 정령 교감소</h2><p>"정령들은 약초 향을 좋아해요. 약초 ${need}포기를 바치면 정령석 하나를 내어 준답니다. 하루 두 번까지요."</p><p class="muted">약초 ${save.bag.herb || 0}개 · 오늘 ${E.n}/2</p><div class="actions"><button id="dew" ${(save.bag.herb || 0) >= need && E.n < 2 ? '' : 'disabled'}>약초 ${need}포기를 바친다</button><button data-close class="ghost">됐다</button></div>`);
-    document.getElementById('dew').onclick = () => { if (!bagAdd(lifeOf(), 'spiritStone', 1)) return; save.bag.herb -= need; if (!save.bag.herb) delete save.bag.herb; E.n++; sfx('reaction', { vol: 0.5 }); done('정령석 하나를 받았다'); sanctTalk(id); };
-    return;
-  }
   if (race === 'knight') {
     const P = polOf(), dub = P.faction === 'aurelion' && P.rank >= 2 && !P.dubbed;
     showModal(`<h2>마상 창 시합장</h2><p>"말을 타고 창을 겨루는 오래된 시합이오. 이기면 상금과 명예를 얻지!"${dub ? ' 그리고… 그대는 서임식을 받을 자격이 있구려.' : ''}</p>
@@ -3355,7 +3350,7 @@ function guildTalk() {
   const db = document.getElementById('cdeliver');
   if (db) db.onclick = () => { save.bag[C.good] -= C.n; if (!save.bag[C.good]) delete save.bag[C.good]; save.gold += C.pay; T.revenue += C.pay; T.contract = null; writeSave(save); sfx('coin', { vol: 0.7 }); renderer.banner = { text: `납품 완료 · ◆ ${C.pay}`, t: 2.4, color: '#f0c878' }; guildTalk(); };
 }
-const AUCTION_POOL = ['ruby', 'sapphire', 'emerald', 'pearl', 'serpentScale', 'spiritStone', 'truffle', 'obsidian', 'manaCrystal'];
+const AUCTION_POOL = ['ruby', 'sapphire', 'emerald', 'pearl', 'serpentScale', 'truffle', 'obsidian', 'manaCrystal'];
 function auctionState() {
   const A = (save.auction ||= { lots: [], sales: [], t: 0 }), now = Date.now();
   // 끝난 경매 정리

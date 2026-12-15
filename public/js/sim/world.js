@@ -3241,7 +3241,7 @@ export class World {
       }
       // 정령석: 어디서나 가끔, 숲(이끼 숲 · 원시림 · 이끼 동굴)에서는 더 자주, 우두머리는 꼭
       const bi = this.map.biome?.[Math.floor(e.y / TILE) * this.tw + Math.floor(e.x / TILE)], green = this.zone?.id === 'cave' || [2, 10].includes(bi);
-      if (def.elite || e.champion || this.rng.chance((green ? 0.05 : 0.018) * luck * extra)) this.spawnDrop(e.x, e.y, 'good', 'spiritStone', 1);
+      // 정령석은 없앴다 (2026-12-15 사용자 · 정령 뽑기 없음)
     }
 
     for (const tr of this.b.triggers.kill) if (this.trig(tr)) this.doAction(tr.action, null, e);

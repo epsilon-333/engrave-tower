@@ -11,7 +11,7 @@ export const KNACKS = {
   angler: { name: '낚시꾼의 감', act: 'fish', min: 20, chance: 0.05, kind: 'life', desc: '입질이 25% 빨리 온다' },
   farmer: { name: '농부의 손', act: 'harvest', min: 25, chance: 0.05, kind: 'life', desc: '수확할 때 30% 확률로 하나 더' },
   cook: { name: '손맛', act: 'cook', min: 15, chance: 0.06, kind: 'life', desc: '요리를 먹으면 회복량 +20%' },
-  haggler: { name: '흥정', act: 'sell', min: 40, chance: 0.03, kind: 'life', desc: '물건을 팔 때 값 +10%' },
+  haggler: { name: '흥정', act: 'sell', min: 500, chance: 1, /* 물건 500개를 팔면 (2026-12-15 사용자) */ kind: 'life', desc: '물건을 팔 때 값 +10%' },
   swimmer: { name: '물개', act: 'swim', min: 240, chance: 0.006, kind: 'life', desc: '헤엄 속도 +30% · 물속 숨 +6초' }, // swim: 헤엄친 초
   // ── 몸으로 익히는 기술 ──
   windStep: { act: 'dodge', min: 40, chance: 0.03, kind: 'skill', skill: 'windStep', hint: '공격을 피하다 보면' },

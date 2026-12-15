@@ -67,7 +67,7 @@ const mkWorld = (eng = {}, extra = {}) => new World({ build: computeBuild({ race
 {
   const a = computeBuild({ race: 'orc', level: 40, alloc: { spi: 39 }, engravings: {} }), b = computeBuild({ race: 'orc', level: 40, alloc: { str: 39 }, engravings: {} });
   ok(a.derived.loadCap === b.derived.loadCap, `정신과 상관없는 부하 한도 (${a.derived.loadCap} · ${b.derived.loadCap})`);
-  ok(computeBuild({ race: 'orc', level: 100, alloc: {}, engravings: {} }).derived.loadCap > computeBuild({ race: 'orc', level: 1, alloc: {}, engravings: {} }).derived.loadCap, '레벨이 오르면 한도가 는다');
+  ok(computeBuild({ race: 'orc', level: 100, alloc: {}, engravings: {} }).derived.loadCap === 25 && computeBuild({ race: 'orc', level: 1, alloc: {}, engravings: {} }).derived.loadCap === 25, '부하 한도는 레벨과 상관없이 25');
 }
 
 // 6) 소환체를 준 각인(스킬)을 빼면 그 소환체가 바로 사라진다

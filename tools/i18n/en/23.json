@@ -1,4 +1,5 @@
 [
+"A rift bursts on crit",
 "3 chill stacks on crit",
 "Lightning falls on crit",
 "2 bleed stacks · heal 0.6% health on crit",
@@ -397,6 +398,5 @@
 "Party leader",
 "Pass party leadership",
 "Lost contact with the party leader. Climbing on alone",
-"Everyone goes down when the party leader goes down",
-"You go along when the party leader enters"
+"Everyone goes down when the party leader goes down"
 ]

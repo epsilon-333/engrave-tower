@@ -115,7 +115,8 @@ export function sellPrice(save, portId, id) {
   if (!m) return null;
   const st = marketState(save, portId);
   const gb = guildRank(save) > 0 ? GUILD_RANKS[guildRank(save)].bonus : 0;
-  return Math.max(1, Math.round(CARGO[id].price * m * (0.85 + gb) * (1 - STEP * (st.sell[id] || 0)) * (TOWNS[portId] ? priceMul(save, portId, id) : 1)));
+  const v = Math.max(1, Math.round(CARGO[id].price * m * (0.85 + gb) * (1 - STEP * (st.sell[id] || 0)) * (TOWNS[portId] ? priceMul(save, portId, id) : 1)));
+  const b = buyPrice(save, portId, id); return b != null ? Math.max(1, Math.min(v, b - 1)) : v; // 같은 항구에서는 파는 값이 사는 값보다 언제나 싸다 (2026-12-15 사용자)
 }
 export function noteTrade(save, portId, id, side, n) {
   const st = marketState(save, portId);

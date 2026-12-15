@@ -188,7 +188,7 @@ export function computeBuild(lo) {
     senseR: 30 + E.sen * 0.8,                            // 감각: 숨은 상자 · 함정을 알아채는 거리
     statusRes: E.spi / (E.spi + 90),
     cdr: E.spi / (E.spi + 160),
-    loadCap: loadCapAt(lo.level || 1), // 레벨로만 오른다 (2026-11-25: 정신을 다시 찍어 낮추면 한도가 줄어 끼운 각인이 넘치던 것)
+    loadCap: loadCapAt(lo.level || 1, lo.loadBonus || 0), // 레벨로만 오른다 (2026-11-25: 정신을 다시 찍어 낮추면 한도가 줄어 끼운 각인이 넘치던 것)
     physDR: E.pres / (E.pres + 200), // 저항도 몰아 올릴수록 한 점이 커진다 (구간 배율 · 2026-11-16: 20 → 9% · 60 → 29% · 100 → 46%)
     magDR: E.mres / (E.mres + 200),
     physPen: 0, magPen: 0, knockback: 30, regen: 0,
@@ -341,8 +341,8 @@ export function decodeLoadout(code) {
 }
 
 // 부하 한도를 넘으면(예전 저장) 뒤 칸(패시브 → F → R …)부터 뺀다. 뺀 각인 이름들을 돌려준다
-// 각인 부하 한도: 기본 25 · 레벨 15마다 +1 (예전 「정신 10마다 +1」의 보통 캐릭터와 비슷하게)
-export const loadCapAt = (lv) => 25 + Math.floor(lv / 15);
+// 각인 부하 한도: 언제나 25 (2026-12-15 사용자) · bonus = 오크 성지에서 올린 몫 (나중에)
+export const loadCapAt = (lv, bonus = 0) => 25 + bonus; // 부하 한도는 언제나 25 (2026-12-15 사용자 · 레벨로 오르지 않는다 · 나중에 오크 성지에서 귀한 재료로 올린다 = bonus)
 
 export function fitEngravings(save, toLoadout) {
   const out = [];

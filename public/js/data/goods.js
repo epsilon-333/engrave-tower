@@ -374,5 +374,5 @@ export const SELL_BONUS = { v: 1 }; // 숙련 「흥정」이면 1.1
 export function sellPrice(id, mk = market()) {
   const g = GOODS[id];
   if (!g || !g.price) return 0;
-  return Math.max(1, Math.round(g.price * 0.6 * SELL_BONUS.v * (mk.mul[g.cat] || 1) * (mk.hot.includes(id) ? 1.8 : 1))); // 파는 값은 원래의 60%
+  return Math.max(0, Math.min(Math.max(1, Math.round(g.price * 0.6 * SELL_BONUS.v * (mk.mul[g.cat] || 1) * (mk.hot.includes(id) ? 1.8 : 1))), buyPrice(id) - 1)); // 파는 값은 원래의 60% · 어떤 경우에도 사는 값보다 싸다 (2026-12-15 사용자)
 }
