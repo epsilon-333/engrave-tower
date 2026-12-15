@@ -1,8 +1,11 @@
+import { createRng } from './rng.js';
 // 스킬 핵 단계 (2026-12-15 사용자: 1~5단계 이펙트 · 기술이 확실히 달라야 모을 맛이 난다 · 정형화하지 말고 스킬마다 하나하나)
 // 스킬마다 손으로 짠 단계 — 글은 data/skillstage.js · 여기는 실제 동작. 그림은 render/hornfx.js 의 stg… 사건
 // World.prototype 에 붙는다 — this 는 World
-import { STAGES } from '../data/skillstage.js';
+import { STAGES, stageSpec } from '../data/skillstage.js';
 import { engravingSkillFor } from '../data/skills.js';
+import { THEMES } from '../data/coreasc.js';
+import { distToSeg } from './world.js';
 
 const TAU = Math.PI * 2;
 
@@ -41,6 +44,97 @@ const RUN = {
   },
 };
 
+// 자리를 정해 일으키는 기술 (corePerk 는 가까운 적을 찾아가는 것이 많아서) — 그림은 독창 스킬 그림(ofx) · 보스 불 그림
+const AT = (e) => e && !e.dead && !e.hidden;
+const ZK = { ice: ['frost', 0.15], water: ['frost', 0.15], poison: ['poison', 0.25], petal: ['poison', 0.25], slime: ['poison', 0.25], shadow: ['fog', 0.22], curse: ['fog', 0.22], ink: ['fog', 0.22], sand: ['sand', 0.2], earth: ['sand', 0.2] };
+// 단계 기술의 무작위는 따로 굴린다 (World 의 rng 를 흔들지 않고 · 같은 seed 면 같은 결과)
+const SR = (w) => (w._stgRng ||= createRng(7331)).next();
+const EARTHY = new Set(['earth', 'sand']); // 흙 · 모래: 돌기둥 · 바위 그림 (거북 · 골렘 그림)
+const HARD = new Set(['earth', 'sand', 'metal', 'bone']); // 단단한 것: 터지는 빛 대신 쇳조각 · 흙먼지 · 금
+const STG_KINDS = {
+  // 둘레에서 기둥이 차례로 솟는다
+  pillars(w, P, x, y, tg, o) {
+    const n = o.n || 3, d = o.d ?? 24, a0 = SR(w) * TAU, h = o.h || 48;
+    for (let i = 0; i < n; i++) {
+      const a = a0 + (i / n) * TAU, px = n === 1 ? x : x + Math.cos(a) * d, py = n === 1 ? y : y + Math.sin(a) * d * 0.7;
+      w.delayed.push({ t: (o.at || 0.1) + i * (o.gap ?? 0.08), run: () => {
+        if (w.state !== 'play' || w.solid(px, py)) return;
+        if (P.pal === 'fire' || P.pal === 'lava') w.emit({ t: 'stgPillar', x: px, y: py, h, quiet: i > 0 });
+        else if (EARTHY.has(P.pal)) w.emit({ t: 'stgRock', x: px, y: py, hold: o.hold ?? 0.6, seed: (SR(w) * 6) | 0 });
+        else { w.cpF(P, 'crack', { x1: px - 7, y1: py + 2, x2: px + 7, y2: py + 2, dur: 0.3 }); w.cpF(P, 'pillar', { x: px, y: py + 2, r: o.r || 14, h }); }
+        for (const e of w.enemiesNear(px, py, o.r || 16)) { w.cpDmg(P, e, P.mul); if (o.stun) w.stunE(e, e.def.elite ? o.stun * 0.35 : o.stun); }
+      } });
+    }
+  },
+  // 겨눈 쪽으로 줄지어 기둥 · 바위가 차례로 솟는다 (내 자리부터)
+  row(w, P, x, y, tg, o) {
+    const p = w.player, a = AT(tg) ? Math.atan2(tg.y - p.y, tg.x - p.x) : Math.atan2(p.aimY, p.aimX), n = o.n || 4, step = o.step || 34;
+    for (let i = 1; i <= n; i++) { const px = p.x + Math.cos(a) * step * i, py = p.y + Math.sin(a) * step * i; STG_KINDS.pillars(w, P, px, py, null, { ...o, n: 1, at: (o.at || 0.05) + i * (o.gap ?? 0.08), gap: 0 }); }
+  },
+  // 내 자리에서 부채꼴로 땅이 갈라진다
+  fan(w, P, x, y, tg, o) {
+    const p = w.player, a0 = AT(tg) ? Math.atan2(tg.y - p.y, tg.x - p.x) : Math.atan2(p.aimY, p.aimX), n = o.n || 3, hit = new Set();
+    for (let i = 0; i < n; i++) { const a = a0 + (i - (n - 1) / 2) * (o.spread || 0.35), L = w.rayLen(p.x, p.y, a, o.len || 140), x2 = p.x + Math.cos(a) * L, y2 = p.y + Math.sin(a) * L;
+      w.cpF(P, o.beam ? 'beam' : 'crack', o.beam ? { x1: p.x, y1: p.y - 6, x2, y2: y2 - 6, w: 3 + P.lv * 0.5 } : { x1: p.x, y1: p.y + 2, x2, y2: y2 + 2 });
+      for (const e of w.enemies) if (AT(e) && !hit.has(e.id) && distToSeg(e.x, e.y, p.x, p.y, x2, y2) < e.r + 10) { hit.add(e.id); w.cpDmg(P, e, P.mul); if (o.stun) w.stunE(e, e.def.elite ? o.stun * 0.35 : o.stun); } }
+    w.emit({ t: 'shake', v: 2 });
+  },
+  // 하늘에서 떨어진다 (그 자리)
+  meteor(w, P, x, y, tg, o) {
+    const n = o.n || 1;
+    for (let i = 0; i < n; i++) {
+      const gx = x + (i ? (SR(w) - 0.5) * (o.spread || 60) : 0), gy = y + (i ? (SR(w) - 0.5) * (o.spread || 60) * 0.7 : 0);
+      w.delayed.push({ t: i * 0.14, run: () => { if (w.state !== 'play') return; if (P.pal === 'fire' || P.pal === 'lava') w.emit({ t: 'hornMeteor', x: gx, y: gy, fall: 0.55 }); else if (EARTHY.has(P.pal)) w.emit({ t: 'golemMeteor', x: gx, y: gy, r: Math.min(22, (o.r || 28) * 0.6), dur: 0.55 }); else w.cpF(P, P.skin === 'arrow' ? 'star' : 'rock', { x: gx, y: gy, r: 8 + P.lv, h: 90, dur: 0.55 }); w.cpLater(0.55, () => { if (P.pal === 'fire' || P.pal === 'lava') w.emit({ t: 'stgBurst', x: gx, y: gy, r: o.r || 24, field: true }); else if (EARTHY.has(P.pal)) w.emit({ t: 'golemMeteorHit', x: gx, y: gy, r: Math.min(22, (o.r || 28) * 0.6) }); w.cpBlast(P, gx, gy, o.r || 28, P.mul, true); w.emit({ t: 'shake', v: 2 + P.lv * 0.4 }); }); } });
+    }
+  },
+  // 그 자리로 빨아들였다 터진다
+  vortex(w, P, x, y, tg, o) {
+    const r = o.r || 56; w.cpF(P, 'swirl', { x, y, r, n: 4, dur: 0.9 });
+    for (const e of w.enemiesNear(x, y, r)) if (!e.def.boss) { const dx = x - e.x, dy = y - e.y, l = Math.hypot(dx, dy) || 1; e.kbx += dx / l * Math.min(300, l * 6); e.kby += dy / l * Math.min(300, l * 6); }
+    w.cpLater(0.8, () => w.cpBlast(P, x, y, r * 0.6, P.mul, true));
+  },
+  // 그 자리가 터진다 (크게)
+  blast(w, P, x, y, tg, o) { const r = o.r || 30; if (P.pal === 'fire' || P.pal === 'lava') w.emit({ t: 'stgBurst', x, y, r: r * 0.6, field: r > 34 }); if (HARD.has(P.pal)) { w.emit({ t: 'golemImpact', x, y }); w.emit({ t: 'golemSlam', x, y, r: r * 0.7 }); w.cpF(P, 'rays', { x, y: y - 4, r: r * 0.5, n: 8 }); for (const e of w.enemiesNear(x, y, r)) w.cpDmg(P, e, P.mul); } else w.cpBlast(P, x, y, r, P.mul, r > 34); if (o.stun) for (const e of w.enemiesNear(x, y, r)) w.stunE(e, e.def.elite ? o.stun * 0.35 : o.stun); },
+  // 사방 불줄기 (불) · 사방 빛살 (그 밖)
+  flare(w, P, x, y, tg, o) {
+    const r = o.r || 56;
+    if (P.pal === 'fire' || P.pal === 'lava') w.emit({ t: 'hornFlare', x, y, r }); else if (EARTHY.has(P.pal)) { w.emit({ t: 'golemLand', x, y, r: r * 0.9 }); w.emit({ t: 'golemRepairBreak', x, y: y + 6 }); } else { w.cpF(P, 'rays', { x, y: y - 4, r: r * 0.8, n: 12 }); w.cpF(P, 'burst', { x, y: y - 4, r: r * 0.6 }); }
+    for (const e of w.enemiesNear(x, y, r)) { w.cpDmg(P, e, P.mul); if (o.knock && !e.def.elite) { const dx = e.x - x, dy = e.y - y, l = Math.hypot(dx, dy) || 1; e.kbx += dx / l * o.knock; e.kby += dy / l * o.knock; } }
+    w.emit({ t: 'shake', v: 3 });
+  },
+  // 타는 땅 · 웅덩이 (그 자리에 남는다)
+  field(w, P, x, y, tg, o) {
+    const r = o.r || 30, dur = o.dur || 3, c = w.groundPoint(x, y);
+    if (P.pal === 'fire' || P.pal === 'lava') { w.emit({ t: 'stgScorch', x: c.x, y: c.y + 4, r, dur }); w.stgZone(c.x, c.y + 4, r, dur, 0.5, { mul: P.mul }, null, P); }
+    else if (ZK[P.pal]) { const [kind, k] = ZK[P.pal]; w.zones.push({ kind, x: c.x, y: c.y, r, t: dur, max: dur, tick: 0, atk: w.skillAtk(P.type === 'phys' ? 'phys' : 'mag') * P.mul / k }); } // 서리 · 독 · 안개 바닥 (점묘 그림 · 0.5초마다)
+    else { w.cpF(P, 'splat', { x: c.x, y: c.y + 2, r: r * 0.6, dur, bubble: true }); w.stgZone(c.x, c.y, r, dur, 0.5, { mul: P.mul }, null, P); }
+  },
+  // 갈라져 흩어지는 작은 탄
+  split(w, P, x, y, tg, o) { const n = o.n || 4, a0 = SR(w) * TAU; for (let i = 0; i < n; i++) w.cpShot(P, x, y - 4, a0 + (i / n) * TAU, o.speed || 200, o.range || 90, P.mul, { skin: o.skin || P.skin, homing: !!o.homing }); w.cpF(P, 'rays', { x, y: y - 4, r: 12, n }); },
+  // 땅이 사방으로 갈라진다
+  quake(w, P, x, y, tg, o) {
+    const n = o.n || 4, L = o.len || 60, a0 = SR(w) * TAU, hit = new Set();
+    for (let i = 0; i < n; i++) { const a = a0 + (i / n) * TAU, x2 = x + Math.cos(a) * L, y2 = y + Math.sin(a) * L * 0.7; w.cpF(P, 'crack', { x1: x, y1: y + 2, x2, y2: y2 + 2 }); for (const e of w.enemies) if (AT(e) && !hit.has(e.id) && distToSeg(e.x, e.y, x, y, x2, y2) < e.r + 8) { hit.add(e.id); w.cpDmg(P, e, P.mul); } }
+    w.emit({ t: 'shake', v: 3 });
+  },
+  // 하늘에서 벼락 (그 자리 · 가까운 적 여럿)
+  strike(w, P, x, y, tg, o) {
+    const n = o.n || 1, skip = new Set();
+    for (let i = 0; i < n; i++) { const t = i === 0 && tg ? tg : w.stgNear(x, y, o.r || 110); const gx = t ? t.x : x, gy = t ? t.y : y; if (t) { if (skip.has(t.id) && i) continue; skip.add(t.id); }
+      w.delayed.push({ t: i * 0.1, run: () => { if (w.state !== 'play') return; w.cpF(P, 'bolt', { x1: gx + 4, y1: gy - 80, x2: gx, y2: gy - 2, w: 2 + P.lv * 0.4 }); w.cpF(P, 'rays', { x: gx, y: gy - 2, r: 10, n: 6 }); for (const e of w.enemiesNear(gx, gy, 14)) { w.cpDmg(P, e, P.mul); if (o.stun) w.stunE(e, e.def.elite ? o.stun * 0.35 : o.stun); } } }); }
+  },
+  // 그 자리에 문양 · 종 · 감옥 · 주먹: 가까운 적에게
+  bell(w, P, x, y, tg, o) { w.cpF(P, 'bell', { x, y: y - 30, r: 10, dur: 1 }); for (const e of w.enemiesNear(x, y, o.r || 50)) { w.cpDmg(P, e, P.mul); w.stunE(e, e.def.elite || e.def.boss ? (o.stun || 1) * 0.35 : o.stun || 1); } },
+  rain(w, P, x, y, tg, o) { (w.cpZones ||= []).push({ x, y, r: o.r || 40, t: o.dur || 3, tick: 0, mul: P.mul, P, rain: true }); },
+  // 내 둘레로 퍼지는 고리
+  ring(w, P, x, y, tg, o) { const r = o.r || 50; if (EARTHY.has(P.pal)) w.emit({ t: 'golemLand', x, y, r: r * 0.8 }); else { w.cpF(P, 'burst', { x, y: y - 4, r: r * 0.5 }); w.cpF(P, 'rays', { x, y: y - 4, r: r * 0.9, n: 14 }); } for (const e of w.enemiesNear(x, y, r)) { w.cpDmg(P, e, P.mul); if (o.knock && !e.def.elite && !e.def.boss) { const dx = e.x - x, dy = e.y - y, l = Math.hypot(dx, dy) || 1; e.kbx += dx / l * o.knock; e.kby += dy / l * o.knock; } if (o.stun) w.stunE(e, e.def.elite ? o.stun * 0.35 : o.stun); } },
+  // 잔상이 그 적을 한 번 더 벤다
+  clone(w, P, x, y, tg, o) { const n = o.n || 1; for (let i = 0; i < n; i++) w.cpLater(i * 0.12, () => { const t = AT(tg) ? tg : w.stgNear(x, y, 120); if (t) w.corePerk(P, t, t); }); },
+  // 나에게: 보호막 · 회복
+  guard(w, P, x, y, tg, o) { const p = w.player; p.shield = Math.min(w.d.maxHp * 0.8, (p.shield || 0) + w.d.maxHp * (o.v || 0.1)); w.cpF(P, 'wall', { x1: p.x - 10, y1: p.y + 2, x2: p.x + 10, y2: p.y + 2, h: 14, dur: 0.8 }); w.emit({ t: 'text', x: p.x, y: p.y - 26, text: `보호막 ${Math.round((o.v || 0.1) * 100)}%`, color: '#cfe8ff' }); },
+  mend(w, P, x, y, tg, o) { const p = w.player; w.cpF(P, 'pillar', { x: p.x, y: p.y + 2, r: 10, h: 30 }); w.heal(w.d.maxHp * (o.v || 0.05), 'support'); for (const m of w.mates()) w.healMate(m, m.maxHp * (o.v || 0.05)); },
+};
+
 export const SkillStageMethods = {
   // 이 스킬을 준 핵의 단계 (끼운 각인 중 가장 높은 것 · 각인 없이 쓰면 1)
   coreStage(id) {
@@ -50,12 +144,59 @@ export const SkillStageMethods = {
   },
   stageProj(pr, op, ctx) {
     const st = ctx.cs || 1, R = RUN[ctx.id];
-    if (st < 2 || !R?.proj || !STAGES[ctx.id]) return;
-    R.proj(this, pr, op, ctx, st);
+    if (st < 2 || !STAGES[ctx.id]) return;
+    if (R?.proj) { R.proj(this, pr, op, ctx, st); return; }
+    const S = ctx.stg; if (!S) return;
+    if (S.big) pr.pxScale = (pr.pxScale || 1) * S.big;
+    if (S.has.trail) { const acc = S.byT.trail.map(() => 0); const f0 = pr.onFly; pr.onFly = (q) => { f0?.(q); S.byT.trail.forEach((f, i) => { if ((acc[i] += 1 / 60) < (f[2]?.every || 0.06)) return; acc[i] = 0; this.stgDo(f, ctx, q.x, q.y, null); }); }; }
+    if (S.has.end && !pr.stgMain) { pr.stgMain = true; ctx.stgProjLed = true; const e0 = pr.onEnd; pr.onEnd = (q) => { e0?.(q); if (ctx.stgEnded) return; ctx.stgEnded = true; for (const f of S.byT.end) this.stgDo(f, ctx, q.x, q.y, null); }; }
   },
+  // ── 일반 단계 (data/skillstage.js 의 fx 목록) ──
+  // 스킬을 쓸 때: 크기 · 세기 · 수 · 중첩 · 메아리를 ctx 에 싣고 「쓸 때」 기술을 일으킨다
+  stageCast(ctx, def, opt) {
+    const st = ctx.cs || 1; if (st < 2 || RUN[ctx.id] || opt.weapon) return;
+    const S = stageSpec(ctx.id, st); if (!S) return;
+    if (!opt.stgEcho) { ctx.stg = S; ctx.stgHits = 0; ctx.stgFirst = false; }
+    if (S.big) ctx.sizeK = (ctx.sizeK || 1) * S.big;
+    if (S.pow) ctx.bonus *= opt.stgEcho ? 1 : S.pow;
+    if (S.more) ctx.moreN = S.more;
+    if (S.stk) ctx.stkAdd = S.stk;
+    if (S.dur) ctx.durK = S.dur;
+    if (opt.stgEcho) return; // 메아리는 기술을 다시 일으키지 않는다
+    const p = this.player, a = Math.atan2(p.aimY, p.aimX);
+    const tp = ctx.target && !ctx.target.dead ? { x: ctx.target.x, y: ctx.target.y } : ctx.point || { x: p.x + Math.cos(a) * 90, y: p.y + Math.sin(a) * 90 };
+    for (const f of S.byT.cast) this.stgDo(f, ctx, p.x, p.y, null);
+    for (const f of S.byT.aim) this.stgDo(f, ctx, tp.x, tp.y, ctx.target);
+    if (S.echo) this.delayed.push({ t: S.echo[0], run: () => { if (this.state === 'play') this.execSkill(def, 0, ctx.id, { ...opt, stgEcho: true, echo: S.echo[1], slot: opt.slot }); } });
+    const dl = Math.max(0, ...def.do.map((o) => o.delay || 0)) + 0.6;
+    if (S.has.end || S.has.first) this.delayed.push({ t: dl, run: () => { if (ctx.stgFirst || ctx.stgEnded || this.state !== 'play') return; ctx.stgEnded = true; for (const f of S.byT.end) this.stgDo(f, ctx, tp.x, tp.y, null); } }); // 아무도 못 맞혔으면 겨눈 자리에서
+  },
+  // 스킬이 맞혔을 때 (skillHit) · 쓰러뜨렸을 때
+  stageHit(e, ctx) {
+    const S = ctx.stg; if (!S) return;
+    if (e.dead) { if (!ctx.stgKills) ctx.stgKills = 0; if (ctx.stgKills++ < 3) for (const f of S.byT.kill) this.stgDo(f, ctx, e.x, e.y, e); return; }
+    if (!ctx.stgFirst) { ctx.stgFirst = true; for (const f of S.byT.first) this.stgDo(f, ctx, e.x, e.y, e); if (!ctx.stgEnded && !ctx.stgProjLed) { ctx.stgEnded = true; for (const f of S.byT.end) this.stgDo(f, ctx, e.x, e.y, e); } }
+    if ((ctx.stgHits = (ctx.stgHits || 0) + 1) <= 3) for (const f of S.byT.hit) this.stgDo(f, ctx, e.x, e.y, e);
+  },
+  // 기술 하나: [깨어나는 때, 종류, { mul · r · n · dur · len · stun · v · pal · delay }]
+  stgDo(f, ctx, x, y, e) {
+    const [, k, o = {}] = f, st = ctx.cs || 2, S = ctx.stg;
+    const th = THEMES[o.pal || S.th] || THEMES.metal;
+    const elemType = ctx.def.scale === 'mag' || (ctx.elem && ctx.elem !== 'phys') ? 'mag' : 'phys';
+    const P = { k, pal: th.pal, skin: o.skin || th.skin, st: o.st === undefined ? th.st : o.st, type: elemType, lv: st, th,
+      mul: (o.mul ?? 0.3) * ctx.bonus / (ctx.bal || 1), r: o.r, n: o.n, dur: o.dur, len: o.len, stun: o.stun, v: o.v, pat: o.pat, key: ctx.id + k };
+    const run = () => {
+      if (o.me) { x = this.player.x; y = this.player.y; } // 그때의 내 자리 (순간이동 · 돌진한 뒤)
+      const tg = e && !e.dead ? e : this.stgNear(x, y, 120);
+      const fn = STG_KINDS[k];
+      if (fn) fn(this, P, x, y, tg, o, ctx); else this.corePerk(P, tg, { x, y });
+    };
+    if (o.delay) this.delayed.push({ t: o.delay, run: () => { if (this.state === 'play') run(); } }); else run();
+  },
+  stgNear(x, y, r) { let b = null, bd = r; for (const e of this.enemies) { if (!e || e.dead || e.hidden) continue; const d = Math.hypot(e.x - x, e.y - y); if (d < bd) { bd = d; b = e; } } return b; },
   // 바닥에 남아 0.5초마다 치는 자리 (불씨 · 불바다)
-  stgZone(x, y, r, dur, every, op, ctx) {
-    (this.stgZones ||= []).push({ x, y, r, t: dur, every, tick: 0, op, ctx, hitT: new Map() });
+  stgZone(x, y, r, dur, every, op, ctx, P) {
+    (this.stgZones ||= []).push({ x, y, r, t: dur, every, tick: 0, op, ctx, P, hitT: new Map() });
   },
   updateStgZones() {
     const L = this.stgZones; if (!L?.length) return;
@@ -64,7 +205,7 @@ export const SkillStageMethods = {
       for (const e of this.enemiesNear(z.x, z.y, z.r)) {
         const last = z.hitT.get(e.id) ?? -9;
         if (this.t - last < z.every) continue;
-        z.hitT.set(e.id, this.t); this.skillHit(e, z.op, z.ctx);
+        z.hitT.set(e.id, this.t); if (z.P) this.cpDmg(z.P, e, z.op.mul); else this.skillHit(e, z.op, z.ctx);
       }
     }
     this.stgZones = L.filter((z) => z.t > 0);
@@ -76,7 +217,7 @@ export const SkillStageMethods = {
     if (st === 2) this.emit({ t: 'stgBurst', x, y, r: 16 });
     if (st >= 3) { // 겹불: 둘레 세 곳에서 불기둥이 차례로 솟는다
       this.emit({ t: 'stgBurst', x, y, r: 18 + (st - 3) * 4, field: st >= 4 });
-      const a0 = Math.random() * TAU, n = st >= 5 ? 5 : 3, d = st >= 5 ? 34 : 24;
+      const a0 = SR(this) * TAU, n = st >= 5 ? 5 : 3, d = st >= 5 ? 34 : 24;
       for (let i = 0; i < n; i++) {
         const a = a0 + (i / n) * TAU, px = x + Math.cos(a) * d, py = y + Math.sin(a) * d * 0.7;
         this.delayed.push({ t: 0.12 + i * 0.09, run: () => { if (this.solid(px, py)) return; this.emit({ t: 'stgPillar', x: px, y: py, h: st >= 5 ? 84 : 56, quiet: i > 0 }); hitAround(px, py, 16, 0.45, 1); } });
@@ -91,7 +232,7 @@ export const SkillStageMethods = {
       this.emit({ t: 'hornFlare', x, y, r: 62 });
       hitAround(x, y, 62, 1.1, 2);
       for (const [i, k] of (q.stgKids || []).entries()) {
-        const a = (i / 3) * TAU + Math.random() * 0.6, sp = 220;
+        const a = (i / 3) * TAU + SR(this) * 0.6, sp = 220;
         Object.assign(k, { ghost: false, x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: 0.3, maxLife: 0.3, pierce: 0, fast: 1, stgKid: false,
           skillHit: () => {}, onEnd: (kk) => { this.emit({ t: 'stgBurst', x: kk.x, y: kk.y, r: 14, field: true }); hitAround(kk.x, kk.y, 26, 0.5, 1); } });
       }

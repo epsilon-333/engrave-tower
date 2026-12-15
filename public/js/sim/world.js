@@ -2210,6 +2210,7 @@ export class World {
         else if (z.kind === 'fire') { this.damageEnemy(e, z.atk * 0.2, 'mag', { src: 'dot', elem: 'fire' }); this.applyStatus(e, 'burn', 1); }
         else if (z.kind === 'inferno') { this.damageEnemy(e, z.atk * 0.5, 'mag', { src: 'aoe', elem: 'fire' }); this.applyStatus(e, 'burn', 2); }
         else if (z.kind === 'frost') { this.damageEnemy(e, z.atk * 0.15, 'mag', { src: 'dot', elem: 'ice' }); this.applyStatus(e, 'chill', 2); }
+        else if (z.kind === 'sand') { this.damageEnemy(e, z.atk * 0.2, 'phys', { src: 'dot' }); e.st.slowZ = 0.4; } // 모래 늪 (스킬 단계): 발이 빠져 느려진다
       }
     }
     this.zones = this.zones.filter((z) => z.t > 0);

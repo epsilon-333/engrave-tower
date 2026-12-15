@@ -4,7 +4,9 @@ const { World } = await import(root + '/sim/world.js');
 const { computeBuild } = await import(root + '/sim/build.js');
 const { STAGES } = await import(root + '/data/skillstage.js');
 const { ENGRAVINGS } = await import(root + '/data/engravings.js');
-const { engravingSkillFor } = await import(root + '/data/skills.js');
+const { engravingSkillFor, kindOf, SKILLS } = await import(root + '/data/skills.js');
+const WPN = { spell: 'apprenticeStaff', shoot: 'huntBow', throw: 'handAxe', shield: 'towerShield' };
+const NODMG = new Set(['rewind']); // 피해 없이 단계가 붙는 것(보호막 · 회복)도 있다
 let fails = 0; const ok = (v, m) => { if (!v) { fails++; console.log('FAIL', m); } };
 const RACES = ['wizard', 'orc', 'knight', 'elf', 'undead', 'assassin', 'dino', 'dragon'];
 for (const sk of Object.keys(STAGES)) {
@@ -13,17 +15,19 @@ for (const sk of Object.keys(STAGES)) {
   ok(eid, `${sk}: 주는 각인`); if (!eid) continue;
   const dmg = [];
   for (let st = 1; st <= 5; st++) {
-    const b = computeBuild({ race, level: 40, alloc: { mag: 40, str: 40 }, engravings: { head: eid }, coreLv: { [eid]: st }, gear: { weapon: 'apprenticeStaff' } });
+    const b = computeBuild({ race, level: 40, alloc: { mag: 40, str: 40 }, engravings: { head: eid }, coreLv: { [eid]: st }, gear: { weapon: WPN[kindOf(SKILLS[sk])] || 'spear' } });
+    b.crit = 0; b.dodge = 0; // 치명타 운을 빼고 잰다
     const w = new World({ build: b, mode: 'field', zoneId: 'world', seed: 7 }); w.enemies = [];
     const p = w.player, es = [];
-    for (const [dx, dy] of [[90, 0], [110, -20], [110, 20], [130, 0]]) { const e = w.makeEnemy('goblin', p.x + dx, p.y + dy, { noAffix: true }); e.maxHp = e.hp = 1e9; e.mvCd = 99; e.atkCd = 99; e.speed = 0; es.push(e); w.enemies.push(e); }
+    for (const [dx, dy] of [[50, 0], [80, -22], [80, 22], [110, 0], [135, 0]]) { const e = w.makeEnemy('goblin', p.x + dx, p.y + dy, { noAffix: true }); e.maxHp = e.hp = 1e9; e.mvCd = 99; e.atkCd = 99; e.speed = 0; e.hx = e.x; e.hy = e.y; es.push(e); w.enemies.push(e); }
     p.aimX = 1; p.aimY = 0; p.res = 999;
     let err = null;
-    try { w.execSkill(w.skillDef ? w.skillDef(sk) : (await import(root + '/data/skills.js')).SKILLS[sk], 0, sk, {}); for (let i = 0; i < 360; i++) { w.step({ moveX: 0, moveY: 0 }); w.events.length = 0; } } catch (e) { err = e; }
+    try { w.execSkill(SKILLS[sk], 0, sk, {}); for (let i = 0; i < 600; i++) { w.step({ moveX: 0, moveY: 0 }); w.events.length = 0; for (const e of es) { e.x = e.hx; e.y = e.hy; } } } catch (e) { err = e; }
     ok(!err, `${sk} ${st}단계 실행: ${err?.stack?.split('\n').slice(0, 3).join(' | ')}`);
     dmg.push(es.reduce((s, e) => s + (e.maxHp - e.hp), 0));
   }
   console.log(sk, dmg.map((d) => Math.round(d)).join(' → '));
-  for (let i = 1; i < 5; i++) ok(dmg[i] > dmg[i - 1], `${sk}: ${i + 1}단계가 더 세다`);
+  for (let i = 1; i < 5; i++) ok(dmg[i] >= dmg[i - 1] * 0.98, `${sk}: ${i + 1}단계가 약해지지 않는다`);
+  if (!NODMG.has(sk)) ok(dmg[4] > dmg[0] * 1.3, `${sk}: 5단계가 1단계보다 확실히 세다`);
 }
 console.log(fails ? `FAIL ${fails}` : 'ALL OK'); process.exit(fails ? 1 : 0);

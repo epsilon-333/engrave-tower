@@ -323,7 +323,7 @@ export class Renderer {
       for (let cy = Math.floor((w.player.y - hh) / S); cy <= Math.floor((w.player.y + hh) / S); cy++) for (let cx = Math.floor((w.player.x - hw) / S); cx <= Math.floor((w.player.x + hw) / S); cx++) this.chunkAt(w, cx, cy, true);
     } else { this.mapCanvas = w.map.indoor ? renderInterior(w) : renderMap(w); this.mapCanvasNight = w.map.indoor ? renderInterior(w, true) : null; }
     this.fx = []; this.texts = []; this.parts = []; this.corpses = []; this.ambient = []; this.alerts.clear(); this.hpShow.clear(); this.healFx.clear(); this.squash.clear(); this.chestOpen.clear();
-    this.decals = []; this.cfx = []; this.gfx = []; this.hfx = []; this.sfx2 = []; this.tfx = []; this.wfx = []; this.trail = []; this.rib = []; this.rhythmFx = []; // 층이 바뀌면 바닥 자국 · 보스 이펙트도 비운다 (2026-12-15)
+    this.fxRocks = []; this.decals = []; this.cfx = []; this.gfx = []; this.hfx = []; this.sfx2 = []; this.tfx = []; this.wfx = []; this.trail = []; this.rib = []; this.rhythmFx = []; // 층이 바뀌면 바닥 자국 · 보스 이펙트도 비운다 (2026-12-15)
     this.banner = null; this.fade = 1;
     this.cam.x = w.player.x - this.VW / 2; this.cam.y = w.player.y - this.VH / 2;
     this.fog = document.createElement('canvas'); this.fog.width = w.tw; this.fog.height = w.th;
@@ -697,6 +697,12 @@ export class Renderer {
         dline(z.x, z.y, z.r, z.r * 0.6, hexA('#ffe080', 0.7 * k), -w.t * 4, 2, 2);
         continue;
       }
+      if (z.kind === 'sand') { // 모래 늪 (스킬 단계): 점묘 모래 · 가운데 꺼진 구멍 · 안으로 말려 드는 점선 물결 · 빨려 드는 모래알
+        dfill(z.x, z.y, z.r, z.r * 0.6, '#a8844a', 0.16 * k); dfill(z.x, z.y, z.r * 0.62, z.r * 0.37, '#8a6430', 0.22 * k); dfill(z.x, z.y, z.r * 0.24, z.r * 0.14, '#3a2810', 0.5 * k);
+        for (let i = 0; i < 3; i++) { const u = ((w.t * 0.45 + i / 3) % 1), rr = z.r * (1 - u) * 0.95; if (rr < 3) continue; dline(z.x, z.y, rr, rr * 0.6, hexA(i % 2 ? '#fff0c0' : '#6a4a20', 0.75 * k * Math.min(1, u * 4)), w.t * (3 + i), 3, 2); }
+        if (Math.random() < 0.5) { const a = Math.random() * Math.PI * 2, d = z.r * (0.7 + Math.random() * 0.3), px = z.x + Math.cos(a) * d, py = z.y + Math.sin(a) * d * 0.6; this.parts.push({ x: px, y: py, vx: (z.x - px) * 1.4, vy: (z.y - py) * 1.4, t: 0.6, max: 0.6, color: Math.random() < 0.5 ? '#e8c878' : '#a07a38', g: 0, size: 1 }); }
+        continue;
+      }
       if (z.kind === 'frost') { // 서리 바닥: 하늘빛 점묘
         dfill(z.x, z.y, z.r, z.r * 0.6, '#aae1ff', 0.12 * k); // 옅은 서리 위에 짙은 외곽선의 얼음 조각들 (흐릿한 덩어리 대신)
         { const n = Math.max(5, Math.round(z.r / 5)), sd = (z.x * 7.13 + z.y * 3.7) | 0, al = Math.min(1, k * 1.6);
@@ -792,7 +798,8 @@ export class Renderer {
     list.push({ p, y: p.y });
     for (const rp of w.remotes || []) if (vis(rp.x, rp.y)) list.push({ rp, y: rp.y }); // 온라인: 같은 지도의 다른 사람
     for (const al of w.allies || []) list.push({ al, y: al.y });
-    if (w.rocks?.size) for (const rk of w.rocks.values()) if (vis(rk.x, rk.y)) list.push({ rk, y: rk.y + 6 }); // 용암 거북이 솟게 한 돌 (render/turtlefx.js)
+    if (w.rocks?.size) for (const rk of w.rocks.values()) if (vis(rk.x, rk.y)) list.push({ rk, y: rk.y + 6 });
+    if (this.fxRocks?.length) { this.fxRocks = this.fxRocks.filter((rk) => { rk.k += dt; if (rk.st === 'rise' && rk.k > 0.22) { rk.st = 'up'; rk.k = 0; } else if (rk.st === 'up' && rk.k > rk.hold) { rk.st = 'sink'; rk.k = 0; } return !(rk.st === 'sink' && rk.k > 0.5); }); for (const rk of this.fxRocks) if (vis(rk.x, rk.y)) list.push({ rk, y: rk.y + 6 }); } // 스킬 단계의 돌기둥 (그림만 · 막지 않는다) // 용암 거북이 솟게 한 돌 (render/turtlefx.js)
     if (w.map.props) for (const pr of this.propsIn(w.map.props, cx - 260, cy - 60, cx + VW + 260, cy + VH + 480)) { const px = (pr.x + pr.w / 2) * TILE, py = (pr.y + pr.h) * TILE, big = pr.kind !== 'tree' && pr.kind !== 'well' && pr.kind !== 'house'; if (pr.big ? Math.abs(px - (cx + VW / 2)) < VW / 2 + 240 && py > cy - 40 && py < cy + VH + 460 : big ? Math.abs(px - (cx + VW / 2)) < VW / 2 + 140 && py > cy - 40 && py < cy + VH + 260 : vis(px, py - 40)) list.push({ prop: pr, y: FLAT_PROP.has(pr.kind) ? -1e9 + 2 : py - 2 }); }
     if (w.map.plaza) for (const d of w.map.wallDeco) list.push({ wd: d, y: -1e9 + 1 });
     if (w.farmRect && w.life) for (const [key, pl] of Object.entries(w.life.farm)) if (pl.crop) { const [fx, fy] = key.split(',').map(Number); if (vis(fx * TILE + 8, fy * TILE + 8)) list.push({ crop: { x: fx, y: fy, pl }, y: fy * TILE + 13 }); }

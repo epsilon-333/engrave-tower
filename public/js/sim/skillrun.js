@@ -20,6 +20,7 @@ export const WEAPON_MOTION = { slam: ['overhead', 0.5], dashStab: ['thrust', 0.3
 export const SkillMethods = {
   runOp(op, ctx) {
     { const k = (ctx.sizeK || 1) * (this.d.areaMul || 1); if (k !== 1 && !op._sz) op = scaleOp(op, k); } // 마력: 스킬 범위 살짝 · // 핵 5단계: 스킬 범위 ×1.3
+    if ((ctx.moreN || ctx.durK) && !op._stg) { op = { ...op, _stg: 1 }; if (ctx.moreN && typeof op.n === 'number' && op.op !== 'channel') op.n += ctx.moreN; if (ctx.moreN && typeof op.jumps === 'number') op.jumps += ctx.moreN; if (ctx.durK && typeof op.dur === 'number' && op.op !== 'channel') op.dur *= ctx.durK; } // 스킬 핵 단계: 수 · 시간
     if (op.op === 'summon' && (ctx.moreSum || ctx.sumScale) && !op._sm) op = { ...op, _sm: 1, n: (op.n || 1) + (ctx.moreSum || 0), max: op.max ? op.max + (ctx.moreSum || 0) : op.max, mul: (op.mul || 0) * (ctx.sumScale || 1) };
     const p = this.player;
     if (ctx.auto) {
@@ -165,7 +166,7 @@ export const SkillMethods = {
         if (op.focus && this.f.has('focus') && p.focus > 0) { ctx = { ...ctx, bonus: ctx.bonus * (1 + 0.25 * p.focus) }; p.focus = 0; p.focusT = 0; }
         if (op.fullPierce && ctx.charge >= 3) op = { ...op, pierce: 99, mul: op.mul * 1.2 };
         for (let i = 0; i < (op.n || 1); i++) {
-          const a = this.aimFix(ang) + (i - ((op.n || 1) - 1) / 2) * (op.spread || 0);
+          const a = this.aimFix(ang) + (i - ((op.n || 1) - 1) / 2) * (op.spread || (ctx.moreN ? 0.2 : 0));
           const mz = this.muzzle(a);
           this.projs.push({
             owner: 'p', x: mz.x, y: mz.y, vx: Math.cos(a) * op.speed, vy: Math.sin(a) * op.speed,
@@ -783,6 +784,7 @@ export const SkillMethods = {
     if (!opt.weapon && wizHeavy(def, this.b)) ctx.bonus *= WIZ_HEAVY.dmg;
     if (opt.echo) ctx.bonus *= opt.echo; // 핵 5단계 「메아리」
     if (!opt.weapon) this.corePerkCast(id, ctx, def, opt); // 핵 단계 능력 (sim/coreperks.js)
+    if (!opt.weapon) this.stageCast(ctx, def, opt); // 스킬 핵 단계 (sim/skillstage.js)
     if (hf.hand === 'off') p.offShowT = this.t + Math.max(0.6, (def.cast || 0) + 0.5); else if (!opt.weapon) p.offShowT = 0; // 왼손 장비로 쓰는 스킬: 그동안만 왼손 장비가 보인다
     if (fit < 0.95 && fit > 0) this.emit({ t: 'text', x: p.x, y: p.y - 26, text: `무기가 맞지 않다 · 피해 ${Math.round(fit * 100)}%`, color: '#c8b8a0' });
     if (this.autoAim) {
@@ -837,9 +839,10 @@ export const SkillMethods = {
     const type = ctx.def.scale === 'mag' || (ctx.elem && ctx.elem !== 'phys') ? 'mag' : 'phys';
     if (mul > 0) this.hitEnemy(e, ctx.atk * mul, type, true, false, { elem: ctx.elem, pen: op.pen, skill: true, forceCrit: !!MK?.crit });
     if (ctx.cpList && mul > 0) this.corePerkSkillHit(e, ctx); // 핵 단계 능력: 이 스킬이 맞혔다 · 쓰러뜨렸다
+    if (ctx.stg && mul > 0) this.stageHit(e, ctx); // 스킬 핵 단계 (sim/skillstage.js)
     if (e.dead) return true;
     const status = ctx.elem && ELEM[ctx.elem]?.status;
-    if (status && op.stacks) this.applyStatus(e, status, op.stacks);
+    if (status && op.stacks) this.applyStatus(e, status, op.stacks + (ctx.stkAdd || 0));
     // 원소 폭주: 다음 속성까지 함께 남긴다
     if (p.buffs.surge && ELEM_CYCLE.includes(ctx.elem) && !e.dead) { const nx = ELEM_CYCLE[(ELEM_CYCLE.indexOf(ctx.elem) + 1) % 3]; this.applyStatus(e, ELEM[nx].status, Math.max(1, Math.ceil((op.stacks || 1) / 2))); }
     if (op.flee && !e.def.elite) { e.st.flee = Math.max(e.st.flee || 0, op.flee); e.windT = 0; }

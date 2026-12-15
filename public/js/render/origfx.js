@@ -57,7 +57,41 @@ const rnd = (s) => { const x = Math.sin(s * 127.1 + 311.7) * 43758.5453; return 
 
 const GROUND = new Set(['splat', 'trap', 'sigil', 'web', 'crack', 'path']);
 
+// 얼음 결정 하나: 밑동 (bx, by) · 높이 h · 너비 w · 기울기 lean — 두 면(빛 받는 왼쪽 · 그늘진 오른쪽) · 모서리 빛줄 · 짙은 외곽선
+const ICE = ['#0c1f3a', '#25609e', '#5eaee6', '#b4e4ff', '#ffffff'];
+function crystal(g, bx, by, h, w, lean, a, seed) {
+  const tx = bx + lean * h, ty = by - h, sh = 0.72 + rnd(seed) * 0.12; // 어깨 높이
+  const L = [bx - w, by], R = [bx + w, by], LS = [bx - w + lean * h * sh, by - h * sh], RS = [bx + w + lean * h * sh, by - h * sh * 0.94], M = [bx + w * 0.15, by + 1], MS = [bx + w * 0.15 + lean * h * sh, by - h * sh * 1.02];
+  const poly = (ps, c) => { g.fillStyle = c; g.beginPath(); g.moveTo(ps[0][0], ps[0][1]); for (let i = 1; i < ps.length; i++) g.lineTo(ps[i][0], ps[i][1]); g.closePath(); g.fill(); };
+  const out = [L, LS, [tx, ty], RS, R].map(([x, y]) => [x + (x - bx - lean * (by - y)) * 0.12 + (x < tx ? -1 : 1), y + (y < by - 1 ? -1 : 1)]);
+  poly(out, hexA(ICE[0], a));
+  poly([L, LS, [tx, ty], MS, M], hexA(ICE[3], a));        // 빛 받는 면
+  poly([M, MS, [tx, ty], RS, R], hexA(ICE[2], a));        // 그늘 면
+  poly([M, [M[0] + w * 0.85, M[1] - 1], [RS[0] - w * 0.2, RS[1] + h * 0.25], [MS[0] + 1, MS[1] + h * 0.3]], hexA(ICE[1], a * 0.8)); // 그늘 아래 짙은 결
+  g.fillStyle = hexA(ICE[4], a); // 모서리 빛줄 · 끝 반짝
+  for (let i = 0; i < Math.max(2, h * 0.5); i++) { const u = i / Math.max(2, h * 0.5); g.fillRect(Math.round(M[0] + (MS[0] - M[0]) * u - 0.5), Math.round(M[1] + (MS[1] - M[1]) * u), 1, 1); }
+  g.fillRect(Math.round(tx - 0.5), Math.round(ty + 1), 1, 2);
+  g.fillStyle = hexA(ICE[4], a * 0.7); g.fillRect(Math.round(L[0] + (LS[0] - L[0]) * 0.5 + 2), Math.round(L[1] + (LS[1] - L[1]) * 0.5), 1, 3);
+}
+
 export const OrigFxMethods = {
+  // 얼음 감옥: 발밑이 하얗게 얼고 → 둘레에서 얼음 결정이 차례로 솟아 몸을 감싼다 → 끝에 깨져 흩어진다
+  iceCage(g, f, x, y, R, age, big) {
+    const fade = Math.min(1, f.t / 0.12), rr = R, n = 8, H = Math.min(20, (f.h || 18)) * big;
+    // 바닥 서리 (울퉁불퉁한 판 · 금 · 점)
+    const fr = Math.min(1, age / 0.12), pts = [];
+    for (let i = 0; i < 14; i++) { const a = (i / 14) * TAU, d = (rr + 8) * fr * (0.8 + rnd(f.seed + i * 3) * 0.35); pts.push([x + Math.cos(a) * d, y + 2 + Math.sin(a) * d * 0.45]); }
+    g.fillStyle = hexA(ICE[2], 0.45 * fade); g.beginPath(); pts.forEach(([px, py], i) => i ? g.lineTo(px, py) : g.moveTo(px, py)); g.closePath(); g.fill();
+    g.fillStyle = hexA(ICE[3], 0.55 * fade); for (let i = 0; i < 16; i++) { const a = rnd(f.seed + i) * TAU, d = rnd(f.seed + i * 7) * (rr + 4) * fr; g.fillRect(Math.round(x + Math.cos(a) * d), Math.round(y + 2 + Math.sin(a) * d * 0.45), 1 + (i % 3 === 0), 1); }
+    const sh = []; for (let i = 0; i < n; i++) { const a = (i / n) * TAU + rnd(f.seed + i) * 0.4, d = rr * (0.85 + rnd(f.seed + i * 5) * 0.25);
+      const bx = x + Math.cos(a) * d, by = y + 2 + Math.sin(a) * d * 0.45, front = Math.sin(a) > 0.1;
+      sh.push({ bx, by, front, h: H * (0.55 + rnd(f.seed + i * 11) * 0.5) * (front ? 0.5 : 1), w: 1.6 + rnd(f.seed + i * 13) * 1.4 * big, lean: -Math.cos(a) * 0.22, at: rnd(f.seed + i * 17) * 0.12 }); }
+    sh.sort((p, q) => p.by - q.by);
+    for (const s of sh) { const up = Math.min(1, Math.max(0, (age - s.at) / 0.1)); if (up <= 0) continue; const e = 1 - (1 - up) ** 3; crystal(g, s.bx, s.by, s.h * e, s.w, s.lean, fade * (s.front ? 0.62 : 1), f.seed + s.bx); }
+    if (f.t < 0.12 && !f.broke) { f.broke = true; // 깨져 흩어지는 얼음 조각
+      for (let i = 0; i < 18; i++) { const a = Math.random() * TAU, v = 40 + Math.random() * 70; this.parts.push({ x: x + Math.cos(a) * rr * 0.6, y: y - H * 0.4 * Math.random(), vx: Math.cos(a) * v, vy: -40 - Math.random() * 60, t: 0.5, max: 0.5, color: ICE[2 + (i % 3)], g: 300, floor: y + 3 + Math.sin(a) * 5, size: 1 + (i % 3 === 0), chunk: true }); } }
+  },
+
   // 사건 → fx 목록 (+ 조각)
   origFx(ev) {
     if (ev.s === 'spikes' && ev.pal !== 'ice' && ev.pal !== 'bone') { // 가시는 가시 스킬만 (2026-11-27): 나머지는 그 갈래의 그림으로
@@ -78,9 +112,9 @@ export const OrigFxMethods = {
       this.shake = Math.max(this.shake, 2 + (ev.tier || 2) * 0.6);
       return;
     }
-    const pal = P(ev.pal), T = ev.dur || { rays: 0.32, burst: 0.4, spikes: 0.7, wall: ev.dur || 2, tether: 0.3, bolt: 0.22, beam: 0.35, cage: 1.2, star: 1, bell: 1, rock: 0.6, mark: 1, glyph: 1, blade: 1, column: 0.9, gust: 0.6, mirage: 2, pillar: 0.6, orb: 0.6, swirl: 1, slash: 0.25, splat: 1.2, trap: 3, sigil: 1.5, web: 1.6, crack: 0.9, path: 1.4, fist: 0.3, wing: 0.35, ghost: 0.4 }[ev.s] || 0.4;
+    const pal = P(ev.pal), T = ev.dur || { fall: 0.9, rays: 0.32, burst: 0.4, spikes: 0.7, wall: ev.dur || 2, tether: 0.3, bolt: 0.22, beam: 0.35, cage: 1.2, star: 1, bell: 1, rock: 0.6, mark: 1, glyph: 1, blade: 1, column: 0.9, gust: 0.6, mirage: 2, pillar: 0.6, orb: 0.6, swirl: 1, slash: 0.25, splat: 1.2, trap: 3, sigil: 1.5, web: 1.6, crack: 0.9, path: 1.4, fist: 0.3, wing: 0.35, ghost: 0.4 }[ev.s] || 0.4;
     const tier = ev.tier || 2, big = tier >= 4 ? 1.25 : tier >= 3 ? 1.1 : 1;
-    const f = { k: GROUND.has(ev.s) ? 'ofxG' : 'ofx', ...ev, pal, t: T, max: T, big, seed: Math.random() * 99 };
+    const f = { k: GROUND.has(ev.s) ? 'ofxG' : 'ofx', ...ev, icy: ev.pal === 'ice' || ev.pal === 'glass', pal, t: T, max: T, big, seed: Math.random() * 99 };
     this.fx.push(f);
     const x = ev.x ?? ev.x1, y = ev.y ?? ev.y1, r = (ev.r || 20) * big;
     // 함께 튀는 조각
@@ -116,6 +150,7 @@ export const OrigFxMethods = {
           let sx, sy; if (f.x2 != null) { const u = (i + 0.5) / n; sx = f.x1 + (f.x2 - f.x1) * u + (rnd(f.seed + i) - 0.5) * 6; sy = f.y1 + (f.y2 - f.y1) * u + (rnd(f.seed + i * 2) - 0.5) * 4; }
           else { const a = rnd(f.seed + i) * TAU, d = Math.sqrt(rnd(f.seed + i * 5)) * R; sx = x + Math.cos(a) * d; sy = y + Math.sin(a) * d * 0.6; }
           const h = (f.h || 16) * big * (0.6 + rnd(f.seed + i * 7) * 0.6) * up, w = 2.5 + rnd(f.seed + i * 9) * 2; if (h < 1) continue;
+          if (f.icy) { crystal(g, sx, sy + 1, Math.max(h * 1.6, w * 3.2 * up), w * 0.6, (rnd(f.seed + i * 3) - 0.5) * 0.35, 1, f.seed + i); continue; } // 얼음은 면이 있는 결정
           g.fillStyle = 'rgba(0,0,0,0.3)'; g.fillRect(Math.round(sx - w - 1), Math.round(sy), Math.round(w * 2 + 2), 2);
           outlined(g, [[sx - w, sy + 1], [sx + (rnd(i) - 0.5) * 2, sy - h], [sx + w, sy + 1]], pal, 1, false);
           g.fillStyle = pal[2]; g.fillRect(Math.round(sx - 1), Math.round(sy - h * 0.8), 1, Math.round(h * 0.6));
@@ -202,7 +237,7 @@ export const OrigFxMethods = {
         for (let i = 0; i < 6; i++) spike(g, ex, ey, rnd(f.seed + i + Math.floor(age * 20)) * TAU, 0, w * 2.2, 1.4, hexA(pal[2], k));
         return;
       }
-      case 'cage': { // 뼈 우리: 둘레에서 뼈 창살이 솟아 안쪽으로 굽고 (닫히면) 꼭대기에서 맞물린다
+      case 'cage': if (f.icy) { this.iceCage(g, f, x, y, R, age, big); return; } { // 뼈 우리: 둘레에서 뼈 창살이 솟아 안쪽으로 굽고 (닫히면) 꼭대기에서 맞물린다
         const n = f.n || 8, up = Math.min(1, age / 0.18), close = Math.min(1, age / (f.max * 0.85)), rr = R, H = (f.h || 26) * big * up, fade = Math.min(1, f.t / 0.15);
         const bars = []; for (let i = 0; i < n; i++) { const a = (i / n) * TAU + 0.3, bx = x + Math.cos(a) * rr, by = y + Math.sin(a) * rr * 0.5; bars.push({ a, bx, by, front: Math.sin(a) > 0 }); }
         const bar = (b) => { const tx = x + (b.bx - x) * (0.25 + 0.5 * (1 - close)), ty = y - H, pts = []; for (let j = 0; j <= 6; j++) { const u = j / 6, q = u * u; pts.push([b.bx + (tx - b.bx) * q, b.by + (ty - b.by) * u]); } rope(g, pts, 2.6, 1.6, pal, fade); blob(g, b.bx, b.by, 2, pal, fade); };
@@ -224,6 +259,16 @@ export const OrigFxMethods = {
         const pts = [[-rr * 0.35, 0], [-rr * 0.45, rr * 0.5], [-rr * 0.7, rr * 1.05], [rr * 0.7, rr * 1.05], [rr * 0.45, rr * 0.5], [rr * 0.35, 0]].map(([u, v]) => loc(u, v));
         outlined(g, pts, pal, Math.min(1, k * 2));
         const cl = loc(Math.sin(age * 20) * rr * 0.25, rr * 1.2); blob(g, cl[0], cl[1], 2.2, pal, Math.min(1, k * 2));
+        return;
+      }
+      case 'fall': { // 하늘에서 떨어져 땅에 꽂히는 도끼 (도끼 비): 돌며 떨어지고 → 날이 박혀 기울어 선다 → 흐려진다
+        const fall = Math.min(1, age / 0.32), sy = y - 80 * (1 - fall * fall), img = sprite('weapon_throwing_axe'), fade = Math.min(1, f.t / 0.25);
+        g.fillStyle = hexA('#000000', (0.12 + 0.2 * fall) * fade); g.fillRect(Math.round(x - 3 - fall * 2), Math.round(y + 1), Math.round(6 + fall * 4), 2);
+        if (!img) return;
+        if (fall < 1) { g.save(); g.translate(Math.round(x), Math.round(sy)); g.rotate(age * 22 + f.seed); g.drawImage(img, -img.width / 2, -img.height / 2); g.restore(); return; }
+        if (!f.landed) { f.landed = true; for (let i = 0; i < 6; i++) { const a = Math.PI + Math.random() * Math.PI; this.parts.push({ x, y, vx: Math.cos(a) * 50, vy: Math.sin(a) * 40 - 30, t: 0.35, max: 0.35, color: i % 2 ? '#7a6a58' : '#fff2c0', g: 300, floor: y + 2, size: 1, chunk: i % 2 === 0 }); } }
+        g.globalAlpha = fade; g.save(); g.translate(Math.round(x), Math.round(y - 4)); g.rotate(2.4 + (rnd(f.seed) - 0.5) * 0.5); g.drawImage(img, -img.width / 2, -img.height / 2); g.restore(); g.globalAlpha = 1;
+        g.fillStyle = hexA('#2a1e14', 0.6 * fade); g.fillRect(Math.round(x - 3), Math.round(y + 1), 6, 1); // 박힌 자리의 금
         return;
       }
       case 'rock': { // 하늘에서 떨어지는 바위 (h 높이에서 내려와 땅에 닿는다)
