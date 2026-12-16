@@ -35,6 +35,7 @@
 "Escudo de Zarza",
 "Lanza de Zarza",
 "",
+"",
 "Unirse (◆ 100",
 "Platija",
 "",
@@ -163,6 +164,7 @@
 "Rebeldes presos liberados · lucha +35 · infamia +10",
 "",
 "",
+"",
 "Garra Gancho",
 "",
 "Ballesta de Repetición de Junco",
@@ -178,6 +180,7 @@
 "",
 "",
 "Flecha Divisoria",
+"",
 "",
 "",
 "Tierra Agrietada",
@@ -258,6 +261,7 @@
 "Estrés",
 "Tenacidad",
 "Acumula mucho veneno en un enemigo fuerte y derrítelo",
+"",
 "Acero",
 "Gran Espada de Acero",
 "",
@@ -394,9 +398,5 @@
 "El coloso abre sus tubos de vapor",
 "Forma de Titán",
 "Espejo",
-"",
-"",
-"",
-"Barrera de Espejo",
-"Sombra de Espejo"
+""
 ]

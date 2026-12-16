@@ -1,4 +1,8 @@
 [
+"Mirror Spider · Snow Lurker",
+"Mirror Spider's Shard",
+"Mirror Barrier",
+"Mirror Shadow",
 "Mirror Knight",
 "The Mirror Knight raises a crystal prison",
 "Mirror Knight's Silver Shield",
@@ -89,6 +93,7 @@
 "Broke through the checkpoint",
 "Search",
 "Sword Saint",
+"A black sphere lingers for 2.4s, drawing everything in, then bursts white · 36% attack every 0.3s · 345% on burst",
 "",
 "A ship with black sails pulls alongside. Hooks fly and catch the railing. Sailors draw blades and the pirate captain shouts: \"Hand over half your cargo and nobody gets hurt!\"",
 "On the Black Night, Mordecai gave dying royal soldiers a second life. The knights call it plunder, but the dead say it was the soldiers' last wish",
@@ -300,6 +305,7 @@
 "Don't ask about the bear",
 " places",
 "places are all over the island",
+"Folding Space",
 "A blade cut from a rift in space. Its tip is blurry",
 "A staff that folds and unfolds space",
 "Cuts through space itself",
@@ -392,11 +398,5 @@
 "8% chance to stun 0.4s on attack",
 "8% chance on hit: root for 0.4s",
 "8% chance to shock on attack",
-"8% chance to chill on attack",
-"8% chance on attack for a spinning axe to slash",
-"8% chance of a shooting star on attack",
-"8% chance on attack for a shooting star to fall",
-"8% chance to poison on attack",
-"8% chance to burn on attack",
-"9% chance of a shooting star on attack"
+"8% chance to chill on attack"
 ]

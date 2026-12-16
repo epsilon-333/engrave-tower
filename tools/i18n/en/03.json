@@ -34,6 +34,7 @@
 "Briar Plate",
 "Briar Shield",
 "Briar Spear",
+"The hourglass at the center flips at the end and sand bursts out · 108% attack",
 "Five ice spikes rise at the center · 60% attack each",
 "Join (◆ 100",
 "Flounder",
@@ -162,6 +163,7 @@
 "Talk to Warden Grom · fines · prison",
 "Imprisoned rebels freed · struggle +35 · infamy +10",
 "Click where to go on the map",
+"A hooked ice chain flies out and coils around enemies it hits · 20% attack · Chill +2",
 "Barbed Hook",
 "Hook Claw",
 "The spot the hook bites bursts · 40% attack",
@@ -178,6 +180,7 @@
 "Splitting Spirits",
 "Splitting Arrowhead",
 "Splitting Arrow",
+"Split Path",
 "Split End",
 "Four embers fly from the end of the rift · 30% attack each",
 "Cracked Earth",
@@ -258,6 +261,7 @@
 "Stress",
 "Toughness",
 "Stack poison deep on one strong foe and melt it",
+"Accretion Disk",
 "Steel",
 "Steel Greatsword",
 "Steel Rapier",
@@ -394,9 +398,5 @@
 "The colossus opens its steam pipes",
 "Titan Form",
 "Mirror",
-"Mirror Spider",
-"Mirror Spider · Snow Lurker",
-"Mirror Spider's Shard",
-"Mirror Barrier",
-"Mirror Shadow"
+"Mirror Spider"
 ]

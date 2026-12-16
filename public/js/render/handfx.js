@@ -6,6 +6,7 @@ import { ditherShape } from './dither.js';
 import { sfx } from '../audio.js';
 import { spiritSprite } from './spirits.js';
 import { SPIRIT_ELEMS } from '../data/spirits.js';
+import { WizardFxMethods } from './hand/wizardfx.js';
 
 const TAU = Math.PI * 2, R = Math.round;
 const cl = (v) => Math.max(0, Math.min(1, v));
@@ -50,6 +51,7 @@ const streak = (g, x, y, ang, L, col, a, w = 1) => { const cs = Math.cos(ang), s
 export const HandFxMethods = {
   // ── 탄 ──
   drawHandProj(pr) {
+    if (this['hp_' + pr.hand]) return this['hp_' + pr.hand](pr); // 종족마다 따로 둔 탄 그림 (render/hand/*fx.js)
     if (pr.hand === 'spiritArrow') { this.drawSpiritArrowX(pr); return false; } // 원래 정령 화살 그림 위에 단계 덧그림
     const g = this.g, ang = Math.atan2(pr.vy, pr.vx), cs = Math.cos(ang), sn = Math.sin(ang), nx = -sn, ny = cs, t = this.world.t;
     if (pr.hand === 'pierce') { // 쇠 화살촉: 빨라진 화살 · 양옆 바람 결 · 꿰뚫을수록 길어지는 빛 꼬리
@@ -472,7 +474,7 @@ export const HandFxMethods = {
     if (pts.length > 1) { stampLine(g, pts, (q) => lerp(0.8, 3.4, q * q), ['#0c2552', '#3a8ae0', '#c8f0ff'], end); if (k < 1 && Math.random() < 0.6) { const [X, Y] = pts[pts.length - 1]; this.parts.push({ x: X, y: Y, vx: (Math.random() - 0.5) * 40, vy: 10, t: 0.35, max: 0.35, color: '#8ad8ff', g: 220, size: 1 }); } for (let j = 4; j < pts.length; j += 9) { g.fillStyle = hexA('#ffffff', end); g.fillRect(R(pts[j][0]), R(pts[j][1]) - 1, 1, 1); } }
     if (k >= 1) this.finOnce(f, 's', () => { for (let i = 0; i < 12; i++) { const an = -Math.PI / 2 + (Math.random() - 0.5) * 2.4, v = 40 + Math.random() * 70; this.parts.push({ x: tx, y: ty, vx: Math.cos(an) * v, vy: Math.sin(an) * v, t: 0.5, max: 0.5, color: i % 3 ? '#8ad8ff' : '#ffffff', g: 260, size: 1 + (i % 4 === 0) }); } sfx('dash', { vol: 0.4 }); });
   },
-  fin_geyser(g, f, A, u, w, ground) {
+  fin_waterGeyser(g, f, A, u, w, ground) {
     // 땅이 부풀어 젖었다가 물기둥이 뿜어 오른다 · 꼭대기는 흰 거품 · 떨어지는 물방울
     const t = A - f.at;
     if (ground) {
@@ -545,3 +547,6 @@ export const HandFxMethods = {
   },
 
 };
+
+export { stampLine, streak, enemyAt, lerp, cl, ease, rnd, arrowPx, bigArrow };
+Object.assign(HandFxMethods, WizardFxMethods); // 마법사 (render/hand/wizardfx.js)

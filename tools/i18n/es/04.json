@@ -1,4 +1,8 @@
 [
+"",
+"",
+"Barrera de Espejo",
+"Sombra de Espejo",
 "Caballero del Espejo",
 "El Caballero del Espejo alza una prisión de cristal",
 "Escudo de Plata del Caballero del Espejo",
@@ -89,6 +93,7 @@
 "Atravesaste el control",
 "Registro",
 "Santo de la Espada",
+"",
 "",
 "Un barco de velas negras se pone al costado. Vuelan garfios que se enganchan a la barandilla. Los marineros desenvainan y el capitán pirata grita: 「¡Entregad la mitad de la carga y nadie saldrá herido!」",
 "En la Noche Negra, Mordecai dio una segunda vida a los soldados reales moribundos. Los caballeros lo llaman saqueo, pero los muertos dicen que fue el último deseo de los soldados",
@@ -300,6 +305,7 @@
 "",
 " lugares",
 "lugares repartidos por toda la isla",
+"",
 "Una hoja cortada de una grieta en el espacio. Su punta está borrosa",
 "Un bastón que pliega y despliega el espacio",
 "Corta el propio espacio",
@@ -392,11 +398,5 @@
 "8% de probabilidad de aturdir 0.4 s al atacar",
 "8% de probabilidad al golpear: inmoviliza 0.4 s",
 "8% de probabilidad de electrocutar al atacar",
-"8% de probabilidad de enfriar al atacar",
-"8% de probabilidad al atacar de que un hacha giratoria corte",
-"8% de probabilidad de una estrella fugaz al atacar",
-"8% de probabilidad al atacar de que caiga una estrella fugaz",
-"8% de probabilidad de envenenar al atacar",
-"8% de probabilidad de quemar al atacar",
-"9% de probabilidad de una estrella fugaz al atacar"
+"8% de probabilidad de enfriar al atacar"
 ]

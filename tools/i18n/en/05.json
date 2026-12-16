@@ -1,4 +1,10 @@
 [
+"8% chance on attack for a spinning axe to slash",
+"8% chance of a shooting star on attack",
+"8% chance on attack for a shooting star to fall",
+"8% chance to poison on attack",
+"8% chance to burn on attack",
+"9% chance of a shooting star on attack",
 "Attacks",
 "Duchy secret ledger: 200 longswords and 80 crossbows sent to Noctaris. The Crown Duke says, 「The weaker Edric gets, the wider our border grows.」",
 "Dinosaur Taming",
@@ -392,11 +398,5 @@
 "Shadow Fissure",
 "Shadow Prayer",
 "Shadow Guild",
-"Shadow Guild · Secret jobs",
-"Those Shadow Guild rats… traitors who stole the star map from our archives",
-"Shadow Guild types stab you in the back. Knights fight from the front",
-"Tell me right away if you see anyone from the Shadow Guild. We must get the star map back",
-"The Shadow Guild was founded by disciples expelled from the Mage Tower. Since the guild stole the tower's 「Star Map」, the two hunt each other",
-"The Shadow Guild was founded by disciples expelled from the Mage Tower. Their crime was studying shadow instead of light",
-"The Shadow Guild only passes through the forest. The elves just watch"
+"Shadow Guild · Secret jobs"
 ]

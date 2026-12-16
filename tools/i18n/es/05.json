@@ -1,4 +1,10 @@
 [
+"8% de probabilidad al atacar de que un hacha giratoria corte",
+"8% de probabilidad de una estrella fugaz al atacar",
+"8% de probabilidad al atacar de que caiga una estrella fugaz",
+"8% de probabilidad de envenenar al atacar",
+"8% de probabilidad de quemar al atacar",
+"9% de probabilidad de una estrella fugaz al atacar",
 "Ataques",
 "Libro secreto del ducado: 200 espadas largas y 80 ballestas enviadas a Noctaris. El Duque de la Corona dice: 「Cuanto más débil sea Edric, más se ensancha nuestra frontera.」",
 "Doma de Dinosaurios",
@@ -392,11 +398,5 @@
 "",
 "Plegaria Sombría",
 "Gremio de las Sombras",
-"Gremio de las Sombras · Trabajos secretos",
-"Esas ratas del Gremio de las Sombras… traidores que robaron el mapa estelar de nuestros archivos",
-"Los del Gremio de las Sombras te apuñalan por la espalda. Los caballeros luchan de frente",
-"Avísame enseguida si ves a alguien del Gremio de las Sombras. Debemos recuperar el mapa estelar",
-"El Gremio de las Sombras lo fundaron discípulos expulsados de la Torre de Magos. Desde que el gremio robó el 「Mapa Estelar」 de la torre, ambos se dan caza",
-"El Gremio de las Sombras lo fundaron discípulos expulsados de la Torre de Magos. Su crimen fue estudiar la sombra en vez de la luz",
-"El Gremio de las Sombras solo atraviesa el bosque. Los elfos se limitan a mirar"
+"Gremio de las Sombras · Trabajos secretos"
 ]

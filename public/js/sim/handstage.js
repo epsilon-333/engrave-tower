@@ -3,12 +3,13 @@
 // 그림은 render/handfx.js 의 fin_… (사건 { t: 'fin', s: 이름 })
 import { distToSeg } from './world.js';
 import { SPIRIT_ELEMS } from '../data/spirits.js';
+import { HAND_WIZ } from './hand/wizard.js';
 
-const TAU = Math.PI * 2;
-const AT = (e) => e && !e.dead && !e.hidden;
-const hitSeg = (w, x1, y1, x2, y2, wd, fn) => { for (const e of w.enemies) if (AT(e) && distToSeg(e.x, e.y, x1, y1, x2, y2) < e.r + wd) fn(e); };
-const nearest = (w, x, y, r, skip) => { let b = null, bd = r; for (const e of w.enemies) { if (!AT(e) || skip?.has(e)) continue; const d = Math.hypot(e.x - x, e.y - y); if (d < bd) { bd = d; b = e; } } return b; };
-const stunK = (e, t) => (e.def.boss ? t * 0.25 : e.def.elite ? t * 0.4 : t);
+export const TAU = Math.PI * 2;
+export const AT = (e) => e && !e.dead && !e.hidden;
+export const hitSeg = (w, x1, y1, x2, y2, wd, fn) => { for (const e of w.enemies) if (AT(e) && distToSeg(e.x, e.y, x1, y1, x2, y2) < e.r + wd) fn(e); };
+export const nearest = (w, x, y, r, skip) => { let b = null, bd = r; for (const e of w.enemies) { if (!AT(e) || skip?.has(e)) continue; const d = Math.hypot(e.x - x, e.y - y); if (d < bd) { bd = d; b = e; } } return b; };
+export const stunK = (e, t) => (e.def.boss ? t * 0.25 : e.def.elite ? t * 0.4 : t);
 
 export const HandStageMethods = {
   // 움직이는 것 (끌려가는 적 · 날아가는 몸 · 달리는 비) — tick(o, dt) 가 false 를 주면 끝
@@ -200,7 +201,7 @@ export const HAND_RUN = {
         if (st >= 5) {
           const c = w.handAim(ctx, 170), dx = c.x - p.x, dy = c.y - p.y, L = Math.hypot(dx, dy) || 1, ux = dx / L, uy = dy / L;
           for (let i = 0; i < 7; i++) { const d = 24 + i * 24, sd = (i % 2 ? 1 : -1) * 16, gx = p.x + ux * d - uy * sd, gy = p.y + uy * d + ux * sd, pt = w.groundPoint(gx, gy), t0 = 0.1 + i * 0.11;
-            w.emit({ t: 'fin', s: 'geyser', pal: 'water', x: pt.x, y: pt.y, at: t0, h: 44 + i * 3, dur: t0 + 0.9 });
+            w.emit({ t: 'fin', s: 'waterGeyser', pal: 'water', x: pt.x, y: pt.y, at: t0, h: 44 + i * 3, dur: t0 + 0.9 });
             w.cpLater(t0 + 0.08, () => { for (const e of w.enemiesNear(pt.x, pt.y, 26)) { w.skillHit(e, sop, ctx, 0.75); w.stunE(e, stunK(e, 0.6)); } if (i === 6) w.emit({ t: 'shake', v: 4 }); }); }
         }
       });
@@ -369,6 +370,7 @@ export const HAND_RUN = {
     },
   },
 };
+Object.assign(HAND_RUN, HAND_WIZ); // 마법사 (sim/hand/wizard.js)
 
 Object.assign(HandStageMethods, {
   // 적을 쫓아가는 작은 정령 (그림 fin wisp)

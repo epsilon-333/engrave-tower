@@ -183,18 +183,6 @@ stoneFist maw 바위 손아귀|Stone Grip
 crystalPrison crystal 결정 감옥 꽃|Prison Bloom
 meteorFall comet 운석 낙하|Meteor Strike
 blizzard wander 눈보라 회오리|Blizzard Cyclone
-blinkBlast rift 겹친 틈|Folded Rift
-grandFireball comet 태양 낙하|Falling Sun
-frostChain chains 서리 사슬|Frost Chains
-iceComet mortar 혜성 소나기|Comet Shower
-timeStop constel 멈춘 별자리|Frozen Constellation
-singularity dome 특이점 붕괴|Singularity Collapse
-lightningChain hop 끝없는 연쇄|Endless Chain
-elemSurge spiral 원소 나선|Elemental Spiral
-thunderStorm wander 천둥 회오리|Thunder Cyclone
-slowField totem 모래시계 기둥|Hourglass Pillar
-gravityCollapse levitate 중력 역전|Gravity Reversal
-rewind nova2 되감는 고리|Rewinding Ring
 o_rotSeed bloom 썩은 꽃 피우기|Rot Blossom
 o_slimeTrap gather 점액 덩이|Slime Mass
 o_ricochet hop 튀는 가시 연쇄|Ricochet Chain
