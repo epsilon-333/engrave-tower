@@ -195,7 +195,7 @@ export const WizardFxMethods = {
     if (ground) { const a2 = 1 - cl((t - f.max + (f.at || 0) + 0.4) / 0.4); ditherShape(g, FX.discShape(f.x, f.y, f.r * 1.05, f.r * 0.65, f.seed || 2, 0.4), '#cfeaff', 0.35 * a2, 1.5); return; }
     this.finOnce(f, 's', () => { sfx('freeze', { vol: 0.6, rate: 1.5 }); this.finChips(f.x, f.y, ICE, 10, 90, 50); });
     const items = []; for (let i = 0; i < n; i++) { const an = (f.seed || 0) + i * TAU / n, d = f.r * (0.75 + rnd(i) * 0.4); items.push([f.x + Math.cos(an) * d, f.y + Math.sin(an) * d * 0.62, an, i]); }
-    items.push([f.x, f.y, 0, n]); items.sort((p, q) => p[1] - q[1]);
+    if (!f.ring) items.push([f.x, f.y, 0, n]); items.sort((p, q) => p[1] - q[1]);
     for (const [x, y, an, i] of items) { const h = (i === n ? 22 : 12 + rnd(i * 3) * 8) * up * (1 - down); if (h > 1) crystal(g, x, y, h, i === n ? 5 : 3, i === n ? 0 : Math.cos(an) * 0.5, 1 - down * 0.5); }
   },
   fin_iceSheet(g, f, A, u, w, ground) { // 얼음판: 반들반들한 판 · 금 · 반짝

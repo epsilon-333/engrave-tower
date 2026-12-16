@@ -272,9 +272,11 @@
 "",
 "",
 "",
+"",
 "Dispara cinco dardos venenosos en 0.6 segundos",
 "Descarga cinco puños de roca en 0.6 segundos",
 "Golpea seis veces en 0.6 segundos. El último puñetazo lanza lejos al enemigo",
+"",
 "",
 "",
 "",
@@ -344,6 +346,9 @@
 "",
 "×1.5",
 "",
+"",
+"",
+"",
 "1.6 s · se interrumpe al recibir un golpe · en la torre solo cura la comida",
 "Invulnerable 1.6 segundos, atraviesas a los enemigos y luego estalla un grabado gigante a tu alrededor",
 "Rebota tres veces entre enemigos en 100, arañando a cada uno (55% · 1 sangrado · cada 0.18 s). Si no queda otro enemigo, golpea al mismo otra vez",
@@ -393,10 +398,5 @@
 "Ranura 1",
 "1 hoja ◆",
 "",
-"Te conviertes en piedra 1 s (no seleccionable · inmóvil). Luego despliegas las alas y rompes la coraza: 120% en 70 · empuje",
-"Dispara diez proyectiles en 1 segundo",
-"Llueven puñetazos de fuego durante 1 segundo y luego una gran explosión",
-"Corres lejos durante 1 s con pasos que nada puede tocar. 240% de ataque a los enemigos en el camino",
-"Golpea diez veces en 1 segundo y luego hace estallar todo alrededor",
-"Tras quedarte quieto 1 s, daño recibido -50 hasta que vuelvas a moverte"
+"Te conviertes en piedra 1 s (no seleccionable · inmóvil). Luego despliegas las alas y rompes la coraza: 120% en 70 · empuje"
 ]

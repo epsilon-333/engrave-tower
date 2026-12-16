@@ -135,22 +135,6 @@ judgement constel 심판의 별|Stars of Judgment
 undying bloom 불굴의 꽃|Undying Bloom
 swordWave disc 바람 원반|Wind Disc
 crushBlow giant 대지 분쇄|Earthshatter {"img":"weapon_big_hammer"}
-bloodSpin spiral 피 회오리|Blood Whirl
-chargeSmash fissure 돌진의 균열|Charging Rift
-crushingBlows avalanche 모래 사태|Sandslide
-braceForIt nova2 맞받는 고리|Bracing Ring
-harpoon tether 작살 끌기|Harpoon Haul
-groundSmash grid 얼음 가시밭|Ice Thicket
-warCry echo 대지의 함성|Earth Cry
-berserkSkill lances 핏빛 도끼 궤도|Blood Axes
-earthSplitter fissure 대지 쪼개기|Earth Splitter
-rageBurst ripple 분노의 진동|Wrath Quake
-rapidThrow mortar 도끼 소나기|Axe Squall
-greatAxe giant 거대 도끼 낙하|Titan Axe {"img":"weapon_double_axe"}
-leap comet 운석 도약|Meteor Leap
-whirlingAxe disc 회전 도끼 원반|Spinning Axe Disc
-axeLegion lances 도끼 군단|Axe Legion
-tomahawkRain mortar 하늘 도끼|Sky Axes
 curse brand 저주의 낙인|Curse Brands
 painLink tether 고통의 실|Threads of Pain
 soulRend rift 영혼의 틈|Soul Tear

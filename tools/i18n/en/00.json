@@ -272,6 +272,7 @@
 "Claws again 0.5s later · 50% damage",
 "Bashes again 0.5s later · 70% damage · Two holy swords at the aimed spot",
 "Lashes the tongue once more 0.5s later (60% damage) · Six venom drops fly when you bite",
+"Every 0.5s, heal 1% max HP for each enemy cut (up to 4)",
 "Fires five poison darts in 0.6 seconds",
 "Slams five rock fists in 0.6 seconds",
 "Punches six times in 0.6 seconds. The last punch knocks the enemy away",
@@ -290,6 +291,7 @@
 "Slips away once more 0.6s later, leaving another illusion (70% damage)",
 "Drains again 0.6s later · 70% damage · Restores 6% health",
 "Detonates again 0.6s later · 60% damage · Bursts around you · 120% attack",
+"Bursts again 0.6s later · 102% attack",
 "Bursts again 0.6s later · 75% damage · A gust knocks enemies back",
 "Two more phantom archers appear 0.6s later (60% damage)",
 "Only from the third hit of a combo chained within 0.6s does it land properly",
@@ -343,6 +345,9 @@
 "Invulnerable for 1.3 seconds, darting between nearby enemies and slashing 8 times. Stronger with more shadow",
 "Reaps again 1.4s later (60% damage) · Three curse runes around the first enemy drained",
 "1.5x",
+"Charges 1.5x farther and slams hard · The ground splits five ways · 144% attack · Four boulders fly and fall · 56% attack each",
+"Brace lasts 1.5x longer, then ten stone spikes burst from the ground around you · 144% attack · 1s stun",
+"Every 1.5s, three axes fly at nearby enemies and return · 81% attack · Bleed +2",
 "At 1.5s the sand swirls, dragging enemies to the center · 80% attack",
 "1.6s · interrupted when hit · in the tower, only cooking heals",
 "Invulnerable for 1.6 seconds, slashing through enemies, then a giant engraving explodes around you",
@@ -393,10 +398,5 @@
 "Slot 1",
 "1 sheet ◆",
 "At 1s and 2s, six drops of blood fly in all directions · 30% attack each",
-"Turn to stone for 1s (untargetable · can't move). Then spread your wings and shatter the shell: 120% within 70 · knockback",
-"Fires ten bolts in 1 second",
-"Rains fire punches for 1 second, then a big blast",
-"Dash far for 1s with steps nothing can touch. 240% attack damage to enemies along the way",
-"Hits ten times in 1 second, then blasts everything around",
-"After standing still for 1s, damage taken -50 until you move again"
+"Turn to stone for 1s (untargetable · can't move). Then spread your wings and shatter the shell: 120% within 70 · knockback"
 ]
