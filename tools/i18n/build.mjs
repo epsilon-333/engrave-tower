@@ -38,7 +38,7 @@ const te = te0.map((v, i) => te1[i] || v);
 if (tk.length !== te.length) throw new Error(`tpl ${tk.length} ≠ ${te.length}`);
 const tpl = tk.map((k, i) => [k, te[i]]);
 // 손으로 더한 틀 (같은 낱말이 자리마다 뜻이 다른 것): 칸 = 가방에서는 slot, 거리에서는 tile
-tpl.push(['가방 {0}/{1}칸', 'Bag {0}/{1} slots'], ['{0}/{1}칸', '{0}/{1} slots']);
+tpl.push(['가방 {0}/{1}칸', 'Bag {0}/{1} slots'], ['{0}/{1}칸', '{0}/{1} slots'], ['{0}등급', 'Grade {0}']); // {0}등급: 공명 제단 핵 목록 (2026-12-16)
 // 핵 단계 능력(coreasc.js tierText): 조사를 함수(jo)로 붙여 뽑히지 않은 글 · 마디(·)마다 따로 번역된다
 tpl.push(
   ['{0}초 동안 {1}이 비처럼 쏟아진다 (반경 {2})', '{1} pours down like rain for {0}s (radius {2})'], ['{0}초 동안 {1}가 비처럼 쏟아진다 (반경 {2})', '{1} pours down like rain for {0}s (radius {2})'],

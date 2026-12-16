@@ -10,7 +10,7 @@ import { codexPoints, levelFor, codexTotals, monsterStage, STAGE_KILLS, STAGE_MA
 import { JOURNALS, PEOPLE, STORY_ITEMS, SERIN_ON } from '../data/story.js';
 import { ENGRAVINGS, TAGS, REACTIONS } from '../data/engravings.js';
 import { HIDDEN, hiddenEngId, hiddenEcho } from '../data/hidden.js';
-import { engravingWeapons } from '../data/engweapons.js';
+import { engravingWeapons, CATS as ENG_CATS } from '../data/engweapons.js';
 import { monsterWhere, whereText, towerOnly, echoSources } from '../data/where.js';
 import { ITEMS, STYLES, WEAPON_SKILLS, weaponHands, WCAT_NAME, weaponCat, gearKind, swordKind, addItem, baseId } from '../data/items.js';
 import { MONSTERS, ECHOES, ZONES, TOWER_ZONES, ALL_ZONES } from '../data/monsters.js';
@@ -59,6 +59,7 @@ import { storageTab, cookTab, craftTab, fuseTab, learnTab, homeClick } from './h
 
 import { markLinks, PASSIVE_LINK_TEXT } from '../data/passives.js';
 import { openTiers, tierName, tierText } from '../data/coreasc.js';
+import { coreSprite } from '../render/renderer.js';
 import { MONSTER_CORES, coreOwner, CORE_FROM, CORE_LV_MAX, CORE_LV_K, coreMul, coreName, isRaceCore } from '../data/cores.js';
 const $ = (sel, root = document) => root.querySelector(sel);
 // 제단 목록에는 가진 핵만 나온다 (2026-12-03 핵: 몬스터가 떨군 핵을 주워야 그 각인이 생긴다)
@@ -78,6 +79,10 @@ function sameSkillSlot(s, id, skip = []) {
   const sk = engravingSkillFor(id, s.race); if (!sk) return null;
   return SLOTS.slice(0, 4).find((k) => !skip.includes(k) && s.slots[k] && s.slots[k] !== id && engravingSkillFor(s.slots[k], s.race) === sk) || null;
 }
+// 핵 그림 (등급 색) · 목록 줄 앞에 (2026-12-16 사용자)
+const CORE_URLS = new Map();
+const coreUrl = (gr) => { if (!CORE_URLS.has(gr)) { try { CORE_URLS.set(gr, coreSprite(gr, 2).toDataURL()); } catch { CORE_URLS.set(gr, ''); } } return CORE_URLS.get(gr); };
+
 export class Hub {
   constructor(root, getSave, onStartRun, onReset, onClose) {
     this.root = root; this.getSave = getSave; this.onStartRun = onStartRun; this.onReset = onReset; this.onClose = onClose;
@@ -245,7 +250,7 @@ export class Hub {
     // 정리: 몬스터별(기본) · 태그별 · 등급으로 거르기 (부위는 없다: 어느 각인이든 어느 칸에)
     const view = this.altarView === 'tag' ? 'tag' : 'mon', grade = this.altarGrade || 0;
     const wf = this.altarWeapon || 'all'; // 무기 종류로 찾기: 한 각인이 여러 무기에 들어간다 (그 무기로 스킬을 80% 이상 힘으로 쓸 때)
-    const passAll = (id) => !ENGRAVINGS[id].hidden && engKnown(id, s) && pass(id) && (!grade || ENGRAVINGS[id].grade === grade) && (wf === 'all' || engravingWeapons(id).includes(wf === 'mine' ? b.wcat : wf));
+    const passAll = (id) => !ENGRAVINGS[id].hidden && engKnown(id, s) && pass(id) && (!grade || ENGRAVINGS[id].grade === grade) && (wf === 'all' || (engravingWeapons(id).length < 14 && engravingWeapons(id).includes(wf === 'mine' ? b.wcat : wf))); // 무기로 찾을 때 모든 무기에 맞는 핵(공통)은 빼고 그 무기 것만 (2026-12-16 사용자)
     // 두 단 (PoE 2처럼): 왼쪽은 한 줄짜리 목록, 오른쪽은 고른 각인의 자세한 카드
     const row = (id) => this.engravingRow(id, s);
     const block = (title, sub, ids) => ids.length ? `<h4>${title} <small>${sub ? sub + ' · ' : ''}${ids.length}종</small></h4><div class="cards eng-rows">${ids.map(row).join('')}</div>` : '';
@@ -253,7 +258,7 @@ export class Hub {
     let groups = '';
     // 숨은 각인: 얻은(증표를 가진 · 새긴) 것만 보이고 나머지는 보이지 않는다 (2026-11-25 · data/hidden.js)
     {
-      const got = HIDDEN.filter((h) => (s.owned[hiddenEngId(h.id)] || 0) > 0);
+      const got = HIDDEN.filter((h) => (s.owned[hiddenEngId(h.id)] || 0) > 0 && passAll(hiddenEngId(h.id)));
       if (got.length) groups += `<h4>숨은 각인 <small>${got.length}</small></h4><div class="cards eng-rows">${got.map((h) => row(hiddenEngId(h.id))).join('')}</div>`;
     }
     if (view === 'mon') {
@@ -271,7 +276,7 @@ export class Hub {
     }
     const viewBar = `<div class="filters">${[['mon', '몬스터 · 지역별'], ['tag', '태그별']].map(([k, n]) => `<button class="sm ${view === k ? 'on' : 'ghost'}" data-act="aview" data-id="${k}">${n}</button>`).join('')}
       <span class="muted"> · 등급 </span>${[[0, '전체'], ...[1, 2, 3, 4, 5].map((g) => [g, GRADES[g].name])].map(([g, n]) => `<button class="sm ${grade === g ? 'on' : 'ghost'}" data-act="agrade" data-id="${g}">${n}</button>`).join('')}</div>
-      <div class="filters"><span class="muted">무기 </span>${[['all', '전체'], ['mine', `내 무기 · ${WCAT_NAME[b.wcat] || b.wcat}`], ...Object.entries(WCAT_NAME)].map(([k, n]) => `<button class="sm ${wf === k ? 'on' : 'ghost'}" data-act="aweapon" data-id="${k}">${n}</button>`).join('')}</div>`;
+      <div class="filters"><span class="muted">무기 </span>${[['all', '전체'], ['mine', `내 무기 · ${WCAT_NAME[b.wcat] || b.wcat}`], ...Object.entries(WCAT_NAME).filter(([k]) => ENG_CATS.includes(k))].map(([k, n]) => `<button class="sm ${wf === k ? 'on' : 'ghost'}" data-act="aweapon" data-id="${k}">${n}</button>`).join('')}</div>`;
 
     // 제단의 주인공은 각인 칸: 맨 위에 두고, 스킬 설명(긴 카드)은 접어 둔다
     const skillsFold = `<details class="alt-skills" data-guide="altar-skills" ${this.altarSkills ? 'open' : ''}><summary>스킬 자세히 보기 <small>Q · E · R · F · 우클릭 · ${RACES[s.race].name} 스킬</small></summary>${this.skillPanel(s, b)}</details>`;
@@ -410,12 +415,15 @@ export class Hub {
   // 목록 한 줄: 등급 색 · 이름(모르면 ???) · 태그 · 스킬 · 재료 준비 여부
   engravingRow(id, s) {
     const e = ENGRAVINGS[id], known = engKnown(id, s);
-    const owned = s.owned[id] || 0, lv = s.coreLv?.[id] || 1;
+    const owned = s.owned[id] || 0, lv = s.coreLv?.[id] || 1, bag = s.coreBag?.[id], cnt = bag ? bag.reduce((a, n) => a + (n || 0), 0) || owned : owned; // 개수 = 가방의 낱개 핵 모두
     const sk = SKILLS[engravingSkillFor(id, s.race)], goal = (s.goals || []).includes(id);
     return `<button class="eng-row ${this.altarSel === id ? 'on' : ''} ${known ? '' : 'unknown'}" data-act="aselect" data-id="${id}" data-q="${esc(this.engSearchText(id, s, !known))}" style="--g:${GRADES[e.grade].color}">
+      <img class="er-core" src="${coreUrl(e.grade)}" alt="">
       <span class="er-name">${goal ? '★ ' : ''}${esc(e.name)}${known ? '' : ' <small class="muted">미확인</small>'}</span>
       <span class="er-tags">${e.tags.map((t) => `<i style="--c:${TAGS[t]?.color}">${TAGS[t]?.name || t}</i>`).join('')}</span>
       <span class="er-skill">${sk ? esc(sk.name) : e.passiveOnly ? '<i class="muted">패시브 각인</i>' : ''}</span>
+      <span class="er-grade">${e.grade}등급</span>
+      <span class="er-count">${owned ? `×${cnt}` : ''}</span>
       <span class="er-state">${owned ? `<b class="ok">${'◆'.repeat(lv)}${'◇'.repeat(CORE_LV_MAX - lv)}</b>` : ''}</span></button>`;
   }
   engravingCard(id, s, b) {

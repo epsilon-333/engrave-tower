@@ -5,7 +5,7 @@ import { SKILLS, CLASSES, ENGRAVING_SKILLS, FIT } from './skills.js';
 import { ITEMS, weaponCat } from './items.js';
 import { ENGRAVINGS } from './engravings.js';
 
-const CATS = ['blade', 'great', 'axe', 'blunt', 'polearm', 'scythe', 'whip', 'fist', 'shield', 'throw', 'bow', 'tube', 'staff', 'tome'];
+export const CATS = ['blade', 'great', 'axe', 'blunt', 'polearm', 'scythe', 'whip', 'fist', 'shield', 'throw', 'bow', 'tube', 'staff', 'tome'];
 const TAG_WEAPON = { fire: ['polearm', 'staff'], ice: ['blunt', 'staff'], poison: ['tube', 'blade'], bleed: ['blade', 'fist', 'axe'], drain: ['scythe', 'axe'], wind: ['bow', 'blade', 'throw'], giant: ['blunt', 'great', 'shield'], reflect: ['shield'], slime: ['blunt', 'shield'], shadow: ['blade', 'fist', 'tube'], curse: ['tome', 'scythe'], undying: ['scythe', 'shield'], brawl: ['axe', 'great', 'fist'] };
 const cache = {};
 export function engravingWeapons(eid) {

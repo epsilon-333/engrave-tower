@@ -86,6 +86,7 @@
 "La agricultura se abre tras el piso 20 de la torre. Labra el campo junto a tu casa, planta semillas y riégalas (X para elegir semillas",
 "Se abre tras el piso 20 de la torre. También se abren la agricultura · los compañeros (grupo · duelo)",
 "Torre, piso 28 · tras la pared agrietada",
+"Se abre al superar el piso 30 de la Torre",
 "Se abre tras el piso 30 de la torre. También se abren la navegación · las monturas · las incursiones",
 "Torre, piso 34 · tras la pared agrietada",
 "Se abre tras el piso 40 de la torre. También se abre la incursión de la Reina de la Escarcha",
@@ -177,6 +178,7 @@
 "Señor de la Torre",
 "",
 "El corazón de la torre. Derrótalo para abrir cinco zonas nuevas desde el piso 51, además de juramentos · clasificaciones",
+"El corazón de la Torre. Derrótalo para abrir cinco zonas nuevas desde el piso 51, y también los Juramentos",
 "",
 "",
 "",
@@ -396,7 +398,5 @@
 "Sin grupo · G sobre otro jugador o invita abajo (hasta 4",
 "Invitación al grupo",
 "Torre en grupo · compañeros del mismo piso",
-"",
-"La torre en grupo terminó",
-"Cayó todo el grupo"
+""
 ]

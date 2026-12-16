@@ -4246,6 +4246,7 @@ if (LAB) window.__lab = {
     writeSave(save); titleEl.hidden = true; closePanel?.(); enterWorld(null, false);
   },
   bench() { if (!save) return; openPanel('dragonFuse', true); }, // 체험실: 핵 합치기 (용의 둥지)
+  panel(tab) { if (!save) return; openPanel(tab, true); }, // 체험실: 아무 창이나
   house(id) { if (!save || !HOUSES[id]) return; enterHouse(id, { x: world.player.x, y: world.player.y }); }, // 마을 집 안 (내 집 · 대장간 · 제단 …)
   dream(race) { startAs(race); }, // 새 게임: 꿈 → 내 집 → 촌장 (처음 시작하는 사람이 보는 그대로)
   trial(fam) { if (!save) return; climbUi.startTrial(fam); },

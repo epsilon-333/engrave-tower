@@ -86,6 +86,7 @@
 "Farming opens after tower floor 20. Till the field by your home, plant seeds and water them (X to choose seeds",
 "Opens past tower floor 20. Farming · companions (party · duel) open then too",
 "Tower Floor 28 · beyond the cracked wall",
+"Opens past Tower Floor 30",
 "Opens past tower floor 30. Sailing · mounts · raids open then too",
 "Tower Floor 34 · beyond the cracked wall",
 "Opens after tower floor 40. The Frost Queen raid opens then too",
@@ -177,6 +178,7 @@
 "Master of the Tower",
 "Seal used by the master of the tower",
 "The tower's heart. Defeat it to open five new areas from floor 51, plus oaths · rankings",
+"The heart of the Tower. Defeat it to open five new areas from Floor 51, and Oaths as well",
 "Bearing every curse the tower lays",
 "The tower awakens again",
 "The tower rings again. This time — it calls you",
@@ -396,7 +398,5 @@
 "No party · G on another player or invite below (up to 4",
 "Party invite",
 "Party tower · same-floor companions",
-"",
-"The party tower ended",
-"The whole party fell"
+""
 ]

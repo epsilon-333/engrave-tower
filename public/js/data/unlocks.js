@@ -8,9 +8,9 @@ export const UNLOCKS = [
   { f: 10, regions: ['forest', 'mistcoast', 'swamp'], systems: ['sanctum', 'spirit', 'coach'] },
   { f: 15, entrances: ['mossCave'] },
   { f: 20, regions: ['ruins', 'jungle', 'volcano'], systems: ['farming', 'social'] },
-  { f: 30, regions: ['wasteland', 'mountains'], systems: ['mount', 'sailing', 'raid:golem'] },
+  { f: 30, regions: ['wasteland', 'mountains'], systems: ['sailing', 'raid:golem'] }, // 탈것 · 랭킹은 처음부터 (2026-12-16 사용자)
   { f: 40, regions: ['snow', 'graveyard'], systems: ['raid:queen'] },
-  { f: 50, regions: ['canyon'], systems: ['oath', 'rank', 'raid:dragon'], entrances: ['palace'] },
+  { f: 50, regions: ['canyon'], systems: ['oath', 'raid:dragon'], entrances: ['palace'] },
 ];
 
 export const SYSTEM_NAME = {

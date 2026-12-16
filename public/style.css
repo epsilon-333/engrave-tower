@@ -617,7 +617,7 @@ body:has(#panel:not([hidden])) #chat, body:has(#overlay:not([hidden])) #chat { d
 .eng-detail { position: sticky; top: 60px; }
 .eng-detail .card { width: 100%; }
 .eng-rows { display: grid !important; grid-template-columns: 1fr !important; gap: 2px !important; }
-.eng-row { display: grid; grid-template-columns: minmax(8em, 1.4fr) minmax(0, 1fr) minmax(5em, 0.9fr) 6.5em; align-items: center; gap: 8px; text-align: left;
+.eng-row { display: grid; grid-template-columns: 20px minmax(8em, 1.4fr) minmax(0, 1fr) minmax(5em, 0.9fr) 3.2em 2.6em 6.5em; align-items: center; gap: 8px; text-align: left;
   padding: 6px 10px; background: var(--bg1); box-shadow: inset 3px 0 0 var(--g, var(--line)); font-size: var(--fs-s); }
 @media (hover: hover) { .eng-row:hover:not(:disabled) { background: var(--bg3); } }
 .eng-row.on { background: var(--bg3); box-shadow: inset 3px 0 0 var(--g), inset 0 0 0 1px var(--accent); }
@@ -626,6 +626,8 @@ body:has(#panel:not([hidden])) #chat, body:has(#overlay:not([hidden])) #chat { d
 .eng-row.unknown .er-name { color: var(--muted); font-weight: 400; }
 .er-tags { display: flex; gap: 4px; flex-wrap: wrap; } .er-tags i { font-style: normal; font-size: var(--fs-xs); color: var(--c); }
 .er-skill { color: #f0c878; font-size: var(--fs-xs); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.er-core { width: 20px; height: 24px; image-rendering: pixelated; object-fit: contain; }
+.er-grade { color: var(--g); font-size: var(--fs-xs); white-space: nowrap; } .er-count { color: var(--text); font-size: var(--fs-xs); text-align: right; }
 .er-state { text-align: right; font-size: var(--fs-xs); } .er-state .ok { color: var(--ok); font-weight: 400; }
 @media (max-width: 1000px) { .eng-split { grid-template-columns: 1fr; } .eng-detail { position: static; order: -1; } }
 /* 용어 말풍선 */
