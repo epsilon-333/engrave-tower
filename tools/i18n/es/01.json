@@ -1,4 +1,5 @@
 [
+"Te conviertes en piedra 1 s (no seleccionable · inmóvil). Luego despliegas las alas y rompes la coraza: 120% en 70 · empuje",
 "Dispara diez proyectiles en 1 segundo",
 "Llueven puñetazos de fuego durante 1 segundo y luego una gran explosión",
 "Corres lejos durante 1 s con pasos que nada puede tocar. 240% de ataque a los enemigos en el camino",
@@ -133,6 +134,7 @@
 "Ataque +20 durante 6 s",
 "",
 "",
+"",
 "Durante 6 segundos cada ataque elemental deja también el siguiente elemento (fuego→frío→rayo). Maná 30",
 "",
 "Desapareces 6 segundos. Los enemigos te pierden y el primer ataque desde el sigilo inflige el doble. Atacar lo termina. Sombra 20",
@@ -254,8 +256,6 @@
 "span class=\"help\" data-tip=\"Los mercenarios llegan sin núcleos. Comparte núcleos mediante 「Registro → Regalo」 para que puedan usar habilidades. Crecen hasta tu nivel mientras escaláis juntos. Su nivel inicial depende del grado del gremio (Nv",
 "span class=\"help\" data-tip=\"Una ranura por tipo. Come con 「Comer」 o ponla en la ranura rápida (H) para comer en combate.\"",
 "span class=\"xp\" title=\"Puntos del códice",
-"",
-"",
 "",
 "",
 "",

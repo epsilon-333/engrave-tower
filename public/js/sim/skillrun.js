@@ -231,7 +231,7 @@ export const SkillMethods = {
         if (op.id !== 'nextCrit') this.emit({ t: 'buff', x: p.x, y: p.y, color: op.color || '#ffffff', bubble: op.bubble });
         break;
       }
-      case 'parry': p.parryT = op.dur; p.parry = { mul: op.mul, r: op.r, gain: op.gain, stun: op.stun }; this.emit({ t: 'parryStance', x: p.x, y: p.y, dur: op.dur }); break;
+      case 'parry': p.parryT = op.dur; p.parry = { mul: op.mul, r: op.r, gain: op.gain, stun: op.stun, onParry: op.onParry }; this.emit({ t: 'parryStance', x: p.x, y: p.y, dur: op.dur }); break;
       case 'summon': {
         if (op.max) { const mine = this.allies.filter((a) => a.kind === op.kind && a.t > 0); while (mine.length + op.n > op.max && mine.length) { const old = mine.shift(); old.t = 0; old.hp = 0; } } // 오래된 것부터 돌려보낸다
         for (let i = 0; i < op.n; i++) {
@@ -946,6 +946,7 @@ export const SkillMethods = {
         this.emit({ t: 'hitstop', v: last ? 0.06 : 0.025 });
         const cx = p.x + ux * step * 0.6, cy = p.y + uy * step * 0.6;
         for (const e of this.enemiesNear(cx, cy, op.r)) this.skillHit(e, { mul: last ? op.last : op.mul, knock: last ? op.knock * 1.8 : op.knock }, C.ctx);
+        C.ctx.onSpin?.(C.i, cx, cy, last); // 핵 단계: 한 바퀴마다 (sim/hand/knight.js)
         C.i++; C.t = op.every;
       }
       if (p.dashT > 0) { p.dashT -= DT; this.move(p, p.dvx * DT, p.dvy * DT); }

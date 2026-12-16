@@ -1,4 +1,5 @@
 [
+"Turn to stone for 1s (untargetable · can't move). Then spread your wings and shatter the shell: 120% within 70 · knockback",
 "Fires ten bolts in 1 second",
 "Rains fire punches for 1 second, then a big blast",
 "Dash far for 1s with steps nothing can touch. 240% attack damage to enemies along the way",
@@ -132,6 +133,7 @@
 "Attack speed +40% for 6s, and 「Tireless Arms」 stacks fill instantly",
 "Attack +20 for 6s",
 "Attack +20% for 6 seconds. Strength +15% (for 6s",
+"For 6s, taking a hit cuts the nearest enemy · 60% attack · Once every 0.5s",
 "For 6 seconds every elemental attack also leaves the next element (fire→cold→lightning). Magic +25% (for 6s",
 "For 6 seconds every elemental attack also leaves the next element (fire→cold→lightning). Mana 30",
 "Vanish for 6 seconds. Enemies lose you, and the first attack from stealth deals 2x. Attacking ends it. Sense +20% (for 6s",
@@ -385,8 +387,6 @@
 "",
 "",
 "That's {0}'s job",
-"",
-"",
 "",
 "",
 "",

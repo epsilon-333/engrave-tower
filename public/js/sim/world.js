@@ -2804,13 +2804,14 @@ export class World {
     // 수호기사: 정면 공격은 25% 덜 받고 오러를 얻는다. 철벽 중에는 완전히 막는다
     let front = false;
     const fx = opt.fromX ?? attacker?.x, fy = opt.fromY ?? attacker?.y;
-    if (this.f.has('frontGuard') && fx != null && !opt.direct) {
+    if ((this.f.has('frontGuard') || p.buffs.ironWall) && fx != null && !opt.direct) { // 철벽은 정면 수호 없이도 막는다
       const vx = fx - p.x, vy = fy - p.y, l = Math.hypot(vx, vy) || 1;
       front = (vx * p.aimX + vy * p.aimY) / l > 0.25;
       if (front && p.buffs.ironWall && p.parryT <= 0) {
         if (attacker && !attacker.dead) this.damageEnemy(attacker, amount * 0.8, 'phys', { src: 'reflect', color: '#a8c8ff' }); // 철벽: 막은 피해를 되돌린다
         this.emit({ t: 'block', x: p.x + p.aimX * 8, y: p.y - 6 + p.aimY * 8 });
         p.invuln = 0.2;
+        p.buffs.ironWall.onBlock?.(attacker, amount); // 핵 단계 (sim/hand/knight.js)
         if (this.hid?.boss && (this.b.weapon.guard || this.b.offItem?.guard)) this.hid.blocks++; // 철벽으로 완전히 막은 것도 방패로 받은 것
         return;
       }
@@ -2826,6 +2827,7 @@ export class World {
       for (const e of this.enemiesNear(p.x, p.y, pr.r)) { this.hitEnemy(e, this.skillAtk('phys') * pr.mul, 'phys', true); if (pr.stun && !e.dead) this.stunE(e, e.def.elite ? pr.stun * 0.35 : pr.stun); }
       this.motion('bash', 0.35);
       p.invuln = 0.4;
+      pr.onParry?.(attacker); // 핵 단계 (sim/hand/knight.js)
       return;
     }
     if (!opt.direct) {

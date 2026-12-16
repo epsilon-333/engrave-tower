@@ -1,4 +1,7 @@
 [
+"No food in your bag. Inside the tower you only heal from food (H) and potions (Z), besides defeating guardians and lords (40% health)",
+"Display from bag",
+"Bag",
 "",
 "Bag full, so you let it go",
 "Bag full, so it went to storage",
@@ -371,6 +374,8 @@
 "A giant axe spins and cuts through every enemy in a line",
 "A giant axe spins and cuts through every enemy in a line. Fighting spirit 30",
 "A giant weapon plunges from the sky and splits the ground · 280% attack",
+"A giant shield of light crashes down in front of you · 220% attack · 0.8s stun · Stands for 2.5s, blocking enemy shots",
+"A giant greatsword of light descends and plunges into the ground · 450% attack · 1s stun · 36% attack every 0.5s for 3s",
 "Giant roots burst out, lifting enemies and slamming them down · 390% attack · Binds for 2.6s",
 "A giant bolt skewers enemies and pins them at the end · Impact where it lands · 1.5s stun",
 "A giant fist slams down",
@@ -393,10 +398,5 @@
 "Leech Sword",
 "Mouth of the Leech Lord",
 "Leech Den",
-"Leech Fang",
-"Leech tooth",
-"Leech sucker",
-"Spider's Nest",
-"Spider web",
-"Web Snare"
+"Leech Fang"
 ]

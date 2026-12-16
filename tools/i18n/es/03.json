@@ -1,4 +1,7 @@
 [
+"No hay comida en tu bolsa. Dentro de la torre solo te curas con comida (H) y pociones (Z), además de al derrotar guardianes y señores (40% de salud)",
+"Exponer desde la bolsa",
+"Bolsa",
 "",
 "Bolsa llena, así que lo soltaste",
 "Bolsa llena, así que fue al almacén",
@@ -373,6 +376,8 @@
 "",
 "",
 "",
+"",
+"",
 "Un puño gigante golpea desde arriba",
 "Brota un pilar de fuego gigante (4 quemaduras",
 "",
@@ -393,10 +398,5 @@
 "Espada Sanguijuela",
 "Boca del Señor de las Sanguijuelas",
 "Guarida de Sanguijuelas",
-"Colmillo de Sanguijuela",
-"Diente de sanguijuela",
-"Ventosa de sanguijuela",
-"",
-"Telaraña",
-""
+"Colmillo de Sanguijuela"
 ]

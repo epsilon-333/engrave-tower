@@ -1,4 +1,9 @@
 [
+"Diente de sanguijuela",
+"Ventosa de sanguijuela",
+"",
+"Telaraña",
+"",
 "Capullo de Telaraña",
 "",
 "Atrapado en una telaraña",
@@ -98,7 +103,9 @@
 "Al caminar",
 "Espada",
 "Demonio de la Espada",
+"",
 "Onda de Espada",
+"",
 "",
 "",
 "",
@@ -191,6 +198,7 @@
 "Brioso",
 "EXP",
 "Te acompaña a tu lado",
+"",
 "",
 "Rango",
 "Subir de rango",
@@ -390,13 +398,5 @@
 "10% de probabilidad de quemar al atacar",
 "12% de probabilidad de enfriar al atacar",
 "12% de probabilidad al golpear: frío (ralentiza",
-"12% de probabilidad al golpear: 1 acumulación de veneno",
-"12% de probabilidad de púas de hielo al atacar",
-"12% de probabilidad de maldecir al atacar",
-"Los ataques tienen un 12% de probabilidad de aplicar 2 acumulaciones de veneno",
-"12% de probabilidad de sangrado al atacar",
-"12% de probabilidad de 2 acumulaciones de sangrado al atacar",
-"12% de probabilidad de quemar al atacar",
-"15% de probabilidad de enfriar al atacar",
-"15% de probabilidad al golpear: 1 acumulación de maldición"
+"12% de probabilidad al golpear: 1 acumulación de veneno"
 ]

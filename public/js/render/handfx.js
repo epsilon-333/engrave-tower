@@ -8,6 +8,7 @@ import { spiritSprite } from './spirits.js';
 import { SPIRIT_ELEMS } from '../data/spirits.js';
 import { WizardFxMethods } from './hand/wizardfx.js';
 import { OrcFxMethods } from './hand/orcfx.js';
+import { KnightFxMethods } from './hand/knightfx.js';
 
 const TAU = Math.PI * 2, R = Math.round;
 const cl = (v) => Math.max(0, Math.min(1, v));
@@ -550,4 +551,4 @@ export const HandFxMethods = {
 };
 
 export { stampLine, streak, enemyAt, lerp, cl, ease, rnd, arrowPx, bigArrow };
-Object.assign(HandFxMethods, WizardFxMethods, OrcFxMethods); // 마법사 (render/hand/wizardfx.js)
+Object.assign(HandFxMethods, WizardFxMethods, OrcFxMethods, KnightFxMethods); // 마법사 (render/hand/wizardfx.js)

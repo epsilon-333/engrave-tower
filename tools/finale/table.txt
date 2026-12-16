@@ -119,22 +119,6 @@ enchantPoison whips 독 덩굴|Venom Vines
 enchantFire spiral 불꽃 나선|Fire Spiral
 enchantIce crystal 얼음꽃|Ice Bloom
 enchantLightning hop 번개 가지|Lightning Branches
-steadfast totem 버티는 비석|Steadfast Stele
-ironWall dome 철벽 돔|Iron Dome
-holyStrike guillo 심판의 날|Blade of Judgment
-dashSlash encircle 핏빛 교차|Crimson Crossing
-bladeStorm lances 번개 칼 궤도|Storm Blades
-skyfall giant 무너지는 하늘|Falling Sky {"img":"weapon_lavish_sword"}
-riposte crescents 되받는 초승달|Riposte Crescents
-crossCut cross 십자 섬광|Cross Flash
-shieldCharge tide 저주의 물결|Cursed Wave
-shieldBash levitate 방패 올려치기|Shield Upheaval
-comboSlash pendulum 연속 진자|Chain Pendulum
-provoke brand 도발의 문장|Taunting Sigils
-judgement constel 심판의 별|Stars of Judgment
-undying bloom 불굴의 꽃|Undying Bloom
-swordWave disc 바람 원반|Wind Disc
-crushBlow giant 대지 분쇄|Earthshatter {"img":"weapon_big_hammer"}
 curse brand 저주의 낙인|Curse Brands
 painLink tether 고통의 실|Threads of Pain
 soulRend rift 영혼의 틈|Soul Tear

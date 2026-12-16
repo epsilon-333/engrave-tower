@@ -273,6 +273,7 @@
 "",
 "",
 "",
+"",
 "Dispara cinco dardos venenosos en 0.6 segundos",
 "Descarga cinco puños de roca en 0.6 segundos",
 "Golpea seis veces en 0.6 segundos. El último puñetazo lanza lejos al enemigo",
@@ -397,6 +398,5 @@
 "",
 "Ranura 1",
 "1 hoja ◆",
-"",
-"Te conviertes en piedra 1 s (no seleccionable · inmóvil). Luego despliegas las alas y rompes la coraza: 120% en 70 · empuje"
+""
 ]

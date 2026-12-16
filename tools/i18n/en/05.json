@@ -1,4 +1,12 @@
 [
+"12% chance of ice spikes on attack",
+"12% chance to curse on attack",
+"Attacks have a 12% chance to apply 2 poison stacks",
+"12% chance to bleed on attack",
+"12% chance of 2 bleed stacks on attack",
+"12% chance to burn on attack",
+"15% chance to chill on attack",
+"15% chance on hit: 1 curse stack",
 "15% chance to poison on attack",
 "15% chance on hit: bleed",
 "15% chance to burn on attack",
@@ -390,13 +398,5 @@
 "Shade Veil",
 "Grows in shady forests and swamps",
 "Kept · returned",
-"Enter anyway",
-"Climb anyway",
-"So",
-"",
-"Graphics 0x72 (CC0) · Sound Kenney (CC0) · Font Galmuri (OFL) · Effects pixelfx (MIT",
-"Ask Rune about that. Once Rune starts on Cores, the sun goes down",
-"Graven",
-"Grukk",
-"And"
+"Enter anyway"
 ]

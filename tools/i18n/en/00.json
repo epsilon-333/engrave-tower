@@ -251,6 +251,7 @@
 "A holy sword plunges onto the spot 0.5s later · 60% attack",
 "Claws four more ways 0.5s later (60% damage) · Blood bursts around you · 110% attack",
 "Sets a second trap 0.5s later (60% damage) · The landing spot splits six ways · 80% attack",
+"The ground shakes again 0.5s later · 60% attack",
 "Circles another half lap and bites 0.5s later (60% damage) · Four ice spikes around the enemy · 70% attack each",
 "Sweeps around again the other way 0.5s later (60% damage) · Four boulders rise around you · 70% attack each",
 "Throws a second glob 0.5s later (60% damage) · It bursts once more on popping · 110% attack",
@@ -397,6 +398,5 @@
 "",
 "Slot 1",
 "1 sheet ◆",
-"At 1s and 2s, six drops of blood fly in all directions · 30% attack each",
-"Turn to stone for 1s (untargetable · can't move). Then spread your wings and shatter the shell: 120% within 70 · knockback"
+"At 1s and 2s, six drops of blood fly in all directions · 30% attack each"
 ]

@@ -150,6 +150,8 @@
 "",
 "",
 "",
+"",
+"",
 "…Cuando tu mayor poder duplica al siguiente, eso se llama el extremo",
 "",
 "…Graba solo lo que tu cuerpo pueda soportar. El espíritu ensancha ese recipiente",
@@ -373,6 +375,7 @@
 "Gareth",
 "Garen",
 "3 casillas de ancho",
+"",
 "Un gran tajo horizontal y luego un largo corte hacia delante. El segundo es más fuerte",
 "Garok",
 "",
@@ -395,8 +398,5 @@
 "",
 "Ampliar bolsa",
 "Se lee desde la bolsa (B). Desaparece tras un uso",
-"Añadido a la bolsa · se puede cambiar en Equipo",
-"No hay comida en tu bolsa. Dentro de la torre solo te curas con comida (H) y pociones (Z), además de al derrotar guardianes y señores (40% de salud)",
-"Exponer desde la bolsa",
-"Bolsa"
+"Añadido a la bolsa · se puede cambiar en Equipo"
 ]

@@ -18,6 +18,8 @@
 "",
 "",
 "",
+"",
+"",
 "{0}{1} · Right-click 「{2}」",
 "",
 "",
@@ -373,6 +375,7 @@
 "Gareth",
 "Garen",
 "3 tiles wide",
+"Cross Slash",
 "One big horizontal slash, then a long downward cut forward. The second is stronger",
 "Garok",
 "I carved Gar's wooden sword. Twenty years ago. Still in use. Stubborn fool",
@@ -395,8 +398,5 @@
 "",
 "Expand bag",
 "Read from the bag (B). Vanishes after one use",
-"Added to bag · can be swapped in Gear",
-"No food in your bag. Inside the tower you only heal from food (H) and potions (Z), besides defeating guardians and lords (40% health)",
-"Display from bag",
-"Bag"
+"Added to bag · can be swapped in Gear"
 ]
