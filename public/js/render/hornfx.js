@@ -16,7 +16,7 @@ export const HornFxMethods = {
     switch (ev.t) {
       case 'hornMeteor': add({ k: 'meteor', x: ev.x, y: ev.y, t: ev.fall, max: ev.fall, s: (Math.random() * 4) | 0 }); return true;
       case 'hornBlast': add({ k: 'blast', x: ev.x, y: ev.y, r: ev.r * 1.3, t: 0.9, max: 0.9 }); add({ k: 'burst', x: ev.x, y: ev.y, r: ev.r, t: 0.45, max: 0.45 }); sfx('crack', { vol: 0.5, rate: 1.1 }); return true;
-      case 'hornLand': add({ k: 'blast', x: ev.x, y: ev.y, r: ev.r * (ev.lit ? 1.3 : 0.9), t: ev.lit ? 1.1 : 0.6, max: ev.lit ? 1.1 : 0.6, cool: !ev.lit }); add({ k: 'burst', x: ev.x, y: ev.y, r: ev.r, t: 0.4, max: 0.4, lit: ev.lit }); sfx('hitHeavy', { vol: 0.8, rate: 0.6 }); return true;
+      case 'hornLand': add({ k: 'blast', x: ev.x, y: ev.y, r: ev.r * (ev.lit ? 1.3 : 0.9), t: ev.lit ? 1.1 : 0.6, max: ev.lit ? 1.1 : 0.6, cool: !ev.lit }); add({ k: 'burst', x: ev.x, y: ev.y, r: ev.r, t: 0.4, max: 0.4, lit: ev.lit, split: true }); sfx('hitHeavy', { vol: 0.8, rate: 0.6 }); return true;
       case 'hornWave': add({ k: 'wave', x: ev.x, y: ev.y, ang: ev.ang, arc: ev.arc, len: ev.len, spd: ev.spd, t: ev.len / ev.spd + 0.25, max: ev.len / ev.spd + 0.25 }); sfx('heavySwing', { vol: 0.8, rate: 0.7 }); return true;
       case 'hornFanTele': add({ k: 'fan', x: ev.x, y: ev.y, ang: ev.ang, arc: ev.arc, r: ev.r, t: ev.dur, max: ev.dur }); return true;
       case 'hornSpin': add({ k: 'gust', x: ev.x, y: ev.y, r: ev.r, t: 0.25, max: 0.25, lit: ev.lit, a0: Math.random() * 6 }); sfx('swing', { vol: 0.5, rate: 0.8 }); return true;
@@ -60,7 +60,7 @@ export const HornFxMethods = {
     }
     const L = this.hfx; if (!L?.length) return;
     for (const f of L) {
-      const sp = SPLIT.has(f.k);
+      const sp = SPLIT.has(f.k) || f.split; // split: 착지 불꽃은 뒤쪽 반을 몸 뒤로 (2026-12-16 사용자: 몸 위에 그려졌다)
       if (!sp && GROUND.has(f.k) !== ground) continue;
       if (!sp || !ground) f.t -= dt;
       const u = 1 - Math.max(0, f.t / f.max);

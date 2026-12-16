@@ -1,4 +1,5 @@
 [
+"A strike of light where you aim. 1s stun",
 "Acid rain falls where you aim for big damage · 4 poison stacks, poison fog for 6s",
 "Acid rain falls where you aim for big damage · 4 poison stacks, poison fog for 6s. Focus 30",
 "Lava bursts where you aim, leaving slowing ground for 4s",
@@ -397,6 +398,5 @@
 "There's contraband in your cargo",
 "A merchant ship full of cargo",
 "Hand over cargo",
-"Too much cargo",
-"Home"
+"Too much cargo"
 ]

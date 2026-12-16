@@ -1,4 +1,5 @@
 [
+"Skill cooldown -30%, race resource gained +30",
 "Skill cooldown -5",
 "Skills ([KeyQ][KeyE][KeyR][KeyF]) spend the Resource in the bar under your HP. Each skill costs a different amount. Basic attacks and weapon skills cost no Resource",
 "You've got a skill now, too. Good",
@@ -397,6 +398,5 @@
 "",
 "Fine ◆ per infamy",
 "Clear 5 infamy · ◆",
-"",
-"Half infamy"
+""
 ]

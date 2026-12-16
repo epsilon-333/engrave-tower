@@ -10,7 +10,7 @@
 import { DT, distToSeg } from './world.js';
 
 export const HORN = {
-  near: 70, far: 170, gap: [1.0, 1.7],
+  near: 70, far: 170, gap: [0.45, 0.8], // 쉬지 않고 몰아친다 (2026-12-16 사용자 · 예전 1.0~1.7초)
   butt: { wind: 0.45, dist: 80, dur: 0.22, w: 16, k: 1.3, push: 420, fly: 0.7, stun: 0.8, cd: 4 }, // 뿔 박치기: 맞으면 벽 · 불벽에 부딪힐 때까지 날아간다 (부딪히면 기절)
   rush: { back: 34, backT: 0.22, wind: 0.3, dist: 120, dur: 0.45, hits: 4, r: 28, k: 0.45, cd: 7 }, // 연속 펀치: 뒤로 뺐다가 돌진하며 네 번
   spin: { wind: 0.4, dur: 0.7, every: 0.23, r: 62, k: 0.5, cd: 6 },                       // 회전 베기: 둘레 62 · 세 번
@@ -45,10 +45,11 @@ export const HornMethods = {
     if (K.meleeT > H.melee.t && (K.cd.flare <= 0 || K.cd.spin <= 0)) { K.meleeT = 0; return this.hornStart(e, p, K.cd.flare <= 0 ? 'flare' : 'spin'); } // 붙어서 치면 불을 내뿜어 밀어낸다 // 붙어서 치기만 하면
     if ((e.mvCd ??= 1.0) > 0) { e.mvCd -= DT; return false; }
     if (dist > 320) return false;
-    const can = (k) => K.cd[k] <= 0, pool = [];
-    if (dist < H.near) { if (can('butt')) pool.push('butt', 'butt'); if (can('rush')) pool.push('rush', 'rush'); if (can('spin')) pool.push('spin'); if (can('wave')) pool.push('wave'); if (can('flare')) pool.push('flare', 'flare'); }
-    else if (dist < H.far) { if (can('leap')) pool.push('leap', 'leap'); if (can('dash')) pool.push('dash'); if (can('wave')) pool.push('wave', 'wave'); if (can('slash')) pool.push('slash'); if (can('rush')) pool.push('rush'); if (can('pillars')) pool.push('pillars', 'pillars'); if (can('tornado')) pool.push('tornado'); }
-    else { if (can('rain')) pool.push('rain', 'rain'); if (can('slash')) pool.push('slash', 'slash'); if (can('dash')) pool.push('dash'); if (can('leap') && dist < 230) pool.push('leap'); if (can('pillars')) pool.push('pillars'); if (can('orb')) pool.push('orb', 'orb'); if (can('tornado')) pool.push('tornado'); }
+    const can = (k) => K.cd[k] <= 0, pool = [], add = (k, n = 1) => { if (can(k)) for (let i = 0; i < n; i++) pool.push(k); };
+    // 맞지도 않을 기술은 안 쓴다 (2026-12-16 사용자): 닿는 거리 안에서만 · 나를 노리는 기술을 자주
+    if (dist < H.near) { add('butt', 2); add('rush', 2); if (dist < H.spin.r) add('spin'); add('wave'); if (dist < H.flare.r - 10) add('flare', 2); add('leap'); }
+    else if (dist < H.far) { add('leap', 2); if (dist < H.dash.dist) add('dash', 2); if (dist < H.wave.len - 10) add('wave', 2); add('slash', 2); if (dist < H.rush.dist + H.rush.back) add('rush', 2); if (dist < H.pillars.n * H.pillars.step) add('pillars', 2); add('tornado'); add('rain'); }
+    else { add('rain', 2); add('slash', 2); if (dist < 230) add('leap', 2); add('orb'); add('tornado'); }
     if (!pool.length) return false; // 걸어서 다가온다
     return this.hornStart(e, p, pool[this.rng.int(0, pool.length - 1)]);
   },
@@ -182,7 +183,7 @@ export const HornMethods = {
         if (fire && !mv.done) { mv.done = true; const a = this.bossLeadAng ? this.bossLeadAng(e, H.orb.spd) : mv.ang; (this.hornObjs ||= []).push({ k: 'orb', x: e.x + Math.cos(a) * 16, y: e.y - 12 + Math.sin(a) * 8, vx: Math.cos(a) * H.orb.spd, vy: Math.sin(a) * H.orb.spd, t: H.orb.life, src: e }); this.emit({ t: 'hornSwing', id: e.id, ang: a }); }
         break;
       case 'ignite':
-        if (fire && !mv.done) { mv.done = true; e.fireT = H.ignite.dur; this.emit({ t: 'hornBlast', x: e.x, y: e.y, r: 40 }); this.emit({ t: 'shake', v: 6 }); this.emit({ t: 'text', x: e.x, y: e.y - 40, text: '불꽃화', color: '#ff8a3a' }); }
+        if (fire && !mv.done) { mv.done = true; e.fireT = H.ignite.dur; this.emit({ t: 'hornBlast', x: e.x, y: e.y, r: 40 }); this.emit({ t: 'shake', v: 6 }); }
         break;
       case 'cage':
         if (fire && !mv.done) { mv.done = true; const C = H.cage; (this.hornCages ||= []).push({ x: mv.x, y: mv.y, r: C.r, t: C.dur, max: C.dur, tick: 0, src: e, ins: null }); this.emit({ t: 'hornCage', x: mv.x, y: mv.y, r: C.r, dur: C.dur }); this.emit({ t: 'shake', v: 5 }); }

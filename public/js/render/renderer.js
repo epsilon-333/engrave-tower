@@ -799,7 +799,7 @@ export class Renderer {
     list.push({ p, y: p.y });
     for (const rp of w.remotes || []) if (vis(rp.x, rp.y)) list.push({ rp, y: rp.y }); // 온라인: 같은 지도의 다른 사람
     for (const al of w.allies || []) list.push({ al, y: al.y });
-    if (w.rocks?.size) for (const rk of w.rocks.values()) if (vis(rk.x, rk.y)) list.push({ rk, y: rk.y + 6 });
+    if (w.rocks?.size) for (const rk of new Set(w.rocks.values())) if (vis(rk.x, rk.y)) list.push({ rk, y: rk.y + (rk.big ? 14 : 6) }); // 큰 돌은 네 칸이 같은 돌
     if (this.fxRocks?.length) { this.fxRocks = this.fxRocks.filter((rk) => { rk.k += dt; if (rk.st === 'rise' && rk.k > 0.22) { rk.st = 'up'; rk.k = 0; } else if (rk.st === 'up' && rk.k > rk.hold) { rk.st = 'sink'; rk.k = 0; } return !(rk.st === 'sink' && rk.k > 0.5); }); for (const rk of this.fxRocks) if (vis(rk.x, rk.y)) list.push({ rk, y: rk.y + 6 }); } // 스킬 단계의 돌기둥 (그림만 · 막지 않는다) // 용암 거북이 솟게 한 돌 (render/turtlefx.js)
     if (w.map.props) for (const pr of this.propsIn(w.map.props, cx - 260, cy - 60, cx + VW + 260, cy + VH + 480)) { const px = (pr.x + pr.w / 2) * TILE, py = (pr.y + pr.h) * TILE, big = pr.kind !== 'tree' && pr.kind !== 'well' && pr.kind !== 'house'; if (pr.big ? Math.abs(px - (cx + VW / 2)) < VW / 2 + 240 && py > cy - 40 && py < cy + VH + 460 : big ? Math.abs(px - (cx + VW / 2)) < VW / 2 + 140 && py > cy - 40 && py < cy + VH + 260 : vis(px, py - 40)) list.push({ prop: pr, y: FLAT_PROP.has(pr.kind) ? -1e9 + 2 : py - 2 }); }
     if (w.map.plaza) for (const d of w.map.wallDeco) list.push({ wd: d, y: -1e9 + 1 });

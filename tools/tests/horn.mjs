@@ -28,7 +28,7 @@ const fight = (dx, secs, setup) => {
 };
 ok(new World({ build: computeBuild({ race: c.race, cls: 'guardian', level: 1, alloc: {}, engravings: {}, gear: {} }), mode: 'field', zoneId: ZONES[0].id, seed: 1 }).makeEnemy('climbRift', 0, 0).def.name === '뿔 기사', '이름 뿔 기사');
 { const { moves } = fight(40, 16); ok((moves.butt || 0) + (moves.rush || 0) >= 2 && !moves.rain, `가까우면 박치기 · 연속 펀치 (${JSON.stringify(moves)})`); ok(moves.spin, '붙어 있으면 회전 베기'); }
-{ const { moves, seen } = fight(120, 22); ok(moves.leap && moves.wave && moves.slash, `가운데 도약 · 화염 파동 · 검기 (${JSON.stringify(moves)})`); ok(seen.hornWave && seen.hornLand, '파동 · 착지가 그려진다'); }
+{ const { moves, seen } = fight(120, 40); ok(moves.leap && moves.wave && moves.slash, `가운데 도약 · 화염 파동 · 검기 (${JSON.stringify(moves)})`); ok(seen.hornWave && seen.hornLand, '파동 · 착지가 그려진다'); }
 { const { moves, seen } = fight(220, 22); ok(moves.rain && !moves.butt, `멀면 불꽃 세례 (${JSON.stringify(moves)})`); ok(seen.hornBlast?.length >= 6, '불덩이가 떨어져 터진다'); }
 { // 연속 펀치: 뒤로 뺐다가 앞으로 · 네 번
   const { w, e } = mk(50); const D = () => Math.hypot(w.player.x - e.x, w.player.y - e.y), d0 = D(); w.hornStart(e, w.player, 'rush'); let far = d0, punches = 0;

@@ -1,4 +1,5 @@
 [
+"Two lesser meteors fall nearby · 80% attack each",
 "A curse mist around you for 5s · 20% attack every 0.5s · 1.5x area",
 "A pool of blood around you for 3s · 15% attack every 0.5s",
 "Ice spikes erupt around you · 60% attack",
@@ -397,6 +398,5 @@
 "Tome",
 "Burning Page of the Tome",
 "Ice shards are embedded in every joint",
-"Maren",
-"Magic"
+"Maren"
 ]

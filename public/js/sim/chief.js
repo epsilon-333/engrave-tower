@@ -22,6 +22,7 @@ export const CHIEF = {
   back: { cd: 8, dist: 120, n: 3, spread: 0.28 },            // 뒤로 뛰어 물러나며 불덩이 셋                                 // 뛰기: 72까지 솟고(60%) 남은 40%에 내리꽂는다
 };
 
+const PRESS = { turtle: 1.5, horn: 1.4 };
 export const ChiefMethods = {
   chiefTimers(e) {
     const K = (e.ck ||= { cd: { roar: 3, jumps: 1, charge: 0.5, curse: 2, ring: 4, back: 2 }, sumT: CHIEF.summon.first, sacT: null, closeT: 0, meleeT: 0 });
@@ -42,8 +43,9 @@ export const ChiefMethods = {
   // 몸(반지름 e.r)이 a 방향으로 벽에 닿지 않고 갈 수 있는 거리
   bodyRay(e, a, max) { const c = Math.cos(a), s = Math.sin(a); for (let d = 4; d <= max; d += 4) if (this.blocked(e.x + c * d, e.y + s * d, e.r)) return d - 4; return max; },
   // 걷는 방향: 몸이 곧장 갈 수 있으면 직진, 아니면 칸 단위 길찾기로 벽을 돌아온다
-  chiefWalk(e) {
+  chiefWalk(e) { // PRESS: 거리를 재지 않고 몰아치는 보스 → 멀 때 걸음 배율
     const p = this.player, dx = p.x - e.x, dy = p.y - e.y, l = Math.hypot(dx, dy) || 1;
+    if (PRESS[e.def.ownKit] && this.bodyRay(e, Math.atan2(dy, dx), l) >= l - 6) { e.path = null; e.speedBoost = l > 120 ? PRESS[e.def.ownKit] : 1; return l < e.r + 10 ? [0, 0] : [dx / l, dy / l]; } // 거북 · 뿔 기사는 물러서지 않고 곧장 밀고 들어온다 (2026-12-16 사용자: 몰아치게) · 멀면 더 빨리
     if (this.bodyRay(e, Math.atan2(dy, dx), l) >= l - 6) { e.path = null; return this.chiefStrafe(e, dx / l, dy / l, l); } /* 모든 보스가 거리를 재며 옆으로 돌고 붙으면 물러선다 (2026-12-15 사용자) */
     e.forcePath = 1; return this.pathDir(e, p.x, p.y);
   },

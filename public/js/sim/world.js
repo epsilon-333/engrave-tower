@@ -962,7 +962,7 @@ export class World {
         let bt = null;
         if (blink) bt = this.blinkDash(dx, dy, true); // 암살자: 대시가 그림자 이동
         else { p.dashT = 0.16; p.dvx = dx * 400 * (p.riding ? 1.5 : 1); p.dvy = dy * 400 * (p.riding ? 1.5 : 1); }
-        p.invuln = Math.max(p.invuln, blink ? BLINK_T.lock + 0.08 : 0.22);
+        if (blink) p.invuln = Math.max(p.invuln, BLINK_T.lock + 0.08); // 대시는 무적이 아니다 (2026-12-16 사용자 · 그림자로 가라앉는 암살자 순간이동만 그동안)
         if (p.riding) this.emit({ t: 'raptorLeap', x: p.x, y: p.y });
         p.dashCharges--; if (p.dashRecharge <= 0) p.dashRecharge = d.dashCd * (1 - d.cdr);
         this.knack('dash');
@@ -2466,10 +2466,10 @@ export class World {
     const p = this.player, e = this.enemies.find((x) => x.remote);
     if (this.state !== 'play') return;
     if (m.dmg > 0) this.hurtPlayer(m.dmg * PVP.dmg, m.type === 'mag' ? 'mag' : 'phys', e, { fromX: e?.x, fromY: e?.y });
-    if (m.cc === 'stun' && m.dur > 0 && !(p.dashT > 0) && !this.f.has('immune_stun')) { /* 맞은 직후의 짧은 무적과는 상관없이 (구르는 중에만 피한다) */ p.ccT = Math.max(p.ccT || 0, m.dur * (1 - this.d.statusRes * 0.5)); this.emit({ t: 'text', x: p.x, y: p.y - 24, text: '기절', color: '#ffd060' }); }
+    if (m.cc === 'stun' && m.dur > 0 && !this.f.has('immune_stun')) { /* 대시 중에 맞아도 걸린다 (2026-12-16 사용자) */ p.ccT = Math.max(p.ccT || 0, m.dur * (1 - this.d.statusRes * 0.5)); this.emit({ t: 'text', x: p.x, y: p.y - 24, text: '기절', color: '#ffd060' }); }
     if (m.status && ['burn', 'poison', 'bleed', 'chill'].includes(m.status)) this.applyPlayerStatus(m.status, 8 + (m.stacks || 1) * 4);
     const res = 1 - this.d.statusRes * 0.5, say = (text, color) => this.emit({ t: 'text', x: p.x, y: p.y - 24, text, color });
-    if (m.cc === 'fear' && m.dur > 0 && !(p.dashT > 0)) { p.fearT = Math.max(p.fearT || 0, m.dur * res); say('공포', '#c45cff'); }
+    if (m.cc === 'fear' && m.dur > 0) { p.fearT = Math.max(p.fearT || 0, m.dur * res); say('공포', '#c45cff'); }
     if (m.root > 0) { p.rootT = Math.max(p.rootT || 0, m.root * res); say('속박', '#7be38a'); }
     if (m.sil > 0) { p.silT = Math.max(p.silT || 0, m.sil * res); say('침묵', '#c8b8ff'); }
     if (m.kx || m.ky) { const k = 0.14 * PVP.cc; this.move(p, Math.max(-60, Math.min(60, m.kx * k)), Math.max(-60, Math.min(60, m.ky * k))); }
@@ -3328,7 +3328,7 @@ export class World {
         const dd = Math.hypot(p.x - e.x, p.y - e.y);
         if (dd > 7 * TILE && !p.down) {
           this.emit({ t: 'lineTele', x1: e.x, y1: e.y, x2: p.x, y2: p.y, dur: 0.8, color: '#c8a0ff', w: 8 }); this.emit({ t: 'text', x: p.x, y: p.y - 26, text: '끌어당김: 구르면 끊긴다', color: '#c8a0ff' });
-          this.delayed.push({ t: 0.8, run: () => { if (e.dead || p.invuln > 0 || p.dashT > 0) return; const d2 = Math.hypot(p.x - e.x, p.y - e.y); if (d2 > e.r + 50) { this.knockPlayer(e.x, e.y, d2 - e.r - 40, { ang: Math.atan2(e.y - p.y, e.x - p.x) }); this.emit({ t: 'beamFx', x1: e.x, y1: e.y - 6, x2: p.x, y2: p.y, elem: 'dark' }); } } });
+          this.delayed.push({ t: 0.8, run: () => { if (e.dead || p.invuln > 0) return; const d2 = Math.hypot(p.x - e.x, p.y - e.y); if (d2 > e.r + 50) { this.knockPlayer(e.x, e.y, d2 - e.r - 40, { ang: Math.atan2(e.y - p.y, e.x - p.x) }); this.emit({ t: 'beamFx', x1: e.x, y1: e.y - 6, x2: p.x, y2: p.y, elem: 'dark' }); } } });
         }
       }
       if (k === 'ward' && tick(k, 15)) { e.wardT = this.t + 4; this.emit({ t: 'text', x: e.x, y: e.y - 40, text: '화살 막이 · 4초 동안 투사체 피해 -40%', color: '#9fd8ff' }); }

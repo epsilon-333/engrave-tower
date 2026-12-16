@@ -1,4 +1,5 @@
 [
+"Two ice shards fly from each enemy hit · 25% attack each",
 "Two ice shards fly from enemies hit · 30% attack each",
 "Two small knives fly from each enemy hit · 20% attack each",
 "Two splinters fly from enemies hit · 25% attack each",
@@ -397,6 +398,5 @@
 "Heavy Drops",
 "Heavy Star",
 "Heavy Seal",
-"Heavy Debt",
-"Heavy Bones"
+"Heavy Debt"
 ]

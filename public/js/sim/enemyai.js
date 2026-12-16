@@ -368,7 +368,7 @@ export const EnemyAiMethods = {
     this.emit({ t: 'shake', v: 5 }); if (!this.bossThemed(e)) this.emit({ t: 'ring', x: e.x, y: e.y, r: e.r + 20, color: '#ffe066' }); // 그림 보스는 맞은 자세 그림이 빈틈을 알린다
   },
   bossPick(e, p, pick) {
-    const say = (txt, col = '#ffd0a0') => this.emit({ t: 'text', x: e.x, y: e.y - 30, text: txt, color: col });
+    const say = () => {}; // 기술 이름은 띄우지 않는다 (2026-12-16 사용자 · 「안으로!」 같은 한마디만 남긴다)
     const nm = e.skillNames?.[pick];
     const aim = Math.atan2(p.y - e.y, p.x - e.x);
     switch (pick) {
@@ -628,9 +628,8 @@ export const EnemyAiMethods = {
       if (e.kit?.vent && (e.heat = (e.heat || 0) + 1) > e.kit.vent) { pick = 'vent'; e.heat = 0; e.aliasName = null; } // 불꽃 거인: 기술을 몇 번 쓰면 과열
       e.mvCd = (def.elite || e.champion ? 2.4 : 3.5) / (e.enraged ? 1.4 : 1) / (e.moves ? 1.5 : 1) / (e.kit?.awake || e.kit?.fast ? 1.35 : 1) + this.rng.range(0, e.kit?.awake || e.kit?.fast ? 0.8 : 1.5); // 사람(경비 · 관리)은 기술을 더 자주 · 각성한 수호자도
       if (this.bossPick(e, p, pick)) return true;
-      if (BEAST[pick]) { if (def.elite || e.champion || !e.saidBeast?.[pick]) { (e.saidBeast ||= {})[pick] = 1; this.emit({ t: 'text', x: e.x, y: e.y - 30, text: (e.skillNames || def.skillNames)?.[pick] || BEAST_NAMES[pick], color: '#ffd0a0' }); } BEAST[pick].start(this, e, p, dist); return true; } // 몸 기술: 처음 한 번은 이름이 뜬다
-      const sn = e.aliasName || (e.skillNames || def.skillNames)?.[pick]; if (sn) this.emit({ t: 'text', x: e.x, y: e.y - 30, text: sn, color: '#ffd0a0' }); // 플레이어 스킬처럼 이름이 뜬다
-      if (pick === 'combo' && dist < melee + 16) { e.mv = { k: 'combo', t: 0.35, n: 3 }; e.windT = 0.35; e.windMax = 0.35; this.emit({ t: 'windup', id: e.id }); return true; }
+      if (BEAST[pick]) { BEAST[pick].start(this, e, p, dist); return true; } // 몸 기술 (이름은 띄우지 않는다 · 2026-12-16 사용자)
+            if (pick === 'combo' && dist < melee + 16) { e.mv = { k: 'combo', t: 0.35, n: 3 }; e.windT = 0.35; e.windMax = 0.35; this.emit({ t: 'windup', id: e.id }); return true; }
       if (pick === 'leap' && dist > 40 && dist < 170) { e.mv = { k: 'leap', t: 0.75, max: 0.75, x0: e.x, y0: e.y, x: tx, y: ty }; this.tele(e, false, { t: 'telegraphCircle', x: tx, y: ty, r: 30, dur: 0.75 }); this.mobPose(e, 'crouch', 0.3); return true; }
       if (pick === 'fan' && dist < 190) { e.mv = { k: 'fan', t: 0.45, ang: Math.atan2(ty - e.y, tx - e.x) }; e.windT = 0.45; e.windMax = 0.45; this.mobPose(e, 'spit', 0.45); this.tele(e, false, { t: 'lineTele', x1: e.x, y1: e.y, x2: e.x + Math.cos(e.mv.ang) * 120, y2: e.y + Math.sin(e.mv.ang) * 120, dur: 0.45, color: '#ff5a5a' }); return true; }
       if (pick === 'retreat' && dist < 70) { const l = dist || 1; e.mv = { k: 'retreat', t: 0.35, vx: (e.x - p.x) / l, vy: (e.y - p.y) / l }; return true; }

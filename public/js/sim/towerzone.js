@@ -337,7 +337,7 @@ export function bossPickX(w, e, p, pick) {
       const g = Z?.hist[Math.max(0, Z.hist.length - 20)]; if (!g) return false;
       say(nm || '되감기', '#ffe0a0');
       w.emit({ t: 'ghostTele', x: g.x, y: g.y, dur: 1.5 }); w.emit({ t: 'telegraphCircle', x: g.x, y: g.y, r: 36, dur: 1.5 }); w.emit({ t: 'text', x: p.x, y: p.y - 30, text: '되감긴다! 굴러서 피하라', color: '#ffe066' });
-      w.delayed.push({ t: 1.2, run: () => { if (e.dead) return; if (p.invuln > 0 || p.dashT > 0 || p.down) { w.emit({ t: 'text', x: p.x, y: p.y - 26, text: '피했다!', color: '#9fffb0' }); return; } w.emit({ t: 'afterimage', x1: p.x, y1: p.y, x2: g.x, y2: g.y }); if (!w.blocked(g.x, g.y, 5)) { p.x = g.x; p.y = g.y; } } });
+      w.delayed.push({ t: 1.2, run: () => { if (e.dead) return; if (p.invuln > 0 || p.down) { w.emit({ t: 'text', x: p.x, y: p.y - 26, text: '피했다!', color: '#9fffb0' }); return; } w.emit({ t: 'afterimage', x1: p.x, y1: p.y, x2: g.x, y2: g.y }); if (!w.blocked(g.x, g.y, 5)) { p.x = g.x; p.y = g.y; } } });
       w.delayed.push({ t: 1.5, run: () => { if (e.dead) return; w.enemyArea(e, g.x, g.y, 36, e.atk * 2.0, 'mag', 'chill'); w.emit({ t: 'skillAoe', x: g.x, y: g.y, r: 36, fx: 'arcane' }); } });
       return false;
     }

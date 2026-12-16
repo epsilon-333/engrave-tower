@@ -66,7 +66,7 @@ const S = {
     for (let i = -3; i <= 3; i++) { const a = ang + i * 0.16; teleLine(w, { x1: e.x, y1: e.y, x2: e.x + Math.cos(a) * 170, y2: e.y + Math.sin(a) * 170 }, 1.3, 5, '#ffb03a'); }
     w.emit({ t: 'text', x: e.x, y: e.y - 44, text: '옆으로!', color: '#ffe066' });
     const inCone = (q) => { const dx = q.x - e.x, dy = q.y - e.y, d = Math.hypot(dx, dy); let da = Math.atan2(dy, dx) - ang; da = Math.atan2(Math.sin(da), Math.cos(da)); return d < 175 && Math.abs(da) < 0.55; };
-    return { t: 1.6, hold: true, frame: (el) => { if (el < 1.3 && inCone(w.player) && !(w.player.dashT > 0)) { const dx = e.x - w.player.x, dy = e.y - w.player.y, l = Math.hypot(dx, dy) || 1, nx = w.player.x + (dx / l) * 40 * DT, ny = w.player.y + (dy / l) * 40 * DT; if (!w.blocked(nx, ny, 5)) { w.player.x = nx; w.player.y = ny; } } }, // 빨려 든다
+    return { t: 1.6, hold: true, frame: (el) => { if (el < 1.3 && inCone(w.player)) { const dx = e.x - w.player.x, dy = e.y - w.player.y, l = Math.hypot(dx, dy) || 1, nx = w.player.x + (dx / l) * 40 * DT, ny = w.player.y + (dy / l) * 40 * DT; if (!w.blocked(nx, ny, 5)) { w.player.x = nx; w.player.y = ny; } } }, // 빨려 든다
       ev: [[1.3, () => { const prev = w.coTgt; for (const q of w.coTargets()) if (inCone(q)) { w.coTgt = q === w.player ? null : q; w.hurtPlayer(e.atk * 2.4, 'phys', e, { fromX: e.x, fromY: e.y }); } w.coTgt = prev; w.emit({ t: 'skillCone', x: e.x, y: e.y, ang, range: 175, angle: 1.1, fx: 'sweep', elem: 'ice' }); w.emit({ t: 'shake', v: 8 }); }]] };
   },
   waterSpouts(w, e, p) { // 물기둥: 내 둘레 여덟 곳에서 차례로 솟는다
@@ -235,7 +235,7 @@ function cage(w, e, p, o) {
     if (el > 1.4) return;
     if ((hitT -= DT) > 0) return;
     if (Math.floor(el * 20) % 3 === 0) for (const s of posts) w.emit({ t: 'spark', x: s.x, y: s.y - 6, color: '#d8f4ff' });
-    for (const s of posts) { const q = w.player; if (Math.hypot(q.x - s.x, q.y - s.y) < 11 + (q.r || 5) && !(q.dashT > 0)) { w.hurtPlayer(e.atk * 0.6, 'mag', e, { status: o.status, fromX: s.x, fromY: s.y }); hitT = 0.4; break; } }
+    for (const s of posts) { const q = w.player; if (Math.hypot(q.x - s.x, q.y - s.y) < 11 + (q.r || 5)) { w.hurtPlayer(e.atk * 0.6, 'mag', e, { status: o.status, fromX: s.x, fromY: s.y }); hitT = 0.4; break; } }
   }, ev: [[1.4, () => boom(w, e, x, y, R - 6, o.mul, o.kind, o.status)]] };
 }
 // 날아다니는 것 (톱니 · 책 · 바퀴): 그림은 render(bossBit)가 그린다
@@ -260,7 +260,7 @@ function bitsMove(w, e, bits, o) {
         if (b.life <= 0) { b.gone = true; boom(w, e, b.px ?? b.x, b.py ?? b.y, o.pop.r, o.pop.mul, 'nova', 'curse'); }
         continue;
       }
-      if (o.mul > 0) { const hs = (b.hitSet ||= new Set()); if (!hs.has(p) && Math.hypot(p.x - b.x, p.y - b.y) < b.r + (p.r || 5) && !(p.dashT > 0)) { hs.add(p); w.hurtPlayer(e.atk * o.mul, 'phys', e, { status: o.status, fromX: b.x, fromY: b.y }); setTimeoutSim(w, 0.6, () => hs.delete(p)); } }
+      if (o.mul > 0) { const hs = (b.hitSet ||= new Set()); if (!hs.has(p) && Math.hypot(p.x - b.x, p.y - b.y) < b.r + (p.r || 5)) { hs.add(p); w.hurtPlayer(e.atk * o.mul, 'phys', e, { status: o.status, fromX: b.x, fromY: b.y }); setTimeoutSim(w, 0.6, () => hs.delete(p)); } }
     }
   } };
 }

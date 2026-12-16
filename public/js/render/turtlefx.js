@@ -23,11 +23,11 @@ function drawSpike(g, x, y, w, h, seed, lean) {
 // 솟은 돌기둥 (16칸 땅 한 칸을 막는다): 들쭉날쭉한 현무암 기둥 · 왼쪽 위가 밝고 오른쪽이 그늘 · 깎인 면 · 작은 용암 금 하나 (seed마다 모양이 다르다)
 const ROCK = { ink: '#1a110a', dark: '#2e2226', mid: '#4a3a3c', lite: '#6a5654', hi: '#8e7a72' };
 const ROCK_IMG = new Map();
-function rockSprite(seed, plain = false) {
-  const key = (seed % 6) + (plain ? 10 : 0); if (ROCK_IMG.has(key)) return ROCK_IMG.get(key);
-  const W = 18, H = 26, c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d');
-  const half = [], top = 3 + R(hsh(key, 1) * 3), lean = (hsh(key, 2) - 0.5) * 3;
-  for (let y = top; y < H; y++) { const k = (y - top) / (H - top), base = 3.5 + k * 4.5 + (y > H - 4 ? 0.8 : 0); half[y] = Math.max(2, base + (hsh(y, key + 3) - 0.5) * 1.6); }
+function rockSprite(seed, plain = false, big = false) { // big: 2×2칸을 막는 큰 바위 (거북 돌 솟기 · 2026-12-16 사용자) — 같은 결로 도트를 다시 찍는다 (늘리지 않는다)
+  const key = (seed % 6) + (plain ? 10 : 0) + (big ? 20 : 0); if (ROCK_IMG.has(key)) return ROCK_IMG.get(key);
+  const Z = big ? 2 : 1, W = 18 * Z - (big ? 2 : 0), H = 26 * Z - (big ? 6 : 0), c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d');
+  const half = [], top = 3 + R(hsh(key, 1) * 3 * Z), lean = (hsh(key, 2) - 0.5) * 3 * Z;
+  for (let y = top; y < H; y++) { const k = (y - top) / (H - top), base = (3.5 + k * 4.5) * Z + (y > H - 4 ? 0.8 : 0); half[y] = Math.max(2, base + (hsh(y >> (Z - 1), key + 3) - 0.5) * 1.6 * Z); }
   const cxOf = (y) => W / 2 + lean * (1 - (y - top) / (H - top));
   for (let y = top; y < H; y++) { // 외곽선 + 면
     const hw = half[y], x0 = R(cxOf(y) - hw), x1 = R(cxOf(y) + hw);
@@ -36,7 +36,7 @@ function rockSprite(seed, plain = false) {
       g.fillStyle = u < 0.22 ? (y < top + 6 ? ROCK.hi : ROCK.lite) : u < 0.62 ? (facet ? ROCK.mid : ROCK.lite) : u < 0.85 ? ROCK.mid : ROCK.dark; g.fillRect(x, y, 1, 1); }
   }
   g.fillStyle = ROCK.ink; g.fillRect(R(cxOf(top) - half[top]), top - 1, R(half[top] * 2), 1); // 꼭대기 외곽선
-  for (let i = 0; i < 3; i++) { const y = top + 5 + R(hsh(i, key + 7) * (H - top - 9)), x = R(cxOf(y) + (hsh(i, key + 9) - 0.5) * half[y]); g.fillStyle = ROCK.ink; g.fillRect(x, y, 1, 3); g.fillRect(x + 1, y + 2, 1, 2); } // 금
+  for (let i = 0; i < 3 * Z; i++) { const y = top + 5 + R(hsh(i, key + 7) * (H - top - 9)), x = R(cxOf(y) + (hsh(i, key + 9) - 0.5) * half[y]); g.fillStyle = ROCK.ink; g.fillRect(x, y, 1, 3); g.fillRect(x + 1, y + 2, 1, 2); } // 금
   if (!plain) { const ly = top + 8 + R(hsh(key, 11) * 8), lx = R(cxOf(ly) + (hsh(key, 12) - 0.3) * half[ly] * 0.6); // 작은 용암 금
   g.fillStyle = LAVA.ink; g.fillRect(lx - 1, ly, 3, 4); g.fillStyle = LAVA.mid; g.fillRect(lx, ly, 1, 3); g.fillStyle = LAVA.hi; g.fillRect(lx, ly + 1, 1, 1); } // 스킬 단계 돌기둥은 용암 금 없이 (plain)
   const out = { c, W, H }; ROCK_IMG.set(key, out); return out;
@@ -107,8 +107,8 @@ export const TurtleFxMethods = {
       case 'turtleShellBounce': this.gChips?.(ev.x, ev.y, 8, 100); this.tEmbers(ev.x, ev.y - 4, 5, 70, 60); sfx('hitHeavy', { vol: 0.7, rate: 1.1 }); return true; // 벽 · 돌에 튕겼다
       case 'turtleFlip': this.gDust?.(ev.x, ev.y, 16, 90, 30); this.gChips?.(ev.x, ev.y, 10, 110); sfx('hitHeavy', { vol: 1, rate: 0.5 }); return true; // 벌렁 뒤집혔다
       case 'turtleRockTele': { // 돌이 솟을 자리: 땅이 갈라지고 자갈이 들썩인다 (용암 빛 없이 흙빛)
-        L.push({ k: 'rtele', x: ev.x, y: ev.y, lines: cracks(ev.x, ev.y, 11, 5, w), t: ev.dur, max: ev.dur }); sfx('crack', { vol: 0.3, rate: 1.4 }); return true; }
-      case 'turtleRockRise': this.gChips?.(ev.x, ev.y, 12, 120); this.gDust?.(ev.x, ev.y + 4, 10, 70, 20); sfx('hitHeavy', { vol: 0.7, rate: 0.75 }); sfx('crack', { vol: 0.5, rate: 0.8 }); return true; // 돌기둥이 땅을 뚫고 솟는다
+        L.push({ k: 'rtele', x: ev.x, y: ev.y, z: ev.big ? 2 : 1, lines: cracks(ev.x, ev.y, ev.big ? 22 : 11, ev.big ? 8 : 5, w), t: ev.dur, max: ev.dur }); sfx('crack', { vol: 0.3, rate: 1.4 }); return true; }
+      case 'turtleRockRise': this.gChips?.(ev.x, ev.y, ev.big ? 22 : 12, ev.big ? 150 : 120); this.gDust?.(ev.x, ev.y + (ev.big ? 10 : 4), ev.big ? 20 : 10, ev.big ? 100 : 70, 20); sfx('hitHeavy', { vol: 0.7, rate: 0.75 }); sfx('crack', { vol: 0.5, rate: 0.8 }); return true; // 돌기둥이 땅을 뚫고 솟는다
       case 'turtleRockSink': this.gDust?.(ev.x, ev.y + 4, 8, 50, 20); sfx('crack', { vol: 0.35, rate: 0.6 }); return true; // 땅속으로 가라앉는다
       case 'turtleBomb': L.push({ k: 'bomb', x0: ev.x0, y0: ev.y0, x1: ev.x1, y1: ev.y1, h: ev.h, t: ev.dur, max: ev.dur, f: (Math.random() * 4) | 0 }); this.tEmbers(ev.x0, ev.y0, 4, 30, 90); return true; // 화산탄: 등딱지에서 솟는다
       case 'turtleBombLand': L.push({ k: 'crack', lines: cracks(ev.x, ev.y, ev.r * 0.6, 6, w), t: 1.3, max: 1.3, grow: 0.08 }); L.push({ k: 'glow', x: ev.x, y: ev.y, r: ev.r, t: 0.35, max: 0.35 });
@@ -148,13 +148,13 @@ export const TurtleFxMethods = {
   },
   // 솟은 돌기둥: 솟는 동안 땅에서 위로 밀려 나오고(꼭대기부터) · 가라앉을 때는 떨며 땅속으로 (밑은 땅에 묻혀 안 보인다)
   drawTurtleRock(w, rk, dt) {
-    const g = this.g, S = rockSprite(rk.seed, rk.plain), riseT = 0.22, sinkT = 0.5;
+    const g = this.g, S = rockSprite(rk.seed, rk.plain, rk.big), riseT = 0.22, sinkT = 0.5;
     const vis = rk.st === 'rise' ? Math.min(1, rk.k / riseT) ** 0.6 * 1.08 : rk.st === 'sink' ? Math.max(0, 1 - rk.k / sinkT) : 1;
     const h = Math.max(0, Math.min(S.H, R(S.H * vis))); if (!h) return;
-    const bx = R(rk.x - S.W / 2) + (rk.st === 'sink' ? (Math.random() < 0.5 ? -1 : 1) : 0), by = R(rk.y + 8);
+    const bx = R(rk.x - S.W / 2) + (rk.st === 'sink' ? (Math.random() < 0.5 ? -1 : 1) : 0), by = R(rk.y + (rk.big ? 15 : 8));
     g.fillStyle = 'rgba(10,6,4,0.35)'; g.fillRect(bx + 2, by - 1, S.W - 4, 2); // 발치 그늘
     g.drawImage(S.c, 0, 0, S.W, h, bx, by - h, S.W, h);
-    if (rk.st === 'sink' && dt > 0 && Math.random() < 0.4) this.parts.push({ x: rk.x + (Math.random() - 0.5) * 14, y: rk.y + 7, vx: (Math.random() - 0.5) * 30, vy: -20, t: 0.4, max: 0.4, color: '#7a6a58', g: 60, puff: true, size: 2 });
+    if (rk.st === 'sink' && dt > 0 && Math.random() < 0.4) this.parts.push({ x: rk.x + (Math.random() - 0.5) * (rk.big ? 28 : 14), y: rk.y + (rk.big ? 14 : 7), vx: (Math.random() - 0.5) * 30, vy: -20, t: 0.4, max: 0.4, color: '#7a6a58', g: 60, puff: true, size: 2 });
     rk._top = by - h;
   },
   drawLavaProj(pr) {
@@ -196,10 +196,10 @@ export const TurtleFxMethods = {
       }
       if (f.k === 'glow') { this.dfill?.(f.x, f.y, f.r, f.r * 0.6, '#ff7a1a', 0.45 * k); continue; } // 땅에 비친 불빛 (점묘)
       if (f.k === 'rtele') { // 돌이 솟을 자리: 흙빛 그늘(점묘) · 뻗는 금 · 들썩이는 자갈 (솟기 직전 더 크게 떤다)
-        this.dfill?.(f.x, f.y + 2, 10, 6, '#1a110a', 0.18 + 0.32 * u);
+        const z = f.z || 1; this.dfill?.(f.x, f.y + 2 * z, (z > 1 ? 15 : 10) * z, (z > 1 ? 9 : 6) * z, '#1a110a', z > 1 ? 0.35 + 0.45 * u : 0.18 + 0.32 * u);
         const show = Math.min(1, u * 2);
         for (const pts of f.lines) { const n = Math.floor(pts.length * show); for (let i = 0; i < n; i++) { const [x, y] = pts[i]; g.fillStyle = ROCK.ink; g.fillRect(x - 1, y, 3, 1); g.fillStyle = ROCK.hi; g.fillRect(x, y - 1, 1, 1); } }
-        for (let i = 0; i < 4; i++) { const a = i * 1.7 + f.x, j = u > 0.6 ? (Math.random() < 0.5 ? -1 : 0) : 0; g.fillStyle = ROCK.ink; g.fillRect(R(f.x + Math.cos(a) * 5) - 1, R(f.y + Math.sin(a) * 3) + j - 1, 3, 3); g.fillStyle = ROCK.lite; g.fillRect(R(f.x + Math.cos(a) * 5), R(f.y + Math.sin(a) * 3) + j - 1, 1, 1); }
+        for (let i = 0; i < (z > 1 ? 14 : 4); i++) { const a = i * 1.7 + f.x, rr = (z > 1 ? 13 : 5) * (0.4 + (i % 4) * 0.22), j = u > (z > 1 ? 0.2 : 0.6) ? (Math.random() < 0.5 ? -1 : 0) : 0; g.fillStyle = ROCK.ink; g.fillRect(R(f.x + Math.cos(a) * rr) - 1, R(f.y + Math.sin(a) * rr * 0.6) + j - 1, 3, 3); g.fillStyle = ROCK.lite; g.fillRect(R(f.x + Math.cos(a) * rr), R(f.y + Math.sin(a) * rr * 0.6) + j - 1, 1, 1); }
         continue;
       }
       if (f.k === 'crack' || f.k === 'tele') { // 금: 빠르게 뻗고 · 안에서 용암이 빛난다 (예고는 점점 밝아지며 끓는다)

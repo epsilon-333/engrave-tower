@@ -1,4 +1,5 @@
 [
+"Home",
 "Step outside",
 "Cook fish or crops in your home kitchen. In the tower, only food and potions restore health",
 "Pincered",
@@ -397,6 +398,5 @@
 "Knock Away",
 "Small enough to parry",
 "Parried",
-"s",
-"s (4/s + toxicity×0.8 + magic attack × 20"
+"s"
 ]

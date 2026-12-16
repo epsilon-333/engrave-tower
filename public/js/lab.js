@@ -6,6 +6,7 @@ import { ITEMS, WCAT_NAME } from './data/items.js';
 import './data/weapons.js';
 import './data/towergear.js';
 import { ENGRAVINGS } from './data/engravings.js';
+import { engravingWeapons, CATS as ENG_CATS } from './data/engweapons.js';
 import { SLOTS } from './sim/build.js';
 import { TEACHERS, HIDDEN } from './data/hidden.js';
 import { ZONES, MONSTERS } from './data/monsters.js';
@@ -24,7 +25,9 @@ const KIND_LABEL = { guardian: '수호자', lord: '주인' };
 const weapons = Object.entries(ITEMS).filter(([, it]) => it.weapon && it.slot === 'weapon').sort((a, b) => (WCAT_NAME[a[1].cat] || '').localeCompare(WCAT_NAME[b[1].cat] || '', 'ko'));
 const offs = Object.entries(ITEMS).filter(([, it]) => it.slot === 'off');
 // 패시브 칸(등)에서는 패시브 각인을 모두 고를 수 있다
-const engBySlot = (sl) => Object.entries(ENGRAVINGS).filter(([, e]) => sl !== 'back' || e.passiveOnly).sort((a, b) => a[1].grade - b[1].grade || a[1].name.localeCompare(b[1].name, 'ko'));
+let engWpn = ''; // 무기로 찾기 (2026-12-16 사용자): 그 무기에 맞는 각인만 · 모든 무기에 맞는 것(공통)은 뺀다 · 패시브 칸은 그대로
+const engOpts = (sl) => `<option value="">(비움)</option>${engBySlot(sl).map(([id, e]) => `<option value="${id}">★${e.grade} ${esc(e.name)}${e.passiveOnly ? ' · 패시브' : ''}</option>`).join('')}`;
+const engBySlot = (sl) => Object.entries(ENGRAVINGS).filter(([id, e]) => (sl !== 'back' || e.passiveOnly) && (!engWpn || sl === 'back' || (engravingWeapons(id).length < 14 && engravingWeapons(id).includes(engWpn)))).sort((a, b) => a[1].grade - b[1].grade || a[1].name.localeCompare(b[1].name, 'ko'));
 const bossFloors = []; for (let f = 1; f <= CLIMB_TOP; f++) { const k = floorKind(f); if (k === 'guardian' || k === 'lord') bossFloors.push(f); }
 const mons = Object.entries(MONSTERS).filter(([, d]) => !d.gone).sort((a, b) => (b[1].boss ? 1 : 0) - (a[1].boss ? 1 : 0) || a[1].name.localeCompare(b[1].name, 'ko'));
 
@@ -45,7 +48,8 @@ root.innerHTML = `
 <div class="row"><label>무기</label><select id="weapon"><option value="">(종족 기본)</option>${weapons.map(([id, it]) => `<option value="${id}">[${esc(WCAT_NAME[it.cat] || it.cat || '')}] ${esc(it.name)}</option>`).join('')}</select></div>
 <div class="row"><label>보조무기</label><select id="off"><option value="">(자동)</option>${offs.map(([id, it]) => `<option value="${id}">${esc(it.name)}</option>`).join('')}</select></div>
 <div class="row"><label>세트</label><select id="preset">${Object.entries(PRESETS).map(([k, v]) => `<option value="${k}">${esc(v[0])}</option>`).join('')}</select></div>
-${SLOTS.map((sl) => `<div class="row"><label>${SLOT_NAME[sl] || sl}</label><select data-slot="${sl}"><option value="">(비움)</option>${engBySlot(sl).map(([id, e]) => `<option value="${id}">★${e.grade} ${esc(e.name)}${e.passiveOnly ? " · 패시브" : ""}</option>`).join('')}</select></div>`).join('')}
+<div class="row"><label>각인 무기</label><select id="engWpn"><option value="">전체</option>${ENG_CATS.map((c) => `<option value="${c}">${esc(WCAT_NAME[c] || c)}</option>`).join('')}</select></div>
+${SLOTS.map((sl) => `<div class="row"><label>${SLOT_NAME[sl] || sl}</label><select data-slot="${sl}">${engOpts(sl)}</select></div>`).join('')}
 <div class="row"><label>핵 단계</label><select id="coreLv">${[1, 2, 3, 4, 5].map((l) => `<option value="${l}">끼운 핵 ${l}단계</option>`).join('')}</select><button data-a="bench">작업대</button></div>
 <label class="chk"><input type="checkbox" id="allHidden"> 숨은 각인 24개 전부 얻은 상태</label>
 <div class="muted" id="cur"></div>
@@ -78,6 +82,7 @@ ${SLOTS.map((sl) => `<div class="row"><label>${SLOT_NAME[sl] || sl}</label><sele
 
 const selVal = (id) => $('#' + id).value;
 const fillSlots = (m) => { for (const el of root.querySelectorAll('[data-slot]')) el.value = m[el.dataset.slot] || ''; };
+$('#engWpn').onchange = () => { engWpn = selVal('engWpn'); for (const el of root.querySelectorAll('[data-slot]')) { const v = el.value; el.innerHTML = engOpts(el.dataset.slot); el.value = [...el.options].some((o) => o.value === v) ? v : ''; } };
 $('#preset').onchange = () => { const k = selVal('preset'); fillSlots(k === 'hidden' ? hiddenSlots() : PRESETS[k][1]); if (k === 'hidden') $('#allHidden').checked = true; };
 const cfg = () => ({ race: selVal('race'), level: +selVal('level'), coreLv: +selVal('coreLv') || 1, weapon: selVal('weapon'), off: selVal('off') || null, hidden: $('#allHidden').checked, slots: Object.fromEntries([...root.querySelectorAll('[data-slot]')].map((el) => [el.dataset.slot, el.value])) });
 // 장면 버튼을 누를 때: 캐릭터가 없거나 위에서 고른 설정(종족 · 레벨 · 무기 · 각인)이 지금 캐릭터와 다르면 새로 만든 뒤 연다

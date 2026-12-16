@@ -102,7 +102,7 @@ export const GolemMethods = {
         e.mv = { k, own: 'golem', t: G.butt.wind + G.butt.run + 0.15, ang: aim, mul }; e.windT = G.butt.wind; e.windMax = G.butt.wind; this.mobPose(e, 'crouch', G.butt.wind);
         this.emit({ t: 'lineTele', x1: e.x, y1: e.y, x2: e.x + Math.cos(aim) * (G.butt.dist + e.r), y2: e.y + Math.sin(aim) * (G.butt.dist + e.r), dur: G.butt.wind, color: '#ff3a3a', w: e.r * 2 }); return true;
       case 'shell': K.cd.shell = G.shell.cd; // 돌껍질: 맞을수록 터질 힘이 모인다
-        e.mv = { k, own: 'golem', t: G.shell.t, taken: 0 }; e.takeK = G.shell.takeK; this.emit({ t: 'golemShell', id: e.id, dur: G.shell.t }); this.emit({ t: 'text', x: e.x, y: e.y - 40, text: '돌껍질', color: '#c8b890' }); return true;
+        e.mv = { k, own: 'golem', t: G.shell.t, taken: 0 }; e.takeK = G.shell.takeK; this.emit({ t: 'golemShell', id: e.id, dur: G.shell.t }); return true;
       case 'repair': K.cd.repair = G.repair.cd;
         e.mv = { k, own: 'golem', t: G.repair.t, taken: 0, fx: 0, h0: e.hp }; this.emit({ t: 'golemRepairStart', id: e.id }); return true;
     }

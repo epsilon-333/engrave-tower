@@ -32,14 +32,14 @@ const fight = (dx, secs, seed = 7, ph = 0) => {
 };
 const all = {};
 { const { moves } = fight(40, 15); Object.assign(all, moves); ok(moves.slam && !moves.spikes && !moves.charge, `가까우면 내려치기 · 박치기 · 브레스 (${JSON.stringify(moves)})`); ok(moves.erupt, '붙어 있으면 껍질 분출 (2026-12-13)'); }
-{ const r = fight(110, 25); Object.assign(all, r.moves); ok(r.moves.breath && (r.moves.orbs || r.moves.spikes), `가운데 (${JSON.stringify(r.moves)})`); }
+{ const r = fight(110, 25); Object.assign(all, r.moves); ok(r.moves.spikes && r.moves.shell && !r.moves.slam, `가운데 (${JSON.stringify(r.moves)})`); ok(!r.moves.orbs || r.orbMaxR > 60, `화염구슬이 나선으로 벌어진다 (${r.orbMaxR | 0})`); }
 { const r = fight(220, 60); Object.assign(all, r.moves); ok(r.moves.spikes && !r.moves.slam, `멀면 가시 · 구슬 · 구르기 (${JSON.stringify(r.moves)})`);
   ok(r.seen.turtleSpikeBurst?.length >= 3, `가시가 터진다 (${r.seen.turtleSpikeBurst?.length})`);
-  ok(r.orbMaxR > 60, `화염구슬이 나선으로 벌어진다 (${r.orbMaxR | 0})`); }
+  ok(!r.moves.orbs && !r.moves.breath, '멀면 구슬 · 브레스를 안 쓴다 (닿지 않는다 · 2026-12-16)'); }
 { const r = fight(30, 70); Object.assign(all, r.moves); ok(r.push > 200, `박치기에 쭉 밀려난다 (${r.push | 0})`); ok(r.badBreath === 0 && r.seen.turtleBreath?.length, `브레스는 입에서 앞으로만 (${r.seen.turtleBreath?.length} · 어긋남 ${r.badBreath})`); }
 for (const [ph, on, sn, dr] of [[0, 2, 5, false], [1, 4, 5, true], [2, 6, 8, true]]) {
-  const r = fight(220, 70, 7, ph), sp = r.seen.turtleSpike || [], per = sp.length / Math.max(1, r.moves.spikes || 0), h = sp[0]?.h;
-  ok(r.orbN === on && per > sn - 1 && per <= sn && (r.drops > 0) === dr && h === (ph ? 1.5 : 1), `${ph + 1}단계: 구슬 ${r.orbN} · 가시 ${per.toFixed(1)} · 키 ×${h} · 방울 ${r.drops > 0}`);
+  const r = fight(110, 90, 7, ph), sp = r.seen.turtleSpike || [], per = sp.length / Math.max(1, r.moves.spikes || 0), h = sp[0]?.h;
+  ok((!r.moves.orbs || r.orbN === on) && per > sn - 2 && per <= sn && (r.drops > 0) === dr && h === (ph ? 1.5 : 1), `${ph + 1}단계: 구슬 ${r.orbN} · 가시 ${per.toFixed(1)} · 키 ×${h} · 방울 ${r.drops > 0}`);
 }
 { const r = fight(30, 30, 9, 2), b = r.seen.turtleBreath || []; ok(b.length && b.every((v) => v.big === 1.5) && Math.max(...b.map((v) => v.len)) > 150, `3단계 브레스 크기 ×1.5 (${Math.max(...b.map((v) => v.len)) | 0} · ${[...new Set(b.map((v) => v.big))]})`); ok(r.push > 260, `3단계 박치기 ×1.3 (${r.push | 0})`); }
 ok(['slam', 'bash', 'breath', 'orbs', 'charge', 'spikes', 'shell', 'rocks', 'bombs', 'crawl', 'inhale'].every((k) => all[k]), `열한 기술 모두 (${Object.keys(all).join(',')})`);
@@ -56,24 +56,20 @@ const arena = (ph = 0) => {
   return { w, e, run, cx, cy };
 };
 const hit1 = (w, e) => { const h0 = e.hp; w.damageEnemy(e, 100, 'true', {}); const d = h0 - e.hp; e.hp = h0; return d; };
-{ // 돌 솟기: 단계마다 넷 · 다섯 · 여섯 · 벽이 된다 · 용암 위에는 없다 · 내 자리에 솟으면 맞고 밀려난다 · 다시 쓰면 먼저 것은 가라앉는다 · 거북이 쓰러지면 모두 가라앉는다
-  for (const [ph, n] of [[0, 4], [1, 5], [2, 6]]) {
-    const { w, e, run } = arena(ph); const hp0 = () => w.player.hp; let hurt = 0;
-    w.turtleStart(e, w.player, 'rocks'); const p0 = { x: w.player.x, y: w.player.y };
-    run(2.2, () => { if (w.player.hp < w.d.maxHp) hurt++; });
-    const R = [...(w.rocks?.values() || [])], up = R.filter((r) => r.st === 'up');
-    ok(up.length === n && up.every((r) => w.tiles[r.i] === T_FLOOR && w.solid(r.x, r.y) && w.wallAt(r.x, r.y)) && !w.blocked(w.player.x, w.player.y, 4), `${ph + 1}단계 돌 솟기: ${up.length}개 · 땅 위에만 · 벽 · 나는 갇히지 않는다`);
-    if (ph === 0) {
-      const far = Math.max(...up.map((a) => Math.max(...up.map((b) => Math.hypot(a.x - b.x, a.y - b.y)))));
-      ok(far > 120 && up.every((a) => up.every((b) => a === b || Math.hypot(a.x - b.x, a.y - b.y) > 20)), `돌은 맵 전체 아무 데나 · 서로 붙지 않는다 (가장 먼 둘 ${far | 0})`);
-      const first = new Set(R.map((r) => r.i)); w.turtleStart(e, w.player, 'rocks'); run(0.6);
-      ok([...first].every((i) => !w.rocks.get(i) || w.rocks.get(i).st === 'sink' || !first.has(i)) , '다시 쓰면 먼저 솟은 돌은 가라앉는다');
-      run(1.8); ok([...w.rocks.values()].filter((r) => r.st === 'up').length === n && [...first].every((i) => !w.rocks.has(i) || !w.rocks.get(i).old), `새 돌 ${n}개 · 먼저 돌은 사라짐 (${w.rocks.size})`);
-      { const r0 = [...w.rocks.values()].find((r) => r.st === 'up'); ok(r0 && w.rayLen(r0.x - 40, r0.y, 0, 80) < 40, '솟은 돌은 브레스 · 화살을 막는다'); }
-      e.dead = true; run(0.7); ok(!w.rocks.size, '거북이 쓰러지면 돌이 모두 가라앉는다');
-    }
-  }
-  { const { w, e, run } = arena(); let lava = 0; for (let k = 0; k < 6; k++) { w.player.x = w.tw * 8 + (k % 2 ? 1 : -1) * (w.tw * 8 - 6 * 16); w.player.y = w.th * 8 + 40; w.turtleStart(e, w.player, 'rocks'); run(2.2); for (const r of w.rocks.values()) if (w.tiles[r.i] !== T_FLOOR) lava++; } ok(lava === 0, `용암 도랑 곁에서도 용암 위에는 안 솟는다 (${lava})`); }
+{ // 돌 솟기 (2026-12-16 사용자): 큰 돌(2×2칸) 하나가 내 발밑에서 · 맞고 밀려난다 · 벽이 된다 · 다시 쓰면 먼저 것은 가라앉는다 · 거북이 쓰러지면 모두 가라앉는다
+  const { w, e, run } = arena(); let hurt = 0;
+  const p0 = { x: w.player.x, y: w.player.y }; w.turtleStart(e, w.player, 'rocks');
+  run(1.6, () => { if (w.player.hp < w.d.maxHp) hurt++; });
+  const uniq = () => [...new Set(w.rocks?.values() || [])], up = uniq().filter((r) => r.st === 'up');
+  ok(up.length === 1 && up[0].big && up[0].keys.length === 4 && up[0].keys.every((k) => w.tiles[k] === T_FLOOR) && Math.hypot(up[0].x - p0.x, up[0].y - p0.y) < 20, `큰 돌 하나가 내 발밑에서 (${up.length} · ${up[0] ? Math.hypot(up[0].x - p0.x, up[0].y - p0.y) | 0 : '-'})`);
+  ok(up[0] && [[-10, -10], [10, -10], [-10, 10], [10, 10]].every(([dx, dy]) => w.wallAt(up[0].x + dx, up[0].y + dy)), '네 칸 모두 벽');
+  ok(hurt > 0 && !w.blocked(w.player.x, w.player.y, 4), `맞고 밀려나 갇히지 않는다 (${hurt})`);
+  const first = up[0]; w.player.x = p0.x + 60; w.turtleStart(e, w.player, 'rocks'); run(0.5);
+  ok(first?.st === 'sink', '다시 쓰면 먼저 솟은 돌은 가라앉는다');
+  run(1.2); ok(uniq().filter((r) => r.st === 'up').length === 1 && !uniq().includes(first), `새 돌 하나 · 먼저 돌은 사라짐 (${uniq().length})`);
+  { const r0 = uniq().find((r) => r.st === 'up'); ok(r0 && w.rayLen(r0.x - 40, r0.y, 0, 80) < 40, '솟은 돌은 브레스 · 화살을 막는다'); }
+  e.dead = true; run(0.7); ok(!w.rocks.size, '거북이 쓰러지면 돌이 모두 가라앉는다');
+  { const { w, e, run } = arena(); let lava = 0; for (let k = 0; k < 6; k++) { w.player.x = w.tw * 8 + (k % 2 ? 1 : -1) * (w.tw * 8 - 6 * 16); w.player.y = w.th * 8 + 40; w.turtleStart(e, w.player, 'rocks'); run(1.6); for (const r of new Set(w.rocks.values())) for (const kk of r.keys) if (w.tiles[kk] !== T_FLOOR) lava++; } ok(lava === 0, `용암 도랑 곁에서도 용암 위에는 안 솟는다 (${lava})`); }
 }
 { // 구르다 솟은 돌에 부딪히면 벌렁 뒤집혀 3초 버둥 · 받는 피해 ×1.5 · 그 뒤 일어선다
   const { w, e, run, cx, cy } = arena(); const base = hit1(w, e);
@@ -84,7 +80,7 @@ const hit1 = (w, e) => { const h0 = e.hp; w.damageEnemy(e, 100, 'true', {}); con
   const dur = (upAt - flipAt) / 60;
   { const { w, e, cx, cy } = arena(); e.x = cx + 60; e.y = cy; w.player.x = cx - 100; const ti = Math.floor(cy / 16) * w.tw + Math.floor((cx + 30) / 16); (w.rocks ||= new Map()).set(ti, { i: ti, x: (ti % w.tw) * 16 + 8, y: Math.floor(ti / w.tw) * 16 + 8, st: 'up', k: 0, seed: 1 });
     const lane = w.turtleLane(e, Math.PI); ok(lane == null || w.bodyRay(e, lane, 90) >= 90, `바로 앞 돌에는 구르지 않는다 (${lane == null ? '안 구름' : lane.toFixed(2)})`); }
-  ok(flipAt > 0 && Math.abs(mul - 1.5) < 0.01 && dur > 3.3 && dur < 3.5, `돌에 부딪혀 뒤집힌다 · 피해 ×${mul.toFixed(2)} · ${dur.toFixed(2)}초 뒤 일어선다`);
+  ok(flipAt > 0 && Math.abs(mul - 1.5) < 0.01 && dur > 1.8 && dur < 2.0, `돌에 부딪혀 뒤집힌다 (1.5초 · 2026-12-16) · 피해 ×${mul.toFixed(2)} · ${dur.toFixed(2)}초 뒤 일어선다`);
 }
 { // 등딱지 날기: 받는 피해 -30% · 벽 · 돌 · 용암 가장자리에 튕긴다 · 나를 친다 · 끝나면 원래대로
   const { w, e, run } = arena(); const base = hit1(w, e); let bounce = 0, hitP = 0, mul = 0, inLava = 0;

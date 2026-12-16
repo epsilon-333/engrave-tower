@@ -5,31 +5,31 @@
 //   화염구슬 = 몸에서 나와 거북을 가운데 두고 나선으로 돌며 벌어진다 (단계마다 둘 · 넷 · 여섯) / 구르기 = 몸을 말아 일직선으로 굴러온다 · 벽에 부딪히면 2초 빈틈
 //   용암 가시 = 내 자리부터 차례로 땅이 붉게 갈라지고 붉은 가시가 솟았다가 터진다 (다섯 · 3단계 여덟 · 2단계부터 키 1.5배 · 터지며 용암 방울을 사방으로)
 //   (2026-12-11 사용자) 구르다 벽 · 기둥 · 솟은 돌에 부딪히면 뒤집혀 3초 버둥거린다 (받는 피해 ×1.5) / 등딱지 날기 = 등딱지 속으로 들어가 벽 · 돌 · 용암 가장자리에 튕기며 날아다닌다 (받는 피해 -30%)
-//   돌 솟기 = 땅이 갈라진 자리에서 돌기둥이 솟는다 · 그 자리에 있으면 피해 · 솟은 돌은 남아 벽이 된다 (world.rocks · solid) · 다시 쓰면 먼저 솟은 돌은 땅속으로 · 용암에는 안 솟는다
+//   돌 솟기 = 내 발밑에서 큰 돌(2×2칸) 하나가 솟는다 · 그 자리에 있으면 피해 · 솟은 돌은 남아 벽이 된다 (world.rocks · solid · 네 칸이 같은 돌) · 다시 쓰면 먼저 솟은 돌은 땅속으로 · 용암에는 안 솟는다
 // World.prototype 에 붙는다 (sim/world.js 끝). 메서드 안의 this 는 World
 import { DT } from './world.js';
 import { TILE, T_FLOOR, T_LIQUID } from './mapgen.js';
 const clampSide = (a) => { a = Math.atan2(Math.sin(a), Math.cos(a)); return Math.max(-TURTLE.breath.side, Math.min(TURTLE.breath.side, a)); };
 
 export const TURTLE = {
-  near: 64, far: 150, gap: [1.3, 2.1],
+  near: 64, far: 150, gap: [0.45, 0.8], // 쉬지 않고 몰아친다 (2026-12-16 사용자: 긴박함이 없다 · 예전 1.3~2.1초)
   slam: { wind: 0.6, after: 0.3, r: 56, front: 18, k: 1.5 },                    // 땅 내려치기: 앞쪽 18에 둘레 56 · 공격력 150%
   bash: { wind: 0.45, run: 0.28, dist: 56, k: 1.3, push: 0.5, slide: 0.6, p3: 1.3 }, // 몸통박치기: 0.28초에 56 들이받고 둥지 너비의 절반을 0.6초 미끄러지게 밀어낸다 (3단계 ×1.3)
-  breath: { wind: 0.55, dur: 1.4, len: 120, arc: 0.42, tick: 0.2, k: 0.4, turn: 0.8, cd: 8, side: 0.75, mx: 21, my: 9, p3: 1.5 }, // 용암 브레스: 입에서 앞 부채꼴 · 0.2초마다 40% · 화상 · 초당 0.8라디안 따라 돈다 (바라보는 쪽 ±0.75까지) · 3단계 크기 ×1.5
-  orbs: { n: [2, 4, 6], wind: 0.5, life: 4.2, r0: 12, vr: 30, w: 2.4, rad: 7, k: 1.0, cd: 9 },  // 화염구슬: 단계마다 둘 · 넷 · 여섯 · 초당 2.4라디안 돌며 초당 30씩 벌어진다
-  roll: { wind: 0.7, run: 1.2, speed: 250, k: 1.6, push: 90, cd: 10 },            // 구르기: 초속 250 · 벽 · 기둥 · 돌에 부딪히면 뒤집힌다 (flip)
-  flip: { t: 3, up: 0.4, mul: 1.5 },                                               // 뒤집혀 버둥: 3초 · 받는 피해 ×1.5 · 몸 뒤집기 0.4초
-  shell: { tin: 0.45, fly: 3.4, out: 0.4, speed: 250, skew: 0.3, k: 1.4, push: 70, again: 0.6, take: 0.7, cd: 11 }, // 등딱지 날기: 0.45초 들어가 3.4초 튕기며 날고(튕길 때마다 조금 비껴 사방으로) 0.4초 나온다 · 받는 피해 -30% · 같은 상대는 0.6초에 한 번
-  rocks: { n: [4, 5, 6], gap: 0.14, tele: 0.85, rise: 0.22, k: 1.2, spread: 80, sink: 0.5, cd: 12 }, // 돌 솟기: 넷 · 다섯 · 여섯 · 첫 돌은 내 자리 · 0.85초 예고 · 다시 쓰면 먼저 솟은 돌은 0.5초에 가라앉는다
+  breath: { wind: 0.55, dur: 1.4, len: 120, arc: 0.42, tick: 0.2, k: 0.4, turn: 0.8, cd: 6, side: 0.75, mx: 21, my: 9, p3: 1.5 }, // 용암 브레스: 입에서 앞 부채꼴 · 0.2초마다 40% · 화상 · 초당 0.8라디안 따라 돈다 (바라보는 쪽 ±0.75까지) · 3단계 크기 ×1.5
+  orbs: { n: [2, 4, 6], wind: 0.5, life: 4.2, r0: 12, vr: 30, w: 2.4, rad: 7, k: 1.0, cd: 9, reach: 140 },  // 화염구슬: 단계마다 둘 · 넷 · 여섯 · 초당 2.4라디안 돌며 초당 30씩 벌어진다
+  roll: { wind: 0.6, run: 1.2, speed: 270, k: 1.6, push: 90, cd: 6 },            // 구르기: 초속 250 · 벽 · 기둥 · 돌에 부딪히면 뒤집힌다 (flip)
+  flip: { t: 1.5, up: 0.4, mul: 1.5 },                                             // 뒤집혀 버둥: 1.5초 (2026-12-16 사용자: 3초는 길다) · 진짜 벽 · 솟은 돌에 부딪혔을 때만                                               // 뒤집혀 버둥: 3초 · 받는 피해 ×1.5 · 몸 뒤집기 0.4초
+  shell: { tin: 0.4, fly: 3.4, out: 0.4, speed: 270, skew: 0.12, k: 1.4, push: 70, again: 0.6, take: 0.7, cd: 8 }, // 등딱지 날기: 0.45초 들어가 3.4초 튕기며 날고(튕길 때마다 조금 비껴 사방으로) 0.4초 나온다 · 받는 피해 -30% · 같은 상대는 0.6초에 한 번
+  rocks: { tele: 0.8, rise: 0.22, k: 1.4, push: 60, sink: 0.5, cd: 6 }, // 돌 솟기 (2026-12-16 사용자): 큰 돌(2×2칸) 하나가 내 발밑에서 · 먼저 솟은 돌은 가라앉는다
   // 근접 대비 (2026-12-13 사용자): 내가 60 안에 3초 넘게 붙어 있으면 이것부터
-  melee: { r: 60, t: 3 },
+  melee: { r: 60, t: 2 },
   erupt: { wind: 0.8, r: 64, k: 1.3, push: 70, pools: 5, poolR: 22, poolD: 54, poolT: 5, cd: 10 }, // 껍질 분출: 등딱지에서 용암이 터져 둘레를 밀어내고 용암 웅덩이 다섯
-  spikes: { n: [5, 5, 8], h: [1, 1.5, 1.5], gap: 0.28, tele: 0.85, r: 27, k: 1.3, burst: 0.45, drops: 8, dropK: 0.5, dropSpeed: 120, cd: 9 }, // 용암 가시: 다섯(3단계 여덟) · 0.85초 예고 · 솟고 0.45초 뒤 터진다 · 2단계부터 키 1.5배 · 터지며 방울 여덟 · 가시 크기 1.5배 (r 18 → 27 · 2026-12-16 사용자)
+  spikes: { n: [5, 5, 8], h: [1, 1.5, 1.5], gap: 0.22, tele: 0.75, r: 27, k: 1.3, burst: 0.45, drops: 8, dropK: 0.5, dropSpeed: 120, cd: 6 }, // 용암 가시: 다섯(3단계 여덟) · 0.85초 예고 · 솟고 0.45초 뒤 터진다 · 2단계부터 키 1.5배 · 터지며 방울 여덟 · 가시 크기 1.5배 (r 18 → 27 · 2026-12-16 사용자)
   lane: 90,                                                                      // 구르기: 몸이 막히지 않고 90 넘게 갈 수 있는 쪽으로만 (바로 앞 돌에 꼬라박지 않게 · 2026-12-16)
   // 새 기술 (2026-12-16 사용자: 기술이 적다)
-  bombs: { n: [3, 5, 7], wind: 0.6, gap: 0.16, fly: 0.85, h: 90, r: 24, k: 1.3, spread: 90, poolR: 15, poolT: 3.5, cd: 11 }, // 화산탄: 등딱지 틈에서 용암 덩이를 하늘로 · 첫 덩이는 내 자리 · 떨어진 자리에 작은 용암 웅덩이
-  crawl: { wind: 0.55, n: [1, 1, 2], speed: 150, turn: 1.7, life: 2.4, step: 0.033, r: 30, k: 1.6, cd: 10 },          // 기어오는 균열: 앞발로 땅을 찍으면 붉은 금 하나가 나를 쫓아 땅을 기어 와 닿으면 터진다 (3단계 둘)
-  inhale: { suck: 1.0, pull: 70, range: 170, spit: 0.35, speed: 180, rad: 10, life: 1.4, burst: 44, k: 1.5, pools: 3, cd: 12 }, // 들이마시기: 1초 동안 앞의 나를 입으로 끌어당기고 큰 불덩이를 뱉는다 (터지면 둘레 44 · 용암 웅덩이 셋)
+  bombs: { n: [3, 5, 7], wind: 0.5, gap: 0.14, fly: 0.8, h: 90, r: 24, k: 1.3, spread: 60, poolR: 15, poolT: 3.5, cd: 7 }, // 화산탄: 등딱지 틈에서 용암 덩이를 하늘로 · 첫 덩이는 내 자리 · 떨어진 자리에 작은 용암 웅덩이
+  crawl: { wind: 0.45, n: [1, 2, 2], speed: 170, turn: 2.2, life: 2.6, step: 0.033, r: 30, k: 1.6, cd: 7 },          // 기어오는 균열: 앞발로 땅을 찍으면 붉은 금 하나가 나를 쫓아 땅을 기어 와 닿으면 터진다 (3단계 둘)
+  inhale: { suck: 1.0, pull: 70, range: 170, spit: 0.35, speed: 180, rad: 10, life: 1.4, burst: 44, k: 1.5, pools: 3, cd: 9 }, // 들이마시기: 1초 동안 앞의 나를 입으로 끌어당기고 큰 불덩이를 뱉는다 (터지면 둘레 44 · 용암 웅덩이 셋)
 };
 const T = TURTLE;
 
@@ -37,25 +37,28 @@ export const TurtleMethods = {
   turtleTimers(e) {
     const K = (e.tk ||= { cd: { breath: 3, orbs: 4, roll: 2, spikes: 2, shell: 5, rocks: 4, erupt: 3, bombs: 5, crawl: 3, inhale: 6 }, meleeT: 0 });
     for (const k in K.cd) K.cd[k] -= DT;
+    { const p = this.player; K.meleeT = Math.hypot(p.x - e.x, p.y - e.y) < T.melee.r ? (K.meleeT || 0) + DT : 0; } // 기술을 쓰는 동안에도 센다 (쉴 틈이 짧아져서)
     if (!e.mv) { e.jumpH = 0; e.takeK = 0; } // 기술이 끊기면(단계 바뀜 등) 등딱지 방어도 끝
     return K;
   },
-  turtleGap(e) { const [a, b] = T.gap; e.mvCd = this.rng.range(a, b) / (e.enraged ? 1.3 : 1); },
+  turtleGap(e, k = 1) { const [a, b] = T.gap; e.mvCd = this.rng.range(a, b) * k / (e.enraged ? 1.3 : 1); },
+  turtleHard(x, y, r) { for (const [ox, oy] of [[-r, 0], [r, 0], [0, -r], [0, r], [-r, -r], [r, -r], [-r, r], [r, r]]) if (this.wallAt(x + ox, y + oy)) return true; return false; }, // 진짜 벽 · 솟은 돌 (용암 · 깊은 곳은 아니다)
   turtlePick(e, p, dist) {
     const K = e.tk;
-    K.meleeT = dist < T.melee.r ? (K.meleeT || 0) + DT : 0;
     if (e.windT > 0) return false;
     if (K.meleeT > T.melee.t && K.cd.erupt <= 0) { K.meleeT = 0; return this.turtleStart(e, p, 'erupt'); } // 붙어서 치기만 하면
     if ((e.mvCd ??= 1.2) > 0) { e.mvCd -= DT; return false; }
-    if (dist > 320) return false;
-    const aim = Math.atan2(p.y - e.y, p.x - e.x), pool = [];
+    if (dist > 360) return false;
+    const aim = Math.atan2(p.y - e.y, p.x - e.x), pool = [], add = (k, n = 1) => { for (let i = 0; i < n; i++) pool.push(k); };
     const can = (k) => K.cd[k] <= 0 && (k !== 'roll' || (K.rollAng = this.turtleLane(e, aim)) != null); // 구르기는 앞이 트인 쪽이 있을 때만
-    if (dist < T.near) { pool.push('slam', 'slam', 'bash'); if (can('breath')) pool.push('breath', 'breath'); if (can('shell')) pool.push('shell'); if (can('inhale')) pool.push('inhale'); }
-    else if (dist < T.far) { if (can('breath')) pool.push('breath', 'breath'); if (can('orbs')) pool.push('orbs'); if (can('spikes')) pool.push('spikes'); if (can('shell')) pool.push('shell'); if (can('rocks')) pool.push('rocks'); if (can('inhale')) pool.push('inhale'); if (can('crawl')) pool.push('crawl'); if (can('bombs')) pool.push('bombs'); if (dist < 110) pool.push('bash'); else if (can('roll')) pool.push('charge'); }
-    else {
-      if (can('spikes')) pool.push('spikes'); if (can('orbs')) pool.push('orbs'); if (can('rocks')) pool.push('rocks', 'rocks'); if (can('bombs')) pool.push('bombs', 'bombs'); if (can('crawl')) pool.push('crawl');
-      if (can('roll')) pool.push('charge', 'charge', 'charge'); // 구르기: 멀면 가장 자주 (기둥 · 벽 · 솟은 돌에 막히면 부딪혀 뒤집힌다)
-    }
+    // 맞지도 않을 기술은 안 쓴다 (2026-12-16 사용자): 입은 바라보는 쪽에만 있어 브레스 · 들이마시기는 내가 앞에 있고 닿는 거리일 때만
+    const front = Math.abs(Math.atan2(Math.sin(aim - (e.dir > 0 ? 0 : Math.PI)), Math.cos(aim - (e.dir > 0 ? 0 : Math.PI)))) < T.breath.side + 0.25;
+    const breathOk = can('breath') && front && dist < T.breath.len * ((e.bphase || 0) >= 2 ? T.breath.p3 : 1) - 6, inhaleOk = can('inhale') && front && dist < T.inhale.range && dist > T.near;
+    // 나를 바로 노리는 기술(돌 · 화산탄 · 가시 · 균열 · 구르기 · 등딱지)을 먼저 · 자주
+    if (can('rocks') && dist > e.r + TILE + 16) add('rocks', 2); // 발밑 돌은 거북 몸과 겹치지 않을 만큼 떨어져 있을 때
+    if (dist < T.near) { add('slam', 2); add('bash', 2); if (breathOk) add('breath', 2); if (can('shell')) add('shell'); }
+    else if (dist < T.far) { if (breathOk) add('breath', 2); if (inhaleOk) add('inhale'); if (can('orbs') && dist < T.orbs.reach) add('orbs'); if (can('spikes')) add('spikes', 2); if (can('shell')) add('shell', 2); if (can('crawl')) add('crawl'); if (can('bombs')) add('bombs', 2); if (dist < 100) add('bash'); else if (can('roll')) add('charge', 2); }
+    else { if (can('spikes')) add('spikes', 2); if (inhaleOk) add('inhale'); if (can('bombs')) add('bombs', 2); if (can('crawl')) add('crawl', 2); if (can('shell')) add('shell'); if (can('roll')) add('charge', 3); }
     if (!pool.length) return false;
     return this.turtleStart(e, p, pool[this.rng.int(0, pool.length - 1)]);
   },
@@ -173,10 +176,11 @@ export const TurtleMethods = {
         const sp = T.roll.speed * ease * DT, nx = e.x + Math.cos(mv.ang) * sp, ny = e.y + Math.sin(mv.ang) * sp;
         if (this.blocked(nx, ny, e.r) || (mv.went = (mv.went || 0) + sp) > mv.dist + 30) { // 벽에 부딪혔다: 몸이 풀리며 빈틈
           e.mv = null; this.emit({ t: 'collide', x: e.x + Math.cos(mv.ang) * e.r, y: e.y + Math.sin(mv.ang) * e.r, wall: true }); this.emit({ t: 'turtleCrash', x: e.x + Math.cos(mv.ang) * e.r, y: e.y }); this.emit({ t: 'shake', v: 6 });
-          if (this.blocked(nx, ny, e.r)) this.turtleFlip(e); // 벽 · 기둥 · 솟은 돌에 부딪혔다: 벌렁 뒤집힌다
+          if (this.turtleHard(nx, ny, e.r)) this.turtleFlip(e); else this.turtleGap(e, 0.4); // 진짜 벽 · 솟은 돌에 부딪혔을 때만 벌렁 뒤집힌다 (용암 도랑 · 몸끼리 막힌 것은 그냥 멈춘다 · 2026-12-16 사용자)
           return true;
         }
         e.x = nx; e.y = ny; e.moving = true;
+        if (!mv.hit && u < 0.7) { let da = Math.atan2(p.y - e.y, p.x - e.x) - mv.ang; da = Math.atan2(Math.sin(da), Math.cos(da)); mv.ang += Math.max(-0.9 * DT, Math.min(0.9 * DT, da)); } // 구르며 살짝 나를 따라 휜다
         if ((mv.dt = (mv.dt || 0) - DT) <= 0) { mv.dt = 0.05; this.emit({ t: 'golemDust', x: e.x - Math.cos(mv.ang) * e.r, y: e.y, ang: mv.ang, roll: true }); this.emit({ t: 'turtleEmber', x: e.x, y: e.y }); }
         if (!mv.hit && Math.hypot(p.x - e.x, p.y - e.y) < e.r + (p.r || 5) + 4) {
           mv.hit = true; this.hurtPlayer(e.atk * T.roll.k, def.type, e, { status: 'burn', fromX: e.x, fromY: e.y });
@@ -239,7 +243,7 @@ export const TurtleMethods = {
         const I = T.inhale, mx = e.x + mv.face * T.breath.mx, my = e.y - T.breath.my; e.dir = mv.face;
         if (e.windT > 0) { // 빨아들인다: 앞쪽(바라보는 쪽)에 있으면 입으로 끌려온다 (거슬러 걸으면 버틸 수 있다)
           for (const q of this.coTargets()) { const dx = mx - q.x, dy = e.y - q.y, d = Math.hypot(dx, dy) || 1;
-            if (d > I.range || d < e.r + 4 || Math.sign(q.x - e.x) !== mv.face || q.dashT > 0) continue;
+            if (d > I.range || d < e.r + 4 || Math.sign(q.x - e.x) !== mv.face) continue;
             const k = I.pull * (1 - d / I.range * 0.5) * DT; if (!this.blocked(q.x + dx / d * k, q.y + dy / d * k, q.r || 4)) { q.x += dx / d * k; q.y += dy / d * k; } }
           if ((mv.tick -= DT) <= 0) { mv.tick = 0.03; const a = (mv.face > 0 ? 0 : Math.PI) + this.rng.range(-0.6, 0.6), d = this.rng.range(50, I.range); this.emit({ t: 'turtleInhale', x: mx + Math.cos(a) * d, y: my + Math.sin(a) * d * 0.7, mx, my }); }
           return true;
@@ -272,7 +276,8 @@ export const TurtleMethods = {
       const wall = (x, y) => this.blocked(x, y, e.r) || this.turtleLava(x, y, e.r);
       if (wall(e.x + vx, e.y)) { vx = -vx; bounced = true; } else e.x += vx;
       if (wall(e.x, e.y + vy)) { vy = -vy; bounced = true; } else e.y += vy;
-      if (bounced) { mv.ang = Math.atan2(vy, vx) + this.rng.range(-H.skew, H.skew); this.emit({ t: 'turtleShellBounce', x: e.x + Math.cos(mv.ang) * -e.r, y: e.y }); this.emit({ t: 'shake', v: 3 }); } // 조금 비껴 튕긴다 (같은 줄만 오가지 않게)
+      if (bounced) { const pl = this.player, toMe = Math.atan2(pl.y - e.y, pl.x - e.x) + this.rng.range(-H.skew, H.skew); // 튕기면 내 쪽으로 (2026-12-16 사용자) · 그쪽이 막혔으면 그냥 되튄다
+        mv.ang = !wall(e.x + Math.cos(toMe) * (e.r + 4), e.y + Math.sin(toMe) * (e.r + 4)) ? toMe : Math.atan2(vy, vx); this.emit({ t: 'turtleShellBounce', x: e.x + Math.cos(mv.ang) * -e.r, y: e.y }); this.emit({ t: 'shake', v: 3 }); } // 조금 비껴 튕긴다 (같은 줄만 오가지 않게)
       e.moving = true; e.dir = Math.cos(mv.ang) >= 0 ? 1 : -1;
       if ((mv.dt = (mv.dt || 0) - DT) <= 0) { mv.dt = 0.06; this.emit({ t: 'golemDust', x: e.x - Math.cos(mv.ang) * e.r, y: e.y, ang: mv.ang, roll: true }); this.emit({ t: 'turtleEmber', x: e.x, y: e.y }); }
       for (const q of this.coTargets()) {
@@ -285,44 +290,36 @@ export const TurtleMethods = {
       return true;
     }
     if (mv.t > 0) return true; // 나온다
-    e.mv = null; e.takeK = 0; this.turtleGap(e); return true;
+    e.mv = null; e.takeK = 0; this.turtleGap(e, 0.5); return true;
   },
   turtleLava(x, y, r) { // 둘레에 용암이 있나 (등딱지는 용암 도랑으로 넘어가지 않고 튕긴다)
     for (const [ox, oy] of [[-r, 0], [r, 0], [0, -r], [0, r]]) { const t = this.tileAt(x + ox, y + oy); if (t === T_LIQUID) return true; }
     return false;
   },
-  // 돌 솟기: 먼저 솟은 돌은 땅속으로 · 내 자리부터 차례로 돌기둥 (용암 · 벽 · 거북 몸 위에는 안 솟는다)
+  // 돌 솟기 (2026-12-16 사용자): 먼저 솟은 돌은 땅속으로 · 큰 돌(2×2칸) 하나가 내 발밑에서 솟는다 (흙빛 예고 0.8초) · 솟은 돌은 남아 벽
   turtleRocks(e) {
-    const R = T.rocks, ph = Math.min(2, e.bphase || 0), rocks = (this.rocks ||= new Map());
-    for (const rk of rocks.values()) if (rk.st !== 'sink') { rk.st = 'sink'; rk.k = 0; this.emit({ t: 'turtleRockSink', x: rk.x, y: rk.y }); }
+    const R = T.rocks, rocks = (this.rocks ||= new Map()), pl = this.player, tw = this.tw;
+    for (const rk of new Set(rocks.values())) if (rk.st !== 'sink') { rk.st = 'sink'; rk.k = 0; this.emit({ t: 'turtleRockSink', x: rk.x, y: rk.y }); }
     this.emit({ t: 'turtleStomp', x: e.x, y: e.y }); this.emit({ t: 'shake', v: 3 });
-    // 맵 전체 아무 땅에나 (2026-12-16 사용자) · 둘레가 모두 땅인 칸만 (벽 · 용암 가장자리에 붙여 길을 막지 않게)
-    const used = new Set(), cand = [];
-    for (let ty = 1; ty < this.th - 1; ty++) for (let tx = 1; tx < this.tw - 1; tx++) { const ti = ty * this.tw + tx;
-      if (this.tiles[ti] !== T_FLOOR || this.tiles[ti - 1] !== T_FLOOR || this.tiles[ti + 1] !== T_FLOOR || this.tiles[ti - this.tw] !== T_FLOOR || this.tiles[ti + this.tw] !== T_FLOOR) continue;
-      if ((rocks.get(ti)?.st && rocks.get(ti).st !== 'sink') || Math.hypot(tx * TILE + TILE / 2 - e.x, ty * TILE + TILE / 2 - e.y) < e.r + 16) continue;
-      cand.push(ti); }
-    for (let i = 0; i < R.n[ph]; i++) this.delayed.push({ t: i * R.gap, run: () => {
-      if (e.dead) return;
-      let spot = null;
-      for (let tries = 0; tries < 12 && !spot && cand.length; tries++) {
-        const ti = cand[this.rng.int(0, cand.length - 1)], tx = (ti % this.tw) * TILE + TILE / 2, ty = Math.floor(ti / this.tw) * TILE + TILE / 2;
-        if (used.has(ti) || [...used].some((u) => Math.abs((u % this.tw) - (ti % this.tw)) <= 1 && Math.abs(Math.floor(u / this.tw) - Math.floor(ti / this.tw)) <= 1)) continue; // 돌끼리 붙지 않게
-        spot = { ti, x: tx, y: ty };
+    const floor = (tx, ty) => tx >= 1 && ty >= 1 && tx < tw - 1 && ty < this.th - 1 && this.tiles[ty * tw + tx] === T_FLOOR;
+    const spotAt = () => { // 내가 선 자리를 가장 많이 덮는 2×2 (네 칸 모두 땅 · 거북 몸과 겹치지 않게)
+      const fx = pl.x / TILE - 0.5, fy = pl.y / TILE - 0.5, bx = Math.floor(fx), by = Math.floor(fy);
+      const cands = [[bx, by], [bx - 1, by], [bx, by - 1], [bx - 1, by - 1], [bx + 1, by], [bx, by + 1]]
+        .map(([tx, ty]) => ({ tx, ty, cx: (tx + 1) * TILE, cy: (ty + 1) * TILE })).sort((u, v) => Math.hypot(u.cx - pl.x, u.cy - pl.y) - Math.hypot(v.cx - pl.x, v.cy - pl.y));
+      return cands.find((c) => floor(c.tx, c.ty) && floor(c.tx + 1, c.ty) && floor(c.tx, c.ty + 1) && floor(c.tx + 1, c.ty + 1) && Math.hypot(c.cx - e.x, c.cy - e.y) > e.r + TILE + 4) || null;
+    };
+    const spot = spotAt(); if (!spot) return;
+    this.emit({ t: 'turtleRockTele', x: spot.cx, y: spot.cy, dur: R.tele, big: true });
+    this.delayed.push({ t: R.tele, run: () => {
+      if (e.dead || Math.hypot(spot.cx - e.x, spot.cy - e.y) < e.r + TILE) return; // 그새 거북이 그 자리로 왔으면 안 솟는다
+      for (const q of this.coTargets()) if (Math.abs(q.x - spot.cx) < TILE + (q.r || 5) && Math.abs(q.y - spot.cy) < TILE + (q.r || 5)) {
+        const prev = this.coTgt; this.coTgt = q === pl ? null : q; this.hurtPlayer(e.atk * R.k, 'phys', e, { fromX: spot.cx, fromY: spot.cy + 6 }); this.coTgt = prev;
       }
-      if (!spot) return;
-      used.add(spot.ti);
-      this.emit({ t: 'turtleRockTele', x: spot.x, y: spot.y, dur: R.tele });
-      this.delayed.push({ t: R.tele, run: () => {
-        if (e.dead || Math.hypot(spot.x - e.x, spot.y - e.y) < e.r + 12) return; // 그새 거북이 그 자리로 왔으면 안 솟는다
-        const half = TILE / 2;
-        for (const q of this.coTargets()) if (Math.abs(q.x - spot.x) < half + (q.r || 5) && Math.abs(q.y - spot.y) < half + (q.r || 5)) {
-          const prev = this.coTgt; this.coTgt = q === this.player ? null : q; this.hurtPlayer(e.atk * R.k, 'phys', e, { fromX: spot.x, fromY: spot.y }); this.coTgt = prev;
-        }
-        rocks.set(spot.ti, { i: spot.ti, x: spot.x, y: spot.y, st: 'rise', k: 0, seed: (spot.ti * 7919) % 997 });
-        this.turtleUnstick(spot.x, spot.y);
-        this.emit({ t: 'turtleRockRise', x: spot.x, y: spot.y }); this.emit({ t: 'shake', v: 3 });
-      } });
+      const keys = [0, 1].flatMap((oy) => [0, 1].map((ox) => (spot.ty + oy) * tw + spot.tx + ox));
+      const rk = { i: keys[0], keys, x: spot.cx, y: spot.cy, st: 'rise', k: 0, big: true, seed: (keys[0] * 7919) % 997 };
+      for (const k of keys) rocks.set(k, rk);
+      this.turtleUnstick(spot.cx, spot.cy, TILE);
+      this.emit({ t: 'turtleRockRise', x: spot.cx, y: spot.cy, big: true }); this.emit({ t: 'shake', v: 5 });
     } });
   },
   // 화산탄: 등딱지 틈에서 용암 덩이가 하늘로 솟아 차례로 떨어진다 (첫 덩이는 내 자리 · 나머지는 내 둘레 땅)
@@ -359,23 +356,23 @@ export const TurtleMethods = {
     };
     this.delayed.push({ t: C.step, run: step });
   },
-  turtleUnstick(x, y) { // 돌이 솟은 칸에 있던 것은 가장 가까운 빈 땅으로 밀려난다 (돌 속에 갇히지 않게)
-    const half = TILE / 2, list = [this.player, ...(this.allies || []), ...this.enemies.filter((q) => !q.dead)];
+  turtleUnstick(x, y, half = TILE / 2) { // 돌이 솟은 칸에 있던 것은 가장 가까운 빈 땅으로 밀려난다 (돌 속에 갇히지 않게)
+    const list = [this.player, ...(this.allies || []), ...this.enemies.filter((q) => !q.dead)];
     for (const q of list) {
       if (!q || Math.abs(q.x - x) > half + (q.r || 5) || Math.abs(q.y - y) > half + (q.r || 5) || !this.blocked(q.x, q.y, Math.max(3, (q.r || 5) - 1))) continue;
       const a0 = Math.atan2(q.y - y, q.x - x);
-      for (let d = 6; d <= 60; d += 4) { let ok = null; for (let k = 0; k < 16 && !ok; k++) { const a = a0 + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * Math.PI / 8, tx = q.x + Math.cos(a) * d, ty = q.y + Math.sin(a) * d; if (!this.blocked(tx, ty, Math.max(3, (q.r || 5) - 1)) && this.tileAt(tx, ty) !== T_LIQUID) ok = { x: tx, y: ty }; } if (ok) { q.x = ok.x; q.y = ok.y; break; } }
+      for (let d = 6; d <= 80; d += 4) { let ok = null; for (let k = 0; k < 16 && !ok; k++) { const a = a0 + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * Math.PI / 8, tx = q.x + Math.cos(a) * d, ty = q.y + Math.sin(a) * d; if (!this.blocked(tx, ty, Math.max(3, (q.r || 5) - 1)) && this.tileAt(tx, ty) !== T_LIQUID) ok = { x: tx, y: ty }; } if (ok) { q.x = ok.x; q.y = ok.y; break; } }
     }
   },
   // 솟은 돌: 솟는 중 · 서 있음 · 가라앉는 중 (가라앉기 시작하면 더는 막지 않는다) · 거북이 쓰러지면 모두 가라앉는다
   updateRocks() {
     const R = T.rocks, rocks = this.rocks; if (!rocks?.size) return;
     const owner = this.enemies.find((q) => q.def?.ownKit === 'turtle');
-    for (const [i, rk] of rocks) {
+    for (const rk of new Set(rocks.values())) { // 큰 돌은 네 칸이 같은 돌 하나
       rk.k += DT;
       if (rk.st === 'rise' && rk.k >= R.rise) { rk.st = 'up'; rk.k = 0; }
       if (rk.st !== 'sink' && (!owner || owner.dead)) { rk.st = 'sink'; rk.k = 0; }
-      if (rk.st === 'sink' && rk.k >= R.sink) rocks.delete(i);
+      if (rk.st === 'sink' && rk.k >= R.sink) for (const k of rk.keys || [rk.i]) if (rocks.get(k) === rk) rocks.delete(k);
     }
   },
   rockAt(px, py) { const rk = this.rocks?.get(Math.floor(py / TILE) * this.tw + Math.floor(px / TILE)); return !!rk && rk.st !== 'sink'; },

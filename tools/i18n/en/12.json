@@ -1,4 +1,5 @@
 [
+"Magic",
 "Magic +{0}",
 "Magic · Spirit · magic damage +10",
 "Mana Awakening",
@@ -397,6 +398,5 @@
 "Two acid drops spring from enemies hit and chase others · 25% attack each",
 "Iron shards ricochet off enemies hit · 25% attack",
 "Two shuriken ricochet off enemies hit · 25% attack each",
-"Three seeds burst from enemies hit · 30% attack each",
-"Two ice shards fly from each enemy hit · 25% attack each"
+"Three seeds burst from enemies hit · 30% attack each"
 ]
