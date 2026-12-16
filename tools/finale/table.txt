@@ -106,20 +106,6 @@ wordScale mirrors 황금 비늘 거울|Golden Scale Mirrors
 wordEarth grid 대지의 문장|Earth Script
 wordSilence eclipse 침묵의 그늘|Shroud of Silence
 wordThunder hop 벼락 연쇄|Thunder Chain
-windStep crescents 바람 초승달|Wind Crescents
-vineSnare whips 덩굴 채찍|Vine Lash
-natureWrath bloom 자연의 개화|Nature's Bloom
-pierceArrow prism 얼음 프리즘|Ice Prism
-arrowRain mortar 뼈 화살 소나기|Bone Arrow Squall
-aimedShot cross 조준점|Crosshair
-summonSpirit totem 정령의 기둥|Spirit Totem
-spiritEmpower geyser 정령의 샘|Spirit Spring
-spiritGuard mirrors 정령의 거울|Spirit Mirrors
-spiritAbsorb harvest 생기 거두기|Life Harvest
-spiritArrow hop 정령 화살 연쇄|Spirit Arrow Chain
-spiritBurst nova2 정령 고리|Spirit Ring
-pushArrow echo 밀어내는 바람|Pushing Gale
-skyPiercer cross 천공의 교차|Sky Cross
 ePoisonBurst geyser 독 간헐천|Venom Geysers
 eFirePillar geyser 불기둥 길|Fire Geysers
 eFrostNova nova2 서리 고리|Frost Ring

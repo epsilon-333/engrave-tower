@@ -8,6 +8,7 @@ import { ditherShape, ditherPattern } from './dither.js';
 import { sprite } from './assets.js';
 import { tornadoSprite, TWIST } from './pxfx.js';
 import { sfx } from '../audio.js';
+import { HandFxMethods } from './handfx.js';
 
 const TAU = Math.PI * 2, R = Math.round;
 const cl = (v) => Math.max(0, Math.min(1, v));
@@ -66,6 +67,7 @@ const discShape = (x, y, rx, ry, seed = 0, rough = 0.1) => (s) => { const pts = 
 // 고리 띠 (가운데 진하고 안팎이 디더로 녹는다 · 바깥 가장자리가 들쭉날쭉)
 const annulus = (x, y, rr, th, seed, sy = 0.62) => (s) => { const o = [], n = 40; for (let i = 0; i <= n; i++) { const a = i * TAU / n, j = (rnd(seed + (i % n)) - 0.5) * 3; o.push([x + Math.cos(a) * (rr + th / 2 * s + j), y + Math.sin(a) * (rr + th / 2 * s + j) * sy]); } for (let i = n; i >= 0; i--) { const a = i * TAU / n; o.push([x + Math.cos(a) * Math.max(0, rr - th / 2 * s), y + Math.sin(a) * Math.max(0, rr - th / 2 * s) * sy]); } return o; };
 
+export const FX = { poly, outl, px, glint, dLine, shard, crescPts, ringBand, discShape, annulus, cl, ease, rnd, DECAL, HARDP };
 export const FinaleFxMethods = {
   finEvent(w, ev) {
     if (ev.t === 'finMove') { const f = this.ffx?.find((q) => q.id === ev.id); if (f) { f.x = ev.x; f.y = ev.y; } return true; }
@@ -587,3 +589,4 @@ export const FinaleFxMethods = {
     this.finOnce(f, 'h', () => { this.finChips(f.x, f.y, P, 9, 80, 50); this.addDecal?.(HARDP.has(f.pal) ? 'crater' : DECAL[f.pal] || 'scuff', f.x, f.y + 2, 8, 3); this.shake = Math.max(this.shake, 2); });
   },
 };
+Object.assign(FinaleFxMethods, HandFxMethods);

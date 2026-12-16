@@ -724,7 +724,7 @@ export const SkillMethods = {
     const fit = handFit(def, this.b).fit;
     if (fit <= 0) { this.emit({ t: 'noRes', x: p.x, y: p.y, name: def.name, text: (CANT_TEXT[kindOf(def)] || '이 무기로는 쓸 수 없다') + ' · 보조무기로도 된다' }); p.cds[id] = 0.4; return; }    if (p.swim && !['dive', 'waterBreath'].includes(id)) { this.emit({ t: 'noRes', x: p.x, y: p.y, name: def.name, text: '헤엄치는 중에는 쓸 수 없다' }); p.cds[id] = 0.3; return; }
     if (def.needSpirit && !p.spirits.length) { this.emit({ t: 'noRes', x: p.x, y: p.y, name: '깃든 정령', text: '깃든 정령이 없다' }); p.cds[id] = 0.3; return; }
-    if (def.do.some((o) => SPIRIT_OPS.has(o.op)) && !SPIRITS[this.b.spirit?.id]) { this.emit({ t: 'noRes', x: p.x, y: p.y, name: def.name, text: '계약한 정령이 없다 · 세계수 성지의 「정령 계약」' }); p.cds[id] = 0.5; return; }
+    // 계약한 정령이 없어도 쓴다 (정령 뽑기를 없앤 뒤 · summonFamiliar 가 바람 정령을 부른다 · 2026-12-16)
     let spent = 0;
     if (this.f.has('brimPower') && p.res >= 100 && (usesCost(def) || def.costAll)) p.buffs.brimPower = { t: PASSIVE_FX.brimT, max: PASSIVE_FX.brimT, mods: { dmgMul: PASSIVE_FX.brimMul }, name: '넘치는 힘', color: '#ffe08a' }; // 넘치는 힘: 자원이 가득일 때 쓴 스킬 +25%
     if (surge) { /* 마력 폭주: 마법은 자원을 쓰지 않는다 */ } else if (def.costAll) {
@@ -785,7 +785,7 @@ export const SkillMethods = {
     if (!opt.weapon && wizHeavy(def, this.b)) ctx.bonus *= WIZ_HEAVY.dmg;
     if (opt.echo) ctx.bonus *= opt.echo; // 핵 5단계 「메아리」
     if (!opt.weapon) this.corePerkCast(id, ctx, def, opt); // 핵 단계 능력 (sim/coreperks.js)
-    if (!opt.weapon) this.stageCast(ctx, def, opt); // 스킬 핵 단계 (sim/skillstage.js)
+    if (!opt.weapon && !this.isHandStage(id)) this.stageCast(ctx, def, opt); // 스킬 핵 단계 (sim/skillstage.js)
     if (hf.hand === 'off') p.offShowT = this.t + Math.max(0.6, (def.cast || 0) + 0.5); else if (!opt.weapon) p.offShowT = 0; // 왼손 장비로 쓰는 스킬: 그동안만 왼손 장비가 보인다
     if (fit < 0.95 && fit > 0) this.emit({ t: 'text', x: p.x, y: p.y - 26, text: `무기가 맞지 않다 · 피해 ${Math.round(fit * 100)}%`, color: '#c8b8a0' });
     if (this.autoAim) {
@@ -796,6 +796,7 @@ export const SkillMethods = {
         if (tg.kind !== 'none') this.emit({ t: 'lockOn', x: tg.x, y: tg.y, kind: tg.kind, ult: def.ult });
       }
     }
+    if (!opt.weapon && this.isHandStage(id)) this.stageCast(ctx, def, opt); // 손으로 짠 단계는 자동 조준 뒤 (ctx.target 이 정해져 있다)
     this.emit({ t: 'skillFx', fx: def.fx, x: p.x, y: p.y, ang: Math.atan2(p.aimY, p.aimX), elem, name: def.name, ult: def.ult, role: def.role, charge: lvl });
     const heavy = !opt.weapon && this.b.weapon?.great && def.kind !== 'spell' && !def.cast && def.role !== '방어' && def.role !== '강화'; // 대검으로 쓰는 몸 기술: 느리게 들어 올려 무게로 내리친다
     if (heavy) ctx.bonus *= 1.35; // 느린 만큼 강하다
@@ -805,7 +806,7 @@ export const SkillMethods = {
     if (def.marks) this.selfMarkStatus(def); // 표식 selfStatus: 쓰면 나도 걸린다
     this.hidAttack(); // 숨은 각인: 스킬 · 무기 기술도 「치기」
     if (!opt.weapon) this.hidCast(); // 「피로 쓴 함성」
-    const fire = () => { for (const op of def.do) this.runOp(op, ctx); if (def.word) this.addWord(def.word); };
+    const fire = () => { if (ctx.handFire) ctx.handFire(); else for (const op of def.do) this.runOp(op, ctx); if (def.word) this.addWord(def.word); }; // handFire: 손으로 짠 단계가 스킬 동작을 통째로 바꾼다 (sim/handstage.js)
     const wu = !def.cast && !opt.now ? (WINDUP[def.mo] || (heavy ? 0.15 : 0)) * (heavy ? 2.2 : 1) : 0; // 차지 스킬도 휘두르는 동작이 지나간 뒤에 나간다 · 대검은 들어 올리는 시간이 길다
     if (wu > 0) { p.windupT = wu; this.delayed.push({ t: wu, run: () => { p.windupT = 0; fire(); } }); }
     else fire();

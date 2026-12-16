@@ -2885,6 +2885,7 @@ export class Renderer {
     const g = this.g;
     if (pr.oskin) { this.drawOrigProj(pr); return; }
     if (pr.gale) { this.drawGaleProj(pr); if (pr.gale >= 4) return; } // 질풍 사격 핵 단계 (render/finalefx.js)
+    if (pr.hand && this.drawHandProj(pr) !== false) return; // 손으로 짠 핵 단계의 탄 (render/handfx.js)
     if (pr.skind === 'voidfire') return this.drawVoidFire(pr); // 가면 족장의 보라 불덩이 (render/chieffx.js)
     if (pr.skind === 'slimeBall' || pr.skind === 'slimeShard' || pr.skind === 'slimeBig') return this.drawSlimeProj(pr); // 슬라임 왕 (render/slimefx.js)
     if (pr.skind === 'venomOrb') return this.drawVenomOrb(pr); // 늪 마녀의 맹독 구슬 (render/witchfx.js)

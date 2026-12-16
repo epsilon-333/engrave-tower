@@ -7,6 +7,7 @@ import { engravingSkillFor } from '../data/skills.js';
 import { THEMES } from '../data/coreasc.js';
 import { distToSeg } from './world.js';
 import { FINALES } from './finale.js';
+import { HAND_RUN, HandStageMethods } from './handstage.js';
 
 const TAU = Math.PI * 2;
 
@@ -58,6 +59,7 @@ const RUN = {
   },
 };
 
+Object.assign(RUN, HAND_RUN);
 // 자리를 정해 일으키는 기술 (corePerk 는 가까운 적을 찾아가는 것이 많아서) — 그림은 독창 스킬 그림(ofx) · 보스 불 그림
 const AT = (e) => e && !e.dead && !e.hidden;
 const ZK = { ice: ['frost', 0.15], water: ['frost', 0.15], poison: ['poison', 0.25], petal: ['poison', 0.25], slime: ['poison', 0.25], shadow: ['fog', 0.22], curse: ['fog', 0.22], ink: ['fog', 0.22], sand: ['sand', 0.2], earth: ['sand', 0.2] };
@@ -244,7 +246,8 @@ export const SkillStageMethods = {
   // ── 일반 단계 (data/skillstage.js 의 fx 목록) ──
   // 스킬을 쓸 때: 크기 · 세기 · 수 · 중첩 · 메아리를 ctx 에 싣고 「쓸 때」 기술을 일으킨다
   stageCast(ctx, def, opt) {
-    const st = ctx.cs || 1; if (st < 2 || RUN[ctx.id] || opt.weapon) return;
+    const st = ctx.cs || 1; if (st < 2 || opt.weapon) return;
+    if (RUN[ctx.id]) { if (RUN[ctx.id].cast && !opt.stgEcho) RUN[ctx.id].cast(this, ctx, def, opt, st); return; } // 손으로 짠 단계 (sim/handstage.js)
     const S = stageSpec(ctx.id, st); if (!S) return;
     if (!opt.stgEcho) { ctx.stg = S; ctx.stgHits = 0; ctx.stgFirst = false; }
     if (S.big) ctx.sizeK = (ctx.sizeK || 1) * S.big;
@@ -289,6 +292,7 @@ export const SkillStageMethods = {
     (this.stgZones ||= []).push({ x, y, r, t: dur, every, tick: 0, op, ctx, P, hitT: new Map() });
   },
   updateStgZones() {
+    this.updateHand(); // 손으로 짠 단계의 움직이는 것들 (sim/handstage.js)
     const L = this.stgZones; if (!L?.length) return;
     for (const z of L) {
       z.t -= 1 / 60;
@@ -329,3 +333,4 @@ export const SkillStageMethods = {
     }
   },
 };
+Object.assign(SkillStageMethods, HandStageMethods, { isHandStage(id) { return !!HAND_RUN[id]; } });

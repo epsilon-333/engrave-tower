@@ -5,6 +5,7 @@
 // 때: cast(쓸 때 내 자리) · aim(쓸 때 겨눈 자리) · first(처음 맞힌 적) · hit(맞힌 적 · 셋까지) · kill(쓰러뜨린 적) · end(탄이 끝난 자리 · 없으면 처음 맞힌 자리) · trail(날아가는 탄 뒤)
 // 종류: sim/skillstage.js STG_KINDS (pillars · meteor · vortex · blast · flare · field · split · quake · strike · bell · rain · ring · clone · guard · mend) 와 corePerk(chain · beam · nova · spikes · wave · orbit · cage · mark · fist · blade · star · glyph · crack · bugs · ghost · petrify …)
 import { RACE_STAGES } from './skillstage/index.js';
+import { VAR_FIX } from './skillstage/vars.js';
 
 export const STAGES = {
   flameBurst: {
@@ -18,7 +19,7 @@ export const STAGES = {
 
 // 2~4단계의 같은 종류를 여러 스킬이 나눠 쓰면 움직임을 갈래로 나눈다 (2026-12-15 사용자: 돌려쓰기 줄이기 · 한 갈래 30 스킬까지) — sim/skillstage.js 의 o.var
 const VARS = { split: 5, blast: 4, field: 4, pillars: 4, guard: 2, ring: 2, quake: 2 };
-{ const seen = {}; for (const id of Object.keys(STAGES).sort()) for (let lv = 2; lv <= 4; lv++) for (const f of STAGES[id][lv]?.fx || []) { const k = f[1]; if (!VARS[k] || f[2]?.var != null) continue; const key = id + ':' + k; seen[k] ||= new Map(); if (!seen[k].has(key)) seen[k].set(key, seen[k].size % VARS[k]); f[2] = { ...(f[2] || {}), var: seen[k].get(key) }; } }
+{ const seen = {}; for (const id of Object.keys(STAGES).sort()) for (let lv = 2; lv <= 4; lv++) for (const f of STAGES[id][lv]?.fx || []) { const k = f[1]; if (!VARS[k] || f[2]?.var != null) continue; const key = id + ':' + k; seen[k] ||= new Map(); if (!seen[k].has(key)) seen[k].set(key, VAR_FIX[key] ?? seen[k].size % VARS[k]); f[2] = { ...(f[2] || {}), var: seen[k].get(key) }; } }
 const TRIGS = ['cast', 'aim', 'first', 'hit', 'kill', 'end', 'trail', 'swing']; // swing = 부여(enchant) 중 무기로 칠 때 (o.every 초에 한 번)
 const cache = new Map();
 // 그 단계까지 물려받아 합친 것 (sim/skillstage.js)
