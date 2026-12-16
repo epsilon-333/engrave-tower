@@ -110,6 +110,36 @@ export const TurtleFxMethods = {
         L.push({ k: 'rtele', x: ev.x, y: ev.y, lines: cracks(ev.x, ev.y, 11, 5, w), t: ev.dur, max: ev.dur }); sfx('crack', { vol: 0.3, rate: 1.4 }); return true; }
       case 'turtleRockRise': this.gChips?.(ev.x, ev.y, 12, 120); this.gDust?.(ev.x, ev.y + 4, 10, 70, 20); sfx('hitHeavy', { vol: 0.7, rate: 0.75 }); sfx('crack', { vol: 0.5, rate: 0.8 }); return true; // 돌기둥이 땅을 뚫고 솟는다
       case 'turtleRockSink': this.gDust?.(ev.x, ev.y + 4, 8, 50, 20); sfx('crack', { vol: 0.35, rate: 0.6 }); return true; // 땅속으로 가라앉는다
+      case 'turtleBomb': L.push({ k: 'bomb', x0: ev.x0, y0: ev.y0, x1: ev.x1, y1: ev.y1, h: ev.h, t: ev.dur, max: ev.dur, f: (Math.random() * 4) | 0 }); this.tEmbers(ev.x0, ev.y0, 4, 30, 90); return true; // 화산탄: 등딱지에서 솟는다
+      case 'turtleBombLand': L.push({ k: 'crack', lines: cracks(ev.x, ev.y, ev.r * 0.6, 6, w), t: 1.3, max: 1.3, grow: 0.08 }); L.push({ k: 'glow', x: ev.x, y: ev.y, r: ev.r, t: 0.35, max: 0.35 });
+        this.tBurst(ev.x, ev.y - 2, 14, 8); this.tDrops(ev.x, ev.y, 7, 80); this.gChips?.(ev.x, ev.y, 6, 90); this.addDecal?.('scorch', ev.x, ev.y + 2, ev.r * 0.6, 2);
+        sfx('hitHeavy', { vol: 0.7, rate: 0.7 }); return true;
+      case 'turtleCrawl': { // 기어오는 균열: 지나간 땅에 붉은 금이 남는다 (머리에는 불이 끓는다)
+        const pts = [], n = Math.max(2, R(Math.hypot(ev.x2 - ev.x1, ev.y2 - ev.y1)));
+        for (let i = 0; i <= n; i++) pts.push([R(ev.x1 + (ev.x2 - ev.x1) * i / n + (Math.random() - 0.5) * 1.6), R(ev.y1 + (ev.y2 - ev.y1) * i / n + (Math.random() - 0.5) * 1.2)]);
+        L.push({ k: 'crack', lines: [pts], t: 1.1, max: 1.1, grow: 0.02 });
+        if (Math.random() < 0.5) this.tFlame(ev.x2 + (Math.random() - 0.5) * 4, ev.y2, 3 + Math.random() * 2, 0.35, 0, -40);
+        if (Math.random() < 0.5) this.tEmbers(ev.x2, ev.y2, 1, 30, 70);
+        if (Math.random() < 0.15) this.addDecal?.('scorch', ev.x2, ev.y2 + 1, 4, 1);
+        if (Math.random() < 0.12) sfx('crack', { vol: 0.25, rate: 1.3 });
+        return true; }
+      case 'turtleCrawlBurst': // 균열 끝이 터진다: 사방으로 금 · 불기둥처럼 불꽃 혀가 겹쳐 솟는다
+        L.push({ k: 'crack', lines: cracks(ev.x, ev.y, ev.r * 0.7, 8, w), t: 1.5, max: 1.5, grow: 0.1, erupt: 0.15 }); L.push({ k: 'glow', x: ev.x, y: ev.y, r: ev.r * 1.1, t: 0.45, max: 0.45 });
+        for (let i = 0; i < 6; i++) this.tFlame(ev.x + (Math.random() - 0.5) * 12, ev.y - i * 3, 5 + Math.random() * 3, 0.55 + i * 0.04, (Math.random() - 0.5) * 20, -70 - i * 10);
+        this.tBurst(ev.x, ev.y, 16, 9); this.tDrops(ev.x, ev.y, 10, 100); this.addDecal?.('scorch', ev.x, ev.y + 2, ev.r * 0.6, 3);
+        sfx('hitHeavy', { vol: 0.9, rate: 0.55 }); sfx('reaction', { vol: 0.5, rate: 0.6 }); return true;
+      case 'turtleInhale': { const d = Math.hypot(ev.mx - ev.x, ev.my - ev.y) || 1, T0 = 0.3 + d / 400; // 들이마시기: 불티 · 먼지가 입으로 빨려 든다
+        for (let i = 0; i < 3; i++) { const j = i * 4, x = ev.x + (ev.mx - ev.x) * j / d, y = ev.y + (ev.my - ev.y) * j / d; // 줄지어 빨려 드는 바람결 (앞이 밝고 뒤가 어둡다)
+          this.parts.push({ x, y, vx: (ev.mx - ev.x) / T0, vy: (ev.my - ev.y) / T0, t: T0, max: T0, color: i === 0 ? '#fff0c8' : i === 1 ? '#d8c4a8' : '#8a7868', g: 0, size: i === 0 ? 2 : 1 }); }
+        if (Math.random() < 0.5) this.parts.push({ x: ev.x + 4, y: ev.y + 3, vx: (ev.mx - ev.x) / T0, vy: (ev.my - ev.y) / T0, t: T0, max: T0, color: Math.random() < 0.5 ? LAVA.hi : LAVA.mid, g: 0, glow: true, size: 2 });
+        if (Math.random() < 0.3) this.parts.push({ x: ev.x, y: ev.y + 6, vx: (ev.mx - ev.x) / T0 * 0.8, vy: (ev.my - ev.y) / T0 * 0.8, t: T0, max: T0, color: '#7a6a58', g: 0, puff: true, size: 3 }); // 흙먼지
+        if (Math.random() < 0.25) L.push({ k: 'glow', x: ev.mx, y: ev.my + 8, r: 9, t: 0.2, max: 0.2 }); // 입 안이 달아오른다
+        if (Math.random() < 0.08) sfx('reaction', { vol: 0.25, rate: 0.4 }); return true; }
+      case 'turtleSpit': this.tBurst(ev.x, ev.y + 4, 10, 6); this.tEmbers(ev.x, ev.y, 10, 60, 50); this.shake = Math.max(this.shake, 3); sfx('hitHeavy', { vol: 0.8, rate: 0.5 }); return true;
+      case 'turtleBallBurst': // 큰 불덩이가 터진다
+        L.push({ k: 'crack', lines: cracks(ev.x, ev.y + 4, ev.r * 0.6, 7, w), t: 1.4, max: 1.4, grow: 0.1, erupt: 0.15 }); L.push({ k: 'glow', x: ev.x, y: ev.y + 4, r: ev.r * 1.2, t: 0.45, max: 0.45 });
+        this.tBurst(ev.x, ev.y, 22, 12); this.tDrops(ev.x, ev.y + 4, 12, 120); this.tEmbers(ev.x, ev.y, 16, 90, 90); this.addDecal?.('scorch', ev.x, ev.y + 6, ev.r * 0.6, 3);
+        sfx('hitHeavy', { vol: 1, rate: 0.5 }); sfx('reaction', { vol: 0.7, rate: 0.55 }); return true;
       case 'turtleSpikeBurst': this.tBurst(ev.x, ev.y - 6 * (ev.h || 1), ev.drops ? 14 : 9, ev.drops ? 9 : 6); this.tDrops(ev.x, ev.y - 8, ev.drops ? 12 : 5, ev.drops ? 110 : 60); this.tEmbers(ev.x, ev.y - 10, 12, 90, 90); // 1단계: 가시가 부서지기만 · 2단계부터 용암 방울이 튄다
         L.push({ k: 'pool', x: ev.x, y: ev.y + 1, r: ev.r * 0.75, t: 2.6, max: 2.6, seed: Math.random() * 100 }); this.addDecal?.('scorch', ev.x, ev.y + 2, ev.r * 0.7, 2);
         sfx('reaction', { vol: 0.6, rate: 0.7 }); return true;
@@ -129,6 +159,14 @@ export const TurtleFxMethods = {
   },
   drawLavaProj(pr) {
     const g = this.g, t = performance.now() / 1000;
+    if (pr.skind === 'lavaBall') { // 뱉은 큰 불덩이: 넓은 불빛 · 큰 불꽃 혀 · 굵게 끌리는 불꽃
+      this.dfill?.(pr.x, pr.y + 8, 18, 10, '#ff6a1a', 0.3);
+      const img = flameSprite(11, (t * 14) | 0, 0, '');
+      g.drawImage(img, R(pr.x - img.width / 2), R(pr.y - img.height + 9));
+      this.tFlame(pr.x + (Math.random() - 0.5) * 6, pr.y + 2, 4 + Math.random() * 2, 0.35, -pr.vx * 0.2, -pr.vy * 0.2 - 20);
+      if (Math.random() < 0.6) this.tEmbers(pr.x, pr.y, 1, 40, 50);
+      return;
+    }
     if (pr.skind === 'lavaOrb') { // 화염구슬: 점묘 빛 · 타오르는 불덩이 · 뒤로 끌리는 불꽃
       this.dfill?.(pr.x, pr.y + 2, 11, 7, '#ff6a1a', 0.28);
       const img = flameSprite(6, ((t * 12) | 0) + (pr.orbit?.w > 0 ? 0 : 2), 0, '');
@@ -190,7 +228,14 @@ export const TurtleFxMethods = {
       } else if (f.k === 'spike') { // 가시 다섯이 땅을 뚫고 솟는다 (튀어 올랐다 조금 내려앉고 · 터지기 직전 떨린다)
         const e1 = Math.min(1, u / 0.12), up = e1 < 1 ? e1 * 1.15 : 1.15 - 0.15 * Math.min(1, (u - 0.12) / 0.1), shake = k < 0.45 ? (Math.random() - 0.5) * 2 : 0;
         const S = [[0, 0, 4.5, 26, 0], [-0.55, 0.2, 2.8, 15, -3], [0.55, 0.15, 2.8, 16, 3], [-0.3, -0.4, 2.2, 11, -2], [0.35, -0.35, 2.2, 12, 2]];
-        for (const [ox, oy, sw, sh, ln] of S.sort((a, b) => a[1] - b[1])) drawSpike(g, f.x + ox * f.r + shake, f.y + oy * f.r * 0.6, sw * (f.h > 1 ? 1.2 : 1), R(sh * up * f.h), f.seed + sh, ln * f.h);
+        const z = f.r / 18; // 가시 크기 1.5배 (sim r 27 · 2026-12-16)
+        for (const [ox, oy, sw, sh, ln] of S.sort((a, b) => a[1] - b[1])) drawSpike(g, f.x + ox * f.r + shake, f.y + oy * f.r * 0.6, sw * z * (f.h > 1 ? 1.2 : 1), R(sh * z * up * f.h), f.seed + sh, ln * z * f.h);
+      } else if (f.k === 'bomb') { // 화산탄: 포물선으로 날아 떨어진다 (떨어질수록 크게 · 뒤로 불꽃)
+        const x = f.x0 + (f.x1 - f.x0) * u, y = f.y0 + (f.y1 - f.y0) * u - Math.sin(u * Math.PI) * f.h - (1 - u) * 6;
+        const img = flameSprite(R(5 + u * 3), f.f + ((u * 10) | 0), 0, '');
+        g.drawImage(img, R(x - img.width / 2), R(y - img.height + 5));
+        g.fillStyle = LAVA.ink; g.fillRect(R(x) - 2, R(y) - 1, 5, 4); g.fillStyle = LAVA.mid; g.fillRect(R(x) - 1, R(y), 3, 2); g.fillStyle = LAVA.white; g.fillRect(R(x), R(y), 1, 1);
+        if (dt > 0 && Math.random() < 0.7) this.tFlame(x, y + 2, 3, 0.3, 0, 10);
       } else if (f.k === 'flame') { // 불꽃 혀: 날아가며 커지고 · 식으며 붉게 · 끝은 그을음
         f.x += f.vx * dt; f.y += f.vy * dt; f.vx *= 1 - dt * 1.2; f.vy *= 1 - dt * 1.2;
         const s = f.grow ? (u < 0.6 ? 2 + (f.grow - 2) * (u / 0.6) : f.grow * (1 - (u - 0.6) / 0.4) + 1) : f.s * (u < 0.3 ? 0.6 + u * 1.3 : 1 - (u - 0.3) * 0.9);

@@ -1305,7 +1305,7 @@ export class Renderer {
   }
   drawEnemy(w, e, dt) { // 떠올라 날아가는 중이면 (도끼 우클릭 · e.flyT) 그만큼 위에 그린다
     if (!(e.flyT > 0)) return this.drawEnemy0(w, e, dt);
-    e.flyT = Math.max(0, e.flyT - dt); const h = Math.sin(Math.PI * (1 - e.flyT / e.flyMax)) * (e.flyH || 10);
+    const h = Math.sin(Math.PI * (1 - e.flyT / e.flyMax)) * (e.flyH || 10);
     e.y -= h; try { return this.drawEnemy0(w, e, dt); } finally { e.y += h; }
   }
   drawEnemy0(w, e, dt) {
@@ -2887,7 +2887,7 @@ export class Renderer {
     if (pr.skind === 'voidfire') return this.drawVoidFire(pr); // 가면 족장의 보라 불덩이 (render/chieffx.js)
     if (pr.skind === 'slimeBall' || pr.skind === 'slimeShard' || pr.skind === 'slimeBig') return this.drawSlimeProj(pr); // 슬라임 왕 (render/slimefx.js)
     if (pr.skind === 'venomOrb') return this.drawVenomOrb(pr); // 늪 마녀의 맹독 구슬 (render/witchfx.js)
-    if (pr.skind === 'lavaOrb' || pr.skind === 'lavaDrop') return this.drawLavaProj(pr); // 용암 거북 (render/turtlefx.js)
+    if (pr.skind === 'lavaOrb' || pr.skind === 'lavaDrop' || pr.skind === 'lavaBall') return this.drawLavaProj(pr); // 용암 거북 (render/turtlefx.js)
     if (pr.skind === 'stoneSlab') return this.drawSlab(pr); // 이끼 골렘 3단계 돌판 (render/golemfx.js)
     if (pr.skind === 'hornSlash') return this.drawHornSlash(pr);
     if (pr.skind === 'hornSpark') return this.drawHornSpark(pr); // 뿔 기사 불꽃검기 (render/hornfx.js)

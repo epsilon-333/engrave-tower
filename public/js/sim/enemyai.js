@@ -99,6 +99,9 @@ export const EnemyAiMethods = {
       if (e.mirrorT > 0) e.mirrorT -= DT; // 반사 방패: 몸이 거울처럼 번쩍인다 (렌더러)
       // 공중에 멈춘 채 남지 않게: 뛰는 중이면 높이가 매 순간 바뀐다 · 도약이 기절 · 끊김 · 다른 기술로 바뀌어 높이가 0.25초 넘게 그대로면 땅으로 내려앉힌다
       if (e.jumpH) { if (e.jumpH === e.jumpLast) { if ((e.jumpHold = (e.jumpHold || 0) + DT) > 0.25) e.jumpH = Math.max(0, e.jumpH - DT * 200); } else e.jumpHold = 0; e.jumpLast = e.jumpH; }
+      // 몸 기술 자세(뛰어오르기 'rear' 등)는 여기서 언제나 줄인다 — 기절 · 핵 스킬 · 특성으로 enemyMove를 건너뛰면 공중 자세 그대로 굳어 있었다 (2026-12-16) · 기절하면 뛰던 자세는 바로 내려온다
+      if (e.pose && ((e.pose.t -= DT) <= 0 || ((st.stun > 0 || st.frozen > 0) && e.pose.k === 'rear'))) e.pose = null;
+      if (e.flyT > 0) e.flyT = Math.max(0, e.flyT - DT); // 떠올라 날아가는 높이는 시뮬레이션이 줄인다 (그림이 안 그려지면 떠 있던 것)
       if (e.rooted > 0) e.rooted -= DT;
       const dot = burn + poison + bleed + curse;
       if (dot > 0) this.damageEnemy(e, dot * DT, 'true', { src: 'dot' });
@@ -592,7 +595,6 @@ export const EnemyAiMethods = {
   mobPose(e, k, dur) { e.pose = { k, t: dur, max: dur }; },
   enemyMove(e, p, dist, frozen) {
     const def = e.def;
-    if (e.pose && (e.pose.t -= DT) <= 0) e.pose = null;
     if (frozen || e.silenceT > 0 || e.st.flee > 0 || e.loseT > 0 || e.remote || e.training) { if (e.mv && frozen) e.mv = null; return false; }
     // 정예 · 우두머리: 체력 절반 아래에서 분노 (빨라지고 자주 쓴다)
     if ((def.elite || e.champion) && !e.enraged && e.hp < e.maxHp * 0.5) {

@@ -33,16 +33,16 @@ const fight = (dx, secs, seed = 7, ph = 0) => {
 const all = {};
 { const { moves } = fight(40, 15); Object.assign(all, moves); ok(moves.slam && !moves.spikes && !moves.charge, `가까우면 내려치기 · 박치기 · 브레스 (${JSON.stringify(moves)})`); ok(moves.erupt, '붙어 있으면 껍질 분출 (2026-12-13)'); }
 { const r = fight(110, 25); Object.assign(all, r.moves); ok(r.moves.breath && (r.moves.orbs || r.moves.spikes), `가운데 (${JSON.stringify(r.moves)})`); }
-{ const r = fight(220, 30); Object.assign(all, r.moves); ok(r.moves.spikes && !r.moves.slam, `멀면 가시 · 구슬 · 구르기 (${JSON.stringify(r.moves)})`);
+{ const r = fight(220, 60); Object.assign(all, r.moves); ok(r.moves.spikes && !r.moves.slam, `멀면 가시 · 구슬 · 구르기 (${JSON.stringify(r.moves)})`);
   ok(r.seen.turtleSpikeBurst?.length >= 3, `가시가 터진다 (${r.seen.turtleSpikeBurst?.length})`);
   ok(r.orbMaxR > 60, `화염구슬이 나선으로 벌어진다 (${r.orbMaxR | 0})`); }
-{ const r = fight(30, 40); ok(r.push > 200, `박치기에 쭉 밀려난다 (${r.push | 0})`); ok(r.badBreath === 0 && r.seen.turtleBreath?.length, `브레스는 입에서 앞으로만 (${r.seen.turtleBreath?.length} · 어긋남 ${r.badBreath})`); }
+{ const r = fight(30, 70); Object.assign(all, r.moves); ok(r.push > 200, `박치기에 쭉 밀려난다 (${r.push | 0})`); ok(r.badBreath === 0 && r.seen.turtleBreath?.length, `브레스는 입에서 앞으로만 (${r.seen.turtleBreath?.length} · 어긋남 ${r.badBreath})`); }
 for (const [ph, on, sn, dr] of [[0, 2, 5, false], [1, 4, 5, true], [2, 6, 8, true]]) {
-  const r = fight(220, 30, 7, ph), sp = r.seen.turtleSpike || [], per = sp.length / Math.max(1, r.moves.spikes || 0), h = sp[0]?.h;
+  const r = fight(220, 70, 7, ph), sp = r.seen.turtleSpike || [], per = sp.length / Math.max(1, r.moves.spikes || 0), h = sp[0]?.h;
   ok(r.orbN === on && per > sn - 1 && per <= sn && (r.drops > 0) === dr && h === (ph ? 1.5 : 1), `${ph + 1}단계: 구슬 ${r.orbN} · 가시 ${per.toFixed(1)} · 키 ×${h} · 방울 ${r.drops > 0}`);
 }
 { const r = fight(30, 30, 9, 2), b = r.seen.turtleBreath || []; ok(b.length && b.every((v) => v.big === 1.5) && Math.max(...b.map((v) => v.len)) > 150, `3단계 브레스 크기 ×1.5 (${Math.max(...b.map((v) => v.len)) | 0} · ${[...new Set(b.map((v) => v.big))]})`); ok(r.push > 260, `3단계 박치기 ×1.3 (${r.push | 0})`); }
-ok(['slam', 'bash', 'breath', 'orbs', 'charge', 'spikes', 'shell', 'rocks'].every((k) => all[k]), `여덟 기술 모두 (${Object.keys(all).join(',')})`);
+ok(['slam', 'bash', 'breath', 'orbs', 'charge', 'spikes', 'shell', 'rocks', 'bombs', 'crawl', 'inhale'].every((k) => all[k]), `열한 기술 모두 (${Object.keys(all).join(',')})`);
 // 2026-12-11 사용자: 뒤집혀 버둥 3초 · 등딱지 날기(받는 피해 -30%) · 돌 솟기(벽 · 다시 쓰면 가라앉음 · 용암엔 없음)
 const { T_FLOOR } = await import(root + '/sim/mapgen.js');
 const arena = (ph = 0) => {
@@ -64,11 +64,12 @@ const hit1 = (w, e) => { const h0 = e.hp; w.damageEnemy(e, 100, 'true', {}); con
     const R = [...(w.rocks?.values() || [])], up = R.filter((r) => r.st === 'up');
     ok(up.length === n && up.every((r) => w.tiles[r.i] === T_FLOOR && w.solid(r.x, r.y) && w.wallAt(r.x, r.y)) && !w.blocked(w.player.x, w.player.y, 4), `${ph + 1}단계 돌 솟기: ${up.length}개 · 땅 위에만 · 벽 · 나는 갇히지 않는다`);
     if (ph === 0) {
-      ok(Math.hypot(w.player.x - p0.x, w.player.y - p0.y) > 4, `첫 돌은 내 자리 · 솟으면 밀려난다 (${Math.hypot(w.player.x - p0.x, w.player.y - p0.y).toFixed(1)})`);
+      const far = Math.max(...up.map((a) => Math.max(...up.map((b) => Math.hypot(a.x - b.x, a.y - b.y)))));
+      ok(far > 120 && up.every((a) => up.every((b) => a === b || Math.hypot(a.x - b.x, a.y - b.y) > 20)), `돌은 맵 전체 아무 데나 · 서로 붙지 않는다 (가장 먼 둘 ${far | 0})`);
       const first = new Set(R.map((r) => r.i)); w.turtleStart(e, w.player, 'rocks'); run(0.6);
       ok([...first].every((i) => !w.rocks.get(i) || w.rocks.get(i).st === 'sink' || !first.has(i)) , '다시 쓰면 먼저 솟은 돌은 가라앉는다');
       run(1.8); ok([...w.rocks.values()].filter((r) => r.st === 'up').length === n && [...first].every((i) => !w.rocks.has(i) || !w.rocks.get(i).old), `새 돌 ${n}개 · 먼저 돌은 사라짐 (${w.rocks.size})`);
-      ok(w.rayLen(R[0].x - 40, R[0].y, 0, 80) < 40, '솟은 돌은 브레스 · 화살을 막는다');
+      { const r0 = [...w.rocks.values()].find((r) => r.st === 'up'); ok(r0 && w.rayLen(r0.x - 40, r0.y, 0, 80) < 40, '솟은 돌은 브레스 · 화살을 막는다'); }
       e.dead = true; run(0.7); ok(!w.rocks.size, '거북이 쓰러지면 돌이 모두 가라앉는다');
     }
   }
@@ -76,11 +77,13 @@ const hit1 = (w, e) => { const h0 = e.hp; w.damageEnemy(e, 100, 'true', {}); con
 }
 { // 구르다 솟은 돌에 부딪히면 벌렁 뒤집혀 3초 버둥 · 받는 피해 ×1.5 · 그 뒤 일어선다
   const { w, e, run, cx, cy } = arena(); const base = hit1(w, e);
-  w.player.x = cx - 100; w.player.y = cy; e.x = cx + 60; e.y = cy;
+  w.player.x = cx - 140; w.player.y = cy; e.x = cx + 120; e.y = cy; // 돌은 멀리 (바로 앞이면 구르지 않는다)
   const ti = Math.floor(cy / 16) * w.tw + Math.floor((cx - 20) / 16); (w.rocks ||= new Map()).set(ti, { i: ti, x: (ti % w.tw) * 16 + 8, y: Math.floor(ti / w.tw) * 16 + 8, st: 'up', k: 0, seed: 1 });
   w.turtleStart(e, w.player, 'charge'); let flipAt = -1, upAt = -1, mul = 0;
   run(5, (i) => { if (e.mv?.k === 'flip' && flipAt < 0) { flipAt = i; mul = hit1(w, e) / base; } if (flipAt >= 0 && upAt < 0 && !e.mv) upAt = i; });
   const dur = (upAt - flipAt) / 60;
+  { const { w, e, cx, cy } = arena(); e.x = cx + 60; e.y = cy; w.player.x = cx - 100; const ti = Math.floor(cy / 16) * w.tw + Math.floor((cx + 30) / 16); (w.rocks ||= new Map()).set(ti, { i: ti, x: (ti % w.tw) * 16 + 8, y: Math.floor(ti / w.tw) * 16 + 8, st: 'up', k: 0, seed: 1 });
+    const lane = w.turtleLane(e, Math.PI); ok(lane == null || w.bodyRay(e, lane, 90) >= 90, `바로 앞 돌에는 구르지 않는다 (${lane == null ? '안 구름' : lane.toFixed(2)})`); }
   ok(flipAt > 0 && Math.abs(mul - 1.5) < 0.01 && dur > 3.3 && dur < 3.5, `돌에 부딪혀 뒤집힌다 · 피해 ×${mul.toFixed(2)} · ${dur.toFixed(2)}초 뒤 일어선다`);
 }
 { // 등딱지 날기: 받는 피해 -30% · 벽 · 돌 · 용암 가장자리에 튕긴다 · 나를 친다 · 끝나면 원래대로
@@ -91,6 +94,11 @@ const hit1 = (w, e) => { const h0 = e.hp; w.damageEnemy(e, 100, 'true', {}); con
   ok(bounce >= 2 && inLava === 0, `벽 · 용암 가장자리에 튕긴다 (${bounce}번 · 용암 ${inLava})`);
   ok(hitP > 0, '날아가는 등딱지에 맞는다');
   ok(!e.mv && !e.takeK && Math.abs(hit1(w, e) / base - 1) < 0.01, '끝나면 받는 피해 원래대로');
+}
+{ // 공중에 뜬 채 굳지 않는다 (2026-12-16): 기절하면 뛰던 자세는 바로 내려오고 · 떠오른 높이(flyT)는 그림 없이도 줄어든다
+  const { w, e, run } = arena(); e.mv = null; w.mobPose(e, 'rear', 1.2); e.st.stun = 1; run(0.1); const poseGone = !e.pose;
+  const g = w.makeEnemy('goblin', e.x - 40, e.y, { noAffix: true }); g.state = 'chase'; w.enemies.push(g); g.flyT = g.flyMax = 0.5; g.flyH = 20; g.st.stun = 2; w.enemies = [e, g]; for (let i = 0; i < 40; i++) { e.mvCd = 99; w.step(idle(w)); }
+  ok(poseGone && !(g.flyT > 0), `기절하면 공중 자세가 풀리고 떠오른 몸도 내려온다 (자세 ${poseGone} · flyT ${g.flyT})`);
 }
 console.log(fails ? `\n${fails}개 실패` : '\nALL OK');
 process.exitCode = fails ? 1 : 0;
