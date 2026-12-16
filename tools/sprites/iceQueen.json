@@ -1,0 +1,34 @@
+{
+ "u_iceQueen": {
+  "img": "iceQueen.png",
+  "w": 96,
+  "h": 73,
+  "anims": {
+   "idle": {
+    "row": 0,
+    "n": 4
+   },
+   "run": {
+    "row": 0,
+    "n": 4
+   },
+   "attack": {
+    "row": 1,
+    "n": 4
+   },
+   "skill": {
+    "row": 2,
+    "n": 4
+   },
+   "hit": {
+    "row": 3,
+    "n": 1
+   },
+   "death": {
+    "row": 3,
+    "n": 3,
+    "col": 1
+   }
+  }
+ }
+}
