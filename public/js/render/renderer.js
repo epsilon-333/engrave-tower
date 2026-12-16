@@ -190,6 +190,7 @@ import { SlimeFxMethods } from './slimefx.js';
 import { TurtleFxMethods } from './turtlefx.js';
 import { WhipFxMethods } from './whipfx.js';
 import { HornFxMethods } from './hornfx.js';
+import { FinaleFxMethods } from './finalefx.js';
 const DILATE = new WeakMap(), NOBUFF = Object.freeze({});
 const NOCOMBO = new Set(['fist', 'great', 'whip', 'bow', 'crossbow', 'orb', 'tome', 'staff', 'tube', 'shield']);
 const PI = Math.PI;
@@ -323,7 +324,7 @@ export class Renderer {
       for (let cy = Math.floor((w.player.y - hh) / S); cy <= Math.floor((w.player.y + hh) / S); cy++) for (let cx = Math.floor((w.player.x - hw) / S); cx <= Math.floor((w.player.x + hw) / S); cx++) this.chunkAt(w, cx, cy, true);
     } else { this.mapCanvas = w.map.indoor ? renderInterior(w) : renderMap(w); this.mapCanvasNight = w.map.indoor ? renderInterior(w, true) : null; }
     this.fx = []; this.texts = []; this.parts = []; this.corpses = []; this.ambient = []; this.alerts.clear(); this.hpShow.clear(); this.healFx.clear(); this.squash.clear(); this.chestOpen.clear();
-    this.fxRocks = []; this.decals = []; this.cfx = []; this.gfx = []; this.hfx = []; this.sfx2 = []; this.tfx = []; this.wfx = []; this.trail = []; this.rib = []; this.rhythmFx = []; // 층이 바뀌면 바닥 자국 · 보스 이펙트도 비운다 (2026-12-15)
+    this.fxRocks = []; this.decals = []; this.cfx = []; this.gfx = []; this.hfx = []; this.ffx = []; this.sfx2 = []; this.tfx = []; this.wfx = []; this.trail = []; this.rib = []; this.rhythmFx = []; // 층이 바뀌면 바닥 자국 · 보스 이펙트도 비운다 (2026-12-15)
     this.banner = null; this.fade = 1;
     this.cam.x = w.player.x - this.VW / 2; this.cam.y = w.player.y - this.VH / 2;
     this.fog = document.createElement('canvas'); this.fog.width = w.tw; this.fog.height = w.th;
@@ -784,7 +785,7 @@ export class Renderer {
     }
     // 바닥 이펙트는 지형을 따른다: 땅에 새기는 것(갈라짐 · 그을음 · 먹물 · 긁힌 자국)은 걸을 수 있는 땅에만, 예고 원 · 마법진은 벽 위로만 안 보이게
     this.clipTiles(w, cx, cy, true); this.drawDecals(g, dt); this.anims.drawGround(g, dt); this.drawShadowWalk(w, dt); this.drawOoze(w); this.drawFx(w, dt, true, true); g.restore();
-    this.clipTiles(w, cx, cy, false); this.drawFx(w, dt, true, false); this.drawBog(w, cx, cy); this.drawChiefFx(w, dt, true); this.drawGolemFx(w, dt, true); this.drawTurtleFx(w, dt, true); this.drawHornFx(w, dt, true); this.drawWitchFx(w, dt, true); this.drawSlimeGround(w, dt); g.restore();
+    this.clipTiles(w, cx, cy, false); this.drawFx(w, dt, true, false); this.drawBog(w, cx, cy); this.drawChiefFx(w, dt, true); this.drawGolemFx(w, dt, true); this.drawTurtleFx(w, dt, true); this.drawHornFx(w, dt, true); this.drawFinFx(w, dt, true); this.drawWitchFx(w, dt, true); this.drawSlimeGround(w, dt); g.restore();
     if (w.veil?.size) { // 금 간 벽 너머 숨은 방: 깨기 전에는 벽 속 어둠처럼 덮어 둔다 (세린의 일지)
       for (const k of w.veil) { if (w.veilTile?.has(k)) continue; const x = (k % w.tw) * 16, y = ((k / w.tw) | 0) * 16; if (x < cx - 16 || x > cx + VW || y < cy - 16 || y > cy + VH) continue; g.fillStyle = '#000'; g.fillRect(x, y, 16, 16); } // 새까맣게 (2026-12-14)
     }
@@ -850,7 +851,7 @@ export class Renderer {
     this.drawGolemFx(w, dt, false);
     this.drawTurtleFx(w, dt, false);
     this.drawWitchFx(w, dt, false);
-    this.drawSlimeAir(w, dt); this.drawWhipFx(w, dt); this.drawHornFx(w, dt, false); // 불채찍 (render/whipfx.js) · 뿔 기사 (render/hornfx.js)
+    this.drawSlimeAir(w, dt); this.drawWhipFx(w, dt); this.drawHornFx(w, dt, false); this.drawFinFx(w, dt, false); // 불채찍 (render/whipfx.js) · 뿔 기사 (render/hornfx.js)
     this.anims.draw(this.g, dt);
 
     if (w.climb) drawTowerOver(this, w, g, cx, cy); // 회오리 · 시간 칼날 · 되감기 잔상 · 고래 그림자 · 돌풍 예고
@@ -4023,4 +4024,4 @@ function drawWeb(g, x, y, t, a) {
 }
 
 // 나눠 둔 메서드를 Renderer 에 붙인다
-Object.assign(Renderer.prototype, HudMethods, FxMethods, EventMethods, DecalMethods, AtmosMethods, OrigFxMethods, ChiefFxMethods, GolemFxMethods, WitchFxMethods, SlimeFxMethods, TurtleFxMethods, WhipFxMethods, HornFxMethods);
+Object.assign(Renderer.prototype, HudMethods, FxMethods, EventMethods, DecalMethods, AtmosMethods, OrigFxMethods, ChiefFxMethods, GolemFxMethods, WitchFxMethods, SlimeFxMethods, TurtleFxMethods, WhipFxMethods, HornFxMethods, FinaleFxMethods);

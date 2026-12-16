@@ -1,0 +1,339 @@
+# 스킬 핵 5단계 마무리 배정 (2026-12-15) — 스킬 마무리 이름|Name [옵션 JSON]
+# node tools/finale/apply.mjs 가 data/skillstage/*.js 의 5단계를 다시 쓴다 (글은 마무리 틀에서 · 숫자는 옵션에서)
+toxicArrow mortar 독화살 소나기|Venom Volley
+weakMark encircle 그림자 포위|Shadow Siege
+shurikenFan crescents 핏빛 초승달|Crimson Crescents
+snare chains 땅의 족쇄|Earthen Shackles
+retreatShot firework 독 꽃불|Venom Fireworks
+dartFan spiral 독침 소용돌이|Needle Spiral
+smokeBomb dome 연막 돔|Smoke Dome
+ambush maw 땅의 아가리|Earth's Maw
+acidRain gather 산성 폭우|Acid Deluge
+thousandCuts xcut 천 번의 칼날|Thousand Edges
+shadowDance lances 칼날 왈츠|Blade Waltz
+shadowStep rift 그림자 틈|Shadow Rift
+stealth eclipse 어둠 장막|Veil of Night
+bait bloom 썩은 꽃|Rotten Bloom
+venomBurst ripple 독의 파문|Venom Ripples
+shadowBind whips 먹물 촉수|Ink Tendrils
+chainHook chains 사슬 끌어내기|Chain Drag
+shadowEvade wander 그림자 돌풍|Shadow Gale
+wThrowTwin disc 대지 원반|Earthen Disc
+wThrowPin bladefall 피의 말뚝 비|Blood Stake Rain
+wThrowFan crescents 칼날 초승달|Blade Crescents
+wFlailPull tether 끌어당기는 사슬|Hauling Chains
+wFlailWreck boulders 구르는 파편|Rolling Wreckage
+wFlailDrop giant 하늘 쇳덩이|Sky Anvil {"img":"weapon_mace"}
+wBowTriple mortar 화살 소나기|Arrow Squall
+wBowPierce prism 갈라지는 촉|Splitting Arrowhead
+wBowRain constel 별 사냥|Star Hunt
+wHamRing ripple 쇠의 울림|Iron Resonance
+wHamCombo giant 산 쪼개기|Mountain Splitter {"img":"weapon_big_hammer"}
+wHamShoulder tide 밀려드는 땅|Rolling Earth
+sweep pendulum 칼의 진자|Blade Pendulum
+raiseSouls harvest 망자의 수확|Harvest of the Dead
+deathCall totem 망자의 비석|Gravestone
+wraiths wander 망령 회오리|Wraith Cyclone
+boneCage grid 뼈 가시밭|Bone Thicket
+stunStrike levitate 들어 메치기|Lift and Slam
+bolas tether 얼음 올무|Frost Snare
+quakeStomp fissure 갈라지는 대지|Rending Earth
+fearShout echo 공포의 메아리|Echo of Dread
+silenceSeal brand 침묵의 낙인|Brand of Silence
+hFistStorm xcut 주먹 폭풍|Fist Tempest
+hShadowless encircle 무영의 포위|Shadowless Siege
+hGaleCut crescents 질풍 초승달|Gale Crescents
+hVoidStrike dome 공허의 붕괴|Void Collapse
+hGhostCut guillo 귀신의 날|Ghost Blade
+hFrenzy spiral 피의 소용돌이|Blood Vortex
+hButcher bladefall 뼈 칼날 비|Bone Blade Rain
+hCounterWall mirrors 되비추는 성벽|Mirror Rampart
+hRebelBrand brand 반역의 문장|Rebel Sigils
+hSoulCall harvest 혼 소집|Soul Muster
+hBubble gather 물방울 덩이|Bubble Orb
+hVenomBreath tide 독룡의 해일|Venom Tide
+hBloodFeast gather 피의 만찬|Blood Banquet
+hIaido guillo 번개 발도|Lightning Draw
+hChiefCall echo 대족장의 함성|Chieftain's Roar
+hManaSurge lances 마력의 창|Mana Lances
+hReaper pendulum 망자의 큰 낫|Reaper's Swing
+hShadowHands whips 그림자 손|Shadow Hands
+hLightRain bladefall 천궁의 빛칼|Celestial Blades
+hRam comet 핏빛 운석|Crimson Comet
+hLavaRift fissure 용암 길|Lava Path
+hDoppel encircle 그림자 군단|Shadow Legion
+hFrostCharge grid 서리 길|Frost Rows
+hDeathBell ripple 죽음의 종소리|Death Knell
+quietBreath nova2 고요한 고리|Calm Ring
+resMark constel 공명 별자리|Resonant Stars
+absorbArrow prism 흡수하는 갈래|Absorbing Splits
+resFlame firework 불꽃 축제|Fire Festival
+bloodDraw harvest 피 거두기|Blood Reaping
+firstAid totem 빛의 비석|Light Stele
+mendHand bloom 치유의 꽃|Healing Bloom
+healSpring geyser 빛의 샘|Spring of Light
+purify ripple 정화의 물결|Cleansing Ripples
+wardShell dome 수호의 돔|Warding Dome
+bulwark mirrors 빛의 방벽|Bulwark of Light
+hardenShell crystal 돌 꽃|Stone Bloom
+rakeRetreat xcut 할퀸 자리|Raked Ground
+huntersLeap comet 사냥꾼의 낙하|Hunter's Plunge
+apexPredator maw 포식자의 턱|Apex Jaws
+devour maw 통째로 삼키기|Swallow Whole
+stampede boulders 대지 질주|Earth Stampede
+extinction comet 멸종의 운석|Extinction Meteor
+rush tide 흙의 해일|Dirt Tide
+tailSwipe pendulum 꼬리 진자|Tail Pendulum
+pounce encircle 무리 사냥|Pack Hunt
+tremor ripple 지축의 파문|Tremor Waves
+frenzyClaws xcut 광란의 할퀴기|Frenzied Rake
+boulderToss avalanche 쏟아지는 바위|Rockslide
+herdRoar echo 무리의 포효|Herd's Roar
+headbutt levitate 들이받아 띄우기|Upheaval
+maul levitate 물어 메치기|Maul Slam
+scales crystal 용암 비늘 꽃|Lava Scale Bloom
+flameLance lances 불의 창|Fire Lances
+breath tide 불의 해일|Firestorm Tide
+wordCataclysm comet 대재앙의 별|Cataclysm Star
+wordFire firework 용언 불꽃|Draconic Fireworks
+soar mortar 하늘의 불비|Sky Fire
+dragonClaw xcut 용 발톱|Dragon Rend
+snatch levitate 낚아 내던지기|Snatch and Hurl
+infernoDive nova2 지옥불 고리|Inferno Ring
+wordWing wander 날개 회오리|Wing Cyclone
+wordSky constel 하늘의 문자|Sky Glyphs
+wordScale mirrors 황금 비늘 거울|Golden Scale Mirrors
+wordEarth grid 대지의 문장|Earth Script
+wordSilence eclipse 침묵의 그늘|Shroud of Silence
+wordThunder hop 벼락 연쇄|Thunder Chain
+windStep crescents 바람 초승달|Wind Crescents
+vineSnare whips 덩굴 채찍|Vine Lash
+natureWrath bloom 자연의 개화|Nature's Bloom
+pierceArrow prism 얼음 프리즘|Ice Prism
+arrowRain mortar 뼈 화살 소나기|Bone Arrow Squall
+aimedShot cross 조준점|Crosshair
+galeShot disc 꽃잎 원반|Petal Disc
+summonSpirit totem 정령의 기둥|Spirit Totem
+spiritEmpower geyser 정령의 샘|Spirit Spring
+spiritGuard mirrors 정령의 거울|Spirit Mirrors
+spiritAbsorb harvest 생기 거두기|Life Harvest
+spiritArrow hop 정령 화살 연쇄|Spirit Arrow Chain
+spiritBurst nova2 정령 고리|Spirit Ring
+pushArrow echo 밀어내는 바람|Pushing Gale
+skyPiercer cross 천공의 교차|Sky Cross
+ePoisonBurst geyser 독 간헐천|Venom Geysers
+eFirePillar geyser 불기둥 길|Fire Geysers
+eFrostNova nova2 서리 고리|Frost Ring
+eWarHorn echo 전쟁의 메아리|War Echo
+eBloodPact gather 피의 서약|Blood Oath
+eShadowStep rift 그림자 균열|Shadow Fissure
+eMirrorWall mirrors 거울의 방|Hall of Mirrors
+eSoulHarvest harvest 영혼 대수확|Great Soul Harvest
+eChainBolt hop 공명 연쇄|Resonant Chain
+enchantPoison whips 독 덩굴|Venom Vines
+enchantFire spiral 불꽃 나선|Fire Spiral
+enchantIce crystal 얼음꽃|Ice Bloom
+enchantLightning hop 번개 가지|Lightning Branches
+steadfast totem 버티는 비석|Steadfast Stele
+ironWall dome 철벽 돔|Iron Dome
+holyStrike guillo 심판의 날|Blade of Judgment
+dashSlash encircle 핏빛 교차|Crimson Crossing
+bladeStorm lances 번개 칼 궤도|Storm Blades
+skyfall giant 무너지는 하늘|Falling Sky {"img":"weapon_lavish_sword"}
+riposte crescents 되받는 초승달|Riposte Crescents
+crossCut cross 십자 섬광|Cross Flash
+shieldCharge tide 저주의 물결|Cursed Wave
+shieldBash levitate 방패 올려치기|Shield Upheaval
+comboSlash pendulum 연속 진자|Chain Pendulum
+provoke brand 도발의 문장|Taunting Sigils
+judgement constel 심판의 별|Stars of Judgment
+undying bloom 불굴의 꽃|Undying Bloom
+swordWave disc 바람 원반|Wind Disc
+crushBlow giant 대지 분쇄|Earthshatter {"img":"weapon_big_hammer"}
+bloodSpin spiral 피 회오리|Blood Whirl
+chargeSmash fissure 돌진의 균열|Charging Rift
+crushingBlows avalanche 모래 사태|Sandslide
+braceForIt nova2 맞받는 고리|Bracing Ring
+harpoon tether 작살 끌기|Harpoon Haul
+groundSmash grid 얼음 가시밭|Ice Thicket
+warCry echo 대지의 함성|Earth Cry
+berserkSkill lances 핏빛 도끼 궤도|Blood Axes
+earthSplitter fissure 대지 쪼개기|Earth Splitter
+rageBurst ripple 분노의 진동|Wrath Quake
+rapidThrow mortar 도끼 소나기|Axe Squall
+greatAxe giant 거대 도끼 낙하|Titan Axe {"img":"weapon_double_axe"}
+leap comet 운석 도약|Meteor Leap
+whirlingAxe disc 회전 도끼 원반|Spinning Axe Disc
+axeLegion lances 도끼 군단|Axe Legion
+tomahawkRain mortar 하늘 도끼|Sky Axes
+curse brand 저주의 낙인|Curse Brands
+painLink tether 고통의 실|Threads of Pain
+soulRend rift 영혼의 틈|Soul Tear
+plagueNova nova2 역병 고리|Plague Ring
+doomBrand eclipse 파멸의 일식|Doom Eclipse
+deathFog dome 죽음의 장막|Death Shroud
+boneSpear lances 뼈창 궤도|Bone Spears
+skeletons grid 뼈 무덤|Bone Graves
+soulDrain harvest 영혼 들이켜기|Soul Siphon
+corpseBlast firework 시체 불꽃|Corpse Fireworks
+giantCorpse giant 망자의 식칼|Dead Man's Cleaver {"img":"weapon_cleaver"}
+graspWraith whips 붙잡는 손|Grasping Hands
+deathNova eclipse 죽음의 일식|Death Eclipse
+lichLord constel 죽은 별자리|Dead Constellation
+contagion hop 번지는 저주|Spreading Curse
+retribution mirrors 응보의 거울|Mirrors of Retribution
+iceArmor crystal 얼음 갑옷 꽃|Frost Armor Bloom
+quake fissure 용암 균열|Magma Fissure
+frostCharge tide 얼음 해일|Ice Tide
+frostField grid 서리밭|Frostfield
+rockTremor boulders 구르는 바위|Rolling Rocks
+iceChunk avalanche 얼음 사태|Ice Slide
+colossus chains 거신의 사슬|Colossus Chains
+stoneSkin totem 돌 비석|Stone Stele
+reflectCrystal prism 반사 프리즘|Reflecting Prism
+glacialSpikes fissure 빙하 균열|Glacial Rift
+absoluteZero dome 영도의 돔|Absolute Dome
+iceShards crescents 얼음 초승달|Ice Crescents
+stoneFist maw 바위 손아귀|Stone Grip
+crystalPrison crystal 결정 감옥 꽃|Prison Bloom
+meteorFall comet 운석 낙하|Meteor Strike
+blizzard wander 눈보라 회오리|Blizzard Cyclone
+blinkBlast rift 겹친 틈|Folded Rift
+grandFireball comet 태양 낙하|Falling Sun
+frostChain chains 서리 사슬|Frost Chains
+iceComet mortar 혜성 소나기|Comet Shower
+timeStop constel 멈춘 별자리|Frozen Constellation
+singularity dome 특이점 붕괴|Singularity Collapse
+lightningChain hop 끝없는 연쇄|Endless Chain
+elemSurge spiral 원소 나선|Elemental Spiral
+thunderStorm wander 천둥 회오리|Thunder Cyclone
+slowField totem 모래시계 기둥|Hourglass Pillar
+gravityCollapse levitate 중력 역전|Gravity Reversal
+rewind nova2 되감는 고리|Rewinding Ring
+o_rotSeed bloom 썩은 꽃 피우기|Rot Blossom
+o_slimeTrap gather 점액 덩이|Slime Mass
+o_ricochet hop 튀는 가시 연쇄|Ricochet Chain
+o_statusStab xcut 전갈의 난도|Scorpion Flurry
+o_swarm wander 말벌 회오리|Wasp Cyclone
+o_web tether 거미줄 걸기|Web Snare
+o_coinLure firework 금화 소나기|Coin Shower
+o_passCuts encircle 스치는 잔상|Passing Phantoms
+o_gazeBeam prism 갈라지는 응시|Splintered Gaze
+o_vortex bloom 꽃잎 폭풍|Petal Storm
+o_shardBurst crystal 유리꽃|Glass Bloom
+o_mirrorPincer mirrors 거울 협공|Mirror Pincer
+o_blankPage eclipse 지워진 페이지|Blank Page
+o_swallow maw 빛 삼키기|Swallow the Light
+o_bellToll ripple 물밑 종소리|Sunken Knell
+o_launchTrap levitate 튕겨 올리기|Launch Trap
+o_shotgun avalanche 독 산탄 사태|Venom Scatter
+o_shadowRelay rift 건너는 틈|Relay Rift
+o_growArrow prism 자라는 갈래|Growing Splits
+o_stickyGlob gather 끈적 덩이|Sticky Mass
+o_sandStab guillo 모래 단두대|Sand Guillotine
+o_rollBack boulders 구르는 등껍질|Rolling Shells
+o_circleBite encircle 맴도는 이빨|Circling Fangs
+o_snowball boulders 눈사태|Snow Avalanche
+o_packBite maw 무리의 턱|Pack Jaws
+o_latch tether 핏줄 매달기|Blood Tether
+o_alphaRoar echo 우두머리 포효|Alpha Roar
+o_spineShell crystal 산호 가시꽃|Coral Spine Bloom
+o_chewSpit mortar 씹어 뱉은 소나기|Spat Shower
+o_fluff wander 솜털 회오리|Fluff Whirl
+o_glassTrail grid 유리 가시밭|Glass Thicket
+o_sawOrbit lances 톱니 궤도|Saw Orbit
+o_gnaw maw 먹물 아가리|Ink Maw
+o_bounce3 hop 금빛 튀기|Golden Bounce
+o_returnSlash disc 되감기 원반|Returning Disc
+o_rearSweep pendulum 꼬리 쓸기 진자|Tail Sweep
+o_hornToss levitate 뿔 띄우기|Horn Toss
+o_pillars totem 솟는 돌기둥|Rising Pillars
+o_absorbWave nova2 받아 넘기는 고리|Absorb Ring
+o_crossRake xcut 사방 할퀴기|Cross Rake
+o_boulderSplit avalanche 쪼개진 바위 사태|Split Rockslide
+o_hop3 firework 핏빛 불꽃|Blood Fireworks
+o_crossWind tide 옆바람 해일|Crosswind Tide
+o_featherNova bloom 칼깃 꽃|Feather Bloom
+o_hawk guillo 매의 날|Hawk Blade
+o_stormEye wander 폭풍의 눈|Eye of the Storm
+o_flankArchers cross 환영 궁수 교차|Phantom Crossfire
+o_lullaby echo 자장가 물결|Lullaby Waves
+o_lifeSip harvest 생기 마시기|Life Sip
+o_skewer bladefall 꿰어 박는 칼|Skewering Blades
+o_inhale dome 숨결 돔|Breath Dome
+o_curveArrow crescents 휘어 도는 깃|Curving Feathers
+o_tether whips 이어 감는 줄기|Binding Vines
+o_sweepRain bladefall 깃 장막 비|Feather Curtain
+o_pushBlast tide 질풍 해일|Gale Tide
+o_shieldBounce disc 튕기는 방패|Bouncing Shield
+o_topple avalanche 폐허 사태|Ruin Slide
+o_glare cross 은빛 섬광|Silver Glare
+o_spring giant 증기 주먹|Steam Fist {"img":"weapon_big_hammer"}
+o_wall mirrors 쇠 책갈피 거울|Iron Bookmark Mirrors
+o_lantern constel 등불 별자리|Lantern Stars
+o_holyCross cross 빛의 십자|Holy Cross
+o_wristLock chains 유리 족쇄|Glass Shackles
+o_shieldPush ripple 방패 파문|Shield Ripple
+o_hoverBlade spiral 칼바퀴 나선|Blade Wheel Spiral
+o_burnHarvest harvest 불꽃 거두기|Flame Harvest
+o_glyphs brand 불의 문장|Fire Glyphs
+o_glide crescents 흰 날개 초승달|White Wing Crescents
+o_heatClaws xcut 달군 발톱|Searing Claws
+o_splitBlink rift 가르는 낱말|Splitting Word
+o_skyDrop comet 하늘에서 떨구기|Sky Drop
+o_pierceBlast prism 터지는 갈래|Bursting Splits
+o_bowling boulders 굴리는 바위|Bowling Rocks
+o_plunder avalanche 약탈의 사태|Plunder Slide
+o_steamVent geyser 증기 간헐천|Steam Geysers
+o_repair totem 고친 기둥|Mended Pillar
+o_launchSlam giant 증기 망치|Steam Hammer {"img":"weapon_hammer"}
+o_mossMask bloom 이끼 꽃|Moss Bloom
+o_rallyPull chains 모여라 사슬|Rally Chains
+o_crackStar fissure 네 갈래 균열|Four-Way Rift
+o_grapple tether 작살 줄|Grapple Line
+o_sweepKnives bladefall 부채 칼비|Knife Fan Rain
+o_hammerSteps fissure 세 걸음 균열|Three-Step Rift
+o_liftSlab grid 땅판 가시|Slab Spikes
+o_hexShare brand 나눠 주는 낙인|Shared Hex
+o_soulOrbs gather 혼 구슬 덩이|Soul Orb Mass
+o_curseSpread whips 옮겨붙는 손|Spreading Grasp
+o_prayer eclipse 그림자 기도|Shadow Prayer
+o_sealFist brand 봉인의 문장|Seal Brand
+o_sigilLine cross 성표 교차|Sigil Cross
+o_boneCage chains 뼈 사슬|Bone Chains
+o_boneShrapnel firework 뼛조각 불꽃|Bone Shrapnel Burst
+o_ankleDrag whips 발목 잡는 손|Ankle Grasp
+o_moveHurt eclipse 인형의 그늘|Doll's Shadow
+o_bloatSac gather 부푼 주머니|Bloated Sac
+o_lavaFlow geyser 용암 분출|Lava Geysers
+o_iceSlide boulders 얼음 미끄럼|Ice Slide Rush
+o_burrow maw 눈 속 아가리|Snow Maw
+o_tide tide 밀물 해일|Flood Tide
+o_dewDrops geyser 물방울 샘|Dew Spring
+o_corePulse totem 핵의 비석|Core Stele
+o_petrify crystal 돌 결정 꽃|Stone Crystal Bloom
+o_handMirror mirrors 손거울 방|Hand Mirror Hall
+o_kneel guillo 무릎 꿇린 칼|Kneeling Blade
+o_frozenHeart crystal 얼어붙은 꽃|Frozen Bloom
+o_spiralIce spiral 얼음 실 나선|Ice Thread Spiral
+o_dawnFall bladefall 새벽의 칼비|Dawn Blades
+o_tongue tether 혀 낚아채기|Tongue Lash
+o_sporeMines firework 포자 불꽃|Spore Burst
+o_emberTrail geyser 불씨 분출|Ember Geysers
+o_tendrils whips 촉수 다발 채찍|Tendril Lash
+o_slimeReturn dome 모이는 점액 돔|Converging Slime
+o_prism prism 별빛 분광|Starlight Prism
+o_darkSnuff eclipse 꺼진 등불|Snuffed Light
+o_skullRattle echo 방울 메아리|Rattle Echo
+o_decoy encircle 환영 포위|Phantom Siege
+o_swap rift 자리 바꾸는 틈|Swapping Rift
+o_scaleRage nova2 역린 고리|Wrath Ring
+o_blurGuard encircle 깨지는 잔영들|Shattering Afterimages
+o_wingBeats crescents 날갯짓 초승달|Wingbeat Crescents
+o_sandSlow wander 금모래 회오리|Gold Sand Whirl
+o_timeDebt constel 갚는 별|Debt Stars
+o_inkSpread rift 번지는 틈|Spreading Rift
+o_starShower mortar 별 소나기|Star Shower
+o_constellation constel 온 하늘 별자리|Whole Sky
+o_heatWedge guillo 달군 쐐기|Searing Wedge
+o_emberHop firework 튀는 불꽃놀이|Hopping Fireworks

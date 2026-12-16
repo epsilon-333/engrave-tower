@@ -6,6 +6,7 @@ import { STAGES, stageSpec } from '../data/skillstage.js';
 import { engravingSkillFor } from '../data/skills.js';
 import { THEMES } from '../data/coreasc.js';
 import { distToSeg } from './world.js';
+import { FINALES } from './finale.js';
 
 const TAU = Math.PI * 2;
 
@@ -51,13 +52,20 @@ const ZK = { ice: ['frost', 0.15], water: ['frost', 0.15], poison: ['poison', 0.
 const SR = (w) => (w._stgRng ||= createRng(7331)).next();
 const EARTHY = new Set(['earth', 'sand']); // 흙 · 모래: 돌기둥 · 바위 그림 (거북 · 골렘 그림)
 const HARD = new Set(['earth', 'sand', 'metal']); // 뼈는 땅을 깨지 않는다 (2026-12-15) // 단단한 것: 터지는 빛 대신 쇳조각 · 흙먼지 · 금
+const pullIn = (w, x, y, r) => { for (const e of w.enemiesNear(x, y, r)) if (!e.def.boss) { const dx = x - e.x, dy = y - e.y, l = Math.hypot(dx, dy) || 1; e.kbx += dx / l * Math.min(160, l * 4); e.kby += dy / l * Math.min(160, l * 4); } };
 const STG_KINDS = {
   // 둘레에서 기둥이 차례로 솟는다
+  // 갈래 (n 이 둘 넘을 때): 0 둘레를 돌며 차례로 · 1 가운데서 바깥으로 소용돌이 · 2 한꺼번에 · 3 겨눈 쪽으로 엇갈린 줄
   pillars(w, P, x, y, tg, o) {
-    const n = o.n || 3, d = o.d ?? 24, a0 = SR(w) * TAU, h = o.h || 48;
+    const n = o.n || 3, d = o.d ?? 24, a0 = SR(w) * TAU, h = o.h || 48, v = n > 2 ? o.var || 0 : 0, pp = w.player, aa = Math.atan2(y - pp.y, x - pp.x) || 0;
     for (let i = 0; i < n; i++) {
-      const a = a0 + (i / n) * TAU, px = n === 1 ? x : x + Math.cos(a) * d, py = n === 1 ? y : y + Math.sin(a) * d * 0.7;
-      w.delayed.push({ t: (o.at || 0.1) + i * (o.gap ?? 0.08), run: () => {
+      let a = a0 + (i / n) * TAU, dd = d, at = (o.at || 0.1) + i * (o.gap ?? 0.08);
+      if (v === 1) { a = a0 + i * 2.1; dd = d * (0.35 + 0.9 * i / (n - 1)); }
+      if (v === 2) at = (o.at || 0.1) + 0.12;
+      let px = n === 1 ? x : x + Math.cos(a) * dd, py = n === 1 ? y : y + Math.sin(a) * dd * 0.7;
+      if (v === 3) { const al = (i - (n - 1) / 2) * d * 0.9, pe = (i % 2 ? 1 : -1) * d * 0.4; px = x + Math.cos(aa) * al - Math.sin(aa) * pe; py = y + Math.sin(aa) * al + Math.cos(aa) * pe * 0.7; }
+      if (v === 2 && i === 0) w.cpLater(at, () => w.emit({ t: 'shake', v: 3 }));
+      w.delayed.push({ t: at, run: () => {
         if (w.state !== 'play' || w.solid(px, py)) return;
         if (P.pal === 'fire' || P.pal === 'lava') w.emit({ t: 'stgPillar', x: px, y: py, h, quiet: i > 0 });
         else if (EARTHY.has(P.pal)) w.emit({ t: 'stgRock', x: px, y: py, hold: o.hold ?? 0.6, seed: (SR(w) * 6) | 0 });
@@ -111,7 +119,15 @@ const STG_KINDS = {
     w.cpLater(0.8, () => w.cpBlast(P, x, y, r * 0.6, P.mul, true));
   },
   // 그 자리가 터진다 (크게)
-  blast(w, P, x, y, tg, o) { const r = o.r || 30; if (P.pal === 'fire' || P.pal === 'lava') w.emit({ t: 'stgBurst', x, y, r: r * 0.6, field: r > 34 }); if (HARD.has(P.pal)) { w.emit({ t: 'golemImpact', x, y }); w.emit({ t: 'golemSlam', x, y, r: r * 0.7 }); w.cpF(P, 'rays', { x, y: y - 4, r: r * 0.5, n: 8 }); for (const e of w.enemiesNear(x, y, r)) w.cpDmg(P, e, P.mul); } else w.cpBlast(P, x, y, r, P.mul, r > 34); if (o.stun) for (const e of w.enemiesNear(x, y, r)) w.stunE(e, e.def.elite ? o.stun * 0.35 : o.stun); },
+  // 갈래: 0 터짐 · 1 오므렸다 터짐 · 2 터지고 가까운 적에게 옮겨붙음 · 3 터지며 땅 물결이 번짐
+  blast(w, P, x, y, tg, o) {
+    const v = o.var || 0;
+    if (v === 1 && !o.inner) { w.cpF(P, 'swirl', { x, y, r: (o.r || 30) * 0.9, n: 3, dur: 0.3, twist: true }); pullIn(w, x, y, (o.r || 30) * 1.3); w.cpLater(0.25, () => STG_KINDS.blast(w, P, x, y, tg, { ...o, var: 0 })); return; }
+    if (v === 2 && !o.inner) { const r = o.r || 30; STG_KINDS.blast(w, P, x, y, tg, { ...o, var: 0, r: r * 0.85 }); const nx = w.stgNear(x, y, 90 + r); if (nx && Math.hypot(nx.x - x, nx.y - y) > r * 0.6) { const ex = nx.x, ey = nx.y; w.cpF(P, 'tether', { x1: x, y1: y - 6, x2: ex, y2: ey - 6, dur: 0.25 }); w.cpLater(0.18, () => STG_KINDS.blast(w, { ...P, mul: P.mul * 0.6 }, ex, ey, null, { ...o, var: 0, r: r * 0.6, inner: true })); } return; }
+    if (v === 3 && !o.inner) { const r = o.r || 30; STG_KINDS.blast(w, P, x, y, tg, { ...o, var: 0, r: r * 0.7 }); FINALES.ripple(w, { ...P, mul: P.mul * 0.45 }, x, y, null, { n: 1, r: r * 1.5 }); return; }
+    STG_KINDS.blast0(w, P, x, y, tg, o);
+  },
+  blast0(w, P, x, y, tg, o) { const r = o.r || 30; if (P.pal === 'fire' || P.pal === 'lava') w.emit({ t: 'stgBurst', x, y, r: r * 0.6, field: r > 34 }); if (HARD.has(P.pal)) { w.emit({ t: 'golemImpact', x, y }); w.emit({ t: 'golemSlam', x, y, r: r * 0.7 }); w.cpF(P, 'rays', { x, y: y - 4, r: r * 0.5, n: 8 }); for (const e of w.enemiesNear(x, y, r)) w.cpDmg(P, e, P.mul); } else w.cpBlast(P, x, y, r, P.mul, r > 34); if (o.stun) for (const e of w.enemiesNear(x, y, r)) w.stunE(e, e.def.elite ? o.stun * 0.35 : o.stun); },
   // 사방 불줄기 (불) · 사방 빛살 (그 밖)
   flare(w, P, x, y, tg, o) {
     const r = o.r || 56;
@@ -120,17 +136,35 @@ const STG_KINDS = {
     w.emit({ t: 'shake', v: 3 });
   },
   // 타는 땅 · 웅덩이 (그 자리에 남는다)
+  // 갈래: 0 한 웅덩이 · 1 셋으로 흩어져 차례로 · 2 겨눈 쪽으로 이어진 셋 · 3 작게 생겼다 크게 번진다
   field(w, P, x, y, tg, o) {
+    const v = o.inner ? 0 : o.var || 0, r = o.r || 30;
+    if (v === 1) { const a0 = SR(w) * TAU; for (let i = 0; i < 3; i++) { const a = a0 + i * TAU / 3, d = r * 0.75; w.cpLater(i * 0.15, () => STG_KINDS.field(w, P, x + Math.cos(a) * d, y + Math.sin(a) * d * 0.7, tg, { ...o, r: r * 0.62, inner: true })); } return; }
+    if (v === 2) { const p = w.player, a = Math.atan2(y - p.y, x - p.x) || 0; for (let i = 0; i < 3; i++) { const d = (i - 1) * r * 1.05, gx = x + Math.cos(a) * d, gy = y + Math.sin(a) * d; w.cpLater(i * 0.12, () => { if (!w.solid(gx, gy)) STG_KINDS.field(w, P, gx, gy, tg, { ...o, r: r * 0.6, inner: true }); }); } return; }
+    if (v === 3) { STG_KINDS.field(w, { ...P, mul: P.mul * 0.5 }, x, y, tg, { ...o, r: r * 0.55, dur: (o.dur || 3) * 0.35, inner: true }); w.cpLater((o.dur || 3) * 0.3, () => STG_KINDS.field(w, P, x, y, tg, { ...o, r: r * 1.12, dur: (o.dur || 3) * 0.75, inner: true })); return; }
+    STG_KINDS.field0(w, P, x, y, tg, o);
+  },
+  field0(w, P, x, y, tg, o) {
     const r = o.r || 30, dur = o.dur || 3, c = w.groundPoint(x, y);
     if (P.pal === 'fire' || P.pal === 'lava') { w.emit({ t: 'stgScorch', x: c.x, y: c.y + 4, r, dur }); w.stgZone(c.x, c.y + 4, r, dur, 0.5, { mul: P.mul }, null, P); }
     else if (ZK[P.pal]) { const [kind, k] = ZK[P.pal]; w.zones.push({ kind, x: c.x, y: c.y, r, t: dur, max: dur, tick: 0, atk: w.skillAtk(P.type === 'phys' ? 'phys' : 'mag') * P.mul / k }); } // 서리 · 독 · 안개 바닥 (점묘 그림 · 0.5초마다)
     else { w.cpF(P, 'splat', { x: c.x, y: c.y + 2, r: r * 0.6, dur, bubble: true }); w.stgZone(c.x, c.y, r, dur, 0.5, { mul: P.mul }, null, P); }
   },
   // 갈라져 흩어지는 작은 탄
-  split(w, P, x, y, tg, o) { const n = o.n || 4, a0 = SR(w) * TAU; for (let i = 0; i < n; i++) w.cpShot(P, x, y - 4, a0 + (i / n) * TAU, o.speed || 200, o.range || 90, P.mul, { skin: o.skin || P.skin, homing: !!o.homing }); w.cpF(P, 'rays', { x, y: y - 4, r: 12, n }); },
+  // 갈래 (o.var, data/skillstage.js 가 고르게 나눈다): 0 한꺼번에 사방 · 1 바람개비(돌아가며 하나씩) · 2 두 겹(엇갈린 두 바퀴) · 3 던져 올려 둘레에 떨어진다 · 4 잠깐 멈췄다 적을 찾아간다
+  split(w, P, x, y, tg, o) {
+    const n = o.n || 4, a0 = SR(w) * TAU, sk = o.skin || P.skin, sp = o.speed || 200, rg = o.range || 90, v = o.var || 0;
+    if (v === 1) { for (let i = 0; i < n; i++) w.cpLater(i * 0.05, () => w.cpShot(P, x, y - 4, a0 + i * 2.4, sp, rg, P.mul, { skin: sk, homing: !!o.homing })); w.cpF(P, 'swirl', { x, y, r: 14, n: 3, dur: 0.4 + n * 0.05, twist: true }); return; }
+    if (v === 2) { const h = Math.ceil(n / 2); for (let i = 0; i < n; i++) { const b = i < h, k = b ? i : i - h, m = b ? h : n - h; w.cpLater(b ? 0 : 0.16, () => w.cpShot(P, x, y - 4, a0 + (k + (b ? 0 : 0.5)) / m * TAU, b ? sp : sp * 0.75, rg, P.mul, { skin: sk, homing: !!o.homing })); } w.cpF(P, 'rays', { x, y: y - 4, r: 10, n: h }); return; }
+    if (v === 3) { for (let i = 0; i < n; i++) { const a = a0 + (i / n) * TAU, d = rg * (0.45 + SR(w) * 0.4), c = w.groundPoint(x + Math.cos(a) * d, y + Math.sin(a) * d * 0.7); w.cpLater(i * 0.03, () => { w.emit({ t: 'fin', s: 'mortar', pal: P.pal, skin: P.skin, x, y: y - 8, x2: c.x, y2: c.y, h: 26 + SR(w) * 12, dur: 0.4, small: true }); w.cpLater(0.4, () => { for (const e of w.enemiesNear(c.x, c.y, 16)) w.cpDmg(P, e, P.mul); }); }); } return; }
+    if (v === 4) { for (let i = 0; i < n; i++) w.cpShot(P, x, y - 4, a0 + (i / n) * TAU, sp * 0.55, rg * 1.6, P.mul, { skin: sk, homing: true }); w.cpF(P, 'glyph', { x, y: y + 2, r: 14, dur: 0.5 }); return; }
+    for (let i = 0; i < n; i++) w.cpShot(P, x, y - 4, a0 + (i / n) * TAU, sp, rg, P.mul, { skin: sk, homing: !!o.homing }); w.cpF(P, 'rays', { x, y: y - 4, r: 12, n });
+  },
   // 땅이 사방으로 갈라진다
+  // 갈래: 0 사방으로 갈라짐 · 1 적에서 적으로 이어 달리는 금
   quake(w, P, x, y, tg, o) {
     const n = o.n || 4, L = o.len || 60, a0 = SR(w) * TAU, hit = new Set();
+    if ((o.var || 0) === 1) { let cx = x, cy = y; const seen = new Set(); for (let i = 0; i < Math.max(3, Math.ceil(n * 0.75)); i++) { let e = null, bd = L * 1.6; for (const q of w.enemies) { if (!AT(q) || seen.has(q.id)) continue; const dd = Math.hypot(q.x - cx, q.y - cy); if (dd < bd) { bd = dd; e = q; } } let x2, y2; if (e) { seen.add(e.id); x2 = e.x; y2 = e.y; } else { const a = a0 + i * 1.9; x2 = cx + Math.cos(a) * L * 0.7; y2 = cy + Math.sin(a) * L * 0.5; } const X1 = cx, Y1 = cy, X2 = x2, Y2 = y2; w.cpLater(i * 0.08, () => { w.cpF(P, 'crack', { x1: X1, y1: Y1 + 2, x2: X2, y2: Y2 + 2 }); for (const q of w.enemies) if (AT(q) && !hit.has(q.id) && distToSeg(q.x, q.y, X1, Y1, X2, Y2) < q.r + 8) { hit.add(q.id); w.cpDmg(P, q, P.mul); } }); cx = x2; cy = y2; } return; }
     for (let i = 0; i < n; i++) { const a = a0 + (i / n) * TAU, x2 = x + Math.cos(a) * L, y2 = y + Math.sin(a) * L * 0.7; w.cpF(P, 'crack', { x1: x, y1: y + 2, x2, y2: y2 + 2 }); for (const e of w.enemies) if (AT(e) && !hit.has(e.id) && distToSeg(e.x, e.y, x, y, x2, y2) < e.r + 8) { hit.add(e.id); w.cpDmg(P, e, P.mul); } }
     w.emit({ t: 'shake', v: 3 });
   },
@@ -144,13 +178,17 @@ const STG_KINDS = {
   bell(w, P, x, y, tg, o) { w.cpF(P, 'bell', { x, y: y - 30, r: 10, dur: 1 }); for (const e of w.enemiesNear(x, y, o.r || 50)) { w.cpDmg(P, e, P.mul); w.stunE(e, e.def.elite || e.def.boss ? (o.stun || 1) * 0.35 : o.stun || 1); } },
   rain(w, P, x, y, tg, o) { (w.cpZones ||= []).push({ x, y, r: o.r || 40, t: o.dur || 3, tick: 0, mul: P.mul, P, rain: true }); },
   // 내 둘레로 퍼지는 고리
-  ring(w, P, x, y, tg, o) { const r = o.r || 50; if (HARD.has(P.pal)) { w.emit({ t: 'golemLand', x, y, r: r * 0.8 }); if (!EARTHY.has(P.pal)) w.cpF(P, 'rays', { x, y: y - 4, r: r * 0.5, n: 10 }); } else { w.cpF(P, 'burst', { x, y: y - 4, r: r * 0.5 }); w.cpF(P, 'rays', { x, y: y - 4, r: r * 0.9, n: 14 }); } for (const e of w.enemiesNear(x, y, r)) { w.cpDmg(P, e, P.mul); if (o.knock && !e.def.elite && !e.def.boss) { const dx = e.x - x, dy = e.y - y, l = Math.hypot(dx, dy) || 1; e.kbx += dx / l * o.knock; e.kby += dy / l * o.knock; } if (o.stun) w.stunE(e, e.def.elite ? o.stun * 0.35 : o.stun); } },
+  // 갈래: 0 그 자리 터짐 · 1 물결로 번져 나간다 (지나갈 때 맞는다)
+  ring(w, P, x, y, tg, o) { if ((o.var || 0) === 1) { FINALES.ripple(w, P, x, y, tg, { n: 1, r: (o.r || 50) * 1.1 }); for (const e of w.enemiesNear(x, y, (o.r || 50) * 1.1)) { if (o.knock && !e.def.elite && !e.def.boss) { const dx = e.x - x, dy = e.y - y, l = Math.hypot(dx, dy) || 1; e.kbx += dx / l * o.knock; e.kby += dy / l * o.knock; } if (o.stun) w.stunE(e, e.def.elite ? o.stun * 0.35 : o.stun); } return; } STG_KINDS.ring0(w, P, x, y, tg, o); },
+  ring0(w, P, x, y, tg, o) { const r = o.r || 50; if (HARD.has(P.pal)) { w.emit({ t: 'golemLand', x, y, r: r * 0.8 }); if (!EARTHY.has(P.pal)) w.cpF(P, 'rays', { x, y: y - 4, r: r * 0.5, n: 10 }); } else { w.cpF(P, 'burst', { x, y: y - 4, r: r * 0.5 }); w.cpF(P, 'rays', { x, y: y - 4, r: r * 0.9, n: 14 }); } for (const e of w.enemiesNear(x, y, r)) { w.cpDmg(P, e, P.mul); if (o.knock && !e.def.elite && !e.def.boss) { const dx = e.x - x, dy = e.y - y, l = Math.hypot(dx, dy) || 1; e.kbx += dx / l * o.knock; e.kby += dy / l * o.knock; } if (o.stun) w.stunE(e, e.def.elite ? o.stun * 0.35 : o.stun); } },
   // 잔상이 그 적을 한 번 더 벤다
   clone(w, P, x, y, tg, o) { const n = o.n || 1; for (let i = 0; i < n; i++) w.cpLater(i * 0.12, () => { const t = AT(tg) ? tg : w.stgNear(x, y, 120); if (t) w.corePerk(P, t, t); }); },
   // 나에게: 보호막 · 회복
-  guard(w, P, x, y, tg, o) { const p = w.player; p.shield = Math.min(w.d.maxHp * 0.8, (p.shield || 0) + w.d.maxHp * (o.v || 0.1)); w.cpF(P, 'rays', { x: p.x, y: p.y - 10, r: 16, n: 10 }); /* 보호막은 몸 테두리 빛으로 (석판으로 몸을 가리지 않게) */ w.emit({ t: 'text', x: p.x, y: p.y - 26, text: `보호막 ${Math.round((o.v || 0.1) * 100)}%`, color: '#cfe8ff' }); },
+  guard(w, P, x, y, tg, o) { const p = w.player; p.shield = Math.min(w.d.maxHp * 0.8, (p.shield || 0) + w.d.maxHp * (o.v || 0.1)); if ((o.var || 0) === 1) w.cpF(P, 'swirl', { x: p.x, y: p.y - 4, r: 18, n: 3, dur: 0.6, twist: true }); /* 갈래 1: 몸을 감도는 바람 */ else w.cpF(P, 'rays', { x: p.x, y: p.y - 10, r: 16, n: 10 }); /* 보호막은 몸 테두리 빛으로 (석판으로 몸을 가리지 않게) */ w.emit({ t: 'text', x: p.x, y: p.y - 26, text: `보호막 ${Math.round((o.v || 0.1) * 100)}%`, color: '#cfe8ff' }); },
   mend(w, P, x, y, tg, o) { const p = w.player; w.cpF(P, 'pillar', { x: p.x, y: p.y + 2, r: 10, h: 30 }); w.heal(w.d.maxHp * (o.v || 0.05), 'support'); for (const m of w.mates()) w.healMate(m, m.maxHp * (o.v || 0.05)); },
 };
+
+Object.assign(STG_KINDS, FINALES); // 5단계 마무리 (sim/finale.js)
 
 export const SkillStageMethods = {
   // 이 스킬을 준 핵의 단계 (끼운 각인 중 가장 높은 것 · 각인 없이 쓰면 1)

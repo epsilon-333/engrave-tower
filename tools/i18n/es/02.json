@@ -375,6 +375,7 @@
 "",
 "Palabra del Ala Hendiente",
 "",
+"",
 "Quedarse quieto acumula concentración (1 etapa cada 0.5 s, máx. 3). Daño del siguiente disparo por etapa +25",
 "Jefe Enmascarado",
 "Carga del Jefe Enmascarado",
@@ -397,6 +398,5 @@
 "Brazo Ligero",
 "Ligero y rápido de desenvainar",
 "Ligero y rápido. Pero las flechas no llegan lejos",
-"Gavrel",
-"Ágil"
+"Gavrel"
 ]

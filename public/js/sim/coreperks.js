@@ -189,7 +189,7 @@ export const CorePerkMethods = {
   },
   cpShot(P, x, y, a, speed, range, mul, o = {}) {
     this.projs.push({ owner: 'p', x, y, vx: Math.cos(a) * speed, vy: Math.sin(a) * speed, life: range / speed, maxLife: range / speed, dmg: 0, type: P.type, pierce: o.pierce || 0, hit: new Set(o.skip || []), splash: 0,
-      kind: 'skill', skind: 'perk', big: true, rot: a, ox: x, oy: y, homing: !!o.homing, straight: !o.homing, noTrigger: true, oskin: o.skin || P.skin, opal: P.pal,
+      kind: 'skill', skind: 'perk', big: !o.small, rot: a, ox: x, oy: y, homing: !!o.homing, straight: !o.homing, noTrigger: true, oskin: o.skin || P.skin, opal: P.pal,
       skillHit: (e, pr) => { this.cpDmg(P, e, mul); if (o.burst) this.cpBlast(P, pr.x, pr.y, 20, mul * 0.5); } });
   },
   cpZone(P, x, y, r, dur, small, trail, bug, follow) {
