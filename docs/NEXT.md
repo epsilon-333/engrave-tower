@@ -2,6 +2,19 @@
 
 새 대화를 시작하면 이 파일부터 읽고 위에서부터 이어서 한다. 끝낸 항목은 지우고 CLAUDE.md 설계 규칙에 한 줄로 옮긴다.
 
+## ★ 지금 하던 일 (2026-12-16) — 스킬 핵 단계 338개를 손으로 하나씩 다시
+사용자: 「다른 스킬 단계 이펙트도 질풍 사격처럼 하나씩 다시 해」 → 「야 다해」. 스킬마다 그 스킬다운 2~5단계(진화해도 된다 · 크기 · 개수만 키우기 금지 · 엉뚱한 알맹이 · 회오리 금지).
+- 끝: 엘프 15(`sim/handstage.js` · 질풍 사격은 `sim/skillstage.js`) · 마법사 12(`sim/hand/wizard.js`) · 오크 16(`sim/hand/orc.js`)
+- 남은 차례: 기사 16 → 언데드 16 → 암살자 16 → 공룡 16 → 용족 15 → 야수(wild) 16 → common 59 → engraving 13 → orig_* (data/skillstage/ 의 파일 순서)
+- 한 종족을 하는 법 (마법사 · 오크와 똑같이):
+  1. `data/skillstage/<종족>.js`의 스킬 목록 · `data/skills.js`의 `do`(원래 동작)를 읽고 스킬마다 2 · 3 · 4 · 5단계를 설계
+  2. 동작 `sim/hand/<종족>.js`(`HAND_<종족>` · `cast`에서 `ctx.handFire` 또는 탄은 `proj`) → `sim/handstage.js`에서 import · `Object.assign(HAND_RUN, …)`
+  3. 그림 `render/hand/<종족>fx.js`(`fin_<이름>` · 탄 `hp_<pr.hand>`) → `render/handfx.js`에서 import · `Object.assign(HandFxMethods, …)`. **fin 이름이 겹치면 안 된다**: `cd public/js/render && cat finalefx.js handfx.js hand/*fx.js | grep -o "^  fin_[A-Za-z0-9]*" | sort | uniq -d` 가 비어야 한다
+  4. `data/skillstage/<종족>.js` 글을 새 단계 이름 · 설명 · 영어로 다시 쓰기(fx 없음 · 퍼센트 = op.mul × 배율) · `tools/finale/table.txt`에서 그 스킬 줄 지우기
+  5. `ONLY=a,b,… node tools/tests/skillstage.mjs` (단계마다 줄지 않고 5단계 > 1단계 ×1.3) · 하나만 볼 때 `SK=<스킬> RACE=<종족> node tools/stagecap/dbg.mjs`
+  6. 서버를 띄우고(`node server.js`) 빈 폴더에서 `ST=2,3,4,5 node <저장소>/tools/stagecap/cap.mjs c 200,600,1200 <스킬들>` → `python3 <저장소>/tools/stagecap/comb.py <스킬> 2,3,4,5 200,600,1200` → 그림을 보고 이상한 것(맨 원 · 원뿔 · 흐린 원 덩이 · 너무 큰 것 · 기찻길 같은 줄)을 스스로 고친다
+  7. `node tools/tests/all.mjs`(약 4분 · ALL OK) · 번역 `node tools/i18n/sync.mjs && node tools/i18n/stagefill.mjs && node tools/i18n/build.mjs && node tools/i18n/check.mjs tools/i18n/ko.json`(한글 남음 2) · `node tools/stagedoc.mjs` · CLAUDE.md 「종족마다 따로」 줄에 그 종족 한 줄 더하기 · 커밋(한국어) · 브랜치와 main에 push · 사용자에게 「고친 것 / 스스로 찾아 고친 것」을 나눠 알린다
+
 ## 작업 방식 (지금까지 해 온 대로)
 - 큰 작업은 worktree 에이전트(노력 low)에게 맡기고, 끝나면 `claude/epic-fermat-bmzl3o`에 합쳐 `node tools/tests/all.mjs` ALL OK 확인 뒤 **브랜치와 main 둘 다 push**.
 - 화면 확인: `node tools/fxshots.mjs <폴더> [all|race|orig|hidden|각인id,…] <포트>` (장면 시트 `tools/fxsheet.py`) · 렉: `node tools/fxperf.mjs`. 포트 5199 · 5279 · 5198은 시험이 쓰니 피한다.
