@@ -1,8 +1,8 @@
 {
  "u_snowman": {
   "img": "snowman.png",
-  "w": 38,
-  "h": 24,
+  "w": 44,
+  "h": 28,
   "anims": {
    "idle": {
     "row": 0,
