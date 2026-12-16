@@ -66,16 +66,12 @@ export const ELF = {
     5: { name: '조준점', d: '네 모서리에서 빛줄기가 모여 만나는 점이 터진다 · 공격력 240%', en: ['Crosshair', 'Beams converge from four corners and burst where they meet · 240% attack'],
       fx: [['aim', 'cross', { mul: 2.4, delay: 0.3 }]] },
   },
-  // 질풍 사격: 가시 표식 → 일곱 발 → 꽃잎 회오리 → 화살비
-  galeShot: { th: 'petal',
-    2: { name: '가시 표식', d: '맞은 적에게 가시 표식 · 2초 뒤 공격력 50%', en: ['Thorn Mark', 'Marks enemies hit with thorns · 50% attack after 2s'],
-      fx: [['hit', 'mark', { mul: 0.5 }]] },
-    3: { name: '일곱 발', d: '화살 둘 더', en: ['Seven Arrows', 'Two more arrows'],
-      more: 2 },
-    4: { name: '꽃잎 회오리', d: '화살이 멈춘 곳에 꽃잎 회오리 · 공격력 80%', en: ['Petal Whirl', 'A petal whirlwind forms where the arrows stop · 80% attack'],
-      fx: [['end', 'vortex', { r: 54, mul: 0.8 }]] },
-    5: { name: '꽃잎 원반', d: '큰 원반이 날아갔다 나에게 돌아온다 · 공격력 150% · 피해 1.15배', en: ['Petal Disc', 'A great disc flies out and returns to you · 150% attack · 1.15x damage'],
-      pow: 1.15, fx: [['aim', 'disc', { mul: 1.5, delay: 0.3 }]] },
+  // 질풍 사격: 바람 꼬리 → 바람 칼날 → 굵은 바람 화살 하나(진화) → 질풍 줄기 (2026-12-16 사용자 · 동작은 sim/skillstage.js RUN.galeShot)
+  galeShot: { th: 'wind',
+    2: { name: '바람 꼬리', d: '화살이 더 빠르고 바람 꼬리를 끈다 · 피해 +15%', en: ['Wind Tail', 'Arrows fly faster, trailing wind · +15% damage'] },
+    3: { name: '바람 칼날', d: '화살을 감아 도는 바람 칼날이 곁의 적도 벤다 · 공격력 45%', en: ['Wind Blades', 'Wind blades coiling around each arrow cut nearby enemies · 45% attack'] },
+    4: { name: '질풍 한 줄기', d: '화살 다섯이 꼬여 굵은 바람 화살 하나가 된다 · 지나가며 곁의 적을 끌어당긴다', en: ['Gale Spear', 'The five arrows twist into one thick wind arrow · Pulls in enemies along its path'] },
+    5: { name: '폭풍 관통', d: '굵은 바람 줄기가 곧게 뻗고 둘레를 도는 회오리가 적을 빨아들인다 · 지나간 땅이 파인다', en: ['Storm Lance', 'A thick wind beam shoots straight out as a whirlwind around it pulls enemies in · Gouges the ground it passes'] },
   },
   // 정령 부르기: 바람 → 오래 → 축복 → 정령 폭풍
   summonSpirit: { th: 'wind',

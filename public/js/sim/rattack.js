@@ -3,6 +3,7 @@
 // 탑 무기의 고유 우클릭 기술 데이터(weapons.js sk · SKILLS[].weaponSkill)는 지우지 않고 남겨 둔다 (쓰지 않는다)
 // 실행은 World 메서드 묶음(RAttackMethods) — world.js 끝에서 붙는다
 import { WPN_BAL } from '../data/wpnbal.js';
+export const BOW_DRAW = { full: 0.9, max: 2.4 }; // 활 우클릭 차지: 0.9초면 다 당긴다 · 다 당기면 ×2.4 (2026-12-16 사용자: 좌클릭은 일반)
 
 // 갈래: 좌클릭 · 우클릭 동작이 같은 무리
 export function rFam(b) {
@@ -40,7 +41,7 @@ export const R_ATK = {
   spear: { name: '창대 쓸기', desc: '머리 위로 창을 돌려 둘레를 쓸어 밀어낸다', cd: 1.8, pose: ['helix', 0.45, 0.5], mo: ['spin', 0.38] },
   scythe: { name: '걸어 끌기', desc: '걸어서 내 앞으로 끌어온다', cd: 2.2, pose: ['hook', 0.44, 0.5], mo: ['sweep', 0.42] },
   whip: { name: '묶어 내리꽂기', desc: '묶어 반대쪽 바닥에 내리꽂는다', cd: 3, mo: ['lashOver', 0.6] },
-  bow: { name: '물러나며 쏘기', desc: '물러나며 관통 화살', cd: 2, mo: ['hopShot', 0.38] },
+  bow: { name: '차지 사격', desc: '누르고 있으면 시위를 당겨 세진다 · 다 당기면 꿰뚫는다', cd: 0.6, mo: ['hopShot', 0.38] },
   crossbow: { name: '일제 사격', desc: '장전된 화살을 한꺼번에', cd: 0.5, mo: ['volley', 0.4] },
   throw: { name: '흩뿌리기', desc: '다섯 갈래로 흩어 던진다', cd: 2.5, mo: ['scatter', 0.42] },
   staff: { name: '땅 짚기', desc: '지팡이를 땅에 내리꽂아 둘레를 밀어낸다', cd: 5, mo: ['plant', 0.5] },
@@ -62,7 +63,7 @@ export const L_ATK = {
   spear: '높게 · 낮게 · 몸을 던져 깊게 찌른다',
   scythe: '거두기 · 반대로 거두기 · 머리 위로 한 바퀴',
   whip: '멀리 휘감아 후려친다',
-  bow: '누르고 있으면 시위를 당겨 세진다 · 놓으면 쏜다',
+  bow: '화살 한 발',
   crossbow: '장전된 화살 한 발 (최대 3발 · 1.2초마다 장전)',
   throw: '던지고 돌아온다',
   staff: '마력 탄 한 발',
@@ -128,6 +129,10 @@ export const RAttackMethods = {
   rAttack() {
     const p = this.player, F = this.rFam(), R = R_ATK[F];
     if (!R || p.skillCd > 0) return;
+    if (F === 'bow') { // 누르고 있는 동안 시위를 당긴다 (world.js · 놓으면 bowRelease)
+      if (p.bowDraw || p.castT > 0 || p.swim || p.combo || p.riding || p.atkCd > 0.3) return;
+      this.breakStealth(); p.lastFight = this.t; p.bowDraw = { t: 0, tier: 0 }; return;
+    }
     if (F === 'hammer' || F === 'shield') { // 누르고 있는 동안 (tickRHold)
       if (p.hCharge || p.rBlock || p.castT > 0 || p.swim || p.combo) return;
       this.breakStealth(); p.lastFight = this.t;
@@ -222,11 +227,6 @@ export const RAttackMethods = {
         });
         break;
       }
-      case 'bow': { // 뒤로 한 걸음 빠지며 꽉 당겨 쏜다 (관통)
-        this.rStep(ang + Math.PI, 26, 0.1);
-        later(0.12, () => this.rShoot(ang, base * 2, type, { pierce: 5, speedMul: 1.35, heavy: true }));
-        break;
-      }
       case 'crossbow': { // 장전된 화살을 한꺼번에 (장전 수만큼)
         const n = p.ammo; p.ammo = 0; p.ammoT = XBOW.reload;
         for (let i = 0; i < n; i++) { const a = ang + (i - (n - 1) / 2) * 0.12; this.rShoot(a, base, type, { pierce: XBOW.pierce, speedMul: XBOW.speed, bolt: true }); }
@@ -273,6 +273,14 @@ export const RAttackMethods = {
   rPose(m, dur, hit) {
     const p = this.player;
     p.motion = null; p.rMove = { m, hit, t: 1 }; p.swingMove = m; p.swingMax = p.swingT = dur; p.cmbDur = dur; p.swingAng = Math.atan2(p.aimY, p.aimX);
+  },
+  // 활 차지 사격: 당긴 만큼(0~1) 세고 빠르다 · 다 당기면 꿰뚫는다
+  bowRelease(k) {
+    const p = this.player, { base, type } = this.rBase(), ang = Math.atan2(p.aimY, p.aimX), full = k >= 1;
+    const cd = R_ATK.bow.cd * (this.d.skillCdMul || 1); p.skillCd = cd; p.skillMax = cd; p.lastR = this.t;
+    p.atkCd = Math.max(p.atkCd, 0.25); this.motion('hopShot', 0.3); p.swingAng = ang;
+    this.emit({ t: 'rAttack', fam: 'bow', x: p.x, y: p.y, ang });
+    this.rShoot(ang, base * (1 + (BOW_DRAW.max - 1) * k), type, { pierce: full ? 5 : 0, speedMul: 1 + 0.4 * k, heavy: full });
   },
   // 우클릭을 누르고 있는 동작 · 원심력 회전 (매 프레임 world.js가 부른다)
   tickRHold(inp, dt) {

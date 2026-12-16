@@ -2884,6 +2884,7 @@ export class Renderer {
   drawProj(pr) {
     const g = this.g;
     if (pr.oskin) { this.drawOrigProj(pr); return; }
+    if (pr.gale) { this.drawGaleProj(pr); if (pr.gale >= 4) return; } // 질풍 사격 핵 단계 (render/finalefx.js)
     if (pr.skind === 'voidfire') return this.drawVoidFire(pr); // 가면 족장의 보라 불덩이 (render/chieffx.js)
     if (pr.skind === 'slimeBall' || pr.skind === 'slimeShard' || pr.skind === 'slimeBig') return this.drawSlimeProj(pr); // 슬라임 왕 (render/slimefx.js)
     if (pr.skind === 'venomOrb') return this.drawVenomOrb(pr); // 늪 마녀의 맹독 구슬 (render/witchfx.js)
@@ -2903,12 +2904,17 @@ export class Renderer {
       if (Math.random() < 0.4) this.parts.push({ x: pr.x, y: pr.y, vx: 0, vy: 0, t: 0.2, max: 0.2, color: '#e8e0f4', g: 0 });
       return;
     }
-    if (pr.skind === 'arrow' || pr.skind === 'dart') {
-      const a = Math.atan2(pr.vy, pr.vx), L = pr.skind === 'arrow' ? 10 : 6;
-      g.strokeStyle = pr.skind === 'dart' ? '#9be15d' : '#fff0c8'; g.lineWidth = pr.skind === 'arrow' ? 2 : 1.5;
+    if (pr.skind === 'arrow' || pr.skind === 'dart') { // 스킬 화살: 빛나는 막대 대신 진짜 화살 그림 + 짧게 녹는 결 (2026-12-16)
+      const a = Math.atan2(pr.vy, pr.vx), img = pr.skind === 'arrow' ? sprite('weapon_arrow') : null;
+      if (img) {
+        const c = Math.cos(a), sn = Math.sin(a);
+        for (let i = 6; i < 22; i += 2) if ((i >> 1) % 3) { g.fillStyle = hexA(i < 12 ? '#fff6dc' : '#e8d8b0', 0.55 * (1 - i / 22)); g.fillRect(Math.round(pr.x - c * i), Math.round(pr.y - sn * i), 1, 1); }
+        g.save(); g.translate(Math.round(pr.x), Math.round(pr.y)); g.rotate(a + Math.PI / 2); g.drawImage(img, -Math.round(img.width / 2), -Math.round(img.height / 2)); g.restore();
+        return;
+      }
+      const L = 6;
+      g.strokeStyle = '#9be15d'; g.lineWidth = 1.5;
       g.beginPath(); g.moveTo(pr.x - Math.cos(a) * L, pr.y - Math.sin(a) * L); g.lineTo(pr.x, pr.y); g.stroke();
-      g.strokeStyle = hexA(pr.skind === 'dart' ? '#9be15d' : '#ffe080', 0.35); g.lineWidth = 3;
-      g.beginPath(); g.moveTo(pr.x - Math.cos(a) * L * 2.4, pr.y - Math.sin(a) * L * 2.4); g.lineTo(pr.x - Math.cos(a) * L, pr.y - Math.sin(a) * L); g.stroke();
       return;
     }
     if (pr.skind === 'spiritFist') { // 기공 거대 주먹: 기운으로 빚은 주황 주먹 (마디 넷 · 엄지 · 팔목이 기운 꼬리로 풀린다) + 지나온 길의 잔상

@@ -1,4 +1,5 @@
 [
+"Mi equipo",
 "Mi espíritu",
 "",
 "Santuario de mi raza · solo las afueras están abiertas",
@@ -270,6 +271,7 @@
 "Alguien te espera en la puerta de la torre",
 "Mantén para cargar hasta 3 etapas y suelta para golpear · la etapa 3 aturde 1.2 s",
 "",
+"",
 "Pulsa",
 "Mientras lo mantienes, daño frontal -70% · un golpe justo al alzarlo se contraataca y aturde 1 s",
 "",
@@ -386,8 +388,6 @@
 "Nibel",
 "Nyx",
 " monedas salen disparadas en todas direcciones y golpean a los enemigos · oro",
-"",
-"",
 "",
 "",
 "",

@@ -1,4 +1,7 @@
 [
+"Abandonar misión",
+"Misión completada",
+"",
 "",
 "Terminaste la misión",
 "Aceptaste la misión",
@@ -395,8 +398,5 @@
 "",
 "Cocina el pescado que pesques en la cocina de tu casa. En la torre, come con H",
 "",
-"",
-"Pescado",
-"",
-"Tienda general"
+""
 ]

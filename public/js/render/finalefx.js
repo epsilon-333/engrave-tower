@@ -196,16 +196,25 @@ export const FinaleFxMethods = {
       this.finOnce(f, 'b' + b.id, () => { this.finChips(b.x, b.y, P, 8, 70, 60); this.finMark(f, b.x, b.y + 2, 9); });
       const h = 18 * ease(k) * al; shard(g, b.x, b.y + 3, -Math.PI / 2, h, 4, P); shard(g, b.x - 6, b.y + 4, -Math.PI / 2 - 0.4, h * 0.6, 3, P); shard(g, b.x + 6, b.y + 4, -Math.PI / 2 + 0.4, h * 0.6, 3, P); }
   },
+  // 칼날 비 (2026-12-16 사용자: 장난감 칼 말고 멋있게) — 무기 그림 대신 길고 날 선 큰 칼: 가늘어지는 날 · 홈(흰 줄) · 넓은 코등이 · 감은 손잡이
+  // 떨어질 때 빛 꼬리 · 꽂히면 땅에 반쯤 박히고 빛이 터진다 · 꽂힌 뒤 날에서 빛이 녹아 사라진다
   fin_bladefall(g, f, A, u, w, ground) {
-    if (ground) return;
-    const P = f.P, img = sprite(f.pal === 'holy' || f.pal === 'gold' ? 'weapon_golden_sword' : f.pal === 'curse' || f.pal === 'shadow' || f.pal === 'blood' || f.pal === 'ink' ? 'weapon_red_gem_sword' : f.pal === 'bolt' ? 'weapon_lavish_sword' : f.pal === 'fire' || f.pal === 'lava' ? 'weapon_anime_sword' : 'weapon_knight_sword'), sc = 2;
-    for (const q of f.pts) { const k = cl((A - q.at) / f.fall); if (A < q.at) continue; const al = 1 - cl((A - q.at - f.fall - 0.35) / 0.35); if (al <= 0) continue;
-      g.fillStyle = hexA('#000000', 0.25 * k * al); g.fillRect(R(q.x - 4), R(q.y + 1), 8, 2);
-      if (!img) { shard(g, q.x, q.y - 22, Math.PI / 2, 22, 3, P); continue; }
-      const land = k >= 1, by = land ? q.y + 4 : q.y - 90 * (1 - k * k), sh = land && A - q.at - f.fall < 0.12 ? Math.sin(A * 90) : 0;
-      if (!land) for (let i = 1; i <= 3; i++) { g.globalAlpha = 0.22 / i; g.save(); g.translate(R(q.x), R(by - i * 12)); g.scale(sc, -sc); g.drawImage(img, -img.width / 2, 0); g.restore(); }
-      g.globalAlpha = al; g.save(); g.translate(R(q.x + sh), R(by)); g.rotate(land ? (rnd(q.at * 50) - 0.5) * 0.25 : 0); g.scale(sc, -sc); g.drawImage(img, -img.width / 2, 0); g.restore(); g.globalAlpha = 1;
-      if (land) this.finOnce(f, 'q' + q.at, () => { this.finChips(q.x, q.y, P, 7, 80, 40); this.addDecal?.('scuff', q.x, q.y + 2, 7, 3); });
+    const P = f.P, L = 46;
+    if (ground) { for (const q of f.pts) { const k = A - q.at - f.fall; if (k < 0) continue; const a = 1 - cl((k - 0.4) / 0.5); if (a <= 0) continue; const r = 5 + 7 * ease(cl(k / 0.15)); ditherShape(g, discShape(q.x, q.y + 3, r, r * 0.45, q.at * 99, 0.25), P[1], a * 0.4, 1.4); } return; }
+    for (const q of f.pts) { if (A < q.at) continue; const k = cl((A - q.at) / f.fall), land = k >= 1, sk = A - q.at - f.fall, al = land ? 1 - cl((sk - 0.45) / 0.4) : 1; if (al <= 0) continue;
+      const lean = (rnd(q.at * 50) - 0.5) * 0.18, ty = land ? q.y + 6 : q.y + 6 - 110 * (1 - k * k), sh = land && sk < 0.1 ? Math.sin(A * 90) * 1.2 : 0;
+      g.save(); g.translate(R(q.x + sh), R(ty)); g.rotate(lean);
+      if (land) { g.beginPath(); g.rect(-20, -L - 30, 40, L + 30 - 1); g.clip(); } // 날 끝이 땅에 박힌다
+      if (!land) ditherShape(g, (sc) => [[-2.5 * sc, -L - 4], [2.5 * sc, -L - 4], [1.2 * sc, -L - 60], [-1.2 * sc, -L - 60]], P[1], 0.6, 1.6); // 빛 꼬리
+      const gl = land ? 1 - cl(sk / 0.5) : 0.5; ditherShape(g, (sc) => [[0, 2 * sc], [5.5 * sc, -L * 0.7], [5 * sc, -L - 2 * sc], [-5 * sc, -L - 2 * sc], [-5.5 * sc, -L * 0.7]], P[2], 0.45 * gl * al, 1.7); // 날을 감싼 빛
+      outl(g, [[0, 0], [3.4, -8], [3.8, -L + 2], [-3.8, -L + 2], [-3.4, -8]], P, al, false); // 날
+      poly(g, [[0, -1], [-1.6, -8], [-2, -L + 3], [0, -L + 3]], hexA(P[2], al)); g.fillStyle = hexA('#ffffff', al); g.fillRect(0, -L + 4, 1, L - 9); // 밝은 면 · 홈
+      outl(g, [[-11, -L + 3], [-12, -L], [-9, -L - 2], [9, -L - 2], [12, -L], [11, -L + 3]], ['#1a1206', P[1], P[2]], al, false); // 코등이
+      outl(g, [[-2, -L - 2], [-2, -L - 12], [2, -L - 12], [2, -L - 2]], ['#1a1206', '#5a3a1e', '#8a6038'], al, false); for (let y = -L - 4; y > -L - 12; y -= 3) { g.fillStyle = hexA('#2a1a0c', al); g.fillRect(-2, y, 4, 1); } // 감은 손잡이
+      outl(g, [[-3, -L - 12], [0, -L - 16], [3, -L - 12]], ['#1a1206', P[1], P[2]], al, false); // 머리
+      g.restore();
+      if (land) { this.finOnce(f, 'q' + q.at, () => { this.finChips(q.x, q.y + 4, P, 10, 110, 40, true); this.finChips(q.x, q.y + 4, ['#1a120a', '#7a6248', '#b49a76'], 5, 60, 30); this.finMark(f, q.x, q.y + 5, 9); this.shake = Math.max(this.shake, 2.5); });
+        if (sk < 0.2) glint(g, q.x, q.y + 2, 12 * (1 - sk / 0.2), P[2]); }
     }
   },
   fin_spiral(g, f, A, u, w, ground) {
@@ -501,6 +510,74 @@ export const FinaleFxMethods = {
     const app = ease(cl(A / 0.3)), fade = cl(f.t / 0.3), M = ['#22324e', '#a4d4f0', '#ffffff'];
     for (const m of f.ms) { const h = 14 * app; outl(g, [[m.x - 3, m.y + 6], [m.x - 4, m.y + 6 - h], [m.x, m.y + 3 - h - 2], [m.x + 4, m.y + 6 - h], [m.x + 3, m.y + 6]], M, fade); px(g, m.x - 2, m.y + 6 - h * 0.8, hexA(f.P[2], fade), 1); }
     for (let k = 0; k < 6; k++) { const t0 = f.at + k * f.gap, al = 1 - cl((A - t0) / 0.18); if (A < t0 || al <= 0) continue; const a = f.ms[f.order[k]], b = f.ms[f.order[k + 1]]; dLine(g, a.x, a.y, b.x, b.y, f.P[1], 1.4, al, '#ffffff'); glint(g, b.x, b.y, 4 * al, f.P[2], al); }
+  },
+  // ── 질풍 사격 (2026-12-16 사용자: 바람 하나로 · 레이저처럼 굵게 · 둘레를 도는 회오리 · 파인 길) ──
+  // 화살: 2 바람 꼬리 · 3 둘레를 도는 바람 칼날 둘 · 4 굵은 바람 화살 (세 가닥이 꼬인다)
+  drawGaleProj(pr) {
+    const g = this.g, P = OPAL.wind, sp = Math.hypot(pr.vx, pr.vy) || 1, ux = pr.vx / sp, uy = pr.vy / sp, nx = -uy, ny = ux, t = this.world.t, x = pr.x, y = pr.y;
+    const big = pr.gale >= 4, L = big ? 70 : 30, W = big ? 7 : 2.6, fade = cl((pr.maxLife - pr.life) / 0.06) * cl(pr.life / 0.12);
+    // 꼬리: 화살 뒤로 가늘어지며 녹는 바람 (가운데 진하고 가장자리 디더)
+    ditherShape(g, (sc) => { const o = []; for (let i = 0; i <= 8; i++) { const k = i / 8, wv = Math.sin(k * 7 - t * 30) * (big ? 1.5 : 0.6), ww = W * (1 - k) * sc + 0.4; o.push([x - ux * L * k + nx * (ww + wv), y - uy * L * k + ny * (ww + wv)]); } for (let i = 8; i >= 0; i--) { const k = i / 8, wv = Math.sin(k * 7 - t * 30) * (big ? 1.5 : 0.6), ww = W * (1 - k) * sc + 0.4; o.push([x - ux * L * k - nx * (ww - wv), y - uy * L * k - ny * (ww - wv)]); } return o; }, P[1], 0.75 * fade, 1.5);
+    for (let i = 0; i < L; i += 2) { const k = i / L; if (rnd(i + (t * 40 | 0)) < k * 0.8) continue; px(g, x - ux * i, y - uy * i, hexA(k < 0.3 ? '#ffffff' : P[2], fade * (1 - k))); } // 결: 끊어진 밝은 줄
+    if (pr.gale >= 3 || big) { // 꼬인 가닥 (3: 칼날 둘이 화살을 감아 돈다 · 4: 세 가닥이 꼬여 뒤로 끌린다)
+      const n = big ? 3 : 2, R2 = big ? 9 : 7;
+      for (let j = 0; j < n; j++) for (let i = 0; i < (big ? 46 : 18); i++) { const d = i * 1.5, ph = j * TAU / n + t * 26 - d * (big ? 0.16 : 0.32), off = Math.sin(ph) * R2 * (1 - d / (big ? 90 : 34)), front = Math.cos(ph) > 0;
+        const X = x - ux * d + nx * off, Y = y - uy * d + ny * off * 0.8; if (!front && (i & 1)) continue; px(g, X, Y, hexA(i < 3 ? '#ffffff' : front ? P[2] : P[1], fade * (1 - d / (big ? 75 : 30))), front && i < 10 ? 2 : 1); }
+      if (pr.gale === 3) for (let j = 0; j < 2; j++) { const ph = j * Math.PI + t * 26, off = Math.sin(ph) * 7; if (Math.cos(ph) > 0) { const bx = x + nx * off, by = y + ny * off * 0.8; poly(g, crescPts(bx - ux * 3, by - uy * 3, Math.atan2(uy, ux), 5, 2.2, 2.2)(1), hexA('#f2fffa', fade)); } } // 칼날 머리
+    }
+    if (big) { // 굵은 화살촉: 짙은 외곽선 · 바람빛 몸 · 흰 날
+      const tip = [x + ux * 12, y + uy * 12], bk = (d, wd) => [x - ux * d + nx * wd, y - uy * d + ny * wd];
+      outl(g, [tip, bk(2, 6), bk(0, 2.5), bk(16, 2.5), bk(20, 4), bk(18, 0), bk(20, -4), bk(16, -2.5), bk(0, -2.5), bk(2, -6)], P, fade);
+      g.fillStyle = hexA('#ffffff', fade); for (let i = -10; i < 11; i++) g.fillRect(R(x + ux * i), R(y + uy * i), 1, 1);
+      if (Math.random() < 0.5) { const sd = Math.random() < 0.5 ? 1 : -1; this.parts.push({ x: x + nx * sd * 30, y: y + ny * sd * 30, vx: -nx * sd * 140 + pr.vx * 0.3, vy: -ny * sd * 140 + pr.vy * 0.3, t: 0.22, max: 0.22, color: P[2], g: 0, size: 1 }); } // 곁에서 빨려 드는 바람 결
+    }
+  },
+  // 바람 칼날에 베인 자리: 작은 초승달 칼자국
+  fin_galeCut(g, f, A, u, w, ground) {
+    if (ground) return;
+    const k = ease(cl(A / 0.08)), a = 1 - cl((A - 0.06) / (f.max - 0.06)), rr = (f.big ? 16 : 10) * (0.6 + 0.4 * k), th = f.big ? 5 : 3;
+    ditherShape(g, crescPts(f.x - Math.cos(f.ang) * rr * 0.4, f.y - Math.sin(f.ang) * rr * 0.4, f.ang + 0.4, rr, th, 2.4), f.P[1], a, 1.5);
+    poly(g, crescPts(f.x - Math.cos(f.ang) * rr * 0.4, f.y - Math.sin(f.ang) * rr * 0.4, f.ang + 0.4, rr, 1.2, 2.0)(1), hexA('#ffffff', a));
+  },
+  // 질풍 줄기: 모으기(바람이 활 끝으로 빨려 든다) → 굵은 줄기가 쫙 → 둘레를 도는 두 겹 회오리가 끝까지 달린다 → 파인 길이 남았다 메워진다
+  fin_galeBeam(g, f, A, u, w, ground) {
+    const P = f.P, dx = f.x2 - f.x, dy = f.y2 - f.y, len = Math.hypot(dx, dy) || 1, ux = dx / len, uy = dy / len, nx = -uy, ny = ux;
+    const gx2 = f.gx + dx, gy2 = f.gy + dy; // 땅에 닿는 줄 (발 높이)
+    if (ground) { // 파인 길: 짙은 고랑 + 양쪽으로 밀려 올라간 흙 테 · 흩어진 자갈 · 끝에서부터 메워진다
+      if (A < f.at) return;
+      const open = ease(cl((A - f.at) / 0.12)), heal = cl((A - f.max + 0.9) / 0.9), wd = 5.5 * open, a = 1 - heal;
+      const S = ['#1a120a', '#3a2a1a', '#7a6248', '#b49a76'];
+      ditherShape(g, (sc) => { const o = []; for (let i = 0; i <= 20; i++) { const k = i / 20, j = (rnd(f.seed + i) - 0.5) * 2, ww = (wd + 3) * sc * (k < 0.08 ? k / 0.08 : 1) + j; o.push([f.gx + dx * k + nx * ww, f.gy + dy * k + ny * ww * 0.7]); } for (let i = 20; i >= 0; i--) { const k = i / 20, j = (rnd(f.seed + i + 40) - 0.5) * 2, ww = (wd + 3) * sc * (k < 0.08 ? k / 0.08 : 1) + j; o.push([f.gx + dx * k - nx * ww, f.gy + dy * k - ny * ww * 0.7]); } return o; }, S[1], 0.85 * a, 1.25);
+      ditherShape(g, (sc) => { const o = []; for (let i = 0; i <= 20; i++) { const k = i / 20, ww = wd * 0.55 * sc * (k < 0.08 ? k / 0.08 : 1); o.push([f.gx + dx * k + nx * ww, f.gy + dy * k + ny * ww * 0.7]); } for (let i = 20; i >= 0; i--) { const k = i / 20, ww = wd * 0.55 * sc * (k < 0.08 ? k / 0.08 : 1); o.push([f.gx + dx * k - nx * ww, f.gy + dy * k - ny * ww * 0.7]); } return o; }, S[0], a, 1.1);
+      for (let i = 4; i < len; i += 3) { const k = i / len, sd = (i & 2) ? 1 : -1, ww = (wd + 3.5 + rnd(f.seed + i) * 2) * (k < 0.08 ? k / 0.08 : 1); if (rnd(f.seed * 3 + i) < 0.35) continue; const X = R(f.gx + dx * k + nx * ww * sd), Y = R(f.gy + dy * k + ny * ww * sd * 0.7); g.fillStyle = hexA(S[3], a); g.fillRect(X, Y - 1, 1, 1); g.fillStyle = hexA(S[2], a); g.fillRect(X, Y, 2, 1); } // 밀려 올라간 흙 테 (밝은 윗면)
+      for (let i = 0; i < 14; i++) { const k = rnd(f.seed + i * 7), sd = rnd(f.seed + i * 11) < 0.5 ? 1 : -1, ww = wd + 6 + rnd(f.seed + i * 5) * 7; const X = R(f.gx + dx * k + nx * ww * sd), Y = R(f.gy + dy * k + ny * ww * sd * 0.7); g.fillStyle = hexA(S[0], a); g.fillRect(X - 1, Y - 1, 3, 2); g.fillStyle = hexA(S[3], a); g.fillRect(X, Y - 1, 1, 1); } // 튄 자갈
+      return;
+    }
+    if (A < f.at) { // 모으기: 바람 결이 활 끝으로 빨려 든다 · 빛이 커진다
+      const k = A / f.at; for (let i = 0; i < 8; i++) { const an = i * TAU / 8 + A * 9, r0 = 34 * (1 - k) + 6, r1 = r0 + 10; dLine(g, f.x + Math.cos(an) * r1, f.y + Math.sin(an) * r1 * 0.7, f.x + Math.cos(an + 0.5) * r0, f.y + Math.sin(an + 0.5) * r0 * 0.7, P[1], 0.7, 0.8, P[2]); }
+      glint(g, f.x, f.y, 2 + k * 6, P[2]); return;
+    }
+    const bt = A - f.at, beam = 1 - cl((bt - 0.3) / 0.3), head = cl(bt / f.spin), fade = cl((f.max - A) / 0.5);
+    this.finOnce(f, 'go', () => { sfx('heavySwing', { vol: 0.8, rate: 1.5 }); sfx('dash', { vol: 0.6, rate: 0.6 }); for (let i = 0; i < 20; i++) { const k = Math.random(), sd = Math.random() < 0.5 ? 1 : -1; this.parts.push({ x: f.gx + dx * k + nx * sd * 4, y: f.gy + dy * k + ny * sd * 3, vx: nx * sd * (40 + Math.random() * 60), vy: ny * sd * 30 - 30 * Math.random(), t: 0.5, max: 0.5, color: ['#3a2a1a', '#7a6248', '#b49a76'][i % 3], g: 260, floor: f.gy + dy * k + 6, size: 1 + (i % 3 === 0), chunk: true }); } });
+    if (beam > 0) { // 굵은 줄기 (가운데 흰 심 · 바람빛 몸 · 가장자리가 디더로 녹는다 · 출렁인다)
+      const W = 6.5 * beam + 1.5, wob = (k) => Math.sin(k * 22 - bt * 50) * 1.2 * beam;
+      const band = (w0) => (sc) => { const o = []; for (let i = 0; i <= 24; i++) { const k = i / 24, ww = w0 * sc * (k < 0.05 ? 0.5 + k * 10 : 1) + wob(k); o.push([f.x + dx * k + nx * ww, f.y + dy * k + ny * ww]); } for (let i = 24; i >= 0; i--) { const k = i / 24, ww = w0 * sc * (k < 0.05 ? 0.5 + k * 10 : 1) - wob(k); o.push([f.x + dx * k - nx * ww, f.y + dy * k - ny * ww]); } return o; };
+      ditherShape(g, band(W), P[1], 0.85, 1.5); ditherShape(g, band(W * 0.6), P[2], 1, 1.2); poly(g, band(Math.max(1, W * 0.28))(1), hexA('#ffffff', beam));
+      for (let i = 0; i < len; i += 2) if (rnd(i + (bt * 60 | 0)) < 0.25) px(g, f.x + dx * i / len + nx * (rnd(i * 3) - 0.5) * W * 1.4, f.y + dy * i / len + ny * (rnd(i * 3) - 0.5) * W * 1.4, hexA('#ffffff', beam)); // 바람 결
+      glint(g, f.x2, f.y2, 9 * beam, P[2], beam); glint(g, f.x, f.y, 7 * beam, '#ffffff', beam);
+    }
+    if (bt < f.spin + 0.35) { // 회오리: 줄을 축으로 두 겹 나선이 돌며 끝까지 달린다 (앞쪽 반은 진하게 · 뒤쪽 반은 성기게)
+      const tail = cl((bt - f.spin) / 0.35), hd = len * head, R0 = 24;
+      const pts = [];
+      for (let j = 0; j < 2; j++) for (let d = 0; d < hd; d += 1) { const k = d / len, lag = (hd - d) / 70, ph = j * Math.PI + d * 0.16 - bt * 30, rr = R0 * Math.min(1, 0.3 + (hd - d) / 36) * (1 - tail);
+        const al = (1 - cl(lag / 2.6)) * (1 - tail); if (rr < 1 || al <= 0.05) continue; const off = Math.sin(ph) * rr, depth = Math.cos(ph);
+        pts.push([depth, f.x + dx * k + nx * off, f.y + dy * k + ny * off * 0.75 - depth * rr * 0.3, al, lag]); }
+      pts.sort((p, q) => p[0] - q[0]); // 뒤쪽 가닥부터 (줄기 뒤로 돌아가는 몫은 옅게 · 앞으로 오는 몫은 짙은 테 + 밝은 몸)
+      for (const [dp, X, Y, al, lag] of pts) { const front = dp > 0, s2 = front ? 3 : 2;
+        g.fillStyle = hexA(P[0], al * (front ? 0.9 : 0.35)); g.fillRect(R(X) - 1, R(Y) - 1, s2 + 1, s2 + 1);
+        g.fillStyle = hexA(front ? (lag < 0.5 ? '#ffffff' : P[2]) : P[1], al * (front ? 1 : 0.55)); g.fillRect(R(X), R(Y), s2 - 1, s2 - 1); }
+      if (head < 1 && Math.random() < 0.9) for (let i = 0; i < 2; i++) { const sd = Math.random() < 0.5 ? 1 : -1, k = head * (0.6 + Math.random() * 0.4), r0 = 50 + Math.random() * 20; this.parts.push({ x: f.x + dx * k + nx * sd * r0, y: f.y + dy * k + ny * sd * r0 * 0.75, vx: -nx * sd * 220, vy: -ny * sd * 160, t: 0.22, max: 0.22, color: Math.random() < 0.5 ? P[2] : P[1], g: 0, size: 1 }); } // 둘레 바람이 줄로 빨려 든다
+    }
   },
   fin_drop(g, f, A, u, w, ground) {
     if (ground) return;

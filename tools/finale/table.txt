@@ -112,7 +112,6 @@ natureWrath bloom 자연의 개화|Nature's Bloom
 pierceArrow prism 얼음 프리즘|Ice Prism
 arrowRain mortar 뼈 화살 소나기|Bone Arrow Squall
 aimedShot cross 조준점|Crosshair
-galeShot disc 꽃잎 원반|Petal Disc
 summonSpirit totem 정령의 기둥|Spirit Totem
 spiritEmpower geyser 정령의 샘|Spirit Spring
 spiritGuard mirrors 정령의 거울|Spirit Mirrors

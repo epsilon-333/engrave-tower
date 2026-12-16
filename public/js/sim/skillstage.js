@@ -12,6 +12,19 @@ const TAU = Math.PI * 2;
 
 // 스킬마다: proj(pr, op, ctx, st) — 탄을 만든 뒤 · onFly / onEnd 를 단다
 const RUN = {
+  // 질풍 사격 (2026-12-16 사용자: 바람 하나로 · 알맹이 · 꽃잎 없이 · 4단계부터 진화)
+  // 2 바람 꼬리(빠르게) · 3 화살을 도는 바람 칼날이 곁의 적도 벤다 · 4 화살 다섯이 꼬여 굵은 바람 화살 하나 · 5 굵은 바람 줄기 + 둘레를 도는 회오리 + 파인 땅
+  galeShot: {
+    proj(w, pr, op, ctx, st) {
+      if (!ctx.galeK) { ctx.galeK = 1; ctx.bonus *= [1, 1, 1.15, 1.2, 1, 1][st]; }
+      if (st >= 4) { const i = w.projs.indexOf(pr); if (i >= 0) w.projs.splice(i, 1); if (!ctx.galeDone) { ctx.galeDone = true; st >= 5 ? w.galeBeam(op, ctx) : w.galeSpear(op, ctx); } return; }
+      const k = st >= 3 ? 1.35 : 1.25; pr.gale = st; pr.vx *= k; pr.vy *= k; pr.life /= k; pr.maxLife /= k;
+      if (st >= 3) { // 바람 칼날: 화살 둘레를 돌며 곁을 지나는 적을 벤다
+        const cut = new Set();
+        pr.onFly = (q) => { for (const e of w.enemies) if (AT(e) && !cut.has(e.id) && !q.hit.has(e.id) && Math.hypot(e.x - q.x, e.y - q.y) < e.r + 20) { cut.add(e.id); w.skillHit(e, op, ctx, 0.45); w.emit({ t: 'fin', s: 'galeCut', pal: 'wind', x: e.x, y: e.y - 8, ang: Math.atan2(q.vy, q.vx), dur: 0.22 }); } };
+      }
+    },
+  },
   // 화염 작렬: 불덩이 → 불씨 꼬리 → 불기둥 셋 → 불바다 → 작은 태양
   flameBurst: {
     proj(w, pr, op, ctx, st) {
@@ -196,6 +209,28 @@ export const SkillStageMethods = {
     const lo = this.b.lo || {}; let s = 0;
     for (const eid of Object.values(lo.engravings || {})) if (eid && engravingSkillFor(eid, this.b.race) === id) s = Math.max(s, lo.coreLv?.[eid] || 1);
     return s || 1;
+  },
+  // 질풍 사격 4단계: 굵은 바람 화살 하나 · 곁의 적을 줄 쪽으로 끌어당기며 꿰뚫는다
+  galeSpear(op, ctx) {
+    const p = this.player, a = this.aimFix(Math.atan2(p.aimY, p.aimX)), mz = this.muzzle(a), sp = 560, rg = (op.range || 280) * 1.15;
+    const pr = { owner: 'p', x: mz.x, y: mz.y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: rg / sp, maxLife: rg / sp, dmg: 0, type: 'phys', pierce: 99, hit: new Set(), splash: 0,
+      color: '#86dcc8', kind: 'skill', skind: 'arrow', elem: ctx.elem, big: true, rot: a, ox: mz.x, oy: mz.y, gale: 4, straight: true,
+      skillHit: (e) => { this.skillHit(e, op, ctx, 4.2); this.emit({ t: 'fin', s: 'galeCut', pal: 'wind', x: e.x, y: e.y - 8, ang: a, dur: 0.26, big: true }); } };
+    pr.onFly = (q) => { const c = Math.cos(a), s = Math.sin(a); for (const e of this.enemiesNear(q.x, q.y, 54)) { if (q.hit.has(e.id)) continue; if (Math.hypot(e.x - q.x, e.y - q.y) < e.r + 18) { q.hit.add(e.id); q.skillHit(e, q); continue; } if (e.def.boss) continue; const rx = e.x - q.x, ry = e.y - q.y, side = -rx * s + ry * c; e.kbx += s * side * 9; e.kby -= c * side * 9; } };
+    this.projs.push(pr);
+    this.emit({ t: 'shake', v: 2 });
+  },
+  // 질풍 사격 5단계: 굵은 바람 줄기가 쫙 뻗고 · 둘레를 도는 회오리가 줄 쪽으로 빨아들이며 여러 번 벤다 · 지나간 땅이 파인다
+  galeBeam(op, ctx) {
+    const p = this.player, a = this.aimFix(Math.atan2(p.aimY, p.aimX)), mz = this.muzzle(a), len = this.rayLen(mz.x, mz.y, a, 320);
+    const x2 = mz.x + Math.cos(a) * len, y2 = mz.y + Math.sin(a) * len, at = 0.16, spin = 0.75, c = Math.cos(a), s = Math.sin(a);
+    this.emit({ t: 'fin', s: 'galeBeam', pal: 'wind', x: mz.x, y: mz.y, x2, y2, gx: p.x, gy: p.y + 4, at, spin, dur: 3.2 });
+    p.slowT = Math.max(p.slowT || 0, at + 0.2);
+    const onLine = (e, wd) => distToSeg(e.x, e.y, mz.x, mz.y, x2, y2) < e.r + wd;
+    this.cpLater(at, () => { this.emit({ t: 'shake', v: 5 }); this.emit({ t: 'hitstop', v: 0.06 }); for (const e of this.enemies) if (AT(e) && onLine(e, 14)) this.skillHit(e, op, ctx, 4); });
+    for (let k = 1; k <= 5; k++) this.cpLater(at + k * spin / 5, () => { // 회오리: 줄 쪽으로 빨아들이고 벤다
+      for (const e of this.enemies) { if (!AT(e) || !onLine(e, 64)) continue; if (!e.def.boss) { const side = -(e.x - mz.x) * s + (e.y - mz.y) * c; e.kbx += s * side * 7; e.kby -= c * side * 7; } if (onLine(e, 30)) this.skillHit(e, op, ctx, 0.8); }
+    });
   },
   stageProj(pr, op, ctx) {
     const st = ctx.cs || 1, R = RUN[ctx.id];

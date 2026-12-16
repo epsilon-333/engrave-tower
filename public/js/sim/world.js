@@ -36,7 +36,6 @@ export const SKILL_TSTAT = {
 };
 import { createRng } from './rng.js';
 export const RANGED_SLOW = 0.55, RANGED_CD_MIN = 0.55; // 원거리 평타: 속도 ×0.55 · 아무리 빨라도 0.55초에 한 발
-export const BOW_DRAW = { full: 0.9, max: 2.4 }; // 활 시위 당기기: 0.9초면 다 당긴다 · 다 당기면 ×2.4 (2026-12-14 사용자)
 export const TOME_CD = 1.2, TOME_FALL = 0.55, TOME_R = 40; // 반경은 넓게 (투척수처럼: 늦게 떨어지는 대신 넓게 맞는다) // 마도서 평타: 쿨타임 · 떨어지기까지
 import { rollCore } from '../data/cores.js';
 import { DUNGEON_BOSSES } from '../data/dungeons.js';
@@ -94,7 +93,7 @@ import { SkillStageMethods } from './skillstage.js';
 import { AllyMethods } from './allies.js';
 import { TraitMethods } from './montraits.js';
 import { HiddenMethods } from './hidden.js';
-import { RAttackMethods, XBOW } from './rattack.js';
+import { RAttackMethods, XBOW, BOW_DRAW } from './rattack.js';
 import { ResMethods } from './resource.js';
 import { TeacherSkillMethods } from './teacherskills.js';
 import { MonCoreMethods } from './moncores.js';
@@ -999,19 +998,13 @@ export class World {
     else if (inp.attack) p.atkPressT = (p.atkPressT || 0) + DT;
     p.attackHeld = !!inp.attack;
     let atkWant = inp.attack && (!p.atkPressFired || p.atkPressT >= 0.25);
-    // 활: 누르고 있으면 시위를 당긴다 → 놓거나 다 당긴 뒤 0.5초면 쏜다 (2026-12-14 사용자)
-    if (this.b.weapon?.kind === 'proj' && this.rFam() === 'bow' && !p.riding) {
-      atkWant = false;
-      if (inp.attack && !p.bowDraw && p.atkCd <= 0 && p.castT <= 0 && !p.swim && !p.combo) p.bowDraw = { t: 0, tier: 0 };
-      const B = p.bowDraw;
-      if (B) {
-        B.t += DT; p.slowT = Math.max(p.slowT || 0, 0.05); p.swingT = Math.max(p.swingT, 0.08); p.swingMax = Math.max(p.swingMax || 0, 0.1); p.swingAng = Math.atan2(p.aimY, p.aimX);
-        const tier = B.t >= BOW_DRAW.full ? 2 : B.t >= BOW_DRAW.full / 2 ? 1 : 0;
-        if (tier > B.tier) { B.tier = tier; this.emit({ t: 'focus', x: p.x, y: p.y, n: tier + 1 }); }
-        if (!inp.attack || B.t >= BOW_DRAW.full + 0.5 || p.dead) {
-          p.bowDraw = null; p.bowPow = 1 + (BOW_DRAW.max - 1) * Math.min(1, B.t / BOW_DRAW.full); atkWant = p.atkCd <= 0;
-        }
-      }
+    // 활: 좌클릭은 그냥 한 발 · 우클릭을 누르고 있으면 시위를 당긴다 → 놓거나 다 당긴 뒤 0.5초면 쏜다 (2026-12-16 사용자 · rattack bowRelease)
+    if (p.bowDraw) {
+      const B = p.bowDraw; atkWant = false;
+      B.t += DT; p.slowT = Math.max(p.slowT || 0, 0.05); p.swingT = Math.max(p.swingT, 0.08); p.swingMax = Math.max(p.swingMax || 0, 0.1); p.swingAng = Math.atan2(p.aimY, p.aimX);
+      const tier = B.t >= BOW_DRAW.full ? 2 : B.t >= BOW_DRAW.full / 2 ? 1 : 0;
+      if (tier > B.tier) { B.tier = tier; this.emit({ t: 'focus', x: p.x, y: p.y, n: tier + 1 }); }
+      if (!inp.wHeld || B.t >= BOW_DRAW.full + 0.5 || p.dead || this.rFam() !== 'bow') { p.bowDraw = null; if (!p.dead) this.bowRelease(Math.min(1, B.t / BOW_DRAW.full)); }
     }
     if (p.pendingDouble >= 0) { p.pendingDouble -= DT; if (p.pendingDouble < 0) this.attack(0.12); }
     if (inp.attack && p.riding) { this.dismount(); p.atkCd = Math.max(p.atkCd, 0.25); }
@@ -1627,7 +1620,6 @@ export class World {
     p.atkCount++; p.lastL = this.t; p.rMove = null;
     let mul = w.mul * (this.wpnBalOff ? 1 : WPN_BAL[this.b.weaponId] ?? 1) * (this.b.race === 'knight' ? 1 / RACE_FX.knightAtkSpd : 1), heavy = false; // 무기마다 1초 평균 피해를 맞춘 보정 (tools/wpnbal.mjs) · 기사: 느린 만큼 한 방이 세다
     if (this.f.has('heavyHit') && p.atkCount % 4 === 0) { mul *= 2; heavy = true; }
-    if (p.bowPow) { mul *= p.bowPow; heavy = heavy || p.bowPow >= BOW_DRAW.max; p.bowPow = 0; }
     if (w.charge) { mul *= 1 + 0.6 * Math.min(1, (this.t - p.lastShot) / 1.6); }
     if (this.f.has('focus') && p.focus > 0 && w.kind === 'proj') { mul *= 1 + 0.25 * p.focus; heavy = p.focus >= 3; p.focus = 0; p.focusT = 0; }
     p.lastShot = this.t;
