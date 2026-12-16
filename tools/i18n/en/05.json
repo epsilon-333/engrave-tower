@@ -1,4 +1,6 @@
 [
+"15% chance to poison on attack",
+"15% chance on hit: bleed",
 "15% chance to burn on attack",
 "18% chance on hit: 1 poison stack",
 "18% chance to poison on attack",
@@ -396,7 +398,5 @@
 "Ask Rune about that. Once Rune starts on Cores, the sun goes down",
 "Graven",
 "Grukk",
-"And",
-"And three hundred years later",
-"And tonight, Windward Village"
+"And"
 ]

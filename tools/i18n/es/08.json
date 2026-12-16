@@ -1,4 +1,7 @@
 [
+"Puntos restantes",
+"",
+"Barón",
 "Cruzando el mar del sur hacia la república mercante",
 "Hacia la república mercante del sur",
 "Costa Sur",
@@ -357,6 +360,7 @@
 "Duendecillo de nieve",
 "Bola de nieve rodante",
 "",
+"",
 "Haz rodar una bola de nieve 160. Los enemigos que golpea se van con ella y estalla al final (radio 40 · 130% + 20% por enemigo arrastrado · 2 de frío). Si choca con un élite o un jefe, estalla allí",
 "",
 "Pez ciego de cueva",
@@ -394,9 +398,5 @@
 "Colmillo de lobo",
 "",
 "",
-" se convierte en un montón de huesos y",
-"",
-"Siempre",
-"Niebla perpetua · ruinas antiguas",
-"Expandir"
+" se convierte en un montón de huesos y"
 ]

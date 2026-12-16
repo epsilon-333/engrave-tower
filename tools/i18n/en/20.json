@@ -1,4 +1,11 @@
 [
+"Go to the training ground to start",
+"Left the training ground",
+"Two more shuriken",
+"Shuriken Fan",
+"Throws seven shuriken (60% attack each) in a fan",
+"Throws seven shuriken (60% attack each) in a fan. Shadow +12",
+"Gatekeeper's Wave",
 "Not wanted",
 "Wanted Bandit Hunt",
 "A wanted criminal! Bounty ◆",
@@ -391,12 +398,5 @@
 "Three blood drops from each fallen enemy chase the next · 40% attack each",
 "Three blood blades fly from enemies slain, seeking others · 50% attack each",
 "Two wisps from each fallen enemy chase the next · 50% attack",
-"Two wisps from each fallen enemy chase the next · 50% attack each",
-"Each kill grants +5% damage for 5s (max 10 stacks · +50",
-"Defeated",
-"You keep everything picked up even if you fall",
-"Fell",
-"You fell. The master keeps waiting in the room beside the tower gate",
-"Explodes big around it 1.4s after falling",
-"Fall, and you're sent back outside. Each Lord you beat every 10 floors lets you start from the floor after it next time"
+"Two wisps from each fallen enemy chase the next · 50% attack each"
 ]

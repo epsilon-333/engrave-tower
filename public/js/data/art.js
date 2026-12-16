@@ -182,6 +182,10 @@ Object.assign(BOSS_SHEET, {
 for (const [id, o] of Object.entries(BOSS_SHEET)) MONSTER_ART[id] = { base: 'b_' + id, sheet: true, ...o };
 // 30층 주인 뿔 기사 (2026-12-14 사용자 시트 · tools/hornknight_cut.py): 공격 줄 = 뛰어오르기 · 회전 베기 줄
 MONSTER_ART.climbRift = { base: 'u_hornKnight', sheet: true, atk: ['leap'], skl: [], as: { butt: 'run', rush: 'run', dash: 'spin', spin: 'spin', slash: 'spin', wave: 'spin', rain: 'idle', ignite: 'idle', cage: 'idle', pillars: 'idle', tornado: 'spin', orb: 'idle', flare: 'spin' } };
+// 35층 서리 눈사람 · 40층 얼음 여왕 (2026-12-16 사용자 시트 · tools/frost_cut.py · 줄: 서기 · 던지기/주문 · 내려찍기/망토 · 맞음+쓰러짐)
+MONSTER_ART.frostOgre = { base: 'u_snowman', sheet: true, atk: ['throw', 'fan', 'butt', 'breath'], skl: ['slam', 'roll', 'adds', 'rain'], as: { slide: 'idle', dazed: 'hit' } };
+MONSTER_ART.climbWitch = { base: 'u_iceQueen', sheet: true, atk: ['lance', 'chunk', 'comet'], skl: ['wall', 'spikes', 'blink'] };
+MONSTER_ART.miniSnowman = { base: 'u_snowman', scale: 0.5 };
 // 각인 망령 · 마지막 왕이 빌려 쓰는 8종족의 옛 전사 그림
 export const RACE_LOOK = { wizard: 'p_keep_wizard', elf: 'p_keep_elf', knight: 'p_keep_knight', orc: 'p_keep_orc', undead: 'p_keep_undead', assassin: 'p_keep_assassin', dino: 'p_keep_dino', dragon: 'p_keep_dragon' };
 

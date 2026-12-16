@@ -86,7 +86,8 @@ export const EventMethods = {
       if (MARK_EV.has(ev.t)) this.groundMark(ev, ev.sk && !ev.foe ? skillClass(ev.sk) : null); // 땅에 남는 자국 (render/decals.js)
       if (this.lifeEvent(w, ev)) continue;
       if (this.chiefEvent(w, ev)) continue; // 가면 족장 (render/chieffx.js)
-      if (this.turtleEvent(w, ev)) continue; // 용암 거북 (render/turtlefx.js)
+      if (this.turtleEvent(w, ev)) continue;
+      if (ev.t.startsWith?.('frost') && this.frostEvent(w, ev)) continue; // 서리 회랑 보스 (render/frostfx.js) // 용암 거북 (render/turtlefx.js)
       if (this.golemEvent(w, ev)) continue; // 이끼 골렘 (render/golemfx.js)
       if (this.witchEvent(w, ev)) continue; // 늪 마녀 (render/witchfx.js)
       if (this.finEvent(w, ev)) continue; // 핵 5단계 마무리 (render/finalefx.js)

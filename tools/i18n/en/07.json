@@ -1,4 +1,6 @@
 [
+"Shattering Mirror",
+"Shattering Ward",
 "Shattered Floor",
 "Shattered Time",
 "Shattering Gaze",
@@ -60,6 +62,7 @@
 "A full tail sweep: 120% in the rear half-circle (90), 40% in the front half-circle (60). Enemies hit from behind are flung in front of you",
 "A star with a trailing tail hangs by the ear",
 "Dirt bursts on every enemy the tail hits · 25% attack",
+"Little Snow Golem",
 "Little ghost Pipi",
 "Little Corpse",
 "Little corpse's bloated belly",
@@ -395,8 +398,5 @@
 "Lingering Afterimage",
 "Enemies left",
 "",
-"Spirit stones left",
-"Points left",
-"The One Left",
-"Baron"
+"Spirit stones left"
 ]

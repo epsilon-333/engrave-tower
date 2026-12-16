@@ -1,4 +1,7 @@
 [
+"Points left",
+"The One Left",
+"Baron",
 "Across the southern sea to the merchant republic",
 "To the southern merchant republic",
 "South Coast",
@@ -356,6 +359,7 @@
 "Sink into the snow and hide for 0.9s (untargetable), then burst up within 110 of your aim: 140% within 44 · 2 chill · 0.4s stun",
 "Snowflake Sprite",
 "Snowball Roll",
+"The snowballs harden",
 "Snow bursts on every enemy the snowball hits · 30% attack",
 "Roll a snowball 160. Enemies it hits ride along with it and it bursts at the end (radius 40 · 130% + 20% per enemy carried · 2 chill). Hitting an elite or boss makes it burst there",
 "Awakening",
@@ -394,9 +398,5 @@
 "Wolf Fang",
 "",
 "means a request",
-"becomes a bone pile and",
-"means time to report back",
-"Always",
-"Always fog · ancient ruins",
-"Expand"
+"becomes a bone pile and"
 ]

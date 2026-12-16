@@ -1,4 +1,14 @@
 [
+"Heals on every kill",
+"Heals 0.3% max HP per kill",
+"Grabs an enemy, flies up and drops it. Damage around where it lands too. Elites are only briefly stunned",
+"Grabs an enemy, flies up and drops it. Damage around where it lands too. Elites are only briefly stunned. Courage 20",
+"Fires a homing mana bolt (mana",
+"Fires 7 homing arcane arrows in a row",
+"Fires 7 homing arcane arrows in a row. Mana 14",
+"Strike enemies from behind and",
+"Reveals an enemy's weakness. Damage taken +35% for 8s. Shadow +10",
+"+3 crit chance against an enemy for each curse stack on it",
 "Enemies",
 "Enemies are 25% faster",
 "40% more enemies",
@@ -388,15 +398,5 @@
 "2 chill stacks and damage around you",
 "Explodes mana around you",
 "No enemies nearby",
-"Slashes around to reap. Per kill, race resource +10",
-"Freezes a wide area (3 chill stacks",
-"Slashes a full circle",
-"Freezes all nearby enemies for 3s and shatters them as it breaks",
-"All nearby enemies cannot attack for 4 seconds. Lasts longer with more courage (up to 8s",
-"Stops time around you for 3s. Stopped enemies take +50% damage, arcane explosion as it breaks",
-"Shake the Spirit Bell",
-"Shaman's feather trim",
-"Cores you picked up stay · Return: return portal · emergency return",
-"A Core is yours the moment you pick it up, and you never lose it, even if you fall",
-"to pick them up"
+"Slashes around to reap. Per kill, race resource +10"
 ]

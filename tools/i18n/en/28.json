@@ -1,4 +1,14 @@
 [
+"Lightning strikes the first enemy hit · 60% attack",
+"A bolt falls on the first enemy hit · 90% attack · 0.6s stun",
+"A mark of light on the first enemy hit · Bursts a moment later · 50% attack",
+"A mark of light on the first enemy hit · Bursts a moment later · 60% attack",
+"A blade of light plunges into the first enemy hit · 90% attack",
+"A holy sword plunges onto the first enemy hit · 120% attack",
+"Marks the first enemy hit · Bursts a moment later · 60% attack",
+"A bolt strikes the first enemy hit from the sky · 80% attack",
+"Binds the first enemy hit · 1.2s stun · 40% attack",
+"Encases the first enemy hit in ice for 1.2s · 50% attack",
 "The first enemy hit is encased in ice · 1.2s stun · 50% attack",
 "Restores 3% health on the first hit",
 "A whirlwind rises on the first enemy cut, drawing in and bursting · 70% attack",
@@ -388,15 +398,5 @@
 "Climb with the party from F",
 "On F",
 "Can start on F",
-"Got on F · power ×",
-"F's",
-"Hit and Run",
-"Hit-and-Run Habit",
-"Healer Elle",
-"Talk to healer Elle · rest",
-"Crit",
-"Survive a fatal blow at 1 HP (every 90s",
-"Critical",
-"Crit +10",
-"Crit +12%, dash cooldown -25%, first attack after dash is a guaranteed crit"
+"Got on F · power ×"
 ]

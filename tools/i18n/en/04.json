@@ -1,4 +1,5 @@
 [
+"Web Cocoon",
 "A venom mist hangs over the web for 3s · 20% attack every 0.5s",
 "Caught in a web",
 "Venom bursts as the web releases · 40% attack",
@@ -238,6 +239,7 @@
 "Icicle Fan",
 "Throws twelve icicles in a wide fan",
 "Icicle Throw",
+"Icicles hang overhead",
 "Godwin",
 "Mackerel",
 "Whale Song",
@@ -396,7 +398,5 @@
 "12% chance of 2 bleed stacks on attack",
 "12% chance to burn on attack",
 "15% chance to chill on attack",
-"15% chance on hit: 1 curse stack",
-"15% chance to poison on attack",
-"15% chance on hit: bleed"
+"15% chance on hit: 1 curse stack"
 ]

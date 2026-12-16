@@ -287,6 +287,7 @@
 "Skills marked 「Also slows · chills you」",
 "Skills marked 「Also burns you」",
 "「Not yet.」",
+"\"Freeze, and sleep.\"",
 "Skills marked 「Multi-hit」",
 "「No reading permit. I'll erase you」",
 "Hire a mercenary in 「Hire Mercenaries」",
@@ -397,6 +398,5 @@
 "Added to bag · can be swapped in Gear",
 "No food in your bag. Inside the tower you only heal from food (H) and potions (Z), besides defeating guardians and lords (40% health)",
 "Display from bag",
-"Bag",
-""
+"Bag"
 ]

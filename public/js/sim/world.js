@@ -44,6 +44,7 @@ import { GolemMethods } from './golem.js';
 import { WitchMethods } from './witch.js';
 import { SlimeMethods } from './slime.js';
 import { TurtleMethods } from './turtle.js';
+import { FrostMethods } from './frost.js';
 import { WhipMethods } from './whip.js';
 import { HornMethods } from './horn.js';
 import { TILE, T_FLOOR, T_WALL, T_LIQUID, T_CRACK, T_BUILD, T_GATE, T_DEEP, generateField } from './mapgen.js';
@@ -789,7 +790,7 @@ export class World {
     if (this.happenT === undefined || (this.happenT -= DT) <= 0) { this.happenT = 0.25; this.updateHappenings(); }
     updateNpcLife(this, DT);
     if (this.pit?.e?.dead) { this.signals.push({ t: 'pitWon', bet: this.pit.bet, tier: this.pit.tier }); this.pit = null; }
-    this.updateZones(); this.updateOoze(); this.updateCorePerks(); this.updateBog(); this.updateHornCages(); this.updateHornObjs(); this.updateSlimeTrail(); this.updateRocks();
+    this.updateZones(); this.updateOoze(); this.updateCorePerks(); this.updateBog(); this.updateHornCages(); this.updateHornObjs(); this.updateFrost(); this.updateSlimeTrail(); this.updateRocks();
     this.updateFlow();
     this.updateEnemies();
     if (this.climb) this.updateClimb();
@@ -950,7 +951,8 @@ export class World {
       const aiming = this.f.has('aimSlow') && (inp.attack || p.atkCd > 0.05);
       const water = p.boat ? 150 / Math.max(1, d.moveSpeed) : p.swim ? (this.b.abilities?.waterBlessing ? 0.8 : 0.55) * (this.hasKnack('swimmer') ? 1.3 : 1) : this.map.underwater ? 0.8 : 1;
       const spd = p.castT > 0 ? 0 : d.moveSpeed * this.mod('moveSpeed') * (p.boat ? 1 : 1 - slow) * (aiming ? d.aimSlow : 1) * (p.channel ? p.channel.spd ?? 0.5 : 1) * (p.charging ? 0.4 : 1) * (p.eating ? 0.35 : 1) * this.predatorSpeed(mx, my, ml) * water;
-      this.move(p, mx * spd * DT, my * spd * DT);
+      if (p.slipT > 0) { p.slipT -= DT; const k = Math.min(1, DT * 2.4); p.slipVx = (p.slipVx ?? mx * spd) + (mx * spd - (p.slipVx ?? 0)) * k; p.slipVy = (p.slipVy ?? my * spd) + (my * spd - (p.slipVy ?? 0)) * k; this.move(p, p.slipVx * DT, p.slipVy * DT); } // 얼음판: 미끄러진다 (sim/frost.js)
+      else { this.move(p, mx * spd * DT, my * spd * DT); p.slipVx = mx * spd; p.slipVy = my * spd; }
       p.walkVx = mx * spd; p.walkVy = my * spd; // 걸어서 가는 속도만 (보스 예측 사격용 · 대시 · 이동 스킬은 넣지 않는다)
       if (inp.mount) this.toggleMount();
       if (inp.dash && p.boat && this.canSwim) { p.boat.riding = false; p.boat = null; this.emit({ t: 'splash', x: p.x, y: p.y }); } // 배에서 물로 뛰어든다
@@ -3686,6 +3688,7 @@ export class World {
     for (const pr of this.projs) if (pr.life <= 0 && pr.burst && !pr.bursted) { // 터지는 탄: 끝난 자리에서 둘레를 친다
       pr.bursted = true; this.emit(pr.burstFx ? { t: pr.burstFx, x: pr.x, y: pr.y, r: pr.burst } : { t: 'skillAoe', x: pr.x, y: pr.y, r: pr.burst, elem: pr.status === 'poison' ? 'poison' : pr.status === 'burn' ? 'fire' : null, fx: 'burst' });
       this.enemyArea(pr.src || null, pr.x, pr.y, pr.burst, pr.dmg * 1.2, pr.type, pr.status);
+      if (pr.onBurst) pr.onBurst(pr); // 눈사람 2단계: 터지며 작은 눈덩이 넷 (sim/frost.js)
     }
     for (const pr of this.projs) if (pr.life <= 0 && pr.owner === 'p' && !pr.burned && (pr.elem === 'fire' || pr.ench === 'fire') && this.map.outdoor) { // 날아가다 끝난 자리
       pr.burned = true;
@@ -3731,4 +3734,4 @@ export const CHEST_REFILL = 10 * 60 * 1000;
 export { ECHOES, T_FLOOR, T_WALL, T_LIQUID, T_CRACK, T_BUILD, T_GATE, T_DEEP };
 
 // 나눠 둔 메서드를 World 에 붙인다
-Object.assign(World.prototype, OrigMethods, EnemyAiMethods, SkillMethods, AllyMethods, TraitMethods, HiddenMethods, TeacherMethods, ResMethods, TeacherSkillMethods, MonCoreMethods, MercMethods, CorePerkMethods, SkillStageMethods, RAttackMethods, ChiefMethods, GolemMethods, WitchMethods, SlimeMethods, TurtleMethods, WhipMethods, HornMethods);
+Object.assign(World.prototype, OrigMethods, EnemyAiMethods, SkillMethods, AllyMethods, TraitMethods, HiddenMethods, TeacherMethods, ResMethods, TeacherSkillMethods, MonCoreMethods, MercMethods, CorePerkMethods, SkillStageMethods, RAttackMethods, ChiefMethods, GolemMethods, WitchMethods, SlimeMethods, TurtleMethods, WhipMethods, HornMethods, FrostMethods);

@@ -1,4 +1,8 @@
 [
+"Thick Mirror",
+"Thick Shell",
+"Thick Ward",
+"Thick Shield",
 "Thick Scales",
 "Thick Iron",
 "Thick Sac",
@@ -394,9 +398,5 @@
 "Ranking records",
 "Reven",
 "Level",
-"Reach level 10",
-"Reach level 20 · Ultimate",
-"Reach level 30",
-"Reach level 37",
-"Reach level 5"
+"Reach level 10"
 ]

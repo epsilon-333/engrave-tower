@@ -59,6 +59,6 @@ def build(pid, src, d, ncol, names, anims):
     sh.resize((sh.width * 5, sh.height * 5), Image.NEAREST).save('/tmp/claude-0/s/471429781511/scratchpad/' + pid + '.png')
 
 AN = {'idle': {'row': 0, 'n': 4}, 'run': {'row': 0, 'n': 4}, 'attack': {'row': 1, 'n': 4}, 'skill': {'row': 2, 'n': 4}, 'hit': {'row': 3, 'n': 1}, 'death': {'row': 3, 'n': 3, 'col': 1}}
-build('u_snowman', 'sheet_snowman.webp', 4.6, 14, None, AN)
-build('u_iceQueen', 'sheet_ice_queen.webp', 3.4, 18, None, AN)
+build('u_snowman', 'sheet_snowman.webp', 9.2, 12, None, AN)
+build('u_iceQueen', 'sheet_ice_queen.webp', 8.6, 14, None, AN)
 build_manifest(OUT)

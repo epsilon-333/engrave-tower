@@ -1,4 +1,8 @@
 [
+"When the trap springs, the ground splits and binds for 1.5s more · 50% attack",
+"Three rocks burst up when the trap springs · 60% attack each",
+"Four slime drops fly as the trap bursts · 30% attack each",
+"Crushing Fall",
 "Covers",
 "The covered spot splits six ways · 60% attack",
 "Pounce",
@@ -394,9 +398,5 @@
 "I was reading the toad chapter. Sad ending. Everyone gets eaten",
 "Toad Hop",
 "Toad Hammer",
-"Thick Plate",
-"Thick Mirror",
-"Thick Shell",
-"Thick Ward",
-"Thick Shield"
+"Thick Plate"
 ]

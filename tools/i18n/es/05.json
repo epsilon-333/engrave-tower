@@ -1,4 +1,6 @@
 [
+"15% de probabilidad de envenenar al atacar",
+"15% de probabilidad al golpear: sangrado",
 "15% de probabilidad de quemar al atacar",
 "18% de probabilidad al golpear: 1 acumulación de veneno",
 "18% de probabilidad de envenenar al atacar",
@@ -396,7 +398,5 @@
 "",
 "Graven",
 "Grukk",
-"Y",
-"Y trescientos años después",
-"Y esta noche, Aldea Barlovento"
+"Y"
 ]

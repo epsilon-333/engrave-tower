@@ -1,4 +1,8 @@
 [
+"",
+"Till, plant, then water to grow",
+"",
+"A huge shadow passes under the ship. A scaled neck rises from the water and tries to wrap the mast",
 "On board: captain · crew · merchant informant · the ship stops when pirates board",
 "You can walk around the ship · talk to the captain, sailors and merchant informant",
 "About 1 minute on the ship",
@@ -12,6 +16,7 @@
 "Got a ship? Rob a league merchant ship at sea and I'll buy you a drink",
 "Background music",
 "Barrel",
+"It belly-slides and gets stunned if it hits a wall",
 "If I ever buy another ship, I'll name it Unsinkable II. The first one sank",
 "Sated Light",
 "Fare ◆",
@@ -393,10 +398,5 @@
 "Shatters into five ice shards · 30% attack each",
 "Unbreakable Rampart",
 "",
-"Someone clinging to a broken plank waves. The captain says, \"",
-"Someone clinging to a broken plank waves. The captain looks at you: \"We're short on time…\"",
-"Broken Smithy",
-"Shattered Capital",
-"Broken Shield",
-"Shattered Star"
+"Someone clinging to a broken plank waves. The captain says, \""
 ]

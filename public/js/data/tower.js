@@ -70,10 +70,10 @@ export const CLIMB_SIGS = {
     passives: [], phase2: { text: '등딱지가 달아올랐다', atk: 1.2, speed: 1.1 }, phase3: { text: '용암이 끓어 넘친다', atk: 1.25, speed: 1.15 }, looks: [] },
   climbRift: { add: [[], [], []], names: {}, hint: '불 고리에 갇히면 고리가 꺼질 때까지 버텨라', // 뿔 기사: 기술은 sim/horn.js가 고른다 (add · 패시브 없음 · 그림 색은 그대로)
     passives: [], phase2: { text: '검기가 갈라진다', atk: 1.2, speed: 1.1 }, phase3: { text: '불꽃이 비처럼 쏟아진다', atk: 1.25, speed: 1.15 }, looks: [] },
-  frostOgre: { vent: 3, ventText: '숨이 찼다! 약점이 드러났다', add: [['grab'], ['jumps3', 'grab'], ['jumps3', 'grab']], names: { grab: '얼음 손아귀', jumps3: '눈사태 뜀' }, hint: '기술을 몇 번 쓰면 숨을 고른다 (피해 2배)',
-    passives: ['hunt', 'frostAura'], phase2: { text: '오우거가 분노했다', atk: 1.35, speed: 1.2, add: ['jumps3'] }, phase3: { text: '오우거가 얼음 갑옷을 깨뜨렸다', atk: 1.3, speed: 1.25, passives: ['frenzy'], add: ['cleave'] }, looks: ['hue-rotate(170deg) saturate(1.8) brightness(1.2)', 'hue-rotate(190deg) saturate(2.4) brightness(0.65) contrast(1.4)'] },
-  climbWitch: { add: [['donut'], ['donut', 'ripple'], ['donut', 'ripple', 'meteorRain']], names: { donut: '서리 고리', ripple: '서리 파문', meteorRain: '우박' }, hint: '서리 고리는 바깥이 위험하다. 마녀 곁으로',
-    passives: ['ward', 'frostAura', 'curseMark'], phase2: { text: '눈보라가 몰아친다', atk: 1.25, add: ['meteorRain', 'crossBeam'] }, phase3: { text: '마녀가 눈보라가 되었다', atk: 1.25, speed: 1.2, passives: ['shieldPulse'], add: ['donut'] }, looks: ['hue-rotate(160deg) saturate(1.4) brightness(1.4)', 'grayscale(0.5) brightness(1.7) contrast(1.2)'] },
+  frostOgre: { add: [[], [], []], names: {}, hint: '배로 미끄러져 오다 벽에 부딪히면 기절한다', // 서리 눈사람: 기술은 sim/frost.js
+    passives: [], phase2: { text: '눈덩이가 단단해졌다', atk: 1.2, speed: 1.1 }, phase3: { text: '하늘에서 눈이 쏟아진다', atk: 1.25, speed: 1.15 }, looks: [] },
+  climbWitch: { add: [[], [], []], names: {}, hint: '얼음벽에 밀려나면 바로 굴러라', // 얼음 여왕: 기술은 sim/frost.js
+    passives: [], phase2: { text: '고드름이 매달린다', atk: 1.2, speed: 1.1 }, phase3: { text: '얼음이 두 번 깨진다', atk: 1.25, speed: 1.15 }, looks: [] },
   wraithLord: { add: [['spikeTrail'], ['soar', 'spikeTrail'], ['soar', 'cleave']], names: { soar: '혼령화', spikeTrail: '망령의 길', cleave: '사형 집행' }, hint: '혼령이 되면 맞지 않는다. 떨어지는 자리를 피해라',
     passives: ['pull', 'frenzy', 'deathRattle'], phase2: { text: '망령 기사단이 깨어났다', atk: 1.25, passives: ['summonTimer'], add: ['cleave'] }, phase3: { text: '기사단장의 혼이 풀려났다', atk: 1.3, speed: 1.2, passives: ['curseMark'], add: ['soar'] }, looks: ['hue-rotate(200deg) saturate(1.6) brightness(1.2)', 'hue-rotate(260deg) saturate(2) brightness(0.5) contrast(1.6)'] },
   engraveKing: { wallStun: true, vent: 6, add: [['donut', 'channel', 'crossBeam'], ['sweep', 'clones', 'mirror', 'ripple'], ['ritual', 'soar', 'sweep', 'donut', 'meteorRain']],

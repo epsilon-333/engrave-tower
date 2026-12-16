@@ -1,4 +1,14 @@
 [
+"Freezes a wide area (3 chill stacks",
+"Slashes a full circle",
+"Freezes all nearby enemies for 3s and shatters them as it breaks",
+"All nearby enemies cannot attack for 4 seconds. Lasts longer with more courage (up to 8s",
+"Stops time around you for 3s. Stopped enemies take +50% damage, arcane explosion as it breaks",
+"Shake the Spirit Bell",
+"Shaman's feather trim",
+"Cores you picked up stay · Return: return portal · emergency return",
+"A Core is yours the moment you pick it up, and you never lose it, even if you fall",
+"to pick them up",
 "Lord",
 "I heard you beat a Lord! Can I see that Core… No, you're busy. Actually, wait, just let me see it",
 "I heard you beat the Lord! Could I see the mark… never mind, you're busy. No, wait, just show me for a second",
@@ -388,15 +398,5 @@
 "A whirlwind forms where the first enemy is hit · Pulls in and bursts · 60% attack",
 "A sand whirl rises on the first enemy hit · 90% attack · +20% damage",
 "Arrows pour onto the first enemy hit for 2s · 30% attack each",
-"The ground splits four ways where the first enemy is hit · 50% attack",
-"Lightning strikes the first enemy hit · 60% attack",
-"A bolt falls on the first enemy hit · 90% attack · 0.6s stun",
-"A mark of light on the first enemy hit · Bursts a moment later · 50% attack",
-"A mark of light on the first enemy hit · Bursts a moment later · 60% attack",
-"A blade of light plunges into the first enemy hit · 90% attack",
-"A holy sword plunges onto the first enemy hit · 120% attack",
-"Marks the first enemy hit · Bursts a moment later · 60% attack",
-"A bolt strikes the first enemy hit from the sky · 80% attack",
-"Binds the first enemy hit · 1.2s stun · 40% attack",
-"Encases the first enemy hit in ice for 1.2s · 50% attack"
+"The ground splits four ways where the first enemy is hit · 50% attack"
 ]

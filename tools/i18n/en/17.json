@@ -1,4 +1,9 @@
 [
+"Someone clinging to a broken plank waves. The captain looks at you: \"We're short on time…\"",
+"Broken Smithy",
+"Shattered Capital",
+"Broken Shield",
+"Shattered Star",
 "Five ice crystals burst up where it shatters · The nearest enemy is encased for 1s · 70% attack each",
 "Broken Bars",
 "Shattered Edge",
@@ -330,6 +335,7 @@
 "Glacier Knight Sword",
 "Glacier Halberd",
 "Glacier Cave",
+"Snowman of the Glacier Cave",
 "Glacier Hammer",
 "Glacial Waves",
 "Glacier Collapse",
@@ -392,11 +398,5 @@
 "Ring of Light",
 "Wheel of Light",
 "Wheels of light go and come back. Dodge twice · pillars of light advance in rows. Step aside · wake extinguished pillars again (G",
-"Bulwark of Light",
-"Light Stele",
-"Spring of Light",
-"Temple of Light",
-"Cross of Light",
-"Engraving of the Cross of Light",
-"Royal soldiers helped replant the burned forest after the War of Light"
+"Bulwark of Light"
 ]

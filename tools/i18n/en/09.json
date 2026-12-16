@@ -1,4 +1,8 @@
 [
+"means time to report back",
+"Always",
+"Always fog · ancient ruins",
+"Expand",
 "Growing Legion",
 "Stats",
 "",
@@ -394,9 +398,5 @@
 "Mud spreads around the trap for 4s · Slows · 10% attack",
 "Set Trap",
 "Bait on the trap",
-"Lays traps and lures monsters with bait",
-"When the trap springs, the ground splits and binds for 1.5s more · 50% attack",
-"Three rocks burst up when the trap springs · 60% attack each",
-"Four slime drops fly as the trap bursts · 30% attack each",
-"Crushing Fall"
+"Lays traps and lures monsters with bait"
 ]

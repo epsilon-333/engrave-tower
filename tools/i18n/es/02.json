@@ -287,6 +287,7 @@
 "Habilidades marcadas 「También te ralentiza · enfría」",
 "Habilidades marcadas 「También te quema」",
 "「Todavía no.」",
+"",
 "Habilidades marcadas 「Golpe múltiple」",
 "「Sin permiso de lectura. Te borraré」",
 "Contrata un mercenario en 「Contratar mercenarios」",
@@ -397,6 +398,5 @@
 "Añadido a la bolsa · se puede cambiar en Equipo",
 "No hay comida en tu bolsa. Dentro de la torre solo te curas con comida (H) y pociones (Z), además de al derrotar guardianes y señores (40% de salud)",
 "Exponer desde la bolsa",
-"Bolsa",
-""
+"Bolsa"
 ]

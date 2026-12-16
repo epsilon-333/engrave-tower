@@ -57,6 +57,8 @@ def build_manifest(out=OUT):
     for pre, m in (_load('mole') or {}).items(): add(m['img'], pre, m)  # 두더지 (tools/mole_cut.py · 사용자 시트)
     for pre, m in (_load('swamp_giant') or {}).items(): add(m['img'], pre, m)  # 늪의 거인 (tools/swamp_cut.py · 사용자 시트)
     for pre, m in (_load('horn_knight') or {}).items(): add(m['img'], pre, m)  # 뿔 기사 (tools/hornknight_cut.py · 사용자 시트)
+    for nm in ('snowman', 'iceQueen'):  # 서리 회랑 보스 (tools/frost_cut.py)
+        for pre, m in (_load(nm) or {}).items(): add(m['img'], pre, m)
     for pre, m in (_load('elem_spirits') or {}).items(): add(m['img'], pre, m, m.get('y0', 0))  # 원소 정령 (tools/elem_cut.py · 사용자 시트)
     for pre, m in (_load('critters') or {}).items(): add(m['img'], pre, m, m.get('y0', 0))  # 박쥐 · 개구리 · 두꺼비 (tools/critter_cut.py · 사용자 시트)
     for pre, m in (_load('harpy_warrior') or {}).items(): add(m['img'], pre, m)  # 하피 전사 검은 새 (tools/harpy_cut.py · 사용자 시트)

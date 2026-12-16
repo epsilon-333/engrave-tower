@@ -46,6 +46,7 @@ registerHiddenEchoes(ECHOES); // 숨은 각인의 증표 (data/hidden.js)
 // ai: chase | erratic | ranged | charge | boss | kamikaze(다가와 자폭) | summoner(부하 소환) | burrow(땅속 잠복) | flee(도망)
 // shield: 정면 공격 피해 감소
 export const MONSTERS = {
+  miniSnowman: { name: '꼬마 눈골렘', shape: 'blob', pal: { a: '#eef4ff' }, hp: 40, atk: 8, type: 'phys', speed: 60, ai: 'chase', hop: true, status: 'chill', r: 6, xp: 0, gold: 0, pres: 0, mres: 20, gone: true }, // 서리 눈사람이 부른다 (근접만 · 통통 튄다 sim/frost.js)
   slime: { name: '이끼 늪괴', shape: 'blob', pal: { a: '#5fbf4a', b: '#3a7d2c', c: '#a6ef8a', e: '#102010' }, hp: 34, atk: 6, type: 'phys', speed: 38, ai: 'chase', r: 6, xp: 4, gold: 2, pres: 0, mres: 10, echo: { id: 'goo', rate: 0.45 } },
   bat: { name: '동굴 박쥐', shape: 'flyer', pal: { a: '#6a5aa8', b: '#40356e', c: '#9a8cff', e: '#ff4040' }, hp: 20, atk: 5, type: 'phys', speed: 82, ai: 'erratic', r: 5, xp: 4, gold: 2, pres: 0, mres: 0, echo: { id: 'wing', rate: 0.45 } },
   goblin: { name: '고블린', shape: 'humanoid', pal: { s: '#6fa83a', h: '#3a2a1a', a: '#7a5a3a', b: '#4a3422', e: '#ffee00' }, hp: 44, atk: 8, type: 'phys', speed: 52, ai: 'chase', r: 6, xp: 6, gold: 4, pres: 10, mres: 0, echo: { id: 'rust', rate: 0.4 } },
@@ -173,10 +174,10 @@ Object.assign(MONSTERS, {
     status: 'burn', r: 15, xp: 500, gold: 300, pres: 70, mres: 50, echo: { id: 'core', rate: 1 },
     phaseMoves: [['fan', 'quake', 'pool'], ['beam', 'rain', 'adds', 'leap'], ['nova', 'beam', 'rain', 'adds', 'mark']], adds: 'pumpkinFiend',
     skillNames: { beam: '균열 광선', nova: '마그마 분출', rain: '불비' } },
-  frostOgre: { name: '얼음 오우거 왕', shape: 'golem', scale: 2, elite: true, boss: true, pal: { a: '#7ac8f0' }, hp: 3000, atk: 33, type: 'phys', speed: 34, ai: 'boss', status: 'chill', r: 14, xp: 420, gold: 240, pres: 70, mres: 90, echo: { id: 'icecore', rate: 1 },
+  frostOgre: { name: '서리 눈사람', shape: 'golem', scale: 2, elite: true, boss: true, pal: { a: '#7ac8f0' }, hp: 3000, atk: 33, type: 'phys', speed: 34, ai: 'boss', ownKit: 'snow', status: 'chill', // 기술은 sim/frost.js (2026-12-16 사용자 시트) r: 14, xp: 420, gold: 240, pres: 70, mres: 90, echo: { id: 'icecore', rate: 1 },
     phaseMoves: [['quake', 'leap', 'combo'], ['leap', 'quake', 'adds', 'shove'], ['charge', 'nova', 'adds', 'leap']], adds: 'frostWolf',
     skillNames: { quake: '빙판 내려찍기', nova: '서리 폭발', charge: '눈사태 돌진' } },
-  climbWitch: { name: '서리 마녀', shape: 'humanoid', scale: 1.9, elite: true, boss: true, pal: { a: '#4a6ad0' }, hp: 5600, atk: 35, type: 'mag', speed: 42, ai: 'boss', status: 'chill', proj: { speed: 160, color: '#9fe3ff', status: 'chill', spread: 9 }, r: 11, xp: 700, gold: 420, pres: 40, mres: 80, echo: { id: 'witch', rate: 1 },
+  climbWitch: { name: '얼음 여왕', shape: 'humanoid', scale: 1.9, elite: true, boss: true, pal: { a: '#4a6ad0' }, hp: 5600, atk: 35, type: 'mag', speed: 42, ai: 'boss', ownKit: 'queen', status: 'chill', // 기술은 sim/frost.js (2026-12-16 사용자 시트) r: 11, xp: 700, gold: 420, pres: 40, mres: 80, echo: { id: 'witch', rate: 1 },
     phaseMoves: [['fan', 'blink', 'spiral'], ['mark', 'rain', 'fan', 'adds', 'blink'], ['mark', 'nova', 'rain', 'spiral', 'adds', 'blink']], adds: 'iceArcher',
     skillNames: { mark: '얼음 표식', rain: '우박', nova: '절대 영도' } },
   wraithLord: { name: '망령 기사단장', shape: 'humanoid', scale: 1.8, elite: true, boss: true, ghost: true, pal: { a: '#5a6a8a' }, hp: 4100, atk: 42, type: 'mag', speed: 54, ai: 'boss', status: 'chill', r: 11, xp: 600, gold: 360, pres: 120, mres: 40, echo: { id: 'soul', rate: 1 },
