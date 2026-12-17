@@ -13,7 +13,7 @@ const RACES = ['wizard', 'orc', 'knight', 'elf', 'undead', 'assassin', 'dino', '
 const WPN = { spell: 'apprenticeStaff', shoot: 'huntBow', throw: 'handAxe', shield: 'towerShield' };
 const b = await chromium.launch(); const pg = await b.newPage({ viewport: { width: 1280, height: 720 } });
 pg.on('pageerror', (e) => console.log('ERR', e.message)); pg.on('console', (m) => { if (m.type() === 'error') console.log('CON', m.text().slice(0, 400)); });
-await pg.goto('http://localhost:5180/lab.html?lab&debug'); await pg.waitForFunction(() => window.__lab && window.__game, null, { timeout: 60000 }); await pg.waitForTimeout(1200);
+await pg.goto('http://localhost:' + (process.env.PORT || 5180) + '/lab.html?lab&debug'); await pg.waitForFunction(() => window.__lab && window.__game, null, { timeout: 60000 }); await pg.waitForTimeout(1200);
 await pg.addStyleTag({ content: '#lab{display:none!important}' });
 if (process.env.HURT) await pg.evaluate(() => { window.__capHurt = true; });
 if (process.env.WALK) await pg.evaluate(() => { window.__capWalk = true; }); // WALK=1: 쓰고 0.7초 뒤 앞 적 하나를 내가 섰던 자리로 옮긴다 (덫 단계) // HURT=1: 찍는 동안 적이 나를 때린다 (막기 · 받아치기 단계)
