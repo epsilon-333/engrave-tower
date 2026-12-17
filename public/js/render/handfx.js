@@ -17,6 +17,7 @@ import { WildFxMethods } from './hand/wildfx.js';
 import { Common1FxMethods } from './hand/common1fx.js';
 import { Common2FxMethods } from './hand/common2fx.js';
 import { Common3FxMethods } from './hand/common3fx.js';
+import { OAssassinFxMethods } from './hand/oassassinfx.js';
 
 const TAU = Math.PI * 2, R = Math.round;
 const cl = (v) => Math.max(0, Math.min(1, v));
@@ -566,3 +567,4 @@ Object.assign(HandFxMethods, WildFxMethods); // 거인 갈래 (render/hand/wildf
 Object.assign(HandFxMethods, Common1FxMethods); // 누구나 쓰는 스킬 1~15 (render/hand/common1fx.js)
 Object.assign(HandFxMethods, Common2FxMethods); // 누구나 쓰는 스킬 둘째 묶음 (render/hand/common2fx.js)
 Object.assign(HandFxMethods, Common3FxMethods); // common.js 31~45 (render/hand/common3fx.js)
+Object.assign(HandFxMethods, OAssassinFxMethods); // 암살자 독창 (render/hand/oassassinfx.js)
