@@ -11,6 +11,7 @@ import { HAND_ASSASSIN } from './hand/assassin.js';
 import { HAND_DINO } from './hand/dino.js';
 import { HAND_DRAGON } from './hand/dragon.js';
 import { HAND_WILD } from './hand/wild.js';
+import { HAND_COMMON1 } from './hand/common1.js';
 
 export const TAU = Math.PI * 2;
 export const AT = (e) => e && !e.dead && !e.hidden;
@@ -377,6 +378,7 @@ export const HAND_RUN = {
     },
   },
 };
+Object.assign(HAND_RUN, HAND_COMMON1); // 누구나 쓰는 스킬 1~15 (sim/hand/common1.js)
 Object.assign(HAND_RUN, HAND_WIZ, HAND_ORC, HAND_KNIGHT, HAND_UNDEAD, HAND_ASSASSIN); // 마법사 (sim/hand/wizard.js)
 Object.assign(HAND_RUN, HAND_DINO); // 공룡 (sim/hand/dino.js)
 Object.assign(HAND_RUN, HAND_DRAGON); // 용족 (sim/hand/dragon.js)
