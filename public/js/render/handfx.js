@@ -11,6 +11,7 @@ import { OrcFxMethods } from './hand/orcfx.js';
 import { KnightFxMethods } from './hand/knightfx.js';
 import { UndeadFxMethods } from './hand/undeadfx.js';
 import { AssassinFxMethods } from './hand/assassinfx.js';
+import { WildFxMethods } from './hand/wildfx.js';
 
 const TAU = Math.PI * 2, R = Math.round;
 const cl = (v) => Math.max(0, Math.min(1, v));
@@ -554,3 +555,4 @@ export const HandFxMethods = {
 
 export { stampLine, streak, enemyAt, lerp, cl, ease, rnd, arrowPx, bigArrow };
 Object.assign(HandFxMethods, WizardFxMethods, OrcFxMethods, KnightFxMethods, UndeadFxMethods, AssassinFxMethods); // 마법사 (render/hand/wizardfx.js)
+Object.assign(HandFxMethods, WildFxMethods); // 거인 갈래 (render/hand/wildfx.js)
