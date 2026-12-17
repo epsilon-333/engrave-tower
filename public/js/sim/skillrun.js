@@ -929,7 +929,7 @@ export const SkillMethods = {
       const D = p.dance; D.t += DT;
       const k = Math.min(1, D.t / D.dur);
       p.x = D.x0 + (D.x1 - D.x0) * k; p.y = D.y0 + (D.y1 - D.y0) * k; p.invuln = Math.max(p.invuln, 0.15);
-      if (!D.hit && k >= 0.55) { D.hit = true; if (!D.e.dead) { this.emit({ t: 'danceCut', x: D.e.x, y: D.e.y, ang: D.ang }); this.skillHit(D.e, D.op, D.ctx); } }
+      if (!D.hit && k >= 0.55) { D.hit = true; if (!D.e.dead) { this.emit({ t: 'danceCut', x: D.e.x, y: D.e.y, ang: D.ang }); this.skillHit(D.e, D.op, D.ctx); D.ctx.onDance?.(D.e, D); } } // onDance: 핵 단계 (sim/hand/assassin.js)
       if (k >= 1) { p.dance = null; if (!D.e.dead) this.faceTo(D.e.x, D.e.y); }
       return true;
     }

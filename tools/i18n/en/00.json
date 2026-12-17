@@ -336,6 +336,7 @@
 "Drains life from nearby enemies for 1.2 seconds (45% attack every 0.3s). Per enemy hit, spirit power +4",
 "Drains life from nearby enemies for 1.2 seconds (45% attack every 0.3s). Per enemy hit, spirit power +4",
 "Plants the quills again 1.2s later (60% damage) · Eight shards fly as they break · 35% attack each",
+"1.2s later, foes poisoned again burst once more · 55% attack per poison stack · 30% attack to nearby foes",
 "Six thick roots burst up around it 1.2s later · 90% attack each · 0.8s stun",
 "Drops a bomb that explodes after 1.2s (radius",
 "",
@@ -397,6 +398,5 @@
 "Grade 1: climb with 1 mercenary · roster of 3",
 "Per 1 +0.6",
 "Per 1, of basic attack damage dealt",
-"",
-"Slot 1"
+""
 ]

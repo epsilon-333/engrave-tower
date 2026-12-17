@@ -1,4 +1,11 @@
 [
+"Whenever Gar visits the altar, up goes the sleeve to show me the scar of an old mark. It went out long ago, apparently. I didn't know they could go out",
+"The rumor that Gar took down a bear bare-handed? Mine. Half true. There was a bear",
+"Cleaving Wing Word",
+"Splitting Word",
+"Gar and I climbed the tower together. Now Gar just makes kids do push-ups",
+"Standing still builds focus (1 stage per 0.5s, max 3). Next shot damage per stage +25",
+"Masked Chieftain",
 "Masked Chieftain's Charge",
 "A gold disc the masked chieftain treasured. Feels good every time you hold it",
 "Snakehead",
@@ -29,6 +36,7 @@
 "Thorn Armor",
 "Thorn Plate",
 "Thorn Boost",
+"Spike Pit",
 "Thorn Path",
 "Thorn Brand",
 "Bramble",
@@ -205,6 +213,7 @@
 "Split Path",
 "Split End",
 "Four embers fly from the end of the rift · 30% attack each",
+"Split Eye",
 "Cracked Earth",
 "Split Ground",
 "Five fire pillars burst up along the rift · 70% attack each",
@@ -389,14 +398,5 @@
 "A giant greatsword of light descends and plunges into the ground · 450% attack · 1s stun · 36% attack every 0.5s for 3s",
 "Giant roots burst out, lifting enemies and slamming them down · 390% attack · Binds for 2.6s",
 "A giant bolt skewers enemies and pins them at the end · Impact where it lands · 1.5s stun",
-"A giant fist slams down",
-"A giant pillar of fire erupts (4 burn stacks",
-"1.3x duration",
-"Reap · Reverse Reap · Overhead Spin",
-"Harvesting Scythe",
-"Reaped Vitality",
-"Souls reaped",
-"",
-"Reaped Souls",
-"Reaped Wisps"
+"A giant fist slams down"
 ]

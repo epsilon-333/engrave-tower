@@ -1,21 +1,5 @@
 # 스킬 핵 5단계 마무리 배정 (2026-12-15) — 스킬 마무리 이름|Name [옵션 JSON]
 # node tools/finale/apply.mjs 가 data/skillstage/*.js 의 5단계를 다시 쓴다 (글은 마무리 틀에서 · 숫자는 옵션에서)
-toxicArrow mortar 독화살 소나기|Venom Volley
-weakMark encircle 그림자 포위|Shadow Siege
-shurikenFan crescents 핏빛 초승달|Crimson Crescents
-snare chains 땅의 족쇄|Earthen Shackles
-retreatShot firework 독 꽃불|Venom Fireworks
-dartFan spiral 독침 소용돌이|Needle Spiral
-smokeBomb dome 연막 돔|Smoke Dome
-ambush maw 땅의 아가리|Earth's Maw
-acidRain gather 산성 폭우|Acid Deluge
-thousandCuts xcut 천 번의 칼날|Thousand Edges
-shadowDance lances 칼날 왈츠|Blade Waltz
-shadowStep rift 그림자 틈|Shadow Rift
-stealth eclipse 어둠 장막|Veil of Night
-bait bloom 썩은 꽃|Rotten Bloom
-venomBurst ripple 독의 파문|Venom Ripples
-shadowBind whips 먹물 촉수|Ink Tendrils
 chainHook chains 사슬 끌어내기|Chain Drag
 shadowEvade wander 그림자 돌풍|Shadow Gale
 wThrowTwin disc 대지 원반|Earthen Disc

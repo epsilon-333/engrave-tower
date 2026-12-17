@@ -1,4 +1,11 @@
 [
+"",
+"",
+"Palabra del Ala Hendiente",
+"",
+"",
+"Quedarse quieto acumula concentración (1 etapa cada 0.5 s, máx. 3). Daño del siguiente disparo por etapa +25",
+"Jefe Enmascarado",
 "Carga del Jefe Enmascarado",
 "Un disco de oro que el jefe enmascarado atesoraba. Sienta bien cada vez que lo sostienes",
 "Cabeza de serpiente",
@@ -29,6 +36,7 @@
 "Armadura de Espinas",
 "Placas de Espinas",
 "Refuerzo de Espinas",
+"",
 "Senda de Espinas",
 "",
 "",
@@ -202,6 +210,7 @@
 "",
 "",
 "Flecha Divisoria",
+"",
 "",
 "",
 "",
@@ -389,14 +398,5 @@
 "",
 "",
 "",
-"Un puño gigante golpea desde arriba",
-"Brota un pilar de fuego gigante (4 quemaduras",
-"",
-"",
-"",
-"",
-"Almas cosechadas",
-"",
-"",
-""
+"Un puño gigante golpea desde arriba"
 ]

@@ -337,6 +337,7 @@
 "Absorbe la vida de los enemigos cercanos durante 1.2 segundos (45% de ataque cada 0.3 s). Por enemigo alcanzado, poder espiritual +4",
 "",
 "",
+"",
 "Suelta una bomba que explota a los 1.2 s (radio",
 "",
 "",
@@ -397,6 +398,5 @@
 "Grado 1: sube con 1 mercenario · registro de 3",
 "Por cada 1 +0.6",
 "Por cada 1, del daño de ataque básico infligido",
-"",
-"Ranura 1"
+""
 ]

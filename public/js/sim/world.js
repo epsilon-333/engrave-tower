@@ -2153,6 +2153,7 @@ export class World {
           this.emit({ t: 'skillAoe', x: z.x, y: z.y, r: 30, elem: 'poison', fx: 'trap' });
           this.stunE(e, e.def.elite ? 0.8 : 2); e.rooted = 2;
           this.damageEnemy(e, z.atk * 1.2, 'phys', { src: 'aoe' }); this.applyStatus(e, 'poison', 4);
+          z.onSpring?.(e, z); // 핵 단계 (sim/hand/assassin.js)
         }
         continue;
       }
