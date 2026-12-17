@@ -4,8 +4,8 @@
 
 ## ★ 지금 하던 일 (2026-12-16) — 스킬 핵 단계 338개를 손으로 하나씩 다시
 사용자: 「다른 스킬 단계 이펙트도 질풍 사격처럼 하나씩 다시 해」 → 「야 다해」. 스킬마다 그 스킬다운 2~5단계(진화해도 된다 · 크기 · 개수만 키우기 금지 · 엉뚱한 알맹이 · 회오리 금지).
-- 끝: 엘프 15(`sim/handstage.js` · 질풍 사격은 `sim/skillstage.js`) · 마법사 12(`sim/hand/wizard.js`) · 오크 16(`sim/hand/orc.js`) · 기사 16(`sim/hand/knight.js`)
-- 남은 차례: 언데드 16 → 암살자 16 → 공룡 16 → 용족 15 → 야수(wild) 16 → common 59 → engraving 13 → orig_* (data/skillstage/ 의 파일 순서)
+- 끝: 엘프 15(`sim/handstage.js` · 질풍 사격은 `sim/skillstage.js`) · 마법사 12(`sim/hand/wizard.js`) · 오크 16(`sim/hand/orc.js`) · 기사 16(`sim/hand/knight.js`) · 언데드 16(`sim/hand/undead.js`)
+- 남은 차례: 암살자 16 → 공룡 16 → 용족 15 → 야수(wild) 16 → common 59 → engraving 13 → orig_* (data/skillstage/ 의 파일 순서)
 - 한 종족을 하는 법 (마법사 · 오크와 똑같이):
   1. `data/skillstage/<종족>.js`의 스킬 목록 · `data/skills.js`의 `do`(원래 동작)를 읽고 스킬마다 2 · 3 · 4 · 5단계를 설계
   2. 동작 `sim/hand/<종족>.js`(`HAND_<종족>` · `cast`에서 `ctx.handFire` 또는 탄은 `proj`) → `sim/handstage.js`에서 import · `Object.assign(HAND_RUN, …)`

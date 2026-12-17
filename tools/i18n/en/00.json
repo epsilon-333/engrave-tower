@@ -349,6 +349,8 @@
 "Charges 1.5x farther and slams hard · The ground splits five ways · 144% attack · Four boulders fly and fall · 56% attack each",
 "Brace lasts 1.5x longer, then ten stone spikes burst from the ground around you · 144% attack · 1s stun",
 "Every 1.5s, three axes fly at nearby enemies and return · 81% attack · Bleed +2",
+"Every 1.5s the chains pull the linked enemies together · 20% attack",
+"Every 1.5s a hand rises from the mist and grabs an enemy · 40% attack · 0.6s stun",
 "At 1.5s the sand swirls, dragging enemies to the center · 80% attack",
 "1.6s · interrupted when hit · in the tower, only cooking heals",
 "Invulnerable for 1.6 seconds, slashing through enemies, then a giant engraving explodes around you",
@@ -396,7 +398,5 @@
 "Per 1 +0.6",
 "Per 1, of basic attack damage dealt",
 "",
-"Slot 1",
-"1 sheet ◆",
-"At 1s and 2s, six drops of blood fly in all directions · 30% attack each"
+"Slot 1"
 ]

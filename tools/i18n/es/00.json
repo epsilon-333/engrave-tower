@@ -350,6 +350,8 @@
 "",
 "",
 "",
+"",
+"",
 "1.6 s · se interrumpe al recibir un golpe · en la torre solo cura la comida",
 "Invulnerable 1.6 segundos, atraviesas a los enemigos y luego estalla un grabado gigante a tu alrededor",
 "Rebota tres veces entre enemigos en 100, arañando a cada uno (55% · 1 sangrado · cada 0.18 s). Si no queda otro enemigo, golpea al mismo otra vez",
@@ -396,7 +398,5 @@
 "Por cada 1 +0.6",
 "Por cada 1, del daño de ataque básico infligido",
 "",
-"Ranura 1",
-"1 hoja ◆",
-""
+"Ranura 1"
 ]

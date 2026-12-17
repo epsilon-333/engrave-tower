@@ -119,22 +119,6 @@ enchantPoison whips 독 덩굴|Venom Vines
 enchantFire spiral 불꽃 나선|Fire Spiral
 enchantIce crystal 얼음꽃|Ice Bloom
 enchantLightning hop 번개 가지|Lightning Branches
-curse brand 저주의 낙인|Curse Brands
-painLink tether 고통의 실|Threads of Pain
-soulRend rift 영혼의 틈|Soul Tear
-plagueNova nova2 역병 고리|Plague Ring
-doomBrand eclipse 파멸의 일식|Doom Eclipse
-deathFog dome 죽음의 장막|Death Shroud
-boneSpear lances 뼈창 궤도|Bone Spears
-skeletons grid 뼈 무덤|Bone Graves
-soulDrain harvest 영혼 들이켜기|Soul Siphon
-corpseBlast firework 시체 불꽃|Corpse Fireworks
-giantCorpse giant 망자의 식칼|Dead Man's Cleaver {"img":"weapon_cleaver"}
-graspWraith whips 붙잡는 손|Grasping Hands
-deathNova eclipse 죽음의 일식|Death Eclipse
-lichLord constel 죽은 별자리|Dead Constellation
-contagion hop 번지는 저주|Spreading Curse
-retribution mirrors 응보의 거울|Mirrors of Retribution
 iceArmor crystal 얼음 갑옷 꽃|Frost Armor Bloom
 quake fissure 용암 균열|Magma Fissure
 frostCharge tide 얼음 해일|Ice Tide

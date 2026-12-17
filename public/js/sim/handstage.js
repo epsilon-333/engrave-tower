@@ -6,6 +6,7 @@ import { SPIRIT_ELEMS } from '../data/spirits.js';
 import { HAND_WIZ } from './hand/wizard.js';
 import { HAND_ORC } from './hand/orc.js';
 import { HAND_KNIGHT } from './hand/knight.js';
+import { HAND_UNDEAD } from './hand/undead.js';
 
 export const TAU = Math.PI * 2;
 export const AT = (e) => e && !e.dead && !e.hidden;
@@ -372,7 +373,7 @@ export const HAND_RUN = {
     },
   },
 };
-Object.assign(HAND_RUN, HAND_WIZ, HAND_ORC, HAND_KNIGHT); // 마법사 (sim/hand/wizard.js)
+Object.assign(HAND_RUN, HAND_WIZ, HAND_ORC, HAND_KNIGHT, HAND_UNDEAD); // 마법사 (sim/hand/wizard.js)
 
 Object.assign(HandStageMethods, {
   // 적을 쫓아가는 작은 정령 (그림 fin wisp)
