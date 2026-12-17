@@ -12,6 +12,7 @@ import { HAND_DINO } from './hand/dino.js';
 import { HAND_DRAGON } from './hand/dragon.js';
 import { HAND_WILD } from './hand/wild.js';
 import { HAND_COMMON1 } from './hand/common1.js';
+import { HAND_COMMON2 } from './hand/common2.js';
 
 export const TAU = Math.PI * 2;
 export const AT = (e) => e && !e.dead && !e.hidden;
@@ -383,6 +384,7 @@ Object.assign(HAND_RUN, HAND_WIZ, HAND_ORC, HAND_KNIGHT, HAND_UNDEAD, HAND_ASSAS
 Object.assign(HAND_RUN, HAND_DINO); // 공룡 (sim/hand/dino.js)
 Object.assign(HAND_RUN, HAND_DRAGON); // 용족 (sim/hand/dragon.js)
 Object.assign(HAND_RUN, HAND_WILD); // 거인 갈래 (sim/hand/wild.js)
+Object.assign(HAND_RUN, HAND_COMMON2); // 누구나 쓰는 스킬 둘째 묶음 (sim/hand/common2.js)
 
 Object.assign(HandStageMethods, {
   // 적을 쫓아가는 작은 정령 (그림 fin wisp)

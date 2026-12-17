@@ -15,6 +15,7 @@ import { DinoFxMethods } from './hand/dinofx.js';
 import { DragonFxMethods } from './hand/dragonfx.js';
 import { WildFxMethods } from './hand/wildfx.js';
 import { Common1FxMethods } from './hand/common1fx.js';
+import { Common2FxMethods } from './hand/common2fx.js';
 
 const TAU = Math.PI * 2, R = Math.round;
 const cl = (v) => Math.max(0, Math.min(1, v));
@@ -562,3 +563,4 @@ Object.assign(HandFxMethods, DinoFxMethods); // 공룡 (render/hand/dinofx.js)
 Object.assign(HandFxMethods, DragonFxMethods); // 용족 (render/hand/dragonfx.js)
 Object.assign(HandFxMethods, WildFxMethods); // 거인 갈래 (render/hand/wildfx.js)
 Object.assign(HandFxMethods, Common1FxMethods); // 누구나 쓰는 스킬 1~15 (render/hand/common1fx.js)
+Object.assign(HandFxMethods, Common2FxMethods); // 누구나 쓰는 스킬 둘째 묶음 (render/hand/common2fx.js)
