@@ -1,4 +1,5 @@
 [
+"Shockwave every 12th hit",
 "Grows huge for 12 seconds. Damage taken -40%, attack +35%, a big quake on transforming",
 "Grows huge for 12 seconds. Damage taken -40%, attack +35%, a great quake on transforming (1s stun). Vitality +30% · Physical Resistance +30% (for 12s",
 "For 12 seconds: move speed +40%, all attacks apply 2 bleed stacks, lifesteal +4 (1.2% of basic attack damage as health). More instinct also raises attack",
@@ -383,7 +384,6 @@
 "",
 "",
 "{0} · Affinity increased",
-"",
 "",
 "",
 "",

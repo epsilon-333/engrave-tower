@@ -1,4 +1,11 @@
 [
+"Merchant ship guard",
+"Hooked the merchant ship",
+"Robbed the merchant ship · ◆",
+"",
+"Merchant",
+"Talk to merchant guild master Belua · guild · supply contracts",
+"Merchant informant",
 "Talk to the merchant informant · market news",
 "From Merchant rank the auction house, from Grand Merchant your own shop",
 "Merchant's room",
@@ -391,12 +398,5 @@
 "Book of the World",
 "Pay your taxes",
 "Tax carriage",
-"Tax carriage raid",
-"The tax carriage was robbed and the royal treasury shrank",
-"A tax carriage",
-"Protect the tax carriage",
-"A ledger stolen from a tax carriage. The broker in Noct Haven buys it. Proof for joining Noctaris",
-"Tax ledger",
-"Sell the tax ledger (◆ 120",
-"Defeat the tax guards for big money · struggle · infamy"
+"Tax carriage raid"
 ]

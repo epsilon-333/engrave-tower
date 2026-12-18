@@ -2,6 +2,7 @@
 // 모든 기술: 준비 동작(e.pose) → 공격 → 빈틈(회복 동작). 바닥 예고는 없다 (땅굴 기습만 보스일 때 원). 빈틈에 반격하라는 뜻이다
 // world.enemyMove가 start를, 기술 중에는 tick을 부른다. e.pose는 렌더러가 몸을 움직이는 데 쓴다 ({ k, t, max })
 const DT = 1 / 60; // world.js와 같은 틱
+import { GROUND_RY } from './world.js'; // 함수 안에서만 쓴다
 
 const pose = (e, k, dur) => { e.pose = { k, t: dur, max: dur }; };
 const ang = (e, p) => Math.atan2(p.y - e.y, p.x - e.x);
@@ -9,7 +10,7 @@ const ang = (e, p) => Math.atan2(p.y - e.y, p.x - e.x);
 function hitP(w, e, dmg, opt = {}) {
   const p = w.player; let landed = false;
   for (const t of w.coTargets()) {
-    if (opt.r != null && Math.hypot(t.x - opt.x, t.y - opt.y) > opt.r + (t.r || 5)) continue;
+    if (opt.r != null && Math.hypot(t.x - opt.x, (t.y - opt.y) / GROUND_RY) > opt.r + (t.r || 5)) continue;
     if (t !== p) { w.enemyArea(e, t.x, t.y, 2, dmg, e.def.type, opt.status); continue; }
     w.hurtPlayer(dmg, e.def.type, e, { status: opt.status ?? e.def.status, fromX: opt.fx ?? e.x, fromY: opt.fy ?? e.y });
     if (!w.hurtLanded) continue;
@@ -49,7 +50,7 @@ export const BEAST = {
           mv.ph = 'dizzy'; mv.t = 1.2; pose(e, 'dizzy', 1.2); w.emit({ t: 'text', x: e.x, y: e.y - 26, text: '어지럽다!', color: '#ffe080' }); return true;
         }
         e.x = nx; e.y = ny; e.moving = true;
-        if (!mv.hit && Math.hypot(p.x - e.x, p.y - e.y) < e.r + (p.r || 5) + 4) {
+        if (!mv.hit && Math.hypot(p.x - e.x, p.y - e.y) < e.r + (p.r || 5)) {
           mv.hit = true;
           if (hitP(w, e, e.atk * 1.5, { knock: 120, wallStun: 0.8, kang: mv.ang })) w.emit({ t: 'collide', x: p.x, y: p.y });
           mv.ph = 'recover'; mv.t = 0.5; pose(e, 'recover', 0.5); return true;
@@ -114,7 +115,7 @@ export const BEAST = {
         if (!w.blocked(nx, ny, e.r)) { e.x = nx; e.y = ny; } e.moving = true; e.jumpH = Math.sin(k * Math.PI) * 20;
         if (mv.t > 0) return true;
         e.jumpH = 0;
-        if (hitP(w, e, e.atk * 1.2, { x: e.x, y: e.y, r: 22, root: 0.8, status: 'bleed' })) w.emit({ t: 'text', x: e.x, y: e.y - 30, text: '깔렸다!', color: '#ff8a5a' });
+        if (hitP(w, e, e.atk * 1.2, { x: mv.x, y: mv.y, r: 22, root: 0.8, status: 'bleed' })) w.emit({ t: 'text', x: e.x, y: e.y - 30, text: '깔렸다!', color: '#ff8a5a' });
         w.emit({ t: 'skillAoe', x: e.x, y: e.y, r: 20, fx: 'claws', lite: true }); w.emit({ t: 'shake', v: 2.5 });
         mv.ph = 'recover'; mv.t = 0.5; pose(e, 'recover', 0.5); return true;
       }

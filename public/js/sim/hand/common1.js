@@ -110,14 +110,14 @@ export const HAND_COMMON1 = {
         if (st >= 3 && n === 3) w.cpLater(0.3, () => { if (!AT(e)) return; w.emit({ t: 'fin', s: 'cAKnifeBurst', x: e.x, y: e.y, dur: 0.6 }); w.skillHit(e, H(0.6), ctx); ring(w, e.x, e.y, 30, 0.3, ctx, { skip: e }); }); };
       const e0 = pr.onEnd; pr.onEnd = (q) => { e0?.(q); const g = w.groundPoint(q.x, q.y + 4), an = Math.atan2(q.vy, q.vx); F.pts.push(g);
         w.emit({ t: 'fin', s: 'cAGroundKnife', x: g.x, y: g.y, ang: an, dur: st >= 4 ? 2.05 : 3 });
-        let cd = 0.2; w.handLive({ dur: st >= 4 ? 2 : 3, tick: () => { if ((cd -= 1 / 60) > 0) return; cd = 0.5; for (const e of w.enemiesNear(g.x, g.y, 14)) { w.skillHit(e, H(0.15), ctx); w.applyStatus(e, 'bleed', 1); } } });
+        let cd = 0.2; w.handLive({ dur: st >= 4 ? 2 : 3, tick: () => { if ((cd -= 1 / 60) > 0) return; cd = 0.5; for (const e of w.enemiesNear(g.x, g.y, 14)) { w.skillHit(e, H(st >= 4 ? 0.25 : 0.15), ctx); w.applyStatus(e, 'bleed', 1); } } });
         if (st >= 4 && !F.set) { F.set = true;
           if (st >= 5) w.cpLater(1.5, () => { const P = F.pts.slice(); if (P.length < 2) return; const cx = P.reduce((s, a) => s + a.x, 0) / P.length, cy = P.reduce((s, a) => s + a.y, 0) / P.length;
             P.sort((a, b) => Math.atan2(a.y - cy, a.x - cx) - Math.atan2(b.y - cy, b.x - cx)); w.emit({ t: 'fin', s: 'cAKnifeWeb', pts: P.map((a) => [a.x, a.y]), at: 0.3, dur: 0.7 });
             w.cpLater(0.3, () => { const s = new Set(); for (let i = 0; i < P.length; i++) { const a = P[i], b = P[(i + 1) % P.length]; hitSeg(w, a.x, a.y, b.x, b.y, 9, (e) => { if (!s.has(e)) { s.add(e); w.skillHit(e, H(1.6), ctx); w.applyStatus(e, 'bleed', 2); } }); }
               for (const e of w.enemiesNear(cx, cy, 30)) if (!s.has(e)) { s.add(e); w.skillHit(e, H(1.6), ctx); } w.emit({ t: 'shake', v: 3 }); }); });
           w.cpLater(2, () => { const p = w.player; for (const a of F.pts) { ring(w, a.x, a.y, 14, 0.5, ctx); const d = Math.hypot(p.x - a.x, p.y - a.y); if (d < 16) continue;
-            shoot(w, a.x, a.y - 4, Math.atan2(p.y - 4 - a.y, p.x - a.x), 420, d, 'knife', (t) => w.skillHit(t, H(0.6), ctx), { pierce: 99, extra: { cAKid: true, ghostWall: true } }); } }); } };
+            shoot(w, a.x, a.y - 4, Math.atan2(p.y - 4 - a.y, p.x - a.x), 420, d, 'knife', (t) => w.skillHit(t, H(0.85), ctx), { pierce: 99, extra: { cAKid: true, ghostWall: true } }); } }); } };
     },
   },
   // 사슬 끌기: 끌어온 쇳덩이를 한 바퀴 휘두른다 → 끌려온 적을 땅에 내동댕이친다 → 끌려오며 길의 적을 쓰러뜨린다 → 사슬로 적을 붙잡아 빙빙 돌려 던진다

@@ -366,8 +366,9 @@ export function bossPickX(w, e, p, pick) {
     }
     case 'lightCore': { // 빛의 핵: 3.5초 동안 드러난다 (피해 2배) · 끝나기 0.9초 전부터 핵이 부풀어 둘레 7칸이 터진다
       w.exposeBoss(e, 3.5, 2, '빛의 핵!');
-      w.delayed.push({ t: 2.6, run: () => { if (!e.dead) w.emit({ t: 'telegraphCircle', x: e.x, y: e.y, r: 110, dur: 0.9 }); } });
-      w.delayed.push({ t: 3.5, run: () => { if (e.dead) return; w.enemyArea(e, e.x, e.y, 110, e.atk * 2.2, 'mag'); w.emit({ t: 'skillAoe', x: e.x, y: e.y, r: 110, elem: 'holy', fx: 'holy', ult: true }); w.emit({ t: 'shake', v: 8 }); } });
+      const c = {}; // 예고를 그린 자리에서 터진다
+      w.delayed.push({ t: 2.6, run: () => { c.x = e.x; c.y = e.y; if (!e.dead) w.emit({ t: 'telegraphCircle', x: c.x, y: c.y, r: 110, dur: 0.9 }); } });
+      w.delayed.push({ t: 3.5, run: () => { if (e.dead) return; w.enemyArea(e, c.x, c.y, 110, e.atk * 2.2, 'mag'); w.emit({ t: 'skillAoe', x: c.x, y: c.y, r: 110, elem: 'holy', fx: 'holy', ult: true }); w.emit({ t: 'shake', v: 8 }); } });
       return false;
     }
   }
@@ -382,7 +383,7 @@ export function bossTickX(w, e, p, mv) {
         mv.hit = true; const L = mv.lane;
         w.emit({ t: 'whaleShadow', ...L, dur: 0.7 }); w.emit({ t: 'shake', v: 7 });
         const prev = w.coTgt;
-        for (const q of w.coTargets()) { const vx = L.x2 - L.x1, vy = L.y2 - L.y1, l2 = vx * vx + vy * vy, k = Math.max(0, Math.min(1, ((q.x - L.x1) * vx + (q.y - L.y1) * vy) / l2)); if (Math.hypot(q.x - L.x1 - vx * k, q.y - L.y1 - vy * k) < 30 + (q.r || 5)) { w.coTgt = q === w.player ? null : q; w.hurtPlayer(e.atk * 2.0, 'mag', e, { status: 'chill', fromX: q.x, fromY: q.y - 20 }); } }
+        for (const q of w.coTargets()) { const vx = L.x2 - L.x1, vy = L.y2 - L.y1, l2 = vx * vx + vy * vy, k = Math.max(0, Math.min(1, ((q.x - L.x1) * vx + (q.y - L.y1) * vy) / l2)); if (Math.hypot(q.x - L.x1 - vx * k, q.y - L.y1 - vy * k) < 15 + (q.r || 5)) { w.coTgt = q === w.player ? null : q; w.hurtPlayer(e.atk * 2.0, 'mag', e, { status: 'chill', fromX: q.x, fromY: q.y - 20 }); } }
         w.coTgt = prev;
         for (let i = 0, n = Math.min(2, w.summonRoom(e)); i < n; i++) { // 등에서 정령이 떨어진다 (보스 부하 4까지)
           const k = w.rng.range(0.25, 0.75), x = L.x1 + (L.x2 - L.x1) * k, y = L.y1 + (L.y2 - L.y1) * k;
@@ -416,7 +417,7 @@ export function bossTickX(w, e, p, mv) {
       if (mv.t > 0) return true;
       const prev = w.coTgt;
       for (const L of mv.lines) {
-        for (const q of w.coTargets()) { const vx = L.x2 - L.x1, vy = L.y2 - L.y1, l2 = vx * vx + vy * vy, k = Math.max(0, Math.min(1, ((q.x - L.x1) * vx + (q.y - L.y1) * vy) / l2)); if (Math.hypot(q.x - L.x1 - vx * k, q.y - L.y1 - vy * k) < 14 + (q.r || 5)) { w.coTgt = q === w.player ? null : q; w.hurtPlayer(e.atk * 1.7, 'phys', e, { fromX: q.x, fromY: q.y - 10 }); } }
+        for (const q of w.coTargets()) { const vx = L.x2 - L.x1, vy = L.y2 - L.y1, l2 = vx * vx + vy * vy, k = Math.max(0, Math.min(1, ((q.x - L.x1) * vx + (q.y - L.y1) * vy) / l2)); if (Math.hypot(q.x - L.x1 - vx * k, q.y - L.y1 - vy * k) < 7 + (q.r || 5)) { w.coTgt = q === w.player ? null : q; w.hurtPlayer(e.atk * 1.7, 'phys', e, { fromX: q.x, fromY: q.y - 10 }); } }
         w.emit({ t: 'shelfFx', ...L });
         const k = w.rng.range(0.3, 0.7), x = L.x1 + (L.x2 - L.x1) * k, y = L.y1 + (L.y2 - L.y1) * k;
         if (!w.blocked(x, y, 6) && w.enemies.filter((o) => o.summoner === e.id && !o.dead).length < 4) { const m = w.makeEnemy(e.def.adds || 'bookworm', x, y, { summoned: true }); m.summoner = e.id; m.state = 'chase'; m.home = { x, y }; w.enemies.push(m); }
@@ -429,7 +430,7 @@ export function bossTickX(w, e, p, mv) {
       const prev = w.coTgt, P = mv.pts;
       for (let i = 0; i < P.length; i++) {
         const a = P[i], b = P[(i + 1) % P.length];
-        for (const q of w.coTargets()) { const vx = b.x - a.x, vy = b.y - a.y, l2 = vx * vx + vy * vy || 1, k = Math.max(0, Math.min(1, ((q.x - a.x) * vx + (q.y - a.y) * vy) / l2)); if (Math.hypot(q.x - a.x - vx * k, q.y - a.y - vy * k) < 9 + (q.r || 5) && !(mv.hitSet ||= new Set()).has(q)) { mv.hitSet.add(q); w.coTgt = q === w.player ? null : q; w.hurtPlayer(e.atk * 1.7, 'mag', e, { status: 'burn', fromX: a.x, fromY: a.y }); } }
+        for (const q of w.coTargets()) { const vx = b.x - a.x, vy = b.y - a.y, l2 = vx * vx + vy * vy || 1, k = Math.max(0, Math.min(1, ((q.x - a.x) * vx + (q.y - a.y) * vy) / l2)); if (Math.hypot(q.x - a.x - vx * k, q.y - a.y - vy * k) < 4 + (q.r || 5) && !(mv.hitSet ||= new Set()).has(q)) { mv.hitSet.add(q); w.coTgt = q === w.player ? null : q; w.hurtPlayer(e.atk * 1.7, 'mag', e, { status: 'burn', fromX: a.x, fromY: a.y }); } }
         w.emit({ t: 'beamFx', x1: a.x, y1: a.y, x2: b.x, y2: b.y }); w.emit({ t: 'skillAoe', x: a.x, y: a.y, r: 16, fx: 'meteor', elem: 'fire' });
       }
       w.coTgt = prev; w.emit({ t: 'shake', v: 5 });

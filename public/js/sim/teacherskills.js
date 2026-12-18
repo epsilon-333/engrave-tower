@@ -3,7 +3,7 @@
 // TeacherSkillMethods 는 World.prototype 에 붙는다 (sim/world.js 끝) — 메서드 안의 this 는 World
 import { TELE_K, teacherRef } from './teacher.js';
 import { SKILLS } from '../data/skills.js';
-import { MOTION_DUR } from './world.js'; // 함수 안에서만 쓴다 (서로 가져오는 파일이라 맨 위에서 쓰면 안 된다)
+import { MOTION_DUR, GROUND_RY } from './world.js'; // 함수 안에서만 쓴다 (서로 가져오는 파일이라 맨 위에서 쓰면 안 된다)
 const DT = 1 / 60;
 // 스승이 스킬을 쓸 때 몸 동작은 플레이어가 그 스킬을 쓸 때와 같은 동작(SKILLS[].mo · MOTION_DUR · renderer motionPose)
 const MO_OF = { counter: 'braceForIt', berserk: 'berserkSkill', firePillar: 'eFirePillar', spinThrust: 'comboSlash' };
@@ -112,7 +112,7 @@ export const TeacherSkillMethods = {
       if ((z.next -= DT) > 0) continue;
       z.next = 0.5;
       this.emit({ t: 'skillAoe', x: z.x, y: z.y, r: z.r, elem: z.lava ? 'fire' : z.slow ? 'ice' : 'dark', fx: z.lava ? 'burst' : z.slow ? 'ice' : 'fog', lite: true });
-      if (Math.hypot(p.x - z.x, p.y - z.y) <= z.r) { if (z.k) this.hurtPlayer(this.trialDmg(z.k), z.lava ? 'phys' : 'mag', Tr.main, { direct: true, status: z.lava ? 'burn' : undefined }); if (z.slow) this.ccPlayer({ slow: 0.6 }); }
+      if (Math.hypot(p.x - z.x, (p.y - z.y) / GROUND_RY) <= z.r) { if (z.k) this.hurtPlayer(this.trialDmg(z.k), z.lava ? 'phys' : 'mag', Tr.main, { direct: true, status: z.lava ? 'burn' : undefined }); if (z.slow) this.ccPlayer({ slow: 0.6 }); }
     }
     if (Tr.zones) Tr.zones = Tr.zones.filter((z) => z.until > this.t);
     if (Tr.minions?.length) { // 쓰러진 해골은 시체로 남는다 (시체 폭발)
@@ -176,7 +176,7 @@ export const TeacherSkillMethods = {
     this.tsLater(o.wind, () => {
       this.emit({ t: 'skillAoe', x, y, r: o.r, elem: o.elem || 'phys', fx: o.fx || 'burst' });
       if (o.shake) this.emit({ t: 'shake', v: o.shake });
-      const p = this.player; if (Math.hypot(p.x - x, p.y - y) > o.r + 5) return;
+      const p = this.player; if (Math.hypot(p.x - x, (p.y - y) / GROUND_RY) > o.r + 5) return;
       if (o.k) this.hurtPlayer(this.trialDmg(o.k), o.elem && o.elem !== 'phys' ? 'mag' : 'phys', e, { fromX: x, fromY: y });
       if (o.knock) this.knockPlayer(x, y, o.knock);
       if (o.slow) this.ccPlayer({ slow: o.slow });
@@ -197,15 +197,15 @@ export const TeacherSkillMethods = {
     const x0 = e.x, y0 = e.y, T = 0.9;
     this.emit({ t: 'telegraphCircle', x, y, r: 54, dur: T });
     for (let i = 1; i <= 9; i++) this.tsLater((T * i) / 9, () => { const k = i / 9; e.x = x0 + (x - x0) * k; e.y = y0 + (y - y0) * k; e.jumpH = Math.sin(k * Math.PI) * 34; });
-    this.tsLater(T, () => { e.jumpH = 0; if (this.blocked(e.x, e.y, 6)) { e.x = x0; e.y = y0; } this.tsCircle(e, e.x, e.y, { r: 54, k: 0.14, wind: 0.01, fx: 'quake', knock: 34, shake: 5 }); });
+    this.tsLater(T, () => { e.jumpH = 0; if (this.blocked(e.x, e.y, 6)) { e.x = x0; e.y = y0; } this.tsCircle(e, x, y, { r: 54, k: 0.14, wind: 0.01, fx: 'quake', knock: 34, shake: 5 }); });
     Tr.t = T + 0.4;
   },
   tsBreath(Tr, e, a) { // 화염 숨결: 1초 동안 앞쪽 부채꼴을 태운다 (방향은 처음에 정해진다)
-    this.emit({ t: 'telegraph', id: e.id, x: e.x, y: e.y, dx: Math.cos(a), dy: Math.sin(a), len: 100, w: 60 });
+    this.emit({ t: 'telegraph', id: e.id, x: e.x, y: e.y, dx: Math.cos(a), dy: Math.sin(a), len: 72, w: 60 }); // 불길 그림(72 · 반각 0.45)과 같은 길이
     for (let i = 0; i < 7; i++) this.tsLater(0.35 + i * 0.15, () => {
       this.emit({ t: 'skillCone', x: e.x, y: e.y, ang: a, range: 72, angle: 0.9, elem: 'fire', fx: 'breath', foe: true });
       const p = this.player, dx = p.x - e.x, dy = p.y - e.y, d = Math.hypot(dx, dy); let da = Math.atan2(dy, dx) - a; da = Math.atan2(Math.sin(da), Math.cos(da));
-      if (d <= 104 && Math.abs(da) <= 0.5) this.hurtPlayer(this.trialDmg(0.03), 'mag', e, { fromX: e.x, fromY: e.y, direct: true });
+      if (d <= 72 + (p.r || 5) && Math.abs(da) <= 0.45 + (p.r || 5) / Math.max(d, 20)) this.hurtPlayer(this.trialDmg(0.03), 'mag', e, { fromX: e.x, fromY: e.y, direct: true });
     });
     Tr.t = 1.5;
   },

@@ -1,4 +1,15 @@
 [
+"s of biting the enemy",
+"s blocking projectiles",
+"Reset",
+"Per second",
+"Heal 0.14% HP per second",
+"Heal 0.18% HP per second",
+"Health per second",
+"Heal 0.07% health per second",
+"",
+"Heal 0.03% max HP per second",
+"Heal 0.07% max HP per second",
 "Heal 0.1% max HP per second",
 "Heal 0.11% max HP per second",
 "Heal 0.18% max HP per second",
@@ -387,16 +398,5 @@
 "Pushes nearby enemies away on activation · 75% attack",
 "Shatters the ground on activation · 120% attack · When it ends, the pent-up rage bursts · 210% attack · Bleed +3",
 "1.3x duration",
-"On",
-"Three golden swords drop on the nearest enemy as it starts · 80% attack each",
-"Five fire pillars around you as it starts · 60% attack each",
-"Blood sprays around you as it starts · 50% attack",
-"Flames spread around you for 3s as it starts · 15% attack every 0.5s",
-"Mana surges into the ground as it starts · 60% attack around you · Knockback",
-"Gain a shield as it starts (10% max health)",
-"As it starts, the burning blade sweeps the front · 60% attack · +1 burn stack",
-"Six orbs of light chase enemies as it starts · 40% attack each",
-"Streams of fire burst in every direction as it starts · 120% attack · +1 burn stack",
-"Six blood blades chase enemies as it starts · 40% attack each",
-"Blood sprays nearby foes as it starts · 50% attack · +1 bleed stack"
+"On"
 ]

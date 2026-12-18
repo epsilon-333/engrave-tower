@@ -418,15 +418,16 @@ export const HudMethods = {
       this.panel(bx2, by2, bw2, 8 * u);
       GR.boss = { x: bx2, y: by2 - 18 * u, w: bw2, h: 26 * u };
       g.fillStyle = '#3a1016'; g.fillRect(bx2 + u, by2 + u, bw2 - 2 * u, 6 * u);
-      if (boss.trialOf) { // 스승: 체력 막대를 다섯 겹으로 (한 겹이 한 대에 크게 줄어 보이게) · 오른쪽에 남은 겹 수
-        const LN = 5, LC = ['#e8483a', '#e8903a', '#d8c84a', '#5ac85a', '#4a9ae8'], per = boss.maxHp / LN, cur = Math.max(1, Math.ceil(boss.hp / per - 1e-9)), fr = Math.max(0, (boss.hp - (cur - 1) * per) / per), bw = bw2 - 2 * u;
+      { // 겹 체력바: 스승은 다섯 겹 · 단계가 있는 보스는 1 · 2 · 3단계를 세 겹으로 (2026-12-18 사용자) · 오른쪽에 남은 겹 수
+        const LN = boss.trialOf ? 5 : boss.forms ? 3 : 1, LC = boss.trialOf ? ['#e8483a', '#e8903a', '#d8c84a', '#5ac85a', '#4a9ae8'] : ['#e8483a', '#e8903a', '#d8c84a'], hp0 = boss.trialOf ? boss.hp : bhp, mx = boss.trialOf ? boss.maxHp : bmax;
+        const per = mx / LN, cur = Math.max(1, Math.ceil(hp0 / per - 1e-9)), fr = Math.max(0, (hp0 - (cur - 1) * per) / per), bw = bw2 - 2 * u;
         if (cur > 1) { g.fillStyle = LC[(cur - 2) % LN]; g.fillRect(bx2 + u, by2 + u, bw, 6 * u); }
-        g.fillStyle = LC[(cur - 1) % LN]; g.fillRect(bx2 + u, by2 + u, bw * fr, 6 * u);
-        this.text(`×${cur}`, bx2 + bw2 + 4 * u, by2 + 4 * u, u, LC[(cur - 1) % LN], 'left', true, true);
-      } else { g.fillStyle = '#e8483a'; g.fillRect(bx2 + u, by2 + u, (bw2 - 2 * u) * bhp / bmax, 6 * u); }
+        g.fillStyle = LC[(cur - 1) % LN]; g.fillRect(bx2 + u, by2 + u, bw * Math.min(1, fr), 6 * u);
+        if (LN > 1) this.text(`×${cur}`, bx2 + bw2 + 4 * u, by2 + 4 * u, u, LC[(cur - 1) % LN], 'left', true, true);
+      }
       if (!boss.trialOf) { // 회복: 되찾은 몫은 밝은 초록으로 · 회복 의식 중에는 회복될 몫을 깜빡이고, 끊으려면 얼마나 더 때려야 하는지
-        const bw = bw2 - 2 * u, hf = this.healFx.get(boss.id), k0 = bhp / bmax;
-        if (hf) { g.globalAlpha = Math.min(1, hf.t / hf.max * 1.5); g.fillStyle = '#9ff0a8'; g.fillRect(bx2 + u + bw * Math.max(0, hf.from), by2 + u, bw * Math.max(0, Math.min(k0, hf.to) - hf.from), 6 * u); g.globalAlpha = 1; }
+        const bw = bw2 - 2 * u, hf = this.healFx.get(boss.id), LN = boss.forms ? 3 : 1, k0 = Math.min(1, (bhp / bmax) * LN - (Math.max(1, Math.ceil((bhp / bmax) * LN - 1e-9)) - 1)); // 겹 안에서의 몫
+        if (hf && LN === 1) { g.globalAlpha = Math.min(1, hf.t / hf.max * 1.5); g.fillStyle = '#9ff0a8'; g.fillRect(bx2 + u + bw * Math.max(0, hf.from), by2 + u, bw * Math.max(0, Math.min(k0, hf.to) - hf.from), 6 * u); g.globalAlpha = 1; }
         if (boss.mv?.k === 'channel') {
           if (Math.floor(w.t * 4) % 2) { g.fillStyle = 'rgba(123,227,138,0.55)'; g.fillRect(bx2 + u + bw * k0, by2 + u, bw * Math.max(0, Math.min(1, k0 + 0.18) - k0), 6 * u); }
           const left = Math.max(0, Math.ceil(boss.maxHp * 0.07 - (boss.mv.taken || 0)));
@@ -437,7 +438,6 @@ export const HudMethods = {
       // 패시브 · 변신까지 남은 시간
       const tags = (boss.passives || []).map((k) => PASSIVE_NAME[k]).filter(Boolean);
       if (boss.forms) { // 단계 눈금 (66% · 33%): 여기까지 깎으면 변신한다
-        for (const f of [0.66, 0.33]) { const tx = Math.round(bx2 + u + (bw2 - 2 * u) * f); g.fillStyle = '#ffe8b0'; g.fillRect(tx, by2 - u, u, 10 * u); }
         tags.unshift(`${(boss.bphase || 0) + 1}단계`);
       }
       if (tags.length) this.text(tags.join(' · '), W / 2, by2 + 16 * u, Math.max(1, u - 1), boss.bphase >= 2 ? '#ff5a3a' : boss.bphase >= 1 ? '#ff9a6a' : '#e8c8b0', 'center');

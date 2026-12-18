@@ -1,5 +1,12 @@
 [
 "",
+"Enganchaste el barco mercante",
+"Asaltaste el barco mercante · ◆",
+"",
+"Mercader",
+"",
+"Informante mercante",
+"",
 "Desde el rango Mercader, la casa de subastas; desde Gran Mercader, tu propia tienda",
 "",
 "",
@@ -391,12 +398,5 @@
 "",
 "",
 "Carro de impuestos",
-"Asalto al carro de impuestos",
-"",
-"Un carro de impuestos",
-"Protege el carro de impuestos",
-"",
-"Libro de impuestos",
-"Vender el libro de impuestos (◆ 120",
-""
+"Asalto al carro de impuestos"
 ]

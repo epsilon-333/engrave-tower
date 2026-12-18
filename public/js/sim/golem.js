@@ -5,7 +5,7 @@
 //   단계 (2026-12-11 사용자): 2단계부터 돌뿌리기 사이사이에 조금 큰 돌 · 돌던지기는 내 둘레에 셋 더
 //   3단계: 돌떨구기 크기 1.5배 · 기다란 돌을 돌려 던진다(돌판 slab) · 점프 착지에 사방으로 돌 파편
 // World.prototype 에 붙는다 (sim/world.js 끝). 메서드 안의 this 는 World
-import { DT } from './world.js';
+import { DT, GROUND_RY } from './world.js';
 
 export const GOLEM = {
   dmgK: 1.75,
@@ -97,7 +97,7 @@ export const GolemMethods = {
       case 'slab': K.cd.slab = G.slab.cd;
         const sa = this.bossLeadAng(e, G.slab.speed);
         e.mv = { k, own: 'golem', t: G.slab.wind + 0.25, ang: sa, mul }; e.windT = G.slab.wind; e.windMax = G.slab.wind;
-        this.emit({ t: 'lineTele', x1: e.x, y1: e.y - 6, x2: e.x + Math.cos(sa) * G.slab.speed * G.slab.life * 0.6, y2: e.y - 6 + Math.sin(sa) * G.slab.speed * G.slab.life * 0.6, dur: G.slab.wind, color: '#ff3a3a', w: G.slab.rad * 2 }); return true;
+        { const L = this.rayLen(e.x, e.y - 6, sa, G.slab.speed * G.slab.life); this.emit({ t: 'lineTele', x1: e.x, y1: e.y - 6, x2: e.x + Math.cos(sa) * L, y2: e.y - 6 + Math.sin(sa) * L, dur: G.slab.wind, color: '#ff3a3a', w: G.slab.rad * 2 }); } return true; // 예고선 = 돌판이 실제로 날아가는 길 (벽까지)
       case 'butt': K.cd.butt = G.butt.cd; // 박치기: 고개를 숙였다가 짧게 들이받는다
         e.mv = { k, own: 'golem', t: G.butt.wind + G.butt.run + 0.15, ang: aim, mul }; e.windT = G.butt.wind; e.windMax = G.butt.wind; this.mobPose(e, 'crouch', G.butt.wind);
         this.emit({ t: 'lineTele', x1: e.x, y1: e.y, x2: e.x + Math.cos(aim) * (G.butt.dist + e.r), y2: e.y + Math.sin(aim) * (G.butt.dist + e.r), dur: G.butt.wind, color: '#ff3a3a', w: e.r * 2 }); return true;
@@ -163,7 +163,7 @@ export const GolemMethods = {
         const sp = (mv.dist / (mv.run * 0.775)) * ease * DT, nx = e.x + Math.cos(mv.ang) * sp, ny = e.y + Math.sin(mv.ang) * sp;
         if (this.blocked(nx, ny, e.r)) { mv.t = 0; this.emit({ t: 'collide', x: e.x + Math.cos(mv.ang) * e.r, y: e.y + Math.sin(mv.ang) * e.r, wall: true }); }
         else { e.x = nx; e.y = ny; e.moving = true; if ((mv.dt = (mv.dt || 0) - DT) <= 0) { mv.dt = 0.05; this.emit({ t: 'golemDust', x: e.x - Math.cos(mv.ang) * e.r, y: e.y, ang: mv.ang }); } }
-        if (!mv.hit && Math.hypot(p.x - e.x, p.y - e.y) < e.r + (p.r || 5) + 4) { // 들이받았다: 벽까지 밀려나고 벽에 부딪히면 기절
+        if (!mv.hit && Math.hypot(p.x - e.x, p.y - e.y) < e.r + (p.r || 5)) { // 예고선 굵기(몸 지름) 그대로 · 들이받았다: 벽까지 밀려나고 벽에 부딪히면 기절
           mv.hit = true; this.hurtPlayer(dmg(G.charge.k), def.type, e, { fromX: e.x, fromY: e.y });
           if (this.hurtLanded) { const L = this.rayLen(p.x, p.y, mv.ang, G.charge.push); this.knockPlayer(e.x, e.y, Math.min(G.charge.push, L + 14), { ang: mv.ang, wallStun: L < G.charge.push ? G.charge.stun : 0 }); mv.pushed = true; }
           this.emit({ t: 'golemImpact', x: (e.x + p.x) / 2, y: (e.y + p.y) / 2 - 6 }); this.emit({ t: 'shake', v: 5 });
@@ -179,7 +179,7 @@ export const GolemMethods = {
         e.jumpH = k < 0.25 ? 0 : Math.sin(a * Math.PI) * 46;
         if (mv.t > 0) return true;
         e.jumpH = 0; e.x = mv.tx; e.y = mv.ty;
-        hitAll((q) => Math.hypot(q.x - e.x, q.y - e.y) < G.jump.r + (q.r || 5), (q) => { this.hurtPlayer(dmg(G.jump.k), def.type, e, { fromX: e.x, fromY: e.y }); if (q === this.player && this.hurtLanded) this.knockPlayer(e.x, e.y, G.jump.push); });
+        hitAll((q) => Math.hypot(q.x - e.x, (q.y - e.y) / GROUND_RY) < G.jump.r + (q.r || 5), (q) => { this.hurtPlayer(dmg(G.jump.k), def.type, e, { fromX: e.x, fromY: e.y }); if (q === this.player && this.hurtLanded) this.knockPlayer(e.x, e.y, G.jump.push); });
         this.emit({ t: 'golemLand', x: e.x, y: e.y, r: G.jump.r }); this.emit({ t: 'shake', v: 7 }); this.emit({ t: 'hitstop', v: 0.06, id: e.id });
         if ((e.bphase || 0) >= 2) { const S2 = G.shards, off = this.rng.range(0, Math.PI); // 3단계: 착지하면 사방으로 돌 파편
           for (let i = 0; i < S2.n; i++) { const a = off + (i / S2.n) * Math.PI * 2, sp = S2.speed * (i % 2 ? 0.8 : 1);
@@ -203,7 +203,7 @@ export const GolemMethods = {
       case 'stomp': {
         if (!mv.done && e.windT <= 0) { // 발을 굴렀다: 둘레를 치고 맞으면 0.5초 기절
           mv.done = true;
-          hitAll((q) => Math.hypot(q.x - e.x, q.y - e.y) < G.stomp.r + (q.r || 5), (q) => { this.hurtPlayer(dmg(G.stomp.k), def.type, e, { fromX: e.x, fromY: e.y }); if (q === this.player && this.hurtLanded) { this.ccPlayer({ stun: G.stomp.stun }); mv.stunned = true; } });
+          hitAll((q) => Math.hypot(q.x - e.x, (q.y - e.y) / GROUND_RY) < G.stomp.r + (q.r || 5), (q) => { this.hurtPlayer(dmg(G.stomp.k), def.type, e, { fromX: e.x, fromY: e.y }); if (q === this.player && this.hurtLanded) { this.ccPlayer({ stun: G.stomp.stun }); mv.stunned = true; } });
           this.emit({ t: 'golemLand', x: e.x, y: e.y, r: G.stomp.r }); this.emit({ t: 'shake', v: 6 }); this.emit({ t: 'hitstop', v: 0.06, id: e.id });
         }
         if (mv.t > 0) return true;
@@ -223,7 +223,7 @@ export const GolemMethods = {
         if (mv.t > B.run + 0.15) return true; // 예고
         e.windT = 0;
         if (mv.t > 0.15) { const sp = B.dist / B.run * DT, nx = e.x + Math.cos(mv.ang) * sp, ny = e.y + Math.sin(mv.ang) * sp; if (!this.blocked(nx, ny, e.r)) { e.x = nx; e.y = ny; e.moving = true; } }
-        if (!mv.hit) hitAll((q) => Math.hypot(q.x - e.x, q.y - e.y) < e.r + (q.r || 5) + 6, (q) => { mv.hit = true; this.hurtPlayer(dmg(B.k), def.type, e, { fromX: e.x, fromY: e.y }); if (q === this.player && this.hurtLanded) this.knockPlayer(e.x, e.y, B.push, { ang: mv.ang }); this.emit({ t: 'golemImpact', x: (e.x + q.x) / 2, y: (e.y + q.y) / 2 - 6 }); this.emit({ t: 'shake', v: 4 }); });
+        if (!mv.hit) hitAll((q) => Math.hypot(q.x - e.x, q.y - e.y) < e.r + (q.r || 5), (q) => { mv.hit = true; this.hurtPlayer(dmg(B.k), def.type, e, { fromX: e.x, fromY: e.y }); if (q === this.player && this.hurtLanded) this.knockPlayer(e.x, e.y, B.push, { ang: mv.ang }); this.emit({ t: 'golemImpact', x: (e.x + q.x) / 2, y: (e.y + q.y) / 2 - 6 }); this.emit({ t: 'shake', v: 4 }); });
         if (mv.t > 0) return true;
         e.mv = null; return true;
       }

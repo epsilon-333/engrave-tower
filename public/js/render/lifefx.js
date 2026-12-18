@@ -172,8 +172,9 @@ export function swingAngle(kind, k) {
   if (kind === 'can') return 0.5 + Math.sin(k * Math.PI) * 0.5; // 기울여 붓기
   if (kind === 'hand') return 0.6 + k * 0.6;
   const up = -2.4, down = kind === 'shovel' || kind === 'hoe' ? 0.9 : 0.7;
-  if (k < 0.55) return -0.9 + (up + 0.9) * (k / 0.55); // 천천히 들어 올리고
-  const q = Math.min(1, (k - 0.55) / 0.12);              // 빠르게 내려친다
+  // 짧게 들어 올리고 바로 앞으로 내려친 뒤 땅에 댄 채 머문다 (2026-12-18 사용자: 천천히 뒤로 젖히는 몫이 길어 뒤로 휘두르는 것처럼 보였다)
+  if (k < 0.22) return -0.9 + (up + 0.9) * Math.sin((k / 0.22) * Math.PI / 2);
+  const q = Math.min(1, (k - 0.22) / 0.14);
   return up + (down - up) * (q * q);
 }
 

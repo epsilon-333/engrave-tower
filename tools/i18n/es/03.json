@@ -1,4 +1,5 @@
 [
+"」 recibido",
 "」 recogido · se abrió un portal de regreso",
 "」 · otras razas +30",
 "」 aprendido",
@@ -327,6 +328,7 @@
 "",
 "",
 "",
+"",
 "Rasgo de senda · Tiempo Detenido: daño a enemigos ralentizados o congelados +20",
 "Rasgo de senda · Sintonía Elemental: los ataques básicos toman el elemento de tu última habilidad de fuego · hielo · rayo y aplican su estado",
 "Rasgo de senda · Amigo de los Espíritus: el vínculo con los espíritus que luchan a tu lado crece 1.5 veces más rápido",
@@ -396,7 +398,5 @@
 "Armero Dork",
 "Hablar con el armero Dork · equipo",
 "",
-"Las zarzas crecen en cada hueco de la armadura",
-"La armadura se aligera cuanto más la pules. Aunque seguramente sea solo una sensación",
-""
+"Las zarzas crecen en cada hueco de la armadura"
 ]

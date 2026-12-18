@@ -25,6 +25,7 @@ import { iconURL } from '../render/icons.js';
 import { sprite } from '../render/assets.js';
 import { weaponArt } from '../data/art.js';
 // 장비 칸 그림: 무기는 게임 속 무기 그림 그대로, 나머지는 도트 아이콘
+export const lvStars = (lv) => `<b class="lvstar">${'★'.repeat(lv)}${'☆'.repeat(Math.max(0, 5 - lv))}</b>`; // 핵 단계는 별로 (2026-12-18 사용자)
 const gearIcoCache = new Map(), gearIcoSize = new Map();
 function gearIco(id) {
   const it = ITEMS[id]; if (!it) return '';
@@ -109,7 +110,7 @@ export class Hub {
     const s = this.s, b = computeBuild(toLoadout(s));
     this.b = b;
     // 그 집(시설)에서 연 창이면 그 시설의 탭 + 언제나 쓸 수 있는 탭(캐릭터 · 가방 · 도감)만 보인다
-    const tabs = [['char', '캐릭터'], ['skills', '스킬'], ['gear', '장비'], ['where', '어디서 얻나'], ['altar', '공명 제단'], ['shop', '대장간'], ['forge', '제작'], ['fuse', '핵 합치기'], ['trade', '잡화점'], ['learn', '기술 배우기'], ['cook', '부엌'], ['storage', '보관함'], ['quest', '의뢰'], ['hunt', '관문 정보'], ['bag', '가방'], ['codex', '도감']]
+    const tabs = [['char', '캐릭터'], ['skills', '스킬'], ['gear', '장비'], ['where', '어디서 얻나'], ['altar', '공명 제단'], ['shop', '대장간'], ['forge', '제작'], ['fuse', '핵 승급'], ['trade', '잡화점'], ['learn', '기술 배우기'], ['cook', '부엌'], ['storage', '보관함'], ['quest', '의뢰'], ['hunt', '관문 정보'], ['bag', '가방'], ['codex', '도감']]
       .filter(([k]) => !this.allowed || this.allowed.includes(k));
     if (!tabs.some(([k]) => k === this.tab)) this.tab = tabs[0][0];
     // 왼쪽 세로 탭 (묶음별): 나 · 세계 · 시설 — 시설 탭은 그 시설에서 열었을 때만 보인다
@@ -424,7 +425,7 @@ export class Hub {
       <span class="er-skill">${sk ? esc(sk.name) : e.passiveOnly ? '<i class="muted">패시브 각인</i>' : ''}</span>
       <span class="er-grade">${e.grade}등급</span>
       <span class="er-count">${owned ? `×${cnt}` : ''}</span>
-      <span class="er-state">${owned ? `<b class="ok">${'◆'.repeat(lv)}${'◇'.repeat(CORE_LV_MAX - lv)}</b>` : ''}</span></button>`;
+      <span class="er-state">${owned ? `${lvStars(lv)}` : ''}</span></button>`;
   }
   engravingCard(id, s, b) {
     const e = ENGRAVINGS[id];
@@ -432,7 +433,7 @@ export class Hub {
     const owned = s.owned[id] || 0;
     const equipped = Object.values(s.slots).filter((x) => x === id).length;
     const CL = coreLine(id, s);
-    const recipe = `<span class="rq ok" style="--c:${GRADES[e.grade].color}">◆ ${esc(coreName(id))} · ${CL.lv}단계</span>${CL.src ? ` <span class="muted">떨어지는 곳: ${esc(CL.src)}</span>` : ''}${owned ? openTiers(id, CL.lv).map((P) => `<div class="fuse-tier"><b>${P.lv}</b> ${esc(tierName(P))} <small>${esc(tierText(P))}</small></div>`).join('') : ''}`; // 핵 단계 능력: 열린 것만 (다음 단계는 보이지 않는다)
+    const recipe = `<span class="rq ok" style="--c:${GRADES[e.grade].color}">◆ ${esc(coreName(id))} ${lvStars(CL.lv)}</span>${CL.src ? ` <span class="muted">떨어지는 곳: ${esc(CL.src)}</span>` : ''}${owned ? openTiers(id, CL.lv).map((P) => `<div class="fuse-tier"><b>${P.lv}</b> ${esc(tierName(P))} <small>${esc(tierText(P))}</small></div>`).join('') : ''}`; // 핵 단계 능력: 열린 것만 (다음 단계는 보이지 않는다)
     if (!known) {
       return `<div class="card unknown" data-q="${esc(this.engSearchText(id, s, true))}"><div class="c-head"><b>${esc(e.name)} <small class="muted">미확인</small></b><span class="grade" style="--g:${GRADES[e.grade].color}">${GRADES[e.grade].name}</span></div>
         <div class="c-meta">각인</div><div class="recipe">${recipe}</div></div>`;
@@ -469,7 +470,7 @@ export class Hub {
       ${prev}
       <div class="c-act">
         <button class="sm" data-act="equipE" data-guide="altar-equip" data-id="${id}" ${canEquip ? '' : 'disabled'}>장착</button>
-        <span class="muted">${owned ? `핵 ${CL.lv}단계` : '핵 없음'}</span>
+        <span class="muted">${owned ? lvStars(CL.lv) : '핵 없음'}</span>
       </div>
     </div>`;
   }
@@ -506,7 +507,7 @@ export class Hub {
     // 두 단: 왼쪽 한 줄 목록(가진 것 · 장착 중 표시, 부위 · 무기 종류 · 등급 거르기), 오른쪽 고른 장비의 카드와 비교
     const slotF = this.gearSlot || 'weapon', catF = this.gearCat || 'all', rarF = this.gearRar ?? -1;
     const RC = ['#c8c0d0', '#5ab0ff', '#c070ff', '#ffb030', '#ff4a6a'];
-    const all = idsOf(slotF).filter((id) => (rarF < 0 || (ITEMS[id].rarity ?? -1) === rarF));
+    const all = idsOf(slotF).filter((id) => (rarF < 0 || (ITEMS[id].rarity ?? -1) === rarF) && (slotF !== 'weapon' || catF === 'all' || gearKind(ITEMS[id]) === catF));
     const equippedIds = new Set(Object.values(gear));
     all.sort((x, y) => (equippedIds.has(y) - equippedIds.has(x)) || ((ITEMS[y].rarity ?? -1) - (ITEMS[x].rarity ?? -1)) || ((ITEMS[y].tier || 0) - (ITEMS[x].tier || 0)) || (ITEMS[y].weapon?.mul || 0) - (ITEMS[x].weapon?.mul || 0));
     const sel = all.includes(this.gearSel) ? this.gearSel : all[0];
@@ -517,7 +518,7 @@ export class Hub {
         <span class="er-skill">${it.rarity != null ? ['일반', '희귀', '영웅', '전설', '신화'][it.rarity] : ''}</span><span class="er-state">${equippedIds.has(id) ? '<b class="ok">장착 중</b>' : s.items.includes(id) ? '보유' : it.price ? `◆ ${it.price}` : ''}</span></button>`; };
     const chip = (act, val, cur, label) => `<button class="sm ${cur === val ? 'on' : 'ghost'}" data-act="${act}" data-id="${val}">${label}</button>`;
     const gearFilters = `<div class="filters">${[['weapon', '무기'], ['off', '보조무기'], ['armor', '방어구'], ['acc', '장신구']].map(([k, n]) => chip('gslot', k, slotF, `${n} ${idsOf(k).length}`)).join('')}</div>
-      
+      ${slotF === 'weapon' ? `<div class="filters"><span class="muted">갈래 </span>${chip('gcat', 'all', catF, '전체')}${[...new Set(idsOf('weapon').map((id) => gearKind(ITEMS[id])))].filter((k) => WCAT_NAME[k]).map((k) => chip('gcat', k, catF, WCAT_NAME[k])).join('')}</div>` : ''}
       <div class="filters"><span class="muted">등급 </span>${chip('grar', '-1', String(rarF), '전체')}${['일반', '희귀', '영웅', '전설', '신화'].map((n, i) => chip('grar', String(i), String(rarF), n)).join('')}</div>`;
     return `
       <section class="panel"><h3>장착 장비 <small>${s.race === 'dwarf' ? '드워프: 장비 스탯 ×1.5' : ''}</small></h3><div data-guide="gear-slots">${gearRow}</div>
@@ -595,7 +596,7 @@ export class Hub {
       const race = [...new Set(raceSkills(s.race).map(classEngravingFor).filter((id) => id && isRaceCore(id)))];
       body = `
         <h4>몬스터의 핵 <small>${mons.length}종 · 보통 3% · 정예 10% · 보스 25%</small></h4><div class="list">${mons.map(row).join('')}</div>
-        <h4>종족의 핵 <small>여정 · 종족 성지 일일 의뢰</small></h4><div class="list">${race.map((id) => (s.owned?.[id] > 0 ? `<div class="li on"><b>${ENGRAVINGS[id].name}</b> <small>${s.coreLv?.[id] || 1}단계</small></div>` : '<div class="li off mini">???</div>')).join('') || '<div class="li off">없음</div>'}</div>`;
+        <h4>종족의 핵 <small>여정 · 종족 성지 일일 의뢰</small></h4><div class="list">${race.map((id) => (s.owned?.[id] > 0 ? `<div class="li on"><b>${ENGRAVINGS[id].name}</b> <small>${lvStars(s.coreLv?.[id] || 1)}</small></div>` : '<div class="li off mini">???</div>')).join('') || '<div class="li off">없음</div>'}</div>`;
     } else if (sec === 'fish') {
       body = fishCodex(s);
     } else if (sec === 'artifacts') {

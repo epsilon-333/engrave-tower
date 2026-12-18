@@ -1,4 +1,11 @@
 [
+"Shattering Cord",
+"Ice cords bind up to 4 nearby foes and drag them into one point to shatter · 180% attack · +2 chill stacks",
+"Ice Lance",
+"Ice Crescents",
+"Ice Shard",
+"Fires five ice shards in a fan. 1 chill stack",
+"Fires five ice shards in a fan. 1 chill stack. Cold +12",
 "Ice Plains",
 "Ice Storm",
 "Ice Mark",
@@ -391,12 +398,5 @@
 "Squid",
 "Orc",
 "Orc Raider",
-"Orc raider's loot",
-"Orc tusk",
-"Orc Chieftain",
-"Orc chieftain's horned helm",
-"We sent flame decorations to the orc arena. They liked the fighting spirit",
-"We sent flame ornaments to the orc arena. They must like the fighting spirit",
-"Our cousin was champion at the orc arena. Really strong, they say",
-"Our cousin was champion at the orc arena. Really strong, they say"
+"Orc raider's loot"
 ]

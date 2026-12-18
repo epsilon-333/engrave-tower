@@ -5,7 +5,7 @@
 //     2단계부터 얼음벽에 밀려난 자리에 고드름이 떨어진다 (밀려난 뒤 0.5초 · 바로 대시해야 한다)
 //   얼음판(`frostIce`): 밟으면 미끄러진다 (world.js 걷기 · p.slipT)
 // World.prototype 에 붙는다 (sim/world.js 끝). 메서드 안의 this 는 World
-import { DT } from './world.js';
+import { DT, GROUND_RY } from './world.js';
 
 export const SNOW = {
   near: 62, far: 150, gap: [0.5, 0.9],
@@ -113,8 +113,8 @@ export const FrostMethods = {
       case 'butt': { const L = this.frostRay(e, aim, S.butt.dist); line(aim, L, S.butt.wind); e.mv = { k, own: 'snow', t: S.butt.wind + S.butt.dur + 0.2, ang: aim, L, x0: e.x, y0: e.y }; wind(S.butt.wind); this.mobPose?.(e, 'crouch', S.butt.wind); return true; }
       case 'slam': e.mv = { k, own: 'snow', t: S.slam.wind + 0.35 + ((e.bphase || 0) >= 2 ? S.slam.again : 0), n: (e.bphase || 0) >= 2 ? 2 : 1, done: 0 }; wind(S.slam.wind);
         this.emit({ t: 'telegraphCircle', x: e.x, y: e.y, r: S.slam.r, dur: S.slam.wind }); return true;
-      case 'breath': this.emit({ t: 'hornFanTele', x: e.x, y: e.y, ang: aim, arc: S.breath.arc, r: S.breath.len, dur: S.breath.wind });
-        e.mv = { k, own: 'snow', t: S.breath.wind + 0.35, ang: aim }; wind(S.breath.wind); return true;
+      case 'breath': { const fa = Math.atan2(Math.sin(aim) / 0.8, Math.cos(aim)); this.emit({ t: 'hornFanTele', x: e.x, y: e.y, ang: fa, arc: S.breath.arc, r: S.breath.len, dur: S.breath.wind }); // 납작한(×0.8) 부채 안에서 나를 향한 각
+        e.mv = { k, own: 'snow', t: S.breath.wind + 0.35, ang: fa }; wind(S.breath.wind); return true; }
       case 'throw': e.mv = { k, own: 'snow', t: S.throw.wind + 0.25, ang: aim }; wind(S.throw.wind); return true;
       case 'fan': e.mv = { k, own: 'snow', t: S.fan.wind + 0.25, ang: aim }; wind(S.fan.wind); return true;
       case 'roll': e.mv = { k, own: 'snow', t: S.roll.wind + 0.25, ang: aim }; wind(S.roll.wind); this.emit({ t: 'frostGather', x: e.x + Math.cos(aim) * 12, y: e.y, dur: S.roll.wind }); return true;
@@ -125,7 +125,7 @@ export const FrostMethods = {
         for (let i = 1; i < R.n * 3 && spots.length < R.n; i++) { const q = this.floorNear?.(p.x + this.rng.range(-R.spread, R.spread), p.y + this.rng.range(-R.spread, R.spread), 4); if (q) spots.push(q); }
         spots.forEach((s, i) => { const at = R.wind + i * R.gap; this.emit({ t: 'telegraphCircle', x: s.x, y: s.y, r: R.r, dur: at + R.fall });
           this.delayed.push({ t: at, run: () => { if (!e.dead) this.emit({ t: 'frostFall', x: s.x, y: s.y, fall: R.fall, kind: 'snow' }); } });
-          this.delayed.push({ t: at + R.fall, run: () => { if (e.dead) return; this.frostHit(e, (q) => Math.hypot(q.x - s.x, q.y - s.y) < R.r + (q.r || 5), R.k, s.x, s.y); this.emit({ t: 'frostBoom', x: s.x, y: s.y, r: R.r }); this.emit({ t: 'shake', v: 2 }); } }); });
+          this.delayed.push({ t: at + R.fall, run: () => { if (e.dead) return; this.frostHit(e, (q) => Math.hypot(q.x - s.x, (q.y - s.y) / GROUND_RY) < R.r + (q.r || 5), R.k, s.x, s.y); this.emit({ t: 'frostBoom', x: s.x, y: s.y, r: R.r }); this.emit({ t: 'shake', v: 2 }); } }); });
         e.mv = { k, own: 'snow', t: R.wind + 0.3 }; wind(R.wind); this.emit({ t: 'frostGather', x: e.x, y: e.y - 20, dur: R.wind, big: true }); return true; }
     }
     return false;
@@ -146,13 +146,13 @@ export const FrostMethods = {
         break; }
       case 'slam': { const L = S.slam;
         if (fire && mv.done < mv.n && el >= L.wind + mv.done * L.again) { mv.done++;
-          this.frostHit(e, (q) => Math.hypot(q.x - e.x, q.y - e.y) < L.r + (q.r || 5), L.k);
+          this.frostHit(e, (q) => Math.hypot(q.x - e.x, (q.y - e.y) / GROUND_RY) < L.r + (q.r || 5), L.k);
           this.frostIceAt(e.x, e.y, L.ice, L.iceT); this.emit({ t: 'frostSlam', x: e.x, y: e.y, r: L.r }); this.emit({ t: 'shake', v: 7 }); this.emit({ t: 'hitstop', v: 0.05, id: e.id });
           if (mv.done < mv.n) this.emit({ t: 'telegraphCircle', x: e.x, y: e.y, r: L.r, dur: L.again }); }
         break; }
       case 'breath':
         if (fire && !mv.done) { mv.done = true; const B = S.breath;
-          const got = this.frostHit(e, (q) => { const dx = q.x - e.x, dy = q.y - e.y; let da = Math.atan2(dy, dx) - mv.ang; da = Math.atan2(Math.sin(da), Math.cos(da)); return Math.hypot(dx, dy) < B.len + (q.r || 5) && Math.abs(da) < B.arc / 2 + 0.1; }, B.k);
+          const got = this.frostHit(e, (q) => { const dx = q.x - e.x, dy = (q.y - e.y) / 0.8, d = Math.hypot(dx, dy); let da = Math.atan2(dy, dx) - mv.ang; da = Math.atan2(Math.sin(da), Math.cos(da)); return d < B.len + (q.r || 5) && Math.abs(da) < B.arc / 2 + ((q.r || 5) + 2) / Math.max(d, 20); }, B.k); // 부채 예고 · 눈 그림처럼 세로 ×0.8
           if (got) this.knockPlayer(e.x, e.y, B.push, { t: 0.3 });
           this.emit({ t: 'frostBreath', x: e.x + Math.cos(mv.ang) * 10, y: e.y - 14, ang: mv.ang, arc: B.arc, len: B.len }); }
         break;
@@ -213,7 +213,7 @@ export const FrostMethods = {
         if (ph >= 2) for (let i = 0; i < P.ring; i++) { const a2 = (i / P.ring) * Math.PI * 2, x = p.x + Math.cos(a2) * P.rr, y = p.y + Math.sin(a2) * P.rr * 0.8; if (!this.blocked(x, y, 2)) spots.push({ x, y, ring: true }); }
         for (const s of spots) this.emit({ t: 'frostSpikeTele', x: s.x, y: s.y, r: P.r, dur: P.wind });
         spots.forEach((s, i) => this.delayed.push({ t: P.wind + (s.ring ? 0.12 : i * P.gap), run: () => { if (e.dead) return;
-          this.frostHit(e, (q) => Math.hypot(q.x - s.x, q.y - s.y) < P.r + (q.r || 5), P.k, s.x, s.y); this.emit({ t: 'frostSpike', x: s.x, y: s.y, r: P.r }); if (i % 3 === 0) this.emit({ t: 'shake', v: 3 }); } }));
+          this.frostHit(e, (q) => Math.hypot(q.x - s.x, (q.y - s.y) / GROUND_RY) < P.r + (q.r || 5), P.k, s.x, s.y); this.emit({ t: 'frostSpike', x: s.x, y: s.y, r: P.r }); if (i % 3 === 0) this.emit({ t: 'shake', v: 3 }); } }));
         e.mv = { k, own: 'queen', t: P.wind + 0.3 }; wind(P.wind); this.emit({ t: 'frostCast', id: e.id, x: e.x, y: e.y, dur: P.wind }); return true; }
       case 'lance': e.mv = { k, own: 'queen', t: Q.lance.wind + 0.25, ang: aim }; wind(Q.lance.wind); this.emit({ t: 'frostCast', id: e.id, x: e.x, y: e.y, dur: Q.lance.wind });
         for (let i = 0; i < Q.lance.n; i++) { const a2 = aim + (i - 1) * Q.lance.arc, L = this.rayLen(e.x, e.y, a2, Q.lance.spd * Q.lance.life); this.emit({ t: 'lineTele', x1: e.x, y1: e.y, x2: e.x + Math.cos(a2) * L, y2: e.y + Math.sin(a2) * L, dur: Q.lance.wind, color: '#ff3a3a', w: 3 }); }
@@ -222,7 +222,7 @@ export const FrostMethods = {
       case 'comet': { const C = Q.comet, s = { x: p.x, y: p.y };
         this.emit({ t: 'telegraphCircle', x: s.x, y: s.y, r: C.r, dur: C.wind + C.fall });
         this.delayed.push({ t: C.wind, run: () => { if (!e.dead) this.emit({ t: 'frostFall', x: s.x, y: s.y, fall: C.fall, kind: 'comet' }); } });
-        this.delayed.push({ t: C.wind + C.fall, run: () => { if (e.dead) return; this.frostHit(e, (q) => Math.hypot(q.x - s.x, q.y - s.y) < C.r + (q.r || 5), C.k, s.x, s.y); this.emit({ t: 'frostBoom', x: s.x, y: s.y, r: C.r, big: true }); this.emit({ t: 'shake', v: 7 }); this.frostIceAt(s.x, s.y, C.r * 1.2, 5); } });
+        this.delayed.push({ t: C.wind + C.fall, run: () => { if (e.dead) return; this.frostHit(e, (q) => Math.hypot(q.x - s.x, (q.y - s.y) / GROUND_RY) < C.r + (q.r || 5), C.k, s.x, s.y); this.emit({ t: 'frostBoom', x: s.x, y: s.y, r: C.r, big: true }); this.emit({ t: 'shake', v: 7 }); this.frostIceAt(s.x, s.y, C.r * 1.2, 5); } });
         e.mv = { k, own: 'queen', t: C.wind + 0.3 }; wind(C.wind); this.emit({ t: 'frostCast', id: e.id, x: e.x, y: e.y, dur: C.wind }); return true; }
       case 'blink': { // 눈가루가 되어 흩어졌다가 나와 떨어진 자리에 모인다
         let best = null; for (let i = 0; i < 10; i++) { const a2 = aim + Math.PI + this.rng.range(-1.4, 1.4), d = this.rng.range(120, 170), q = this.floorNear?.(p.x - Math.cos(aim) * 0 + Math.cos(a2) * d, p.y + Math.sin(a2) * d, e.r); if (q && !this.blocked(q.x, q.y, e.r)) { best = q; break; } }
@@ -245,7 +245,7 @@ export const FrostMethods = {
             if ((e.bphase || 0) >= 1) { const I = W.ice; // 2단계: 밀려난 자리에 고드름 (밀려난 뒤 0.5초 · 바로 대시해야 한다)
               this.emit({ t: 'telegraphCircle', x: land.x, y: land.y, r: W.ir, dur: W.kt + I });
               this.delayed.push({ t: W.kt + I - 0.35, run: () => { if (!e.dead) this.emit({ t: 'frostFall', x: land.x, y: land.y, fall: 0.35, kind: 'icicle' }); } });
-              this.delayed.push({ t: W.kt + I, run: () => { if (e.dead) return; this.frostHit(e, (q) => Math.hypot(q.x - land.x, q.y - land.y) < W.ir + (q.r || 5), W.ik, land.x, land.y); this.emit({ t: 'frostBoom', x: land.x, y: land.y, r: W.ir }); this.emit({ t: 'shake', v: 5 }); } }); }
+              this.delayed.push({ t: W.kt + I, run: () => { if (e.dead) return; this.frostHit(e, (q) => Math.hypot(q.x - land.x, (q.y - land.y) / GROUND_RY) < W.ir + (q.r || 5), W.ik, land.x, land.y); this.emit({ t: 'frostBoom', x: land.x, y: land.y, r: W.ir }); this.emit({ t: 'shake', v: 5 }); } }); }
           } else for (const q of this.coTargets()) if (q !== p && inWall(q)) this.frostHit(e, (t) => t === q, W.k, e.x, e.y); }
         break;
       case 'lance':

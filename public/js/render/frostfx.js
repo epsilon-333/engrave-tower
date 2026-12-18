@@ -77,7 +77,7 @@ export const FrostFxMethods = {
       case 'frostSlam': L.push({ k: 'ring', x: ev.x, y: ev.y, r: ev.r, t: 0.35, max: 0.35 }); this.fPart(ev.x, ev.y, 30, ev.r * 2.6, 90); this.fChunks(ev.x, ev.y, 10, ev.r * 2.4);
         for (let i = 0; i < 7; i++) { const a = (i / 7) * 6.28 + Math.random() * 0.5, d = ev.r * (0.5 + Math.random() * 0.4); L.push({ k: 'spike', x: ev.x + Math.cos(a) * d, y: ev.y + Math.sin(a) * d * 0.7, h: 8 + Math.random() * 6, w: 2, t: 0.7, max: 0.7, seed: (Math.random() * 99) | 0, lean: Math.cos(a) * 3 }); }
         sfx('hitHeavy', { vol: 1, rate: 0.7 }); sfx('crack', { vol: 0.6, rate: 1.1 }); return true;
-      case 'frostBreath': for (let i = 0; i < 46; i++) { const a = ev.ang + (Math.random() - 0.5) * ev.arc, v = ev.len * (1.4 + Math.random() * 0.9);
+      case 'frostBreath': for (let i = 0; i < 46; i++) { const a = ev.ang + (Math.random() - 0.5) * ev.arc, v = ev.len * (2.2 + Math.random() * 1.0); // 끌림 2.5 · 0.55초 → 0.66~0.96 len (맞는 거리 len까지)
           L.push({ k: 'p', x: ev.x, y: ev.y, z: 10, vx: Math.cos(a) * v, vy: Math.sin(a) * v * 0.8, vz: (Math.random() - 0.5) * 20, t: 0.55, max: 0.55, kind: 'snow', s: Math.random() < 0.4 ? 2 : 1, drag: 2.5 }); }
         sfx('dash', { vol: 0.7, rate: 0.6 }); return true;
       case 'frostThrow': this.fPart(ev.x, ev.y, 4, 30, 30, ev.ice ? 'ice' : 'snow', 8); sfx('dash', { vol: 0.4, rate: 1.2 }); return true;

@@ -1,4 +1,11 @@
 [
+"Orc tusk",
+"Orc Chieftain",
+"Orc chieftain's horned helm",
+"We sent flame decorations to the orc arena. They liked the fighting spirit",
+"We sent flame ornaments to the orc arena. They must like the fighting spirit",
+"Our cousin was champion at the orc arena. Really strong, they say",
+"Our cousin was champion at the orc arena. Really strong, they say",
 "Since the orcs cut the forest edge to widen the wastes, the elves don't trust orcs",
 "Orcs call mages who don't fight with their hands cowards, and mages call orcs mindless force",
 "Orcs avoid the graveyard, saying fighting the dead is nothing to brag about",
@@ -229,6 +236,7 @@
 "Each lava cell spits a blob at a nearby foe · 25% attack · +1 burn stack",
 "Lava Seam",
 "Lava Skin",
+"",
 "Lava Forge · Core Fusion",
 "Sparks burst on every enemy the lava touches · 25% attack",
 "Lava needs a fire fishing rod",
@@ -270,6 +278,7 @@
 "Dragonkin smith Kas",
 "Dragonkin",
 "Dragonkin smith Kas · engraving enhancement",
+"",
 "Dragonkin Smith Kas · Core Fusion",
 "Dragonkin elder Igni",
 "30% cheaper for dragonkin",
@@ -389,14 +398,5 @@
 "Elemental reaction damage +40% (burn + poison → toxic smoke",
 "Elemental reaction damage +50",
 "Elemental Burst",
-"Elemental Cancel",
-"Elemental Insight",
-"Elemental Mastery",
-"Elemental Staff",
-"Elemental Overload",
-"Elemental Mark",
-"Elementalist",
-"Old Forest",
-"Jungle wasps go after the eggs. Be careful",
-"A great hole in the primeval forest floor. The leader of a raptor pack has made its nest here"
+"Elemental Cancel"
 ]

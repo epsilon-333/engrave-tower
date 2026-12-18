@@ -31,7 +31,7 @@ export function buildHouse(kind) {
     prop('anvil', 7, 5, 2, 1); prop('quench', 2, 7, 2, 1);
     prop('oreCrate', 11, 3, 2, 1); prop('barrel', 13, 3); prop('barrel', 14, 3); prop('coalPile', 13, 7, 2, 1);
     deco('weaponRack', 7, 4); deco('toolRack', 11, 4); deco('window', 9, 1);
-    prop('workbench', 10, 7, 2, 1); objects.push({ kind: 'station', station: 'bench', panel: 'craft', ...at(10.5, 8, 6), label: '작업대 · 핵 합치기', reach: 24 }); // 작업대 (2026-12-05)
+    prop('workbench', 10, 7, 2, 1); objects.push({ kind: 'station', station: 'bench', panel: 'craft', ...at(10.5, 8, 6), label: '작업대 · 핵 승급', reach: 24 }); // 작업대 (2026-12-05)
     npc = { x: 7.5, y: 6.3 };
   } else if (kind === 'altar') {
     deco('runeArch', 5, 4); prop('runeAltar', 6, 3, 2, 2);
@@ -70,7 +70,7 @@ export function buildHouse(kind) {
     objects.push({ kind: 'station', station: 'bed', ...at(1.5, 5, 4), label: '침대 · 잠자기', reach: 24 });
     objects.push({ kind: 'station', station: 'chest', panel: 'storage', ...at(5.5, 4, 6), label: '보관함 · 물건 넣고 빼기', reach: 24 });
     objects.push({ kind: 'station', station: 'stove', panel: 'cook', ...at(9.5, 4, 6), label: '부엌 · 요리하기', reach: 24 });
-    objects.push({ kind: 'station', station: 'bench', panel: 'craft', ...at(10.5, 8, 6), label: '작업대 · 핵 합치기', reach: 24 });
+    objects.push({ kind: 'station', station: 'bench', panel: 'craft', ...at(10.5, 8, 6), label: '작업대 · 핵 승급', reach: 24 });
     npc = null;
   } else if (kind === 'dojo') {
     deco('weaponRack', 2, 4); deco('banner', 8, 1, { c: '#b83a3a' }); deco('banner', 13, 1, { c: '#3a5ab8' }); deco('window', 10, 2);

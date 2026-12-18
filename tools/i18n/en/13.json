@@ -1,4 +1,8 @@
 [
+"Sigils are carved under nearby foes and burst in order · 160% attack · 1.2x area",
+"Sigils are carved under nearby foes and burst in order · 160% attack · +4 status stacks",
+"Droplets rise from nearby foes, merge overhead, and crash down · 220% attack · 0.6s stun",
+"Droplets rise from foes, merge into a mass, and fall · 220% attack",
 "Lifts nearby foes into the air, then slams them down together · 200% attack",
 "Pushes nearby enemies away (radius",
 "",
@@ -394,9 +398,5 @@
 "Three pillars of fire around the drop site · 70% attack each",
 "Six fire pillars rise around the landing spot and flame erupts · 70% attack per pillar · 140% flame",
 "Three iron pistons slam down one after another around the landing spot · 100% attack each · +1 burn",
-"Ice crystals jut up around the impact · 44% attack",
-"The ground cracks where they land · 60% attack · 0.6s stun",
-"Six boulders pour down one after another ahead of the impact · 60% attack each",
-"The impact point burns for 3s · 20% attack every 0.5s",
-"The strike zone crackles for 3s · 10% attack every 0.5s"
+"Ice crystals jut up around the impact · 44% attack"
 ]

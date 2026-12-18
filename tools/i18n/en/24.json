@@ -1,4 +1,11 @@
 [
+"25% chance on skill use: cooldowns tick 1.5x faster for 3s",
+"25% chance on skill use: lightning around you",
+"Using a skill gives for 5s Agility +4",
+"Using a skill gives for 6s Strength +5",
+"Using a skill gives for 6s Magic +3",
+"Using a skill gives for 6s Magic +5",
+"Using a skill gives for 6s Spirit +4",
 "Using a skill unleashes the damage taken in the last 8s (up to 60% of max health) all around you",
 "Stats",
 "Stats · Skills",
@@ -391,12 +398,5 @@
 "Morning jobs are fresh. Like fish",
 "I was doing the morning ledger. The numbers don't add up. It's the chief again",
 "Did a hundred push-ups this morning! You? Don't! You'll get hurt! Go slow",
-"Cores ring clearer in the morning. Really, put your ear to one",
-"Had breakfast",
-"Mornings are… too bright for reading",
-"Nine Stars",
-"Nine Cuts",
-"Nine in a set. All soaked in poison",
-"Nine floors. I turned back there. Went as far as the door to the tenth",
-"Fiend"
+"Cores ring clearer in the morning. Really, put your ear to one"
 ]

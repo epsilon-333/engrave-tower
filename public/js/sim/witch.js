@@ -4,11 +4,11 @@
 //   단계 (2026-12-11 사용자): 뿌리 조종은 2단계부터 · 2단계부터 속박 범위 1.5배 · 3단계가 되는 순간 마녀에게 가까운 물부터 차례로 독늪(싸움이 끝날 때까지)
 //   3단계: 늪의 파동이 50%로 두 번 · 보라초록 구슬 여덟이 사방으로 (ring)
 // World.prototype 에 붙는다 (sim/world.js 끝). 메서드 안의 this 는 World
-import { DT, T_LIQUID } from './world.js';
+import { DT, T_LIQUID, GROUND_RY } from './world.js';
 
 export const WITCH = {
   near: 58, far: 140, gap: [0.55, 1.0], // 기술 사이를 줄였다 (2026-12-15 사용자: 스킬을 너무 안 쓴다)
-  melee: { r: 46, arc: 1.3, k: 1.3, wind: 0.38, after: 0.22 },               // 지팡이 휘두르기: 앞 반원 · 공격력 130%
+  melee: { r: 46, arc: 1.2, k: 1.3, wind: 0.38, after: 0.22 },               // 지팡이 휘두르기: 앞 반원 · 공격력 130%
   bind: { wind: 0.5, r: 40, stiff: 1.2, ticks: 4, k: 0.3, cd: 11 },          // 속박: 발밑에서 덩굴 (범위 2배 2026-12-13) · 1.2초 경직 · 그동안 4번 30%
   swamp: { wind: 0.7, r: 72, t: 12, spread: 0.7, slow: 0.5, tick: 0.5, k: 0.2, cd: 15 }, // 늪 바꾸기: 둘레 72의 물 칸 · 12초
   roots: { n: 3, wind: 0.45, gap: 0.5, rise: 0.45, aim: 0.25, whip: 0.22, len: 80, w: 8, k: 1.2, cd: 8 }, // 뿌리 조종: 내 자리에 줄기가 길게 솟고(0.45초) → 내 쪽으로 겨눠(0.25초) 내려친다 · 셋 차례로
@@ -73,7 +73,7 @@ export const WitchMethods = {
         e.mv = { k, own: 'witch', t: W.roots.wind + 0.3 }; wind(W.roots.wind); this.emit({ t: 'witchCast', id: e.id, dur: W.roots.wind }); return true;
       case 'spray': K.cd.spray = W.spray.cd;
         e.mv = { k, own: 'witch', t: W.spray.wind + 0.3, ang: aim }; wind(W.spray.wind); this.emit({ t: 'witchCast', id: e.id, dur: W.spray.wind, orb: true });
-        this.emit({ t: 'lineTele', x1: e.x, y1: e.y - 6, x2: e.x + Math.cos(aim) * 110, y2: e.y - 6 + Math.sin(aim) * 110, dur: W.spray.wind, color: '#9be15d', w: 10 }); return true;
+        for (const o of [-0.5, 0, 0.5]) { const a2 = aim + o * W.spray.fan, L = this.rayLen(e.x, e.y - 6, a2, W.spray.speed * W.spray.life); this.emit({ t: 'lineTele', x1: e.x, y1: e.y - 6, x2: e.x + Math.cos(a2) * L, y2: e.y - 6 + Math.sin(a2) * L, dur: W.spray.wind, color: '#9be15d', w: W.spray.rad * 2 }); } return true; // 예고 = 방울이 날아갈 부채꼴 (양 끝 · 가운데 · 닿는 거리)
       case 'circle': K.cd.circle = W.circle.cd;
         e.mv = { k, own: 'witch', t: W.circle.wind + 0.3 }; wind(W.circle.wind); this.emit({ t: 'witchCast', id: e.id, dur: W.circle.wind, orb: true }); return true;
       case 'orbs': case 'orbFan': K.cd.orbs = W.orbs.cd;
@@ -100,7 +100,7 @@ export const WitchMethods = {
         break;
       case 'bind': // 덩굴이 솟아 휘감는다: 맞으면 경직 · 묶인 동안 조금씩 피해
         if (fire) { mv.done = true; let caught = false;
-          hitAll((q) => Math.hypot(q.x - mv.x, q.y - mv.y) < (mv.r || W.bind.r) + (q.r || 5), (q) => {
+          hitAll((q) => Math.hypot(q.x - mv.x, (q.y - mv.y) / GROUND_RY) < (mv.r || W.bind.r) + (q.r || 5), (q) => {
             this.hurtPlayer(e.atk * W.bind.k, def.type, e, { fromX: mv.x, fromY: mv.y });
             if (q !== this.player || !this.hurtLanded) return;
             caught = true; const res = 1 - (this.d.statusRes || 0) * 0.5, T = W.bind.stiff * res; q.ccT = Math.max(q.ccT || 0, T); q.bindT = T;
@@ -160,11 +160,11 @@ export const WitchMethods = {
         if (mv.u >= 1 && mv.again) { mv.again = false; mv.u = 0; mv.started = false; mv.hit = new Set(); mv.pause = W.wave.gapT; this.emit({ t: 'telegraphCircle', x: e.x, y: e.y, r: W.wave.r, dur: W.wave.gapT }); break; } // 3단계: 한 번 더
         if (!mv.started) { mv.started = true; this.emit({ t: 'witchWave', x: e.x, y: e.y, r: W.wave.r, dur: W.wave.t }); this.emit({ t: 'shake', v: 3 }); }
         mv.u = Math.min(1, mv.u + DT / W.wave.t); const rr = W.wave.r * (1 - Math.pow(1 - mv.u, 3)); // 확 퍼졌다가 끝에서 느려진다
-        hitAll((q) => !(mv.hit ||= new Set()).has(q) && Math.abs(Math.hypot(q.x - e.x, q.y - e.y) - rr) < W.wave.w + (q.r || 5) && this.clearLine(e.x, e.y, q.x, q.y), (q) => {
+        hitAll((q) => !(mv.hit ||= new Set()).has(q) && Math.abs(Math.hypot(q.x - e.x, (q.y - e.y) / GROUND_RY) - rr) < W.wave.w + (q.r || 5) && this.clearLine(e.x, e.y, q.x, q.y), (q) => {
           mv.hit.add(q); this.hurtPlayer(e.atk * W.wave.k, def.type, e, { fromX: e.x, fromY: e.y, status: 'poison', sure: true });
           if (q === this.player && !(q.airT > 0) && !q.dead) { q.dashT = 0; q.dvx = q.dvy = 0; q.shadowWalk = null; // 대시 중이어도 끊기고 실려 간다 (2026-12-15 사용자)
-            mv.ride = Math.atan2(q.y - e.y, q.x - e.x); this.ccPlayer({ stun: W.wave.stun + W.wave.t * (1 - mv.u) }); } }); // 물결에 실려 끝까지 떠밀려 간다 (저항 못 함 · 2026-12-14 사용자)
-        if (mv.ride != null) { const P = this.player, tx = e.x + Math.cos(mv.ride) * rr, ty = e.y + Math.sin(mv.ride) * rr, d = Math.hypot(tx - P.x, ty - P.y);
+            mv.ride = Math.atan2((q.y - e.y) / GROUND_RY, q.x - e.x); this.ccPlayer({ stun: W.wave.stun + W.wave.t * (1 - mv.u) }); } }); // 물결에 실려 끝까지 떠밀려 간다 (저항 못 함 · 2026-12-14 사용자)
+        if (mv.ride != null) { const P = this.player, tx = e.x + Math.cos(mv.ride) * rr, ty = e.y + Math.sin(mv.ride) * rr * GROUND_RY, d = Math.hypot(tx - P.x, ty - P.y);
           if (d > 0.5) for (let i = 0, n = Math.ceil(d / 2); i < n; i++) { const nx = P.x + (tx - P.x) / (n - i), ny = P.y + (ty - P.y) / (n - i); if (this.blocked(nx, ny, P.r || 5)) break; P.x = nx; P.y = ny; }
           if (mv.u >= 1) mv.ride = null; }
         break; }

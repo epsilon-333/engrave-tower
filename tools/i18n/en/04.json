@@ -1,4 +1,6 @@
 [
+"Armor gets lighter the more you polish it. Probably just a feeling, though",
+"When the armor fades, eight ice crystals burst up around you · 80% attack each · 18% shield",
 "Beetle Combo",
 "Deck",
 "Fresh bread",
@@ -40,6 +42,8 @@
 "Same party",
 "Two identical Cores of the same Stage → one Stage up. Put in just one for gold",
 "Only identical Cores of the same Stage can be merged",
+"",
+"",
 "Picking up a Core you already have stacks it in your bag",
 "Take along",
 "Let's do it together. Don't let your hands shake. …Oh, that's mine shaking",
@@ -394,9 +398,5 @@
 "",
 "Reached the stairs. Everyone climbs together",
 "Continue",
-"Continue ▸",
-"Keeps moving while shooting",
-"Continue",
-"10 contracts",
-"1 contract"
+"Continue ▸"
 ]

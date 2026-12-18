@@ -1,4 +1,9 @@
 [
+"Now that you've come of age, this village has thirty-three adults. Thirty-four counting the goat",
+"Nerga",
+"Neris",
+"A fourth beat slams down 100 ahead and pushes foes away · 80% attack",
+"Fourth Breath",
 "Fourth Toll",
 "Old Swordsman",
 "Old Archer",
@@ -343,7 +348,6 @@
 "Stage grace",
 "",
 "-stage core created",
-"stage\"",
 "Different stages",
 "Each new Stage adds power to that skill or ability. You won't know what the next Stage brings until you reach it",
 "Harder with every stage",
@@ -394,9 +398,5 @@
 "Four ice crystals burst up along your path · 40% attack each",
 "Dust hangs over your path for 2s · Foes inside are slowed · 12% attack every 0.5s",
 "The ground breaks along your path · 40% attack",
-"Knocks enemies on the charge path aside · 40% attack",
-"Your path burns for 2s · 15% attack every 0.5s",
-"The path you ran burns for 3s · 20% attack every 0.5s",
-"Your path burns for 3s · 15% attack every 0.5s · +1 burn stack",
-"Your trail collapses in turn as rocks burst up · 60% attack each · 0.3s stun · Then 60% attack along the whole path"
+"Knocks enemies on the charge path aside · 40% attack"
 ]

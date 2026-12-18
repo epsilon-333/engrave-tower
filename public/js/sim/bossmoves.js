@@ -3,6 +3,7 @@
 // world.js(enemyai · towerzone)가 부른다: bossScriptPick(w, e, p, pick) → true/false/undefined · bossScriptTick(w, e, p, mv)
 
 const DT = 1 / 60;
+import { GROUND_RY } from './world.js'; // 함수 안에서만 쓴다
 const RED = '#ff3a3a';
 
 // ── 부품 ──
@@ -17,7 +18,7 @@ function segHit(w, e, L, wd, dmg, status, once) {
   for (const q of w.coTargets()) {
     if (once?.has(q)) continue;
     const vx = L.x2 - L.x1, vy = L.y2 - L.y1, l2 = vx * vx + vy * vy || 1, k = Math.max(0, Math.min(1, ((q.x - L.x1) * vx + (q.y - L.y1) * vy) / l2));
-    if (Math.hypot(q.x - L.x1 - vx * k, q.y - L.y1 - vy * k) < wd + (q.r || 5)) { once?.add(q); w.coTgt = q === w.player ? null : q; w.hurtPlayer(dmg, 'mag', e, { status, fromX: e.x, fromY: e.y }); }
+    if (Math.hypot(q.x - L.x1 - vx * k, q.y - L.y1 - vy * k) < wd / 2 + (q.r || 5)) /* wd = 예고선 굵기 (그린 반폭 + 몸) */ { once?.add(q); w.coTgt = q === w.player ? null : q; w.hurtPlayer(dmg, 'mag', e, { status, fromX: e.x, fromY: e.y }); }
   }
   w.coTgt = prev;
 }
@@ -65,9 +66,9 @@ const S = {
     const ang = Math.atan2(p.y - e.y, p.x - e.x);
     for (let i = -3; i <= 3; i++) { const a = ang + i * 0.16; teleLine(w, { x1: e.x, y1: e.y, x2: e.x + Math.cos(a) * 170, y2: e.y + Math.sin(a) * 170 }, 1.3, 5, '#ffb03a'); }
     w.emit({ t: 'text', x: e.x, y: e.y - 44, text: '옆으로!', color: '#ffe066' });
-    const inCone = (q) => { const dx = q.x - e.x, dy = q.y - e.y, d = Math.hypot(dx, dy); let da = Math.atan2(dy, dx) - ang; da = Math.atan2(Math.sin(da), Math.cos(da)); return d < 175 && Math.abs(da) < 0.55; };
+    const inCone = (q) => { const dx = q.x - e.x, dy = q.y - e.y, d = Math.hypot(dx, dy); let da = Math.atan2(dy, dx) - ang; da = Math.atan2(Math.sin(da), Math.cos(da)); return d < 170 + (q.r || 5) && Math.abs(da) < 0.48 + ((q.r || 5) + 2.5) / Math.max(d, 20); }; // 예고 부채(±0.48 · 170)와 같게
     return { t: 1.6, hold: true, frame: (el) => { if (el < 1.3 && inCone(w.player)) { const dx = e.x - w.player.x, dy = e.y - w.player.y, l = Math.hypot(dx, dy) || 1, nx = w.player.x + (dx / l) * 40 * DT, ny = w.player.y + (dy / l) * 40 * DT; if (!w.blocked(nx, ny, 5)) { w.player.x = nx; w.player.y = ny; } } }, // 빨려 든다
-      ev: [[1.3, () => { const prev = w.coTgt; for (const q of w.coTargets()) if (inCone(q)) { w.coTgt = q === w.player ? null : q; w.hurtPlayer(e.atk * 2.4, 'phys', e, { fromX: e.x, fromY: e.y }); } w.coTgt = prev; w.emit({ t: 'skillCone', x: e.x, y: e.y, ang, range: 175, angle: 1.1, fx: 'sweep', elem: 'ice' }); w.emit({ t: 'shake', v: 8 }); }]] };
+      ev: [[1.3, () => { const prev = w.coTgt; for (const q of w.coTargets()) if (inCone(q)) { w.coTgt = q === w.player ? null : q; w.hurtPlayer(e.atk * 2.4, 'phys', e, { fromX: e.x, fromY: e.y }); } w.coTgt = prev; w.emit({ t: 'skillCone', x: e.x, y: e.y, ang, range: 170, angle: 0.96, fx: 'sweep', elem: 'ice' }); w.emit({ t: 'shake', v: 8 }); }]] };
   },
   waterSpouts(w, e, p) { // 물기둥: 내 둘레 여덟 곳에서 차례로 솟는다
     const ev = [];
@@ -172,7 +173,7 @@ const S = {
     return spin(w, e, { n: 2, a0: Math.atan2(p.y - e.y, p.x - e.x) + 0.6 * dir, span: Math.PI * 2 * dir, dur: 4.2, wind: 1.1, len: 260, wd: 11, mul: 0.9, status: e.def.status, elem: BIT_ELEM[e.defId] || 'holy' });
   },
   flameCrescent(w, e, p) { // 푸른 불꽃 검기: 앞 반원을 크게 벤 뒤, 0.5초 뒤 등 뒤 반원 (보스 곁을 돌아라)
-    const a = Math.atan2(p.y - e.y, p.x - e.x), half = (ang) => { const prev = w.coTgt; for (const q of w.coTargets()) { const dx = q.x - e.x, dy = q.y - e.y; let da = Math.atan2(dy, dx) - ang; da = Math.atan2(Math.sin(da), Math.cos(da)); if (Math.hypot(dx, dy) < 120 + (q.r || 5) && Math.abs(da) < 1.6) { w.coTgt = q === w.player ? null : q; w.hurtPlayer(e.atk * 2.2, 'phys', e, { status: 'chill', fromX: e.x, fromY: e.y }); } } w.coTgt = prev; w.emit({ t: 'skillCone', x: e.x, y: e.y, ang, range: 120, angle: 3.2, fx: 'sweep', elem: 'ice' }); w.emit({ t: 'shake', v: 6 }); };
+    const a = Math.atan2(p.y - e.y, p.x - e.x), half = (ang) => { const prev = w.coTgt; for (const q of w.coTargets()) { const dx = q.x - e.x, dy = q.y - e.y; let da = Math.atan2(dy, dx) - ang; da = Math.atan2(Math.sin(da), Math.cos(da)); const d = Math.hypot(dx, dy); if (d < 120 + (q.r || 5) && Math.abs(da) < 1.52 + ((q.r || 5) + 2) / Math.max(d, 20)) { /* 예고 부채(±1.52 · 120)와 같게 */ w.coTgt = q === w.player ? null : q; w.hurtPlayer(e.atk * 2.2, 'phys', e, { status: 'chill', fromX: e.x, fromY: e.y }); } } w.coTgt = prev; w.emit({ t: 'skillCone', x: e.x, y: e.y, ang, range: 120, angle: 3.04, fx: 'sweep', elem: 'ice' }); w.emit({ t: 'shake', v: 6 }); };
     const fan = (ang, dur) => { for (let i = -4; i <= 4; i++) { const b = ang + i * 0.38; teleLine(w, { x1: e.x, y1: e.y, x2: e.x + Math.cos(b) * 120, y2: e.y + Math.sin(b) * 120 }, dur, 4, '#7ac8ff'); } };
     fan(a, 1.0);
     return { t: 2.0, hold: true, ev: [[1.0, () => { half(a); fan(a + Math.PI, 0.6); }], [1.6, () => half(a + Math.PI)]] };
@@ -182,7 +183,7 @@ const S = {
 // 퍼지는 물결: 보스에게서 고리가 퍼진다 · 빈 틈(gaps)으로 지나가거나 구르면 피한다
 function wave(w, e, o) {
   const run = (start) => { const gaps = Array.from({ length: o.gaps }, () => w.rng.range(0, Math.PI * 2)), hit = new Set(), x = e.x, y = e.y;
-    for (const g of gaps) teleLine(w, { x1: x, y1: y, x2: x + Math.cos(g) * o.max, y2: y + Math.sin(g) * o.max }, 0.7, 12, '#9fffb0'); // 초록 줄 = 빈 틈
+    for (const g of gaps) teleLine(w, { x1: x, y1: y, x2: x + Math.cos(g) * o.max, y2: y + Math.sin(g) * o.max * GROUND_RY }, 0.7, 12, '#9fffb0'); // 초록 줄 = 빈 틈 (물결 타원 위 같은 자리로)
     return { start, gaps, hit, x, y }; };
   const waves = [];
   const ev = [[0, () => waves.push(run(0.7))]];
@@ -196,8 +197,8 @@ function wave(w, e, o) {
       const prev = w.coTgt;
       for (const q of w.coTargets()) {
         if (W.hit.has(q)) continue;
-        const d = Math.hypot(q.x - W.x, q.y - W.y); if (Math.abs(d - r) > 9 + (q.r || 5)) continue;
-        const a = Math.atan2(q.y - W.y, q.x - W.x); if (W.gaps.some((g) => Math.abs(Math.atan2(Math.sin(a - g), Math.cos(a - g))) < 0.32)) continue;
+        const d = Math.hypot(q.x - W.x, (q.y - W.y) / GROUND_RY); if (Math.abs(d - r) > 9 + (q.r || 5)) continue;
+        const a = Math.atan2((q.y - W.y) / GROUND_RY, q.x - W.x); if (W.gaps.some((g) => Math.abs(Math.atan2(Math.sin(a - g), Math.cos(a - g))) < 0.32)) continue;
         W.hit.add(q); w.coTgt = q === w.player ? null : q; w.hurtPlayer(e.atk * o.mul, 'mag', e, { status: o.status, fromX: W.x, fromY: W.y });
       }
       w.coTgt = prev;
@@ -225,10 +226,10 @@ function spin(w, e, o) {
 // 감옥: 내 둘레에 벽(닿으면 피해) · 빈 곳 하나 · 1.4초 뒤 가운데가 터진다
 function cage(w, e, p, o) {
   const x = p.x, y = p.y, R = 52, gap = w.rng.range(0, Math.PI * 2), posts = [];
-  for (let i = 0; i < 14; i++) { const a = (i / 14) * Math.PI * 2; if (Math.abs(Math.atan2(Math.sin(a - gap), Math.cos(a - gap))) < 0.45) continue; posts.push({ x: x + Math.cos(a) * R, y: y + Math.sin(a) * R }); }
+  for (let i = 0; i < 14; i++) { const a = (i / 14) * Math.PI * 2; if (Math.abs(Math.atan2(Math.sin(a - gap), Math.cos(a - gap))) < 0.45) continue; posts.push({ x: x + Math.cos(a) * R, y: y + Math.sin(a) * R * GROUND_RY }); }
   for (const s of posts) w.emit({ t: 'skillAoe', x: s.x, y: s.y, r: 10, fx: 'crystal', elem: BIT_ELEM[e.defId] || 'ice' });
   tele(w, x, y, R - 6, 1.4);
-  teleLine(w, { x1: x, y1: y, x2: x + Math.cos(gap) * (R + 20), y2: y + Math.sin(gap) * (R + 20) }, 1.4, 12, '#9fffb0');
+  teleLine(w, { x1: x, y1: y, x2: x + Math.cos(gap) * (R + 20), y2: y + Math.sin(gap) * (R + 20) * GROUND_RY }, 1.4, 12, '#9fffb0'); // 기둥 타원의 빈 곳으로
   w.emit({ t: 'text', x, y: y - 40, text: '초록 길로 나가라!', color: '#9fffb0' });
   let hitT = 0;
   return { t: 1.6, hold: false, frame: (el) => {

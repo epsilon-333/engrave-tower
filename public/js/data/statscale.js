@@ -18,19 +18,14 @@ const SKILL_CLASS = {};
 for (const [cid, c] of Object.entries(CLASSES)) for (const id of c.skills) SKILL_CLASS[id] ||= cid;
 
 // 이 스킬이 따라가는 스탯
-export function skillStat(id, cls) {
+export function skillStat(id, cls) { // 공격력에 닿는 스탯은 근력 · 민첩 · 마력 셋뿐 (2026-12-18 사용자)
   const sk = SKILLS[id]; if (!sk) return null;
-  const own = CLASS_STATS[SKILL_CLASS[sk.base || id]] || CLASS_STATS[cls];
-  if (own) return SUPPORT.has(sk.role) ? own[1] : own[0];
-  return sk.scale === 'mag' ? 'mag' : sk.scale === 'dex' ? 'agi' : sk.scale === 'phys' ? 'str' : (CLASS_STATS[cls]?.[0] || 'str');
+  return sk.scale === 'phys' ? 'str' : sk.scale === 'dex' ? 'agi' : 'mag';
 }
-// 무기 계열이 따라가는 스탯 (평타 · 우클릭 무기 기술)
-const WEAPON_STAT = { blade: 'str', axe: 'str', polearm: 'agi', blunt: 'vit', great: 'str', bow: 'sen', throw: 'agi', staff: 'mag', tome: 'spi', fist: 'agi', shield: 'pres', tube: 'sen' };
+// 무기가 따라가는 스탯 (평타 · 우클릭): 민첩 무기 · 마법 무기 · 나머지 근력
 export function weaponStat(it) {
   const w = it?.weapon; if (!w) return 'str';
-  if (w.scale === 'agi') return 'agi';
-  const cat = w.cat || it.cat || (w.kind === 'proj' ? (w.dmg === 'mag' ? 'staff' : 'bow') : 'blade');
-  return WEAPON_STAT[cat] || (w.dmg === 'mag' ? 'mag' : 'str');
+  return w.scale === 'agi' ? 'agi' : w.dmg === 'mag' ? 'mag' : 'str';
 }
 
 // 계수: 스탯 1마다 +1% (25 → 1.1배 · 75 → 1.6배 · 100 → 1.85배 · 예전 +0.6%)

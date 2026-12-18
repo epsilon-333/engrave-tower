@@ -1,4 +1,8 @@
 [
+"Get hit while eating or drinking and you stop! Get clear of enemies before you eat",
+"Thundercloud",
+"Hail Cloud",
+"A dark cloud gathers and two more bolts strike · 86% attack each",
 "The cloud lingers, striking chosen enemies twelve times, then a great bolt · 61% each · 247% great bolt",
 "Eat",
 "Eating takes 1.6s. Getting hit interrupts it",
@@ -394,9 +398,5 @@
 "Collapsed rock",
 "Skeletons on the crumbled walls still stand guard",
 "Fallen Castle",
-"A rusty sewer grate in the field south of the fallen castle. One bar is unusually smooth. As if someone opens and closes it often",
-"Carried by the guard of the fallen royal castle. The crest still shines",
-"The longsword carried by the last royal guard of the fallen castle. Its tip always points to the gate",
-"Beneath the Collapsed Well",
-"Collapsed Lookout"
+"A rusty sewer grate in the field south of the fallen castle. One bar is unusually smooth. As if someone opens and closes it often"
 ]

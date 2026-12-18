@@ -18,7 +18,7 @@ export const HornFxMethods = {
       case 'hornBlast': add({ k: 'blast', x: ev.x, y: ev.y, r: ev.r * 1.3, t: 0.9, max: 0.9 }); add({ k: 'burst', x: ev.x, y: ev.y, r: ev.r, t: 0.45, max: 0.45 }); sfx('crack', { vol: 0.5, rate: 1.1 }); return true;
       case 'hornLand': add({ k: 'blast', x: ev.x, y: ev.y, r: ev.r * (ev.lit ? 1.3 : 0.9), t: ev.lit ? 1.1 : 0.6, max: ev.lit ? 1.1 : 0.6, cool: !ev.lit }); add({ k: 'burst', x: ev.x, y: ev.y, r: ev.r, t: 0.4, max: 0.4, lit: ev.lit, split: true }); sfx('hitHeavy', { vol: 0.8, rate: 0.6 }); return true;
       case 'hornWave': add({ k: 'wave', x: ev.x, y: ev.y, ang: ev.ang, arc: ev.arc, len: ev.len, spd: ev.spd, t: ev.len / ev.spd + 0.25, max: ev.len / ev.spd + 0.25 }); sfx('heavySwing', { vol: 0.8, rate: 0.7 }); return true;
-      case 'hornFanTele': add({ k: 'fan', x: ev.x, y: ev.y, ang: ev.ang, arc: ev.arc, r: ev.r, t: ev.dur, max: ev.dur }); return true;
+      case 'hornFanTele': add({ k: 'fan', x: ev.x, y: ev.y, ang: ev.ang, arc: ev.arc, r: ev.r, ry: ev.ry ?? 0.8, t: ev.dur, max: ev.dur }); return true; // 세로 ×0.8 = 화염 파동 · 눈 뿜기 그림과 같은 납작함
       case 'hornSpin': add({ k: 'gust', x: ev.x, y: ev.y, r: ev.r, t: 0.25, max: 0.25, lit: ev.lit, a0: Math.random() * 6 }); sfx('swing', { vol: 0.5, rate: 0.8 }); return true;
       case 'hornPunch': add({ k: 'punch', x: ev.x, y: ev.y, ang: ev.ang, lit: ev.lit, t: 0.2, max: 0.2, side: (ev.n || 0) % 2 ? 1 : -1 }); sfx('hit', { vol: 0.6, rate: 1.2 }); return true;
       case 'hornSwing': sfx('heavySwing', { vol: 0.7, rate: 1.0 }); return true;
@@ -77,7 +77,7 @@ export const HornFxMethods = {
         case 'fan': { // 부채꼴 예고: 붉은 점묘 + 가장자리 점선 · 차오른다
           const step = 4, fill = u; g.fillStyle = '#ff3a3a';
           for (let d = 10; d <= f.r; d += step) for (let a = -f.arc / 2; a <= f.arc / 2; a += step / d) {
-            const x = R(f.x + Math.cos(f.ang + a) * d), y = R(f.y + Math.sin(f.ang + a) * d);
+            const x = R(f.x + Math.cos(f.ang + a) * d), y = R(f.y + Math.sin(f.ang + a) * d * f.ry);
             const edge = Math.abs(Math.abs(a) - f.arc / 2) < step / d || d + step > f.r;
             if (edge) { if (((d / step) | 0) % 2 === 0 || d + step > f.r) { g.globalAlpha = 0.9; g.fillRect(x, y, 2, 2); } }
             else if (d < f.r * fill && BAYER4[y & 3][x & 3] < 0.4) { g.globalAlpha = 0.45; g.fillRect(x, y, 1, 1); } }

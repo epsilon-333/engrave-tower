@@ -758,10 +758,11 @@ export class Renderer {
       if (!e) continue;
       const k = 1 - f.t / f.max;
       // 돌진 예고: 막대 대신 땅을 긁고 나가는 들쭉날쭉한 자국 (칸마다 폭이 다르고 · 차오른 만큼 짙다 · 끝은 뾰족)
-      const L = Math.hypot(f.dx, f.dy) || 1, ux = f.dx / L, uy = f.dy / L, R0 = Math.max(3, e.r);
-      for (let d = 0; d < 150; d += 3) {
-        const taper = d > 120 ? (150 - d) / 30 : 1, h = Math.sin(d * 0.37 + e.id) * 0.25 + Math.sin(d * 0.91) * 0.15, hw = Math.max(1, Math.round(R0 * (0.85 + h) * taper));
-        const on = d < 150 * k, x = Math.round(e.x + ux * d), y = Math.round(e.y + uy * d);
+      // 길이 · 굵기(f.len · f.w = 온 굵기)는 sim이 맞는 줄과 같게 준다 — 없으면 예전 150 · 몸 지름
+      const L = Math.hypot(f.dx, f.dy) || 1, ux = f.dx / L, uy = f.dy / L, R0 = f.w ? f.w / 2 : Math.max(3, e.r), LEN = f.len ?? 150, T0 = LEN * 0.8;
+      for (let d = 0; d < LEN; d += 3) {
+        const taper = d > T0 ? (LEN - d) / (LEN - T0) : 1, h = Math.sin(d * 0.37 + e.id) * 0.25 + Math.sin(d * 0.91) * 0.15, hw = Math.max(1, Math.round(R0 * (1 + h) * taper));
+        const on = d < LEN * k, x = Math.round(e.x + ux * d), y = Math.round(e.y + uy * d);
         g.fillStyle = on ? `rgba(255,${70 + (d * 7) % 40},60,${0.55 * k + 0.15})` : `rgba(255,40,40,${0.12 + 0.2 * k})`;
         for (let q = -hw; q <= hw; q += (on ? 1 : 2)) if (Math.abs(q) === hw || ((d / 3 + q) & 1) === 0) g.fillRect(Math.round(x - uy * q), Math.round(y + ux * q), 2, 2);
       }
@@ -1234,11 +1235,12 @@ export class Renderer {
     const line = (len, w2) => { const L = w.rayLen ? w.rayLen(x0, y0, ang, len) : len, nx = -ay, ny = ax;
       for (let d = march; d < L; d += 6) for (const s of [-w2, w2]) { dot(x0 + ax * d + nx * s, y0 + ay * d + ny * s, 0.75); dot(x0 + ax * (d + 1) + nx * s, y0 + ay * (d + 1) + ny * s, 0.45); }
       return L; };
-    const ring = (cx, cy, r) => { const n = Math.max(14, Math.round(r * 0.55)); for (let i = 0; i < n; i++) { const a = (i / n) * Math.PI * 2 + t * 0.6, rr = r + ((i * 7) % 3) - 1; dot(cx + Math.cos(a) * rr, cy + Math.sin(a) * rr * 0.75, i % 2 ? 0.5 : 0.85); }
+    const ring = (cx, cy, r) => { const n = Math.max(14, Math.round(r * 0.55)); for (let i = 0; i < n; i++) { const a = (i / n) * Math.PI * 2 + t * 0.6, rr = r + ((i * 7) % 3) - 1; dot(cx + Math.cos(a) * rr, cy + Math.sin(a) * rr * 0.62, i % 2 ? 0.5 : 0.85); }
       for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2 + Math.PI / 4; for (let k = 2; k < 6; k++) dot(cx + Math.cos(a) * k, cy + Math.sin(a) * k * 0.75, 0.8); } };
     if (S.k === 'line') { const L = line(S.range, Math.max(2, (S.w || 6) * 0.6)); for (let k = -3; k <= 3; k++) dot(x0 + ax * L + -ay * k, y0 + ay * L + ax * k, 0.9); }
-    else if (S.k === 'cone') { const n = 9; for (let i = 0; i <= n; i++) { const a = ang - S.angle / 2 + (S.angle * i) / n; dot(x0 + Math.cos(a) * S.range, y0 + Math.sin(a) * S.range, 0.85); }
-      for (const s of [-1, 1]) { const a = ang + s * S.angle / 2; for (let d = march; d < S.range; d += 6) dot(x0 + Math.cos(a) * d, y0 + Math.sin(a) * d, 0.6); } }
+    else if (S.k === 'cone') { const n = 9, aP = Math.atan2(Math.sin(ang) / 0.62, Math.cos(ang)), cy0 = p.y; // 맞는 범위와 같은 납작한 부채꼴 (발 자리 기준 · GROUND_RY)
+      for (let i = 0; i <= n; i++) { const a = aP - S.angle / 2 + (S.angle * i) / n; dot(x0 + Math.cos(a) * S.range, cy0 + Math.sin(a) * S.range * 0.62, 0.85); }
+      for (const s of [-1, 1]) { const a = aP + s * S.angle / 2; for (let d = march; d < S.range; d += 6) dot(x0 + Math.cos(a) * d, cy0 + Math.sin(a) * d * 0.62, 0.6); } }
     else if (S.k === 'dash') { const L = line(S.range, 1); ring(x0 + ax * L, y0 + ay * L + 4, 8); }
     else if (S.k === 'spot') { const d = Math.min(L0, S.range); ring(x0 + ax * d, y0 + ay * d + 4, S.r);
       for (let k = march; k < d - S.r; k += 9) dot(x0 + ax * k, y0 + ay * k, 0.35); }

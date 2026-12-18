@@ -4,7 +4,7 @@
 //   3단계가 되면 둘로 갈라진다: 남은 체력을 반씩 · 체력바는 원래 것 하나에 둘의 합 · 둘 다 쓰러뜨려야 끝 (2026-12-11 사용자)
 //   거대 슬라임공은 2단계부터
 // World.prototype 에 붙는다 (sim/world.js 끝). 메서드 안의 this 는 World
-import { DT } from './world.js';
+import { DT, GROUND_RY } from './world.js';
 import { BOSS_ADDS_MAX } from './enemyai.js';
 
 export const SLIME = {
@@ -78,7 +78,7 @@ export const SlimeMethods = {
     switch (mv.k) {
       case 'puff': // 터진다: 둘레를 밀어내고 사방에 점액
         if (fire) { mv.done = true; e.blinkT = 0; const P = S.puff, r = P.r * (e.isHalf ? 0.75 : 1);
-          hitAll((q) => Math.hypot(q.x - e.x, q.y - e.y) < r + (q.r || 5), (q) => { this.hurtPlayer(e.atk * P.k, def.type, e, { fromX: e.x, fromY: e.y, status: 'poison' }); if (q === this.player && this.hurtLanded) this.knockPlayer(e.x, e.y, P.push); });
+          hitAll((q) => Math.hypot(q.x - e.x, (q.y - e.y) / GROUND_RY) < r + (q.r || 5), (q) => { this.hurtPlayer(e.atk * P.k, def.type, e, { fromX: e.x, fromY: e.y, status: 'poison' }); if (q === this.player && this.hurtLanded) this.knockPlayer(e.x, e.y, P.push); });
           for (let i = 0; i < P.spots; i++) { const a = (i / P.spots) * Math.PI * 2, d = r * (0.45 + 0.4 * (i % 2)); (this.slimeTrail ||= []).push({ x: e.x + Math.cos(a) * d, y: e.y + Math.sin(a) * d * 0.75, t: 4, max: 4, r: 14, s: Math.random() * 100 }); }
           this.emit({ t: 'slimeSlam', x: e.x, y: e.y, ang: 0, r }); this.emit({ t: 'shake', v: 6 }); this.emit({ t: 'hitstop', v: 0.06, id: e.id }); }
         break;
@@ -115,7 +115,7 @@ export const SlimeMethods = {
           q ||= { x: p.x, y: p.y }; e.x = q.x; e.y = q.y; this.emit({ t: 'slimeSinkEnd', id: e.id, x: q.x, y: q.y, dur: T.under + T.up }); this.emit({ t: 'telegraphCircle', x: q.x, y: q.y, r: T.r, dur: T.under + T.up * 0.6 });
         }
         if (!mv.done && el >= T.down + T.under + T.up * 0.6) { mv.done = true; // 솟는다: 둘레를 친다
-          hitAll((q) => Math.hypot(q.x - e.x, q.y - e.y) < T.r + (q.r || 5), () => this.hurtPlayer(e.atk * T.k, def.type, e, { fromX: e.x, fromY: e.y }));
+          hitAll((q) => Math.hypot(q.x - e.x, (q.y - e.y) / GROUND_RY) < T.r + (q.r || 5), () => this.hurtPlayer(e.atk * T.k, def.type, e, { fromX: e.x, fromY: e.y }));
           this.emit({ t: 'slimeRise', x: e.x, y: e.y, r: T.r }); this.emit({ t: 'shake', v: 4 }); }
         if (mv.t <= 0) e.slimeSink = null;
         break; }

@@ -1,4 +1,8 @@
 [
+"Block",
+"Tests blocking · dodging · shields · counters",
+"Stop: win for fame",
+"When the guard ends, shoves everything around you · 90% attack",
 "When the guard ends, a bell tolls and stuns everything around you for 1.5s · 120% attack",
 "Gain a shield (10% max health) while guarding · When hit, the nearest foe is stunned for 0.5s · 30% attack",
 "1.3x duration",
@@ -394,9 +398,5 @@
 "A bold brushstroke sweeps across the ink · 72% attack",
 "Ink echo",
 "Ink Splash",
-"Ink Splash",
-"Get hit while eating or drinking and you stop! Get clear of enemies before you eat",
-"Thundercloud",
-"Hail Cloud",
-"A dark cloud gathers and two more bolts strike · 86% attack each"
+"Ink Splash"
 ]

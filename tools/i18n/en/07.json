@@ -1,4 +1,8 @@
 [
+"Crack-End Boulders",
+"A stone flies from the end of each crack · 30% attack",
+"A stone pillar rises at the end of every crack, shoving enemies away · 120% attack",
+"A boulder rises at the end of each crack · 60% attack each",
 "A rock bursts up at the end of every crack · 35% attack",
 "Earth glyphs are carved at each crack's end and burst 0.8s later · 40% attack each",
 "Each crack forks in two and runs 50 further · 40% attack",
@@ -394,9 +398,5 @@
 "Tail Slam",
 "The tail wind becomes a sand twister that pulls enemies in and bursts · 100% attack",
 "Tail Sweep",
-"Tail Pendulum",
-"Tail Storm",
-"Trailing Comets",
-"Tail Swing",
-"Your tail sweeps the ground in a wide circle of rolling earth · 160% attack to foes it passes"
+"Tail Pendulum"
 ]

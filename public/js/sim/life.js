@@ -144,7 +144,7 @@ export function updateLife(w, inp) {
   if (p.gather) {
     const gth = p.gather;
     gth.t += 1 / 60;
-    if (!gth.hit && gth.t >= gth.dur * 0.62) { gth.hit = true; landHit(w, gth); }
+    if (!gth.hit && gth.t >= gth.dur * (gth.kind === 'can' || gth.kind === 'hand' ? 0.62 : 0.36)) { gth.hit = true; landHit(w, gth); }
     if (gth.t >= gth.dur) {
       p.gather = null;
       // G를 누르고 있으면 같은 것을 계속

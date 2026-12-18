@@ -1,4 +1,8 @@
 [
+"Wind Scroll",
+"Blessing of Wind",
+"The wind turns back and shoves foes the other way · 25% attack, three times",
+"A gust bursts as the wind dies · 40% attack",
 "As the wind dies, leaves slash the edge where foes were driven · 60% attack",
 "As the wind dies it becomes a whirlwind, drawing enemies in and bursting · 120% attack",
 "Dash twice like the wind, cutting every enemy in your path (200% attack each",
@@ -394,9 +398,5 @@
 "Mycelium links the mushrooms · 15% attack every 0.5s to foes crossing it · +1 poison stack",
 "Mushroom fish hot pot",
 "Mushroom Forest",
-"Mushroom medicinal porridge",
-"Grilled mushrooms",
-"Button → key (Esc to cancel) · conflicting keys swap",
-"Bracing Stance",
-"When the stance ends, cleaves hard in front of you · 160% attack"
+"Mushroom medicinal porridge"
 ]

@@ -67,7 +67,8 @@ export const MonCoreMethods = {
     if (sh === 'nova') { // 제 둘레를 친다
       const r = 52; M.t = w + 0.3;
       this.emit({ t: 'telegraphCircle', x: e.x, y: e.y, r, dur: w });
-      this.delayed.push({ t: w, run: () => { if (e.dead) return; this.emit({ t: 'skillAoe', x: e.x, y: e.y, r, elem: el || 'phys', fx: 'quake' }); this.emit({ t: 'shake', v: 2 }); this.enemyArea(e, e.x, e.y, r, k, type); } });
+      const cx = e.x, cy = e.y; // 예고를 그린 자리에서
+      this.delayed.push({ t: w, run: () => { if (e.dead) return; this.emit({ t: 'skillAoe', x: cx, y: cy, r, elem: el || 'phys', fx: 'quake' }); this.emit({ t: 'shake', v: 2 }); this.enemyArea(e, cx, cy, r, k, type); } });
       return true;
     }
     if (sh === 'circle') { // 내 자리에 떨어진다 (예고 동안 비키면 된다)
@@ -79,7 +80,7 @@ export const MonCoreMethods = {
     const ang = Math.atan2(p.y - e.y, p.x - e.x), dx = Math.cos(ang), dy = Math.sin(ang);
     if (sh === 'ray') { // 일직선: 예고 선 → 그 줄에 있으면 맞는다 (벽에서 끊긴다)
       const len = this.rayLen(e.x, e.y, ang, 190), wd = 12, x0 = e.x, y0 = e.y; M.t = w + 0.2;
-      this.emit({ t: 'telegraph', id: e.id, x: x0, y: y0, dx, dy, len, w: wd });
+      this.emit({ t: 'telegraph', id: e.id, x: x0, y: y0, dx, dy, len, w: wd * 2 }); // w = 온 굵기 (맞는 반폭 wd)
       this.delayed.push({ t: w, run: () => {
         if (e.dead) return;
         this.emit({ t: 'shoot', x: x0, y: y0, ang, type });
@@ -90,7 +91,7 @@ export const MonCoreMethods = {
     }
     // 돌진: 겨눴다가 뚫고 지나간다 (지나간 길에 있으면 맞는다)
     const len = Math.min(170, dist + 50); M.t = w + 0.35;
-    this.emit({ t: 'telegraph', id: e.id, x: e.x, y: e.y, dx, dy, len, w: e.r + 4 });
+    this.emit({ t: 'telegraph', id: e.id, x: e.x, y: e.y, dx, dy, len: len + e.r + 4, w: (e.r + 4) * 2 }); // 몸(반폭 e.r + 4)이 len 달린 길
     // 한 장면에 건너뛰면 순간이동처럼 보였다 (2026-12-15 사용자) → 0.22초 동안 실제로 달린다
     const N = 11, step = 0.02; let hit = false, stop = false;
     for (let i = 1; i <= N; i++) this.delayed.push({ t: w + step * i, run: () => {

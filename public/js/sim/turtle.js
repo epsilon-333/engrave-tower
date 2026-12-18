@@ -7,8 +7,9 @@
 //   (2026-12-11 사용자) 구르다 벽 · 기둥 · 솟은 돌에 부딪히면 뒤집혀 3초 버둥거린다 (받는 피해 ×1.5) / 등딱지 날기 = 등딱지 속으로 들어가 벽 · 돌 · 용암 가장자리에 튕기며 날아다닌다 (받는 피해 -30%)
 //   돌 솟기 = 내 발밑에서 큰 돌(2×2칸) 하나가 솟는다 · 그 자리에 있으면 피해 · 솟은 돌은 남아 벽이 된다 (world.rocks · solid · 네 칸이 같은 돌) · 다시 쓰면 먼저 솟은 돌은 땅속으로 · 용암에는 안 솟는다
 // World.prototype 에 붙는다 (sim/world.js 끝). 메서드 안의 this 는 World
-import { DT } from './world.js';
+import { DT, GROUND_RY } from './world.js';
 import { TILE, T_FLOOR, T_LIQUID } from './mapgen.js';
+const BRY = 0.75; // 브레스 불꽃은 세로 ×0.75로 그린다 (render/turtlefx.js turtleBreath)
 const clampSide = (a) => { a = Math.atan2(Math.sin(a), Math.cos(a)); return Math.max(-TURTLE.breath.side, Math.min(TURTLE.breath.side, a)); };
 
 export const TURTLE = {
@@ -76,7 +77,7 @@ export const TurtleMethods = {
       case 'bash':
         e.mv = { k, own: 'turtle', t: T.bash.wind + T.bash.run, run: T.bash.run, ang: aim, dist: Math.max(10, Math.min(T.bash.dist, this.bodyRay(e, aim, T.bash.dist))) }; e.windT = e.windMax = T.bash.wind; this.mobPose(e, 'crouch', T.bash.wind); return true;
       case 'breath': { K.cd.breath = T.breath.cd; const face = e.dir, base = face > 0 ? 0 : Math.PI; // 브레스는 언제나 입에서 · 바라보는 쪽으로만 (돌아서지 않는다)
-        e.mv = { k, own: 'turtle', t: T.breath.wind + T.breath.dur, face, ang: base + clampSide(aim - base), tick: 0, big: (e.bphase || 0) >= 2 ? T.breath.p3 : 1 }; e.windT = e.windMax = T.breath.wind;
+        e.mv = { k, own: 'turtle', t: T.breath.wind + T.breath.dur, face, ang: base + clampSide(Math.atan2((p.y - e.y) / BRY, p.x - (e.x + face * T.breath.mx)) - base), tick: 0, big: (e.bphase || 0) >= 2 ? T.breath.p3 : 1 }; e.windT = e.windMax = T.breath.wind;
         this.emit({ t: 'turtleRoar', id: e.id, x: e.x + face * T.breath.mx, y: e.y - T.breath.my, breath: true }); return true; }
       case 'orbs': K.cd.orbs = T.orbs.cd;
         e.mv = { k, own: 'turtle', t: T.orbs.wind + 0.3 }; e.windT = e.windMax = T.orbs.wind; this.emit({ t: 'turtleRoar', id: e.id, x: e.x, y: e.y, soft: true }); return true;
@@ -111,7 +112,7 @@ export const TurtleMethods = {
     switch (mv.k) {
       case 'erupt': { // 등딱지에서 용암이 터진다: 둘레를 밀어내고 용암 웅덩이 (걸을 수 있는 땅에만)
         if (!mv.done && e.windT <= 0) { mv.done = true; const U = T.erupt;
-          hitAll((q) => Math.hypot(q.x - e.x, q.y - e.y) < U.r + (q.r || 5), (q) => { this.hurtPlayer(e.atk * U.k, def.type, e, { fromX: e.x, fromY: e.y, status: 'burn' }); if (q === this.player && this.hurtLanded) this.knockPlayer(e.x, e.y, U.push); });
+          hitAll((q) => Math.hypot(q.x - e.x, (q.y - e.y) / GROUND_RY) < U.r + (q.r || 5), (q) => { this.hurtPlayer(e.atk * U.k, def.type, e, { fromX: e.x, fromY: e.y, status: 'burn' }); if (q === this.player && this.hurtLanded) this.knockPlayer(e.x, e.y, U.push); });
           const a0 = this.rng.range(0, Math.PI * 2);
           for (let i = 0; i < U.pools; i++) { const a = a0 + (i / U.pools) * Math.PI * 2, q = this.floorNear(e.x + Math.cos(a) * U.poolD, e.y + Math.sin(a) * U.poolD * 0.75, 6); if (q) (this.ooze ||= []).push({ x: q.x, y: q.y, r: U.poolR, t: U.poolT, max: U.poolT, tick: 0, atk: e.atk, lava: true }); }
           this.emit({ t: 'turtleSlam', x: e.x, y: e.y, r: U.r }); this.emit({ t: 'shake', v: 6 }); this.emit({ t: 'hitstop', v: 0.06, id: e.id }); }
@@ -121,7 +122,7 @@ export const TurtleMethods = {
       case 'slam': {
         if (!mv.done && mv.t <= T.slam.after) {
           mv.done = true;
-          hitAll((q) => Math.hypot(q.x - mv.fx, q.y - mv.fy) < T.slam.r + (q.r || 5), () => this.hurtPlayer(e.atk * T.slam.k, def.type, e, { fromX: e.x, fromY: e.y }));
+          hitAll((q) => Math.hypot(q.x - mv.fx, (q.y - mv.fy) / GROUND_RY) < T.slam.r + (q.r || 5), () => this.hurtPlayer(e.atk * T.slam.k, def.type, e, { fromX: e.x, fromY: e.y }));
           this.emit({ t: 'turtleSlam', x: mv.fx, y: mv.fy, r: T.slam.r }); this.emit({ t: 'shake', v: 6 }); this.emit({ t: 'hitstop', v: 0.06, id: e.id });
         }
         if (mv.t > 0) return true;
@@ -142,14 +143,14 @@ export const TurtleMethods = {
       case 'breath': {
         if (e.windT > 0) return true;
         const B = T.breath, base = mv.face > 0 ? 0 : Math.PI; e.dir = mv.face;
-        let da = Math.atan2(p.y - e.y, p.x - e.x) - mv.ang; da = Math.atan2(Math.sin(da), Math.cos(da));
+        let da = Math.atan2((p.y - e.y) / BRY, p.x - (e.x + mv.face * B.mx)) - mv.ang; da = Math.atan2(Math.sin(da), Math.cos(da)); // 그림의 납작한 부채 각으로 나를 따라 돈다
         mv.ang = base + clampSide(mv.ang + Math.max(-B.turn * DT, Math.min(B.turn * DT, da)) - base); // 바라보는 쪽 ±0.75 안에서만 따라 돈다
         const mx = e.x + mv.face * B.mx, my = e.y - B.my; // 입 (그림: 기술 장면의 입 끝 · tools/boss_cut.py lavaTurtle)
         const L = B.len * mv.big, len = Math.min(L, this.rayLen(mx, e.y, mv.ang, L));
         mv.len = len; mv.mx = mx; mv.my = my;
         if ((mv.tick -= DT) <= 0) {
           mv.tick = B.tick;
-          hitAll((q) => { const dx = q.x - mx, dy = q.y - e.y, d = Math.hypot(dx, dy); if (d > len + (q.r || 5)) return false; let a = Math.atan2(dy, dx) - mv.ang; a = Math.atan2(Math.sin(a), Math.cos(a)); return Math.abs(a) < B.arc * (mv.big > 1 ? 1.25 : 1) || d < 10 * mv.big; },
+          hitAll((q) => { const dx = q.x - mx, dy = (q.y - e.y) / BRY, d = Math.hypot(dx, dy); if (d > len + (q.r || 5)) return false; let a = Math.atan2(dy, dx) - mv.ang; a = Math.atan2(Math.sin(a), Math.cos(a)); return Math.abs(a) < B.arc * (mv.big > 1 ? 1.25 : 1) * 0.85 + ((q.r || 5) + 4) / Math.max(d, 20) || d < 10 * mv.big; }, // 그린 불꽃 부채(±0.85 arc · 세로 ×0.75, turtlefx turtleBreath)와 같게
             () => this.hurtPlayer(e.atk * B.k, def.type, e, { status: 'burn', fromX: e.x, fromY: e.y }));
         }
         this.emit({ t: 'turtleBreath', x: mx, y: my, ang: mv.ang, len, arc: B.arc * (mv.big > 1 ? 1.25 : 1), big: mv.big, dir: mv.face });

@@ -2168,13 +2168,13 @@ function showTutorial() {
 // ───── 패널 (마을 시설) ─────
 // 그 시설(집)에서 열면 그 시설의 탭까지, 키로 열면 캐릭터 · 가방 · 도감만
 const ALWAYS_TABS = ['char', 'skills', 'gear', 'where', 'bag', 'codex'];
-const STATION_TABS = { altar: ['altar'], shop: ['shop', 'forge'], forge: ['forge', 'shop'], codex: ['codex', 'learn'], char: ['char', 'learn'], quest: ['quest'], trade: ['trade'], hunt: ['hunt'], cook: ['cook', 'storage'], storage: ['storage', 'cook'], craft: ['storage'], dragonFuse: ['fuse'] }; // 핵 합치기는 용의 둥지 카스에게만
+const STATION_TABS = { altar: ['altar'], shop: ['shop', 'forge'], forge: ['forge', 'shop'], codex: ['codex', 'learn'], char: ['char', 'learn'], quest: ['quest'], trade: ['trade'], hunt: ['hunt'], cook: ['cook', 'storage'], storage: ['storage', 'cook'], craft: ['fuse', 'storage'], dragonFuse: ['fuse'] }; // 핵 합치기: 집 작업대 · 용의 둥지 카스 (2026-12-18 사용자: 작업대에 다시)
 function openPanel(tab, fromStation = false) {
   window.__forgeAt = null; /* 종족 대장간 강화는 그 대장간 창에서만 */
   tutFlags.panel = true;
   hub.station = fromStation ? tab : null;
   hub.allowed = fromStation ? [...new Set([...(STATION_TABS[tab] || [tab]), ...ALWAYS_TABS])] : ALWAYS_TABS;
-  hub.tab = tab; if (tab === 'altar') hub.altarFilter = 'mine'; hub.render(); // 핵 창은 열 때마다 내 각인부터 (2026-12-14 사용자)
+  hub.tab = fromStation && STATION_TABS[tab] && !STATION_TABS[tab].includes(tab) ? STATION_TABS[tab][0] : tab; /* 작업대(craft)처럼 탭 이름이 다른 시설은 첫 탭으로 */ if (tab === 'altar') hub.altarFilter = 'mine'; hub.render(); // 핵 창은 열 때마다 내 각인부터 (2026-12-14 사용자)
   panelEl.hidden = false; paused = true;
   input.attack = false;
   sfx('open', { vol: 0.5 });
@@ -2721,7 +2721,7 @@ function handleSignals() {
       const r = gainCore(save, s.eid); if (r) {
         const E = ENGRAVINGS[s.eid], col = CORE_COL[E.grade]?.[1] || '#ffffff';
         if (r.isNew) renderer.note(coreName(s.eid), col);
-        else renderer.note(`${coreName(s.eid)} · 1단계 ${r.n1}개${r.n1 >= 2 ? ' · 작업대에서 합칠 수 있다' : ''}`, col);
+        else renderer.note(`${coreName(s.eid)} · ★ ${r.n1}개${r.n1 >= 2 ? ' · 작업대에서 승급' : ''}`, col);
         writeSave(save);
       }
     }
@@ -3337,7 +3337,7 @@ const UNIQ = {
   // 엘프 정령 교감소 · 기사 창 시합 · 오크 등급전(나중에 온라인 대전) · 언데드 강령 의식 · 용알 부화장은 없앴다 (2026-12-15 사용자 · 코드는 남김)
   wizard: { art: 'altar', label: '주문 연구실 · 주문서 만들기' },
   assassin: { art: 'broker', label: '그림자 길드 · 비밀 의뢰' },
-  dino: { art: 'dinoTamer', label: '공룡 길들이기 · 탈것' }, dragon: { art: 'res_dragon_0', label: '용족 대장장이 카스 · 핵 합치기' },
+  dino: { art: 'dinoTamer', label: '공룡 길들이기 · 탈것' }, dragon: { art: 'res_dragon_0', label: '용족 대장장이 카스 · 핵 승급' },
 };
 function sanctTalk(id) {
   const [, kind, race] = id.split('_');

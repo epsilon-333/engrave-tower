@@ -9,7 +9,7 @@ import { SPIRITS, SPIRIT_GRADES } from '../data/spirits.js';
 import { skillScale } from '../data/statscale.js';
 import { absMin } from './time.js';
 import { emptyEngSlots } from './hidden.js';
-import { DT, MOTION_DUR, SKILL_TSTAT, SPIRIT_DMG_ELEM, SPIRIT_OPS, STATUS_COLOR, WINDUP, distToSeg } from './world.js';
+import { DT, MOTION_DUR, SKILL_TSTAT, SPIRIT_DMG_ELEM, SPIRIT_OPS, STATUS_COLOR, WINDUP, distToSeg, GROUND_RY } from './world.js';
 
 // 무기 능력(우클릭)의 몸 동작: [동작, 시간] (장비 창 미리보기도 쓴다)
 // 핵 5단계 「메아리」: 스킬 범위를 키운 사본 (반지름 · 길이 · 폭)
@@ -129,9 +129,9 @@ export const SkillMethods = {
         if (op._form !== 'melee' && !op.delay) this.meleeStep(ctx, op.range);
         const list = this.enemies.filter((e) => {
           if (e.dead || e.hidden) return false;
-          const dx = e.x - p.x, dy = e.y - p.y, dist = Math.hypot(dx, dy);
+          const dx = e.x - p.x, dy = (e.y - p.y) / GROUND_RY, dist = Math.hypot(dx, dy); // 그림(납작한 부채꼴)과 같은 모양으로 잰다
           if (dist > op.range + e.r) return false;
-          let da = Math.atan2(dy, dx) - ang; da = Math.atan2(Math.sin(da), Math.cos(da));
+          let da = Math.atan2(dy, dx) - Math.atan2(Math.sin(ang) / GROUND_RY, Math.cos(ang)); da = Math.atan2(Math.sin(da), Math.cos(da));
           return Math.abs(da) <= op.angle / 2 || dist < e.r + 8;
         });
         this.emit({ t: 'skillCone', x: p.x, y: p.y, ang, range: op.range, angle: op.angle, elem: ctx.elem, fx: op._form === 'melee' ? 'spellBlade' : op.fx || ctx.def.fx });
@@ -154,8 +154,10 @@ export const SkillMethods = {
       case 'proj': {
         // 무기에 따라 마법 모양이 바뀐다: 근접 무기면 앞쪽을 휩쓰는 짧고 센 마법, 활 · 바람총이면 빠르고 멀리 가는 마법 화살
         if (ctx.def.kind === 'spell' && !op._form) {
-          if (this.b.weapon.kind === 'melee') { const n = op.n || 1; return this.runOp({ ...op, op: 'cone', _form: 'melee', range: 62, angle: 1.7, mul: (op.mul || 1) * 1.2 * (n > 1 ? 1 + 0.3 * (n - 1) : 1) }, ctx); }
-          if (this.b.wcat === 'bow' || this.b.wcat === 'tube') op = { ...op, _form: 'bow', speed: op.speed * 1.5, range: op.range * 1.3 };
+          // 마법 탄은 지팡이 · 마도서로 쓸 때가 가장 세다 — 다른 무기는 모양이 바뀌는 대신 한 방 ×0.75 (2026-12-18 사용자: 활이 지팡이보다 유리했다)
+          if (this.b.weapon.kind === 'melee') { const n = op.n || 1; return this.runOp({ ...op, op: 'cone', _form: 'melee', range: 62, angle: 1.7, mul: (op.mul || 1) * 0.75 * (n > 1 ? 1 + 0.3 * (n - 1) : 1) }, ctx); }
+          if (this.b.wcat === 'bow' || this.b.wcat === 'tube') op = { ...op, _form: 'bow', speed: op.speed * 1.5, range: op.range * 1.3, mul: (op.mul || 1) * 0.75 };
+          else if (this.b.wcat !== 'staff' && this.b.wcat !== 'tome') op = { ...op, _form: 'other', mul: (op.mul || 1) * 0.75 };
         }
         if (ctx.def.kind === 'shoot' && ctx.hand === 'off') op = { ...op, kind: 'bolt', status: op.status === 'poison' ? null : op.status }; // 왼손 손쇠뇌: 쇠살
         if (ctx.def.kind === 'shoot' && ctx.hand !== 'off') { // 든 무기가 쏜다: 활이면 화살, 석궁이면 쇠살, 바람총이면 독침

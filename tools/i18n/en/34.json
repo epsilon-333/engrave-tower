@@ -1,4 +1,15 @@
 [
+"Three golden swords drop on the nearest enemy as it starts · 80% attack each",
+"Five fire pillars around you as it starts · 60% attack each",
+"Blood sprays around you as it starts · 50% attack",
+"Flames spread around you for 3s as it starts · 15% attack every 0.5s",
+"Mana surges into the ground as it starts · 60% attack around you · Knockback",
+"Gain a shield as it starts (10% max health)",
+"As it starts, the burning blade sweeps the front · 60% attack · +1 burn stack",
+"Six orbs of light chase enemies as it starts · 40% attack each",
+"Streams of fire burst in every direction as it starts · 120% attack · +1 burn stack",
+"Six blood blades chase enemies as it starts · 40% attack each",
+"Blood sprays nearby foes as it starts · 50% attack · +1 bleed stack",
 "Korva",
 "Corwin",
 "Koben",
@@ -387,16 +398,5 @@
 "Gear Shield",
 "A sword that drinks blood between its teeth. The blade reddens with use",
 "Gear Burst",
-"Gear Corridor",
-"Grinding Gear",
-"Gears circle the edge of the field, grinding enemies · 18% attack every 0.5s",
-"Swallow Whole",
-"Bouncing Ember",
-"Extort a toll",
-"Combat tournament ranked match",
-"Arena Survival",
-"Arena master Grom",
-"Talk to arena master Grom · betting duels",
-"Arena Champion",
-"In the arena fists talk, not words"
+"Gear Corridor"
 ]

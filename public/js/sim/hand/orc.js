@@ -278,8 +278,8 @@ export const HAND_ORC = {
       ctx.handFire = () => {
         const c = w.handAim(ctx, 200), s0 = seed(w), op = def.do[2];
         const drop = (x, y, at, big, mul, r) => { w.emit({ t: 'fin', s: 'axeDrop', pal: 'metal', x, y, at, big, stick: st >= 2 ? 2.4 : 0, dur: at + (st >= 2 ? 2.6 : 0.6) }); w.cpLater(at, () => { for (const e of w.enemiesNear(x, y, r)) w.skillHit(e, op, ctx, mul); if (big) w.emit({ t: 'shake', v: big > 2 ? 7 : 4 }); }); };
-        if (st >= 5) { for (let i = 0; i < 16; i++) { const b = s0 + i * 2.4, d = Math.sqrt((i + 0.5) / 16) * 90; drop(c.x + Math.cos(b) * d, c.y + Math.sin(b) * d * 0.7, 0.15 + i * 0.06, 0, 0.5, 24); }
-          drop(c.x, c.y, 1.25, 2.4, 2.6, 60); w.cpLater(1.25, () => { for (const e of w.enemiesNear(c.x, c.y, 60)) { w.stunE(e, stunK(e, 1)); lift(e, 0.35, 14); } }); return; }
+        if (st >= 5) { for (let i = 0; i < 16; i++) { const b = s0 + i * 2.4, d = Math.sqrt((i + 0.5) / 16) * 90; drop(c.x + Math.cos(b) * d, c.y + Math.sin(b) * d * 0.7, 0.15 + i * 0.06, 0, 0.7, 24); }
+          drop(c.x, c.y, 1.25, 2.4, 3.1, 60); w.cpLater(1.25, () => { for (const e of w.enemiesNear(c.x, c.y, 60)) { w.stunE(e, stunK(e, 1)); lift(e, 0.35, 14); } }); return; }
         for (const [i, o] of def.do.entries()) { const ox = (rnd(s0 + i) - 0.5) * 30, oy = (rnd(s0 + i * 3) - 0.5) * 20; drop(c.x + ox, c.y + oy, o.delay, 0, 0, 0); w.runOp(o, { ...ctx, auto: true, point: c, target: null }); } // 피해는 원래 자리 · 도끼만 조금씩 흩어져 보인다
         if (st >= 3) drop(c.x, c.y, 1.0, 1.7, 0.8, 50);
         if (st >= 4) w.cpLater(1.4, () => { w.emit({ t: 'fin', s: 'stomp', pal: 'metal', x: c.x, y: c.y, r: 70, big: 1, dur: 0.6 }); for (const e of w.enemiesNear(c.x, c.y, 70)) w.skillHit(e, op, ctx, 0.6); });

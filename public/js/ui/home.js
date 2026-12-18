@@ -143,7 +143,7 @@ export function learnTab(s, ui, b) {
 const help = (t) => ` <span class="help" data-tip="${String(t).replace(/"/g, '&quot;')}">?</span>`;
 const CORE_URL = new Map();
 const coreURL = (gr) => { if (!CORE_URL.has(gr)) { try { CORE_URL.set(gr, coreSprite(gr, 2).toDataURL()); } catch { CORE_URL.set(gr, ''); } } return CORE_URL.get(gr); };
-const coreIco = (id, lv, extra = '') => `<span class="fz-core ${extra}"><img src="${coreURL(ENGRAVINGS[id]?.grade || 1)}" alt=""><i class="fz-lv lv${lv}">${lv}</i></span>`;
+const coreIco = (id, lv, extra = '') => `<span class="fz-core ${extra}"><img src="${coreURL(ENGRAVINGS[id]?.grade || 1)}" alt=""><i class="fz-lv lv${lv}">${'★'.repeat(lv)}</i></span>`;
 // 칸에 든 핵(아직 가방에서 빼지 않는다) · 가방 수보다 많이 들었으면 덜어 낸다
 export function fuseSlots(hub, s) {
   const line = (hub.fuseLine ||= [null, null]), used = {};
@@ -159,8 +159,8 @@ export function fuseResult(s, line) {
   const [a, b] = line;
   if (a && b) {
     if (ENGRAVINGS[a.id].grade !== ENGRAVINGS[b.id].grade) return { bad: '색이 다르다' };
-    if (a.lv !== b.lv) return { bad: '단계가 다르다' };
-    if (a.lv >= CORE_LV_MAX) return { bad: '최고 단계' };
+    if (a.lv !== b.lv) return { bad: '별이 다르다' };
+    if (a.lv >= CORE_LV_MAX) return { bad: '별 다섯' };
     if (a.id !== b.id && coreCount(s, b.id) <= 1) return { bad: '마지막 하나' };
     return { merge: true, id: a.id, lv: a.lv + 1, other: b.id };
   }
@@ -173,14 +173,14 @@ export function fuseTab(s, ui) {
   for (const id of ids) ensureBag(s, id);
   const { line, used } = fuseSlots(ui, s), fx = ui.fuseFx && performance.now() - ui.fuseFx.t < 4000 ? ui.fuseFx : null;
   const R = fuseResult(s, line), done = fx && !line[0] && !line[1];
-  const slotHtml = (c, side) => c ? `<button class="fz-slot full" data-act="fuseOut" data-n="${side}" title="${esc(ENGRAVINGS[c.id].name)} · ${c.lv}단계">${coreIco(c.id, c.lv)}</button>` : `<span class="fz-slot"></span>`;
+  const slotHtml = (c, side) => c ? `<button class="fz-slot full" data-act="fuseOut" data-n="${side}" title="${esc(ENGRAVINGS[c.id].name)} · ${'★'.repeat(c.lv)}">${coreIco(c.id, c.lv)}</button>` : `<span class="fz-slot"></span>`;
   let res = '<span class="fz-slot res"></span>', go = '';
   if (done) res = `<span class="fz-slot res made">${coreIco(fx.id, fx.lv, 'pop')}</span>`;
   else if (R?.merge) { res = `<span class="fz-slot res ok">${coreIco(R.id, R.lv, 'ghost')}</span>`; go = `<button class="sm primary" data-act="fuseGo">합치기</button>`; }
   else if (R?.sell) { res = `<span class="fz-slot res gold"><b>◆${R.gold}</b></span>`; go = `<button class="sm" data-act="fuseGo">금화로</button>`; }
   else if (R?.bad) res = `<span class="fz-slot res no"><small>${R.bad}</small></span>`;
-  const nm = (c) => c ? `${esc(ENGRAVINGS[c.id].name)} ${c.lv}단계` : '';
-  const name = done ? `${esc(ENGRAVINGS[fx.id].name)} ${fx.lv}단계${fx.tier ? ` · <b class="hi">${esc(fx.tier)}</b>` : ''}` : [nm(line[0]), line[1] && line[1].id !== line[0]?.id ? `<small>재료 ${nm(line[1])}</small>` : ''].filter(Boolean).join(' ');
+  const nm = (c) => c ? `${esc(ENGRAVINGS[c.id].name)} ${'★'.repeat(c.lv)}` : '';
+  const name = done ? `${esc(ENGRAVINGS[fx.id].name)} ${'★'.repeat(fx.lv)}${fx.tier ? ` · <b class="hi">${esc(fx.tier)}</b>` : ''}` : [nm(line[0]), line[1] && line[1].id !== line[0]?.id ? `<small>재료 ${nm(line[1])}</small>` : ''].filter(Boolean).join(' ');
   const bar = `<div class="fz-line">${slotHtml(line[0], 0)}<span class="fz-op">+</span>${slotHtml(line[1], 1)}<span class="fz-op">→</span>${res}<span class="fz-go">${go}</span><span class="fz-name">${name}</span></div>`;
   // 가방: 핵 · 단계마다 한 칸 · 색 등급 · 단계 순 (왼쪽 칸에 넣은 것과 합칠 수 있는 칸은 밝게)
   const A = line[0], fits = (id, lv) => A && !line[1] && id === A.id && lv === A.lv;
@@ -189,10 +189,10 @@ export function fuseTab(s, ui) {
   cells.sort((a, b) => ENGRAVINGS[b.id].grade - ENGRAVINGS[a.id].grade || b.lv - a.lv || ENGRAVINGS[a.id].name.localeCompare(ENGRAVINGS[b.id].name));
   const grid = cells.map((c) => {
     const E = ENGRAVINGS[c.id], top = s.coreLv?.[c.id] || 1;
-    const tip = `${E.name} · ${coreName(c.id)} · ${c.lv}단계` + openTiers(c.id, top).map((P) => `\n${P.lv} ${tierName(P)} — ${tierText(P)}`).join('');
+    const tip = `${E.name} · ${coreName(c.id)} · ${'★'.repeat(c.lv)}` + openTiers(c.id, top).map((P) => `\n${P.lv} ${tierName(P)} — ${tierText(P)}`).join('');
     return `<button class="fz-cell ${fits(c.id, c.lv) ? 'pair' : ''}" ${c.n > 0 ? '' : 'disabled'} data-act="fuseIn" data-id="${c.id}" data-n="${c.lv}" title="${esc(tip)}">${coreIco(c.id, c.lv)}<span class="fz-n">×${c.n}</span><span class="fz-cn" style="color:${GRADES[E.grade]?.color || '#fff'}">${esc(E.name)}</span></button>`;
   }).join('') || '<p class="muted">가진 핵이 없다</p>';
-  return `<section class="panel fz"><h3>용암 화로 · 핵 합치기${help('같은 핵 · 같은 단계 둘 → 한 단계 위. 하나만 넣으면 금화.')}</h3><div class="fz-lines">${bar}</div></section>
+  return `<section class="panel fz"><h3>핵 승급${help('같은 핵 · 같은 별 둘 → 별 하나 위. 하나만 넣으면 금화.')}</h3><div class="fz-lines">${bar}</div></section>
     <section class="panel fz"><h3>핵</h3><div class="fz-grid">${grid}</div></section>`;
 }
 function fuseIn(hub, s, id, lv) {
@@ -200,7 +200,7 @@ function fuseIn(hub, s, id, lv) {
   if ((coreBag(s, id)?.[lv] || 0) - (used[id + '|' + lv] || 0) <= 0) return;
   const side = !line[0] ? 0 : !line[1] ? 1 : -1;
   if (side < 0) { hub.toast('칸이 가득 찼다'); return; }
-  if (side === 1 && (line[0].id !== id || line[0].lv !== lv)) { hub.toast('같은 핵 · 같은 단계만 합칠 수 있다'); return; }
+  if (side === 1 && (line[0].id !== id || line[0].lv !== lv)) { hub.toast('같은 핵 · 같은 별만 올릴 수 있다'); return; }
   line[side] = { id, lv }; hub.fuseFx = null;
 }
 
@@ -265,7 +265,7 @@ export function homeClick(hub, act, t) {
         line[0] = line[1] = null;
         hub.fuseFx = { id: R.id, lv: r.lv, tier: P ? tierName(P) : '', t: performance.now() };
         ceremony('fuse', t, { grade: E.grade || 1, lv: r.lv, pitch: 1 + (E.grade || 1) * 0.06 });
-        hub.toast(P ? `「${E.name}」 ${r.lv}단계 · ${tierName(P)}` : `${r.lv}단계 핵이 되었다`);
+        hub.toast(P ? `「${E.name}」 ${'★'.repeat(r.lv)} · ${tierName(P)}` : `핵이 ${'★'.repeat(r.lv)}이 되었다`);
       } else if (R.sell) { const g = sellCore(s, R.id, R.lv); line[0] = line[1] = null; if (g) { hub.toast(`금화 ${g}`); ceremony('obtain', t, { grade: 0 }); } }
       return true;
     }

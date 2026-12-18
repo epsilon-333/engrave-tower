@@ -1,6 +1,10 @@
 [
 "",
 "",
+"Coletazo",
+"",
+"",
+"",
 "Barre un círculo completo con la cola y aparta a los enemigos. Instinto +10",
 "Pica con la cola (60% · la primera picadura añade 1 de veneno). Pica una vez más por cada tipo de efecto de estado en ese enemigo (hasta 5 veces",
 "Un barrido completo de cola: 120% en el semicírculo trasero (90), 40% en el delantero (60). Los enemigos golpeados por detrás salen despedidos delante de ti",
@@ -394,9 +398,5 @@
 "",
 "",
 "",
-"Aliento Agudo",
-"",
-"Alas",
-"",
-""
+"Aliento Agudo"
 ]

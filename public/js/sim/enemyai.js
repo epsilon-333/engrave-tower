@@ -8,7 +8,7 @@ import { bossCan, bossAlias, bossPickX, bossTickX } from './towerzone.js';
 import { SKILLS } from '../data/skills.js';
 import { BEAST, BEAST_CAN, BEAST_KIT, BEAST_NAMES } from './beastmoves.js';
 import { TILE, T_WALL, T_LIQUID, T_CRACK, T_BUILD, T_GATE, T_DEEP } from './mapgen.js';
-import { ACTIVE_RANGE, AI_MOVES, DT, N8, STATUS_COLOR, distToSeg } from './world.js';
+import { ACTIVE_RANGE, AI_MOVES, DT, N8, STATUS_COLOR, distToSeg, GROUND_RY } from './world.js';
 
 const BACK_OFF = { t: 0.75, crouch: 0.3, dist: 130, h: 34, cd: 10 }; // 보스 물러서기: 웅크렸다 뒤로 130 뛰기 · 쿨 10초
 export const SUMMON_MAX = 3, SUMMON_AREA_MAX = 6, BOSS_ADDS_MAX = 4; // 몬스터 소환체 최대 수
@@ -295,7 +295,7 @@ export const EnemyAiMethods = {
           if (ai.mode === 'move') {
             vx = ux; vy = uy; if (e.speedBoost > 1) spd *= e.speedBoost; // 족장 무빙: 탄을 옆으로 비킬 때 (sim/chief.js chiefStrafe)
             if (def.ai === 'boss' && def.proj && !frozen && e.shotCd <= 0 && dist < (def.proj.range ?? 220)) { e.shotCd = (def.proj.cd ?? 2.4) / (e.enraged ? 1.25 : 1); this.enemyShot(e, Math.atan2(dyp, dxp), def.proj.spread, 0.22); }
-            if (ai.t <= 0 && dist < 180 && !def.ownKit) { ai.mode = 'wind'; ai.t = 0.6; ai.dx = dxp / dist; ai.dy = dyp / dist; this.emit({ t: 'telegraph', id: e.id, x: e.x, y: e.y, dx: ai.dx, dy: ai.dy }); }
+            if (ai.t <= 0 && dist < 180 && !def.ownKit) { ai.mode = 'wind'; ai.t = 0.6; ai.dx = dxp / dist; ai.dy = dyp / dist; this.emit({ t: 'telegraph', id: e.id, x: e.x, y: e.y, dx: ai.dx, dy: ai.dy, len: this.rayLen(e.x, e.y, Math.atan2(dyp, dxp), def.speed * 5 * 0.45) + e.r, w: e.r * 2 }); } // 예고 = 돌진 길(0.45초 · 몸 지름)
           } else if (ai.mode === 'wind') {
             spd = 0;
             if (ai.t <= 0) { ai.mode = 'dash'; ai.t = 0.45; }
@@ -346,7 +346,7 @@ export const EnemyAiMethods = {
         e.windT = def.elite ? 0.5 : 0.38; e.windMax = e.windT;
         this.emit({ t: 'windup', id: e.id });
       }
-      if (e.ai.mode === 'dash' && dist < e.r + p.r + 2 && e.atkCd <= 0) { e.atkCd = 1; this.hurtPlayer(e.atk * 1.2, def.type, e, { status: def.status }); }
+      if (e.ai.mode === 'dash' && dist < e.r + p.r && e.atkCd <= 0) { e.atkCd = 1; this.hurtPlayer(e.atk * 1.2, def.type, e, { status: def.status }); }
     }
     this.coTgt = null; this.coRec = false;
     // 겹침 방지 (가까운 적끼리만 · 동료 화면의 꼭두각시는 방장이 정한 자리 그대로)
@@ -380,7 +380,7 @@ export const EnemyAiMethods = {
       case 'sweep': { // 회전 광선: 예고 뒤 한쪽으로 돌며 쓸고 지나간다
         const dir = this.rng.chance(0.5) ? 1 : -1; say(`${nm || '회전 광선'} ${dir > 0 ? '⟳' : '⟲'}`);
         const sw = e.def.beamHold ? 3.6 : 2.2; e.mv = { k: 'sweep', boss: true, t: 1.0 + sw, sw, wind: 1.0, ang: aim - dir * 0.6, dir, hitT: 0 }; /* 쓸고 지나가는 시간 (각인의 왕은 길게 · 더 넓게) */ e.windT = 1.0; e.windMax = 1.0;
-        this.emit({ t: 'lineTele', x1: e.x, y1: e.y, x2: e.x + Math.cos(e.mv.ang) * 240, y2: e.y + Math.sin(e.mv.ang) * 240, dur: 1.0, color: '#ff3a3a', w: 10 }); return true;
+        { const L = this.rayLen(e.x, e.y, e.mv.ang, 240); this.emit({ t: 'lineTele', x1: e.x, y1: e.y, x2: e.x + Math.cos(e.mv.ang) * L, y2: e.y + Math.sin(e.mv.ang) * L, dur: 1.0, color: '#ff3a3a', w: 10 }); } return true;
       }
       case 'channel': // 회복 의식: 3초 동안 버티면 체력 18% 회복, 그동안 체력 7%만큼 맞으면 끊기고 기절
         say(nm || '회복 의식', '#7be38a'); this.emit({ t: 'text', x: e.x, y: e.y - 44, text: '끊어라!', color: '#ffe066' });
@@ -412,7 +412,7 @@ export const EnemyAiMethods = {
       case 'crossBeam': { // 십자 광선: + 모양 → 비스듬한 × 모양 (사이의 틈으로 피한다)
         say(nm || '십자 광선'); const a0 = this.rng.range(0, Math.PI / 2);
         e.mv = { k: 'crossBeam', boss: true, t: 2.3, a0, stage: 0 }; e.windT = 2.3; e.windMax = 2.3;
-        for (let i = 0; i < 4; i++) { const a = a0 + (i * Math.PI) / 2; this.emit({ t: 'lineTele', x1: e.x, y1: e.y, x2: e.x + Math.cos(a) * 260, y2: e.y + Math.sin(a) * 260, dur: 0.9, color: '#ff3a3a', w: 14 }); }
+        for (let i = 0; i < 4; i++) { const a = a0 + (i * Math.PI) / 2, L = this.rayLen(e.x, e.y, a, 260); this.emit({ t: 'lineTele', x1: e.x, y1: e.y, x2: e.x + Math.cos(a) * L, y2: e.y + Math.sin(a) * L, dur: 0.9, color: '#ff3a3a', w: 14 }); }
         return true;
       }
       case 'cleave': { // 정면 대베기: 앞쪽 거의 반원 — 등 뒤로 돌아가야 산다
@@ -467,9 +467,9 @@ export const EnemyAiMethods = {
         e.mv = null; return false;
       }
       case 'crossBeam': {
-        if (mv.stage === 0 && mv.t <= 1.4) { mv.stage = 1; for (let i = 0; i < 4; i++) this.bossLineHit(e, mv.a0 + (i * Math.PI) / 2, 260, 14, e.atk * 1.8); this.emit({ t: 'shake', v: 5 });
-          for (let i = 0; i < 4; i++) { const a = mv.a0 + Math.PI / 4 + (i * Math.PI) / 2; this.emit({ t: 'lineTele', x1: e.x, y1: e.y, x2: e.x + Math.cos(a) * 260, y2: e.y + Math.sin(a) * 260, dur: 0.8, color: '#ff3a3a', w: 14 }); } }
-        if (mv.stage === 1 && mv.t <= 0.6) { mv.stage = 2; for (let i = 0; i < 4; i++) this.bossLineHit(e, mv.a0 + Math.PI / 4 + (i * Math.PI) / 2, 260, 14, e.atk * 1.8); this.emit({ t: 'shake', v: 5 }); }
+        if (mv.stage === 0 && mv.t <= 1.4) { mv.stage = 1; for (let i = 0; i < 4; i++) this.bossLineHit(e, mv.a0 + (i * Math.PI) / 2, 260, 7, e.atk * 1.8); this.emit({ t: 'shake', v: 5 });
+          for (let i = 0; i < 4; i++) { const a = mv.a0 + Math.PI / 4 + (i * Math.PI) / 2, L = this.rayLen(e.x, e.y, a, 260); this.emit({ t: 'lineTele', x1: e.x, y1: e.y, x2: e.x + Math.cos(a) * L, y2: e.y + Math.sin(a) * L, dur: 0.8, color: '#ff3a3a', w: 14 }); } }
+        if (mv.stage === 1 && mv.t <= 0.6) { mv.stage = 2; for (let i = 0; i < 4; i++) this.bossLineHit(e, mv.a0 + Math.PI / 4 + (i * Math.PI) / 2, 260, 7, e.atk * 1.8); this.emit({ t: 'shake', v: 5 }); }
         if (e.def.beamHold && mv.stage && (mv.fxT = (mv.fxT || 0) - DT) <= 0) { // 각인의 왕: 쏜 광선이 한동안 남는다 (보이기만)
           mv.fxT = 0.05; const live = mv.stage === 1 ? mv.t > 0.9 : mv.t > 0;
           if (live) for (let i = 0; i < 4; i++) { const a = mv.a0 + (mv.stage === 2 ? Math.PI / 4 : 0) + (i * Math.PI) / 2, bl = this.rayLen(e.x, e.y, a, 260); this.emit({ t: 'beamFx', x1: e.x, y1: e.y - 6, x2: e.x + Math.cos(a) * bl, y2: e.y + Math.sin(a) * bl, elem: BOSS_FX[e.defId]?.beam, from: e.id, quiet: true }); }
@@ -480,14 +480,14 @@ export const EnemyAiMethods = {
       case 'cleave': {
         if (mv.t > 0) return true;
         const prev = this.coTgt;
-        for (const q of this.coTargets()) { const dx = q.x - e.x, dy = q.y - e.y, d = Math.hypot(dx, dy); let da = Math.atan2(dy, dx) - mv.ang; da = Math.atan2(Math.sin(da), Math.cos(da)); if (d < 130 + (q.r || 5) && Math.abs(da) < 1.7) { this.coTgt = q === this.player ? null : q; this.hurtPlayer(e.atk * 2.6, def.type, e, { fromX: e.x, fromY: e.y }); } }
-        this.coTgt = prev; this.emit({ t: 'skillCone', x: e.x, y: e.y, ang: mv.ang, range: 130, angle: 3.4, fx: 'sweep', elem: BOSS_FX[e.defId]?.beam }); this.emit({ t: 'shake', v: 7 });
+        for (const q of this.coTargets()) { const dx = q.x - e.x, dy = q.y - e.y, d = Math.hypot(dx, dy); let da = Math.atan2(dy, dx) - mv.ang; da = Math.atan2(Math.sin(da), Math.cos(da)); if (d < 130 + (q.r || 5) && Math.abs(da) < 1.6 + ((q.r || 5) + 2) / Math.max(d, 20)) { /* 예고 부채(±1.6 · 130)와 같게 */ this.coTgt = q === this.player ? null : q; this.hurtPlayer(e.atk * 2.6, def.type, e, { fromX: e.x, fromY: e.y }); } }
+        this.coTgt = prev; this.emit({ t: 'skillCone', x: e.x, y: e.y, ang: mv.ang, range: 130, angle: 3.2, fx: 'sweep', elem: BOSS_FX[e.defId]?.beam }); this.emit({ t: 'shake', v: 7 });
         e.mv = null; return true;
       }
       case 'grab': {
         if (mv.t > 0) return true;
         const x2 = e.x + Math.cos(mv.ang) * 200, y2 = e.y + Math.sin(mv.ang) * 200;
-        if (distToSeg(p.x, p.y, e.x, e.y, x2, y2) < 12 + (p.r || 5) && !(p.invuln > 0)) {
+        if (distToSeg(p.x, p.y, e.x, e.y, x2, y2) < 6 + (p.r || 5) && !(p.invuln > 0)) {
           const nx = e.x + Math.cos(mv.ang) * (e.r + 14), ny = e.y + Math.sin(mv.ang) * (e.r + 14);
           if (!this.blocked(nx, ny, p.r || 5)) { this.emit({ t: 'afterimage', x1: p.x, y1: p.y, x2: nx, y2: ny }); p.x = nx; p.y = ny; }
           this.hurtPlayer(e.atk * 0.8, def.type, e, { fromX: e.x, fromY: e.y }); this.emit({ t: 'text', x: p.x, y: p.y - 26, text: '끌려갔다!', color: '#ffb03a' });
@@ -535,7 +535,7 @@ export const EnemyAiMethods = {
         mv.hitT -= DT;
         if (mv.hitT <= 0) {
           const prev = this.coTgt;
-          for (const q of this.coTargets()) { const vx = x2 - e.x, vy = y2 - e.y, l2 = vx * vx + vy * vy, k = Math.max(0, Math.min(1, ((q.x - e.x) * vx + (q.y - e.y) * vy) / l2)); if (Math.hypot(q.x - e.x - vx * k, q.y - e.y - vy * k) < 10 + (q.r || 5)) { this.coTgt = q === this.player ? null : q; this.hurtPlayer(e.atk * 1.1, 'mag', e, { fromX: e.x, fromY: e.y }); mv.hitT = 0.4; } }
+          for (const q of this.coTargets()) { const vx = x2 - e.x, vy = y2 - e.y, l2 = vx * vx + vy * vy, k = Math.max(0, Math.min(1, ((q.x - e.x) * vx + (q.y - e.y) * vy) / l2)); if (Math.hypot(q.x - e.x - vx * k, q.y - e.y - vy * k) < 5 + (q.r || 5)) { this.coTgt = q === this.player ? null : q; this.hurtPlayer(e.atk * 1.1, 'mag', e, { fromX: e.x, fromY: e.y }); mv.hitT = 0.4; } }
           this.coTgt = prev;
         }
         if (mv.t > 0) return true;
@@ -586,7 +586,7 @@ export const EnemyAiMethods = {
   bossThemed(e) { return !!BOSS_FX[e?.defId]; },
   enemyArea(e, x, y, r, dmg, type, status) {
     const prev = this.coTgt;
-    for (const t of this.coTargets()) if (Math.hypot(t.x - x, t.y - y) < r + (t.r || 5)) { this.coTgt = t === this.player ? null : t; this.hurtPlayer(dmg, type, e, { status, fromX: x, fromY: y }); }
+    for (const t of this.coTargets()) if (Math.hypot(t.x - x, (t.y - y) / GROUND_RY) < r + (t.r || 5)) { this.coTgt = t === this.player ? null : t; this.hurtPlayer(dmg, type, e, { status, fromX: x, fromY: y }); }
     this.coTgt = prev;
   },
   // true면 이번 틱은 기술 중 (평소 걷기 · 휘두르기는 쉰다)
@@ -603,6 +603,11 @@ export const EnemyAiMethods = {
     }
     const mv = e.mv;
     if (def.ownKit) { this[def.ownKit + 'Timers'](e); if (!mv && this.bossBackOff(e, p, dist)) return true; if (!mv) return this[def.ownKit + 'Pick'](e, p, dist); } // 제 기술을 상황에 맞춰 고르는 보스: 가면 족장(sim/chief.js) · 이끼 골렘(sim/golem.js)
+    if (!mv && !def.ownKit && this.isBossFoe(e)) { // 모든 보스: 붙어 있으면 밀치고(2초) · 그래도 붙어 있으면 뒤로 뛴다 (2026-12-18 사용자: 보스마다 밀치기 · 거리 벌리기)
+      e.shvCd = (e.shvCd ?? 3) - DT; e.shvT = dist < e.r + (p.r || 5) + 22 ? (e.shvT || 0) + DT : 0;
+      if (e.shvT > 2 && e.shvCd <= 0 && e.windT <= 0) { e.shvCd = 6; e.shvT = 0; e.mv = { k: 'shove', t: 0.45 }; this.mobPose(e, 'coil', 0.45); e.windT = 0.45; e.windMax = 0.45; return true; }
+      if (this.bossBackOff(e, p, dist)) return true;
+    }
     if (!mv) {
       if ((e.mvCd = (e.mvCd ?? 2 + this.rng.range(0, 2)) - DT) > 0 || e.windT > 0 || dist > 200) return false;
       if (!def.elite && !e.champion && this.t - (this.lastMobMoveT ?? -9) < 0.7) { e.mvCd = 0.3 + this.rng.range(0, 0.4); return false; } // 보통 몬스터는 기술을 번갈아 쓴다 (여럿이 한꺼번에 예고 원을 그리지 않게)
@@ -664,7 +669,7 @@ export const EnemyAiMethods = {
       }
       if (pick === 'beam') { // 감시안: 조준선을 보여 준 뒤 광선
         const a = Math.atan2(ty - e.y, tx - e.x); e.mv = { k: 'beam', t: 0.9, ang: a };
-        this.mobPose(e, 'spit', 0.9); this.tele(e, true, { t: 'lineTele', x1: e.x, y1: e.y, x2: e.x + Math.cos(a) * 230, y2: e.y + Math.sin(a) * 230, dur: 0.9, color: '#ff3a3a', w: 6 }); e.windT = 0.9; e.windMax = 0.9; return true;
+        this.mobPose(e, 'spit', 0.9); { const L = this.rayLen(e.x, e.y, a, 230); this.tele(e, true, { t: 'lineTele', x1: e.x, y1: e.y, x2: e.x + Math.cos(a) * L, y2: e.y + Math.sin(a) * L, dur: 0.9, color: '#ff3a3a', w: 6 }); } e.windT = 0.9; e.windMax = 0.9; return true;
       }
       if (pick === 'heal') {
         const hurt = this.enemies.filter((o) => !o.dead && !o.remote && Math.hypot(o.x - e.x, o.y - e.y) < 100 && o.hp < o.maxHp * 0.7);
@@ -696,8 +701,8 @@ export const EnemyAiMethods = {
         if (!this.blocked(nx, ny, e.r)) { e.x = nx; e.y = ny; }
         e.moving = true; e.jumpH = Math.sin(k * Math.PI) * 18;
         if (mv.t > 0) return true;
-        e.jumpH = 0; this.enemyArea(e, e.x, e.y, 30, e.atk * 1.3, def.type, def.status);
-        if (!this.bfx(e, 'slam', e.x, e.y, 36)) this.emit({ t: 'ring', x: e.x, y: e.y, r: 30, color: '#ff8a5a' }); this.emit({ t: 'shake', v: this.bossThemed(e) ? 5 : 2.5 });
+        e.jumpH = 0; this.enemyArea(e, mv.x, mv.y, 30, e.atk * 1.3, def.type, def.status); // 예고 원 자리에서 (벽에 막혀 덜 갔어도)
+        if (!this.bfx(e, 'slam', mv.x, mv.y, 30)) this.emit({ t: 'ring', x: e.x, y: e.y, r: 30, color: '#ff8a5a' }); this.emit({ t: 'shake', v: this.bossThemed(e) ? 5 : 2.5 });
         e.mv = null; return true;
       }
       case 'fan': { // 부채꼴: 다섯 발
@@ -747,7 +752,7 @@ export const EnemyAiMethods = {
         const bl = this.rayLen(e.x, e.y, mv.ang, 230), x2 = e.x + Math.cos(mv.ang) * bl, y2 = e.y + Math.sin(mv.ang) * bl; // 벽에서 멈춘다
         if ((mv.hitT -= DT) <= 0) {
           mv.hitT = 0.35;
-          for (const q of this.coTargets()) { const vx = x2 - e.x, vy = y2 - e.y, l2 = vx * vx + vy * vy, k = Math.max(0, Math.min(1, ((q.x - e.x) * vx + (q.y - e.y) * vy) / l2)); if (Math.hypot(q.x - e.x - vx * k, q.y - e.y - vy * k) < 7 + (q.r || 5)) this.enemyArea(e, q.x, q.y, 2, e.atk * (mv.first ? 1.5 : 0.5), def.type, def.status); }
+          for (const q of this.coTargets()) { const vx = x2 - e.x, vy = y2 - e.y, l2 = vx * vx + vy * vy, k = Math.max(0, Math.min(1, ((q.x - e.x) * vx + (q.y - e.y) * vy) / l2)); if (Math.hypot(q.x - e.x - vx * k, q.y - e.y - vy * k) < 3 + (q.r || 5)) this.enemyArea(e, q.x, q.y, 2, e.atk * (mv.first ? 1.5 : 0.5), def.type, def.status); }
           mv.first = false;
         }
         if ((mv.fxT = (mv.fxT || 0) - DT) <= 0) { mv.fxT = 0.05; this.emit({ t: 'beamFx', x1: e.x, y1: e.y - 6, x2, y2, elem: BOSS_FX[e.defId]?.beam, from: e.id }); }
@@ -761,7 +766,7 @@ export const EnemyAiMethods = {
         const u = 1 - mv.t / mv.run, ease = Math.max(0.25, Math.min(1, u / 0.2, (1 - u) / 0.25));
         const sp = ((mv.dist ?? def.speed * 5) / (mv.run * 0.775)) * ease * DT, nx = e.x + Math.cos(mv.ang) * sp, ny = e.y + Math.sin(mv.ang) * sp;
         if (this.blocked(nx, ny, e.r)) { mv.t = 0; if (e.kit?.wallStun) { e.mv = null; this.exposeBoss(e, 2.6, 1.6, '벽에 부딪혀 기절!'); return false; } } else { e.x = nx; e.y = ny; e.moving = true; }
-        for (const q of this.coTargets()) if (!mv.hit?.has(q) && Math.hypot(q.x - e.x, q.y - e.y) < e.r + (q.r || 5) + 4) { (mv.hit ||= new Set()).add(q); this.enemyArea(e, q.x, q.y, 2, e.atk * 1.6, def.type, def.status); }
+        for (const q of this.coTargets()) if (!mv.hit?.has(q) && Math.hypot(q.x - e.x, q.y - e.y) < e.r + (q.r || 5)) { /* 예고선 굵기(몸 지름)와 같게 */ (mv.hit ||= new Set()).add(q); this.enemyArea(e, q.x, q.y, 2, e.atk * 1.6, def.type, def.status); }
         if (mv.t > 0) return true;
         this.emit({ t: 'shake', v: 3 }); e.mv = null; return true;
       }

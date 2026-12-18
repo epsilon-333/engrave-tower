@@ -117,7 +117,8 @@ export const BLINK_T = { sink: 0.2, travel: 0.16, rise: 0.24, lock: 0.42 }; // �
 
 const MOUTH_Y = { assassin: -6, dragon: -9, knight: -10, wizard: -9, elf: -9, orc: -8, dino: -9, undead: -9, golem: -12 }; // 입 높이 (renderer와 같게)
 
-const MELEE_REACH = 1.15; // 근접 평타 맞는 범위 (2026-12-18 사용자: 근접이 약하다)
+const MELEE_REACH = 1.15;
+export const GROUND_RY = 0.62; // 바닥 원(예고 · 장판 · 터짐)은 세로가 0.62배인 타원으로 그린다 — 맞는 범위도 같은 타원 (2026-12-18 사용자: 예고 · 이펙트 · 맞는 범위를 하나로) // 근접 평타 맞는 범위 (2026-12-18 사용자: 근접이 약하다)
 export class World {
   // mode: 'field' | 'plaza'
   constructor({ build, mode, zoneId, zone = null, seed, map, memory, depth = 0, practice = null, story = null, codex = null, life = null, clock = null, persist = null, tower = null, pvp = null, coop = null, souls = null, raid = null, minions = null, npcMem = null, climb = null }) {
@@ -847,6 +848,18 @@ export class World {
   }
 
   // ───────────── 플레이어 ─────────────
+  // 조준선 = 실제로 나갈 모양: 근접 무기로 쓰는 마법 탄은 앞 부채꼴 · 활 · 바람총은 더 멀리 (skillrun 'proj'와 같게) · 마력 범위
+  aimShapeNow(def) {
+    let sh = aimShape(def); if (!sh) return sh; sh = { ...sh };
+    const o0 = def.do[0], o = o0.op === 'channel' ? o0.sub || o0 : o0;
+    if (!def.orig && def.kind === 'spell' && o.op === 'proj') {
+      if (this.b.weapon.kind === 'melee') sh = { k: 'cone', range: 62, angle: 1.7 };
+      else if (this.b.wcat === 'bow' || this.b.wcat === 'tube') sh.range *= 1.3;
+    }
+    const k = this.d.areaMul || 1;
+    if (k !== 1) { if (sh.r) sh.r *= k; if (sh.w) sh.w *= k; if (sh.k !== 'dash') sh.range *= k; }
+    return sh;
+  }
   updatePlayer(inp0) {
     const p = this.player, d = this.d, f = this.f;
     // 캐거나 낚시하는 동안에는 걷기 · 공격 · 스킬을 쉰다 (G · 클릭은 생활 동작이 쓴다)
@@ -1023,7 +1036,7 @@ export class World {
 
     const slots = this.b.skills || [];
     for (let i = 0; i < 4; i++) if (inp['s' + (i + 1)] && slots[i]) {
-      const id = slots[i], sh = !this.autoAim && !(p.cds[id] > 0) && aimShape(SKILLS[id]);
+      const id = slots[i], sh = !this.autoAim && !(p.cds[id] > 0) && this.aimShapeNow(SKILLS[id]);
       if (!sh) { this.castSkillId(id, i); continue; }
       p.armed = p.armed?.slot === i ? null : { slot: i, id, shape: sh }; // 같은 키 = 취소 · 다른 키 = 바꾸기
     }
@@ -1664,7 +1677,7 @@ export class World {
           if (pr.owner !== 'e' || pr.life <= 0) continue;
           const dx = pr.x - p.x, dy = pr.y - p.y, dd = Math.hypot(dx, dy); if (dd > R) continue;
           let da = Math.atan2(dy, dx) - ang; da = Math.atan2(Math.sin(da), Math.cos(da));
-          if (FULL || Math.abs(da) <= Math.max(TH ? 0.5 : AR, 1.2) / 2 + 0.3 || dd < 14) { pr.life = 0; this.emit({ t: 'spark', x: pr.x, y: pr.y, color: pr.color || '#ffe8a0' }); this.emit({ t: 'deflect', x: pr.x, y: pr.y }); }
+          if (FULL || Math.abs(da) <= Math.max(TH ? 0.5 : AR, 1.2) / 2 + 0.3 || dd < 14) { pr.life = 0; this.emit({ t: 'deflect', x: pr.x, y: pr.y, color: pr.color }); }
         }
       }
       this.emit({ t: 'swing', x: p.x, y: p.y, ang, range: RG, arc: TH ? 0.3 : FULL ? 6.3 : AR, move: ov?.m, heavy: heavy || great, type, dir: great ? (slam ? -1 : 1) : p.swingDir, dur: great ? 0.28 : ov ? 0.22 : p.swingMax, thrust: TH, aura: p.auraT > 0, whip: w.shape === 'whip', fist: this.b.wcat === 'fist', box, enchant: p.buffs.enchant?.elem });
@@ -3121,7 +3134,7 @@ export class World {
       const x1 = e.x, y1 = e.y - 6, len = this.rayLen(x1, y1, ang, 260), x2 = x1 + Math.cos(ang) * len, y2 = y1 + Math.sin(ang) * len;
       this.emit({ t: 'lineTele', x1, y1, x2, y2, w: 10, dur: 0.7 });
       e.holdT = 0.75; // 예고 동안 멈춰 겨눈다
-      this.delayed.push({ t: 0.7, run: () => { if (e.dead) return; this.emit({ t: 'beamFx', x1, y1, x2, y2, color: pr.color, w: 6 }); for (const t of this.coTargets()) if (distToSeg(t.x, t.y - 4, x1, y1, x2, y2) < 9) { this.coTgt = t === p ? null : t; this.hurtPlayer(e.atk * 1.6, e.def.type, e, { status: pr.status, fromX: e.x, fromY: e.y }); this.coTgt = null; } } });
+      this.delayed.push({ t: 0.7, run: () => { if (e.dead) return; this.emit({ t: 'beamFx', x1, y1, x2, y2, color: pr.color, w: 6 }); for (const t of this.coTargets()) if (distToSeg(t.x, t.y - 6, x1, y1, x2, y2) < 5 + (t.r || 5)) { /* 예고선(w 10 · 반폭 5 · 몸 높이 -6)과 같게 */ this.coTgt = t === p ? null : t; this.hurtPlayer(e.atk * 1.6, e.def.type, e, { status: pr.status, fromX: e.x, fromY: e.y }); this.coTgt = null; } } });
       return;
     }
     const dist = Math.hypot(p.x - e.x, p.y - e.y);
@@ -3575,7 +3588,7 @@ export class World {
 
   enemiesNear(x, y, r) {
     if (this.pHit && this.npcAttack) pokeNpcs(this, x, y, r, this.curTok);
-    return this.enemies.filter((o) => !o.dead && !o.hidden && !o.under && Math.hypot(o.x - x, o.y - y) <= r + o.r); // 땅속(땅굴 기습 중)은 맞지 않는다
+    return this.enemies.filter((o) => !o.dead && !o.hidden && !o.under && Math.hypot(o.x - x, (o.y - y) / GROUND_RY) <= r + o.r); // 바닥 범위는 그림처럼 납작한 타원 (예고 · 이펙트와 같은 모양) · 땅속(땅굴 기습 중)은 맞지 않는다
   }
 
   // ───────────── 투사체 / 구름 ─────────────

@@ -1,4 +1,8 @@
 [
+"The Poison Swamp's guardian spreads poison. Gather engravings with the same tag to turn on synergies",
+"Fang Dagger Belt",
+"Venom Wyrm",
+"Wyrm's Head",
 "Wyrm Fangs",
 "Venom Dragon's Breath",
 "Venom Tide",
@@ -394,9 +398,5 @@
 "Threads bind nearby foes, then snap and drag them in · 180% attack",
 "Threads bind nearby foes, then snap and drag them in · 180% attack · +1 count",
 "Deals 120% attack damage to nearby enemies, damage taken +30",
-"Sigils are carved under nearby foes and burst in order · 160% attack",
-"Sigils are carved under nearby foes and burst in order · 160% attack · 1.2x area",
-"Sigils are carved under nearby foes and burst in order · 160% attack · +4 status stacks",
-"Droplets rise from nearby foes, merge overhead, and crash down · 220% attack · 0.6s stun",
-"Droplets rise from foes, merge into a mass, and fall · 220% attack"
+"Sigils are carved under nearby foes and burst in order · 160% attack"
 ]

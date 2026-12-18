@@ -1,4 +1,8 @@
 [
+"Throws three blades",
+"Wings",
+"Wing Shadow",
+"Wing Glyph",
 "The winged arrow returns from the end and pierces again · 130% attack",
 "Wing Ward",
 "Wing Gale",
@@ -199,6 +203,7 @@
 "Cook the fish and crops you gather in your home kitchen. In the Tower, only food (H) and potions (Z) restore health",
 "",
 "Till the field by your house, plant seeds and water them to make them grow",
+"",
 "At the workbench in your house or the smithy, combine two Cores of the same Grade color and Stage, and the left one goes up a Stage. Stage 5 is the max",
 "While you're slowed (slow · chill · bind), damage taken -25",
 "The spot you left burns for 3s · 20% attack every 0.5s",
@@ -393,10 +398,5 @@
 "Your race has a sanctum. Training there toughens the body itself",
 "Your race has a Sanctum too. Training there toughens the body, they say",
 "A small cross is etched and bursts at each of the four arm tips · 35% attack",
-"I saw the mark on your arm glowing. Your engraving has awakened. The tower is calling you",
-"Now that you've come of age, this village has thirty-three adults. Thirty-four counting the goat",
-"Nerga",
-"Neris",
-"A fourth beat slams down 100 ahead and pushes foes away · 80% attack",
-"Fourth Breath"
+"I saw the mark on your arm glowing. Your engraving has awakened. The tower is calling you"
 ]

@@ -1,4 +1,8 @@
 [
+"Grilled mushrooms",
+"Button → key (Esc to cancel) · conflicting keys swap",
+"Bracing Stance",
+"When the stance ends, cleaves hard in front of you · 160% attack",
 "When the brace ends, strike back hard · 160% attack",
 "When the stance ends, strikes all around you · 100% attack · Knockback",
 "When the stance ends, a holy sword plunges from the sky · 220% attack · 1s stun · 20% shield",
@@ -157,6 +161,7 @@
 "Star Splitter",
 "Star Observer",
 "Star Slam",
+"",
 "A great star falls at the center of the five · 80% attack",
 "Starfall Maul",
 "Star Collapse",
@@ -215,7 +220,9 @@
 "The star map? …Pretend you don't know. That's how you live long",
 "The Star Map? …Pretend you know nothing. If you want to live long",
 "Star book page",
+"",
 "When the stars are done, a blade of light plunges down · 100% attack",
+"",
 "Where the star fell, the tower rose, and its light became wind",
 "Where the star fell, the tower rose",
 "Light bursts on every enemy a star hits · 25% attack",
@@ -391,12 +398,5 @@
 "Shattering Meteor",
 "Shattering Chunks",
 "Splintering Bars",
-"Shattering Tip",
-"Splintering Shards",
-"Shatters into five ice shards · 30% attack each",
-"Unbreakable Rampart",
-"",
-"Someone clinging to a broken plank waves. The captain says, \"",
-"Someone clinging to a broken plank waves. The captain looks at you: \"We're short on time…\"",
-"Broken Smithy"
+"Shattering Tip"
 ]

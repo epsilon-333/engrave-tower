@@ -1,4 +1,15 @@
 [
+"Torn Wound",
+"Torn Soul",
+"Torn Fragments",
+"Torn Page Whirlwind",
+"Rending Claws",
+"Tearing Teeth",
+"Rending Blade",
+"Rend and Hurl",
+"Read the torn record",
+"Cold Heart",
+"The enemy bursts as you kick off · 70% attack",
 "Rising Stone Pillars",
 "Rising Flood",
 "Dimension Slash",
@@ -387,16 +398,5 @@
 "Training fighter within s",
 "Training skeleton within s",
 "Targets moving side to side within s",
-"Braziers within s",
-"s of biting the enemy",
-"s blocking projectiles",
-"Reset",
-"Per second",
-"Heal 0.14% HP per second",
-"Heal 0.18% HP per second",
-"Health per second",
-"Heal 0.07% health per second",
-"",
-"Heal 0.03% max HP per second",
-"Heal 0.07% max HP per second"
+"Braziers within s"
 ]

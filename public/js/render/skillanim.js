@@ -149,10 +149,7 @@ export class SkillAnims {
     this.ground.push({ type: 'split', x1: ev.x1, y1: ev.y1, x2: ev.x2, y2: ev.y2, w: Math.max(14, ev.w || 24), elem: ev.elem, big: !!ev.ult, t: 0, max: ev.ult ? 3 : 2.4, seed: (Math.random() * 1e9) | 0, popped: false });
     return true; }
   onCone(ev) {
-    if (ev.fx === 'sweep' || ev.fx === 'slashX' || ev.fx === 'claws') { // 칼 · 발톱: pixelfx 베기 (오른쪽을 보고 그려진 것을 조준 방향으로 돌린다)
-      const id = ev.fx === 'claws' ? 'melee/claw-swipe' : (ev.angle || 0) > 3.5 ? 'melee/spin-slash' : (ev.range || 0) > 70 ? 'melee/heavy-cleave' : 'melee/sword-slash';
-      if (this.px.add(id, ev.x, ev.y, id === 'melee/spin-slash' ? { floor: 0, palette: PAL[ev.elem] } : { rot: ev.ang, floor: 0, palette: PAL[ev.elem] })) return;
-    }
+    // 크기가 정해진 pixelfx 베기 그림은 쓰지 않는다 — 칼자국은 맞는 부채꼴 그대로 (2026-12-18 사용자: 이펙트 · 예고 · 범위를 하나로)
     if (ev.fx === 'sweep' || ev.fx === 'slashX' || ev.fx === 'claws') this.add('bladeArc', { x: ev.x, y: ev.y, ang: ev.ang, range: ev.range, angle: ev.angle, col: ELEM_COL[ev.elem] || '#f4f0ff', claws: ev.fx === 'claws' }); }
 
   // 바닥 층 (사람 · 건물보다 먼저): 땅 갈라짐
@@ -425,7 +422,7 @@ const DRAW = {
   // 칼날 초승달: 휘두르는 방향으로 앞이 두껍고 꼬리가 가늘어지는 날빛 (번개처럼 넓은 빛 · 밝은 심 · 흰 날 세 겹) · 끝에서 불티가 튄다
   bladeArc(R, g, a, k) {
     const half = Math.min(Math.PI * 0.95, (a.angle || 2) / 2), prog = ease.out(Math.min(1, k / 0.5)), fade = k > 0.5 ? 1 - (k - 0.5) / 0.5 : 1;
-    const a0 = a.ang - half, a1 = a0 + half * 2 * prog, Rr = (a.range || 40) * 0.95, tailA = Math.max(a0, a1 - half * 2 * 0.85), col = a.col || '#f4f0ff';
+    const angP = Math.atan2(Math.sin(a.ang) / 0.62, Math.cos(a.ang)), a0 = angP - half, /* 납작하게 눌러도 조준 쪽을 향하게 */ a1 = a0 + half * 2 * prog, Rr = a.range || 40, tailA = Math.max(a0, a1 - half * 2 * 0.85), col = a.col || '#f4f0ff';
     // 초승달: 가운데는 진하게 · 가장자리는 점이 성겨지며 녹고(디더) · 칼 결이 끊어진 줄로 (2026-12-15 사용자)
     const ptsAt = (rOut, thick) => (sc) => { const N = 16, pts = [], t2 = thick * sc, r2 = rOut + (sc - 1) * thick * 0.3;
       for (let i = 0; i <= N; i++) { const u = tailA + (a1 - tailA) * (i / N); pts.push([Math.cos(u) * r2, Math.sin(u) * r2]); }
@@ -433,7 +430,7 @@ const DRAW = {
       return pts; };
     const grain = (rOut, thick, al, c) => { const N = 18; for (const [f, cc, d] of [[0.2, '#ffffff', 0.8], [0.55, c, 0.5], [0.8, '#ffffff', 0.35]]) { g.fillStyle = ditherPattern(g, cc, d, al);
       for (let i = 2; i < N; i++) { if ((i * 7 + f * 10) % 4 < 1.2) continue; const u = tailA + (a1 - tailA) * (i / N), r = rOut - thick * f * Math.pow(i / N, 1.2); g.fillRect(Math.round(Math.cos(u) * r), Math.round(Math.sin(u) * r), 2, 1); } } };
-    g.save(); g.translate(a.x, a.y - 6); g.scale(1, 0.75);
+    g.save(); g.translate(a.x, a.y); g.scale(1, 0.62); // 맞는 범위와 같은 납작한 부채꼴 (sim GROUND_RY)
     const th = a.lite ? 0.55 : 1;
     for (const o of a.claws ? [-6, 0, 6] : [0]) {
       const thick = Rr * (a.claws ? 0.16 : 0.26) * th;
@@ -442,7 +439,7 @@ const DRAW = {
       grain(Rr + o, thick, 0.8 * fade, col);
     }
     g.restore();
-    if (!a.spk && k > 0.3) { a.spk = true; const ex = a.x + Math.cos(a1) * Rr, ey = a.y - 6 + Math.sin(a1) * Rr * 0.75; for (let i = 0; i < 4; i++) { const tn = a1 + Math.PI / 2 + (Math.random() - 0.5) * 0.8, v = 50 + Math.random() * 50; R.parts.push({ x: ex, y: ey, vx: Math.cos(tn) * v, vy: Math.sin(tn) * v * 0.7, t: 0.25, max: 0.25, color: i ? col : '#ffffff', g: 80, size: 1 }); } }
+    if (!a.spk && k > 0.3) { a.spk = true; const ex = a.x + Math.cos(a1) * Rr, ey = a.y + Math.sin(a1) * Rr * 0.62; for (let i = 0; i < 4; i++) { const tn = a1 + Math.PI / 2 + (Math.random() - 0.5) * 0.8, v = 50 + Math.random() * 50; R.parts.push({ x: ex, y: ey, vx: Math.cos(tn) * v, vy: Math.sin(tn) * v * 0.7, t: 0.25, max: 0.25, color: i ? col : '#ffffff', g: 80, size: 1 }); } }
   },
 
   // ── 등급 표식 ──

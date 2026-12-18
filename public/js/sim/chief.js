@@ -4,7 +4,7 @@
 //   일정 간격마다 고블린 다섯(3단계 열) 소환 → 5초 뒤에도 남은 고블린은 「제물 선택」: 2초 뒤 제물이 되어 죽고, 남은 수만큼 큰 폭발 (3단계는 제물 하나마다 더 넓게)
 //   뛰기: 높이 솟았다가 빠르게 내리꽂는다 (chiefArc) · 1단계는 한 번 · 2단계부터 세 번 (2026-12-11 사용자)
 // World.prototype 에 붙는다 (sim/world.js 끝). 메서드 안의 this 는 World
-import { DT } from './world.js';
+import { DT, GROUND_RY } from './world.js';
 
 export const CHIEF = {
   near: 75, far: 130, gap: [1.3, 2.1],                     // 가까움 · 멂의 경계 · 기술 사이 쉬는 시간
@@ -264,7 +264,7 @@ export const ChiefMethods = {
       case 'curse': {
         if (!mv.done && mv.t <= 0.3) {
           mv.done = true;
-          if (Math.hypot(p.x - mv.x, p.y - mv.y) < C.curse.r + (p.r || 5) && !(p.invuln > 0)) {
+          if (Math.hypot(p.x - mv.x, (p.y - mv.y) / GROUND_RY) < C.curse.r + (p.r || 5) && !(p.invuln > 0)) {
             this.hurtPlayer(e.atk * C.curse.k, 'mag', e, { fromX: mv.x, fromY: mv.y });
             if (this.hurtLanded) { p.markT = C.curse.t; this.emit({ t: 'chiefCursed', x: p.x, y: p.y }); this.emit({ t: 'text', x: p.x, y: p.y - 30, text: '저주 · 받는 피해 +30%', color: '#d070ff' }); }
           }
