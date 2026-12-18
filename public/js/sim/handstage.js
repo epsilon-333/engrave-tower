@@ -8,6 +8,7 @@ import { HAND_ORC } from './hand/orc.js';
 import { HAND_KNIGHT } from './hand/knight.js';
 import { HAND_UNDEAD } from './hand/undead.js';
 import { HAND_ASSASSIN } from './hand/assassin.js';
+import { HAND_OELF } from './hand/oelf.js';
 
 export const TAU = Math.PI * 2;
 export const AT = (e) => e && !e.dead && !e.hidden;
@@ -374,7 +375,8 @@ export const HAND_RUN = {
     },
   },
 };
-Object.assign(HAND_RUN, HAND_WIZ, HAND_ORC, HAND_KNIGHT, HAND_UNDEAD, HAND_ASSASSIN); // 마법사 (sim/hand/wizard.js)
+Object.assign(HAND_RUN, HAND_WIZ, HAND_ORC, HAND_KNIGHT, HAND_UNDEAD, HAND_ASSASSIN);
+Object.assign(HAND_RUN, HAND_OELF); // 엘프 독창 (sim/hand/oelf.js) // 마법사 (sim/hand/wizard.js)
 
 Object.assign(HandStageMethods, {
   // 적을 쫓아가는 작은 정령 (그림 fin wisp)
