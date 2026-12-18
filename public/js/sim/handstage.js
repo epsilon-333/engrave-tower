@@ -18,6 +18,7 @@ import { HAND_OASSASSIN } from './hand/oassassin.js';
 import { HAND_ENGR } from './hand/engr.js';
 import { HAND_ODINO } from './hand/odino.js';
 import { HAND_COMMON4 } from './hand/common4.js';
+import { HAND_OELF } from './hand/oelf.js';
 
 export const TAU = Math.PI * 2;
 export const AT = (e) => e && !e.dead && !e.hidden;
@@ -395,6 +396,8 @@ Object.assign(HAND_RUN, HAND_OASSASSIN); // 암살자 독창 (sim/hand/oassassin
 Object.assign(HAND_RUN, HAND_ENGR); // 각인 스킬 (sim/hand/engr.js)
 Object.assign(HAND_RUN, HAND_ODINO); // 공룡 수인 독창 (sim/hand/odino.js)
 Object.assign(HAND_RUN, HAND_COMMON4); // 누구나 쓰는 스킬 46~59 (sim/hand/common4.js)
+Object.assign(HAND_RUN, HAND_WIZ, HAND_ORC, HAND_KNIGHT, HAND_UNDEAD, HAND_ASSASSIN);
+Object.assign(HAND_RUN, HAND_OELF); // 엘프 독창 (sim/hand/oelf.js) // 마법사 (sim/hand/wizard.js)
 
 Object.assign(HandStageMethods, {
   // 적을 쫓아가는 작은 정령 (그림 fin wisp)

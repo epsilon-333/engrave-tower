@@ -21,6 +21,7 @@ import { OAssassinFxMethods } from './hand/oassassinfx.js';
 import { EngrFxMethods } from './hand/engrfx.js';
 import { ODinoFxMethods } from './hand/odinofx.js';
 import { Common4FxMethods } from './hand/common4fx.js';
+import { OElfFxMethods } from './hand/oelffx.js';
 
 const TAU = Math.PI * 2, R = Math.round;
 const cl = (v) => Math.max(0, Math.min(1, v));
@@ -574,3 +575,5 @@ Object.assign(HandFxMethods, OAssassinFxMethods); // 암살자 독창 (render/ha
 Object.assign(HandFxMethods, EngrFxMethods); // 각인 스킬 (render/hand/engrfx.js)
 Object.assign(HandFxMethods, ODinoFxMethods); // 공룡 수인 독창 (render/hand/odinofx.js)
 Object.assign(HandFxMethods, Common4FxMethods); // 누구나 쓰는 스킬 46~59 (render/hand/common4fx.js)
+Object.assign(HandFxMethods, WizardFxMethods, OrcFxMethods, KnightFxMethods, UndeadFxMethods, AssassinFxMethods);
+Object.assign(HandFxMethods, OElfFxMethods); // 엘프 독창 (render/hand/oelffx.js) // 마법사 (render/hand/wizardfx.js)
