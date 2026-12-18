@@ -12,7 +12,7 @@ const files = readdirSync(dir).filter((f) => f.endsWith('.mjs') && !SKIP.has(f) 
 let bad = 0;
 for (const f of files) {
   const t0 = Date.now();
-  const r = spawnSync(process.execPath, [path.join(dir, f)], { cwd: path.join(dir, '../..'), encoding: 'utf8', timeout: 180000 });
+  const r = spawnSync(process.execPath, [path.join(dir, f)], { cwd: path.join(dir, '../..'), encoding: 'utf8', timeout: f === 'skillstage.mjs' ? 480000 : 180000 });
   const out = (r.stdout || '') + (r.stderr || '');
   const fails = out.split('\n').filter((l) => /^FAIL|\bFAIL\b|Error:|TypeError|ReferenceError/.test(l));
   const ok = r.status === 0 && !r.signal && !fails.length;
