@@ -117,6 +117,7 @@ export const BLINK_T = { sink: 0.2, travel: 0.16, rise: 0.24, lock: 0.42 }; // �
 
 const MOUTH_Y = { assassin: -6, dragon: -9, knight: -10, wizard: -9, elf: -9, orc: -8, dino: -9, undead: -9, golem: -12 }; // 입 높이 (renderer와 같게)
 
+const MELEE_REACH = 1.15; // 근접 평타 맞는 범위 (2026-12-18 사용자: 근접이 약하다)
 export class World {
   // mode: 'field' | 'plaza'
   constructor({ build, mode, zoneId, zone = null, seed, map, memory, depth = 0, practice = null, story = null, codex = null, life = null, clock = null, persist = null, tower = null, pvp = null, coop = null, souls = null, raid = null, minions = null, npcMem = null, climb = null }) {
@@ -1656,8 +1657,8 @@ export class World {
       p.finHit = box === 4 || great || (!!CB && p.cmbN === CB.list.length - 1); // 콤보 마지막 타 (그림 쪽 타격감)
       const hits = w.hits || 1;
       const strike = (slam = false, mulK = 1, ov = null) => {
-      const RG = w.range * (ov?.range || 1), AR = ov?.arc ?? w.arc, TH = ov ? !!ov.thrust : thrust, FULL = !!ov?.full || great;
-      if (false) { // 탄 쳐내기는 없앴다 (2026-12-13 · 사용자)
+      const RG = w.range * (ov?.range || 1) * MELEE_REACH, AR = ov?.arc ?? w.arc, TH = ov ? !!ov.thrust : thrust, FULL = !!ov?.full || great;
+      { // 탄 쳐내기: 근접으로 휘두르면 그 범위의 적 탄이 사라진다 (2026-12-13 없앴다가 2026-12-18 사용자가 다시)
         const R = RG + 10;
         for (const pr of this.projs) {
           if (pr.owner !== 'e' || pr.life <= 0) continue;
