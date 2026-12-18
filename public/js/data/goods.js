@@ -40,7 +40,7 @@ export const GOODS = {
   coral: { name: '산호 조각', cat: 'forage', price: 22, desc: '바다와 용궁에서 난다.', icon: { t: 'coral', c: ['#ff7a8a', '#ffc0c8', '#c83a5a'] } },
   shell: { name: '소라 껍데기', cat: 'forage', price: 6, desc: '바닷가 모래에서 줍는다.', icon: { t: 'shell', c: ['#f0d8c0', '#ffffff', '#c89a7a'] } },
   // ── 땅에서 나온 것 · 미끼 ──
-  worm: { name: '지렁이', cat: 'bait', price: 2, desc: '낚시 미끼. 가지고 있으면 한 마리씩 써서 물고기가 빨리, 귀한 것이 더 자주 문다.', icon: { t: 'worm', c: ['#e88a8a', '#ffb8b0', '#a85a5a'] } },
+  worm: { name: '지렁이', cat: 'bait', price: 2, desc: '낚시 미끼. 물고기가 더 빨리 물고, 귀한 물고기가 낚일 확률도 오른다.', icon: { t: 'worm', c: ['#e88a8a', '#ffb8b0', '#a85a5a'] } },
   clay: { name: '점토', cat: 'dig', price: 5, desc: '땅을 파면 나온다.', icon: { t: 'lump', c: ['#b07a5a', '#d4a07a', '#7a5038'] } },
   oldCoin: { name: '옛 동전', cat: 'dig', price: 30, desc: '오래전 왕국의 동전.', icon: { t: 'coin', c: ['#d8a840', '#fff0a0', '#8a6a20'] } },
   bone: { name: '오래된 뼈', cat: 'dig', price: 4, desc: '묘지의 땅에서 나온다.', icon: { t: 'bone', c: ['#e8e0cc', '#ffffff', '#a8a090'] } },
@@ -56,8 +56,8 @@ export const GOODS = {
   // ── 마탑 주문서 (1회용 · 가방에서 '읽기') ──
   scroll_breath: { name: '수중 호흡 주문서', cat: 'scroll', price: 30, desc: '읽으면 3분 동안 물속에서 숨이 줄지 않는다.', use: { kind: 'buff', buff: 'waterBreath', t: 180, color: '#7ad8ff', name: '수중 호흡' }, icon: { t: 'scroll', c: ['#3a8ad8'] } },
   scroll_return: { name: '귀환 주문서', cat: 'scroll', price: 40, desc: '읽으면 바람결 마을로 돌아간다. 던전에서 읽으면 얻은 것을 모두 지킨 채 밖으로 나온다.', use: { kind: 'return' }, icon: { t: 'scroll', c: ['#e8a83a'] } },
-  scroll_teleport: { name: '이동 주문서', cat: 'scroll', price: 50, desc: '읽으면 깨운 이동 포탈 가운데 한 곳으로 바로 간다. (바깥 세계에서)', use: { kind: 'teleport' }, icon: { t: 'scroll', c: ['#8a6aff'] } },
-  scroll_light: { name: '빛의 주문서', cat: 'scroll', price: 25, desc: '읽으면 5분 동안 내 둘레가 환히 밝아진다. 어두운 던전과 밤에.', use: { kind: 'buff', buff: 'scrollLight', t: 300, color: '#fff0a0', name: '빛의 주문서' }, icon: { t: 'scroll', c: ['#d8b830'] } },
+  scroll_teleport: { name: '이동 주문서', cat: 'scroll', price: 50, desc: '바깥 세계에서 사용하면, 깨운 이동 포탈 가운데 한 곳으로 바로 간다.', use: { kind: 'teleport' }, icon: { t: 'scroll', c: ['#8a6aff'] } },
+  scroll_light: { name: '빛의 주문서', cat: 'scroll', price: 25, desc: '읽으면 5분 동안 주위가 밝아진다. 어두운 던전이나 밤길을 다닐 때 유용하다.', use: { kind: 'buff', buff: 'scrollLight', t: 300, color: '#fff0a0', name: '빛의 주문서' }, icon: { t: 'scroll', c: ['#d8b830'] } },
   scroll_haste: { name: '바람의 주문서', cat: 'scroll', price: 35, desc: '읽으면 3분 동안 이동 속도 +25%.', use: { kind: 'buff', buff: 'scrollHaste', t: 180, mods: { moveSpeed: 1.25 }, color: '#bfffd0', name: '바람의 주문서' }, icon: { t: 'scroll', c: ['#3ab878'] } },
   scroll_fly: { name: '비행 주문서', cat: 'scroll', price: 100, buy: 300, desc: '읽으면 3분 동안 허공 위를 걷는다.', use: { kind: 'buff', buff: 'skyWalk', t: 180, color: '#bfe8ff', name: '비행' }, icon: { t: 'scroll', c: ['#8ad8ff'] } },
   shadowScroll: { name: '그림자 두루마리', cat: 'scroll', price: 100, buy: 400, desc: '지도에서 밝힌 곳 아무 데로 그림자처럼 옮겨 간다.', use: { kind: 'shadowWarp' }, icon: { t: 'scroll', c: ['#5a3a7a'] } },
