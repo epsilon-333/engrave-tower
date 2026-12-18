@@ -8,6 +8,7 @@ import { HAND_ORC } from './hand/orc.js';
 import { HAND_KNIGHT } from './hand/knight.js';
 import { HAND_UNDEAD } from './hand/undead.js';
 import { HAND_ASSASSIN } from './hand/assassin.js';
+import { HAND_OUNDEAD } from './hand/oundead.js';
 
 export const TAU = Math.PI * 2;
 export const AT = (e) => e && !e.dead && !e.hidden;
@@ -405,3 +406,4 @@ Object.assign(HandStageMethods, {
     this.cpLater(at + T, () => this.handField(c.x, c.y, R * 0.85, 3, 0.5, op, ctx, 0.25));
   },
 });
+Object.assign(HAND_RUN, HAND_OUNDEAD); // 언데드 독창 스킬 (sim/hand/oundead.js)
