@@ -1,0 +1,39 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>핵 단계 시연</title>
+<style>
+  body { margin: 0; background: #1a110a; color: #f0e0c0; font: 13px Galmuri11, "Malgun Gothic", sans-serif; display: flex; height: 100vh; }
+  #side { width: 230px; display: flex; flex-direction: column; border-right: 2px solid #6a4428; }
+  #side input { margin: 6px; padding: 4px; background: #2a1e14; color: #f0e0c0; border: 1px solid #6a4428; font: inherit; }
+  #list { overflow-y: auto; flex: 1; }
+  #list div { padding: 3px 8px; cursor: pointer; }
+  #list div:hover, #list div.on { background: #6a4428; color: #f0b848; }
+  #list small { color: #a89878; }
+  #grid { flex: 1; display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(2, 1fr); gap: 4px; padding: 4px; }
+  .cell { position: relative; border: 1px solid #6a4428; overflow: hidden; }
+  .cell iframe { width: 100%; height: 100%; border: 0; }
+  .cell b { position: absolute; left: 6px; top: 4px; z-index: 2; color: #f0b848; text-shadow: 0 0 3px #000, 0 0 3px #000; pointer-events: none; }
+  #info { padding: 10px; overflow-y: auto; }
+  #info p { margin: 0 0 8px; }
+</style>
+<div id="side"><input id="find" placeholder="스킬 찾기"><div id="list"></div></div>
+<div id="grid"></div>
+<script type="module">
+  import { RACE_STAGES } from './js/data/skillstage/index.js';
+  import { SKILLS } from './js/data/skills.js';
+  const nm = (id) => SKILLS[id]?.name || id;
+  const ids = Object.keys(RACE_STAGES).filter((id) => SKILLS[id]);
+  const list = document.getElementById('list'), grid = document.getElementById('grid');
+  const draw = (f = '') => { list.innerHTML = ids.filter((id) => (nm(id) + id).toLowerCase().includes(f.toLowerCase())).map((id) => `<div data-id="${id}">${nm(id)} <small>${id}</small></div>`).join(''); };
+  document.getElementById('find').oninput = (e) => draw(e.target.value);
+  list.onclick = (e) => { const d = e.target.closest('div[data-id]'); if (!d) return; [...list.children].forEach((c) => c.classList.toggle('on', c === d)); show(d.dataset.id); location.hash = d.dataset.id; };
+  function show(id) {
+    const S = RACE_STAGES[id];
+    let h = '';
+    for (let st = 1; st <= 5; st++) h += `<div class="cell"><b>${st}단계 · ${st === 1 ? nm(id) : S[st]?.name || ''}</b><iframe src="lab.html?lab&debug&demo=${id}&st=${st}"></iframe></div>`;
+    h += `<div class="cell" id="info"><p><b style="position:static">${nm(id)}</b></p>${[2, 3, 4, 5].map((st) => `<p>${st}단계 ${S[st]?.name || ''}<br><small>${S[st]?.d || ''}</small></p>`).join('')}</div>`;
+    grid.innerHTML = h;
+  }
+  draw();
+  if (location.hash.slice(1) && RACE_STAGES[location.hash.slice(1)]) show(location.hash.slice(1));
+</script>
