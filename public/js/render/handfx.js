@@ -20,6 +20,7 @@ import { Common3FxMethods } from './hand/common3fx.js';
 import { OAssassinFxMethods } from './hand/oassassinfx.js';
 import { EngrFxMethods } from './hand/engrfx.js';
 import { ODinoFxMethods } from './hand/odinofx.js';
+import { OWildFxMethods } from './hand/owildfx.js';
 
 const TAU = Math.PI * 2, R = Math.round;
 const cl = (v) => Math.max(0, Math.min(1, v));
@@ -572,3 +573,4 @@ Object.assign(HandFxMethods, Common3FxMethods); // common.js 31~45 (render/hand/
 Object.assign(HandFxMethods, OAssassinFxMethods); // 암살자 독창 (render/hand/oassassinfx.js)
 Object.assign(HandFxMethods, EngrFxMethods); // 각인 스킬 (render/hand/engrfx.js)
 Object.assign(HandFxMethods, ODinoFxMethods); // 공룡 수인 독창 (render/hand/odinofx.js)
+Object.assign(HandFxMethods, OWildFxMethods); // 야생 · 각인 독창 (render/hand/owildfx.js)
