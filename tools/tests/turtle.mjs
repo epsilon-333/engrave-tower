@@ -10,7 +10,7 @@ let fails = 0;
 const ok = (v, m) => { if (!v) { fails++; console.log('FAIL', m); } else console.log('ok  ', m); };
 const c = CLASSES.guardian;
 const idle = (w) => ({ moveX: 0, moveY: 0, aimX: w.player.x + 10, aimY: w.player.y, attack: false });
-const fight = (dx, secs, seed = 7, ph = 0) => {
+const fight = (dx, secs, seed = 7, ph = 0, mixed = false) => {
   const b = computeBuild({ race: c.race, cls: 'guardian', level: 30, alloc: { vit: 30 }, engravings: {}, gear: { weapon: c.weapons[0], off: c.off } });
   const f = 25, z = ALL_ZONES.find((x) => x.id === C.actOf(f).zone), run = { f, seed };
   const w = new World({ build: b, mode: 'field', zone: z, zoneId: z.id, seed, map: buildClimbFloor(z, seed, f, C.floorKind(f)), tower: { f }, climb: { run, f, kind: C.floorKind(f) } }); // 25층 둥지 그대로
@@ -21,6 +21,7 @@ const fight = (dx, secs, seed = 7, ph = 0) => {
   for (let f = 0; f < secs * 55; f++) {
     w.player.hp = w.d.maxHp; e.bphase = ph; e.forms = null; if (w.enemies.length > 1) w.enemies = [e]; // 층이 나중에 내보내는 거북은 치운다
     if (!e.mv && !w.player.kb) { e.x = cx + dx / 2; e.y = cy; const a = Math.atan2(w.player.y - e.y, w.player.x - e.x); w.player.x = e.x + Math.cos(a) * dx; w.player.y = e.y + Math.sin(a) * dx; }
+    w.turtleTimers(e); if (!mixed) for (const q in e.turtleK.cd) e.turtleK.cd[q] = 99; // 먼저 있던 기술만 본다
     const before = e.mv; w.step(idle(w)); if (e.mv && e.mv !== before) moves[e.mv.k] = (moves[e.mv.k] || 0) + 1;
     for (const pr of w.projs) if (pr.skind === 'lavaOrb') orbMaxR = Math.max(orbMaxR, Math.hypot(pr.x - e.x, pr.y - e.y));
     orbN = Math.max(orbN, w.projs.filter((pr) => pr.skind === 'lavaOrb' && pr.life > 4.15).length); drops += w.projs.filter((pr) => pr.skind === 'lavaDrop').length; // 구슬은 한 번에 나온 수
@@ -36,7 +37,7 @@ const all = {};
 { const r = fight(220, 60); Object.assign(all, r.moves); ok(r.moves.spikes && !r.moves.slam, `멀면 가시 · 구슬 · 구르기 (${JSON.stringify(r.moves)})`);
   ok(r.seen.turtleSpikeBurst?.length >= 3, `가시가 터진다 (${r.seen.turtleSpikeBurst?.length})`);
   ok(!r.moves.orbs && !r.moves.breath, '멀면 구슬 · 브레스를 안 쓴다 (닿지 않는다 · 2026-12-16)'); }
-{ const r = fight(30, 70); Object.assign(all, r.moves); ok(r.push > 200, `박치기에 쭉 밀려난다 (${r.push | 0})`); ok(r.badBreath === 0 && r.seen.turtleBreath?.length, `브레스는 입에서 앞으로만 (${r.seen.turtleBreath?.length} · 어긋남 ${r.badBreath})`); }
+{ const r = fight(30, 70); Object.assign(all, fight(150, 60, 11, 1).moves); Object.assign(all, r.moves); ok(r.push > 200, `박치기에 쭉 밀려난다 (${r.push | 0})`); ok(r.badBreath === 0 && r.seen.turtleBreath?.length, `브레스는 입에서 앞으로만 (${r.seen.turtleBreath?.length} · 어긋남 ${r.badBreath})`); }
 for (const [ph, on, sn, dr] of [[0, 2, 5, false], [1, 4, 5, true], [2, 6, 8, true]]) {
   const r = fight(110, 90, 7, ph), sp = r.seen.turtleSpike || [], per = sp.length / Math.max(1, r.moves.spikes || 0), h = sp[0]?.h;
   ok((!r.moves.orbs || r.orbN === on) && per > sn - 2 && per <= sn && (r.drops > 0) === dr && h === (ph ? 1.5 : 1), `${ph + 1}단계: 구슬 ${r.orbN} · 가시 ${per.toFixed(1)} · 키 ×${h} · 방울 ${r.drops > 0}`);
@@ -95,6 +96,13 @@ const hit1 = (w, e) => { const h0 = e.hp; w.damageEnemy(e, 100, 'true', {}); con
   const { w, e, run } = arena(); e.mv = null; w.mobPose(e, 'rear', 1.2); e.st.stun = 1; run(0.1); const poseGone = !e.pose;
   const g = w.makeEnemy('goblin', e.x - 40, e.y, { noAffix: true }); g.state = 'chase'; w.enemies.push(g); g.flyT = g.flyMax = 0.5; g.flyH = 20; g.st.stun = 2; w.enemies = [e, g]; for (let i = 0; i < 40; i++) { e.mvCd = 99; w.step(idle(w)); }
   ok(poseGone && !(g.flyT > 0), `기절하면 공중 자세가 풀리고 떠오른 몸도 내려온다 (자세 ${poseGone} · flyT ${g.flyT})`);
+}
+{ // 새 기술 다섯 (sim/magma.js): 맞히고 · 피할 길이 있다 · 싸움에서 섞여 나온다
+  const go = (k, ph, secs, act) => { const { w, e, cx, cy } = arena(ph); e.x = cx + 45; e.speedMul = 0.0001; w.turtleTimers(e); const stop = () => { for (const q in e.tk.cd) e.tk.cd[q] = 99; for (const q in e.turtleK.cd) e.turtleK.cd[q] = 99; e.tk.meleeT = 0; e.mvCd = 9; }; stop(); w.turtleStart(e, w.player, k); const ev = []; let hurt = 0;
+    for (let i = 0; i < secs * 60; i++) { e.bphase = ph; e.forms = null; if (w.enemies.length > 1) w.enemies = [e]; stop(); const p = w.player; p.ccT = 0; act?.(w, e, p, i); p.hp = w.d.maxHp; w.step(idle(w)); if (p.hp < w.d.maxHp - 5) hurt++; ev.push(...w.events); w.events.length = 0; } return { hurt, ev, left: (w.k2Objs || []).filter((o) => o.kind.startsWith('mt')).length }; };
+  for (const [k, s, ev] of [['wyrm', 11, 'mtDive'], ['march', 9, 'mtTramp'], ['heat', 6, 'mtWave'], ['spout', 5, 'mtSpurt'], ['blade', 5, 'mtPull']]) { const r = go(k, 2, s); ok(r.ev.some((v) => v.t === ev) && r.hurt > 0 && !r.left, `새 기술 ${k}: 맞은 ${r.hurt} · 남은 물건 ${r.left}`); }
+  { const r = go('heat', 0, 6, (w, e, p) => { const o = (w.k2Objs || []).find((q) => q.kind === 'mtCover'); if (o) { const a = Math.atan2(o.y - e.y, o.x - e.x); p.x = o.x + Math.cos(a) * 16; p.y = o.y + Math.sin(a) * 16; } }); ok(r.ev.some((v) => v.t === 'mtWave') && !r.hurt, `흑요석 기둥 뒤에 숨으면 안 맞는다 (${r.hurt})`); }
+  { const { moves } = fight(110, 60, 7, 1, true); ok(['wyrm', 'march', 'heat', 'spout', 'blade'].filter((k) => moves[k]).length >= 4, `싸움에서 섞여 나온다 (${JSON.stringify(moves)})`); }
 }
 console.log(fails ? `\n${fails}개 실패` : '\nALL OK');
 process.exitCode = fails ? 1 : 0;
