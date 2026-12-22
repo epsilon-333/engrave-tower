@@ -271,7 +271,7 @@ Object.assign(MONSTERS, {
     phaseMoves: [['douse', 'wheelThrow', 'judgePillars'], ['douse', 'wheelThrow', 'judgePillars', 'crossBeam', 'adds'], ['douse', 'wheelThrow', 'judgePillars', 'crossBeam', 'rain', 'adds']], adds: 'cultShade', blinkInv: 0.4,
     skillNames: { crossBeam: '빛의 십자', rain: '심판의 비', adds: '사도를 부른다', wheelThrow: '빛의 바퀴', judgePillars: '심판의 빛기둥' } },
   lastKing: { name: '일식의 왕', shape: 'humanoid', scale: 2.3, elite: true, boss: true, pal: { a: '#e05c18' }, hp: 13500, atk: 110, type: 'phys', speed: 30, ai: 'boss', ownKit: 'ecl', status: 'burn', r: 16, xp: 2500, gold: 1500, pres: 80, mres: 80, echo: { id: 'crown', rate: 1 }, // 기술은 sim/eclipse.js (2026-12-22 사용자) · id는 예전 마지막 왕 그대로
-    adds: 'engravedShade', skillNames: {} },
+    phaseMoves: [['adds'], ['adds'], ['adds']], adds: 'engravedShade', skillNames: {} }, // phaseMoves 가 있어야 단계가 넘어간다 (world.js 3307)
 });
 
 // liquid: 밟을 수 있는 지형 효과 (water 감속, lava 화상, snow 감속, mist 없음)
