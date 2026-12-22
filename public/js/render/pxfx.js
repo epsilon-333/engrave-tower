@@ -203,26 +203,41 @@ export const TWIST = {
   holy: TW('#ffffff', '#fff2b0', '#f0c850', '#9a6a1a'), blood: TW('#ffd0d0', '#e05050', '#9a1a2a', '#4a0a14'), ice: TW('#ffffff', '#c8ecff', '#6ab0e8', '#24508a'),
   bolt: TW('#ffffff', '#fff8a0', '#a8a0ff', '#4a3a9a'), sand: TW('#fff4d0', '#e8c880', '#b08a40', '#5a4020'), ink: TW('#a0a0b8', '#4a4a62', '#26263a', '#0e0e18'),
 };
-export function tornadoSprite(h, frame, pal) {
+export function tornadoSprite(h, frame, pal) { // 2026-12-22: 고른 줄무늬 원뿔 → 세 겹으로 감긴 불/바람 자락 · 끝이 바깥으로 풀려 나간다
   h = Math.max(16, Math.round(h / 4) * 4); frame &= 7;
-  const key = `tn2${h}|${frame}|${pal || ''}`; let c = cache.get(key); if (c) return c;
-  const W = Math.round(h * 0.8) | 1, cx = W / 2, P = TWIST[pal] || FLAME, ph = frame * (Math.PI / 4);
+  const key = `tn3${h}|${frame}|${pal || ''}`; let c = cache.get(key); if (c) return c;
+  const W = Math.round(h * 0.95) | 1, cx = W / 2, P = TWIST[pal] || FLAME, T = Math.PI * 2, ph = frame / 8;
+  const mid = (v) => cx + Math.sin(v * 5 + ph * T) * h * 0.035 * v, half = (v) => h * (0.05 + 0.3 * Math.pow(v, 1.35)) + 1.5;
   c = paint(W, h, (x, y) => {
-    const v = 1 - y / h, sway = Math.sin(v * 4 + ph) * 3 * v;
-    // 가장자리는 줄마다 들쭉날쭉 (불혀가 바깥으로 튀어나온다)
-    const rough = (H(Math.round(y / 2), frame, 91) - 0.5) * (2 + v * 5);
-    const half = 3 + Math.pow(v, 1.1) * (W / 2 - 4) + rough;
-    const dx = x + 0.5 - cx - sway; if (Math.abs(dx) > half) return null;
-    const u = dx / Math.max(1, half);
-    // 비스듬히 감아 올라가는 결 · 결마다 두께가 다르다
-    const tw = y * 0.42 - u * 2.6 + ph + (H(Math.round(y / 5), frame & 3, 92) - 0.5) * 1.6, band = Math.sin(tw);
-    if (band < -0.8 && Math.abs(u) > 0.4) return null; // 결 사이로 뒤가 비친다
-    if (Math.abs(u) > 0.8 && H(x, y, frame + 93) > 0.7) return null;
-    if (v > 0.85 && H(x, y, frame + 94) > (1 - v) * 6) return null; // 꼭대기는 흩어진다
-    const heat = band > 0.5 ? (Math.abs(u) < 0.45 ? 0 : 1) : band > -0.1 ? 1 : 2;
-    return [...P[heat][Math.abs(u) > 0.8 ? 3 : Math.abs(u) > 0.45 ? 2 : 1], 255];
+    const v = 1 - (y + 0.5) / h, dx = x + 0.5 - mid(v), hw = half(v), u = dx / hw, au = Math.abs(u);
+    if (au < 1) { // 앞면: 자락은 가운데가 처진 활 모양으로 감긴다
+      const sag = Math.sqrt(1 - u * u) * hw * 0.34, vv = v + sag / h, n = nz(x + frame * 9, y * 2, 7, 21, 72);
+      const s = (vv * 4.6 * (1.25 - v * 0.35) + u * 0.34 - ph + n * 0.35) % 1, q = s < 0 ? s + 1 : s, w = 0.52 + 0.2 * nz(y, 3, 9, 22, 0);
+      if (v > 0.82 && nz(x, y, 4, 23, 0) < (v - 0.82) * 5) return null; // 꼭대기는 찢어진다
+      if (q > w) { return au > 0.8 || nz(x, y, 5, 24, 0) < 0.4 ? null : [...P[2][3], 255]; } // 자락 사이: 어두운 속
+      const e = q / w, k = e < 0.16 ? 0 : e < 0.42 ? 1 : e < 0.74 ? 2 : 3, side = au > 0.86 ? 2 : au > 0.62 ? 1 : 0;
+      return [...P[Math.min(2, side)][Math.min(3, k + (side === 2 ? 1 : 0))], 255];
+    }
+    const s = (v * 4.6 * (1.25 - v * 0.35) + Math.sign(u) * 0.34 - ph) % 1, q = s < 0 ? s + 1 : s; // 자락 끝이 몸 밖으로 풀린다
+    if (q < 0.3 && au < 1 + (0.45 - q) * (0.5 + 0.5 * nz(y, 1, 5, 25, 0)) * (v > 0.12 ? 1 : 0.3)) return [...P[2][q < 0.12 ? 1 : 2], 255];
+    return null;
   });
   cache.set(key, c); return c;
+}
+// 부드러운 잡음 (가로 px마다 되풀이 · 0이면 안 되풀이)
+const nz = (x, y, s, k, px) => { const X = x / s, Y = y / s, i = Math.floor(X), j = Math.floor(Y), f = X - i, h = Y - j, u = f * f * (3 - 2 * f), v = h * h * (3 - 2 * h), m = px ? Math.round(px / s) : 0, w = (a) => (m ? ((a % m) + m) % m : a); return (H(w(i), j, k) * (1 - u) + H(w(i + 1), j, k) * u) * (1 - v) + (H(w(i), j + 1, k) * (1 - u) + H(w(i + 1), j + 1, k) * u) * v; };
+const hot = (q, x, y) => { const d = q + (((x + y) & 1) - 0.5) * 0.05; return d > 0.8 ? FLAME[0][0] : d > 0.62 ? FLAME[0][1] : d > 0.44 ? FLAME[0][2] : d > 0.28 ? FLAME[1][2] : d > 0.15 ? FLAME[1][3] : d > 0.06 ? FLAME[2][3] : null; };
+// 불숨 (용암 거북 브레스): 입(c.ox, c.oy)에서 +x로 뿜는 부채꼴 불길 한 장 · 여덟 장면이 이어진다 · 그릴 때 돌린다
+export function fireConeSprite(len, arc, frame) {
+  len = Math.max(24, Math.round(len / 8) * 8); frame &= 7; const key = `cone${len}|${arc.toFixed(2)}|${frame}`; let c = cache.get(key); if (c) return c;
+  const hh = Math.ceil(Math.sin(Math.min(1.5, arc)) * len) + 8, w = len + 12, oy = hh;
+  c = paint(w, hh * 2, (x, y) => {
+    const X = x + 0.5 - 2, Y = y + 0.5 - oy, d = Math.hypot(X, Y), a = Math.atan2(Y, X), t = d / len; if (X < 0 || t > 1.05) return null;
+    const flow = d - frame * 8, nA = nz(flow, a * 26 + 40, 16, 31, 64), nB = nz(flow, a * 48 + 90, 8, 32, 64), n = nA * 0.62 + nB * 0.38;
+    const side = Math.abs(a) / (arc * (0.62 + 0.38 * Math.min(1, t * 3))), q = (1.12 - side * side * 0.75 - t * 0.52) * (0.42 + n * 0.86) - Math.max(0, t - 0.72) * 1.5 * (1 - nA) - Math.max(0, side - 0.8) * 0.9;
+    const p = hot(q, x, y); return p && [...p, 255];
+  });
+  c.ox = 2; c.oy = oy; cache.set(key, c); return c;
 }
 // ── 큰 불 그림 한 장씩 (2026-12-14 사용자: 큰 스킬을 작은 불을 촘촘히 겹쳐 만들지 말 것) ──
 // 띠 불: band(x, y) → 띠 안이면 0~1(가운데일수록 1) · 아니면 -1. 띠에서 (dx, dy) 쪽으로 불혀가 길이 T까지 솟는다 (혀마다 길이가 다르다)
@@ -241,34 +256,36 @@ function bandFire(w, h, band, dx, dy, T, frame) {
   });
 }
 // 불 고리 (화염장막 · 힘 모으기): 납작한 고리 둘레에서 불혀가 위로 솟는다 · 가운데(c.ox, c.oy)가 고리 가운데
-export function fireRingSprite(r, frame, T = 18) {
+export function fireRingSprite(r, frame, T = 18) { // 2026-12-22: 매끈한 타원 띠 → 키가 제각각인 불혀가 둘러서서 탄다 · 군데군데 끊긴다
   r = Math.max(10, Math.round(r / 2) * 2); frame &= 3;
-  const key = `fr${r}|${frame}|${T}`; let c = cache.get(key); if (c) return c;
-  const w = r * 2 + 10, cx = w / 2, cy = T + 4 + Math.ceil(r * 0.75), h = cy + Math.ceil(r * 0.75) + 6;
-  c = bandFire(w, h, (x, y) => { const d = Math.hypot(x + 0.5 - cx, (y + 0.5 - cy) / 0.75), e = Math.abs(d - r); return e < 3.5 ? 1 - e / 3.5 : -1; }, 0, -1, T, frame);
+  const key = `fr2${r}|${frame}|${T}`; let c = cache.get(key); if (c) return c;
+  const w = r * 2 + 16, cx = w / 2, cy = T + 6 + Math.ceil(r * 0.75), h = cy + Math.ceil(r * 0.75) + 8; c = canvasOf(w, h); const g = c.getContext('2d');
+  const N = Math.round(r * 2.4), L = []; for (let i = 0; i < N; i++) { const a = (i / N) * Math.PI * 2, arcPx = a * r, per = Math.PI * 2 * r, m = nz(arcPx, 0, 15, 51, Math.round(per / 15) * 15), f = nz(arcPx + 3, frame * 7, 5, 52, 0), rr = r + (nz(arcPx, 9, 9, 53, 0) - 0.5) * 6; if (r < 45 && m < 0.24) continue; L.push([cx + Math.cos(a) * rr, cy + Math.sin(a) * rr * 0.75, T * (r < 45 ? Math.min(1, (m - 0.2) * 1.5) : 0.4 + 0.6 * m) * (0.35 + 0.75 * f), i]); }
+  L.sort((p, q) => p[1] - q[1]); const col = (z) => { const q = z < 0.14 ? FLAME[0][1] : z < 0.4 ? FLAME[0][2] : z < 0.68 ? FLAME[1][2] : z < 0.88 ? FLAME[1][3] : FLAME[2][3]; return `rgb(${q[0]},${q[1]},${q[2]})`; };
+  g.fillStyle = '#2a120c'; for (const [x, y, t, i] of L) if (H(i, 3, 54) > 0.3) g.fillRect(Math.round(x) - 2, Math.round(y), 4 + (i % 3), 2); // 그을린 땅
+  for (const [x, y, t, i] of L) for (let k = 0; k < t; k++) { const z = k / t, wd = Math.max(1, Math.round(3.6 * (1 - z ** 1.4))), sw = Math.sin(k * 0.35 + frame * 1.57 + i * 0.4) * 1.6 * z; if (z > 0.7 && H(i, k, frame + 55) > 0.6) continue; g.fillStyle = col(z); g.fillRect(Math.round(x + sw - wd / 2), Math.round(y - k), wd, 1); }
   c.ox = cx; c.oy = cy; cache.set(key, c); return c;
 }
 // 불벽 부채꼴 (화염 파동 · 불꽃검기): +x 쪽을 보는 부채꼴 띠 · 불혀는 앞으로 · 그릴 때 돌린다 (c.ox, c.oy = 부채꼴 꼭짓점)
-export function fireArcSprite(r, arc, frame, T = 18, thick = 6) {
+export function fireArcSprite(r, arc, frame, T = 18, thick = 6) { // 2026-12-22: 희고 매끈한 활 모양 띠 → 앞으로 넘실대는 불물결
   r = Math.max(8, Math.round(r / 6) * 6); frame &= 3;
-  const key = `fa${r}|${arc}|${frame}|${T}|${thick}`; let c = cache.get(key); if (c) return c;
-  const half = Math.ceil(r * Math.sin(Math.min(Math.PI / 2, arc / 2))) + T + 4, w = r + T + 4, h = half * 2, ox = 0, oy = half;
-  c = bandFire(w, h, (x, y) => { const X = x + 0.5 - ox, Y = y + 0.5 - oy, d = Math.hypot(X, Y), a = Math.abs(Math.atan2(Y, X)); if (a > arc / 2 || d > r || d < r - thick) return -1; const edge = Math.min(1, (arc / 2 - a) * r / 6); return ((d - (r - thick)) / thick) * edge; }, 1, 0, T, frame);
-  c.ox = ox; c.oy = oy; cache.set(key, c); return c;
+  const key = `fa2${r}|${arc}|${frame}|${T}|${thick}`; let c = cache.get(key); if (c) return c;
+  const half = Math.ceil((r + T) * Math.sin(Math.min(Math.PI / 2, arc / 2))) + 4, w = r + T + 4, oy = half, B = thick * 2.6;
+  c = paint(w, half * 2, (x, y) => {
+    const X = x + 0.5, Y = y + 0.5 - oy, d = Math.hypot(X, Y), a = Math.atan2(Y, X), e = (arc / 2 - Math.abs(a)) * r; if (e < 0 || d < r - B) return null;
+    const s = a * r + 400, L = T * (0.35 + 0.85 * nz(s, frame * 4, 6, 71, 0)), k = d - r + 2, n = nz(s, d - frame * 5, 5, 72, 0) * 0.6 + nz(s, d - frame * 5, 2.5, 73, 0) * 0.4;
+    const q = (k < 0 ? 0.92 + k / B * 0.95 : 0.92 * (1 - k / L)) * Math.min(1, 0.35 + e / 14) + (n - 0.5) * 0.7, p = hot(q, x, y); return p && [...p, 255];
+  });
+  c.ox = 0; c.oy = oy; cache.set(key, c); return c;
 }
 // 화염 분출: 가운데에서 사방으로 뻗는 굵은 불줄기 열여섯 (납작하게 · 가운데 c.ox, c.oy)
-export function flareSprite(r, frame) {
+export function flareSprite(r, frame) { // 2026-12-22: 꽃잎처럼 고른 줄기 → 길이 · 굵기가 다른 불길이 터져 나간다
   r = Math.max(12, Math.round(r / 4) * 4); frame &= 3;
-  const key = `fl${r}|${frame}`; let c = cache.get(key); if (c) return c;
-  const w = r * 2 + 6, h = Math.ceil(r * 1.5) + 6, cx = w / 2, cy = h / 2, N = 16;
+  const key = `fl2${r}|${frame}`; let c = cache.get(key); if (c) return c;
+  const w = r * 2 + 8, h = Math.ceil(r * 1.5) + 8, cx = w / 2, cy = h / 2, P = Math.PI * 2;
   c = paint(w, h, (x, y) => {
-    const X = x + 0.5 - cx, Y = (y + 0.5 - cy) / 0.72, d = Math.hypot(X, Y), a = Math.atan2(Y, X);
-    if (d < r * 0.22) return [...FLAME[0][d < r * 0.12 ? 0 : 1], 255]; // 희게 터지는 가운데
-    const i = Math.round((a / (Math.PI * 2)) * N), da = Math.abs(a - (i / N) * Math.PI * 2), L = r * (0.6 + 0.4 * H(i & (N - 1), frame, 71));
-    if (d > L) return null;
-    const t = d / L, wid = (1 - t) * 0.22 + 0.05; if (da > wid) return null;
-    const z = t + (da / wid) * 0.25 + (H(x, y, frame + 72) - 0.5) * 0.12;
-    return [...(z < 0.35 ? FLAME[0][1] : z < 0.6 ? FLAME[0][2] : z < 0.85 ? FLAME[1][2] : FLAME[2][3]), 255];
+    const X = x + 0.5 - cx, Y = (y + 0.5 - cy) / 0.72, d = Math.hypot(X, Y), t = d / r, a = Math.atan2(Y, X); if (t > 1.02) return null;
+    const s = ((a / P) % 1 + 1) % 1 * 96, L = 0.42 + 0.62 * nz(s, 1, 6, 61, 96), n = nz(d - frame * 6, s * 1.6, 4, 62, 0) * 0.6 + nz(X, Y - frame * 3, 3, 63, 0) * 0.4, q = (1 - t / L) * 1.05 + (n - 0.5) * 0.85; const p = hot(q, x, y); return p && [...p, 255];
   });
   c.ox = cx; c.oy = cy; cache.set(key, c); return c;
 }

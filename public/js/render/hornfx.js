@@ -33,7 +33,7 @@ export const HornFxMethods = {
       case 'stgPillar': add({ k: 'pillar', x: ev.x, y: ev.y, t: 0.6, max: 0.6, s: (Math.random() * 4) | 0, h: ev.h }); add({ k: 'scorch', x: ev.x, y: ev.y, r: (ev.h || 80) * 0.22, t: 1.2, max: 1.2 }); if (!ev.quiet) sfx('crack', { vol: 0.35, rate: 1.5 }); return true;
       case 'stgRock': (this.fxRocks ||= []).push({ x: ev.x, y: ev.y, seed: ev.seed || 0, st: 'rise', k: 0, hold: ev.hold || 0.6, plain: true }); this.gChips?.(ev.x, ev.y, 10, 110); this.gDust?.(ev.x, ev.y + 4, 8, 60, 20); this.gCrack?.(ev.x, ev.y + 4, 4, 12, 1); sfx('hitHeavy', { vol: 0.4, rate: 0.8 }); return true; // 흙 · 모래 단계 기둥: 거북의 돌기둥이 솟았다 가라앉는다 (벽은 아니다)
       case 'stgBurst': add({ k: 'burst', x: ev.x, y: ev.y, r: ev.r, t: 0.4, max: 0.4 }); if (ev.field) add({ k: 'blast', x: ev.x, y: ev.y, r: ev.r * 1.2, t: 0.8, max: 0.8 }); sfx('hitHeavy', { vol: 0.45, rate: 1.3 }); return true;
-      case 'hornFlare': add({ k: 'flare', x: ev.x, y: ev.y, r: ev.r, t: 0.55, max: 0.55 }); add({ k: 'blast', x: ev.x, y: ev.y, r: ev.r * 0.9, t: 1.0, max: 1.0 }); sfx('hitHeavy', { vol: 0.9, rate: 0.6 }); sfx('crack', { vol: 0.7, rate: 0.8 }); return true;
+      case 'hornFlare': add({ k: 'blast', x: ev.x, y: ev.y, r: ev.r * 0.9, t: 1.0, max: 1.0 }); add({ k: 'flare', x: ev.x, y: ev.y, r: ev.r, t: 0.55, max: 0.55 }); sfx('hitHeavy', { vol: 0.9, rate: 0.6 }); sfx('crack', { vol: 0.7, rate: 0.8 }); return true;
     }
     return false;
   },

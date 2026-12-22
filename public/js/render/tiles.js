@@ -213,7 +213,30 @@ const LIQ = {
   oil: ['rgba(30,26,22,0.92)', 'rgba(150,128,92,0.45)'], // 태엽 시계탑: 기름 웅덩이
   ink: ['rgba(24,16,40,0.92)', 'rgba(130,100,200,0.45)'], // 별의 서고: 쏟은 먹
 };
+// 물 · 용암: 칸 모양이 보이지 않게 물가를 들쭉날쭉하게 · 얕은 곳 → 깊은 곳 · 용암은 식은 껍질 조각이 떠 있다 (2026-12-22)
+// [물가 그늘, 물가 거품/달아오른 테, 얕은 곳, 가운데, 깊은 곳, 물결]
+const LQ = { water: ['#0e2030', '#a8dcee', '#4a9cc4', '#357fae', '#2a6a98', '#5cacd0'], lava: ['#1c0c0a', '#ffe078', '#ff9a2c', '#ee601c', '#d24414', '#ffc048'], snow: ['#7c94b0', '#ffffff', '#e4eef8', '#dae6f2', '#cbdaea', '#ffffff'], mist: ['#181228', '#6c5c9c', '#483a70', '#3e3262', '#342a56', '#8676b8'] }, LQ_RGB = {};
+const lh = (x, y, k) => { let h = Math.imul(x, 374761393) ^ Math.imul(y, 668265263) ^ Math.imul(k, 2246822519); h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
+const lvn = (x, y, s, k) => { const X = x / s, Y = y / s, i = Math.floor(X), j = Math.floor(Y), f = X - i, h = Y - j, u = f * f * (3 - 2 * f), v = h * h * (3 - 2 * h); return (lh(i, j, k) * (1 - u) + lh(i + 1, j, k) * u) * (1 - v) + (lh(i, j + 1, k) * (1 - u) + lh(i + 1, j + 1, k) * u) * v; };
+function liquidTile(g, px, py, tx, ty, pal, at) {
+  const C = (LQ_RGB[pal[0]] ||= pal.map((c) => { const n = parseInt(c.slice(1), 16); return [n >> 16, (n >> 8) & 255, n & 255]; })), lava = pal === LQ.lava;
+  const im = g.createImageData(TILE, TILE), D = im.data, near = []; for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) if ((i || j) && at(tx + i, ty + j) !== T_LIQUID) near.push([i, j]);
+  for (let y = 0; y < TILE; y++) for (let x = 0; x < TILE; x++) {
+    const X = tx * TILE + x, Y = ty * TILE + y; let d = 16;
+    for (const [i, j] of near) { const dx = i < 0 ? x + 0.5 : i > 0 ? TILE - x - 0.5 : 0, dy = j < 0 ? y + 0.5 : j > 0 ? TILE - y - 0.5 : 0, q = Math.hypot(dx, dy); if (q < d) d = q; }
+    d -= lvn(X, Y, 5, 1) * 4.2; const n = lvn(X, Y, 19, 2) * 0.7 + lvn(X, Y, 7, 3) * 0.3, dt = ((X + Y) & 1) * 0.05; let c;
+    if (d < 0.2) c = C[0]; else if (d < 1.3) c = C[1];
+    else if (lava) { // 껍질: 큰 조각 사이로 밝은 금
+      const cx = Math.floor(X / 17), cy = Math.floor(Y / 13); let a1 = 99, a2 = 99, id = 0; for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) { const e = Math.hypot(X - (cx + i + lh(cx + i, cy + j, 4)) * 17, (Y - (cy + j + lh(cx + i, cy + j, 5)) * 13) * 1.2); if (e < a1) { a2 = a1; a1 = e; id = lh(cx + i, cy + j, 6); } else if (e < a2) a2 = e; }
+      const w = a2 - a1; c = d < 3.2 ? C[2] : id < 0.42 && w > 3.4 && d > 5 ? (w < 4.6 ? [110, 34, 16] : lh(X, Y, 8) > 0.86 ? [92, 40, 28] : [62, 24, 20]) : w < 1.2 ? C[5] : n + dt > 0.56 ? C[3] : n + dt > 0.42 ? C[4] : C[3];
+    } else c = d < 4 + n * 3 ? C[2] : n + dt > 0.56 ? C[3] : n + dt > 0.4 ? (d < 9 ? C[3] : C[4]) : C[4];
+    if (!lava && d > 4 && lh(X >> 2, Y, 9) > 0.975) c = C[5];
+    const k = (y * TILE + x) * 4; D[k] = c[0]; D[k + 1] = c[1]; D[k + 2] = c[2]; D[k + 3] = 255;
+  }
+  g.putImageData(im, px, py);
+}
 function liquid(g, px, py, x, y, z, at) {
+  if (LQ[z?.liquid || 'water']) return liquidTile(g, px, py, x, y, LQ[z?.liquid || 'water'], at);
   const [c0, c1] = LIQ[z?.liquid || 'water'];
   g.fillStyle = c0; g.fillRect(px, py, TILE, TILE);
   for (let i = 0; i < 2; i++) {

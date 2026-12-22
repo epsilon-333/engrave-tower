@@ -2,7 +2,7 @@
 // 모양은 도트로: 불은 flameSprite(불꽃 혀) · 빛은 점묘(dfill) · 금은 들쭉날쭉한 도트 · 방울은 2~3칸 덩이 · 땅에는 그을음 자국(addDecal 'scorch')
 // Renderer.prototype 에 붙는다 — this 는 Renderer
 import { sfx } from '../audio.js';
-import { flameSprite } from './pxfx.js';
+import { flameSprite, fireConeSprite } from './pxfx.js';
 
 const R = Math.round;
 const LAVA = { ink: '#2a0e08', dark: '#7a1a0a', red: '#c8280e', mid: '#ff5a14', hi: '#ffb030', white: '#fff0b0' };
@@ -91,9 +91,8 @@ export const TurtleFxMethods = {
         for (let i = 0; i < 3; i++) this.tFlame(ev.x + (Math.random() - 0.5) * 30, ev.y - 18 - Math.random() * 8, 3, 0.5, 0, -40);
         sfx('hitHeavy', { vol: 0.4, rate: 0.35 }); return true; }
       case 'turtleBreath': { // 한 틱: 입에서 부채꼴로 불꽃 혀가 쏟아진다 (입가는 하얗게 · 끝은 붉게 · 그을음)
-        const sp = ev.len / 0.5, big = ev.big || 1;
-        for (let i = 0; i < (big > 1 ? 4 : 3); i++) { const a = ev.ang + (Math.random() - 0.5) * ev.arc * 1.7, v = sp * (0.7 + Math.random() * 0.4);
-          L.push({ k: 'flame', x: ev.x + Math.cos(a) * 2, y: ev.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v * 0.75, t: 0.5, max: 0.5, s: 0, grow: (7 + Math.random() * 2) * big, f: (Math.random() * 4) | 0 }); }
+        let B = L.find((f) => f.k === 'cone' && f.id === ev.id); if (!B) L.push(B = { k: 'cone', id: ev.id, t0: performance.now() / 1000 }); // 불길 한 장이 입에서 이어 뿜어진다 (2026-12-22: 동그란 불덩이 더미 대신)
+        Object.assign(B, { x: ev.x, y: ev.y, ang: ev.ang, len: ev.len, arc: ev.arc, t: 0.16, max: 0.16 });
         if (Math.random() < 0.4) { const d = ev.len * (0.3 + Math.random() * 0.7), a = ev.ang + (Math.random() - 0.5) * ev.arc; this.tEmbers(ev.x + Math.cos(a) * d, ev.y + 6 + Math.sin(a) * d * 0.75, 1, 30, 60); }
         if (Math.random() < 0.06) { const d = ev.len * (0.4 + Math.random() * 0.5), a = ev.ang + (Math.random() - 0.5) * ev.arc; this.addDecal?.('scorch', ev.x + Math.cos(a) * d, ev.y + 8 + Math.sin(a) * d * 0.75, 7, 2); }
         if (Math.random() < 0.08) sfx('reaction', { vol: 0.4, rate: 0.5 });
@@ -257,6 +256,9 @@ export const TurtleFxMethods = {
         g.drawImage(img, R(x - img.width / 2), R(y - img.height + 5));
         g.fillStyle = LAVA.ink; g.fillRect(R(x) - 2, R(y) - 1, 5, 4); g.fillStyle = LAVA.mid; g.fillRect(R(x) - 1, R(y), 3, 2); g.fillStyle = LAVA.white; g.fillRect(R(x), R(y), 1, 1);
         if (dt > 0 && Math.random() < 0.7) this.tFlame(x, y + 2, 3, 0.3, 0, 10);
+      } else if (f.k === 'cone') {
+        const age = performance.now() / 1000 - f.t0, im = fireConeSprite(f.len * Math.min(1, 0.25 + age * 3.2), f.arc, (age * 15) | 0);
+        g.save(); g.globalAlpha = Math.min(1, k * 1.6); g.translate(R(f.x), R(f.y)); g.scale(1, 0.75); g.rotate(f.ang); g.drawImage(im, -im.ox, -im.oy); g.restore();
       } else if (f.k === 'flame') { // 불꽃 혀: 날아가며 커지고 · 식으며 붉게 · 끝은 그을음
         f.x += f.vx * dt; f.y += f.vy * dt; f.vx *= 1 - dt * 1.2; f.vy *= 1 - dt * 1.2;
         const s = f.grow ? (u < 0.6 ? 2 + (f.grow - 2) * (u / 0.6) : f.grow * (1 - (u - 0.6) / 0.4) + 1) : f.s * (u < 0.3 ? 0.6 + u * 1.3 : 1 - (u - 0.3) * 0.9);
