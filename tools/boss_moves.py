@@ -15,7 +15,7 @@ def flesh(prims, k=2.2, extra=(), wd=2.6, den=1.35, sm_=.8, nost=(), seam=None):
         fg = np.array([q[2] == 9 for q in prims])[a]; tn = np.where(fg & (same < 1.0), 0, tn)
         if seam is None: tn = np.where(st, 2, tn); mi = np.where(st, th, mi)
         tn = np.where(sm, 0, tn); mi = np.where(sm, th, mi) if seam != 'own' else mi; return tn, mi
-    return (dist, 'fl', mark)
+    return (dist, prims[0][1], mark)
 def loc(f, o, R): o = np.array(o, float); return lambda p: f((p - o) @ R)
 def fist(H0, F, sx, s, cu, m, ow=9, thin=1.0):
     """손 하나: 손바닥 · 손가락 넷 · 엄지 (cu 0 편 손 · 1 주먹) → flesh에 넣을 조각들"""

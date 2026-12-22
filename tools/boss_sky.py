@@ -20,7 +20,7 @@ def lm(f,*rules):      # (조건(t 몸 길이 0~1, v 위아래 -1~1, x,y,z), 단
     def m(p,tn,mi):
         t,v=f.at(p); tn,mi=np.array(tn),np.array(mi)
         for c,to,mt in rules:
-            w=c(t,v,p[:,0],p[:,1],p[:,2]); w=np.broadcast_to(w,tn.shape); tn=np.where(w,to,tn) if to is not None else tn; mi=np.where(w,L.MATS.index(mt),mi) if mt else mi
+            w=c(t,v,p[:,0],p[:,1],p[:,2]); w=np.broadcast_to(w,tn.shape); tn=np.where(w,np.clip(tn+int(to),0,4) if isinstance(to,str) else to,tn) if to is not None else tn; mi=np.where(w,L.MATS.index(mt),mi) if mt else mi
         return tn,mi
     return m
 def feather(a,d,ln,w,m,tone,tip=None,bend=0.,z=.55,vane=True):   # 깃 하나: 뿌리 a에서 d 쪽으로 · 납작하고 끝이 뾰족하게 · 가운데 깃대
