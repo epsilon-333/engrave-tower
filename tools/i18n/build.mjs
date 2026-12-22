@@ -47,6 +47,8 @@ tpl.push(
   ['{0}초 숨는다', 'hide for {0}s'], ['다음 한 방 피해 ×{0}', 'next hit damage ×{0}'], ['{0} 꽃이 피어 체력 {1}', '{0} flowers bloom, healing {1}'],
   ['부하 {0}', 'Load {0}'],
   ['내가 선 자리에 덫을 놓는다. 밟은 적은 공격력 {0}% 피해를 받고 {1}초 묶이며 독 {2}중첩. 최대 {3}개. 그림자 {4}.', 'Places a trap where you stand. Enemies stepping on it take {0}% attack damage, are bound {1}s and get {2} poison stacks. Max {3}. Shadow {4}.'],
+  ['언데드면 흡혈 +{0}', 'Lifesteal +{0} if Undead'], ['빙결에 필요한 냉기 -{0}', 'Chill needed to freeze -{0}'], ['대시 쿨타임 -{0}%', 'Dash cooldown -{0}%'], ['얻는 종족 자원 +{0}%', 'Race resource gained +{0}%'], // 2026-12-22
+  ['극한일 때 모든 피해 +{0}%', 'All damage +{0}% while at the extreme'], ['대가: 최대 HP -{0}%', 'Cost: Max HP -{0}%'], ['맞을 때 얻는 자원 +{0}%', 'Resource gained when hit +{0}%'],
   ['{0}층의 주인', 'Lord of F{0}'], ['{0}층의 수호자', 'Guardian of F{0}'],
 );
 // 손 조각 · 손 틀의 다른 언어 (hand_<언어>.json: { dict: {한국어: 번역}, tpl: [[틀, 번역]] }) — 없으면 영어 그대로
