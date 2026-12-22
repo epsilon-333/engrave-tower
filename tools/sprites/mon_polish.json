@@ -1,0 +1,410 @@
+{
+ "f_elemFire": {
+  "img": "mon_polish.png",
+  "w": 31,
+  "h": 22,
+  "y0": 0,
+  "anims": {
+   "idle": {
+    "row": 0,
+    "n": 4
+   },
+   "run": {
+    "row": 1,
+    "n": 4
+   }
+  }
+ },
+ "f_elemWater": {
+  "img": "mon_polish.png",
+  "w": 31,
+  "h": 22,
+  "y0": 44,
+  "anims": {
+   "idle": {
+    "row": 0,
+    "n": 4
+   },
+   "run": {
+    "row": 1,
+    "n": 4
+   }
+  }
+ },
+ "f_elemWind": {
+  "img": "mon_polish.png",
+  "w": 31,
+  "h": 23,
+  "y0": 88,
+  "anims": {
+   "idle": {
+    "row": 0,
+    "n": 4
+   },
+   "run": {
+    "row": 1,
+    "n": 4
+   }
+  }
+ },
+ "f_elemLeaf": {
+  "img": "mon_polish.png",
+  "w": 31,
+  "h": 23,
+  "y0": 134,
+  "anims": {
+   "idle": {
+    "row": 0,
+    "n": 4
+   },
+   "run": {
+    "row": 1,
+    "n": 4
+   }
+  }
+ },
+ "f_gasBloat": {
+  "img": "mon_polish.png",
+  "w": 32,
+  "h": 32,
+  "y0": 180,
+  "anims": {
+   "idle": {
+    "row": 0,
+    "n": 4
+   },
+   "run": {
+    "row": 1,
+    "n": 4
+   }
+  }
+ },
+ "f_toad": {
+  "img": "mon_polish.png",
+  "w": 34,
+  "h": 24,
+  "y0": 244,
+  "anims": {
+   "idle": {
+    "row": 0,
+    "n": 4
+   },
+   "run": {
+    "row": 1,
+    "n": 4
+   }
+  }
+ },
+ "f_frog": {
+  "img": "mon_polish.png",
+  "w": 34,
+  "h": 24,
+  "y0": 292,
+  "anims": {
+   "idle": {
+    "row": 0,
+    "n": 4
+   },
+   "run": {
+    "row": 1,
+    "n": 4
+   }
+  }
+ },
+ "f_spider": {
+  "img": "mon_polish.png",
+  "w": 39,
+  "h": 26,
+  "y0": 340,
+  "anims": {
+   "idle": {
+    "row": 0,
+    "n": 4
+   },
+   "run": {
+    "row": 1,
+    "n": 4
+   }
+  }
+ },
+ "f_bat": {
+  "img": "mon_polish.png",
+  "w": 30,
+  "h": 20,
+  "y0": 392,
+  "anims": {
+   "idle": {
+    "row": 0,
+    "n": 4
+   },
+   "run": {
+    "row": 1,
+    "n": 4
+   }
+  }
+ },
+ "f_harpyWarrior": {
+  "img": "mon_polish.png",
+  "w": 55,
+  "h": 41,
+  "y0": 432,
+  "anims": {
+   "idle": {
+    "row": 0,
+    "n": 4
+   },
+   "run": {
+    "row": 1,
+    "n": 4
+   },
+   "attack": {
+    "row": 2,
+    "n": 4
+   },
+   "cast": {
+    "row": 3,
+    "n": 4
+   },
+   "hit": {
+    "row": 4,
+    "n": 1
+   },
+   "death": {
+    "row": 5,
+    "n": 1
+   }
+  }
+ },
+ "f_frostWolf": {
+  "img": "mon_polish.png",
+  "w": 46,
+  "h": 26,
+  "y0": 678,
+  "anims": {
+   "idle": {
+    "row": 0,
+    "n": 4
+   },
+   "run": {
+    "row": 1,
+    "n": 4
+   }
+  }
+ },
+ "f_hyena": {
+  "img": "mon_polish.png",
+  "w": 46,
+  "h": 26,
+  "y0": 730,
+  "anims": {
+   "idle": {
+    "row": 0,
+    "n": 4
+   },
+   "run": {
+    "row": 1,
+    "n": 4
+   }
+  }
+ },
+ "f_sandScorpion": {
+  "img": "mon_polish.png",
+  "w": 46,
+  "h": 28,
+  "y0": 782,
+  "anims": {
+   "idle": {
+    "row": 0,
+    "n": 4
+   },
+   "run": {
+    "row": 1,
+    "n": 4
+   }
+  }
+ },
+ "f_seaSerpent": {
+  "img": "mon_polish.png",
+  "w": 54,
+  "h": 29,
+  "y0": 838,
+  "anims": {
+   "idle": {
+    "row": 0,
+    "n": 4
+   },
+   "run": {
+    "row": 1,
+    "n": 4
+   }
+  }
+ },
+ "f_raptor": {
+  "img": "mon_polish.png",
+  "w": 52,
+  "h": 37,
+  "y0": 896,
+  "anims": {
+   "idle": {
+    "row": 0,
+    "n": 4
+   },
+   "run": {
+    "row": 1,
+    "n": 6
+   },
+   "attack": {
+    "row": 2,
+    "n": 4
+   }
+  }
+ },
+ "f_raptorAlpha": {
+  "img": "mon_polish.png",
+  "w": 52,
+  "h": 37,
+  "y0": 1007,
+  "anims": {
+   "idle": {
+    "row": 0,
+    "n": 4
+   },
+   "run": {
+    "row": 1,
+    "n": 6
+   },
+   "attack": {
+    "row": 2,
+    "n": 4
+   }
+  }
+ },
+ "f_batFire": {
+  "img": "mon_polish.png",
+  "w": 30,
+  "h": 20,
+  "y0": 1118,
+  "anims": {
+   "idle": {
+    "row": 0,
+    "n": 4
+   },
+   "run": {
+    "row": 1,
+    "n": 4
+   }
+  }
+ },
+ "f_batTime": {
+  "img": "mon_polish.png",
+  "w": 30,
+  "h": 20,
+  "y0": 1158,
+  "anims": {
+   "idle": {
+    "row": 0,
+    "n": 4
+   },
+   "run": {
+    "row": 1,
+    "n": 4
+   }
+  }
+ },
+ "f_shardBird": {
+  "img": "mon_polish.png",
+  "w": 30,
+  "h": 20,
+  "y0": 1198,
+  "anims": {
+   "idle": {
+    "row": 0,
+    "n": 4
+   },
+   "run": {
+    "row": 1,
+    "n": 4
+   }
+  }
+ },
+ "f_spGlass": {
+  "img": "mon_polish.png",
+  "w": 39,
+  "h": 26,
+  "y0": 1238,
+  "anims": {
+   "idle": {
+    "row": 0,
+    "n": 4
+   },
+   "run": {
+    "row": 1,
+    "n": 4
+   }
+  }
+ },
+ "f_spCrawl": {
+  "img": "mon_polish.png",
+  "w": 39,
+  "h": 26,
+  "y0": 1290,
+  "anims": {
+   "idle": {
+    "row": 0,
+    "n": 4
+   },
+   "run": {
+    "row": 1,
+    "n": 4
+   }
+  }
+ },
+ "f_spGear": {
+  "img": "mon_polish.png",
+  "w": 39,
+  "h": 26,
+  "y0": 1342,
+  "anims": {
+   "idle": {
+    "row": 0,
+    "n": 4
+   },
+   "run": {
+    "row": 1,
+    "n": 4
+   }
+  }
+ },
+ "f_elemSand": {
+  "img": "mon_polish.png",
+  "w": 31,
+  "h": 22,
+  "y0": 1394,
+  "anims": {
+   "idle": {
+    "row": 0,
+    "n": 4
+   },
+   "run": {
+    "row": 1,
+    "n": 4
+   }
+  }
+ },
+ "f_jelly": {
+  "img": "mon_polish.png",
+  "w": 32,
+  "h": 32,
+  "y0": 1438,
+  "anims": {
+   "idle": {
+    "row": 0,
+    "n": 4
+   },
+   "run": {
+    "row": 1,
+    "n": 4
+   }
+  }
+ }
+}

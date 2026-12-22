@@ -191,7 +191,7 @@ const B = {
   // 감시안: 날개 달린 커다란 눈 · 눈동자가 보는 쪽을 향한다
   eye: { W: 24, H: 17, draw(P, f, pose) {
     const flap = [-3, 0, 2, 0][f], cy = 8;
-    for (const side of [-1, 1]) { for (let i = 0; i < 5; i++) { const q = i / 4, x = 12 + side * (5 + q * 6), y = cy - 2 + flap * q; P.l(x, y, x - side, y + 4 - q * 2, i % 2 ? '#5a3a6a' : '#7a5a8a'); } P.l(12 + side * 5, cy - 2, 12 + side * 11, cy - 2 + flap, '#3a2448'); }
+    for (const side of [-1, 1]) { for (let i = 0; i < 5; i++) { const q = i / 4, x = 12 + side * (5 + q * 6), y = cy - 2 + flap * q; P.l(x, y, x - side, y + 4 - q * 2, i === 2 ? '#8a6a9c' : '#5e3f70'); } P.l(12 + side * 5, cy - 2, 12 + side * 11, cy - 2 + flap, '#3a2448'); }
     P.e(12, cy, 5.5, 5.5, '#c8b8c0'); P.e(12, cy - 0.5, 5, 5, '#f0e8ec'); P.e(11, cy - 3, 2.5, 1.2, '#ffffff');
     P.l(8, cy + 2, 10, cy + 1, '#e04050'); P.l(15, cy + 3, 14, cy + 1, '#e04050'); // 핏줄
     const ix = 13 + (pose === 'wind' ? 1 : 0); P.e(ix, cy, 2.6, 2.6, pose === 'wind' ? '#ff3a3a' : '#c8302a'); P.e(ix, cy, 1.2, 1.4, '#141018'); P.p(ix - 1, cy - 1, '#ffffff');

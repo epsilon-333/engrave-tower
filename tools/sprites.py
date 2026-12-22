@@ -35,6 +35,7 @@ def build_manifest(out=OUT):
             add('people.png', 'p_' + cid, {'w': pp['w'], 'h': pp['h'], 'anims': c['anims']})
     mb = _load('mon_beasts') or {}
     for pre, m in mb.items(): add(m['img'], pre, m, m['y0'])  # 짐승 · 벌레 0x72 그림체 (tools/mon_beasts.py)
+    for pre, m in (_load('mon_polish') or {}).items(): add(m['img'], pre, m, m['y0'])  # 원래 그림을 다듬은 것 (tools/mon_polish.py)
     rp = _load('raptors')
     if rp:
         for key, prefix in (('raptor', 'raptor_beast'), ('raptor_alpha', 'raptor_alpha'), ('raptor_mount', 'raptor_mount')):

@@ -457,6 +457,7 @@ if __name__ == '__main__':
     R['c_frostSlug'] = slug({'#4ba747': '#8cc4ec', '#3d734f': '#5a94c8', '#314152': '#40689a', '#9f294e': '#5a94c8'}, {'p': pal('#c4f0ff', g='#ffffff'), 'at': ((3, 4), (6, 5)), 'map': [".w.", ".w.", "wa.", "waa", "aab"]})
     R['c_harpyWar'] = harpy(pal('#4e4468', g='#f0b83c'), '#2e2840', '#e8b898')
     R['c_harpy'] = harpy(pal('#a86438', g='#f0b83c'), '#d8703a', '#fccba3')
+    for k in ['c_frostWolf', 'c_hyena', 'raptor_beast', 'raptor_alpha', 'c_sandScorpion', 'c_seaSerpent', 'c_spFire', 'c_spSand', 'c_spWater', 'c_spWind', 'c_spLeaf', 'c_eye', 'c_gasBloat', 'c_jelly', 'c_toad', 'c_frog', 'c_spider', 'c_spGlass', 'c_spCrawl', 'c_spGear', 'c_bat', 'c_batFire', 'c_batTime', 'c_batShard', 'c_harpyWar']: R.pop(k, None)  # 이 몬스터들은 원래 그림을 다듬은 것을 쓴다 (tools/mon_polish.py · 2026-12-22 사용자)
     meta = {}; img = Image.new('RGBA', (4 * W, (len(R) * 3 + 2) * H)); y0 = 0
     for n, (k, fn) in enumerate(R.items()):
         md = ('idle', 'run', 'attack') + (('dig', 'rise') if k == 'c_mole' else ()); blk = Image.new('RGBA', (4 * W, len(md) * H)); an = {}
