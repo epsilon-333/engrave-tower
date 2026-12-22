@@ -1163,7 +1163,7 @@ export class Renderer {
   }
   // 통통 뛰는 슬라임 (가시 슬라임 · 2026-12-22): 웅크림 → 솟음 → 뜸 → 떨어짐 → 철퍽 · 공격은 납작해졌다가 가시를 세우며 솟는다
   hopFrame(w, e, art) {
-    const M = (e._hop ||= { h: 0, t: w.t, u: 0, ut: w.t, atk: -9 }), H = frames(art.base, 'hop'), A = frames(art.base, 'attack');
+    const M = (e._hop ||= { h: 0, t: w.t, u: 0, ut: w.t, atk: -9 }), H = frames(art.base, art.mob ? 'run' : 'hop'), A = frames(art.base, 'attack');
     const dt = Math.max(0, w.t - M.t); M.t = w.t;
     if (e.hopU !== M.u) { M.u = e.hopU; M.ut = w.t; }
     const u = w.t - M.ut < 0.12 ? M.u || 0 : 0; // 다른 일로 걸음이 멈추면 공중에 떠 있지 않는다
@@ -1193,6 +1193,7 @@ export class Renderer {
     if (e.windT > 0) { M.wm = Math.max(M.wm, e.windT); M.on = true; return A[1 - e.windT / M.wm < 0.45 ? 0 : 1]; }
     if (M.on) { M.on = false; M.wm = 0; M.at = w.t; }
     if (e.shotAt > M.at) M.at = e.shotAt;
+    if (e.fuse > 0) return A[1]; // 터지기 직전: 잔뜩 부푼 장면
     const k = w.t - M.at; if (k >= 0 && k < 0.36) return A[k < 0.08 ? 2 : k < 0.2 ? 3 : k < 0.28 ? 4 : 5];
     if (body >= 0) return A[body > 0.6 ? 0 : body > 0.25 ? 1 : 2];
     if (e.mv && e.mv.t < 1.2) return A[e.mv.t < 0.15 ? 0 : 1];
@@ -1448,8 +1449,9 @@ export class Renderer {
       return;
     }
     if (e.morphT > 0) e.morphT -= dt;
-    const sc = art.sheet ? (art.px || 1) * (e.morphT > 0 ? 1 + 0.06 * Math.sin((1 - e.morphT / 0.9) * Math.PI) : 1) // 보스 시트: 도트 그대로 1:1 (키우면 번진다 · 키울 때는 정수 배 art.px)
+    const sc = art.sheet ? (art.px || (art.mob && e.scale >= 1.5 ? 2 : art.mob && e.scale < 0.9 ? e.scale : 1)) * (e.morphT > 0 ? 1 + 0.06 * Math.sin((1 - e.morphT / 0.9) * Math.PI) : 1) // 보스 시트: 도트 그대로 1:1 (키우면 번진다 · 키울 때는 정수 배 art.px)
       : (art.scale || 1) * (e.scale || 1) * (e.morphT > 0 ? 1 + 0.18 * Math.sin((1 - e.morphT / 0.9) * Math.PI) : 1);
+    const FY = (art.fy || 0) * (art.mob ? sc : 1); // 발밑 빈 칸
     const hop = art.hopAtk ? this.hopFrame(w, e, art) : null;
     const stage = hop || art.sheet || art.mimic || e.held || def.boss || (e.pose && !atlas[`${art.base}_attack_anim_f0`]) || e.feignT > 0 || e.hidden ? -1 : mobStage(w, e), hasAtk = stage >= 0 && !art.beast && atlas[`${art.base}_attack_anim_f0`];
     const name = hop ? hop.name : hasAtk ? frames(art.base, 'attack')[stage] : art.mob ? this.mobFrame(w, e, art) : art.sheet ? this.bossFrame(w, e, art) : this.animFrame(art.base, e.moving ? 'run' : 'idle', w.t + e.phase, e.moving ? (art.fpsRun || 10) : (art.fpsIdle || 6));
@@ -1461,7 +1463,7 @@ export class Renderer {
     const pose = e.pose && art.beast ? e.pose.k : wind ? 'wind' : e.moving ? 'walk' : 'idle', bf = Math.floor((w.t + e.phase) * (e.pose?.k === 'crouch' ? 10 : e.moving || art.fly ? 9 : 3)) % 4; // 몸 기술 동작은 그 동작 그림으로
     let img = art.beast ? beastImg(art.beast, pose, bf, e.dir < 0, flash, e.tintX || art.tint || '')
       : art.mimic ? sprite(e.dormant ? 'chest_full_open_anim_f0' : `chest_mimic_open_anim_f${e.moving || wind ? 1 + (Math.floor(w.t * 8) % 2) : 2}`, '', flash, e.dir < 0)
-      : art.sheet ? sprite(name, e.mirrorT > 0 && !art.mirrorSkill ? 'grayscale(1) brightness(1.75) contrast(1.4)' : [art.tint || '', ...SHEET_LOOKS][art.noLook ? 0 : (e.bphase || 0)] + (art.tint && e.bphase ? ' ' + art.tint : ''), // 큰 보스: 맞으면 살짝 밝아지기만 (몸 전체가 흰 덩어리가 되지 않게)
+      : art.sheet ? sprite(name, e.mirrorT > 0 && !art.mirrorSkill ? 'grayscale(1) brightness(1.75) contrast(1.4)' : art.mob && e.tintX ? e.tintX : [art.tint || '', ...SHEET_LOOKS][art.noLook ? 0 : (e.bphase || 0)] + (art.tint && e.bphase ? ' ' + art.tint : ''), // 큰 보스: 맞으면 살짝 밝아지기만 (몸 전체가 흰 덩어리가 되지 않게)
         e.morphT > 0 && Math.floor(w.t * 24) % 2 ? 'rgba(255,255,255,0.45)' : (this.healFx.get(e.id)?.t > 0 || e.mv?.k === 'channel') && Math.floor(w.t * 8) % 2 ? 'rgba(120,255,140,0.34)' : e.wardT > w.t ? 'rgba(150,205,255,0.24)' : e.thornsT > w.t && Math.floor(w.t * 10) % 2 ? 'rgba(240,220,180,0.3)' : flash === true ? 'rgba(255,255,255,0.32)' : false, (e._bm?.vd ?? e.dir) < 0) // 예고: 몸을 붉게 칠하지 않는다 (뒤로 젖히는 동작과 바닥 예고로 알린다)
       : sprite(name, e.mirrorT > 0 ? 'grayscale(1) brightness(1.75) contrast(1.4)' : e.tintX || art.tint || '', e.morphT > 0 && Math.floor(w.t * 24) % 2 ? '#ffffff' : flash, e.dir < 0) || sprite(frames('goblin', 'idle')[0], '', flash, e.dir < 0);
     if (!img) return;
@@ -1479,7 +1481,7 @@ export class Renderer {
         if (!tr.length || w.t - tr[tr.length - 1].t > 0.05) { tr.push({ x: e.x, y: e.y, t: w.t, img }); if (tr.length > 3) tr.shift(); }
         if (dt > 0 && Math.random() < 0.7) this.parts.push({ x: e.x + (Math.random() - 0.5) * e.r * 1.4, y: e.y + 3, vx: -Math.cos(e.mv.ang) * (30 + Math.random() * 30), vy: -6 - Math.random() * 10, t: 0.45, max: 0.45, color: '#b8a888', g: -2, puff: true, size: 2 });
       }
-      for (const q of tr) { const a = 0.3 * (1 - (w.t - q.t) / 0.25); if (a > 0) { g.globalAlpha = a; g.drawImage(q.img, Math.round(q.x - q.img.width / 2), Math.round(q.y + 4 + (art.fy || 0) - q.img.height)); } }
+      for (const q of tr) { const a = 0.3 * (1 - (w.t - q.t) / 0.25); if (a > 0) { g.globalAlpha = a; g.drawImage(q.img, Math.round(q.x - q.img.width / 2), Math.round(q.y + 4 + FY - q.img.height)); } }
       g.globalAlpha = 1; e._trail = tr.filter((q) => w.t - q.t < 0.25);
     }
     let sq = art.sheet ? 0 : this.squash.get(e.id) || 0; // 보스 시트 그림은 찌그러뜨리지 않는다 (통째로 그린 그림이 늘어나 보이지 않게)
@@ -1508,7 +1510,7 @@ export class Renderer {
     if (e.cloak && !(e.revealT > 0)) g.globalAlpha = 0.16 + 0.06 * Math.sin(w.t * 4 + e.phase); // 은신 특성: 일렁이는 윤곽만
     const carryLift = e.carried > 0 ? 18 + (w.player.air || 0) : 0;
     const flyUp = art.fly ? 6 + Math.sin(w.t * 3 + e.phase) * 2 : 0; // 나는 몬스터는 땅 위에 떠 있다
-    let dx = Math.round(e.x - w0 / 2 + wobble), dy = Math.round(e.y + 4 + (art.fy || 0) - h0 - carryLift + lungeY - flyUp - (hop?.h || 0) - (ip?.lift || 0) - (e.jumpH || 0) + (ip?.sink || 0) * h0);
+    let dx = Math.round(e.x - w0 / 2 + wobble), dy = Math.round(e.y + 4 + FY - h0 - carryLift + lungeY - flyUp - (hop?.h || 0) - (ip?.lift || 0) - (e.jumpH || 0) + (ip?.sink || 0) * h0);
     if (ip) { g.globalAlpha *= ip.alpha; if (ip.sink > 0) { g.save(); g.beginPath(); g.rect(dx - 4, dy - 4, Math.round(w0) + 8, Math.round(e.y + 4 - dy) + 4); g.clip(); } }
     let bp = e.pose && !hop && !hasAtk ? beastPose(e.pose, e.dir || 1, w.t) : null;
     if (e.slimeSink && art.sheet) { const K = e.slimeSink, t = K.t, wob = t < K.down ? Math.sin(t * 34) * (0.12 + 0.18 * t / K.down) : t > K.down + K.under ? Math.sin(t * 30) * 0.16 * (1 - (t - K.down - K.under) / K.up) : 0; bp = { x: 0, y: 0, rot: 0, sx: 1 + wob, sy: 1 - wob * 0.9 }; } // 꿀렁 (가로로 퍼졌다 세로로 솟았다)
@@ -1521,7 +1523,7 @@ export class Renderer {
       const tw = e.feignT < 0.4 ? Math.sin(w.t * 40) * 1.5 : 0;
       g.save(); g.translate(Math.round(e.x), Math.round(e.y + 2)); g.rotate((e.dir || 1) * Math.PI / 2); g.drawImage(img, Math.round(-h0 + 2 + tw), Math.round(-w0 / 2), Math.round(w0), Math.round(h0)); g.restore();
     } else if (bp) {
-      g.save(); g.translate(Math.round(e.x + wobble + bp.x), Math.round(e.y + 4 + (art.fy || 0) - carryLift - flyUp - (hop?.h || 0) + bp.y - (ip?.lift || 0) - (e.jumpH || 0) + (ip?.sink || 0) * h0)); g.rotate(bp.rot); g.scale(bp.sx, bp.sy);
+      g.save(); g.translate(Math.round(e.x + wobble + bp.x), Math.round(e.y + 4 + FY - carryLift - flyUp - (hop?.h || 0) + bp.y - (ip?.lift || 0) - (e.jumpH || 0) + (ip?.sink || 0) * h0)); g.rotate(bp.rot); g.scale(bp.sx, bp.sy);
       g.drawImage(img, Math.round(-w0 / 2), Math.round(-h0), Math.round(w0), Math.round(h0)); g.restore();
       if (e.pose?.k === 'dizzy') for (let i = 0; i < 3; i++) { const a = w.t * 7 + i * 2.1; g.fillStyle = '#ffe060'; g.fillRect(Math.round(e.x + Math.cos(a) * 8), Math.round(dy - 5 + Math.sin(a) * 2), 2, 2); }
       if ((e.pose?.k === 'crouch' && e.mv?.k === 'headbutt') && dt > 0 && Math.random() < 0.35) this.parts.push({ x: e.x - (e.dir || 1) * e.r, y: e.y + 3, vx: -(e.dir || 1) * (30 + Math.random() * 40), vy: -20 - Math.random() * 20, t: 0.45, max: 0.45, color: '#a89880', g: 200, puff: true, size: 2 }); // 뒷발로 땅을 긁는 흙먼지
@@ -1559,7 +1561,7 @@ export class Renderer {
     if (e.st.burn && Math.random() < 0.35) this.parts.push({ x: e.x + (Math.random() - 0.5) * w0 * 0.6, y: e.y - h0 * 0.4, vx: 0, vy: -30, t: 0.4, max: 0.4, color: Math.random() < 0.5 ? '#ff8a2a' : '#ffd040', g: -40 });
     if (e.st.poison && Math.random() < 0.15) this.parts.push({ x: e.x + (Math.random() - 0.5) * w0 * 0.6, y: e.y - h0 * 0.3, vx: 0, vy: -15, t: 0.5, max: 0.5, color: '#9be15d', g: -20 });
     if (e.st.bleed && Math.random() < 0.12) this.parts.push({ x: e.x + (Math.random() - 0.5) * w0 * 0.4, y: e.y - h0 * 0.5, vx: 0, vy: 10, t: 0.5, max: 0.5, color: '#c02030', g: 120 });
-    e._top = e.y + 4 + (art.fy || 0) - h0 + (art.topPad || 0); // topPad: 칸 위쪽의 빈 자리 (팔을 들 자리) — 이름표가 머리 바로 위에
+    e._top = e.y + 4 + FY - h0 + (art.topPad || 0); // topPad: 칸 위쪽의 빈 자리 (팔을 들 자리) — 이름표가 머리 바로 위에
     if (e.def?.boss) e._vis = h0 * (1 - opaqueTop(img)); // 보스: 그림 속 몸의 실제 키 (광선이 가슴께에서 나가게)
     // 체력바: 맞은 뒤 3초 동안만 (무리일 때 막대가 화면을 덮지 않게)
     if (e.hp < e.maxHp && !def.elite && !e.champion) { // 다친 몬스터는 체력바를 계속 (2026-12-15 사용자: 맞고 3초 뒤 사라져 피가 찬 것처럼 보였다)
@@ -2897,7 +2899,7 @@ export class Renderer {
       if (img2) {
         const sc = (art.scale || 1) * (al.scale || 1);
         g.globalAlpha = 0.78 * fade;
-        g.drawImage(img2, Math.round(al.x - img2.width * sc / 2), Math.round(al.y + 4 - img2.height * sc), img2.width * sc, img2.height * sc);
+        g.drawImage(img2, Math.round(al.x - img2.width * sc / 2), Math.round(al.y + 4 + (art.fy || 0) * sc - img2.height * sc), img2.width * sc, img2.height * sc);
         g.globalAlpha = 1;
         if (al.tauntT > 0) { g.strokeStyle = `rgba(196,92,255,${0.5 + 0.3 * Math.sin(w.t * 10)})`; g.lineWidth = 1.5; g.beginPath(); g.ellipse(al.x, al.y + 3, 10, 4, 0, 0, Math.PI * 2); g.stroke(); }
         const bw = 16, by = Math.round(al.y + 4 - img2.height * sc - 5);

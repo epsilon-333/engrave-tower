@@ -27,7 +27,7 @@ MD = dict(hip=9.0, hw=2.8, sh=(5.6, 8.2), neck=10.2, arm=(5.0, 5.0), leg=(4.4, 4
 def man(P, style, D=MD, floaty=0, lean=.12, step=4.6, both=False):
     """(Rig, 오른손 무기 방향, 왼손 무기 방향). style: thrust 찌르기 · smash 내려치기 · cast 지팡이 들기 · slash 쌍칼 베기"""
     t, k, u = P['t'], P['k'], P['u']; hp = D['hip']; b = sin(t); q = {**STAND, 'pel': (0, -.5 + .45 * b - (0 if not floaty else -floaty - 1.2 * b), 0), 'lean': lean + .02 * b, 'fl': (-3.2, 0, 1.0), 'fr': (3.2, 0, -1.0), 'hl': (-7.0, 3.0 + .3 * b, 4.0), 'hr': (7.2, 3.2 + .3 * b, 3.4)}
-    dr = {'thrust': V(.10, .96, .28), 'smash': V(.15, .9, .35), 'cast': V(0, 1, .04), 'slash': V(.35, .55, .75)}[style]; dl = V(-.35, .55, .75)
+    dr = {'thrust': V(.10, .96, .28), 'smash': V(.15, .9, .35), 'cast': V(0, 1, .04), 'slash': V(.35, .55, .75), 'bow': V(.12, .95, .28)}[style]; dl = V(-.35, .55, .75)
     if k == 'run':
         q = walk({**q, 'lean': lean + .16}, 6, step, 2.8, .8, 2.4, sway=.05)[int(round(u * 6)) % 6]
         if floaty: q['pel'] = (0, floaty + 1.2 * b, 0); q['lean'] = lean + .28
@@ -43,6 +43,9 @@ def man(P, style, D=MD, floaty=0, lean=.12, step=4.6, both=False):
         elif style == 'cast':
             H = [((6.6, 7.0, 4.0), pl(-.6, -.6), 0, .16, V(0, 1, -.1)), ((5.6, 12.4, 1.0), pl(.8, -1.4), .1, -.16, V(0, .98, -.2)), ((3.6, 8.4, 8.6), pl(-1.2, 2.4), .55, .28, V(-.02, .55, .84)), ((3.6, 8.0, 8.6), pl(-1.2, 2.4), .55, .28, V(-.02, .5, .86)), ((5.0, 6.0, 6.4), pl(-.8, 1.0), .3, .2, V(0, .85, .5)), ((6.6, 4.0, 4.4), pl(-.5, 0), 0, .14, V(0, .97, .2))]
             h, pel, tw, ln, dr = H[i]; X(hr=h, pel=pel, twist=tw, lean=ln, hl=[(-6.6, 5, 5), (-8.6, 11, 1), (-5.6, 7.6, 8.4), (-6, 7.0, 8.4), (-6.8, 5, 6), (-7, 3.4, 4.4)][i])
+        elif style == 'bow':      # 오른손이 활(앞으로) · 왼손이 시위
+            H = [((5.0, 7.6, 7.4), (-1.0, 7.4, 5.0), .5, .06), ((3.8, 8.6, 10.0), (-4.6, 8.4, .4), .75, -.06), ((3.6, 8.4, 10.4), (-7.4, 8.8, -2.4), .75, -.02), ((3.8, 8.0, 10.0), (-8.0, 8.0, -2.6), .7, 0), ((5.0, 6.4, 7.6), (-6.4, 5, 2), .4, .06), ((6.6, 4.4, 5.0), (-7, 3.4, 4), .1, .1)]
+            h, hl, tw, ln = H[i]; dr = V(0, 1, .05) if i < 5 else dr; X(hr=h, hl=hl, twist=tw, lean=ln, pel=pl(-.8, -.6), fl=(-3.6, 0, 2.6), fr=(3.6, 0, -2.4))
         else:
             H = [((8.4, 7, -1), (-8.4, 7, -1), pl(-1.6, -1), 0, .25, V(.5, .8, -.3), V(-.5, .8, -.3)), ((9.0, 10, -3.6), (-9.0, 10, -3.6), pl(-2.6, -2.6), .25, .36, V(.35, .75, -.55), V(-.35, .75, -.55)), ((-2.6, 4.4, 8.6), (3.0, 6.6, 8.6), pl(-2.2, 4.8), .6, .44, V(-.8, -.1, .6), V(.8, .25, .55)), ((-5.4, 3.4, 6.6), (6.0, 6.0, 6.6), pl(-2.4, 4.8), .75, .46, V(-.95, -.25, .2), V(.95, .1, .2)), ((3.4, 3.4, 6.6), (-3.4, 4, 6.6), pl(-1.6, 2.4), .4, .34, V(-.2, .3, .9), V(.2, .3, .9)), ((6.6, 3.2, 4.4), (-6.6, 3.2, 4.4), pl(-1, 1), 0, .2, V(.3, .5, .8), V(-.3, .5, .8))]
             h, hl, pel, tw, ln, dr, dl = H[i]; X(hr=h, hl=hl, pel=pel, twist=tw, lean=ln, fl=(-3.6, 0, 1 + 3.4 * (i in (2, 3))), fr=(3.6, 0, -1.4 - 2.6 * (i in (1, 2, 3))))
@@ -56,13 +59,18 @@ def limb2(p, R, am, lm_, r=(1.9, 1.6), l=(2.2, 1.7), hand=None, foot=None, arms=
         s, e, h = R.arm[k]; p.append(([(cap(s, e, *r), am, ink(*ex)), (cap(e, h, r[1], r[1] * .9), am, ink(*ex)), (sph(h, 1.95), hand or am)], O0, G0, 60))
     for k in legs:
         a, kn, f, FR = R.leg[k]; p.append(([(cap(a, kn, *l), lm_, ink(*ex)), (cap(kn, f, l[1], l[1] * .85), lm_, ink(*ex))], O0, G0, 60)); p.append(([(box((0, -.1, 1.0), (1.7, 1.2, 2.6), .5), foot or lm_)], f, FR, 7))
+def bow(p, P, R, d, m, st, L_=9.6, tip=None, arrow=None):      # 활: 오른손에 쥐고 당기면 시위가 왼손까지 온다
+    h, hl = R.arm['r'][2], R.arm['l'][2]; dn = P['k'] == 'attack' and P['u'] in (.5, 1.); d = d / np.linalg.norm(d); f = R.front - d * (R.front @ d); f = f / np.linalg.norm(f); b = 2.6 + (2.0 if P['u'] == 1. and dn else 0)
+    pt = [h - f * (b * (abs(y) / L_) ** 2 * 1.8) + d * y * (1 - .06 * (b - 2.6)) for y in (-L_, -L_ * .72, -L_ * .36, 0, L_ * .36, L_ * .72, L_)]; p.append(([(lock(pt[3:], 1.05, .5), m), (lock(pt[3::-1], 1.05, .5), m), (cap(pt[2] * .4 + pt[3] * .6, pt[4] * .4 + pt[3] * .6, 1.3, 1.3), tip or m)], O0, G0, 60))
+    c = hl if dn else (pt[0] + pt[-1]) / 2; p.append(([(cap(pt[0], c, .32, .32), st), (cap(c, pt[-1], .32, .32), st)], O0, G0, 60))
+    if arrow and dn: v = h - hl; v = v / np.linalg.norm(v); e = h + v * 4.4; p.append(([(cap(hl, e, .45, .45), arrow), (cone(e, e + v * 3.0, 1.3, .15), arrow)], O0, G0, 60))
 def pole(p, h, d, a, b, r, m, extra=(), front=(0, 0, 1)): rod(p, h, d, a, b, r, m, extra, front, (), 40)
 _M = None
 def one(a):
     n, P = a; m = MOBS[n]; m['set'](); r = m['fn'](P); p, dots = r if isinstance(r, tuple) else (r, [])
     img, part = L.down(*L.march(p)); eyes(img, part, dots); return img
 def main():
-    a = sys.argv[1:]; names = a[0].split(',') if a else list(MOBS); pv = a[1] if len(a) > 1 else None; out = []
+    a = sys.argv[1:]; names = a[0].split(',') if a else [n for n in MOBS if MOBS[n]['fn'].__module__ == '__main__']; pv = a[1] if len(a) > 1 else None; out = []
     with Pool(4) as pool:
         for n in names:
             m = MOBS[n]; A = poses(m); flat = [(k, i, P) for k, l in A.items() for i, P in enumerate(l)]; ims = pool.map(one, [(n, f[2]) for f in flat], chunksize=2); rows = {k: r for r, k in enumerate(A)}; N = max(len(l) for l in A.values()); sh = Image.new('RGBA', (m['W'] * N, m['H'] * len(A)))

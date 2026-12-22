@@ -1,0 +1,1 @@
+{"u_m3Imp": {"img": "m3_Imp.png", "w": 68, "h": 60, "anims": {"idle": {"row": 0, "n": 8}, "run": {"row": 1, "n": 6}, "attack": {"row": 2, "n": 6}, "hit": {"row": 3, "n": 2}, "death": {"row": 4, "n": 5}}}}

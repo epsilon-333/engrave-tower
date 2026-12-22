@@ -1,0 +1,1 @@
+{"u_m3Lurker": {"img": "m3_Lurker.png", "w": 80, "h": 56, "anims": {"idle": {"row": 0, "n": 8}, "run": {"row": 1, "n": 8}, "attack": {"row": 2, "n": 6}, "hit": {"row": 3, "n": 2}, "death": {"row": 4, "n": 5}}}}

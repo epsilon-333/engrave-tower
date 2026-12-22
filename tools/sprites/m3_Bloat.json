@@ -1,0 +1,1 @@
+{"u_m3Bloat": {"img": "m3_Bloat.png", "w": 60, "h": 64, "anims": {"idle": {"row": 0, "n": 8}, "run": {"row": 1, "n": 6}, "attack": {"row": 2, "n": 6}, "hit": {"row": 3, "n": 2}, "death": {"row": 4, "n": 5}}}}
