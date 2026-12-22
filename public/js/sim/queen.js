@@ -3,7 +3,7 @@
 //   얼음 장미(봉오리가 활짝 피며 꽃잎을 쏜다) · 백조 행렬(지나간 자리가 언다) · 샹들리에(떨어져 산산조각) · 고드름 줄(박혔다가 차례로 깨진다) · 창의 원무(나를 둘러싼 창이 차례로) · 숨 멎는 추위(멈춰 서 있으면 얼어붙는다 · 2단계~)
 // 그림은 render/queenfx.js ('qn…' 사건 · k2Objs 의 qn 물건)
 import { DT, GROUND_RY } from './world.js';
-import { makeKit, k2ang } from './kit2.js';
+import { joinKit, k2ang } from './kit2.js';
 
 export const QUEEN2 = {
   waltz: { wind: 0.65, t: [2.4, 2.9, 3.4], spd: [58, 66, 76], r: 30, k: 1.0, every: 0.13, pspd: 128, pk: 0.55, arms: [2, 2, 3] },
@@ -75,11 +75,5 @@ const SK = {
 };
 const EXTRA = { dazed: { start(w, e, p, mv) { mv.t = e.kDaze || 2.4; e.takeK = C.mirrors.takeK; w.emit({ t: 'qnDaze', id: e.id, x: e.x, y: e.y, dur: mv.t }); return 0; }, tick(w, e) { e.takeK = C.mirrors.takeK; } } };
 export const QUEEN_KIT = { gap: [0.45, 0.85], skills: SK, extra: EXTRA };
-const kit = makeKit('queen', QUEEN_KIT);
-// sim/frost.js 의 여섯 기술(queenTimers · queenPick · queenStart · queenTick)과 한 몸으로 굴린다
-export const joinQueen = (old) => ({
-  queenTimers(e) { const K = old.queenTimers.call(this, e); kit.queenTimers.call(this, e); if (e.kGone && e.mv?.k !== 'mirrors') hide(this, e, false); if (!e.mv && e.takeK && e.takeK !== 1) e.takeK = 1; return K; },
-  queenPick(e, p, dist) { const ready = !(e.windT > 0) && (e.mvCd ?? 1) <= 0 && dist <= 340; if (ready && !(dist < 70 && e.qk.cd.wall <= 0) && this.rng.chance(0.68) && kit.queenPick.call(this, e, p, dist)) return true; return old.queenPick.call(this, e, p, dist); },
-  queenStart(e, p, k) { if (!SK[k] && !EXTRA[k]) return old.queenStart.call(this, e, p, k); if (!e.queenK) kit.queenTimers.call(this, e); return kit.queenStart.call(this, e, p, k); },
-  queenTick(e, p, mv) { return SK[mv.k] || EXTRA[mv.k] ? kit.queenTick.call(this, e, p, mv) : old.queenTick.call(this, e, p, mv); },
-});
+// sim/frost.js 의 여섯 기술과 한 몸으로 굴린다
+export const joinQueen = (old) => joinKit('queen', QUEEN_KIT, old, { share: 0.68, hide: ['mirrors'], first: (w, e, p, d) => d < 70 && e.qk.cd.wall <= 0 });

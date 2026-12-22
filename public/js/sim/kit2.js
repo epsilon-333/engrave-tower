@@ -41,6 +41,18 @@ export function makeKit(name, K) {
   };
 }
 
+// 제 손으로 고르던 옛 보스(old 메서드)에 kit2 기술을 더한다: 옛 기술과 새 기술을 섞어 고른다 (2026-12-22)
+//   o = { cds(e) 옛 쿨타임 표, first?(w, e, p, dist) 옛 기술을 먼저 써야 할 때, share 새 기술을 볼 몫, hide 숨는 기술, takeK }
+export function joinKit(name, K, old, o) {
+  const kit = makeKit(name, K), has = (k) => K.skills[k] || K.extra?.[k];
+  return {
+    [name + 'Timers'](e) { const r = old[name + 'Timers'].call(this, e); kit[name + 'Timers'].call(this, e); if (e.kGone && !o.hide?.includes(e.mv?.k)) { e.kGone = false; e.invulnT = 0; } if (!e.mv && e.takeK && e.takeK !== 1) e.takeK = 1; return r; },
+    [name + 'Pick'](e, p, dist) { const ready = !(e.windT > 0) && (e.mvCd ?? 1) <= 0 && dist <= 340 && !e.isHalf; if (ready && !o.first?.(this, e, p, dist) && this.rng.chance(o.share ?? 0.6) && kit[name + 'Pick'].call(this, e, p, dist)) return true; return old[name + 'Pick'].call(this, e, p, dist); },
+    [name + 'Start'](e, p, k, ...a) { if (!has(k)) return old[name + 'Start'].call(this, e, p, k, ...a); if (!e[name + 'K']) kit[name + 'Timers'].call(this, e); return kit[name + 'Start'].call(this, e, p, k); },
+    [name + 'Tick'](e, p, mv, ...a) { return has(mv.k) ? kit[name + 'Tick'].call(this, e, p, mv) : old[name + 'Tick'].call(this, e, p, mv, ...a); },
+  };
+}
+
 export const Kit2Methods = {
   k2Kits: {},
   k2Start(e, p, name, k) {

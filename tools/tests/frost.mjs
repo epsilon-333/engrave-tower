@@ -52,4 +52,11 @@ const fight = (id, dx, secs, ph = 0) => {
   { const { w, e } = mk('climbWitch', 80, 0); w.queenStart(e, w.player, 'mirrors'); let dazed = false; for (let f = 0; f < 300 && !dazed; f++) { w.player.hp = w.d.maxHp; const o = (w.k2Objs || []).find((z) => z.kind === 'qnMirror' && z.on); if (o && f > 80) { w.player.x = o.x; w.player.y = o.y; } w.step(idle(w)); dazed = e.mv?.k === 'dazed'; w.events.length = 0; } ok(dazed && !e.kGone && e.takeK > 1, '비친 거울을 들이받으면 여왕이 비틀거린다'); }
   { const run = (walk) => { const { w, e } = mk('climbWitch', 80, 1); w.queenStart(e, w.player, 'zero'); let fz = 0; for (let f = 0; f < 330; f++) { w.player.hp = w.d.maxHp; e.mvCd = 9; const i = idle(w); if (walk) i.moveX = f % 80 < 40 ? 1 : -1; w.step(i); fz += w.events.filter((v) => v.t === 'qnFrozen').length; w.events.length = 0; } return fz; }; const a = run(false), b = run(true); ok(a >= 1 && b === 0, `숨 멎는 추위: 서 있으면 ${a} · 걸으면 ${b}`); }
 }
+{ // 눈사람 새 기술 일곱
+  const { SNOW_KIT } = await import(root + '/sim/snowman.js'), ks = Object.keys(SNOW_KIT.skills); ok(ks.length === 7, `눈사람 새 기술 ${ks.length}`);
+  for (const k of ks) { const { w, e } = mk('frostOgre', 80, 2); const on = w.snowStart(e, w.player, k); let hurt = 0, end = 0; const mv = e.mv;
+    for (let f = 0; f < 60 * 9; f++) { w.player.hp = w.d.maxHp; e.mvCd = 9; e.boCd = 9; e.sk.meleeT = 0; w.step(idle(w)); if (w.player.hp < w.d.maxHp) hurt++; if (!end && e.mv !== mv) end = f; w.events.length = 0; }
+    ok(on && end > 0 && hurt > 0, `${k}: 끝 ${(end / 60).toFixed(1)}초 · 맞은 ${hurt}`); }
+  for (const [k, kind] of [['fort', 'smFort'], ['gifts', 'smGift']]) { const { w, e } = mk('frostOgre', 110, 0); w.snowStart(e, w.player, k); let got = false; for (let f = 0; f < 260 && !got; f++) { w.player.hp = w.d.maxHp; const o = (w.k2Objs || []).find((z) => z.kind === kind && (k === 'fort' || (z.go && z.dn))); if (o) { w.player.x = k === 'fort' ? e.x + (e.mv?.ang > 1.57 || e.mv?.ang < -1.57 ? -36 : 36) : o.x; w.player.y = k === 'fort' ? e.y : o.y; } w.step(idle(w)); got = e.mv?.k === 'buried'; w.events.length = 0; } ok(got, `${k}: 되받아치면 눈사람이 묻힌다`); }
+}
 console.log(fails ? `${fails} FAIL` : 'ALL OK'); process.exit(fails ? 1 : 0);

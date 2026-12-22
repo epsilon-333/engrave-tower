@@ -19,10 +19,12 @@ def build(P):
     parts.append(([(ell((0, 0, 0), (14.4 * w, h1, 13 * w)), 'snow', sn(14.4, h1))], T((0, y1, 0)), R, 26))
     c2 = V(.8, y2, .8) + hd * .4; parts.append(([(ell((0, 0, 0), (10.6 * w, h2, 9.8 * w)), 'snow', sn(10.6, h2))], T(c2), R, 20))
     HR = R @ ry(-.16) @ euler(P['hr']); HP = T(V(1.6, y3, 2.6) + hd)
-    parts.append(([(ell((0, 0, 0), (8.6, h3, 8.4)), 'snow', sn(8.6, h3, -.05, (lambda x, y, z: (y > -2.4 * hs) & (z > .5), 0, 'dark')))], HP, HR, 16))   # 챙 그늘에 묻힌 얼굴
+    parts.append(([(ell((0, 0, 0), (8.6, h3, 8.4)), 'snow', sn(8.6, h3, -.05, (lambda x, y, z: (y > -2.4 * hs) & (y < (2.6 if P.get('bald') or P.get('hat') else 99)) & (z > .5), 0, 'dark')))], HP, HR, 16))   # 챙 그늘에 묻힌 얼굴
     M = HR @ rx(.10 + P['tip'] * .10) @ rz(.12 + P['tip'] * .16); B = HP + HR @ V(0, 4.6 * hs + max(0, abs(P['tip']) - .5) * 1.6, -.6)
-    parts.append(([(lambda p: np.maximum(np.hypot(p[:, 0], p[:, 2]) - 12.4, np.abs(p[:, 1]) - .9), 'dark', ink((lambda x, y, z: x > -999, 2, None), (lambda x, y, z: y > .5, 3, None))),
-        (lambda p: np.maximum(np.hypot(p[:, 0], p[:, 2]) - (7 + p[:, 1] * .10), np.abs(p[:, 1] - 6) - 6.4), 'dark', ink((lambda x, y, z: x > -999, 2, None), (lambda x, y, z: x > 2.4, 1, None), (lambda x, y, z: near(x, -4, .9), 3, None), (lambda x, y, z: (y > .6) & (y < 3.6), 2, 'navy'), (lambda x, y, z: (y > .6) & (y < 3.6) & (x > 2.4), 1, 'navy'), (lambda x, y, z: (y > 12) & (np.hypot(x, z) < 6.6), 1, None)))], B, M, 24))
+    if P.get('hat') is not None: B, M = V(*P['hat'][0]), euler(P['hat'][1])     # 모자를 벗어 손에 들었다
+    if not P.get('bald'):
+        parts.append(([(lambda p: np.maximum(np.hypot(p[:, 0], p[:, 2]) - 12.4, np.abs(p[:, 1]) - .9), 'dark', ink((lambda x, y, z: x > -999, 2, None), (lambda x, y, z: y > .5, 3, None))),
+            (lambda p: np.maximum(np.hypot(p[:, 0], p[:, 2]) - (7 + p[:, 1] * .10), np.abs(p[:, 1] - 6) - 6.4), 'dark', ink((lambda x, y, z: x > -999, 2, None), (lambda x, y, z: x > 2.4, 1, None), (lambda x, y, z: near(x, -4, .9), 3, None), (lambda x, y, z: (y > .6) & (y < 3.6), 2, 'navy'), (lambda x, y, z: (y > .6) & (y < 3.6) & (x > 2.4), 1, 'navy'), (lambda x, y, z: (y > 12) & (np.hypot(x, z) < 6.6), 1, None)))], B, M, 24))
     # 목도리: 두른 띠 · 바람에 날리는 자락 둘
     ys = y2 + h2 * .74; SC = T(V(1.2, ys, 1.6) + hd * .7)
     parts.append(([(tor((0, 0, 0), 7.6, 3.1), 'navy', ink((lambda x, y, z: x > -999, 2, None), (lambda x, y, z: y < -.8, 1, None), (lambda x, y, z: near(np.sin(np.arctan2(x, z) * 5 + y * .5), .95, .06), 1, None)))], SC, R @ euler([a * .4 for a in P['hr']]), 14))
@@ -90,6 +92,18 @@ def frames():
     # 하늘에서 눈덩이: 두 팔을 번갈아 휘저어 눈을 하늘로 퍼 던진다
     A['rain'] = seq(pose(sq=0.8, rot=(0.2, 0, 0), L=(-13, 4, 13), R=(13, 4, 13), hr=(0.2, 0, 0)), (pose(p=(0, 3, 0), sq=1.14, rot=(-0.3, 0, 0.12), L=(-15, 40, 0), R=(14, 20, 8), item=dict(at=(-14, 47, 2), r=4), hr=(-0.35, 0, 0), mouth=1, tip=-0.5, tail=1, fl=(-6, 1, 2), fr=(6, 2, 2)), 1), pose(p=(0, 3, 0), sq=1.12, rot=(-0.3, 0, -0.12), L=(-15, 22, 8), R=(14, 40, 0), item=dict(at=(13, 47, 2), r=4), hr=(-0.35, 0, 0), mouth=1, tip=-0.5, tail=2.5, fl=(-6, 2, 2), fr=(6, 1, 2)),
                     pose(sq=1.05, rot=(-0.24, 0, 0), L=(-20, 34, 4), R=(20, 34, 4), hr=(-0.3, 0, 0), mouth=1, tip=0.4, tail=4), (b, 1))
+    # ── 2026-12-22 더한 넷 ──
+    # 모자 마술: 모자를 벗어 가슴에 대고 인사 → 뒤집어 던진다 → 맨머리로 두 팔 벌려 자랑
+    A['magic'] = seq(pose(L=(-14, 13, 11), R=(9, 41, 9), hr=(0.15, 0, 0)), (pose(rot=(0.34, 0, 0), sq=0.92, L=(-19, 17, -6), R=(8, 17, 20), hat=((6, 20, 23), (1.2, 0, 0)), hr=(0.2, 0, 0)), 1, 0.7), pose(rot=(-0.12, -0.4, 0), L=(-18, 18, -4), R=(20, 32, -4), hat=((22, 36, -5), (-0.4, 0, -0.9))), pose(p=(0, 0, 3), rot=(0.26, 0.5, 0), R=(12, 16, 22), L=(-16, 22, -6), bald=1, tail=1, mouth=1),
+                     pose(rot=(-0.1, 0, 0.05), L=(-25, 28, 6), R=(25, 30, 6), bald=1, tail=2, mouth=1), pose(p=(0, 1.4, 0), sq=1.05, rot=(-0.1, 0, -0.05), L=(-25, 31, 6), R=(25, 27, 6), bald=1, tail=3.4, mouth=1))
+    # 눈 요새: 두 손으로 바닥을 짚어 벽을 세우고 → 벽 뒤에서 양손으로 번갈아 던진다
+    A['fort'] = seq(pose(sq=0.8, rot=(0.3, 0, 0), L=(-13, 5, 14), R=(13, 5, 14), hr=(0.2, 0, 0)), (pose(sq=0.74, rot=(0.36, 0, 0), L=(-14, 2, 15), R=(14, 2, 15), hr=(0.2, 0, 0)), 1), pose(p=(0, 2, 0), sq=1.12, rot=(-0.1, 0, 0), L=(-18, 27, 9), R=(18, 27, 9), mouth=1, tail=1, tip=-0.4),
+                    pose(rot=(0.05, 0.5, 0.06), L=(-20, 28, -6), R=(10, 22, 20), item=dict(at=(-20, 33, -6), r=4), tail=2), pose(rot=(0.2, -0.5, -0.06), L=(-9, 25, 21), R=(20, 28, -6), item=dict(at=(20, 33, -6), r=4), tail=3.2, mouth=1))
+    # 스노우볼 흔들기: 두 손으로 커다란 구슬을 감싸 쥐듯 들고 → 좌우로 흔든다
+    A['shake'] = seq(pose(L=(-9, 14, 15), R=(9, 14, 15), hr=(0.2, 0, 0)), (pose(sq=1.06, rot=(-0.14, 0, 0), L=(-10, 28, 14), R=(10, 28, 14), item=dict(at=(0, 30, 16), r=5.5, world=1), mouth=1), 1), pose(rot=(0, 0, 0.2), L=(-15, 27, 13), R=(5, 31, 13), item=dict(at=(-6, 31, 15), r=5.5, world=1), tip=0.6, tail=1, mouth=1), pose(sq=0.96, L=(-10, 24, 15), R=(10, 24, 15), item=dict(at=(0, 26, 17), r=5.5, world=1), tail=2),
+                     pose(rot=(0, 0, -0.2), L=(-5, 31, 13), R=(15, 27, 13), item=dict(at=(6, 31, 15), r=5.5, world=1), tip=-0.6, tail=3, mouth=1), pose(sq=0.96, L=(-10, 24, 15), R=(10, 24, 15), item=dict(at=(0, 26, 17), r=5.5, world=1), tail=4))
+    # 얼음 도려내기: 팔을 뻗어 손가락으로 땅에 동그라미를 그린다
+    A['carve'] = seq(pose(R=(20, 34, 8), L=(-14, 12, 8)), (pose(rot=(0.1, 0.2, 0), R=(20, 24, 18), L=(-15, 12, 2)), 1), pose(rot=(0.16, 0.35, 0.06), R=(12, 14, 26), L=(-17, 15, -4), tail=1), pose(rot=(0.18, -0.1, -0.04), R=(22, 11, 22), L=(-17, 16, -4), tail=2, tip=0.3), pose(rot=(0.1, -0.2, -0.08), R=(27, 19, 16), L=(-17, 15, -2), tail=3, tip=-0.3), pose(rot=(0.12, 0.1, 0.02), R=(20, 25, 21), L=(-16, 14, 0), tail=4))
     A['hit'] = [pose(p=(0, 0, -2), rot=(-0.26, 0.1, 0.1), L=(-19, 22, 6), R=(18, 26, 4), hr=(-0.2, 0, 0.15), eye=2, tip=0.7), pose(p=(0.6, 0, -2), rot=(-0.2, 0.1, -0.06), L=(-19, 19, 6), R=(18, 22, 4), hr=(-0.1, 0, -0.18), eye=2, tip=-0.6, tail=1), pose(p=(0, 0, -1), rot=(-0.16, 0, 0.08), L=(-18, 15, 6), R=(18, 17, 5), hr=(0, 0, 0.2), eye=2, tip=0.6, tail=2), pose(p=(-0.6, 0, -1), rot=(-0.2, 0, -0.08), L=(-19, 18, 6), R=(18, 20, 4), hr=(-0.1, 0, -0.16), eye=2, tip=-0.5, tail=3)]
     # 쓰러짐: 비틀 → 주저앉아 → 녹아내린다 (목도리와 장갑이 남는다)
     A['death'] = seq(pose(p=(0, 0, -2), rot=(-0.3, 0, 0.14), L=(-19, 26, 5), R=(18, 30, 3), eye=2, mouth=1, tip=0.8), pose(rot=(0.1, 0, -0.1), sq=0.86, L=(-17, 10, 8), R=(17, 9, 8), eye=2, hr=(0.25, 0, -0.15), tip=-0.6, tail=1), pose(p=(0, -1, 0), sq=0.62, w=1.12, L=(-20, 6, 8), R=(20, 5, 8), eye=0, hr=(0.3, 0, 0.25), hsq=0.86, tip=0.9, tail=2, fl=(-10, 0, 7), fr=(11, 0, 6)),
