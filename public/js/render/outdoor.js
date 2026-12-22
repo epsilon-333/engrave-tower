@@ -30,6 +30,45 @@ const CLIFF = {
   default: ['#857a6c', '#968b7b', '#bab09c', '#5a5046'], red: ['#a8583a', '#b86a46', '#d8946a', '#6e3420'],
   basalt: ['#3a3438', '#46404a', '#6a6270', '#1e1a1e'], icy: ['#9aaabb', '#aabaca', '#dce8f2', '#6a7a8c'], ruin: ['#7a766e', '#8a857c', '#aaa498', '#4e4a44'],
 };
+// 땅에 나는 큰 그림들: 픽셀마다 한 번 셈해 두고 다시 쓴다 (맨 원 · 타원 금지 · 2026-12-22)
+const BIG = new Map(), bigImg = (key, W, H, f) => { let c = BIG.get(key); if (!c) { c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d'); for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const q = f(x, y); if (q) { g.fillStyle = q; g.fillRect(x, y, 1, 1); } } BIG.set(key, c); } return c; };
+const wob = (a, s) => 0.09 * Math.sin(a * 3 + s) + 0.06 * Math.sin(a * 7 + s * 2) + 0.035 * Math.sin(a * 13 + s * 5);
+const pitImg = () => bigImg('pit', 56, 42, (x, y) => {
+  const dx = x + 0.5 - 28, dy = y + 0.5 - 21, a = Math.atan2(dy / 0.58, dx), R = 20 * (1 + wob(a, 1.3)), d = Math.hypot(dx, dy / 0.58), n = cobH(x, y, 7);
+  if (d < R) { // 안: 뒤쪽 흙벽이 층층이 보이고 아래는 어둠
+    const top = 21 - Math.sqrt(Math.max(0, R * R - dx * dx)) * 0.58, k = y - top + (cobH(x >> 1, 3, 8) - 0.5) * 2;
+    if (d > R - 1.1 && dy < 0) return '#3a2614';
+    if (dy < 9 && k < 4) return n > 0.8 ? '#9a7044' : '#7c5632'; if (k < 5.2) return '#4a3220'; if (k < 8.5) return n > 0.82 ? '#5e432a' : '#432e1e'; if (k < 11 && (x + y) % 2) return '#2c1e16';
+    if ((x === 17 || x === 33 || x === 38) && k < 10 + x % 5) return '#6a4a2a';
+    return d > R - 2.4 && dy > 0 ? '#1a120e' : '#0a070c';
+  }
+  if (d < R + 4.5 + n * 2.5) return dy + dx * 0.2 < 0 ? (n > 0.6 ? '#a07a4c' : '#87633c') : n > 0.55 ? '#7a5834' : '#614426'; // 무너져 쌓인 흙
+  if (d < R + 7 && n > 0.86) return '#543a20';
+  return null;
+});
+const CAVE_PAL = { caveMouth: ['#1a1410', '#4a4038', '#6c6054', '#94867a', '#5c9a3a'], iceCaveMouth: ['#1a2438', '#4a6484', '#7c9cbc', '#c0dcec', '#f0faff'], lavaCave: ['#120c10', '#2c2228', '#463840', '#6a5660', '#c8481c'] };
+const caveImg = (kind) => bigImg(kind, 64, 40, (x, y) => {
+  const P = CAVE_PAL[kind], dx = x + 0.5 - 32, dy = 38 - y, a = Math.atan2(dy / 1.15, dx), d = Math.hypot(dx, dy / 1.15), R = 19 * (1 + wob(a, kind.length) * 0.9), n = cobH(x, y, 4);
+  if (d < R) { const k = (R - d) + (cobH(x >> 1, y >> 1, 5) - 0.5) * 2.4; if (dy < 5 - Math.abs(dx) * 0.08) return y % 2 ? P[1] : '#1c1620'; return k < 1 ? P[0] : k < 3.4 ? P[1] : k < 5.2 && (x + y) % 2 ? P[1] : k < 7 ? '#15101a' : '#07050c'; }
+  if (d < R + 7.5) { // 둘러쌓인 바위 덩이
+    const i = Math.floor((a + 9) / 0.33), e = (a + 9) / 0.33 - i, out = R + 4.6 + cobH(i, 1, 6) * 3; if (d > out) return null; if (d > out - 1.1 || e < 0.1) return P[0];
+    const l = -Math.cos(a) * 0.3 + (d - R) / 7 + (0.5 - e) * 0.5; if (kind !== 'lavaCave' && dy > 20 && d > out - 2.8 && n > 0.35) return P[4]; return l > 0.75 ? P[3] : l > 0.2 ? P[2] : P[1];
+  }
+  return null;
+});
+let WHIRL = null; const whirlImgs = () => WHIRL || (WHIRL = Array.from({ length: 12 }, (_, f) => bigImg('whirl' + f, 64, 48, (x, y) => {
+  const dx = x + 0.5 - 32, dy = (y + 0.5 - 24) / 0.72, d = Math.hypot(dx, dy); if (d > 30) return null; if (d < 3.2) return '#061426';
+  const v = ((Math.atan2(dy, dx) / (Math.PI * 2) * 3 + Math.log(d) * 1.9 - f / 12) % 1 + 1) % 1, n = cobH(x, y, 9), edge = (d - 20) / 10; if (n < edge * 1.05) return null; // 바깥은 물에 녹는다
+  if (d < 6) return v < 0.35 ? '#1c4c78' : '#0c2440'; if (v < 0.1) return d > 24 ? '#a8dcf0' : '#e4f8ff'; if (v < 0.24) return '#84c4e4'; if (v < 0.5) return d < 14 ? '#1e5484' : '#3a86b8'; return d < 11 ? '#123a62' : d < 18 ? '#1c5a8c' : d < 24 ? '#28709f' : null;
+})));
+// 갈라진 땅: 큰 조각 사이로 가는 금이 이어진다
+function crackTile(P, tx, ty, pal) {
+  for (let py = 0; py < 16; py++) for (let px = 0; px < 16; px++) {
+    const X = tx * 16 + px, Y = ty * 16 + py, cx = Math.floor(X / 22), cy = Math.floor(Y / 17); let d1 = 99, d2 = 99;
+    for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) { const a = cx + i, b = cy + j, d = Math.hypot(X - (a + 0.1 + cobH(a, b, 11) * 0.8) * 22, (Y - (b + 0.1 + cobH(a, b, 12) * 0.8) * 17) * 1.25); if (d < d1) { d2 = d1; d1 = d; } else if (d < d2) d2 = d; }
+    const w = d2 - d1 + (cobH(X, Y, 13) - 0.5) * 0.7, gone = cobH(X >> 4, Y >> 4, 14) < 0.22; if (gone) continue; if (w < 1) P(pal[3], px, py, 1, 1); else if (w < 2.1 && cobH(X, Y, 15) > 0.45) P(pal[2], px, py, 1, 1);
+  }
+}
 // 조약돌 길: 흔든 격자마다 돌 하나 (세계 좌표라 칸 사이가 끊기지 않는다) · 위 왼쪽은 밝게 · 아래 오른쪽은 어둡게 · 사이는 짙은 틈
 const COB = 6, cobH = (x, y, k) => { let h = Math.imul(x, 374761393) ^ Math.imul(y, 668265263) ^ Math.imul(k, 2246822519); h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
 const COB_SH = ['#7c7872', '#a29c94', '#928c80'];
@@ -211,7 +250,7 @@ export function paintTile(g, w, x, y, ox = 0, oy = 0) {
       P('rgba(255,120,40,0.35)', (r >>> 4) % 13, 10, 3, 1);
     } else if (gg === G.CRACKED) { // 갈라진 땅
       speck([pal[2]], 4, 12);
-      const r = hash(x, y, 93); P(pal[3], r % 6, 3, 6, 1); P(pal[3], 5 + r % 6, 3, 1, 5); P(pal[3], 5 + r % 6, 8, 7, 1); P(pal[3], 2, 9 + r % 4, 4, 1);
+      crackTile(P, x, y, pal);
     } else if (gg === G.ASH || gg === G.BLACKROCK) {
       speck([pal[2], pal[3]], 6, 12);
       if (h % 7 === 0) { const r = hash(x, y, 94); P('#ff7a2a', r % 14, (r >>> 4) % 14, 1, 1); } // 불씨
@@ -226,7 +265,7 @@ export function paintTile(g, w, x, y, ox = 0, oy = 0) {
     } else {
       speck([pal[2], pal[3]], gg === G.SAND || gg === G.REDSAND ? 5 : 7, 12);
       if (gg === G.DIRT && h % 3 === 0) { const r = hash(x, y, 91); P(pal[3], r % 13, (r >>> 4) % 13, 3, 2); P(pal[2], r % 13, (r >>> 4) % 13, 2, 1); }
-      if (gg === G.ROCK && h % 4 === 0) { const r = hash(x, y, 92), sx = 2 + r % 10, sy = 3 + (r >>> 4) % 9; P(OL, sx - 1, sy - 1, 6, 5); P('#a8ac96', sx, sy, 4, 3); P('#c8ccb6', sx, sy, 2, 1); }
+      if (gg === G.ROCK && h % 4 === 0) { const r = hash(x, y, 92), sx = 2 + r % 9, sy = 3 + (r >>> 4) % 9, w = 3 + (r >>> 8) % 3; P(pal[3], sx, sy + 3, w + 1, 1); P('#6e7260', sx - 1, sy + 1, w + 2, 2); P('#a8ac96', sx, sy, w, 2); P('#c8ccb6', sx, sy, w - 1, 1); if (r % 3 === 0) { P('#6e7260', (sx + 7) % 14, sy + 2, 2, 1); P('#a8ac96', (sx + 7) % 14, sy + 1, 2, 1); } } // 땅에 박힌 돌
       if (gg === G.SNOW) { const r = hash(x, y, 93); P(pal[3], r % 12, (r >>> 4) % 12, 4, 1); }
       if (gg === G.REDSAND) { const r = hash(x, y, 96); P(pal[3], 0, 4 + r % 8, 16, 1); P(pal[2], 0, 3 + r % 8, 16, 1); } // 모래 물결
     }
@@ -572,25 +611,14 @@ export function drawOutdoorProp(g, pr, t, night, burntTrees) {
       g.fillStyle = '#9a4a3a'; g.beginPath(); g.moveTo(x, by - 32); g.lineTo(x + 16, by - 41); g.lineTo(x + 32, by - 32); g.closePath(); g.fill();
       return;
     }
-    case 'caveMouth': case 'iceCaveMouth': case 'lavaCave': {
-      const rim = pr.kind === 'iceCaveMouth' ? '#6a7a8c' : pr.kind === 'lavaCave' ? '#26202a' : '#3e3a44';
-      g.fillStyle = OL; g.beginPath(); g.ellipse(cx, by - 6, 22, 20, 0, Math.PI, 0); g.fill();
-      g.fillStyle = '#0a0810'; g.beginPath(); g.ellipse(cx, by - 4, 18, 17, 0, Math.PI, 0); g.fill();
-      R(g, rim, cx - 18, by - 5, 36, 5);
-      if (pr.kind === 'caveMouth') { g.fillStyle = '#5c9a3a'; for (let i = 0; i < 8; i++) { const r = hash(i, 9, 2); g.fillRect(cx - 20 + (r % 40), by - 26 + ((r >>> 4) % 6), 3, 2 + (r % 4)); } }
-      if (pr.kind === 'iceCaveMouth') { g.fillStyle = '#dff4ff'; for (let i = 0; i < 7; i++) { const xx = cx - 16 + i * 5; g.beginPath(); g.moveTo(xx, by - 21); g.lineTo(xx + 3, by - 21); g.lineTo(xx + 1.5, by - 13 - (i % 3) * 2); g.fill(); } } // 고드름
+    case 'caveMouth': case 'iceCaveMouth': case 'lavaCave': { // 울퉁불퉁한 바위 입 · 안으로 갈수록 어두운 굴
+      g.drawImage(caveImg(pr.kind), cx - 32, by - 38);
       if (pr.kind === 'lavaCave') glowAt(g, cx, by - 6, 18, 'rgba(255,110,30,A)', 0.55 + 0.2 * Math.sin(t * 3));
       else { const a = 0.5 + 0.3 * Math.sin(t * 2); g.fillStyle = `rgba(90,255,200,${a * 0.4})`; g.fillRect(cx - 2, by - 14, 1, 1); g.fillRect(cx + 5, by - 9, 1, 1); }
       return;
     }
-    case 'hole': { // 구멍: 땅이 꺼진 어두운 구덩이, 가장자리 흙 · 풀
-      shadowEllipse(g, cx, by - 10, 22, 12, 0.3);
-      g.fillStyle = '#6a5034'; g.beginPath(); g.ellipse(cx, by - 12, 20, 11, 0, 0, Math.PI * 2); g.fill();
-      g.fillStyle = OL; g.beginPath(); g.ellipse(cx, by - 12, 17, 9, 0, 0, Math.PI * 2); g.fill();
-      g.fillStyle = '#05040a'; g.beginPath(); g.ellipse(cx, by - 11, 15, 7.5, 0, 0, Math.PI * 2); g.fill();
-      R(g, '#4a3824', cx - 15, by - 17, 30, 3);
-      g.fillStyle = '#5d9e3b'; for (let i = 0; i < 10; i++) { const a = i / 10 * Math.PI * 2, r = hash(i, 7, 1) % 3; g.fillRect(Math.round(cx + Math.cos(a) * (21 + r)), Math.round(by - 12 + Math.sin(a) * (11 + r)), 2, 2); }
-      const a = 0.2 + 0.15 * Math.sin(t * 1.5); g.fillStyle = `rgba(160,200,255,${a})`; g.fillRect(cx - 1, by - 13, 2, 1);
+    case 'hole': { // 구멍: 꺼진 땅 · 들쭉날쭉한 테 · 흙벽의 층 · 늘어진 뿌리 (그려 둔 그림 한 장)
+      g.drawImage(pitImg(), cx - 28, by - 32);
       return;
     }
     case 'templeRuin': { // 가라앉은 사원: 늪 속에 반쯤 잠긴 돌 신전과 계단
@@ -624,14 +652,8 @@ export function drawOutdoorProp(g, pr, t, night, burntTrees) {
       R(g, rc, cx - 8, by - 60, 16, 2); R(g, rc, cx - 1, by - 62, 2, 6);
       return;
     }
-    case 'whirlpool': { // 소용돌이 (용궁 입구)
-      for (let i = 0; i < 4; i++) {
-        const r = 22 - i * 5, ph = t * (2 + i * 0.6);
-        g.strokeStyle = `rgba(${200 - i * 30},${240 - i * 20},255,${0.55 + i * 0.1})`; g.lineWidth = 2;
-        g.beginPath(); g.arc(cx, by - H / 2, r, ph, ph + Math.PI * 1.3); g.stroke();
-        g.beginPath(); g.arc(cx, by - H / 2, Math.max(1, r - 2), ph + Math.PI, ph + Math.PI * 2.1); g.stroke();
-      }
-      g.fillStyle = '#0a2a4a'; g.beginPath(); g.arc(cx, by - H / 2, 5, 0, Math.PI * 2); g.fill();
+    case 'whirlpool': { // 소용돌이 (용궁 입구): 감겨 드는 물결 열두 장
+      const L = whirlImgs(); g.drawImage(L[Math.floor(t * 12) % L.length], cx - 32, Math.round(by - H / 2) - 24);
       return;
     }
     case 'tower': {
