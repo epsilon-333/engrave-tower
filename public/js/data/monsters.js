@@ -270,9 +270,8 @@ Object.assign(MONSTERS, {
   highPriest: { name: '부서진 달의 기사', shape: 'humanoid', scale: 2.0, elite: true, boss: true, pal: { a: '#8c94ac' }, hp: 5600, atk: 100, type: 'phys', speed: 38, ai: 'boss', ownKit: 'moon', status: 'bleed', r: 14, xp: 820, gold: 500, pres: 90, mres: 80, echo: { id: 'crown', rate: 1 }, // 기술은 sim/moon.js (2026-12-22 사용자) · id는 예전 교단 대사제 그대로
     phaseMoves: [['douse', 'wheelThrow', 'judgePillars'], ['douse', 'wheelThrow', 'judgePillars', 'crossBeam', 'adds'], ['douse', 'wheelThrow', 'judgePillars', 'crossBeam', 'rain', 'adds']], adds: 'cultShade', blinkInv: 0.4,
     skillNames: { crossBeam: '빛의 십자', rain: '심판의 비', adds: '사도를 부른다', wheelThrow: '빛의 바퀴', judgePillars: '심판의 빛기둥' } },
-  lastKing: { name: '마지막 왕', shape: 'humanoid', scale: 2.3, elite: true, boss: true, pal: { a: '#ffe8a0' }, hp: 13500, atk: 50, type: 'phys', speed: 50, ai: 'boss', status: 'curse', proj: { speed: 190, color: '#fff0b0', status: 'curse', spread: 7 }, r: 13, xp: 2500, gold: 1500, pres: 80, mres: 80, echo: { id: 'crown', rate: 1 },
-    phaseMoves: [['flameCrescent', 'combo', 'charge', 'leap'], ['flameCrescent', 'raceArt', 'spinBeam', 'adds'], ['lightCore', 'raceArt', 'spinBeam', 'ripple', 'flameCrescent']], adds: 'engravedShade',
-    skillNames: { combo: '왕의 검술', leap: '왕의 도약', charge: '왕의 돌진', adds: '망령 기사를 부른다', ripple: '마지막 빛의 파문', flameCrescent: '푸른 불꽃 검기', spinBeam: '꺼져 가는 빛의 원' } },
+  lastKing: { name: '일식의 왕', shape: 'humanoid', scale: 2.3, elite: true, boss: true, pal: { a: '#e05c18' }, hp: 13500, atk: 110, type: 'phys', speed: 30, ai: 'boss', ownKit: 'ecl', status: 'burn', r: 16, xp: 2500, gold: 1500, pres: 80, mres: 80, echo: { id: 'crown', rate: 1 }, // 기술은 sim/eclipse.js (2026-12-22 사용자) · id는 예전 마지막 왕 그대로
+    adds: 'engravedShade', skillNames: {} },
 });
 
 // liquid: 밟을 수 있는 지형 효과 (water 감속, lava 화상, snow 감속, mist 없음)

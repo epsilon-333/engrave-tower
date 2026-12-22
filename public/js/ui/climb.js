@@ -176,7 +176,7 @@ export function createClimb(ctx) {
     const starts = climbStarts(c.lords), next = starts[starts.length - 1];
     ctx.sfx(kind === 'dead' ? 'error' : 'levelup', { vol: 0.7 });
     ctx.showModal(`<h2>${title}</h2>
-      ${kind === 'top' ? `<p class="lvup">마지막 왕이 무릎을 꿇었다. 「…이제 빛을 맡기마.」</p><p>삼백 년 동안 꺼져 가던 꼭대기의 빛이 다시 타오르고, 섬의 하늘이 새벽빛으로 바뀐다.</p><p class="muted">${c.wins > 1 ? '다시 꼭대기에 닿았다' : '진짜 끝을 보았다'} · 이제 서약을 걸고 다시 오를 수 있다</p>` : ''}${by ? `<p class="muted">${esc(by)}</p>` : ''}
+      ${kind === 'top' ? `<p class="lvup">일식의 왕이 무릎을 꿇었다. 「…이제 빛을 맡기마.」</p><p>삼백 년 동안 꺼져 가던 꼭대기의 빛이 다시 타오르고, 섬의 하늘이 새벽빛으로 바뀐다.</p><p class="muted">${c.wins > 1 ? '다시 꼭대기에 닿았다' : '진짜 끝을 보았다'} · 이제 서약을 걸고 다시 오를 수 있다</p>` : ''}${by ? `<p class="muted">${esc(by)}</p>` : ''}
       <div class="cl-sum"><div><small>오른 층</small><b>${reached}층</b></div><div><small>걸린 시간</small><b>${fmtT(rec.time)}</b></div><div><small>가져온 부산물</small><b>${keptN}개</b></div><div><small>골드</small><b class="cl-gold">◆ ${res.gold || 0}</b></div></div>
       ${kind === 'dead' ? '<p class="muted">쓰러져도 주운 것은 모두 가져온다.</p>' : ''}${sc ? `<p class="muted">서약 ${sc}</p>` : ''}
       ${res.ups ? `<p class="lvup">레벨 업! Lv ${s.level}</p>` : ''}

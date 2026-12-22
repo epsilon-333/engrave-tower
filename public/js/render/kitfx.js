@@ -2,7 +2,8 @@
 import { SEA_FX } from './seafx.js';
 import { SEADRAGON_FX } from './seadragonfx.js';
 import { MOON_FX } from './moonfx.js';
-export const KITS_FX = [SEA_FX, SEADRAGON_FX, MOON_FX];
+import { ECLIPSE_FX } from './eclipsefx.js';
+export const KITS_FX = [SEA_FX, SEADRAGON_FX, MOON_FX, ECLIPSE_FX];
 const OBJ = {}; for (const K of KITS_FX) for (const [k, v] of Object.entries(K.objs || {})) OBJ[k] = v;
 const HAND = {}; for (const K of KITS_FX) Object.assign(HAND, K.shots || {});
 export const kitShot = (r, pr) => { const f = HAND[pr.hand]; if (!f) return false; f(r, r.g, r.world, pr); return true; };

@@ -93,8 +93,7 @@ Object.assign(CLIMB_SIGS, {
   starReader: { fresh: true, add: NO_ADD, names: { constellation: '별자리 긋기' }, hint: '유성은 세 번 내 자리에 · 별의 문 광선은 나를 지나는 줄: 옆으로 · 별빛 다섯 줄은 줄 사이를 따라 돌아라',
     passives: ['pull', 'burnAura'], phase2: { text: '별을 읽는 자가 하늘을 펼친다', atk: 1.2, passives: ['shieldPulse'], add: ['starGate'] }, phase3: { text: '하늘의 별이 하나씩 꺼진다', atk: 1.3, speed: 1.15, passives: ['curseMark'], add: ['starSpin'], dark: 0.25 }, looks: ['hue-rotate(220deg) saturate(1.6) brightness(1.4)', 'hue-rotate(250deg) saturate(2) brightness(0.6) contrast(1.6)'] },
   highPriest: { fresh: true, add: NO_ADD, names: {}, hint: '도끼를 들고 멈추면 곧 내려친다 · 벤 자국은 한 박자 뒤에 터진다 · 받아치기 자세는 등 뒤에서 쳐라', passives: [], phase2: { text: '달빛이 꺼진다', atk: 1.2, speed: 1.1 }, phase3: { text: '달이 떨어진다', atk: 1.25, speed: 1.15 }, looks: [] },
-  lastKing: { fresh: true, wallStun: true, add: NO_ADD, names: { raceArt: '각인 빌리기', lightCore: '빛의 핵' }, hint: '푸른 불꽃 검기는 앞 → 뒤 반원: 왕 곁을 돌아라 · 빛의 원은 광선 뒤를 따라 돌아라 · 3단계 빛의 핵이 드러날 때 몰아쳐라',
-    passives: ['hunt', 'shieldPulse', 'thorns'], phase2: { text: '왕이 8종족의 각인을 깨운다', atk: 1.25, speed: 1.1, passives: ['curseMark'], add: ['spinBeam'] }, phase3: { text: '꺼져 가는 빛의 핵이 드러났다', atk: 1.3, speed: 1.2, passives: ['frenzy', 'deathRattle'], add: ['lightCore'] }, looks: ['sepia(0.6) saturate(2.2) brightness(1.6) contrast(1.1)', 'sepia(1) saturate(3) hue-rotate(-15deg) brightness(1.2) contrast(1.6)'] },
+  lastKing: { fresh: true, add: NO_ADD, names: {}, hint: '어둠이 덮이면 빛 드는 곳으로 · 해의 눈이 뜨이면 움직이지 마라 · 금빛 고리 위만 안전하다 · 검은 해를 버티면 왕이 무릎을 꿇는다', passives: [], phase2: { text: '해가 가려진다', atk: 1.2, speed: 1.1 }, phase3: { text: '검은 해가 내려온다', atk: 1.3, speed: 1.2 }, looks: [] },
 });
 // 보스 패시브: 이름 · 설명 (보스가 나올 때 보여 준다)
 export const BOSS_PASSIVES = {

@@ -479,7 +479,7 @@ export const BOSS_INTRO = {
   archivist: { title: '별의 서고를 지키는 대서고관', line: '「열람 허가가 없군. 지워 주마」', style: 'walk' },
   starReader: { title: '마탑의 옛 대현자', line: '「별은 이미 네 끝을 알고 있다」', style: 'form' },
   highPriest: { title: '별의 끝의 수호자', line: '', style: 'fall' },
-  lastKing: { title: '300년 전 탑의 문을 닫은 왕', line: '「…여기까지 왔구나. 빛을 지킬 자격이 있는지 보자」', style: 'walk' },
+  lastKing: { title: '별의 끝의 주인', line: '', style: 'fall' },
 };
 export function startIntro(w, e, sub, color) {
   const I = BOSS_INTRO[e.defId] || { title: sub, line: '', style: 'form' };

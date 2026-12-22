@@ -384,14 +384,12 @@ const ARENAS = {
     A.ell(A.cx, A.cy, A.rx, A.ry, T_FLOOR, 0.03);
     ringPillars(A, 8, 0.93, 0.7, Math.PI / 8);
   },
-  lastKing(A) { // 정상의 왕좌: 넓은 둥근 정상 · 8종족의 돌기둥 · 빛기둥 넷 · 왕좌
-    A.name = '탑의 정상';
-    A.ell(A.cx, A.cy, A.rx, A.ry, T_FLOOR, 0.03);
-    ringPillars(A, 8, 0.86, 1.0, Math.PI / 8);
-    const at = []; for (let i = 0; i < 4; i++) { const a = Math.PI / 4 + (i / 4) * Math.PI * 2; at.push({ x: Math.round(A.cx + Math.cos(a) * A.rx * 0.5), y: Math.round(A.cy + Math.sin(a) * A.ry * 0.5) }); }
-    pillarSpots(A.M, A.rng, A.feats, 4, A.ix, A.cy, { x: A.ix, y: A.th - 4 }, at);
-    A.lair = { x: A.ix, y: Math.floor(A.cy - A.ry * 0.45) };
-    A.palace = { rugs: [[A.ix - 2, A.lair.y + 2, A.ix + 2, A.th - 6]], throne: { x: A.ix, y: A.lair.y - 1 } };
+  lastKing(A) { // 일식의 왕좌 (100층 일식의 왕 · sim/eclipse.js): 가장 넓은 둥근 판 · 가에만 기둥 · 왕좌 (해시계 · 금환 · 불벽이 방을 다 쓴다)
+    A.name = '일식의 왕좌';
+    A.ell(A.cx, A.cy, A.rx, A.ry, T_FLOOR, 0.02);
+    ringPillars(A, 8, 0.93, 0.8, Math.PI / 8);
+    A.lair = { x: A.ix, y: Math.floor(A.cy - A.ry * 0.4) };
+    A.palace = { rugs: [[A.ix - 2, A.lair.y + 2, A.ix + 2, A.th - 6]], throne: { x: A.ix, y: Math.floor(A.cy - A.ry * 0.72) } };
   },
 };
 
