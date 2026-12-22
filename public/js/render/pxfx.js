@@ -229,7 +229,7 @@ const nz = (x, y, s, k, px) => { const X = x / s, Y = y / s, i = Math.floor(X), 
 const hot = (q, x, y) => { const d = q + (((x + y) & 1) - 0.5) * 0.05; return d > 0.8 ? FLAME[0][0] : d > 0.62 ? FLAME[0][1] : d > 0.44 ? FLAME[0][2] : d > 0.28 ? FLAME[1][2] : d > 0.15 ? FLAME[1][3] : d > 0.06 ? FLAME[2][3] : null; };
 // 불숨 (용암 거북 브레스): 입(c.ox, c.oy)에서 +x로 뿜는 부채꼴 불길 한 장 · 여덟 장면이 이어진다 · 그릴 때 돌린다
 export function fireConeSprite(len, arc, frame) {
-  len = Math.max(24, Math.round(len / 8) * 8); frame &= 7; const key = `cone${len}|${arc.toFixed(2)}|${frame}`; let c = cache.get(key); if (c) return c;
+  len = Math.max(32, Math.round(len / 32) * 32); frame &= 7; const key = `cone${len}|${arc.toFixed(2)}|${frame}`; let c = cache.get(key); if (c) return c;
   const hh = Math.ceil(Math.sin(Math.min(1.5, arc)) * len) + 8, w = len + 12, oy = hh;
   c = paint(w, hh * 2, (x, y) => {
     const X = x + 0.5 - 2, Y = y + 0.5 - oy, d = Math.hypot(X, Y), a = Math.atan2(Y, X), t = d / len; if (X < 0 || t > 1.05) return null;
@@ -268,7 +268,7 @@ export function fireRingSprite(r, frame, T = 18) { // 2026-12-22: 매끈한 타�
 }
 // 불벽 부채꼴 (화염 파동 · 불꽃검기): +x 쪽을 보는 부채꼴 띠 · 불혀는 앞으로 · 그릴 때 돌린다 (c.ox, c.oy = 부채꼴 꼭짓점)
 export function fireArcSprite(r, arc, frame, T = 18, thick = 6) { // 2026-12-22: 희고 매끈한 활 모양 띠 → 앞으로 넘실대는 불물결
-  r = Math.max(8, Math.round(r / 6) * 6); frame &= 3;
+  r = Math.max(8, r < 40 ? Math.round(r / 6) * 6 : Math.round(r / 14) * 14); frame &= 3;
   const key = `fa2${r}|${arc}|${frame}|${T}|${thick}`; let c = cache.get(key); if (c) return c;
   const half = Math.ceil((r + T) * Math.sin(Math.min(Math.PI / 2, arc / 2))) + 4, w = r + T + 4, oy = half, B = thick * 2.6;
   c = paint(w, half * 2, (x, y) => {
