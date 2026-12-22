@@ -539,11 +539,91 @@
    }
   }
  },
- "p_m_ghoul": {
+ "p_m_lizardWarrior": {
   "img": "mon_people.png",
   "w": 48,
   "h": 44,
   "y0": 3564,
+  "anims": {
+   "idle": {
+    "row": 0,
+    "n": 4
+   },
+   "run": {
+    "row": 1,
+    "n": 4
+   },
+   "attack": {
+    "row": 2,
+    "n": 4
+   }
+  }
+ },
+ "p_m_lavaLizard": {
+  "img": "mon_people.png",
+  "w": 48,
+  "h": 44,
+  "y0": 3696,
+  "anims": {
+   "idle": {
+    "row": 0,
+    "n": 4
+   },
+   "run": {
+    "row": 1,
+    "n": 4
+   },
+   "attack": {
+    "row": 2,
+    "n": 4
+   }
+  }
+ },
+ "p_m_dragonGuard": {
+  "img": "mon_people.png",
+  "w": 48,
+  "h": 44,
+  "y0": 3828,
+  "anims": {
+   "idle": {
+    "row": 0,
+    "n": 4
+   },
+   "run": {
+    "row": 1,
+    "n": 4
+   },
+   "attack": {
+    "row": 2,
+    "n": 4
+   }
+  }
+ },
+ "p_m_ghoul": {
+  "img": "mon_people.png",
+  "w": 48,
+  "h": 44,
+  "y0": 3960,
+  "anims": {
+   "idle": {
+    "row": 0,
+    "n": 4
+   },
+   "run": {
+    "row": 1,
+    "n": 4
+   },
+   "attack": {
+    "row": 2,
+    "n": 4
+   }
+  }
+ },
+ "p_royalGuard": {
+  "img": "mon_people.png",
+  "w": 48,
+  "h": 44,
+  "y0": 4092,
   "anims": {
    "idle": {
     "row": 0,

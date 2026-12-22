@@ -194,6 +194,8 @@ import { WhipFxMethods } from './whipfx.js';
 import { HornFxMethods } from './hornfx.js';
 import { FinaleFxMethods } from './finalefx.js';
 const DILATE = new WeakMap(), NOBUFF = Object.freeze({});
+const MOB_SHIELD = ['kkkkkkkkk', 'kwsyyysdk', 'kwsygysdk', 'kssygysdk', 'kyyyyyydk', 'kssygysdk', 'kssygysdk', '.kssyddk.', '..kssdk..', '...kkk...']; // 방패 특성 몬스터의 방패
+const MOB_SHIELD_C = { k: '#222222', s: '#8f9cb4', d: '#66728c', w: '#c4cede', y: '#e8c048', g: '#fff0b0' };
 const NOCOMBO = new Set(['fist', 'great', 'whip', 'bow', 'crossbow', 'orb', 'tome', 'staff', 'tube', 'shield']);
 const PI = Math.PI;
 // 콤보 동작의 두 자세: A = 다 들어 올린(준비) 자세 · B = 다 휘두른 자세 (data/wcombo.js의 m)
@@ -1481,12 +1483,11 @@ export class Renderer {
     g.globalAlpha = 1;
     if (bb && !e.held && !def.boss) { const foot = dy + h0; w0 = Math.min(bb.w, bodyW) * sc; h0 = (still.height - bb.y0) * sc; dx = Math.round(e.x - w0 / 2 + wobble); dy = Math.round(foot - h0); } // 여기부터는 몸 상자
     if (e.trait === 'shield' && e.shieldHp > 0 && !(e.feignT > 0)) { // 방패병: 바라보는 쪽에 큰 방패 (방패 체력이 줄면 금이 간다)
-      const fx = e.x + Math.cos(e.face) * (e.r + 2), fy = e.y - 8 + Math.sin(e.face) * (e.r * 0.5), k2 = e.shieldHp / (e.maxHp * 2);
-      g.fillStyle = '#16121c'; g.fillRect(Math.round(fx - 4), Math.round(fy - 7), 8, 13);
-      g.fillStyle = '#7a86a0'; g.fillRect(Math.round(fx - 3), Math.round(fy - 6), 6, 11); g.fillStyle = '#d8c070'; g.fillRect(Math.round(fx - 1), Math.round(fy - 5), 2, 9);
-      g.fillStyle = 'rgba(255,255,255,0.4)'; g.fillRect(Math.round(fx - 3), Math.round(fy - 6), 6, 1);
-      if (k2 < 0.6) { g.fillStyle = '#16121c'; g.fillRect(Math.round(fx - 2), Math.round(fy - 3), 1, 4); g.fillRect(Math.round(fx + 1), Math.round(fy + 1), 1, 3); }
-      if (k2 < 0.3) { g.fillRect(Math.round(fx - 3), Math.round(fy), 3, 1); }
+      const fx = Math.round(e.x + Math.cos(e.face) * (e.r + 1)) - 4, fy = Math.round(e.y - 7 + Math.sin(e.face) * 3), k2 = e.shieldHp / (e.maxHp * 2);
+      MOB_SHIELD.forEach((r, j) => { for (let i = 0; i < r.length; i++) { const c = MOB_SHIELD_C[r[i]]; if (c) { g.fillStyle = c; g.fillRect(fx + i, fy + j, 1, 1); } } }); // 얼굴을 가리지 않게 가슴 아래로 (2026-12-22)
+      g.fillStyle = MOB_SHIELD_C.k;
+      if (k2 < 0.6) { g.fillRect(fx + 2, fy + 3, 1, 3); g.fillRect(fx + 3, fy + 5, 1, 2); g.fillRect(fx + 6, fy + 2, 1, 2); }
+      if (k2 < 0.3) { g.fillRect(fx + 4, fy + 7, 1, 2); g.fillRect(fx + 5, fy + 6, 2, 1); }
     }
     if (e.trait === 'carapace' && e.shellHp > 0 && dt > 0 && Math.random() < 0.05) this.parts.push({ x: e.x + (Math.random() - 0.5) * e.r * 2, y: e.y - 6 - Math.random() * e.r, vx: 0, vy: -6, t: 0.4, max: 0.4, color: '#e8e0c8', g: 0, glow: true, size: 1 }); // 갑각: 단단한 껍질이 반짝인다
     if (e.stoneT > 0 && dt > 0 && Math.random() < 0.12) this.parts.push({ x: e.x + (Math.random() - 0.5) * e.r * 2, y: e.y - Math.random() * e.r * 2, vx: (Math.random() - 0.5) * 10, vy: 10, t: 0.5, max: 0.5, color: '#9a9488', g: 120, size: 1 }); // 석화: 돌가루가 떨어진다

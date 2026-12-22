@@ -1,0 +1,950 @@
+{
+ "c_frostWolf": {
+  "img": "mon_beasts.png",
+  "w": 48,
+  "h": 40,
+  "y0": 0,
+  "anims": {
+   "idle": {
+    "row": 0,
+    "n": 4
+   },
+   "run": {
+    "row": 1,
+    "n": 4
+   },
+   "attack": {
+    "row": 2,
+    "n": 4
+   }
+  }
+ },
+ "c_hyena": {
+  "img": "mon_beasts.png",
+  "w": 48,
+  "h": 40,
+  "y0": 120,
+  "anims": {
+   "idle": {
+    "row": 0,
+    "n": 4
+   },
+   "run": {
+    "row": 1,
+    "n": 4
+   },
+   "attack": {
+    "row": 2,
+    "n": 4
+   }
+  }
+ },
+ "c_panther": {
+  "img": "mon_beasts.png",
+  "w": 48,
+  "h": 40,
+  "y0": 240,
+  "anims": {
+   "idle": {
+    "row": 0,
+    "n": 4
+   },
+   "run": {
+    "row": 1,
+    "n": 4
+   },
+   "attack": {
+    "row": 2,
+    "n": 4
+   }
+  }
+ },
+ "c_boarRunner": {
+  "img": "mon_beasts.png",
+  "w": 48,
+  "h": 40,
+  "y0": 360,
+  "anims": {
+   "idle": {
+    "row": 0,
+    "n": 4
+   },
+   "run": {
+    "row": 1,
+    "n": 4
+   },
+   "attack": {
+    "row": 2,
+    "n": 4
+   }
+  }
+ },
+ "c_chargeBoar": {
+  "img": "mon_beasts.png",
+  "w": 48,
+  "h": 40,
+  "y0": 480,
+  "anims": {
+   "idle": {
+    "row": 0,
+    "n": 4
+   },
+   "run": {
+    "row": 1,
+    "n": 4
+   },
+   "attack": {
+    "row": 2,
+    "n": 4
+   }
+  }
+ },
+ "c_salamander": {
+  "img": "mon_beasts.png",
+  "w": 48,
+  "h": 40,
+  "y0": 600,
+  "anims": {
+   "idle": {
+    "row": 0,
+    "n": 4
+   },
+   "run": {
+    "row": 1,
+    "n": 4
+   },
+   "attack": {
+    "row": 2,
+    "n": 4
+   }
+  }
+ },
+ "raptor_beast": {
+  "img": "mon_beasts.png",
+  "w": 48,
+  "h": 40,
+  "y0": 720,
+  "anims": {
+   "idle": {
+    "row": 0,
+    "n": 4
+   },
+   "run": {
+    "row": 1,
+    "n": 4
+   },
+   "attack": {
+    "row": 2,
+    "n": 4
+   }
+  }
+ },
+ "raptor_alpha": {
+  "img": "mon_beasts.png",
+  "w": 48,
+  "h": 40,
+  "y0": 840,
+  "anims": {
+   "idle": {
+    "row": 0,
+    "n": 4
+   },
+   "run": {
+    "row": 1,
+    "n": 4
+   },
+   "attack": {
+    "row": 2,
+    "n": 4
+   }
+  }
+ },
+ "c_sandScorpion": {
+  "img": "mon_beasts.png",
+  "w": 48,
+  "h": 40,
+  "y0": 960,
+  "anims": {
+   "idle": {
+    "row": 0,
+    "n": 4
+   },
+   "run": {
+    "row": 1,
+    "n": 4
+   },
+   "attack": {
+    "row": 2,
+    "n": 4
+   }
+  }
+ },
+ "c_desertScorpion": {
+  "img": "mon_beasts.png",
+  "w": 48,
+  "h": 40,
+  "y0": 1080,
+  "anims": {
+   "idle": {
+    "row": 0,
+    "n": 4
+   },
+   "run": {
+    "row": 1,
+    "n": 4
+   },
+   "attack": {
+    "row": 2,
+    "n": 4
+   }
+  }
+ },
+ "c_bigBeetle": {
+  "img": "mon_beasts.png",
+  "w": 48,
+  "h": 40,
+  "y0": 1200,
+  "anims": {
+   "idle": {
+    "row": 0,
+    "n": 4
+   },
+   "run": {
+    "row": 1,
+    "n": 4
+   },
+   "attack": {
+    "row": 2,
+    "n": 4
+   }
+  }
+ },
+ "c_ironBeetle": {
+  "img": "mon_beasts.png",
+  "w": 48,
+  "h": 40,
+  "y0": 1320,
+  "anims": {
+   "idle": {
+    "row": 0,
+    "n": 4
+   },
+   "run": {
+    "row": 1,
+    "n": 4
+   },
+   "attack": {
+    "row": 2,
+    "n": 4
+   }
+  }
+ },
+ "c_coralCrab": {
+  "img": "mon_beasts.png",
+  "w": 48,
+  "h": 40,
+  "y0": 1440,
+  "anims": {
+   "idle": {
+    "row": 0,
+    "n": 4
+   },
+   "run": {
+    "row": 1,
+    "n": 4
+   },
+   "attack": {
+    "row": 2,
+    "n": 4
+   }
+  }
+ },
+ "c_jungleWasp": {
+  "img": "mon_beasts.png",
+  "w": 48,
+  "h": 40,
+  "y0": 1560,
+  "anims": {
+   "idle": {
+    "row": 0,
+    "n": 4
+   },
+   "run": {
+    "row": 1,
+    "n": 4
+   },
+   "attack": {
+    "row": 2,
+    "n": 4
+   }
+  }
+ },
+ "c_leech": {
+  "img": "mon_beasts.png",
+  "w": 48,
+  "h": 40,
+  "y0": 1680,
+  "anims": {
+   "idle": {
+    "row": 0,
+    "n": 4
+   },
+   "run": {
+    "row": 1,
+    "n": 4
+   },
+   "attack": {
+    "row": 2,
+    "n": 4
+   }
+  }
+ },
+ "c_seaSerpent": {
+  "img": "mon_beasts.png",
+  "w": 48,
+  "h": 40,
+  "y0": 1800,
+  "anims": {
+   "idle": {
+    "row": 0,
+    "n": 4
+   },
+   "run": {
+    "row": 1,
+    "n": 4
+   },
+   "attack": {
+    "row": 2,
+    "n": 4
+   }
+  }
+ },
+ "c_sandWorm": {
+  "img": "mon_beasts.png",
+  "w": 48,
+  "h": 40,
+  "y0": 1920,
+  "anims": {
+   "idle": {
+    "row": 0,
+    "n": 4
+   },
+   "run": {
+    "row": 1,
+    "n": 4
+   },
+   "attack": {
+    "row": 2,
+    "n": 4
+   }
+  }
+ },
+ "c_raidDragon": {
+  "img": "mon_beasts.png",
+  "w": 48,
+  "h": 40,
+  "y0": 2040,
+  "anims": {
+   "idle": {
+    "row": 0,
+    "n": 4
+   },
+   "run": {
+    "row": 1,
+    "n": 4
+   },
+   "attack": {
+    "row": 2,
+    "n": 4
+   }
+  }
+ },
+ "c_horse": {
+  "img": "mon_beasts.png",
+  "w": 48,
+  "h": 40,
+  "y0": 2160,
+  "anims": {
+   "idle": {
+    "row": 0,
+    "n": 4
+   },
+   "run": {
+    "row": 1,
+    "n": 4
+   },
+   "attack": {
+    "row": 2,
+    "n": 4
+   }
+  }
+ },
+ "c_spFire": {
+  "img": "mon_beasts.png",
+  "w": 48,
+  "h": 40,
+  "y0": 2280,
+  "anims": {
+   "idle": {
+    "row": 0,
+    "n": 4
+   },
+   "run": {
+    "row": 1,
+    "n": 4
+   },
+   "attack": {
+    "row": 2,
+    "n": 4
+   }
+  }
+ },
+ "c_spSand": {
+  "img": "mon_beasts.png",
+  "w": 48,
+  "h": 40,
+  "y0": 2400,
+  "anims": {
+   "idle": {
+    "row": 0,
+    "n": 4
+   },
+   "run": {
+    "row": 1,
+    "n": 4
+   },
+   "attack": {
+    "row": 2,
+    "n": 4
+   }
+  }
+ },
+ "c_spWater": {
+  "img": "mon_beasts.png",
+  "w": 48,
+  "h": 40,
+  "y0": 2520,
+  "anims": {
+   "idle": {
+    "row": 0,
+    "n": 4
+   },
+   "run": {
+    "row": 1,
+    "n": 4
+   },
+   "attack": {
+    "row": 2,
+    "n": 4
+   }
+  }
+ },
+ "c_spWind": {
+  "img": "mon_beasts.png",
+  "w": 48,
+  "h": 40,
+  "y0": 2640,
+  "anims": {
+   "idle": {
+    "row": 0,
+    "n": 4
+   },
+   "run": {
+    "row": 1,
+    "n": 4
+   },
+   "attack": {
+    "row": 2,
+    "n": 4
+   }
+  }
+ },
+ "c_spLeaf": {
+  "img": "mon_beasts.png",
+  "w": 48,
+  "h": 40,
+  "y0": 2760,
+  "anims": {
+   "idle": {
+    "row": 0,
+    "n": 4
+   },
+   "run": {
+    "row": 1,
+    "n": 4
+   },
+   "attack": {
+    "row": 2,
+    "n": 4
+   }
+  }
+ },
+ "c_spStar": {
+  "img": "mon_beasts.png",
+  "w": 48,
+  "h": 40,
+  "y0": 2880,
+  "anims": {
+   "idle": {
+    "row": 0,
+    "n": 4
+   },
+   "run": {
+    "row": 1,
+    "n": 4
+   },
+   "attack": {
+    "row": 2,
+    "n": 4
+   }
+  }
+ },
+ "c_eye": {
+  "img": "mon_beasts.png",
+  "w": 48,
+  "h": 40,
+  "y0": 3000,
+  "anims": {
+   "idle": {
+    "row": 0,
+    "n": 4
+   },
+   "run": {
+    "row": 1,
+    "n": 4
+   },
+   "attack": {
+    "row": 2,
+    "n": 4
+   }
+  }
+ },
+ "c_ghost": {
+  "img": "mon_beasts.png",
+  "w": 48,
+  "h": 40,
+  "y0": 3120,
+  "anims": {
+   "idle": {
+    "row": 0,
+    "n": 4
+   },
+   "run": {
+    "row": 1,
+    "n": 4
+   },
+   "attack": {
+    "row": 2,
+    "n": 4
+   }
+  }
+ },
+ "c_ghostInk": {
+  "img": "mon_beasts.png",
+  "w": 48,
+  "h": 40,
+  "y0": 3240,
+  "anims": {
+   "idle": {
+    "row": 0,
+    "n": 4
+   },
+   "run": {
+    "row": 1,
+    "n": 4
+   },
+   "attack": {
+    "row": 2,
+    "n": 4
+   }
+  }
+ },
+ "c_gasBloat": {
+  "img": "mon_beasts.png",
+  "w": 48,
+  "h": 40,
+  "y0": 3360,
+  "anims": {
+   "idle": {
+    "row": 0,
+    "n": 4
+   },
+   "run": {
+    "row": 1,
+    "n": 4
+   },
+   "attack": {
+    "row": 2,
+    "n": 4
+   }
+  }
+ },
+ "c_jelly": {
+  "img": "mon_beasts.png",
+  "w": 48,
+  "h": 40,
+  "y0": 3480,
+  "anims": {
+   "idle": {
+    "row": 0,
+    "n": 4
+   },
+   "run": {
+    "row": 1,
+    "n": 4
+   },
+   "attack": {
+    "row": 2,
+    "n": 4
+   }
+  }
+ },
+ "c_toad": {
+  "img": "mon_beasts.png",
+  "w": 48,
+  "h": 40,
+  "y0": 3600,
+  "anims": {
+   "idle": {
+    "row": 0,
+    "n": 4
+   },
+   "run": {
+    "row": 1,
+    "n": 4
+   },
+   "attack": {
+    "row": 2,
+    "n": 4
+   }
+  }
+ },
+ "c_frog": {
+  "img": "mon_beasts.png",
+  "w": 48,
+  "h": 40,
+  "y0": 3720,
+  "anims": {
+   "idle": {
+    "row": 0,
+    "n": 4
+   },
+   "run": {
+    "row": 1,
+    "n": 4
+   },
+   "attack": {
+    "row": 2,
+    "n": 4
+   }
+  }
+ },
+ "c_spider": {
+  "img": "mon_beasts.png",
+  "w": 48,
+  "h": 40,
+  "y0": 3840,
+  "anims": {
+   "idle": {
+    "row": 0,
+    "n": 4
+   },
+   "run": {
+    "row": 1,
+    "n": 4
+   },
+   "attack": {
+    "row": 2,
+    "n": 4
+   }
+  }
+ },
+ "c_spGlass": {
+  "img": "mon_beasts.png",
+  "w": 48,
+  "h": 40,
+  "y0": 3960,
+  "anims": {
+   "idle": {
+    "row": 0,
+    "n": 4
+   },
+   "run": {
+    "row": 1,
+    "n": 4
+   },
+   "attack": {
+    "row": 2,
+    "n": 4
+   }
+  }
+ },
+ "c_spCrawl": {
+  "img": "mon_beasts.png",
+  "w": 48,
+  "h": 40,
+  "y0": 4080,
+  "anims": {
+   "idle": {
+    "row": 0,
+    "n": 4
+   },
+   "run": {
+    "row": 1,
+    "n": 4
+   },
+   "attack": {
+    "row": 2,
+    "n": 4
+   }
+  }
+ },
+ "c_spGear": {
+  "img": "mon_beasts.png",
+  "w": 48,
+  "h": 40,
+  "y0": 4200,
+  "anims": {
+   "idle": {
+    "row": 0,
+    "n": 4
+   },
+   "run": {
+    "row": 1,
+    "n": 4
+   },
+   "attack": {
+    "row": 2,
+    "n": 4
+   }
+  }
+ },
+ "c_bat": {
+  "img": "mon_beasts.png",
+  "w": 48,
+  "h": 40,
+  "y0": 4320,
+  "anims": {
+   "idle": {
+    "row": 0,
+    "n": 4
+   },
+   "run": {
+    "row": 1,
+    "n": 4
+   },
+   "attack": {
+    "row": 2,
+    "n": 4
+   }
+  }
+ },
+ "c_batFire": {
+  "img": "mon_beasts.png",
+  "w": 48,
+  "h": 40,
+  "y0": 4440,
+  "anims": {
+   "idle": {
+    "row": 0,
+    "n": 4
+   },
+   "run": {
+    "row": 1,
+    "n": 4
+   },
+   "attack": {
+    "row": 2,
+    "n": 4
+   }
+  }
+ },
+ "c_batTime": {
+  "img": "mon_beasts.png",
+  "w": 48,
+  "h": 40,
+  "y0": 4560,
+  "anims": {
+   "idle": {
+    "row": 0,
+    "n": 4
+   },
+   "run": {
+    "row": 1,
+    "n": 4
+   },
+   "attack": {
+    "row": 2,
+    "n": 4
+   }
+  }
+ },
+ "c_batShard": {
+  "img": "mon_beasts.png",
+  "w": 48,
+  "h": 40,
+  "y0": 4680,
+  "anims": {
+   "idle": {
+    "row": 0,
+    "n": 4
+   },
+   "run": {
+    "row": 1,
+    "n": 4
+   },
+   "attack": {
+    "row": 2,
+    "n": 4
+   }
+  }
+ },
+ "c_mole": {
+  "img": "mon_beasts.png",
+  "w": 48,
+  "h": 40,
+  "y0": 4800,
+  "anims": {
+   "idle": {
+    "row": 0,
+    "n": 4
+   },
+   "run": {
+    "row": 1,
+    "n": 4
+   },
+   "attack": {
+    "row": 2,
+    "n": 4
+   },
+   "dig": {
+    "row": 3,
+    "n": 4
+   },
+   "rise": {
+    "row": 4,
+    "n": 4
+   }
+  }
+ },
+ "c_caveLurker": {
+  "img": "mon_beasts.png",
+  "w": 48,
+  "h": 40,
+  "y0": 5000,
+  "anims": {
+   "idle": {
+    "row": 0,
+    "n": 4
+   },
+   "run": {
+    "row": 1,
+    "n": 4
+   },
+   "attack": {
+    "row": 2,
+    "n": 4
+   }
+  }
+ },
+ "c_snowLurker": {
+  "img": "mon_beasts.png",
+  "w": 48,
+  "h": 40,
+  "y0": 5120,
+  "anims": {
+   "idle": {
+    "row": 0,
+    "n": 4
+   },
+   "run": {
+    "row": 1,
+    "n": 4
+   },
+   "attack": {
+    "row": 2,
+    "n": 4
+   }
+  }
+ },
+ "c_mossSlug": {
+  "img": "mon_beasts.png",
+  "w": 48,
+  "h": 40,
+  "y0": 5240,
+  "anims": {
+   "idle": {
+    "row": 0,
+    "n": 4
+   },
+   "run": {
+    "row": 1,
+    "n": 4
+   },
+   "attack": {
+    "row": 2,
+    "n": 4
+   }
+  }
+ },
+ "c_frostSlug": {
+  "img": "mon_beasts.png",
+  "w": 48,
+  "h": 40,
+  "y0": 5360,
+  "anims": {
+   "idle": {
+    "row": 0,
+    "n": 4
+   },
+   "run": {
+    "row": 1,
+    "n": 4
+   },
+   "attack": {
+    "row": 2,
+    "n": 4
+   }
+  }
+ },
+ "c_harpyWar": {
+  "img": "mon_beasts.png",
+  "w": 48,
+  "h": 40,
+  "y0": 5480,
+  "anims": {
+   "idle": {
+    "row": 0,
+    "n": 4
+   },
+   "run": {
+    "row": 1,
+    "n": 4
+   },
+   "attack": {
+    "row": 2,
+    "n": 4
+   }
+  }
+ },
+ "c_harpy": {
+  "img": "mon_beasts.png",
+  "w": 48,
+  "h": 40,
+  "y0": 5600,
+  "anims": {
+   "idle": {
+    "row": 0,
+    "n": 4
+   },
+   "run": {
+    "row": 1,
+    "n": 4
+   },
+   "attack": {
+    "row": 2,
+    "n": 4
+   }
+  }
+ }
+}

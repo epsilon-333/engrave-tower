@@ -29,6 +29,7 @@ SKIN = {
     'elf_f': {'#ee8e2e': ('hair', -.25), '#facb3e': ('hair', 0), '#da4e38': ('flower', 0), '#fccba3': ('skin', 0), '#5698cc': ('eye', 0), '#3d734f': ('cloth', -.3), '#4ba747': ('cloth', 0)},
     'dwarf_m': {'#da4e38': ('hair', 0), '#e46e33': ('hair', .2), '#c38d70': ('skin', -.12), '#d8a57d': ('skin', 0), '#7b8994': ('cloth', 0), '#775c55': ('cloth', -.3)},
     'skelet': {},
+    'lizard_m': {'#4ba747': ('skin', 0), '#3d734f': ('skin', -.3), '#314152': ('crest', 0), '#c3a38a': ('belly', 0), '#d3bfa9': ('belly', .15), '#775c55': ('cloth', 0), '#483b3a': ('cloth', -.35)},
 }
 STEEL, DARK, WOOD, WOOD2, GOLD, IRON = '#e4ecf4', '#8a98b0', '#9a6236', '#6a3e22', '#e8c048', '#7c8496'
 M = {}
@@ -65,6 +66,11 @@ mon('bandit', 'elf_m', 'dagger', cloth='#6a5a4c', skin='#d8a078', hair='#3a2a20'
 mon('orcRaider', 'orc_warrior', 'axe', skin='#6a9a3c', cloth='#8a4a2a', hat='iron', hatc='#8a7a68')
 mon('orcWarlord', 'orc_warrior', 'greataxe', skin='#5c8c34', cloth='#a02828', hat='horns', hatc='#e8dcc0')
 mon('rockThrower', 'ogre', 'rock', skin='#a89478', cloth='#6a5040')
+# 도마뱀 · 왕국 병사 (2026-12-22 · 방패가 얼굴을 가리고 창에 외곽선이 없던 것)
+mon('lizardWarrior', 'lizard_m', 'spear', skin='#5c9a3e', crest='#2f5a34', belly='#e8dca0', cloth='#8f4029')
+mon('lavaLizard', 'lizard_m', 'claw', skin='#e0562a', crest='#8a2a1c', belly='#f8c060', cloth='#4a2a28')
+mon('dragonGuard', 'lizard_m', 'spear', skin='#3e7cb0', crest='#e8c048', belly='#f4d890', cloth='#2c3a7a', shield=('#2c5a8c', '#e8c048'))
+mon('royalGuard', 'knight_m', 'spear', cloth='#a8b4c8', plume='#3a62b0')
 mon('ghoul', 'ice_zombie', 'claw', skin='#94a868', eye='#e8ecc0')
 
 FRAME = {'necromancer': None, 'ice_zombie': None}  # 걷기 그림이 따로 없는 것: 서기 그림이 걷기를 겸한다
@@ -210,7 +216,7 @@ def lean(im, d, squat=0):
         yy = b - n + i; out.alpha_composite(im.crop((0, y, W, y + 1)), (max(0, round(d * (n - i) / n)), yy)) if d >= 0 else out.alpha_composite(im.crop((-round(d * (n - i) / n), y, W, y + 1)), (0, yy))
     return out
 
-SWING = {'mel': [(-4, -9, 142), (4, 1, -8), (4, 2, -28), (2, 1, 20)], 'spear': [(-4, 0, 6), (6, -1, 0), (7, -1, 0), (1, 0, 40)], 'staff': [(0, -5, 100), (4, -3, 50), (4, -3, 44), (1, -1, 78)], 'rock': [(-5, -15, 90), None, None, None]}
+SWING = {'mel': [(-4, -9, 142), (4, 1, -8), (4, 2, -28), (2, 1, 20)], 'spear': [(-6, 0, 4), (1, -1, 0), (2, -1, 0), (0, 0, 50)], 'staff': [(0, -5, 100), (4, -3, 50), (4, -3, 44), (1, -1, 78)], 'rock': [(-5, -15, 90), None, None, None]}
 def arm(im, x0, y0, x1, y1, c):  # 몸에서 손까지 두 칸 굵기의 팔
     n = max(abs(x1 - x0), abs(y1 - y0), 1); pts = {(round(x0 + (x1 - x0) * k / n) + a, round(y0 + (y1 - y0) * k / n) + b) for k in range(n + 1) for a in (0, 1) for b in (0, 1)}
     p = im.load()
@@ -226,6 +232,11 @@ def armed(sp, im, bob, mode, i):
     big = sp['base'] == 'ogre'
     x, y = CX + (6 if not big else 11), min(FOOT - 6 - bob, b - (5 if not big else 9))
     out = im.copy()
+    if sp.get('shield'):  # 뒷손의 작은 방패: 얼굴을 가리지 않게 등 쪽 허리에
+        c, g = sp['shield']; sx = CX - 10 + (0 if mode != 'attack' else (0, 2, 2, 1)[i]); sy = y - 5; p = out.load()
+        for j, r in enumerate(['kkkkkkk', 'kcgccdk', 'kcgccdk', 'kgggggk', 'kcgccdk', 'kcgccdk', '.kgcdk.', '..kkk..']):
+            for q, ch in enumerate(r):
+                if ch != '.' and 0 <= sy + j < H: p[sx + q, sy + j] = {'k': OL, 'c': hx(c), 'd': hx(shade(c, -.3)), 'g': hx(g)}[ch]
     if mode != 'attack':
         if kind == 'rock': draw(out, 'rock', x + 1, y - 3, 90, sp); hand(out, x - 2, y, skin); return out
         if kind == 'claw': return out
@@ -268,6 +279,7 @@ def build(id):
 
 if __name__ == '__main__':
     meta = {}; img = Image.new('RGBA', (4 * W, len(M) * 3 * H)); r = 0
+    M['royalGuard'] = M.pop('m_royalGuard')  # 이 그림은 성지 · 왕도 사람도 쓴다 (p_royalGuard)
     for id in M:
         an = {}
         rows = build(id); y0 = r * H

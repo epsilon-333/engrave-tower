@@ -33,13 +33,16 @@ def build_manifest(out=OUT):
         for cid, c in pp['chars'].items():
             if 'p_' + cid in mp: continue
             add('people.png', 'p_' + cid, {'w': pp['w'], 'h': pp['h'], 'anims': c['anims']})
+    mb = _load('mon_beasts') or {}
+    for pre, m in mb.items(): add(m['img'], pre, m, m['y0'])  # 짐승 · 벌레 0x72 그림체 (tools/mon_beasts.py)
     rp = _load('raptors')
     if rp:
         for key, prefix in (('raptor', 'raptor_beast'), ('raptor_alpha', 'raptor_alpha'), ('raptor_mount', 'raptor_mount')):
-            if key in rp: add(key + '.png', prefix, rp[key])
+            if key in rp and prefix not in mb: add(key + '.png', prefix, rp[key])
     cr = _load('creatures')
     if cr:
-        for cid, c in cr.items(): add('creatures.png', 'c_' + cid, c, c.get('y0', 0))
+        for cid, c in cr.items():
+            if 'c_' + cid not in mb: add('creatures.png', 'c_' + cid, c, c.get('y0', 0))
     sm = _load('sheet_meta')
     if sm:
         if 'dragon_fire' in sm: add('dragon_fire.png', 'true_dragon', sm['dragon_fire']); meta['true_dragon'] = sm['dragon_fire']
