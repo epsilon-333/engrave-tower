@@ -72,4 +72,12 @@ const fight = (dx, secs, hold = true) => {
   { const { pr } = go(2, 'slab', 1.2, 120); ok(pr.some((q) => q.skind === 'stoneSlab'), '3단계 돌판'); }
   { const n = go(2, 'jump', 1.6).pr.filter((q) => q.shard).length, n0 = go(1, 'jump', 1.6).pr.filter((q) => q.shard).length; ok(n === 10 && !n0, `3단계 착지 파편 ${n} (2단계 ${n0})`); }
 }
+{ // 새 기술 다섯 (sim/moss.js): 맞히고 · 피할 길이 있다
+  const run = (k, ph, secs, dx, act) => { const { w, e } = mk(dx); e.forms = null; e.bphase = ph; w.golemTimers(e); e.golemK.cd = Object.fromEntries(Object.keys(e.golemK.cd).map((q) => [q, 99])); for (const q in e.gk.cd) e.gk.cd[q] = 99; e.mv = null; e.windT = 0; e.speedMul = 0.0001; w.golemStart(e, w.player, k); const ev = []; let hurt = 0, objs = new Set();
+    const p = w.player, x0 = p.x, y0 = p.y; for (let f = 0; f < secs * 60; f++) { e.bphase = ph; p.ccT = 0; act?.(w, e, p, f, x0, y0); const h = p.hp = w.d.maxHp; w.step(idle(w)); if (p.hp < h) hurt++; for (const o of w.k2Objs || []) objs.add(o); ev.push(...w.events); w.events.length = 0; for (const q in e.gk.cd) e.gk.cd[q] = 99; for (const q in e.golemK.cd) e.golemK.cd[q] = 99; e.gk.next = null; } return { w, e, ev, hurt, objs: [...objs], left: (w.k2Objs || []).length }; };
+  for (const [k, dx, s, ev] of [['clap', 100, 5, 'mgClap'], ['spear', 130, 5, 'mgBurst'], ['ripple', 90, 5, 'mgRise'], ['bloom', 100, 7, 'mgPetals'], ['faces', 100, 9, 'mgSpit']]) { const r = run(k, 2, s, dx, k === 'bloom' ? (w, e, p) => { const o = (w.k2Objs || [])[0]; if (o) { p.x = o.x + 19; p.y = o.y; } } : null); ok(r.ev.some((v) => v.t === ev) && r.hurt > 0 && !r.left, `새 기술 ${k}: 맞은 ${r.hurt} · 남은 물건 ${r.left}`); }
+  { const r = run('clap', 0, 3, 100, (w, e, p, f, x0, y0) => { if (f > 60) p.y = y0 + 34; }); ok(!r.hurt, `돌손은 위아래로 빠지면 안 맞는다 (${r.hurt})`); }
+  { const r = run('bloom', 0, 6, 100, (w, e, p, f) => { const o = (w.k2Objs || []).find((q) => q.kind === 'mgBloom' && !q.dead && q.el > 0.4); if (o) { p.x = o.x; p.y = o.y; } }); ok(!r.ev.some((v) => v.t === 'mgPetals') && r.ev.filter((v) => v.t === 'mgTrample').length >= 4, '봉오리를 모두 밟으면 피지 않는다'); }
+  { const { w, e } = mk(100); e.hp = e.maxHp * 0.5; w.golemTimers(e); w.golemStart(e, w.player, 'bloom'); const h0 = e.hp; e.golemK.cd = {}; for (let f = 0; f < 330; f++) { w.player.hp = w.d.maxHp; for (const q in e.gk.cd) e.gk.cd[q] = 99; w.step(idle(w)); w.events.length = 0; } ok(e.hp > h0, `핀 꽃은 골렘을 살린다 (+${((e.hp - h0) / e.maxHp * 100).toFixed(1)}%)`); }
+}
 if (fails) { console.log(`${fails} FAIL`); process.exit(1); } else console.log('ALL OK');

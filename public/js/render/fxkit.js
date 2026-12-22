@@ -25,3 +25,9 @@ export function memo(key, w, h, draw) { let c = MEMO.get(key); if (!c) { c = doc
 export function pixels(key, w, h, f) { return memo(key, w, h, (g) => { const im = g.createImageData(w, h), D = im.data, C = {}; for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const q = f(x, y); if (!q) continue; const c = (C[q[0]] ||= [parseInt(q[0].slice(1, 3), 16), parseInt(q[0].slice(3, 5), 16), parseInt(q[0].slice(5, 7), 16)]), i = (y * w + x) * 4; D[i] = c[0]; D[i + 1] = c[1]; D[i + 2] = c[2]; D[i + 3] = 255 * (q[1] ?? 1); } g.putImageData(im, 0, 0); }); }
 const BAY = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
 export const dith = (x, y, v) => (BAY[(y & 3) * 4 + (x & 3)] + 0.5) / 16 < v;
+// 울퉁불퉁한 덩이 하나 (탄 · 독 덩이): 또렷한 외곽선 · 끊어 칠한 네 단 · seed 로 모양이 다르다 → 그림 (디더 덩이는 작으면 빛처럼 번져 보인다)
+export const lump = (key, r, P, seed = 0, amp = 0.16) => pixels(`lump_${key}_${r}_${seed}`, r * 2 + 6, r * 2 + 6, (x, y) => {
+  const c = r + 2.5, X = x - c, Y = y - c, a = Math.atan2(Y, X), q = Math.hypot(X, Y) / (r * (1 + amp * (Math.sin(a * 3 + seed * 1.7) * 0.6 + Math.sin(a * 5 + seed * 2.9) * 0.5)));
+  if (q > 1) return null; if (q > 1 - 1.3 / r) return [P[0], 1];
+  const l = (-X * 0.5 - Y * 0.8) / r + Math.sin(X * 0.9 + seed) * Math.sin(Y * 0.8 + seed * 2) * 0.22; return [l > 0.5 ? P[4] : l > 0.12 ? P[3] : l > -0.35 ? P[2] : P[1], 1];
+});
