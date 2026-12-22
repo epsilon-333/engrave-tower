@@ -12,7 +12,7 @@ import { rollTowerGear } from '../data/towergear.js'; // 탑의 방어구 · 장
 import { ITEMS } from '../data/items.js';
 import { LIFESTEAL_PER } from '../data/stats.js';
 export const POTION_CD = 8; // 물약 · 회복 요리 대기시간 (함께 쓴다)
-import { climbMul, setZoneRef, floorFoes, rollDoors, actOf, REWARDS, BOSS_HEAL, BOSS_HP, BOSS_ATK, BOSS_STYLE, levelGap, rollFloorMod, BOSS_DMG } from '../data/climb.js';
+import { climbMul, setZoneRef, floorFoes, rollDoors, actOf, REWARDS, BOSS_HEAL, BOSS_HP, BOSS_ATK, BOSS_STYLE, levelGap, rollFloorMod, BOSS_DMG, recLevel } from '../data/climb.js';
 import { BOSS_DMG_K } from '../data/bossdmg.js';
 import { RAID_BOSS } from '../data/raid.js';
 import { initNpcLife, updateNpcLife, pokeNpcs, npcDown, isPerson } from './npclife.js';
@@ -45,6 +45,12 @@ import { WitchMethods } from './witch.js';
 import { SlimeMethods } from './slime.js';
 import { TurtleMethods } from './turtle.js';
 import { FrostMethods } from './frost.js';
+import { Kit2Methods } from './kit2.js';
+import { CorpseMethods, CORPSE_KIT } from './corpse.js';
+import { NecroMethods, NECRO_KIT } from './necro.js';
+import { StormMethods, STORM_KIT } from './storm.js';
+import { WhaleMethods, WHALE_KIT } from './whale.js';
+import { FactoryMethods, FACTORY_KIT } from './factory.js';
 import { WhipMethods } from './whip.js';
 import { HornMethods } from './horn.js';
 import { TILE, T_FLOOR, T_WALL, T_LIQUID, T_CRACK, T_BUILD, T_GATE, T_DEEP, generateField } from './mapgen.js';
@@ -101,7 +107,7 @@ import { MonCoreMethods } from './moncores.js';
 import { MercMethods } from './mercs.js';
 import { CorePerkMethods } from './coreperks.js';
 import { OrigMethods } from './origrun.js';
-import { TeacherMethods } from './teacher.js';
+import { TeacherMethods, bossRefHp } from './teacher.js';
 // 레벨 lv의 기준 캐릭터(스탯 60% 공격 · 40% 체력)가 1레벨보다 몇 배 세게 때리고 · 몇 배 버티나 → 바깥 몬스터가 지역 레벨만큼 그대로 따라 세진다
 const GROWTH = new Map();
 export function levelGrowth(lv) {
@@ -792,7 +798,7 @@ export class World {
     if (this.happenT === undefined || (this.happenT -= DT) <= 0) { this.happenT = 0.25; this.updateHappenings(); }
     updateNpcLife(this, DT);
     if (this.pit?.e?.dead) { this.signals.push({ t: 'pitWon', bet: this.pit.bet, tier: this.pit.tier }); this.pit = null; }
-    this.updateZones(); this.updateOoze(); this.updateCorePerks(); this.updateBog(); this.updateHornCages(); this.updateHornObjs(); this.updateFrost(); this.updateSlimeTrail(); this.updateRocks();
+    this.updateZones(); this.updateOoze(); this.updateCorePerks(); this.updateBog(); this.updateHornCages(); this.updateHornObjs(); this.updateFrost(); this.updateKit2(); this.updateSlimeTrail(); this.updateRocks();
     this.updateFlow();
     this.updateEnemies();
     if (this.climb) this.updateClimb();
@@ -1449,6 +1455,7 @@ export class World {
       return;
     }
     if (o.kind === 'lightPillar') { lightPillar(this, o); return; }
+    if (o.kind === 'climbDoor' && o.cgFake) { if (this.t - (o.born || 0) > 0.4) this.corpseDoorRot(o); return; }
     if (o.kind === 'climbDoor') { if (this.t - (o.born || 0) < 0.4) return; this.signals.push({ t: 'climbDoor', next: o.next }); return; }
     if (o.kind === 'trainBoard') { this.signals.push({ t: 'sanctTrain', race: o.race }); return; }
     if (o.kind === 'questThing') { this.findQuestThing(o); return; }
@@ -2522,6 +2529,7 @@ export class World {
     if (e.resMark) this.resMarkHit(e); // 공명의 표식 (sim/resource.js)
     if (e.def.trial) return this.trialHit(e, amount, type, opt); // 숨은 스승의 시련: 피해 대신 「맞는 공격」만 센다 (sim/teacher.js)
     if ((e.mv?.k === 'channel' || e.mv?.k === 'repair' || e.mv?.k === 'shell') && !opt.fromDot) e.mv.taken = (e.mv.taken || 0) + amount; // 늪의 마녀: 의식 중 받은 피해 (대략)
+    if (e.cgDown) return 0; // 쓰러진 척하는 시체골렘 (sim/corpse.js)
     if (e.invulnT > 0) { if (!opt.fromDot) this.emit({ t: 'text', x: e.x, y: e.y - 18, text: '무적', color: '#c8a8ff' }); return 0; } // 망령: 순간이동 뒤 잠깐 무적
     if (e.dormant) { e.dormant = false; e.state = 'chase'; this.aggro(e); this.emit({ t: 'text', x: e.x, y: e.y - 20, text: '미믹!', color: '#ff5a3a' }); }
     const d = this.d, p = this.player;
@@ -2811,6 +2819,7 @@ export class World {
     if (this.coTgt) { this.coHurtMate(this.coTgt, amount, type, attacker, opt); return; } // 파티 탑 (방장): 이 적이 노린 건 동료
     if (this.state !== 'play' || this.mode === 'plaza' || this.practice || p.down) return;
     if ((p.airT > 0 || p.leap) && !opt.direct) return;
+    if (this.climb?.boss && !this.climb.boss.dead) amount = Math.min(amount, bossRefHp(recLevel(this.climb.f)) / 7); // 2026-12-22 사용자: 보스 한 방은 권장 레벨 기준 체력의 1/7까지 (스킬 6~8번은 맞아야 쓰러진다)
     if (p.markT > 0 && !this.coTgt) amount *= 1.3; // 보스의 저주의 표식
     if (p.st.shock) amount *= 1.15; // 감전: 받는 피해 +15% (적과 같은 규칙)
     if (attacker?.st?.curse) amount *= Math.max(0.4, 1 - CURSE.deal * attacker.st.curse.n * (d.curseMul ?? 1)); // 저주: 중첩마다 그 적이 주는 피해 -3%
@@ -3153,7 +3162,8 @@ export class World {
 
   killEnemy(e, selfDestruct = false) {
     if (e.dead) return;
-    if (e.def.ownKit === 'slime' && this.slimeSplit(e)) return; // 슬라임 왕: 처음 쓰러지면 둘로 갈라진다 (sim/slime.js)
+    if (e.def.ownKit === 'slime' && this.slimeSplit(e)) return;
+    if (e.def.ownKit === 'corpse') { if (this.corpseDown(e)) return; this.corpseLast(e); } // 시체골렘: 처음엔 쓰러진 척 · 가짜 문 (sim/corpse.js) // 슬라임 왕: 처음 쓰러지면 둘로 갈라진다 (sim/slime.js)
     if (e.trait && this.traitDeath(e)) return; // 죽은 척 · 분열 · 폭탄
     if (e.decoyOf && !e.shardFake) this.emit({ t: 'text', x: e.x, y: e.y - 20, text: '가짜!', color: '#c8a8ff' });
     if (e.shardFake) shardFakeDie(this, e);
@@ -3296,6 +3306,7 @@ export class World {
   }
   // 보스 변신: 더 세지고 · 새 패시브 · 새 기술 · 모습이 바뀐다. 변신하는 동안(0.9초) 잠깐 무적
   bossTransform(e, n) {
+    if (e.def.ownKit === 'corpse' && (e.cgDown || (n >= 2 && !e.cgRisen))) return; // 시체골렘은 문을 건드려야 3단계
     const v = e.forms?.[n]; e.bphase = n; e.raidPhase = n; e.invulnT = Math.max(e.invulnT || 0, 1); // 단계가 바뀌면 1초 무적 (2026-12-13 사용자)
     if (!v) return;
     e.atk *= v.atk || 1; e.speedMul *= v.speed || 1; e.atkRate *= v.speed || 1;
@@ -3751,4 +3762,5 @@ export const CHEST_REFILL = 10 * 60 * 1000;
 export { ECHOES, T_FLOOR, T_WALL, T_LIQUID, T_CRACK, T_BUILD, T_GATE, T_DEEP };
 
 // 나눠 둔 메서드를 World 에 붙인다
-Object.assign(World.prototype, OrigMethods, EnemyAiMethods, SkillMethods, AllyMethods, TraitMethods, HiddenMethods, TeacherMethods, ResMethods, TeacherSkillMethods, MonCoreMethods, MercMethods, CorePerkMethods, SkillStageMethods, RAttackMethods, ChiefMethods, GolemMethods, WitchMethods, SlimeMethods, TurtleMethods, WhipMethods, HornMethods, FrostMethods);
+Object.assign(World.prototype, OrigMethods, EnemyAiMethods, SkillMethods, AllyMethods, TraitMethods, HiddenMethods, TeacherMethods, ResMethods, TeacherSkillMethods, MonCoreMethods, MercMethods, CorePerkMethods, SkillStageMethods, RAttackMethods, ChiefMethods, GolemMethods, WitchMethods, SlimeMethods, TurtleMethods, WhipMethods, HornMethods, FrostMethods, Kit2Methods, CorpseMethods, NecroMethods, StormMethods, WhaleMethods, FactoryMethods);
+World.prototype.k2Kits = { corpse: CORPSE_KIT, necro: NECRO_KIT, storm: STORM_KIT, whale: WHALE_KIT, factory: FACTORY_KIT };

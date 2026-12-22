@@ -855,12 +855,13 @@ button.fz-slot { border-image-source: url('assets/ui/slot.png'); }
 .fz-op { color: #b8a888; font-weight: bold; width: 12px; text-align: center; }
 .fz-go { width: 70px; flex: none; }
 .fz-name { color: #f0e0c0; font-size: 13px; } .fz-name .hi { color: #f0b848; }
-.fz-core { position: relative; display: inline-block; width: 30px; height: 36px; }
+.fz-core { position: relative; display: inline-block; width: 30px; height: 36px; margin-bottom: 6px; }
 .fz-core img { width: 30px; height: 36px; image-rendering: pixelated; display: block; }
 .fz-core.ghost img { opacity: 0.6; }
-.fz-core.pop { animation: fzpop 0.5s steps(4) 1; }
-@keyframes fzpop { 0% { transform: scale(1.6); } 100% { transform: scale(1); } }
-.fz-lv { position: absolute; right: -8px; bottom: -6px; font-style: normal; font-weight: bold; font-size: 12px; line-height: 1; padding: 1px 3px; background: #1a110a; color: #f0e0c0; }
+.fz-core.pop { animation: fzpop 1.6s steps(1, end) 1; } /* 합치는 연출이 결과 칸에 닿을 때 나타난다 */
+@keyframes fzpop { 0%, 76% { opacity: 0; transform: scale(1.5); } 84% { opacity: 1; transform: scale(1.3); } 92% { transform: scale(1.1); } 100% { transform: scale(1); } }
+.fz-lv { position: absolute; left: 50%; bottom: -7px; transform: translateX(-50%); white-space: nowrap; font-style: normal; font-size: 9px; letter-spacing: -2px; line-height: 1; color: #f0e0c0;
+  text-shadow: 1px 0 #1a110a, -1px 0 #1a110a, 0 1px #1a110a, 0 -1px #1a110a; } /* 별은 핵 밑 가운데 · 바탕 네모 없이 외곽선만 */
 .fz-lv.lv2 { color: #6fd06a; } .fz-lv.lv3 { color: #5aa8ff; } .fz-lv.lv4 { color: #c27bff; } .fz-lv.lv5 { color: #ffc84a; }
 .fz-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 4px; max-height: 300px; overflow-y: auto; }
 .fz-cell { position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 2px 3px; min-width: 0;
@@ -1116,3 +1117,11 @@ canvas.mport { width: 40px; height: 40px; image-rendering: pixelated; background
 /* 장비 목록 · 칸의 무기 아이콘은 모두 같은 크기 (2026-12-18 사용자) */
 .gear-row .gear-ico, .gear-row .gear-ico[style*="--px"] { width: 32px; height: 32px; object-fit: contain; }
 .gd-col .slot .gear-ico, .gd-col .slot .gear-ico[style*="--px"] { width: 44px; height: 44px; object-fit: contain; }
+
+/* 빌드 저장 (2026-12-22) */
+.builds { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 6px; }
+.builds .bld { display: inline-flex; align-items: center; gap: 4px; padding: 3px 6px; background: rgba(10,7,4,0.45); }
+.builds .bld small { max-width: 180px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; color: #b8a888; }
+.ctl-list { list-style: none; padding: 0; margin: 8px 0; display: grid; gap: 4px; }
+.ctl-list li { display: flex; align-items: center; gap: 10px; } .ctl-list li > span { color: #f0e0c0; }
+.ctl-list kbd { min-width: 22px; text-align: center; }

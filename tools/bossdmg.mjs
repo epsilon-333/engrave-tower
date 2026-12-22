@@ -22,7 +22,7 @@ function measure(f, seed) {
   const hits = []; let boss = null;
   for (let i = 0; i < T * 60; i++) {
     boss = w.climb?.boss || boss; if (boss) boss.hp = boss.maxHp;
-    const h0 = w.player.hp; w.player.ccT = 0; w.player.invuln = 0;
+    const h0 = w.player.hp; w.player.ccT = 0; w.player.invuln = 0; w.player.buffs.skyWalk ||= { t: 1e9, max: 1e9, mods: {} }; // 하늘에 떨어지는 건 맞은 대가 아니다 (60층 고래가 밀어 떨어뜨린다)
     w.step(boss ? { moveX: 0, moveY: 0, aimX: boss.x, aimY: boss.y, attack: false } : { moveX: 0, moveY: 0, aimX: 0, aimY: 0 });
     const d = h0 - w.player.hp; if (d > 0) hits.push(d / w.d.maxHp * 100);
     w.player.hp = w.d.maxHp;

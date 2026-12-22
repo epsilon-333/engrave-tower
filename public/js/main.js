@@ -58,7 +58,7 @@ import { SHIPS, cargoCap, GUILD_RANKS, guildRank } from './data/trade.js';
 import { econOf, econTick, planCaravan, deliver, caravanLost, taxArrived, taxLost, marketGossip, TOWNS } from './data/econ.js';
 import { ENG_STEP, ENG_MAX } from './sim/build.js';
 import { createClimb } from './ui/climb.js';
-import { showGuild, showMercs, showParty, guildParty, guildOnCleared, guildActivity, pickMercCores } from './ui/guild.js';
+import { showGuild, showMercs, showParty, guildParty, guildOnCleared, guildActivity, pickMercCores, MERCS_OFF } from './ui/guild.js';
 import { mercRoster, ROLES as MERC_ROLES, renameOldMercs } from './data/guild.js';
 import { grantHidden, setHiddenSource } from './sim/hidden.js';
 import { HIDDEN_BY_ID, TEACHERS, HIDDEN_COUNTS, HIDDEN, hiddenEngId } from './data/hidden.js';
@@ -739,7 +739,7 @@ function coWipe() {
 }
 
 // ───── 튜토리얼 (ui/tutorial.js) ─────
-const tutorial = createTutorial({ hasFood: () => Object.keys(save?.bag || {}).some((k) => save.bag[k] > 0 && eatInfo(k)), save: () => save, world: () => world, paused: () => paused, inHouse: () => !!stash, sfx, writeSave: () => writeSave(save), banner: (b) => { renderer.banner = b; },
+const tutorial = createTutorial({ hasFood: () => Object.keys(save?.bag || {}).some((k) => save.bag[k] > 0 && eatInfo(k)), save: () => save, world: () => world, paused: () => paused, inHouse: () => !!stash, sfx, writeSave: () => writeSave(save), banner: (b) => { renderer.banner = b; }, controls: (html) => showModal(html),
   follow: () => { const J = journeyNow(save); if (J?.step.to && J.stage === 'do' && !save.follow) save.follow = J.step.id; } });
 // 모험 안내서 (ui/guidebook.js · L): 해 보거나 만난 것만 열리는 도움말 책
 const guidebook = createGuidebook({ save: () => save, showModal: (h, c) => showModal(h, c), hideModal: () => hideModal(), writeSave: () => writeSave(save), sfx,
@@ -2255,7 +2255,7 @@ function showPause() {
     <button data-close class="primary">계속하기</button>
     ${net.up && !world.practice ? '<button id="socialBtn" class="ghost">동료 (파티 · 길드) · O</button><button id="rankBtn" class="ghost">랭킹 · N</button>' : ''}
     ${net.admin ? '<button id="adminBtn" class="ghost">운영자 · 접속한 사람</button>' : ''}
-    ${!world.climb && !world.pvp ? '<button id="partyBtn" class="ghost">동료</button>' : ''}
+    ${!world.climb && !world.pvp && !MERCS_OFF ? '<button id="partyBtn" class="ghost">동료</button>' : ''}
     <button id="settingsBtn" class="ghost">설정</button>
     <button id="howto" class="ghost">모험 안내서 · L</button>
     ${leave}
@@ -4057,6 +4057,7 @@ function chronicleTalk() {
     <div class="actions"><button data-close>돌아선다</button></div>`);
 }
 function arcTalk(id) {
+  if ((id === 'cap_guild' || id === 'cap_merc') && MERCS_OFF) { renderer.banner = { text: '지금은 닫혀 있다', t: 2, color: '#b8a888' }; return true; }
   if (id === 'cap_guild' || id === 'cap_merc') { const gctx = { save, showModal, hideModal, writeSave, banner: (b) => (renderer.banner = b), sfx, overlay, today }; (id === 'cap_guild' ? showGuild : showMercs)(gctx); return true; } // 길드 회관 · 용병소 (정치 잠금과 상관없이)
   if (id.startsWith('cap_')) { capitalTalk(id); return true; }
   if (id === 'pol_recruiter') { if (!lockedMsg('systems', 'politics')) recruiterTalk(); return true; }

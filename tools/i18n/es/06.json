@@ -1,4 +1,12 @@
 [
+"Intercambiado",
+"Habla con el viejo espectador Has",
+"Habla con la espectadora Lis",
+"El público zapatea · fama +1",
+"",
+"Rueda y vuelve a rodar, y",
+"Rodar",
+"",
 "",
 "",
 "",
@@ -27,6 +35,7 @@
 "Pelusa de Nube",
 "Oveja de las Nubes",
 "Lana de oveja de las nubes",
+"Las nubes se abren",
 "",
 "Cobre",
 "Espada de Cobre",
@@ -389,14 +398,5 @@
 "",
 "",
 "",
-"",
-"",
-"",
-"",
-"",
-"Oro",
-"",
-"",
-"Veta de oro",
-"Se encuentra rara vez en vetas de oro y obsidiana"
+""
 ]

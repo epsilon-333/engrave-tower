@@ -1,4 +1,6 @@
 [
+"Armor Shards",
+"Briars grow in every gap of the armor",
 "Armor gets lighter the more you polish it. Probably just a feeling, though",
 "When the armor fades, eight ice crystals burst up around you · 80% attack each · 18% shield",
 "Beetle Combo",
@@ -42,6 +44,7 @@
 "Same party",
 "Two identical Cores of the same Stage → one Stage up. Put in just one for gold",
 "Only identical Cores of the same Stage can be merged",
+"Two of the same core · same stars → one star up",
 "",
 "",
 "Picking up a Core you already have stacks it in your bag",
@@ -395,8 +398,5 @@
 "Rank",
 "Rank up",
 "Stairs",
-"",
-"Reached the stairs. Everyone climbs together",
-"Continue",
-"Continue ▸"
+""
 ]

@@ -11,17 +11,16 @@ export const PROLOGUE = [
   { id: 'altarEng', name: '첫 각인', goal: '공명 제단에서 핵 끼우기' },
   { id: 'door', name: '탑 문', goal: '각인의 탑 문 앞에 서기' },
   { id: 'f1', name: '첫 층', goal: '탑 1층 돌파' },
-  { id: 'f5', name: '수호자', goal: '5층 수호자 쓰러뜨리기', count: (s) => [Math.min(5, s.climb?.best || 0), 5] },
-];
+]; // 2026-12-22 사용자: 첫걸음은 20~30분 안에 · 탑 1층에서 끝 (5층 수호자는 여정으로 남는다)
 export const PRO_N = PROLOGUE.length;
 
 // 지금의 장: { i, ch } · 다 마쳤거나 프롤로그가 없는 저장이면 null
 export function prologueNow(s) {
-  if (!s?.npcJourney || s.prologue?.done || s.journey?.f5) return null;
+  if (!s?.npcJourney || s.prologue?.done || s.journey?.f1) return null;
   const T = s.tutorial;
   if (T && !T.done) return { i: Math.min(1, T.step || 0), ch: PROLOGUE[Math.min(1, T.step || 0)] };
   for (let i = 2; i < PRO_N; i++) if (!s.journey?.[PROLOGUE[i].id]) return { i, ch: PROLOGUE[i] };
   return null;
 }
-// 여정 하나가 첫걸음의 장인가 (끝낼 때 「첫걸음 n/7」로 알린다)
+// 여정 하나가 첫걸음의 장인가 (끝낼 때 「첫걸음 n/6」로 알린다)
 export const prologueIndex = (jid) => PROLOGUE.findIndex((c) => c.id === jid);

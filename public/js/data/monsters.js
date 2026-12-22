@@ -180,12 +180,10 @@ Object.assign(MONSTERS, {
   climbWitch: { name: '얼음 여왕', shape: 'humanoid', scale: 1.9, elite: true, boss: true, pal: { a: '#4a6ad0' }, hp: 5600, atk: 35, type: 'mag', speed: 42, ai: 'boss', ownKit: 'queen', status: 'chill', // 기술은 sim/frost.js (2026-12-16 사용자 시트) r: 11, xp: 700, gold: 420, pres: 40, mres: 80, echo: { id: 'witch', rate: 1 },
     phaseMoves: [['fan', 'blink', 'spiral'], ['mark', 'rain', 'fan', 'adds', 'blink'], ['mark', 'nova', 'rain', 'spiral', 'adds', 'blink']], adds: 'iceArcher',
     skillNames: { mark: '얼음 표식', rain: '우박', nova: '절대 영도' } },
-  wraithLord: { name: '망령 기사단장', shape: 'humanoid', scale: 1.8, elite: true, boss: true, ghost: true, pal: { a: '#5a6a8a' }, hp: 4100, atk: 42, type: 'mag', speed: 54, ai: 'boss', status: 'chill', r: 11, xp: 600, gold: 360, pres: 120, mres: 40, echo: { id: 'soul', rate: 1 },
-    phaseMoves: [['combo', 'leap', 'blink'], ['charge', 'combo', 'adds', 'blink', 'whirl'], ['charge', 'mark', 'adds', 'whirl', 'nova']], adds: 'skeleton', blinkInv: 0.6,
-    skillNames: { charge: '망령 돌격', mark: '사형 선고', nova: '혼의 폭발' } },
-  engraveKing: { name: '각인의 왕', shape: 'humanoid', scale: 2.3, elite: true, boss: true, pal: { a: '#ffc84a' }, hp: 11500, atk: 48, type: 'mag', speed: 46, ai: 'boss', status: 'curse', proj: { speed: 170, color: '#ffc84a', status: 'curse', spread: 7 }, r: 13, xp: 1500, gold: 900, pres: 60, mres: 60, echo: { id: 'grave', rate: 1 },
-    phaseMoves: [['fan', 'combo', 'leap', 'beam'], ['mark', 'rain', 'charge', 'adds', 'spiral', 'blink'], ['nova', 'mark', 'rain', 'beam', 'charge', 'adds', 'split', 'spinBeam']], adds: 'necroAcolyte', blinkInv: 0.5, beamHold: 2.2, /* 광선을 2.2초 동안 쏜다 */
-    skillNames: { spinBeam: '각인의 빛 바퀴', beam: '문양의 빛', mark: '각인 새기기', nova: '꺼져 가는 빛', rain: '문양의 비', charge: '왕의 돌진', adds: '각인된 자들' } },
+  wraithLord: { name: '시체골렘', shape: 'golem', scale: 2, elite: true, boss: true, pal: { a: '#8a9a6a' }, hp: 4100, atk: 42, type: 'phys', speed: 40, ai: 'boss', ownKit: 'corpse', status: 'poison', r: 16, xp: 600, gold: 360, pres: 110, mres: 50, echo: { id: 'soul', rate: 1 }, // 기술은 sim/corpse.js (2026-12-22 사용자) · id는 예전 망령 기사단장 그대로
+    phaseMoves: [['combo'], ['combo'], ['combo']], adds: 'ghoul', skillNames: {} },
+  engraveKing: { name: '사령술사', shape: 'humanoid', scale: 2, elite: true, boss: true, pal: { a: '#9a6ae0' }, hp: 11500, atk: 48, type: 'mag', speed: 46, ai: 'boss', ownKit: 'necro', status: 'curse', r: 12, xp: 1500, gold: 900, pres: 60, mres: 60, echo: { id: 'grave', rate: 1 }, // 기술은 sim/necro.js (2026-12-22 사용자) · id는 예전 각인의 왕 그대로
+    phaseMoves: [['combo'], ['combo'], ['combo']], adds: 'skeleton', skillNames: {} },
 });
 
 // ── 새 몬스터: 지역마다 하나둘 (기술은 moves — 연속 베기 · 뛰어들기 · 부채꼴 · 물러나며 쏘기 · 장판 · 회복 · 순간이동) ──
@@ -251,18 +249,15 @@ Object.assign(MONSTERS, {
 
 // ── 탑 51~100층: 수호자 · 구역의 주인 ──
 Object.assign(MONSTERS, {
-  stormHarpy: { name: '폭풍 하피 여왕', shape: 'flyer', scale: 1.8, elite: true, boss: true, pal: { a: '#7ac8ff' }, hp: 4400, atk: 42, type: 'phys', speed: 66, ai: 'boss', status: 'bleed', proj: { speed: 200, color: '#e0f4ff', spread: 7 }, r: 12, xp: 700, gold: 420, pres: 50, mres: 60, echo: { id: 'storm', rate: 1 },
-    phaseMoves: [['featherStorm', 'dive3', 'gust', 'fan'], ['featherStorm', 'dive3', 'galeLanes', 'tornado', 'adds'], ['featherStorm', 'dive3', 'galeLanes', 'tornado', 'soar', 'adds']], adds: 'harpyWarrior',
-    skillNames: { fan: '깃털 부채', soar: '폭풍 비상', adds: '하피를 부른다', dive3: '세 번 내리꽂기', galeLanes: '폭풍 길' } },
-  skyWhale: { name: '하늘 고래 아에로', shape: 'blob', scale: 2.6, elite: true, boss: true, pal: { a: '#8ab8e8' }, hp: 8200, atk: 44, type: 'mag', speed: 30, ai: 'boss', status: 'chill', proj: { speed: 150, color: '#cfefff', status: 'chill', spread: 9 }, r: 17, xp: 1100, gold: 660, pres: 80, mres: 80, echo: { id: 'storm', rate: 1 },
-    phaseMoves: [['swallow', 'waterSpouts', 'whalePass'], ['swallow', 'waterSpouts', 'whalePass', 'songWave', 'adds'], ['swallow', 'waterSpouts', 'whalePass', 'songWave', 'collapse', 'adds']], adds: 'windSpirit',
-    skillNames: { adds: '등의 정령을 떨어뜨린다', swallow: '구름 삼키기', waterSpouts: '물기둥', songWave: '고래의 노래' } },
+  stormHarpy: { name: '폭풍 새', shape: 'flyer', scale: 2, elite: true, boss: true, pal: { a: '#7ac8ff' }, hp: 12500, atk: 65, type: 'phys', speed: 70, ai: 'boss', ownKit: 'storm', status: 'shock', r: 13, xp: 1700, gold: 1000, pres: 55, mres: 60, echo: { id: 'storm', rate: 1 }, // 기술은 sim/storm.js (2026-12-22 사용자) · id는 예전 폭풍 하피 여왕 그대로
+    phaseMoves: [['combo'], ['combo'], ['combo']], adds: 'harpyWarrior', skillNames: {} },
+  skyWhale: { name: '하늘 고래', shape: 'blob', scale: 2.6, elite: true, boss: true, pal: { a: '#8ab8e8' }, hp: 13500, atk: 105, type: 'mag', speed: 34, ai: 'boss', ownKit: 'whale', status: 'chill', r: 17, xp: 1900, gold: 1100, pres: 80, mres: 70, echo: { id: 'storm', rate: 1 }, // 기술은 sim/whale.js (2026-12-22 사용자) · id는 예전 하늘 고래 아에로 그대로
+    phaseMoves: [['combo'], ['combo'], ['combo']], adds: 'windSpirit', skillNames: {} },
   mirrorSelf: { name: '거울 기사', shape: 'humanoid', scale: 1.5, elite: true, boss: true, pal: { a: '#d8e0ec' }, hp: 4200, atk: 44, type: 'phys', speed: 62, ai: 'boss', proj: { speed: 220, color: '#e8f0ff', spread: 5 }, r: 10, xp: 720, gold: 440, pres: 60, mres: 60, echo: { id: 'shard', rate: 1 },
     phaseMoves: [['crystalBlades', 'charge', 'mirror'], ['crystalBlades', 'shardRing', 'mirror', 'spikeTrail'], ['crystalBlades', 'shardRing', 'mirror', 'spikeTrail', 'crystalCage']], blinkInv: 0.3,
     skillNames: { charge: '수정 돌격', mirror: '수정 방패', spikeTrail: '솟는 수정', crystalBlades: '수정 검기', shardRing: '파편 물결', crystalCage: '수정 감옥' } },
-  shardQueen: { name: '깨진 거울의 여왕', shape: 'humanoid', scale: 2.0, elite: true, boss: true, pal: { a: '#e8f0ff' }, hp: 7800, atk: 46, type: 'mag', speed: 44, ai: 'boss', status: 'bleed', proj: { speed: 180, color: '#f0f8ff', status: 'bleed', spread: 9 }, r: 12, xp: 1150, gold: 690, pres: 70, mres: 90, echo: { id: 'shard', rate: 1 },
-    phaseMoves: [['iceLance', 'crystalRain', 'shardHide'], ['iceLance', 'crystalRain', 'iceCage', 'shardHide'], ['iceLance', 'crystalRain', 'iceCage', 'shardHide', 'donut']], adds: 'mirrorSlime',
-    skillNames: { donut: '서리 고리', iceLance: '얼음창', crystalRain: '결정 비', iceCage: '얼음 감옥' } },
+  shardQueen: { name: '공장관리자', shape: 'humanoid', scale: 2.0, elite: true, boss: true, pal: { a: '#9a7ac8' }, hp: 14500, atk: 100, type: 'phys', speed: 44, ai: 'boss', ownKit: 'factory', status: 'shock', r: 12, xp: 2100, gold: 1200, pres: 85, mres: 75, echo: { id: 'storm', rate: 1 }, // 기술은 sim/factory.js (2026-12-22 사용자) · id는 예전 깨진 거울의 여왕 그대로
+    phaseMoves: [['combo'], ['combo'], ['combo']], skillNames: {} },
   foreman: { name: '증기 거신', shape: 'golem', scale: 2.0, elite: true, boss: true, pal: { a: '#b88a4a' }, hp: 4400, atk: 44, type: 'phys', speed: 38, ai: 'boss', status: 'burn', r: 14, xp: 760, gold: 460, pres: 120, mres: 40, echo: { id: 'time', rate: 1 },
     phaseMoves: [['pipesFloor', 'gearRoll', 'quake'], ['pipesFloor', 'pipesWall', 'gearRoll', 'charge'], ['pipesFloor', 'pipesWall', 'gearRoll', 'charge', 'beltFlip']], adds: 'clockSoldier',
     skillNames: { quake: '증기 망치', charge: '증기 돌진', pipesFloor: '황금 관 솟기', pipesWall: '벽의 증기 관', gearRoll: '톱니 굴리기' } },

@@ -1,4 +1,13 @@
 [
+"Rune Burst",
+"The glyph collapses and its strokes pour outward as flame · 90% attack",
+"Gouged Trench",
+"Gouged Earth",
+"Gold",
+"Cracked footprints shatter 0.6s later · 25% attack",
+"Cracked Glass Path",
+"Gold vein",
+"Rarely found in gold veins and obsidian",
 "Crack-End Boulders",
 "A stone flies from the end of each crack · 30% attack",
 "A stone pillar rises at the end of every crack, shoving enemies away · 120% attack",
@@ -389,14 +398,5 @@
 "Shell broken",
 "Water sprays out as the shell opens · 40% attack within 50",
 "When the shell opens, a wave rolls out, shoving enemies back, and the floor stays wet for 3s · 140% attack",
-"The shell stays closed longer (duration ×1.4)",
-"When the shell softens it shatters, flinging eight scales in every direction · 50% attack each",
-"When the shell softens, six rocks burst up around you · 70% attack each",
-"Tail Spikes",
-"Your tail scrapes up three clods that fly at foes · 30% attack each",
-"Your tail flings six clods in every direction · 30% attack each",
-"Tail Slam",
-"The tail wind becomes a sand twister that pulls enemies in and bursts · 100% attack",
-"Tail Sweep",
-"Tail Pendulum"
+"The shell stays closed longer (duration ×1.4)"
 ]

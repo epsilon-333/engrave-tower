@@ -1,4 +1,13 @@
 [
+"Running Cracks",
+"The ground breaks as you charge · 35% attack",
+"The ground cracks under your feet as you charge · 35% attack",
+"Running Flames",
+"Deep hoofprints sink along your path · 40% attack",
+"Four ice crystals burst up along your path · 40% attack each",
+"Dust hangs over your path for 2s · Foes inside are slowed · 12% attack every 0.5s",
+"The ground breaks along your path · 40% attack",
+"Knocks enemies on the charge path aside · 40% attack",
 "Your path burns for 2s · 15% attack every 0.5s",
 "The path you ran burns for 3s · 20% attack every 0.5s",
 "Your path burns for 3s · 15% attack every 0.5s · +1 burn stack",
@@ -389,14 +398,5 @@
 "Poison stickleback",
 "Venom Spider",
 "Venom spider venom sac",
-"Venom Spider's Hunger",
-"Venom Spider Silk",
-"Miasma",
-"Toxic Fumes",
-"Venom Bloom",
-"Poison Bloom",
-"Poison Swamp",
-"An old temple half sunk in a poison swamp. A shrine maiden ringing a waterlogged bell guards the altar",
-"Poison builds up in the poison swamp, and fire in the volcanic rifts. Status effects grow stronger as stacks build. The same goes for enemies you hit. Engravings that keep applying the same status are fearsome together",
-""
+"Venom Spider's Hunger"
 ]

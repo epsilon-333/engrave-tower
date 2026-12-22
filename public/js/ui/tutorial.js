@@ -56,85 +56,41 @@ function steps() {
       text: () => `${K('KeyG')} <em>촌장에게 말 걸기</em>`,
       setup: (w, rt) => { if (!rt.big) { rt.big = 1; CTX?.banner({ text: '촌장에게 가 보자', sub: '문 앞에서 기다리고 있다', t: 4, color: '#f0b848' }); } }, // 2026-12-14 사용자: 촌장을 못 보고 딴 데로 가서 크게
       done: (w, t, c) => { const s = c.save(); return !s.npcJourney || !!s.jAccept?.hunt || !!s.journey?.hunt; } },
+    // 2026-12-22 사용자: 싸우다 불쑥 뜨는 알림 대신 처음에 조작을 다 알려 준다 (한 장 · 닫으면 끝)
+    { id: 'controls',
+      text: () => '조작 익히기',
+      setup: (w, rt) => { rt.shown = 1; CTX?.controls?.(controlsHtml()); },
+      done: (w, rt) => !!rt.shown },
   ];
 }
 
 // 끝난 뒤 처음 한 번만: 그 조작을 처음 할 때가 된 순간 (when) 띠를 띄우고, 해 보면(done) 또는 시간이 지나면 닫는다
 function tipsOf() {
-  const sp = () => kc(keyName('Space'));
-  const near = (w, r) => (w.enemies || []).some((e) => !e.dead && !e.npcRef && !e.hidden && e.def?.ai !== 'dummy' && Math.hypot(e.x - w.player.x, e.y - w.player.y) < r);
-  return [ // 다른 알림(문 앞 「G」 · 레벨 업 · 새 핵 띠)과 같은 말은 띄우지 않는다 (2026-12-12 사용자)
-    // 싸움 조작은 연습 목록이 아니라 처음 그 순간에 (다른 게임처럼: 적이 다가오면 공격 키 · 예고가 깔리면 구르기 키)
-    { id: 'attack', t: 8, fight: true,
-      when: (w) => w.state === 'play' && near(w, 170),
-      text: () => `${kc('좌클릭')} 공격`,
-      done: (w) => w.player.swingT > 0 },
-    { id: 'dodge', t: 4, fight: true,
-      when: (w) => w.state === 'play' && w.t - (w.lastTeleT ?? -9) < 0.6,
-      text: () => `빨간 범위는 ${sp()} 구르기로 피하기`,
-      done: (w) => w.player.dashT > 0 },
-    { id: 'weapon', t: 8, fight: true,
-      when: (w, s) => w.state === 'play' && !!s.tips?.attack && near(w, 140),
-      text: () => `${kc('우클릭')} 무기 기술`,
-      done: (w) => w.player.skillCd > 0 || !!w.player.charging },
-    { id: 'skill', t: 30,
-      when: (w, s) => w.b?.skills?.some(Boolean) && w.state === 'play',
-      text: () => `${['KeyQ', 'KeyE', 'KeyR', 'KeyF'].map(K).join(' ')} 스킬 · <em>자원을 써요</em>`,
-      more: '체력 아래 막대가 자원이에요. 스킬마다 쓰는 양이 달라요',
-      done: (w) => Object.keys(w.player.cdMax || {}).length > 0 },
-    // 자원 (2026-12-15 사용자: 친구들이 자원을 몰랐다) — 모자란 순간 · 그 뒤 자원 모으는 스킬
-    { id: 'resLow', t: 8, fight: true,
-      when: (w) => w.state === 'play' && w.t - (w.player.noResT ?? -9) < 0.6,
-      text: () => '자원이 모자라요 · <em>평타로 싸우며 모으기</em>',
-      more: '자원은 1초마다 조금씩 차고, 적을 쓰러뜨리면 더 차요. 보스와 싸울 땐 더 빨리 차요',
-      done: () => false },
-    { id: 'resSkill', t: 10,
-      when: (w, s) => w.state === 'play' && !!s.tips?.resLow,
-      text: () => '<em>자원을 모으는 스킬도 있어요</em>',
-      more: '자원 10만 쓰고 더 많이 돌려받아요. 대신 재사용이 길어요. 그런 핵을 찾아 끼워 보세요',
-      done: () => false },
-    { id: 'potion', t: 7,
-      when: (w) => w.state === 'play' && w.player.hp < w.d.maxHp * 0.4 && ['potion1', 'potion2', 'potion3'].some((id) => w.life?.bag?.[id] > 0),
-      text: () => `체력이 낮아요 ${K('KeyZ')} 물약`,
-      more: '마시는 동안 느려져요. 조금 물러나서 드세요',
-      done: (w) => w.player.hp > w.d.maxHp * 0.7 },
-    { id: 'map', t: 9,
-      when: (w, s) => w.zone?.id === 'world' && !!s.journey?.hunt && w.state === 'play',
-      text: () => `${K('KeyM')} 지도 보기`,
-      done: () => false },
-    { id: 'pickup', t: 7,
-      when: (w) => w.state === 'play' && (w.drops || []).some((d) => Math.hypot(d.x - w.player.x, d.y - w.player.y) < 140),
-      text: () => '떨어진 물건은 <em>밟으면</em> 주워요',
-      more: '빛나는 결정은 몬스터의 핵이에요. 잘 안 나와요',
-      done: () => false },
-    { id: 'echo', t: 10,
-      when: (w, s) => w.state === 'play' && Object.keys(s.coreLv || {}).length > 1,
-      text: () => '<em>공명 제단</em>에서 핵 끼우기',
-      more: '끼운 핵은 각인이 되고, 각인마다 스킬이나 능력이 붙어요',
-      done: () => false },
-    { id: 'eat', t: 9,
-      when: (w) => w.state === 'play' && w.player.hp < w.d.maxHp * 0.6 && !!hasFood(),
-      text: () => `${K('KeyH')} 음식 먹기`,
-      more: '먹는 데 1.6초. 맞으면 끊겨요',
-      done: (w) => w.player.hp > w.d.maxHp * 0.8 },
-    { id: 'level', t: 9,
-      when: (w, s) => w.state === 'play' && (s.level || 1) >= 2,
-      text: () => '도감을 채워서 레벨을 올리자',
-      more: '처음 잡은 몬스터, 처음 가 본 곳, 처음 만난 사람이 도감에 남아요',
-      done: () => false },
-    { id: 'tower', t: 10,
+  return [ // 2026-12-22 사용자: 싸우다 뜨는 조건부 알림은 없앴다. 새로 열린 것만 열린 그 순간에 한 번
+    { id: 'tower', t: 10, fight: true,
       when: (w) => w.state === 'play' && !!w.climb,
       text: () => '적을 모두 쓰러뜨리면 <em>문</em>이 열려요',
-      more: '탑 안 회복은 요리와 물약뿐. 저장은 10층마다',
-      done: () => false },
-    { id: 'boss', t: 9,
-      when: (w) => w.state === 'play' && (w.enemies || []).some((e) => e.boss && !e.dead),
-      text: () => `보스! 범위를 보고 ${sp()} 구르기`,
-      more: '기술 뒤에 빈틈이 생겨요. 쓰러뜨리면 체력 40% 회복',
+      more: '탑 안 회복은 요리와 물약뿐. 저장은 10층마다. 보스는 빨간 범위를 보고 구르고, 쓰러뜨리면 체력 40% 회복',
       done: () => false },
   ];
 }
 let hasFood = () => false;
+// 처음에 한 번 보여 주는 조작 카드 (2026-12-22 사용자: 조건부 알림 없애기)
+export function controlsHtml() {
+  const sp = kc(keyName('Space')), row = (k, t) => `<li>${k}<span>${t}</span></li>`;
+  return `<h2>조작</h2><ul class="tut ctl-list">
+    ${row(kc('좌클릭'), '공격')}
+    ${row(kc('우클릭'), '무기 기술')}
+    ${row(sp, '구르기 · 빨간 범위 피하기')}
+    ${row(['KeyQ', 'KeyE', 'KeyR', 'KeyF'].map(K).join(''), '스킬 · 자원 소모 (체력 아래 막대)')}
+    ${row('', '자원 : 1초마다 · 평타 · 처치로 참')}
+    ${row(K('KeyZ'), '물약 · 마시는 동안 느려짐')}
+    ${row(K('KeyH'), '음식 · 1.6초 · 맞으면 끊김')}
+    ${row(K('KeyG'), '말 걸기 · 줍기 · 문')}
+    ${row(K('KeyM') + K('KeyJ'), '지도 · 퀘스트')}
+    ${row('', '떨어진 물건 : 밟으면 주움')}
+  </ul><div class="row"><button data-close>시작하기</button></div>`;
+}
 
 // ctx: { save(), world(), paused(), inHouse(), sfx(name, opt), writeSave(), banner(b), follow() }
 let CTX = null;

@@ -189,6 +189,11 @@ import { WitchFxMethods } from './witchfx.js';
 import { SlimeFxMethods } from './slimefx.js';
 import { TurtleFxMethods } from './turtlefx.js';
 import { FrostFxMethods } from './frostfx.js';
+import { CorpseFxMethods } from './corpsefx.js';
+import { NecroFxMethods } from './necrofx.js';
+import { StormFxMethods } from './stormfx.js';
+import { WhaleFxMethods } from './whalefx.js';
+import { FactoryFxMethods } from './factoryfx.js';
 import { WhipFxMethods } from './whipfx.js';
 import { HornFxMethods } from './hornfx.js';
 import { FinaleFxMethods } from './finalefx.js';
@@ -325,7 +330,7 @@ export class Renderer {
       for (let cy = Math.floor((w.player.y - hh) / S); cy <= Math.floor((w.player.y + hh) / S); cy++) for (let cx = Math.floor((w.player.x - hw) / S); cx <= Math.floor((w.player.x + hw) / S); cx++) this.chunkAt(w, cx, cy, true);
     } else { this.mapCanvas = w.map.indoor ? renderInterior(w) : renderMap(w); this.mapCanvasNight = w.map.indoor ? renderInterior(w, true) : null; }
     this.fx = []; this.texts = []; this.parts = []; this.corpses = []; this.ambient = []; this.alerts.clear(); this.hpShow.clear(); this.healFx.clear(); this.squash.clear(); this.chestOpen.clear();
-    this.fxRocks = []; this.decals = []; this.cfx = []; this.gfx = []; this.hfx = []; this.ffx = []; this.frfx = []; this.sfx2 = []; this.tfx = []; this.wfx = []; this.trail = []; this.rib = []; this.rhythmFx = []; // 층이 바뀌면 바닥 자국 · 보스 이펙트도 비운다 (2026-12-15)
+    this.fxRocks = []; this.decals = []; this.cfx = []; this.gfx = []; this.hfx = []; this.ffx = []; this.frfx = []; this.sfx2 = []; this.tfx = []; this.wfx = []; this.cgfx = []; this.nmfx = []; this.sbfx = []; this.swfx = []; this.fmfx = []; this.cgArm = null; this.trail = []; this.rib = []; this.rhythmFx = []; // 층이 바뀌면 바닥 자국 · 보스 이펙트도 비운다 (2026-12-15)
     this.banner = null; this.fade = 1;
     this.cam.x = w.player.x - this.VW / 2; this.cam.y = w.player.y - this.VH / 2;
     this.fog = document.createElement('canvas'); this.fog.width = w.tw; this.fog.height = w.th;
@@ -787,7 +792,7 @@ export class Renderer {
     }
     // 바닥 이펙트는 지형을 따른다: 땅에 새기는 것(갈라짐 · 그을음 · 먹물 · 긁힌 자국)은 걸을 수 있는 땅에만, 예고 원 · 마법진은 벽 위로만 안 보이게
     this.clipTiles(w, cx, cy, true); this.drawDecals(g, dt); this.anims.drawGround(g, dt); this.drawShadowWalk(w, dt); this.drawOoze(w); this.drawFx(w, dt, true, true); g.restore();
-    this.clipTiles(w, cx, cy, false); this.drawFx(w, dt, true, false); this.drawBog(w, cx, cy); this.drawChiefFx(w, dt, true); this.drawGolemFx(w, dt, true); this.drawTurtleFx(w, dt, true); this.drawFrostFx(w, dt, true); this.drawHornFx(w, dt, true); this.drawFinFx(w, dt, true); this.drawWitchFx(w, dt, true); this.drawSlimeGround(w, dt); g.restore();
+    this.clipTiles(w, cx, cy, false); this.drawFx(w, dt, true, false); this.drawBog(w, cx, cy); this.drawChiefFx(w, dt, true); this.drawGolemFx(w, dt, true); this.drawTurtleFx(w, dt, true); this.drawFrostFx(w, dt, true); this.drawCorpseFx(w, dt, true); this.drawNecroFx(w, dt, true); this.drawStormFx(w, dt, true); this.drawWhaleFx(w, dt, true); this.drawFactoryFx(w, dt, true); this.drawHornFx(w, dt, true); this.drawFinFx(w, dt, true); this.drawWitchFx(w, dt, true); this.drawSlimeGround(w, dt); g.restore();
     if (w.veil?.size) { // 금 간 벽 너머 숨은 방: 깨기 전에는 벽 속 어둠처럼 덮어 둔다 (세린의 일지)
       for (const k of w.veil) { if (w.veilTile?.has(k)) continue; const x = (k % w.tw) * 16, y = ((k / w.tw) | 0) * 16; if (x < cx - 16 || x > cx + VW || y < cy - 16 || y > cy + VH) continue; g.fillStyle = '#000'; g.fillRect(x, y, 16, 16); } // 새까맣게 (2026-12-14)
     }
@@ -852,7 +857,7 @@ export class Renderer {
     this.drawChiefFx(w, dt, false);
     this.drawGolemFx(w, dt, false);
     this.drawTurtleFx(w, dt, false);
-    this.drawFrostFx(w, dt, false);
+    this.drawFrostFx(w, dt, false); this.drawCorpseFx(w, dt, false); this.drawNecroFx(w, dt, false); this.drawStormFx(w, dt, false); this.drawWhaleFx(w, dt, false); this.drawFactoryFx(w, dt, false);
     this.drawWitchFx(w, dt, false);
     this.drawSlimeAir(w, dt); this.drawWhipFx(w, dt); this.drawHornFx(w, dt, false); this.drawFinFx(w, dt, false); // 불채찍 (render/whipfx.js) · 뿔 기사 (render/hornfx.js)
     this.anims.draw(this.g, dt);
@@ -1208,6 +1213,7 @@ export class Renderer {
     // 넘기는 빠르기는 사이 그림을 넣은 뒤의 장수 기준 (원래 장면 하나 = 두 장)
     else if (kind === 'attack') name = full ? (e.windT > 0 || fr.length < 2 ? fr[0] : fr[Math.min(fr.length - 1, 1 + Math.floor((fr.length - 1) * Math.min(1, since / (art.atkT || 0.34)) ** 1.6))]) // 처음엔 무겁게 · 내려올수록 빨라진다 // 준비 자세는 예고 동안 그대로 → 내려치기 · 따라가기 한 번
       : fr.length >= 3 ? (e.windT > 0 ? fr[0] : fr[1 + (Math.floor(since * 12) % (fr.length - 1))]) : fr[Math.floor(since * 4) % fr.length];
+    else if (art.loop && e.mv && art.loop.includes(e.mv.k) && e.windT <= 0) name = fr[Math.floor(since * 14) % fr.length]; // 되풀이 기술 (시체골렘 돌진 · 구르기)
     else if (charging && kind === 'dash' && art.as?.charge === 'dash') name = fr[0]; // 용암 거북: 말린 몸 한 장을 굴린다 (drawEnemy가 90도씩 돌린다)
     else if (kind === 'skill' || (art.as && e.mv && kind === art.as[e.mv.k] && kind !== 'idle' && kind !== 'run')) name = full ? fr[Math.min(fr.length - 1, Math.floor(since * 12))] : fr[Math.floor(since * 3) % fr.length]; // 기술: 차례로 넘기고 마지막 장면을 끝까지
     else if (kind === 'idle' && art.idleRun) { const rf = frames(base, 'run'); name = rf[Math.floor(since * 3.5) % rf.length] || fr[0]; } // 서기 그림 대신 걷기 그림을 제자리에서 (오우거 · 2026-12-13 사용자)
@@ -1333,6 +1339,16 @@ export class Renderer {
         ? { x: e.x + (Math.random() - 0.5) * e.r * 2, y: e.y - e.r - Math.random() * e.r, vx: (Math.random() - 0.5) * 10, vy: 10, t: 0.7, max: 0.7, color: Math.random() < 0.5 ? '#63734a' : '#82994d', g: 120, chunk: true, floor: e.y + 3 }
         : e.defId === 'lavaTurtle' // 용암 거북: 불꽃 대신 등딱지 틈에서 작은 불티만 (불이 입 말고 딴 데서 뿜는 것처럼 보이지 않게)
         ? { x: e.x + (Math.random() - 0.5) * e.r * 1.6, y: e.y - 14 - Math.random() * 10, vx: (Math.random() - 0.5) * 8, vy: -18 - Math.random() * 14, t: 0.7, max: 0.7, color: Math.random() < 0.5 ? '#ffb030' : '#ff5a14', g: -6, glow: true, size: 1 }
+        : e.defId === 'stormHarpy' // 폭풍 새: 불꽃 대신 몸에서 작은 불꽃 번개가 튄다
+        ? { x: e.x + (Math.random() - 0.5) * e.r * 2.4, y: e.y - Math.random() * e.r * 2.4, vx: (Math.random() - 0.5) * 30, vy: (Math.random() - 0.5) * 30, t: 0.18, max: 0.18, color: Math.random() < 0.5 ? '#ffe46a' : '#f0fbff', g: 0, size: 1 }
+        : e.defId === 'skyWhale' // 하늘 고래: 불꽃 대신 몸에서 물방울이 떨어진다
+        ? { x: e.x + (Math.random() - 0.5) * e.r * 2.4, y: e.y - Math.random() * e.r * 1.6, vx: (Math.random() - 0.5) * 6, vy: 24, t: 0.5, max: 0.5, color: Math.random() < 0.6 ? '#5ab8f0' : '#d8f4ff', g: 40, size: 1 }
+        : e.defId === 'shardQueen' // 공장관리자: 불꽃 대신 몸에서 보라 전기 불똥이 튄다
+        ? { x: e.x + (Math.random() - 0.5) * e.r * 2, y: e.y - Math.random() * e.r * 2.6, vx: (Math.random() - 0.5) * 40, vy: -10 - Math.random() * 20, t: 0.25, max: 0.25, color: Math.random() < 0.5 ? '#b07af0' : '#f0e0ff', g: 60, size: 1 }
+        : e.defId === 'engraveKing' // 사령술사: 불꽃 대신 옷자락에서 혼불이 피어오른다
+        ? { x: e.x + (Math.random() - 0.5) * e.r * 2, y: e.y - Math.random() * e.r * 2, vx: (Math.random() - 0.5) * 6, vy: -22, t: 0.7, max: 0.7, color: Math.random() < 0.6 ? '#4ad8c0' : '#c4fff0', g: -6, size: 1 }
+        : e.defId === 'wraithLord' // 시체골렘: 불꽃 대신 썩은 살 · 고름 · 구더기가 떨어진다
+        ? { x: e.x + (Math.random() - 0.5) * e.r * 2.2, y: e.y - 6 - Math.random() * e.r * 2, vx: (Math.random() - 0.5) * 6, vy: 4, t: 0.8, max: 0.8, color: ['#86a83c', '#6e342a', '#efe6c8'][Math.floor(Math.random() * 3)], g: 150, chunk: true, floor: e.y + 3 }
         : e.defId === 'bogHag' // 늪 마녀: 불꽃 대신 몸에서 독 방울이 떨어진다
         ? { x: e.x + (Math.random() - 0.5) * e.r * 2.4, y: e.y - Math.random() * e.r * 3, vx: (Math.random() - 0.5) * 8, vy: 6, t: 0.7, max: 0.7, color: Math.random() < 0.5 ? '#4f8a22' : '#8fd84a', g: 160, chunk: true, floor: e.y + 3 }
         : { x: e.x + (Math.random() - 0.5) * e.r * 2, y: e.y - Math.random() * e.r * 2, vx: 0, vy: -30, t: 0.6, max: 0.6, color: '#ff5a3a', g: -10, flame: true, size: e.bphase >= 2 ? 1.8 : 1.3 });
@@ -1360,6 +1376,7 @@ export class Renderer {
       if (dt > 0 && Math.random() < 0.35) this.parts.push({ x: e.x, y: e.y + 2, vx: 0, vy: -6, t: 0.6, max: 0.6, color: '#a89880', g: 0, puff: true, size: 3 }); // 흙먼지
       e._top = null; return;
     }
+    if (e.sbGone || e.swGone) return; // 폭풍 새가 하늘로 사라졌다 (sim/storm.js vanish)
     if (e.hidden) {
       // 땅속 잠복: 흙더미만 보인다
       const bump = Math.sin(w.t * 3 + e.phase) * 0.6;
@@ -2692,6 +2709,14 @@ export class Renderer {
         g.fillStyle = on ? (c.lvl >= 3 ? '#fff2a0' : '#ffcf5a') : 'rgba(255,207,90,0.25)'; g.fillRect(Math.round(x - 9 + i * 7), Math.round(top - 7), 4, 2);
       }
       if (Math.random() < 0.3 + k * 0.5) { const a = Math.random() * Math.PI * 2; this.parts.push({ x: x + Math.cos(a) * 22, y: top + 12 + Math.sin(a) * 18, vx: -Math.cos(a) * 80, vy: -Math.sin(a) * 80, t: 0.25, max: 0.25, color: '#ffe080', g: 0, glow: true }); }
+    }
+    if (p.bowDraw) { // 활 차지 (2026-12-22 사용자): 빛 알갱이가 화살촉으로 빨려 들고 촉이 커진다 · 다 당기면 촉이 번쩍이며 뒤로 바람결
+      const B = p.bowDraw, k = Math.min(1, B.t / 0.9), full = B.tier >= 2, tx = Math.round(x + p.aimX * 15), ty = Math.round(top + 13 + p.aimY * 11);
+      const col = full ? ['#fff8d0', '#ffe080', '#ffb040'] : B.tier >= 1 ? ['#fff2b0', '#ffd060', '#c08020'] : ['#f0e6c0', '#d8c080', '#8a7040'];
+      if (Math.random() < 0.35 + k * 0.6) { const a = Math.random() * Math.PI * 2, r = 16 + Math.random() * 10; this.parts.push({ x: tx + Math.cos(a) * r, y: ty + Math.sin(a) * r * 0.7, vx: -Math.cos(a) * r * 5, vy: -Math.sin(a) * r * 3.5, t: 0.2, max: 0.2, color: col[1], g: 0, glow: true }); }
+      const s = 1 + Math.round(k * 2 + (full ? Math.sin(w.t * 24) : 0)); g.fillStyle = col[2]; g.fillRect(tx - s, ty, s * 2 + 1, 1); g.fillRect(tx, ty - s, 1, s * 2 + 1);
+      g.fillStyle = col[0]; g.fillRect(tx - 1, ty, 3, 1); g.fillRect(tx, ty - 1, 1, 3); g.fillStyle = '#ffffff'; g.fillRect(tx, ty, 1, 1);
+      if (full && Math.random() < 0.6) { const off = (Math.random() - 0.5) * 8, nx = -p.aimY, ny = p.aimX; this.parts.push({ x: tx + nx * off, y: ty + ny * off * 0.7, vx: -p.aimX * 140, vy: -p.aimY * 100, t: 0.14, max: 0.14, color: '#fff2b0', g: 0 }); }
     }
     if (w.f?.has('focus') && p.focus > 0) {
       for (let i = 0; i < p.focus; i++) { // 집중: 작은 깃 달린 화살촉 (단계마다 하나)
@@ -4036,4 +4061,4 @@ function drawWeb(g, x, y, t, a) {
 }
 
 // 나눠 둔 메서드를 Renderer 에 붙인다
-Object.assign(Renderer.prototype, HudMethods, FxMethods, EventMethods, DecalMethods, AtmosMethods, OrigFxMethods, ChiefFxMethods, GolemFxMethods, WitchFxMethods, SlimeFxMethods, TurtleFxMethods, FrostFxMethods, WhipFxMethods, HornFxMethods, FinaleFxMethods);
+Object.assign(Renderer.prototype, HudMethods, FxMethods, EventMethods, DecalMethods, AtmosMethods, OrigFxMethods, ChiefFxMethods, GolemFxMethods, WitchFxMethods, SlimeFxMethods, TurtleFxMethods, FrostFxMethods, CorpseFxMethods, NecroFxMethods, WhaleFxMethods, FactoryFxMethods, StormFxMethods, WhipFxMethods, HornFxMethods, FinaleFxMethods);

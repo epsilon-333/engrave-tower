@@ -1,4 +1,6 @@
 [
+"",
+"Las zarzas crecen en cada hueco de la armadura",
 "La armadura se aligera cuanto más la pules. Aunque seguramente sea solo una sensación",
 "",
 "Combo del Escarabajo",
@@ -40,6 +42,7 @@
 "Al ser de la misma raza,",
 "",
 "Mismo grupo",
+"",
 "",
 "",
 "",
@@ -395,8 +398,5 @@
 "Rango",
 "Subir de rango",
 "Escaleras",
-"",
-"Has llegado a las escaleras. Todos suben juntos",
-"Continuar",
-"Continuar ▸"
+""
 ]

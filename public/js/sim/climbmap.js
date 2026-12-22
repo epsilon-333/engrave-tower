@@ -347,12 +347,9 @@ const ARENAS = {
     for (let y = 9; y < A.th - 4; y++) for (let x = 4; x < A.tw - 4; x++) { const dx = Math.abs(x + 0.5 - A.cx) / A.rx, dy = Math.abs(y + 0.5 - A.cy) / A.ry; if (dx <= 1 && dy <= 1 && dx + dy <= 1.38) A.set(x, y, T_FLOOR); }
     ringPillars(A, 8, 0.6, 0.9, Math.PI / 8);
   },
-  shardQueen(A) { // 깨진 거울의 홀: 둥근 홀 · 거울 받침 여섯 (여왕이 숨는 자리) · 반사 웅덩이
-    A.name = '깨진 거울의 홀';
-    A.ell(A.cx, A.cy, A.rx, A.ry, T_FLOOR, 0.05);
-    const spots = []; for (let i = 0; i < 6; i++) { const a = -Math.PI / 2 + (i / 6) * Math.PI * 2, x = A.cx + Math.cos(a) * A.rx * 0.58, y = A.cy + Math.sin(a) * A.ry * 0.58; spots.push({ x: Math.round(x), y: Math.round(y) }); }
-    A.feats.shardSpots = spots;
-    ringPillars(A, 6, 0.84, 1.0, Math.PI / 6);
+  shardQueen(A) { // 공장 홀 (70층 공장관리자 · sim/factory.js): 네모난 쇠 바닥 · 레이저 · 가시 줄무늬 · 셔터가 이 네모 안에서 움직인다
+    A.name = '공장 홀';
+    A.rect(Math.round(A.cx - 15), Math.round(A.cy - 9), 30, 18, T_FLOOR);
   },
   // 71~80 태엽 시계탑
   foreman(A) { // 공장 바닥: 가로 톱니 띠 셋 (번갈아 반대쪽) · 증기 기둥 — 감독이 띠 방향을 뒤집는다

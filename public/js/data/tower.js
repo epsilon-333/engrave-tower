@@ -74,23 +74,18 @@ export const CLIMB_SIGS = {
     passives: [], phase2: { text: '눈덩이가 단단해졌다', atk: 1.2, speed: 1.1 }, phase3: { text: '하늘에서 눈이 쏟아진다', atk: 1.25, speed: 1.15 }, looks: [] },
   climbWitch: { add: [[], [], []], names: {}, hint: '얼음벽에 밀려나면 바로 굴러라', // 얼음 여왕: 기술은 sim/frost.js
     passives: [], phase2: { text: '고드름이 매달린다', atk: 1.2, speed: 1.1 }, phase3: { text: '얼음이 두 번 깨진다', atk: 1.25, speed: 1.15 }, looks: [] },
-  wraithLord: { add: [['spikeTrail'], ['soar', 'spikeTrail'], ['soar', 'cleave']], names: { soar: '혼령화', spikeTrail: '망령의 길', cleave: '사형 집행' }, hint: '혼령이 되면 맞지 않는다. 떨어지는 자리를 피해라',
-    passives: ['pull', 'frenzy', 'deathRattle'], phase2: { text: '망령 기사단이 깨어났다', atk: 1.25, passives: ['summonTimer'], add: ['cleave'] }, phase3: { text: '기사단장의 혼이 풀려났다', atk: 1.3, speed: 1.2, passives: ['curseMark'], add: ['soar'] }, looks: ['hue-rotate(200deg) saturate(1.6) brightness(1.2)', 'hue-rotate(260deg) saturate(2) brightness(0.5) contrast(1.6)'] },
-  engraveKing: { wallStun: true, vent: 6, add: [['donut', 'channel', 'crossBeam'], ['sweep', 'clones', 'mirror', 'ripple'], ['ritual', 'soar', 'sweep', 'donut', 'meteorRain']],
-    names: { donut: '심판의 고리', channel: '각인 흡수', sweep: '천벌 광선', clones: '거울 그림자', mirror: '반사의 율법', ritual: '마지막 의식', soar: '승천', crossBeam: '각인의 십자', ripple: '꺼져 가는 빛의 파문', meteorRain: '문양의 비', cleave: '왕의 대베기' },
-    hint: '모든 수호자의 기술을 쓴다', passives: ['ward', 'shieldPulse', 'thorns', 'deathRattle'], phase2: { text: '각인이 불타오른다', atk: 1.3, speed: 1.15, passives: ['burnAura'], add: ['cleave', 'meteorRain'] }, phase3: { text: '왕이 마지막 각인을 새긴다', atk: 1.3, speed: 1.2, passives: ['frenzy', 'curseMark'], add: ['ripple', 'crossBeam'] }, looks: ['sepia(1) saturate(3.4) hue-rotate(-20deg) brightness(1.25)', 'sepia(1) saturate(2) hue-rotate(-50deg) brightness(0.55) contrast(1.6)'] },
+  wraithLord: { add: [[], [], []], names: {}, hint: '쓰러져도 끝이 아니다', // 시체골렘: 기술은 sim/corpse.js
+    passives: [], phase2: { text: '썩은 살이 부풀어 오른다', atk: 1.2, speed: 1.1 }, phase3: { text: '시체골렘이 다시 일어났다', atk: 1.3, speed: 1.15 }, looks: [] },
+  engraveKing: { add: [[], [], []], names: {}, hint: '부하가 살아 있으면 사령술사는 단단해진다', passives: [], phase2: { text: '망자들이 깨어난다', atk: 1.2, speed: 1.1 }, phase3: { text: '뼈 거인이 무덤에서 일어난다', atk: 1.3, speed: 1.15 }, looks: [] },
 };
 // 51~100층 새 구역의 수호자 · 주인 (fresh: 처음부터 제 기술을 다 쓴다 · 각성 없음)
 const NO_ADD = [[], [], []];
 Object.assign(CLIMB_SIGS, {
-  stormHarpy: { fresh: true, add: NO_ADD, names: { gust: '폭풍의 날갯짓', tornado: '회오리' }, hint: '깃털 폭풍은 빈 틈으로 · 내리꽂기는 세 번: 멈추지 마라 · 폭풍 길은 줄 사이로',
-    passives: ['hunt', 'frenzy'], phase2: { text: '여왕이 폭풍을 부른다', atk: 1.2, speed: 1.15, add: ['galeLanes'] }, phase3: { text: '폭풍의 눈이 열렸다', atk: 1.25, speed: 1.15, passives: ['shieldPulse'], add: ['soar'] }, looks: ['hue-rotate(200deg) saturate(2.2) brightness(1.2) contrast(1.2)', 'hue-rotate(230deg) saturate(2.6) brightness(0.8) contrast(1.5)'] },
-  skyWhale: { fresh: true, add: NO_ADD, names: { whalePass: '하늘 가르기', collapse: '구름 붕괴', gust: '고래의 숨' }, hint: '입 앞 부채꼴에서 옆으로 빠져라(빨려 든다) · 노래의 물결은 초록 줄(빈 틈)로 지나라 · 3단계엔 바닥 절반이 꺼진다',
-    passives: ['pull', 'summonTimer'], phase2: { text: '아에로가 노래한다', atk: 1.2, passives: ['shieldPulse'], add: ['songWave'] }, phase3: { text: '구름 바다가 꺼져 간다', atk: 1.25, speed: 1.15, passives: ['frostAura'], add: ['collapse'] }, looks: ['hue-rotate(20deg) saturate(1.2) brightness(1.5)', 'hue-rotate(40deg) saturate(1.6) brightness(0.8) contrast(1.4)'] },
+  stormHarpy: { fresh: true, add: [[], [], []], names: {}, hint: '돌진 예고선에서 옆으로 · 폭풍의 눈은 가운데가 잔잔하다', passives: [], phase2: { text: '폭풍이 거세진다', atk: 1.2, speed: 1.15 }, phase3: { text: '폭풍의 눈이 열렸다', atk: 1.25, speed: 1.2 }, looks: [] },
+  skyWhale: { fresh: true, add: [[], [], []], names: {}, hint: '밀려나면 하늘이다 · 노래 물결은 빈 틈으로', passives: [], phase2: { text: '구름이 갈라진다', atk: 1.2, speed: 1.1 }, phase3: { text: '사방에서 폭풍 파도가 인다', atk: 1.25, speed: 1.15 }, looks: [] },
   mirrorSelf: { fresh: true, add: NO_ADD, names: {}, hint: '방패가 빛나면 때리지 마라 · 수정 검기는 첫 세 줄 사이 → 다음 두 줄 사이로 · 감옥은 초록 길로 나가라',
     passives: ['hunt', 'thorns'], phase2: { text: '수정이 갑옷을 덮는다', atk: 1.2, speed: 1.15, add: ['shardRing'] }, phase3: { text: '거울 기사가 수정 감옥을 세운다', atk: 1.3, speed: 1.2, passives: ['frenzy'], add: ['crystalCage'] }, looks: ['grayscale(0.6) brightness(1.3) contrast(1.5)', 'grayscale(0.2) hue-rotate(180deg) brightness(0.7) contrast(1.7)'] },
-  shardQueen: { fresh: true, add: NO_ADD, names: { shardHide: '거울 숨바꼭질' }, hint: '얼음창은 한 줄 → X 두 줄 · 얼음 감옥은 초록 길로 · 거울 여섯 중 진짜를 때려라',
-    passives: ['ward', 'curseMark'], phase2: { text: '바닥의 거울이 깨어난다', atk: 1.2, passives: ['shieldPulse'], add: ['iceCage'] }, phase3: { text: '여왕의 거울이 산산이 부서진다', atk: 1.25, speed: 1.2, passives: ['frenzy'], add: ['donut'] }, looks: ['grayscale(0.5) hue-rotate(190deg) saturate(1.6) brightness(1.5)', 'grayscale(0.3) hue-rotate(300deg) saturate(1.8) brightness(0.8) contrast(1.5)'] },
+  shardQueen: { fresh: true, add: [[], [], []], names: {}, hint: '레이저 예고선 밖으로 · 바닥 무늬를 보고 칸을 옮겨라', passives: [], phase2: { text: '공장이 깨어난다', atk: 1.2, speed: 1.1 }, phase3: { text: '과부하!', atk: 1.25, speed: 1.15 }, looks: [] },
   foreman: { fresh: true, wallStun: true, vent: 4, ventText: '증기를 빼는 중! 약점이 드러났다', add: NO_ADD, names: { beltFlip: '컨베이어 역회전' }, hint: '바닥의 금빛 줄 사이 칸에 서라(관이 솟는다) · 벽의 관은 가로 → 세로 · 굴러다니는 톱니는 구르면 지나간다 · 돌진을 벽으로 유도하면 기절',
     passives: ['pull', 'burnAura'], phase2: { text: '거신이 증기 관을 연다', atk: 1.2, speed: 1.15, add: ['pipesWall'] }, phase3: { text: '보일러가 붉게 달아올랐다', atk: 1.3, speed: 1.2, passives: ['frenzy'], add: ['beltFlip'] }, looks: ['sepia(1) saturate(2.4) hue-rotate(-20deg) brightness(1.2)', 'sepia(1) saturate(3) hue-rotate(-40deg) brightness(0.75) contrast(1.5)'] },
   clockKeeper: { fresh: true, add: NO_ADD, names: {}, hint: '보라 숨결은 도는 쪽 반대로 돌아 뒤로 · 뼈 가시는 세 갈래 사이로 · 포효는 초록 줄(빈 틈)로',

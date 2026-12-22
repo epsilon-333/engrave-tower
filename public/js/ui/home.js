@@ -185,14 +185,14 @@ export function fuseTab(s, ui) {
   // 가방: 핵 · 단계마다 한 칸 · 색 등급 · 단계 순 (왼쪽 칸에 넣은 것과 합칠 수 있는 칸은 밝게)
   const A = line[0], fits = (id, lv) => A && !line[1] && id === A.id && lv === A.lv;
   const cells = [];
-  for (const id of ids) { const bag = coreBag(s, id); for (let lv = 1; lv <= CORE_LV_MAX; lv++) { const have = bag[lv] || 0; if (have > 0) cells.push({ id, lv, have, n: have - (used[id + '|' + lv] || 0) }); } }
+  for (const id of ids) { const bag = coreBag(s, id); for (let lv = 1; lv <= CORE_LV_MAX; lv++) { const have = bag[lv] || 0; if (have >= 2 && lv < CORE_LV_MAX) cells.push({ id, lv, have, n: have - (used[id + '|' + lv] || 0) }); } }
   cells.sort((a, b) => ENGRAVINGS[b.id].grade - ENGRAVINGS[a.id].grade || b.lv - a.lv || ENGRAVINGS[a.id].name.localeCompare(ENGRAVINGS[b.id].name));
   const grid = cells.map((c) => {
     const E = ENGRAVINGS[c.id], top = s.coreLv?.[c.id] || 1;
     const tip = `${E.name} · ${coreName(c.id)} · ${'★'.repeat(c.lv)}` + openTiers(c.id, top).map((P) => `\n${P.lv} ${tierName(P)} — ${tierText(P)}`).join('');
-    return `<button class="fz-cell ${fits(c.id, c.lv) ? 'pair' : ''}" ${c.n > 0 ? '' : 'disabled'} data-act="fuseIn" data-id="${c.id}" data-n="${c.lv}" title="${esc(tip)}">${coreIco(c.id, c.lv)}<span class="fz-n">×${c.n}</span><span class="fz-cn" style="color:${GRADES[E.grade]?.color || '#fff'}">${esc(E.name)}</span></button>`;
-  }).join('') || '<p class="muted">가진 핵이 없다</p>';
-  return `<section class="panel fz"><h3>핵 승급${help('같은 핵 · 같은 별 둘 → 별 하나 위. 하나만 넣으면 금화.')}</h3><div class="fz-lines">${bar}</div></section>
+    return `<button class="fz-cell ${fits(c.id, c.lv) ? 'pair' : ''}" ${c.n > 0 && (!A || line[1] || fits(c.id, c.lv)) ? '' : 'disabled'} data-act="fuseIn" data-id="${c.id}" data-n="${c.lv}" title="${esc(tip)}">${coreIco(c.id, c.lv)}<span class="fz-n">×${c.n}</span><span class="fz-cn" style="color:${GRADES[E.grade]?.color || '#fff'}">${esc(E.name)}</span></button>`;
+  }).join('') || '<p class="muted">합칠 수 있는 핵이 없다 · 같은 핵 · 같은 별 둘</p>';
+  return `<section class="panel fz"><h3>핵 승급${help('같은 핵 · 같은 별 둘 → 별 하나 위')}</h3><div class="fz-lines">${bar}</div></section>
     <section class="panel fz"><h3>핵</h3><div class="fz-grid">${grid}</div></section>`;
 }
 function fuseIn(hub, s, id, lv) {
@@ -260,11 +260,12 @@ export function homeClick(hub, act, t) {
     case 'fuseGo': {
       const { line } = fuseSlots(hub, s), R = fuseResult(s, line); if (!R) return true;
       if (R.merge) {
+        const sl = t.closest('.fz-line')?.querySelectorAll('.fz-slot') || []; // 다시 그리기 전에 칸 자리를 잡아 둔다
         const r = mergeCore(s, R.id, R.lv - 1, R.other); if (!r) return true;
         const E = ENGRAVINGS[R.id], P = r.top === r.lv && r.lv >= 2 ? openTiers(R.id, r.lv).find((x) => x.lv === r.lv) : null;
         line[0] = line[1] = null;
         hub.fuseFx = { id: R.id, lv: r.lv, tier: P ? tierName(P) : '', t: performance.now() };
-        ceremony('fuse', t, { grade: E.grade || 1, lv: r.lv, pitch: 1 + (E.grade || 1) * 0.06 });
+        ceremony('fuse', t, { grade: E.grade || 1, lv: r.lv, pitch: 1 + (E.grade || 1) * 0.06, a: sl[0], b: sl[1], to: sl[2] });
         hub.toast(P ? `「${E.name}」 ${'★'.repeat(r.lv)} · ${tierName(P)}` : `핵이 ${'★'.repeat(r.lv)}이 되었다`);
       } else if (R.sell) { const g = sellCore(s, R.id, R.lv); line[0] = line[1] = null; if (g) { hub.toast(`금화 ${g}`); ceremony('obtain', t, { grade: 0 }); } }
       return true;
