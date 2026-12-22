@@ -120,7 +120,7 @@ export function buildCapital(c) {
   paint(338, 267, x1 - 1, y1 - 2, G.STONE);
   const STALLS = [
     [340, 270, 'fruit', '#d84a3a', ['cap_fruit', 'cap_fruit', '과일 장수 할머니와 이야기']],
-    [345, 270, 'crates', '#3a6a9a', ['capital_trade', 'cap_trader', '왕도 교역상 마틸드와 이야기 · 교역품 사고팔기']],
+    [345, 270, 'crates', '#3a6a9a', null], // 교역상 마틸드 · 시세판: 교역을 닫아 둔 동안 세우지 않는다 (2026-12-15 사용자)
     [350, 270, 'bread', '#e8b040', ['cap_baker', 'cap_baker', '빵집 안나와 이야기 · 사고팔기', { kind: 'station', station: 'store', panel: 'trade', npc: { name: '빵집 안나' }, reach: 40 }]],
     [355, 270, 'arms', '#5a5a6a', ['cap_armorer', 'cap_armorer', '갑옷 장인 도르크와 이야기 · 장비', { kind: 'station', station: 'shop', panel: 'shop', npc: { name: '갑옷 장인 도르크' }, reach: 40 }]],
     [340, 277, 'cloth', '#a83a6a', ['cap_cloth', 'cap_cloth', '옷감 장수 리엔과 이야기']],
@@ -137,7 +137,6 @@ export function buildCapital(c) {
     const [id, art, label, extra] = who;
     objects.push({ kind: 'npc', id, art, ...at(sx + 1, sy - 1), label, reusable: true, ...(extra || {}) });
   }
-  objects.push({ kind: 'priceBoard', id: 'capital_board', ...at(339, 266), label: '왕도 시세판 보기', reusable: true });
   prop('crates', 358, 287, 1, 1, { race: 'assassin' }); prop('crates', 338, 288, 1, 1, { race: 'assassin' });
   npc('cap_folk2', 'cap_folk2', 343, 274, '장 보는 주민 넬라와 이야기');
   npc('cap_folk3', 'cap_folk3', 353, 281, '짐꾼 그루크와 이야기');

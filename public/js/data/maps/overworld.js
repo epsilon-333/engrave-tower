@@ -13,6 +13,7 @@ import { buildCapital, capInside } from './capital.js';
 import { createRng } from '../../sim/rng.js';
 import { HOUSES } from './houses.js';
 import { BIOME_NODES } from '../goods.js';
+const ro = (w) => { const c = (w.charCodeAt(w.length - 1) - 0xac00) % 28; return w + (c && c !== 8 ? '으로' : '로'); }; // 「사원으로」 · 「굴로」
 
 export const G = {
   GRASS: 0, DIRT: 1, SAND: 2, TALL: 3, FLOWER: 4, BURNT: 5, ICE: 6, ROCK: 7, FOREST: 8, STONE: 9, BRIDGE: 10, SNOW: 11, THIN: 12,
@@ -294,7 +295,7 @@ export function buildOverworld(zone) {
     else if (kind === 'cryptStairs') prop('cryptStairs', x - 1, y - 2, 3, 2);
     else if (kind === 'labyrinthGate') prop('labyrinthGate', x - 2, y - 3, 5, 3);
     for (let xx = x - 1; xx <= x + 1; xx++) set(xx, y, T_FLOOR, G.DIRT);
-    objects.push({ kind: 'entrance', id, ...at(x, y), label: `${def.name}${kind === 'hole' ? '으로 뛰어내리기' : '로 들어가기'}`, reusable: true });
+    objects.push({ kind: 'entrance', id, ...at(x, y), label: `${ro(def.name)} ${kind === 'hole' ? '뛰어내리기' : '들어가기'}`, reusable: true });
     entrances[id] = { x, y }; safe.push({ x, y, r: 6 });
   }
   // 바다 속 용궁: 남동쪽 바다의 작은 섬, 소용돌이 · 해변의 자라가 데려다 준다

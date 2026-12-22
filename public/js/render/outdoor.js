@@ -30,6 +30,17 @@ const CLIFF = {
   default: ['#857a6c', '#968b7b', '#bab09c', '#5a5046'], red: ['#a8583a', '#b86a46', '#d8946a', '#6e3420'],
   basalt: ['#3a3438', '#46404a', '#6a6270', '#1e1a1e'], icy: ['#9aaabb', '#aabaca', '#dce8f2', '#6a7a8c'], ruin: ['#7a766e', '#8a857c', '#aaa498', '#4e4a44'],
 };
+// 조약돌 길: 흔든 격자마다 돌 하나 (세계 좌표라 칸 사이가 끊기지 않는다) · 위 왼쪽은 밝게 · 아래 오른쪽은 어둡게 · 사이는 짙은 틈
+const COB = 6, cobH = (x, y, k) => { let h = Math.imul(x, 374761393) ^ Math.imul(y, 668265263) ^ Math.imul(k, 2246822519); h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
+const COB_SH = ['#7c7872', '#a29c94', '#928c80'];
+function cobbleTile(P, tx, ty, pal) {
+  for (let py = 0; py < 16; py++) for (let px = 0; px < 16; px++) {
+    const X = tx * 16 + px, Y = ty * 16 + py, cx = Math.floor(X / COB), cy = Math.floor(Y / 5); let d1 = 99, d2 = 99, sx = 0, sy = 0, id = 0;
+    for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) { const a = cx + i, b = cy + j, qx = (a + 0.5 + (b & 1) * 0.5 - 0.25 + (cobH(a, b, 1) - 0.5) * 0.5) * COB, qy = (b + 0.5 + (cobH(a, b, 2) - 0.5) * 0.45) * 5, d = Math.hypot(X + 0.5 - qx, (Y + 0.5 - qy) * 1.15); if (d < d1) { d2 = d1; d1 = d; sx = X + 0.5 - qx; sy = Y + 0.5 - qy; id = cobH(a, b, 3); } else if (d < d2) d2 = d; }
+    const gap = d2 - d1, l = -sx * 0.6 - sy;
+    P(gap < 0.95 ? pal[3] : l > 1.3 ? pal[2] : l < -1.2 ? COB_SH[0] : id < 0.25 ? COB_SH[2] : id > 0.8 ? COB_SH[1] : id > 0.5 ? pal[1] : pal[0], px, py, 1, 1);
+  }
+}
 const GROUND_PAL = {
   [G.FOREST]: PAL.forest, [G.DIRT]: PAL.dirt, [G.SAND]: PAL.sand, [G.ROCK]: PAL.rock, [G.SNOW]: PAL.snow, [G.STONE]: PAL.stone, [G.BURNT]: PAL.burnt,
   [G.ICE]: PAL.ice, [G.THIN]: PAL.ice, [G.BRIDGE]: PAL.bridge, [G.ASH]: PAL.ash, [G.BLACKROCK]: PAL.blackrock, [G.REDSAND]: PAL.redsand, [G.CRACKED]: PAL.cracked,
@@ -164,8 +175,8 @@ export function paintTile(g, w, x, y, ox = 0, oy = 0) {
     if (noiseFill) baseFill(g, px, py, [pal[0], pal[1], pal[3]], 2 + gg, ox, oy); else P(blob > 0.55 ? pal[1] : pal[0], 0, 0, 16, 16);
     if (gg === G.STONE || gg === G.COBBLE) {
       if (gg === G.STONE) for (let r = 0; r < 4; r++) { P(pal[3], 0, r * 4 + 3, 16, 1); const off = (r + y) % 2 ? 0 : 4; for (let k = off; k < 16; k += 8) P(pal[3], k, r * 4, 1, 3); }
-      else for (let i = 0; i < 5; i++) { const r = hash(x, y, 120 + i), cx = (i % 3) * 5 + (r % 3), cy = Math.floor(i / 3) * 7 + (r >>> 3) % 4; P(OL, cx, cy, 5, 4); P(pal[1], cx, cy, 4, 3); P(pal[2], cx, cy, 3, 1); } // 둥근 자갈
-      speck([pal[2]], 3, 12);
+      else cobbleTile(P, x, y, pal); // 둥근 조약돌 (2026-12-22): 칸을 넘어 이어지는 돌 · 틈은 짙은 회색 (예전엔 검은 ㄴ자 조각으로 보였다)
+      if (gg === G.STONE) speck([pal[2]], 3, 12);
       // 포장 가장자리: 옆이 흙 · 풀이면 돌이 반듯한 직선으로 끊기지 않게 — 가장자리 돌이 깨져 빠지고, 옆 땅의 풀 · 흙이 들쭉날쭉 파고든다
       const paved = (q) => q === G.STONE || q === G.COBBLE || q === G.STAIRS || q === G.BRIDGE;
       for (const [dx, dy] of [[0, -1], [0, 1], [-1, 0], [1, 0]]) {
