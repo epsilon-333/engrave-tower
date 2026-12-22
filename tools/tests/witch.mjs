@@ -74,7 +74,7 @@ const fight = (dx, secs, ph = 0) => {
   const L = [...w.bog.entries()].map(([i, o]) => [Math.hypot((i % w.tw) * 16 + 8 - e.x, ((i / w.tw) | 0) * 16 + 8 - e.y), o.d]).sort((a, b) => a[0] - b[0]);
   ok(L.length > 20 && L[0][1] < L[L.length - 1][1] && L.every(([, d], j) => j === 0 || d >= L[j - 1][1] - 1e-9), `3단계: 가까운 물부터 독늪 (${L.length}칸 · ${L[0][1].toFixed(2)}초 → ${L[L.length - 1][1].toFixed(2)}초)`);
   e.mv = null; e.windT = 0; w.witchStart(e, p, 'ring'); run(w, e, 0.75); ok(w.projs.filter((q) => q.pv).length === 8, `3단계: 보라초록 구슬 여덟 (${w.projs.filter((q) => q.pv).length})`);
-  let n2 = 0, tries = 0; for (let k = 0; k < 20; k++) { e.mv = null; e.windT = 0; e.wk.cd = ALL(99); w.witchStart(e, p, 'wave'); tries++; let waves = 0; for (let f = 0; f < 2.8 * 60; f++) { w.step(idle(w)); waves += w.events.filter((v) => v.t === 'witchWave').length; w.events.length = 0; } if (waves === 2) n2++; }
+  let n2 = 0, tries = 0; for (let k = 0; k < 20; k++) { e.mv = null; e.windT = 0; e.wk.cd = ALL(99); e.witchK = { cd: { cauldron: 99, croc: 99, doll: 99, broom: 99, mush: 99, trap: 99 }, meleeT: 0 }; w.witchStart(e, p, 'wave'); tries++; let waves = 0; for (let f = 0; f < 2.8 * 60; f++) { w.step(idle(w)); waves += w.events.filter((v) => v.t === 'witchWave').length; w.events.length = 0; } if (waves === 2) n2++; }
   ok(n2 > 3 && n2 < 17, `3단계 파동: 두 번 나간 판 ${n2}/${tries}`);
 }
 { const { w, e } = mk(30); w.damageEnemy(e, 10, 'phys', {}); ok(Number.isFinite(e.hp) && e.def.mres > 0, '피해 뒤 체력이 숫자'); }
@@ -84,5 +84,9 @@ const fight = (dx, secs, ph = 0) => {
   ok(waved && stun > 1, `붙으면 파동 · 기절 (${stun.toFixed(2)})`);
   const r = mk(90); r.e.wk.cd = ALL(99); r.e.wk.cd.spray = 0; r.w.witchStart(r.e, r.w.player, 'spray'); for (let f = 0; f < 60; f++) { r.w.step({ moveX: 0, moveY: 0, aimX: 0, aimY: 0, attack: false }); } sprayed = r.w.projs.filter((q) => q.owner === 'e' && q.rad === 4).length;
   ok(sprayed >= 5, `독 뿜기 방울 (${sprayed})`);
+}
+{ // 2026-12-22 새 기술 여섯
+  const { HAG_KIT } = await import(root + '/sim/hag.js'), ks = Object.keys(HAG_KIT.skills); ok(ks.length === 6, `새 기술 ${ks.length}`); const still = (w) => ({ moveX: 0, moveY: 0, aimX: w.player.x + 9, aimY: w.player.y, attack: false });
+  for (const k of ks) { const { w, e } = mk(90); e.bphase = 1; e.wk ||= w.witchTimers(e); const on = w.witchStart(e, w.player, k), mv = e.mv; let hurt = 0, end = 0; for (let f = 0; f < 800; f++) { w.player.hp = w.d.maxHp; e.mvCd = 9; e.wk.closeT = 0; e.wk.cd = ALL(99); w.step(still(w)); if (w.player.hp < w.d.maxHp) hurt++; if (!end && e.mv !== mv) end = f; w.events.length = 0; } ok(on && end > 0 && hurt > 0 && !(w.k2Objs || []).length, `${k}: 끝 ${(end / 60).toFixed(1)}초 · 맞은 ${hurt} · 남은 것 ${(w.k2Objs || []).length}`); }
 }
 if (fails) { console.log(`${fails} FAIL`); process.exit(1); } else console.log('ALL OK');
