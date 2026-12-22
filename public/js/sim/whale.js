@@ -28,7 +28,7 @@ export const SW = {
 const C = SW;
 const mouth = (e) => ({ x: e.x + e.dir * 19, y: e.y - 20 });
 const daze = (w, e, t) => { e.mv = null; e.kDaze = t; w.k2Start(e, w.player, 'whale', 'dazed'); return true; };
-const line = (w, x, y, a, L, dur, wd = 3, color = '#8fd4ff') => w.emit({ t: 'lineTele', x1: x, y1: y, x2: x + Math.cos(a) * L, y2: y + Math.sin(a) * L, dur, color, w: wd });
+const line = (w, x, y, a, len, dur, wd = 3) => w.emit({ t: 'swLane', x, y, a, len, dur, w: wd });
 const center = (w, e) => w.climb?.center || { x: e.x, y: e.y };
 const dist = (a, x, y) => Math.hypot(a.x - x, (a.y - y) / GROUND_RY);
 // 나를 민다: 벽이면 멈추고 하늘이면 그대로 나간다 (떨어지는 건 towerzone 이 본다)

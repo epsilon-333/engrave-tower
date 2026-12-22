@@ -6,7 +6,8 @@ import { sfx } from '../audio.js';
 const W = ['#0e2038', '#1c4468', '#3478a0', '#74b8d0', '#d8f4f4', '#ffffff'], C = ['#2a2838', '#44425a', '#686682', '#9896b0', '#d0ccdc', '#ffffff'], Z = ['#2a6a8c', '#4cb4d0', '#a4ecf4', '#ffffff'], K = '#0c0c16';
 const boss = (w, id) => w.enemies.find((e) => e.id === id && !e.dead);
 const drops = (add, x, y, n, sp, up, c = W) => { for (let i = 0; i < n; i++) { const a = Math.random() * TAU, v = sp * (0.3 + Math.random() * 0.7); add('drop', { x, y, z: 3, vx: Math.cos(a) * v, vy: Math.sin(a) * v * 0.55, vz: up * (0.4 + Math.random() * 0.7), c: c[2 + (i % 3)], q: i % 3 ? 2 : 3, max: 0.5 + Math.random() * 0.5 }); } };
-function plume(g, x, y, h, wd, sw, a, c = [W[1], W[3], W[4]]) { for (let i = 0; i < 3; i++) { const z = 1 - i * 0.24, H = h * z, D = wd * (1 - i * 0.28); ditherShape(g, (q) => [[x - D * q, y], [x - D * 0.7 * q + sw * 0.2, y - H * 0.5], [x + sw * 0.75 - D * 0.7 * q, y - H * 0.86], [x + sw, y - H], [x + sw * 0.8 + D * 0.8 * q, y - H * 0.8], [x + D * 0.8 * q + sw * 0.25, y - H * 0.4], [x + D * q, y], [x, y + D * 0.35]], c[i], a, 1.2); } }
+// 물보라 한 줄기: 밑이 넓고 끝이 가늘게 말려 넘어가며 방울이 떨어져 나간다
+function plume(g, x, y, h, wd, sw, a, c = [W[2], W[3], W[5]]) { for (let i = 0; i < 3; i++) { const z = 1 - i * 0.2, H = h * z, D = wd * (1 - i * 0.34); ditherShape(g, (q) => [[x - D * 1.25 * q, y + 1], [x - D * 0.72 * q + sw * 0.06, y - H * 0.3], [x - D * 0.42 * q + sw * 0.3, y - H * 0.66], [x + sw * 0.72 - D * 0.12, y - H * 0.94], [x + sw * 1.15, y - H * 0.9], [x + sw * 0.8 + D * 0.2, y - H * 0.8], [x + D * 0.5 * q + sw * 0.4, y - H * 0.56], [x + D * 0.8 * q + sw * 0.1, y - H * 0.26], [x + D * 1.25 * q, y + 1], [x, y + D * 0.4]], c[i], a, 1.2); } if (h > 12) { px(g, x + sw * 1.4, y - h * 0.98, c[1], a, 2); px(g, x + sw * 0.9 + 3, y - h * 1.12, c[2], a, 2); } }
 const ringPl = (g, x, y, r, n, h, wd, out, a, sd, c) => { for (let i = 0; i < n; i++) { const b = i / n * TAU + hs(i, sd) * 0.3; plume(g, x + Math.cos(b) * r, y + Math.sin(b) * r * GY, h * (0.65 + 0.6 * hs(i, sd + 1)), wd, Math.cos(b) * out, a, c); } };
 // 구름 자락 한 덩이: 겹친 봉오리 · 위는 밝고 밑은 짙다
 function puff(g, x, y, r, sd, a) { const P = [[-0.9, 0.1, 0.62], [0, -0.32, 0.86], [0.85, 0.06, 0.66], [0.2, 0.3, 0.6]]; for (const [ox, oy, q] of P) ditherShape(g, blob(x + ox * r, y + oy * r + 1, r * q + 1.4, sd, 0.8, 11, 0.14), C[0], a, 1); for (const [ox, oy, q] of P) ditherShape(g, blob(x + ox * r, y + oy * r, r * q, sd, 0.8, 11, 0.14), C[2], a, 1); for (const [ox, oy, q] of P) ditherShape(g, blob(x + ox * r - r * 0.08, y + oy * r - r * q * 0.32, r * q * 0.62, sd + 1, 0.62, 10, 0.2), C[4], a, 1); }
@@ -20,6 +21,8 @@ const shade = (g, x, y, s, a, dir = 1) => { const P = [[30, 0], [24, -8], [12, -
 const ringMk = (g, x, y, r, u, a, n = 12) => { for (let i = 0; i < n; i++) { const b = i / n * TAU, on = i / n < u, X = x + Math.cos(b) * r, Y = y + Math.sin(b) * r * GY; ditherShape(g, () => [[X - 5 * Math.sin(b), Y + 4 * Math.cos(b)], [X + 3.4 * Math.cos(b), Y + 2.6 * Math.sin(b)], [X + 5 * Math.sin(b), Y - 4 * Math.cos(b)], [X - 1.4 * Math.cos(b), Y - Math.sin(b)]], on ? Z[2] : W[2], a, 1); } }; // 예고: 물비늘 조각이 하나씩 켜진다
 
 const FX = {
+  // 곧게 뻗는 길의 예고: 물살 자락이 앞으로 흐르고 가장자리에 물비늘이 켜진다
+  lane: { g: true, d(r, g, w, f, k, u) { const a = Math.min(1, u * 6), c = Math.cos(f.a), s = Math.sin(f.a), n = Math.floor(f.len / 20); for (let i = 0; i <= n; i++) { const d = i * 20 + 4, on = i / n < u * 1.15; for (const e of [-1, 1]) { const X = f.x + c * d - s * f.w / 2 * e, Y = f.y + s * d + c * f.w / 2 * e; ditherShape(g, () => [[X + c * 8, Y + s * 8], [X - c * 3 - s * 3, Y - s * 3 + c * 3], [X - c * 8, Y - s * 8], [X - c * 3 + s * 3, Y - s * 3 - c * 3]], on ? Z[2] : W[2], a, 1); } } for (let i = 0; i < n * 0.8; i++) { const v = (w.t * 1.1 + hs(i, 2)) % 1, o = (hs(i, 3) - 0.5) * f.w * 0.7; ribbon(g, f.x + c * f.len * v * 0.85 - s * o, f.y + s * f.len * v * 0.85 + c * o, f.a, 28, 2.4, i + w.t * 4, a * Math.sin(Math.PI * v), i % 2 ? W[3] : C[4]); } } },
   drop: { d(r, g, w, f, k, u, dt) { f.x += f.vx * dt; f.y += f.vy * dt; f.z = Math.max(0, f.z + f.vz * dt); f.vz -= 380 * dt; px(g, f.x, f.y - f.z, f.c, Math.min(1, k * 3), f.q); px(g, f.x, f.y - f.z, W[5], Math.min(1, k * 3)); } },
   wake: { g: true, d(r, g, w, f, k, u) { for (const s of [-1, 1]) ribbon(g, f.x - Math.sin(f.a) * s * (10 + u * 16), f.y + Math.cos(f.a) * s * (8 + u * 10), f.a + Math.PI + s * 0.3, 26, 3, u * 3, k * 0.8, s > 0 ? C[4] : C[3]); } },
   huff: { d(r, g, w, f, k, u) { const e = boss(w, f.id); if (!e) return; const x = e.x + e.dir * 4, y = e.y - 40, a = Math.min(1, k * 4, u * 6); for (let i = 0; i < 3; i++) plume(g, x, y, (16 + 12 * u) * (1 - i * 0.12) + 4 * Math.sin(w.t * 20 + i), 4, (i - 1) * 9, a, [C[2], C[4], C[5]]); } },
@@ -73,6 +76,7 @@ export const WHALE_FX = {
   event(r, w, ev, add) {
     switch (ev.t) {
       case 'swWake': add('wake', { ...ev, max: 0.45 }); return true;
+      case 'swLane': add('lane', { ...ev, max: ev.dur }); return true;
       case 'swHuff': add('huff', { ...ev, max: ev.dur }); return true;
       case 'swBonk': add('gulp', { x: ev.x, y: ev.y - 10, max: 0.35 }); drops(add, ev.x, ev.y - 8, 9, 90, 90); sfx('hitHeavy', { vol: 0.8, rate: 0.7 }); return true;
       case 'swSplash': add('splash', { ...ev, max: 0.5 }); add('foam', { ...ev, max: 0.7 }); drops(add, ev.x, ev.y, R(ev.r * 0.5), ev.r * 3, 150); sfx('splash', { vol: 0.9, rate: 0.8 }); return true;
@@ -92,7 +96,7 @@ export const WHALE_FX = {
       case 'swFall': for (const i of ev.tiles) if (Math.random() < 0.5) add('chunk', { x: (i % ev.tw) * 16 + 8, y: Math.floor(i / ev.tw) * 16 + 8, max: 0.8 + Math.random() * 0.4, seed: i }); sfx('crack', { vol: 1.1, rate: 0.45 }); return true;
       case 'swMend': for (const i of ev.tiles) if (Math.random() < 0.4) add('mend', { x: (i % ev.tw) * 16 + 8, y: Math.floor(i / ev.tw) * 16 + 8, max: 0.7, seed: i }); return true;
       case 'swDive': add('foam', { ...ev, r: 32, max: 0.7 }); add('splash', { ...ev, r: 26, max: 0.5 }); drops(add, ev.x, ev.y, 14, 100, 130, C); sfx('splash', { vol: 0.9, rate: 0.7 }); return true;
-      case 'swShade': add('under', { ...ev, max: 0.09 }); add('wake', { ...ev, max: 0.4 }); return true;
+      case 'swShade': add('under', { ...ev, max: 0.062 }); add('wake', { ...ev, max: 0.4 }); return true;
       case 'swPopTele': add('boil', { ...ev, max: ev.dur }); return true;
       case 'swErupt': add('crash', { ...ev, max: 0.65 }); add('foam', { ...ev, max: 0.8 }); drops(add, ev.x, ev.y, 28, 170, 230); sfx('splash', { vol: 1.2, rate: 0.6 }); sfx('hitHeavy', { vol: 1.1, rate: 0.6 }); return true;
       case 'swBandTele': add('bandTele', { ...ev, max: ev.dur }); sfx('wave', { vol: 0.8, rate: 0.8 }); return true;
