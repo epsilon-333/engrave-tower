@@ -217,5 +217,44 @@ def chub(v):      # 통통한 하늘 고래: 둥글고 큰 머리 · 불룩한 �
         c=('#f4ffff','#6cd4e8','#0c0c16') if v=='I' else ('#fff2b0','#e0a83c','#0c0e10'); stamp(im,part,{2},e,[(0,0,c[0]),(1,0,c[1]),(-1,0,c[1]),(-2,-1,c[2]),(-1,-1,c[2]),(0,-1,c[2]),(1,-1,c[2]),(2,0,c[2]),(0,1,c[2]),(1,1,c[2])],True); return im
     D='#14224e'; stamp(im,part,{2},e,[(0,0,D),(1,0,D),(0,1,D),(1,1,D),(0,-1,D),(1,-1,D),(0,-1,'#ffffff')],True)
     return im
+def poly2(P,p):      # 다각형까지 거리 (안쪽 음수)
+    P=np.array(P,float); a=P; b=np.roll(P,-1,0)-P; q=p[:,None,:2]-a; h=np.clip((q*b).sum(2)/(b*b).sum(1),0,1); d=np.sqrt(((q-h[...,None]*b)**2).sum(2)).min(1); x,y=p[:,0,None],p[:,1,None]; A,B=a,np.roll(P,-1,0)
+    c=((A[:,1]>y)!=(B[:,1]>y))&(x<(B[:,0]-A[:,0])*(y-A[:,1])/np.where(B[:,1]==A[:,1],1e-9,B[:,1]-A[:,1])+A[:,0]); return np.where(c.sum(1)%2==1,-d,d)
+def puffy(P,Z,R):    # 윤곽 그대로 가운데만 두툼하게 부풀린 몸
+    def f(p): d=poly2(P,p); k=np.clip(1+d/R,0,1); return np.maximum(d,(np.abs(p[:,2])-Z*np.sqrt(np.maximum(.02,1-k*k)))*.6)*.8
+    return f
+def fl(P,x): P=np.array(P,float); return np.interp(x,P[:,0],P[:,1])
+def seg_(Q,x,y): return np.abs(poly_line(Q,x,y))
+def poly_line(Q,x,y):
+    m=np.full(len(x),1e9)
+    for (ax,ay),(bx,by) in zip(Q[:-1],Q[1:]): h=np.clip(((x-ax)*(bx-ax)+(y-ay)*(by-ay))/((bx-ax)**2+(by-ay)**2),0,1); m=np.minimum(m,np.hypot(x-ax-h*(bx-ax),y-ay-h*(by-ay)))
+    return m
+BODY=[(27.4,1.6),(26.6,7.4),(23.4,10.0),(15,11.6),(6,13.0),(-3,11.8),(-9,10.2),(-14,8.8),(-20,7.6),(-26,9.8),(-31,13.6),(-32.6,10.4),(-27,5.4),(-20,0),(-12,-5.4),(-3,-9.8),(8,-11.6),(18,-10.8),(24.6,-7.4),(27.4,-2.6)]
+LIP=[(-32,10.4),(-25,5.6),(-16,1.4),(-8,-1.2),(2,-3.2),(9,-4.2),(12.4,-2.4),(18,-.6),(28,.6)]
+FIN=[(-4.6,1.4),(3.6,1.4),(3.0,-5),(-.6,-12),(-6.4,-18.6),(-13.4,-22.4),(-12.2,-17.6),(-15.4,-16.4),(-12.4,-12.2),(-14.0,-10),(-9.0,-5.4)]
+FLK=[(2,-2),(2.4,1.6),(1.4,7.6),(-1.6,13.6),(-6.4,18.6),(-6.6,13.4),(-9.6,11.4),(-7.0,7.0),(-7.4,3.2),(-4,0)]
+def storm(z=.61):      # 먹구름 고래 (시안 1번 다듬음): 각진 이마 · 무거운 턱 · 목주름 · 갈라진 지느러미 · 번개 흉터
+    setup(120,96,58,76,{'sk':['#141a30','#222e4c','#34486c','#4c668c','#7088a8'],'bl':['#3e4058','#686c84','#989eb0','#c6cad0'],'gd':['#2a6a8c','#4cb4d0','#a4ecf4','#f4ffff'],'cl':['#2a2838','#44425a','#686682','#9896b0']},outline=(12,12,20),yaw=0,pitch=0,rim=(),z=z)
+    p=[]; G=np.eye(3); up=V(0,30,0)
+    al=lambda x,y,z:x>-99
+    def fin(dk,k=1.): return [(puffy([(x*k,y*k) for x,y in FIN],1.8,3),'sk',ink((al,2-dk,None),(lambda x,y,z:x>fl([(-23,-13),(-12,-3.2),(-5,.2),(2,1.0)],y),3-dk,None),(lambda x,y,z:x<fl([(-23,-14),(-12,-8.4),(-5,-5.2),(2,-2.6)],y),1-dk,None)))]
+    p.append((fin(1,.62),up+V(18.4,-8.0,-8),rz(.30),30))
+    FL=[(puffy(FLK,1.3,3),'sk',ink((al,2,None),(lambda x,y,z:x>-.6-.40*(y-4),3,None),(lambda x,y,z:x<-4.6-.18*(y-4),1,None)))]
+    ca,sa=cos(1.45),sin(1.45); fd=[(x*ca-y*sa*.9,x*sa+y*ca*.9) for x,y in FLK]; FD=[(puffy(fd,1.3,3),'sk',ink((al,1,None),(lambda x,y,z:y>1.6+.10*(x+6),2,None),(lambda x,y,z:y<-3.4,0,None)))]
+    p.append((FL+FD,up+V(-30.4,11.4,0),rz(-.20),30))
+    lip=lambda x: fl(LIP,x)
+    R_=[(al,2,None),(lambda x,y,z:y>lip(x)+7.4-.10*np.abs(x),3,None),(lambda x,y,z:(poly2(BODY,np.stack([x,y,z],1))>-1.7)&(y>7.4)&(np.sin(x*.7)>-.5),4,None),(lambda x,y,z:y<lip(x)+3.0,1,None),
+        (lambda x,y,z:(y>lip(x)+3)&(np.sin(x*.62+np.sin(y*.9)*1.6)*np.sin(y*.8+x*.21)>.58),1,None),
+        (lambda x,y,z:y<lip(x),2,'bl'),(lambda x,y,z:(y<lip(x))&(poly2(BODY,np.stack([x,y,z],1))>-2.4)&(y<2),1,'bl'),
+        *[(lambda x,y,z,d=d:near(lip(np.minimum(x,9.5))+.06*np.maximum(x-9.5,0)-y,d,.80)&(x>-15+d)&(x<25-d*.5),0,'bl') for d in (2.6,5.8)],
+        (lambda x,y,z:near(y-lip(x),0,1.0)&(x>8.6),0,'sk'),
+        (lambda x,y,z:seg_([(9,9.0),(4,4.4),(1.4,8.0),(-5,2.8),(-7,6.6),(-15,4.2)],x,y)<.78,1,'gd'),(lambda x,y,z:(seg_([(9,9.0),(4,4.4),(1.4,8.0),(-5,2.8),(-7,6.6),(-15,4.2)],x,y)<.78)&(np.sin(x*.8)>.1),2,'gd')]
+    p.append(([(puffy(BODY,10,9),'sk',ink(*R_))],up,G,44))
+    C=[puffs([((11,12.8,1),2.6),((6,15.0,1),4.0),((0,16.4,1),3.4),((-5.4,13.6,1),3.8),((-11.4,13.2,1),3.2),((-16.6,10.6,1),2.4)])]      # 등에 인 먹구름 · 꼬리로 흘러가는 자락
+    F=loft([(-10,14.6,1,2.0,.8),(-17,14.4,1,1.7,.6),(-24.5,17.0,1,.4,.3)],8); C.append((F,'cl',lm(F,(lambda t,v_,x,y,z:v_>-99,1,None),(lambda t,v_,x,y,z:v_>.1,2,None))))
+    p.append((C,up,G,44)); p.append((fin(0),up+V(6.8,-4.0,10),rz(.06),30))
+    im,part=L.down(*L.march(p)); e=up+V(17.6,3.4,8)
+    stamp(im,part,{2},e,[(0,0,'#f4ffff'),(1,0,'#6cd4e8'),(-1,0,'#6cd4e8'),(-2,-1,'#0c0c16'),(-1,-1,'#0c0c16'),(0,-1,'#0c0c16'),(1,0,'#6cd4e8'),(2,0,'#0c0c16'),(1,-1,'#0c0c16'),(0,1,'#141a30'),(1,1,'#141a30')],True)
+    return im
 if __name__=='__main__':
-    which=sys.argv[1]; im=Image.fromarray((bird if which[0]=='b' else chub if which[1] in 'FGHIJ' else skywhale if which[1] in 'CDE' else whale)(which[1])); print(which,im.size,im.getbbox()); im.save(sys.argv[2])
+    which=sys.argv[1]; im=Image.fromarray(((lambda k:storm()) if which=='wK' else bird if which[0]=='b' else chub if which[1] in 'FGHIJ' else skywhale if which[1] in 'CDE' else whale)(which[1])); print(which,im.size,im.getbbox()); im.save(sys.argv[2])
