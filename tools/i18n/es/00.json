@@ -382,6 +382,7 @@
 "",
 "",
 "Rebota tres veces entre enemigos en 100, arañando a cada uno (55% · 1 sangrado · cada 0.18 s). Si no queda otro enemigo, golpea al mismo otra vez",
+"",
 "Piso 100 · Derrota al último rey de la Cumbre de la Luz",
 "Se vende a los 10 minutos a 0.9–1.7 veces el precio de mercado (se devuelve si queda por debajo del mínimo",
 "+1 de recurso cada 0.1 s durante 10 s (100 en total",
@@ -397,6 +398,5 @@
 "",
 "Derrota al Señor del Piso 10 atacando sin parar de principio a fin, sin pausar nunca más de 1 s",
 "Los contratos de 10 garantizan uno raro o mejor · Los monstruos a veces sueltan piedras espirituales (más en el Bosque de Musgo, el bosque antiguo y la Cueva de Musgo; los jefes siempre",
-"",
-"Embiste al primer enemigo en 120 y lo patea (120%). Sale rodando 130 hacia delante, golpeando a los enemigos en su camino (80%) · aturdimiento 1 s si choca contra un muro"
+""
 ]
