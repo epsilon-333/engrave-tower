@@ -42,6 +42,8 @@ def render(P):
         c = ('#ffffff', '#5cf0d4') if P['eye'] == 2 else ('#8cfce4', '#22a898')
         for sx in (-1, 1): stamp(img, part, {4}, R.H((sx * 1.9, 4.2, 6.4)), [(0, 0, c[0]), (sx, -1, c[1]), (-sx, 0, c[0] if P['eye'] == 2 else c[1])] + ([(sx * 2, -2, c[1])] if P['eye'] == 2 else []))
     return img
+def tip(P):      # 지팡이 끝 혼불 자리
+    R = build(P)[1]; G = R.arm['r'][2]; return G + frame((0, 0, 0), R.B @ V(*P['st']), R.front) @ V(0, 28, .4)
 def frames():
     M.idle(cp=(0, 0, -8)); M.run(lean=.2, cp=(0, 4, -13), arm=.15); up = dict(st=(0, 1, -.1), lit=1, cp=(0, 4, -8)); f_ = dict(st=(0, .75, .8), lit=1, cp=(0, 9, -13)); hz = dict(st=(-.2, .3, 1), lit=1, cp=(0, 8, -14))
     K = dict(w=up, k=f_)
@@ -54,4 +56,4 @@ def frames():
     for q in M.A['death'][1:]: q['st'] = (.45, 1, -.12)
     return M.A
 A = frames()
-if __name__ == '__main__': M.art(); main(render, A, 'necro3', 'u_necro3')
+if __name__ == '__main__': M.art(); main(render, A, 'necro3', 'u_necro3', tip=tip)

@@ -91,7 +91,6 @@ export const EventMethods = {
       if (this.turtleEvent(w, ev)) continue;
       if (ev.t.startsWith?.('lode') && this.lodeEvent(w, ev)) continue; // 65층 뇌철 군주 (render/magnetfx.js)
       if (ev.t.startsWith?.('cg') && this.corpseEvent(w, ev)) continue;
-      if (ev.t.startsWith?.('nm') && this.necroEvent(w, ev)) continue;
       if (kitFxEvent(this, w, ev)) continue; // 70~100층 새 보스 (render/kitfx.js)
       if (ev.t.startsWith?.('fm') && this.factoryEvent(w, ev)) continue; // 시체골렘 (render/corpsefx.js)
       if (ev.t.startsWith?.('frost') && this.frostEvent(w, ev)) continue; // 서리 회랑 보스 (render/frostfx.js) // 용암 거북 (render/turtlefx.js)
@@ -273,7 +272,7 @@ export const EventMethods = {
           break;
         }
         case 'chest': this.chestOpen.set(`${ev.x},${ev.y}`, 0); this.burst(ev.x, ev.y - 6, ev.rich ? '#d8a8ff' : '#ffe08a', 30, 120); this.shake = 2; sfx('chest', { vol: 0.7 }); sfx('coin', { vol: 0.6 }); break;
-        case 'bossEvolve': { if (kitEvolve(this, w, w.enemies.find((z) => z.id === ev.id))) break; { const kit = w.enemies.find((z) => z.id === ev.id)?.def.ownKit; if (kit === 'corpse') { this.corpseEvent(w, { ...ev, t: 'cgEvolve' }); break; } if (kit === 'necro') { this.necroEvent(w, { ...ev, t: 'nmEvolve' }); break; } if (kit === 'factory') { const b = w.enemies.find((z) => z.id === ev.id); this.factoryEvent(w, { t: 'fmEvolve', x: b.x, y: b.y }); break; } } // 시체골렘은 제 연출 (render/corpsefx.js)
+        case 'bossEvolve': { if (kitEvolve(this, w, w.enemies.find((z) => z.id === ev.id))) break; { const kit = w.enemies.find((z) => z.id === ev.id)?.def.ownKit; if (kit === 'corpse') { this.corpseEvent(w, { ...ev, t: 'cgEvolve' }); break; } if (kit === 'factory') { const b = w.enemies.find((z) => z.id === ev.id); this.factoryEvent(w, { t: 'fmEvolve', x: b.x, y: b.y }); break; } } // 시체골렘은 제 연출 (render/corpsefx.js)
           // 보스 변신: 땅이 터져 돌덩이가 튀고 · 흙먼지가 바닥을 타고 퍼지고 · 몸에서 불티가 솟는다 (가운데 검은 구멍 · 고리 없이)
           const col = ev.n === 2 ? ['#ff5a3a', '#ffd0a0', '#b03a8a'] : ['#ff9a3a', '#ffe8a8', '#ffd050'];
           for (let i = 0; i < 26; i++) { const a = Math.random() * Math.PI * 2, s2 = 60 + Math.random() * 120; this.parts.push({ x: ev.x + Math.cos(a) * 8, y: ev.y, vx: Math.cos(a) * s2, vy: Math.sin(a) * s2 * 0.5 - 90 - Math.random() * 80, t: 0.8, max: 0.8, color: i % 3 ? '#6a5a48' : '#9a8a70', g: 380, chunk: true, floor: ev.y + 4 + Math.sin(a) * 12 }); } // 튀는 돌덩이
