@@ -1,4 +1,9 @@
 [
+"World Tree Leaf",
+"Book of the World",
+"Pay your taxes",
+"Tax carriage",
+"Tax carriage raid",
 "The tax carriage was robbed and the royal treasury shrank",
 "A tax carriage",
 "Protect the tax carriage",
@@ -393,10 +398,5 @@
 "Skill cooldown -5",
 "Skills ([KeyQ][KeyE][KeyR][KeyF]) spend the Resource in the bar under your HP. Each skill costs a different amount. Basic attacks and weapon skills cost no Resource",
 "You've got a skill now, too. Good",
-"Got yourself a skill. Your face has changed",
-"Race resource spent on skills -30",
-"A skill needs a weapon that can perform it: slashes need a blade, axe or spear, shots need a bow or wind gun, spells need a staff or tome",
-"When using a skill",
-"20% chance on skill use: 2 curse stacks around you",
-"20% chance on skill use: a spirit wind rages"
+"Got yourself a skill. Your face has changed"
 ]

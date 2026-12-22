@@ -1,4 +1,9 @@
 [
+"Shattering Ice",
+"Shattering Meteor",
+"Shattering Chunks",
+"Splintering Bars",
+"Shattering Tip",
 "Splintering Shards",
 "Shatters into five ice shards · 30% attack each",
 "Unbreakable Rampart",
@@ -393,10 +398,5 @@
 "Iceberg",
 "Smelt",
 "Possession",
-"Ice Spear",
-"Ice Spear Grove",
-"Ice Slam",
-"Glacier",
-"Glacier Spike",
-"Glacier Prison"
+"Ice Spear"
 ]

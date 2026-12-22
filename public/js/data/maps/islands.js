@@ -12,7 +12,7 @@ export const ISLAND_DEFS = {
   gold: {
     name: '황금 돛 섬', nation: '황금 돛 연맹', mood: '운하 · 시장 · 거대 항구', tw: 210, th: 150, biome: 'meadow', ground: G.GRASS, road: G.COBBLE, wild: G.GRASS,
     trees: 0.018, kinds: ['oak', 'birch', 'palm'], lv: [10, 30], elite: 'goblinChief', roof: ['#c8a040', '#b8483a', '#3a6a9a', '#8a4a8a'], canals: true,
-    regions: ['황금 돛 항구 도시', '운하 들판', '포도밭 언덕', '도적의 고개'], pools: [null, ['slime', 'spikeSlime', 'boarRunner', 'goblin'], ['goblin', 'forestArcher', 'harpy', 'bandit'], ['bandit', 'darkArcher', 'orcRaider', 'harpy']],
+    regions: ['황금 돛 항구 도시', '운하 들판', '포도밭 언덕', '도적의 고개'], pools: [null, ['slime', 'spikeSlime', 'boarRunner', 'goblin'], ['goblin', 'forestArcher', 'bandit'], ['bandit', 'darkArcher', 'orcRaider']],
     npcs: [['gold_master', 'goldHarbor', -6, 6, '항구장 마리넬과 이야기 · 배 타기'], ['gold_trade', 'goldTrader', 6, -6, '교역상 도로와 이야기 · 교역품'], ['gold_board', null, 9, -6, '시세판 보기'],
       ['gold_guild', 'guildMaster', -8, -6, '상인 길드장 벨루아와 이야기 · 길드 · 납품 계약'], ['gold_auction', 'auctioneer', 0, -9, '경매사 오토와 이야기 · 경매장'], ['gold_yard', 'shipwright', 10, 4, '조선공 드레크와 이야기 · 내 배'],
       ['gold_shop', 'goldShop', -10, 2, '점포 거리 관리인과 이야기 · 내 가게']],

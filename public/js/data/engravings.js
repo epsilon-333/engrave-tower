@@ -23,7 +23,7 @@ export const ENGRAVINGS = {
     recipe: { goo: 4 },
   },
   batWing: {
-    name: '하피의 발놀림', slot: 'back', grade: 1, load: 2, tags: ['wind', 'drain'],
+    name: '박쥐의 발놀림', slot: 'back', grade: 1, load: 2, tags: ['wind', 'drain'],
     stats: { agi: 5, lifesteal: 3 },
     effects: [
       { when: { stat: 'agi', gte: 30 }, type: 'add', key: 'dodge', v: 0.06, text: '회피 +6%' },

@@ -1,4 +1,9 @@
 [
+"Ice Spear Grove",
+"Ice Slam",
+"Glacier",
+"Glacier Spike",
+"Glacier Prison",
 "Glacial Rift",
 "Glacier Knight Sword",
 "Glacier Halberd",
@@ -393,10 +398,5 @@
 "A caravan is passing",
 "The caravan was robbed",
 "A caravan",
-"Opponent",
-"Opponent Lv",
-"Your opponent left the duel",
-"If they accept, you go to the arena",
-"Called the opponent again",
-"Merchant ship escort captain"
+"Opponent"
 ]

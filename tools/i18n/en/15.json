@@ -1,4 +1,5 @@
 [
+"Mateon",
 "Block",
 "Tests blocking · dodging · shields · counters",
 "Stop: win for fame",
@@ -347,8 +348,10 @@
 "Very low",
 "Very high",
 "Choking Smoke",
+"Hawk Dive",
 "Full of arrows fletched with hawk feathers",
 "Hawk Blade",
+"Hawk's Wingbeat",
 "Hawk Eye",
 "Hawk Eye Ring",
 "Daily quests",
@@ -395,8 +398,5 @@
 "",
 "Ink Hands",
 "Ink Fog",
-"A bold brushstroke sweeps across the ink · 72% attack",
-"Ink echo",
-"Ink Splash",
-"Ink Splash"
+"A bold brushstroke sweeps across the ink · 72% attack"
 ]

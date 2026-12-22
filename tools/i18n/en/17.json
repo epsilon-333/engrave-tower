@@ -1,4 +1,7 @@
 [
+"Skeletons on the crumbled walls still stand guard",
+"Fallen Castle",
+"A rusty sewer grate in the field south of the fallen castle. One bar is unusually smooth. As if someone opens and closes it often",
 "Carried by the guard of the fallen royal castle. The crest still shines",
 "The longsword carried by the last royal guard of the fallen castle. Its tip always points to the gate",
 "Beneath the Collapsed Well",
@@ -359,6 +362,7 @@
 "Wind Reading",
 "Wind Scar",
 "Wind Spirit",
+"Calls wind spirits",
 "Wind spirit's breath",
 "Wind Fists",
 "A gale lances 200 ahead and blows foes back · 220% attack",
@@ -394,9 +398,5 @@
 "Windhand",
 "Leaves carried on the wind cut foes · 12% attack every 0.25s · Bleed",
 "A candle that the wind can't blow out",
-"Light scales for those who ride the wind",
-"Wind Stairs",
-"Breath of Wind",
-"Heart of Wind",
-"Wind Spirit King"
+"Light scales for those who ride the wind"
 ]

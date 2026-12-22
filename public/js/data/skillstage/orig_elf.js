@@ -4,7 +4,7 @@ export const ORIG_ELF = {
     2: { name: '세 줄 발톱', d: '할퀸 적마다 발톱 세 줄이 남는다 · 공격력 20% · 출혈', en: ['Three-Line Talons', 'Every clawed foe is left with three claw lines · 20% attack · Bleed'] },
     3: { name: '떨군 깃', d: '튕겨 떠난 자리에 깃털 둘이 떠 내려와 박힌다 · 하나에 공격력 25%', en: ['Shed Feathers', 'Two feathers drift down where you leap from and stick in the ground · 25% attack each'] },
     4: { name: '네 번째 도약', d: '덜 할퀸 적에게 한 번 더 튕긴다 · 공격력 70%', en: ['Fourth Leap', 'One more leap onto the least-clawed foe · 70% attack'] },
-    5: { name: '하피의 급강하', d: '하늘로 솟았다 가장 많이 할퀸 적에게 내리꽂혀 X자로 할퀸다 · 공격력 180% · 깃털이 사방에 박힌다', en: ['Harpy Dive', 'Soar up, then dive on the most-clawed foe with an X-shaped rake · 180% attack · feathers stick all around'] },
+    5: { name: '매의 급강하', d: '하늘로 솟았다 가장 많이 할퀸 적에게 내리꽂혀 X자로 할퀸다 · 공격력 180% · 깃털이 사방에 박힌다', en: ['Hawk Dive', 'Soar up, then dive on the most-clawed foe with an X-shaped rake · 180% attack · feathers stick all around'] },
   },
   o_crossWind: { th: 'wind',
     2: { name: '낙엽 바람', d: '바람에 실린 낙엽이 벤다 · 0.25초마다 공격력 12% · 출혈', en: ['Leaf Wind', 'Leaves carried on the wind cut foes · 12% attack every 0.25s · Bleed'] },

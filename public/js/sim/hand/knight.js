@@ -115,7 +115,7 @@ export const HAND_KNIGHT = {
         const turns = st >= 5 ? 3 : st >= 4 ? 1 : 0, sub = { ...op, mul: op.mul * 0.5, chargeDist: 0 };
         const after = (fn) => w.cpLater(0.2, fn);
         const trail = (x1, y1, x2, y2) => { if (st < 2) return; const s0 = seed(w); w.emit({ t: 'fin', s: 'kSlashTrail', pal: 'gold', x: x1, y: y1, x2, y2, at: 0.35, seed: s0, dur: 1.1 }); w.cpLater(0.35, () => hitSeg(w, x1, y1, x2, y2, 12, (e) => w.skillHit(e, op, ctx, 0.36))); };
-        const spinCut = () => { if (st < 3) return; w.emit({ t: 'spin', x: p.x, y: p.y, r: 56, type: 'phys', ang: ang0(w), dir: 1, heavy: false, follow: true }); w.motion('spin', 0.25); for (const e of w.enemiesNear(p.x, p.y, 56)) w.skillHit(e, op, ctx, st >= 4 ? 0.9 : 0.5); };
+        const spinCut = () => { if (st < 3) return; w.emit({ t: 'spin', x: p.x, y: p.y, r: 56, type: 'phys', ang: ang0(w), dir: 1, heavy: false, follow: true }); w.motion('spin', 0.25); for (const e of w.enemiesNear(p.x, p.y, 56)) w.skillHit(e, op, ctx, st === 4 ? 1.2 : st >= 5 ? 0.9 : 0.5); };
         let k = 0;
         const step = () => {
           pts.push([p.x, p.y]); const [x1, y1] = pts[pts.length - 2]; trail(x1, y1, p.x, p.y);

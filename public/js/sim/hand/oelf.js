@@ -25,7 +25,7 @@ const moveP = (w, x, y) => { const p = w.player; if (w.blocked(x, y, 5)) return 
 const later = (w, t, fn) => w.cpLater(t, fn);
 
 export const HAND_OELF = {
-  // 깃털 세 번 도약: 세 줄 발톱 → 떨군 깃이 벤다 → 네 번째 도약 → 하늘로 솟았다 내리꽂는 하피의 급강하
+  // 깃털 세 번 도약: 세 줄 발톱 → 떨군 깃이 벤다 → 네 번째 도약 → 하늘로 솟았다 내리꽂는 매의 급강하
   o_hop3: { cast(w, ctx, def, opt, st) { ctx.handFire = () => { hook(w); const p = w.player, raked = new Map();
     const rake = (e, big) => { fx(w, 'Rake', { id: e.id, x: e.x, y: e.y, ang: Math.atan2(e.y - p.y, e.x - p.x), big, dur: big ? 0.7 : 0.5 }); };
     ctx.oelHit = (e) => { raked.set(e, (raked.get(e) || 0) + 1); rake(e); hx(w, e, 0.2, ctx, ['bleed', 1]);

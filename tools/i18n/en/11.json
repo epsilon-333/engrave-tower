@@ -1,4 +1,5 @@
 [
+"Knocks enemies on the charge path aside · 40% attack",
 "Your path burns for 2s · 15% attack every 0.5s",
 "The path you ran burns for 3s · 20% attack every 0.5s",
 "Your path burns for 3s · 15% attack every 0.5s · +1 burn stack",
@@ -397,6 +398,5 @@
 "Poison Bloom",
 "Poison Swamp",
 "An old temple half sunk in a poison swamp. A shrine maiden ringing a waterlogged bell guards the altar",
-"Poison builds up in the poison swamp, and fire in the volcanic rifts. Status effects grow stronger as stacks build. The same goes for enemies you hit. Engravings that keep applying the same status are fearsome together",
-""
+"Poison builds up in the poison swamp, and fire in the volcanic rifts. Status effects grow stronger as stacks build. The same goes for enemies you hit. Engravings that keep applying the same status are fearsome together"
 ]

@@ -202,7 +202,7 @@ Object.assign(MONSTERS, {
   iceArcher: { name: '얼음 궁수', shape: 'humanoid', pal: { s: '#d8ecf8', h: '#6a8aa8', a: '#7aa8c8', b: '#4a7090', e: '#3ab0ff' }, hp: 140, atk: 17, type: 'phys', speed: 54, ai: 'ranged', range: 150, proj: { speed: 200, color: '#9fe3ff', status: 'chill' }, moves: ['fan', 'retreat'], r: 6, xp: 22, gold: 12, pres: 20, mres: 30, echo: { id: 'frost', rate: 0.4 } },
   yeti: { name: '설원 오우거', shape: 'quad', scale: 1.4, pal: { a: '#e8f0f8', b: '#a8b8c8', c: '#ffffff', e: '#3a6aff' }, hp: 260, atk: 21, type: 'phys', speed: 60, ai: 'chase', status: 'chill', moves: ['leap', 'combo'], r: 9, xp: 30, gold: 16, pres: 40, mres: 30, echo: { id: 'frost', rate: 0.4 } },
   rockThrower: { name: '바위 투척꾼', shape: 'humanoid', scale: 1.2, pal: { s: '#a89880', h: '#5a4a3a', a: '#7a6a5a', b: '#4a3e32', e: '#ffaa3a' }, hp: 120, atk: 14, type: 'phys', speed: 44, ai: 'ranged', range: 140, proj: { speed: 160, color: '#a89880' }, moves: ['fan', 'pool'], r: 7, xp: 16, gold: 10, pres: 40, mres: 5, echo: { id: 'rust', rate: 0.4 } },
-  harpy: { name: '하피', shape: 'flyer', pal: { a: '#c8a07a', b: '#7a5a3a', c: '#ffe8c8', e: '#ff3a3a' }, hp: 90, atk: 13, type: 'phys', speed: 96, ai: 'erratic', status: 'bleed', moves: ['leap', 'combo'], r: 6, xp: 14, gold: 8, pres: 5, mres: 10, echo: { id: 'wing', rate: 0.4 } },
+  harpy: { gone: true, name: '하피', shape: 'flyer', pal: { a: '#c8a07a', b: '#7a5a3a', c: '#ffe8c8', e: '#ff3a3a' }, hp: 90, atk: 13, type: 'phys', speed: 96, ai: 'erratic', status: 'bleed', moves: ['leap', 'combo'], r: 6, xp: 14, gold: 8, pres: 5, mres: 10, echo: { id: 'wing', rate: 0.4 } },
   lavaLizard: { name: '용암 도마뱀', shape: 'quad', pal: { a: '#3a2a2a', b: '#1a1010', c: '#ff7a2a', e: '#ffee44' }, hp: 170, atk: 18, type: 'mag', speed: 60, ai: 'chase', status: 'burn', moves: ['pool', 'leap', 'combo'], r: 7, xp: 22, gold: 12, pres: 30, mres: 40, echo: { id: 'ember', rate: 0.4 } },
   sandWorm: { name: '모래 벌레', shape: 'blob', scale: 1.3, pal: { a: '#c89a5a', b: '#8a6a3a', c: '#f0d8a8', e: '#ff3a3a' }, hp: 190, atk: 19, type: 'phys', speed: 50, ai: 'burrow', moves: ['leap', 'combo'], r: 8, xp: 22, gold: 12, pres: 30, mres: 10, echo: { id: 'venom', rate: 0.4 } },
   venomSpitter: { name: '독침 개구리', shape: 'blob', pal: { a: '#3ab05a', b: '#1a6a2a', c: '#c8f07a', e: '#ff3aa8' }, hp: 140, atk: 15, type: 'mag', speed: 44, ai: 'ranged', range: 130, proj: { speed: 160, color: '#9be15d', status: 'poison' }, moves: ['fan', 'pool', 'retreat'], r: 7, xp: 18, gold: 10, pres: 10, mres: 20, echo: { id: 'blood', rate: 0.4 } },
@@ -213,7 +213,7 @@ Object.assign(MONSTERS, {
 Object.assign(MONSTERS, {
   // 51~60 하늘 정원
   windSpirit: { name: '바람 정령', shape: 'flyer', pal: { a: '#cfefff' }, hp: 220, atk: 24, type: 'mag', speed: 84, ai: 'ranged', range: 140, proj: { speed: 190, color: '#d8f4ff' }, moves: ['retreat', 'fan'], r: 6, xp: 40, gold: 22, pres: 20, mres: 60, echo: { id: 'gale', rate: 0.4 } },
-  harpyWarrior: { name: '하피 전사', shape: 'flyer', pal: { a: '#e8c8a0' }, hp: 300, atk: 30, type: 'phys', speed: 98, ai: 'chase', status: 'bleed', moves: ['leap', 'combo'], r: 6, xp: 44, gold: 24, pres: 30, mres: 30, echo: { id: 'feather', rate: 0.4 } },
+  harpyWarrior: { gone: true, name: '하피 전사', shape: 'flyer', pal: { a: '#e8c8a0' }, hp: 300, atk: 30, type: 'phys', speed: 98, ai: 'chase', status: 'bleed', moves: ['leap', 'combo'], r: 6, xp: 44, gold: 24, pres: 30, mres: 30, echo: { id: 'feather', rate: 0.4 } },
   petalSprite: { name: '꽃잎 요정', shape: 'flyer', pal: { a: '#ffb0d8' }, hp: 180, atk: 22, type: 'mag', speed: 80, ai: 'ranged', range: 120, proj: { speed: 170, color: '#ffc0e0', spread: 3 }, moves: ['fan', 'retreat'], r: 5, xp: 38, gold: 20, pres: 10, mres: 50, echo: { id: 'feather', rate: 0.4 } },
   cloudSheep: { name: '구름 멧돼지', shape: 'quad', pal: { a: '#f4f8ff' }, hp: 420, atk: 26, type: 'phys', speed: 58, ai: 'chase', moves: ['charge', 'shove'], r: 8, xp: 46, gold: 24, pres: 60, mres: 40, echo: { id: 'gale', rate: 0.4 } },
   hawkRider: { name: '매 사냥꾼', shape: 'humanoid', pal: { a: '#8ab0d0' }, hp: 260, atk: 30, type: 'phys', speed: 70, ai: 'ranged', range: 150, proj: { speed: 230, color: '#e8f0ff' }, moves: ['retreat', 'fan'], r: 6, xp: 44, gold: 26, pres: 30, mres: 30, echo: { id: 'feather', rate: 0.4 } },
@@ -252,8 +252,8 @@ Object.assign(MONSTERS, {
 // ── 탑 51~100층: 수호자 · 구역의 주인 ──
 Object.assign(MONSTERS, {
   stormHarpy: { name: '폭풍 하피 여왕', shape: 'flyer', scale: 1.8, elite: true, boss: true, pal: { a: '#7ac8ff' }, hp: 4400, atk: 42, type: 'phys', speed: 66, ai: 'boss', status: 'bleed', proj: { speed: 200, color: '#e0f4ff', spread: 7 }, r: 12, xp: 700, gold: 420, pres: 50, mres: 60, echo: { id: 'storm', rate: 1 },
-    phaseMoves: [['featherStorm', 'dive3', 'gust', 'fan'], ['featherStorm', 'dive3', 'galeLanes', 'tornado', 'adds'], ['featherStorm', 'dive3', 'galeLanes', 'tornado', 'soar', 'adds']], adds: 'harpyWarrior',
-    skillNames: { fan: '깃털 부채', soar: '폭풍 비상', adds: '하피를 부른다', dive3: '세 번 내리꽂기', galeLanes: '폭풍 길' } },
+    phaseMoves: [['featherStorm', 'dive3', 'gust', 'fan'], ['featherStorm', 'dive3', 'galeLanes', 'tornado', 'adds'], ['featherStorm', 'dive3', 'galeLanes', 'tornado', 'soar', 'adds']], adds: 'windSpirit',
+    skillNames: { fan: '깃털 부채', soar: '폭풍 비상', adds: '바람 정령을 부른다', dive3: '세 번 내리꽂기', galeLanes: '폭풍 길' } },
   skyWhale: { name: '하늘 고래 아에로', shape: 'blob', scale: 2.6, elite: true, boss: true, pal: { a: '#8ab8e8' }, hp: 8200, atk: 44, type: 'mag', speed: 30, ai: 'boss', status: 'chill', proj: { speed: 150, color: '#cfefff', status: 'chill', spread: 9 }, r: 17, xp: 1100, gold: 660, pres: 80, mres: 80, echo: { id: 'storm', rate: 1 },
     phaseMoves: [['swallow', 'waterSpouts', 'whalePass'], ['swallow', 'waterSpouts', 'whalePass', 'songWave', 'adds'], ['swallow', 'waterSpouts', 'whalePass', 'songWave', 'collapse', 'adds']], adds: 'windSpirit',
     skillNames: { adds: '등의 정령을 떨어뜨린다', swallow: '구름 삼키기', waterSpouts: '물기둥', songWave: '고래의 노래' } },
@@ -295,7 +295,7 @@ export const ZONES = [
 // 탑 51~100층의 구역 (바깥 관문 · 의뢰에는 나오지 않는다 · 탑 안에서만)
 // liquid void: 발밑이 하늘 (떨어지면 체력 10%를 잃고 마지막에 선 자리로) · gimmick: 구역 장치 (sim/towerzone.js)
 export const TOWER_ZONES = [
-  { id: 'sky', name: '하늘 정원', floor: 6, rec: 44, tower: true, gimmick: 'gust', pal: ['#8a9cb0', '#94a8bc', '#8296aa'], wall: ['#2a3444', '#56687e', '#8aa0b8'], liquid: 'void', liquidPal: ['#6aa8e8', '#cfe8ff'], dark: 0.12, deco: ['flower', 'flower', 'petal', 'cloudTuft', 'pebble'], portal: '#bfe8ff', pool: ['windSpirit', 'harpyWarrior', 'petalSprite', 'cloudSheep', 'hawkRider', 'gargoyle'], regions: ['구름 다리', '떠 있는 꽃밭', '바람의 계단'], elite: 'stormHarpy' },
+  { id: 'sky', name: '하늘 정원', floor: 6, rec: 44, tower: true, gimmick: 'gust', pal: ['#8a9cb0', '#94a8bc', '#8296aa'], wall: ['#2a3444', '#56687e', '#8aa0b8'], liquid: 'void', liquidPal: ['#6aa8e8', '#cfe8ff'], dark: 0.12, deco: ['flower', 'flower', 'petal', 'cloudTuft', 'pebble'], portal: '#bfe8ff', pool: ['windSpirit', 'shardBird', 'petalSprite', 'cloudSheep', 'hawkRider', 'gargoyle'], regions: ['구름 다리', '떠 있는 꽃밭', '바람의 계단'], elite: 'stormHarpy' },
   { id: 'mirror', name: '거울 미궁', floor: 7, rec: 49, tower: true, gimmick: 'mirror', pal: ['#4a5260', '#545e6e', '#444c5a'], wall: ['#1a2030', '#5a6a84', '#b8c8e0'], liquid: 'water', liquidPal: ['#8aa8c8', '#e8f4ff'], dark: 0.4, deco: ['mirrorShard', 'mirrorShard', 'crystalB', 'pebble'], portal: '#e6f3ff', pool: ['mirrorKnight', 'glassCrawler', 'mirrorSlime', 'shardBird', 'phantomArcher', 'mirrorWitch'], regions: ['거울 회랑', '깨진 방', '비추는 샘'], elite: 'shardQueen' },
   { id: 'clock', name: '태엽 시계탑', floor: 8, rec: 54, tower: true, gimmick: 'clock', pal: ['#4a3e32', '#54463a', '#42382c'], wall: ['#1c140e', '#4a3a28', '#8a6a3a'], liquid: 'oil', liquidPal: ['#2a2420', '#5a4a3a'], dark: 0.35, deco: ['gear', 'gear', 'bolt', 'pebble'], portal: '#d8a860', pool: ['clockSoldier', 'gearSpider', 'timeBat', 'hourglassSpirit', 'steamGolem', 'clockmaker'], regions: ['톱니 회랑', '증기 기관실', '종탑'], elite: 'clockKeeper' },
   { id: 'library', name: '별의 서고', floor: 9, rec: 58, tower: true, gimmick: 'library', pal: ['#3a3044', '#42384e', '#342c3e'], wall: ['#120e18', '#3a2a44', '#6a5a7a'], liquid: 'ink', liquidPal: ['#1a1428', '#4a3a6a'], dark: 0.55, deco: ['book', 'book', 'scroll', 'starDust', 'candle'], portal: '#c8d8ff', pool: ['bookworm', 'grimoire', 'inkWraith', 'stargazer', 'archiveKeeper', 'erasedRecord'], regions: ['끝없는 책장', '금서고', '천문대'], elite: 'starReader' },
@@ -353,7 +353,7 @@ export const MON_TRAIT = {
   caster: ['wraith', 'stargazer', 'grimoire', 'erasedRecord', 'engravedShade', 'cultShade', 'inkWraith'],
   feign: ['skeleton', 'ghoul', 'shroom', 'wraithKnight', 'swampTroll'],
   split: ['slime', 'spikeSlime', 'mirrorSlime', 'leech', 'jellyfish'],
-  callHelp: ['goblin', 'hyena', 'bandit', 'boarRunner', 'harpy'],
+  callHelp: ['goblin', 'hyena', 'bandit', 'boarRunner'],
   rammer: ['goblinChief', 'orcRaider', 'ruinSentinel'],
   healer: ['vineSpirit', 'waterSpirit', 'petalSprite', 'starlightSpirit', 'necroAcolyte'],
   bomber: ['mossSlug', 'gasBloat', 'pumpkinFiend', 'frostSlug', 'tinyCorpse'],

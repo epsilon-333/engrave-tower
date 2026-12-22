@@ -1,4 +1,5 @@
 [
+"Rarely found in gold veins and obsidian",
 "Crack-End Boulders",
 "A stone flies from the end of each crack · 30% attack",
 "A stone pillar rises at the end of every crack, shoving enemies away · 120% attack",
@@ -397,6 +398,5 @@
 "Your tail flings six clods in every direction · 30% attack each",
 "Tail Slam",
 "The tail wind becomes a sand twister that pulls enemies in and bursts · 100% attack",
-"Tail Sweep",
-"Tail Pendulum"
+"Tail Sweep"
 ]

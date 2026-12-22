@@ -114,7 +114,7 @@ const P = [
   ['forestArcher', '숲 도적의 깃털 화살', '숲의 사격', 'arm', 2, ['wind'], { sen: 3, agi: 2 }, [mul('atkSpeed', 1.04, '공격 속도 +4%')], 'galeShot'],
   ['ruinSentinel', '파수꾼의 금 간 눈', '폐허의 파수', 'head', 3, ['giant', 'brawl'], { pres: 5, str: 3 }, [on('dash', 1, buff('sentinel', 2, { dmgTakenMul: 0.75 }, '파수', '#c0b090'), '대시 뒤 2초 동안 받는 피해 -25%')], 'shieldCharge'],
   ['rockThrower', '투척꾼의 둥근 돌', '굴러가는 돌', 'arm', 2, ['brawl'], { str: 3, sen: 1 }, [on('crit', 0.3, strike(30, 0.7, 'phys', 'rocks', { stun: 0.3 }), '치명타면 30% 확률로 돌이 떨어진다')], 'boulderToss'],
-  ['harpy', '하피의 깃털', '하피의 날갯짓', 'back', 2, ['wind', 'bleed'], { agi: 4 }, [on('dash', 1, strike(36, 0.6, 'wind', 'gale', { status: 'bleed' }), '대시하면 둘레에 바람 칼날')], 'windStep'],
+  ['harpy', '하피의 깃털', '매의 날갯짓', 'back', 2, ['wind', 'bleed'], { agi: 4 }, [on('dash', 1, strike(36, 0.6, 'wind', 'gale', { status: 'bleed' }), '대시하면 둘레에 바람 칼날')], 'windStep'],
   ['watcherEye', '감시안의 눈알', '지켜보는 눈', 'head', 3, ['reflect', 'curse'], { sen: 4, mres: 3 }, [add('crit', 0.03, '치명타 확률 +3%'), on('hurtMag', 0.3, shards(3, 0.6, 'mag'), '마법에 맞으면 30% 확률로 광선 파편 3개'), conv('sen', 3, 'mag', '감각 3마다 마력 +1')], 'weakMark'],
 
   // ── 탑 51~60 하늘 정원 ──
