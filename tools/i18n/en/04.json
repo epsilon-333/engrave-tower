@@ -1,4 +1,5 @@
 [
+"Talk to Armorer Dork · gear",
 "Armor Shards",
 "Briars grow in every gap of the armor",
 "Armor gets lighter the more you polish it. Probably just a feeling, though",
@@ -44,6 +45,7 @@
 "Same party",
 "Two identical Cores of the same Stage → one Stage up. Put in just one for gold",
 "Only identical Cores of the same Stage can be merged",
+"Two of the same core · same stars → one star up",
 "",
 "",
 "Picking up a Core you already have stacks it in your bag",
@@ -396,7 +398,5 @@
 "A second line links to a nearby foe · 15% attack every 0.4s · heals 30% of damage dealt",
 "Rank",
 "Rank up",
-"Stairs",
-"",
-"Reached the stairs. Everyone climbs together"
+"Stairs"
 ]

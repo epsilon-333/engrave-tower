@@ -1,4 +1,12 @@
 [
+"Rushes in, rams, then slams down",
+"Charges and rams. Enemies sent flying are stunned if they hit a wall or another enemy",
+"Running Cracks",
+"The ground breaks as you charge · 35% attack",
+"The ground cracks under your feet as you charge · 35% attack",
+"Running Flames",
+"Deep hoofprints sink along your path · 40% attack",
+"Four ice crystals burst up along your path · 40% attack each",
 "Dust hangs over your path for 2s · Foes inside are slowed · 12% attack every 0.5s",
 "The ground breaks along your path · 40% attack",
 "Knocks enemies on the charge path aside · 40% attack",
@@ -390,13 +398,5 @@
 "Venom Bomb",
 "+40% poison damage · +1 poison stack · Duration ×1.3",
 "Poison stickleback",
-"Venom Spider",
-"Venom spider venom sac",
-"Venom Spider's Hunger",
-"Venom Spider Silk",
-"Miasma",
-"Toxic Fumes",
-"Venom Bloom",
-"Poison Bloom",
-"Poison Swamp"
+"Venom Spider"
 ]

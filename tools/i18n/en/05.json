@@ -1,4 +1,6 @@
 [
+"",
+"Reached the stairs. Everyone climbs together",
 "Continue",
 "Continue ▸",
 "Keeps moving while shooting",
@@ -265,6 +267,10 @@
 "Siege Arrow",
 "Atk spd",
 "Duke",
+"Factory Hall",
+"Factory Overseer",
+"Master of the Factory",
+"The factory wakes",
 "Aerial Darts",
 "Change notice",
 "Fear",
@@ -392,11 +398,5 @@
 "Trade",
 "Trade request",
 "Trade failed",
-"Trade canceled",
-"Can't be traded",
-"Traded",
-"Talk to old spectator Has",
-"Talk to spectator Lis",
-"The crowd stomps · fame +1",
-"Crater"
+"Trade canceled"
 ]

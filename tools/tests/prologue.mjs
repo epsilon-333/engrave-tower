@@ -9,16 +9,16 @@ let fails = 0;
 const ok = (v, m) => { if (!v) { fails++; console.log('FAIL', m); } };
 
 // 장: 튜토리얼 → 여정 순서
-ok(PRO_N === 7, '장은 일곱');
+ok(PRO_N === 6, '장은 여섯 (2026-12-22 · 탑 1층에서 끝)');
 const s = { npcJourney: 1, tutorial: { step: 0 }, journey: {} };
 ok(prologueNow(s)?.ch.id === 'wake', '처음은 눈뜨기');
 s.tutorial.step = 1; ok(prologueNow(s)?.ch.id === 'chief', '두 번째는 부름');
 s.tutorial.done = true;
-for (const id of ['hunt', 'altarEng', 'door', 'f1', 'f5']) { ok(prologueNow(s)?.ch.id === id, `${id} 장`); ok(JOURNEY.some((j) => j.id === id), `여정 ${id}가 있다`); s.journey[id] = 1; }
+for (const id of ['hunt', 'altarEng', 'door', 'f1']) { ok(prologueNow(s)?.ch.id === id, `${id} 장`); ok(JOURNEY.some((j) => j.id === id), `여정 ${id}가 있다`); s.journey[id] = 1; }
 ok(prologueNow(s) === null, '다 마치면 없음');
 ok(prologueNow({ journey: {} }) === null, '예전 저장은 첫걸음 없음');
 ok(prologueNow({ npcJourney: 1, prologue: { done: 1 }, journey: {} }) === null, '끝낸 저장은 없음');
-ok(prologueIndex('f5') === PRO_N - 1 && prologueIndex('lord1') === -1, 'prologueIndex');
+ok(prologueIndex('f1') === PRO_N - 1 && prologueIndex('lord1') === -1, 'prologueIndex');
 ok(PROLOGUE[2].count({ codex: { kills: { a: 3, b: 4 } } })[0] === 5, '사냥 수는 다섯까지');
 
 // 안내서: 글 · 갈래 · 열림

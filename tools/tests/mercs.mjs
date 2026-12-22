@@ -5,7 +5,8 @@ const { computeBuild } = await import(root + '/sim/build.js');
 const { ZONES } = await import(root + '/data/monsters.js');
 const { generateField } = await import(root + '/sim/mapgen.js');
 const { GUILD, ROLES, mercRoster, mercPrice, guildLv, mercXpGain } = await import(root + '/data/guild.js');
-const { pickMercCores, guildParty, guildOnCleared, guildActivity } = await import(root + '/ui/guild.js');
+const { pickMercCores, guildParty, guildOnCleared, guildActivity, MERCS_OFF } = await import(root + '/ui/guild.js');
+if (MERCS_OFF) { console.log('동료 꺼짐 (MERCS_OFF) · 건너뜀\nALL OK'); process.exit(0); }
 const { mercBuild, mercSkills } = await import(root + '/sim/mercs.js');
 const { newSave } = await import(root + '/save.js');
 const { ENGRAVINGS } = await import(root + '/data/engravings.js');

@@ -91,7 +91,28 @@ def darken(sh, FW, FH):
                     px[k*FW + x, r*FH + y] = (int(R*f), int(G*f*0.97), int(B*f), A)
     return sh
 if not whole: sh = darken(sh, FW, FH); sh = soften(sh)  # 몸 안쪽 검은 선을 흐리게
+K = 1.3  # 30층 뿔 기사 크기 줄이기 (2026-12-22 사용자) — 고친 그림을 장면마다 K배 작게 · 색은 원래 그림 색으로만 · 겉 한 겹은 외곽선
+def shrink_sheet(sh, FW, FH, K):
+    A0 = np.array(sh); pal = np.unique(A0[A0[..., 3] > 0][:, :3], axis=0).astype(float)
+    nFW, nFH = int(np.ceil(FW / K)), int(np.ceil(FH / K)); out = Image.new('RGBA', (nFW * 4, nFH * 4))
+    for r in range(4):
+        for k in range(4):
+            A = A0[r * FH:(r + 1) * FH, k * FW:(k + 1) * FW].astype(float); o = np.zeros((nFH, nFW, 4), np.uint8)
+            for j in range(nFH):
+                for i in range(nFW):
+                    b = A[int(j * K):max(int(j * K) + 1, int((j + 1) * K)), int(i * K):max(int(i * K) + 1, int((i + 1) * K))].reshape(-1, 4)
+                    a = b[:, 3] > 0
+                    if not len(b) or a.mean() < 0.45: continue
+                    c = b[a, :3]; dk = c.sum(1) < 120  # 눈 · 짙은 선: 짙은 쪽이 이긴다
+                    m = c[dk].mean(0) if dk.mean() >= 0.3 else c[~dk].mean(0) if (~dk).any() else c.mean(0)
+                    o[j, i, :3] = pal[((pal - m) ** 2).sum(1).argmin()]; o[j, i, 3] = 255
+            f = Image.fromarray(o, 'RGBA').copy(); px = f.load()
+            edge = [(x, y) for y in range(nFH) for x in range(nFW) if px[x, y][3] and any(not (0 <= x + dx < nFW and 0 <= y + dy < nFH) or not px[x + dx, y + dy][3] for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)))]
+            for q in edge: px[q] = (20, 14, 18, 255)
+            out.alpha_composite(f, (k * nFW, r * nFH))
+    return out, nFW, nFH
+sh, FW, FH = shrink_sheet(sh, FW, FH, K)
 dst = os.path.join(ROOT, 'public', 'assets', 'custom', 'horn_knight.png'); sh.save(dst)
 json.dump({'u_hornKnight': {'img': 'horn_knight.png', 'w': FW, 'h': FH, 'anims': {**{n: {'row': r, 'n': 4} for r, n in enumerate(names)}, 'run': {'row': 0, 'n': 4}, 'skill': {'row': 3, 'n': 4}}}}, open(meta_path('horn_knight'), 'w'), ensure_ascii=False, indent=1)  # 걷기 = 서기 넉 장 (사용자)
 build_manifest(os.path.dirname(dst)); print('hornKnight', FW, FH)
-sh.resize((sh.width * 6, sh.height * 6), Image.NEAREST).save('/tmp/claude-0/s/471429781511/scratchpad/hk.png')
+

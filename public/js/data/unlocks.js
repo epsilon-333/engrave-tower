@@ -26,7 +26,7 @@ export const need = (kind, id) => NEED[`${kind}:${id}`] || 0;
 
 export const towerBest = (save) => save?.climb?.best || 0;
 // 잠가 둔 체계 (2026-11-15): 정치(세력 · 계급 · 왕도 정치 · 녹트 하벤의 결사)는 핵심 고리와 따로 놀아 잠가 둔다 · 코드는 그대로
-export const SHELVED = new Set(['politics', 'sailing']); // 항해 · 교역 닫음 (2026-12-15)
+export const SHELVED = new Set(['politics', 'sailing', 'social']); // 동료(용병 · 파티 · 결투 · 길드) 닫음 (2026-12-22 사용자) · // 항해 · 교역 닫음 (2026-12-15)
 export function isOpen(save, kind, id) {
   if (kind === 'systems' && SHELVED.has(id)) return false;
   if (!save?.gated && !(kind === 'systems' && id === 'sanctum')) return true; // 종족 성지는 어느 저장이든 탑 10층부터 (2026-12-13 사용자)

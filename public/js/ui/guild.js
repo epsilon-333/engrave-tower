@@ -27,8 +27,9 @@ export function pickMercCores(role, race, n, rnd) {
 const G = (s) => (s.guild && Array.isArray(s.guild.members) ? s.guild : null); // 용병 길드만 (온라인 길드 { id, name }는 netGuild)
 export const mercById = (s, id) => G(s)?.members.find((m) => m.id === id);
 // 이번 등반에 데려갈 용병 (명부의 「함께」 표시 · 길드 레벨만큼)
+export const MERCS_OFF = true; // 2026-12-22 사용자: 동료 기능은 없앤다 (코드는 그대로 · false면 다시 열린다)
 export function guildParty(s) {
-  const g = G(s); if (!g) return [];
+  const g = G(s); if (!g || MERCS_OFF) return [];
   const n = guildLv(s).party;
   return (g.party || []).map((id) => mercById(s, id)).filter(Boolean).slice(0, n).map((m) => ({ ...m, hpFrac: 1, down: false }));
 }

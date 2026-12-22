@@ -1,4 +1,6 @@
 [
+"",
+"Has llegado a las escaleras. Todos suben juntos",
 "Continuar",
 "Continuar ▸",
 "Sigue moviéndose mientras dispara",
@@ -265,6 +267,10 @@
 "",
 "Vel. at.",
 "Duque",
+"Sala de la Fábrica",
+"Capataz de la Fábrica",
+"Amo de la Fábrica",
+"La fábrica despierta",
 "",
 "Aviso de cambios",
 "Miedo",
@@ -392,11 +398,5 @@
 "Intercambio",
 "Solicitud de intercambio",
 "El intercambio falló",
-"Intercambio cancelado",
-"No se puede intercambiar",
-"Intercambiado",
-"Habla con el viejo espectador Has",
-"Habla con la espectadora Lis",
-"El público zapatea · fama +1",
-""
+"Intercambio cancelado"
 ]

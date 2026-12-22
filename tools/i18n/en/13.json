@@ -1,4 +1,13 @@
 [
+"Threads shoot out to up to five foes and drag them in onto ice spikes · 140% attack · +2 chill stacks",
+"Four snowballs drop on nearby foes · 110% attack each · 0.4s stun · +2 chill stacks",
+"Ice spikes burst out of nearby foes · 120% attack · +2 chill stacks",
+"Stars rise over nearby foes, link up, and each one strikes down · 160% attack",
+"Stars rise over nearby foes, link up, and each one strikes down · 160% attack · 1.2x area",
+"Stars rise over nearby foes, link up, and each one strikes down · 160% attack · 1.15x damage",
+"Stars rise over nearby foes, link up, and each one strikes down · 256% attack",
+"Skull brands fall on nearby enemies and burst in turn · 160% attack · Every 10s",
+"Nearby enemies and rocks float up, then slam down together · 429% attack",
 "Threads bind nearby foes, then snap and drag them in · 180% attack",
 "Threads bind nearby foes, then snap and drag them in · 180% attack · +1 count",
 "Deals 120% attack damage to nearby enemies, damage taken +30",
@@ -389,14 +398,5 @@
 "Dropped",
 "",
 "Fallen axes stay embedded in the ground",
-"Two small traps appear nearby and launch again · 40% attack · 40% on landing",
-"After it falls, light strikes six nearby enemies · 90% attack each · Restores 8% health",
-"Walk over",
-"The boulder keeps rolling forward · 60% attack",
-"Each drop splashes into two droplets that hit nearby foes · 25% attack each",
-"Fallen Starstone",
-"Each fallen star breaks into three sliding shards · 20% attack each",
-"The fallen star was named Arche",
-"Landing Rock",
-"Five rocks burst up around the impact · 60% attack each"
+"Two small traps appear nearby and launch again · 40% attack · 40% on landing"
 ]

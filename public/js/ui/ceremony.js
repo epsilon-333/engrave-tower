@@ -66,21 +66,27 @@ const KINDS = {
       if (t > 0.5 && t < 1.6 && Math.random() < 0.5) o.parts.push({ x: x + rnd(-6, 6), y: y - 2, vx: rnd(-5, 5), vy: rnd(-22, -12), t: 1.2, max: 1.2, c: PAL.ash, up: true, smoke: true });
       return o.parts;
     } },
-  fuse: { dur: 2.6, init(o) { o.parts = []; o.boom = false; o.c = GRADE[o.grade] || GRADE[1]; },
+  fuse: { dur: 2.4, init(o) { o.parts = []; o.boom = false; o.c = GRADE[o.grade] || GRADE[1];
+      o.a ||= { x: o.x - 46, y: o.y }; o.b ||= { x: o.x + 46, y: o.y }; o.to ||= { x: o.x, y: o.y }; // 두 칸 → 가운데에서 합쳐 → 결과 칸 (2026-12-22 사용자)
+      o.m = { x: (o.a.x + o.b.x) / 2, y: (o.a.y + o.b.y) / 2 - 2 }; o.cur = { ...o.m }; },
     draw(o, t) {
-      const { x, y } = o, c = o.c, T = 1.1;
-      if (t < T) { // 두 핵이 나선으로 감아 들어온다 (반지름이 줄며 빨라진다)
-        const u = t / T, r = 46 * (1 - u * u), a = u * u * Math.PI * 5;
-        for (const s of [0, Math.PI]) { const ox = x + Math.cos(a + s) * r, oy = y + Math.sin(a + s) * r * 0.55;
-          for (let k = 1; k < 7; k++) { const a2 = a - k * 0.12, r2 = 46 * (1 - (u - k * 0.012) ** 2); if (Math.random() < 0.7 - k * 0.08) px(x + Math.cos(a2 + s) * r2, y + Math.sin(a2 + s) * r2 * 0.55, c[1]); }
-          for (let i = -2; i <= 2; i++) for (let j = -2; j <= 2; j++) if (i * i + j * j <= 5) px(ox + i, oy + j, i * i + j * j <= 1 ? c[2] : c[1]); px(ox - 1, oy - 1, '#ffffff'); }
+      const c = o.c, T = 0.8, F = 0.45, { a, b, m, to } = o, ease = (u) => u * u * (3 - 2 * u);
+      const core = (x, y, R) => { for (let i = -R; i <= R; i++) for (let j = -R; j <= R; j++) { const d = i * i + j * j; if (d <= R * R) px(x + i, y + j, d < (R - 2) ** 2 ? (d < 2 ? '#ffffff' : c[2]) : c[1]); } };
+      if (t < T) { // 두 핵이 서로를 향해 휘어 들어온다 (꼬리를 끌며)
+        for (const [s, side] of [[a, -1], [b, 1]]) for (let k = 0; k < 8; k++) {
+          const u = Math.max(0, t / T - k * 0.025), e = ease(u), bend = Math.sin(u * Math.PI) * 10 * side;
+          const x = s.x + (m.x - s.x) * e, y = s.y + (m.y - s.y) * e - bend;
+          if (k === 0) { core(x, y, 2); px(x - 1, y - 1, '#ffffff'); } else if (Math.random() < 0.8 - k * 0.09) px(x, y, k < 3 ? c[2] : c[1]);
+        }
       } else {
-        if (!o.boom) { o.boom = true; for (let k = 0; k < 26; k++) { const a = rnd(0, Math.PI * 2), v = rnd(50, 110); o.parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v * 0.6, t: 1.4, max: 1.4, c, back: { x, y } }); } }
-        const u = t - T; // 하나가 된 핵: 맥박 · 단계만큼 작은 별이 돈다
-        const R = 4 + Math.round(Math.sin(u * 9) * (u < 0.6 ? 2 : 0.6));
-        for (let i = -R; i <= R; i++) for (let j = -R; j <= R; j++) { const d = i * i + j * j; if (d <= R * R) px(x + i, y + j, d < (R - 2) ** 2 ? (d < 2 ? '#ffffff' : c[2]) : c[1]); }
-        if (u < 0.15) glint(x, y, 12, c);
-        for (let i = 0; i < o.lv; i++) { const a = u * 3 + (i / o.lv) * Math.PI * 2; glint(x + Math.cos(a) * 14, y + Math.sin(a) * 8, 1, c); }
+        if (!o.boom) { o.boom = true; for (let k = 0; k < 26; k++) { const ang = rnd(0, Math.PI * 2), v = rnd(50, 100); o.parts.push({ x: m.x, y: m.y, vx: Math.cos(ang) * v, vy: Math.sin(ang) * v * 0.6, t: 1.2, max: 1.2, c, back: o.cur }); } }
+        const u = t - T, k = Math.min(1, Math.max(0, (u - 0.3) / F)), e = ease(k); // 터진 뒤 잠깐 머물다 결과 칸으로 날아간다 (조각이 따라 붙는다)
+        o.cur.x = m.x + (to.x - m.x) * e; o.cur.y = m.y + (to.y - m.y) * e - Math.sin(k * Math.PI) * 8;
+        const R = k < 1 ? 3 : 3 + Math.round(Math.sin((u - 0.3 - F) * 12) * (u < 1.1 ? 1.5 : 0.4));
+        core(o.cur.x, o.cur.y, R);
+        if (u < 0.15) glint(m.x, m.y, 6, c);
+        if (k >= 1 && u < 0.3 + F + 0.15) glint(to.x, to.y, 6, c);
+        if (k >= 1) for (let i = 0; i < o.lv; i++) { const ang = u * 3 + (i / o.lv) * Math.PI * 2; glint(to.x + Math.cos(ang) * 12, to.y + Math.sin(ang) * 7, 1, c); }
       }
       return o.parts;
     } },
@@ -132,6 +138,7 @@ export function ceremony(kind, el, opt = {}) {
   if (!KINDS[kind] || typeof document === 'undefined') return;
   ensure(); const p = at(el), o = { kind, t: 0, x: p.x, y: p.y, ...opt };
   if (opt.color) o.c = opt.color;
+  for (const k of ['a', 'b', 'to']) if (opt[k]) o[k] = at(opt[k]); // 요소 → 그림판 칸
   KINDS[kind].init(o); list.push(o);
   jingle(kind, opt);
   if (!raf) { last = performance.now(); raf = requestAnimationFrame(step); }

@@ -33,6 +33,27 @@ BOSSES = {
         'src': 'sheet_shield_knight.webp', 'ncol': 6, 'clean': 5, 'remap': [(34, 28, 40), (74, 64, 86), (186, 30, 46), (132, 124, 142), (196, 188, 198), (244, 226, 214)],
         'rows': {'idle': R4(0), 'run': [(3, 0), (3, 1), (0, 2), (0, 3)], 'dash': R4(1), 'attack': R4(2), 'skill': [(3, 2), (3, 3)], 'hit': [(3, 1)], 'death': [(3, 1)]},
     },
+    'corpseGolem': {  # 시체 골렘 (45층 수호자 · 2026-12-22 사용자 시트): 걷기 4 / 돌진 4 / 팔 들기 · 웅크림 · 땅 찍기 2 / 훅 · 올려치기 · 무너짐 2
+        'src': 'sheet_corpse_golem.webp', 'wide': True, 'steady': True, 'tone': True, 'padTop': 60, 'clean': 2, 'dot': 5.2, 'ncol': 12, 'ownLine': True, 'solo': True,
+        'rows': {'idle': [(0, 0), (0, 1)], 'run': R4(0), 'dash': R4(1), 'attack': [(3, 0), (2, 0), (3, 1)], 'skill': [(2, 1), (2, 2), (2, 3)], 'stomp': [(1, 1), (2, 1)],
+                 'hit': [(2, 1)], 'death': [(3, 2), (3, 3)], 'rise': [(3, 3), (3, 2), (2, 1)]},
+    },
+    'necromancer': {  # 사령술사 (50층 주인 · 2026-12-22 사용자 시트): 걷기 4 / 손 들어 부르기 4 / 지팡이 휘두르기 · 겨누기 4 / 맞음 · 무릎 · 쓰러짐 2
+        'src': 'sheet_necromancer.webp', 'wide': True, 'steady': True, 'tone': True,  'padTop': 40, 'clean': 1, 'ncol': 12, 'ownLine': True, 'solo': True,
+        'rows': {'idle': [(0, 0), (0, 2)], 'run': R4(0), 'skill': R4(1), 'attack': R4(2), 'hit': [(3, 0)], 'death': [(3, 1), (3, 2), (3, 3)]},
+    },
+    'stormBird': {  # (쓰지 않는다 · 새 전용 tools/bird_cut.py가 b_stormBird를 만든다) 폭풍 새 (55층 수호자 · 2026-12-22 사용자 시트): 날기 4 / 돌진 4 / 울부짖기 · 날개 바람 4 / 내려앉기 2 · 쓰러짐 2
+        'src': 'sheet_storm_bird.webp', 'wide': True, 'steady': True, 'padTop': 40, 'clean': 1, 'ncol': 12, 'ownLine': True, 'solo': True,
+        'rows': {'idle': R4(0), 'run': R4(0), 'dash': R4(1), 'skill': R4(2), 'attack': [(3, 0), (3, 1)], 'hit': [(2, 1)], 'death': [(3, 2), (3, 3)]},
+    },
+    'skyWhale': {  # 하늘 고래 (60층 주인 · 2026-12-22 사용자 시트): 헤엄 4 / 돌진 4 / 솟았다 내리꽂기 4 / 배로 내려앉기 · 쓰러짐 4
+        'src': 'sheet_sky_whale.webp', 'wide': True, 'steady': True, 'tone': True,  'padTop': 40, 'clean': 2, 'dot': 5.2, 'ncol': 12, 'ownLine': True, 'solo': True,
+        'rows': {'idle': [(0, 0), (0, 2)], 'run': R4(0), 'dash': R4(1), 'skill': R4(2), 'attack': [(3, 0), (3, 1)], 'hit': [(2, 0)], 'death': [(3, 2), (3, 3)]},
+    },
+    'factoryBoss': {  # 공장 관리자 (70층 주인 · 2026-12-22 사용자 새 시트 · B안: 다른 보스 크기로 · 이펙트 그대로): 걷기 4 / 전기 모으기 4 / 주먹 4 / 맞아 날아감 2 · 쓰러짐 2
+        'src': 'sheet_factory_boss.webp', 'wide': True, 'steady': True, 'tone': True, 'dot': 5.6, 'padTop': 40, 'clean': 1, 'ncol': 12, 'ownLine': True, 'solo': True,
+        'rows': {'idle': [(0, 0), (0, 2)], 'run': R4(0), 'skill': R4(1), 'attack': R4(2), 'hit': [(3, 0), (3, 1)], 'death': [(3, 2), (3, 3)]},
+    },
     'climbChief': {  # 가면 족장 (5층 수호자): 서기 4 / 걷기 4 / 공격 4 / 맞음 · 쓰러짐 · 포효 2
         'src': 'sheet_chief_motion3.webp', 'ncol': 12,
         'rows': {'idle': R4(0), 'run': R4(1), 'attack': R4(2), 'skill': [(3, 2), (3, 3)], 'hit': [(3, 0)], 'death': [(3, 0), (3, 1)]},
@@ -87,11 +108,64 @@ BOSSES = {
 ORDER = ['idle', 'run', 'attack', 'skill', 'hit', 'death', 'dash', 'rise', 'roar', 'uncurl', 'stomp', 'flail', 'flipUp', 'shellIn']
 
 
-def grid_fit(A, D0):
+def epx(im):
+    w, h = im.size; p = im.load(); o = Image.new('RGBA', (w * 2, h * 2)); q = o.load()
+    at = lambda x, y: p[x, y] if 0 <= x < w and 0 <= y < h else (0, 0, 0, 0)
+    for y in range(h):
+        for x in range(w):
+            P, A, Bq, C, D = p[x, y], at(x, y - 1), at(x + 1, y), at(x - 1, y), at(x, y + 1)
+            q[2 * x, 2 * y] = A if C == A and C != D and A != Bq else P
+            q[2 * x + 1, 2 * y] = Bq if A == Bq and A != C and Bq != D else P
+            q[2 * x, 2 * y + 1] = C if D == C and D != Bq and C != A else P
+            q[2 * x + 1, 2 * y + 1] = D if Bq == D and Bq != A and D != C else P
+    return o
+
+
+def thin_line(im):  # 두 겹이 된 짙은 선 중 빈 곳에 닿지 않은 안쪽 겹을 옆 몸 색으로
+    w, h = im.size; p = im.load(); dark = lambda c: c[3] and sum(c[:3]) < 90; todo = []
+    for y in range(h):
+        for x in range(w):
+            if not dark(p[x, y]): continue
+            nb = [p[x + dx, y + dy] if 0 <= x + dx < w and 0 <= y + dy < h else (0, 0, 0, 0) for dx in (-1, 0, 1) for dy in (-1, 0, 1) if dx or dy]
+            if any(not c[3] for c in nb): continue
+            body = [c for c in nb if c[3] and not dark(c)]
+            if len(body) >= 3: todo.append((x, y, max(set(body), key=body.count)))
+    for x, y, c in todo: p[x, y] = c
+    return im
+
+
+LOOPS = ('idle', 'run', 'dash')
+
+
+def steady(frames):
+    """장면 사이 지지직 줄이기: 되풀이 동작은 앞 장면에 가장 잘 겹치게 ±2칸 옮기고 · 앞뒤 장면이 같은데 이 장면만 다른 외톨이 점은 앞뒤 색으로"""
+    A = lambda im: np.array(im).astype(int)
+    for name, fl in frames.items():
+        if name in LOOPS and len(fl) > 1:  # 흔들림: 알파 겹침이 가장 큰 자리로
+            for i in range(1, len(fl)):
+                ref = A(fl[i - 1])[..., 3] > 0; cur = fl[i]; best = (-1, 0, 0)
+                for dx in range(-2, 3):
+                    for dy in range(-1, 2):
+                        m = A(cur.transform(cur.size, Image.AFFINE, (1, 0, -dx, 0, 1, -dy)))[..., 3] > 0
+                        sc = (m & ref).sum() - 0.5 * (m ^ ref).sum()
+                        if sc > best[0]: best = (sc, dx, dy)
+                if best[1] or best[2]: fl[i] = cur.transform(cur.size, Image.AFFINE, (1, 0, -best[1], 0, 1, -best[2]))
+        n = len(fl)
+        if n < 2: continue
+        out = [A(f) for f in fl]
+        for _ in range(2):
+            for i in range(1, n):  # 앞 장면(이미 다듬은 것)과 비교해 둘레 3×3에서 둘 이하로 다른 외톨이 점은 앞 장면 색으로
+                d = np.any(out[i] != out[i - 1], 2)
+                cnt = sum(np.roll(np.roll(d, dy, 0), dx, 1) for dx in (-1, 0, 1) for dy in (-1, 0, 1))
+                fix = d & (cnt <= 2); out[i][fix] = out[i - 1][fix]
+        for i in range(n): fl[i] = Image.fromarray(out[i].astype(np.uint8), 'RGBA').copy()
+
+
+def grid_fit(A, D0, fixed=False):
     """칸 크기 · 시작 자리: 같은 칸 안에서 붙은 두 픽셀의 색 차이가 가장 작은 격자"""
     best = None
     dX = np.abs(np.diff(A, axis=1)).sum(2); dY = np.abs(np.diff(A, axis=0)).sum(2)
-    for d in np.arange(D0 - 0.15, D0 + 0.16, 0.05):
+    for d in ([D0] if fixed else np.arange(D0 - 0.15, D0 + 0.16, 0.05)):  # fixed: 도트 크기는 모든 장면 같게 (몸이 장면마다 1칸씩 커졌다 작아지지 않게) · 시작점만 맞춘다
         for ox in np.arange(0, d, 0.5):
             for oy in np.arange(0, d, 0.5):
                 cx = ((np.arange(A.shape[1]) - ox) // d); cy = ((np.arange(A.shape[0]) - oy) // d)
@@ -136,9 +210,10 @@ def cut(bid, gif=None):
         if sh not in DOT: DOT[sh] = dot_size(src[:int(CELL_), :int(CW_)]) if sh in GRID else D0  # 칸 나눔이 다른 시트만 따로 잰다
         if sh in B.get('mirror', ()): c = round(src.shape[1] / CW_) - 1 - c  # 뒤집은 시트: 칸 순서도 거꾸로라 원래 칸 번호로 읽는다
         x0, y0 = round(c * CW_), round(r * CELL_)
-        sl0 = (slice(y0 + 6, round(y0 + CELL_) - 6), slice(x0 + 6, round(x0 + CW_) - 6))  # 칸 사이 경계선은 빼고
+        pt = min(B.get('padTop', 0), y0)  # 칸 위로 삐져나간 팔 · 머리까지 (윗줄에서 딸려 온 조각은 solo가 지운다)
+        sl0 = (slice(y0 + 6 - pt, round(y0 + CELL_) - 6), slice(x0 + 6, round(x0 + CW_) - 6))  # 칸 사이 경계선은 빼고
         A, Al = src[sl0], alpha[sl0]
-        d, ox, oy = grid_fit(A, DOT[sh])
+        d, ox, oy = grid_fit(A, DOT[sh], fixed=bool(B.get('steady')))  # steady: 격자를 장면마다 맞추지 않는다 (도트 크기 · 시작점이 장면마다 달라 몸이 1칸씩 출렁이고 점이 지지직거렸다)
         nw, nh = int((A.shape[1] - ox) // d), int((A.shape[0] - oy) // d)
         blocks = {}
         for j in range(nh):
@@ -159,11 +234,21 @@ def cut(bid, gif=None):
                 if k in seen or k not in blocks or not isbg[k]: continue
                 seen.add(k); i, j = k; stack += [(i + 1, j), (i - 1, j), (i, j + 1), (i, j - 1)]
             for k in seen: del blocks[k]
+        if B.get('dropFx'):  # 몸에 붙은 보라 전기 이펙트(테두리까지)를 원본 색으로 가려 뺀다 — 이펙트는 게임이 따로 그린다
+            for k in [k for k, b in blocks.items() if (lambda m: m[2] - m[0] >= 38 and m[2] - m[1] >= 48)(np.median(b, 0))]: del blocks[k]
         return blocks, (nw, nh), d, (ox, oy)
 
     if B.get('exact'): return cut_exact(bid, B, sample, D0, gif)
     RCS = sorted({rc for v in B['rows'].values() for rc in v})
     raw = {rc: sample(*rc) for rc in RCS}
+    if B.get('tone'):  # 장면마다 밝기 분포를 서기 첫 장면에 맞춘다 — 원본이 장면마다 밝기가 달라 같은 부위가 다른 색으로 떨어지던 것 (2026-12-22 사용자)
+        lum = lambda b: np.median(b, 0) @ [0.3, 0.59, 0.11]
+        ref = np.sort([lum(b) for b in raw[B['rows']['idle'][0]][0].values()])
+        for rc in RCS:
+            bl = raw[rc][0]; ks = list(bl); L = np.array([lum(bl[k]) for k in ks])
+            q = L.argsort().argsort() / max(1, len(L) - 1)  # 이 장면 안에서의 밝기 순위 → 서기 그림의 같은 순위 밝기
+            tgt = np.interp(q, np.linspace(0, 1, len(ref)), ref)
+            for k, l0, l1 in zip(ks, L, tgt): bl[k] = np.clip(bl[k] * ((l1 + 1) / (l0 + 1)), 0, 255)
     # 12색: 모든 칸의 가운데 색을 모아 밝기 순으로 고르게 뽑은 색에서 출발해 맞춘다 (k-평균)
     PS = B.get('palSheets')  # 색은 이 시트들에서만 뽑는다 (새 시트를 더해도 이미 쓰던 그림의 색이 바뀌지 않게)
     meds = np.array([np.median(b, 0) for rc in RCS if PS is None or (rc[2] if len(rc) > 2 else 0) in PS for b in raw[rc][0].values()])
@@ -228,6 +313,8 @@ def cut(bid, gif=None):
         return im
 
     cells = {rc: to_image(rc) for rc in RCS}
+    if B.get('grow'):  # 도트가 굵게 그려진 시트: 도트 그림용 2배(EPX — 각진 곳을 둥글게 메워 2×2 덩어리로 안 보이게) · 짙은 선은 다시 한 겹으로
+        cells = {rc: thin_line(epx(im)) for rc, im in cells.items()}
     FW = max(im.width for im in cells.values()) + 2
     FH = max(im.getbbox()[3] - im.getbbox()[1] for im in cells.values()) + 2
     frames = {}
@@ -238,6 +325,7 @@ def cut(bid, gif=None):
             im = cells[rc]; o = Image.new('RGBA', (FW, FH + 40), (0, 0, 0, 0))
             o.paste(im, ((FW - im.width) // 2, FH + 40 - 1 - ground), im); fl.append(o)
         frames[name] = fl
+    if B.get('steady'): steady(frames)
     OUTLINE = (20, 14, 18, 255)
     for fl in (frames.values() if not B.get('ownLine') else []):  # ownLine: 시트에 이미 외곽선이 있다 · 한 겹 더 두르면 두꺼워진다 (용암 거북 · 2026-12-11 사용자)
         for f in fl:

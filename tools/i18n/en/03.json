@@ -221,6 +221,7 @@
 "Engraving stats",
 "",
 "",
+"Save engraving slots · gear as a set and swap in one click",
 "Engraving obtained",
 "",
 "Engraving absorbed",
@@ -397,6 +398,5 @@
 "Armor break applies 2 stacks at once",
 "Armor Shatter",
 "Armor repair",
-"Armorer Dork",
-"Talk to Armorer Dork · gear"
+"Armorer Dork"
 ]

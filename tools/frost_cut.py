@@ -157,5 +157,6 @@ QUEEN_FACE = {0: (27, 12, False), 1: (27, 12, False), 2: (27, 12, False), 3: (25
 
 AN = {'idle': {'row': 0, 'n': 4}, 'run': {'row': 0, 'n': 4}, 'attack': {'row': 1, 'n': 4}, 'skill': {'row': 2, 'n': 4}, 'hit': {'row': 3, 'n': 1}, 'death': {'row': 3, 'n': 3, 'col': 1}}
 build('u_snowman', 'sheet_snowman.webp', 4.0, 10, 2.0, AN, lambda fr: faces(fr, 2.0, SNOW_FACE, 'snow'), 2)
-build('u_iceQueen', 'sheet_ice_queen.webp', 3.6, 9, 2.4, AN, lambda fr: faces(fr, 2.4, QUEEN_FACE, 'queen'), 3)
+AQ = {k: {'row': 0, 'n': 4} for k in AN}; AQ['hit'] = {'row': 0, 'n': 1}  # 얼음 여왕은 첫째 줄만 (2026-12-22 사용자)
+build('u_iceQueen', 'sheet_ice_queen.webp', 3.6, 9, 2.4, AQ, lambda fr: faces(fr, 2.4, QUEEN_FACE, 'queen'), 3)
 build_manifest(OUT)

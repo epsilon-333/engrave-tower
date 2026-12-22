@@ -1,1 +1,478 @@
-{"b_climbChief": {"img": "boss_climbChief_motion.png", "w": 36, "h": 31, "y0": 0, "anims": {"idle": {"row": 0, "n": 4}, "run": {"row": 1, "n": 4}, "attack": {"row": 2, "n": 4}, "skill": {"row": 3, "n": 2}, "hit": {"row": 4, "n": 1}, "death": {"row": 5, "n": 2}}}, "b_mossLord": {"img": "boss_mossLord_motion.png", "w": 51, "h": 48, "y0": 0, "anims": {"idle": {"row": 0, "n": 2}, "run": {"row": 1, "n": 4}, "attack": {"row": 2, "n": 4}, "skill": {"row": 3, "n": 4}, "hit": {"row": 4, "n": 1}, "death": {"row": 5, "n": 3}, "dash": {"row": 6, "n": 1}}}, "b_bogHag": {"img": "boss_bogHag_motion.png", "w": 46, "h": 46, "y0": 0, "anims": {"idle": {"row": 0, "n": 4}, "run": {"row": 1, "n": 4}, "attack": {"row": 2, "n": 4}, "skill": {"row": 3, "n": 2}, "hit": {"row": 4, "n": 1}, "death": {"row": 5, "n": 2}, "rise": {"row": 6, "n": 2}}}, "b_climbQueen": {"img": "boss_climbQueen_motion.png", "w": 33, "h": 26, "y0": 0, "anims": {"idle": {"row": 0, "n": 4}, "run": {"row": 1, "n": 4}, "attack": {"row": 2, "n": 2}, "skill": {"row": 3, "n": 2}, "hit": {"row": 4, "n": 1}, "death": {"row": 5, "n": 2}, "dash": {"row": 6, "n": 1}}}, "b_slimeHalf": {"img": "boss_slimeHalf_motion.png", "w": 28, "h": 23, "y0": 0, "anims": {"idle": {"row": 0, "n": 3}, "run": {"row": 1, "n": 3}, "attack": {"row": 2, "n": 2}, "skill": {"row": 3, "n": 1}, "hit": {"row": 4, "n": 1}, "death": {"row": 5, "n": 1}, "dash": {"row": 6, "n": 1}}}, "b_shieldKnight": {"img": "boss_shieldKnight_motion.png", "w": 36, "h": 34, "y0": 0, "anims": {"idle": {"row": 0, "n": 4}, "run": {"row": 1, "n": 4}, "attack": {"row": 2, "n": 4}, "skill": {"row": 3, "n": 2}, "hit": {"row": 4, "n": 1}, "death": {"row": 5, "n": 1}, "dash": {"row": 6, "n": 4}}}, "b_lavaTurtle": {"img": "boss_lavaTurtle_motion.png", "w": 61, "h": 37, "y0": 0, "anims": {"idle": {"row": 0, "n": 4}, "run": {"row": 1, "n": 4}, "attack": {"row": 2, "n": 2}, "skill": {"row": 3, "n": 2}, "hit": {"row": 4, "n": 1}, "death": {"row": 5, "n": 2}, "dash": {"row": 6, "n": 3}, "roar": {"row": 7, "n": 1}, "uncurl": {"row": 8, "n": 1}, "flail": {"row": 9, "n": 3}, "flipUp": {"row": 10, "n": 1}, "shellIn": {"row": 11, "n": 4}}}, "b_climbRift": {"img": "boss_climbRift_motion.png", "w": 41, "h": 40, "y0": 0, "anims": {"idle": {"row": 0, "n": 4}, "run": {"row": 1, "n": 4}, "attack": {"row": 2, "n": 4}, "skill": {"row": 3, "n": 4}, "hit": {"row": 4, "n": 1}, "death": {"row": 5, "n": 3}}}}
+{
+ "b_climbChief": {
+  "img": "boss_climbChief_motion.png",
+  "w": 36,
+  "h": 31,
+  "y0": 0,
+  "anims": {
+   "idle": {
+    "row": 0,
+    "n": 4
+   },
+   "run": {
+    "row": 1,
+    "n": 4
+   },
+   "attack": {
+    "row": 2,
+    "n": 4
+   },
+   "skill": {
+    "row": 3,
+    "n": 2
+   },
+   "hit": {
+    "row": 4,
+    "n": 1
+   },
+   "death": {
+    "row": 5,
+    "n": 2
+   }
+  }
+ },
+ "b_mossLord": {
+  "img": "boss_mossLord_motion.png",
+  "w": 51,
+  "h": 48,
+  "y0": 0,
+  "anims": {
+   "idle": {
+    "row": 0,
+    "n": 2
+   },
+   "run": {
+    "row": 1,
+    "n": 4
+   },
+   "attack": {
+    "row": 2,
+    "n": 4
+   },
+   "skill": {
+    "row": 3,
+    "n": 4
+   },
+   "hit": {
+    "row": 4,
+    "n": 1
+   },
+   "death": {
+    "row": 5,
+    "n": 3
+   },
+   "dash": {
+    "row": 6,
+    "n": 1
+   }
+  }
+ },
+ "b_bogHag": {
+  "img": "boss_bogHag_motion.png",
+  "w": 46,
+  "h": 46,
+  "y0": 0,
+  "anims": {
+   "idle": {
+    "row": 0,
+    "n": 4
+   },
+   "run": {
+    "row": 1,
+    "n": 4
+   },
+   "attack": {
+    "row": 2,
+    "n": 4
+   },
+   "skill": {
+    "row": 3,
+    "n": 2
+   },
+   "hit": {
+    "row": 4,
+    "n": 1
+   },
+   "death": {
+    "row": 5,
+    "n": 2
+   },
+   "rise": {
+    "row": 6,
+    "n": 2
+   }
+  }
+ },
+ "b_climbQueen": {
+  "img": "boss_climbQueen_motion.png",
+  "w": 33,
+  "h": 26,
+  "y0": 0,
+  "anims": {
+   "idle": {
+    "row": 0,
+    "n": 4
+   },
+   "run": {
+    "row": 1,
+    "n": 4
+   },
+   "attack": {
+    "row": 2,
+    "n": 2
+   },
+   "skill": {
+    "row": 3,
+    "n": 2
+   },
+   "hit": {
+    "row": 4,
+    "n": 1
+   },
+   "death": {
+    "row": 5,
+    "n": 2
+   },
+   "dash": {
+    "row": 6,
+    "n": 1
+   }
+  }
+ },
+ "b_slimeHalf": {
+  "img": "boss_slimeHalf_motion.png",
+  "w": 28,
+  "h": 23,
+  "y0": 0,
+  "anims": {
+   "idle": {
+    "row": 0,
+    "n": 3
+   },
+   "run": {
+    "row": 1,
+    "n": 3
+   },
+   "attack": {
+    "row": 2,
+    "n": 2
+   },
+   "skill": {
+    "row": 3,
+    "n": 1
+   },
+   "hit": {
+    "row": 4,
+    "n": 1
+   },
+   "death": {
+    "row": 5,
+    "n": 1
+   },
+   "dash": {
+    "row": 6,
+    "n": 1
+   }
+  }
+ },
+ "b_shieldKnight": {
+  "img": "boss_shieldKnight_motion.png",
+  "w": 36,
+  "h": 34,
+  "y0": 0,
+  "anims": {
+   "idle": {
+    "row": 0,
+    "n": 4
+   },
+   "run": {
+    "row": 1,
+    "n": 4
+   },
+   "attack": {
+    "row": 2,
+    "n": 4
+   },
+   "skill": {
+    "row": 3,
+    "n": 2
+   },
+   "hit": {
+    "row": 4,
+    "n": 1
+   },
+   "death": {
+    "row": 5,
+    "n": 1
+   },
+   "dash": {
+    "row": 6,
+    "n": 4
+   }
+  }
+ },
+ "b_lavaTurtle": {
+  "img": "boss_lavaTurtle_motion.png",
+  "w": 61,
+  "h": 37,
+  "y0": 0,
+  "anims": {
+   "idle": {
+    "row": 0,
+    "n": 4
+   },
+   "run": {
+    "row": 1,
+    "n": 4
+   },
+   "attack": {
+    "row": 2,
+    "n": 2
+   },
+   "skill": {
+    "row": 3,
+    "n": 2
+   },
+   "hit": {
+    "row": 4,
+    "n": 1
+   },
+   "death": {
+    "row": 5,
+    "n": 2
+   },
+   "dash": {
+    "row": 6,
+    "n": 3
+   },
+   "roar": {
+    "row": 7,
+    "n": 1
+   },
+   "uncurl": {
+    "row": 8,
+    "n": 1
+   },
+   "flail": {
+    "row": 9,
+    "n": 3
+   },
+   "flipUp": {
+    "row": 10,
+    "n": 1
+   },
+   "shellIn": {
+    "row": 11,
+    "n": 4
+   }
+  }
+ },
+ "b_climbRift": {
+  "img": "boss_climbRift_motion.png",
+  "w": 41,
+  "h": 40,
+  "y0": 0,
+  "anims": {
+   "idle": {
+    "row": 0,
+    "n": 4
+   },
+   "run": {
+    "row": 1,
+    "n": 4
+   },
+   "attack": {
+    "row": 2,
+    "n": 4
+   },
+   "skill": {
+    "row": 3,
+    "n": 4
+   },
+   "hit": {
+    "row": 4,
+    "n": 1
+   },
+   "death": {
+    "row": 5,
+    "n": 3
+   }
+  }
+ },
+ "b_corpseGolem": {
+  "img": "boss_corpseGolem_motion.png",
+  "w": 64,
+  "h": 48,
+  "y0": 0,
+  "anims": {
+   "idle": {
+    "row": 0,
+    "n": 2
+   },
+   "run": {
+    "row": 1,
+    "n": 4
+   },
+   "attack": {
+    "row": 2,
+    "n": 3
+   },
+   "skill": {
+    "row": 3,
+    "n": 3
+   },
+   "hit": {
+    "row": 4,
+    "n": 1
+   },
+   "death": {
+    "row": 5,
+    "n": 2
+   },
+   "dash": {
+    "row": 6,
+    "n": 4
+   },
+   "rise": {
+    "row": 7,
+    "n": 3
+   },
+   "stomp": {
+    "row": 8,
+    "n": 2
+   }
+  }
+ },
+ "b_necromancer": {
+  "img": "boss_necromancer_motion.png",
+  "w": 54,
+  "h": 36,
+  "y0": 0,
+  "anims": {
+   "idle": {
+    "row": 0,
+    "n": 2
+   },
+   "run": {
+    "row": 1,
+    "n": 4
+   },
+   "attack": {
+    "row": 2,
+    "n": 4
+   },
+   "skill": {
+    "row": 3,
+    "n": 4
+   },
+   "hit": {
+    "row": 4,
+    "n": 1
+   },
+   "death": {
+    "row": 5,
+    "n": 3
+   }
+  }
+ },
+ "b_stormBird": {
+  "img": "boss_stormBird_motion.png",
+  "w": 69,
+  "h": 41,
+  "y0": 0,
+  "anims": {
+   "idle": {
+    "row": 0,
+    "n": 6
+   },
+   "run": {
+    "row": 1,
+    "n": 6
+   },
+   "attack": {
+    "row": 2,
+    "n": 3
+   },
+   "skill": {
+    "row": 3,
+    "n": 6
+   },
+   "death": {
+    "row": 4,
+    "n": 2
+   },
+   "dash": {
+    "row": 5,
+    "n": 3
+   }
+  }
+ },
+ "b_skyWhale": {
+  "img": "boss_skyWhale_motion.png",
+  "w": 66,
+  "h": 43,
+  "y0": 0,
+  "anims": {
+   "idle": {
+    "row": 0,
+    "n": 2
+   },
+   "run": {
+    "row": 1,
+    "n": 4
+   },
+   "attack": {
+    "row": 2,
+    "n": 2
+   },
+   "skill": {
+    "row": 3,
+    "n": 4
+   },
+   "hit": {
+    "row": 4,
+    "n": 1
+   },
+   "death": {
+    "row": 5,
+    "n": 2
+   },
+   "dash": {
+    "row": 6,
+    "n": 4
+   }
+  }
+ },
+ "b_factoryBoss": {
+  "img": "boss_factoryBoss_motion.png",
+  "w": 59,
+  "h": 35,
+  "y0": 0,
+  "anims": {
+   "idle": {
+    "row": 0,
+    "n": 2
+   },
+   "run": {
+    "row": 1,
+    "n": 4
+   },
+   "attack": {
+    "row": 2,
+    "n": 4
+   },
+   "skill": {
+    "row": 3,
+    "n": 4
+   },
+   "hit": {
+    "row": 4,
+    "n": 2
+   },
+   "death": {
+    "row": 5,
+    "n": 2
+   }
+  }
+ }
+}

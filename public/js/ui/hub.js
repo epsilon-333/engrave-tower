@@ -286,6 +286,7 @@ export class Hub {
         <h3>각인 <small>부하 <b>${b.load} / ${b.derived.loadCap}</b></small>${help('Q · E · R · F 칸: 그 각인의 스킬과 패시브. 마지막 칸: 패시브만. 부하 한도는 25 + 레벨 15마다 1.')}</h3>
         <div class="slots" data-guide="altar-slots">${slotHtml}</div>
         <div class="echoes" data-guide="altar-mats">${echoInv}</div>
+        <div class="builds">${[0, 1, 2].map((i) => { const B = s.builds?.[i]; return `<span class="bld"><b>빌드 ${i + 1}</b>${B ? `<small>${Object.values(B.slots).filter((x) => ENGRAVINGS[x]).map((x) => esc(ENGRAVINGS[x].name)).join(' · ') || '빈 칸'}</small><button class="sm" data-act="buildLoad" data-id="${i}">불러오기</button>` : '<small class="muted">비어 있음</small>'}<button class="sm ghost" data-act="buildSave" data-id="${i}">저장</button></span>`; }).join('')}${help('각인 칸 · 장비를 통째로 저장해 두고 한 번에 바꾼다')}</div>
       </section>
       ${skillsFold}
       <section class="panel">
@@ -334,13 +335,10 @@ export class Hub {
     }
     // 액티브 · 패시브 나눠 모두 보이기 (2026-12-15 사용자)
     const slotted = new Set(Object.values(s.slots || {}).filter(Boolean));
-    const ownedIds = Object.keys(s.owned || {}).filter((eid) => (s.owned[eid] || 0) > 0 && ENGRAVINGS[eid]);
-    const restAct = ownedIds.map((eid) => [eid, engravingSkillFor(eid, s.race)]).filter(([, id]) => id && SKILLS[id] && !b.skills.includes(id))
-      .map(([eid, id]) => { const sk = SKILLS[id]; return `<div class="skc" style="--c:${ROLE_COLOR[sk.role]}"><div class="c-head"><b>${sk.name}</b><span class="role">${sk.role}</span></div><div class="muted">${ENGRAVINGS[eid].name} · 재사용 ${sk.cd}초</div><div class="c-sum">${esc(sk.desc)}</div></div>`; }).join('');
+    // 2026-12-22 사용자: 스킬 창엔 핵 끼운 스킬만 (가진 · 끼우지 않은 것은 공명 제단에서)
     const pasCard = (eid, on) => { const e = ENGRAVINGS[eid], fx = (e.effects || []).map((x) => x.text).filter(Boolean); if (!fx.length) return ''; return `<div class="skc ${on ? 'on' : ''}" style="--c:#8fb07a"><div class="c-head"><b>${e.name}</b><span class="role">패시브</span></div><div class="c-sum">${fx.map(esc).join('<br>')}</div></div>`; };
     const raceP = RACE_FEEL[s.race] ? `<div class="skc on" style="--c:#c9a46a"><div class="c-head"><b>${RACES[s.race].name}</b><span class="role">종족</span></div><div class="c-sum">${esc(RACE_FEEL[s.race])}</div></div>` : '';
     const pasOn = raceP + [...slotted].filter((eid) => ENGRAVINGS[eid]).map((eid) => pasCard(eid, true)).join('');
-    const pasOff = ownedIds.filter((eid) => !slotted.has(eid)).map((eid) => pasCard(eid, false)).join('');
     const auto = getAutoAim();
     const now = SLOT_KEYS.slice(0, 4).map((k, i) => { const id = b.skills[i], sk = id && SKILLS[id]; return `<div class="skc ${sk ? 'on' : 'empty'}" style="--c:${sk ? ROLE_COLOR[sk.role] : '#5a5068'}"><div class="c-head"><b>[${k}] ${sk ? sk.name : '비어 있음'}</b>${sk ? `<span class="role">${sk.role}</span>` : ''}</div><div class="c-sum">${sk ? esc(sk.desc) : ''}</div>${sk ? scaleLine(id) : ''}</div>`; }).join('');
     return `<section class="panel">
@@ -351,10 +349,8 @@ export class Hub {
       </div>
       <h4>액티브 스킬</h4>
       <div class="skill-row" data-guide="skill-slots">${now}${wcard}</div>
-      ${restAct ? `<h4>가진 스킬 <small class="muted">끼우지 않음</small></h4><div class="skill-row">${restAct}</div>` : ''}
       <h4>패시브 스킬</h4>
       <div class="skill-row">${pasOn || '<div class="muted">없음</div>'}</div>
-      ${pasOff ? `<h4>가진 패시브 <small class="muted">끼우지 않음</small></h4><div class="skill-row">${pasOff}</div>` : ''}
     </section>`;
   }
 
@@ -703,6 +699,19 @@ export class Hub {
         break;
       }
       case 'unequipE': delete s.slots[slot]; break;
+      // 빌드 저장 (2026-12-22 사용자): 각인 칸 · 장비를 셋까지 저장해 두고 불러온다
+      case 'buildSave': (s.builds ||= [])[+id] = { slots: { ...s.slots }, gear: { ...s.gear } }; this.toast(`빌드 ${+id + 1} 저장`); break;
+      case 'buildLoad': {
+        const B = s.builds?.[+id]; if (!B) break;
+        const old = { slots: s.slots, gear: s.gear }, miss = [];
+        s.slots = Object.fromEntries(Object.entries(B.slots).filter(([, e]) => ENGRAVINGS[e] && ((s.owned[e] || 0) > 0 || miss.push(ENGRAVINGS[e].name) && false)));
+        s.gear = Object.fromEntries(Object.entries(B.gear).filter(([, it]) => s.items.includes(it) || (ITEMS[it] && miss.push(ITEMS[it].name) && false)));
+        if (!s.gear.weapon) s.gear.weapon = old.gear.weapon;
+        const after = computeBuild(toLoadout(s));
+        if (after.load > after.derived.loadCap) { Object.assign(s, old); this.toast(`부하가 넘친다 (${after.load} / ${after.derived.loadCap})`); break; }
+        this.toast(`빌드 ${+id + 1} 불러옴${miss.length ? ` · 없는 것 : ${miss.join(' · ')}` : ''}`);
+        break;
+      }
       case 'moveE': { // 각인 칸 자리 바꾸기 (Q ↔ E …)
         const i = SLOTS.indexOf(slot), j = i + +id; if (j < 0 || j >= SLOTS.length) break;
         const a = s.slots[SLOTS[i]], c = s.slots[SLOTS[j]];

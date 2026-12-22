@@ -83,7 +83,7 @@ for (const a of C.ACTS) for (const k of ['guardian', 'lord']) {
   }
   const B = w.climb.boss;
   ok(intro, `${f}층 ${MONSTERS[k === 'lord' ? a.lord : a.guardian].name}: 등장 연출`);
-  ok(maxPh >= 2, `${f}층 보스가 3단계까지 간다 (${maxPh + 1})`);
+  ok(maxPh >= (B?.def.ownKit === 'corpse' ? 1 : 2), `${f}층 보스가 3단계까지 간다 (${maxPh + 1})`); // 시체골렘 3단계는 문 장치 뒤에만 (corpse.mjs가 본다)
   console.log(`${f}층 ${B?.def.name}: 단계 ${maxPh + 1} · 기술 ${[...used].filter((x) => !x.startsWith('t:')).join(',')}`);
 }
 console.log(bad ? `\n${bad}개 실패` : '\nALL OK');

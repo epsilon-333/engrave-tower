@@ -100,6 +100,14 @@ export function teacherRef(lv = 40) {
   let hs = 0, hn = 0; for (const race of Object.keys(RACES)) { hs += computeBuild({ race, level: lv, alloc: { str: pts }, engravings: {}, gear: {} }).derived.maxHp; hn++; } // 맞는 쪽 기준 체력: 종족 평균 · 체력에 하나도 안 찍은 몸 (보통 공격 열 대쯤에 쓰러진다)
   const r = { atk: Math.max(d.physAtk, d.dexAtk, d.magAtk), hp: hs / hn }; REF.set(lv, r); return r;
 }
+// 보스 한 방 상한의 기준: 레벨 lv · 근력 · 체력 반반 찍은 종족 평균 최대 체력 (2026-12-22 사용자: 스킬 6~8번은 맞아야 쓰러진다)
+const BREF = new Map();
+export function bossRefHp(lv = 40) {
+  lv = Math.max(1, Math.min(100, Math.round(lv || 40))); if (BREF.has(lv)) return BREF.get(lv);
+  const pts = 2 * (lv - 1); let hs = 0, hn = 0;
+  for (const race of Object.keys(RACES)) { hs += computeBuild({ race, level: lv, alloc: { str: Math.ceil(pts / 2), vit: Math.floor(pts / 2) }, engravings: {}, gear: {} }).derived.maxHp; hn++; }
+  BREF.set(lv, hs / hn); return hs / hn;
+}
 export const teacherLvK = (lv = 40) => 1 + Math.max(0, Math.min(60, (lv || 40) - 40)) / 60;
 export const teacherStatsAt = (fam, lv = 40) => { const B = TEACHER_STATS[fam] || TEACHER_STATS.sword, up = Math.max(0, Math.min(60, (lv || 40) - 40)) * 0.6; return Object.fromEntries(Object.entries(B).map(([k, v]) => [k, Math.round(v + up)])); };
 const SPD = { sword: 72, heavy: 60, magic: 0, scythe: 0, dagger: 0, bow: 60, fist: 92, spear: 112 };
