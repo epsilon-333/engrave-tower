@@ -44,9 +44,9 @@ export const JOURNEY = [
   { id: 'oath', title: '서약을 걸고 오르기', hint: '50층을 넘으면 열린다. 탑 문 앞 → 「서약」. 더 어렵게 오르고 기록에 서약 점수를 남긴다', to: { kind: 'towerDoor' }, check: (s) => (C(s).oathRuns || 0) > 0, reward: { gold: 100 } },
   { id: 'lord6', title: '60층 · 하늘 정원의 주인 쓰러뜨리기', hint: '51층부터는 층마다 장치가 있다. 주인은 체력이 셋으로 나뉘어 단계마다 기술이 바뀐다', to: { kind: 'towerDoor' }, check: (s) => lords(s, 6), reward: { gold: 5000 } },
   { id: 'lord7', title: '70층 · 거울 미궁의 주인 쓰러뜨리기', hint: '거울 미궁: 가짜 분신 사이에서 진짜를 찾아 치자', to: { kind: 'towerDoor' }, check: (s) => lords(s, 7), reward: { gold: 6000 } },
-  { id: 'lord8', title: '80층 · 태엽 시계탑의 주인 쓰러뜨리기', hint: '태엽 시계탑: 바닥의 톱니 띠 위에서는 떠밀린다', to: { kind: 'towerDoor' }, check: (s) => lords(s, 8), reward: { gold: 7000 } },
-  { id: 'lord9', title: '90층 · 별의 서고의 주인 쓰러뜨리기', hint: '별의 서고: 별자리 위에 선 적은 더 아프게 때린다. 끌어내서 싸우자', to: { kind: 'towerDoor' }, check: (s) => lords(s, 9), reward: { gold: 8000 } },
-  { id: 'top', title: '100층 · 빛의 정상의 마지막 왕 쓰러뜨리기', hint: '탑의 꼭대기. 꺼져 가는 빛을 되살리자', to: { kind: 'towerDoor' }, check: (s) => lords(s, 10), reward: { gold: 10000 } },
+  { id: 'lord8', title: '80층 · 바다 신전의 주인 쓰러뜨리기', hint: '바다 신전: 물에 잠긴 곳에서는 숨이 줄어든다', to: { kind: 'towerDoor' }, check: (s) => lords(s, 8), reward: { gold: 7000 } },
+  { id: 'lord9', title: '90층 · 태양의 사막의 주인 쓰러뜨리기', hint: '태양의 사막: 모래폭풍이 불면 벽 뒤로 숨자', to: { kind: 'towerDoor' }, check: (s) => lords(s, 9), reward: { gold: 8000 } },
+  { id: 'top', title: '100층 · 별의 끝의 마지막 왕 쓰러뜨리기', hint: '탑의 꼭대기. 별이 다 꺼진 곳에 왕이 서 있다', to: { kind: 'towerDoor' }, check: (s) => lords(s, 10), reward: { gold: 10000 } },
   { id: 'oath5', title: '서약 5 이상으로 꼭대기에 닿기', hint: '이제부터는 기록의 싸움. 친구와 서약 점수를 겨뤄 보자', to: { kind: 'towerDoor' }, check: (s) => (C(s).oathBest || 0) >= 5, reward: { gold: 800 } },
   { id: 'oath10', title: '서약 10 이상으로 꼭대기에 닿기', hint: '탑을 완전히 정복한 자만이 닿는 곳', to: { kind: 'towerDoor' }, check: (s) => (C(s).oathBest || 0) >= 10, reward: { gold: 6500 } },
 ];

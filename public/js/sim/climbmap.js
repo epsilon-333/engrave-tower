@@ -1,6 +1,7 @@
 // 탑 등반의 층 지도: 싸움터(동굴 방) · 수호자 · 주인의 방(보스마다 다른 결투장)
 // 들어오는 자리는 아래쪽 가운데, 다음 층으로 가는 문은 위쪽에 한 줄로. 가운데에 보상이 나타난다.
 // 51~100층 구역은 장치가 지도에 들어 있다: 하늘(가장자리 · 구멍 = 하늘) · 시계탑(톱니 바닥) · 서고(책장 · 별자리) · 정상(빛기둥)
+import { wetField, sinkSpots } from './zone3.js';
 import { createRng } from './rng.js';
 import { TILE, T_FLOOR, T_WALL, T_LIQUID, T_CRACK } from './mapgen.js';
 import { SERIN_FLOORS, SERIN_ON } from '../data/story.js';
@@ -135,7 +136,7 @@ function fightRoom(zone, rng, f, kind) {
   const top = 7; // 문 위로 벽을 두어 화면 위 글과 겹치지 않게
   const doors = doorYard(M, cx, top);
   for (let y = top + 3; y <= cy; y++) for (let x = cx - 2; x <= cx + 2; x++) t[idx(x, y)] = T_FLOOR; // 문으로 가는 길
-  const sky = zone.gimmick === 'gust';
+  const sky = zone.liquid === 'void';
   if (sky) skyAll(M);
   // 기둥: 가운데 · 시작점 · 문 둘레는 비운다
   const center = { x: cx, y: cy };
@@ -147,7 +148,7 @@ function fightRoom(zone, rng, f, kind) {
     made++;
   }
   // 웅덩이 (구역의 액체: 물 · 용암 · 눈 · 안개 · 하늘 · 기름 · 먹)
-  for (let a = 0, made = 0, want = rng.int(1, 3); a < 200 && made < want; a++) {
+  for (let a = 0, made = 0, want = zone.gimmick === 'wet' || zone.gimmick === 'sand' ? 0 : rng.int(1, 3); a < 200 && made < want; a++) {
     const x = rng.int(5, tw - 6), y = rng.int(top + 7, th - 7), r = rng.range(1.6, 3);
     if (Math.hypot(x - cx, y - cy) < 6 || Math.hypot(x - start.x, y - start.y) < 7) continue;
     let ok = true;
@@ -175,6 +176,8 @@ function fightRoom(zone, rng, f, kind) {
     }
     starSpots(M, rng, feats, 2, cx, cy, start);
   }
+  if (g === 'wet') feats.wet = wetField(rng, tw, th, t, start, doors, center);
+  if (g === 'sand') feats.sinks = sinkSpots(rng, tw, th, t, start, doors, center, 3);
   if (g === 'light') pillarSpots(M, rng, feats, 3, cx, cy, start);
   return finish(M, zone, rng, f, kind, start, center, doors, { feats, sky });
 }

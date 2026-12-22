@@ -2,6 +2,7 @@
 // 모두 칸에 맞춘 도트로 그린다 (몸 둘레 고리 · 빛나는 막대 없이)
 import { hexA } from './color.js';
 import { TILE, T_LIQUID } from '../sim/mapgen.js';
+import { drawSpace, zone3Event, drawZone3 } from './zonefx.js';
 import { renderMap } from './tiles.js';
 import { sprite, frames } from './assets.js';
 import { RACE_ART } from '../data/art.js';
@@ -21,6 +22,7 @@ function ditherDisc(g, cx, cy, rx, ry, col, d) {
 
 // ───── 사건 ─────
 export function towerEvent(R, w, ev) {
+  if (zone3Event(R, w, ev)) return true;
   switch (ev.t) {
     case 'note': R.note(ev.text, ev.color); return true;
     case 'mapChanged': R.mapCanvas = renderMap(w); return true;
@@ -65,6 +67,7 @@ export function drawTowerFloor(R, w, g, cx, cy) {
   const C = w.climb; if (!C) return;
   const t = w.t, inView = (x, y, m = 40) => x > cx - m && x < cx + R.VW + m && y > cy - m && y < cy + R.VH + m;
   if (w.voidZone) drawSky(R, w, g, cx, cy);
+  drawZone3(R, w, g, cx, cy, false, 0);
   // 시계 문자판: 바닥에 새긴 큰 원 · 눈금 열둘 · 도는 두 바늘 (시간이 멈추면 바늘도 멈춘다)
   const cf = w.map.climb?.clockFace;
   if (cf) {
@@ -134,6 +137,7 @@ function drawSky(R, w, g, cx, cy) {
   const voids = [];
   for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) if (w.tiles[y * w.tw + x] === T_LIQUID) voids.push(x, y);
   if (!voids.length) return;
+  if (w.zone.gimmick === 'space') return drawSpace(R, w, g, cx, cy, voids);
   g.save(); g.beginPath();
   for (let i = 0; i < voids.length; i += 2) g.rect(voids[i] * TILE, voids[i + 1] * TILE, TILE, TILE);
   g.clip();
@@ -178,6 +182,7 @@ function drawSky(R, w, g, cx, cy) {
 export function drawTowerOver(R, w, g, cx, cy) {
   const C = w.climb; if (!C) return;
   const t = w.t, dt = 1 / 60;
+  drawZone3(R, w, g, cx, cy, true, dt);
   // 회오리: 위로 넓어지는 깔때기 · 빙글 도는 바람줄 · 끌려 들어가는 먼지
   for (const h of C.gz?.hz || []) if (h.k === 'tornado') {
     for (let k = 0; k < 14; k++) {
@@ -213,7 +218,7 @@ export function drawTowerOver(R, w, g, cx, cy) {
       const p = w.player, c = Math.cos(G.ang), s = Math.sin(G.ang), on = Math.floor(t * 10) % 2;
       for (let i = 0; i < 3; i++) {
         const d = 22 + i * 12 + ((1 - G.t / G.max) * 10), x = p.x + c * d, y = p.y - 8 + s * d;
-        for (let k = -4; k <= 4; k++) { const bx = x - c * Math.abs(k) * 1.2 - s * k, by = y - s * Math.abs(k) * 1.2 + c * k; px(g, on ? '#ffffff' : '#bfe8ff', bx, by, 2, 2); }
+        for (let k = -4; k <= 4; k++) { const bx = x - c * Math.abs(k) * 1.2 - s * k, by = y - s * Math.abs(k) * 1.2 + c * k; px(g, on ? '#ffffff' : G.col || '#bfe8ff', bx, by, 2, 2); }
       }
     }
   }

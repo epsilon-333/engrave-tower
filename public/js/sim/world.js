@@ -973,7 +973,7 @@ export class World {
       this.move(p, p.dvx * DT, p.dvy * DT);
     } else {
       const aiming = this.f.has('aimSlow') && (inp.attack || p.atkCd > 0.05);
-      const water = p.boat ? 150 / Math.max(1, d.moveSpeed) : p.swim ? (this.b.abilities?.waterBlessing ? 0.8 : 0.55) * (this.hasKnack('swimmer') ? 1.3 : 1) : this.map.underwater ? 0.8 : 1;
+      const water = p.boat ? 150 / Math.max(1, d.moveSpeed) : p.swim ? (this.b.abilities?.waterBlessing ? 0.8 : 0.55) * (this.hasKnack('swimmer') ? 1.3 : 1) : this.map.underwater ? 0.8 : p.inWet ? 0.86 : 1;
       const spd = p.castT > 0 ? 0 : d.moveSpeed * this.mod('moveSpeed') * (p.boat ? 1 : 1 - slow) * (aiming ? d.aimSlow : 1) * (p.channel ? p.channel.spd ?? 0.5 : 1) * (p.charging ? 0.4 : 1) * (p.eating ? 0.35 : 1) * this.predatorSpeed(mx, my, ml) * water;
       if (p.slipT > 0) { p.slipT -= DT; const k = Math.min(1, DT * 2.4); p.slipVx = (p.slipVx ?? mx * spd) + (mx * spd - (p.slipVx ?? 0)) * k; p.slipVy = (p.slipVy ?? my * spd) + (my * spd - (p.slipVy ?? 0)) * k; this.move(p, p.slipVx * DT, p.slipVy * DT); } // 얼음판: 미끄러진다 (sim/frost.js)
       else { this.move(p, mx * spd * DT, my * spd * DT); p.slipVx = mx * spd; p.slipVy = my * spd; }

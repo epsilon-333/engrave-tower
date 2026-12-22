@@ -57,22 +57,23 @@ const THEMES = {
     face: { cols: ['#2a3040', '#58627a', '#8a96ae', '#d8e4f4'], kind: 'brick' }, mass: ['#141824', '#1c2230', '#aab8d0'],
     drip: null, bits: [['sparkle', 0.18], ['shard', 0.06], ['crack', 0.06]],
   },
-  clock: { // 태엽 시계탑: 낡은 나무 마루(결만, 이음매 없이) · 기름 얼룩 · 톱니
-    base: ['#5c4430', '#6c5038', '#4a3626'], grain: true, patch: { cols: ['#3a2e24', '#45372a', '#2e241c'], cover: 0.22, wall: 0.1, sc: 20 },
-    face: { cols: ['#24180e', '#4e3622', '#6e4e30', '#c89a50'], kind: 'brick' }, mass: ['#140e08', '#1e150c', '#8a6a3a'],
-    drip: null, bits: [['gear', 0.06], ['bolt', 0.1], ['crack', 0.06]],
+  clock: { // 바다 신전: 물때 낀 청록 돌바닥 · 하얀 대리석 판이 드러나 있다 · 바다풀 · 조개 · 산호
+    base: ['#3c6468', '#4a7676', '#2c5058'], patch: { cols: ['#2a6a54', '#3c8462', '#1e4c44'], cover: 0.24, wall: 0.3, sc: 24 },
+    face: { cols: ['#0e2430', '#28525e', '#3c7078', '#c8a868'], kind: 'column' }, mass: ['#08141c', '#0e1e28', '#5c9490'],
+    rock: { cols: ['#8cb0a8', '#a8c8bc', '#587c7c'], amt: 0.3, sc: 28 }, drip: 'kelp', bits: [['shell', 0.08], ['coral', 0.07], ['starfish', 0.04], ['pebble', 0.12], ['crack', 0.1], ['kelp', 0.08]],
   },
-  library: { // 별의 서고: 어두운 나무 마루 · 쏟은 먹 · 종이 · 별가루
-    base: ['#3a2e3a', '#463846', '#2c222c'], grain: true, patch: { cols: ['#1a1428', '#221a32', '#140e1e'], cover: 0.14, wall: 0.05, sc: 22 },
-    face: { cols: ['#14122a', '#2e2c48', '#44426a', '#8a86c0'], kind: 'brick' }, mass: ['#0c0a1a', '#141228', '#6a66a0'],
-    drip: null, bits: [['paper', 0.12], ['inkDot', 0.08], ['starDust', 0.12], ['crack', 0.05]],
+  library: { // 태양의 사막: 바람결이 진 모래 · 묻힌 사암 판 · 뼈 · 깨진 항아리
+    base: ['#cda664', '#dcb878', '#b48a4c'], grain: true, patch: { cols: ['#e4c484', '#f0d49c', '#c89c58'], cover: 0.3, wall: 0.35, sc: 34 },
+    face: { cols: ['#4a3018', '#a0743c', '#c49450', '#3c9c9c'], kind: 'glyph' }, mass: ['#2c1c10', '#3a2614', '#d8b068'],
+    rock: { cols: ['#a07c4c', '#b8905a', '#745430'], amt: 0.2, sc: 30 }, drip: 'sand', bits: [['bone', 0.05], ['pot', 0.04], ['tuftDead', 0.07], ['pebbleSand', 0.16], ['scarab', 0.03], ['crack', 0.04]],
   },
-  summit: { // 빛의 정상: 결이 흐르는 금빛 흰 대리석 (이음매 없이)
-    base: ['#c8b892', '#d8c8a2', '#b8a882'], patch: null, veins: { col: '#a08a5a', sc: 38, w: 0.009 },
-    face: { cols: ['#6a5a3a', '#a8946a', '#cdbb90', '#fff0c0'], kind: 'brick' }, mass: ['#3a3020', '#4a3e2a', '#f0dca0'],
-    drip: null, bits: [['lightShard', 0.08], ['featherGold', 0.05], ['sparkle', 0.14]],
+  summit: { // 별의 끝: 떠 있는 검보랏빛 바위 · 별빛이 도는 금 · 수정
+    base: ['#5a5080', '#6a5f92', '#463e68'], patch: { cols: ['#7a6ea4', '#8c80b4', '#5c5288'], cover: 0.26, wall: 0.1, sc: 26 }, veins: { col: '#7cb8e8', sc: 52, w: 0.007 },
+    face: { cols: ['#141030', '#3a3064', '#5a4c88', '#a898d8'], kind: 'rock' }, mass: ['#0a0818', '#120e28', '#7c6cb0'],
+    rock: { cols: ['#a89cc4', '#c0b4d8', '#6a5f92'], amt: 0.14, sc: 24 }, drip: null, bits: [['starDust', 0.2], ['crystalV', 0.05], ['crater', 0.06], ['pebbleDark', 0.1], ['crack', 0.06]],
   },
 };
+const GLY = [[30, 33, 45, 33, 30, 12], [12, 30, 12, 12, 12, 30], [63, 33, 63, 4, 4, 28], [2, 5, 10, 20, 40, 48], [18, 63, 18, 18, 63, 18], [28, 34, 28, 8, 28, 8], [48, 12, 3, 48, 12, 3], [8, 28, 62, 28, 20, 34]]; // 그림글자 (6×6 비트)
 export const hasGroundTheme = (world) => !!(world.zone && THEMES[world.zone.id] && !world.map.outdoor && !world.map.plaza && !world.map.ship && !world.map.underwater);
 
 // 땅 · 덮개 · 판석은 맵의 칸과 상관없는 고정 무늬라 한 번만 셈한다 (책장 · 무너지는 벽으로 다시 그릴 때는 벽만 다시)
@@ -164,6 +165,10 @@ export function paintTowerGround(world, g) {
         const row = ly >> 2, bx = (x + (row & 1) * 5 + ty * 3), bw = 9, stone = Math.floor(bx / bw), inX = bx % bw, inY = ly & 3;
         const v = rnd(stone, ty * 4 + row, 51) + dz;
         c = inY === 3 || inX === 0 ? F[0] : inY === 0 ? F[2] : v < 0.35 ? F[0].map((q, i) => (q + F[1][i]) >> 1) : v > 0.8 ? F[2] : F[1];
+      } else if (T.face.kind === 'column') { // 홈이 파인 기둥이 늘어선 벽 · 위는 금띠 물결무늬
+        const cxx = (px0 + lx) % 12; c = ly < 4 ? (ly === 2 ? (((x >> 1) + (ly & 1)) % 3 ? F[3] : F[0]) : F[2]) : ly > 12 ? (ly === 13 ? F[2] : F[1]) : cxx < 2 ? F[0] : cxx === 2 || cxx === 5 || cxx === 8 ? F[2] : cxx === 11 ? F[0] : F[1]; if (dz + rnd(x >> 1, y >> 1, 57) * 0.5 > 0.47) c = F[0].map((q, i) => (q + F[1][i]) >> 1);
+      } else if (T.face.kind === 'glyph') { // 사암 벽: 새긴 그림글자가 한 줄 · 청록 칠이 남아 있다
+        const gx = Math.floor(x / 8), ix = x % 8, iy = ly - 5, h = hash(gx, ty, 58), on = iy >= 0 && iy < 6 && ix > 0 && ix < 7 && ((GLY[h % GLY.length][iy] >> (6 - ix)) & 1); c = ly === 3 || ly === 12 ? F[0] : ly === 2 ? F[3] : on ? (h % 5 === 0 ? F[3] : F[0]) : rnd(x >> 1, y >> 1, 59) + dz > 0.75 ? F[2] : F[1]; if (ly > 12 && (x + (ty & 1) * 6) % 13 === 0) c = F[0];
       } else { // 바위 층: 비스듬한 결 · 어두운 틈
         const n = noise(x, y * 2.2, 9, 52) * 0.7 + noise(x, y, 3, 53) * 0.3 + dz, strata = Math.sin((y + noise(x, 0, 14, 54) * 6) * 0.9);
         c = n < 0.32 || strata > 0.93 ? F[0] : n > 0.72 ? F[2] : F[1];
@@ -175,10 +180,10 @@ export function paintTowerGround(world, g) {
     }
     // 위에서 늘어지는 것 (이끼 · 점액 · 고드름 · 덩굴 · 거미줄 · 용암빛)
     if (T.drip) for (let lx = 0; lx < TILE; lx++) {
-      const h = hash(px0 + lx, py0, 61), len = T.drip === 'glow' ? 0 : (h % 9 < 4 ? 1 + (h >>> 4) % (T.drip === 'ice' ? 6 : 5) : 0);
+      const h = hash(px0 + lx, py0, 61), len = T.drip === 'glow' ? 0 : (h % 9 < 4 ? 1 + (h >>> 4) % (T.drip === 'ice' ? 6 : T.drip === 'kelp' ? 11 : T.drip === 'sand' ? 13 : 5) : 0);
       for (let k = 0; k < len; k++) {
         const x = px0 + lx, y = py0 + 1 + k;
-        const col = T.drip === 'moss' ? (k === len - 1 ? '#2a4a20' : k ? '#3d6a2b' : '#57883a') : T.drip === 'slime' ? (k === len - 1 ? '#8a9a3a' : '#5e6a2a') : T.drip === 'ice' ? (k === len - 1 ? '#ffffff' : '#bfe0f4') : T.drip === 'vine' ? (k % 3 === 2 ? '#7ab85a' : '#4a863c') : '#cfcad8';
+        const col = T.drip === 'moss' ? (k === len - 1 ? '#2a4a20' : k ? '#3d6a2b' : '#57883a') : T.drip === 'slime' ? (k === len - 1 ? '#8a9a3a' : '#5e6a2a') : T.drip === 'ice' ? (k === len - 1 ? '#ffffff' : '#bfe0f4') : T.drip === 'kelp' ? (k === len - 1 ? '#7cb86c' : k & 1 ? '#2c6a4c' : '#3c8458') : T.drip === 'sand' ? (k ? '#e4c484' : '#f0d8a0') : T.drip === 'vine' ? (k % 3 === 2 ? '#7ab85a' : '#4a863c') : '#cfcad8';
         if (T.drip === 'ice' && k > 0 && lx % 2) continue; // 고드름은 가늘게
         if (T.drip === 'web' && (h >>> 12) % 7) continue;
         put(x, y, hex(col), T.drip === 'web' ? 0.5 : 1);
@@ -224,6 +229,15 @@ export function paintTowerGround(world, g) {
       case 'inkDot': C('#0a0818', -1, 0, 3, 2, 0.8); C('#0a0818', 2, 1, 1, 1, 0.6); break;
       case 'starDust': C('#dce8ff', 0, 0, 1, 1, 0.8); C('#9ab0ff', -3, 2, 1, 1, 0.6); break;
       case 'lightShard': C('#2a2010', -1, -4, 3, 5); C('#fff0b0', 0, -3, 1, 3); C('#ffffff', 0, -3, 1, 1); break;
+      case 'shell': C('#12242c', -3, -2, 7, 5); C('#f0d8c0', -2, -2, 5, 3); C('#fff4e4', -1, -2, 1, 3); C('#d8a898', 1, -2, 1, 3); C('#c08c84', -1, 1, 3, 1); break;
+      case 'starfish': C('#e0784c', 0, -3, 1, 7); C('#e0784c', -3, -1, 7, 1); C('#e0784c', -2, 2, 1, 2); C('#e0784c', 2, 2, 1, 2); C('#f8b078', -1, -1, 3, 2); C('#8c3c34', -3, 0, 7, 1, 0.5); break;
+      case 'coral': { const c = v % 2 ? ['#a83c5c', '#e4708c', '#fcb0b8'] : ['#b8602c', '#ec9850', '#fcd49c']; C(c[0], -3, 0, 7, 2); C(c[1], 0, -7, 2, 8); C(c[1], -3, -5, 2, 5); C(c[1], -2, -2, 3, 1); C(c[1], 3, -6, 2, 5); C(c[1], 1, -3, 3, 1); C(c[2], 0, -8, 1, 3); C(c[2], -3, -6, 1, 2); C(c[2], 3, -7, 1, 2); break; }
+      case 'kelp': if (underWall) break; for (const [dx, n] of [[-2, 6], [0, 9], [2, 7]]) for (let i = 0; i < n; i++) C(i > n - 3 ? '#8cc87c' : i & 1 ? '#3c8458' : '#2c6a4c', dx + ((i >> 1) & 1), -i, 1, 1); break;
+      case 'pebbleSand': C('#8a6434', -1, 1, 3, 1); C('#a07c4c', -1, -1, 3, 2); C('#ecd09c', -1, -1, 2, 1); break;
+      case 'pot': C('#4a2c18', -4, -4, 8, 7); C('#b0603c', -3, -3, 6, 5); C('#d8845c', -3, -3, 2, 4); C('#3c9c9c', -3, -1, 6, 1); C('#4a2c18', 0, -5, 3, 2); C('#cda664', 1, -4, 2, 1); break;
+      case 'scarab': C('#1c1410', -2, -2, 5, 5); C('#2c8c8c', -1, -1, 3, 3); C('#7ce0d0', -1, -1, 1, 1); C('#d8a840', 0, -2, 1, 1); break;
+      case 'crystalV': { const c = v % 2 ? ['#1c4c74', '#58b8e0', '#d0f8ff'] : ['#5c2878', '#c068e0', '#f8d0ff']; for (const [dx, n] of [[-3, 5], [0, 9], [3, 6]]) { C('#0c0820', dx - 1, -n, 4, n + 1); C(c[1], dx, -n + 1, 2, n); C(c[2], dx, -n + 1, 1, n - 2); C(c[0], dx + 1, -2, 1, 2); } break; }
+      case 'crater': C('#1c1838', -4, -1, 9, 3); C('#1c1838', -2, -2, 5, 5); C('#6c5c9c', -3, 2, 7, 1); C('#6c5c9c', 4, 0, 1, 2); break;
       case 'featherGold': C('#1a1410', -3, 0, 7, 2, 0.5); C('#fff4d8', -2, 0, 5, 1); C('#e8c060', 2, 1, 2, 1); break;
     }
   }

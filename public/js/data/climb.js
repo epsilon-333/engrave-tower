@@ -16,9 +16,9 @@ export const ACTS = [
   // 51~100층: 탑의 기억 — 50층의 왕을 쓰러뜨리면 깨어나는 위쪽 구역 다섯 (풍경 · 몬스터 · 보스 · 구역 장치가 모두 새것)
   { n: 6, from: 51, to: 60, zone: 'sky', name: '하늘 정원', guardian: 'stormHarpy', lord: 'skyWhale', rec: 44, color: '#bfe8ff', gimmick: '돌풍이 분다 · 가장자리 밖은 하늘' },
   { n: 7, from: 61, to: 70, zone: 'mirror', name: '거울 미궁', guardian: 'lodestorm', lord: 'shardQueen', rec: 49, color: '#e6f3ff', gimmick: '거울 벽이 투사체를 튕긴다 · 내 그림자가 나온다' },
-  { n: 8, from: 71, to: 80, zone: 'clock', name: '태엽 시계탑', guardian: 'foreman', lord: 'clockKeeper', rec: 54, color: '#d8a860', gimmick: '톱니 바닥이 실어 나른다 · 시간의 종' },
-  { n: 9, from: 81, to: 90, zone: 'library', name: '별의 서고', guardian: 'archivist', lord: 'starReader', rec: 58, color: '#c8d8ff', gimmick: '책장이 움직인다 · 별자리 위에서 더 세진다' },
-  { n: 10, from: 91, to: 100, zone: 'summit', name: '빛의 정상', guardian: 'highPriest', lord: 'lastKing', rec: 62, color: '#ffd84a', gimmick: '빛기둥을 깨워라(G) · 그림자 속 적은 단단하다' },
+  { n: 8, from: 71, to: 80, zone: 'clock', name: '바다 신전', guardian: 'foreman', lord: 'clockKeeper', rec: 54, color: '#7ce0dc', gimmick: '물에 잠기면 숨이 줄어든다 · 공기방울에서 숨을 채운다' },
+  { n: 9, from: 81, to: 90, zone: 'library', name: '태양의 사막', guardian: 'archivist', lord: 'starReader', rec: 58, color: '#ffd888', gimmick: '모래 구덩이가 끌어당긴다 · 모래폭풍은 벽 뒤에서 피한다' },
+  { n: 10, from: 91, to: 100, zone: 'summit', name: '별의 끝', guardian: 'highPriest', lord: 'lastKing', rec: 62, color: '#c8b8ff', gimmick: '별똥별이 떨어진다 · 무중력 동안은 빈 곳 위를 걷는다' },
 ];
 export const actOf = (f) => ACTS[Math.max(0, Math.min(ACTS.length - 1, Math.floor((f - 1) / 10)))];
 export const floorKind = (f) => (f % 10 === 0 ? 'lord' : f % 5 === 0 ? 'guardian' : 'fight');

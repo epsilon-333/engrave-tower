@@ -54,9 +54,9 @@ for (const f of [52, 63, 72, 83, 94]) {
   for (let i = 0; i < 60 * 40; i++) { w.player.hp = w.d.maxHp; w.step(bot(w)); for (const ev of w.events) seen.add(ev.t); w.events.length = 0; }
   const g = z.gimmick;
   if (g === 'gust') ok(seen.has('gust') && seen.has('gustTele'), `${f}층 돌풍이 분다`);
-  if (g === 'clock') ok(seen.has('bell'), `${f}층 시간의 종이 울린다`);
-  if (g === 'library') ok(w.climb.shelves.length === 0 || seen.has('mapChanged') || w.climb.waveI < 2, `${f}층 책장이 움직인다`);
-  if (g === 'light') { const o = w.objects.find((q) => q.kind === 'lightPillar'); ok(!!o, `${f}층 빛기둥이 있다`); if (o) { w.interact(o); ok(o.litT > 0, '빛기둥을 깨운다'); } }
+  if (g === 'wet') ok(!!w.map.climb.wet && w.climb.gz.airs.length >= 1 && seen.has('tideTurn'), `${f}층 물이 밀려왔다 빠진다 · 공기방울 ${w.climb.gz.airs?.length}`);
+  if (g === 'sand') ok(w.climb.gz.sinks.length >= 1 && seen.has('stormOn'), `${f}층 모래폭풍 · 구덩이 ${w.climb.gz.sinks.length}`);
+  if (g === 'space') ok(seen.has('starHit') && seen.has('zeroG'), `${f}층 별똥별 · 무중력`);
   if (g === 'mirror') ok(w.climb.gz.shadowDone || w.climb.waveI < 2, `${f}층 거울 그림자`);
 }
 // 하늘: 떨어지면 죽는다 (되살아나는 효과도 안 듣는다)
