@@ -1,6 +1,7 @@
 // 렌더러 — 세계가 낸 사건(world.events)을 이펙트 · 소리 · 글로 바꾼다
 // Renderer.prototype 에 그대로 붙는다 (render/renderer.js 끝). 메서드 안의 this 는 Renderer
 
+import { riftPal } from './rift.js';
 import { kitFxEvent, kitEvolve } from './kitfx.js';
 import { opts } from '../settings.js';
 import { TILE } from '../sim/mapgen.js';
@@ -342,7 +343,11 @@ export const EventMethods = {
           for (let i = 0; i < 22; i++) { const a = Math.random() * Math.PI * 2, s2 = 40 + Math.random() * 90; this.parts.push({ x: ev.x + Math.cos(a) * 4, y: ev.y + 2, vx: Math.cos(a) * s2, vy: -80 - Math.random() * 120, t: 0.7, max: 0.7, color: so[i % 3 ? 3 : 4], g: 380, chunk: true, floor: ev.y + 3 + Math.sin(a) * 10 }); }
           this.burst(ev.x, ev.y + 2, so[3], 12, 70); sfx('crack', { vol: 0.6, rate: 1.1 }); break;
         }
-        case 'summon': if (!this.anims.px.add('spawn/summon-rise', ev.x, ev.y + 3, { scale: 0.8, max: 1.6 })) this.burst(ev.x, ev.y, '#c45cff', 12, 60); break; // 소환: 땅이 갈라지며 기어 나온다 (pixelfx)
+        case 'summon': { // 소환 · 물결: 땅이 벌어지고 그 구역의 흙 · 얼음 · 구름이 튄다 (2026-12-22: 불 소용돌이 + 폭발이 몬스터마다 겹치던 것 대신)
+          const P = riftPal(this.world); this.fx.push({ k: 'rift', x: ev.x, y: ev.y + 6, pal: P, seed: (ev.x * 7 + ev.y * 3) & 3, t: 0.75, max: 0.75 });
+          for (let i = 0; i < 9; i++) { const a = Math.random() * Math.PI * 2, v = 22 + Math.random() * 44; this.parts.push({ x: ev.x + Math.cos(a) * 7, y: ev.y + 6 + Math.sin(a) * 3, vx: Math.cos(a) * v, vy: -50 - Math.random() * 70, t: 0.55, max: 0.55, color: P[i % 3 ? 3 : 4], g: 330, chunk: i % 2 === 0, floor: ev.y + 8 + Math.sin(a) * 8 }); }
+          break;
+        }
         case 'parryFx': this.anims.px.add('impacts/parry', ev.x, ev.y, { scale: 0.8, floor: 0, max: 0.6 }); sfx('hitHeavy', { vol: 0.5, rate: 1.6 }); break;
         case 'camp': this.burst(ev.x, ev.y - 4, '#ffd88a', 16, 60); sfx('levelup', { vol: 0.4 }); break;
         case 'skillFx': this.skillFx(ev); break;
