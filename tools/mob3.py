@@ -8,7 +8,7 @@ from boss_deep import O0, G0
 HERE = os.path.dirname(os.path.abspath(__file__))
 MOBS = {}
 def mob(name, pal, W=72, H=64, foot=54, outline=(14, 16, 24), yaw=.55, pitch=.16, rim=None, z=1.0, idle=8, run=6):
-    def deco(fn): MOBS[name] = dict(fn=fn, set=lambda: setup(W, H, W // 2, foot, pal, outline=outline, yaw=yaw, pitch=pitch, rim=tuple(rim if rim is not None else pal), z=z), W=W, H=H, foot=foot, idle=idle, run=run); return fn
+    def deco(fn): MOBS[name] = dict(fn=fn, mod=sys._getframe(1).f_globals.get('__name__'), set=lambda: setup(W, H, W // 2, foot, pal, outline=outline, yaw=yaw, pitch=pitch, rim=tuple(rim if rim is not None else pal), z=z), W=W, H=H, foot=foot, idle=idle, run=run); return fn
     return deco
 def poses(m):      # 자세 = dict(k 줄, u 0~1, t 되풀이 각)
     A = {'idle': [dict(k='idle', u=i / m['idle'], t=i / m['idle'] * TAU) for i in range(m['idle'])], 'run': [dict(k='run', u=i / m['run'], t=i / m['run'] * TAU) for i in range(m['run'])]}
@@ -70,7 +70,7 @@ def one(a):
     n, P = a; m = MOBS[n]; m['set'](); r = m['fn'](P); p, dots = r if isinstance(r, tuple) else (r, [])
     img, part = L.down(*L.march(p)); eyes(img, part, dots); return img
 def main():
-    a = sys.argv[1:]; names = a[0].split(',') if a else [n for n in MOBS if MOBS[n]['fn'].__module__ == '__main__']; pv = a[1] if len(a) > 1 else None; out = []
+    a = sys.argv[1:]; names = a[0].split(',') if a else [n for n in MOBS if MOBS[n]['mod'] == '__main__']; pv = a[1] if len(a) > 1 else None; out = []
     with Pool(4) as pool:
         for n in names:
             m = MOBS[n]; A = poses(m); flat = [(k, i, P) for k, l in A.items() for i, P in enumerate(l)]; ims = pool.map(one, [(n, f[2]) for f in flat], chunksize=2); rows = {k: r for r, k in enumerate(A)}; N = max(len(l) for l in A.values()); sh = Image.new('RGBA', (m['W'] * N, m['H'] * len(A)))
