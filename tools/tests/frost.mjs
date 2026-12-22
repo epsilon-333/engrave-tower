@@ -31,7 +31,7 @@ const fight = (id, dx, secs, ph = 0) => {
 { const r = fight('frostOgre', 220, 20, 2); ok(r.moves.fan || r.moves.slide, `눈사람 멀리 (${JSON.stringify(r.moves)})`); ok(r.moves.rain, '3단계 눈덩이 비'); }
 { const { w, e } = mk('frostOgre', 40); w.snowStart(e, w.player, 'slam'); for (let f = 0; f < 60; f++) w.step(idle(w)); ok(w.frostIce?.length, '내려찍으면 얼음판'); }
 { const r = fight('climbWitch', 40, 12); ok(r.moves.wall && r.moves.spikes, `여왕 가까이 얼음벽 · 가시 (${JSON.stringify(r.moves)})`); }
-{ const r = fight('climbWitch', 130, 30); ok(r.moves.lance && r.moves.chunk && r.moves.comet, `여왕 가운데 (${JSON.stringify(r.moves)})`); }
+{ const r = fight('climbWitch', 130, 70); ok(['lance', 'chunk', 'comet'].filter((k) => r.moves[k]).length >= 2 && Object.keys(r.moves).length >= 9, `여왕 가운데 (${JSON.stringify(r.moves)})`); }
 { // 2단계 얼음벽: 밀려나고 0.5초 뒤 고드름 · 대시하면 피한다
   for (const dash of [false, true]) { const { w, e } = mk('climbWitch', 30, 1); w.queenStart(e, w.player, 'wall'); let pushed = 0, hits = 0, t0 = null;
     for (let f = 0; f < 90; f++) { const h0 = w.player.hp; const inp = idle(w); if (dash && t0 != null && f === t0 + 4) { inp.dash = true; inp.moveX = 0; inp.moveY = 1; }
@@ -43,5 +43,13 @@ const fight = (id, dx, secs, ph = 0) => {
   for (const ph of [0, 2]) { const { w, e } = mk('climbWitch', 140, ph); w.queenStart(e, w.player, 'chunk'); let pops = 0;
     for (let f = 0; f < 150; f++) { w.player.hp = w.d.maxHp; w.player.x += 0; w.step(idle(w)); pops += w.events.filter((v) => v.t === 'frostPop').length; w.events.length = 0; }
     ok(ph ? pops >= 6 : pops < 6, `${ph ? 3 : 1}단계 조각 터짐 ${pops}`); }
+}
+{ // 2026-12-22 새 기술 열: 모두 시작되고 끝난다 · 가만히 있으면 맞는다
+  const { QUEEN_KIT } = await import(root + '/sim/queen.js'), ks = Object.keys(QUEEN_KIT.skills); ok(ks.length === 10, `새 기술 ${ks.length}`);
+  for (const k of ks) { const { w, e } = mk('climbWitch', 80, 2); w.player.y += 0; const on = w.queenStart(e, w.player, k); let hurt = 0, end = 0; const mv = e.mv;
+    for (let f = 0; f < 60 * 9; f++) { w.player.hp = w.d.maxHp; e.mvCd = 9; e.boCd = 9; e.qk.cd.wall = 9; w.step(idle(w)); if (w.player.hp < w.d.maxHp) hurt++; if (!end && e.mv !== mv) end = f; w.events.length = 0; }
+    ok(on && end > 0 && hurt > 0 && !e.kGone, `${k}: 끝 ${(end / 60).toFixed(1)}초 · 맞은 ${hurt}`); }
+  { const { w, e } = mk('climbWitch', 80, 0); w.queenStart(e, w.player, 'mirrors'); let dazed = false; for (let f = 0; f < 300 && !dazed; f++) { w.player.hp = w.d.maxHp; const o = (w.k2Objs || []).find((z) => z.kind === 'qnMirror' && z.on); if (o && f > 80) { w.player.x = o.x; w.player.y = o.y; } w.step(idle(w)); dazed = e.mv?.k === 'dazed'; w.events.length = 0; } ok(dazed && !e.kGone && e.takeK > 1, '비친 거울을 들이받으면 여왕이 비틀거린다'); }
+  { const run = (walk) => { const { w, e } = mk('climbWitch', 80, 1); w.queenStart(e, w.player, 'zero'); let fz = 0; for (let f = 0; f < 330; f++) { w.player.hp = w.d.maxHp; e.mvCd = 9; const i = idle(w); if (walk) i.moveX = f % 80 < 40 ? 1 : -1; w.step(i); fz += w.events.filter((v) => v.t === 'qnFrozen').length; w.events.length = 0; } return fz; }; const a = run(false), b = run(true); ok(a >= 1 && b === 0, `숨 멎는 추위: 서 있으면 ${a} · 걸으면 ${b}`); }
 }
 console.log(fails ? `${fails} FAIL` : 'ALL OK'); process.exit(fails ? 1 : 0);

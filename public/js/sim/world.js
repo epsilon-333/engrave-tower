@@ -46,6 +46,7 @@ import { SlimeMethods, SLIME_KIT } from './slime.js';
 import { TurtleMethods } from './turtle.js';
 import { LodeMethods } from './magnet.js';
 import { FrostMethods } from './frost.js';
+import { QUEEN_KIT, joinQueen } from './queen.js';
 import { Kit2Methods } from './kit2.js';
 import { CorpseMethods, CORPSE_KIT } from './corpse.js';
 import { NecroMethods, NECRO_KIT } from './necro.js';
@@ -3774,4 +3775,5 @@ export { ECHOES, T_FLOOR, T_WALL, T_LIQUID, T_CRACK, T_BUILD, T_GATE, T_DEEP };
 
 // 나눠 둔 메서드를 World 에 붙인다
 Object.assign(World.prototype, OrigMethods, EnemyAiMethods, SkillMethods, AllyMethods, TraitMethods, HiddenMethods, TeacherMethods, ResMethods, TeacherSkillMethods, MonCoreMethods, MercMethods, CorePerkMethods, SkillStageMethods, RAttackMethods, ChiefMethods, GolemMethods, WitchMethods, SlimeMethods, TurtleMethods, WhipMethods, HornMethods, FrostMethods, LodeMethods, Kit2Methods, CorpseMethods, NecroMethods, StormMethods, WhaleMethods, FactoryMethods, SeaMethods, SeaDragonMethods, MoonMethods, EclipseMethods, WhipperMethods, PharaohMethods, WetMethods);
-World.prototype.k2Kits = { slime: SLIME_KIT, corpse: CORPSE_KIT, necro: NECRO_KIT, storm: STORM_KIT, whale: WHALE_KIT, factory: FACTORY_KIT, sea: SEA_KIT, drg: DRG_KIT, moon: MOON_KIT, ecl: ECL_KIT, pha: PHA_KIT, whp: WHP_KIT };
+Object.assign(World.prototype, joinQueen(FrostMethods));
+World.prototype.k2Kits = { slime: SLIME_KIT, queen: QUEEN_KIT, corpse: CORPSE_KIT, necro: NECRO_KIT, storm: STORM_KIT, whale: WHALE_KIT, factory: FACTORY_KIT, sea: SEA_KIT, drg: DRG_KIT, moon: MOON_KIT, ecl: ECL_KIT, pha: PHA_KIT, whp: WHP_KIT };

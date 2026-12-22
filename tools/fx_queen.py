@@ -1,0 +1,57 @@
+"""얼음 여왕이 부리는 것들 (render/queenfx.js · 2026-12-22): 거울 mir(솟기 → 비친 여왕 → 깨짐) · 얼음 장미 ros(봉오리 → 활짝) · 얼음 백조 swn · 샹들리에 chd · 커다란 고드름 ici(매달림 · 박힘) · 밀려오는 얼음벽 wal · 꽃잎 pet(열여섯 쪽) · 서리 창 lan(열여섯 쪽)
+python3 tools/fx_queen.py [보기.png 이름,이름]"""
+from fx_sea import *
+IC = ['#2c4a8c', '#5a88cc', '#94c4f0', '#d4ecff', '#ffffff']; DP = ['#141c48', '#24387c', '#3c60b0', '#6c9cdc', '#a8d4f8']; SV = ['#4c5078', '#8088b4', '#b4bce0', '#e0e6fa', '#ffffff']; RO = ['#28388c', '#5078d0', '#8cb4f4', '#c8e4ff', '#ffffff']; GW = ['#1a1e48', '#22285a', '#2e3468', '#3c4076', '#5a5c98']; HR = ['#6a6eac', '#a0a4dc', '#c8ccf4', '#e0e4fd', '#f4f5ff']; GL = ['#5cc8ff', '#a4ecff', '#e8fcff', '#ffffff', '#ffffff']
+PAL = {'ic': IC, 'dp': DP, 'sv': SV, 'ro': RO, 'gw': GW, 'hr': HR, 'gl': GL}; OU = (16, 20, 48)
+def S_(*a, **k): setup(*a, PAL, outline=OU, **{'yaw': 0, 'pitch': 0, 'z': 1.0, **k})
+def gem(c, r, h, h2=None):
+    c = np.array(c, float); h2 = h if h2 is None else h2
+    def f(p): q = p - c; hh = np.where(q[:, 1] > 0, h, h2); return (np.maximum(np.abs(q[:, 0]), np.abs(q[:, 0]) * .5 + np.abs(q[:, 2]) * .866) / r + np.abs(q[:, 1]) / hh - 1) * r * .75
+    return f
+FAC = lambda x0=0.0: ink((lambda x, y, z: x - x0 > .3, '-1', None), (lambda x, y, z: (x - x0 <= .3) & (x - x0 > -.7), 4, None))
+def cry(x, y, z, r, h, a=0., m='ic'):      # 결정 하나 (밑이 땅속)
+    Q = rz(a); g = gem((0, 0, 0), r, h, h * .5); c = V(x, y, z); return (lambda p: g((p - c) @ Q), m, ink((lambda X, Y, Z: (X - x) * cos(a) + (Y - y) * sin(a) > .3, '-1', None), (lambda X, Y, Z: near((X - x) * cos(a) + (Y - y) * sin(a), -.2, .5), 4, None)))
+def mir(P):      # 거울: 결정 테 · 속은 짙은 거울 · 비친 여왕(v) · 깨진 금(b)
+    v, b = P['v'], P['b']; S_(60, 84, 30, 76, pitch=.05); p = []; P_ = [(-10, 6), (-13, 24), (-11, 46), (0, 60), (11, 46), (13, 24), (10, 6)]
+    fig = [(lambda x, y, z: near(x, 0, 2.6 + np.clip(24 - y, 0, 20) * .28) & (y > 9) & (y < 31), 2, 'gw'), (lambda x, y, z: np.hypot(x, y - 36) < 5.4, 3, 'hr'), (lambda x, y, z: near(x, -3.6, 1.6) & (y > 20) & (y < 36), 2, 'hr'), (lambda x, y, z: (np.abs(x) < 4.6) & (y > 40) & (y < 41 + 5 * (1 - np.abs(x) / 4.6)), 4, 'ic'), (lambda x, y, z: (np.abs(x - .4) < 2.4) & near(y, 35.4, 1.7), 4, 'hr'), (lambda x, y, z: near(np.abs(x - .4), 1.4, .6) & near(y, 35.6, .55), 1, 'gl')] if v else []
+    cr = [(lambda x, y, z: near(np.sin(x * .7 + y * .28) * 6 + x - 2, 0, .8), 4, 'ic'), (lambda x, y, z: near(np.sin(y * .5) * 5 + x * .8 + y * .5 - 16, 0, .8), 4, 'ic'), (lambda x, y, z: near(y * .6 - x - 20 + np.sin(x) * 2, 0, .8), 4, 'ic')] if b else []
+    p.append(([(puffy(P_, 2, 2), 'dp', ink((lambda x, y, z: near(x + y * .7, 26, 2.4) | near(x + y * .7, 32, .9), '+1', None), *fig, *cr))], O0, G0, 80))
+    p.append(([cry(-12, 26, 1, 3.4, 17, .10), cry(12, 26, 1, 3.4, 18, -.10), cry(-8, 48, 1, 3, 11, -.6), cry(8, 48, 1, 3, 11, .6), cry(0, 60, 1, 3.6, 12), cry(-12, 8, 3, 4.2, 13, .4), cry(12, 8, 3, 4.2, 12, -.4), cry(-5, 4, 5, 3.4, 9, .15), cry(5, 4, 5, 3.4, 8, -.2)], O0, G0, 90)); return shot(p)
+def ros(P):      # 얼음 장미: o 0 봉오리 → 1 활짝 · 겹겹의 꽃잎
+    o = P['o']; S_(116, 92, 58, 70, pitch=.55, yaw=.2); p = []
+    for ly, (n, r, h, sz, a0) in enumerate(((7, 30, 5, 17, .2), (6, 21, 10, 14, .6), (5, 13, 15, 11, .1), (4, 6, 19, 8, .5))):
+        for i in range(n):
+            a = a0 + i * TAU / n; k = o * (1 - ly * .16); rr = 5 + (r - 5) * k; tilt = (1 - k) * 1.25 + ly * .10; Q = ry(-a) @ rz(tilt)      # 꽃잎은 x 바깥으로 뻗고 닫히면 선다
+            f = ell((sz * .55, 0, 0), (sz * .72, 1.7, sz * .62)); cut = ell((sz * .5, 4.2, 0), (sz * .8, 3.6, sz * .7))
+            p.append(([(lambda q, f=f, c=cut: np.maximum(f(q), -c(q)), 'ro', ink((lambda x, y, z, s=sz: x > s * 1.02, '+1', None), (lambda x, y, z, s=sz: near(z, 0, .55) & (x < s * .9), '-1', None), (lambda x, y, z, s=sz: (x < s * .28), '-1', None)))], V(cos(a) * rr * .38, h * (.55 + .45 * (1 - k)) + (1 - o) * 4, sin(a) * rr * .38), Q, sz * 1.7))
+    p.append(([(ell((0, 17 + (1 - o) * 6, 0), (4.4, 5, 4.4)), 'gl', ink((al, 1, None)))], O0, G0, 30))
+    return shot(p)
+def swn(P):      # 얼음 백조: 오른쪽으로 미끄러진다 · 날개를 세운다
+    t = P['t'] * TAU; f = .5 + .5 * sin(t); S_(92, 76, 44, 62, yaw=.32, pitch=.1); p = []
+    p.append(([(loft([(-24, 15, 0, 1, 1), (-17, 11, 0, 5, 5), (-4, 8, 0, 8.4, 8), (9, 9, 0, 7, 7), (16, 13, 0, 3.4, 3.6)], 24), 'ic', ink((lambda x, y, z: np.sin(x * .9 + y) > .74, '-1', None)))], O0, G0, 50))
+    p.append(([(lock([(13, 12, 0), (21, 20, 0), (19, 31, 0), (22, 39, 0), (28, 41, 0)], 3.9, 2.6), 'ic'), (ell((28, 41, 0), (4, 3.2, 3)), 'ic'), (lock([(31, 40.4, 0), (37, 38.4, 0)], 1.7, .4), 'dp'), (gem((26, 46, 0), 1.5, 4.4), 'gl'), (gem((23, 45, 0), 1.2, 3.4), 'gl')], O0, G0, 60))
+    for s in (-1, 1):
+        for i in range(6): a = .5 + i * .23 + f * .28; l = 30 + 6 * sin(i * .62 + .5) - i; b = V(6 - i * 3, 12, s * 6); e = b + V(-cos(a) * l, sin(a) * l, s * (6 + i * 2)); p.append(([(lock([b, (b + e) / 2 + V(-2, 2, 0), e], 3.4, .5), 'ic' if s > 0 else 'dp', ink((lambda x, y, z: y > 34, '+1', None)))], O0, G0, 90))
+    return shot(p, [(V(29, 42, 3), [(0, 0, '#141c48')])])
+def chd(P):      # 샹들리에: 은 고리 두 겹 · 매달린 고드름 · 촛불처럼 푸른 빛
+    S_(112, 100, 56, 48, pitch=.42); p = [([(cap((0, 42, 0), (0, 6, 0), 1.3, 1.3), 'sv', ink((lambda x, y, z: near(y % 5, 0, 1), 0, None))), (ell((0, 14, 0), (5, 5, 5)), 'sv'), (gem((0, -22, 0), 6, 22, 24), 'ic', FAC())], O0, G0, 60)]
+    for r, y, n, h in ((38, 0, 14, 16), (22, 9, 9, 13)):
+        p.append(([(tor((0, y, 0), r, 1.9), 'sv')], O0, G0, r + 6))
+        for i in range(n):
+            a = i * TAU / n + r; x, z = cos(a) * r, sin(a) * r; p.append(([(gem((x, y - h * .55, z), 2.7, h * .5, h * (1.1 + .3 * (i % 2))), 'ic', FAC(x)), (cap((x, y, z), (x, y + 5, z), 1.5, 1.3), 'sv'), (gem((x, y + 8.6, z), 1.8, 5, 2.6), 'gl', ink((al, 2, None)))], O0, G0, r + 26))
+        for i in range(4): a = i * TAU / 4 + .5; p.append(([(lock([(0, 24, 0), (cos(a) * r * .6, y + 12, sin(a) * r * .6), (cos(a) * r, y, sin(a) * r)], 1.2, 1.2), 'sv')], O0, G0, r + 20))
+    return shot(p)
+def ici(P):      # 커다란 고드름: s 박힌 뒤 (밑에 깨진 얼음) · c 금
+    s, c = P['s'], P['c']; S_(48, 100, 24, 90); p = [([(lambda q: gem((0, 58, 0), 9.6, 14, 62)(q), 'ic', ink((lambda x, y, z: x > 1, '-1', None), (lambda x, y, z: near(x, .4, .8), 4, None), (lambda x, y, z: (near(np.sin(y * .33) * 4 + x, 1, .8) | near(np.sin(y * .5 + 2) * 5 - x, 1, .8)) & (c > 0), 0, None), (lambda x, y, z: near(np.sin(y * .22 + x * .3), .9, .07), '-1', None))), (gem((-6, 62, 2), 4, 9, 26), 'ic', FAC(-6)), (gem((6.6, 60, 1), 3.6, 8, 20), 'dp', FAC(6.6))], V(0, 0, 0), G0, 130)]
+    if s: p.append(([cry(-11, 2, 5, 4, 14, .65), cry(11, 2, 4, 4, 15, -.6), cry(-5, 1, 8, 3.4, 9, .3), cry(6, 1, 8, 3.2, 8, -.3), cry(-15, 0, 2, 3, 8, .9), cry(15, 0, 2, 3, 8, -.9)], O0, G0, 40))
+    return shot(p)
+def wal(P):      # 밀려오는 얼음벽 한 칸: 옆에서 본 두꺼운 결정 벽 (위로 이어 쌓는다) · 앞(오른쪽)으로 가시
+    k = P['k']; S_(64, 74, 26, 64, pitch=.2); g = np.random.RandomState(k + 3); p = []
+    for i in range(6): p.append(([cry(-6 + (i % 3) * 5, 9, -7 + i * 3, 6.4, 30 + g.uniform(-4, 9) - (i % 3) * 3, g.uniform(-.1, .1) - (i % 3) * .10, 'ic' if i % 2 else 'dp')], O0, G0, 80))
+    for i in range(5): p.append(([cry(9, 7 + i * 7, -5 + (i * 7) % 12, 3.1, 14 + g.uniform(-2, 4), -1.3 + g.uniform(-.2, .2))], O0, G0, 60))
+    return shot(p)
+def pet(P): S_(26, 26, 13, 13); return shot([([(puffy([(-9, 1.6), (-3, 3.6), (3, 3.0), (10, -1.6), (3, -2.2), (-3, -1.6)], 1.5, 1), 'ro', ink((lambda x, y, z: y < .3 - x * .10, '-1', None), (lambda x, y, z: near(y, .9 - x * .16, .5), 4, None)))], O0, rz(-P['a']), 20)])   # 날 선 꽃잎 조각
+def lan(P): S_(64, 64, 32, 32); return shot([([(lock([(-27, 0, 0), (4, 0, 0)], 1.4, 1.8), 'sv'), (puffy([(2, 0), (6, 5.4), (28, 0), (6, -5.4)], 2.4, 2), 'ic', ink((lambda x, y, z: y < -.4, '-1', None), (lambda x, y, z: near(y, 0, .6), 4, None))), (puffy([(3, 3), (-4, 9), (8, 4)], 1.4, 1), 'ic'), (puffy([(3, -3), (-4, -9), (8, -4)], 1.4, 1), 'dp'), (gem((-27, 0, 0), 2.2, 3), 'gl')], O0, rz(-P['a']), 50)])
+A16 = [dict(a=i / 16 * TAU) for i in range(16)]
+SETS = {'mir': (mir, [dict(v=0, b=0), dict(v=1, b=0), dict(v=0, b=1)]), 'ros': (ros, [dict(o=o) for o in (0, .3, .65, 1)]), 'swn': (swn, [dict(t=i / 5) for i in range(5)]), 'chd': (chd, [dict()]), 'ici': (ici, [dict(s=0, c=0), dict(s=1, c=0), dict(s=1, c=1)]), 'wal': (wal, [dict(k=0), dict(k=1), dict(k=2)]), 'pet': (pet, A16), 'lan': (lan, A16)}
+if __name__ == '__main__': run(SETS, 'fxqueen', 'qn')
