@@ -53,6 +53,25 @@ function cracks(cx, cy, r, n, world) {
   return lines;
 }
 
+// 용암 웅덩이 한 장: 들쭉날쭉한 식은 테 안에 납작한 용암 · 위에 뜬 식은 껍질 조각 사이로 밝은 금 (넓이 = 실제로 데는 넓이 · f 네 장으로 금이 일렁인다)
+const lavaPools = new Map();
+export function lavaPool(r, seed, f) {
+  const key = `${r}|${seed}|${f}`; let c = lavaPools.get(key); if (c) return c;
+  let s = seed * 9301 + 49297; const rnd = () => ((s = (s * 9301 + 49297) % 233280) / 233280);
+  const ry = r * 0.56, W = r * 2 + 6, H = Math.ceil(ry * 2) + 6, cx = W / 2, cy = H / 2, ph = [rnd() * 6, rnd() * 6, rnd() * 6], n = Math.max(5, Math.round(r * 0.55)), pts = [];
+  for (let i = 0; i < n; i++) { const a = rnd() * 6.28, d = Math.sqrt(rnd()) * 0.95; pts.push([Math.cos(a) * d * r, Math.sin(a) * d * r, rnd()]); }
+  c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d');
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const dx = x + 0.5 - cx, dy = (y + 0.5 - cy) / 0.56, a = Math.atan2(dy, dx), d = Math.hypot(dx, dy), e = r * (0.9 + 0.07 * Math.sin(a * 3 + ph[0]) + 0.05 * Math.sin(a * 5 + ph[1]) + 0.04 * Math.sin(a * 9 + ph[2])) - d;
+    if (e < 0) continue;
+    let d1 = 1e9, d2 = 1e9, q = null; for (const p of pts) { const v = Math.hypot(p[0] - dx, p[1] - dy); if (v < d1) { d2 = d1; d1 = v; q = p; } else if (v < d2) d2 = v; }
+    const seam = d2 - d1, hot = 0.5 + 0.5 * Math.sin(f * 1.57 + q[2] * 6.28);
+    g.fillStyle = e < 1.3 ? '#1a0a08' : e < 2.8 ? '#5a1a10' : seam < 1.3 ? (hot > 0.7 ? '#fff0b0' : '#ffb43c') : seam < 3 ? '#e2571c' : q[2] < 0.55 ? (seam > 5 ? '#4a1a14' : '#7a2412') : '#b83b16';
+    g.fillRect(x, y, 1, 1);
+  }
+  lavaPools.set(key, c); return c;
+}
+
 export const TurtleFxMethods = {
   tEmbers(x, y, n, sp = 60, up = 80) { for (let i = 0; i < n; i++) { const a = Math.random() * Math.PI * 2, s = sp * (0.3 + Math.random() * 0.8); this.parts.push({ x, y, vx: Math.cos(a) * s, vy: -up * (0.4 + Math.random() * 0.8), t: 0.5 + Math.random() * 0.5, max: 1, color: Math.random() < 0.5 ? LAVA.hi : LAVA.mid, g: 160, glow: true, size: 1 }); } },
   tDrops(x, y, n, sp = 90) { for (let i = 0; i < n; i++) { const a = Math.random() * Math.PI * 2, s = sp * (0.4 + Math.random() * 0.8); this.parts.push({ x, y: y - 3, vx: Math.cos(a) * s, vy: -70 - Math.random() * 90, t: 0.7, max: 0.7, color: Math.random() < 0.6 ? LAVA.mid : LAVA.hi, g: 320, chunk: true, floor: y + 1 + Math.sin(a) * 6 }); } },
@@ -63,6 +82,8 @@ export const TurtleFxMethods = {
   },
   turtleEvent(w, ev) {
     const L = (this.tfx ||= []);
+    if (ev.t === 'turtleBreath' || ev.t === 'turtleInhale' || ev.t === 'turtleSpit' || (ev.t === 'turtleRoar' && ev.breath)) { // 입에서 나는 것은 그 장면의 입 끝에서
+      const q = this.bossTip(w.enemies.find((o) => o.id === ev.id)); if (q) ev = ev.t === 'turtleInhale' ? { ...ev, mx: q.x, my: q.y } : { ...ev, x: q.x, y: q.y }; }
     switch (ev.t) {
       case 'turtleRoar': { // 브레스 준비: 입가에 불씨가 모인다 (불은 입에서만) / 화염구슬 · 가시 준비: 등딱지 틈에서 불티가 솟는다
         if (ev.breath) { this.shake = Math.max(this.shake, 2); this.tEmbers(ev.x, ev.y, 8, 20, 40); (this.tfx ||= []).push({ k: 'glow', x: ev.x, y: ev.y + 8, r: 10, t: 0.5, max: 0.5 }); sfx('hitHeavy', { vol: 0.6, rate: 0.35 }); return true; }
@@ -160,9 +181,9 @@ export const TurtleFxMethods = {
   drawLavaProj(pr) {
     const g = this.g, t = performance.now() / 1000;
     if (pr.skind === 'lavaBall') { // 뱉은 큰 불덩이: 넓은 불빛 · 큰 불꽃 혀 · 굵게 끌리는 불꽃
-      this.dfill?.(pr.x, pr.y + 8, 18, 10, '#ff6a1a', 0.3);
+      const [ox, oy] = this.tipOff(pr); this.dfill?.(pr.x + ox, pr.y + oy + 8, 18, 10, '#ff6a1a', 0.3);
       const img = flameSprite(11, (t * 14) | 0, 0, '');
-      g.drawImage(img, R(pr.x - img.width / 2), R(pr.y - img.height + 9));
+      g.drawImage(img, R(pr.x + ox - img.width / 2), R(pr.y + oy - img.height + 9));
       this.tFlame(pr.x + (Math.random() - 0.5) * 6, pr.y + 2, 4 + Math.random() * 2, 0.35, -pr.vx * 0.2, -pr.vy * 0.2 - 20);
       if (Math.random() < 0.6) this.tEmbers(pr.x, pr.y, 1, 40, 50);
       return;

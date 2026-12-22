@@ -153,7 +153,7 @@ export const TurtleMethods = {
           hitAll((q) => { const dx = q.x - mx, dy = (q.y - e.y) / BRY, d = Math.hypot(dx, dy); if (d > len + (q.r || 5)) return false; let a = Math.atan2(dy, dx) - mv.ang; a = Math.atan2(Math.sin(a), Math.cos(a)); return Math.abs(a) < B.arc * (mv.big > 1 ? 1.25 : 1) * 0.85 + ((q.r || 5) + 4) / Math.max(d, 20) || d < 10 * mv.big; }, // 그린 불꽃 부채(±0.85 arc · 세로 ×0.75, turtlefx turtleBreath)와 같게
             () => this.hurtPlayer(e.atk * B.k, def.type, e, { status: 'burn', fromX: e.x, fromY: e.y }));
         }
-        this.emit({ t: 'turtleBreath', x: mx, y: my, ang: mv.ang, len, arc: B.arc * (mv.big > 1 ? 1.25 : 1), big: mv.big, dir: mv.face });
+        this.emit({ t: 'turtleBreath', id: e.id, x: mx, y: my, ang: mv.ang, len, arc: B.arc * (mv.big > 1 ? 1.25 : 1), big: mv.big, dir: mv.face });
         if (mv.t > 0) return true;
         e.mv = null; return true;
       }
@@ -246,14 +246,14 @@ export const TurtleMethods = {
           for (const q of this.coTargets()) { const dx = mx - q.x, dy = e.y - q.y, d = Math.hypot(dx, dy) || 1;
             if (d > I.range || d < e.r + 4 || Math.sign(q.x - e.x) !== mv.face) continue;
             const k = I.pull * (1 - d / I.range * 0.5) * DT; if (!this.blocked(q.x + dx / d * k, q.y + dy / d * k, q.r || 4)) { q.x += dx / d * k; q.y += dy / d * k; } }
-          if ((mv.tick -= DT) <= 0) { mv.tick = 0.03; const a = (mv.face > 0 ? 0 : Math.PI) + this.rng.range(-0.6, 0.6), d = this.rng.range(50, I.range); this.emit({ t: 'turtleInhale', x: mx + Math.cos(a) * d, y: my + Math.sin(a) * d * 0.7, mx, my }); }
+          if ((mv.tick -= DT) <= 0) { mv.tick = 0.03; const a = (mv.face > 0 ? 0 : Math.PI) + this.rng.range(-0.6, 0.6), d = this.rng.range(50, I.range); this.emit({ t: 'turtleInhale', id: e.id, x: mx + Math.cos(a) * d, y: my + Math.sin(a) * d * 0.7, mx, my }); }
           return true;
         }
         if (!mv.done) { mv.done = true; // 뱉는다: 큰 불덩이 (바라보는 쪽 ±0.75 안에서 나를 겨눈다)
           const base = mv.face > 0 ? 0 : Math.PI, a = base + clampSide(Math.atan2(p.y - my, p.x - mx) - base);
           this.projs.push({ owner: 'e', src: e, x: mx, y: my, vx: Math.cos(a) * I.speed, vy: Math.sin(a) * I.speed, life: I.life, dmg: e.atk * I.k / 1.2, type: 'mag', status: 'burn', rad: I.rad, skind: 'lavaBall', color: '#ff7a1a',
             burstOnly: true, burst: I.burst, burstFx: 'turtleBallBurst', onEnd: (pr) => { for (let i = 0; i < I.pools; i++) { const b = i * 2.1 + this.rng.range(0, 1), q = this.floorNear(pr.x + Math.cos(b) * 22, pr.y + Math.sin(b) * 16, 6); if (q) (this.ooze ||= []).push({ x: q.x, y: q.y, r: 14, t: 3.5, max: 3.5, tick: 0, atk: e.atk, lava: true }); } } });
-          this.emit({ t: 'turtleSpit', x: mx, y: my, ang: a }); this.emit({ t: 'shake', v: 3 });
+          this.emit({ t: 'turtleSpit', id: e.id, x: mx, y: my, ang: a }); this.emit({ t: 'shake', v: 3 });
         }
         if (mv.t > 0) return true;
         e.mv = null; return true;

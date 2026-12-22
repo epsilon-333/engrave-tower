@@ -187,8 +187,8 @@ import { OrigFxMethods } from './origfx.js';
 import { ChiefFxMethods } from './chieffx.js';
 import { GolemFxMethods } from './golemfx.js';
 import { WitchFxMethods } from './witchfx.js';
-import { SlimeFxMethods } from './slimefx.js';
-import { TurtleFxMethods } from './turtlefx.js';
+import { SlimeFxMethods, puddle } from './slimefx.js';
+import { TurtleFxMethods, lavaPool } from './turtlefx.js';
 import { FrostFxMethods } from './frostfx.js';
 import { LodeFxMethods } from './magnetfx.js';
 import { CorpseFxMethods } from './corpsefx.js';
@@ -1208,7 +1208,7 @@ export class Renderer {
       const mv = e.mv, fl = frames(base, 'flail'), si = frames(base, 'shellIn'), up = frames(base, 'flipUp');
       if (fl.length && si.length) {
         M.kind = 'turtleSp'; M.kT = w.t; M.last = null;
-        if (mv.k === 'flip') return mv.t < mv.up && up.length ? up[0] : fl[Math.floor(w.t * 7) % fl.length]; // 버둥버둥 → 마지막 0.4초 몸 뒤집기
+        if (mv.k === 'flip') return mv.t < mv.up && up.length ? up[Math.min(up.length - 1, Math.floor((1 - Math.max(0, mv.t) / mv.up) * up.length))] : fl[Math.floor(w.t * 7) % fl.length]; // 버둥버둥 → 마지막 0.4초 몸 뒤집기
         const n = si.length;
         if (mv.ph === 'in') return si[Math.min(n - 1, Math.floor((mv.T - mv.t) / mv.tin * n))]; // 머리 · 다리를 집어넣는다
         if (mv.ph === 'out') return si[Math.max(0, Math.min(n - 1, Math.floor(mv.t / mv.out * n)))]; // 거꾸로: 다시 나온다
@@ -1219,7 +1219,7 @@ export class Renderer {
     let kind;
     if (e.introT > 0) kind = 1 - e.introT / (e.introMax || 1) > 0.55 ? 'skill' : 'idle'; // 등장: 마지막에 포효 자세
     else if (e.soaring || e.morphT > 0) kind = 'skill';
-    else if (charging) kind = atlas[`${base}_dash_anim_f0`] ? 'dash' : 'run'; // 달려드는 그림이 있으면 그것으로
+    else if (charging && !art.hold?.charge) kind = atlas[`${base}_dash_anim_f0`] ? 'dash' : 'run'; // 달려드는 그림이 있으면 그것으로
     else if (e.mv && art.as?.[e.mv.k]) kind = art.as[e.mv.k]; // 기술마다 정해 둔 그림 줄 (이끼 골렘: 자가수복 = 서기)
     else if (e.mv) kind = art.skl?.includes(e.mv.k) ? 'skill' : art.atk?.includes(e.mv.k) ? 'attack' : BOSS_MELEE.has(e.mv.k) ? 'attack' : 'skill'; // 보스마다 그림에 맞춘 줄
     else if (art.mirrorSkill && e.mirrorT > 0) kind = 'skill'; // 반사 방패: 방패가 빛나는 그림
@@ -1292,11 +1292,10 @@ export class Renderer {
     const g = this.g;
     for (const o of w.ooze) {
       const fade = Math.min(1, o.t / 1, (o.max - o.t) / 0.25), R = o.r * Math.min(1, (o.max - o.t) / 0.25 + 0.4);
-      const C = o.lava ? ['120,30,10', '230,90,20', '255,200,80', '#ffd070'] : ['58,82,18', '110,150,40', '160,200,70', '#b8e070']; // 용암 웅덩이는 붉게
-      for (let i = 0; i < 10; i++) { const a = (i / 10) * Math.PI * 2, rr = R * (0.55 + 0.12 * Math.sin(i * 2.7 + o.x)); g.fillStyle = `rgba(${C[0]},${0.55 * fade})`; ellipse(g, o.x + Math.cos(a) * rr * 0.55, o.y + Math.sin(a) * rr * 0.3, R * 0.45, R * 0.22); }
-      g.fillStyle = `rgba(${C[1]},${0.5 * fade})`; ellipse(g, o.x, o.y, R * 0.7, R * 0.36);
-      g.fillStyle = `rgba(${C[2]},${0.35 * fade})`; ellipse(g, o.x - R * 0.15, o.y - R * 0.06, R * 0.3, R * 0.1);
-      if (Math.random() < 0.25) { const a = Math.random() * Math.PI * 2, rr = Math.random() * R * 0.7; this.parts.push({ x: o.x + Math.cos(a) * rr, y: o.y + Math.sin(a) * rr * 0.5, vx: 0, vy: -10, t: 0.4, max: 0.4, color: C[3], g: 0, size: 1.5 }); } // 거품
+      const c3 = o.lava ? '#ffd070' : '#b8e070', sd = (Math.abs(o.x * 7 + o.y * 13) | 0) % 12, img = o.lava ? lavaPool(Math.max(4, Math.round(R)), sd, Math.floor(w.t * 5 + sd) % 4) : puddle(Math.max(4, Math.round(R)), sd); // 고르지 않은 덩이 웅덩이 한 장 (맨 타원 금지)
+      if (o.lava) this.dfill?.(o.x, o.y, R * 1.2, R * 0.7, '#ff6a1a', 0.22 * fade); // 둘레 땅이 달아오른다
+      g.globalAlpha = Math.max(0, fade); g.drawImage(img, Math.round(o.x - img.width / 2), Math.round(o.y - img.height / 2)); g.globalAlpha = 1;
+      if (Math.random() < 0.25) { const a = Math.random() * Math.PI * 2, rr = Math.random() * R * 0.7; this.parts.push({ x: o.x + Math.cos(a) * rr, y: o.y + Math.sin(a) * rr * 0.5, vx: 0, vy: -10, t: 0.4, max: 0.4, color: c3, g: 0, size: 1.5 }); } // 거품
     }
   }
   digHole(x, y, r) { const g = this.g; g.fillStyle = '#7a6448'; ellipse(g, x, y + 3, r + 2, (r + 2) * 0.42); g.fillStyle = '#2a1e14'; ellipse(g, x, y + 3, r, r * 0.38); g.fillStyle = '#4a3828'; ellipse(g, x, y + 2, r * 0.8, r * 0.18); }
@@ -1504,7 +1503,7 @@ export class Renderer {
       g.drawImage(img, Math.round(-w0 / 2), Math.round(-h0), Math.round(w0), Math.round(h0)); g.restore();
       if (e.pose?.k === 'dizzy') for (let i = 0; i < 3; i++) { const a = w.t * 7 + i * 2.1; g.fillStyle = '#ffe060'; g.fillRect(Math.round(e.x + Math.cos(a) * 8), Math.round(dy - 5 + Math.sin(a) * 2), 2, 2); }
       if ((e.pose?.k === 'crouch' && e.mv?.k === 'headbutt') && dt > 0 && Math.random() < 0.35) this.parts.push({ x: e.x - (e.dir || 1) * e.r, y: e.y + 3, vx: -(e.dir || 1) * (30 + Math.random() * 40), vy: -20 - Math.random() * 20, t: 0.45, max: 0.45, color: '#a89880', g: 200, puff: true, size: 2 }); // 뒷발로 땅을 긁는 흙먼지
-    } else if (art.sheet && e.mv?.own === 'turtle' && e.mv.k === 'charge' && e.mv.t <= e.mv.run) { // 용암 거북 구르기: 말린 몸이 굴러간다 (도트가 뭉개지지 않게 90도씩 · 한 바퀴 = 몸 둘레만큼)
+    } else if (art.sheet && e.mv?.own === 'turtle' && !art.beat && e.mv.k === 'charge' && e.mv.t <= e.mv.run) { // 용암 거북 구르기: 말린 몸이 굴러간다 (도트가 뭉개지지 않게 90도씩 · 한 바퀴 = 몸 둘레만큼)
       const q = Math.floor((e.mv.went || 0) / Math.max(6, (e.r || 14) * 1.2)) % 4, cy = dy + h0 * 0.62, bob = q % 2 ? -1 : 0;
       g.save(); g.translate(Math.round(e.x + wobble), Math.round(cy + bob)); g.rotate(q * Math.PI / 2 * (e.dir || 1));
       g.drawImage(img, Math.round(-w0 / 2), Math.round(-h0 * 0.62), Math.round(w0), Math.round(h0)); g.restore();

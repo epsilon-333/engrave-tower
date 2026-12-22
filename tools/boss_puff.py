@@ -56,3 +56,30 @@ class Poser:
         fr = seq(s.M.p(), *wind, *hit, (s.M.p(ph=len(wind + hit) * 1.1), back))[1:]
         for i, f in enumerate(fr[:-1]): f['ph'] = i * 1.1
         return s.M.add(name, fr, sum(1 + (w[1] if isinstance(w, tuple) else 0) for w in wind))
+class Puppet:
+    """네 발 짐승 · 새 · 고래처럼 사람 꼴이 아닌 몸: 보는 쪽 그대로(yaw 0) 부위를 관절로 잇는다
+    tree = {부위: dict(up=어미 부위, at=(관절 열, 줄), ext=…, dep=(깊이, 반두께), src=본뜬 부위, off=(x, y) 자리 옮김, dark=어둡게 단, w=어미를 따라가는 몫)}
+    자세 = {부위: (x, y, 돌림 z, 돌림 y, 돌림 x, 깊이 z)} (적은 만큼만 · 나머지 0) + 그 밖의 값"""
+    def __init__(s, SRC, LAB, at, tree, extra={}):
+        s.t, s.AT, s.x = tree, at, extra; s.ord = list(tree); s.P = {}
+        for k, d in tree.items():
+            G = d.get('grid') or SRC; A = d.get('lab') or LAB; dk = d.get('dark', 0); G = [[c and (c[0], max(0, c[1] - dk)) for c in r] for r in G] if dk else G
+            s.P[k] = Puff(G, A, d.get('src', k), d.get('ctr', at), d.get('ext'), d['dep'])
+        s.J0 = s.joints(s.pose())
+    def pose(s, **k): return {**{q: tuple(k.get(q, ())) + (0,) * (6 - len(k.get(q, ()))) for q in s.t}, **s.x, **{q: v for q, v in k.items() if q not in s.t}}
+    def joints(s, P):
+        J, E = {}, {}
+        for k, d in s.t.items():
+            a = P[k]; hp = np.array([d['at'][0] - s.AT[0], s.AT[1] - d['at'][1], 0.]); of = V(*d.get('off', (0, 0)), 0); w = d.get('w', 1.0); u = d.get('up')
+            if u: hu = np.array([s.t[u]['at'][0] - s.AT[0], s.AT[1] - s.t[u]['at'][1], 0.]); o1, Q1 = J[u]; o = hp + ((o1 + Q1 @ (hp - hu)) - hp) * w; eu = tuple(v * w for v in E[u])
+            else: o, eu = hp, (0, 0, 0)
+            e = tuple(eu[i] + a[2 + i] for i in range(3)); E[k] = e; J[k] = (o + V(a[0], a[1], a[5]), rz(e[0]) @ ry(e[1]) @ rx(e[2]))
+        return J
+    def parts(s, P, only=None, warp=None, mark=None):
+        J = s.joints(P); out = []
+        for k in s.ord:
+            if only and k not in only: out.append(None); continue
+            d = s.t[k]; of = V(*d.get('off', (0, 0)), 0); q = s.P[k].part(s.J0[k], (J[k][0] + of, J[k][1]), warp and warp(k))
+            if mark: f, m, mk = q[0][0]; q = ([(f, m, (lambda p, tn, mi, mk=mk, k=k: mark(k, *mk(p, tn, mi))))], *q[1:])
+            out.append(q)
+        return out, J
