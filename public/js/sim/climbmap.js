@@ -77,7 +77,7 @@ function finish(M, zone, rng, f, kind, start, center, doors, extra = {}) {
     if (t[i] !== T_FLOOR || !rng.chance(0.05)) continue;
     const x = i % tw, y = (i / tw) | 0;
     if (onBelt(x, y) || Math.hypot(x - start.x, y - start.y) < 3 || Math.hypot(x - center.x, y - center.y) < 3 || doors.some((d) => Math.abs(d.x - x) < 2 && Math.abs(d.y - y) < 2)) continue;
-    deco.push({ x: x * TILE + rng.int(2, 13), y: y * TILE + rng.int(4, 14), kind: rng.pick(zone.deco), v: rng.int(0, 3) });
+    if (zone.deco.length) deco.push({ x: x * TILE + rng.int(2, 13), y: y * TILE + rng.int(4, 14), kind: rng.pick(zone.deco), v: rng.int(0, 3) });
   }
   const name = extra.name || (kind === 'guardian' ? '수호자의 방' : kind === 'lord' ? '주인의 방' : kind === 'shop' ? '상인의 방' : kind === 'altar' ? '제단의 방' : kind === 'rest' ? '쉼터' : `${f}층`);
   return {
@@ -366,11 +366,10 @@ const ARENAS = {
     ringPillars(A, 10, 0.93, 0.7, Math.PI / 10);
   },
   // 81~90 별의 서고
-  archivist(A) { // 대서고: 긴 책장 줄 넷 (대서고관이 쓰러뜨린다) · 별자리 장판 둘
-    A.name = '대서고';
-    A.rect(4, 9, A.tw - 8, A.th - 13, T_FLOOR);
-    for (const [y, x0, len] of [[13, 8, 11], [13, A.tw - 20, 11], [Math.floor(A.cy) + 5, 8, 11], [Math.floor(A.cy) + 5, A.tw - 20, 11]]) addShelf(A.M, A.feats, y, x0, len);
-    starSpots(A.M, A.rng, A.feats, 2, A.ix, A.cy, { x: A.ix, y: A.th - 4 }, [{ x: Math.round(A.cx - A.rx * 0.55), y: Math.floor(A.cy) }, { x: Math.round(A.cx + A.rx * 0.55), y: Math.floor(A.cy) }]);
+  archivist(A) { // 전갈 굴 (85층 전갈 채찍꾼 · sim/whipper.js): 트인 모래판 · 가에만 바위 기둥 (채찍 · 모래 뱀 · 줄 타기가 지나간다)
+    A.name = '전갈 굴';
+    A.ell(A.cx, A.cy, A.rx, A.ry, T_FLOOR, 0.06);
+    ringPillars(A, 7, 0.9, 0.8, 0.3);
   },
   starReader(A) { // 천문대: 둥근 방 · 별자리 장판 다섯 (보스도 밟으면 세진다)
     A.name = '천문대';

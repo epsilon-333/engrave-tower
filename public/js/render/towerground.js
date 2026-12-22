@@ -65,7 +65,7 @@ const THEMES = {
   library: { // 태양의 사막: 바람결이 진 모래 · 묻힌 사암 판 · 뼈 · 깨진 항아리
     base: ['#cda664', '#dcb878', '#b48a4c'], grain: true, patch: { cols: ['#e4c484', '#f0d49c', '#c89c58'], cover: 0.3, wall: 0.35, sc: 34 },
     face: { cols: ['#4a3018', '#a0743c', '#c49450', '#3c9c9c'], kind: 'glyph' }, mass: ['#2c1c10', '#3a2614', '#d8b068'],
-    rock: { cols: ['#a07c4c', '#b8905a', '#745430'], amt: 0.2, sc: 30 }, drip: 'sand', bits: [['bone', 0.05], ['pot', 0.04], ['tuftDead', 0.07], ['pebbleSand', 0.16], ['scarab', 0.03], ['crack', 0.04]],
+    rock: { cols: ['#a07c4c', '#b8905a', '#745430'], amt: 0.2, sc: 30 }, drip: 'sand', bits: [['ribs', 0.012], ['skull', 0.008], ['pot', 0.012], ['tuftDead', 0.07], ['pebbleSand', 0.14], ['crack', 0.03]],
   },
   summit: { // 별의 끝: 떠 있는 검보랏빛 바위 · 별빛이 도는 금 · 수정
     base: ['#5a5080', '#6a5f92', '#463e68'], patch: { cols: ['#7a6ea4', '#8c80b4', '#5c5288'], cover: 0.26, wall: 0.1, sc: 26 }, veins: { col: '#7cb8e8', sc: 52, w: 0.007 },
@@ -203,13 +203,13 @@ export function paintTowerGround(world, g) {
   }
   function bit(k, x, y, h, underWall) {
     const C = (col, dx, dy, w = 1, hh = 1, a = 1) => { const c = hex(col); for (let j = 0; j < hh; j++) for (let i = 0; i < w; i++) put(x + dx + i, y + dy + j, c, a); };
-    const v = (h >>> 14) % 4;
+    const v = (h >>> 14) % 4, art = (rows, col) => { const f = h & 64; rows.forEach((r, j) => { for (let i = 0; i < r.length; i++) if (col[r[i]]) C(col[r[i]], (f ? r.length - 1 - i : i) - (r.length >> 1), j - rows.length + 3); }); }; // 글자 그림 (좌우 뒤집기)
     switch (k) {
       case 'pebble': C('#1a1612', -1, 0, 3, 2); C(T.base[1], -1, 0, 2, 1); C('#8a8070', -1, 0, 1, 1, 0.5); break;
       case 'pebbleDark': C('#0e0a0a', -1, 0, 3, 2); C('#3a3236', 0, 0, 1, 1); break;
       case 'crack': { let cx = 0, cy = 0; for (let i = 0; i < 5 + v; i++) { C('#000000', cx, cy, 1, 1, 0.45); cx += (hash(x, y, i) & 1) ? 1 : 0; cy += 1; if (i % 2) cx -= 1; } break; }
       case 'tuft': if (underWall) break; { const g0 = T.patch ? T.patch.cols[1] : '#5a8a3a', g1 = T.patch ? T.patch.cols[2] : '#2a4a20'; C(g1, -1, 0, 3, 1); C(g0, -1, -2, 1, 2); C(g0, 1, -3, 1, 3); C(g1, 0, -1, 1, 1); break; }
-      case 'tuftDead': C('#6a6040', -1, -2, 1, 2); C('#7a7050', 1, -3, 1, 3); C('#4a4430', -1, 0, 3, 1); break;
+      case 'tuftDead': { const D = T.grain && T.drip === 'sand' ? ['#8c7038', '#a88a48', '#7a5c30'] : ['#6a6040', '#7a7050', '#4a4430']; C(D[0], -2, -1, 1, 1); C(D[0], -1, -2, 1, 2); C(D[1], 1, -3, 1, 3); C(D[1], 2, -4, 1, 1); C(D[2], -1, 0, 3, 1); break; }
       case 'shroom': C('#e0d8c8', 0, -1, 1, 2); C('#1a1410', -2, -3, 5, 2); C(v % 2 ? '#5affd0' : '#8affa0', -1, -3, 3, 1); C('#ffffff', 0, -3, 1, 1); break;
       case 'root': for (let i = 0; i < 7; i++) C('#3a2a1a', i - 3, Math.round(Math.sin(i * 0.9 + v) * 1.2), 1, 1); break;
       case 'leaf': C('#6a7a2a', 0, 0, 2, 1); C('#8a9a3a', 1, -1, 1, 1); break;
@@ -234,7 +234,9 @@ export function paintTowerGround(world, g) {
       case 'coral': { const c = v % 2 ? ['#a83c5c', '#e4708c', '#fcb0b8'] : ['#b8602c', '#ec9850', '#fcd49c']; C(c[0], -3, 0, 7, 2); C(c[1], 0, -7, 2, 8); C(c[1], -3, -5, 2, 5); C(c[1], -2, -2, 3, 1); C(c[1], 3, -6, 2, 5); C(c[1], 1, -3, 3, 1); C(c[2], 0, -8, 1, 3); C(c[2], -3, -6, 1, 2); C(c[2], 3, -7, 1, 2); break; }
       case 'kelp': if (underWall) break; for (const [dx, n] of [[-2, 6], [0, 9], [2, 7]]) for (let i = 0; i < n; i++) C(i > n - 3 ? '#8cc87c' : i & 1 ? '#3c8458' : '#2c6a4c', dx + ((i >> 1) & 1), -i, 1, 1); break;
       case 'pebbleSand': C('#8a6434', -1, 1, 3, 1); C('#a07c4c', -1, -1, 3, 2); C('#ecd09c', -1, -1, 2, 1); break;
-      case 'pot': C('#4a2c18', -4, -4, 8, 7); C('#b0603c', -3, -3, 6, 5); C('#d8845c', -3, -3, 2, 4); C('#3c9c9c', -3, -1, 6, 1); C('#4a2c18', 0, -5, 3, 2); C('#cda664', 1, -4, 2, 1); break;
+case 'pot': art(['...dd.....', '..dkkd....', '..dabd....', '.dabbcd...', 'dabbbccd..', 'dabbccdds.', '.sssssss..'], { d: '#7c5030', k: '#4a3020', a: '#d08c5c', b: '#b87048', c: '#965838', s: '#b48a4c' }); break; // 반쯤 묻힌 항아리
+      case 'ribs': art(['..w.w..w...', '.w..w..w.w.', '.w.w..w..w.', 'gw.w.gw.gw.', 'g..g.g..g..', 'sssssssssss', '.sss.sss...'], { w: '#f0e4c4', g: '#c4ac80', s: '#b48a4c' }); break; // 모래에 묻힌 갈비뼈
+      case 'skull': art(['w.......w', 'ww.www.ww', '.wwwwwww.', '..wkwkw..', '..gwwwg..', '...wwg...', '...gkg...', '..sssss..'], { w: '#f0e4c4', g: '#c4ac80', k: '#5a4028', s: '#b48a4c' }); break; // 뿔 달린 머리뼈
       case 'scarab': C('#1c1410', -2, -2, 5, 5); C('#2c8c8c', -1, -1, 3, 3); C('#7ce0d0', -1, -1, 1, 1); C('#d8a840', 0, -2, 1, 1); break;
       case 'crystalV': { const c = v % 2 ? ['#1c4c74', '#58b8e0', '#d0f8ff'] : ['#5c2878', '#c068e0', '#f8d0ff']; for (const [dx, n] of [[-3, 5], [0, 9], [3, 6]]) { C('#0c0820', dx - 1, -n, 4, n + 1); C(c[1], dx, -n + 1, 2, n); C(c[2], dx, -n + 1, 1, n - 2); C(c[0], dx + 1, -2, 1, 2); } break; }
       case 'crater': C('#1c1838', -4, -1, 9, 3); C('#1c1838', -2, -2, 5, 5); C('#6c5c9c', -3, 2, 7, 1); C('#6c5c9c', 4, 0, 1, 2); break;

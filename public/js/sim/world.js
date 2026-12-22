@@ -56,6 +56,7 @@ import { WetMethods } from './wet.js';
 import { SeaMethods, SEA_KIT } from './sea.js';
 import { SeaDragonMethods, DRG_KIT } from './seadragon.js';
 import { MoonMethods, MOON_KIT } from './moon.js';
+import { WhipperMethods, WHP_KIT } from './whipper.js';
 import { EclipseMethods, ECL_KIT } from './eclipse.js';
 import { WhipMethods } from './whip.js';
 import { HornMethods } from './horn.js';
@@ -3771,5 +3772,5 @@ export const CHEST_REFILL = 10 * 60 * 1000;
 export { ECHOES, T_FLOOR, T_WALL, T_LIQUID, T_CRACK, T_BUILD, T_GATE, T_DEEP };
 
 // 나눠 둔 메서드를 World 에 붙인다
-Object.assign(World.prototype, OrigMethods, EnemyAiMethods, SkillMethods, AllyMethods, TraitMethods, HiddenMethods, TeacherMethods, ResMethods, TeacherSkillMethods, MonCoreMethods, MercMethods, CorePerkMethods, SkillStageMethods, RAttackMethods, ChiefMethods, GolemMethods, WitchMethods, SlimeMethods, TurtleMethods, WhipMethods, HornMethods, FrostMethods, LodeMethods, Kit2Methods, CorpseMethods, NecroMethods, StormMethods, WhaleMethods, FactoryMethods, SeaMethods, SeaDragonMethods, MoonMethods, EclipseMethods, WetMethods);
-World.prototype.k2Kits = { corpse: CORPSE_KIT, necro: NECRO_KIT, storm: STORM_KIT, whale: WHALE_KIT, factory: FACTORY_KIT, sea: SEA_KIT, drg: DRG_KIT, moon: MOON_KIT, ecl: ECL_KIT };
+Object.assign(World.prototype, OrigMethods, EnemyAiMethods, SkillMethods, AllyMethods, TraitMethods, HiddenMethods, TeacherMethods, ResMethods, TeacherSkillMethods, MonCoreMethods, MercMethods, CorePerkMethods, SkillStageMethods, RAttackMethods, ChiefMethods, GolemMethods, WitchMethods, SlimeMethods, TurtleMethods, WhipMethods, HornMethods, FrostMethods, LodeMethods, Kit2Methods, CorpseMethods, NecroMethods, StormMethods, WhaleMethods, FactoryMethods, SeaMethods, SeaDragonMethods, MoonMethods, EclipseMethods, WhipperMethods, WetMethods);
+World.prototype.k2Kits = { corpse: CORPSE_KIT, necro: NECRO_KIT, storm: STORM_KIT, whale: WHALE_KIT, factory: FACTORY_KIT, sea: SEA_KIT, drg: DRG_KIT, moon: MOON_KIT, ecl: ECL_KIT, whp: WHP_KIT };

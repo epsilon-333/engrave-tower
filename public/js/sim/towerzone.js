@@ -476,7 +476,7 @@ export const BOSS_INTRO = {
   shardQueen: { title: '공장을 부리는 자', line: '', style: 'form' },
   foreman: { title: '깊은 물길의 수호자', line: '', style: 'rise' },
   clockKeeper: { title: '가라앉은 신전의 주인', line: '', style: 'rise' },
-  archivist: { title: '별의 서고를 지키는 대서고관', line: '「열람 허가가 없군. 지워 주마」', style: 'walk' },
+  archivist: { title: '태양의 사막의 수호자', line: '', style: 'walk' },
   starReader: { title: '마탑의 옛 대현자', line: '「별은 이미 네 끝을 알고 있다」', style: 'form' },
   highPriest: { title: '별의 끝의 수호자', line: '', style: 'fall' },
   lastKing: { title: '별의 끝의 주인', line: '', style: 'fall' },
