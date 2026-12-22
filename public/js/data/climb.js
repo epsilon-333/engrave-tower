@@ -38,7 +38,7 @@ export const BOSS_STYLE = {
   mossLord: [1.2, 0.8], climbQueen: [1.2, 0.8], lavaTurtle: [1.25, 0.75], frostOgre: [1.2, 0.8], // 단단함
   climbChief: [0.55, 1.25], bogHag: [0.75, 1.25], climbWitch: [0.75, 1.25], wraithLord: [0.7, 1.3], // 날카로움
   climbRift: [0.6, 0.8], engraveKing: [1, 1], // 균형 · 뿔 기사 체력 ×0.6 (2026-12-16 사용자: 체력이 너무 높다)
-  skyWhale: [1.2, 0.8], foreman: [1.25, 0.8], archivist: [1.1, 0.9], // 단단함
+  skyWhale: [1.2, 0.8], foreman: [1, 1], archivist: [1.1, 0.9], // 단단함
   stormHarpy: [0.8, 1.2], lodestorm: [0.8, 1.2], highPriest: [0.8, 1.2], // 날카로움
   shardQueen: [1, 1], starReader: [1, 1], lastKing: [1, 1], clockKeeper: [1, 1], // 균형
 };

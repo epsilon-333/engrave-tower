@@ -13,7 +13,12 @@ def loft(rows,n=26):   # rows: (x,y,z, 위아래 반지름, 앞뒤 반지름) �
     def near_(p):
         h=np.clip(((p[:,None]-a)*b).sum(2)/bb,0,1); d=p[:,None]-a-h[...,None]*b; rv=Rv[:-1]+(Rv[1:]-Rv[:-1])*h; rz_=Rz[:-1]+(Rz[1:]-Rz[:-1])*h
         k=np.sqrt((d[...,0]**2+d[...,1]**2)/rv**2+d[...,2]**2/rz_**2); f=(k-1)*np.minimum(rv,rz_); i=f.argmin(1); r=np.arange(len(p)); v=(d[r,i,0]*nv[i,0]+d[r,i,1]*nv[i,1])/rv[r,i]; return f[r,i],(i+h[r,i])/n,v
-    f=lambda p: near_(p)[0]*.8
+    cs=C[::3].astype(np.float32); gap=max(np.linalg.norm(C[i]-C[min(len(C)-1,i+3)]) for i in range(len(C)))*.6; mr=max(Rv.max(),Rz.max()); hz=float(np.abs(C[:,2]).max())+Rz.max()
+    def f(p):      # 멀리 있는 점은 듬성듬성 잰 거리로 건너뛴다 (빠르게)
+        o=np.maximum(np.abs(p[:,2])-hz,0)*.8; g=np.nonzero(o<2)[0]
+        if len(g): q=p[g].astype(np.float32); d=np.sqrt(((q[:,None]-cs)**2).sum(2).min(1))-gap-mr; o[g]=np.maximum(o[g],d*.8); g=g[d<2.5]
+        if len(g): o[g]=near_(p[g])[0]*.8
+        return o
     f.at=lambda p: near_(p)[1:]
     return f
 def lm(f,*rules):      # (조건(t 몸 길이 0~1, v 위아래 -1~1, x,y,z), 단, 재질)

@@ -51,7 +51,7 @@ for (const z of ALL_ZONES.filter((x) => x.tower)) { ok(z.pool.length === 6 && z.
 const bot = (w) => { const p = w.player, e = w.enemies.find((o) => !o.dead); return e ? { moveX: Math.sign(e.x - p.x) * 0.3, moveY: Math.sign(e.y - p.y) * 0.3, aimX: e.x, aimY: e.y, attack: true } : { moveX: 0, moveY: 0, aimX: p.x + 1, aimY: p.y }; };
 for (const f of [52, 63, 72, 83, 94]) {
   const { w, z } = mk(f), seen = new Set();
-  for (let i = 0; i < 60 * 40; i++) { w.player.hp = w.d.maxHp; w.step(bot(w)); for (const ev of w.events) seen.add(ev.t); w.events.length = 0; }
+  for (let i = 0; i < 60 * 40; i++) { w.player.hp = w.d.maxHp; if (f === 94) w.player.buffs.skyWalk = { name: '', mods: {}, t: 1 }; w.step(bot(w)); for (const ev of w.events) seen.add(ev.t); w.events.length = 0; }
   const g = z.gimmick;
   if (g === 'gust') ok(seen.has('gust') && seen.has('gustTele'), `${f}층 돌풍이 분다`);
   if (g === 'wet') ok(!!w.map.climb.wet && w.climb.gz.airs.length >= 1 && seen.has('tideTurn'), `${f}층 물이 밀려왔다 빠진다 · 공기방울 ${w.climb.gz.airs?.length}`);

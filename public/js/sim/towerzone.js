@@ -474,7 +474,7 @@ export const BOSS_INTRO = {
   skyWhale: { title: '구름 바다를 헤엄치는 고래', line: '', style: 'drop' },
   lodestorm: { title: '번개와 자석을 다스리는 갑옷', line: '「쇠붙이는 모두 내 것이다」', style: 'form' },
   shardQueen: { title: '공장을 부리는 자', line: '', style: 'form' },
-  foreman: { title: '시계탑을 돌리는 증기 거신', line: '', style: 'drop' },
+  foreman: { title: '깊은 물길의 수호자', line: '', style: 'rise' },
   clockKeeper: { title: '가라앉은 신전의 주인', line: '', style: 'rise' },
   archivist: { title: '별의 서고를 지키는 대서고관', line: '「열람 허가가 없군. 지워 주마」', style: 'walk' },
   starReader: { title: '마탑의 옛 대현자', line: '「별은 이미 네 끝을 알고 있다」', style: 'form' },

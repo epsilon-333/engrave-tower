@@ -1218,6 +1218,7 @@ export class Renderer {
         M.vd = Math.floor(w.t * 9) % 2 ? 1 : -1; return si[n - 1]; // 날아가는 등딱지: 좌우로 번갈아 돌아 보인다
       }
     }
+    if (e.mv?.show) { const q = frames(base, e.mv.show); if (q.length) { M.kind = 'show'; M.kT = w.t; M.last = null; return q[Math.min(q.length - 1, Math.floor((w.t - e.mv.showAt) * (e.mv.showFps || 11)))]; } } // 기술 도중에 다른 줄로 갈아탄다 (해룡: 파고든 뒤 솟기)
     const charging = e.mv?.k === 'charge' && e.mv.t <= e.mv.run; // 돌진: 달리는 그림을 빠르게
     let kind;
     if (e.introT > 0) kind = 1 - e.introT / (e.introMax || 1) > 0.55 ? 'skill' : 'idle'; // 등장: 마지막에 포효 자세
@@ -1391,6 +1392,8 @@ export class Renderer {
         ? { x: e.x + (Math.random() - 0.5) * e.r * 2.4, y: e.y - Math.random() * e.r * 3, vx: (Math.random() - 0.5) * 8, vy: 6, t: 0.7, max: 0.7, color: Math.random() < 0.5 ? '#4f8a22' : '#8fd84a', g: 160, chunk: true, floor: e.y + 3 }
         : e.defId === 'lodestorm' // 뇌철 군주: 불꽃 대신 몸에서 튀는 전기 불똥
         ? { x: e.x + (Math.random() - 0.5) * e.r * 2.6, y: e.y - 8 - Math.random() * 44, vx: (Math.random() - 0.5) * 60, vy: (Math.random() - 0.5) * 50, t: 0.25, max: 0.25, color: Math.random() < 0.5 ? '#fffbd8' : '#ffd040', g: 60, glow: true, size: 1 }
+        : art.motes // 새 보스: 불꽃 대신 제 색 알갱이 (물방울 · 모래 · 별가루)
+        ? { x: e.x + (Math.random() - 0.5) * e.r * 3, y: e.y - 6 - Math.random() * e.r * 3, vx: (Math.random() - 0.5) * 14, vy: art.motesUp ? -16 : 8, t: 0.8, max: 0.8, color: art.motes[Math.floor(Math.random() * art.motes.length)], g: art.motesUp ? -4 : 150, chunk: !art.motesUp, size: 1, ...(art.motesUp ? {} : { floor: e.y + 3 }) }
         : e.def.status === 'chill' ? // 얼음 여왕 · 눈사람 · 고래: 몸에 불이 붙지 않게 눈가루만 (2026-12-22)
           { x: e.x + (Math.random() - 0.5) * e.r * 3, y: e.y - 6 - Math.random() * e.r * 3.4, vx: (Math.random() - 0.5) * 12, vy: 10, t: 0.9, max: 0.9, color: Math.random() < 0.5 ? '#ffffff' : '#bfe0ff', g: 8, size: 1 }
         : { x: e.x + (Math.random() - 0.5) * e.r * 2, y: e.y - Math.random() * e.r * 2, vx: 0, vy: -30, t: 0.6, max: 0.6, color: '#ff5a3a', g: -10, flame: true, size: e.bphase >= 2 ? 1.8 : 1.3 });
@@ -1418,7 +1421,7 @@ export class Renderer {
       if (dt > 0 && Math.random() < 0.35) this.parts.push({ x: e.x, y: e.y + 2, vx: 0, vy: -6, t: 0.6, max: 0.6, color: '#a89880', g: 0, puff: true, size: 3 }); // 흙먼지
       e._top = null; return;
     }
-    if (e.sbGone || e.swGone) return; // 폭풍 새가 하늘로 사라졌다 (sim/storm.js vanish)
+    if (e.sbGone || e.swGone || e.kGone) return; // 폭풍 새가 하늘로 사라졌다 (sim/storm.js vanish)
     if (e.hidden) {
       // 땅속 잠복: 흙더미만 보인다
       const bump = Math.sin(w.t * 3 + e.phase) * 0.6;

@@ -355,11 +355,10 @@ const ARENAS = {
     A.rect(Math.round(A.cx - 15), Math.round(A.cy - 9), 30, 18, T_FLOOR);
   },
   // 71~80 태엽 시계탑
-  foreman(A) { // 공장 바닥: 가로 톱니 띠 셋 (번갈아 반대쪽) · 증기 기둥 — 감독이 띠 방향을 뒤집는다
-    A.name = '증기 공장';
-    A.rect(4, 9, A.tw - 8, A.th - 13, T_FLOOR);
-    for (const [ox, oy] of [[-0.6, -0.4], [0.6, -0.4], [-0.6, 0.45], [0.6, 0.45]]) A.rect(Math.round(A.cx + ox * A.rx) - 1, Math.round(A.cy + oy * A.ry) - 1, 2, 2, T_WALL);
-    let dir = 1; for (const y of [13, Math.floor(A.cy) + 1, A.th - 9]) { addBelt(A.M, A.feats, 7, A.tw - 8, y, y + 1, dir); dir = -dir; }
+  foreman(A) { // 물길 제단 (75층 해룡 · sim/seadragon.js): 트인 넓은 마당 · 네 귀퉁이에만 기둥 (용이 땅속을 다니고 온몸으로 가로지른다)
+    A.name = '물길 제단';
+    A.ell(A.cx, A.cy, A.rx, A.ry, T_FLOOR, 0.02);
+    ringPillars(A, 6, 0.9, 0.7, Math.PI / 6);
   },
   clockKeeper(A) { // 가라앉은 왕좌 (80층 바다의 왕 · sim/sea.js): 트인 둥근 홀 · 벽 쪽에만 무너진 기둥 (해일 · 유령선 · 말 떼가 가로지른다)
     A.name = '가라앉은 왕좌';

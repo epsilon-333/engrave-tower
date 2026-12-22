@@ -257,9 +257,8 @@ Object.assign(MONSTERS, {
     phaseMoves: [['shove'], ['shove'], ['shove']], skillNames: {} },
   shardQueen: { name: '공장관리자', shape: 'humanoid', scale: 2.0, elite: true, boss: true, pal: { a: '#9a7ac8' }, hp: 14500, atk: 100, type: 'phys', speed: 44, ai: 'boss', ownKit: 'factory', status: 'shock', r: 12, xp: 2100, gold: 1200, pres: 85, mres: 75, echo: { id: 'storm', rate: 1 }, // 기술은 sim/factory.js (2026-12-22 사용자) · id는 예전 깨진 거울의 여왕 그대로
     phaseMoves: [['combo'], ['combo'], ['combo']], skillNames: {} },
-  foreman: { name: '증기 거신', shape: 'golem', scale: 2.0, elite: true, boss: true, pal: { a: '#b88a4a' }, hp: 4400, atk: 44, type: 'phys', speed: 38, ai: 'boss', status: 'burn', r: 14, xp: 760, gold: 460, pres: 120, mres: 40, echo: { id: 'time', rate: 1 },
-    phaseMoves: [['pipesFloor', 'gearRoll', 'quake'], ['pipesFloor', 'pipesWall', 'gearRoll', 'charge'], ['pipesFloor', 'pipesWall', 'gearRoll', 'charge', 'beltFlip']], adds: 'clockSoldier',
-    skillNames: { quake: '증기 망치', charge: '증기 돌진', pipesFloor: '황금 관 솟기', pipesWall: '벽의 증기 관', gearRoll: '톱니 굴리기' } },
+  foreman: { name: '해룡', shape: 'beast', scale: 2.0, elite: true, boss: true, pal: { a: '#1f6068' }, hp: 5200, atk: 90, type: 'phys', speed: 50, ai: 'boss', ownKit: 'drg', status: 'bleed', r: 14, xp: 760, gold: 460, pres: 80, mres: 70, echo: { id: 'time', rate: 1 }, // 기술은 sim/seadragon.js (2026-12-22 사용자) · id는 예전 증기 거신 그대로
+    phaseMoves: [['combo'], ['combo'], ['combo']], skillNames: {} },
   clockKeeper: { name: '바다의 왕', shape: 'humanoid', scale: 2.0, elite: true, boss: true, pal: { a: '#3a7480' }, hp: 15500, atk: 100, type: 'mag', speed: 46, ai: 'boss', ownKit: 'sea', status: 'chill', r: 14, xp: 2300, gold: 1300, pres: 80, mres: 85, echo: { id: 'time', rate: 1 }, // 기술은 sim/sea.js (2026-12-22 사용자) · id는 예전 시계탑 뼈 용 그대로
     phaseMoves: [['combo'], ['combo'], ['combo']], skillNames: {} },
   archivist: { name: '대서고관', shape: 'humanoid', scale: 1.9, elite: true, boss: true, pal: { a: '#6a5aa8' }, hp: 4400, atk: 44, type: 'mag', speed: 44, ai: 'boss', status: 'curse', proj: { speed: 170, color: '#c8b0ff', status: 'curse', spread: 7 }, r: 11, xp: 780, gold: 470, pres: 50, mres: 90, echo: { id: 'star', rate: 1 },
