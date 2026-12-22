@@ -1,0 +1,23 @@
+// 새 보스 이펙트를 렌더러에 잇는다: 사건 → 목록 · 바닥 / 줄 세움 / 맨 앞 세 층에 나눠 그린다 (render/fxkit.js)
+import { SEA_FX } from './seafx.js';
+export const KITS_FX = [SEA_FX];
+const OBJ = {}; for (const K of KITS_FX) for (const [k, v] of Object.entries(K.objs || {})) OBJ[k] = v;
+const HAND = {}; for (const K of KITS_FX) Object.assign(HAND, K.shots || {});
+export const kitShot = (r, pr) => { const f = HAND[pr.hand]; if (!f) return false; f(r, r.g, r.world, pr); return true; };
+const st = (r) => (r.kfx ||= Object.fromEntries(KITS_FX.map((K) => [K.name, []])));
+export function kitFxReset(r) { r.kfx = null; }
+export function kitFxEvent(r, w, ev) {
+  for (const K of KITS_FX) if (ev.t?.startsWith?.(K.pre)) { const L = st(r)[K.name], add = (k, o = {}) => { const f = { ...o, k, max: o.max ?? 0.5, seed: o.seed ?? (Math.random() * 97) | 0 }; f.t = f.max; L.push(f); return f; }; if (K.event(r, w, ev, add)) return true; }
+  return false;
+}
+export function kitEvolve(r, w, e) { const K = KITS_FX.find((z) => z.name === e?.def.ownKit); if (!K?.evolve) return false; kitFxEvent(r, w, { t: K.evolve, id: e.id, x: e.x, y: e.y }); return true; }
+// 한 장면에 한 번: 시간을 줄이고 · 사람과 앞뒤를 가릴 것을 줄에 넣는다
+export function kitFxSort(r, w, dt, list) {
+  const S = st(r); for (const K of KITS_FX) { let L = S[K.name]; if (!L.length) continue; for (const f of L) f.t -= dt; L = S[K.name] = L.filter((f) => f.t > 0); for (const f of L) { const D = K.fx[f.k]; if (D?.s) list.push({ kf: () => D.d(r, r.g, w, f, f.t / f.max, 1 - f.t / f.max, dt), y: (f.y ?? 0) + (f.sy || 0) }); } }
+  for (const o of w.k2Objs || []) { const D = OBJ[o.kind]; if (!D?.s) continue; if (D.slices) for (const y of D.slices(o)) list.push({ kf: () => D.s(r, r.g, w, o, y), y }); else list.push({ kf: () => D.s(r, r.g, w, o), y: o.y + (D.sy || 0) }); }
+}
+export function kitFxDraw(r, w, dt, ground) {
+  const S = st(r), key = ground ? 'g' : 'a';
+  for (const o of w.k2Objs || []) OBJ[o.kind]?.[key]?.(r, r.g, w, o, dt);
+  for (const K of KITS_FX) { for (const f of S[K.name]) { const D = K.fx[f.k]; if (!D || D.s || !!D.g !== !!ground) continue; D.d(r, r.g, w, f, Math.max(0, f.t / f.max), 1 - Math.max(0, f.t / f.max), dt); } K.over?.(r, r.g, w, ground, dt); }
+}

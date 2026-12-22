@@ -52,6 +52,8 @@ import { NecroMethods, NECRO_KIT } from './necro.js';
 import { StormMethods, STORM_KIT } from './storm.js';
 import { WhaleMethods, WHALE_KIT } from './whale.js';
 import { FactoryMethods, FACTORY_KIT } from './factory.js';
+import { WetMethods } from './wet.js';
+import { SeaMethods, SEA_KIT } from './sea.js';
 import { WhipMethods } from './whip.js';
 import { HornMethods } from './horn.js';
 import { TILE, T_FLOOR, T_WALL, T_LIQUID, T_CRACK, T_BUILD, T_GATE, T_DEEP, generateField } from './mapgen.js';
@@ -696,6 +698,7 @@ export class World {
     if (p.swim && !p.wasSwim) this.emit({ t: 'splash', x: p.x, y: p.y });
     if (p.swim) { p.swimAcc = (p.swimAcc || 0) + DT; if (p.swimAcc >= 1) { p.swimAcc = 0; this.knack('swim'); } }
     p.wasSwim = p.swim;
+    if (this.wetTick(p)) return; // 탑의 물에 잠긴 곳 · 바다의 왕이 채운 물 (sim/wet.js)
     if (!this.map.underwater) { p.breath = null; return; }
     const inf = !!p.buffs.waterBreath || this.f.has('deepBreath'), max = ((this.b.abilities?.waterBlessing ? BREATH.blessing : this.b.available?.includes('dive') ? BREATH.dive : BREATH.free) + (this.hasKnack('swimmer') ? 6 : 0)) * this.mod('breath') * (this.f.has('gills') ? PASSIVE_FX.gillsBreath : 1); // 아가미: 숨 최대 +100% // 아무것도 없으면 숨이 짧다
     p.breathMax = max; if (p.breath == null) p.breath = max;
@@ -3765,5 +3768,5 @@ export const CHEST_REFILL = 10 * 60 * 1000;
 export { ECHOES, T_FLOOR, T_WALL, T_LIQUID, T_CRACK, T_BUILD, T_GATE, T_DEEP };
 
 // 나눠 둔 메서드를 World 에 붙인다
-Object.assign(World.prototype, OrigMethods, EnemyAiMethods, SkillMethods, AllyMethods, TraitMethods, HiddenMethods, TeacherMethods, ResMethods, TeacherSkillMethods, MonCoreMethods, MercMethods, CorePerkMethods, SkillStageMethods, RAttackMethods, ChiefMethods, GolemMethods, WitchMethods, SlimeMethods, TurtleMethods, WhipMethods, HornMethods, FrostMethods, LodeMethods, Kit2Methods, CorpseMethods, NecroMethods, StormMethods, WhaleMethods, FactoryMethods);
-World.prototype.k2Kits = { corpse: CORPSE_KIT, necro: NECRO_KIT, storm: STORM_KIT, whale: WHALE_KIT, factory: FACTORY_KIT };
+Object.assign(World.prototype, OrigMethods, EnemyAiMethods, SkillMethods, AllyMethods, TraitMethods, HiddenMethods, TeacherMethods, ResMethods, TeacherSkillMethods, MonCoreMethods, MercMethods, CorePerkMethods, SkillStageMethods, RAttackMethods, ChiefMethods, GolemMethods, WitchMethods, SlimeMethods, TurtleMethods, WhipMethods, HornMethods, FrostMethods, LodeMethods, Kit2Methods, CorpseMethods, NecroMethods, StormMethods, WhaleMethods, FactoryMethods, SeaMethods, WetMethods);
+World.prototype.k2Kits = { corpse: CORPSE_KIT, necro: NECRO_KIT, storm: STORM_KIT, whale: WHALE_KIT, factory: FACTORY_KIT, sea: SEA_KIT };

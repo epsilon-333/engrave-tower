@@ -260,9 +260,8 @@ Object.assign(MONSTERS, {
   foreman: { name: '증기 거신', shape: 'golem', scale: 2.0, elite: true, boss: true, pal: { a: '#b88a4a' }, hp: 4400, atk: 44, type: 'phys', speed: 38, ai: 'boss', status: 'burn', r: 14, xp: 760, gold: 460, pres: 120, mres: 40, echo: { id: 'time', rate: 1 },
     phaseMoves: [['pipesFloor', 'gearRoll', 'quake'], ['pipesFloor', 'pipesWall', 'gearRoll', 'charge'], ['pipesFloor', 'pipesWall', 'gearRoll', 'charge', 'beltFlip']], adds: 'clockSoldier',
     skillNames: { quake: '증기 망치', charge: '증기 돌진', pipesFloor: '황금 관 솟기', pipesWall: '벽의 증기 관', gearRoll: '톱니 굴리기' } },
-  clockKeeper: { name: '시계탑에 묶인 뼈 용', shape: 'humanoid', scale: 2.0, elite: true, boss: true, pal: { a: '#ffd88a' }, hp: 8000, atk: 46, type: 'mag', speed: 46, ai: 'boss', status: 'chill', proj: { speed: 160, color: '#ffe0a0', status: 'chill', spread: 7 }, r: 12, xp: 1200, gold: 720, pres: 70, mres: 90, echo: { id: 'time', rate: 1 },
-    phaseMoves: [['boneBreath', 'boneSpikes', 'leap'], ['boneBreath', 'boneSpikes', 'boneRain', 'roarWave'], ['boneBreath', 'boneSpikes', 'boneRain', 'roarWave', 'soar', 'adds']], adds: 'timeBat',
-    skillNames: { leap: '뼈 용의 덮침', soar: '날아오르기', adds: '뼈 박쥐 떼', boneBreath: '보라 숨결', boneSpikes: '뼈 가시 길', boneRain: '뼈 비', roarWave: '용의 포효' } },
+  clockKeeper: { name: '바다의 왕', shape: 'humanoid', scale: 2.0, elite: true, boss: true, pal: { a: '#3a7480' }, hp: 15500, atk: 100, type: 'mag', speed: 46, ai: 'boss', ownKit: 'sea', status: 'chill', r: 14, xp: 2300, gold: 1300, pres: 80, mres: 85, echo: { id: 'time', rate: 1 }, // 기술은 sim/sea.js (2026-12-22 사용자) · id는 예전 시계탑 뼈 용 그대로
+    phaseMoves: [['combo'], ['combo'], ['combo']], skillNames: {} },
   archivist: { name: '대서고관', shape: 'humanoid', scale: 1.9, elite: true, boss: true, pal: { a: '#6a5aa8' }, hp: 4400, atk: 44, type: 'mag', speed: 44, ai: 'boss', status: 'curse', proj: { speed: 170, color: '#c8b0ff', status: 'curse', spread: 7 }, r: 11, xp: 780, gold: 470, pres: 50, mres: 90, echo: { id: 'star', rate: 1 },
     phaseMoves: [['tomeOrbs', 'shelfFall', 'split'], ['tomeOrbs', 'shelfFall', 'sealCircle', 'adds'], ['tomeOrbs', 'shelfFall', 'sealCircle', 'adds', 'spiral']], adds: 'bookworm',
     skillNames: { split: '금서의 문장', adds: '책벌레를 푼다', spiral: '찢긴 책장 회오리', tomeOrbs: '떠다니는 금서', sealCircle: '봉인 마법진' } },

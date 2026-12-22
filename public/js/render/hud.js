@@ -369,7 +369,7 @@ export const HudMethods = {
       this.text(label, tx + 7 * u, ty, u, '#e0f6ff', 'center', false);
     }
     // 숨 (바닷속): 거품 열 개
-    if (w.map.underwater && p.breathMax) {
+    if ((w.map.underwater || (p.wetOn && p.breath < p.breathMax - 0.05)) && p.breathMax && p.breath != null) {
       const n = 10, k = p.breath / p.breathMax, full = Math.ceil(k * n - 0.001), bx0 = bx, by0 = ry + 8 * u;
       this.text(p.buffs.waterBreath ? '숨 · 수중 호흡 중' : `숨 ${Math.ceil(p.breath)}초`, bx0, by0, Math.max(1, u - 1), k < 0.3 ? '#e8907c' : '#bfe8ff');
       for (let i = 0; i < n; i++) {

@@ -472,7 +472,7 @@ export const BOSS_INTRO = {
   lodestorm: { title: '번개와 자석을 다스리는 갑옷', line: '「쇠붙이는 모두 내 것이다」', style: 'form' },
   shardQueen: { title: '공장을 부리는 자', line: '', style: 'form' },
   foreman: { title: '시계탑을 돌리는 증기 거신', line: '', style: 'drop' },
-  clockKeeper: { title: '시계탑 깊은 곳에 묶여 있던 용', line: '', style: 'rise' },
+  clockKeeper: { title: '가라앉은 신전의 주인', line: '', style: 'rise' },
   archivist: { title: '별의 서고를 지키는 대서고관', line: '「열람 허가가 없군. 지워 주마」', style: 'walk' },
   starReader: { title: '마탑의 옛 대현자', line: '「별은 이미 네 끝을 알고 있다」', style: 'form' },
   highPriest: { title: '빛을 끄는 교단의 대사제', line: '「빛은 꺼져야 한다. 왕이 그랬듯이」', style: 'walk' },

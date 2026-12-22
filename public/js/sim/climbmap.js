@@ -358,13 +358,10 @@ const ARENAS = {
     for (const [ox, oy] of [[-0.6, -0.4], [0.6, -0.4], [-0.6, 0.45], [0.6, 0.45]]) A.rect(Math.round(A.cx + ox * A.rx) - 1, Math.round(A.cy + oy * A.ry) - 1, 2, 2, T_WALL);
     let dir = 1; for (const y of [13, Math.floor(A.cy) + 1, A.th - 9]) { addBelt(A.M, A.feats, 7, A.tw - 8, y, y + 1, dir); dir = -dir; }
   },
-  clockKeeper(A) { // 시계 문자판: 둥근 방 · 숫자 자리 열두 기둥 · 가운데에서 도는 두 바늘(톱니 띠)
-    A.name = '멈춘 시계의 문자판';
-    A.ell(A.cx, A.cy, A.rx, A.ry, T_FLOOR, 0);
-    ringPillars(A, 12, 0.9, 0.7, -Math.PI / 2 + Math.PI / 12);
-    addBelt(A.M, A.feats, A.ix - 12, A.ix - 5, Math.floor(A.cy) - 5, Math.floor(A.cy) - 4, 1);
-    addBelt(A.M, A.feats, A.ix + 5, A.ix + 12, Math.floor(A.cy) + 3, Math.floor(A.cy) + 4, -1);
-    A.feats.clockFace = { x: A.cx, y: A.cy, r: Math.min(A.rx, A.ry) * 0.9 };
+  clockKeeper(A) { // 가라앉은 왕좌 (80층 바다의 왕 · sim/sea.js): 트인 둥근 홀 · 벽 쪽에만 무너진 기둥 (해일 · 유령선 · 말 떼가 가로지른다)
+    A.name = '가라앉은 왕좌';
+    A.ell(A.cx, A.cy, A.rx, A.ry, T_FLOOR, 0.03);
+    ringPillars(A, 10, 0.93, 0.7, Math.PI / 10);
   },
   // 81~90 별의 서고
   archivist(A) { // 대서고: 긴 책장 줄 넷 (대서고관이 쓰러뜨린다) · 별자리 장판 둘
