@@ -13,8 +13,8 @@ CX, FOOT = 44, 79            # 몸 가운데 · 발밑 줄
 YAW, PITCH = 0.62, 0.20
 INK = (24, 20, 34)
 PAL = {
-    'iron': ['#22243a', '#363c5a', '#525c80', '#8492b2', '#c8d4e4'],
-    'dark': ['#161624', '#20223a', '#30344e', '#4c5678', '#8492b2'],
+    'iron': ['#262838', '#3f4560', '#66708e', '#9ba8c2', '#e0eaf4'],
+    'dark': ['#1c1a2a', '#2a2a40', '#3f4560', '#66708e', '#9ba8c2'],
     'cop':  ['#542a22', '#8e4a2c', '#c87e40', '#f2bc70', '#ffe8b8'],
     'red':  ['#5c1428', '#a0242f', '#dc4a3c', '#ff8a68', '#ffd0b0'],
     'blue': ['#18245c', '#2648a4', '#3f86e4', '#80c4ff', '#d8f2ff'],
@@ -64,40 +64,70 @@ def arcU(c, R, r, a0, a1):              # xy 평면의 활 (a0~a1) — 말굽
         return L2(q[:, 0] - np.cos(a) * R, q[:, 1] - np.sin(a) * R, q[:, 2]) - r
     return f
 
+# ── 새김: 조각 자기 좌표 p에서 (색 단, 재질)을 바꾼다 — 판 이음새 · 못 · 감은 줄 · 긁힌 자국. 부피가 아니라 무늬로 채운다
+def ink(*rules):
+    """rules: (조건 함수, 색 단 바꾸기 '+1' '-1' 또는 정한 단 0~4, 재질 이름 또는 None)"""
+    def f(p, tn, mi):
+        x, y, z = p.T
+        for cond, t, mt in rules:
+            w = cond(x, y, z)
+            tn = np.where(w, np.clip(tn + int(t), 0, 4) if isinstance(t, str) else t, tn)
+            if mt: mi = np.where(w, MATS.index(mt), mi)
+        return tn, mi
+    return f
+near = lambda v, c, r=0.55: np.abs(v - c) < r
+dot = lambda x, y, cx, cy, r=0.85: (np.abs(x - cx) < r) & (np.abs(y - cy) < r)
+
 # ── 조각들 (자기 자리 0,0,0 둘레 · 앞은 +z)
+HORN = ink((lambda x, y, z: near(np.arctan2(y - 14, x), -math.pi * 0.80, 0.075) | near(np.arctan2(y - 14, x), -math.pi * 0.20, 0.075), 1, None),   # 뿔에 파인 홈 두 줄
+           (lambda x, y, z: near(np.arctan2(y - 14, x), -math.pi * 0.66, 0.075) | near(np.arctan2(y - 14, x), -math.pi * 0.34, 0.075), 1, None),
+           (lambda x, y, z: near(np.arctan2(y - 14, x), -math.pi * 0.5, 0.16), 2, 'cop'))                                                           # 두 극 사이 구리 띠
 def helm(o):
     eye = o.get('eye', 'glow')
     return [
-        (box((0, 0, 0), (5.6, 6.2, 5.2), 1.0, 0.34), 'iron'),
-        (box((0, 3.2, 1.2), (6.3, 1.5, 5.8), 0.5), 'dark'),        # 이마 띠
-        (box((0, 0.1, 4.7), (4.9, 2.1, 0.9), 0.3), 'dark'),        # 눈구멍 그늘
-        (box((0, -2.2, 5.0), (0.9, 4.4, 1.3), 0.5), 'iron'),       # 콧대
+        (box((0, 0, 0), (5.6, 6.2, 5.2), 0.8, 0.34), 'iron', ink((lambda x, y, z: (z > 2) & (y < -2.4) & (near(np.abs(x), 2.3, 0.5)), 0, None),     # 숨구멍 세로 틈
+                                                                  (lambda x, y, z: (z < 3) & near(y, -1.4, 0.5), 0, None))),                          # 옆 이음새
+        (box((0, 3.2, 1.2), (6.3, 1.5, 5.8), 0.4), 'cop', ink((lambda x, y, z: near(np.abs(x), 3.4, 0.6), 1, None))),                               # 이마 띠
+        (box((0, 0.1, 4.7), (4.9, 2.1, 0.9), 0.3), 'dark', ink((lambda x, y, z: z > -9, 0, None))),                                                 # 눈구멍 그늘
+        (box((0, -2.2, 5.0), (0.9, 4.4, 1.3), 0.4), 'iron'),       # 콧대
         (box((-2.6, 0.2, 5.2), (1.5, 1.3, 0.9), 0.3), eye), (box((2.6, 0.2, 5.2), (1.5, 1.3, 0.9), 0.3), eye),
         # 말굽자석 뿔: 이마에서 U자로 벌어져 올라간다 · 왼쪽 빨강 · 오른쪽 파랑 · 끝은 쇠
-        (arcU((0, 14.0, 0), 9.0, 2.9, math.pi, 1.5 * math.pi), 'red'), (arcU((0, 14.0, 0), 9.0, 2.9, 1.5 * math.pi, 2 * math.pi), 'blue'),
+        (arcU((0, 14.0, 0), 9.0, 2.9, math.pi, 1.5 * math.pi), 'red', HORN), (arcU((0, 14.0, 0), 9.0, 2.9, 1.5 * math.pi, 2 * math.pi), 'blue', HORN),
         (cap((-9, 14, 0), (-8.6, 15.6, 0), 2.9), 'red'), (cap((9, 14, 0), (8.6, 15.6, 0), 2.9), 'blue'),
-        (box((-8.4, 19.4, 0), (3.0, 1.9, 3.0), 0.9), 'tip'), (box((8.4, 19.4, 0), (3.0, 1.9, 3.0), 0.9), 'tip'),
+        (box((-8.4, 19.4, 0), (3.0, 1.9, 3.0), 0.6), 'tip', ink((lambda x, y, z: y < 18.3, 1, None))), (box((8.4, 19.4, 0), (3.0, 1.9, 3.0), 0.6), 'tip', ink((lambda x, y, z: y < 18.3, 1, None))),
     ]
 def chest(o):
-    core = o.get('core', 'glow')
+    core = o.get('core', 'glow'); r = lambda x, y: L2(x, y - 0.6)
     return [
-        (box((0, 0, 0), (10.5, 7.8, 6.0), 1.2, 0.42), 'iron'),
-        (box((0, 6.6, -0.2), (7.2, 1.8, 5.2), 0.6), 'dark'),       # 목 둘레
-        (ell((0, 0.6, 5.6), (5.0, 5.0, 1.2)), 'cop'), (ell((0, 0.6, 6.4), (3.3, 3.3, 0.9)), core),
-        (box((-7.2, 2.6, 5.4), (1.5, 2.6, 0.9), 0.4), 'red'), (box((7.2, 2.6, 5.4), (1.5, 2.6, 0.9), 0.4), 'blue'),
+        (box((0, 0, 0), (10.5, 7.8, 6.0), 0.8, 0.42), 'iron', ink(
+            (lambda x, y, z: (y < -3.2) & (z > 2), 1, None),                                    # 아래 배판은 어두운 한 단 (새까맣게 뭉개지지 않게)
+            (lambda x, y, z: near(y, -3.0, 0.5), 0, None),                                      # 가슴판과 배판 사이
+            (lambda x, y, z: (y < -3.4) & (near(np.abs(x), 1.6, 0.45)), 0, None),               # 배판 세로 틈
+            (lambda x, y, z: (z > 3) & near(np.abs(x) * 0.6 + y, 6.4, 0.45), 3, None),          # 쇄골 빗금 (밝은 날)
+            (lambda x, y, z: (z > 3) & dot(np.abs(x), y, 7.4, -1.4), 3, 'cop'),                 # 못
+            (lambda x, y, z: (z < 3) & near(y, 0.6, 0.5), 0, None), (lambda x, y, z: (z < 3) & near(y, 2.8, 0.5), 0, None))),   # 옆구리 바람구멍
+        (box((0, 6.6, -0.2), (7.2, 1.8, 5.2), 0.5), 'dark'),       # 목 둘레
+        (ell((0, 0.6, 5.6), (5.2, 5.2, 1.2)), 'cop', ink((lambda x, y, z: x > -99, 2, None), (lambda x, y, z: near(np.abs(x), np.abs(y - 0.6), 0.6), 0, None))),   # 구리 테 · 죄는 이 넷
+        (ell((0, 0.6, 6.4), (3.6, 3.6, 0.9)), core, ink((lambda x, y, z: x > -99, 1, None), (lambda x, y, z: near(x + (y - 0.6) * 0.45 - np.where(y > 0.6, 1.1, -1.1), 0, 0.95) | (near(y, 0.6, 0.6) & (np.abs(x) < 1.9)), 3, None))),   # 구슬이 아니라 번개 무늬
+        (box((-7.4, 3.0, 5.4), (1.5, 2.2, 0.9), 0.3), 'red'), (box((7.4, 3.0, 5.4), (1.5, 2.2, 0.9), 0.3), 'blue'),
     ]
 def coil(o):  # 구리 코일 허리: 아래로 좁아지는 고리 다섯 · 가운데 쇠심 · 끝은 뾰족한 추
     c = 'hot' if o.get('hot') else 'cop'
     L = [(cap((0, 4, 0), (0, -11, 0), 2.6, 1.2), 'dark')]
     for i in range(5): L.append((tor((0, 3.2 - i * 2.9, 0), 4.9 - i * 0.65, 1.15), c))
     L.append((cap((0, -11.5, 0), (0, -17.5, 0), 2.6, 0.3), 'iron')); return L
-def pauldron(side, o):
+def pauldron(side, o):  # 각진 판 세 겹: 색 판 · 쇠판 · 구리 테 두른 아랫단
     m = 'red' if side < 0 else 'blue'
-    return [(box((0, 0.4, 0), (4.9, 3.2, 4.4), 0.6), 'iron'), (box((side * 0.8, -3.6, 0), (3.9, 1.7, 3.6), 0.5), 'dark'), (box((0, 3.8, 0), (5.3, 1.1, 4.7), 0.4), m)]
-def plate(o): return [(box((0, 0, 0), (3.3, 6.0, 1.3), 0.8, 0.55), 'iron'), (box((0, 4.7, 0.5), (3.5, 1.1, 1.4), 0.6), 'cop')]
+    return [(box((0, 0.6, 0), (5.2, 2.6, 4.8), 0.5), 'iron', ink((lambda x, y, z: near(y, -1.4, 0.5), 0, None), (lambda x, y, z: dot(np.abs(x), y, 3.4, 0.5, 0.75) & (z > 3), 3, 'cop'), (lambda x, y, z: dot(np.abs(z), y, 2.6, 0.5, 0.75), 3, 'cop'))),
+            (box((side * 0.8, -3.4, 0), (4.2, 1.9, 3.9), 0.4), 'dark', ink((lambda x, y, z: y < -4.2, 2, 'cop'))),
+            (box((0, 4.0, 0), (5.8, 1.4, 5.3), 0.4), m, ink((lambda x, y, z: y < 3.3, '-1', None), (lambda x, y, z: near(x, 0, 0.6), 1, None))),
+            (box((side * 2.2, 6.2, 0), (1.9, 1.6, 3.0), 0.4), 'tip', ink((lambda x, y, z: y < 5.8, 1, None)))]      # 위에 솟은 쇠 이
+def plate(o): return [(box((0, 0, 0), (3.3, 6.0, 1.3), 0.6, 0.55), 'iron', ink((lambda x, y, z: near(x, 0, 0.5) & (y < 2.4) & (y > -4), 0, None), (lambda x, y, z: y < -4.4, 2, 'cop'), (lambda x, y, z: near(y, 2.6, 0.5), 3, None))), (box((0, 4.7, 0.5), (3.5, 1.1, 1.4), 0.4), 'cop')]
 def hand(side, curl, o):  # 큰 손: 손바닥 앞은 +z · 손끝은 +y · curl 0 편 손 → 1 주먹
     m = 'red' if side < 0 else 'blue'
-    L = [(box((0, 0, 0), (4.3, 4.0, 2.4), 0.5), m), (box((0, -5.0, 0), (3.7, 1.9, 2.8), 0.4), 'iron'), (box((0, -7.0, 0), (4.2, 0.9, 3.3), 0.4), 'cop')]
+    L = [(box((0, 0, 0), (4.3, 4.0, 2.4), 0.5), m, ink((lambda x, y, z: near(y, 2.7, 0.5), 1, None), (lambda x, y, z: (np.maximum(np.abs(x), np.abs(y + 0.4)) < 1.9), 0, 'dark'), (lambda x, y, z: (np.maximum(np.abs(x), np.abs(y + 0.4)) < 1.0), 2, 'glow' if not o.get('hot') and o.get('core') != 'dead' else 'dead'))),   # 손바닥 · 손등의 번개 창
+         (box((0, -5.2, 0), (3.6, 1.9, 2.7), 0.4), 'cop', ink((lambda x, y, z: near(y, -4.6, 0.45) | near(y, -6.2, 0.45), 0, None))),   # 감은 구리줄
+         (box((0, -7.6, 0), (4.3, 0.9, 3.3), 0.3), 'iron')]
     for i in range(4):
         x = -3.3 + i * 2.2; a, b = curl * 1.5, curl * 3.0; l1, l2 = 3.6, 3.2 - abs(i - 1.4) * 0.35
         p0 = np.array([x, 3.6, 0.2]); p1 = p0 + np.array([(i - 1.5) * 0.45 * (1 - curl), math.cos(a) * l1, math.sin(a) * l1]); p2 = p1 + np.array([(i - 1.5) * 0.3 * (1 - curl), math.cos(b) * l2, math.sin(b) * l2])
@@ -116,7 +146,7 @@ def march(parts):
         X, Y = np.meshgrid(hs[x0:x1], vs[y0:y1]); N = X.size
         o = np.stack([X.ravel() - ctr[0], Y.ravel() - ctr[1], np.full(N, float(rad))], 1) @ R; d = np.array([0, 0, -1.0]) @ R
         t = np.zeros(N); alive = np.ones(N, bool); hit = np.zeros(N, bool)
-        F = lambda p: np.stack([s(p) for s, _ in shapes], 1)
+        F = lambda p: np.stack([s[0](p) for s in shapes], 1)
         for _ in range(70):
             ix = np.nonzero(alive)[0]
             if not len(ix): break
@@ -128,10 +158,14 @@ def march(parts):
         G = np.stack([F(P + np.eye(3)[a] * e).min(1) - F(P - np.eye(3)[a] * e).min(1) for a in range(3)], 1); G /= np.maximum(L2(*G.T), 1e-6)[:, None]; G = G @ R.T
         lit = G @ LIGHT; half = LIGHT + np.array([0, 0, 1.0]); half /= np.linalg.norm(half); sp = np.clip(G @ half, 0, 1) ** 26
         ao = np.clip((G[:, 1] + 1) / 2, 0, 1)
-        # 납작한 도트 명암 (2026-12-22 사용자: 구체처럼 튀어나와 보인다): 거의 다 가운데 색 하나 · 위를 보는 면만 밝게 · 아래와 뒤쪽 옆면만 어둡게 · 반짝이 없음
-        tn = np.full(len(G), 2); tn[G[:, 1] > 0.80] = 3; tn[(G[:, 1] < -0.42) | (G[:, 0] > 0.80)] = 1
+        # 각진 면마다 한 단 (2026-12-22 사용자: 구체처럼 튀면 안 되고 · 밋밋해도 안 된다): 반짝이 없이 면을 뚜렷이 가르고, 나머지는 새김(ink)으로 채운다
+        tn = np.digitize(lit * 0.78 + ao * 0.3 - 0.02, [0.06, 0.40, 0.84])
         mi = np.array([MATS.index(s[1]) for s in shapes])[m]
-        gl = np.isin(mi, [MATS.index('glow')]); tn = np.where(gl, 2, tn)  # 눈 · 핵은 한 색 (장면마다 깜박이지 않게)
+        gl = np.isin(mi, [MATS.index('glow')]); tn = np.where(gl, 2, tn)  # 눈은 한 색 (장면마다 깜박이지 않게)
+        for j, s in enumerate(shapes):
+            if len(s) > 2:
+                w = m == j
+                if w.any(): tn[w], mi[w] = s[2](P[w], tn[w], mi[w])
         yy, xx = np.unravel_index(ix, X.shape); yy += y0; xx += x0; z = rad - t[ix] + ctr[2]
         w = z > depth[yy, xx]; yy, xx = yy[w], xx[w]; depth[yy, xx] = z[w]; pid[yy, xx] = k; tone[yy, xx] = tn[w]; mat[yy, xx] = mi[w]
     return depth, pid, mat, tone
