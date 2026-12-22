@@ -57,7 +57,7 @@ export const TOWER_WEAPONS = {
   wardenLong: { base: 'longsword', t: 6, r: 3, s: 'weapon_anime_sword', tint: TINT.gold, name: '왕성 수호 장검', lore: '무너진 왕성의 마지막 근위대가 들던 장검. 칼끝이 늘 문을 향한다.',
     w: { crit: 0.08, critDmg: 0.3 }, st: { str: 6, sen: 4, pres: 3 },
     sk: { name: '수호의 원', cd: 9, desc: '장검을 크게 두 번 돌려 둘레를 벤다. 두 번째가 더 세다.', mo: 'spin', do: [{ op: 'comboSpin', n: 2, every: 0.28, step: 10, r: 58, mul: 1.5, last: 2.6, knock: 120 }] } },
-  vowLong: { base: 'longsword', t: 8, r: 4, s: 'weapon_lavish_sword', tint: TINT.star, name: '별을 벤 장검', lore: '별의 서고 꼭대기에서 떨어진 별을 두 동강 냈다는 칼. 칼날에 빛이 고여 있다.',
+  vowLong: { base: 'longsword', t: 8, r: 4, s: 'weapon_lavish_sword', tint: TINT.star, name: '별을 벤 장검', lore: '별의 끝에서 떨어진 별을 두 동강 냈다는 칼. 칼날에 빛이 고여 있다.',
     w: { critDmg: 0.5, range: 40 }, st: { str: 8, sen: 6, agi: 4 },
     sk: { name: '별 가르기', cd: 10, desc: '빛이 고인 칼날로 앞을 가른다. 일직선 모든 적에게 큰 피해.', mo: 'overhead', do: [{ op: 'line', len: 200, w: 30, mul: 4.2, delay: 0.12, fx: 'skyfall' }] } },
   // ═══ 1단계 · 1~10층 (이끼 굴) ═══

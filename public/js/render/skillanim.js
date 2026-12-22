@@ -21,6 +21,9 @@ export const PAL = {
   fire: ['#2a0804', '#6a1808', '#c8401a', '#ff7a2a', '#ffd060', '#fff6d8'], // 보스 광선 · 베기 빛깔 (균열 수호자 · 방패 악귀)
   holy: ['#2a2008', '#6a5418', '#c8a030', '#ffd84a', '#fff0a0', '#ffffff'], // 각인의 왕
 };
+// 색 하나로 여섯 단 (적의 탄 · 광선이 모두 보라로 나오지 않게 제 색으로 · 2026-12-22)
+const SHADES = {};
+export const shadePal = (hex) => (SHADES[hex] ||= (() => { const n = parseInt(hex.slice(1, 7), 16), c = [n >> 16, (n >> 8) & 255, n & 255], m = Math.max(...c), lo = Math.min(...c), v = c.map((x) => lo > 90 ? Math.max(0, m - (m - x) * Math.min(2.4, m / Math.max(1, m - lo) * 0.62)) : x), mix = (k, t) => '#' + v.map((x) => Math.round(Math.max(0, Math.min(255, x * k + 255 * t))).toString(16).padStart(2, '0')).join(''); return [mix(0.13, 0), mix(0.32, 0), mix(0.62, 0), mix(0.95, 0), mix(0.55, 0.45), '#ffffff']; })());
 export const PX_USED = ['explosions/small-explosion', 'explosions/implosion', 'lightning/lightning-strike', 'ice/frost-nova', 'shadow/shadow-tendrils', 'shadow/dark-explosion',
   'nature/earth-spike', 'nature/poison-cloud', 'nature/quake', 'arcane/mana-burst', 'impacts/ground-slam', 'impacts/crit-hit', 'melee/sword-slash', 'melee/claw-swipe', 'melee/spin-slash', 'melee/heavy-cleave', 'fire/fireball', 'projectiles/plasma-shot', 'impacts/hit-spark', 'impacts/shield-block', 'impacts/parry', 'lightning/zap-hit', 'spawn/summon-rise', 'arcane/arcane-beam'];
 preload(PX_USED);

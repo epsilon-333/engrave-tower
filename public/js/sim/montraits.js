@@ -66,7 +66,7 @@ export const TraitMethods = {
         if (e.castT <= 0) { const c = e.castAt; this.emit({ t: 'skillAoe', x: c.x, y: c.y, r: 36, elem: e.def.type === 'mag' ? 'arcane' : 'phys', fx: 'burst' }); this.enemyArea(e, c.x, c.y, 36, e.atk * 1.6, 'mag'); }
         return true;
       }
-      if (!frozen && e.trCd <= 0 && dist < 200) { e.castT = 1.2; e.trCd = 5; e.castAt = { x: p.x, y: p.y }; this.emit({ t: 'telegraphCircle', x: p.x, y: p.y, r: 36, dur: 1.2 }); this.emit({ t: 'text', x: e.x, y: e.y - 22, text: '주문!', color: '#c9a8ff' }); return true; }
+      if (!frozen && e.trCd <= 0 && dist < 200) { e.castT = 1.2; e.trCd = 5; e.castAt = { x: p.x, y: p.y }; this.emit({ t: 'telegraphCircle', x: p.x, y: p.y, r: 36, dur: 1.2 }); return true; }
       return false;
     }
     if (t === 'feign' && e.feignT > 0) {

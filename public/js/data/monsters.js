@@ -39,7 +39,7 @@ export const ECHOES = {
   star: { name: '별빛 잔향', color: '#c8d8ff', rare: true },
   dawn: { name: '새벽빛 잔향', color: '#fff0b0' },
   halo: { name: '후광 잔향', color: '#ffe8f8' },
-  crown: { name: '마지막 왕의 잔향', color: '#ffd84a', rare: true },
+  crown: { name: '일식의 왕의 잔향', color: '#ffd84a', rare: true },
 };
 registerHiddenEchoes(ECHOES); // 숨은 각인의 증표 (data/hidden.js)
 
@@ -224,27 +224,27 @@ Object.assign(MONSTERS, {
   phantomArcher: { name: '환영 궁수', shape: 'humanoid', ghost: true, pal: { a: '#b8d0f0' }, hp: 240, atk: 30, type: 'phys', speed: 66, ai: 'ranged', range: 160, proj: { speed: 240, color: '#d8e8ff' }, moves: ['retreat', 'fan'], blinkInv: 0.4, r: 6, xp: 44, gold: 26, pres: 20, mres: 40, echo: { id: 'glass', rate: 0.4 } },
   mirrorWitch: { name: '거울 마녀', shape: 'humanoid', pal: { a: '#c8d8f0' }, hp: 300, atk: 28, type: 'mag', speed: 44, ai: 'summoner', summon: 'mirrorSlime', range: 140, proj: { speed: 170, color: '#e8f0ff' }, moves: ['beam', 'blink'], r: 6, xp: 48, gold: 28, pres: 20, mres: 90, echo: { id: 'mirror', rate: 0.45 } },
   // 71~80 바다 신전
-  clockSoldier: { name: '태엽 병정', shape: 'humanoid', pal: { a: '#c8a060' }, hp: 380, atk: 30, type: 'phys', speed: 54, ai: 'chase', shield: 0.3, moves: ['combo', 'charge'], r: 7, xp: 50, gold: 28, pres: 100, mres: 30, echo: { id: 'gear', rate: 0.4 } },
-  gearSpider: { name: '톱니 거미', shape: 'quad', pal: { a: '#c89a4a' }, hp: 240, atk: 28, type: 'phys', speed: 88, ai: 'chase', status: 'bleed', moves: ['leap', 'combo'], r: 6, xp: 44, gold: 24, pres: 50, mres: 20, echo: { id: 'gear', rate: 0.4 } },
-  timeBat: { name: '시간 박쥐', shape: 'flyer', pal: { a: '#e8c870' }, hp: 180, atk: 24, type: 'mag', speed: 112, ai: 'erratic', status: 'chill', r: 5, xp: 38, gold: 20, pres: 10, mres: 40, echo: { id: 'steam', rate: 0.4 } },
-  hourglassSpirit: { name: '모래시계 정령', shape: 'flyer', pal: { a: '#ffd88a' }, hp: 260, atk: 28, type: 'mag', speed: 56, ai: 'ranged', range: 150, status: 'chill', proj: { speed: 130, color: '#ffe0a0', status: 'chill' }, moves: ['spiral', 'split'], r: 6, xp: 46, gold: 26, pres: 20, mres: 70, echo: { id: 'steam', rate: 0.4 } },
-  steamGolem: { name: '증기 오우거', shape: 'golem', scale: 1.2, pal: { a: '#a89070' }, hp: 560, atk: 34, type: 'phys', speed: 34, ai: 'chase', moves: ['quake', 'combo'], onDeath: { blast: { r: 48, mul: 1.4, color: '#f0e8d8' } }, r: 9, xp: 60, gold: 32, pres: 110, mres: 40, echo: { id: 'steam', rate: 0.45 } },
-  clockmaker: { name: '태엽 고블린 술사', shape: 'humanoid', pal: { a: '#9a7a4a' }, hp: 280, atk: 22, type: 'mag', speed: 46, ai: 'ranged', range: 130, proj: { speed: 160, color: '#ffd080' }, moves: ['heal', 'retreat'], r: 6, xp: 46, gold: 30, pres: 30, mres: 50, echo: { id: 'gear', rate: 0.45 } },
+  clockSoldier: { name: '산호 창병', shape: 'humanoid', pal: { a: '#e87868' }, hp: 380, atk: 30, type: 'phys', speed: 54, ai: 'chase', shield: 0.3, moves: ['combo', 'charge'], r: 7, xp: 50, gold: 28, pres: 100, mres: 30, echo: { id: 'gear', rate: 0.4 } },
+  gearSpider: { name: '가시 게', shape: 'quad', pal: { a: '#c85a48' }, hp: 240, atk: 28, type: 'phys', speed: 76, ai: 'chase', status: 'bleed', moves: ['leap', 'combo'], r: 6, xp: 44, gold: 24, pres: 50, mres: 20, echo: { id: 'gear', rate: 0.4 } },
+  timeBat: { name: '그림자 가오리', shape: 'flyer', pal: { a: '#5a78b8' }, hp: 180, atk: 24, type: 'mag', speed: 112, ai: 'erratic', status: 'chill', r: 5, xp: 38, gold: 20, pres: 10, mres: 40, echo: { id: 'steam', rate: 0.4 } },
+  hourglassSpirit: { name: '심해 아귀', shape: 'flyer', pal: { a: '#4a8a98' }, hp: 260, atk: 28, type: 'mag', speed: 56, ai: 'ranged', range: 150, status: 'chill', proj: { speed: 130, color: '#8cf4dc', status: 'chill' }, moves: ['spiral', 'split'], r: 6, xp: 46, gold: 26, pres: 20, mres: 70, echo: { id: 'steam', rate: 0.4 } },
+  steamGolem: { name: '가라앉은 석상', shape: 'golem', scale: 1.2, pal: { a: '#7a9088' }, hp: 560, atk: 34, type: 'phys', speed: 34, ai: 'chase', moves: ['quake', 'combo'], onDeath: { blast: { r: 48, mul: 1.4, color: '#a8ece8' } }, r: 9, xp: 60, gold: 32, pres: 110, mres: 40, echo: { id: 'steam', rate: 0.45 } },
+  clockmaker: { name: '해파리 신관', shape: 'humanoid', pal: { a: '#9a5ac0' }, hp: 280, atk: 22, type: 'mag', speed: 46, ai: 'ranged', range: 130, proj: { speed: 160, color: '#d8a0ff' }, moves: ['heal', 'retreat'], r: 6, xp: 46, gold: 30, pres: 30, mres: 50, echo: { id: 'gear', rate: 0.45 } },
   // 81~90 태양의 사막
-  bookworm: { name: '책 딱정벌레', shape: 'quad', pal: { a: '#a8906a' }, hp: 160, atk: 26, type: 'phys', speed: 96, ai: 'chase', status: 'bleed', moves: ['leap'], r: 5, xp: 36, gold: 18, pres: 30, mres: 20, echo: { id: 'page', rate: 0.4 } },
-  grimoire: { name: '날아다니는 마도서', shape: 'flyer', pal: { a: '#8a5a3a' }, hp: 240, atk: 30, type: 'mag', speed: 62, ai: 'ranged', range: 150, proj: { speed: 180, color: '#c8a8ff', status: 'burn' }, moves: ['fan', 'split'], r: 6, xp: 46, gold: 26, pres: 20, mres: 70, echo: { id: 'page', rate: 0.4 } },
-  inkWraith: { name: '잉크 망령', shape: 'flyer', ghost: true, pal: { a: '#3a2a5a' }, hp: 260, atk: 28, type: 'mag', speed: 70, ai: 'erratic', status: 'chill', moves: ['pool', 'combo'], blinkInv: 0.4, r: 6, xp: 46, gold: 24, pres: 20, mres: 60, echo: { id: 'ink', rate: 0.4 } },
-  stargazer: { name: '별 관측자', shape: 'humanoid', pal: { a: '#4a5aa8' }, hp: 260, atk: 30, type: 'mag', speed: 46, ai: 'ranged', range: 160, proj: { speed: 170, color: '#d8e0ff' }, moves: ['rain', 'beam'], r: 6, xp: 48, gold: 28, pres: 20, mres: 70, echo: { id: 'ink', rate: 0.4 } },
-  archiveKeeper: { name: '서고 골렘', shape: 'golem', scale: 1.2, pal: { a: '#6a5a8a' }, hp: 600, atk: 34, type: 'phys', speed: 36, ai: 'chase', shield: 0.5, moves: ['quake', 'shove'], r: 9, xp: 60, gold: 32, pres: 130, mres: 60, echo: { id: 'page', rate: 0.45 } },
-  erasedRecord: { name: '지워진 기록', shape: 'humanoid', pal: { a: '#d8d8e0' }, hp: 280, atk: 32, type: 'phys', speed: 74, ai: 'chase', status: 'bleed', veil: true, moves: ['combo', 'leap'], r: 6, xp: 50, gold: 28, pres: 40, mres: 40, echo: { id: 'ink', rate: 0.45 } },
+  bookworm: { name: '황금 풍뎅이', shape: 'quad', pal: { a: '#f0bc48' }, hp: 160, atk: 26, type: 'phys', speed: 96, ai: 'chase', status: 'bleed', moves: ['leap'], r: 5, xp: 36, gold: 18, pres: 30, mres: 20, echo: { id: 'page', rate: 0.4 } },
+  grimoire: { name: '저주 항아리', shape: 'flyer', pal: { a: '#c07840' }, hp: 240, atk: 30, type: 'mag', speed: 62, ai: 'ranged', range: 150, proj: { speed: 180, color: '#8cf060', status: 'curse' }, moves: ['fan', 'split'], r: 6, xp: 46, gold: 26, pres: 20, mres: 70, echo: { id: 'page', rate: 0.4 } },
+  inkWraith: { name: '모래 망령', shape: 'flyer', pal: { a: '#d8a860' }, hp: 260, atk: 28, type: 'mag', speed: 70, ai: 'erratic', status: 'bleed', moves: ['pool', 'combo'], blinkInv: 0.4, r: 6, xp: 46, gold: 24, pres: 20, mres: 60, echo: { id: 'ink', rate: 0.4 } },
+  stargazer: { name: '태양 사제', shape: 'humanoid', pal: { a: '#f0b040' }, hp: 260, atk: 30, type: 'mag', speed: 46, ai: 'ranged', range: 160, proj: { speed: 170, color: '#ffd070', status: 'burn' }, moves: ['rain', 'beam'], r: 6, xp: 48, gold: 28, pres: 20, mres: 70, echo: { id: 'ink', rate: 0.4 } },
+  archiveKeeper: { name: '붕대 거한', shape: 'golem', scale: 1.2, pal: { a: '#c8b890' }, hp: 600, atk: 34, type: 'phys', speed: 36, ai: 'chase', moves: ['quake', 'shove'], r: 9, xp: 60, gold: 32, pres: 130, mres: 60, echo: { id: 'page', rate: 0.45 } },
+  erasedRecord: { name: '모래 암살자', shape: 'humanoid', pal: { a: '#6a5868' }, hp: 280, atk: 32, type: 'phys', speed: 74, ai: 'chase', status: 'bleed', veil: true, moves: ['combo', 'leap'], r: 6, xp: 50, gold: 28, pres: 40, mres: 40, echo: { id: 'ink', rate: 0.45 } },
   // 91~100 별의 끝
-  lightWarden: { name: '빛의 파수꾼', shape: 'golem', scale: 1.2, pal: { a: '#e8d8a0' }, hp: 560, atk: 34, type: 'phys', speed: 38, ai: 'chase', shield: 0.4, moves: ['charge', 'beam'], r: 9, xp: 64, gold: 34, pres: 120, mres: 80, echo: { id: 'dawn', rate: 0.45 } },
-  engravedShade: { name: '각인 망령', shape: 'humanoid', ghost: true, pal: { a: '#c8d8ff' }, hp: 320, atk: 32, type: 'phys', speed: 66, ai: 'chase', raceLook: true, moves: ['combo', 'leap'], r: 6, xp: 54, gold: 30, pres: 50, mres: 50, echo: { id: 'halo', rate: 0.4 } },
-  wingedApostle: { name: '날개 사도', shape: 'flyer', pal: { a: '#fff0c8' }, hp: 280, atk: 30, type: 'mag', speed: 96, ai: 'erratic', proj: { speed: 200, color: '#fff4c0' }, moves: ['leap', 'fan'], r: 6, xp: 50, gold: 28, pres: 30, mres: 60, echo: { id: 'halo', rate: 0.4 } },
+  lightWarden: { name: '운석 골렘', shape: 'golem', scale: 1.2, pal: { a: '#f4648c' }, hp: 560, atk: 34, type: 'phys', speed: 38, ai: 'chase', shield: 0.4, moves: ['quake', 'charge'], r: 9, xp: 64, gold: 34, pres: 120, mres: 80, echo: { id: 'dawn', rate: 0.45 } },
+  engravedShade: { name: '빈 갑옷', shape: 'humanoid', pal: { a: '#c8d8ff' }, hp: 320, atk: 32, type: 'phys', speed: 66, ai: 'chase', moves: ['combo', 'leap'], r: 6, xp: 54, gold: 30, pres: 50, mres: 50, echo: { id: 'halo', rate: 0.4 } },
+  wingedApostle: { name: '은하 나방', shape: 'flyer', pal: { a: '#9040a4' }, hp: 280, atk: 30, type: 'mag', speed: 96, ai: 'erratic', proj: { speed: 200, color: '#f0a0e8' }, moves: ['leap', 'fan'], r: 6, xp: 50, gold: 28, pres: 30, mres: 60, echo: { id: 'halo', rate: 0.4 } },
   starlightSpirit: { name: '별빛 정령', shape: 'flyer', pal: { a: '#fff0b0' }, hp: 220, atk: 28, type: 'mag', speed: 60, ai: 'ranged', range: 150, proj: { speed: 160, color: '#fff8d0' }, moves: ['spiral', 'retreat'], r: 6, xp: 46, gold: 26, pres: 20, mres: 80, echo: { id: 'dawn', rate: 0.4 } },
-  cultShade: { name: '교단 그림자 사도', shape: 'humanoid', pal: { a: '#2a2034' }, hp: 300, atk: 32, type: 'mag', speed: 60, ai: 'chase', status: 'curse', moves: ['combo', 'leap'], blinkInv: 0.4, r: 6, xp: 52, gold: 30, pres: 40, mres: 60, echo: { id: 'halo', rate: 0.4 } },
+  cultShade: { name: '공허 사도', shape: 'humanoid', pal: { a: '#2a2034' }, hp: 300, atk: 32, type: 'mag', speed: 60, ai: 'chase', status: 'curse', moves: ['combo', 'leap'], r: 6, xp: 52, gold: 30, pres: 40, mres: 60, echo: { id: 'halo', rate: 0.4 } },
   mirrorShade: { name: '거울 그림자', shape: 'humanoid', pal: { a: '#1a1a24' }, hp: 300, atk: 28, type: 'phys', speed: 80, ai: 'chase', r: 6, xp: 0, gold: 0, pres: 40, mres: 40, echo: { id: 'mirror', rate: 0 } }, // 거울 미궁: 20초 동안 내 평타를 따라 한다
-  lightEater: { name: '빛 먹는 표범', shape: 'quad', pal: { a: '#1a1428' }, hp: 380, atk: 30, type: 'phys', speed: 84, ai: 'chase', eatsLight: true, moves: ['leap'], r: 7, xp: 54, gold: 30, pres: 50, mres: 50, echo: { id: 'dawn', rate: 0.45 } },
+  lightEater: { name: '별 먹는 이리', shape: 'quad', pal: { a: '#54489c' }, hp: 380, atk: 30, type: 'phys', speed: 84, ai: 'chase', eatsLight: true, moves: ['leap'], r: 7, xp: 54, gold: 30, pres: 50, mres: 50, echo: { id: 'dawn', rate: 0.45 } },
 });
 
 // ── 탑 51~100층: 수호자 · 구역의 주인 ──
@@ -337,10 +337,10 @@ registerParts(ECHOES, MONSTERS);
 // ── 몬스터 특성: 「이 몬스터는 이렇게 상대한다」 규칙 하나 (sim/montraits.js) ──
 export const MON_TRAIT = {
   shield: ['shieldDemon', 'boneGuard', 'royalGuard', 'mirrorKnight', 'clockSoldier', 'lizardWarrior'],
-  stone: ['magmaGolem', 'iceGolem', 'rockGolem', 'gargoyle', 'steamGolem', 'archiveKeeper', 'lightWarden'],
+  stone: ['magmaGolem', 'iceGolem', 'rockGolem', 'gargoyle', 'steamGolem', 'lightWarden'],
   dig: ['sandScorpion', 'desertScorpion', 'bookworm', 'lavaLizard', 'toxShroom'], // 땅을 파는 짐승 기술(burrow)이 이미 있는 잠복자 · 모래 벌레는 빼다
-  caster: ['wraith', 'stargazer', 'grimoire', 'erasedRecord', 'engravedShade', 'cultShade', 'inkWraith'],
-  feign: ['skeleton', 'ghoul', 'shroom', 'wraithKnight', 'swampTroll'],
+  caster: ['wraith', 'stargazer', 'grimoire', 'engravedShade', 'cultShade', 'inkWraith'],
+  feign: ['skeleton', 'ghoul', 'shroom', 'wraithKnight', 'swampTroll', 'archiveKeeper'],
   split: ['slime', 'spikeSlime', 'mirrorSlime', 'leech', 'jellyfish'],
   callHelp: ['goblin', 'hyena', 'bandit', 'boarRunner'],
   rammer: ['goblinChief', 'orcRaider', 'ruinSentinel'],

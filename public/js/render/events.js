@@ -13,7 +13,7 @@ import { G } from '../data/maps/overworld.js';
 import { renderMap } from './tiles.js';
 import { ECHOES } from '../data/monsters.js';
 import { ELEM } from '../data/skills.js';
-import { PAL } from './skillanim.js';
+import { PAL, shadePal } from './skillanim.js';
 import { STORY_ITEMS } from '../data/story.js';
 import { sfx, tone } from '../audio.js';
 import { towerEvent } from './towerfx.js';
@@ -462,7 +462,7 @@ export const EventMethods = {
         case 'beamFx': { if (ev.wall && Math.random() < 0.6) { this.sparkBurst(ev.x2, ev.y2, '#ffe0a0', 4); if (Math.random() < 0.4) this.parts.push({ x: ev.x2, y: ev.y2, vx: (Math.random() - 0.5) * 20, vy: -12, t: 0.5, max: 0.5, color: '#8a8070', g: -2, puff: true, size: 2 }); } // 광선이 벽에 부딪힌 자리
           { const b = ev.from != null && w.enemies.find((o) => o.id === ev.from); if (b && b._top != null) { const h = b._vis || b.y - b._top; ev.x1 = b.x; ev.y1 = b.y + 4 - h * 0.6; ev.y2 -= 8; ev.feet = b.y; } } // 보스 광선은 몸(가슴께)에서 나간다 · 끝은 맞는 사람 몸 높이
           const len = Math.hypot(ev.x2 - ev.x1, ev.y2 - ev.y1), rot = Math.atan2(ev.y2 - ev.y1, ev.x2 - ev.x1), bs = Math.max(0.25, len / 183), c = Math.cos(rot), sn = Math.sin(rot); // 그림 속 광선은 기준점에서 (15, -24) 떨어진 손에서 나가 183칸 간다 → 시작점 · 끝점에 딱 맞게 옮기고 늘인다
-          if (!this.anims.px.add('arcane/arcane-beam', ev.x1 - (15 * c + 24 * sn) * bs, ev.y1 - (15 * sn - 24 * c) * bs, { rot, scale: bs, sortY: ev.feet != null ? Math.max(ev.feet, ev.y2) + 1 : undefined, /* 보스 광선은 보스 몸 앞에 */ palette: PAL[ev.elem] || PAL.dark, floor: 0, max: 0.16 })) this.fx.push({ k: 'beam', x1: ev.x1, y1: ev.y1, x2: ev.x2, y2: ev.y2, t: 0.3, max: 0.3 }); if (!ev.quiet && !(this.beamSfxT > w.t - 0.25)) { this.beamSfxT = w.t; sfx('dash', { vol: 0.5, rate: 1.6 }); } break; } // 광선: pixelfx 빔 (실이 꼬이며 맥박치는 빛줄기)
+          if (!this.anims.px.add('arcane/arcane-beam', ev.x1 - (15 * c + 24 * sn) * bs, ev.y1 - (15 * sn - 24 * c) * bs, { rot, scale: bs, sortY: ev.feet != null ? Math.max(ev.feet, ev.y2) + 1 : undefined, /* 보스 광선은 보스 몸 앞에 */ palette: PAL[ev.elem] || (ev.color ? shadePal(ev.color) : PAL.dark), floor: 0, max: 0.16 })) this.fx.push({ k: 'beam', x1: ev.x1, y1: ev.y1, x2: ev.x2, y2: ev.y2, t: 0.3, max: 0.3 }); if (!ev.quiet && !(this.beamSfxT > w.t - 0.25)) { this.beamSfxT = w.t; sfx('dash', { vol: 0.5, rate: 1.6 }); } break; } // 광선: pixelfx 빔 (실이 꼬이며 맥박치는 빛줄기)
         case 'seaSight': this.banner = { text: ev.id === 'pirates' ? '수평선에 검은 돛이 보인다' : ev.id === 'serpent' ? '물결 사이로 커다란 등지느러미가…' : ev.id === 'castaway' ? '저 멀리 뗏목이 떠 있다' : '저 멀리 상선이 보인다', sub: '점점 다가온다', t: 3, color: ev.id === 'pirates' ? '#ff9a7a' : '#bfe8ff' }; break;
         case 'graspArm': this.fx.push({ k: 'arm', x1: ev.x1, y1: ev.y1, x2: ev.x2, y2: ev.y2, t: 0.55, max: 0.55 }); sfx('dash', { vol: 0.5, rate: 0.6 }); break;
         case 'summonFx': { const col = ev.elem ? ELEM[ev.elem].color : ev.kind === 'clone' ? '#8a6aff' : ev.kind === 'skeleton' ? '#e8e0d0' : '#c45cff';
