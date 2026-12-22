@@ -3152,6 +3152,7 @@ export class World {
     for (let i = 0; i < n; i++) {
       const a = ang + (i - (n - 1) / 2) * spread;
       const base = { owner: 'e', src: e, x: e.x, y: e.y, vx: Math.cos(a) * pr.speed, vy: Math.sin(a) * pr.speed, life: 3, dmg: e.atk, type: e.def.type, status: pr.status, color: pr.color, pat, skind: pr.skind, hitFx: pr.hitFx };
+      if (pr.muz && dist > pr.muz + 24 && this.rayLen(e.x, e.y, a, pr.muz) >= pr.muz - 1) { base.x += Math.cos(a) * pr.muz; base.y += Math.sin(a) * pr.muz; } // 뻗은 지팡이 끝에서 나간다
       if (pr.castFx) this.emit({ t: pr.castFx, id: e.id, x: e.x, y: e.y, ang: a });
       if (pat === 'split') base.splitT = Math.min(0.6, dist / pr.speed * 0.5); // 반쯤 가서 세 갈래
       if (pat === 'homing') { base.vx *= 0.5; base.vy *= 0.5; base.life = 5; base.ehome = true; base.big = true; } // 느리지만 쫓아온다

@@ -156,7 +156,7 @@ Object.assign(MONSTERS, {
 // 체력 · 공격은 그 구역 보통 몬스터 평균의 몇 배로 정한다 (수호자 체력 약 14배 · 주인 약 26배)
 Object.assign(MONSTERS, {
   climbChief: { name: '가면 족장', shape: 'humanoid', scale: 1.7, elite: true, boss: true, pal: { a: '#c0302a' }, hp: 520, atk: 12, type: 'mag', speed: 50, ai: 'boss', r: 10, xp: 60, gold: 40, pres: 20, mres: 5, echo: { id: 'chief', rate: 1 },
-    ownKit: 'chief', proj: { speed: 280, color: '#b56cff', skind: 'voidfire', hitFx: 'voidHit', castFx: 'voidCast', cd: 1.25, range: 260, spread: 1 }, // 기술은 sim/chief.js가 상황에 맞춰 고른다 · 평타는 보라 불덩이
+    ownKit: 'chief', proj: { speed: 280, color: '#b56cff', skind: 'voidfire', muz: 20, hitFx: 'voidHit', castFx: 'voidCast', cd: 1.25, range: 260, spread: 1 }, // 기술은 sim/chief.js가 상황에 맞춰 고른다 · 평타는 보라 불덩이
     phaseMoves: [['combo', 'leap', 'shove'], ['leap', 'combo', 'adds', 'whirl'], ['charge', 'leap', 'adds', 'whirl', 'quake']], adds: 'goblin',
     skillNames: { charge: '족장의 돌격', swing: '지팡이 휘두르기', roar: '포효', jumps3: '족장의 세 번 뛰기', curse: '저주', summon: '고블린 소환', sacrifice: '제물 선택' } },
   mossLord: { name: '이끼 군주', shape: 'golem', scale: 2.1, elite: true, boss: true, pal: { a: '#4a8a3a' }, hp: 960, atk: 13, type: 'phys', speed: 34, ai: 'boss', ownKit: 'golem', r: 15, xp: 120, gold: 80, pres: 40, mres: 20, echo: { id: 'queen', rate: 1 }, // 이끼 골렘: 기술은 sim/golem.js가 상황에 맞춰 고른다 (평타 = 때리기)

@@ -101,6 +101,7 @@ export const ChiefMethods = {
     K.closeT = dist < C.near ? K.closeT + DT : 0;
     K.meleeT = dist < C.melee.r ? K.meleeT + DT : 0;
     if (e.windT > 0) return false;
+    if (!e.mv && p.x !== e.x) e.dir = p.x > e.x ? 1 : -1; // 기술은 언제나 내 쪽을 보고 시작한다
     if (K.meleeT > C.melee.t && !e.mv && (K.cd.ring <= 0 || K.cd.back <= 0)) { // 붙어서 치기만 하면: 불길 고리 · 뒤로 뛰며 불덩이
       K.meleeT = 0; this.gap(e);
       const use = K.cd.ring <= 0 && (K.cd.back > 0 || this.rng.chance(0.55)) ? 'ring' : 'back';
@@ -132,17 +133,17 @@ export const ChiefMethods = {
     if (pick === 'swing') {
       e.mv = { k: 'swing', own: 'chief', t: C.swing.wind + 0.3, ang: aim }; e.windT = C.swing.wind; e.windMax = C.swing.wind; this.emit({ t: 'windup', id: e.id });
     } else if (pick === 'roar') {
-      K.cd.roar = C.roar.cd; this.chiefSay(e, '포효', '#ffb0a0');
+      K.cd.roar = C.roar.cd;
       e.mv = { k: 'roar', own: 'chief', t: C.roar.wind + 0.45 }; e.windT = C.roar.wind; e.windMax = C.roar.wind; this.emit({ t: 'chiefRoarWind', id: e.id, dur: C.roar.wind });
     } else if (pick === 'jumps') {
-      const jn = (e.bphase || 0) >= 1 ? 3 : 1; K.cd.jumps = C.jumps.cd; this.chiefSay(e, jn > 1 ? '족장의 세 번 뛰기' : '족장의 도약', '#ffd0a0'); // 1단계 한 번 · 2단계부터 세 번
+      const jn = (e.bphase || 0) >= 1 ? 3 : 1; K.cd.jumps = C.jumps.cd; // 1단계 한 번 · 2단계부터 세 번
       const q = this.chiefLanding(e); e.mv = { k: 'jumps3', boss: true, t: 0.7, max: 0.7, n: 0, jn, x0: e.x, y0: e.y, tx: q.x, ty: q.y }; this.emit({ t: 'telegraphCircle', x: q.x, y: q.y, r: 40, dur: 0.7 });
     } else if (pick === 'charge') { // 돌진: 예고선 0.8초 → 벽 앞까지 (벽에 부딪히면 기절 · enemyai 'charge')
-      K.cd.charge = C.charge.cd; this.chiefSay(e, '족장의 돌격', '#ffd0a0');
+      K.cd.charge = C.charge.cd;
       const run = Math.max(40, this.bodyRay(e, aim, 260)); e.mv = { k: 'charge', t: 1.5, ang: aim, run: 0.7, dist: run }; this.mobPose(e, 'crouch', 0.8);
       this.emit({ t: 'lineTele', x1: e.x, y1: e.y, x2: e.x + Math.cos(aim) * (run + e.r), y2: e.y + Math.sin(aim) * (run + e.r), dur: 0.8, color: '#ff3a3a', w: e.r * 2 }); e.windT = 0.8; e.windMax = 0.8;
     } else if (pick === 'curse') { // 저주: 지금 내 자리에 마법진 → 다 그려질 때 안에 있으면 저주
-      K.cd.curse = C.curse.cd; this.chiefSay(e, '저주', '#d070ff');
+      K.cd.curse = C.curse.cd;
       e.mv = { k: 'curse', own: 'chief', t: C.curse.wind + 0.3, x: p.x, y: p.y }; e.windT = C.curse.wind; e.windMax = C.curse.wind;
       this.emit({ t: 'chiefSigil', x: p.x, y: p.y, r: C.curse.r, dur: C.curse.wind, curse: true });
     }
@@ -189,7 +190,6 @@ export const ChiefMethods = {
       if (this.blocked(x, y, 7)) { x = e.x + Math.cos(a) * 26; y = e.y + Math.sin(a) * 22; if (this.blocked(x, y, 7)) { x = e.x; y = e.y; } }
       spots.push({ x, y });
     }
-    this.chiefSay(e, n > C.n ? '고블린 대소환' : '고블린 소환');
     e.mv = { k: 'summon', own: 'chief', t: C.wind, spots };
     for (const q of spots) this.emit({ t: 'chiefSigil', x: q.x, y: q.y, r: 13, dur: C.wind });
     return true;

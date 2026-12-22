@@ -319,6 +319,7 @@ export const EnemyAiMethods = {
       }
       if (e.moving) e.walkT += DT;
       if (Math.abs(vx) > 0.1) e.dir = vx > 0 ? 1 : -1;
+      if (def.ownKit && e.state === 'chase' && Math.abs(this.player.x - e.x) > 6) e.dir = this.player.x > e.x ? 1 : -1; // 보스는 옆걸음 · 뒷걸음 중에도 나를 본다 (2026-12-22)
       if (e.faceLock) e.dir = Math.cos(e.face) >= 0 ? 1 : -1; // 방패병: 몸은 방패 쪽을 본다
       if (e.trait === 'shield' && e.shieldHp > 0) spd *= 0.8;
       const ex0 = e.x, ey0 = e.y, kbSpd = Math.hypot(e.kbx, e.kby);

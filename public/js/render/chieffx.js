@@ -34,7 +34,7 @@ export const ChiefFxMethods = {
     const L = (this.cfx ||= []);
     switch (ev.t) {
       case 'voidCast': { // 지팡이 끝에서 불이 튄다
-        const e = w.enemies.find((o) => o.id === ev.id), dir = e?.dir || 1, x = ev.x + dir * 12, y = ev.y - 22;
+        const e = w.enemies.find((o) => o.id === ev.id), dir = e?.dir || 1, x = ev.x + dir * 24, y = ev.y - 13; if (e?._bm) e._bm.shotT = w.t; // 휘둘러 뻗은 지팡이 끝 (u_chief3)
         for (let i = 0; i < 5; i++) this.vflame(x + (Math.random() - 0.5) * 4, y, Math.cos(ev.ang) * 40 + (Math.random() - 0.5) * 20, -20 - Math.random() * 20, 0.3, 1.2);
         this.vspark(x, y, 4, 50); sfx('cast', { vol: 0.35, rate: 1.4 }); return true;
       }

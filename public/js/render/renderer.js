@@ -1223,8 +1223,10 @@ export class Renderer {
     else kind = M.still < 0.15 ? 'run' : 'idle'; // 0.15초 넘게 멈춰야 선 자세
     const full = !!(atlas[`${base}_hit_anim_f0`] || atlas[`${base}_death_anim_f0`]); // 보내 주신 동작 시트가 있는 보스 (맞음 · 쓰러짐까지)
     if (full && atlas[`${base}_hit_anim_f0`] && !e.mv && !(e.introT > 0) && (e.exposedT > 0 || e.st?.stun > 0)) kind = 'hit'; // 기절 · 빈틈: 맞은 자세
+    if (art.shot && !e.mv && kind !== 'hit' && w.t - (M.shotT ?? -9) < 0.45) { const q = frames(base, art.shot); M.kind = 'shot'; M.last = null; return q[Math.min(q.length - 1, (art.shotAt || 0) + Math.floor((w.t - M.shotT) * 10))]; } // 걸으며 쏘는 평타 (가면 족장 보라 불덩이 · 2026-12-22)
+    if (e.introT > 0 && kind === 'skill' && !atlas[`${base}_skill_anim_f0`] && atlas[`${base}_roar_anim_f0`]) { if (M.kind !== 'introRoar') { M.kind = 'introRoar'; M.kT = w.t; } const q = frames(base, 'roar'); return q[Math.min(q.length - 3, Math.floor((w.t - M.kT) * 9))]; } // 등장 포효: 기술마다 제 줄이 있는 보스
     // 공격 · 기술이 막 끝났으면 마지막 장면을 0.15초 붙든다 (뚝 끊기지 않게)
-    if ((kind === 'idle' || kind === 'run') && (M.kind === 'attack' || M.kind === 'skill' || art.beat?.[M.kind]) && M.last) { if (M.endT < 0) M.endT = w.t; if (w.t - M.endT < 0.28) return M.last; }
+    if ((kind === 'idle' || kind === 'run') && (M.kind === 'attack' || M.kind === 'skill' || art.beat?.[M.kind]) && M.last) { if (M.endT < 0) M.endT = w.t; if (w.t - M.endT < 0.28) return M.tail ? M.tail[Math.min(M.tail.length - 1, Math.floor((w.t - M.endT) * 11))] : M.last; }
     if (kind !== M.kind) { M.kind = kind; M.kT = w.t; M.endT = -1; if (kind === 'run') M.dist = 0; }
     const fr = frames(base, kind === 'run' && art.runIdle ? 'idle' : kind), since = w.t - M.kT; // runIdle: 걸을 때도 서기 넉 장 (가스 부풀이 · 2026-12-15 사용자)
     let name;
@@ -1238,7 +1240,11 @@ export class Renderer {
     else if (kind === 'idle' && art.idleRun) { const rf = frames(base, 'run'); name = rf[Math.floor(since * 3.5) % rf.length] || fr[0]; } // 서기 그림 대신 걷기 그림을 제자리에서 (오우거 · 2026-12-13 사용자)
     else if (kind === 'idle' && art.noIdle) name = frames(base, 'run')[0] || fr[0]; // 서기 그림을 안 쓰는 몬스터: 걷기 첫 장면에 멈춰 선다
     else name = fr[Math.floor(since * (fr.length >= 8 ? 4.8 : 2.8)) % fr.length]; // 서기 · 맞음: 자세가 바뀐 때부터 첫 장면
-    if (e.mv && art.beat?.[e.mv.k] && kind === art.as[e.mv.k]) { // 기술마다 제 줄: 예고 동안 준비 장면을 차례로(마지막 준비에서 버틴다) → 쏘는 순간부터 나머지 (2026-12-22)
+    const pg = e.mv && kind === art.as?.[e.mv.k] ? art.prog?.[e.mv.k] : null; M.tail = null;
+    if (pg) { // 예고 시간이 따로 없는 기술(뛰기 · 소환 · 제물): 얼마나 지났나로 장면을 고른다 · at = 장면마다 시작하는 때(0~1) · loop = 끝까지 되풀이할 장면 · tail = 끝난 뒤 이어 보일 장면부터
+      if (M.pm !== e.mv) { M.pm = e.mv; M.pT = e.mv.max || e.mv.t || 1; } const u = 1 - Math.max(0, e.mv.t) / M.pT; let i = 0; while (i + 1 < pg.at.length && u >= pg.at[i + 1]) i++;
+      if (pg.loop && i === pg.at.length - 1) i = pg.loop[0] + Math.floor(w.t * 7) % (pg.loop[1] - pg.loop[0] + 1); name = fr[Math.min(fr.length - 1, i)]; if (pg.tail) M.tail = fr.slice(pg.tail);
+    } else if (e.mv && art.beat?.[e.mv.k] && kind === art.as[e.mv.k]) { // 기술마다 제 줄: 예고 동안 준비 장면을 차례로(마지막 준비에서 버틴다) → 쏘는 순간부터 나머지 (2026-12-22)
       const pre = Math.min(fr.length, art.beat[e.mv.k]), n = fr.length;
       if (e.windT > 0) { M.fireT = null; name = fr[Math.min(pre - 1, Math.floor((1 - e.windT / (e.windMax || 1)) * (pre + 0.6)))]; }
       else { M.fireT ??= w.t; const fps = art.beatFps?.[e.mv.k] || art.beatFps?.all || 9, j = Math.floor((w.t - M.fireT) * fps), hd = art.hold?.[e.mv.k]; name = pre >= n ? fr[Math.max(0, n - 1 - Math.floor((w.t - M.fireT) * 11))] : fr[Math.min(n - 1, pre + j)];

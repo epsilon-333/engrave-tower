@@ -1,58 +1,92 @@
-"""5층 가면 족장 동작 (climbChief · u_chief3): 큰 해골 가면 · 뿔 · 붉은 볏 · 두건과 붉은 망토 · 뼈도끼 지팡이   python3 tools/boss_mask.py [보기.png [줄,줄 [배]]]"""
-from boss_moves import *
-setup(116, 96, 56, 82, {
-    'bn': ['#7a5a50', '#b8988a', '#e4d0ba', '#f8ecd8', '#ffffff'], 'hd': ['#2c1c1e', '#4a3030', '#6a4844', '#8a645a', '#aa8674'], 'rd': ['#5a1826', '#8c2834', '#bc3e40', '#e06050', '#f49a78'],
-    'sk': ['#7a4a40', '#b0705a', '#dc9c7c', '#f0c0a0', '#ffe0c8'], 'dk': ['#160f16', '#241820', '#38262c', '#50383a', '#6c504c'], 'wd': ['#2c1a18', '#4a2e26', '#6c4838', '#8c6450', '#ac846c'], 'vo': ['#5a1ea0', '#8a3ce0', '#c070ff', '#ecc0ff', '#ffffff'],
-}, outline=(20, 12, 18), yaw=.62, pitch=.17, rim=('bn', 'hd', 'rd', 'sk'))
-D = dict(hip=10.5, hw=3.8, sh=(8.2, 10.0), neck=10.0, arm=(6.6, 6.6), leg=(5.6, 5.4), ank=1.8)
-M = Moves(D, {'st': (.1, 1, .05), 'cp': (0, 0, -5)}, lean=.14, L=(-1.3, .3, .3), R=(1.75, .45, .5), F=(-.2, .3, .5))
+"""5층 가면 족장 동작 (climbChief · u_chief3): 사용자 그림(서기 첫 장면)을 부위로 나눠 그 윤곽과 색 그대로 부풀린 입체 (tools/boss_puff.py)
+머리(두건 · 해골 가면) · 붉은 깃 · 뿔 둘 · 몸 · 망토 · 뼈도끼는 그림 그대로, 팔 · 다리 · 지팡이 자루 · 붉은 띠는 색만 맞춰 잇는다.
+  python3 tools/boss_mask.py [보기.png [줄,줄 [배]]]"""
+from boss_puff import *
+setup(96, 84, 46, 64, {'hd': ['#291e1e', '#4c3433', '#674645', '#70534f', '#835e59'], 'rd': ['#6a2836', '#973e47', '#c14848', '#db6e5b', '#f09a78'], 'bn': ['#b47870', '#c09b8f', '#efdecd', '#efdecd', '#fff6ea'],
+    'sk': ['#8a5048', '#b47870', '#e1aa90', '#e1aa90', '#f0c4a8'], 'ey': ['#291e1e'] * 5, 'wd': ['#4c3433', '#674645', '#835e59', '#835e59', '#a07a70'], 'vo': ['#5a1ea0', '#8a3ce0', '#c070ff', '#ecc0ff', '#ffffff']}, outline=(20, 14, 18), yaw=.52, pitch=.10, rim=())
+D = dict(hip=5.6, hw=2.6, sh=(5.6, 5.2), neck=4.6, arm=(6.6, 6.6), leg=(3.6, 3.6), ank=1.0)
+M = Moves(D, {'st': (.10, 1, .20), 'cp': (0, 0, 0)}, lean=.06, L=(-.92, -.30, .42), R=(.78, .66, .66), F=(-.45, .10, 0))
+_c = dict(b=('bn', 2), c=('hd', 0), d=('hd', 1), e=('hd', 3), f=('rd', 2), g=('hd', 2), h=('rd', 1), i=('rd', 3), j=('wd', 2), k=('sk', 2), l=('bn', 0), m=('bn', 1)); _h = dict(b='efdecd', c='291e1e', d='4c3433', e='70534f', f='c14848', g='674645', h='973e47', i='db6e5b', j='835e59', k='e1aa90', l='b47870', m='c09b8f')
+SRC = grid('boss_climbChief_motion.png', (0, 0, 36, 31), {L.rgb('#' + v): _c[k] for k, v in _h.items()}); AT = (16.0, 30.0)
+def lab(x, y):
+    t = SRC[y][x]
+    if x >= 25 and y <= 14 and t[0] in ('bn', 'hd'): return 'A'
+    if y <= 10 and x <= 16 and x >= 11 and t[0] in ('rd', 'bn') or (y == 11 and x == 13): return 'P'
+    if x <= 11 and y <= 15 and t[0] == 'bn': return 'X'
+    if x in (22, 23) and 10 <= y <= 14 and t[0] == 'bn': return 'Y'
+    if y <= 20: return 'H' if 8 <= x <= 21 else '.'
+    if t[0] == 'rd' or x <= 9: return 'C'
+    if y <= 27 and x <= 22 and t[0] != 'sk': return 'B'
+LAB = label(SRC, lab)
+for y in range(13, 21):
+    for x in range(13, 22):
+        if LAB[y][x] == 'H' and SRC[y][x] == ('hd', 0): SRC[y][x] = ('ey', 2)      # 눈구멍 · 이 사이는 빛을 받지 않는다
+EXT = {'H': (15, 14.5, 6.6, 6.0), 'P': (14.5, 10, 1.8, 1.8), 'X': (11, 14, 2.0, 1.6), 'Y': (22, 13.5, 1.6, 1.4), 'A': None, 'B': [(17, 22.5, 4.6, 3.0), (16, 25.0, 4.6, 2.4)], 'C': [(11.5, 21.8, 3.0, 1.6), (9, 25, 3.0, 3.0)]}
+DEP = {'H': (1.4, 6.6), 'P': (5.4, 1.7), 'X': (6.0, 1.9), 'Y': (3.4, 1.7), 'A': (0, 1.5), 'B': (0, 4.2), 'C': (3.4, 3.4)}
+_J0 = None
+def joints(P):
+    R = Rig(D, P); R.HR = R.B @ euler(P['head']); t = R.arm['r'][2]; st = R.B @ V(*P['st']); return R, {'H': (R.neck, R.HR), 'B': (R.T((0, 0, 0)), R.B), 'C': (R.T((0, 5.0, -1.5)), R.B), 'S': (t, frame((0, 0, 0), st, R.B @ V(.5, 0, .85)))}
+def rest():
+    global _J0
+    if _J0 is None: _J0 = joints(M.p(ph=0.0))[1]
+    return _J0
+PT = {k: Puff(SRC, LAB, k, AT, EXT[k], DEP[k]) for k in EXT}
+PT['A'].zc = 0; ORD = list('HPXYBCA')
+def staff_z():      # 도끼머리의 깊이는 지팡이가 지나는 자리로
+    o, Q = rest()['S']; v = L.VIEW @ (o + Q @ V(0, 9, 0)); PT['A'].zc = v[2]; PT['A'].w = V(*PT['A'].w[:2], v[2])
 def build(P):
-    R = Rig(D, P); R.HR = R.B @ ry(-0.34) @ euler(P['head']); p = []; ph = P['ph']; g = P['lit']; cp = V(*P['cp'])
-    p.append(([(ell((0, 5.0, 0), (7.6, 7.2, 6.4)), 'dk', ink((lambda x, y, z: (z > 0) & (np.abs(x) + np.abs(y - 4.6) < 3), 2, 'bn'), (lambda x, y, z: y < .6, 1, 'rd'))), (tor((0, .6, 0), 6.0, 1.5), 'hd', ink((lambda x, y, z: np.sin(np.arctan2(x, z) * 9) > .5, 1, None)))], R.T((0, 0, 0)), R.B, 17))
-    for i, sx in enumerate((-1, 0, 1)): p.append(([(box((0, -2.8, 0), (2.4, 3.6, .8), .4, -.2), 'rd' if sx == 0 else 'hd', ink((lambda x, y, z: y < -5.2, 3, 'bn')))], R.T((sx * 3.6, .4, 4.2 - abs(sx) * .8)), R.G @ ry(P['twist'] * .7 + sx * .5) @ rx(-.15 - .2 * sin(ph + i)), 8))
-    # 뼈 목걸이
-    p.append(([(tor((0, 0, 0), 6.4, 1.3), 'bn', ink((lambda x, y, z: np.sin(np.arctan2(x, z) * 8) > .1, 1, None)))], R.T((0, 8.8, .6)), R.B @ rx(.25), 9))
-    # 머리: 두건 + 커다란 해골 가면
-    H = R.H((0, 0, 0)); jaw = 1.6 if P['mouth'] else 0
-    p.append(([(ell((0, 8.0, -1.4), (10.2, 9.8, 9.2)), 'hd', ink((lambda x, y, z: near(y - x * .12, 13.4, .5), 1, None), (lambda x, y, z: near(np.sin(x * .7 + y * .2), 1, .06), 1, None))), (lock([(0, 16, -3), (0, 18.4, -7), (0, 16, -11)], 4.4, 1.2), 'hd')], H, R.HR, 26))
-    mk = [(rock((0, 8.2, 5.2), (8.4, 7.2, 4.6), .80, 41), 'bn', ink((lambda x, y, z: x > -99, 2, None), (lambda x, y, z: (x > 6.4) | (y < 2.6), 1, None), (lambda x, y, z: (y > 12.6) | (x < -6.8), 3, None), (lambda x, y, z: (z > 5) & (np.hypot((np.abs(x) - 3.5) * .95, y - 7.4) < 2.9), 0, 'dk'), (lambda x, y, z: (z > 5) & (np.abs(x) < 1.0) & near(y, 4.6, 1.1), 0, 'dk'),
-              (lambda x, y, z: (z > 4) & near(y - np.abs(x) * .35, 11.6, .75), 2, 'rd'), (lambda x, y, z: (z > 4) & near(np.abs(x), 6.6, .7) & (y < 7), 2, 'rd'), (lambda x, y, z: (z > 4) & (np.abs(x) < 1.2) & (y > 12), 2, 'rd'), (lambda x, y, z: near(x + 4.4 + np.sin(y * 1.7) * .6, 0, .35) & (y > 9.5), 1, None))),
-          (box((0, 1.6 - jaw, 6.8), (5.2, 2.0, 2.8), .6), 'bn', ink((lambda x, y, z: x > -99, 2, None), (lambda x, y, z: (z > 6) & (np.sin(x * 2.1) > .5), 0, 'dk')))]
-    p.append((mk, H, R.HR, 20))
-    for sx in (-1, 1): p.append(([(lock([(sx * 8.0, 10.5, 2), (sx * 12.0, 11.4, 2), (sx * 14.4, 14.8, 2.6), (sx * 13.8, 19.4, 4)], 3.0, .4), 'bn', ink((lambda x, y, z: near(np.sin((np.abs(x) + y) * .9), 1, .15), 1, None)))], H, R.HR, 26))
-    sw = sin(ph) * 1.2
-    for i, (a, h) in enumerate(((-.5, 11), (-.1, 14), (.3, 12), (.7, 9))): p.append(([(lock([(0, 0, 0), (0, h * .5, -1 - i), (sw, h, -4 - i * 2)], 2.2, .5), 'rd', ink((lambda x, y, z, h=h: y > h * .7, 1, None), (lambda x, y, z: near(x, .2, .4), 3, None)))], R.H((0, 15.5, 1.5 - i * 2.4)), R.HR @ rx(a * .8 - .2), 16))
-    rows = []
-    for j in range(5):
-        t = j / 4; row = []
-        for i in range(7):
-            u = i / 6 * 2 - 1; row.append(V(u * (7 + 5.5 * t) + cp[0] * t * t, 9.5 - 17.5 * t + cp[1] * t * t * 1.3 + ((3.0 if i % 2 else -1.4) if j == 4 else 0), -4.0 - 3 * t + cp[2] * t ** 1.3 + sin(ph + t * 4 + u * 2.4) * 1.4 * t))
-        rows.append(row)
-    p.append(([(cloth(rows, .8), 'rd', ink((lambda x, y, z: np.sin(x * .9) > .55, 1, None), (lambda x, y, z: near(y + np.abs(x) * .1, 4, .7), 2, 'hd')))], R.T((0, 0, 0)), R.G @ ry(P['twist'] * .8) @ rx(P['lean'] * .5), 40))
-    for k, sx in (('l', -1), ('r', 1)):
-        s, e, h = R.arm[k]; fr = R.front
-        p.append(([(ell((0, 0, 0), (3.6, 3.2, 3.6)), 'hd')], s, R.B, 7)); p.append(([(cap((0, 0, 0), (0, 6.6, 0), 2.2, 2.0), 'sk')], s, frame(s, e, fr), 11))
-        F = frame(e, h, fr); p.append(([(cap((0, 0, 0), (0, 5.4, 0), 2.0, 2.4), 'sk', ink((lambda x, y, z: (y > 1.4) & (y < 4.6), 2, 'bn'), (lambda x, y, z: near(np.sin(y * 2.4), 1, .3) & (y > 1.4) & (y < 4.6), 1, 'bn'))), (rock((0, 7.0, 0), (2.7, 2.6, 2.7), .84, 3), 'sk' if not (g and sx < 0) else 'vo')], e, F, 13))
+    R, J = joints(P); J0 = rest(); p = []; ph = P['ph']; cp = P['cp']; hop = lambda k: {'P': 'H', 'X': 'H', 'Y': 'H', 'A': 'S'}.get(k, k)
+    for k in ORD:
+        a, b = J0[hop(k)], J[hop(k)]
+        if k == 'C':      # 망토: 어깨에서 멀수록 뒤 · 위로 날리고 물결친다
+            Q = R.B @ rx(cp[2]) @ rz(cp[0]); b = (b[0], Q); top = L.VIEW @ J0['C'][0]
+            def wv(v, ph=ph, s=cp[1]): u = np.maximum(0, np.hypot(v[:, 0] - top[0], v[:, 1] - top[1]) - 3); w = v.copy(); w[:, 1] -= np.sin(ph - u * .55) * u * .05 * (1 + s); w[:, 1] += np.sin(-u * .55) * u * .05 * 0; w[:, 2] -= np.cos(ph - u * .5) * u * .06; return w
+            p.append(PT[k].part(a, b, wv if ph or cp[1] else None)); continue
+        p.append(PT[k].part(a, b))
+    fr = R.front
+    for k, sx in (('l', -1), ('r', 1)):      # 팔 · 손 · 다리 · 발
+        s, e, h = R.arm[k]; n1, n2 = np.linalg.norm(e - s), np.linalg.norm(h - e)
+        p.append(([(cap((0, .4, 0), (0, n1, 0), 1.5, 1.35), 'hd', ink((lambda x, y, z: x > -99, 1, None), (lambda x, y, z: z + x > 1.4, 2, None)))], s, frame(s, e, fr), n1 + 3))
+        p.append(([(cap((0, 0, 0), (0, n2 - .8, 0), 1.35, 1.1), 'hd', ink((lambda x, y, z: x > -99, 1, None), (lambda x, y, z: z + x > 1.2, 2, None), (lambda x, y, z: y > n2 - 2.0, 3, None))), (ell((0, n2, 0), (1.2, 1.55, 1.2)), 'sk', ink((lambda x, y, z: x > -99, 2, None)))], e, frame(e, h, fr), n2 + 3))
         a, kn, f, FR = R.leg[k]; kf = R.G @ ry(P['twist'] * .5) @ V(0, 0, 1)
-        p.append(([(cap((0, 0, 0), (0, np.linalg.norm(kn - a), 0), 3.0, 2.6), 'hd')], a, frame(a, kn, kf), 11)); p.append(([(cap((0, 0, 0), (0, np.linalg.norm(f - kn), 0), 2.5, 2.5), 'sk', ink((lambda x, y, z: near(y, 2.8, .8), 2, 'bn')))], kn, frame(kn, f, kf), 10)); p.append(([(cap((0, 0, -.6), (0, -.3, 2.8), 2.2, 2.2), 'sk', ink((lambda x, y, z: (z > 3.2) & (np.sin(x * 2.6) > .5), 1, None)))], f, FR, 8))
-    # 뼈도끼 지팡이
-    G = R.arm['r'][2]; S_ = frame((0, 0, 0), R.B @ V(*P['st']), R.front); gl = [(ell((0, 21.5, 3), (2, 2, 2)), 'vo')] if 0 else []
-    ax = lambda q: np.maximum(np.maximum(np.abs(q[:, 0]) - 1.1, np.hypot(q[:, 1] - 18.6, q[:, 2] - 1.5) - 7.6), np.maximum(3.6 - np.hypot(q[:, 1] - 18.6, (q[:, 2] - 1.5) * 1.0) - 1.6, 1.8 - q[:, 2] + np.abs(q[:, 1] - 18.6) * .3))
-    p.append(([(cap((0, -13, 0), (0, 21, 0), 1.0, 1.1), 'wd', ink((lambda x, y, z: near(np.sin(y * .9), 1, .15), 1, 'rd'))), (ax, 'bn', ink((lambda x, y, z: np.hypot(y - 18.6, z - 1.5) > 6.4, 4 if not g else 2, None if not g else 'vo'), (lambda x, y, z: np.sin(np.arctan2(y - 18.6, z - 1.5) * 9) > .85, 1, None))), (ell((0, 19, -1.6), (2.6, 2.6, 2.8)), 'bn', ink((lambda x, y, z: (np.hypot(y - 19.4, z + 2) < 1), 1 if g else 0, 'vo' if g else 'dk'))), (lock([(0, 20, -3), (0, 21, -6), (0, 24, -8)], 1.6, .3), 'bn'),
-               *[(lock([(0, 14, -.8), (sw * .5, 10 - q, -2.4), (sw, 6.4 - q * 1.6, -3.0 - q)], .9, .6), 'rd') for q in (0, 1.6)]], G, S_, 30))
-    return p, R
+        p.append(([(cap((0, 0, 0), (0, np.linalg.norm(kn - a), 0), 1.9, 1.7), 'hd', ink((lambda x, y, z: x > -99, 1, None)))], a, frame(a, kn, kf), 7)); p.append(([(cap((0, 0, 0), (0, np.linalg.norm(f - kn), 0), 1.6, 1.5), 'hd', ink((lambda x, y, z: x > -99, 1, None)))], kn, frame(kn, f, kf), 7))
+        p.append(([(cap((0, .2, -.4), (0, 0, 1.7), 1.45, 1.3), 'hd', ink((lambda x, y, z: x > -99, 2, None), (lambda x, y, z: y < -.4, 1, None)))], f, FR, 5))
+    o, Q = J['S']; g = P['lit']; p.append(([(cap((0, -8.0, 0), (0, 9.0, 0), .62, .62), 'wd', ink((lambda x, y, z: x > -99, 2, None), (lambda x, y, z: (y > 5.2) & (y < 8), 1, 'rd')))], o, Q, 13))
+    t = o + Q @ V(0, 8.0, 0) + R.front * 1.2; sw = V(*P.get('rb', (0, 0, 0))); X = L.VIEW[0]; w = lambda q: X * sin(ph + q) * .8
+    p.append(([(lock([X * 1.9, X * 2.3 + V(0, -4, 0) + w(0) * .5 + sw * .5, X * 3.2 + V(0, -8.0, 0) + w(1) + sw], .75, .6), 'rd', ink((lambda x, y, z: x > -99, 2, None)))], t, I3, 14)); return p, R, J
+_i = {n: i for i, n in enumerate(ORD)}; N = len(ORD); L.NOINK |= {tuple(sorted((_i[a], _i[b]))) for a, b in ('HB', 'HC', 'BC', 'HP')}; AL, HL, TL, SL, FL, AR, HR_, TR, SR, FR_, ST, RB = range(N, N + 12)
+L.NOINK |= {tuple(sorted(q)) for q in ((AL, HL), (AR, HR_), (TL, SL), (TR, SR), (SL, FL), (SR, FR_), (TL, _i['B']), (TR, _i['B']), (AR, _i['B']), (AL, _i['B']), (ST, _i['A']), (AL, _i['H']), (AR, _i['H']), (AL, _i['C']), (ST, RB), (_i['A'], RB))}
+EYE = [V(15 + .5 - AT[0], AT[1] - 16.5, 8), V(20 + .5 - AT[0], AT[1] - 17.5, 8)]
+staff_z()
 def render(P):
-    parts, R = build(P); img, part = L.down(*L.march(parts)); f = R.HR @ V(0, 0, 1)
-    if (f @ L.VIEW[2]) > .1 and P['eye']:
-        c = ('#ffffff', '#d890ff') if P['eye'] == 2 else ('#ffb060', '#d8502c')
-        for sx in (-1, 1): stamp(img, part, None, R.H((sx * 3.5, 7.2, 9.4)), [(0, 0, c[0]), (1 if sx < 0 else -1, 0, c[1]), (0, 1, c[1])], True)
+    parts, R, J = build(P); img, part = L.down(*L.march(parts)); o, Q = J['H']; o0, Q0 = rest()['H']
+    if P['eye'] == 2 and (Q @ Q0.T @ L.VIEW.T @ V(0, 0, 1)) @ L.VIEW[2] > .5:
+        for e in EYE: stamp(img, part, {_i['H']}, o + Q @ (Q0.T @ (L.VIEW.T @ e - o0)), [(0, 0, '#c070ff')])      # 기술을 쓸 때 눈구멍 속 보라 불빛
     return img
 def frames():
-    M.idle(cp=(0, 0, -6)); M.run(lean=.22, cp=(0, 3, -11), arm=.3); U_ = dict(st=(.1, 1, -.4), cp=(0, 1, -5)); C_ = dict(st=(.15, 1, 0), lit=1, cp=(0, 9, -10))
-    M.sweep('swing', 1, y=.75, w=dict(st=(.7, .7, -.7), cp=(4, 1, -6)), k=dict(st=(-.1, .3, 1), cp=(-5, 5, -10)))
-    M.roar('roar', w=dict(st=(.2, 1, .3)), k=dict(st=(.7, .9, 0), cp=(0, 11, -9))); M.leap('hop', w=U_, k=dict(st=(.1, .6, -.8), cp=(0, 9, -7)), Rd=(.6, .5, .9)); M.leap('jumps3', w=U_, k=dict(st=(.1, .7, -.7), cp=(0, 10, -7)), Rd=(.6, .5, .9))
-    M.rush('charge', w=dict(st=(.3, .4, 1)), k=dict(st=(.3, .25, 1), cp=(0, 7, -13))); M.point('curse', 1, y=.9, w=U_, k=dict(st=(0, .5, 1), lit=1, cp=(0, 5, -10))); M.point('voidfire', -1, w=dict(st=(.2, 1, 0), lit=1), k=dict(st=(.2, 1, 0), lit=1, cp=(0, 5, -10)))
-    M.smash1('ring', 1, w=dict(st=(.1, 1, -.1), lit=1), k=dict(st=(0, 1, .15), lit=1, cp=(0, 11, -8))); M.sky('summon', 1, w=dict(st=(0, 1, .1), lit=1), k=dict(st=(.2, 1, .2), lit=1, cp=(0, 7, -9))); M.sky('sacrifice', 0, w=dict(st=(.4, 1, 0), lit=1), k=dict(st=(.4, 1, .3), lit=1, cp=(0, 10, -8)))
-    M.hit(st=(.5, 1, .2)); M.death(pel=-5.5, lie=1.25, st=(.7, .3, .8), cp=(0, 0, -3)); return M.A
+    al, ll = M.al, M.ll
+    def q(hr, st, hl=(-5.4, -1, 5), lean=.1, y=0, z=0, x=0, F=(-.3, .3, 0), head=None, eye=2, tw=0.0, ro=0.0, up=(0, 0), cp=(0, 1, .2), **k):      # 손 자리는 골반에서 잰 칸 · 지팡이는 언제나 머리에 가리지 않게
+        h = head if head is not None else (-lean * .7, 0, 0); return {**M.p(F=F, lean=lean, twist=tw, roll=ro, head=h, eye=eye, st=st, cp=cp, **k), 'hr': hr, 'hl': hl, 'pel': (x, y, z), 'fl': (-3.4 - F[2], up[0], F[0] * ll), 'fr': (3.4 + F[2], up[1], F[1] * ll)}
+    def go(name, wind, hit, back=1): fr = seq(M.p(), *wind, *hit, (M.p(ph=len(wind + hit) * 1.1), back)); fr = fr[1:]; [f.update(ph=i * 1.1) for i, f in enumerate(fr[:-1])]; return M.add(name, fr, sum(1 + (w[1] if isinstance(w, tuple) else 0) for w in wind))
+    M.idle(); M.run(lean=.16, cp=(0, 1, .30), arm=.2)
+    lo = lambda **k: q((8, 2, 5), (.35, 1, .1), lean=.38, y=-1.2, **k); wide = dict(F=(-.8, .8, 1))
+    # 휘두르기: 머리 위로 넘겨 들었다가 오른쪽으로 크게 후려친다
+    go('swing', [q((8, 9, 4), (-.1, 1, -.1), y=-.4), (q((6, 14, 3), (-.75, .75, -.1), hl=(-8, 5, 4), lean=-.14, y=.8, z=-1), 1)], [q((9, 11, 6), (.75, .75, .3), hl=(-9, 6, 1), lean=.15, y=.4, z=1, **wide, cp=(0, 2, .5)), q((9.5, 4, 8), (1, -.12, .5), hl=(-9, 4, -2), lean=.32, y=-.6, z=2.4, **wide, cp=(0, 2, .7)), q((8.4, 2.4, 8.5), (.95, -.25, .5), hl=(-8, 3, -2), lean=.36, y=-.8, z=2.4, **wide, cp=(0, 2, .5))])
+    go('roar', [lo(), (q((5, 3, 7), (.25, 1, .2), hl=(-3, 3, 7), lean=.55, y=-1.8, head=(.1, 0, 0)), 1)], [q((12, 9, 3), (.45, 1, 0), hl=(-12, 9, 3), lean=-.18, y=1, head=(-.28, 0, 0), F=(-.4, .4, 2), cp=(0, 3, .7)), q((12.4, 10, 3), (.55, 1, 0), hl=(-12.4, 10, 3), lean=-.22, y=1.3, head=(-.34, .1, .05), F=(-.4, .4, 2), cp=(0, 3, .9)), q((12, 9, 3), (.45, 1, 0), hl=(-12, 9, 3), lean=-.2, y=1.1, head=(-.3, -.1, -.05), F=(-.4, .4, 2), cp=(0, 3, .7))])
+    air = dict(F=(-.5, .1, 0), up=(3.4, 4.6)); land = dict(F=(-.6, .6, 2))
+    def jump(name, st): go(name, [lo(), (q((8, 1, 4), (.6, .8, -.3), hl=(-7, 0, -2), lean=.5, y=-2.2, F=(-.4, .4, 1)), 0)], [q((7, 13, 4), st, hl=(-8, 11, 4), lean=-.05, y=4.2, **air, cp=(0, 3, .5)), q((7, 14, 4), st, hl=(-9, 11, 3), lean=-.2, y=5, **air, cp=(0, 3, .9)), q((9, 10, 7), (.8, .6, .4), hl=(-9, 11, 1), lean=.2, y=3.6, **air, cp=(0, 3, 1.1)), q((8, 2, 9), (1, .02, .45), hl=(-8, 1, 5), lean=.5, y=-2, z=1, **land, cp=(0, 2, .8)), q((8, 2.4, 9), (1, .06, .45), hl=(-8, 1, 5), lean=.42, y=-1.7, z=1, **land, cp=(0, 1, .4))])
+    jump('hop', (-.5, .9, -.2)); jump('jumps3', (.15, 1, -.1))
+    W = [lo(), q((6, 3, 2), (.75, .15, .8), hl=(-6, 3, -2), lean=.5, y=-1.6, z=-2, F=(-.7, .5, 0)), q((5, 3, 0), (.75, .1, .8), hl=(-6, 3, -3), lean=.55, y=-1.8, z=-2.6, F=(-.7, .5, 0))]
+    R_ = [{**f, 'ph': i * 1.2, 'eye': 2, 'hr': (7, 3.4 + sin(i * 2.1) * .5, 8), 'hl': (-7, 4, -4)} for i, f in enumerate(walk(q((7, 3, 8), (.9, .02, .75), lean=.44, y=-.4, z=2, cp=(0, 3, .75)), 6, ll * .75, ll * .5, .8, 0, sway=.05))]
+    M.add('charge', seq(*W, *R_, q((8, 5, 5), (.4, 1, .2), lean=.2, eye=1), M.p()), 3)
+    go('curse', [q((8, 8, 5), (.1, 1, 0), hl=(-5, 5, 6)), (q((7.5, 13, 4), (.05, 1, -.1), hl=(-4, 7, 7), lean=-.12, y=.7), 1)], [q((9.5, 7, 9), (.95, .28, .7), hl=(-10, 6, -1), lean=.28, z=1.6, **wide, cp=(0, 2, .6)), q((9.5, 7, 9), (.95, .25, .7), hl=(-10, 6.4, -1), lean=.26, z=1.6, **wide, cp=(0, 2, .5))])
+    go('voidfire', [q((8, 8, 3), (-.15, 1, -.2), lean=0), q((7.4, 10, 1), (-.45, 1, -.3), hl=(-6, 4, 5), lean=-.1, z=-1)], [q((9, 6, 9), (1, .32, .45), hl=(-8, 3, 0), lean=.25, z=1.6, F=(-.6, .6, 0), cp=(0, 2, .5)), q((9, 6, 9), (1, .27, .45), hl=(-8, 3, 0), lean=.22, z=1.4, F=(-.6, .6, 0), cp=(0, 1, .4))])
+    go('ring', [q((8, 9, 6), (.05, 1, 0), hl=(-2, 6, 8)), (q((7, 14, 6), (.05, 1, 0), hl=(-6, 13, 5), lean=-.15, y=1.2), 1)], [q((8.5, 2.5, 7.5), (.10, 1, .05), hl=(-2, 1, 9), lean=.34, y=-1.8, **land, cp=(0, 3, .9)), q((8.5, 2.8, 7.5), (.10, 1, .05), hl=(-2, 1, 9), lean=.3, y=-1.5, **land, cp=(0, 2, .6))])
+    go('summon', [q((8, 9, 4), (.1, 1, 0), hl=(-6, 2, 6), lean=.2, y=-.6), q((8.5, 14, 3), (.15, 1, 0), hl=(-9, 5, 5), lean=-.12, y=.9, cp=(0, 2, .4)), q((9, 14.5, 3), (.4, 1, 0), hl=(-10, 8, 4), lean=-.16, y=1.1, cp=(0, 2, .5))], [q((9, 14.5, 3), (-.05, 1, 0), hl=(-10.5, 12, 4), lean=-.2, y=1.3, cp=(0, 3, .7)), q((9, 14.5, 3), (.35, 1, 0), hl=(-10.5, 12.5, 4), lean=-.2, y=1.3, cp=(0, 3, .7))])
+    go('sacrifice', [q((8, 2, 7), (1, .12, 0), hl=(-5, 1, 7), lean=.3, y=-1), (q((7, 13.5, 4), (1, .12, -.1), hl=(-7, 13, 4), lean=-.14, y=1, cp=(0, 2, .4)), 1)], [q((7, 14.4, 4), (1, .1, -.1), hl=(-7, 14, 4), lean=-.2, y=1.6, F=(-.4, .4, 2), cp=(0, 3, .9)), q((7, 14, 4), (1, .14, -.1), hl=(-7, 13.6, 4), lean=-.18, y=1.3, F=(-.4, .4, 2), cp=(0, 3, .7))])
+    M.A['hit'] = [q((11, 9, 1), (.6, 1, -.2), hl=(-10, 8, 3), lean=-.2, ro=.12, z=-1.5, head=(-.2, .1, .15), eye=0, cp=(0, 2, .5)), *[q((8, 3, 5), (.3, 1, .15), hl=(-6, 0, 5), lean=.3, ro=r, y=-1, head=(.02, 0, -r * 2.2), eye=0, ph=i + 1.0) for i, r in enumerate((-.1, .08, 0))]]
+    fl = lambda a, fx, fy, **k: q(eye=0, fall=(0, 0, a, fx, fy, 0), **k)
+    M.A['death'] = seq(q((12, 10, 2), (.7, .8, 0), hl=(-11, 10, 2), lean=-.25, y=.6, z=-1, head=(-.3, 0, .1), cp=(0, 3, .8)), q((8, 5, 6), (.12, 1, .1), hl=(-3, 1, 7), lean=.42, y=-2.4, head=(.05, 0, .1), eye=0, F=(-.6, .5, 0)), fl(.5, 1, 0, hr=(9, 4, 6), st=(.8, .9, .1), hl=(-6, 0, 6), lean=.3, y=-2.4, head=(0, 0, .15)), fl(1.05, 6, 3, hr=(8, 1, 6), st=(1, .1, .1), hl=(-4, 3, 7), lean=.2, y=-2.4, head=(0, 0, .25)), fl(1.25, 7, 3.6, hr=(4, -3, 8), st=(-.6, -.8, .1), hl=(-3, 4, 7), lean=.2, y=-2.4, head=(0, 0, .3)), fl(1.28, 7, 3.4, hr=(4, -3.2, 8), st=(-.55, -.8, .1), hl=(-3, 4, 7), lean=.2, y=-2.4, head=(0, 0, .3)))
+    return M.A
 A = frames()
 if __name__ == '__main__': M.art(); main(render, A, 'chief3', 'u_chief3')
