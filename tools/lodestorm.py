@@ -274,6 +274,15 @@ def frames():
     lo = {'core': 'hot', 'hot': True, 'eye': 'dead'}
     A['over'] = [pose(y=-2, lean=0.16, o=lo, hl=(-20, 13, 9), hr=(20, 13, 9), cl=0.4, cr=0.4, arcs=0, seed=61),
                  pose(y=-4, lean=0.32, o=lo, helm=(0, 45, 3), helmR=rx(0.25), pl=(-15, 34, 1), pr=(15, 34, 1), hl=(-20, 7.5, 10), hr=(20, 7.5, 10), hlR=rx(1.2) @ rz(2.9), hrR=rx(1.2) @ rz(-2.9), cl=0.3, cr=0.3, arcs=0, seed=62)]
+    # ── 2026-12-22 더한 셋 ── 떠 있는 손이라 몸에서 멀리 떨어져 움직인다
+    # 들어 올리기: 두 손을 땅까지 내렸다가 → 무거운 것을 끌어 올리듯 머리 위로 → 내리꽂는다
+    A['lift'] = [pose(y=-2, lean=0.2, hl=(-17, 8, 14), hr=(17, 8, 14), hlR=rx(-0.6), hrR=rx(-0.6), cl=0.4, cr=0.4, seed=101), pose(y=0, lean=0.04, hl=(-19, 28, 12), hr=(19, 28, 12), hlR=rx(-0.9), hrR=rx(-0.9), cl=0.5, cr=0.5, spread=0.4, seed=102),
+                 pose(y=3, lean=-0.14, hl=(-15, 56, 5), hr=(15, 56, 5), hlR=palmF(-1), hrR=palmF(1), cl=0.2, cr=0.2, spread=0.9, horn=True, seed=103), pose(y=3.4, lean=-0.16, hl=(-14, 58, 4), hr=(14, 58, 4), hlR=palmF(-1), hrR=palmF(1), cl=0.2, cr=0.2, spread=1.1, horn=True, seed=104),
+                 pose(y=-2.6, lean=0.3, hl=(-19, 11, 17), hr=(19, 11, 17), cl=1, cr=1, seed=105, horn=True), pose(y=-1.6, lean=0.18, hl=(-20, 14, 14), hr=(20, 14, 14), cl=1, cr=1, seed=106)]
+    # 휘젓기: 두 손이 서로 반대편에서 몸 둘레를 돈다
+    A['orbit'] = [pose(y=0.6 * sn(i, 8), spread=0.5, hl=(-25 * math.cos(i / 8 * math.tau), 33 + 5 * sn(i, 8), 4 + 17 * math.sin(i / 8 * math.tau)), hr=(25 * math.cos(i / 8 * math.tau), 33 - 5 * sn(i, 8), 4 - 17 * math.sin(i / 8 * math.tau)), hlR=palmF(-1), hrR=palmF(1), cl=0.1, cr=0.1, horn=i % 3 == 0, sway=i / 8 * math.tau, seed=110 + i) for i in range(8)]
+    # 부름: 한 손은 가슴에 · 한 손을 옆으로 뻗어 가리킨다 (열차)
+    A['call'] = [pose(lean=0.05, hl=(-9, 29, 13), hr=(12, 30, 13), hlR=palmF(-1), hrR=palmF(1), cl=1, cr=1, seed=121), pose(roll=0.06, lean=-0.06, hl=(-12, 28, 12), hr=(16, 47, 3), hrR=palmF(1), cl=1, cr=0.2, horn=True, seed=122), pose(roll=-0.08, lean=0.1, hl=(-13, 27, 10), hr=(29, 33, 6), hrR=rz(-1.4), cl=1, cr=0, spread=0.4, horn=True, seed=123), pose(roll=-0.05, lean=0.06, hl=(-14, 26, 10), hr=(28, 32, 6), hrR=rz(-1.4), cl=1, cr=0, spread=0.3, seed=124)]
     A['hit'] = [pose(y=0.5, lean=-0.26, roll=0.08, spread=0.6, helmR=rx(-0.15), hl=(-24, 27, -3), hr=(24, 30, -5), cl=0.2, cr=0.2, arcs=0, seed=71)]
     # 쓰러짐: 번개 핵이 꺼지고 자력이 풀려 조각이 와르르 떨어진다
     off = {'core': 'dead', 'eye': 'dead'}
@@ -297,14 +306,17 @@ def one(P):
     a = P['fist']; return down(*march([(hand(1, 1, {}), VIEW.T @ np.array([0, FOOT - H / 2, 0.0]), VIEW.T @ rx(0.35) @ rz(math.atan2(-math.cos(a), -math.sin(a))) @ ry(0.5), 15)]))[0]
 
 if __name__ == '__main__':
-    A = frames(); A['fist'] = [{'fist': i / 16 * math.tau} for i in range(16)]; flat = [(k, i, P) for k, L in A.items() for i, P in enumerate(L)]
+    A = frames(); pv = sys.argv[1] if len(sys.argv) > 1 else None
+    if pv: A = {k: A[k] for k in sys.argv[2].split(',')}
+    A['fist'] = [{'fist': i / 16 * math.tau} for i in range(16)]; flat = [(k, i, P) for k, L in A.items() for i, P in enumerate(L)]
     with Pool(4) as pool: ims = pool.map(one, [f[2] for f in flat], chunksize=1)
     F = A.pop('fist'); fim = ims[-16:]; ims = ims[:-16]; flat = flat[:-16]; B = 34; fs = Image.new('RGBA', (B * 16, B))
     for i, im in enumerate(fim): fs.paste(Image.fromarray(im).crop((CX - B // 2, H // 2 - B // 2, CX + B // 2, H // 2 + B // 2)), (i * B, 0))
-    fs.save(os.path.join(HERE, '..', 'public', 'assets', 'custom', 'lodeFist.png'))
+    if not pv: fs.save(os.path.join(HERE, '..', 'public', 'assets', 'custom', 'lodeFist.png'))
     N = max(len(L) for L in A.values()); rows = {k: r for r, k in enumerate(A)}
     sheet = Image.new('RGBA', (W * N, H * len(A)))
     for (k, i, _), im in zip(flat, ims): sheet.paste(Image.fromarray(im), (i * W, rows[k] * H))
+    if pv: bg = Image.new('RGBA', sheet.size, (104, 112, 132, 255)); bg.alpha_composite(sheet); bg.resize((sheet.width * 2, sheet.height * 2), 0).save(pv); sys.exit()
     ed = os.path.join(HERE, '..', 'art', 'edit', 'u_lodestorm.png')
     if os.path.exists(ed): sheet = Image.open(ed).convert('RGBA')
     bot = sheet.getbbox(); print('여백', bot, '색', len(set(c for c in sheet.get_flattened_data() if c[3])))

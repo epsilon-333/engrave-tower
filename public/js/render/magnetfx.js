@@ -13,7 +13,7 @@ const pix = (rows, pal) => { const [c, g] = cv(rows[0].length, rows.length); row
 const P = { k: C.ink, d: C.dark, m: C.mid, l: C.lite, w: C.white, c: C.cop, C: C.copL, r: C.red, R: C.redD, b: C.blue, B: C.blueD };
 
 // 도트 번개: 마디마다 꺾이고 · 금빛 테 안에 흰 심 · 가지 몇 (굵기 w)
-function zigzag(g, x1, y1, x2, y2, seed, w = 1, wob = 6, forks = 1) {
+export function zigzag(g, x1, y1, x2, y2, seed, w = 1, wob = 6, forks = 1) {
   const L = Math.hypot(x2 - x1, y2 - y1) || 1, n = Math.max(2, R(L / 11)), nx = -(y2 - y1) / L, ny = (x2 - x1) / L, pts = [];
   for (let i = 0; i <= n; i++) { const o = i === 0 || i === n ? 0 : (hsh(i, seed) - 0.5) * 2 * wob; pts.push([x1 + (x2 - x1) * i / n + nx * o, y1 + (y2 - y1) * i / n + ny * o]); }
   const cells = []; const walk = (a, b, k) => { const m = Math.max(1, Math.ceil(Math.max(Math.abs(b[0] - a[0]), Math.abs(b[1] - a[1])))); for (let i = 0; i < m; i++) cells.push([R(a[0] + (b[0] - a[0]) * i / m), R(a[1] + (b[1] - a[1]) * i / m), k]); };
