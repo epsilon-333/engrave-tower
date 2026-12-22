@@ -338,9 +338,9 @@ export const EventMethods = {
           sfx('echo', { vol: 0.3, rate: 1.4 }); break;
         }
         case 'emerge': { // 땅을 뚫고 튀어나온다: 흙덩이가 사방으로 · 몸은 하늘로 솟았다 떨어진다 (digPose)
-          (this.pops ||= new Map()).set(ev.id, { t: 0.55 });
-          for (let i = 0; i < 22; i++) { const a = Math.random() * Math.PI * 2, s2 = 40 + Math.random() * 90; this.parts.push({ x: ev.x + Math.cos(a) * 4, y: ev.y + 2, vx: Math.cos(a) * s2, vy: -80 - Math.random() * 120, t: 0.7, max: 0.7, color: i % 3 ? '#7a6448' : '#a89070', g: 380, chunk: true, floor: ev.y + 3 + Math.sin(a) * 10 }); }
-          this.burst(ev.x, ev.y + 2, '#8a7a5a', 12, 70); sfx('crack', { vol: 0.6, rate: 1.1 }); break;
+          (this.pops ||= new Map()).set(ev.id, { t: 0.55 }); const so = this.soilPal(this.world?.enemies?.find((q) => q.id === ev.id));
+          for (let i = 0; i < 22; i++) { const a = Math.random() * Math.PI * 2, s2 = 40 + Math.random() * 90; this.parts.push({ x: ev.x + Math.cos(a) * 4, y: ev.y + 2, vx: Math.cos(a) * s2, vy: -80 - Math.random() * 120, t: 0.7, max: 0.7, color: so[i % 3 ? 3 : 4], g: 380, chunk: true, floor: ev.y + 3 + Math.sin(a) * 10 }); }
+          this.burst(ev.x, ev.y + 2, so[3], 12, 70); sfx('crack', { vol: 0.6, rate: 1.1 }); break;
         }
         case 'summon': if (!this.anims.px.add('spawn/summon-rise', ev.x, ev.y + 3, { scale: 0.8, max: 1.6 })) this.burst(ev.x, ev.y, '#c45cff', 12, 60); break; // 소환: 땅이 갈라지며 기어 나온다 (pixelfx)
         case 'parryFx': this.anims.px.add('impacts/parry', ev.x, ev.y, { scale: 0.8, floor: 0, max: 0.6 }); sfx('hitHeavy', { vol: 0.5, rate: 1.6 }); break;

@@ -239,6 +239,8 @@ Object.assign(MONSTER_ART, {
   graveKeeper: M3('GraveKeeper', 26, { px: 1 }),
   dgCryptWarden: M3('CryptWarden', 26, { px: 1 }),
   frostWitch: M3('FrostWitch', 26, { px: 1 }),
+  dgFrostGiant: M3('FrostGiant', 28, { stride: 10, px: 1 }),
+  dgTempleWitch: M3('TempleWitch', 24, { px: 1 }),
   dgIceMatron: M3('IceMatron', 26, { px: 1 }),
   riftGuard: M3('RiftGuard', 28, { px: 1 }),
   dgRiftWarden: M3('RiftWarden', 24, { px: 1 }),

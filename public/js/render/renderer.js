@@ -265,6 +265,8 @@ function headRows(img) {
   } catch (e) { h = 0; }
   HEAD_ROWS.set(img, h); return h;
 }
+// 땅을 파는 몬스터의 흙색 [구덩이, 안쪽 벽, 어두운 흙, 흙, 밝은 흙]
+const HOLES = new Map(), SOIL = { def: ['#1e1510', '#3c2c20', '#5a4632', '#7a6448', '#a08a66'], snowLurker: ['#182440', '#34507c', '#7c9cc0', '#bcd4e8', '#f4fcff'], sandWorm: ['#38241a', '#6c4a2c', '#a07840', '#d0a860', '#f0d898'], seaSerpent: ['#0c2844', '#1c5078', '#3c88b0', '#80c4dc', '#e0f8ff'] };
 export class Renderer {
   constructor(canvas) {
     this.c = canvas;
@@ -1193,6 +1195,7 @@ export class Renderer {
     if (e.windT > 0) { M.wm = Math.max(M.wm, e.windT); M.on = true; return A[1 - e.windT / M.wm < 0.45 ? 0 : 1]; }
     if (M.on) { M.on = false; M.wm = 0; M.at = w.t; }
     if (e.shotAt > M.at) M.at = e.shotAt;
+    if (e.mv?.k === 'combo') return A[e.mv.t > 0.14 ? 2 : e.mv.t > 0.07 ? 3 : 1]; // 연속 베기: 칠 때마다 다시 뻗는다
     if (e.fuse > 0) return A[1]; // 터지기 직전: 잔뜩 부푼 장면
     const k = w.t - M.at; if (k >= 0 && k < 0.36) return A[k < 0.08 ? 2 : k < 0.2 ? 3 : k < 0.28 ? 4 : 5];
     if (body >= 0) return A[body > 0.6 ? 0 : body > 0.25 ? 1 : 2];
@@ -1319,7 +1322,23 @@ export class Renderer {
       if (Math.random() < 0.25) { const a = Math.random() * Math.PI * 2, rr = Math.random() * R * 0.7; this.parts.push({ x: o.x + Math.cos(a) * rr, y: o.y + Math.sin(a) * rr * 0.5, vx: 0, vy: -10, t: 0.4, max: 0.4, color: c3, g: 0, size: 1.5 }); } // 거품
     }
   }
-  digHole(x, y, r) { const g = this.g; g.fillStyle = '#7a6448'; ellipse(g, x, y + 3, r + 2, (r + 2) * 0.42); g.fillStyle = '#2a1e14'; ellipse(g, x, y + 3, r, r * 0.38); g.fillStyle = '#4a3828'; ellipse(g, x, y + 2, r * 0.8, r * 0.18); }
+  // 파헤쳐진 구덩이: 들쭉날쭉한 흙더미 테 · 안은 짙고 앞쪽 벽이 살짝 보인다 (한 번 그려 두고 다시 쓴다 · 맨 타원 금지)
+  soilPal(e) { return SOIL[e?.defId] || SOIL.def; }
+  digHole(x, y, r, pal = SOIL.def) {
+    const R = Math.max(4, Math.round(r)), key = pal[0] + R; let c = HOLES.get(key);
+    if (!c) {
+      const W = R * 2 + 12, H = R + 12; c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d'), rnd = (n) => { const v = Math.sin(n * 91.7 + R) * 4375.5; return v - Math.floor(v); };
+      for (let py = 0; py < H; py++) for (let px = 0; px < W; px++) {
+        const dx = (px + 0.5 - W / 2) / R, dy = (py + 0.5 - H / 2 - 1) / (R * 0.42), a = Math.atan2(dy, dx), w1 = 0.10 * Math.sin(a * 5 + 1) + 0.07 * Math.sin(a * 9 + R), d = Math.hypot(dx, dy) + w1;
+        let col = null;
+        if (d < 0.62) col = pal[0]; else if (d < 0.86) col = dy < 0 ? pal[1] : pal[0]; else if (d < 1.2 + 0.14 * rnd(px * 3 + py * 17)) col = dy + dx * -0.3 < -0.1 ? pal[2] : rnd(px * 7 + py * 5) > 0.55 ? pal[4] : pal[3];
+        if (col) { g.fillStyle = col; g.fillRect(px, py, 1, 1); }
+      }
+      for (let k = 0; k < 7; k++) { const a = rnd(k + 3) * 6.28, q = 1.32 + rnd(k + 9) * 0.2, sx = Math.round(W / 2 + Math.cos(a) * R * q), sy = Math.round(H / 2 + 1 + Math.sin(a) * R * 0.42 * q), n = 1 + (k % 2); g.fillStyle = pal[2]; g.fillRect(sx, sy, n + 1, n); g.fillStyle = pal[4]; g.fillRect(sx, sy - 1, n, 1); }
+      if (HOLES.size > 80) HOLES.clear(); HOLES.set(key, c);
+    }
+    this.g.drawImage(c, Math.round(x - c.width / 2), Math.round(y + 3 - c.height / 2));
+  }
   digPose(w, e, dt) {
     if (e.slimeSink) { // 슬라임 왕 순간이동: 꿀렁이며 땅속으로 가라앉았다가 다른 자리에서 솟는다 (sim/slime.js)
       const K = e.slimeSink, t = K.t, d = t < K.down ? Math.pow(t / K.down, 1.6) : t < K.down + K.under ? 1 : 1 - Math.min(1, (t - K.down - K.under) / K.up);
@@ -1337,15 +1356,15 @@ export class Renderer {
     }
     const sinkK = e.digInT > 0 ? 1 - e.digInT / 0.5 : e.mv?.k === 'burrow' && e.mv.ph === 'dig' ? 1 - Math.max(0, e.mv.t) / 0.5 : -1;
     if (sinkK >= 0) {
-      this.digHole(e.x, e.y, R * (0.6 + 0.6 * Math.min(1, sinkK * 2)));
-      if (dt > 0) for (let i = 0; i < 2; i++) { const a = -Math.PI / 2 + (Math.random() - 0.5) * 2.4; this.parts.push({ x: e.x + (Math.random() - 0.5) * R, y: e.y + 2, vx: Math.cos(a) * (40 + Math.random() * 50), vy: Math.sin(a) * (60 + Math.random() * 50), t: 0.5, max: 0.5, color: Math.random() < 0.5 ? '#7a6448' : '#5a4632', g: 320, chunk: true, floor: e.y + 3 + (Math.random() - 0.5) * 8 }); } // 앞발로 파낸 흙이 뒤로 튄다
+      this.digHole(e.x, e.y, R * (0.6 + 0.6 * Math.min(1, sinkK * 2)), this.soilPal(e));
+      if (dt > 0) for (let i = 0; i < 2; i++) { const a = -Math.PI / 2 + (Math.random() - 0.5) * 2.4; this.parts.push({ x: e.x + (Math.random() - 0.5) * R, y: e.y + 2, vx: Math.cos(a) * (40 + Math.random() * 50), vy: Math.sin(a) * (60 + Math.random() * 50), t: 0.5, max: 0.5, color: this.soilPal(e)[Math.random() < 0.5 ? 3 : 2], g: 320, chunk: true, floor: e.y + 3 + (Math.random() - 0.5) * 8 }); } // 앞발로 파낸 흙이 뒤로 튄다
       return { alpha: 1, sink: Math.min(1, sinkK * sinkK * 1.1), lift: 0, shadow: 1 - sinkK };
     }
     const pop = this.pops?.get(e.id);
     if (pop) {
       pop.t -= dt; if (pop.t <= 0) { this.pops.delete(e.id); return null; }
       const u = 1 - pop.t / 0.55;
-      if (u < 0.35) this.digHole(e.x, e.y, R * 1.2 * (1 - u / 0.35 * 0.5));
+      if (u < 0.35) this.digHole(e.x, e.y, R * 1.2 * (1 - u / 0.35 * 0.5), this.soilPal(e));
       return { alpha: 1, sink: u < 0.12 ? (1 - u / 0.12) * 0.7 : 0, lift: 30 * Math.sin(Math.min(1, u / 0.9) * Math.PI), shadow: 1 - 0.5 * Math.sin(Math.min(1, u / 0.9) * Math.PI) };
     }
     return null;
@@ -1434,7 +1453,7 @@ export class Renderer {
       const bump = Math.abs(Math.sin(w.t * 9 + e.phase)) * 1.2;
       g.fillStyle = 'rgba(0,0,0,0.3)'; ellipse(g, e.x, e.y + 3, 9, 3);
       g.fillStyle = '#5a4a36'; ellipse(g, e.x, e.y + 1 - bump, 8, 3.5); g.fillStyle = '#8a7a5e'; ellipse(g, e.x - 2, e.y - bump, 4, 1.6);
-      if (dt > 0) for (let i = 0; i < 2; i++) { const sd = Math.random() < 0.5 ? -1 : 1; this.parts.push({ x: e.x + sd * 4 + (Math.random() - 0.5) * 4, y: e.y, vx: sd * (30 + Math.random() * 40), vy: -50 - Math.random() * 50, t: 0.5, max: 0.5, color: Math.random() < 0.5 ? '#7a6448' : '#5a4632', g: 320, chunk: true, floor: e.y + 3 + (Math.random() - 0.5) * 6 }); } // 땅속을 헤치며 흙이 양옆으로 튄다
+      if (dt > 0) for (let i = 0; i < 2; i++) { const sd = Math.random() < 0.5 ? -1 : 1; this.parts.push({ x: e.x + sd * 4 + (Math.random() - 0.5) * 4, y: e.y, vx: sd * (30 + Math.random() * 40), vy: -50 - Math.random() * 50, t: 0.5, max: 0.5, color: this.soilPal(e)[Math.random() < 0.5 ? 3 : 2], g: 320, chunk: true, floor: e.y + 3 + (Math.random() - 0.5) * 6 }); } // 땅속을 헤치며 흙이 양옆으로 튄다
       if (dt > 0 && Math.random() < 0.35) this.parts.push({ x: e.x, y: e.y + 2, vx: 0, vy: -6, t: 0.6, max: 0.6, color: '#a89880', g: 0, puff: true, size: 3 }); // 흙먼지
       e._top = null; return;
     }
