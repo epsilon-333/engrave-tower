@@ -115,6 +115,7 @@ export function jingle(kind, { lv = 1, grade = 1, pitch = 1 } = {}) {
 }
 const lastPlay = new Map();
 export function sfx(name, { vol: v = 1, rate = 1, jitter = 0.08 } = {}) {
+  name = { gem: 'levelup', whoosh: 'swing' }[name] || name;
   if (ctx && SYNTH[name]) { const now = ctx.currentTime; if ((lastPlay.get(name) || 0) > now - 0.05) return; lastPlay.set(name, now); SYNTH[name](now, v, rate * (1 + (Math.random() * 2 - 1) * jitter)); return; }
   if (!ctx || !SFX[name]) return;
   const now = ctx.currentTime;

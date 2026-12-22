@@ -263,9 +263,8 @@ Object.assign(MONSTERS, {
     phaseMoves: [['combo'], ['combo'], ['combo']], skillNames: {} },
   archivist: { name: '전갈 채찍꾼', shape: 'humanoid', scale: 1.9, elite: true, boss: true, pal: { a: '#c85c30' }, hp: 4400, atk: 92, type: 'phys', speed: 74, ai: 'boss', ownKit: 'whp', status: 'bleed', r: 11, xp: 780, gold: 470, pres: 60, mres: 60, echo: { id: 'star', rate: 1 }, // 기술은 sim/whipper.js (2026-12-22 사용자) · id는 예전 대서고관 그대로
     phaseMoves: [['adds'], ['adds'], ['adds']], adds: 'bookworm', skillNames: {} }, // phaseMoves 가 있어야 단계가 넘어간다
-  starReader: { name: '별을 읽는 자', shape: 'humanoid', scale: 2.1, elite: true, boss: true, pal: { a: '#a8b8ff' }, hp: 8400, atk: 48, type: 'mag', speed: 42, ai: 'boss', status: 'burn', proj: { speed: 170, color: '#e0e8ff', status: 'burn', spread: 9 }, r: 12, xp: 1250, gold: 750, pres: 60, mres: 100, echo: { id: 'star', rate: 1 },
-    phaseMoves: [['constellation', 'starFall', 'beam'], ['constellation', 'starFall', 'starGate', 'adds'], ['constellation', 'starFall', 'starGate', 'starSpin', 'meteorRain']], adds: 'stargazer', blinkInv: 0.4,
-    skillNames: { beam: '별빛 광선', adds: '관측자를 부른다', meteorRain: '떨어지는 별', starFall: '유성', starGate: '별의 문', starSpin: '별빛 회전' } },
+  starReader: { name: '파라오', shape: 'humanoid', scale: 1.9, elite: true, boss: true, pal: { a: '#f0bc48' }, hp: 5200, atk: 96, type: 'mag', speed: 46, ai: 'boss', ownKit: 'pha', status: 'burn', flying: true, r: 12, xp: 900, gold: 540, pres: 70, mres: 90, echo: { id: 'star', rate: 1 }, // 기술은 sim/pharaoh.js (2026-12-22 사용자) · id는 예전 별 읽는 자 그대로
+    phaseMoves: [['adds'], ['adds'], ['adds']], adds: 'archiveKeeper', skillNames: {} }, // phaseMoves 가 있어야 단계가 넘어간다
   highPriest: { name: '부서진 달의 기사', shape: 'humanoid', scale: 2.0, elite: true, boss: true, pal: { a: '#8c94ac' }, hp: 5600, atk: 100, type: 'phys', speed: 38, ai: 'boss', ownKit: 'moon', status: 'bleed', r: 14, xp: 820, gold: 500, pres: 90, mres: 80, echo: { id: 'crown', rate: 1 }, // 기술은 sim/moon.js (2026-12-22 사용자) · id는 예전 교단 대사제 그대로
     phaseMoves: [['douse', 'wheelThrow', 'judgePillars'], ['douse', 'wheelThrow', 'judgePillars', 'crossBeam', 'adds'], ['douse', 'wheelThrow', 'judgePillars', 'crossBeam', 'rain', 'adds']], adds: 'cultShade', blinkInv: 0.4,
     skillNames: { crossBeam: '빛의 십자', rain: '심판의 비', adds: '사도를 부른다', wheelThrow: '빛의 바퀴', judgePillars: '심판의 빛기둥' } },

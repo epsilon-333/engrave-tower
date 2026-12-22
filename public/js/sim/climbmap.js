@@ -371,11 +371,10 @@ const ARENAS = {
     A.ell(A.cx, A.cy, A.rx, A.ry, T_FLOOR, 0.06);
     ringPillars(A, 7, 0.9, 0.8, 0.3);
   },
-  starReader(A) { // 천문대: 둥근 방 · 별자리 장판 다섯 (보스도 밟으면 세진다)
-    A.name = '천문대';
-    A.ell(A.cx, A.cy, A.rx, A.ry, T_FLOOR, 0.04);
-    const at = []; for (let i = 0; i < 5; i++) { const a = -Math.PI / 2 + (i / 5) * Math.PI * 2 + 0.3; at.push({ x: Math.round(A.cx + Math.cos(a) * A.rx * 0.6), y: Math.round(A.cy + Math.sin(a) * A.ry * 0.6) }); }
-    starSpots(A.M, A.rng, A.feats, 5, A.ix, A.cy, { x: A.ix, y: A.th - 4 }, at);
+  starReader(A) { // 태양의 무덤 (90층 파라오 · sim/pharaoh.js): 넓은 네모난 뜰 · 두 줄로 선 기둥 (모래폭풍의 눈 · 자칼 · 태양의 배가 방을 다 쓴다)
+    A.name = '태양의 무덤';
+    A.ell(A.cx, A.cy, A.rx, A.ry, T_FLOOR, 0.02);
+    ringPillars(A, 10, 0.92, 0.7, Math.PI / 10);
   },
   // 91~100 빛의 정상
   highPriest(A) { // 부서진 달 (95층 달의 기사 · sim/moon.js): 트인 넓은 둥근 판 · 가에만 깨진 기둥 (갈라진 땅 · 돌아오는 도끼 · 구르는 달 조각이 지나간다)
