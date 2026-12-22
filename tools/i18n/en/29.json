@@ -1,4 +1,6 @@
 [
+"Now you can enter that Tower too. No one gets in before they come of age",
+"Now unaffiliated",
 "Now you can climb again under an oath",
 "From here it's a battle of records. Compete with friends on oath scores",
 "Isolde",
@@ -261,6 +263,7 @@
 "Fires every loaded bolt at once",
 "Strengths:",
 "Equip",
+"Press Equip",
 "When equipped",
 "No change when equipped",
 "Equipped gear",
@@ -395,8 +398,5 @@
 "Sends one enemy flying far. Enemies it hits are stunned too. Instinct 15",
 "Bind an enemy to a doll (60% · 2 curse). For 2.5s, a needle stabs every time that enemy moves 10 (6%), and once more at the end (40",
 "Mark one enemy for 8s. Resource +2 whenever the marked enemy takes damage",
-"Brand one enemy (80% · 2 curse). For 3s, other enemies within 80 lose 40% of the health it loses",
-"Brands one enemy. Deals 300% magic attack, and if it dies, 6 curse stacks and an explosion spread to all nearby enemies",
-"Run forward until you hit an enemy (max 2s). On impact, ram it and push away everything around · the longer the run, the more damage",
-"Run forward until you hit an enemy (max 2s). On impact, ram it and push away everything around · the longer the run, the more damage. Instinct 10"
+"Brand one enemy (80% · 2 curse). For 3s, other enemies within 80 lose 40% of the health it loses"
 ]

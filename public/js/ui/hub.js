@@ -120,7 +120,7 @@ export class Hub {
     const rail = GROUPS.map(([gname, ks]) => { const list = ks.filter((k) => tabName[k]); return list.length ? `<div class="rail-g"><div class="rail-h">${gname}</div>${list.map((k) => `<button data-tab="${k}" class="${this.tab === k ? 'on' : ''}">${tabName[k]}${dot(k)}</button>`).join('')}</div>` : ''; }).join('');
     this.root.innerHTML = `
       <header class="hub-top">
-        <div class="title">각인의 탑</div>
+        <div class="title" translate="no">ARCHE</div>
         <div class="who">${RACES[s.race].name} · Lv ${s.level} ${(() => { const lv = levelFor(codexPoints(s)); return `<span class="xp" title="도감 점수 ${lv.into}/${lv.need}: 다음 레벨까지"><i style="width:${(lv.into / lv.need) * 100}%"></i></span>`; })()} <span class="gold">◆ ${s.gold} 골드</span></div>
         <h2 class="hub-now">${tabName[this.tab] || ''}</h2>
         <button class="close icon" data-act="close" data-guide="hub-close" title="닫기 (Esc)">✕</button>
@@ -793,7 +793,13 @@ const TERMS = {
 };
 const help = (t) => ` <span class="help" data-tip="${String(t).replace(/"/g, "&quot;")}">?</span>`; // 설명은 ? 말풍선 안으로 (제목 옆에 길게 늘어놓지 않는다)
 const TERM_RE = new RegExp(`(${Object.keys(TERMS).join('|')})`, 'g');
-const termify = (html) => html.replace(TERM_RE, (w) => `<span class="term" data-tip="${TERMS[w]}">${w}</span>`);
+let TERM_EN = null; // 2026-12-22: 다른 언어는 문장을 통째로 번역한 뒤 번역된 용어에 말풍선 (먼저 감싸면 문장이 조각나 번역이 안 됐다)
+const termify = (html) => {
+  if (!window.__tr || !window.__lang || window.__lang === 'ko') return html.replace(TERM_RE, (w) => `<span class="term" data-tip="${TERMS[w]}">${w}</span>`);
+  if (!TERM_EN) { TERM_EN = new Map(); for (const k of Object.keys(TERMS)) { const en = window.__tr(k); if (en && en !== k && !/[가-힣]/.test(en)) TERM_EN.set(en.toLowerCase(), window.__tr(TERMS[k]).replace(/"/g, '&quot;')); } TERM_EN.re = TERM_EN.size ? new RegExp(`(?<![\\w-])(${[...TERM_EN.keys()].sort((a, b) => b.length - a.length).map((x) => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})(?![\\w-])`, 'gi') : null; }
+  const t = window.__tr(html);
+  return TERM_EN.re ? t.replace(TERM_EN.re, (w) => `<span class="term" data-tip="${TERM_EN.get(w.toLowerCase())}">${w}</span>`) : t;
+};
 
 function codexGroups() {
   const groups = [

@@ -1,4 +1,6 @@
 [
+"Deals 120% attack damage to nearby enemies, damage taken +30",
+"Sigils are carved under nearby foes and burst in order · 160% attack",
 "Sigils are carved under nearby foes and burst in order · 160% attack · 1.2x area",
 "Sigils are carved under nearby foes and burst in order · 160% attack · +4 status stacks",
 "Droplets rise from nearby foes, merge overhead, and crash down · 220% attack · 0.6s stun",
@@ -365,7 +367,7 @@
 "Shed Armor",
 "Falling",
 "",
-"Where it lands",
+"Drops from",
 "Falling Steam",
 "Falling Bulk",
 "Falling Boulders",
@@ -396,7 +398,5 @@
 "Landing Rock",
 "Five rocks burst up around the impact · 60% attack each",
 "Three pillars of fire around the drop site · 70% attack each",
-"Six fire pillars rise around the landing spot and flame erupts · 70% attack per pillar · 140% flame",
-"Three iron pistons slam down one after another around the landing spot · 100% attack each · +1 burn",
-"Ice crystals jut up around the impact · 44% attack"
+"Six fire pillars rise around the landing spot and flame erupts · 70% attack per pillar · 140% flame"
 ]

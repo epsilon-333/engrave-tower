@@ -1,4 +1,7 @@
 [
+"Skull Visage",
+"A wave carrying skull faces pushes enemies away · 30% attack",
+"Summons two skeleton warriors and a bone shieldbearer. They stay until they fall and follow you elsewhere (block the first hit). Up to 10 minions",
 "Summons two skeleton warriors and a bone shieldbearer. They stay until they fall and follow you elsewhere (block the first hit). Up to 10 minions. Soul 15",
 "Two skeleton warriors hurl bone spears · 80% attack each",
 "Skull Staff",
@@ -395,8 +398,5 @@
 "Spinning Rift",
 "Evasion",
 "Dodge (20 → 12% · 60 → 30% · max 60%), attack speed (max +110%), move speed (max +30% · diminishing at high values",
-"Evasion +10",
-"Evasion +2",
-"Evasion +3",
-"Evasion +4"
+"Evasion +10"
 ]

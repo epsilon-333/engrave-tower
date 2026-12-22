@@ -1,4 +1,6 @@
 [
+"Tax carriage",
+"Tax carriage raid",
 "The tax carriage was robbed and the royal treasury shrank",
 "A tax carriage",
 "Protect the tax carriage",
@@ -396,7 +398,5 @@
 "Got yourself a skill. Your face has changed",
 "Race resource spent on skills -30",
 "A skill needs a weapon that can perform it: slashes need a blade, axe or spear, shots need a bow or wind gun, spells need a staff or tome",
-"When using a skill",
-"20% chance on skill use: 2 curse stacks around you",
-"20% chance on skill use: a spirit wind rages"
+"When using a skill"
 ]

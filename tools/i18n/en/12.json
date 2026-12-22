@@ -1,4 +1,6 @@
 [
+"Poison builds up in the poison swamp, and fire in the volcanic rifts. Status effects grow stronger as stacks build. The same goes for enemies you hit. Engravings that keep applying the same status are fearsome together",
+"",
 "The Poison Swamp's guardian spreads poison. Gather engravings with the same tag to turn on synergies",
 "Fang Dagger Belt",
 "Venom Wyrm",
@@ -396,7 +398,5 @@
 "Skull brands fall on nearby enemies and burst in turn · 160% attack · Every 10s",
 "Nearby enemies and rocks float up, then slam down together · 429% attack",
 "Threads bind nearby foes, then snap and drag them in · 180% attack",
-"Threads bind nearby foes, then snap and drag them in · 180% attack · +1 count",
-"Deals 120% attack damage to nearby enemies, damage taken +30",
-"Sigils are carved under nearby foes and burst in order · 160% attack"
+"Threads bind nearby foes, then snap and drag them in · 180% attack · +1 count"
 ]

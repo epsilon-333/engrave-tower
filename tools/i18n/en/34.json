@@ -1,4 +1,7 @@
 [
+"Shatters the ground on activation · 120% attack · When it ends, the pent-up rage bursts · 210% attack · Bleed +3",
+"1.3x duration",
+"On",
 "Three golden swords drop on the nearest enemy as it starts · 80% attack each",
 "Five fire pillars around you as it starts · 60% attack each",
 "Blood sprays around you as it starts · 50% attack",
@@ -395,8 +398,5 @@
 "Gear Leg",
 "Gear floors carry you · bell of time",
 "Gearwheel Legs",
-"Gear Shield",
-"A sword that drinks blood between its teeth. The blade reddens with use",
-"Gear Burst",
-"Gear Corridor"
+"Gear Shield"
 ]

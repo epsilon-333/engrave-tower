@@ -450,19 +450,20 @@ export const HudMethods = {
     if (this.banner) {
       this.banner.t -= dt;
       g.globalAlpha = Math.min(1, this.banner.t * 1.5);
-      const bY = Math.max(H * 0.27, boss ? topY + 64 * u : w.climb ? topY + 44 * u : 0); // 보스 체력바 · 등반 글 아래로
+      let bY = Math.max(H * 0.27, boss ? topY + 64 * u : w.climb ? topY + 44 * u : 0); // 보스 체력바 · 등반 글 아래로
       const fight = this.banner.region && w.enemies?.some((e) => !e.dead && !e.npcRef && e.def.ai !== 'dummy' && !e.hidden && Math.hypot(e.x - w.player.x, e.y - w.player.y) < 280) || w.t - (w.player.lastFight ?? -99) < 3;
       if (fight) { // 싸우는 중: 지역 이름은 위쪽에 한 줄로 작게 (싸움 글과 겹치지 않게)
         const s1 = this.banner.text + (this.banner.sub ? ' · ' + this.banner.sub : ''), y1 = Math.max(18 * u, boss ? topY + 64 * u : w.climb ? topY + 44 * u : 0), rx = this.rightCol ? Math.min(W / 2, (this.rightCol.x - 10 * u) / 2) : W / 2;
         this.text(s1, rx, y1, u, this.banner.color, 'center', true);
         g.globalAlpha = 1; if (this.banner.t <= 0) this.banner = null;
       } else {
-      let ts = 3 * u, bx = W / 2, subL = []; // 긴 제목은 화면 안에 들어올 때까지 글씨를 줄인다 (좁은 창에서 양옆이 잘렸다)
+      let ts = 3 * u, bx = W / 2, subL = [], squeeze = false; // 긴 제목은 화면 안에 들어올 때까지 글씨를 줄인다 (좁은 창에서 양옆이 잘렸다)
       { // 뒤에 옅은 어둠 띠: 세계 위의 이름표 · 글과 겹쳐 읽히지 않게
         g.font = `bold ${33 * u}px ${FONT}`; const tw0 = g.measureText(this.banner.text).width;
         g.font = `${11 * u}px ${FONT}`;
         { // 설명은 번역한 뒤 화면 폭에 맞춰 줄을 나눈다 (영어 설명이 양옆으로 잘리던 것)
-          const sub = this.banner.sub ? (window.__tr ? window.__tr(this.banner.sub) : this.banner.sub) : '', maxW = Math.max(200 * u, Math.min(W, this.rightCol && bY - 22 * u < this.rightCol.bottom + 6 * u ? 2 * (this.rightCol.x - 20 * u) - W : W, bY - 22 * u < (this.leftBottom || 0) + 6 * u ? W - 2 * ((this.leftRight || 0) + 20 * u) : W)) - 48 * u;
+          const sub = this.banner.sub ? (window.__tr ? window.__tr(this.banner.sub) : this.banner.sub) : ''; let maxW = Math.max(200 * u, Math.min(W, this.rightCol && bY - 22 * u < this.rightCol.bottom + 6 * u ? 2 * (this.rightCol.x - 20 * u) - W : W, bY - 22 * u < (this.leftBottom || 0) + 6 * u ? W - 2 * ((this.leftRight || 0) + 20 * u) : W)) - 48 * u;
+          if (maxW < 412 * u) { squeeze = true; maxW = Math.min(W * 0.7, 640 * u); } // 기둥 아래로 내려 그릴 폭
           let cur = ''; for (const wd of sub.split(' ')) { const nx = cur ? cur + ' ' + wd : wd; if (cur && g.measureText(nx).width > maxW) { subL.push(cur); cur = wd; } else cur = nx; } if (cur) subL.push(cur);
           subL = subL.slice(0, 3);
         }
@@ -470,10 +471,12 @@ export const HudMethods = {
         const bh = (this.banner.sub ? 52 + 14 * Math.max(0, subL.length - 1) : 40) * u, fit = (room) => { let t = 3 * u, tw = tw0; while (t > 1 && tw > room - 24 * u) { tw *= (t - 1) / t; t--; } return [t, Math.min(room - 8 * u, Math.max(tw, sw) + 40 * u)]; };
         let [t1, bw] = fit(W);
         // 오른쪽 기둥(작은 지도 · 여정)과 겹치면: 기둥 왼쪽 빈 곳 가운데로 옮기고 그 폭에 맞춰 줄인다 (좁은 창 · itch 임베드)
-        const rc = this.rightCol, top = bY - 22 * u;
+        const rc = this.rightCol; let top = bY - 22 * u;
         let room = W; // 양쪽 기둥과 겹치면 가운데 그대로 두고 폭만 줄인다
         if (rc && top < rc.bottom + 6 * u && W / 2 + bw / 2 > rc.x - 28 * u) room = Math.min(room, 2 * (rc.x - 20 * u) - W);
         if (top < (this.leftBottom || 0) + 6 * u && W / 2 - bw / 2 < (this.leftRight || 0) + 20 * u) room = Math.min(room, W - 2 * ((this.leftRight || 0) + 20 * u));
+        const below = Math.max(this.leftBottom || 0, rc?.bottom || 0) + 28 * u; // 2026-12-22: 기둥 사이가 너무 좁으면 (글이 잘렸다) 기둥 아래로 내려 넓게
+        if ((squeeze || room < 460 * u) && below + bh < H * 0.72) { bY = below + 22 * u; top = bY - 22 * u; room = W; [t1, bw] = fit(W); }
         if (room < W) [t1, bw] = fit(Math.max(room, 200 * u));
         ts = t1;
         const a0 = g.globalAlpha; g.globalAlpha = a0 * 0.55; g.fillStyle = '#0c0a0b'; g.fillRect(Math.round(bx - bw / 2), Math.round(top), Math.round(bw), Math.round(bh)); g.globalAlpha = a0;

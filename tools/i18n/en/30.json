@@ -1,4 +1,7 @@
 [
+"Brands one enemy. Deals 300% magic attack, and if it dies, 6 curse stacks and an explosion spread to all nearby enemies",
+"Run forward until you hit an enemy (max 2s). On impact, ram it and push away everything around · the longer the run, the more damage",
+"Run forward until you hit an enemy (max 2s). On impact, ram it and push away everything around · the longer the run, the more damage. Instinct 10",
 "Sucks enemies together, then bursts (radius",
 "",
 "A soul lantern rises over each foe, then snuffs out and bursts · 130% attack · +2 curse stacks · 30% around",
@@ -395,8 +398,5 @@
 "Race Core",
 "",
 "",
-"Bell-Ringer",
-"Bell-Ringer Wraith",
-"",
-" kinds of fish caught, I'll teach you how to go underwater.\" (now"
+"Bell-Ringer"
 ]

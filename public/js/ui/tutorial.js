@@ -386,11 +386,11 @@ function firstEngSpec(phase, s) {
     case 'report': return { text: `${kc(G)} <em>촌장에게 알리기</em>` };
     case 'mats': return { text: `종족의 핵 ${nm} 획득!`, btn: '확인', act: 'ack' };
     case 'rune': return { text: `${kc(G)} <em>루네에게 말 걸기</em>` };
-    case 'open': return { text: `${kc(G)} <em>공명 제단</em> 열기` };
+    case 'open': return { text: `${kc(G)} <em>공명 제단 열기</em>` };
     case 'select': return { sel: `[data-act="aselect"][data-id="${eid}"]`, text: `목록에서 ${nm} 고르기` };
-    case 'equip': return { sel: '[data-guide="altar-equip"]', text: '<em>장착</em> 누르기' };
+    case 'equip': return { sel: '[data-guide="altar-equip"]', text: '<em>장착 누르기</em>' };
     case 'close': return { sel: '[data-guide="hub-close"]', text: `창 닫기 ${kc('Esc')}` };
-    case 'use': return { text: `${kc(key)} ${sk ? `「${sk.name}」` : '스킬'} 써 보기` };
+    case 'use': return { text: `${kc(key)} 써 보기 · ${sk ? `「${sk.name}」` : '스킬'}` }; // 영어 어순 (「X」 써 보기 → “X” Try it 으로 나가던 것)
   }
   return { text: '' };
 }

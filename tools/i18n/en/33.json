@@ -1,4 +1,7 @@
 [
+"Training skeleton within s",
+"Targets moving side to side within s",
+"Braziers within s",
 "s of biting the enemy",
 "s blocking projectiles",
 "Reset",
@@ -395,8 +398,5 @@
 "Keles",
 "While active, a blood blade cuts the nearest foe every 1s · 30% attack · +1 bleed stack",
 "While active, your footsteps burn for 2.5s · 15% attack every 0.5s",
-"Pushes nearby enemies away on activation · 75% attack",
-"Shatters the ground on activation · 120% attack · When it ends, the pent-up rage bursts · 210% attack · Bleed +3",
-"1.3x duration",
-"On"
+"Pushes nearby enemies away on activation · 75% attack"
 ]

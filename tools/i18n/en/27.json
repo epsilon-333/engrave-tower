@@ -1,4 +1,6 @@
 [
+"Orc Raider",
+"Orc raider's loot",
 "Orc tusk",
 "Orc Chieftain",
 "Orc chieftain's horned helm",
@@ -396,7 +398,5 @@
 "Elemental reaction damage +40% (burn + shock → overload",
 "Elemental reaction damage +40% (burn + cold → steam explosion",
 "Elemental reaction damage +40% (burn + poison → toxic smoke",
-"Elemental reaction damage +50",
-"Elemental Burst",
-"Elemental Cancel"
+"Elemental reaction damage +50"
 ]

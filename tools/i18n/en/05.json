@@ -1,4 +1,5 @@
 [
+"Continue ▸",
 "Keeps moving while shooting",
 "Continue",
 "10 contracts",
@@ -248,6 +249,7 @@
 "Resonance Altar",
 "Resonance Altar · before Rune",
 "",
+"Open the Resonance Altar",
 "Resonance Altar and Engravings",
 "Go to the Resonance Altar. Rune will show you how to socket it",
 "At the Resonance Altar, 「",
@@ -396,7 +398,5 @@
 "Talk to old spectator Has",
 "Talk to spectator Lis",
 "The crowd stomps · fame +1",
-"Crater",
-"Roll and roll again and",
-"Roll"
+"Crater"
 ]

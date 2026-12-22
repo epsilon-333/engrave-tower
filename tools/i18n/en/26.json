@@ -1,4 +1,6 @@
 [
+"Ice Fist",
+"Ice shamans call blizzards to veil the Mage Tower's starlight. Defeat 8 ice shamans, frost slugs and snow ambushers in the snowfield",
 "Shattering Cord",
 "Ice cords bind up to 4 nearby foes and drag them into one point to shatter · 180% attack · +2 chill stacks",
 "Ice Lance",
@@ -396,7 +398,5 @@
 "Owen",
 "AM",
 "Squid",
-"Orc",
-"Orc Raider",
-"Orc raider's loot"
+"Orc"
 ]

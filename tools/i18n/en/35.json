@@ -1,4 +1,7 @@
 [
+"A sword that drinks blood between its teeth. The blade reddens with use",
+"Gear Burst",
+"Gear Corridor",
 "Grinding Gear",
 "Gears circle the edge of the field, grinding enemies · 18% attack every 0.5s",
 "Swallow Whole",
@@ -395,8 +398,5 @@
 "Blood Drops",
 "Five blood drops chase other enemies · A blood pool lingers for 3s",
 "Blood Spray",
-"Blood Pool",
-"Blood Phantom",
-"A blood afterimage cuts up to 4 nearby foes in turn and returns · 120% attack each · +2 bleed stacks",
-"Blood echo"
+"Blood Pool"
 ]

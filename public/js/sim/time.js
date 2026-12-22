@@ -25,7 +25,9 @@ export const isNight = (min) => darkness(min) >= 0.6;
 export const canSleep = (min) => min >= SLEEP_FROM || min < 5 * 60;
 export function clockText(c) {
   const h = Math.floor(c.min / 60) % 24, m = Math.floor(c.min % 60);
-  return `${h < 12 ? '오전' : '오후'} ${h % 12 === 0 ? 12 : h % 12}:${String(m - (m % 10)).padStart(2, '0')}`;
+  const hm = `${h % 12 === 0 ? 12 : h % 12}:${String(m - (m % 10)).padStart(2, '0')}`;
+  if (typeof window !== 'undefined' && (window.__lang === 'en' || window.__lang === 'es')) return `${hm} ${h < 12 ? 'AM' : 'PM'}`; // 2026-12-22: 영어는 「7:50 AM」 (오전 7:50 → AM 7:50 으로 나가던 것)
+  return `${h < 12 ? '오전' : '오후'} ${hm}`;
 }
 // 잠: 다음 아침 6시까지 (자정 전에 자면 다음 날)
 export function sleepUntilMorning(c) {

@@ -1,4 +1,7 @@
 [
+"Blood Phantom",
+"A blood afterimage cuts up to 4 nearby foes in turn and returns · 120% attack each · +2 bleed stacks",
+"Blood echo",
 "Blood Shards",
 "Blood Blades",
 "Blood Splash",
@@ -395,8 +398,5 @@
 "Skeleton soldier's bone",
 "Skull Rampart Shield",
 "Skeletal Hands",
-"Skull Maw",
-"Skull Visage",
-"A wave carrying skull faces pushes enemies away · 30% attack",
-"Summons two skeleton warriors and a bone shieldbearer. They stay until they fall and follow you elsewhere (block the first hit). Up to 10 minions"
+"Skull Maw"
 ]

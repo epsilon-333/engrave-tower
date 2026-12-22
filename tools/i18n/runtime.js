@@ -95,6 +95,7 @@
     }
     return out.replace(/ {2,}/g, ' '); // 바꾼 글자는 tr이 캐시에 넣어 다시 바꾸지 않는다 (페이지 감시가 제 변경을 또 보고 끝없이 돌던 것)
   }
+  { const tr0 = tr; tr = (s) => { const r = tr0(s); return SP && typeof r === 'string' && r.includes('「') ? r.replace(/「/g, '“').replace(/」/g, '”') : r; }; } // 2026-12-22: 영어 · 러시아어 · 스페인어는 「」 대신 따옴표
   window.__tr = tr; window.__trCache = cache; // 디버그: 화면에 나간 글자 · 번역 쌍
   // 캔버스 글자
   const P = CanvasRenderingContext2D.prototype;
