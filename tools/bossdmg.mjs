@@ -37,11 +37,13 @@ function measure(f, seed) {
 const meas = () => floors.map((f) => { const ms = SEEDS.map((s) => measure(f, s)); return { f, name: ms[0].name, v: ms.reduce((a, m) => a + m.v, 0) / ms.length }; });
 const target = (f, base) => base * (1 + 0.035 * (Math.min(50, f) - 5));
 let rows = meas();
-const base = rows[0].v, out = { ...BOSS_DMG_K };
+const base = rows[0].v, out = { ...BOSS_DMG_K }, best = {};
 if (GEN) for (let round = 0; round < 3; round++) { // 세지면 작은 대도 2%를 넘어 평균이 흔들린다 → 세 번 다시 잰다
   for (const r of rows) out[r.f] = +(Math.max(1, Math.min(4, (out[r.f] || 1) * (r.v > 0 ? target(r.f, base) / r.v : 1)))).toFixed(2);
   Object.assign(BOSS_DMG_K, out); rows = meas();
+  for (const r of rows) { const d = Math.abs(r.v / target(r.f, base) - 1); if (!(best[r.f]?.d <= d)) best[r.f] = { d, k: out[r.f], r }; } // 오르내리면 목표에 가장 가까웠던 값을 쓴다
 }
+if (GEN) rows = rows.map((r) => { out[r.f] = best[r.f].k; return best[r.f].r; });
 for (const r of rows) console.log(String(r.f).padStart(3), r.name.padEnd(12), '잰 값', r.v.toFixed(1) + '%', '목표', target(r.f, base).toFixed(1) + '%', '보정', out[r.f] || 1);
 if (GEN) {
   writeFileSync(new URL('../public/js/data/bossdmg.js', import.meta.url), `// 탑 보스 피해를 층에 맞춘다 (2026-12-16 사용자: 30층 수호자가 5층과 비슷하게 때렸다)

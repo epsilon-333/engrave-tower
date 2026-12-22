@@ -108,4 +108,11 @@ const fight = (dx, secs, hold = true) => {
   for (let f = 0; f < 55 * 2; f++) { const h = (w.player.hp = w.d.maxHp); w.player.x = px + 30; w.player.y = py; e.mv = null; e.mvCd = 9; w.step({ moveX: 0, moveY: 0, aimX: 0, aimY: 0 }); if (w.player.hp < h) burnHits++; }
   ok(burnHits >= 2 && !!w.player.st.burn, `불장판 화상 ${burnHits}번`);
 }
+{ // 새 기술 여섯 (sim/mask.js): 맞히고 · 피할 길이 있다 · 싸움에서 섞여 나온다
+  const go = (k, ph, secs, act) => { const { w, e } = mk(90); e.forms = null; e.bphase = ph; e.speedMul = 0.0001; const stop = () => { for (const q in e.ck.cd) e.ck.cd[q] = 99; for (const q in e.chiefK.cd) e.chiefK.cd[q] = 99; e.ck.sumT = 99; e.ck.sacT = null; e.ck.p3 = true; e.ck.meleeT = 0; e.ck.stuckT = 0; e.mvCd = 9; e.atkCd = 9; }; w.chiefTimers(e); stop(); w.chiefStart(e, w.player, k); const ev = []; let hurt = 0;
+    for (let i = 0; i < secs * 60; i++) { e.bphase = ph; e.forms = null; stop(); const p = w.player; p.ccT = 0; w.projs = w.projs.filter((q) => q.hand || q.owner === 'p'); act?.(w, e, p, i); p.hp = w.d.maxHp; w.step({ moveX: 0, moveY: 0, aimX: p.x + 10, aimY: p.y, attack: false }); if (p.hp < w.d.maxHp) hurt++; ev.push(...w.events); w.events.length = 0; } return { hurt, ev, left: (w.k2Objs || []).filter((o) => o.kind.startsWith('cm')).length }; };
+  for (const [k, s, ev] of [['totem', 8, 'cmSpew'], ['maw', 9, 'cmChomp'], ['axe', 7, 'cmWhoosh'], ['stake', 7, 'cmStab'], ['ambush', 6, 'cmPuff'], ['fire', 9, 'cmCrackle']]) { const r = go(k, 2, s); ok(r.ev.some((v) => v.t === ev) && r.hurt > 0 && !r.left, `새 기술 ${k}: 맞은 ${r.hurt} · 남은 물건 ${r.left}`); }
+  { const r = go('axe', 0, 5, (w, e, p, f) => { const o = (w.k2Objs || []).find((q) => q.kind === 'cmAxe'); if (o) p.y = o.y + 50; }); ok(!r.hurt, `진자 도끼는 옆으로 비키면 안 맞는다 (${r.hurt})`); }
+  { const { w, e } = mk(120); const seen = {}; for (let f = 0; f < 60 * 70; f++) { w.player.hp = w.d.maxHp; w.step({ moveX: 0, moveY: 0, aimX: 0, aimY: 0 }); if (e.mv) seen[e.mv.k] = 1; w.events.length = 0; } ok(['totem', 'maw', 'axe', 'stake', 'ambush', 'fire'].filter((k) => seen[k]).length >= 5 && seen.summon, `섞여 나온다 (${Object.keys(seen)})`); }
+}
 if (fails) { console.log(`${fails} FAIL`); process.exit(1); } else console.log('ALL OK');
