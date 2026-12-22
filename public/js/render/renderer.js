@@ -1232,7 +1232,7 @@ export class Renderer {
     // 넘기는 빠르기는 사이 그림을 넣은 뒤의 장수 기준 (원래 장면 하나 = 두 장)
     else if (kind === 'attack') name = full ? (e.windT > 0 || fr.length < 2 ? fr[0] : fr[Math.min(fr.length - 1, 1 + Math.floor((fr.length - 1) * Math.min(1, since / (art.atkT || 0.34)) ** 1.6))]) // 처음엔 무겁게 · 내려올수록 빨라진다 // 준비 자세는 예고 동안 그대로 → 내려치기 · 따라가기 한 번
       : fr.length >= 3 ? (e.windT > 0 ? fr[0] : fr[1 + (Math.floor(since * 12) % (fr.length - 1))]) : fr[Math.floor(since * 4) % fr.length];
-    else if (art.loop && e.mv && art.loop.includes(e.mv.k) && e.windT <= 0) name = fr[Math.floor(since * 14) % fr.length]; // 되풀이 기술 (시체골렘 돌진 · 구르기)
+    else if (art.loop && e.mv && art.loop.includes(e.mv.k) && e.windT <= 0) name = fr[Math.floor(since * (art.loopFps || 14)) % fr.length]; // 되풀이 기술 (시체골렘 돌진 · 구르기)
     else if (charging && kind === 'dash' && art.as?.charge === 'dash') name = fr[0]; // 용암 거북: 말린 몸 한 장을 굴린다 (drawEnemy가 90도씩 돌린다)
     else if (kind === 'skill' || (art.as && e.mv && kind === art.as[e.mv.k] && kind !== 'idle' && kind !== 'run')) name = full ? fr[Math.min(fr.length - 1, Math.floor(since * 12))] : fr[Math.floor(since * 3) % fr.length]; // 기술: 차례로 넘기고 마지막 장면을 끝까지
     else if (kind === 'idle' && art.idleRun) { const rf = frames(base, 'run'); name = rf[Math.floor(since * 3.5) % rf.length] || fr[0]; } // 서기 그림 대신 걷기 그림을 제자리에서 (오우거 · 2026-12-13 사용자)
@@ -1241,7 +1241,8 @@ export class Renderer {
     if (e.mv && art.beat?.[e.mv.k] && kind === art.as[e.mv.k]) { // 기술마다 제 줄: 예고 동안 준비 장면을 차례로(마지막 준비에서 버틴다) → 쏘는 순간부터 나머지 (2026-12-22)
       const pre = Math.min(fr.length, art.beat[e.mv.k]), n = fr.length;
       if (e.windT > 0) { M.fireT = null; name = fr[Math.min(pre - 1, Math.floor((1 - e.windT / (e.windMax || 1)) * (pre + 0.6)))]; }
-      else { M.fireT ??= w.t; const j = Math.floor((w.t - M.fireT) * 9); name = pre >= n ? fr[Math.max(0, n - 1 - Math.floor((w.t - M.fireT) * 11))] : fr[Math.min(n - 1, pre + j)]; } // 준비만 있는 줄(순간이동)은 거꾸로 되감는다
+      else { M.fireT ??= w.t; const fps = art.beatFps?.[e.mv.k] || art.beatFps?.all || 9, j = Math.floor((w.t - M.fireT) * fps), hd = art.hold?.[e.mv.k]; name = pre >= n ? fr[Math.max(0, n - 1 - Math.floor((w.t - M.fireT) * 11))] : fr[Math.min(n - 1, pre + j)];
+        if (hd && pre + j > hd[1]) { const left = Math.floor(Math.max(0, e.mv.t) * fps), tail = n - 1 - hd[1]; name = fr[left < tail ? n - 1 - left : hd[0] + (pre + j - hd[0]) % (hd[1] - hd[0] + 1)]; } } // hold: 길게 이어지는 기술(숨결 · 돌진)은 [처음, 끝] 장면을 되풀이하다 기술이 끝날 때 마무리 장면으로 // 준비만 있는 줄(순간이동)은 거꾸로 되감는다
     }
     if (e.mv?.own === 'lode' && e.mv.pose != null) name = fr[Math.min(fr.length - 1, e.mv.pose)]; // 뇌철 군주: 기술이 장면을 정한다 (예고 동안 모으는 자세 → 쏘는 순간)
     if (kind === 'attack' && full && fr.length > 2 && e.mv?.own !== 'lode' && !art.beat && name === fr[fr.length - 1] && M.hitAt !== M.kT) { M.hitAt = M.kT; // 내려친 순간: 앞쪽 땅에 흙먼지 · 화면이 한 번 흔들린다
@@ -1393,7 +1394,7 @@ export class Renderer {
       const fr = sprite(art.sheet ? this.bossFrame(w, e, art) : this.animFrame(art.base, 'idle', w.t, 6), e.tintX || art.tint || '', false, e.dir < 0) || sprite(frames('goblin', 'idle')[0], '', false, e.dir < 0);
       const shK = Math.max(0.25, 1 - k * 0.75);
       g.fillStyle = `rgba(0,0,0,${0.12 + 0.22 * shK})`; ellipse(g, e.x, e.y + 3, e.r * 1.2 * shK, e.r * 0.45 * shK);
-      if (fr && k < 1) { const off = k * k * 260, sq = up < 0.08 ? 0.8 : 1; g.drawImage(fr, Math.round(e.x - fr.width * sc / 2), Math.round(e.y + 4 - fr.height * sc * sq - off), Math.round(fr.width * sc), Math.round(fr.height * sc * sq)); }
+      if (fr && k < 1) { const off = k * k * 260, sq = up < 0.08 ? 0.8 : 1; g.drawImage(fr, Math.round(e.x - fr.width * sc / 2), Math.round(e.y + 4 + (art.fy || 0) - fr.height * sc * sq - off), Math.round(fr.width * sc), Math.round(fr.height * sc * sq)); }
       if (up < 0.05 && dt > 0) for (let i = 0; i < 8; i++) this.parts.push({ x: e.x + (Math.random() - 0.5) * e.r * 2, y: e.y + 3, vx: (Math.random() - 0.5) * 40, vy: -8, t: 0.6, max: 0.6, color: '#a89880', g: 0, puff: true, size: 4 }); // 박차는 순간 먼지
       e._top = null; return;
     }
@@ -1446,7 +1447,7 @@ export class Renderer {
         if (!tr.length || w.t - tr[tr.length - 1].t > 0.05) { tr.push({ x: e.x, y: e.y, t: w.t, img }); if (tr.length > 3) tr.shift(); }
         if (dt > 0 && Math.random() < 0.7) this.parts.push({ x: e.x + (Math.random() - 0.5) * e.r * 1.4, y: e.y + 3, vx: -Math.cos(e.mv.ang) * (30 + Math.random() * 30), vy: -6 - Math.random() * 10, t: 0.45, max: 0.45, color: '#b8a888', g: -2, puff: true, size: 2 });
       }
-      for (const q of tr) { const a = 0.3 * (1 - (w.t - q.t) / 0.25); if (a > 0) { g.globalAlpha = a; g.drawImage(q.img, Math.round(q.x - q.img.width / 2), Math.round(q.y + 4 - q.img.height)); } }
+      for (const q of tr) { const a = 0.3 * (1 - (w.t - q.t) / 0.25); if (a > 0) { g.globalAlpha = a; g.drawImage(q.img, Math.round(q.x - q.img.width / 2), Math.round(q.y + 4 + (art.fy || 0) - q.img.height)); } }
       g.globalAlpha = 1; e._trail = tr.filter((q) => w.t - q.t < 0.25);
     }
     let sq = art.sheet ? 0 : this.squash.get(e.id) || 0; // 보스 시트 그림은 찌그러뜨리지 않는다 (통째로 그린 그림이 늘어나 보이지 않게)
@@ -1475,7 +1476,7 @@ export class Renderer {
     if (e.cloak && !(e.revealT > 0)) g.globalAlpha = 0.16 + 0.06 * Math.sin(w.t * 4 + e.phase); // 은신 특성: 일렁이는 윤곽만
     const carryLift = e.carried > 0 ? 18 + (w.player.air || 0) : 0;
     const flyUp = art.fly ? 6 + Math.sin(w.t * 3 + e.phase) * 2 : 0; // 나는 몬스터는 땅 위에 떠 있다
-    let dx = Math.round(e.x - w0 / 2 + wobble), dy = Math.round(e.y + 4 - h0 - carryLift + lungeY - flyUp - (hop?.h || 0) - (ip?.lift || 0) - (e.jumpH || 0) + (ip?.sink || 0) * h0);
+    let dx = Math.round(e.x - w0 / 2 + wobble), dy = Math.round(e.y + 4 + (art.fy || 0) - h0 - carryLift + lungeY - flyUp - (hop?.h || 0) - (ip?.lift || 0) - (e.jumpH || 0) + (ip?.sink || 0) * h0);
     if (ip) { g.globalAlpha *= ip.alpha; if (ip.sink > 0) { g.save(); g.beginPath(); g.rect(dx - 4, dy - 4, Math.round(w0) + 8, Math.round(e.y + 4 - dy) + 4); g.clip(); } }
     let bp = e.pose && !hop && !hasAtk ? beastPose(e.pose, e.dir || 1, w.t) : null;
     if (e.slimeSink && art.sheet) { const K = e.slimeSink, t = K.t, wob = t < K.down ? Math.sin(t * 34) * (0.12 + 0.18 * t / K.down) : t > K.down + K.under ? Math.sin(t * 30) * 0.16 * (1 - (t - K.down - K.under) / K.up) : 0; bp = { x: 0, y: 0, rot: 0, sx: 1 + wob, sy: 1 - wob * 0.9 }; } // 꿀렁 (가로로 퍼졌다 세로로 솟았다)
@@ -1488,7 +1489,7 @@ export class Renderer {
       const tw = e.feignT < 0.4 ? Math.sin(w.t * 40) * 1.5 : 0;
       g.save(); g.translate(Math.round(e.x), Math.round(e.y + 2)); g.rotate((e.dir || 1) * Math.PI / 2); g.drawImage(img, Math.round(-h0 + 2 + tw), Math.round(-w0 / 2), Math.round(w0), Math.round(h0)); g.restore();
     } else if (bp) {
-      g.save(); g.translate(Math.round(e.x + wobble + bp.x), Math.round(e.y + 4 - carryLift - flyUp - (hop?.h || 0) + bp.y - (ip?.lift || 0) - (e.jumpH || 0) + (ip?.sink || 0) * h0)); g.rotate(bp.rot); g.scale(bp.sx, bp.sy);
+      g.save(); g.translate(Math.round(e.x + wobble + bp.x), Math.round(e.y + 4 + (art.fy || 0) - carryLift - flyUp - (hop?.h || 0) + bp.y - (ip?.lift || 0) - (e.jumpH || 0) + (ip?.sink || 0) * h0)); g.rotate(bp.rot); g.scale(bp.sx, bp.sy);
       g.drawImage(img, Math.round(-w0 / 2), Math.round(-h0), Math.round(w0), Math.round(h0)); g.restore();
       if (e.pose?.k === 'dizzy') for (let i = 0; i < 3; i++) { const a = w.t * 7 + i * 2.1; g.fillStyle = '#ffe060'; g.fillRect(Math.round(e.x + Math.cos(a) * 8), Math.round(dy - 5 + Math.sin(a) * 2), 2, 2); }
       if ((e.pose?.k === 'crouch' && e.mv?.k === 'headbutt') && dt > 0 && Math.random() < 0.35) this.parts.push({ x: e.x - (e.dir || 1) * e.r, y: e.y + 3, vx: -(e.dir || 1) * (30 + Math.random() * 40), vy: -20 - Math.random() * 20, t: 0.45, max: 0.45, color: '#a89880', g: 200, puff: true, size: 2 }); // 뒷발로 땅을 긁는 흙먼지
@@ -1526,7 +1527,7 @@ export class Renderer {
     if (e.st.burn && Math.random() < 0.35) this.parts.push({ x: e.x + (Math.random() - 0.5) * w0 * 0.6, y: e.y - h0 * 0.4, vx: 0, vy: -30, t: 0.4, max: 0.4, color: Math.random() < 0.5 ? '#ff8a2a' : '#ffd040', g: -40 });
     if (e.st.poison && Math.random() < 0.15) this.parts.push({ x: e.x + (Math.random() - 0.5) * w0 * 0.6, y: e.y - h0 * 0.3, vx: 0, vy: -15, t: 0.5, max: 0.5, color: '#9be15d', g: -20 });
     if (e.st.bleed && Math.random() < 0.12) this.parts.push({ x: e.x + (Math.random() - 0.5) * w0 * 0.4, y: e.y - h0 * 0.5, vx: 0, vy: 10, t: 0.5, max: 0.5, color: '#c02030', g: 120 });
-    e._top = e.y + 4 - h0;
+    e._top = e.y + 4 + (art.fy || 0) - h0 + (art.topPad || 0); // topPad: 칸 위쪽의 빈 자리 (팔을 들 자리) — 이름표가 머리 바로 위에
     if (e.def?.boss) e._vis = h0 * (1 - opaqueTop(img)); // 보스: 그림 속 몸의 실제 키 (광선이 가슴께에서 나가게)
     // 체력바: 맞은 뒤 3초 동안만 (무리일 때 막대가 화면을 덮지 않게)
     if (e.hp < e.maxHp && !def.elite && !e.champion) { // 다친 몬스터는 체력바를 계속 (2026-12-15 사용자: 맞고 3초 뒤 사라져 피가 찬 것처럼 보였다)
@@ -1658,7 +1659,7 @@ export class Renderer {
       c.t -= dt; const el = c.max - c.t, fr = frames(art.base, 'death'), img = sprite(fr[Math.min(fr.length - 1, Math.floor(el * (art.dieFps || 10)))], art.tint || '', false, c.dir < 0);
       if (!img) return;
       this.shadow(c.x, c.y + 3, (art.shW ? art.shW * 1.5 : img.width) * (art.px || 1) * 0.32);
-      const P = art.px || 1; this.g.globalAlpha = Math.min(1, c.t / 0.8); this.g.drawImage(img, Math.round(c.x - img.width * P / 2), Math.round(c.y + 4 - img.height * P), img.width * P, img.height * P); this.g.globalAlpha = 1;
+      const P = art.px || 1; this.g.globalAlpha = Math.min(1, c.t / 0.8); this.g.drawImage(img, Math.round(c.x - img.width * P / 2), Math.round(c.y + 4 + (art.fy || 0) - img.height * P), img.width * P, img.height * P); this.g.globalAlpha = 1;
       return;
     }
     c.t -= dt;

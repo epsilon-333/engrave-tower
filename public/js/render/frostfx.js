@@ -56,6 +56,23 @@ function patchSprite(r, seed) {
   PATCH.set(key, c); return c;
 }
 
+// 눈 뿜기: 입에서 부채꼴로 굴러 나가는 눈보라 한 덩이 (장면마다 그림판 하나에 찍는다 · 뭉게뭉게한 앞머리 · 결 · 가장자리는 성겨진다)
+const vn = (x, y) => { const i = Math.floor(x), j = Math.floor(y), u = x - i, v = y - j, a = u * u * (3 - 2 * u), b = v * v * (3 - 2 * v); return (hsh(i, j) * (1 - a) + hsh(i + 1, j) * a) * (1 - b) + (hsh(i, j + 1) * (1 - a) + hsh(i + 1, j + 1) * a) * b; };
+const BAY = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5], RGB = ['#8e9cc8', '#b7c3e2', '#e3eaf8', '#ffffff'].map((c) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16)));
+let GUST = null;
+function gustImg(f, u) { // u 0~1: 앞머리가 나아가고 → 뒤에서부터 걷힌다
+  const L = f.len, W = L * 2 + 25, H = R(L * 1.6) + 41, ox = L + 12, oy = R(L * 0.8) + 24; GUST ||= cv(1, 1); const [c, g] = GUST; c.width = W; c.height = H; const im = g.createImageData(W, H), D = im.data;
+  const front = L * Math.min(1.08, 0.18 + u * 2.6), tail = L * Math.max(0, (u - 0.42) / 0.58) * 1.15, half = f.arc / 2;
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const dx = x - ox, dy = (y - oy) / 0.8, d = Math.hypot(dx, dy); if (d > front + 8 || d < tail - 6) continue;
+    const da = Math.atan2(Math.sin(Math.atan2(dy, dx) - f.ang), Math.cos(Math.atan2(dy, dx) - f.ang)); if (Math.abs(da) > half + 0.35 && d > 12) continue;
+    const n = vn(d * 0.11 - u * 9 + f.seed, da * 7 + 40), n2 = vn(d * 0.05 - u * 6, da * 17 + 90 + f.seed), side = (half * (0.72 + n * 0.5) - Math.abs(da)) * Math.max(8, d) / 9;
+    const v = Math.min(1, side, (front - d + n * 11 - 4) / 8, (d - tail + n * 12 - 4) / 9), th = (BAY[(y & 3) * 4 + (x & 3)] + 0.5) / 16;
+    if (v <= th * 0.85) continue;
+    const s = n * 0.55 + n2 * 0.65 - Math.max(0, da * Math.sign(Math.cos(f.ang) || 1)) * 0.35 + (d > front - 9 ? 0.22 : 0), q = RGB[s > 0.74 ? 3 : s > 0.46 ? 2 : s > 0.3 ? 1 : 0], i = (y * W + x) * 4; D[i] = q[0]; D[i + 1] = q[1]; D[i + 2] = q[2]; D[i + 3] = 255;
+  }
+  g.putImageData(im, 0, 0); return [c, ox, oy];
+}
 export const FrostFxMethods = {
   fPart(x, y, n, sp, up, kind = 'snow', z = 0) { const L = (this.frfx ||= []);
     for (let i = 0; i < n; i++) { const a = Math.random() * 6.28, v = sp * (0.3 + Math.random() * 0.7);
@@ -77,7 +94,7 @@ export const FrostFxMethods = {
       case 'frostSlam': L.push({ k: 'ring', x: ev.x, y: ev.y, r: ev.r, t: 0.35, max: 0.35 }); this.fPart(ev.x, ev.y, 30, ev.r * 2.6, 90); this.fChunks(ev.x, ev.y, 10, ev.r * 2.4);
         for (let i = 0; i < 7; i++) { const a = (i / 7) * 6.28 + Math.random() * 0.5, d = ev.r * (0.5 + Math.random() * 0.4); L.push({ k: 'spike', x: ev.x + Math.cos(a) * d, y: ev.y + Math.sin(a) * d * 0.7, h: 8 + Math.random() * 6, w: 2, t: 0.7, max: 0.7, seed: (Math.random() * 99) | 0, lean: Math.cos(a) * 3 }); }
         sfx('hitHeavy', { vol: 1, rate: 0.7 }); sfx('crack', { vol: 0.6, rate: 1.1 }); return true;
-      case 'frostBreath': for (let i = 0; i < 46; i++) { const a = ev.ang + (Math.random() - 0.5) * ev.arc, v = ev.len * (2.2 + Math.random() * 1.0); // 끌림 2.5 · 0.55초 → 0.66~0.96 len (맞는 거리 len까지)
+      case 'frostBreath': L.push({ k: 'gust', x: ev.x, y: ev.y, ang: ev.ang, arc: ev.arc, len: ev.len, t: 0.62, max: 0.62, seed: (Math.random() * 99) | 0 }); for (let i = 0; i < 12; i++) { const a = ev.ang + (Math.random() - 0.5) * ev.arc, v = ev.len * (2.2 + Math.random() * 1.0); // 끌림 2.5 · 0.55초 → 0.66~0.96 len (맞는 거리 len까지)
           L.push({ k: 'p', x: ev.x, y: ev.y, z: 10, vx: Math.cos(a) * v, vy: Math.sin(a) * v * 0.8, vz: (Math.random() - 0.5) * 20, t: 0.55, max: 0.55, kind: 'snow', s: Math.random() < 0.4 ? 2 : 1, drag: 2.5 }); }
         sfx('dash', { vol: 0.7, rate: 0.6 }); return true;
       case 'frostThrow': this.fPart(ev.x, ev.y, 4, 30, 30, ev.ice ? 'ice' : 'snow', 8); sfx('dash', { vol: 0.4, rate: 1.2 }); return true;
@@ -121,6 +138,7 @@ export const FrostFxMethods = {
       } else if (gr !== !!ground) continue;
       f.t -= dt; const k = Math.max(0, f.t / f.max), u = 1 - k;
       switch (f.k) {
+        case 'gust': { const [c, ox, oy] = gustImg(f, u); g.drawImage(c, R(f.x) - ox, R(f.y) - oy); break; }
         case 'p': case 'chunk': {
           if (f.drag) { f.vx *= 1 - Math.min(1, f.drag * dt); f.vy *= 1 - Math.min(1, f.drag * dt); }
           f.x += f.vx * dt; f.y += f.vy * dt; f.z = Math.max(0, f.z + f.vz * dt); f.vz -= (f.k === 'chunk' ? 300 : 90) * dt;

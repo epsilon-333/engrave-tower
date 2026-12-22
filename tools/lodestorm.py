@@ -26,6 +26,7 @@ PAL = {
 rgb = lambda h: tuple(int(h[i:i + 2], 16) for i in (1, 3, 5))
 PAL = {k: [rgb(c) for c in v] for k, v in PAL.items()}
 MATS = list(PAL)
+RIM = ('iron', 'dark', 'cop', 'red', 'blue', 'dead', 'hot')   # 윗가장자리를 한 단 밝힐 재질 (다른 보스는 boss3d.setup이 바꾼다)
 LIGHT = np.array([-0.45, 0.72, 0.53]); LIGHT = LIGHT / np.linalg.norm(LIGHT)
 
 def rx(a): c, s = math.cos(a), math.sin(a); return np.array([[1, 0, 0], [0, c, -s], [0, s, c]])
@@ -183,7 +184,7 @@ def down(depth, pid, mat, tone):  # 3×3 표본 → 한 칸: 반 넘게 덮이�
         for x in range(W):
             if part[y, x] >= 0 and part[y - 1, x] != part[y, x] and (part[y - 1, x] < 0 or dz[y - 1, x] < dz[y, x]) and part[min(H - 1, y + 2), x] == part[y, x]:
                 c = tuple(img[y, x, :3])
-                for m in ('iron', 'dark', 'cop', 'red', 'blue', 'dead', 'hot'):
+                for m in RIM:
                     if c in PAL[m][:4]: img[y, x, :3] = PAL[m][PAL[m].index(c) + 1]; break
     out = img.copy()
     for y in range(H):
