@@ -227,7 +227,7 @@ const GUIDES = { // 창을 처음 열 때: 그 창에서 꼭 해야 하는 동�
     { g: 'altar-list', sel: '#engList', text: '끼울 핵 고르기' },
     { g: 'altar-detail', sel: '.eng-detail', text: '<em>장착</em> → 스킬 칸으로' },
   ],
-  'tab:char': [ { g: 'stats', sel: '[data-act="alloc"]', text: '스탯을 올리려면 <em>+</em>' } ],
+  'tab:char': [ { g: 'stats', sel: '.stat-row:has(.rec) [data-act="alloc"]', text: '스탯을 올리려면 <em>+</em>' } ],
   fishing: [ { text: '<em>!</em>가 뜨면 바로 <em>좌클릭</em>' } ],
 };
 

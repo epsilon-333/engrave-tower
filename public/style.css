@@ -550,7 +550,7 @@ b.dim { color: #e8c890; }
 .sk-scale span { color: #6e625c; }
 .sk-scale span.on { color: #93d47f; }
 .sk-scale span.on::before { content: '✓ '; }
-.stat-row .rec { font-size: 10px; color: #0c0a0b; background: #e9b85c; padding: 0 4px; margin-left: 2px; }
+.stat-row .rec { white-space: nowrap; display: inline-block; font-size: 10px; color: #0c0a0b; background: #e9b85c; padding: 0 4px; margin-left: 2px; }
 
 /* ───────── 색 조합 규칙 (배색) ─────────
    · 넓은 면(바탕 · 상자 · 선)은 채도를 낮춘 따뜻한 먹색 한 계열 — Hades · Diablo IV처럼 어둠에 온기가 있게 (보라 · 파랑 섞지 않는다)

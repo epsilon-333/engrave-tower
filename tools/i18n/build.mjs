@@ -16,7 +16,7 @@ for (const L of LANGS) buildLang(L);
 function buildLang(L) {
 const xx = L === 'en' ? en : readDir(L), pick = (i) => xx[i] || en[i];
 if (L !== 'en' && xx.length && xx.length !== ko.length) console.warn(`  ${L}: ${xx.length} ≠ ko ${ko.length} (빈 곳은 영어)`);
-const dict = Object.fromEntries(ko.map((k, i) => [k, pick(i)]));
+const dict = Object.fromEntries(ko.map((k, i) => [k, pick(i)]).filter(([, v]) => v)); // 빈 칸은 넣지 않는다 — 넣으면 화면에서 글이 사라진다 (2026-12-22)
 // 태그와 함께 뽑힌 조각(placeholder="…" title="…")에서 글자만 따로 넣는다: 화면에는 속성 글자만 나오므로 통째 조각으로는 찾지 못했다
 const ATTR = /(?:title|placeholder|aria-label|data-tip|value)="([^"]*)/g;
 ko.forEach((k, i) => {
@@ -38,6 +38,7 @@ const te = te0.map((v, i) => te1[i] || v);
 if (tk.length !== te.length) throw new Error(`tpl ${tk.length} ≠ ${te.length}`);
 const tpl = tk.map((k, i) => [k, te[i]]);
 // 손으로 더한 틀 (같은 낱말이 자리마다 뜻이 다른 것): 칸 = 가방에서는 slot, 거리에서는 tile
+tpl.push(['{0}층부터', 'Start from F{0}'], ['{0}층부터 다시 오르기', 'Climb again from F{0}'], ['{0}층부터 파티와 오르기', 'Climb with the party from F{0}'], ['가방의 음식 {0}', 'Food in bag: {0}'], ['5층 수호자 · 10층 주인 (쓰러뜨리면 체력 40% · 체크포인트) · 가방의 음식 {0}', 'Guardian on F5 · Lord on F10 (defeating one restores 40% HP · checkpoint) · Food in bag: {0}']); // 2026-12-22 플레이 테스트: 「1 from F」
 tpl.push(['가방 {0}/{1}칸', 'Bag {0}/{1} slots'], ['{0}/{1}칸', '{0}/{1} slots'], ['{0}등급', 'Grade {0}']); // {0}등급: 공명 제단 핵 목록 (2026-12-16)
 // 핵 단계 능력(coreasc.js tierText): 조사를 함수(jo)로 붙여 뽑히지 않은 글 · 마디(·)마다 따로 번역된다
 tpl.push(

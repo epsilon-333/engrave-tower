@@ -16,6 +16,7 @@ export function rFam(b) {
   if (c === 'tome') return 'tome';
   if (c === 'tube') return 'tube';
   if (c === 'throw' || w.boomerang) return 'throw';
+  if (w.kind === 'proj' && (c === 'bow' || w.projKind === 'arrow')) return 'bow'; // 2026-12-22: 마법 피해 활(정령의 활)이 지팡이로 잡혀 우클릭이 땅 내려치기였다
   if (w.kind === 'proj') return w.dmg === 'mag' ? 'staff' : w.projKind === 'bolt' || /crossbow/i.test(id) ? 'crossbow' : 'bow';
   if (w.great || c === 'great') return 'great';
   if (c === 'blunt') return 'blunt';
