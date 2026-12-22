@@ -1179,6 +1179,10 @@ export class Renderer {
   // 서기 = 두 자세를 천천히 번갈아 (숨쉬기) · 걷기 = 두 자세를 빠르게 · 내려치기 · 돌진 · 도약 = 공격 자세 · 그 밖의 큰 기술 = 기술 자세
   // 보스 시트 그림 고르기. 걷기는 「걸은 거리」로 넘기고(발이 미끄러지지 않게), 잠깐 멈춘 것은 걷기로 둔다(깜빡이지 않게),
   // 자세가 바뀌면 그 줄의 첫 장면부터, 공격 · 기술이 끝나면 마지막 장면을 잠깐 붙든 뒤 서기로
+  // 보스 그림의 지팡이 끝 · 입 · 손 자리 (tools/boss3d.py main의 tip) — 지금 보이는 장면 기준 · 없으면 null
+  bossTip(e) { const q = e?._bm?.tip; return q ? { x: e.x + (e._bm.vd || e.dir || 1) * q[0], y: e.y + 4 + (e._bm.fy || 0) + q[1] - (e.jumpH || 0) } : null; }
+  // 보스가 쏜 것은 그 끝에서 나와 0.3초에 제 길로 들어온다 (그림만 · 맞는 자리는 그대로)
+  tipOff(pr) { if (pr._tip === undefined) { const q = pr.src && !pr.src.dead ? this.bossTip(pr.src) : null; pr._tip = q ? { x: q.x - pr.x, y: q.y - pr.y, t: this.world.t } : null; } const q = pr._tip, k = q ? 1 - (this.world.t - q.t) / 0.3 : 0; return k > 0 ? [q.x * k * k, q.y * k * k] : [0, 0]; }
   bossFrame(w, e, art) {
     const base = art.phase3 && e.bphase >= 2 ? art.phase3 : art.base;
     const M = (e._bm ||= { lx: e.x, ly: e.y, lt: w.t, still: 1, dist: 0, kind: 'idle', kT: w.t, last: null, endT: -9 });
@@ -1428,6 +1432,7 @@ export class Renderer {
     const hop = art.hopAtk ? this.hopFrame(w, e, art) : null;
     const stage = hop || art.sheet || art.mimic || e.held || def.boss || (e.pose && !atlas[`${art.base}_attack_anim_f0`]) || e.feignT > 0 || e.hidden ? -1 : mobStage(w, e), hasAtk = stage >= 0 && !art.beast && atlas[`${art.base}_attack_anim_f0`];
     const name = hop ? hop.name : hasAtk ? frames(art.base, 'attack')[stage] : art.sheet ? this.bossFrame(w, e, art) : this.animFrame(art.base, e.moving ? 'run' : 'idle', w.t + e.phase, e.moving ? (art.fpsRun || 10) : (art.fpsIdle || 6));
+    if (e._bm) { e._bm.tip = atlas[name]?.tip; e._bm.fy = art.fy || 0; }
     const wind = e.windT > 0;
     const fuse = e.fuse > 0 || e.blinkT > 0; // blinkT: 보스 기술 깜박임 신호 (슬라임 왕 부풀기)
     const flash = e.hitFlash > 0 ? true : ((wind && (!e.pose || e.windT < 0.22)) || fuse) && Math.floor(w.t * (fuse ? 30 : 20)) % 2 ? (fuse ? '#ffffff' : 'rgba(255,64,64,0.5)') : false; // 몸 기술: 준비 동작이 보이게 마지막 순간에만 번쩍

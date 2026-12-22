@@ -41,3 +41,18 @@ class Puff:
             x, y = v[:, 0] + s.CX0, s.FT0 - v[:, 1]; bk = np.maximum(0, s.zc - v[:, 2]) * .8; q = np.stack([x, y], 1) - s.c; r = np.maximum(np.linalg.norm(q, axis=1), 1e-3); g = np.maximum(r - bk, -r) / r; x, y = s.c[0] + q[:, 0] * g, s.c[1] + q[:, 1] * g
             i, j = np.clip(np.floor(x), 0, s.GW - 1).astype(int), np.clip(np.floor(y), 0, s.GH - 1).astype(int); T, K = s.ti[j, i], s.mk[j, i]; ln = s.ln[K]; return np.clip(T + np.round(dl * np.where(ln > 6, 5, 1.8)).astype(int), 0, ln - 1), K
         return ([(lambda p: s.f(to(p)) * slow, L.MATS[0], mark)], o + Q @ cw, Q, sh or s.rad + (5 if warp else 1))
+def ground(parts):      # 땅 밑으로 내려간 자리는 잘라 낸다 (가라앉기 · 솟기 · 쓰러짐)
+    out = []
+    for sh, o, Q, r in parts:
+        o = np.array(o, float); w = lambda f, o=o, Q=Q: (lambda p: np.maximum(f(p), -(o[1] + p @ Q[1]) - .3)); out.append(([(w(s[0]), *s[1:]) for s in sh], o, Q, r))
+    return out
+class Poser:
+    """기술마다 자세를 손으로: q(오른손, 왼손, 지팡이 쪽, …) 자리는 골반에서 잰 칸 · go(이름, 준비, 치기) → 준비 장면 수를 스스로 센다"""
+    def __init__(s, M, fw, base): s.M, s.fw, s.b = M, fw, base
+    def __call__(s, F=(-.3, .3, 0), up=(0, 0), head=None, tw=0.0, ro=0.0, x=0, y=0, z=0, lean=None, eye=2, **k):
+        ll = s.M.ll; b = {**s.b, **k}; lean = s.M.lean if lean is None else lean
+        return {**s.M.p(F=F, lean=lean, twist=tw, roll=ro, head=head if head is not None else (-lean * .7, 0, 0), eye=eye), **b, 'pel': (x, y, z), 'fl': (-s.fw - F[2], up[0], F[0] * ll), 'fr': (s.fw + F[2], up[1], F[1] * ll)}
+    def go(s, name, wind, hit, back=1):
+        fr = seq(s.M.p(), *wind, *hit, (s.M.p(ph=len(wind + hit) * 1.1), back))[1:]
+        for i, f in enumerate(fr[:-1]): f['ph'] = i * 1.1
+        return s.M.add(name, fr, sum(1 + (w[1] if isinstance(w, tuple) else 0) for w in wind))

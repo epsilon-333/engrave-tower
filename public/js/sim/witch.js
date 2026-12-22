@@ -58,7 +58,7 @@ export const WitchMethods = {
   },
   witchStart(e, p, k) {
     const K = e.wk, aim = Math.atan2(p.y - e.y, p.x - e.x), wind = (t) => { e.windT = t; e.windMax = t; };
-    this.witchGap(e);
+    this.witchGap(e); if (Math.abs(p.x - e.x) > 2) e.dir = p.x > e.x ? 1 : -1; // 기술은 언제나 내 쪽을 보고 시작한다
     switch (k) {
       case 'melee':
         e.mv = { k, own: 'witch', t: W.melee.wind + W.melee.after, ang: aim }; wind(W.melee.wind); this.emit({ t: 'windup', id: e.id }); return true;
