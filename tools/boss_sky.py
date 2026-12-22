@@ -3,7 +3,6 @@ import sys
 from boss_moves import *
 import boss3d
 from PIL import Image
-which=sys.argv[1]
 def spline(P,n):
     P=[np.array(p,float) for p in P]; P=[2*P[0]-P[1]]+P+[2*P[-1]-P[-2]]; out=[]; m=len(P)-3
     for i in range(n+1):
@@ -46,7 +45,7 @@ def wing(sh,el,wr,sd,ln,m,tip,dark=0,n1=7,n2=6,a0=1.9,a1=3.7,cov='st'):
 def bird(v):
     if v=='A': pal={'fe':['#0b0e1e','#161c36','#26304f','#3c4a70','#5d6f98'],'st':['#141a30','#222c4a','#374668','#566a90','#8398b8'],'el':['#2a5f9c','#3f9be0','#8fe0ff','#eaffff'],'bk':['#5a3a1a','#a06a24','#e0a83c','#ffe08a'],'wh':['#5b6a88','#8fa2be','#c6d4e4','#f2f8ff']}
     else: pal={'fe':['#0c0a14','#181423','#282236','#3d344e','#5a4d6c'],'st':['#120f1c','#201b2e','#332b46','#4b4062','#6e6088'],'el':['#a8641a','#eaa42a','#ffdc5c','#fffbd0'],'bk':['#3e3844','#8a8084','#c8bcb0','#f0e6d6'],'wh':['#4a4450','#968c90','#d2c8bc','#f6eee0']}
-    setup(120,96,58,80,pal,outline=(8,9,20) if v=='A' else (9,7,14),yaw=0,pitch=0,rim=(),z=.84)
+    setup(120,96,58,80,pal,outline=(8,9,20) if v=='A' else (9,7,14),yaw=0,pitch=0,rim=(),z=.70)
     p=[]; G=np.eye(3); up=V(0,30,0)
     # 먼 날개
     p.append((wing((0,4),(4,17),(12,27),-1,20,'fe','el',dark=1,a0=1.35,a1=.15,n2=4),up+V(0,0,-5),ry(-.25),52))
@@ -171,4 +170,52 @@ def skywhale(v):
     im,part=L.down(*L.march(p)); e=up+V(23.2,4.6,6)
     stamp(im,part,{2},e,[(0,0,'#ffffff'),(1,0,'#ffffff' if v!='D' else '#ffe08a'),(0,1,'#10204a'),(1,1,'#10204a'),(-1,0,'#10204a'),(-1,-1,'#10204a'),(0,-1,'#10204a'),(1,-1,'#10204a'),(2,-1,'#10204a')],True)
     return im
-im=Image.fromarray((bird if which[0]=='b' else skywhale if which[1] in 'CDE' else whale)(which[1])); print(which,im.size,im.getbbox()); im.save(sys.argv[2])
+def chub(v):      # 통통한 하늘 고래: 둥글고 큰 머리 · 불룩한 배 · 짧은 꼬리 · 넓적한 지느러미 (F 구름 · G 깃날개 · H 하늘 섬)
+    pal={'F':{'sk':['#1c3f7c','#2f66ae','#4a92d6','#7cbcee','#b4e0fa'],'bl':['#8fb4d6','#bcd8ee','#e6f3fc','#ffffff'],'gd':['#5a9ad0','#a8dcf6','#e6f8ff','#ffffff']},
+         'G':{'sk':['#26387c','#3c58ac','#5a80d4','#86aaf0','#bcd6fc'],'bl':['#7088c0','#a8bce4','#dce8fa','#ffffff'],'gd':['#c89a4a','#f0c868','#ffe89c','#fffbe0']},
+         'I':{'sk':['#141a30','#222e4c','#34486c','#4c668c','#7088a8'],'bl':['#4c5068','#787c94','#a4a8b8','#ccd0d4'],'gd':['#2a6a8c','#4cb4d0','#a4ecf4','#f4ffff']},
+         'J':{'sk':['#161e2a','#24343e','#385058','#527074','#7a9890'],'bl':['#565448','#888270','#b4ac92','#d8d0b4'],'gd':['#3a4428','#586a34','#7e9244','#b0bc64']},
+         'H':{'sk':['#20567a','#3488a8','#5cbcc8','#9ce4de','#d8faf0'],'bl':['#94b8c8','#c4dfe6','#ecf8f6','#ffffff'],'gd':['#4a6a3a','#6e9c48','#a4cc62','#dcf0a0']}}[v]
+    pal['cl']=['#7ca4cc','#a8c8e6','#dcecf8','#ffffff']; dk_=v in 'IJ'; pal['cl']=['#2a2838','#44425a','#686682','#9896b0'] if dk_ else pal['cl']; pal['st']=['#2c2e34','#4c5054','#74766e','#a09e8c'] if dk_ else ['#4a5060','#747c8c','#a4acb8','#d4dae0']
+    setup(120,96,58,76,pal,outline=(12,12,20) if dk_ else {'F':(18,36,78),'G':(26,30,78),'H':(16,48,66)}.get(v),yaw=0,pitch=0,rim=(),z=.64 if dk_ else .76)
+    p=[]; G=np.eye(3); up=V(0,30,0)
+    def paddle(dk,k=1.):     # 노처럼 넓적한 지느러미: 뿌리는 잘록 · 가운데가 가장 넓고 · 끝은 둥글다
+        F=loft([(0,0,0,3.4*k,1.8),(-1.6,-4*k,0,4.6*k,1.6),(-3.6,-8.4*k,0,5.0*k,1.4),(-6.2,-12.4*k,0,4.2*k,1.1),(-8.4,-15.4*k,0,2.4*k,.8)]); return [(F,'sk',lm(F,(lambda t,v_,x,y,z:v_>-99,2-dk,None),(lambda t,v_,x,y,z:v_>.45,3-dk,None),(lambda t,v_,x,y,z:v_<-.5,1-dk,None),(lambda t,v_,x,y,z:near(v_,-.12,.09)&(t>.35)&(t<.86),1-dk,None),(lambda t,v_,x,y,z:near(v_,.34,.09)&(t>.45)&(t<.8),1-dk,None)))]
+    def fluff(dk,s_=1):       # 깃날개: 위로 펼친 둥근 깃 두 겹 (깃마다 밑동은 희고 끝은 하늘빛)
+        o=[]
+        for i in range(6): a=1.75+.30*i; o.append(feather2((-1.0*i,2.0-.5*i,-1.2-.25*i),a,19-1.5*i,2.5,'bl',3-dk))
+        for i in range(4): a=1.95+.36*i; o.append(feather2((.6-1.0*i,1.4-.4*i,.6-.2*i),a,10-.7*i,2.4,'gd' if 0 else 'bl',3-dk))
+        return o
+    def feather2(a,an,ln,w,m,tone):
+        F=loft([(a[0],a[1],a[2],w*.7,.6),(a[0]+cos(an)*ln*.4,a[1]+sin(an)*ln*.4,a[2],w,.6),(a[0]+cos(an)*ln*.8,a[1]+sin(an)*ln*.8,a[2],w*.95,.6),(a[0]+cos(an+.06)*ln,a[1]+sin(an+.06)*ln,a[2],w*.45,.5)],8); return (F,m,lm(F,(lambda t,v_,x,y,z:v_>-99,tone,None),(lambda t,v_,x,y,z:t>.62,max(0,tone-1),None),(lambda t,v_,x,y,z:np.abs(v_)>.62,max(0,tone-2),None)))
+    p.append((paddle(1,.8) if v!='G' else fluff(1),up+(V(11,-6,-8) if v!='G' else V(5,9.6,-7)),rz(.62) if v!='G' else rz(-.62),40))
+    tl=[]     # 꼬리: 하트처럼 넓은 두 갈래
+    for s_ in (1,-1):
+        F=loft([(1,0,0,2.4,1.2),(-2.4,3.4*s_,0,3.8,1.1),(-4.8,7.2*s_,0,3.6,.9),(-7.4,10.6*s_,0,1.8,.7)]); tl.append((F,'sk',lm(F,(lambda t,v_,x,y,z:v_>-99,2,None),(lambda t,v_,x,y,z:v_*s_>.25,3,None),(lambda t,v_,x,y,z:v_*s_<-.45,1,None))))
+    p.append((tl,up+V(-26.5,13.5,0),rz(-.42),24))
+    B=loft([(-27,13.6,0,1.8,1.7),(-23.4,9.6,0,3.0,2.8),(-17.5,5.0,0,5.6,5.0),(-9,1.6,0,9.4,8.2),(1,.2,0,11.8,10.4),(11,.4,0,12.0,10.6),(18.5,1.4,0,9.6,8.8),(22.6,2.2,0,6.2,6.0)],30)
+    mouth=lambda x,y: near(y-(-3.4+.030*(x-6)**2*.55),0,.62)&(x>8.5)&(x<27)
+    R_=[(lambda t,v_,x,y,z:v_>-99,2,None),(lambda t,v_,x,y,z:v_>.42,3,None),(lambda t,v_,x,y,z:v_>.80,4,None),(lambda t,v_,x,y,z:v_<-.02,1,None),(lambda t,v_,x,y,z:v_<-.24+.0*x,2,'bl'),(lambda t,v_,x,y,z:(x>8)&(y<-3.4+.0165*(x-6)**2),2,'bl'),(lambda t,v_,x,y,z:v_<-.80,1,'bl'),(lambda t,v_,x,y,z:(v_<-.40)&(x>-8)&(x<17)&(np.sin(v_*25+x*.06)>.62),1,'bl'),(lambda t,v_,x,y,z:mouth(x,y),0,'sk'),(lambda t,v_,x,y,z:np.hypot((x-15.4)/1.8,y+.4)<1.0,2,'bl' if v in 'GH' else None)]
+    if dk_:     # 거친 살갗: 얼룩 · 흉터 · 몸을 따라 빛나는 무늬 (I) / 이끼 (J)
+        R_+=[(lambda t,v_,x,y,z:(v_>.0)&(np.sin(x*.62+np.sin(y*.9)*1.6)*np.sin(y*.8+x*.21)>.52),1,None),(lambda t,v_,x,y,z:(v_<-.3)&(np.sin(x*.8)*np.sin(y*1.1+x*.3)>.6)&(x<8),1,'bl')]
+        R_+=[(lambda t,v_,x,y,z:near(y-4.6-2.0*np.sin(x*.42),0,.62)&(x<9)&(x>-21)&(np.sin(x*1.15)>-.45)&(v_>-.2),1,'gd'),(lambda t,v_,x,y,z:near(y-4.6-2.0*np.sin(x*.42),0,.62)&(x<9)&(x>-21)&(np.sin(x*1.15)>.55)&(v_>-.2),2,'gd')] if v=='I' else [(lambda t,v_,x,y,z:(v_>.35+.3*np.sin(x*.9)+.15*np.sin(x*2.3))&(x<16),1,'gd'),(lambda t,v_,x,y,z:(v_>.62+.2*np.sin(x*1.3))&(x<15),2,'gd')]
+        R_+=[(lambda t,v_,x,y,z:mouth(x,y),0,'sk')]
+    for x0,y0,r0 in () if dk_ else ((-6,7.6,1.3),(-1,9.4,.9),(-11,6.0,.9),(2.6,7.2,.8),(-15,7.6,.7)): R_.append((lambda t,v_,x,y,z,x0=x0,y0=y0,r0=r0:np.hypot(x-x0,y-y0)<r0,4 if v!='G' else 2,None if v!='G' else 'gd'))
+    p.append(([(B,'sk',lm(B,*R_))],up,G,42))
+    K=[]
+    if v in 'FI': K=[puffs([((10,13,1),3.0),((4.4,16,1),4.8),((-2.6,14.2,1),3.8),((-8.6,16,1),4.4),((-15,12.6,1),3.2),((-19.4,13.4,1),1.8)])]
+    elif v in 'HJ':
+        F=loft([(15,10.6,0,1.8,4),(9,12.4,0,2.6,5),(1,12.6,0,3.0,5.2),(-7,11.0,0,2.6,4.6),(-13,8.8,0,1.4,3)]); K.append((F,'gd',lm(F,(lambda t,v_,x,y,z:v_>-99,1,None),(lambda t,v_,x,y,z:v_>.3,2,None),(lambda t,v_,x,y,z:(v_>.3)&(np.sin(x*2.1)>.6),3,None),(lambda t,v_,x,y,z:v_<-.2+.3*np.sin(x*1.7),0,None))))
+        for x,h in ((11,7),(6,7)): K.append((box((x,14+h/2,1),(1.2,h/2,1.1),.2),'st',ink((lambda x_,y,z:x_>-99,2,None),(lambda x_,y,z,x=x:x_-x>.4,1,None))))
+        K.append((box((8.5,21.8,1),(4.2,1.0,1.3),.2),'st',ink((lambda x_,y,z:x_>-99,3,None),(lambda x_,y,z:y<21.6,1,None)))); K.append((lock([(-4.4,13,0),(-4,18,0),(-4.8,21,0)],1.2,.8),'st',ink((lambda x_,y,z:x_>-99,0,None)))); T=puffs([((-5,24.4,0),4.4),((-9.4,22,.4),3.0),((-.6,22,.6),3.0)]); K.append((T[0],'gd',T[2]))
+    else: K=[puffs([((8,11.6,1),1.6)])]
+    p.append((K,up,G,46))
+    if v not in 'GIJ': p.append(([puffs([((-15,-6.6,4),2.4),((-20,-5.6,4),3.2),((-25.6,-6.4,4),2.0)])],up,G,44))
+    p.append((paddle(0) if v!='G' else fluff(0),up+(V(5,-5.4,9.5) if v!='G' else V(1,7.6,9)),rz(-.10) if v!='G' else rz(.10),40))
+    im,part=L.down(*L.march(p)); e=up+V(15.2,1.6,8)
+    if dk_:     # 내리깐 눈두덩 아래 빛나는 눈
+        c=('#f4ffff','#6cd4e8','#0c0c16') if v=='I' else ('#fff2b0','#e0a83c','#0c0e10'); stamp(im,part,{2},e,[(0,0,c[0]),(1,0,c[1]),(-1,0,c[1]),(-2,-1,c[2]),(-1,-1,c[2]),(0,-1,c[2]),(1,-1,c[2]),(2,0,c[2]),(0,1,c[2]),(1,1,c[2])],True); return im
+    D='#14224e'; stamp(im,part,{2},e,[(0,0,D),(1,0,D),(0,1,D),(1,1,D),(0,-1,D),(1,-1,D),(0,-1,'#ffffff')],True)
+    return im
+if __name__=='__main__':
+    which=sys.argv[1]; im=Image.fromarray((bird if which[0]=='b' else chub if which[1] in 'FGHIJ' else skywhale if which[1] in 'CDE' else whale)(which[1])); print(which,im.size,im.getbbox()); im.save(sys.argv[2])
