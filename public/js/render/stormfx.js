@@ -1,146 +1,131 @@
-// 55층 폭풍 새 이펙트 (sim/storm.js 의 'sb…' 사건 · w.k2Objs 의 sb 물건) — 다른 보스 그림을 돌려쓰지 않는다 (2026-12-22 사용자)
-// 재료: 깃털 · 바람 결(끝이 말린 짧은 줄) · 갈래 번개 · 비구름 그림자. 모양은 도트(비트맵 · 꺾인 줄 · 디더 덩이)로만
-import { hexA } from './color.js';
-import { ditherShape } from './dither.js';
+// 55층 폭풍 새 이펙트 (sim/storm.js 의 'sb…' 사건 · k2Objs 의 sb 물건) — 2026-12-22 새 몸(u_stormBird3)에 맞춰 다시 그림
+// 재료: 번개 어린 칼깃 · 금빛 갈래 번개 · 먹구름 회오리 · 천둥 알 · 발톱 자국 · 찢긴 먹구름 띠 (도트는 tools/fx_bird.py)
+import { R, TAU, hs, px, blob, spr, pixels, dith, ditherShape } from './fxkit.js';
+import { GROUND_RY as GY } from '../sim/world.js';
 import { sfx } from '../audio.js';
+const N = ['#0b0e1e', '#26304f', '#3c4a70', '#5d6f98', '#a8bcd4', '#ffffff'], Y = ['#7a4a10', '#e0a030', '#ffe46a', '#fffbd0', '#ffffff'], B = ['#1e4480', '#3f9be0', '#8fe0ff', '#eaffff'];
+const boss = (w, id) => w.enemies.find((e) => e.id === id && !e.dead);
+const lift = (e) => e.y - 34 - (e.jumpH || 0); // 몸 가운데 높이
+const dirI = (a) => ((R(a / TAU * 16) % 16) + 16) % 16;
+// 칼깃 한 장 (어느 쪽이든 16방향)
+const fthr = (g, x, y, a, al = 1) => spr(g, 'sb_fth', dirI(a), x, y, 22, 22, { a: al });
+// 갈래 번개: 굵기가 들쭉날쭉하고 옆가지가 갈라진다
+function bolt(g, x0, y0, x1, y1, sd, a = 1, wd = 2.6) {
+  const L = Math.hypot(x1 - x0, y1 - y0), n = Math.max(3, R(L / 11)), ux = (x1 - x0) / (L || 1), uy = (y1 - y0) / (L || 1), P = [];
+  for (let i = 0; i <= n; i++) { const v = i / n, o = i && i < n ? (hs(i, sd) - 0.5) * 19 : 0; P.push([x0 + ux * L * v - uy * o, y0 + uy * L * v + ux * o]); }
+  for (const [c, s] of [[Y[0], 1.9], [Y[1], 1.3], [Y[3], 0.6]]) for (let i = 1; i <= n; i++) { const [ax, ay] = P[i - 1], [bx, by] = P[i], l = Math.hypot(bx - ax, by - ay) || 1, h = wd * s * (0.7 + 0.6 * hs(i, sd + 3)), nx = -(by - ay) / l * h, ny = (bx - ax) / l * h;
+    ditherShape(g, (q) => [[ax + nx * q, ay + ny * q], [bx + nx * 0.6 * q, by + ny * 0.6 * q], [bx - nx * 0.6 * q, by - ny * 0.6 * q], [ax - nx * q, ay - ny * q]], c, a, 1.08);
+    if (i % 3 === 1 && i < n && wd > 1.2 && s !== 1.9) { const d = hs(i, sd + 9) > 0.5 ? 1 : -1, z = 9 + 10 * hs(i, sd + 7); ditherShape(g, () => [[bx - ny * 0.4, by + nx * 0.4], [bx + (ux * 0.7 - uy * d) * z, by + (uy * 0.7 + ux * d) * z], [bx + ny * 0.5, by - nx * 0.5]], c, a, 1); } }
+}
+// 바람 결: 양 끝이 가늘고 한쪽 끝이 갈고리로 말린다
+function gale(g, x, y, a, L, wd, curl, al, c) { const co = Math.cos(a), s = Math.sin(a), n = 13; ditherShape(g, (q) => { const A = [], D = []; for (let i = 0; i <= n; i++) { const v = i / n, th = v > 0.62 ? (v - 0.62) * 6.4 * curl : 0, u = v > 0.62 ? 0.62 + Math.sin(Math.abs(th)) * 0.13 : v, o = v > 0.62 ? (1 - Math.cos(th)) * 0.13 * L * Math.sign(curl) : 0, h = wd * Math.abs(Math.sin(Math.PI * (0.06 + v * 0.9))) ** 0.8 * q, X = x + co * L * u - s * o, Q = y + (s * L * u + co * o) * 0.8; A.push([X - s * h, Q + co * h]); D.push([X + s * h, Q - co * h]); } return A.concat(D.reverse()); }, c, al, 1.3); }
+// 예고: 땅에 박히는 작은 깃 자국이 하나씩 번쩍인다
+const nick = (g, x, y, a, on, al) => { const c = Math.cos(a), s = Math.sin(a) * 0.8; ditherShape(g, () => [[x + c * 6, y + s * 6], [x - s * 2.6, y + c * 2.6], [x - c * 6, y - s * 6], [x + s * 1.4, y - c * 1.4]], on ? Y[2] : N[4], al, 1); };
+const ringN = (g, x, y, r, u, al, n = 12, t = 0) => { for (let i = 0; i < n; i++) { const b = i / n * TAU + t; nick(g, x + Math.cos(b) * r, y + Math.sin(b) * r * GY, b + 2.2, i / n < u, al); } };
+// 흩날리는 깃
+const plumes = (add, x, y, n, sp, up = 30) => { for (let i = 0; i < n; i++) { const a = Math.random() * TAU, v = sp * (0.3 + Math.random() * 0.8); add('plume', { x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v * 0.6 - up, sp: (Math.random() - 0.5) * 9, a0: a, sm: i % 5 > 0, max: 0.7 + Math.random() * 0.7 }); } };
+const sparks = (add, x, y, n, sp) => { for (let i = 0; i < n; i++) { const a = Math.random() * TAU, v = sp * (0.4 + Math.random() * 0.8); add('spark', { x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v * 0.7, max: 0.25 + Math.random() * 0.3 }); } };
+// 찢어진 초승 바람칼 (날갯짓 한 번이 남기는 것)
+const blade = (g, x, y, a, r, arc, h, c, al, sq = GY) => ditherShape(g, (q) => { const O = [], I = [], n = 22; for (let i = 0; i <= n; i++) { const v = i / n, th = a + arc * (v - 0.5), z = h * Math.abs(Math.sin(Math.PI * v)) ** 0.6 * q, t = (i % 4) * 1.5; O.push([x + Math.cos(th) * (r + z * 0.35), y + Math.sin(th) * (r + z * 0.35) * sq]); I.push([x + Math.cos(th) * (r - z - t), y + Math.sin(th) * (r - z - t) * sq]); } return O.concat(I.reverse()); }, c, al, 1.3);
 
-const R = Math.round, TAU = Math.PI * 2;
-const SKY = ['#1a3048', '#4a7aa8', '#9fd0f0', '#f0fbff'];  // 바람 · 구름
-const FTH = ['#22303e', '#5a6e84', '#a8bccc', '#e8f0f6'];  // 깃털
-const VLT = ['#6a4a10', '#e0a020', '#ffe46a', '#ffffff'];  // 번개
-const hs = (i, s = 0) => { const x = Math.sin(i * 127.1 + s * 311.7) * 43758.5453; return x - Math.floor(x); };
-const px = (g, x, y, c, a = 1, s = 1) => { g.fillStyle = a >= 1 ? c : hexA(c, a); g.fillRect(R(x), R(y), s, s); };
-const blob = (x, y, r, sd, sy = 0.55, n = 12) => (k) => { const o = []; for (let i = 0; i < n; i++) { const a = (i / n) * TAU, rr = r * k * (0.75 + hs(i, sd) * 0.45); o.push([x + Math.cos(a) * rr, y + Math.sin(a) * rr * sy]); } return o; };
-function bmp(g, rows, x, y, rot, P, a = 1, s = 1) {
-  const W = rows[0].length, H = rows.length, c = Math.cos(rot), sn = Math.sin(rot);
-  for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) { const ch = rows[j][i]; if (ch === '.') continue; const u = (i - W / 2 + 0.5) * s, v = (j - H / 2 + 0.5) * s;
-    g.fillStyle = hexA(P[ch] || '#ff00ff', a); g.fillRect(R(x + u * c - v * sn - s / 2), R(y + u * sn + v * c - s / 2), s, s); }
-}
-const FEATHER = ['..ooo....', '.ollloo..', 'qqqqqqqqh', '.ollloo..', '..ooo....']; // 깃대 · 깃털 (오른쪽이 뿌리)
-const PF = { o: FTH[1], l: FTH[2], q: FTH[3], h: FTH[0] };
-const ORB = ['.yyy.', 'yWWWy', 'yWwWy', 'yWWWy', '.yyy.'];
-const PO = { y: VLT[1], W: VLT[2], w: '#ffffff' };
-// 바람 결: 한쪽으로 흐르다 끝이 동그랗게 말린다 (a 방향 · 길이 L)
-function curl(g, x, y, a, L, P, alpha, cw = 1, sz = 1) {
-  const n = R(L / 2); let cx = x, cy = y, b = a;
-  for (let i = 0; i < n; i++) { const v = i / n; if (v > 0.65) b += 0.42 * cw; cx += Math.cos(b) * 2; cy += Math.sin(b) * 1.3; px(g, cx, cy, v > 0.65 ? P[3] : P[2], alpha * (0.35 + v * 0.65), sz); if (sz > 1 && i % 3 === 0) px(g, cx, cy + sz, P[1], alpha * 0.5); }
-}
-// 갈래 번개: 꺾인 줄 + 잔가지 · 흰 알맹이에 노란 테
-function zig(g, x1, y1, x2, y2, seed, alpha = 1, branch = true) {
-  const L = Math.hypot(x2 - x1, y2 - y1), n = Math.max(3, R(L / 7)), nx = -(y2 - y1) / (L || 1), ny = (x2 - x1) / (L || 1); let px0 = x1, py0 = y1;
-  for (let i = 1; i <= n; i++) { const v = i / n, j = i === n ? 0 : (hs(i, seed) - 0.5) * Math.min(12, 4 + L * 0.05), x = x1 + (x2 - x1) * v + nx * j, y = y1 + (y2 - y1) * v + ny * j;
-    const m = Math.max(1, R(Math.hypot(x - px0, y - py0))); for (let k = 0; k <= m; k++) { const u = k / m, qx = px0 + (x - px0) * u, qy = py0 + (y - py0) * u; px(g, qx - 1, qy, VLT[1], alpha * 0.8); px(g, qx + 1, qy, VLT[1], alpha * 0.8); px(g, qx, qy, VLT[3], alpha); }
-    if (branch && i < n && hs(i, seed + 3) < 0.35) { const ba = Math.atan2(y2 - y1, x2 - x1) + (hs(i, seed + 5) < 0.5 ? -0.9 : 0.9); for (let k = 1; k < 6; k++) px(g, x + Math.cos(ba) * k * 1.6 + (k & 1), y + Math.sin(ba) * k * 1.6, k < 3 ? VLT[2] : VLT[1], alpha * (1 - k / 7)); }
-    px0 = x; py0 = y; }
-}
-
-export const StormFxMethods = {
-  sbP(o) { (this.sbfx ||= []).push({ ...o, t: o.max ?? 0.5, max: o.max ?? 0.5 }); },
-  sbFeathers(x, y, n, sp, up = 30) { for (let i = 0; i < n; i++) { const a = Math.random() * TAU, v = sp * (0.3 + Math.random() * 0.7); this.sbP({ k: 'fth', x, y, z: 8, vx: Math.cos(a) * v, vy: Math.sin(a) * v * 0.6, vz: up * Math.random(), rot: Math.random() * 6, spin: (Math.random() - 0.5) * 8, max: 0.8 + Math.random() * 0.6 }); } },
-  sbSparks(x, y, n, sp) { for (let i = 0; i < n; i++) { const a = Math.random() * TAU, v = sp * (0.4 + Math.random() * 0.6); this.sbP({ k: 'spk', x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v * 0.6, max: 0.2 + Math.random() * 0.25 }); } },
-  stormEvent(w, ev) {
-    const S = () => (Math.random() * 99) | 0;
+const FX = {
+  plume: { d(r, g, w, f, k, u, dt) { f.vx *= 1 - 2.4 * dt; f.vy += (26 - f.vy) * 2.2 * dt; f.x += (f.vx + 14 * Math.sin(f.t * 6 + f.seed)) * dt; f.y += f.vy * dt; const a = f.a0 + f.sp * u; if (!f.sm) fthr(g, f.x, f.y, a, Math.min(1, k * 3)); else { const c = Math.cos(a) * 5, s = Math.sin(a) * 4; ditherShape(g, () => [[f.x - c, f.y - s], [f.x + s * 0.5, f.y - c * 0.5], [f.x + c, f.y + s], [f.x - s * 0.4, f.y + c * 0.4]], hs(f.seed) > 0.5 ? N[3] : N[2], Math.min(1, k * 3), 1); px(g, f.x + c, f.y + s, B[2], Math.min(1, k * 3)); } } },
+  spark: { d(r, g, w, f, k, u, dt) { f.x += f.vx * dt; f.y += f.vy * dt; px(g, f.x, f.y, k > 0.5 ? Y[3] : Y[1], 1, 2); px(g, f.x - f.vx * 0.03, f.y - f.vy * 0.03, Y[2], k); } },
+  // 돌진 길: 바람 결이 앞으로 흐르고 가장자리 깃 자국이 차례로 켜진다
+  lane: { g: true, d(r, g, w, f, k, u) { const al = Math.min(1, u * 7), c = Math.cos(f.a), s = Math.sin(f.a), n = Math.max(2, R(f.len / 17)); for (let i = 0; i <= n; i++) for (const e of [-1, 1]) { const d = f.len * i / n; nick(g, f.x + c * d - s * f.w / 2 * e, f.y + s * d + c * f.w / 2 * e, f.a + e * 0.35, i / n < u * 1.2, al); } for (let i = 0; i < n * 0.6; i++) { const v = (w.t * 1.7 + hs(i, 2)) % 1, o = (hs(i, 3) - 0.5) * f.w * 0.6; gale(g, f.x + c * f.len * v * 0.82 - s * o, f.y + s * f.len * v * 0.82 + c * o, f.a, 30, 1.8, hs(i, 4) > 0.5 ? 1 : -1, al * Math.sin(Math.PI * v) * 0.8, N[4]); } } },
+  gather: { d(r, g, w, f, k, u) { const e = boss(w, f.id); if (!e) return; const s = R(w.t * 18); for (let i = 0; i < 3; i++) { const b = hs(i, s) * TAU, d = 40 * (1 - u * 0.5); bolt(g, e.x + Math.cos(b) * d, lift(e) + Math.sin(b) * d * 0.8, e.x, lift(e), s + i, 1, 0.8 + u); } } },
+  // 돌진 자취: 갈라진 공기 두 줄 · 사이에 번개
+  trail: { d(r, g, w, f, k, u) { const y = f.y - 26 - (f.h || 0), c = Math.cos(f.a), s = Math.sin(f.a); for (const e of [-1, 1]) gale(g, f.x - s * e * (8 + 9 * u) - c * 10, y + c * e * (7 + 7 * u) - s * 10, f.a + Math.PI - e * 0.18, 34, 2.8 * k + 0.5, e, k, e > 0 ? N[4] : B[1]); if (f.seed % 3 === 0) bolt(g, f.x, y, f.x - c * 26, y - s * 26, f.seed, k, 1.4); } },
+  halt: { d(r, g, w, f, k, u) { const y = f.y - 22; for (let i = 0; i < 6; i++) gale(g, f.x + Math.cos(f.a) * 8, y + Math.sin(f.a) * 8, f.a + (i - 2.5) * 0.5, 22 + 26 * u, 3 * k, i % 2 ? 1 : -1, Math.min(1, k * 2), i % 2 ? N[4] : N[3]); } },
+  // 날개에 바람을 모은다: 날개 끝으로 빨려 드는 결
+  wing: { d(r, g, w, f, k, u) { const e = boss(w, f.id); if (!e) return; const z = f.big ? 1.3 : 1; for (let i = 0; i < 8; i++) { const v = 1 - ((w.t * 2 + i / 8) % 1), sd = i % 2 ? 1 : -1, b = (sd > 0 ? -0.4 : Math.PI + 0.4) + (hs(i, 2) - 0.5) * 1.6; gale(g, e.x + sd * 22 + Math.cos(b) * 42 * v * z, lift(e) - 10 + Math.sin(b) * 36 * v * z, b + Math.PI, 18, 1.8 * z, sd, Math.min(1, u * 5) * (1 - v * 0.7), i % 3 ? N[4] : B[2]); } } },
+  flap: { d(r, g, w, f, k, u) { const y = f.y - 14; for (const [c, h, o] of [[N[1], 15, 0], [B[1], 10, 1], [N[5], 4, 2]]) blade(g, f.x, y, f.a, 26 + 40 * u + o, 1.7, h * k + 1, c, Math.min(1, k * 2.4), 0.8); } },
+  // 깃털 비: 그 자리로 떨어지는 칼깃과 짙어지는 그림자
+  rainTele: { g: true, d(r, g, w, f, k, u) { ditherShape(g, blob(f.x, f.y, f.r * (0.3 + 0.6 * u), f.seed, GY, 10, 0.3), N[0], 0.2 + 0.4 * u, 1.25); ringN(g, f.x, f.y, f.r, u, Math.min(1, u * 6), 6, f.seed); } },
+  rainDrop: { d(r, g, w, f, k, u) { const v = Math.max(0, (u - 0.72) / 0.28); if (v <= 0) return; const h = 190 * (1 - v * v); fthr(g, f.x - h * 0.16, f.y - 12 - h, Math.PI / 2 + 0.16); for (let i = 1; i < 4; i++) px(g, f.x - (h + i * 12) * 0.16, f.y - 24 - h - i * 9, B[2], 1 - i * 0.25, 2); } },
+  stuck: { s: true, d(r, g, w, f, k, u) { spr(g, 'sb_stk', u < 0.12 ? w.t * 24 : 0, f.x, f.y, 18, 40, { a: Math.min(1, k * 4), flip: f.seed % 2 ? 1 : -1 }); } },
+  crack: { g: true, d(r, g, w, f, k) { for (let i = 0; i < 5; i++) { const b = i / 5 * TAU + f.seed, L = f.r * (0.7 + 0.6 * hs(i, f.seed)); ditherShape(g, () => [[f.x - Math.sin(b) * 1.8, f.y + Math.cos(b) * 1.4], [f.x + Math.cos(b + 0.2) * L * 0.55, f.y + Math.sin(b + 0.2) * L * 0.55 * GY], [f.x + Math.cos(b) * L, f.y + Math.sin(b) * L * GY], [f.x + Math.cos(b - 0.15) * L * 0.5, f.y + Math.sin(b - 0.15) * L * 0.5 * GY + 2]], N[0], Math.min(0.75, k * 2), 1); } } },
+  gustTele: { g: true, d(r, g, w, f, k, u) { const al = Math.min(1, u * 6); for (const s of [-1, 1]) for (let i = 1; i < 9; i++) { const b = f.ang + s * f.arc / 2, d = f.r * i / 8.5; nick(g, f.x + Math.cos(b) * d, f.y + Math.sin(b) * d * GY, b, i / 9 < u, al); } for (let i = 0; i < 7; i++) { const b = f.ang + f.arc * (i / 6 - 0.5) * 0.86; nick(g, f.x + Math.cos(b) * f.r, f.y + Math.sin(b) * f.r * GY, b + 1.57, u > 0.8, al); } } },
+  // 돌풍: 겹겹의 바람 날이 부챗살로 밀려 나간다
+  gust: { d(r, g, w, f, k, u) { for (let j = 0; j < 4; j++) { const v = u * 1.35 - j * 0.13; if (v <= 0 || v > 1.05) continue; const d = 14 + (f.r - 10) * v, al = Math.min(1, (1.1 - v) * 3); blade(g, f.x, f.y - 14, f.ang, d, f.arc * 1.05, 17 - j * 2, N[2], al); blade(g, f.x, f.y - 14, f.ang, d + 2, f.arc, 8 - j, N[4], al); blade(g, f.x, f.y - 14, f.ang, d + 3, f.arc * 0.75, 2.2, N[5], al); } for (let i = 0; i < 6; i++) { const b = f.ang + (i / 5 - 0.5) * f.arc * 0.9, d = 20 + f.r * 0.75 * Math.min(1, u * 1.3) * (0.7 + 0.4 * hs(i, 3)); gale(g, f.x + Math.cos(b) * d, f.y - 14 + Math.sin(b) * d * GY, b, 34, 2.2, i % 2 ? 1 : -1, Math.min(1, k * 2), B[2]); } } },
+  // 번개를 부른다: 볏에서 하늘로 치솟는 번개
+  call: { d(r, g, w, f, k, u) { const e = boss(w, f.id); if (!e) return; const s = f.seed + R(w.t * 15), h = r.bossTip?.(e) || { x: e.x, y: lift(e) - 20 }; bolt(g, h.x, h.y - 4, h.x + (hs(s) - 0.5) * 50, h.y - 130, s, Math.min(1, k * 4), 1.6 + u * 1.4); for (const q of [-1, 1]) bolt(g, e.x + q * 40, lift(e) - 26, h.x, h.y - 6, s + q + 4, 1, 1); } },
+  boltTele: { g: true, d(r, g, w, f, k, u) { ditherShape(g, blob(f.x, f.y, f.r * (0.4 + 0.5 * u), f.seed, GY, 12, 0.3), Y[0], 0.45, 1.25); ringN(g, f.x, f.y, f.r, u, Math.min(1, u * 6), 9, w.t); if (u > 0.5) { const s = R(w.t * 20); for (let i = 0; i < 3; i++) { const b = hs(i, s) * TAU; bolt(g, f.x, f.y, f.x + Math.cos(b) * f.r * 0.9, f.y + Math.sin(b) * f.r * 0.55, s + i, 1, 0.8); } } } },
+  bolt: { d(r, g, w, f, k, u) { const s = f.seed + R(u * 5) * 3, a = Math.min(1, k * 2); if (u < 0.65) { bolt(g, f.x + (hs(f.seed, 2) - 0.5) * 70, f.y - 190, f.x, f.y, s, a, 4.6); bolt(g, f.x + (hs(f.seed, 4) - 0.5) * 60, f.y - 120, f.x, f.y - 20, s + 7, a, 1.6); } for (let i = 0; i < 8; i++) { const b = i / 8 * TAU + f.seed, d = f.r * (0.35 + 0.8 * u), z = 13 * k + 2; ditherShape(g, () => [[f.x + Math.cos(b - 0.22) * d, f.y + Math.sin(b - 0.22) * d * GY], [f.x + Math.cos(b) * (d + z), f.y + Math.sin(b) * (d + z) * GY - z * 0.8], [f.x + Math.cos(b + 0.22) * d, f.y + Math.sin(b + 0.22) * d * GY]], i % 2 ? Y[2] : Y[3], a, 1.1); } } },
+  scorch: { g: true, d(r, g, w, f, k) { ditherShape(g, blob(f.x, f.y, f.r, f.seed, GY, 14, 0.5), N[0], Math.min(0.6, k), 1.3); for (let i = 0; i < 5; i++) { const b = i / 5 * TAU + f.seed; if (k > 0.45) bolt(g, f.x, f.y, f.x + Math.cos(b) * f.r * 1.5, f.y + Math.sin(b) * f.r * 1.5 * GY, f.seed + i, (k - 0.45) * 1.8, 0.8); } } },
+  // 급강하: 위에서 본 새 그림자가 커지고 · 내리꽂히면 발톱 자국 넷이 땅을 찢는다
+  diveTele: { g: true, d(r, g, w, f, k, u) { const s = 0.5 + 0.75 * u, P = [[0, -13], [4, -8], [16, -10], [30, -2], [34, 6], [22, 3], [10, 3], [5, 8], [7, 17], [0, 14], [-7, 17], [-5, 8], [-10, 3], [-22, 3], [-34, 6], [-30, -2], [-16, -10], [-4, -8]]; ditherShape(g, (q) => P.map(([a, b]) => [f.x + a * s * q, f.y + b * s * q * 0.7]), N[0], 0.25 + 0.45 * u, 1.2); ringN(g, f.x, f.y, f.r, u, Math.min(1, u * 6), 14); } },
+  rise: { d(r, g, w, f, k, u) { for (let i = 0; i < 7; i++) { const b = i / 7 * TAU; gale(g, f.x + Math.cos(b) * 16, f.y - 4 + Math.sin(b) * 8, b, 20 + 26 * u, 3 * k, i % 2 ? 1 : -1, Math.min(1, k * 2), i % 2 ? N[4] : N[3]); } } },
+  talon: { g: true, d(r, g, w, f, k, u) { const al = Math.min(1, k * 2.5); for (let i = 0; i < 4; i++) { const o = (i - 1.5) * 13, L = f.r * (1.05 - Math.abs(i - 1.5) * 0.18), v = Math.min(1, u * 9); for (const [c, h] of [[N[0], 4.6], [Y[1], k > 0.6 ? 1.8 : 0]]) if (h) ditherShape(g, (q) => { const A = [], D = []; for (let j = 0; j <= 9; j++) { const t = j / 9 * v, z = h * Math.abs(Math.sin(Math.PI * Math.min(1, t * 0.96 + 0.03))) ** 0.7 * q, x = f.x + o + 7 * Math.sin(t * 2.6) * (i < 2 ? -1 : 1) + (j % 2) * 1.6, y = f.y + (t * 2 - 1) * L * GY; A.push([x - z, y]); D.push([x + z, y]); } return A.concat(D.reverse()); }, c, al, 1.1); } } },
+  slam: { s: true, sy: 6, d(r, g, w, f, k, u) { for (let i = 0; i < 12; i++) { const b = i / 12 * TAU + 0.2, d = f.r * (0.4 + 0.75 * u), q = Math.sin(Math.PI * Math.min(1, u + 0.15)); gale(g, f.x + Math.cos(b) * d, f.y + Math.sin(b) * d * GY - 8 * q, b - 0.4, 28 * q + 6, 4 * k + 1, Math.cos(b) > 0 ? -1.2 : 1.2, Math.min(1, k * 2.4), i % 3 ? N[4] : N[3]); } } },
+  // 사라짐 · 나타남: 깃이 되어 흩어지고 모인다
+  scatter: { d(r, g, w, f, k, u) { const v = f.back ? 1 - u : u; for (let i = 0; i < 16; i++) { const b = i * 2.4 + v * 3, d = (12 + 5 * (i % 5)) + 70 * v * (0.5 + hs(i, 2)); fthr(g, f.x + Math.cos(b) * d, f.y - 30 - v * 20 + Math.sin(b) * d * 0.7, b + 1.2, Math.min(1, (1 - v) * 2.4)); } } },
+  toss: { d(r, g, w, f, k, u) { const x = f.x + (f.tx - f.x) * u, y = f.y - 16 + (f.ty - f.y + 16) * u - Math.sin(Math.PI * u) * 46; fthr(g, x, y, u * 9 + f.seed); } },
+  snap: { d(r, g, w, f, k, u) { const s = f.seed + R(u * 6); for (let i = 0; i < 6; i++) { const b = i / 6 * TAU; bolt(g, f.x, f.y - 8, f.x + Math.cos(b) * (16 + 18 * u), f.y - 8 + Math.sin(b) * (12 + 12 * u), s + i, Math.min(1, k * 2), 1.7); } } },
+  // 폭풍 고리 예고: 새 둘레에서 안으로 감겨 드는 바람
+  ringTele: { g: true, d(r, g, w, f, k, u) { const al = Math.min(1, u * 6); for (let i = 0; i < 11; i++) { const v = 1 - ((u * 1.6 + i / 11) % 1), b = i * 2.4 - v * 2; gale(g, f.x + Math.cos(b) * f.r * v, f.y + Math.sin(b) * f.r * v * GY, b + 2.4, 24, 2.4, 1, al * (1 - v * 0.6), i % 2 ? N[4] : N[3]); } ringN(g, f.x, f.y, f.r, u, al, 18); } },
+  // 천둥 울음: 부리에서 터지는 톱니 소리 결
+  hush: { g: true, d(r, g, w, f, k, u) { const e = boss(w, f.id); if (!e) return; ringN(g, e.x, e.y, f.r, u, Math.min(1, u * 5), 16); const s = R(w.t * 18); for (let i = 0; i < 4; i++) { const b = hs(i, s) * TAU; bolt(g, e.x + Math.cos(b) * f.r * 0.9, e.y + Math.sin(b) * f.r * 0.9 * GY, e.x + Math.cos(b + 0.3) * f.r * 0.5, e.y + Math.sin(b + 0.3) * f.r * 0.5 * GY, s + i, u, 0.9); } } },
+  cry: { d(r, g, w, f, k, u) { for (let j = 0; j < 3; j++) { const v = u * 1.4 - j * 0.18; if (v <= 0 || v > 1) continue; const rr = 10 + f.r * v, al = Math.min(1, (1 - v) * 3); for (const [c, h] of [[Y[0], 7], [Y[2], 4], [Y[4], 1.5]]) ditherShape(g, (q) => { const O = [], I = [], n = 60; for (let i = 0; i <= n; i++) { const b = i / n * TAU, z = (i % 2 ? 5.5 : -3.5) + 4 * Math.sin(b * 5 + j), e = h * (1 - v * 0.6) * q; O.push([f.x + Math.cos(b) * (rr + z + e), f.y - 12 + Math.sin(b) * (rr + z + e) * 0.7]); I.push([f.x + Math.cos(b) * (rr + z - e), f.y - 12 + Math.sin(b) * (rr + z - e) * 0.7]); } return O.concat(I.reverse()); }, c, al, 1.15); } } },
+  chainTele: { g: true, d(r, g, w, f, k, u) { for (let i = 0; i < 3; i++) { const p = f.pts[i], q = f.pts[(i + 1) % 3], L = Math.hypot(q.x - p.x, q.y - p.y), n = R(L / 15), a = Math.atan2(q.y - p.y, q.x - p.x); ringN(g, p.x, p.y, 10, u, 1, 6, w.t * 2); for (let j = 1; j < n; j++) nick(g, p.x + (q.x - p.x) * j / n, p.y + (q.y - p.y) * j / n, a, j / n < u, Math.min(1, u * 5)); } } },
+  spike: { s: true, d(r, g, w, f, k, u) { const v = Math.min(1, u * 1.8); if (v < 1) fthr(g, f.x, f.y - 12 - 150 * (1 - v * v), Math.PI / 2); else spr(g, 'sb_stk', w.t * 20, f.x, f.y, 18, 40); } },
+  eyeTele: { g: true, d(r, g, w, f, k, u) { const al = Math.min(1, u * 5); ringN(g, f.x, f.y, f.r0, u, al, 12, -w.t); ringN(g, f.x, f.y, f.r1, u, al, 30, w.t * 0.4); for (let i = 0; i < 16; i++) { const b = i / 16 * TAU + w.t * (1 + u * 2), d = f.r0 + (f.r1 - f.r0) * hs(i, 5); gale(g, f.x + Math.cos(b) * d, f.y + Math.sin(b) * d * GY, b + 1.57, 34, 2.4, 1, al * 0.8, i % 2 ? N[3] : N[4]); } } },
+  brood: { d(r, g, w, f, k, u) { const e = boss(w, f.id); if (!e) return; const s = R(w.t * 14); for (let i = 0; i < 5; i++) { const b = i / 5 * TAU + w.t * 3; bolt(g, e.x + Math.cos(b) * 30 * (1 - u * 0.6), e.y - 6 + Math.sin(b) * 16 * (1 - u * 0.6), e.x, e.y - 10, s + i, 1, 1 + u); } } },
+  shell: { d(r, g, w, f, k, u) { for (let i = 0; i < 9; i++) { const b = i / 9 * TAU + f.seed, d = 6 + 34 * u * (0.6 + hs(i, 2)), x = f.x + Math.cos(b) * d, y = f.y - 10 + Math.sin(b) * d * 0.6 + 40 * u * u - 14 * u, z = 4.6 * (0.7 + hs(i, 3) * 0.6), t = b + u * 6; ditherShape(g, () => [0, 1.9, 3.6].map((q) => [x + Math.cos(t + q) * z, y + Math.sin(t + q) * z]), i % 2 ? N[2] : N[3], Math.min(1, k * 3), 1); px(g, x, y, Y[2], k); } } },
+  blast: { d(r, g, w, f, k, u) { const s = f.seed + R(u * 6), al = Math.min(1, k * 2.2); for (let i = 0; i < 9; i++) { const b = i / 9 * TAU + f.seed; bolt(g, f.x, f.y - 8, f.x + Math.cos(b) * f.r * Math.min(1, 0.4 + u * 2), f.y - 8 + Math.sin(b) * f.r * GY * Math.min(1, 0.4 + u * 2), s + i, al, 2.6 * k + 0.8); } if (u < 0.6) bolt(g, f.x, f.y, f.x + (hs(f.seed) - 0.5) * 40, f.y - 180, s + 20, al, 4); } },
+  daze: { d(r, g, w, f, k) { const e = boss(w, f.id); if (!e || e.mv?.k !== 'dazed') return; for (let i = 0; i < 5; i++) { const b = w.t * 3.4 + i * TAU / 5; fthr(g, e.x + e.dir * 4 + Math.cos(b) * 21, lift(e) - 24 + Math.sin(b) * 6, b + 1.6, Math.min(1, k * 6)); } } },
+  evolve: { d(r, g, w, f, k, u) { const e = boss(w, f.id) || f, al = Math.min(1, k * 3, u * 6), s = R(w.t * 14), y = e.y - 36; for (let i = 0; i < 6; i++) { const b = i / 6 * TAU + hs(i, s) * 0.6; bolt(g, e.x, y, e.x + Math.cos(b) * (60 + 50 * u), y + Math.sin(b) * (46 + 34 * u), s + i, al, 2.8); } for (let i = 0; i < 14; i++) { const b = i / 14 * TAU + u * 5, d = 30 + 60 * u; fthr(g, e.x + Math.cos(b) * d, y + Math.sin(b) * d * 0.7, b + 0.7, al); } } },
+};
+const OBJS = {
+  sbTwister: { g(r, g, w, o) { for (let i = 0; i < 6; i++) { const b = i / 6 * TAU + o.el * 5; gale(g, o.x + Math.cos(b) * 24, o.y + Math.sin(b) * 24 * GY, b + 1.9, 22, 2.2, 1, Math.min(1, o.t * 2), i % 2 ? N[4] : N[2]); } }, s(r, g, w, o) { const q = Math.min(1, o.el * 2.6, o.t * 2.2); spr(g, 'sb_twi', o.el * 13 + o.seed, o.x, o.y + 6, 50, 118, { a: Math.min(1, o.t * 2.4), h: R(127 * q) }); } },
+  sbTrap: { g(r, g, w, o) { ringN(g, o.x, o.y, 14, (Math.sin(w.t * 5 + o.seed) + 1) / 2, Math.min(1, o.t * 2), 7, o.seed); }, s(r, g, w, o) { const q = Math.sin(w.t * 9 + o.seed * 2) > 0.8; spr(g, 'sb_stk', q ? w.t * 24 : 0, o.x, o.y, 18, 40, { a: Math.min(1, o.t * 2) }); if (q) bolt(g, o.x, o.y - 26, o.x + (hs(o.seed, R(w.t * 20)) - 0.5) * 24, o.y, R(w.t * 20), 1, 0.9); } },
+  // 폭풍 고리: 칼깃이 줄지어 도는 바람 고리가 퍼진다 (뒤쪽 반은 몸 뒤)
+  sbRing: { g(r, g, w, o) { const al = Math.min(1, o.t * 8); for (let i = 0; i < 9; i++) { const b = i / 9 * TAU + o.el * 3; blade(g, o.x, o.y, b, o.r, 0.8, 11, i % 2 ? N[3] : N[4], al); } }, slices: (o) => [o.y - o.r * GY * 0.6, o.y + o.r * GY * 0.6], s(r, g, w, o, y) { const bk = y < o.y, n = 16; for (let i = 0; i < n; i++) { const b = i / n * TAU + o.el * 5; if ((Math.sin(b) < 0) === bk) fthr(g, o.x + Math.cos(b) * o.r, o.y - 9 + Math.sin(b) * o.r * GY, b + 1.3, Math.min(1, o.t * 8)); } } },
+  sbChain: { a(r, g, w, o) { const s = R(w.t * 14), al = Math.min(1, o.t * 5); for (let i = 0; i < 3; i++) { const p = o.pts[i], q = o.pts[(i + 1) % 3]; bolt(g, p.x, p.y - 12, q.x, q.y - 12, s + i * 5, al, 3); bolt(g, p.x, p.y - 12, q.x, q.y - 12, s + i * 5 + 2, al * 0.8, 1); } }, slices: (o) => o.pts.map((p) => p.y), s(r, g, w, o, y) { const p = o.pts.find((q) => q.y === y); if (p) spr(g, 'sb_stk', w.t * 20, p.x, p.y, 18, 40); } },
+  // 폭풍의 눈: 먹구름 띠가 겹겹이 돈다 · 가운데는 비어 있다
+  sbEye: { g(r, g, w, o) { const al = Math.min(1, o.t * 1.6, o.el * 2.4), c = pixels('sbEye', 344, 210, (x, y) => { const X = x - 172, V = (y - 105) / GY, d = Math.hypot(X, V), b = Math.atan2(V, X); if (d < 45 || d > 168) return null; const e = Math.min(1, (d - 45) / 12, (168 - d) / 22), z = Math.sin(b * 5 + d * 0.085) + 0.5 * Math.sin(b * 9 - d * 0.16); return dith(x, y, e * (0.55 + 0.22 * z)) ? [z > 0.75 ? N[3] : z > 0 ? N[2] : N[1], 1] : null; }); g.globalAlpha = al * 0.85; g.drawImage(c, R(o.x - 172), R(o.y - 105)); g.globalAlpha = 1; for (let i = 0; i < 16; i++) { const b = i / 16 * TAU + o.el * (2.4 - (i % 3) * 0.4), d = 58 + (i * 37 % 98); gale(g, o.x + Math.cos(b) * d, o.y + Math.sin(b) * d * GY, b + 1.7, 38, 2.6, 1, al, i % 4 ? N[4] : B[2]); } },
+    slices: (o) => [-0.9, -0.45, 0.45, 0.9].map((v) => o.y + v * 118 * GY), s(r, g, w, o, y) { const al = Math.min(1, o.t * 1.6, o.el * 2.4), v = (y - o.y) / (118 * GY); for (let i = 0; i < 16; i++) { const b = i / 16 * TAU + o.el * 1.7, q = Math.sin(b); if ((q < 0) !== (v < 0) || (Math.abs(q) > 0.7) !== (Math.abs(v) > 0.7)) continue; const d = 128 + 26 * hs(i, 4); spr(g, 'sb_cld', i + w.t * 5, o.x + Math.cos(b) * d, o.y + q * d * GY - 10, 36, 28, { a: al, flip: i % 2 ? 1 : -1 }); } if (v > 0.7 && Math.sin(o.el * 7) > 0.6) { const s = R(o.el * 7), b = hs(s) * TAU, d = 60 + 90 * hs(s, 2); bolt(g, o.x + Math.cos(b) * d + 20, o.y + Math.sin(b) * d * GY - 90, o.x + Math.cos(b) * d, o.y + Math.sin(b) * d * GY, s + R(w.t * 15), al, 2.4); } } },
+  // 천둥 알: 금이 갈수록 빠르게 떨고 번개가 샌다
+  sbEgg: { g(r, g, w, o) { const u = Math.min(1, o.el / o.life); if (u > 0.35) ringN(g, o.x, o.y, o.r, (u - 0.35) / 0.65, Math.min(1, (u - 0.35) * 5), 16); }, s(r, g, w, o) { const u = Math.min(1, o.el / o.life), sh = u > 0.5 ? R(Math.sin(w.t * (30 + 30 * u)) * 1.4 * u) : 0; spr(g, 'sb_egg', Math.min(3, Math.floor(u * 4)), o.x + sh, o.y + 6, 26, 44); if (hs(R(w.t * 12), o.seed) < u) { const s = R(w.t * 18) + o.seed, b = hs(s) * TAU; bolt(g, o.x, o.y - 10, o.x + Math.cos(b) * (16 + 18 * u), o.y - 12 + Math.sin(b) * (14 + 10 * u), s, 1, 0.8 + u); } } },
+};
+const SHOTS = { sbFeather(r, g, w, pr) { const a = Math.atan2(pr.vy, pr.vx), y = pr.y - 14, c = Math.cos(a), s = Math.sin(a); gale(g, pr.x - c * 10, y - s * 10, a + Math.PI, 26, 1.8, pr.seed % 2 ? 1 : -1, 0.8, B[1]); fthr(g, pr.x, y, a); } };
+export const STORM_FX = {
+  name: 'storm', pre: 'sb', evolve: 'sbEvolve', fx: FX, objs: OBJS, shots: SHOTS,
+  event(r, w, ev, add) {
+    const T = { ...ev, max: ev.dur };
     switch (ev.t) {
-      case 'sbCrouch': this.sbP({ k: 'gather', id: ev.id, max: ev.dur }); sfx('heavySwing', { vol: 0.4, rate: 0.6 }); return true;
-      case 'sbTrail': this.sbP({ k: 'trail', x: ev.x, y: ev.y, a: ev.a, max: 0.35, seed: S() }); if (Math.random() < 0.3) this.sbFeathers(ev.x, ev.y - 14, 1, 20, 10); return true;
-      case 'sbDashEnd': this.sbFeathers(ev.x, ev.y - 14, 6, 60); this.sbP({ k: 'puff', x: ev.x, y: ev.y, a: ev.a, max: 0.4, seed: S() }); sfx('hit', { vol: 0.4, rate: 0.7 }); return true;
-      case 'sbWing': this.sbP({ k: 'wing', id: ev.id, max: ev.dur, big: ev.big, up: ev.up }); return true;
-      case 'sbFlap': this.sbFeathers(ev.x, ev.y, 5, 50); this.sbP({ k: 'flap', x: ev.x, y: ev.y, a: ev.a, max: 0.35 }); sfx('heavySwing', { vol: 0.6, rate: 1.3 }); return true;
-      case 'sbRainTele': this.sbP({ k: 'rainTele', x: ev.x, y: ev.y, r: ev.r, max: ev.dur, seed: ev.seed }); return true;
-      case 'sbRainHit': this.sbP({ k: 'stuck', x: ev.x, y: ev.y, max: 2.2, rot: -1.2 + hs(ev.seed, 9) * 0.6, seed: ev.seed }); this.sbFeathers(ev.x, ev.y, 2, 30, 20); if (ev.seed % 3 === 0) sfx('hit', { vol: 0.3, rate: 1.4 }); return true;
-      case 'sbGustTele': this.sbP({ k: 'gustTele', x: ev.x, y: ev.y, ang: ev.ang, arc: ev.arc, r: ev.r, max: ev.dur, seed: S() }); return true;
-      case 'sbGust': this.sbP({ k: 'gust', x: ev.x, y: ev.y, ang: ev.ang, arc: ev.arc, r: ev.r, max: 0.55, seed: S() }); this.sbFeathers(ev.x + Math.cos(ev.ang) * 20, ev.y, 8, 120, 20); sfx('heavySwing', { vol: 0.8, rate: 0.7 }); return true;
-      case 'sbCall': this.sbP({ k: 'call', id: ev.id, max: ev.dur, seed: S() }); sfx('reaction', { vol: 0.5, rate: 1.4 }); return true;
-      case 'sbBoltTele': this.sbP({ k: 'boltTele', x: ev.x, y: ev.y, r: ev.r, max: ev.dur, seed: S() }); return true;
-      case 'sbBolt': this.sbP({ k: 'bolt', x: ev.x, y: ev.y, r: ev.r, max: 0.35, seed: S() }); this.sbP({ k: 'scorch', x: ev.x, y: ev.y, r: ev.r * 0.6, max: 2.5, seed: S() }); this.sbSparks(ev.x, ev.y, 14, 90); sfx('hitHeavy', { vol: 0.7, rate: 1.3 }); return true;
-      case 'sbDiveTele': this.sbP({ k: 'diveTele', x: ev.x, y: ev.y, r: ev.r, max: ev.dur, seed: S() }); return true;
-      case 'sbLift': this.sbFeathers(ev.x, ev.y - 6, 8, 50, 60); this.sbP({ k: 'dust', x: ev.x, y: ev.y, max: 0.5, seed: S() }); sfx('heavySwing', { vol: 0.6, rate: 0.8 }); return true;
-      case 'sbDiveLand': this.sbFeathers(ev.x, ev.y, 14, 110, 50); this.sbP({ k: 'land', x: ev.x, y: ev.y, r: ev.r, max: 0.5, seed: S() }); sfx('hitHeavy', { vol: 0.9, rate: 0.8 }); return true;
-      case 'sbVanish': this.sbFeathers(ev.x, ev.y - 14, 20, 90, 40); this.sbP({ k: 'puff', x: ev.x, y: ev.y, a: -Math.PI / 2, max: 0.6, seed: S() }); sfx('echo', { vol: 0.6, rate: 1.4 }); return true;
-      case 'sbAppear': this.sbP({ k: 'converge', x: ev.x, y: ev.y - 14, max: 0.5 }); sfx('heavySwing', { vol: 0.6, rate: 0.5 }); return true;
-      case 'sbTrapThrow': this.sbP({ k: 'throw', x: ev.x, y: ev.y, tx: ev.tx, ty: ev.ty, max: ev.dur }); return true;
-      case 'sbTrapSnap': this.sbP({ k: 'snap', x: ev.x, y: ev.y, max: 0.4, seed: S() }); this.sbSparks(ev.x, ev.y, 12, 70); sfx('hitHeavy', { vol: 0.6, rate: 1.5 }); return true;
-      case 'sbRingTele': this.sbP({ k: 'ringTele', x: ev.x, y: ev.y, r: ev.r, max: ev.dur, seed: S() }); return true;
-      case 'sbScreechTele': this.sbP({ k: 'crackle', id: ev.id, r: ev.r, max: ev.dur, seed: S() }); return true;
-      case 'sbScreech': this.sbP({ k: 'screech', x: ev.x, y: ev.y - 16, r: ev.r, max: 0.5, seed: S() }); this.sbSparks(ev.x, ev.y - 16, 16, 110); sfx('reaction', { vol: 0.9, rate: 0.6 }); return true;
-      case 'sbChainTele': this.sbP({ k: 'chainTele', pts: ev.pts, max: ev.dur, seed: S() }); sfx('reaction', { vol: 0.4, rate: 1.7 }); return true;
-      case 'sbEyeTele': this.sbP({ k: 'eyeTele', x: ev.x, y: ev.y, r0: ev.r0, r1: ev.r1, max: ev.dur, seed: S() }); sfx('lore', { vol: 0.8, rate: 0.8 }); return true;
-      case 'sbEvolve': this.sbFeathers(ev.x, ev.y - 16, 30, 130, 60); this.sbSparks(ev.x, ev.y - 20, 30, 140); this.sbP({ k: 'screech', x: ev.x, y: ev.y - 16, r: 90, max: 0.7, seed: S() }); sfx('reaction', { vol: 1, rate: 0.5 }); return true;
+      case 'sbLane': add('lane', T); return true;
+      case 'sbCrouch': add('gather', T); sfx('heavySwing', { vol: 0.4, rate: 0.6 }); return true;
+      case 'sbTrail': { const e = w.enemies.find((z) => z.x === ev.x && z.y === ev.y); add('trail', { ...ev, h: e?.jumpH || 0, max: 0.32 }); if (Math.random() < 0.25) plumes(add, ev.x, ev.y - 26, 1, 20, 6); return true; }
+      case 'sbDashEnd': plumes(add, ev.x, ev.y - 24, 5, 70); add('halt', { ...ev, max: 0.4 }); sfx('hit', { vol: 0.4, rate: 0.7 }); return true;
+      case 'sbWing': add('wing', T); return true;
+      case 'sbFlap': plumes(add, ev.x, ev.y - 14, 4, 60); add('flap', { ...ev, max: 0.35 }); sfx('heavySwing', { vol: 0.6, rate: 1.3 }); return true;
+      case 'sbRainTele': add('rainTele', T); add('rainDrop', T); return true;
+      case 'sbRainHit': add('crack', { ...ev, r: 13, max: 1.6 }); add('stuck', { ...ev, max: 1.8 }); if (ev.seed % 3 === 0) sfx('hit', { vol: 0.3, rate: 1.4 }); return true;
+      case 'sbGustTele': add('gustTele', T); return true;
+      case 'sbGust': add('gust', { ...ev, max: 0.6 }); plumes(add, ev.x + Math.cos(ev.ang) * 24, ev.y - 14, 5, 130, 10); sfx('heavySwing', { vol: 0.9, rate: 0.6 }); return true;
+      case 'sbCall': add('call', T); sfx('reaction', { vol: 0.5, rate: 1.4 }); return true;
+      case 'sbBoltTele': add('boltTele', T); return true;
+      case 'sbBolt': add('bolt', { ...ev, max: 0.4 }); add('scorch', { ...ev, r: ev.r * 0.75, max: 1.8 }); sparks(add, ev.x, ev.y, 9, 110); sfx('zap', { vol: 0.8, rate: 0.9 }); return true;
+      case 'sbDiveTele': add('diveTele', T); return true;
+      case 'sbLift': add('rise', { ...ev, max: 0.5 }); plumes(add, ev.x, ev.y - 20, 5, 50, 40); sfx('heavySwing', { vol: 0.6, rate: 0.8 }); return true;
+      case 'sbDiveLand': add('slam', { ...ev, max: 0.5 }); add('talon', { ...ev, max: 1.8 }); plumes(add, ev.x, ev.y - 10, 7, 120, 40); sfx('hitHeavy', { vol: 0.9, rate: 0.8 }); return true;
+      case 'sbVanish': add('scatter', { ...ev, max: 0.6 }); sfx('echo', { vol: 0.6, rate: 1.4 }); return true;
+      case 'sbAppear': add('scatter', { ...ev, back: true, max: 0.45 }); sfx('heavySwing', { vol: 0.6, rate: 0.5 }); return true;
+      case 'sbTrapThrow': add('toss', T); return true;
+      case 'sbTrapSnap': add('snap', { ...ev, max: 0.4 }); sparks(add, ev.x, ev.y - 6, 8, 80); sfx('zap', { vol: 0.7, rate: 1.4 }); return true;
+      case 'sbRingTele': add('ringTele', T); return true;
+      case 'sbScreechTele': add('hush', T); return true;
+      case 'sbScreech': add('cry', { ...ev, y: ev.y - 14, max: 0.55 }); sparks(add, ev.x, ev.y - 20, 8, 130); sfx('reaction', { vol: 0.9, rate: 0.6 }); return true;
+      case 'sbChainTele': add('chainTele', T); for (const p of ev.pts) add('spike', { x: p.x, y: p.y, max: ev.dur }); sfx('reaction', { vol: 0.4, rate: 1.7 }); return true;
+      case 'sbEyeTele': add('eyeTele', T); sfx('lore', { vol: 0.8, rate: 0.8 }); return true;
+      case 'sbBrood': add('brood', T); sfx('magnet', { vol: 0.5 }); return true;
+      case 'sbEggLay': add('snap', { ...ev, max: 0.3 }); sfx('hit', { vol: 0.4, rate: 0.6 }); return true;
+      case 'sbEggBreak': add('shell', { ...ev, max: 0.6 }); sfx('crack', { vol: 0.9, rate: 1.2 }); return true;
+      case 'sbEggBlow': add('blast', { ...ev, max: 0.5 }); add('shell', { ...ev, max: 0.6 }); add('scorch', { ...ev, r: ev.r * 0.5, max: 2 }); sparks(add, ev.x, ev.y, 14, 170); sfx('zap', { vol: 1, rate: 0.6 }); sfx('hitHeavy', { vol: 0.7, rate: 0.7 }); return true;
+      case 'sbDaze': add('daze', T); return true;
+      case 'sbEvolve': add('evolve', { ...ev, max: 1.3 }); plumes(add, ev.x, ev.y - 34, 16, 150, 40); sfx('reaction', { vol: 1, rate: 0.5 }); sfx('zap', { vol: 0.8, rate: 0.6 }); return true;
     }
     return false;
-  },
-  hp_sbFeather(pr) { const a = Math.atan2(pr.vy, pr.vx); for (let i = 1; i < 4; i++) px(this.g, pr.x - Math.cos(a) * (6 + i * 3), pr.y - Math.sin(a) * (6 + i * 3), SKY[2], 0.6 - i * 0.15); bmp(this.g, FEATHER, pr.x, pr.y, a + Math.PI, PF, 1, 1); },
-
-  drawStormFx(w, dt, ground) {
-    const g = this.g;
-    for (const o of w.k2Objs || []) {
-      if (o.kind === 'sbTwister') { const fade = Math.min(1, o.t / 0.5, o.el / 0.3); // 회오리: 땅에 먼지 · 위로 갈수록 넓게 도는 바람 결 · 감긴 깃털
-        if (ground) { ditherShape(g, blob(o.x, o.y, 14, o.seed, 0.45, 10), SKY[0], 0.35 * fade, 1.25); continue; }
-        for (let j = 0; j < 22; j++) { const h = j * 2, rr = 3 + j * j * 0.045 + j * 0.35, sway = Math.sin(w.t * 4 + j * 0.25 + o.seed) * j * 0.18, cx = o.x + sway, a0 = w.t * 10 - j * 0.4 + o.seed; // 깔때기: 층마다 감기는 띠 (뒤는 어둡게 · 앞은 밝게)
-          for (let s2 = 0; s2 < 10; s2++) { const b = a0 + s2 * 0.63, front = Math.sin(b) > 0, band = (s2 + j) % 5 < 2; if (!front && !band) continue;
-            px(g, cx + Math.cos(b) * rr, o.y - h + Math.sin(b) * rr * 0.28, front ? (band ? SKY[3] : FTH[2]) : FTH[1], fade * (front ? 0.95 : 0.6), j > 15 && front ? 2 : 1); } }
-        for (let i = 0; i < 6; i++) { const a = w.t * 8 + i * 1.05, d = 6 + (i & 1) * 4; px(g, o.x + Math.cos(a) * d, o.y + Math.sin(a) * d * 0.3, FTH[0], fade * 0.8, 2); } // 밑동에 튀는 흙
-        for (let i = 0; i < 2; i++) { const a = w.t * 6 + i * 3.1 + o.seed, h = 8 + ((w.t * 30 + i * 17) % 34); bmp(g, FEATHER, o.x + Math.cos(a) * (4 + h * 0.4), o.y - h, a, PF, fade * 0.9, 1); } }
-      else if (o.kind === 'sbTrap' && ground) { const fade = Math.min(1, o.t / 0.5), lit = (R(w.t * 14) + o.seed) % 5 === 0; // 땅에 박힌 깃털 · 깃끝에서 번개가 튄다
-        bmp(g, FEATHER, o.x, o.y - 6, -1.25, PF, fade, 2); for (let d = -3; d <= 3; d++) px(g, o.x + d, o.y + 1, SKY[0], fade * 0.6);
-        if (lit) zig(g, o.x + 3, o.y - 14, o.x + 2 + (hs(R(w.t * 14), o.seed) - 0.5) * 18, o.y - 2 + hs(R(w.t * 14), o.seed + 1) * 6, R(w.t * 14), fade, false); else px(g, o.x + 2, o.y - 14, VLT[2], fade * (0.5 + 0.5 * Math.sin(w.t * 20))); }
-      else if (o.kind === 'sbRing' && !ground) { const k = 1 - o.el / o.max, n = R(10 + o.r * 0.25); // 퍼지는 바람 고리: 바깥으로 말리는 결 여럿 · 깃털이 실려 간다
-        for (let i = 0; i < n; i++) { const a = (i / n) * TAU + o.el * 2; curl(g, o.x + Math.cos(a) * o.r, o.y + Math.sin(a) * o.r * 0.6, a + Math.PI / 2, 16, SKY, Math.min(1, k * 1.6), 1, 2); curl(g, o.x + Math.cos(a + 0.15) * (o.r - 7), o.y + Math.sin(a + 0.15) * (o.r - 7) * 0.6, a + Math.PI / 2, 10, SKY, Math.min(1, k * 1.2), -1); if (i % 4 === 0) bmp(g, FEATHER, o.x + Math.cos(a) * (o.r - 4), o.y + Math.sin(a) * (o.r - 4) * 0.6 - 6, a + Math.PI, PF, k, 1); } }
-      else if (o.kind === 'sbChain' && !ground) { const fade = Math.min(1, o.t / 0.3); for (let i = 0; i < 3; i++) { const a = o.pts[i], b = o.pts[(i + 1) % 3]; zig(g, a.x, a.y - 8, b.x, b.y - 8, R(w.t * 18) + i * 7, fade); }
-        for (const q of o.pts) { bmp(g, ORB, q.x, q.y - 8 + Math.sin(w.t * 8 + q.x) , 0, PO, fade, 1); px(g, q.x - 2, q.y, SKY[0], fade * 0.6, 5); } }
-      else if (o.kind === 'sbEye') { const fade = Math.min(1, o.t / 0.6, o.el / 0.4); // 폭풍의 눈: 띠 안을 바람 결과 빗줄기가 감아 돈다 · 가운데는 비어 있다
-        if (ground) { for (let i = 0; i < 220; i++) { const a = hs(i, 3) * TAU + o.el * 1.6, d = 46 + hs(i, 4) * 119; px(g, o.x + Math.cos(a) * d, o.y + Math.sin(a) * d * 0.6, SKY[0], fade * 0.4, 2); } continue; } // 띠 아래 비구름 그림자
-        const r0 = 46, r1 = 165; for (let i = 0; i < 120; i++) { const a = hs(i, 1) * TAU + o.el * (2.4 - hs(i, 2)), d = r0 + 8 + hs(i, 2) * (r1 - r0 - 12); curl(g, o.x + Math.cos(a) * d, o.y + Math.sin(a) * d * 0.6, a + Math.PI / 2, 10 + hs(i, 5) * 10, SKY, fade, -1, i % 3 ? 1 : 2); }
-        for (let i = 0; i < 100; i++) { const a = hs(i, 7) * TAU + o.el * 2, d = r0 + hs(i, 8) * (r1 - r0), y0 = o.y + Math.sin(a) * d * 0.6, fall = (w.t * 160 + hs(i, 9) * 40) % 40; px(g, o.x + Math.cos(a) * d - fall * 0.3, y0 - 40 + fall, SKY[2], fade * 0.7, 1); px(g, o.x + Math.cos(a) * d - fall * 0.3 - 1, y0 - 42 + fall, SKY[1], fade * 0.5, 1); }
-        if (R(w.t * 4) % 3 === 0 && Math.random() < 0.08) { const a = Math.random() * TAU, d = r0 + Math.random() * (r1 - r0); this.sbP({ k: 'bolt', x: o.x + Math.cos(a) * d, y: o.y + Math.sin(a) * d * 0.6, r: 12, max: 0.2, seed: (Math.random() * 99) | 0 }); } }
-    }
-    const L = this.sbfx; if (!L?.length) return;
-    const GR = new Set(['rainTele', 'stuck', 'gustTele', 'boltTele', 'scorch', 'diveTele', 'dust', 'ringTele', 'chainTele', 'eyeTele', 'land']);
-    for (const f of L) {
-      if (GR.has(f.k) !== !!ground) continue;
-      f.t -= dt; const k = Math.max(0, f.t / f.max), u = 1 - k;
-      switch (f.k) {
-        case 'fth': { f.x += f.vx * dt; f.y += f.vy * dt; f.z = Math.max(0, f.z + f.vz * dt); f.vz -= 40 * dt; f.vx *= 0.95; f.vy *= 0.95; f.rot += f.spin * dt * (f.z > 0 ? 1 : 0.1); bmp(g, FEATHER, f.x + Math.sin(w.t * 5 + f.rot) * 2, f.y - f.z, f.rot, PF, Math.min(1, k * 3), 1); break; }
-        case 'spk': { f.x += f.vx * dt; f.y += f.vy * dt; px(g, f.x, f.y, k > 0.5 ? VLT[3] : VLT[2], Math.min(1, k * 3)); px(g, f.x - f.vx * 0.012, f.y - f.vy * 0.012, VLT[1], k); break; }
-        case 'gather': { const e = w.enemies.find((z) => z.id === f.id); if (!e) { f.t = 0; break; } for (let i = 0; i < 6; i++) { const a = (i / 6) * TAU + w.t * 3, d = 12 + 26 * k; curl(g, e.x + Math.cos(a) * d, e.y - 14 + Math.sin(a) * d * 0.6, a + Math.PI * 0.8, 10, SKY, 0.4 + u * 0.6, 1); } break; }
-        case 'trail': { const n = 3; for (let i = 0; i < n; i++) { const off = (i - 1) * 7, nx = -Math.sin(f.a), ny = Math.cos(f.a); curl(g, f.x - Math.cos(f.a) * (10 + u * 18) + nx * off, f.y - 12 - Math.sin(f.a) * (10 + u * 18) + ny * off * 0.6, f.a + Math.PI, 12, SKY, k * 0.9, i & 1 ? 1 : -1); } break; }
-        case 'puff': { for (let i = 0; i < 8; i++) { const a = f.a + (i / 8 - 0.5) * 2.6, d = 6 + u * 26; curl(g, f.x + Math.cos(a) * d, f.y - 12 + Math.sin(a) * d * 0.6, a, 8, SKY, k, i & 1 ? 1 : -1); } break; }
-        case 'wing': { const e = w.enemies.find((z) => z.id === f.id); if (!e) { f.t = 0; break; } const n = f.big ? 8 : 5; // 날개를 펼칠 때 깃 끝에서 바람이 인다
-          for (let i = 0; i < n; i++) { const s = i & 1 ? 1 : -1, a = (f.up ? -Math.PI / 2 : 0) + s * (0.6 + (i >> 1) * 0.35) + Math.sin(w.t * 14) * 0.2, d = 18 + (i >> 1) * 4; curl(g, e.x + Math.cos(a) * d * s, e.y - 20 + Math.sin(a) * d * 0.5, a + (s > 0 ? 0 : Math.PI), 8, SKY, 0.5 + 0.5 * u, s); } break; }
-        case 'flap': { for (let i = 0; i < 7; i++) { const a = f.a + (i / 6 - 0.5) * 1.2, d = 10 + u * 34; curl(g, f.x + Math.cos(a) * d, f.y + Math.sin(a) * d * 0.6, a, 10, SKY, k, i & 1 ? 1 : -1); } break; }
-        case 'rainTele': { const fallAt = Math.max(0, (u - 0.55) / 0.45), sh = 0.3 + u * 0.7; // 그림자가 짙어지고 → 깃털이 하늘에서 꽂힌다
-          ditherShape(g, blob(f.x, f.y, f.r * sh, f.seed, 0.5, 9), SKY[0], 0.55 * sh, 1.25);
-          if (fallAt > 0) bmp(g, FEATHER, f.x + 6 * (1 - fallAt), f.y - 70 * (1 - fallAt), -1.2, PF, 1, 1);
-          for (let i = 0; i < 4; i++) { const a = (i / 4) * TAU + 0.4; px(g, f.x + Math.cos(a) * f.r, f.y + Math.sin(a) * f.r * 0.5, i & 1 ? SKY[2] : FTH[3], 0.7 * u); } break; }
-        case 'stuck': { const a = Math.min(1, k * 3); bmp(g, FEATHER, f.x + 2, f.y - 4, f.rot, PF, a, 1); px(g, f.x - 2, f.y + 1, FTH[0], a * 0.6, 4); break; }
-        case 'gustTele': { const a = Math.min(1, u * 2.5); for (let i = 0; i < 9; i++) { const an = f.ang + (i / 8 - 0.5) * f.arc, d = f.r * (0.3 + ((u * 1.5 + i * 0.13) % 1) * 0.7); // 부채꼴 안에 바람이 앞쪽으로 흐르는 결
-            curl(g, f.x + Math.cos(an) * d, f.y + Math.sin(an) * d * 0.6, an, 8, SKY, a * 0.8, i & 1 ? 1 : -1); }
-          for (const s of [-1, 1]) { const an = f.ang + s * f.arc / 2; for (let d = 10; d < f.r; d += 6) px(g, f.x + Math.cos(an) * d, f.y + Math.sin(an) * d * 0.6, SKY[2], a * 0.7); } break; }
-        case 'gust': { for (let i = 0; i < 14; i++) { const an = f.ang + (hs(i, f.seed) - 0.5) * f.arc, d = 14 + u * f.r * (0.6 + hs(i, f.seed + 1) * 0.4); curl(g, f.x + Math.cos(an) * d, f.y - 10 + Math.sin(an) * d * 0.6, an, 14, SKY, k, i & 1 ? 1 : -1); } break; }
-        case 'call': { const e = w.enemies.find((z) => z.id === f.id); if (!e) { f.t = 0; break; } if (R(w.t * 30) % 2) zig(g, e.x + (hs(R(w.t * 30), f.seed) - 0.5) * 30, e.y - 58, e.x, e.y - 34, R(w.t * 30), 0.9, false); break; } // 머리 위로 번개가 내려와 모인다
-        case 'boltTele': { const a = Math.min(1, u * 2.2); ditherShape(g, blob(f.x, f.y, f.r * (0.4 + u * 0.6), f.seed, 0.5, 10), VLT[0], 0.45 * a, 1.25); // 땅에 정전기 · 점점 짙은 그림자
-          for (let i = 0; i < 5; i++) { const an = hs(i, f.seed) * TAU + w.t * 3, d = f.r * (0.4 + hs(i, f.seed + 1) * 0.6); if ((R(w.t * 20) + i) % 3 === 0) px(g, f.x + Math.cos(an) * d, f.y + Math.sin(an) * d * 0.5, VLT[2], a, 1); }
-          for (let i = 0; i < 16; i++) { const an = (i / 16) * TAU; if ((i + R(u * 10)) % 2) continue; px(g, f.x + Math.cos(an) * f.r, f.y + Math.sin(an) * f.r * 0.5, VLT[2], a * 0.9); } break; }
-        case 'bolt': { const a = k > 0.5 ? 1 : k * 2; zig(g, f.x + (hs(1, f.seed) - 0.5) * 20, f.y - 120, f.x, f.y, f.seed, a); zig(g, f.x + (hs(2, f.seed) - 0.5) * 30, f.y - 110, f.x + 2, f.y - 4, f.seed + 9, a * 0.6, false);
-          for (let i = 0; i < 8; i++) { const an = (i / 8) * TAU; for (let d = 2; d < f.r * (0.5 + u); d += 3) if (hs(i * 9 + d, f.seed) < 0.6) px(g, f.x + Math.cos(an) * d, f.y + Math.sin(an) * d * 0.5, d < 8 ? VLT[3] : VLT[2], a); } break; }
-        case 'scorch': { const a = Math.min(1, k * 3); ditherShape(g, blob(f.x, f.y, f.r, f.seed, 0.5, 9), '#141418', 0.5 * a, 1.25); for (let i = 0; i < 5; i++) { const an = hs(i, f.seed) * TAU; let x = f.x, y = f.y; for (let s = 0; s < 4; s++) { x += Math.cos(an + (hs(s, i) - 0.5)) * 2; y += Math.sin(an) * 1.2; px(g, x, y, '#2a2a30', a); } } break; }
-        case 'diveTele': { const a = Math.min(1, u * 2), sh = 0.25 + u * 0.75; ditherShape(g, blob(f.x, f.y, f.r * sh, f.seed, 0.5, 12), SKY[0], 0.6 * a, 1.3); // 내려꽂힐 자리: 새 그림자가 커진다 · 둘레로 바람이 빨려 든다
-          for (let i = 0; i < 8; i++) { const an = (i / 8) * TAU - w.t * 2; curl(g, f.x + Math.cos(an) * (f.r + 10 - u * 10), f.y + Math.sin(an) * (f.r + 10 - u * 10) * 0.5, an + Math.PI, 8, SKY, a * 0.8, 1); } break; }
-        case 'dust': { for (let i = 0; i < 10; i++) { const an = (i / 10) * TAU, d = 6 + u * 22; curl(g, f.x + Math.cos(an) * d, f.y + Math.sin(an) * d * 0.5, an, 6, SKY, k * 0.8, 1); } break; }
-        case 'land': { const r = f.r * (0.5 + u * 0.8); ditherShape(g, blob(f.x, f.y, f.r * 0.8, f.seed, 0.5, 12), SKY[0], 0.4 * k, 1.25); for (let i = 0; i < 14; i++) { const an = (i / 14) * TAU; curl(g, f.x + Math.cos(an) * r, f.y + Math.sin(an) * r * 0.5, an, 12, SKY, k, i & 1 ? 1 : -1); } break; }
-        case 'converge': { for (let i = 0; i < 10; i++) { const an = (i / 10) * TAU, d = 34 * k + 4; bmp(g, FEATHER, f.x + Math.cos(an) * d, f.y + Math.sin(an) * d * 0.6, an, PF, 0.4 + 0.6 * u, 1); } break; }
-        case 'throw': { const x = f.x + (f.tx - f.x) * u, y = f.y + (f.ty - f.y) * u - Math.sin(u * Math.PI) * 26; bmp(g, FEATHER, x, y, Math.atan2(f.ty - f.y, f.tx - f.x) + Math.PI + u * 6, PF, 1, 1); px(g, x, y, VLT[2], 0.8); break; }
-        case 'snap': { for (let i = 0; i < 5; i++) { const an = (i / 5) * TAU + f.seed; zig(g, f.x, f.y - 6, f.x + Math.cos(an) * 22, f.y - 6 + Math.sin(an) * 14, f.seed + i, k, false); } break; }
-        case 'ringTele': { const a = Math.min(1, u * 2.5); for (let i = 0; i < 20; i++) { const an = (i / 20) * TAU + w.t; curl(g, f.x + Math.cos(an) * f.r * (0.3 + 0.7 * u), f.y + Math.sin(an) * f.r * (0.3 + 0.7 * u) * 0.6, an + Math.PI / 2, 6, SKY, a * 0.55, 1); } break; }
-        case 'crackle': { const e = w.enemies.find((z) => z.id === f.id); if (!e) { f.t = 0; break; } for (let i = 0; i < 3; i++) if ((R(w.t * 25) + i) % 2) { const an = hs(R(w.t * 25) + i, f.seed) * TAU; zig(g, e.x, e.y - 20, e.x + Math.cos(an) * (12 + u * 18), e.y - 20 + Math.sin(an) * (8 + u * 10), R(w.t * 25) + i, 0.9, false); }
-          for (let i = 0; i < 24; i++) { const an = (i / 24) * TAU; if ((i + R(u * 10)) % 3) continue; px(g, e.x + Math.cos(an) * f.r, e.y + Math.sin(an) * f.r * 0.6, VLT[2], 0.6 * u); } break; }
-        case 'screech': { for (let ring = 0; ring < 3; ring++) { const r = f.r * Math.min(1, u * 1.6 - ring * 0.18); if (r <= 0) continue; // 울음: 끊긴 소리 물결 세 겹 · 물결마다 톱니
-            for (let i = 0; i < 36; i++) { if ((i + ring) % 4 === 0) continue; const an = (i / 36) * TAU, jag = i & 1 ? 3 : -3, x = f.x + Math.cos(an) * (r + jag), y = f.y + Math.sin(an) * (r + jag) * 0.6; px(g, x - 1, y - 1, VLT[1], Math.min(1, k * 1.5) * (1 - ring * 0.25), 3); px(g, x, y, ring ? VLT[2] : VLT[3], Math.min(1, k * 1.5), 2); } } break; }
-        case 'chainTele': { const a = Math.min(1, u * 2); f.pts.forEach((q, i) => { const drop = Math.max(0, 1 - u * 1.6); bmp(g, ORB, q.x, q.y - 8 - drop * 60, 0, PO, a, 1); if (u > 0.6) { const b = f.pts[(i + 1) % 3]; for (let s = 0; s <= 20; s++) { if ((s + R(w.t * 20)) % 3) continue; px(g, q.x + (b.x - q.x) * s / 20, q.y + (b.y - q.y) * s / 20, VLT[1], a * 0.8); } } }); break; }
-        case 'eyeTele': { const a = Math.min(1, u * 1.8); for (let i = 0; i < 30; i++) { const an = (i / 30) * TAU + u * 3, d = f.r1 * (1.4 - u * 0.4); curl(g, f.x + Math.cos(an) * d, f.y + Math.sin(an) * d * 0.6, an + Math.PI / 2 + 0.6, 12, SKY, a * 0.7, -1); } // 바깥에서 감겨 든다
-          for (const r of [f.r0, f.r1]) for (let i = 0; i < 48; i++) { if ((i + R(u * 12)) % 2) continue; const an = (i / 48) * TAU; px(g, f.x + Math.cos(an) * r, f.y + Math.sin(an) * r * 0.6, VLT[2], a * 0.8); } break; }
-      }
-    }
-    if (ground) this.sbfx = L.filter((f) => f.t > 0);
   },
 };

@@ -1,110 +1,119 @@
-"""(만드는 중 · 아직 게임에 안 들어감) 55층 폭풍 새 동작 (stormHarpy · u_stormBird3): 새로 디자인한 천둥매 (2026-12-22 사용자가 시안 1번을 고름) — 깃 하나하나가 납작한 칼날 · 날개는 두 마디
-날갯짓은 날개를 앞뒤 축으로 돌려 진짜로 위아래로 넘긴다 (바깥 마디가 조금 늦다)
-  python3 tools/boss_bird.py [보기.png [줄,줄 [배]]]"""
-from boss_moves import *
+"""55층 폭풍 새 동작 (stormHarpy · u_stormBird3 · 2026-12-22): 사용자가 고른 천둥매(시안 1번 · tools/boss_sky.py bA)의 색 · 볏 · 부리 · 리본 꼬리 그대로 · 몸을 내 쪽으로 돌려 날개를 활짝 편다
+날개는 어깨 · 팔꿈치가 화면 안에서 위아래로 꺾인다(l1 l2 왼쪽 · r1 r2 오른쪽 · 라디안 · 0 = 수평) · fo 깃을 모으는 몫 · zap 번개가 도는 깃.   python3 tools/boss_bird.py [보기.png [줄,줄]]"""
+from boss_deep import *
 from boss_sky import loft, lm, feather, ang
-setup(132, 112, 64, 88, {'fe':['#0b0e1e','#161c36','#26304f','#3c4a70','#5d6f98'],'st':['#141a30','#222c4a','#374668','#566a90','#8398b8'],'el':['#2a5f9c','#3f9be0','#8fe0ff','#eaffff'],'bk':['#5a3a1a','#a06a24','#e0a83c','#ffe08a'],'wh':['#5b6a88','#8fa2be','#c6d4e4','#f2f8ff']}, outline=(8, 9, 20), yaw=0, pitch=0, rim=(), z=.70)
-BASE = 17.0
-def wing2(sh, el, wr, sd, ln, dark, a0, a1, n1=7, n2=5):      # (안쪽 마디, 바깥 마디): 바깥은 팔꿈치 둘레 좌표
-    sh, el, wr = [np.array((*p, 0), float) for p in (sh, el, wr)]; I, O = [], []; cv = lambda q, a, l, i: feather(q + V(0, 0, .5), ang(a), l, 1.7, 'st', (2 if i % 2 else 3) - dark)
-    for i in range(n1): t = i / (n1 - 1); a = a0 + (a1 - a0) * t; O.append(feather(wr + (el - wr) * t * .45 + V(0, 0, -.9 + .22 * (i % 2)) - el, ang(a), ln * (1 - .38 * t * t) * (1 if i else .86), 1.75, 'fe', (1 if i % 2 else 2) - dark, 'el', bend=.10 * sd))
-    for i in range(n2): t = (i + .6) / n2; a = a1 + .15 + .5 * t; I.append(feather(el + (sh - el) * t + V(0, 0, -.9 + .22 * (i % 2)) - sh, ang(a), ln * (.60 - .12 * t), 1.8, 'fe', (1 if i % 2 else 2) - dark, None, bend=.08 * sd))
-    for i in range(9):
-        t = i / 8; a = a0 + .35 + (a1 + .35 - a0) * t; l = ln * (.40 - .08 * t)
-        if t < .5: O.append(cv(wr + (el - wr) * t * 2 - el, a, l, i))
-        else: I.append(cv(el + (sh - el) * (t * 2 - 1) - sh, a, l, i))
-    z0 = V(0, 0, 0); c = lambda x, y, z: x > -99
-    I.append((cap(z0, el - sh, 2.4, 1.7), 'st', ink((c, 3 - dark, None)))); O.append((cap(z0, wr - el, 1.7, 1.0), 'st', ink((c, 3 - dark, None)))); return I, O
-NI, NO = wing2((2, 3.5), (-6, 16), (-15, 25), 1, 25, 0, 2.05, 3.95); WI, WO = wing2((0, 4), (4, 17), (12, 27), -1, 20, 1, 1.35, .15, n2=4)
-def shapes():
-    v="A"; p=[]; G=None; up=V(0,0,0)
-    T=[feather((0,0,-.4*i),ang(3.5+.16*(i-2)),13-abs(i-2)*1.5,1.7,'fe',1+(i%2)) for i in range(5)]
-    for a,l,b,z_ in ((3.36,30,.10,1),(3.62,34,-.08,1.4),(3.92,25,.09,.6)):
-        e=[(cos(a)*l*t+sin(a)*b*l*sin(t*4.4),sin(a)*l*t-cos(a)*b*l*sin(t*4.4),z_,(.7+1.5*sin(min(1,t*1.25)*3.14)**.7*(t>.05))*(1-t**4)+.1,.6) for t in np.linspace(0,1,9)]; R9=loft(e); T.append((R9,'st',lm(R9,(lambda t,v_,x,y,z:v_>0,2,None),(lambda t,v_,x,y,z:v_<=0,1,None),(lambda t,v_,x,y,z:(np.abs(v_)<.38)&(t>.35),1,'el'),(lambda t,v_,x,y,z:t>.82,2,'el'))))
-    p.append((T,up+V(-9,-5,0),G,44))
-    # 몸
-    body=loft([(-11,-6,0,1.6,1.5),(-6,-3.4,0,4.0,3.6),(0,0,0,5.6,4.6),(5,4.2,0,4.4,3.8),(8,8.6,0,3.0,2.8),(10.4,12,0,2.7,2.6)])
-    p.append(([(body,'st',lm(body,(lambda t,v,x,y,z:v<-.30,2,'wh' if v=='A' else 'fe'),(lambda t,v,x,y,z:(v<-.2)&(np.sin(t*46+v*3)>.5),1 if v=='A' else None,None),(lambda t,v,x,y,z:(v>-.25)&(np.sin(t*40+np.abs(v)*5)>.55),1,None),*(() if v=='A' else ((lambda t,v,x,y,z:(np.abs(v+.32)<.5)&(np.abs(t-.47)<.18)&(np.sin(t*90)>-.1),2,'el'),(lambda t,v,x,y,z:(np.abs(v+.32)<.34)&(np.abs(t-.47)<.15)&(np.sin(t*90)>.6),3,'el')))))],up,G,24))
-    # 목 갈기: 뾰족한 깃
-    p.append(([feather((7.5-i*.9,9.5-i*1.3,1.6),ang(3.9+.10*i),7.2-.3*i,1.5,'st',2+(i%2)) for i in range(6)]+[feather((9.6,9.5-i*1.5,2.2),ang(4.55+.05*i),5.2,1.3,'st',3 if i%2 else 2) for i in range(4)],up,G,24))
-    # 머리: 매서운 눈썹뼈 · 휜 부리 · 뒤로 뻗은 볏
-    hc=(13.2,15.0,0)
-    H=[(ell(hc,(4.8,3.9,3.4)),'st' if v=='A' else 'wh',ink((lambda x,y,z:y<13.6,1 if v=='A' else 1,'wh' if v=='A' else None),(lambda x,y,z:near(y-(15.6-.35*(x-12)),0,.6)&(x>11),0,None)))]
-    if v=='A':
-        H+=[(lock([(16.4,15.0,0),(20.2,15.0,0),(23.0,13.0,0),(23.2,10.0,0)],2.6,.4),'bk',ink((lambda x,y,z:x>-99,2,None),(lambda x,y,z:y>15.4,3,None),(lambda x,y,z:near(y,13.2,.4)&(x<20.4),0,None)))]
-        H+=[feather((11,17.4-.9*i,.4*i+1),ang(2.62+.20*i),15-2.2*i,1.6,'st',3-(i%2),'el',bend=-.10) for i in range(3)]
-    else:
-        H+=[(lock([(16,14.8,0),(20.5,14.4,0),(25,12.6,0),(28,9.6,0)],2.7,.3),'wh',ink((lambda x,y,z:x>-99,2,None),(lambda x,y,z:near(y-(14.0-.10*(x-15)),0,.35)&(x<22),0,None),(lambda x,y,z:np.hypot(x-19.2,y-15.8)<.7,0,None)))]
-        H+=[(lock([(10,16.6,s*1.5),(6.4,19.6,s*2),(5.6,23.6,s*2.2),(7.6,26.6,s*2.2)],1.3,.3),'wh',ink((lambda x,y,z:np.sin(y*2.2)>.4,1,None))) for s in (1,-1)]+[feather((9,15.4-i*.9,1),ang(2.9+.2*i),9-i,1.4,'fe',1+(i%2)) for i in range(4)]
-    p.append((H,up,G,34))
-    # 다리: 큰 갈고리 발톱
-    for zz,o,dk in ((-2.4,(3.4,.4),1),(2.4,(0,0),0)):
-        C=[(lock([(0,0,0),(1.2,-3.4,0),(3.0,-5.4,0)],2.2,1.0),'st',ink((lambda x,y,z:x>-99,2-dk,None)))]
-        for i,a in enumerate((-.1,-.7,-1.4,-2.7)): c=V(3,-5.4,0); e=c+V(cos(a)*3.0,sin(a)*2.4,0); C+=[(lock([c,e,e+V(cos(a-.9)*3.2,sin(a-.9)*3.0,0)],.95,.3),'bk',ink((lambda x,y,z:x>-99,2-dk,None)))]
-        p.append((C,up+V(-1+o[0],-5+o[1],zz),G,16))
-    return p
-SH = shapes(); TS, BS, MS, HS, LF, LN = [q[0] for q in SH]
-sub = lambda S_, c: [(lambda p, f=f: f(p + c), m, (lambda p, tn, mi, g=g: g(p + c, tn, mi))) for f, m, g in [(*x, None) if len(x) == 2 else x for x in S_]]
-HC = V(9, 10.5, 0); 
-TREE = dict(B=(None, V(0, 0, 0)), W=('B', V(0, 4, -5)), w=('W', V(4, 13, 0)), T=('B', V(-9, -5, 0)), H=('B', HC), C=('B', V(-1, -5, 0)), N=('B', V(2, 3.5, 6)), M=('N', V(-8, 12.5, 0)))
-_z = (0,) * 6
-def q(**k): return {**{n: tuple(k.get(n, ())) + (0,) * (6 - len(k.get(n, ()))) for n in TREE}, 'gd': 0, 'zap': 0, 'mo': 0, **{a: b for a, b in k.items() if a not in TREE}}
-def joints(P):
-    J = {}
-    for n, (u, a) in TREE.items():
-        x = P[n]; o0, Q0 = J[u] if u else (V(0, BASE, 0), np.eye(3)); J[n] = (o0 + Q0 @ (a + V(x[0], x[1], x[5])), Q0 @ rz(x[2]) @ ry(x[3]) @ rx(x[4]))
-    return J
+PAL = {'fe': ['#0b0e1e', '#161c36', '#26304f', '#3c4a70', '#5d6f98'], 'st': ['#141a30', '#222c4a', '#374668', '#566a90', '#8398b8'], 'el': ['#1e4480', '#3f9be0', '#8fe0ff', '#eaffff', '#ffffff'], 'bk': ['#4a2c18', '#8c5820', '#cc8c2c', '#f0c050', '#fff0a8'], 'wh': ['#454f70', '#7484a8', '#a8bcd4', '#d8e4f0', '#ffffff']}
+W_, H_, CX_, FT_ = 176, 148, 88, 122
+def SET(): setup(W_, H_, CX_, FT_, PAL, outline=(8, 9, 20), yaw=.18, pitch=.04, rim=(), z=.78)
+SET()
+BASE = dict(t=0., x=0., y=0., ro=0., yw=0., le=0., l1=.55, l2=.30, r1=.55, r2=.30, fo=0., wz=0., hd=(0., 0., 0.), mo=0., zap=0, tl=0., ts=1., lg=0., lu=0., cl=0., ey=1, wl=1., gd=0, cr=0.)
+al = lambda *a: a[0] > -999
+def rig(P):
+    B = ry(P['yw']) @ rz(P['ro']) @ rx(P['le']); o = V(P['x'], 36 + P['y'], 0); at = lambda *v: o + B @ V(*v); hd = P['hd']; HR = B @ rz(hd[0]) @ ry(-.50 + hd[1]) @ rx(hd[2]); H = at(1.2, 15.2, 2.6)
+    return B, o, at, H, HR
 def build(P):
-    J = joints(P); z = P['zap']; EL = L.MATS.index('el')
-    def zp(S_): return [(f, m, (lambda p, tn, mi, g=g: (lambda t, i: (np.where(i == EL, np.clip(t + z, 0, 3), t), i))(*g(p, tn, mi)))) for f, m, g in S_] if z else S_
-    at_ = lambda S_, n, r, Q=None, o=None: (S_, J[n][0] + (J[n][1] @ o if o is not None else 0), J[n][1] @ Q if Q is not None else J[n][1], r)
-    mo = [(lock([(16.0 - HC[0], 13.0 - HC[1], 0), (18.6 - HC[0], 11.0 - HC[1], 0), (20.4 - HC[0], 9.4 - HC[1], 0)], 1.5, .4), 'bk', ink((lambda x, y, z: x > -99, 1, None)))] if P['mo'] else []
-    p = [at_(zp(WI), 'W', 34, ry(-.25)), at_(zp(WO), 'w', 34, ry(-.25)), at_(zp(TS), 'T', 44), at_(BS, 'B', 24), at_(MS_, 'H', 24), at_(zp(HS_) + mo, 'H', 34), at_(LF, 'C', 16, None, V(3.4, .4, -2.4)), at_(LN, 'C', 16, None, V(0, 0, 2.4)), at_(zp(NI), 'N', 36, ry(.15)), at_(zp(NO), 'M', 42, ry(.15))]
-    return ([(lambda f: f)(x) for x in ground2(p)] if P['gd'] else p), J
-def ground2(parts):
-    out = []
-    for S_, o, Q, r in parts: out.append(([(lambda p, f=x[0], o=o, Q=Q: np.maximum(f(p), -(o[1] + p @ Q[1]) - .3), *x[1:]) for x in S_], o, Q, r))
-    return out
-MS_ = sub(MS, HC); HS_ = [(f, m, g if g else None) for f, m, g in sub(HS, HC)]
-def tip(P): o, Q = joints(P)['H']; return o + Q @ (V(22, 12, 0) - HC)
+    B, o, at, H, HR = rig(P); p = []; t = P['t']; z = P['zap']; T = lambda k: int(np.clip(k, 0, 4))
+    # 날개: 어깨 → 팔꿈치 → 손목 · 첫째 깃 여덟(손목에서 부챗살) · 둘째 깃 여섯 · 덮깃 두 겹
+    for s, a1, a2, dk in ((-1, P['l1'], P['l2'], 0), (1, P['r1'], P['r2'], 0)):
+        wz = P['wz']; D_ = lambda a: V(s * cos(a), sin(a), 0); sh = V(s * 5.6, 8.6, -1.4); el = sh + D_(a1 + .30) * 12 * (1 - .25 * P['fo']); wr = el + D_(a2) * 12.5 * (1 - .3 * P['fo']); fo = P['fo']; F = []; ln = 26 * P['wl']
+        for i in range(8):      # 첫째 깃: 위에서 아래로 부챗살
+            k = i / 7; a = a2 + .42 - (1.75 - 1.15 * fo) * k - .10 * sin(t + i * .5) * (1 - fo); l = ln * (.80 + .34 * sin(min(1, k * 1.15 + .22) * 3.0) ** 1) * (1 - .10 * k); b = wr + (el - wr) * k * .34 + V(0, 0, -1.6 - .22 * i)
+            F.append(feather(b, D_(a), l, 2.35, 'fe', T((1 if i % 2 else 2) - dk), 'el', bend=-.10 * s, z=.6))
+        for i in range(6):      # 둘째 깃
+            k = (i + .5) / 6; a = a2 - 1.32 + .55 * fo - .16 * k; b = wr + (el - wr) * (.35 + k * .65) + (sh - el) * max(0, k - .55) * .9 + V(0, 0, -2.9 - .12 * i); F.append(feather(b, D_(a), ln * (.70 - .10 * k) * (1 - .2 * fo), 2.5, 'fe', T((1 if i % 2 else 2) - dk), None, bend=-.08 * s, z=.6))
+        for i in range(7):      # 큰 덮깃
+            k = i / 6; a = a2 - .12 - (1.35 - .8 * fo) * k; b = wr + (el - wr) * k * .95 + V(0, 0, -.6); F.append(feather(b, D_(a), ln * (.46 - .06 * k), 2.1, 'st', T((2 if i % 2 else 1) - dk), None, bend=-.06 * s, z=.7))
+        for i in range(4): k = (i + .5) / 4; F.append(feather(el + (sh - el) * k + V(0, 0, -.7), D_(a1 - 1.35 - .15 * k), ln * .42, 2.3, 'st', T((2 if i % 2 else 1) - dk), None, bend=-.05 * s, z=.7))
+        for i in range(6): k = i / 5; F.append(feather(wr + (el - wr) * k * 1.1 + V(0, 0, .5), D_(a2 - .35 - 1.0 * k), ln * .25, 1.7, 'st', T((3 if i % 2 else 2) - dk), None, z=.7))
+        F += [(cap(sh, el, 3.2, 2.5), 'st', ink((al, 3 - dk, None), (lambda x, y, z_: np.sin(x * 1.5 + y) > .5, 2 - dk, None))), (cap(el, wr, 2.5, 1.5), 'st', ink((al, 3 - dk, None), (lambda x, y, z_: np.sin(x * 1.7 - y) > .6, 2 - dk, None))), (cone(tuple(wr), tuple(wr + D_(a2 + .75) * 5), 1.1, .3), 'bk', ink((al, 2, None)))]
+        if z: F = [(f, m, (lambda q, tn, mi, g=g: (lambda a_, b_: (np.where(b_ == L.MATS.index('el'), np.clip(a_ + 1, 0, 4), a_), b_))(*g(q, tn, mi)))) for f, m, g in F]
+        p.append((F, o, B @ ry(-s * wz), 72))
+    # 꼬리: 부채깃 다섯 + 번개가 도는 긴 리본 둘
+    ta = -pi / 2 + P['tl']; TL = [feather((0, -4, -4.4 - .2 * abs(i - 2)), ang(ta + (i - 2) * .27 * P['ts']), 23 - abs(i - 2) * 2.2, 2.5, 'fe', 1 + (i % 2), None) for i in range(5)]
+    for s, l in ((-1, 34), (1, 31)):
+        e = [(s * 2 + cos(ta + s * .10) * l * k + s * 4.4 * k * sin(k * 4.0 + t * 1.0 + s) + P['tl'] * 5 * k * k, -5 + sin(ta + s * .10) * l * k, -5.6, (.8 + 1.5 * sin(min(1, k * 1.2) * 3.14) ** .7 * (k > .05)) * (1 - k ** 5) + .15, .6) for k in np.linspace(0, 1, 9)]; R9 = loft(e); TL.append((R9, 'st', lm(R9, (lambda k, v, x, y, z_: al(x), 1, None), (lambda k, v, x, y, z_: v > .1, 2, None), (lambda k, v, x, y, z_: (np.abs(v) < .4) & (k > .3), 1 + z, 'el'), (lambda k, v, x, y, z_: k > .84, 2 + z, 'el'))))
+    p.append((TL, o, B, 60))
+    # 다리: 허벅지 깃 · 금빛 정강이 · 크게 벌린 갈고리 발톱 (lu 들어 올림 · lg 앞으로 · cl 움켜쥠)
+    for s in (-1, 1):
+        k0 = V(s * 3.4, -4.2, 1.4); kn = k0 + V(s * (2.8 + P['lu'] * 1.2), -4.6 + P['lu'] * 5, 1 + 5 * P['lg'] + 3 * P['lu']); ft = kn + V(s * .6, -4.6 + P['lu'] * 2.4, 1 + 4.0 * P['lg'] + 2 * P['lu'])
+        Cc = [(cap(k0, kn, 3.7, 1.7), 'st', ink((al, 1, None), (lambda x, y, z_: np.sin(y * 1.9 + x) > .2, 2, None))), (cap(kn, ft, 1.35, 1.2), 'bk', ink((al, 1, None), (lambda x, y, z_: np.sin(y * 3) > .3, 2, None)))]
+        for a in (-.75, 0., .75, 3.14):
+            d = V(sin(a) * 1.0, -.55 - .5 * P['cl'], cos(a) * .85 * (1 - .4 * P['cl'])); e1 = ft + V(d[0] * 5.0, d[1] * 2.6, d[2] * 3); e2 = e1 + V(d[0] * 1.6 * (1 - P['cl'] * 2), -3.2, d[2] * 1.4 * (1 - P['cl'])); Cc += [(cap(ft, e1, 1.4, 1.1), 'bk', ink((al, 2, None), (lambda x, y, z_: np.sin(x * 2.6) > .5, 3, None))), (cone(tuple(e1), tuple(e2), 1.0, .2), 'wh', ink((al, 3, None)))]
+        p.append((Cc, o, B, 30))
+    # 몸통: 짙은 어깨 · 흰 가슴 비늘깃 · 번개 무늬
+    ch = lambda x, y: x - 1.3 * np.sin(y * .95)
+    p.append(([(loft([(0, -8.5, -.6, 1.8, 2.4), (0, -4, 0, 4.8, 4.6), (0, 4, .4, 7.6, 6.2), (0, 10, .6, 6.2, 5.2), (.4, 14, 1.2, 4.2, 4.0)]), 'st', ink((al, 2, None), (lambda x, y, z_: (np.abs(x) < 5.0 - .10 * np.abs(y - 4)) & (z_ > 0), 2, 'wh'), (lambda x, y, z_: (np.abs(x) < 4.6) & (z_ > 0) & (np.sin(y * 1.9 + np.cos(x * 1.9) * 1.6) > .55), 1, 'wh'), (lambda x, y, z_: (np.abs(x) < 3.4) & (z_ > 0) & (np.sin(y * 1.9 + np.cos(x * 1.9) * 1.6) < -.7), 3, 'wh'), (lambda x, y, z_: (z_ > 0) & (np.abs(ch(x, y)) < .85) & (y > -5) & (y < 9), 1 + z, 'el'), (lambda x, y, z_: (z_ > 0) & (np.abs(x) >= 5.0) & (np.sin(y * 1.5) > .3), 1, None)))], o, B, 24))
+    # 목 갈기: 가슴을 덮는 날선 깃 두 겹
+    N = []
+    for j, (r, y0, l, tn) in enumerate(((5.4, 12.0, 8.4, 1), (4.4, 14.0, 6.8, 2))):
+        for i in range(9): a = -pi / 2 + (i - 4) * .40; q = 3.4 - abs(i - 4) * .5; N.append(feather((cos(a) * r * .8 + .3, y0 + sin(a) * 1.4 + 1.2, q + j * .7), ang(a + (i - 4) * .06), l * (1 - .05 * abs(i - 4)) * (1 + .3 * P['cr']), 1.7, 'st', tn + (i % 2), None, z=.8))
+    p.append((N, o, B, 34))
+    # 머리: 매서운 눈썹뼈 · 짧고 깊게 휜 부리 · 뒤로 뻗은 번개 볏 (제 자리에서 +x 를 본다)
+    K = 1.22; mo = P['mo']; h0 = len(p); h = []
+    for i in range(4): h.append(feather((-1.2 - i * .7, 3.4 - i * 1.4, .4 * i - .6), ang(2.50 + .24 * i - .30 * P['cr'] + .05 * sin(t + i)), 13.6 - 1.7 * i, 1.7, 'st', 2 + (i % 2), 'el', bend=.10, z=.7))
+    h.append((ell((0, .4, 0), (5.2, 4.7, 4.2)), 'st', ink((al, 2, None), (lambda x, y, z_: y > 2.6, 3, None), (lambda x, y, z_: (y < -.6 - .3 * x) & (x > -3), 2, 'wh'), (lambda x, y, z_: (y < -2.4), 1, 'wh'))))
+    for s in (1, -1): h.append((lock([(5.4, 1.7, s * 1.6), (2.6, 3.0, s * 3.6), (-1.6, 4.2, s * 4.0)], 1.25, .5), 'st', ink((al, 1, None))))
+    p.append((h, H, HR, 26))
+    up_ = HR @ rz(mo * .30); p.append(([(lock([(3.6, .6, 0), (7.4, 1.0, 0), (10.2, -.6, 0), (10.6, -4.4, 0)], 2.7, .35), 'bk', ink((al, 2, None), (lambda x, y, z_: y > .9, 3, None), (lambda x, y, z_: (x < 5.0), 1, None), (lambda x, y, z_: np.hypot(x - 6.2, y - .9) < .7, 0, None), (lambda x, y, z_: y < -3.2, 1, None)))], H, up_, 20))
+    dn_ = HR @ rz(-mo * .75); p.append(([(lock([(3.0, -1.7, 0), (6.4, -2.2, 0), (8.6, -2.8, 0)], 1.5, .4), 'bk', ink((al, 1, None))), *([(ell((4.6, -1.0, 0), (2.4, .8, 1.2)), 'el', ink((al, 2, None)))] if mo > .3 else [])], H, dn_, 18))
+    p[h0:] = grow(p[h0:], K)
+    if P['gd']: p = [([(lambda q, f=x[0], R=R, c=c: np.maximum(f(q), -(c + q @ R.T)[:, 1]), *x[1:]) for x in S_], c, R, r) for S_, c, R, r in p]
+    return p
 def render(P):
-    parts, J = build(P); im, part = L.down(*L.march(parts)); o, Q = J['H']
-    if Q[2, 2] > .35: stamp(im, part, {5}, o + Q @ (V(15.2, 15.8, 3.4) - HC), [(0, 0, '#ffffff'), (-1, 0, '#8fe0ff'), (-1, -1, '#8fe0ff'), (1, 0, '#3f9be0')] if P['zap'] >= 0 else [(0, 0, '#141a30'), (-1, 0, '#141a30')], True)
+    im, pt = L.down(*L.march(build(P))); B, o, at, H, HR = rig(P)
+    if (HR @ V(0, 0, 1))[2] > .1:
+        e = H + HR @ (V(3.0, 1.5, 4.2) * 1.22)
+        stamp(im, pt, {6, 7, 8, 9}, e, [(0, 0, '#ffffff'), (1, 0, '#ffe46a'), (-1, 0, '#f0c050'), (-1, 1, '#0b0e1e'), (0, 1, '#0b0e1e'), (1, -1, '#0b0e1e'), (2, 0, '#0b0e1e'), (-2, 1, '#0b0e1e'), (0, -1, '#0b0e1e')] if P['ey'] else [(-1, 0, '#0b0e1e'), (0, 0, '#0b0e1e'), (1, 0, '#0b0e1e')], True)
     return im
-A, beat = {}, {}
-def go(n, wind, hit, back=1):
-    A[n] = seq(q(**wing(.15)), *wind, *hit, (q(**wing(.1)), back))[1:]; beat[n] = sum(1 + (w[1] if isinstance(w, tuple) else 0) for w in wind)
-# f: 날개 높이 (0 = 원래 그림처럼 활짝 위 · 1 = 아래로 끝까지) · sw: 뒤로 젖힌 몫 · bend: 바깥 마디가 늦는 몫
-def wing(f, sw=0., bend=0., o=0.):
-    a = f * 2.05; return dict(N=(0, 0, sw, 0, a, 0), M=(0, 0, sw * .15, 0, bend, 0), W=(0, 0, o, 0, -a * .92, 0), w=(0, 0, 0, 0, -bend, 0))
+def tip(P): B, o, at, H, HR = rig(P); return H + HR @ (V(10, -2, 0) * 1.22)
 def frames():
-    sn = lambda i, n, o=0: sin((i / n + o) * TAU)
-    F = [0, .12, .42, .8, 1.0, .82, .5, .16]; BD = [.0, -.25, -.55, -.5, .1, .4, .5, .3]; UP = [0, .8, 2.2, 3.4, 3.4, 2.2, .8, 0]
-    fl = lambda i, amp=1., **k: q(**wing(F[i % 8] * amp, 0, BD[i % 8]), **k)
-    A['idle'] = [fl(i, .9, B=(0, UP[i], .02 * sn(i, 8)), H=(0, .4 * sn(i, 8, .3), -.04 * sn(i, 8)), T=(0, 0, .16 * sn(i, 8, .2)), C=(0, 0, .12 * sn(i, 8, .4))) for i in range(8)]
-    A['run'] = [fl(i, 1., B=(0, UP[i] * .8, -.22 + .03 * sn(i, 8)), H=(.8, .4 * sn(i, 8, .3), .16), T=(0, 0, .2 + .16 * sn(i, 8, .2)), C=(-1, 1, .5)) for i in range(8)]
-    gl = lambda i: q(B=(0, .5 * sn(i, 4), -.42), H=(2, -.5, .34), T=(0, 0, .3 + .1 * sn(i, 4)), C=(-2, 2, .9), **wing(.05 + .05 * (i % 2), .62, .1 * sn(i, 4), .5), zap=i % 2)
-    coil = q(B=(-4, -2, .32), H=(-2, -1, -.2), T=(0, 0, -.3), C=(1, 1, .3), **wing(.0, -.12, -.2)); coil2 = q(B=(-6, -3, .40), H=(-3, -1.4, -.26), T=(0, 0, -.45), C=(2, 1, .4), **wing(0, -.2, -.3), zap=1)
-    go('dash', [coil, (coil2, 1)], [gl(i) for i in range(4)], 0); A['dash'] = A['dash'][:beat['dash'] + 4]
-    A['dash3'] = [coil2, *[gl(i) for i in range(4)]]; beat['dash3'] = 1; A['glide'] = [gl(i) for i in range(4)]
-    go('fan', [coil, (q(B=(-3, 1, .46), H=(-2, 0, -.3), T=(0, 0, -.5), C=(1, 0, .2), **wing(-.06, -.3, .3)), 1)], [q(B=(3, 3, .1), H=(2, 0, .1), T=(0, 0, .3), **wing(.62, -.3, -.7), zap=1), q(B=(3, 2, -.04), H=(2, 0, .1), T=(0, 0, .3), **wing(1.0, -.35, .3)), q(B=(1, 1, 0), **wing(.7, -.15, .4))])
-    go('rain', [q(B=(0, -1, .3), H=(-1, 0, .2), **wing(.7, 0, .3)), q(B=(0, 3, .5), H=(-1, 1, .3), T=(0, 0, -.4), **wing(.3, 0, .4))], [q(B=(0, 6, .62), H=(-1, 1, .4), T=(0, 0, -.6), C=(0, 0, -.3), **wing(-.05, -.35, .3), zap=1), q(B=(0, 5, .6), H=(-1, 1, .42), T=(0, 0, -.5), C=(0, 0, -.2), **wing(.05, -.35, .0), zap=1), q(B=(0, 3, .3), H=(0, 0, .2), **wing(.3, -.1, -.4))])
-    go('twister', [q(B=(-1, 1, .2), **wing(.0, -.1, .2)), q(B=(1, 2, -.1), H=(1, 0, .1), **wing(.9, 0, -.4), T=(0, 0, .4)), q(B=(-1, 3, .24), **wing(.05, -.15, .4), T=(0, 0, -.4))], [q(B=(2, 3, -.18), H=(2, 0, .2), T=(0, 0, .6), **wing(1.0, -.1, -.4), zap=1), q(B=(2, 2, -.1), H=(1, 0, .1), T=(0, 0, .3), **wing(.9, 0, .3))])
-    go('gust', [q(B=(-3, 1, .4), H=(-2, 0, -.2), T=(0, 0, -.4), C=(2, 0, .3), **wing(.0, -.2, .3)), (q(B=(-5, 2, .56), H=(-3, 0, -.34), T=(0, 0, -.6), C=(3, 0, .5), **wing(-.08, -.42, .35)), 1)], [q(B=(4, 3, .26), H=(1, 0, 0), T=(0, 0, .5), C=(3, 0, .5), **wing(.55, -.55, -.8), zap=1), q(B=(5, 2, .14), H=(1, 0, 0), T=(0, 0, .5), C=(2, 0, .3), **wing(.95, -.6, .2)), q(B=(2, 1, .3), H=(0, 0, -.1), **wing(.1, -.4, .5)), q(B=(4, 2, .12), T=(0, 0, .4), **wing(.9, -.5, -.3))])
-    go('bolt', [q(B=(0, -1, .1), H=(0, -1, -.2), **wing(.5, 0, .3)), q(B=(0, 2, .5), H=(-2, 1, .5), T=(0, 0, -.3), **wing(.0, -.25, .3), zap=1)], [q(B=(0, 4, .58), H=(-2, 2, .62), T=(0, 0, -.4), C=(0, 0, -.2), **wing(-.05, -.35, .2), zap=1, mo=1), q(B=(0, 3, .54), H=(-2, 1.4, .54), T=(0, 0, -.4), **wing(.08, -.3, -.2), mo=1), q(B=(0, 4, .58), H=(-2, 2, .62), T=(0, 0, -.4), **wing(-.05, -.35, .2), zap=1), q(B=(0, 2, .3), H=(-1, .6, .3), **wing(.3, -.1, -.3))])
-    dv = lambda k: q(B=(2, 0, -1.02), H=(1, 0, .1), T=(0, 0, .2 * k), C=(0, 2, .5), **wing(.03, .75, 0, .8), zap=1)
-    A['dive'] = [q(B=(0, -4, .1), H=(0, -1, -.1), C=(0, 0, 0), **wing(.0, 0, .2)), q(B=(0, 4, .5), H=(0, 0, .2), T=(0, 0, -.3), **wing(.95, 0, -.4)), q(B=(0, 5, .4), H=(0, -1, -.4), T=(0, 0, -.2), **wing(.0, -.2, .3)), q(B=(0, 5, .3), H=(1, -1.6, -.6), **wing(.6, 0, -.5)), q(B=(1, 4, .1), H=(1, -2, -.6), **wing(.0, .2, .2)), dv(1), dv(-1), q(gd=1, B=(1, -5, -.1), H=(2, -2, -.2), T=(0, 2, .3), C=(-1, 3, .6), **wing(.52, -.1, -.3)), q(B=(0, -2, .1), H=(1, -1, -.1), **wing(.8, 0, .2)), q(B=(0, 0, .1), **wing(.2, 0, .4))]
-    go('trap', [q(B=(-2, 0, .2), T=(0, 0, -.4), H=(-1, 0, .1), **wing(.1, 0, .3)), (q(B=(-3, 3, .3), T=(0, 0, -.8), H=(0, 0, -.3), C=(1, 0, .4), **wing(.0, -.1, .3)), 1)], [q(B=(2, 5, -.5), T=(0, 0, 1.0), H=(1, 0, .4), C=(0, 0, -.4), **wing(.7, 0, -.5), zap=1), q(B=(1, 3, -.3), T=(0, 0, .8), H=(1, 0, .2), **wing(.9, 0, .3))])
-    go('ring', [q(B=(0, -2, .0), H=(-1, -1.4, -.4), T=(0, 0, -.2), **wing(.85, .2, .5)), (q(B=(0, -3, -.06), H=(-3, -2, -.6), T=(0, 0, -.3), C=(0, 2, .3), **wing(1.02, .3, .5), zap=1), 1)], [q(B=(0, 5, .3), H=(0, 1, .2), T=(0, 0, .4), C=(0, 0, -.3), **wing(.35, -.35, .6), zap=1), q(B=(0, 5, .34), H=(0, 1, .24), T=(0, 0, .2), **wing(-.05, -.4, .2), zap=1), q(B=(0, 2, .16), **wing(.25, -.1, -.4))])
-    go('screech', [q(B=(-2, -1, .26), H=(-3, -.6, -.3), **wing(.3, 0, .3)), q(B=(-4, 0, .42), H=(-4, -.6, -.42), T=(0, 0, -.4), **wing(.08, -.2, .2)), (q(B=(-5, 1, .5), H=(-5, -.4, -.46), T=(0, 0, -.5), **wing(.0, -.3, .2), zap=1), 1)], [q(B=(3, 1, .0), H=(4, 0, .10), T=(0, 0, .3), **wing(.12, .1, -.2), zap=1, mo=1), q(B=(3, 1.4, .02), H=(3.4, .5, .16), T=(0, 0, .3), **wing(.05, .05, .1), mo=1), q(B=(3, 1, .0), H=(4, 0, .10), T=(0, 0, .3), **wing(.12, .1, -.2), zap=1, mo=1), q(B=(1, 0, .06), H=(1, 0, .05), **wing(.3, 0, -.3))])
-    ch = lambda i: q(B=(0, 2 + .6 * (i % 2), .22), H=(0, 1, .2 - .1 * (i % 2)), T=(0, 0, .5 * (i % 2) - .25), C=(1, 0, .3), **wing(.2 + .16 * (i % 2), -.25, .25 - .5 * (i % 2)), zap=1)
-    go('chain', [q(B=(-1, 0, .16), **wing(.5, 0, .2)), ch(0), ch(1), ch(0), ch(1)], [q(B=(2, 3, -.05), H=(2, -1, -.1), T=(0, 0, .4), C=(2, -1, .5), **wing(.95, -.2, -.3), zap=1), q(B=(1, 2, 0), H=(1, 0, 0), **wing(.7, 0, .3))])
-    spn = lambda i: q(B=(0, 1.2 * i, .1, i * TAU / 6), **wing(.24, .1, .1), zap=i % 2)
-    go('eye', [q(B=(0, -2, 0), H=(-1, -1, -.3), **wing(.9, .2, .4)), *[spn(i) for i in range(1, 7)]], [q(B=(0, 8, .4), H=(-1, 1, .4), T=(0, 0, -.4), **wing(-.05, -.35, .3), zap=1, mo=1), q(B=(0, 7, .4), H=(-1, 1, .36), T=(0, 0, -.3), **wing(.1, -.3, -.2), zap=1), q(B=(0, 4, .2), **wing(.5, 0, -.4))])
-    A['hit'] = [q(B=(-3, 1, .5), H=(-3, 0, .5), T=(0, 0, -.5), C=(1, 0, .4), **wing(.35, -.2, .5), mo=1), *[q(B=(0, -3 + .6 * k, .1), H=(1, -2 + .4 * k, -.6 + .08 * k), C=(0, 1, 0), **wing(.45 + .08 * k, .1, .3)) for k in (0, 1, 2, 1)]]
-    A['death'] = [q(B=(-3, 3, .7), H=(-3, 1, .6), T=(0, 0, -.6), **wing(.2, -.3, .5), mo=1), q(B=(-1, 0, .3), H=(0, -1, -.3), T=(0, 0, .3), **wing(.0, .3, -.4)), q(gd=1, B=(1, -8, -.4), H=(2, -1, -.2), T=(0, 1, .5), C=(-1, 4, .9), **wing(.12, .5, .2)), *[q(gd=1, B=(1, -10.5 - .5 * k, -.5), H=(3, -1.5 - .3 * k, .22), T=(0, 1, .5), C=(-1, 5, .9), **wing(.32 + .05 * k, .62, .25), zap=-k) for k in (0, 1, 2)]]
-    return A
-A = frames()
-class M: pass
-M.beat = beat
-if __name__ == '__main__': main(render, A, 'stormBird3', 'u_stormBird3', tip=tip)
+    A, beat = {}, {}; w = lambda i, n=8, o=0.: sin((i / n + o) * TAU)
+    def q(**k):
+        if 'a1' in k: k['l1'] = k['r1'] = k.pop('a1')
+        if 'a2' in k: k['l2'] = k['r2'] = k.pop('a2')
+        return {**BASE, **k}
+    def go(k, pre, act):
+        L_ = []; [L_.extend([f[0]] * f[1]) if isinstance(f, tuple) else L_.append(f) for f in act]; A[k] = [{**f, 't': f['t'] or i * .9} for i, f in enumerate([*pre, *L_])]; beat[k] = len(pre)
+    # 날갯짓: 내려칠 때 몸이 솟고 · 손목이 반 박자 늦게 따라온다
+    fl = lambda i, amp=1., **k: q(**{**dict(t=i / 8 * TAU, a1=.30 + .62 * amp * w(i, 8, .25), a2=.12 + .78 * amp * w(i, 8, .10), y=2.6 * amp * -w(i, 8, .12), tl=.05 * w(i, 8), lu=.1, fo=.10 - .10 * w(i, 8, .10), hd=(-.03 * w(i, 8), 0, 0)), **k})
+    A['idle'] = [fl(i, .86) for i in range(8)]
+    A['run'] = [fl(i, 1.0, ro=-.16, le=.20, tl=-.34 + .06 * w(i, 8), lu=.5, lg=-.6, hd=(.14, .1, 0)) for i in range(8)]
+    UP = dict(a1=1.15, a2=1.15, y=2, lu=.3, tl=0.); DN = dict(a1=-.55, a2=-.95, y=5, lu=.1)
+    # 직선 돌진: 날개를 높이 모았다 → 뒤로 접고 창처럼 꽂힌다
+    G_ = lambda i: q(ro=-.95, yw=.10, le=.15, l1=.15, l2=-.55, r1=1.2, r2=1.75, fo=.85, wl=1.05, tl=-.05 + .06 * (-1) ** i, ts=.4, lu=.9, lg=-.8, cl=.8, hd=(.72, .10, 0), y=-2 + (i % 2), zap=1, t=i * 1.4, cr=-.4)
+    co = q(a1=1.0, a2=.8, y=4, ro=.20, le=-.14, lu=.6, cl=.6, hd=(-.20, 0, .1), cr=.6); co2 = q(a1=1.25, a2=1.2, y=6, ro=.30, le=-.2, lu=.9, cl=.9, hd=(-.30, 0, .1), zap=1, fo=.2, cr=1)
+    go('dash', [co, co2, co2], [G_(i) for i in range(4)]); go('dash3', [co2], [G_(i) for i in range(4)]); A['glide'] = [G_(i) for i in range(4)]
+    # 깃털 부채꼴: 오른 날개를 젖혔다 앞으로 쓸어 던진다
+    go('fan', [q(ro=.10, yw=-.25, l1=.2, l2=0, r1=1.2, r2=1.7, y=1), q(ro=.18, yw=-.5, l1=.1, l2=-.3, r1=1.35, r2=2.1, y=2, zap=1, cr=.6)], [q(ro=-.12, yw=.35, l1=.7, l2=.8, r1=.0, r2=-.5, y=1, zap=1, wl=1.12), q(ro=-.16, yw=.45, l1=.8, l2=.9, r1=-.5, r2=-1.1, zap=1, wl=1.06), q(l1=.5, l2=.4, r1=-.2, r2=-.4)])
+    # 깃털 비: 하늘로 활개를 털어 올린다
+    go('rain', [q(**{**DN, 'y': -3}, le=.12, hd=(-.1, 0, .2)), q(a1=-.7, a2=-1.1, y=-5, le=.16, hd=(-.1, 0, .3))], [q(a1=1.1, a2=1.3, y=7, le=-.2, hd=(.25, 0, -.3), mo=.5, zap=1, wl=1.12), q(a1=.8, a2=1.4, y=6, le=-.18, hd=(.25, 0, -.3), zap=1), q(a1=1.1, a2=1.1, y=6, le=-.16, hd=(.2, 0, -.2), zap=1), q(a1=.6, a2=.4, y=2)])
+    # 회오리: 날개를 엇갈려 휘저어 감는다
+    go('twister', [q(l1=1.1, l2=1.3, r1=-.3, r2=-.7, ro=-.14, yw=-.3), q(l1=-.3, l2=-.7, r1=1.1, r2=1.3, ro=.14, yw=.3)], [q(l1=1.2, l2=1.5, r1=-.4, r2=-.9, ro=-.2, yw=-.45, zap=1, y=3), q(l1=-.4, l2=-.9, r1=1.2, r2=1.5, ro=.2, yw=.45, zap=1, y=3), q()])
+    # 돌풍: 날개를 등 뒤로 다 젖혔다 한꺼번에 앞으로
+    go('gust', [q(a1=.9, a2=.9, wz=-.4, le=-.12, y=2, lu=.4), q(a1=1.1, a2=1.2, wz=-.75, le=-.26, y=4, lu=.7, hd=(-.1, 0, 0), cr=.7, zap=1), q(a1=1.1, a2=1.25, wz=-.8, le=-.28, y=4, lu=.7, hd=(-.1, 0, 0), cr=.7, zap=1)], [q(a1=.15, a2=-.2, wz=.65, le=.28, y=0, wl=1.2, zap=1, hd=(.05, 0, -.1), mo=.4), q(a1=-.35, a2=-.8, wz=.8, le=.32, y=-1, wl=1.12, hd=(.05, 0, -.1)), q(a1=.9, a2=.8, wz=-.4, le=-.05, y=2), q(a1=.05, a2=-.3, wz=.6, le=.22, wl=1.15), q()])
+    # 번개 떨구기: 부리를 하늘로 들고 부른다
+    go('bolt', [q(a1=.1, a2=-.3, le=.10, hd=(-.15, 0, .2), y=-2), q(a1=.7, a2=.9, le=-.12, hd=(.35, 0, -.3), y=2, zap=1)], [q(a1=.95, a2=1.35, le=-.22, hd=(.75, 0, -.2), mo=.9, y=4, zap=1, cr=1), q(a1=.9, a2=1.25, le=-.2, hd=(.7, 0, -.2), mo=.7, y=4, cr=1), q(a1=.95, a2=1.35, le=-.22, hd=(.78, 0, -.2), mo=.9, y=4, zap=1, cr=1), q(a1=.5, a2=.4)])
+    # 급강하: 솟구쳐 → 몸을 뒤집어 → 발톱부터 내리꽂는다
+    A['dive'] = [q(**{**DN, 'y': -3}, le=.1), q(a1=1.1, a2=1.2, y=3, le=-.2, hd=(.3, 0, 0)), q(a1=-.5, a2=-.9, y=5, le=-.1, hd=(-.1, 0, .2)), q(a1=.6, a2=.4, y=5, hd=(-.35, 0, .3), lu=.5), q(a1=1.05, a2=1.3, y=6, hd=(-.45, 0, .35), lu=1, cl=.3, cr=.6), q(a1=1.35, a2=1.5, y=0, fo=.55, le=-.18, hd=(-.5, 0, .3), lu=.4, lg=1.1, cl=-.4, ts=.6, zap=1, mo=.5), q(a1=1.4, a2=1.55, y=0, fo=.6, le=-.2, hd=(-.5, 0, .3), lu=.4, lg=1.1, cl=-.4, ts=.5, zap=1, mo=.5, t=1), q(gd=1, a1=-.05, a2=-.65, y=-14, le=.26, hd=(-.1, 0, 0), lu=.9, cl=.9, ts=1.5, zap=1, wl=1.05), q(a1=.2, a2=-.3, y=-6, le=.1, lu=.5), q()]
+    # 깃털 덫: 몸을 털어 깃을 흩뿌린다
+    go('trap', [q(ro=.14, a1=.3, a2=.1, tl=.3, y=1), q(ro=-.2, a1=.6, a2=.5, tl=-.5, y=3)], [q(ro=.24, yw=.3, a1=.1, a2=-.4, tl=.7, y=3, zap=1, ts=1.5), q(ro=-.2, yw=-.3, a1=.3, a2=0, tl=-.6, y=3, ts=1.5), q()])
+    # 폭풍 고리: 날개로 몸을 감쌌다 터뜨리듯 편다
+    go('ring', [q(a1=-.8, a2=-1.9, wz=.5, y=-2, le=.14, hd=(-.15, 0, .3), fo=.5), q(a1=-.95, a2=-2.2, wz=.7, y=-4, le=.2, hd=(-.2, 0, .4), fo=.6, zap=1), q(a1=-.95, a2=-2.2, wz=.7, y=-4, le=.2, hd=(-.2, 0, .4), fo=.6, zap=1)], [q(a1=.5, a2=.35, y=5, le=-.18, wl=1.25, zap=1, hd=(.2, 0, -.2), mo=.6, cr=1), q(a1=.75, a2=.8, y=5, le=-.18, wl=1.12, zap=1, hd=(.2, 0, -.2), cr=.7), q(a1=.5, a2=.3, y=2)])
+    # 천둥 울음: 목을 뒤로 뺐다 앞으로 내지른다
+    go('screech', [q(a1=.7, a2=.7, le=-.14, hd=(-.2, -.1, .1), y=1, cr=.4), q(a1=.95, a2=1.1, le=-.28, hd=(-.35, -.2, .1), y=2, cr=.8, wz=-.3), q(a1=1.0, a2=1.15, le=-.3, hd=(-.38, -.2, .1), y=2, cr=1, wz=-.3, zap=1)], [q(a1=.35, a2=.5, le=.26, hd=(.15, .2, 0), mo=1.0, y=1, cr=1.4, zap=1, wl=1.1), q(a1=.4, a2=.6, le=.24, hd=(.12, .2, 0), mo=.85, y=1.6, cr=1.2, wl=1.1), q(a1=.35, a2=.5, le=.26, hd=(.15, .2, 0), mo=1.0, y=1, cr=1.4, zap=1, wl=1.1), q(a1=.5, a2=.4, mo=.2)])
+    # 천둥 알: 웅크려 품었다 일어서며 날개로 덮어 준다
+    go('egg', [q(a1=-.35, a2=-1.5, wz=.45, y=-6, le=.32, hd=(-.35, 0, .4), lu=.8, cl=.5), q(a1=-.45, a2=-1.6, wz=.55, y=-8, le=.4, hd=(-.45, 0, .5), lu=.9, cl=.7, zap=1), q(a1=-.4, a2=-1.55, wz=.55, y=-7, le=.38, hd=(-.35, 0, .5), lu=.9, cl=.7)], [q(a1=.2, a2=.1, y=2, le=-.05, hd=(.1, 0, 0), zap=1, wl=1.08), q(a1=.9, a2=1.1, y=6, le=-.16, hd=(.3, 0, -.1), mo=.7, zap=1, cr=1), q()])
+    # 융단 깃: 몸을 눕혀 방을 가로지르며 아래로 깃을 떨군다
+    A['carpet'] = [q(ro=-.42, yw=.15, le=.3, l1=.55 + .10 * w(i, 6), l2=.75 + .16 * w(i, 6, .1), r1=.5 + .10 * w(i, 6), r2=.30 + .16 * w(i, 6, .1), y=3, tl=-.5, lu=1, cl=.9, hd=(.3, .1, .1), zap=i % 2, wl=1.08, t=i) for i in range(6)]
+    # 나를 돌며 쏘기
+    A['circle'] = [fl(i, 1.1, ro=-.10 + .06 * w(i, 8), yw=.2, zap=i % 2, lu=.6, hd=(0, .2, 0)) for i in range(8)]
+    # 번개 사슬: 온몸에 번개를 모으며 떤다 → 발톱으로 내리긋는다
+    go('chain', [q(a1=.9, a2=.5, y=2, lu=.6, zap=1), q(a1=1.0, a2=.7, y=3, lu=.7, x=1, zap=0), q(a1=1.0, a2=.6, y=3, lu=.8, x=-1, zap=1)], [q(a1=.2, a2=.6, y=-1, le=-.2, lg=1.2, lu=.6, cl=-.4, zap=1, mo=.5), q(a1=.1, a2=.4, y=-2, le=-.15, lg=.9, lu=.3, cl=.9, zap=1), q()])
+    # 폭풍의 눈: 제자리에서 팽이처럼 돌다 활짝 편다
+    A['eye'] = [q(**{**DN, 'y': -2}, zap=1), *[q(yw=i * TAU / 6, a1=.35, a2=.25, y=i, zap=i % 2, ts=1.4) for i in range(1, 7)], q(a1=.9, a2=1.0, y=8, le=-.24, hd=(.5, 0, -.2), mo=.9, zap=1, wl=1.2, cr=1), q(a1=.7, a2=.6, y=7, le=-.2, hd=(.4, 0, -.2), mo=.5, zap=1, wl=1.12, cr=1), q(a1=.5, a2=.3, y=3)]
+    A['hit'] = [q(ro=.22, l1=.9, l2=1.3, r1=.1, r2=-.5, hd=(.4, -.3, 0), mo=.8, y=1, ey=0), q(a1=.4, a2=.1)]
+    # 쓰러짐: 번개가 꺼지며 활개가 꺾이고 → 떨어져 → 날개를 덮고 엎드린다
+    A['death'] = [q(ro=.25, l1=1.1, l2=1.6, r1=-.1, r2=-.8, hd=(.6, 0, 0), mo=1, y=3, zap=1, ey=0), q(ro=.05, a1=1.2, a2=1.5, hd=(-.3, 0, .3), y=-2, ey=0, lu=.5), q(gd=1, ro=-.1, a1=.7, a2=.2, hd=(-.5, 0, .4), y=-14, le=.4, ey=0, lu=1, cl=.8), q(gd=1, ro=-.16, l1=.15, l2=-.35, r1=.05, r2=-.4, hd=(-.8, 0, .5), y=-22, le=.7, ey=0, lu=1.2, cl=.9, ts=1.4), q(gd=1, ro=-.18, l1=.05, l2=-.30, r1=-.05, r2=-.3, hd=(-.95, 0, .5), y=-25, le=.85, ey=0, lu=1.2, cl=.9, ts=1.4, cr=-.5)]
+    return A, beat
+A, beat = frames()
+if __name__ == '__main__': print(beat); main(render, A, 'stormBird3', 'u_stormBird3', tip=tip)

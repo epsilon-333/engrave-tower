@@ -1,7 +1,7 @@
-// 55층 수호자 폭풍 새 (stormHarpy.ownKit = 'storm' · b_stormBird · 2026-12-22 사용자 · 아이디는 예전 폭풍 하피 여왕 그대로)
+// 55층 수호자 폭풍 새 (stormHarpy.ownKit = 'storm' · 2026-12-22 사용자 · 아이디는 예전 폭풍 하피 여왕 그대로)
 // 날아다니며 돌진을 되풀이한다: 직선 돌진 · 연속 돌진(셋 · 3단계 넷) · 깃털 부채꼴 · 깃털 비 · 따라오는 회오리 · 날갯짓 돌풍 · 번개 떨구기
 //   · 내 자리 급강하 · 사라졌다 화면 밖에서 돌진 · 바닥 깃털 덫 · 둘레 폭풍 고리 · 천둥 울음(짧은 기절) · 나를 돌며 쏘기 · 번개 사슬 · 폭풍의 눈(3단계)
-// 그림 · 이펙트는 render/stormfx.js ('sb…' 사건 · k2Objs 의 sb 물건)
+// 새 몸 u_stormBird3 · 천둥 알(다 깨면 빈틈) · 융단 깃 더함 (2026-12-22) · 이펙트는 render/stormfx.js ('sb…' 사건 · k2Objs 의 sb 물건)
 import { DT, GROUND_RY } from './world.js';
 import { makeKit, k2ang } from './kit2.js';
 
@@ -19,11 +19,13 @@ export const SB = {
   ring: { wind: 0.55, r1: 110, spd: 230, w: 18, k: 0.8, push: 120 },
   screech: { wind: 0.75, r: 96, stun: 0.5, k: 0.5 },
   circle: { wind: 0.4, t: 2.6, rad: 118, spd: 2.2, every: 0.28, k: 0.6 },
+  egg: { wind: 0.7, n: [2, 3, 4], life: 5, r: 62, k: 1.5, daze: 2.4 }, // 다가가면 깨진다 · 다 깨면 새가 비틀거린다
+  carpet: { wind: 0.7, spd: 250, r: 17, gap: 24, fall: 0.5, k: 0.9 },
   chain: { wind: 0.85, life: 1.7, len: 70, w: 10, tick: 0.3, k: 0.6 },
   eye: { wind: 1.1, t: 5.5, r0: 46, r1: 165, tick: 0.5, k: 0.5, pull: 40 },
 };
 const C = SB;
-const line = (w, x, y, a, L, dur, wd = 3, color = '#9fe0ff') => w.emit({ t: 'lineTele', x1: x, y1: y, x2: x + Math.cos(a) * L, y2: y + Math.sin(a) * L, dur, color, w: wd });
+const line = (w, x, y, a, L, dur, wd = 3) => w.emit({ t: 'sbLane', x, y, a, len: L, dur, w: wd });
 const feather = (w, e, a, spd, k, seed) => w.k2Shot(e, e.x + Math.cos(a) * 10, e.y - 10, a, spd, { k, life: 1.4, rad: 5, hand: 'sbFeather', seed, status: 'bleed' });
 // 몸이 지나가며 닿으면 한 번: 돌진 · 급강하 · 화면 밖 돌진 모두
 const sweep = (w, e, mv, k) => { const pl = w.player; if (mv.hit || Math.hypot(pl.x - e.x, (pl.y - e.y) / GROUND_RY) > C.dash.r + (pl.r || 5)) return; mv.hit = true; if (w.k2Hit(e, (q) => q === pl, k, e.x, e.y)) w.knockPlayer(e.x, e.y, C.dash.push); };
@@ -39,8 +41,8 @@ const SK = {
   dash3: { cd: 11, cd0: 5, ph: 1, when: (w, e, p, d) => d > 60 ? 2 : 0.6,
     start(w, e, p, mv, ph) { mv.n = C.dash3.n[ph]; mv.i = 0; mv.t = 8; mv.state = 'aim'; mv.wait = 0; return 0.2; },
     tick(w, e, p, mv) { if (e.windT > 0) return;
-      if (mv.state === 'aim') { if (mv.i >= mv.n) return false; const L = aimDash(w, e, p, mv, C.dash3.len, true); if (L < 40) return false; line(w, e.x, e.y, mv.ang, L, C.dash3.wind * (mv.i ? 0.7 : 1), 16); w.emit({ t: 'sbCrouch', id: e.id, dur: C.dash3.wind }); mv.wait = C.dash3.wind * (mv.i ? 0.7 : 1); mv.state = 'wait'; return; }
-      if (mv.state === 'wait') { if ((mv.wait -= DT) <= 0) mv.state = 'go'; return; }
+      if (mv.state === 'aim') { if (mv.i >= mv.n) return false; const L = aimDash(w, e, p, mv, C.dash3.len, true); if (L < 40) return false; line(w, e.x, e.y, mv.ang, L, C.dash3.wind * (mv.i ? 0.7 : 1), 16); w.emit({ t: 'sbCrouch', id: e.id, dur: C.dash3.wind }); mv.wait = C.dash3.wind * (mv.i ? 0.7 : 1); mv.state = 'wait'; mv.show = 'dash'; mv.showAt = w.t; mv.showLoop = [1, 3]; return; }
+      if (mv.state === 'wait') { if ((mv.wait -= DT) <= 0) { mv.state = 'go'; mv.showAt = w.t; mv.showLoop = [3, 7]; } return; }
       sweep(w, e, mv, C.dash3.k); if (!fly(w, e, mv, C.dash3.spd)) { mv.i++; mv.state = 'aim'; } return; } },
   fan: { cd: 5, when: (w, e, p, d) => d > 60 ? 2 : 0.7,
     start(w, e, p, mv, ph) { const n = C.fan.n[ph], a0 = w.k2Lead(e, C.fan.spd); w.emit({ t: 'sbWing', id: e.id, dur: C.fan.wind });
@@ -124,12 +126,27 @@ const SK = {
           if (d > C.eye.r0 && d < C.eye.r1) { const tx = -Math.sin(a) * C.eye.pull * DT, ty = Math.cos(a) * C.eye.pull * DT * GROUND_RY; if (!w.blocked(pl.x + tx, pl.y + ty, pl.r || 5)) { pl.x += tx; pl.y += ty; }
             if ((o.cd -= DT) <= 0) { o.cd = C.eye.tick; w.k2Hit(src, (q) => q === pl, C.eye.k, pl.x, pl.y, 'shock'); } } } }));
       return C.eye.wind; } },
+  // 천둥 알: 둘레에 알을 놓는다 → 금이 가다 5초 뒤 터진다 · 다가가 밟으면 그냥 깨진다 · 하나도 안 터지게 다 깨면 새가 비틀거린다
+  egg: { cd: 24, cd0: 9, ph: 1, when: (w) => (w.k2Objs || []).some((o) => o.kind === 'sbEgg') ? 0 : 2,
+    start(w, e, p, mv, ph) { const src = e, nest = { left: 0, blown: 0 }, n = C.egg.n[ph], a0 = w.rng.range(0, 6.28); w.emit({ t: 'sbBrood', id: e.id, dur: C.egg.wind });
+      w.k2Later(e, C.egg.wind, () => { const pl = w.player; for (let i = 0; i < n; i++) { const a = a0 + (i / n) * 6.28; let q = null; for (const d of [96, 74, 54, 36]) if ((q = w.k2Spot(pl.x + Math.cos(a) * d, pl.y + Math.sin(a) * d * GROUND_RY, 6))) break; if (!q) continue; nest.left++; w.emit({ t: 'sbEggLay', x: q.x, y: q.y });
+        w.k2Obj({ kind: 'sbEgg', src, x: q.x, y: q.y, t: C.egg.life + 0.1, life: C.egg.life, r: C.egg.r, seed: i,
+          tick(w, o) { const u = w.player, d = Math.hypot(u.x - o.x, (u.y - o.y) / GROUND_RY);
+            if (o.el > 0.35 && d < 13 + (u.r || 5)) { nest.left--; w.emit({ t: 'sbEggBreak', x: o.x, y: o.y }); if (!nest.left && !nest.blown && !src.dead) { src.mv = null; src.kDaze = C.egg.daze; w.k2Start(src, u, 'storm', 'dazed'); } return false; }
+            if (o.el >= C.egg.life) { nest.left--; nest.blown++; w.k2Circle(src, o.x, o.y, C.egg.r, C.egg.k, 'shock'); w.emit({ t: 'sbEggBlow', x: o.x, y: o.y, r: C.egg.r }); w.emit({ t: 'shake', v: 6 }); return false; } } }); } });
+      return C.egg.wind; }, dur: 0.6 },
+  // 융단 깃: 방 한쪽으로 물러났다가 나를 지나 곧게 날며 지나간 줄에 깃을 쏟는다 (줄에서 비켜서라)
+  carpet: { cd: 13, cd0: 4, when: (w, e, p, d) => d > 80 ? 2.6 : 0.8,
+    start(w, e, p, mv) { mv.ang = k2ang(e, p); mv.left = w.k2Ray(e, mv.ang, 340); if (mv.left < 80) return false; mv.t = 8; mv.drop = 0; mv.i = 0; e.dir = Math.cos(mv.ang) >= 0 ? 1 : -1; line(w, e.x, e.y, mv.ang, mv.left, C.carpet.wind, 36); return C.carpet.wind; },
+    tick(w, e, p, mv) { if (e.windT > 0) return; const src = e, D = C.carpet; e.jumpH = Math.min(22, (e.jumpH || 0) + 90 * DT); mv.drop -= D.spd * DT;
+      if (mv.drop <= 0) { mv.drop = D.gap; const i = mv.i++, s = i % 2 ? 1 : -1, x = e.x - Math.sin(mv.ang) * 9 * s, y = e.y + Math.cos(mv.ang) * 9 * s; if (!w.blocked(x, y, 3)) { w.emit({ t: 'sbRainTele', x, y, r: D.r, dur: D.fall, seed: i }); w.k2Later(e, D.fall, () => { w.k2Circle(src, x, y, D.r, D.k, 'bleed'); w.emit({ t: 'sbRainHit', x, y, seed: i }); }); } }
+      if (!fly(w, e, mv, D.spd)) { e.jumpH = 0; return false; } } },
 };
 
-const EXTRA = {};
+const EXTRA = { dazed: { start(w, e, p, mv) { mv.t = e.kDaze || 2; e.takeK = 1.4; e.jumpH = 0; w.emit({ t: 'sbDaze', id: e.id, dur: mv.t }); return 0; }, tick(w, e) { e.takeK = 1.4; } } };
 export const STORM_KIT = { gap: [0.4, 0.8], melee: { r: 60, t: 1.8, use: ['gust', 'ring', 'screech'] }, skills: SK, extra: EXTRA };
 const kit = makeKit('storm', STORM_KIT), baseTimers = kit.stormTimers;
 export const StormMethods = {
   ...kit,
-  stormTimers(e) { const S = baseTimers.call(this, e); if (e.sbGone && e.mv?.k !== 'vanish') e.sbGone = false; return S; }, // 끊겨도 숨은 채 남지 않게
+  stormTimers(e) { const S = baseTimers.call(this, e); if (e.sbGone && e.mv?.k !== 'vanish') e.sbGone = false; if (e.takeK > 1 && e.mv?.k !== 'dazed') e.takeK = 1; if (e.jumpH > 0 && !e.mv) e.jumpH = 0; return S; }, // 끊겨도 숨은 채 남지 않게
 };
