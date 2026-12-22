@@ -379,12 +379,10 @@ const ARENAS = {
     starSpots(A.M, A.rng, A.feats, 5, A.ix, A.cy, { x: A.ix, y: A.th - 4 }, at);
   },
   // 91~100 빛의 정상
-  highPriest(A) { // 빛의 신전: 둥근 신전 · 빛기둥 여섯 (대사제가 하나씩 끈다)
-    A.name = '빛의 신전';
-    A.ell(A.cx, A.cy, A.rx, A.ry, T_FLOOR, 0.04);
-    const at = []; for (let i = 0; i < 6; i++) { const a = -Math.PI / 2 + (i / 6) * Math.PI * 2 + Math.PI / 6; at.push({ x: Math.round(A.cx + Math.cos(a) * A.rx * 0.62), y: Math.round(A.cy + Math.sin(a) * A.ry * 0.62) }); }
-    pillarSpots(A.M, A.rng, A.feats, 6, A.ix, A.cy, { x: A.ix, y: A.th - 4 }, at);
-    ringPillars(A, 6, 0.9, 0.9, 0);
+  highPriest(A) { // 부서진 달 (95층 달의 기사 · sim/moon.js): 트인 넓은 둥근 판 · 가에만 깨진 기둥 (갈라진 땅 · 돌아오는 도끼 · 구르는 달 조각이 지나간다)
+    A.name = '부서진 달';
+    A.ell(A.cx, A.cy, A.rx, A.ry, T_FLOOR, 0.03);
+    ringPillars(A, 8, 0.93, 0.7, Math.PI / 8);
   },
   lastKing(A) { // 정상의 왕좌: 넓은 둥근 정상 · 8종족의 돌기둥 · 빛기둥 넷 · 왕좌
     A.name = '탑의 정상';

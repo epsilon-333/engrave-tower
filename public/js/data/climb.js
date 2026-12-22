@@ -39,7 +39,7 @@ export const BOSS_STYLE = {
   climbChief: [0.55, 1.25], bogHag: [0.75, 1.25], climbWitch: [0.75, 1.25], wraithLord: [0.7, 1.3], // 날카로움
   climbRift: [0.6, 0.8], engraveKing: [1, 1], // 균형 · 뿔 기사 체력 ×0.6 (2026-12-16 사용자: 체력이 너무 높다)
   skyWhale: [1.2, 0.8], foreman: [1, 1], archivist: [1.1, 0.9], // 단단함
-  stormHarpy: [0.8, 1.2], lodestorm: [0.8, 1.2], highPriest: [0.8, 1.2], // 날카로움
+  stormHarpy: [0.8, 1.2], lodestorm: [0.8, 1.2], highPriest: [1, 1], // 날카로움
   shardQueen: [1, 1], starReader: [1, 1], lastKing: [1, 1], clockKeeper: [1, 1], // 균형
 };
 export const BOSS_DMG = 0.35; // 수호자 · 주인 기술 피해 배율: 보통 몬스터가 열 대에 쓰러뜨리게 세진 만큼(2026-11-16) 보스 큰 기술이 한두 방에 끝내지 않게

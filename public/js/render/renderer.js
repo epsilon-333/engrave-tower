@@ -1218,7 +1218,7 @@ export class Renderer {
         M.vd = Math.floor(w.t * 9) % 2 ? 1 : -1; return si[n - 1]; // 날아가는 등딱지: 좌우로 번갈아 돌아 보인다
       }
     }
-    if (e.mv?.show) { const q = frames(base, e.mv.show); if (q.length) { M.kind = 'show'; M.kT = w.t; M.last = null; return q[Math.min(q.length - 1, Math.floor((w.t - e.mv.showAt) * (e.mv.showFps || 11)))]; } } // 기술 도중에 다른 줄로 갈아탄다 (해룡: 파고든 뒤 솟기)
+    if (e.mv?.show) { const q = frames(base, e.mv.show); if (q.length) { M.kind = 'show'; M.kT = w.t; M.last = null; const n = Math.max(0, Math.floor((w.t - e.mv.showAt) * (e.mv.showFps || 11))), Lp = e.mv.showLoop; return q[Lp ? Lp[0] + n % (Lp[1] - Lp[0]) : Math.min(q.length - 1, n)]; } } // 기술 도중에 다른 줄로 갈아탄다 (해룡: 파고든 뒤 솟기)
     const charging = e.mv?.k === 'charge' && e.mv.t <= e.mv.run; // 돌진: 달리는 그림을 빠르게
     let kind;
     if (e.introT > 0) kind = 1 - e.introT / (e.introMax || 1) > 0.55 ? 'skill' : 'idle'; // 등장: 마지막에 포효 자세

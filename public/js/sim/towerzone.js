@@ -478,7 +478,7 @@ export const BOSS_INTRO = {
   clockKeeper: { title: '가라앉은 신전의 주인', line: '', style: 'rise' },
   archivist: { title: '별의 서고를 지키는 대서고관', line: '「열람 허가가 없군. 지워 주마」', style: 'walk' },
   starReader: { title: '마탑의 옛 대현자', line: '「별은 이미 네 끝을 알고 있다」', style: 'form' },
-  highPriest: { title: '빛을 끄는 교단의 대사제', line: '「빛은 꺼져야 한다. 왕이 그랬듯이」', style: 'walk' },
+  highPriest: { title: '별의 끝의 수호자', line: '', style: 'fall' },
   lastKing: { title: '300년 전 탑의 문을 닫은 왕', line: '「…여기까지 왔구나. 빛을 지킬 자격이 있는지 보자」', style: 'walk' },
 };
 export function startIntro(w, e, sub, color) {
