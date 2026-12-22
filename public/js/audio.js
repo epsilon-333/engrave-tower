@@ -54,6 +54,10 @@ export function unlockAudio() {
 
 // 합성 효과음: 시전(차오르는 소리) · 스킬(휘익) — 예전엔 창 열기 · 닫기 소리를 썼다
 const SYNTH = {
+  // 전기 · 자기 (65층 뇌철 군주 · 2026-12-22)
+  zap: (t, v, rate) => { whoosh(t, 0.28, 0.5 * v, 5200 * rate, 300 * rate); for (const [d, f] of [[0, 190], [0.03, 97]]) { const o = ctx.createOscillator(), g = ctx.createGain(); o.type = 'sawtooth'; o.frequency.setValueAtTime(f * 5 * rate, t + d); o.frequency.exponentialRampToValueAtTime(f * rate, t + d + 0.12); g.gain.setValueAtTime(0.16 * v, t + d); g.gain.exponentialRampToValueAtTime(0.0001, t + d + 0.24); o.connect(g); g.connect(sfxGain); o.start(t + d); o.stop(t + d + 0.26); } },
+  magnet: (t, v, rate) => hum(t, 70 * rate, 150 * rate, 0.55, 1.4 * v),
+  steam: (t, v, rate) => whoosh(t, 0.9, 0.35 * v, 4200 * rate, 1400 * rate),
   cast: (t, v, rate) => { const o = ctx.createOscillator(), g = ctx.createGain(); o.type = 'sine'; o.frequency.setValueAtTime(320 * rate, t); o.frequency.exponentialRampToValueAtTime(980 * rate, t + 0.28); g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.16 * v, t + 0.05); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.34); o.connect(g); g.connect(sfxGain); o.start(t); o.stop(t + 0.36); whoosh(t, 0.3, 0.05 * v, 3000, 7000); },
   skill: (t, v, rate) => { whoosh(t, 0.22, 0.22 * v, 600 * rate, 3200 * rate); const o = ctx.createOscillator(), g = ctx.createGain(); o.type = 'triangle'; o.frequency.setValueAtTime(220 * rate, t); o.frequency.exponentialRampToValueAtTime(90 * rate, t + 0.18); g.gain.setValueAtTime(0.12 * v, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.2); o.connect(g); g.connect(sfxGain); o.start(t); o.stop(t + 0.22); },
 };

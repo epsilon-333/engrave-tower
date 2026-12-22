@@ -1,4 +1,9 @@
 [
+"World Tree Breath",
+"World Tree seed",
+"World Tree seeds scattered all over the forest. I heard the masked chieftain of the Moss Cave stole one",
+"A child of the World Tree. …Don't bring up your forest at the nest. It's for both our sakes",
+"World Tree dew forms only in the morning",
 "World Tree Leaf",
 "Book of the World",
 "Pay your taxes",
@@ -170,6 +175,7 @@
 "Iron Thread",
 "Clang",
 "Iron Storm",
+"Scrap iron whirls into a storm",
 "Shora",
 "Shokra",
 "Received a fee",
@@ -392,11 +398,5 @@
 "Skill cooldown -5",
 "",
 "Skill cooldown",
-"Skill cooldown -10",
-"",
-"Skill cooldown -30%, race resource gained +30",
-"Skill cooldown -5",
-"Skills ([KeyQ][KeyE][KeyR][KeyF]) spend the Resource in the bar under your HP. Each skill costs a different amount. Basic attacks and weapon skills cost no Resource",
-"You've got a skill now, too. Good",
-"Got yourself a skill. Your face has changed"
+"Skill cooldown -10"
 ]

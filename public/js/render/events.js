@@ -87,6 +87,7 @@ export const EventMethods = {
       if (this.lifeEvent(w, ev)) continue;
       if (this.chiefEvent(w, ev)) continue; // 가면 족장 (render/chieffx.js)
       if (this.turtleEvent(w, ev)) continue;
+      if (ev.t.startsWith?.('lode') && this.lodeEvent(w, ev)) continue; // 65층 뇌철 군주 (render/magnetfx.js)
       if (ev.t.startsWith?.('frost') && this.frostEvent(w, ev)) continue; // 서리 회랑 보스 (render/frostfx.js) // 용암 거북 (render/turtlefx.js)
       if (this.golemEvent(w, ev)) continue; // 이끼 골렘 (render/golemfx.js)
       if (this.witchEvent(w, ev)) continue; // 늪 마녀 (render/witchfx.js)

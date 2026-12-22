@@ -1,4 +1,11 @@
 [
+"Enemies pierced are dragged to the end, where fire bursts from the spearhead · 50% attack · +2 burn stacks",
+"Sand bursts out behind the stabbed foe, piercing those behind it · 50% attack",
+"Venom seeps in with every stab · 10% attack · +1 poison stack",
+"Tingling",
+"A chopping axe. Pairs well with throwing techniques",
+"Points spent",
+"",
 "Venom bursts on every enemy stung · 20% attack",
 "Stung foes slow down and go numb at the end · 30% attack",
 "A torn-out journal page",
@@ -391,12 +398,5 @@
 "s trapped",
 "s remaining",
 "s turned to stone · shatters on release",
-"s",
-"s around you",
-"s to get back up. Hit once more before then to finish",
-"s then vanishes, and red eyes",
-"s stopped",
-"Shadow targets within s",
-"Fleeing training raptor within s",
-"Runestones within s"
+"s"
 ]

@@ -2,6 +2,7 @@
 // 보스 층마다 권장 레벨 오크(근력 · 체력 반반 · 맨몸)가 가만히 서서 40초 맞고, 제대로 맞은 대(최대 체력 2% 넘는 것 · 지속 피해 틱은 뺀다)의 평균을 최대 체력 비율로 잰다.
 // 쉬워지게는 하지 않는다(보정 1 아래 없음). 목표 = 5층 값 × (1 + 0.035 × (층 - 5)), 50층에서 멈춘다 → 30층은 5층의 약 1.9배.
 // node tools/bossdmg.mjs        재기만
+// FLOORS=65 node tools/bossdmg.mjs gen  그 층만
 // node tools/bossdmg.mjs gen    public/js/data/bossdmg.js 에 쓴다
 import { writeFileSync } from 'node:fs';
 const root = new URL('../public/js/', import.meta.url).href;
@@ -11,9 +12,9 @@ const { ALL_ZONES } = await import(root + 'data/monsters.js');
 const { buildClimbFloor } = await import(root + 'sim/climbmap.js');
 const C = await import(root + 'data/climb.js');
 const { BOSS_DMG_K } = await import(root + 'data/bossdmg.js');
-if (process.argv[2] !== 'check') for (const k of Object.keys(BOSS_DMG_K)) delete BOSS_DMG_K[k]; // 보정 없이 잰다 (check: 지금 보정으로)
+if (process.argv[2] !== 'check') for (const k of Object.keys(BOSS_DMG_K)) if (!process.env.FLOORS || process.env.FLOORS.split(',').includes(k)) delete BOSS_DMG_K[k]; // 보정 없이 잰다 (check: 지금 보정으로)
 const GEN = process.argv[2] === 'gen', T = 40, SEEDS = [3, 7];
-const floors = []; for (let f = 5; f <= 100; f += 5) floors.push(f);
+const floors = []; for (let f = 5; f <= 100; f += 5) if (!process.env.FLOORS || f === 5 || process.env.FLOORS.split(',').includes('' + f)) floors.push(f); // FLOORS=65 처럼 주면 그 층만 다시 잰다 (5층은 기준)
 function measure(f, seed) {
   const lv = C.recLevel(f);
   const b = computeBuild({ race: 'orc', level: lv, alloc: { str: lv, vit: lv }, engravings: {}, gear: {} });

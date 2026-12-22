@@ -174,10 +174,10 @@ Object.assign(MONSTERS, {
     status: 'burn', r: 15, xp: 500, gold: 300, pres: 70, mres: 50, echo: { id: 'core', rate: 1 },
     phaseMoves: [['fan', 'quake', 'pool'], ['beam', 'rain', 'adds', 'leap'], ['nova', 'beam', 'rain', 'adds', 'mark']], adds: 'pumpkinFiend',
     skillNames: { beam: '균열 광선', nova: '마그마 분출', rain: '불비' } },
-  frostOgre: { name: '서리 눈사람', shape: 'golem', scale: 2, elite: true, boss: true, pal: { a: '#7ac8f0' }, hp: 3000, atk: 33, type: 'phys', speed: 34, ai: 'boss', ownKit: 'snow', status: 'chill', // 기술은 sim/frost.js (2026-12-16 사용자 시트) r: 14, xp: 420, gold: 240, pres: 70, mres: 90, echo: { id: 'icecore', rate: 1 },
+  frostOgre: { name: '서리 눈사람', shape: 'golem', scale: 2, elite: true, boss: true, pal: { a: '#7ac8f0' }, hp: 3000, atk: 33, type: 'phys', speed: 34, ai: 'boss', ownKit: 'snow', status: 'chill', r: 14, xp: 420, gold: 240, pres: 70, mres: 90, echo: { id: 'icecore', rate: 1 }, // 기술은 sim/frost.js (2026-12-16 사용자 시트)
     phaseMoves: [['quake', 'leap', 'combo'], ['leap', 'quake', 'adds', 'shove'], ['charge', 'nova', 'adds', 'leap']], adds: 'frostWolf',
     skillNames: { quake: '빙판 내려찍기', nova: '서리 폭발', charge: '눈사태 돌진' } },
-  climbWitch: { name: '얼음 여왕', shape: 'humanoid', scale: 1.9, elite: true, boss: true, pal: { a: '#4a6ad0' }, hp: 5600, atk: 35, type: 'mag', speed: 42, ai: 'boss', ownKit: 'queen', status: 'chill', // 기술은 sim/frost.js (2026-12-16 사용자 시트) r: 11, xp: 700, gold: 420, pres: 40, mres: 80, echo: { id: 'witch', rate: 1 },
+  climbWitch: { name: '얼음 여왕', shape: 'humanoid', scale: 1.9, elite: true, boss: true, pal: { a: '#4a6ad0' }, hp: 5600, atk: 35, type: 'mag', speed: 42, ai: 'boss', ownKit: 'queen', status: 'chill', r: 11, xp: 700, gold: 420, pres: 40, mres: 80, echo: { id: 'witch', rate: 1 }, // 기술은 sim/frost.js (2026-12-16 사용자 시트)
     phaseMoves: [['fan', 'blink', 'spiral'], ['mark', 'rain', 'fan', 'adds', 'blink'], ['mark', 'nova', 'rain', 'spiral', 'adds', 'blink']], adds: 'iceArcher',
     skillNames: { mark: '얼음 표식', rain: '우박', nova: '절대 영도' } },
   wraithLord: { name: '망령 기사단장', shape: 'humanoid', scale: 1.8, elite: true, boss: true, ghost: true, pal: { a: '#5a6a8a' }, hp: 4100, atk: 42, type: 'mag', speed: 54, ai: 'boss', status: 'chill', r: 11, xp: 600, gold: 360, pres: 120, mres: 40, echo: { id: 'soul', rate: 1 },
@@ -257,9 +257,8 @@ Object.assign(MONSTERS, {
   skyWhale: { name: '하늘 고래 아에로', shape: 'blob', scale: 2.6, elite: true, boss: true, pal: { a: '#8ab8e8' }, hp: 8200, atk: 44, type: 'mag', speed: 30, ai: 'boss', status: 'chill', proj: { speed: 150, color: '#cfefff', status: 'chill', spread: 9 }, r: 17, xp: 1100, gold: 660, pres: 80, mres: 80, echo: { id: 'storm', rate: 1 },
     phaseMoves: [['swallow', 'waterSpouts', 'whalePass'], ['swallow', 'waterSpouts', 'whalePass', 'songWave', 'adds'], ['swallow', 'waterSpouts', 'whalePass', 'songWave', 'collapse', 'adds']], adds: 'windSpirit',
     skillNames: { adds: '등의 정령을 떨어뜨린다', swallow: '구름 삼키기', waterSpouts: '물기둥', songWave: '고래의 노래' } },
-  mirrorSelf: { name: '거울 기사', shape: 'humanoid', scale: 1.5, elite: true, boss: true, pal: { a: '#d8e0ec' }, hp: 4200, atk: 44, type: 'phys', speed: 62, ai: 'boss', proj: { speed: 220, color: '#e8f0ff', spread: 5 }, r: 10, xp: 720, gold: 440, pres: 60, mres: 60, echo: { id: 'shard', rate: 1 },
-    phaseMoves: [['crystalBlades', 'charge', 'mirror'], ['crystalBlades', 'shardRing', 'mirror', 'spikeTrail'], ['crystalBlades', 'shardRing', 'mirror', 'spikeTrail', 'crystalCage']], blinkInv: 0.3,
-    skillNames: { charge: '수정 돌격', mirror: '수정 방패', spikeTrail: '솟는 수정', crystalBlades: '수정 검기', shardRing: '파편 물결', crystalCage: '수정 감옥' } },
+  lodestorm: { name: '뇌철 군주', shape: 'golem', scale: 2, elite: true, boss: true, pal: { a: '#66708e' }, hp: 4200, atk: 44, type: 'mag', speed: 54, ai: 'boss', ownKit: 'lode', r: 13, xp: 720, gold: 440, pres: 60, mres: 60, echo: { id: 'shard', rate: 1 }, // 기술은 sim/magnet.js (2026-12-22 · 거울 기사를 바꿈)
+    phaseMoves: [['shove'], ['shove'], ['shove']], skillNames: {} },
   shardQueen: { name: '깨진 거울의 여왕', shape: 'humanoid', scale: 2.0, elite: true, boss: true, pal: { a: '#e8f0ff' }, hp: 7800, atk: 46, type: 'mag', speed: 44, ai: 'boss', status: 'bleed', proj: { speed: 180, color: '#f0f8ff', status: 'bleed', spread: 9 }, r: 12, xp: 1150, gold: 690, pres: 70, mres: 90, echo: { id: 'shard', rate: 1 },
     phaseMoves: [['iceLance', 'crystalRain', 'shardHide'], ['iceLance', 'crystalRain', 'iceCage', 'shardHide'], ['iceLance', 'crystalRain', 'iceCage', 'shardHide', 'donut']], adds: 'mirrorSlime',
     skillNames: { donut: '서리 고리', iceLance: '얼음창', crystalRain: '결정 비', iceCage: '얼음 감옥' } },

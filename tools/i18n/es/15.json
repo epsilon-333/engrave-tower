@@ -1,4 +1,7 @@
 [
+"Anillo Estelar de la Torre de los Magos",
+"Antiguo gran sabio de la Torre de los Magos",
+"Elia, guardiana de la torre",
 "Mateon",
 "Detener",
 "Prueba de bloqueo · esquiva · escudos · contraataques",
@@ -378,6 +381,7 @@
 "Cabeza",
 "",
 "",
+"Un imán rojo sobre tu cabeza te repele; uno azul te atrae",
 "",
 "Lo gira sobre la cabeza y lo deja caer en el punto elegido. Aturde 0.6 s",
 "",
@@ -394,9 +398,5 @@
 "Que despeja la mente",
 "",
 "Rueda de hojas persistente",
-"Dispara una gota de tinta (60%). Donde impacta o se detiene, la tinta se extiende cada 0.4 s durante 2.4 s (radio 20 → 70 · 25% · 1 de frío",
-"",
-"",
-"",
-""
+"Dispara una gota de tinta (60%). Donde impacta o se detiene, la tinta se extiende cada 0.4 s durante 2.4 s (radio 20 → 70 · 25% · 1 de frío"
 ]

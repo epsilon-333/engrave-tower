@@ -1,4 +1,8 @@
 [
+"Abandoned Quarry",
+"Discard",
+"Mushroom",
+"Mushroom meat hot pot",
 "Mushroom field",
 "Mycelium links the mushrooms · 15% attack every 0.5s to foes crossing it · +1 poison stack",
 "Mushroom fish hot pot",
@@ -48,6 +52,7 @@
 "Lightning jumps between enemies 6 times. Shocked enemies take +15% damage",
 "Lightning jumps between enemies 6 times. Shocked enemies take +15% damage. Mana 22",
 "Shackles said to bind lightning. The chain never stops trembling",
+"The Armor That Commands Lightning and Magnets",
 "Slashes through like lightning, then frost bursts. 1s freeze",
 "Slashes forward through enemies like lightning",
 "Spreading Thorns",
@@ -393,10 +398,5 @@
 "Calling Bell",
 "Boomerang",
 "Boomerang Storm",
-"Parts",
-"No parts",
-"Add parts to grant abilities",
-"Breaking Path",
-"Shattered Eye",
-"Shattering Stone"
+"Parts"
 ]

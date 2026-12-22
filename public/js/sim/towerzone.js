@@ -469,7 +469,7 @@ export const BOSS_INTRO = {
   engraveKing: { title: '각인을 처음 새긴 왕', line: '「탑을 오른 자여, 네 각인을 내놓아라」', style: 'walk' },
   stormHarpy: { title: '하늘 정원의 폭풍', line: '「바람이 너를 떨어뜨릴 것이다!」', style: 'drop' },
   skyWhale: { title: '구름 바다를 헤엄치는 고래', line: '', style: 'drop' },
-  mirrorSelf: { title: '거울 미궁을 지키는 수정 기사', line: '「거울에 비친 것은 모두 베어진다」', style: 'form' },
+  lodestorm: { title: '번개와 자석을 다스리는 갑옷', line: '「쇠붙이는 모두 내 것이다」', style: 'form' },
   shardQueen: { title: '욕심이 깨뜨린 거울의 여왕', line: '「내 거울을 깬 값을 치러라」', style: 'form' },
   foreman: { title: '시계탑을 돌리는 증기 거신', line: '', style: 'drop' },
   clockKeeper: { title: '시계탑 깊은 곳에 묶여 있던 용', line: '', style: 'rise' },

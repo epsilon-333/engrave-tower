@@ -1,4 +1,11 @@
 [
+"If race resource runs short, skills use health for the shortfall (per 1, max HP 0.5",
+"Every race has a sanctum. Training there toughens you up",
+"Race token (accessory",
+"Race token 「",
+"",
+"Race Core",
+"",
 "",
 "Bell-Ringer",
 "Bell-Ringer Wraith",
@@ -391,12 +398,5 @@
 "A venom pool where you sting for 3s · 20% attack every 0.5s",
 "Sand sprays where you sting · 30% attack",
 "A rock bursts up beneath the enemy stabbed · 90% attack · 0.8s stun",
-"A sand mound buries the stabbed foe for 1.3s, then collapses · 240% attack · 60% around",
-"Enemies pierced are dragged to the end, where fire bursts from the spearhead · 50% attack · +2 burn stacks",
-"Sand bursts out behind the stabbed foe, piercing those behind it · 50% attack",
-"Venom seeps in with every stab · 10% attack · +1 poison stack",
-"Tingling",
-"A chopping axe. Pairs well with throwing techniques",
-"Points spent",
-""
+"A sand mound buries the stabbed foe for 1.3s, then collapses · 240% attack · 60% around"
 ]

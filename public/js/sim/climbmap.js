@@ -342,10 +342,10 @@ const ARENAS = {
     A.sky = true;
   },
   // 61~70 거울 미궁
-  mirrorSelf(A) { // 거울의 방: 팔각 방 · 거울 기둥 여덟 (내 탄도 튕긴다)
-    A.name = '거울의 방';
-    for (let y = 9; y < A.th - 4; y++) for (let x = 4; x < A.tw - 4; x++) { const dx = Math.abs(x + 0.5 - A.cx) / A.rx, dy = Math.abs(y + 0.5 - A.cy) / A.ry; if (dx <= 1 && dy <= 1 && dx + dy <= 1.38) A.set(x, y, T_FLOOR); }
-    ringPillars(A, 8, 0.6, 0.9, Math.PI / 8);
+  lodestorm(A) { // 자기장의 방: 네 모서리를 깎은 넓은 방 · 쇠기둥 넷 (전자기포를 막아 준다)
+    A.name = '자기장의 방';
+    for (let y = 9; y < A.th - 4; y++) for (let x = 4; x < A.tw - 4; x++) { const dx = Math.abs(x + 0.5 - A.cx) / A.rx, dy = Math.abs(y + 0.5 - A.cy) / A.ry; if (dx <= 1 && dy <= 1 && dx + dy <= 1.55) A.set(x, y, T_FLOOR); }
+    ringPillars(A, 4, 0.66, 1.0, Math.PI / 4);
   },
   shardQueen(A) { // 깨진 거울의 홀: 둥근 홀 · 거울 받침 여섯 (여왕이 숨는 자리) · 반사 웅덩이
     A.name = '깨진 거울의 홀';

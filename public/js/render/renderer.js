@@ -190,6 +190,7 @@ import { WitchFxMethods } from './witchfx.js';
 import { SlimeFxMethods } from './slimefx.js';
 import { TurtleFxMethods } from './turtlefx.js';
 import { FrostFxMethods } from './frostfx.js';
+import { LodeFxMethods } from './magnetfx.js';
 import { WhipFxMethods } from './whipfx.js';
 import { HornFxMethods } from './hornfx.js';
 import { FinaleFxMethods } from './finalefx.js';
@@ -328,7 +329,7 @@ export class Renderer {
       for (let cy = Math.floor((w.player.y - hh) / S); cy <= Math.floor((w.player.y + hh) / S); cy++) for (let cx = Math.floor((w.player.x - hw) / S); cx <= Math.floor((w.player.x + hw) / S); cx++) this.chunkAt(w, cx, cy, true);
     } else { this.mapCanvas = w.map.indoor ? renderInterior(w) : renderMap(w); this.mapCanvasNight = w.map.indoor ? renderInterior(w, true) : null; }
     this.fx = []; this.texts = []; this.parts = []; this.corpses = []; this.ambient = []; this.alerts.clear(); this.hpShow.clear(); this.healFx.clear(); this.squash.clear(); this.chestOpen.clear();
-    this.fxRocks = []; this.decals = []; this.cfx = []; this.gfx = []; this.hfx = []; this.ffx = []; this.frfx = []; this.sfx2 = []; this.tfx = []; this.wfx = []; this.trail = []; this.rib = []; this.rhythmFx = []; // 층이 바뀌면 바닥 자국 · 보스 이펙트도 비운다 (2026-12-15)
+    this.fxRocks = []; this.decals = []; this.cfx = []; this.gfx = []; this.hfx = []; this.ffx = []; this.frfx = []; this.lofx = []; this.sfx2 = []; this.tfx = []; this.wfx = []; this.trail = []; this.rib = []; this.rhythmFx = []; // 층이 바뀌면 바닥 자국 · 보스 이펙트도 비운다 (2026-12-15)
     this.banner = null; this.fade = 1;
     this.cam.x = w.player.x - this.VW / 2; this.cam.y = w.player.y - this.VH / 2;
     this.fog = document.createElement('canvas'); this.fog.width = w.tw; this.fog.height = w.th;
@@ -790,7 +791,7 @@ export class Renderer {
     }
     // 바닥 이펙트는 지형을 따른다: 땅에 새기는 것(갈라짐 · 그을음 · 먹물 · 긁힌 자국)은 걸을 수 있는 땅에만, 예고 원 · 마법진은 벽 위로만 안 보이게
     this.clipTiles(w, cx, cy, true); this.drawDecals(g, dt); this.anims.drawGround(g, dt); this.drawShadowWalk(w, dt); this.drawOoze(w); this.drawFx(w, dt, true, true); g.restore();
-    this.clipTiles(w, cx, cy, false); this.drawFx(w, dt, true, false); this.drawBog(w, cx, cy); this.drawChiefFx(w, dt, true); this.drawGolemFx(w, dt, true); this.drawTurtleFx(w, dt, true); this.drawFrostFx(w, dt, true); this.drawHornFx(w, dt, true); this.drawFinFx(w, dt, true); this.drawWitchFx(w, dt, true); this.drawSlimeGround(w, dt); g.restore();
+    this.clipTiles(w, cx, cy, false); this.drawFx(w, dt, true, false); this.drawBog(w, cx, cy); this.drawChiefFx(w, dt, true); this.drawGolemFx(w, dt, true); this.drawTurtleFx(w, dt, true); this.drawFrostFx(w, dt, true); this.drawLodeFx(w, dt, true); this.drawHornFx(w, dt, true); this.drawFinFx(w, dt, true); this.drawWitchFx(w, dt, true); this.drawSlimeGround(w, dt); g.restore();
     if (w.veil?.size) { // 금 간 벽 너머 숨은 방: 깨기 전에는 벽 속 어둠처럼 덮어 둔다 (세린의 일지)
       for (const k of w.veil) { if (w.veilTile?.has(k)) continue; const x = (k % w.tw) * 16, y = ((k / w.tw) | 0) * 16; if (x < cx - 16 || x > cx + VW || y < cy - 16 || y > cy + VH) continue; g.fillStyle = '#000'; g.fillRect(x, y, 16, 16); } // 새까맣게 (2026-12-14)
     }
@@ -855,7 +856,7 @@ export class Renderer {
     this.drawChiefFx(w, dt, false);
     this.drawGolemFx(w, dt, false);
     this.drawTurtleFx(w, dt, false);
-    this.drawFrostFx(w, dt, false);
+    this.drawFrostFx(w, dt, false); this.drawLodeFx(w, dt, false);
     this.drawWitchFx(w, dt, false);
     this.drawSlimeAir(w, dt); this.drawWhipFx(w, dt); this.drawHornFx(w, dt, false); this.drawFinFx(w, dt, false); // 불채찍 (render/whipfx.js) · 뿔 기사 (render/hornfx.js)
     this.anims.draw(this.g, dt);
@@ -1184,7 +1185,7 @@ export class Renderer {
     { // 바라보는 쪽: 공격 · 기술 · 예고 중에는 돌지 않고, 평소에도 0.15초 넘게 반대쪽이어야 돈다 (몸 밑에 사람이 있어도 좌우로 떨지 않게)
       const busy = e.mv || e.windT > 0 || w.t - M.kT < 0.25 && (M.kind === 'attack' || M.kind === 'skill');
       if (M.vd == null) M.vd = e.dir || 1;
-      if (e.mv?.own === 'turtle' && M.mv0 !== e.mv) { M.mv0 = e.mv; M.vd = e.dir || 1; } // 용암 거북: 기술을 시작할 때 고른 쪽을 바로 본다 (브레스가 입에서 나오게)
+      if ((e.mv?.own === 'turtle' || e.mv?.own === 'lode') && M.mv0 !== e.mv) { M.mv0 = e.mv; M.vd = e.dir || 1; } // 용암 거북: 기술을 시작할 때 고른 쪽을 바로 본다 (브레스가 입에서 나오게)
       if (!busy && (e.dir || 1) !== M.vd) { M.flipT = (M.flipT || 0) + Math.max(0, w.t - (M.ft ?? w.t)); if (M.flipT > 0.15) { M.vd = e.dir || 1; M.flipT = 0; } } else M.flipT = 0;
       M.ft = w.t;
     }
@@ -1231,7 +1232,8 @@ export class Renderer {
     else if (kind === 'idle' && art.idleRun) { const rf = frames(base, 'run'); name = rf[Math.floor(since * 3.5) % rf.length] || fr[0]; } // 서기 그림 대신 걷기 그림을 제자리에서 (오우거 · 2026-12-13 사용자)
     else if (kind === 'idle' && art.noIdle) name = frames(base, 'run')[0] || fr[0]; // 서기 그림을 안 쓰는 몬스터: 걷기 첫 장면에 멈춰 선다
     else name = fr[Math.floor(since * (fr.length >= 8 ? 4.8 : 2.8)) % fr.length]; // 서기 · 맞음: 자세가 바뀐 때부터 첫 장면
-    if (kind === 'attack' && full && fr.length > 2 && name === fr[fr.length - 1] && M.hitAt !== M.kT) { M.hitAt = M.kT; // 내려친 순간: 앞쪽 땅에 흙먼지 · 화면이 한 번 흔들린다
+    if (e.mv?.own === 'lode' && e.mv.pose != null) name = fr[Math.min(fr.length - 1, e.mv.pose)]; // 뇌철 군주: 기술이 장면을 정한다 (예고 동안 모으는 자세 → 쏘는 순간)
+    if (kind === 'attack' && full && fr.length > 2 && e.mv?.own !== 'lode' && name === fr[fr.length - 1] && M.hitAt !== M.kT) { M.hitAt = M.kT; // 내려친 순간: 앞쪽 땅에 흙먼지 · 화면이 한 번 흔들린다
       const fx0 = e.x + (M.vd || 1) * (e.r || 12) * 1.3;
       for (let i = 0; i < 12; i++) { const a = Math.PI + Math.random() * Math.PI; this.parts.push({ x: fx0 + (Math.random() - 0.5) * 14, y: e.y + 3, vx: Math.cos(a) * (30 + Math.random() * 50), vy: Math.sin(a) * 30, t: 0.45, max: 0.45, color: i % 3 ? '#a89880' : '#7a6a58', g: 60, puff: i % 2 === 0, size: 2 + (i % 2), floor: e.y + 5 }); }
       this.shake = Math.max(this.shake, 2.5);
@@ -1353,6 +1355,8 @@ export class Renderer {
         ? { x: e.x + (Math.random() - 0.5) * e.r * 1.6, y: e.y - 14 - Math.random() * 10, vx: (Math.random() - 0.5) * 8, vy: -18 - Math.random() * 14, t: 0.7, max: 0.7, color: Math.random() < 0.5 ? '#ffb030' : '#ff5a14', g: -6, glow: true, size: 1 }
         : e.defId === 'bogHag' // 늪 마녀: 불꽃 대신 몸에서 독 방울이 떨어진다
         ? { x: e.x + (Math.random() - 0.5) * e.r * 2.4, y: e.y - Math.random() * e.r * 3, vx: (Math.random() - 0.5) * 8, vy: 6, t: 0.7, max: 0.7, color: Math.random() < 0.5 ? '#4f8a22' : '#8fd84a', g: 160, chunk: true, floor: e.y + 3 }
+        : e.defId === 'lodestorm' // 뇌철 군주: 불꽃 대신 몸에서 튀는 전기 불똥
+        ? { x: e.x + (Math.random() - 0.5) * e.r * 2.6, y: e.y - 8 - Math.random() * 44, vx: (Math.random() - 0.5) * 60, vy: (Math.random() - 0.5) * 50, t: 0.25, max: 0.25, color: Math.random() < 0.5 ? '#fffbd8' : '#ffd040', g: 60, glow: true, size: 1 }
         : { x: e.x + (Math.random() - 0.5) * e.r * 2, y: e.y - Math.random() * e.r * 2, vx: 0, vy: -30, t: 0.6, max: 0.6, color: '#ff5a3a', g: -10, flame: true, size: e.bphase >= 2 ? 1.8 : 1.3 });
     }
     if (e.soaring && art.ghostSoar) { // 망령 기사단장 혼령화: 하늘로 날아가지 않고 유령 그림(기술 줄)으로 그 자리에서 흐려진다 · 맞지 않는다
@@ -1400,7 +1404,7 @@ export class Renderer {
     const pose = e.pose && art.beast ? e.pose.k : wind ? 'wind' : e.moving ? 'walk' : 'idle', bf = Math.floor((w.t + e.phase) * (e.pose?.k === 'crouch' ? 10 : e.moving || art.fly ? 9 : 3)) % 4; // 몸 기술 동작은 그 동작 그림으로
     let img = art.beast ? beastImg(art.beast, pose, bf, e.dir < 0, flash, e.tintX || art.tint || '')
       : art.mimic ? sprite(e.dormant ? 'chest_full_open_anim_f0' : `chest_mimic_open_anim_f${e.moving || wind ? 1 + (Math.floor(w.t * 8) % 2) : 2}`, '', flash, e.dir < 0)
-      : art.sheet ? sprite(name, e.mirrorT > 0 && !art.mirrorSkill ? 'grayscale(1) brightness(1.75) contrast(1.4)' : [art.tint || '', ...SHEET_LOOKS][(e.bphase || 0)] + (art.tint && e.bphase ? ' ' + art.tint : ''), // 큰 보스: 맞으면 살짝 밝아지기만 (몸 전체가 흰 덩어리가 되지 않게)
+      : art.sheet ? sprite(name, e.mirrorT > 0 && !art.mirrorSkill ? 'grayscale(1) brightness(1.75) contrast(1.4)' : [art.tint || '', ...SHEET_LOOKS][art.noLook ? 0 : (e.bphase || 0)] + (art.tint && e.bphase ? ' ' + art.tint : ''), // 큰 보스: 맞으면 살짝 밝아지기만 (몸 전체가 흰 덩어리가 되지 않게)
         e.morphT > 0 && Math.floor(w.t * 24) % 2 ? 'rgba(255,255,255,0.45)' : (this.healFx.get(e.id)?.t > 0 || e.mv?.k === 'channel') && Math.floor(w.t * 8) % 2 ? 'rgba(120,255,140,0.34)' : e.wardT > w.t ? 'rgba(150,205,255,0.24)' : e.thornsT > w.t && Math.floor(w.t * 10) % 2 ? 'rgba(240,220,180,0.3)' : flash === true ? 'rgba(255,255,255,0.32)' : false, (e._bm?.vd ?? e.dir) < 0) // 예고: 몸을 붉게 칠하지 않는다 (뒤로 젖히는 동작과 바닥 예고로 알린다)
       : sprite(name, e.mirrorT > 0 ? 'grayscale(1) brightness(1.75) contrast(1.4)' : e.tintX || art.tint || '', e.morphT > 0 && Math.floor(w.t * 24) % 2 ? '#ffffff' : flash, e.dir < 0) || sprite(frames('goblin', 'idle')[0], '', flash, e.dir < 0);
     if (!img) return;
@@ -1440,7 +1444,7 @@ export class Renderer {
     else if (e.affix) { g.fillStyle = hexA(AFFIXES[e.affix].color, 0.25 + 0.1 * Math.sin(w.t * 5)); ellipse(g, e.x, e.y + 3, aw * 0.5, aw * 0.18); }
     if (fuse) { const R = def.boom?.r || 30, fl = 0.5 + 0.5 * Math.sin(w.t * 30); this.dfill(e.x, e.y, R, R * 0.62, '#ff6a2a', 0.18 + 0.16 * fl); this.dline(e.x, e.y, R, R * 0.62, `rgba(255,${190 + 50 * fl | 0},140,0.95)`, w.t * 12, 3, 2); } // 폭탄의 터질 자리: 맨 원 대신 다른 예고처럼 점묘 + 도는 점선 테두리 (깜빡인다)
     const ip = e.introT > 0 ? introPose(this, w, e) : this.digPose(w, e, dt); // 보스 등장: 떨어져 내린다 · 솟는다 · 모인다 / 땅 파고들기 · 튀어나오기
-    this.shadow(e.x, e.y + 3, Math.max(5, (hop ? 18 : bodyW ? bodyW * 1.35 : img.width) * sc * 0.32) * (ip ? Math.max(0.2, ip.shadow) : 1) * (hop ? 1 - hop.h * 0.035 : 1));
+    this.shadow(e.x, e.y + 3, Math.max(5, (hop ? 18 : bodyW ? bodyW * 1.35 : art.shW || img.width) * sc * 0.32) * (ip ? Math.max(0.2, ip.shadow) : 1) * (hop ? 1 - hop.h * 0.035 : 1));
     if (art.ghost) g.globalAlpha = 0.65 + 0.15 * Math.sin(w.t * 3 + e.phase);
     if (e.fakeGhost) g.globalAlpha = 0.42 + 0.1 * Math.sin(w.t * 4 + e.id); // 얼굴 없는 자의 가짜 분신: 흐리다
     if (def.veil && !(e.revealT > 0)) g.globalAlpha = 0.13 + 0.05 * Math.sin(w.t * 5 + e.phase); // 지워진 기록: 맞기 전에는 거의 보이지 않는다
@@ -1626,10 +1630,10 @@ export class Renderer {
       return;
     }
     if (art.sheet && atlas[`${art.base}_death_anim_f0`]) { // 보스: 시트의 쓰러지는 장면 → 누운 채 4초 → 흐려진다
-      if (!c.sheet) { const big = art.base.startsWith('b_'); c.sheet = true; c.t = c.max = big ? 5 : 2; if (big) this.shake = Math.max(this.shake, 8); } // 보통 몬스터 (얼음 오우거): 짧게 · 흔들림 없이
+      if (!c.sheet) { const big = art.base.startsWith('b_') || art.bigDie; c.sheet = true; c.t = c.max = big ? 5 : 2; if (big) this.shake = Math.max(this.shake, 8); } // 보통 몬스터 (얼음 오우거): 짧게 · 흔들림 없이
       c.t -= dt; const el = c.max - c.t, fr = frames(art.base, 'death'), img = sprite(fr[Math.min(fr.length - 1, Math.floor(el * (art.dieFps || 10)))], art.tint || '', false, c.dir < 0);
       if (!img) return;
-      this.shadow(c.x, c.y + 3, img.width * (art.px || 1) * 0.32);
+      this.shadow(c.x, c.y + 3, (art.shW ? art.shW * 1.5 : img.width) * (art.px || 1) * 0.32);
       const P = art.px || 1; this.g.globalAlpha = Math.min(1, c.t / 0.8); this.g.drawImage(img, Math.round(c.x - img.width * P / 2), Math.round(c.y + 4 - img.height * P), img.width * P, img.height * P); this.g.globalAlpha = 1;
       return;
     }
@@ -2917,6 +2921,7 @@ export class Renderer {
     if (pr.skind === 'slimeBall' || pr.skind === 'slimeShard' || pr.skind === 'slimeBig') return this.drawSlimeProj(pr); // 슬라임 왕 (render/slimefx.js)
     if (pr.skind === 'venomOrb') return this.drawVenomOrb(pr); // 늪 마녀의 맹독 구슬 (render/witchfx.js)
     if (pr.skind === 'lavaOrb' || pr.skind === 'lavaDrop' || pr.skind === 'lavaBall') return this.drawLavaProj(pr); // 용암 거북 (render/turtlefx.js)
+    if (pr.skind === 'lodeSpark') return this.drawLodeProj(pr); // 뇌철 군주의 불똥 (render/magnetfx.js)
     if (pr.skind === 'snowball' || pr.skind === 'iceShard' || pr.skind === 'iceLance') return this.drawFrostProj(pr); // 서리 회랑 보스 (render/frostfx.js)
     if (pr.skind === 'stoneSlab') return this.drawSlab(pr); // 이끼 골렘 3단계 돌판 (render/golemfx.js)
     if (pr.skind === 'hornSlash') return this.drawHornSlash(pr);
@@ -4059,4 +4064,4 @@ function drawWeb(g, x, y, t, a) {
 }
 
 // 나눠 둔 메서드를 Renderer 에 붙인다
-Object.assign(Renderer.prototype, HudMethods, FxMethods, EventMethods, DecalMethods, AtmosMethods, OrigFxMethods, ChiefFxMethods, GolemFxMethods, WitchFxMethods, SlimeFxMethods, TurtleFxMethods, FrostFxMethods, WhipFxMethods, HornFxMethods, FinaleFxMethods);
+Object.assign(Renderer.prototype, HudMethods, FxMethods, EventMethods, DecalMethods, AtmosMethods, OrigFxMethods, ChiefFxMethods, GolemFxMethods, WitchFxMethods, SlimeFxMethods, TurtleFxMethods, FrostFxMethods, LodeFxMethods, WhipFxMethods, HornFxMethods, FinaleFxMethods);

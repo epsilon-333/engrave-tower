@@ -29,7 +29,7 @@ function boom(w, e, x, y, r, mul, kind = 'slam', status) {
   w.enemyArea(e, x, y, r, e.atk * mul, e.def.type || 'mag', status ?? e.def.status);
   if (!w.bfx(e, kind, x, y, r)) w.emit({ t: 'skillAoe', x, y, r, fx: 'burst', elem: BIT_ELEM[e.defId] });
 }
-const BIT_ELEM = { stormHarpy: 'wind', skyWhale: 'ice', mirrorSelf: 'arcane', shardQueen: 'ice', foreman: 'fire', clockKeeper: 'dark', archivist: 'dark', starReader: 'arcane', highPriest: 'holy', lastKing: 'ice', engraveKing: 'holy' };
+const BIT_ELEM = { stormHarpy: 'wind', skyWhale: 'ice', lodestorm: 'lightning', shardQueen: 'ice', foreman: 'fire', clockKeeper: 'dark', archivist: 'dark', starReader: 'arcane', highPriest: 'holy', lastKing: 'ice', engraveKing: 'holy' };
 const free = (w, x, y) => !w.blocked(x, y, 6);
 // 내 둘레 아무 데나 (막힌 곳은 건너뛴다)
 function around(w, p, r0, r1) {

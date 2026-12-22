@@ -15,7 +15,7 @@ export const ACTS = [
   { n: 5, from: 41, to: 50, zone: 'grave', name: '그림자 묘지', guardian: 'wraithLord', lord: 'engraveKing', rec: 37, color: '#c45cff' },
   // 51~100층: 탑의 기억 — 50층의 왕을 쓰러뜨리면 깨어나는 위쪽 구역 다섯 (풍경 · 몬스터 · 보스 · 구역 장치가 모두 새것)
   { n: 6, from: 51, to: 60, zone: 'sky', name: '하늘 정원', guardian: 'stormHarpy', lord: 'skyWhale', rec: 44, color: '#bfe8ff', gimmick: '돌풍이 분다 · 가장자리 밖은 하늘' },
-  { n: 7, from: 61, to: 70, zone: 'mirror', name: '거울 미궁', guardian: 'mirrorSelf', lord: 'shardQueen', rec: 49, color: '#e6f3ff', gimmick: '거울 벽이 투사체를 튕긴다 · 내 그림자가 나온다' },
+  { n: 7, from: 61, to: 70, zone: 'mirror', name: '거울 미궁', guardian: 'lodestorm', lord: 'shardQueen', rec: 49, color: '#e6f3ff', gimmick: '거울 벽이 투사체를 튕긴다 · 내 그림자가 나온다' },
   { n: 8, from: 71, to: 80, zone: 'clock', name: '태엽 시계탑', guardian: 'foreman', lord: 'clockKeeper', rec: 54, color: '#d8a860', gimmick: '톱니 바닥이 실어 나른다 · 시간의 종' },
   { n: 9, from: 81, to: 90, zone: 'library', name: '별의 서고', guardian: 'archivist', lord: 'starReader', rec: 58, color: '#c8d8ff', gimmick: '책장이 움직인다 · 별자리 위에서 더 세진다' },
   { n: 10, from: 91, to: 100, zone: 'summit', name: '빛의 정상', guardian: 'highPriest', lord: 'lastKing', rec: 62, color: '#ffd84a', gimmick: '빛기둥을 깨워라(G) · 그림자 속 적은 단단하다' },
@@ -39,7 +39,7 @@ export const BOSS_STYLE = {
   climbChief: [0.55, 1.25], bogHag: [0.75, 1.25], climbWitch: [0.75, 1.25], wraithLord: [0.7, 1.3], // 날카로움
   climbRift: [0.6, 0.8], engraveKing: [1, 1], // 균형 · 뿔 기사 체력 ×0.6 (2026-12-16 사용자: 체력이 너무 높다)
   skyWhale: [1.2, 0.8], foreman: [1.25, 0.8], archivist: [1.1, 0.9], // 단단함
-  stormHarpy: [0.8, 1.2], mirrorSelf: [0.75, 1.25], clockKeeper: [0.85, 1.15], highPriest: [0.8, 1.2], // 날카로움
+  stormHarpy: [0.8, 1.2], lodestorm: [0.8, 1.2], clockKeeper: [0.85, 1.15], highPriest: [0.8, 1.2], // 날카로움
   shardQueen: [1, 1], starReader: [1, 1], lastKing: [1, 1], // 균형
 };
 export const BOSS_DMG = 0.35; // 수호자 · 주인 기술 피해 배율: 보통 몬스터가 열 대에 쓰러뜨리게 세진 만큼(2026-11-16) 보스 큰 기술이 한두 방에 끝내지 않게

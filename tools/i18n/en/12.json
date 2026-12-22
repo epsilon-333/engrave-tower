@@ -1,4 +1,6 @@
 [
+"An old temple half sunk in a poison swamp. A shrine maiden ringing a waterlogged bell guards the altar",
+"Poison builds up in the poison swamp, and fire in the volcanic rifts. Status effects grow stronger as stacks build. The same goes for enemies you hit. Engravings that keep applying the same status are fearsome together",
 "",
 "The Poison Swamp's guardian spreads poison. Gather engravings with the same tag to turn on synergies",
 "Fang Dagger Belt",
@@ -258,6 +260,7 @@
 "Double Brand",
 "Double Afterimage",
 "Double Gash",
+"The poles split apart",
 "Twin Quills",
 "A taut wire links the two blades, slicing foes between them · 15% attack each (up to 3 per foe)",
 "The blades lock into a saw that flies out, grinds for 1s, and returns · 30% attack every 0.15s · +1 bleed stack",
@@ -395,8 +398,5 @@
 "Stars rise over nearby foes, link up, and each one strikes down · 160% attack · 1.15x damage",
 "Stars rise over nearby foes, link up, and each one strikes down · 256% attack",
 "Skull brands fall on nearby enemies and burst in turn · 160% attack · Every 10s",
-"Nearby enemies and rocks float up, then slam down together · 429% attack",
-"Threads bind nearby foes, then snap and drag them in · 180% attack",
-"Threads bind nearby foes, then snap and drag them in · 180% attack · +1 count",
-"Deals 120% attack damage to nearby enemies, damage taken +30"
+"Nearby enemies and rocks float up, then slam down together · 429% attack"
 ]

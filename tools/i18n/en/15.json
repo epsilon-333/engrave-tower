@@ -1,4 +1,7 @@
 [
+"Mage Tower Star Ring",
+"Former archsage of the Mage Tower",
+"Towerkeeper Elia",
 "Mateon",
 "Block",
 "Tests blocking · dodging · shields · counters",
@@ -378,6 +381,7 @@
 "Head",
 "Overhead,",
 "Hail falls from a dark cloud overhead · 30% attack every 0.6s · Slow",
+"A red magnet over your head pushes you away; a blue one pulls you in",
 "A skull above the target counts to three, then bursts · 80% attack",
 "Swings it overhead and drops it on the chosen spot. Stuns for 0.6s",
 "Whirl the ball overhead and hurl it skyward to crash on the first spot · 260% attack · 1.2s stun",
@@ -394,9 +398,5 @@
 "Clear-headed",
 "Doubles stay 1.3x longer",
 "Lingering Blade Wheel",
-"Fires an ink drop (60%). Where it hits or stops, ink spreads every 0.4s for 2.4s (radius 20 → 70 · 25% · Curse 1",
-"",
-"Ink Hands",
-"Ink Fog",
-"A bold brushstroke sweeps across the ink · 72% attack"
+"Fires an ink drop (60%). Where it hits or stops, ink spreads every 0.4s for 2.4s (radius 20 → 70 · 25% · Curse 1"
 ]

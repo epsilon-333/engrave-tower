@@ -44,6 +44,7 @@ import { GolemMethods } from './golem.js';
 import { WitchMethods } from './witch.js';
 import { SlimeMethods } from './slime.js';
 import { TurtleMethods } from './turtle.js';
+import { LodeMethods } from './magnet.js';
 import { FrostMethods } from './frost.js';
 import { WhipMethods } from './whip.js';
 import { HornMethods } from './horn.js';
@@ -792,7 +793,7 @@ export class World {
     if (this.happenT === undefined || (this.happenT -= DT) <= 0) { this.happenT = 0.25; this.updateHappenings(); }
     updateNpcLife(this, DT);
     if (this.pit?.e?.dead) { this.signals.push({ t: 'pitWon', bet: this.pit.bet, tier: this.pit.tier }); this.pit = null; }
-    this.updateZones(); this.updateOoze(); this.updateCorePerks(); this.updateBog(); this.updateHornCages(); this.updateHornObjs(); this.updateFrost(); this.updateSlimeTrail(); this.updateRocks();
+    this.updateZones(); this.updateOoze(); this.updateCorePerks(); this.updateBog(); this.updateHornCages(); this.updateHornObjs(); this.updateFrost(); this.updateLode(); this.updateSlimeTrail(); this.updateRocks();
     this.updateFlow();
     this.updateEnemies();
     if (this.climb) this.updateClimb();
@@ -3752,4 +3753,4 @@ export const CHEST_REFILL = 10 * 60 * 1000;
 export { ECHOES, T_FLOOR, T_WALL, T_LIQUID, T_CRACK, T_BUILD, T_GATE, T_DEEP };
 
 // 나눠 둔 메서드를 World 에 붙인다
-Object.assign(World.prototype, OrigMethods, EnemyAiMethods, SkillMethods, AllyMethods, TraitMethods, HiddenMethods, TeacherMethods, ResMethods, TeacherSkillMethods, MonCoreMethods, MercMethods, CorePerkMethods, SkillStageMethods, RAttackMethods, ChiefMethods, GolemMethods, WitchMethods, SlimeMethods, TurtleMethods, WhipMethods, HornMethods, FrostMethods);
+Object.assign(World.prototype, OrigMethods, EnemyAiMethods, SkillMethods, AllyMethods, TraitMethods, HiddenMethods, TeacherMethods, ResMethods, TeacherSkillMethods, MonCoreMethods, MercMethods, CorePerkMethods, SkillStageMethods, RAttackMethods, ChiefMethods, GolemMethods, WitchMethods, SlimeMethods, TurtleMethods, WhipMethods, HornMethods, FrostMethods, LodeMethods);

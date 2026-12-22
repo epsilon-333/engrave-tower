@@ -1,4 +1,10 @@
 [
+"",
+"Skill cooldown -30%, race resource gained +30",
+"Skill cooldown -5",
+"Skills ([KeyQ][KeyE][KeyR][KeyF]) spend the Resource in the bar under your HP. Each skill costs a different amount. Basic attacks and weapon skills cost no Resource",
+"You've got a skill now, too. Good",
+"Got yourself a skill. Your face has changed",
 "Race resource spent on skills -30",
 "A skill needs a weapon that can perform it: slashes need a blade, axe or spear, shots need a bow or wind gun, spells need a staff or tome",
 "When using a skill",
@@ -392,11 +398,5 @@
 "Still-dormant portal",
 "",
 "Not sleepy yet",
-"",
-"Not yet?! That's fine! Breathe",
-"Not yet? Don't rush",
-"6 AM ~ 6 PM",
-"Wake up at 6 AM",
-"Morning rumors come cheap. They're not ripe yet",
-"Morning iron is the most honest"
+""
 ]

@@ -1,0 +1,268 @@
+"""65층 수호자 뇌철 지배자 (lodestorm · 2026-12-22 사용자: 「전기력과 자기력을 자유자재로 다루는 보스」 · 외형은 맡김)
+자력으로 떠 있는 갑옷: 말굽자석 뿔(빨강 N · 파랑 S) · 가슴의 번개 핵 · 구리 코일 허리 · 몸과 떨어진 두 손(왼손 빨강 · 오른손 파랑). 다리는 없다.
+조각마다 작은 3D 모양(SDF)을 만들어 빛을 셈하고, 재질마다 네댓 색으로 끊어 게임 크기 1:1 도트로 찍는다 → 장면이 바뀌어도 모양이 흔들리지 않는다.
+  python3 tools/lodestorm.py        → public/assets/custom/lodestorm.png · tools/sprites/lodestorm.json · 목록 다시 만들기
+고친 그림 art/edit/u_lodestorm.png 이 있으면 그것을 쓴다."""
+import json, math, os, sys
+from multiprocessing import Pool
+import numpy as np
+from PIL import Image
+HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
+W, H, SS = 92, 84, 3
+CX, FOOT = 44, 79            # 몸 가운데 · 발밑 줄
+YAW, PITCH = 0.62, 0.20
+INK = (24, 20, 34)
+PAL = {
+    'iron': ['#262838', '#3f4560', '#66708e', '#9ba8c2', '#e0eaf4'],
+    'dark': ['#1c1a2a', '#2a2a40', '#3f4560', '#66708e', '#9ba8c2'],
+    'cop':  ['#542a22', '#8e4a2c', '#c87e40', '#f2bc70', '#ffe8b8'],
+    'red':  ['#5c1428', '#a0242f', '#dc4a3c', '#ff8a68', '#ffd0b0'],
+    'blue': ['#18245c', '#2648a4', '#3f86e4', '#80c4ff', '#d8f2ff'],
+    'glow': ['#e89a20', '#ffd040', '#ffee90', '#fffbd8', '#ffffff'],
+    'tip':  ['#4c5470', '#7884a0', '#a8b6cc', '#dce6f2', '#ffffff'],
+    'dead': ['#262838', '#3f4560', '#4c5470', '#66708e', '#9ba8c2'],
+    'hot':  ['#6a1a1c', '#b8381c', '#f0701c', '#ffb040', '#ffee90'],
+}
+rgb = lambda h: tuple(int(h[i:i + 2], 16) for i in (1, 3, 5))
+PAL = {k: [rgb(c) for c in v] for k, v in PAL.items()}
+MATS = list(PAL)
+LIGHT = np.array([-0.45, 0.72, 0.53]); LIGHT = LIGHT / np.linalg.norm(LIGHT)
+
+def rx(a): c, s = math.cos(a), math.sin(a); return np.array([[1, 0, 0], [0, c, -s], [0, s, c]])
+def ry(a): c, s = math.cos(a), math.sin(a); return np.array([[c, 0, s], [0, 1, 0], [-s, 0, c]])
+def rz(a): c, s = math.cos(a), math.sin(a); return np.array([[c, -s, 0], [s, c, 0], [0, 0, 1]])
+L2 = lambda *a: np.sqrt(sum(x * x for x in a))
+# ── 모양 (p: (N,3) → 거리)
+def sph(c, r):
+    c = np.array(c, float); return lambda p: L2(*(p - c).T) - r
+def ell(c, r):
+    c, r = np.array(c, float), np.array(r, float)
+    def f(p): q = (p - c) / r; k = L2(*q.T); return (k - 1) * r.min()
+    return f
+def box(c, b, rd=0.0, taper=0.0):       # taper: 아래로 갈수록 좁아진다
+    c, b = np.array(c, float), np.array(b, float)
+    def f(p):
+        q = p - c
+        k = 1 - taper * np.clip((b[1] - q[:, 1]) / (2 * b[1]), 0, 1) if taper else np.ones(len(q))
+        d = np.stack([np.abs(q[:, 0]) / k - b[0], np.abs(q[:, 1]) - b[1], np.abs(q[:, 2]) / k - b[2]], 1) + rd
+        return (L2(*np.maximum(d, 0).T) + np.minimum(d.max(1), 0) - rd) * (1 - taper * 0.6)
+    return f
+def cap(a, b, r, r2=None):
+    a, b = np.array(a, float), np.array(b, float); ab = b - a; r2 = r if r2 is None else r2
+    def f(p): h = np.clip((p - a) @ ab / (ab @ ab), 0, 1); return (L2(*(p - a - h[:, None] * ab).T) - (r + (r2 - r) * h)) * 0.85
+    return f
+def tor(c, R, r):                       # 눕힌 고리 (y축 둘레)
+    c = np.array(c, float); return lambda p: L2(L2(p[:, 0] - c[0], p[:, 2] - c[2]) - R, p[:, 1] - c[1]) - r
+def ringz(c, R, r):                     # 앞을 보는 고리
+    c = np.array(c, float); return lambda p: L2(L2(p[:, 0] - c[0], p[:, 1] - c[1]) - R, p[:, 2] - c[2]) - r
+def shell(c, r, cut):                   # 어깨 갑옷: 윗쪽 반 껍질
+    s = ell(c, r); return lambda p: np.maximum(s(p), cut - p[:, 1] + c[1])
+def arcU(c, R, r, a0, a1):              # xy 평면의 활 (a0~a1) — 말굽
+    c = np.array(c, float); mid, half = (a0 + a1) / 2, (a1 - a0) / 2
+    def f(p):
+        q = p - c; a = np.arctan2(q[:, 1], q[:, 0]) - mid; a = np.arctan2(np.sin(a), np.cos(a)); a = np.clip(a, -half, half) + mid
+        return L2(q[:, 0] - np.cos(a) * R, q[:, 1] - np.sin(a) * R, q[:, 2]) - r
+    return f
+
+# ── 조각들 (자기 자리 0,0,0 둘레 · 앞은 +z)
+def helm(o):
+    eye = o.get('eye', 'glow')
+    return [
+        (box((0, 0, 0), (5.6, 6.2, 5.6), 2.6, 0.34), 'iron'),
+        (box((0, 3.2, 1.2), (6.3, 1.5, 6.0), 1.2), 'dark'),        # 이마 띠
+        (box((0, -2.2, 5.0), (0.9, 4.4, 1.3), 0.5), 'iron'),       # 콧대
+        (box((-2.6, 0.2, 5.2), (1.5, 1.3, 0.9), 0.3), eye), (box((2.6, 0.2, 5.2), (1.5, 1.3, 0.9), 0.3), eye),
+        # 말굽자석 뿔: 이마에서 U자로 벌어져 올라간다 · 왼쪽 빨강 · 오른쪽 파랑 · 끝은 쇠
+        (arcU((0, 14.0, 0), 9.0, 2.9, math.pi, 1.5 * math.pi), 'red'), (arcU((0, 14.0, 0), 9.0, 2.9, 1.5 * math.pi, 2 * math.pi), 'blue'),
+        (cap((-9, 14, 0), (-8.6, 15.6, 0), 2.9), 'red'), (cap((9, 14, 0), (8.6, 15.6, 0), 2.9), 'blue'),
+        (box((-8.4, 19.4, 0), (3.0, 1.9, 3.0), 0.9), 'tip'), (box((8.4, 19.4, 0), (3.0, 1.9, 3.0), 0.9), 'tip'),
+    ]
+def chest(o):
+    core = o.get('core', 'glow')
+    return [
+        (box((0, 0, 0), (10.5, 7.8, 6.6), 3.0, 0.42), 'iron'),
+        (box((0, 6.6, -0.2), (7.2, 1.8, 5.6), 1.4), 'dark'),       # 목 둘레
+        (ringz((0, 0.6, 6.4), 4.1, 1.25), 'cop'), (sph((0, 0.6, 5.6), 3.2), core),
+        (box((-7.2, 2.6, 5.4), (1.5, 2.6, 0.9), 0.4), 'red'), (box((7.2, 2.6, 5.4), (1.5, 2.6, 0.9), 0.4), 'blue'),
+    ]
+def coil(o):  # 구리 코일 허리: 아래로 좁아지는 고리 다섯 · 가운데 쇠심 · 끝은 뾰족한 추
+    c = 'hot' if o.get('hot') else 'cop'
+    L = [(cap((0, 4, 0), (0, -11, 0), 2.6, 1.2), 'dark')]
+    for i in range(5): L.append((tor((0, 3.2 - i * 2.9, 0), 4.9 - i * 0.65, 1.15), c))
+    L.append((cap((0, -11.5, 0), (0, -17.5, 0), 2.6, 0.3), 'iron')); return L
+def pauldron(side, o):
+    m = 'red' if side < 0 else 'blue'
+    return [(shell((0, 0, 0), (6.8, 6.6, 6.6), -1.2), 'iron'), (tor((0, -1.3, 0), 6.2, 1.0), 'dark'),
+            (box((0, 4.6, 0), (1.5, 4.4, 5.6), 0.8), m), (box((0, -0.6, 6.0), (1.7, 1.2, 1.2), 0.5), 'cop')]
+def plate(o): return [(box((0, 0, 0), (3.3, 6.0, 1.3), 0.8, 0.55), 'iron'), (box((0, 4.7, 0.5), (3.5, 1.1, 1.4), 0.6), 'cop')]
+def hand(side, curl, o):  # 큰 손: 손바닥 앞은 +z · 손끝은 +y · curl 0 편 손 → 1 주먹
+    m = 'red' if side < 0 else 'blue'
+    L = [(box((0, 0, 0), (4.3, 4.0, 2.4), 1.2), m), (box((0, -5.0, 0), (4.0, 1.9, 3.1), 1.0), 'iron'), (tor((0, -7.0, 0), 3.3, 0.9), 'cop')]
+    for i in range(4):
+        x = -3.3 + i * 2.2; a, b = curl * 1.5, curl * 3.0; l1, l2 = 3.6, 3.2 - abs(i - 1.4) * 0.35
+        p0 = np.array([x, 3.6, 0.2]); p1 = p0 + np.array([(i - 1.5) * 0.45 * (1 - curl), math.cos(a) * l1, math.sin(a) * l1]); p2 = p1 + np.array([(i - 1.5) * 0.3 * (1 - curl), math.cos(b) * l2, math.sin(b) * l2])
+        L += [(cap(p0, p1, 1.25), 'iron'), (cap(p1, p2, 1.15, 0.8), 'dark')]
+    t = -side; q0 = np.array([t * 4.2, -0.6, 1.0]); q1 = q0 + np.array([t * (2.8 - 2.4 * curl), 2.4, 1.0 + 1.8 * curl]); L.append((cap(q0, q1, 1.4, 1.0), 'iron'))
+    return L
+
+VIEW = rx(PITCH) @ ry(YAW)
+def march(parts):
+    n = SS; hs = (np.arange(W * n) + 0.5) / n - CX; vs = FOOT - (np.arange(H * n) + 0.5) / n
+    depth = np.full((H * n, W * n), -1e9); pid = np.full((H * n, W * n), -1, int); tone = np.zeros((H * n, W * n), int); mat = np.zeros((H * n, W * n), int)
+    for k, (shapes, pos, rot, rad) in enumerate(parts):
+        ctr = VIEW @ np.array(pos, float); R = VIEW @ rot           # 보는 좌표 = R·p + ctr
+        x0, x1 = np.searchsorted(hs, [ctr[0] - rad, ctr[0] + rad]); y0, y1 = np.searchsorted(-vs, [-(ctr[1] + rad), -(ctr[1] - rad)])
+        if x1 <= x0 or y1 <= y0: continue
+        X, Y = np.meshgrid(hs[x0:x1], vs[y0:y1]); N = X.size
+        o = np.stack([X.ravel() - ctr[0], Y.ravel() - ctr[1], np.full(N, float(rad))], 1) @ R; d = np.array([0, 0, -1.0]) @ R
+        t = np.zeros(N); alive = np.ones(N, bool); hit = np.zeros(N, bool)
+        F = lambda p: np.stack([s(p) for s, _ in shapes], 1)
+        for _ in range(70):
+            ix = np.nonzero(alive)[0]
+            if not len(ix): break
+            v = F(o[ix] + t[ix, None] * d).min(1); h = v < 0.03; hit[ix[h]] = True; t[ix] += np.maximum(v, 0.02) * 0.9
+            alive[ix[h]] = False; alive[ix[t[ix] > rad * 2]] = False
+        ix = np.nonzero(hit)[0]
+        if not len(ix): continue
+        P = o[ix] + t[ix, None] * d; m = F(P).argmin(1); e = 0.12
+        G = np.stack([F(P + np.eye(3)[a] * e).min(1) - F(P - np.eye(3)[a] * e).min(1) for a in range(3)], 1); G /= np.maximum(L2(*G.T), 1e-6)[:, None]; G = G @ R.T
+        lit = G @ LIGHT; half = LIGHT + np.array([0, 0, 1.0]); half /= np.linalg.norm(half); sp = np.clip(G @ half, 0, 1) ** 26
+        ao = np.clip((G[:, 1] + 1) / 2, 0, 1)
+        v = lit * 0.78 + ao * 0.3 - 0.02; tn = np.digitize(v, [0.12, 0.42, 0.80]); tn = np.where(sp > 0.72, 4, tn)
+        mi = np.array([MATS.index(s[1]) for s in shapes])[m]
+        gl = np.isin(mi, [MATS.index('glow')]); tn = np.where(gl, np.clip(np.digitize(G[:, 2], [0.45, 0.72, 0.9]) + 0, 0, 3), tn)
+        yy, xx = np.unravel_index(ix, X.shape); yy += y0; xx += x0; z = rad - t[ix] + ctr[2]
+        w = z > depth[yy, xx]; yy, xx = yy[w], xx[w]; depth[yy, xx] = z[w]; pid[yy, xx] = k; tone[yy, xx] = tn[w]; mat[yy, xx] = mi[w]
+    return depth, pid, mat, tone
+
+def down(depth, pid, mat, tone):  # 3×3 표본 → 한 칸: 반 넘게 덮이면 칠하고 가장 많은 (조각 · 재질 · 단)
+    img = np.zeros((H, W, 4), np.uint8); part = np.full((H, W), -1); dz = np.full((H, W), -1e9); n = SS
+    for y in range(H):
+        for x in range(W):
+            p = pid[y * n:y * n + n, x * n:x * n + n].ravel(); ok = p >= 0
+            if ok.sum() < 5: continue
+            key = (p * 1000 + mat[y * n:y * n + n, x * n:x * n + n].ravel() * 10 + tone[y * n:y * n + n, x * n:x * n + n].ravel())[ok]
+            pm = np.bincount(p[ok]).argmax(); key = key[key // 1000 == pm]; u, c = np.unique(key, return_counts=True); k = u[c.argmax()]
+            img[y, x] = (*PAL[MATS[(k % 1000) // 10]][k % 10], 255); part[y, x] = pm; dz[y, x] = depth[y * n:y * n + n, x * n:x * n + n].ravel()[ok].max()
+    out = img.copy()
+    for y in range(H):
+        for x in range(W):
+            nb = [(y + a, x + b) for a, b in ((0, 1), (0, -1), (1, 0), (-1, 0)) if 0 <= y + a < H and 0 <= x + b < W]
+            if part[y, x] < 0:
+                if any(part[q] >= 0 for q in nb): out[y, x] = (*INK, 255)        # 바깥 외곽선
+            elif any(part[q] >= 0 and part[q] != part[y, x] and dz[q] > dz[y, x] + 0.6 for q in nb): out[y, x] = (*INK, 255)  # 앞 조각 둘레: 뒤 조각 쪽에
+    return out, part
+
+# ── 전기: 조각 사이를 잇는 도트 번개
+def zig(px, a, b, seed, wob=2.6, bright=True):
+    r = np.random.RandomState(seed); a, b = np.array(a, float), np.array(b, float); L = max(1, np.linalg.norm(b - a)); n = max(2, int(L / 4)); nx = np.array([-(b - a)[1], (b - a)[0]]) / L
+    pts = [a + (b - a) * i / n + nx * (0 if i in (0, n) else r.uniform(-wob, wob)) for i in range(n + 1)]
+    cells = []
+    for p, q in zip(pts, pts[1:]):
+        m = int(max(abs(q - p)) + 1)
+        for i in range(m): c = p + (q - p) * i / m; cells.append((int(round(c[0])), int(round(c[1]))))
+    for x, y in cells:
+        for ax, ay in ((1, 0), (0, 1)):
+            if 0 <= x + ax < W and 0 <= y + ay < H and px[y + ay, x + ax, 3] == 0: px[y + ay, x + ax] = (*PAL['glow'][0], 255)
+    for x, y in cells:
+        if 0 <= x < W and 0 <= y < H: px[y, x] = (*(PAL['glow'][3] if bright else PAL['glow'][1]), 255)
+def scr(p): v = VIEW @ np.array(p, float); return (v[0] + CX, FOOT - v[1])
+
+I3 = np.eye(3)
+def pose(**k):
+    """조각의 자리 · 각 (몸 좌표: x 왼(-) 오른(+) · y 위 · z 앞)"""
+    P = dict(y=0.0, lean=0.0, roll=0.0, helm=(0, 47, 1), helmR=I3, chest=(0, 32.5, 0), coil=(0, 20, 0), coilR=I3,
+             pl=(-15.5, 37.5, 0), pr=(15.5, 37.5, 0), plR=rz(0.22), prR=rz(-0.22), spread=0.0,
+             hl=(-20, 21, 7), hr=(20, 21, 7), hlR=rx(0.5) @ rz(2.9), hrR=rx(0.5) @ rz(-2.9), cl=0.55, cr=0.55, tass=0.0, drop=0.0, noR=False, sway=0.0, o={}, arcs=2, seed=1, horn=False, rail=0.0)
+    P.update(k); return P
+def render(P):
+    o = P['o']; LEAN = rz(P['roll']) @ rx(P['lean']); base = np.array([0, 20, 0.0]); up = np.array([0, P['y'], 0.0])
+    T = lambda q, hang=1.0: LEAN @ (np.array(q, float) - base) + base + up * hang
+    s = P['spread']; parts = [
+        (chest(o), T(P['chest']), LEAN, 17), (helm(o), T(np.array(P['helm']) + [0, s * 3, 0], 1.15), LEAN @ P['helmR'], 25), (coil(o), T(P['coil'], 0.85), LEAN @ P['coilR'], 21),
+        (pauldron(-1, o), T(np.array(P['pl']) + [-s * 4, s * 2, 0], 1.3), LEAN @ P['plR'], 14), (pauldron(1, o), T(np.array(P['pr']) + [s * 4, s * 2, 0], 1.3), LEAN @ P['prR'], 14),
+        (hand(-1, P['cl'], o), np.array(P['hl'], float) + up * 0.6, P['hlR'], 15), (hand(1, P['cr'], o), np.array(P['hr'], float) + up * 0.6, P['hrR'], 15)]
+    for i, a in enumerate((-0.95, 0.0, 0.95)):  # 허리 둘레의 판 셋
+        if P['drop'] and i != 1: k = P['drop']; parts.append((plate(o), np.array([(i - 1) * 15 * k, 18.5 * (1 - k) + 2.5, 8 + 8 * k]), rz((i - 1) * 0.5 * k) @ rx(-1.45 * k), 9)); continue
+        R = ry(a) @ rx(-0.28 - P['tass'] - 0.05 * math.sin(P['sway'] + i * 2)); parts.append((plate(o), T(ry(a) @ np.array([0, 18.5 - s, 8.2 + s * 2 + P['tass'] * 6]), 0.7), LEAN @ R, 9))
+    if P['noR']: parts = [q for j, q in enumerate(parts) if j != 6]
+    img, part = down(*march(parts))
+    # 눈: 게임의 다른 그림처럼 또렷하게 — 투구 눈구멍의 가장 밝은 칸
+    if P['arcs']:  # 어깨 → 손
+        for sd, a, b in ((1, P['pl'], P['hl']), (2, P['pr'], P['hr'])):
+            if not (sd == 2 and P['noR']):
+                A, B = scr(T(np.array(a) + [0, -2, 0], 1.3)), scr(np.array(b, float) + up * 0.6); v = np.array(B) - A; L = np.linalg.norm(v)
+                if L > 13: v = v / L; zig(img, np.array(A) + v * 6, np.array(B) - v * 7, P['seed'] * 7 + sd)
+    if P['horn']:  # 뿔 끝에서 끝으로
+        R = LEAN @ P['helmR']; c = T(np.array(P['helm']) + [0, s * 3, 0], 1.15); zig(img, scr(R @ np.array([-8.4, 21, 0]) + c), scr(R @ np.array([8.4, 21, 0]) + c), P['seed'] * 3, 3.2)
+    return img
+
+def frames():
+    sn = lambda i, n, ph=0: math.sin((i / n + ph) * math.tau); A = {}
+    n = 6
+    A['idle'] = [pose(y=1.6 * sn(i, n), sway=i / n * math.tau, hl=(-21, 20 + 1.6 * sn(i, n, -.2), 7), hr=(21, 20 + 1.6 * sn(i, n, -.3), 7), arcs=2 if i % 3 != 2 else 0, seed=i + 1, horn=i == 1) for i in range(n)]
+    A['run'] = [pose(y=1.4 * sn(i, n), lean=0.24, tass=-0.25, sway=i / n * math.tau, hl=(-20, 21 + 1.8 * sn(i, n, -.2), -1), hr=(20, 21 + 1.8 * sn(i, n, .3), -1), coilR=rx(0.35), arcs=2 if i % 3 != 1 else 0, seed=i + 11) for i in range(n)]
+    # 공격: 파란 주먹(먼 손 · 화면 오른쪽)을 뒤로 당겼다가 앞으로 내지른다
+    fist = lambda a: rx(a)
+    A['attack'] = [pose(lean=-0.12, hr=(20, 34, -7), hrR=fist(1.2), cr=1, hl=(-19, 24, 10), horn=True, seed=21),
+                   pose(y=-1, lean=0.28, noR=True, hl=(-22, 23, -6), seed=23, horn=True),   # 주먹은 떨어져 날아간다 (render/magnetfx.js가 u_lodeFist로 그린다)
+                   pose(y=-0.5, lean=0.2, noR=True, hl=(-22, 23, -5), seed=24),
+                   pose(lean=-0.02, hr=(20, 25, 6), hrR=fist(1.2), cr=1, seed=25)]
+    palmF = lambda sd: ry(0.1 * sd) @ rx(-0.25)   # 손바닥을 앞으로
+    # 기술(밀기 · 부르기): 두 손을 치켜들며 조각이 벌어진다
+    A['skill'] = [pose(y=-1.5, lean=0.08, hl=(-18, 20, 9), hr=(18, 20, 9), cl=0.9, cr=0.9, seed=31),
+                  pose(y=1, spread=0.5, hl=(-22, 38, 7), hr=(22, 38, 7), hlR=palmF(-1), hrR=palmF(1), cl=0.3, cr=0.3, seed=32),
+                  pose(y=3, lean=-0.1, spread=1.0, hl=(-25, 47, 6), hr=(25, 47, 6), hlR=rz(0.25) @ palmF(-1), hrR=rz(-0.25) @ palmF(1), cl=0, cr=0, horn=True, seed=33),
+                  pose(y=3.6, lean=-0.1, spread=1.2, hl=(-26, 48, 6), hr=(26, 48, 6), hlR=rz(0.3) @ palmF(-1), hrR=rz(-0.3) @ palmF(1), cl=0, cr=0, horn=True, seed=34)]
+    # 당기기: 두 손을 앞으로 뻗어 움켜쥐며 끌어온다
+    A['pull'] = [pose(lean=0.14, hl=(-14, 31, 22), hr=(14, 31, 22), hlR=palmF(-1), hrR=palmF(1), cl=0, cr=0, seed=41),
+                 pose(lean=0.18, hl=(-13, 31, 26), hr=(13, 31, 26), hlR=palmF(-1), hrR=palmF(1), cl=0.25, cr=0.25, seed=42, horn=True),
+                 pose(lean=0.02, hl=(-16, 29, 17), hr=(16, 29, 17), hlR=palmF(-1), hrR=palmF(1), cl=0.7, cr=0.7, seed=43),
+                 pose(lean=-0.14, hl=(-19, 27, 8), hr=(19, 27, 8), hlR=palmF(-1), hrR=palmF(1), cl=1, cr=1, seed=44, horn=True)]
+    # 전자기포: 두 손을 위아래 나란히 앞으로 (레일) · 손 사이에 번개가 모인다
+    railL, railR = rx(math.pi / 2) @ ry(0.0), rx(math.pi / 2)
+    A['rail'] = [pose(lean=-0.04, hl=(-11, 34, 17), hr=(11, 24, 20), hlR=railL, hrR=railR, cl=0.1, cr=0.1, arcs=0, seed=51, rail=0.3),
+                 pose(lean=-0.08, hl=(-8, 34, 20), hr=(8, 24, 23), hlR=railL, hrR=railR, cl=0, cr=0, arcs=0, seed=52, rail=0.7, horn=True),
+                 pose(lean=-0.08, hl=(-8, 34, 20), hr=(8, 24, 23), hlR=railL, hrR=railR, cl=0, cr=0, arcs=0, seed=53, rail=1, horn=True),
+                 pose(lean=-0.3, y=-1, hl=(-11, 37, 11), hr=(11, 25, 13), hlR=rx(1.2), hrR=rx(1.2), cl=0.3, cr=0.3, arcs=0, seed=54)]
+    # 과열: 자력이 풀려 조각이 축 늘어진다 (빈틈)
+    lo = {'core': 'hot', 'hot': True, 'eye': 'dead'}
+    A['over'] = [pose(y=-2, lean=0.16, o=lo, hl=(-20, 13, 9), hr=(20, 13, 9), cl=0.4, cr=0.4, arcs=0, seed=61),
+                 pose(y=-4, lean=0.32, o=lo, helm=(0, 45, 3), helmR=rx(0.25), pl=(-15, 34, 1), pr=(15, 34, 1), hl=(-20, 7.5, 10), hr=(20, 7.5, 10), hlR=rx(1.2) @ rz(2.9), hrR=rx(1.2) @ rz(-2.9), cl=0.3, cr=0.3, arcs=0, seed=62)]
+    A['hit'] = [pose(y=0.5, lean=-0.26, roll=0.08, spread=0.6, helmR=rx(-0.15), hl=(-24, 27, -3), hr=(24, 30, -5), cl=0.2, cr=0.2, arcs=0, seed=71)]
+    # 쓰러짐: 번개 핵이 꺼지고 자력이 풀려 조각이 와르르 떨어진다
+    off = {'core': 'dead', 'eye': 'dead'}
+    def fall(k, o): m = lambda a, b: a + (b - a) * k; e = k * k; f = lambda a, b: a + (b - a) * e; return pose(o=o, arcs=0, seed=80,
+        y=0, lean=m(-0.1, 0.0), drop=e, helm=(f(0, 13), f(47, 8.5), f(1, 9)), helmR=rz(-1.25 * k) @ rx(0.3 * k), chest=(0, f(32.5, 10), 0), coil=(f(0, -10), f(20, 6), f(0, -9)), coilR=rz(1.45 * k),
+        pl=(f(-15.5, -20), f(37.5, 4), f(0, 1)), pr=(f(15.5, 22), f(37.5, 4), f(0, -9)), plR=rz(0.22 + 0.5 * k), prR=rz(-0.22 - 0.4 * k), hl=(f(-20, -14), f(21, 5), f(7, 12)), hr=(f(20, 24), f(21, 5), f(7, 5)), hlR=rx(0.5 + 1.1 * k) @ rz(2.9), hrR=rx(0.5 + 1.1 * k) @ rz(-2.9), cl=0.35, cr=0.35)
+    A['death'] = [pose(o={'core': 'glow'}, spread=1.4, y=2, lean=-0.15, hl=(-27, 30, 2), hr=(27, 30, 2), cl=0, cr=0, horn=True, seed=78), fall(0.45, {'core': 'hot', 'eye': 'dead'}), fall(0.75, off), fall(1.0, off), fall(1.0, off)]
+    return A
+def railfx(img, P):
+    if P['rail']:
+        a, b = scr(np.array(P['hl'], float) + [0, 0, 6]), scr(np.array(P['hr'], float) + [0, 0, 6]); m = (np.array(a) + b) / 2 + [2, 0]
+        r = 1.2 + P['rail'] * 2.6
+        for y in range(H):
+            for x in range(W):
+                d = math.hypot(x - m[0], y - m[1])
+                if d <= r + 0.6: img[y, x] = (*PAL['glow'][3 if d < r * 0.5 else 2 if d < r * 0.85 else 1], 255)
+        zig(img, a, m, P['seed'], 1.6); zig(img, m, b, P['seed'] + 9, 1.6)
+    return img
+def one(P):
+    if 'fist' not in P: return railfx(render(P), P)
+    a = P['fist']; return down(*march([(hand(1, 1, {}), VIEW.T @ np.array([0, FOOT - H / 2, 0.0]), VIEW.T @ rx(0.35) @ rz(math.atan2(-math.cos(a), -math.sin(a))) @ ry(0.5), 15)]))[0]
+
+if __name__ == '__main__':
+    A = frames(); A['fist'] = [{'fist': i / 16 * math.tau} for i in range(16)]; flat = [(k, i, P) for k, L in A.items() for i, P in enumerate(L)]
+    with Pool(4) as pool: ims = pool.map(one, [f[2] for f in flat], chunksize=1)
+    F = A.pop('fist'); fim = ims[-16:]; ims = ims[:-16]; flat = flat[:-16]; B = 34; fs = Image.new('RGBA', (B * 16, B))
+    for i, im in enumerate(fim): fs.paste(Image.fromarray(im).crop((CX - B // 2, H // 2 - B // 2, CX + B // 2, H // 2 + B // 2)), (i * B, 0))
+    fs.save(os.path.join(HERE, '..', 'public', 'assets', 'custom', 'lodeFist.png'))
+    N = max(len(L) for L in A.values()); rows = {k: r for r, k in enumerate(A)}
+    sheet = Image.new('RGBA', (W * N, H * len(A)))
+    for (k, i, _), im in zip(flat, ims): sheet.paste(Image.fromarray(im), (i * W, rows[k] * H))
+    ed = os.path.join(HERE, '..', 'art', 'edit', 'u_lodestorm.png')
+    if os.path.exists(ed): sheet = Image.open(ed).convert('RGBA')
+    bot = sheet.getbbox(); print('여백', bot, '색', len(set(c for c in sheet.get_flattened_data() if c[3])))
+    out = os.path.join(HERE, '..', 'public', 'assets', 'custom', 'lodestorm.png'); sheet.save(out)
+    json.dump({'u_lodestorm': {'img': 'lodestorm.png', 'w': W, 'h': H, 'anims': {k: {'row': rows[k], 'n': len(L)} for k, L in A.items()}}, 'u_lodeFist': {'img': 'lodeFist.png', 'w': B, 'h': B, 'anims': {'idle': {'row': 0, 'n': 16}}}}, open(os.path.join(HERE, 'sprites', 'lodestorm.json'), 'w'), ensure_ascii=False)
+    import sprites; sprites.build_manifest()

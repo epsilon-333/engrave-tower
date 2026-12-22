@@ -1,4 +1,11 @@
 [
+"",
+"Glare at one enemy for 1.5s: a gaze every 0.25s (25% → +30% each time), ending with 2s of weaken. Breaks beyond 200. Cost: you're slowed for 2s while glaring",
+"Bites one enemy and won't let go for 2s (stun). Bleed keeps stacking meanwhile",
+"Bites one enemy and won't let go for 2s (stun). Bleed keeps stacking meanwhile. Instinct 15",
+"Sends one enemy flying far. Enemies it hits are stunned too",
+"Sends one enemy flying far. Enemies it hits are stunned too. Instinct 15",
+"Bind an enemy to a doll (60% · 2 curse). For 2.5s, a needle stabs every time that enemy moves 10 (6%), and once more at the end (40",
 "Mark one enemy for 8s. Resource +2 whenever the marked enemy takes damage",
 "Brand one enemy (80% · 2 curse). For 3s, other enemies within 80 lose 40% of the health it loses",
 "Brands one enemy. Deals 300% magic attack, and if it dies, 6 curse stacks and an explosion spread to all nearby enemies",
@@ -391,12 +398,5 @@
 "Sanctum training, raids, and the Cores you hunt are how you grow stronger",
 "Race skill engraving",
 "Race Skill Core",
-"Race resource +10",
-"If race resource runs short, skills use health for the shortfall (per 1, max HP 0.5",
-"Every race has a sanctum. Training there toughens you up",
-"Race token (accessory",
-"Race token 「",
-"",
-"Race Core",
-""
+"Race resource +10"
 ]

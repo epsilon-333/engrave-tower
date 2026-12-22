@@ -1,4 +1,8 @@
 [
+"Collapsed Shaft",
+"Collapsed Ground",
+"Collapsed Cemetery",
+"Collapsed rock",
 "Skeletons on the crumbled walls still stand guard",
 "Fallen Castle",
 "A rusty sewer grate in the field south of the fallen castle. One bar is unusually smooth. As if someone opens and closes it often",
@@ -394,9 +398,5 @@
 "Windward Isle",
 "Tale of the Windward Isle",
 "Windpath",
-"Wind Wall",
-"Windhand",
-"Leaves carried on the wind cut foes · 12% attack every 0.25s · Bleed",
-"A candle that the wind can't blow out",
-"Light scales for those who ride the wind"
+"Wind Wall"
 ]

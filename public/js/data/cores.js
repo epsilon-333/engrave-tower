@@ -28,7 +28,7 @@ export const isRaceCore = (eid) => { const e = ENGRAVINGS[eid]; return !!(e && (
 const ALIAS = {}; // 몬스터 id → 핵 주인 id
 for (const p of PART_LIST) for (const id of p.ids) ALIAS[id] = p.ids[0];
 for (const [id, B] of Object.entries(DUNGEON_BOSSES)) if (B.base && !ALIAS[id]) ALIAS[id] = id; // 던전 우두머리는 따로 (자기 핵)
-export const GONE_TO = { iceWolf: 'frostWolf', shadowPanther: 'lightEater', harpy: 'hawkRider', harpyWarrior: 'shardBird' }; // 없앤 몬스터(gone · 2026-12-15 사용자)의 핵은 닮은 몬스터가 떨군다
+export const GONE_TO = { iceWolf: 'frostWolf', shadowPanther: 'lightEater', harpy: 'hawkRider', harpyWarrior: 'shardBird', mirrorSelf: 'shardQueen' }; // 없앤 몬스터(gone · 2026-12-15 사용자)의 핵은 닮은 몬스터가 떨군다
 for (const [a, b] of Object.entries(GONE_TO)) ALIAS[a] = b;
 export const coreOwner = (mid) => ALIAS[mid] || mid;
 

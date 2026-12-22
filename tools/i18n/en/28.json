@@ -1,4 +1,10 @@
 [
+"Elemental reaction damage +15",
+"Elemental reaction damage +20",
+"Elemental reaction damage +30",
+"Elemental reaction damage +40% (cold + shock → instant freeze",
+"Elemental reaction damage +40% (bleed + cold → blood ice",
+"Elemental reaction damage +40% (burn + shock → overload",
 "Elemental reaction damage +40% (burn + cold → steam explosion",
 "Elemental reaction damage +40% (burn + poison → toxic smoke",
 "Elemental reaction damage +50",
@@ -392,11 +398,5 @@
 "Chain Parry",
 "Continue",
 "Chained Snares",
-"Lingering Volley",
-"The chain lingers as a net for 2s, then a bolt strikes every node · Net 26% every 0.4s · Bolts 80",
-"Bound Threads",
-"Chains wrap between the linked enemies and tighten · 40% attack",
-"Pulls the linked enemies together · When the chain snaps, the spot bursts · 140% attack",
-"When a linked enemy falls, its pain bursts on the others · 120% attack",
-"Neighboring Cages"
+"Lingering Volley"
 ]

@@ -1,4 +1,8 @@
 [
+"Cantera Abandonada",
+"Tirar",
+"Seta",
+"Guiso de setas con carne",
 "Campo de setas",
 "",
 "Guiso de setas con pescado",
@@ -48,6 +52,7 @@
 "",
 "El rayo salta 6 veces entre enemigos. Los enemigos electrocutados reciben +15% de daño. Maná 22",
 "Grilletes que, dicen, atan el rayo. La cadena nunca deja de temblar",
+"La armadura que domina el rayo y los imanes",
 "Atraviesa como un rayo y luego estalla la escarcha. Congelación de 1 s",
 "Atraviesa a los enemigos de delante como un rayo",
 "",
@@ -393,10 +398,5 @@
 "",
 "",
 "",
-"Partes",
-"Sin partes",
-"Añade partes para otorgar habilidades",
-"",
-"",
-""
+"Partes"
 ]

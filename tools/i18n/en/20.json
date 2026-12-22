@@ -1,4 +1,9 @@
 [
+"No parts",
+"Add parts to grant abilities",
+"Breaking Path",
+"Shattered Eye",
+"Shattering Stone",
 "Shattering Ice",
 "Shattering Meteor",
 "Shattering Chunks",
@@ -393,10 +398,5 @@
 "Damage to frozen enemies +50",
 "Damage to frozen enemies +50%, chill needed to freeze -1",
 "Chill needed to freeze -1",
-"Chill needed to freeze -2",
-"Frost Spirit King",
-"Iceberg",
-"Smelt",
-"Possession",
-"Ice Spear"
+"Chill needed to freeze -2"
 ]

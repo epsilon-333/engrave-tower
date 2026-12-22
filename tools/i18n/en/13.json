@@ -1,4 +1,7 @@
 [
+"Threads bind nearby foes, then snap and drag them in · 180% attack",
+"Threads bind nearby foes, then snap and drag them in · 180% attack · +1 count",
+"Deals 120% attack damage to nearby enemies, damage taken +30",
 "Sigils are carved under nearby foes and burst in order · 160% attack",
 "Sigils are carved under nearby foes and burst in order · 160% attack · 1.2x area",
 "Sigils are carved under nearby foes and burst in order · 160% attack · +4 status stacks",
@@ -395,8 +398,5 @@
 "Each fallen star breaks into three sliding shards · 20% attack each",
 "The fallen star was named Arche",
 "Landing Rock",
-"Five rocks burst up around the impact · 60% attack each",
-"Three pillars of fire around the drop site · 70% attack each",
-"Six fire pillars rise around the landing spot and flame erupts · 70% attack per pillar · 140% flame",
-"Three iron pistons slam down one after another around the landing spot · 100% attack each · +1 burn"
+"Five rocks burst up around the impact · 60% attack each"
 ]

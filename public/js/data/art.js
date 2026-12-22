@@ -119,7 +119,6 @@ export const MONSTER_ART = { // 2026-12-12 사용자: 옛 그림(c_ · 짐승) �
   shardBird: { base: 'f_shardBird', fly: true, fpsIdle: 9, fpsRun: 9 },
   phantomArcher: { base: 'p_m_darkArcher', ghost: true, tint: 'hue-rotate(160deg) brightness(1.7) saturate(0.6)' },
   mirrorWitch: { base: 'p_m_frostWitch', tint: 'grayscale(0.7) brightness(1.3)' },
-  mirrorSelf: { mirrorPlayer: true, scale: 1.5, tint: 'grayscale(0.85) brightness(1.65) contrast(1.25)' }, // 내 종족 그림을 거울빛으로
   mirrorShade: { mirrorPlayer: true, ghost: true, tint: 'brightness(0.22) contrast(1.6) saturate(0)' }, // 거울 미궁: 내 그림자
   shardQueen: { base: 'p_m_raidQueen', scale: 2.0, tint: 'grayscale(0.85) brightness(1.5) contrast(1.2)' },
   clockSoldier: { base: 'p_royalGuard', tint: 'sepia(0.9) saturate(1.5) hue-rotate(-12deg) brightness(0.95)' },
@@ -150,7 +149,7 @@ export const MONSTER_ART = { // 2026-12-12 사용자: 옛 그림(c_ · 짐승) �
 Object.assign(MONSTER_ART, HIDDEN_ART); // 숨은 각인의 몬스터 (data/hidden.js)
 registerDungeonArt(MONSTER_ART); // 탑 밖 던전의 우두머리: 바탕 몬스터 그림에 색만 (data/dungeons.js)
 // 탑 보스 20명: 사용자가 준 시트에서 자세마다 통째로 (tools/cut_bosses.py · 서기 두 자세 · 공격 · 기술) — 위 줄의 예전 그림을 덮는다
-const BOSS_SHEET = { climbChief: {}, mossLord: {}, bogHag: {}, climbQueen: {}, lavaTurtle: {}, climbRift: {}, frostOgre: {}, climbWitch: {}, wraithLord: {}, engraveKing: {}, stormHarpy: {}, skyWhale: {}, mirrorSelf: {}, shardQueen: {}, foreman: {}, clockKeeper: {}, archivist: {}, starReader: {}, highPriest: {}, lastKing: {} };
+const BOSS_SHEET = { climbChief: {}, mossLord: {}, bogHag: {}, climbQueen: {}, lavaTurtle: {}, climbRift: {}, frostOgre: {}, climbWitch: {}, wraithLord: {}, engraveKing: {}, stormHarpy: {}, skyWhale: {}, shardQueen: {}, foreman: {}, clockKeeper: {}, archivist: {}, starReader: {}, highPriest: {}, lastKing: {} };
 // 80층(뼈 용)은 보내 주신 동작 시트 하나로 (예전 시계지기의 3단계 그림은 쓰지 않는다)
 // 그림에 맞춘 동작: 기술마다 공격 줄 · 기술 줄 중 어느 그림을 쓸까 (적지 않은 기술은 근접이면 공격 · 나머지는 기술)
 Object.assign(BOSS_SHEET, {
@@ -171,7 +170,6 @@ Object.assign(BOSS_SHEET, {
 Object.assign(BOSS_SHEET, {
   stormHarpy: { fly: true, atk: ['fan', 'dive3', 'leap'], skl: ['featherStorm', 'galeLanes', 'gust', 'tornado', 'soar', 'adds'] },
   skyWhale: { fly: true, atk: ['swallow'], skl: ['waterSpouts', 'songWave', 'whalePass', 'collapse', 'adds'] },
-  mirrorSelf: { atk: ['crystalBlades', 'charge'], skl: ['mirror', 'shardRing', 'spikeTrail', 'crystalCage'], mirrorSkill: true },
   shardQueen: { atk: ['iceLance'], skl: ['crystalRain', 'iceCage', 'shardHide', 'donut'] },
   foreman: { atk: ['quake', 'charge'], skl: ['pipesFloor', 'pipesWall', 'gearRoll', 'beltFlip'] },
   clockKeeper: { atk: ['boneBreath', 'leap'], skl: ['boneSpikes', 'boneRain', 'roarWave', 'soar', 'adds'] },
@@ -186,6 +184,8 @@ MONSTER_ART.climbRift = { base: 'u_hornKnight', sheet: true, atk: ['leap'], skl:
 // 35층 서리 눈사람 · 40층 얼음 여왕 (2026-12-16 사용자 시트 · tools/frost_cut.py · 줄: 서기 · 던지기/주문 · 내려찍기/망토 · 맞음+쓰러짐)
 MONSTER_ART.frostOgre = { base: 'u_snowman', sheet: true, atk: ['throw', 'fan', 'butt', 'breath'], skl: ['slam', 'roll', 'adds', 'rain'], as: { slide: 'idle', dazed: 'hit' } };
 MONSTER_ART.climbWitch = { base: 'u_iceQueen', sheet: true, atk: ['lance', 'chunk', 'comet'], skl: ['wall', 'spikes', 'blink'] };
+// 65층 뇌철 군주 (2026-12-22 · tools/lodestorm.py · 어느 장면인지는 기술이 정한다 mv.pose, sim/magnet.js)
+MONSTER_ART.lodestorm = { base: 'u_lodestorm', sheet: true, shW: 44, bigDie: true, dieFps: 7, noLook: true, atk: ['fist'], skl: ['push', 'scrap', 'rods', 'bolts', 'pole', 'storm'], as: { pull: 'pull', rail: 'rail', over: 'over' } };
 MONSTER_ART.miniSnowman = { base: 'u_snowman', scale: 0.5 };
 // 각인 망령 · 마지막 왕이 빌려 쓰는 8종족의 옛 전사 그림
 export const RACE_LOOK = { wizard: 'p_keep_wizard', elf: 'p_keep_elf', knight: 'p_keep_knight', orc: 'p_keep_orc', undead: 'p_keep_undead', assassin: 'p_keep_assassin', dino: 'p_keep_dino', dragon: 'p_keep_dragon' };
