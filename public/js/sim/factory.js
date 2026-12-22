@@ -112,7 +112,7 @@ const SK = {
   missiles: { cd: 12, cd0: 4, when: (w, e, p, d) => d > 80 ? 1.8 : 0.8,
     start(w, e, p, mv, ph) { const src = e, M = C.missiles, n = M.n[ph];
       for (let i = 0; i < n; i++) w.k2Later(e, M.wind + i * M.gap, () => { const pl = w.player, a = w.rng.range(0, 6.28), d = i ? w.rng.range(20, 90) : 0, q = w.k2Spot(pl.x + Math.cos(a) * d, pl.y + Math.sin(a) * d * GROUND_RY, 6) || { x: pl.x, y: pl.y };
-        w.emit({ t: 'fmMissileUp', x: src.x - src.dir * 10, y: src.y - 30 }); w.emit({ t: 'fmMissileTele', x: q.x, y: q.y, r: M.r, dur: M.tele, seed: i });
+        w.emit({ t: 'fmMissileUp', x: src.x - src.dir * 10, y: src.y - 22 }); w.emit({ t: 'fmMissileTele', x: q.x, y: q.y, r: M.r, dur: M.tele, seed: i });
         w.k2Later(src, M.tele, () => { w.k2Circle(src, q.x, q.y, M.r, M.k, 'burn'); w.emit({ t: 'fmBoom', x: q.x, y: q.y, r: M.r }); }, true); });
       w.emit({ t: 'fmWindup', id: e.id, dur: M.wind }); return M.wind; }, dur: 0.6 },
   magnet: { cd: 15, cd0: 7, when: () => 1.1,

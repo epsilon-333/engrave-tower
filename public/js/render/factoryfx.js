@@ -44,7 +44,7 @@ export const FactoryFxMethods = {
     switch (ev.t) {
       case 'fmWindup': this.fmP({ k: 'steam', id: ev.id, max: ev.dur }); return true;
       case 'fmPanel': this.fmP({ k: 'panel', id: ev.id, max: ev.dur, seed: S() }); sfx('select', { vol: 0.5, rate: 0.6 }); return true;
-      case 'fmSwing': this.fmP({ k: 'swing', x: ev.x, y: ev.y, ang: ev.ang, r: ev.r, big: ev.big, max: 0.18 }); this.fmSparks(ev.x + Math.cos(ev.ang) * ev.r * 0.8, ev.y + Math.sin(ev.ang) * ev.r * 0.5, ev.big ? 8 : 4, 90); sfx(ev.big ? 'hitHeavy' : 'hitArmor', { vol: 0.6, rate: 0.9 }); return true;
+      case 'fmSwing': this.fmP({ k: 'swing', x: ev.x, y: ev.y, ang: ev.ang, r: ev.r, big: ev.big, i: ev.i || 0, max: 0.3 }); this.fmSparks(ev.x + Math.cos(ev.ang) * ev.r * 0.8, ev.y + Math.sin(ev.ang) * ev.r * 0.5, ev.big ? 8 : 4, 90); sfx(ev.big ? 'hitHeavy' : 'hitArmor', { vol: 0.6, rate: 0.9 }); return true;
       case 'fmLaunch': this.fmSparks(ev.x, ev.y, 6, 70); this.fmP({ k: 'smoke', x: ev.x, y: ev.y, max: 0.6, seed: S() }); sfx('shoot', { vol: 0.8, rate: 0.6 }); return true;
       case 'fmClank': this.fmSparks(ev.x, ev.y, 7, 80); sfx('hitArmor', { vol: 0.7, rate: 1.1 }); return true;
       case 'fmZapTele': this.fmP({ k: 'zapTele', id: ev.id, r: ev.r, max: ev.dur, seed: S() }); sfx('windup', { vol: 0.6, rate: 1.3 }); return true;
@@ -82,15 +82,15 @@ export const FactoryFxMethods = {
   drawFactoryFx(w, dt, ground) {
     const g = this.g;
     for (const o of w.k2Objs || []) {
-      if (o.kind === 'fmFist' && !ground) { const hx = o.src.x + o.src.dir * 16, hy = o.src.y - 14, n = R(Math.hypot(o.x - hx, o.y - hy) / 4); // 사슬 · 주먹 · 꽁무니 불
-        for (let i = 0; i < n; i++) { const v = i / n; px(g, hx + (o.x - hx) * v, hy + (o.y - hy) * v + Math.sin(v * 9) * 1, i % 2 ? MET[1] : MET[2], 1, 2); }
-        if (!o.back) for (let i = 1; i < 4; i++) px(g, o.x - Math.cos(o.a) * (5 + i * 3), o.y - Math.sin(o.a) * (5 + i * 3), i < 2 ? FIR[3] : FIR[2], 1 - i * 0.25, 2);
-        bmp(g, FIST, o.x, o.y, PFI, 1, 1, Math.cos(o.a) >= 0 ? 1 : -1); }
+      if (o.kind === 'fmFist' && !ground) { const hx = o.src.x + o.src.dir * 13, hy = o.src.y - 21, oy = o.y - 7, n = R(Math.hypot(o.x - hx, oy - hy) / 4); // 사슬 · 주먹 · 꽁무니 불
+        for (let i = 0; i < n; i++) { const v = i / n; px(g, hx + (o.x - hx) * v, hy + (oy - hy) * v + Math.sin(v * 9) * 1, i % 2 ? MET[1] : MET[2], 1, 2); }
+        if (!o.back) for (let i = 1; i < 4; i++) px(g, o.x - Math.cos(o.a) * (7 + i * 3), oy - Math.sin(o.a) * (7 + i * 3), i < 2 ? FIR[3] : FIR[2], 1 - i * 0.25, 2);
+        bmp(g, FIST, o.x, oy, PFI, 1, 2, Math.cos(o.a) >= 0 ? 1 : -1); }
       else if (o.kind === 'fmLaser') { const k = o.el / o.max, fl = (R(w.t * 40) & 1) ? 1 : 0.7; // 레이저: 가운데 하얗게 · 붉은 테 · 주사선이 지나간다
-        for (const l of o.lines) { const L = o.horiz ? o.rx : o.ry; for (let s = -L; s <= L; s++) { const x = o.horiz ? o.cx + s : o.cx + l, y = o.horiz ? o.cy + l : o.cy + s;
-            if (ground) { px(g, x + (o.horiz ? 0 : -6), y + (o.horiz ? -6 : 0), RED[1], 0.25, o.horiz ? 1 : 12); continue; }
-            for (let d = -5; d <= 5; d++) { const ad = Math.abs(d); px(g, x + (o.horiz ? 0 : d), y + (o.horiz ? d : 0) - 4, ad < 2 ? RED[3] : ad < 4 ? RED[2] : RED[1], fl * (ad < 4 ? 1 : 0.6)); }
-            if ((R(s + w.t * 300) % 23) === 0) px(g, x - (o.horiz ? 0 : 6), y - 4 - (o.horiz ? 6 : 0), '#ffffff', 1, 2); } } }
+        for (const l of o.lines) { const L = o.horiz ? o.rx : o.ry; const bar = (d, dy, th, c, a) => { g.fillStyle = hexA(c, a); if (o.horiz) g.fillRect(R(o.cx - L), R(o.cy + l + d + dy), R(L * 2), th); else g.fillRect(R(o.cx + l + d), R(o.cy - L + dy), th, R(L * 2)); }; // 긴 줄은 한 번에 칠한다 (칸마다 찍으면 한 줄에 오천 번)
+            if (ground) { bar(-6, 0, 12, RED[1], 0.25); continue; }
+            const w0 = k < 0.15 ? 2 : 5; for (let d = -w0; d <= w0; d++) { const ad = Math.abs(d); bar(d, -4, 1, ad < 2 ? RED[3] : ad < 4 ? RED[2] : RED[1], fl * (ad < 4 ? 1 : 0.6)); }
+            for (let s = -L + (R(w.t * 300) % 23); s <= L; s += 23) { const j = (hs(R(s / 23), R(w.t * 20)) - 0.5) * 8; px(g, o.horiz ? o.cx + s : o.cx + l + j, (o.horiz ? o.cy + l + j : o.cy + s) - 4, '#ffffff', 1, 2); } } }
       else if (o.kind === 'fmSpikes') { const u = o.el / o.max, h = u < 0.15 ? u / 0.15 : u > 0.8 ? (1 - u) / 0.2 : 1; // 쇠 가시 줄: 솟았다 들어간다
         const L = o.horiz ? o.rx : o.ry; for (let r = 0; r * o.st < 2 * (o.horiz ? o.ry : o.rx); r++) { if (r % 2 !== o.par) continue; const b0 = (o.horiz ? o.cy - o.ry : o.cx - o.rx) + r * o.st;
           for (let s = -L + 6; s < L; s += 9) for (let q = 4; q < o.st; q += 9) { const x = o.horiz ? o.cx + s + (r % 2) * 4 : b0 + q, y = o.horiz ? b0 + q : o.cy + s + (r % 2) * 4;
@@ -99,12 +99,13 @@ export const FactoryFxMethods = {
           for (let i = 0; i < 10; i++) px(g, x0 + hs(i + gx * 7, gy + R(w.t * 12)) * o.cs, y0 + hs(i + gy * 5, gx + R(w.t * 12)) * o.cs, VLT[fl ? 3 : 2], 0.9, 2);
           if ((gx * 3 + gy + R(w.t * 10)) % 3 === 0) circuit(g, x0 + 3, y0 + 3, x0 + o.cs - 3, y0 + o.cs - 3, gx * 9 + gy + R(w.t * 15), 0.9); } }
       else if (o.kind === 'fmDrone' && !ground) { const bob = Math.sin(w.t * 8 + o.seed) * 2, y = o.y - 14 + bob; // 드론: 날개가 돈다 · 아래 그림자
-        bmp(g, DRONE, o.x, y, PDR, 1, 2); const sp = R(w.t * 30) & 1; for (const s2 of [-1, 1]) for (let i = -4; i <= 4; i++) px(g, o.x + s2 * 10 + (sp ? i : i * 0.4), y - 7, MET[3], 0.85); px(g, o.x - 5, o.y + 1, MET[0], 0.3, 10); }
+        bmp(g, DRONE, o.x, y, PDR, 1, 2); const sp = R(w.t * 30) & 1; for (const s2 of [-1, 1]) for (let i = -4; i <= 4; i++) px(g, o.x + s2 * 10 + (sp ? i : i * 0.4), y - 7, MET[3], 0.85); g.fillStyle = hexA(MET[0], 0.3); g.fillRect(R(o.x - 5), R(o.y + 1), 10, 1); g.fillRect(R(o.x - 3), R(o.y), 6, 3); }
       else if (o.kind === 'fmOil') { const lit = o.lit; // 기름 웅덩이: 무지갯빛 테 · 불이 붙으면 불혀
         if (ground) { ditherShape(g, blob(o.x, o.y, o.r, o.seed, 0.55, 12), '#14101c', 0.85, 1.2); for (let i = 0; i < 18; i++) { const a = (i / 18) * TAU, rr = o.r * (0.8 + hs(i, o.seed) * 0.25); px(g, o.x + Math.cos(a) * rr, o.y + Math.sin(a) * rr * 0.55, ['#6a3aa8', '#2a8a8a', '#a8a83a'][(i + R(w.t * 3)) % 3], 0.8); }
           if (lit) ditherShape(g, blob(o.x, o.y, o.r * 0.9, o.seed + 3, 0.55, 10), FIR[1], 0.35, 1.15); continue; }
-        if (lit) for (let i = 0; i < 14; i++) { const a = hs(i, o.seed) * TAU, d = hs(i, o.seed + 1) * o.r * 0.85, x = o.x + Math.cos(a) * d, y = o.y + Math.sin(a) * d * 0.55, t = (w.t * 2.5 + hs(i, 3)) % 1, h = 4 + hs(i, 4) * 8;
-            for (let j = 0; j < h * (1 - t * 0.5); j++) px(g, x + Math.sin(j * 0.8 + w.t * 9 + i) * (1 - j / h), y - j, j < 2 ? FIR[1] : j < h * 0.5 ? FIR[2] : FIR[3], 1 - j / h * 0.6); } }
+        if (lit) { const out = Math.min(1, (o.el - 1.6) / 0.25, (o.max - o.el) / 0.4); for (let i = 0; i < 9; i++) { // 불혀 아홉: 밑이 넓고 끝이 휘며 갈라진다 (뒤엣것부터)
+            const v = i / 8, sp = Math.sqrt(1 - (v * 2 - 1) ** 2), x = o.x + (((i * 5) % 9) / 8 - 0.5) * 2 * o.r * 0.72 * Math.max(0.35, sp), y = o.y + (v - 0.5) * 2 * o.r * 0.42, h = (9 + hs(i, o.seed) * 9) * (0.8 + 0.25 * Math.sin(w.t * 11 + i * 2.1)) * Math.max(0, out), wd = 4 + hs(i, o.seed + 1) * 2.5;
+            for (let q = 0; q < 3; q++) { const hh = h * [1, 0.7, 0.4][q], w0 = wd * [1, 0.66, 0.34][q]; g.fillStyle = FIR[q + 1]; for (let j = 0; j < hh; j++) { const t = j / hh, ww = w0 * (t < 0.2 ? 0.75 + t : (1 - t) ** 0.75 * 1.1), bx = x + Math.sin(j * 0.35 - w.t * 9 + i) * t * 3; g.fillRect(R(bx - ww), R(y - j), Math.max(1, R(ww * 2)), 1); } } } } }
       else if (o.kind === 'fmMagnet') { if (ground) { for (let i = 0; i < 20; i++) { const a = (i / 20) * TAU + w.t, t = (w.t * 1.5 + hs(i, 2)) % 1, d = 240 * (1 - t) * 0.5; px(g, o.x + Math.cos(a) * d, o.y + Math.sin(a) * d * 0.55, VLT[2], (1 - t) * 0.5); } continue; } // 자석 기둥 · 끌려오는 쇳가루
         bmp(g, PYLON, o.x, o.y - 8, PPY, 1, 2); if ((R(w.t * 6) % 3) === 0) circuit(g, o.x - 4, o.y - 22, o.x + 4 + Math.sin(w.t * 9) * 6, o.y - 30, R(w.t * 20), 0.9); }
     }
@@ -120,11 +121,11 @@ export const FactoryFxMethods = {
       switch (f.k) {
         case 'spark': { f.x += f.vx * dt; f.y += f.vy * dt; f.z += f.vz * dt; f.vz -= 260 * dt; if (f.z < 0) { f.z = 0; f.vz *= -0.4; f.vx *= 0.6; } px(g, f.x, f.y - f.z, f.c, Math.min(1, k * 2.5)); break; }
         case 'steam': { const e = w.enemies.find((z) => z.id === f.id); if (!e) { f.t = 0; break; } for (let i = 0; i < 5; i++) { const t = (w.t * 2.2 + i / 5) % 1; px(g, e.x - e.dir * 8 + Math.sin(i * 3 + w.t * 4) * t * 6, e.y - 30 - t * 18, MET[3], (1 - t) * 0.7, t < 0.5 ? 2 : 1); } break; } // 등 굴뚝에서 김
-        case 'panel': { const e = w.enemies.find((z) => z.id === f.id); if (!e) { f.t = 0; break; } const x = e.x + e.dir * 14, y = e.y - 26; // 손목 단말을 두드린다: 작은 화면이 깜박
-          for (let j = 0; j < 4; j++) for (let i = 0; i < 6; i++) px(g, x + i - 3, y + j - 2, (i + j + R(w.t * 12)) % 3 ? VLT[1] : VLT[3], 0.95);
-          for (let i = 0; i < 3; i++) { const t = (w.t * 2 + i / 3) % 1; px(g, x, y - 4 - t * 12, VLT[2], 1 - t); } break; }
-        case 'swing': { for (let i = 0; i < 14; i++) { const v = i / 13, an = f.ang - 0.7 + 1.4 * v; for (let j = 0; j < (f.big ? 4 : 3); j++) px(g, f.x + Math.cos(an) * (f.r - j * 3), f.y + Math.sin(an) * (f.r - j * 3) * 0.6, j ? MET[2] : MET[3], k * (0.4 + v * 0.6), j ? 1 : 2); } break; } // 렌치가 그은 쇳빛 결
-        case 'smoke': { for (let i = 0; i < 8; i++) { const a = hs(i, f.seed) * TAU, d = u * 12 * hs(i, f.seed + 1); px(g, f.x + Math.cos(a) * d, f.y + Math.sin(a) * d * 0.6 - u * 8, MET[1 + (i % 2)], k * 0.8, 2); } break; }
+        case 'panel': { const e = w.enemies.find((z) => z.id === f.id), q = e && this.bossTip(e); if (!q) { if (!e) f.t = 0; break; } for (let i = 0; i < 3; i++) { const s0 = R(w.t * 16) + i * 5; circuit(g, q.x, q.y, q.x + (hs(i, s0) - 0.5) * 26, q.y + (hs(i + 3, s0) - 0.5) * 20, s0, 0.95); } break; } // 렌치 끝에서 전기가 튄다: 공장에 신호
+        case 'swing': { const up = f.i % 2 ? -1 : 1, fl = (Math.cos(f.ang) < 0 ? -1 : 1) * up, head = Math.min(1, u * 3), tail = Math.max(0, u * 1.4 - 0.4), n = 14; // 렌치가 그은 쇳빛 초승달: 머리 쪽이 두껍고 꼬리부터 녹는다
+          const arc = (s2, wd) => { const O = [], I = []; for (let i = 0; i <= n; i++) { const v = i / n, an = f.ang + fl * ((tail + (head - tail) * v) * 2 - 1), th = wd * s2 * Math.max(0, Math.sin(v ** 1.7 * Math.PI)) ** 0.7, r0 = f.r * 0.92; O.push([f.x + Math.cos(an) * (r0 + th * 0.4), f.y + Math.sin(an) * (r0 + th * 0.4) * 0.6]); I.unshift([f.x + Math.cos(an) * (r0 - th), f.y + Math.sin(an) * (r0 - th) * 0.6]); } return O.concat(I); };
+          const a = Math.min(1, k * 2.4), wd = f.big ? 11 : 7; ditherShape(g, (s2) => arc(s2, wd), MET[1], a, 1.35); ditherShape(g, (s2) => arc(s2, wd * 0.6), MET[2], a, 1.2); ditherShape(g, (s2) => arc(s2, wd * 0.28), MET[3], a, 1.15); break; }
+        case 'smoke': { for (let i = 0; i < 3; i++) { const a = hs(i, f.seed) * TAU, d = u * 9; ditherShape(g, blob(f.x + Math.cos(a) * d, f.y + Math.sin(a) * d * 0.6 - u * 9, 3 + u * 5, f.seed + i, 0.8, 8), MET[1 + (i % 2)], k * 0.8, 1.4); } break; }
         case 'flash': { px(g, f.x - 2, f.y - 2, VLT[3], k, 4); break; }
         case 'zapTele': { const e = w.enemies.find((z) => z.id === f.id); if (!e) { f.t = 0; break; } const n = 24; // 바닥에 회로 고리가 그려진다 → 번쩍
           for (let i = 0; i < n; i++) { if (i / n > u * 1.2) break; const a = (i / n) * TAU, a2 = ((i + 1) / n) * TAU; const x1 = e.x + Math.cos(a) * f.r, y1 = e.y + Math.sin(a) * f.r * 0.6, x2 = e.x + Math.cos(a2) * f.r, y2 = e.y + Math.sin(a2) * f.r * 0.6;
@@ -152,7 +153,9 @@ export const FactoryFxMethods = {
         case 'missileTele': { const a = Math.min(1, u * 2); ditherShape(g, blob(f.x, f.y, 6 * u + 2, f.seed, 0.5, 8), MET[0], 0.5 * a, 1.2); // 내려오는 미사일 그림자 · 조여드는 조준 고리 · 십자
           const rr = f.r * (1.25 - u * 0.25); for (let i = 0; i < 32; i++) { const an = (i / 32) * TAU + u; if ((i % 8) > 5) continue; px(g, f.x + Math.cos(an) * rr - 1, f.y + Math.sin(an) * rr * 0.55 - 1, RED[2], a, 2); }
           for (let s2 = -6; s2 <= 6; s2++) { if (Math.abs(s2) < 2) continue; px(g, f.x + s2, f.y, RED[3], a, 1); px(g, f.x, f.y + s2 * 0.6, RED[3], a, 1); } break; }
-        case 'boom': { const r = f.r * (0.4 + u * 0.8); for (let i = 0; i < 22; i++) { const an = (i / 22) * TAU + hs(i, f.seed) * 0.3, d = r * (0.6 + hs(i, f.seed + 1) * 0.5); px(g, f.x + Math.cos(an) * d, f.y - 6 + Math.sin(an) * d * 0.6 - u * 6, [FIR[3], FIR[2], FIR[1], MET[1]][Math.min(3, R(u * 3 + hs(i, 2)))], k, 2); } break; } // 불꽃 덩이 → 검은 연기
+        case 'boom': { const r = f.r * (0.45 + 0.6 * Math.min(1, u * 2.2)), y = f.y - 6 - u * 8, a = Math.min(1, k * 1.8); // 불덩이 → 가운데부터 식어 검은 연기
+          ditherShape(g, blob(f.x, y, r, f.seed, 0.7, 13), u < 0.45 ? FIR[0] : MET[0], a * 0.9, 1.25); if (u < 0.75) ditherShape(g, blob(f.x, y + 1, r * 0.78 * (1 - u * 0.5), f.seed + 2, 0.7, 11), FIR[1], a, 1.2); if (u < 0.55) ditherShape(g, blob(f.x, y + 1, r * 0.58 * (1 - u), f.seed + 4, 0.7, 10), FIR[2], a, 1.2); if (u < 0.3) ditherShape(g, blob(f.x, y + 1, r * 0.36, f.seed + 6, 0.7, 8), FIR[3], 1, 1.1);
+          for (let i = 0; i < 7; i++) { const an = hs(i, f.seed) * TAU, d = r * (1 + u * 0.6); px(g, f.x + Math.cos(an) * d, y + Math.sin(an) * d * 0.6 - u * 10, i % 2 ? FIR[2] : MET[2], k, 2); } break; }
         case 'magDrop': { const y = -60 * k; bmp(g, PYLON, f.x, f.y - 8 + y, PPY, 1, 2); break; }
         case 'shutterTele': { const a = Math.min(1, u * 2); for (const i of f.tiles) { const x0 = (i % f.tw) * 16, y0 = Math.floor(i / f.tw) * 16; for (let s = 0; s < 16; s += 2) px(g, x0 + s, y0 + 7, (R((x0 + y0 + s) / 4) % 2) ? HAZ[0] : HAZ[1], a, 2); } break; } // 내려올 줄: 노랑 검정 줄
         case 'shutterUp': { for (const i of f.tiles) { const x0 = (i % f.tw) * 16, y0 = Math.floor(i / f.tw) * 16 - u * 20; for (let s = 0; s < 16; s += 2) px(g, x0 + s, y0, MET[2], k, 2); } break; }
