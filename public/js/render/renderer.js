@@ -28,6 +28,7 @@ import { renderMap, hash } from './tiles.js';
 import { ECHOES, AFFIXES } from '../data/monsters.js';
 import { ITEMS, OFF_LOOK, weaponCat } from '../data/items.js';
 import { SKILLS, ELEM } from '../data/skills.js';
+import { mobStage, poseImg, bodyBox } from './mobpose.js';
 import { RACE_ART, MONSTER_ART, NPC_ART, weaponArt, RACE_LOOK } from '../data/art.js';
 import { BOSS_PASSIVES } from '../data/tower.js';
 import { SkillAnims, drawMiasma, RARITY_ANIM, PAL } from './skillanim.js';
@@ -1388,18 +1389,20 @@ export class Renderer {
     const sc = art.sheet ? (art.px || 1) * (e.morphT > 0 ? 1 + 0.06 * Math.sin((1 - e.morphT / 0.9) * Math.PI) : 1) // 보스 시트: 도트 그대로 1:1 (키우면 번진다 · 키울 때는 정수 배 art.px)
       : (art.scale || 1) * (e.scale || 1) * (e.morphT > 0 ? 1 + 0.18 * Math.sin((1 - e.morphT / 0.9) * Math.PI) : 1);
     const hop = art.hopAtk ? this.hopFrame(w, e, art) : null;
-    const name = hop ? hop.name : art.sheet ? this.bossFrame(w, e, art) : this.animFrame(art.base, e.moving ? 'run' : 'idle', w.t + e.phase, e.moving ? (art.fpsRun || 10) : (art.fpsIdle || 6));
+    const stage = hop || art.sheet || art.mimic || e.held || def.boss || (e.pose && !atlas[`${art.base}_attack_anim_f0`]) || e.feignT > 0 || e.hidden ? -1 : mobStage(w, e), hasAtk = stage >= 0 && !art.beast && atlas[`${art.base}_attack_anim_f0`];
+    const name = hop ? hop.name : hasAtk ? frames(art.base, 'attack')[stage] : art.sheet ? this.bossFrame(w, e, art) : this.animFrame(art.base, e.moving ? 'run' : 'idle', w.t + e.phase, e.moving ? (art.fpsRun || 10) : (art.fpsIdle || 6));
     const wind = e.windT > 0;
     const fuse = e.fuse > 0 || e.blinkT > 0; // blinkT: 보스 기술 깜박임 신호 (슬라임 왕 부풀기)
-    const flash = e.hitFlash > 0 ? true : ((wind && (!e.pose || e.windT < 0.22)) || fuse) && Math.floor(w.t * (fuse ? 30 : 20)) % 2 ? (fuse ? '#ffffff' : '#ff4040') : false; // 몸 기술: 준비 동작이 보이게 마지막 순간에만 번쩍
+    const flash = e.hitFlash > 0 ? true : ((wind && (!e.pose || e.windT < 0.22)) || fuse) && Math.floor(w.t * (fuse ? 30 : 20)) % 2 ? (fuse ? '#ffffff' : 'rgba(255,64,64,0.5)') : false; // 몸 기술: 준비 동작이 보이게 마지막 순간에만 번쩍
     // 그림이 없으면 투명해지지 않도록 고블린 그림으로 대체
     const pose = e.pose && art.beast ? e.pose.k : wind ? 'wind' : e.moving ? 'walk' : 'idle', bf = Math.floor((w.t + e.phase) * (e.pose?.k === 'crouch' ? 10 : e.moving || art.fly ? 9 : 3)) % 4; // 몸 기술 동작은 그 동작 그림으로
-    const img = art.beast ? beastImg(art.beast, pose, bf, e.dir < 0, flash, e.tintX || art.tint || '')
+    let img = art.beast ? beastImg(art.beast, pose, bf, e.dir < 0, flash, e.tintX || art.tint || '')
       : art.mimic ? sprite(e.dormant ? 'chest_full_open_anim_f0' : `chest_mimic_open_anim_f${e.moving || wind ? 1 + (Math.floor(w.t * 8) % 2) : 2}`, '', flash, e.dir < 0)
       : art.sheet ? sprite(name, e.mirrorT > 0 && !art.mirrorSkill ? 'grayscale(1) brightness(1.75) contrast(1.4)' : [art.tint || '', ...SHEET_LOOKS][(e.bphase || 0)] + (art.tint && e.bphase ? ' ' + art.tint : ''), // 큰 보스: 맞으면 살짝 밝아지기만 (몸 전체가 흰 덩어리가 되지 않게)
         e.morphT > 0 && Math.floor(w.t * 24) % 2 ? 'rgba(255,255,255,0.45)' : (this.healFx.get(e.id)?.t > 0 || e.mv?.k === 'channel') && Math.floor(w.t * 8) % 2 ? 'rgba(120,255,140,0.34)' : e.wardT > w.t ? 'rgba(150,205,255,0.24)' : e.thornsT > w.t && Math.floor(w.t * 10) % 2 ? 'rgba(240,220,180,0.3)' : flash === true ? 'rgba(255,255,255,0.32)' : false, (e._bm?.vd ?? e.dir) < 0) // 예고: 몸을 붉게 칠하지 않는다 (뒤로 젖히는 동작과 바닥 예고로 알린다)
       : sprite(name, e.mirrorT > 0 ? 'grayscale(1) brightness(1.75) contrast(1.4)' : e.tintX || art.tint || '', e.morphT > 0 && Math.floor(w.t * 24) % 2 ? '#ffffff' : flash, e.dir < 0) || sprite(frames('goblin', 'idle')[0], '', flash, e.dir < 0);
     if (!img) return;
+    if (stage >= 0 && !hasAtk && !(art.beast && stage === 0)) img = poseImg(img, stage, e.dir || 1); // 공격 그림이 없는 몬스터: 도트를 칸 단위로만 옮긴 몸짓
     { const hf = this.healFx.get(e.id); if (hf) { hf.t -= dt; if (hf.t <= 0) this.healFx.delete(e.id); } } // 회복 번쩍임 시간
     if (dt > 0 && e.thornsT > w.t && Math.random() < 0.7) { const a = Math.random() * Math.PI * 2, r = (e.r || 10) * 1.6; this.parts.push({ x: e.x + Math.cos(a) * r, y: e.y - 14 + Math.sin(a) * r * 0.8, vx: Math.cos(a) * 40, vy: Math.sin(a) * 30, t: 0.22, max: 0.22, color: Math.random() < 0.5 ? '#f0e0c0' : '#a89078', g: 0, size: 2 }); } // 가시 세움: 몸에서 가시 조각이 튄다
     if (dt > 0 && e.wardT > w.t && Math.random() < 0.6) { const a = Math.random() * Math.PI * 2, r = (e.r || 10) * 1.8; this.parts.push({ x: e.x + Math.cos(a) * r, y: e.y - 16 + Math.sin(a) * r * 0.7, vx: -Math.sin(a) * 20, vy: Math.cos(a) * 14 - 6, t: 0.5, max: 0.5, color: Math.random() < 0.5 ? '#bfe8ff' : '#7ab8ff', g: -4, size: 2 }); } // 화살 막이: 둘레를 도는 푸른 빛
@@ -1428,21 +1431,23 @@ export class Renderer {
     if (lg) { lg.t -= dt; if (lg.t <= 0) this.lunge.delete(e.id); else { const q = Math.sin((lg.t / 0.14) * Math.PI); wobble += Math.cos(lg.ang) * (art.sheet ? 6 : 4) * q; lungeY = Math.sin(lg.ang) * 2 * q; } }
     else if (wind) wobble -= art.sheet ? vdir * (1 + 3 * easeOut(Math.min(1, (e._wind0 = Math.max(e._wind0 || 0, e.windT), 1 - e.windT / (e._wind0 || 1))))) : e.dir * 1.5; // 큰 보스: 천천히 뒤로 젖혀 힘을 모은다
     if (!wind) e._wind0 = 0;
-    const w0 = img.width * sc * sx, h0 = img.height * sc * sy;
-    if ((def.elite || e.champion) && !(art.sheet && def.boss)) { g.fillStyle = e.outline ? hexA(e.outline, 0.16 + 0.08 * Math.sin(w.t * 4)) : `rgba(255,60,40,${0.18 + 0.1 * Math.sin(w.t * 4)})`; ellipse(g, e.x, e.y + 3, w0 * 0.55, w0 * 0.2); } // 숨은 스승은 종족 색
-    else if (e.affix) { g.fillStyle = hexA(AFFIXES[e.affix].color, 0.25 + 0.1 * Math.sin(w.t * 5)); ellipse(g, e.x, e.y + 3, w0 * 0.5, w0 * 0.18); }
+    let w0 = img.width * sc * sx, h0 = img.height * sc * sy;
+    // 그림 칸이 아니라 몸 크기로: 그림자 · 발밑 빛 · 체력바 · 얼음 (무기를 뻗을 자리 때문에 칸이 몸보다 크다)
+    const still = !art.sheet && !art.beast && !art.mimic ? sprite(frames(art.base, 'idle')[0]) : null, bb = still && bodyBox(still), bodyW = bb ? Math.min(bb.w, 22 + bb.w * 0.2) : 0, aw = bodyW ? bodyW * sc * 1.3 : w0;
+    if ((def.elite || e.champion) && !(art.sheet && def.boss)) { g.fillStyle = e.outline ? hexA(e.outline, 0.16 + 0.08 * Math.sin(w.t * 4)) : `rgba(255,60,40,${0.18 + 0.1 * Math.sin(w.t * 4)})`; ellipse(g, e.x, e.y + 3, aw * 0.55, aw * 0.2); } // 숨은 스승은 종족 색
+    else if (e.affix) { g.fillStyle = hexA(AFFIXES[e.affix].color, 0.25 + 0.1 * Math.sin(w.t * 5)); ellipse(g, e.x, e.y + 3, aw * 0.5, aw * 0.18); }
     if (fuse) { const R = def.boom?.r || 30, fl = 0.5 + 0.5 * Math.sin(w.t * 30); this.dfill(e.x, e.y, R, R * 0.62, '#ff6a2a', 0.18 + 0.16 * fl); this.dline(e.x, e.y, R, R * 0.62, `rgba(255,${190 + 50 * fl | 0},140,0.95)`, w.t * 12, 3, 2); } // 폭탄의 터질 자리: 맨 원 대신 다른 예고처럼 점묘 + 도는 점선 테두리 (깜빡인다)
     const ip = e.introT > 0 ? introPose(this, w, e) : this.digPose(w, e, dt); // 보스 등장: 떨어져 내린다 · 솟는다 · 모인다 / 땅 파고들기 · 튀어나오기
-    this.shadow(e.x, e.y + 3, Math.max(5, (hop ? 18 : img.width) * sc * 0.32) * (ip ? Math.max(0.2, ip.shadow) : 1) * (hop ? 1 - hop.h * 0.035 : 1));
+    this.shadow(e.x, e.y + 3, Math.max(5, (hop ? 18 : bodyW ? bodyW * 1.35 : img.width) * sc * 0.32) * (ip ? Math.max(0.2, ip.shadow) : 1) * (hop ? 1 - hop.h * 0.035 : 1));
     if (art.ghost) g.globalAlpha = 0.65 + 0.15 * Math.sin(w.t * 3 + e.phase);
     if (e.fakeGhost) g.globalAlpha = 0.42 + 0.1 * Math.sin(w.t * 4 + e.id); // 얼굴 없는 자의 가짜 분신: 흐리다
     if (def.veil && !(e.revealT > 0)) g.globalAlpha = 0.13 + 0.05 * Math.sin(w.t * 5 + e.phase); // 지워진 기록: 맞기 전에는 거의 보이지 않는다
     if (e.cloak && !(e.revealT > 0)) g.globalAlpha = 0.16 + 0.06 * Math.sin(w.t * 4 + e.phase); // 은신 특성: 일렁이는 윤곽만
     const carryLift = e.carried > 0 ? 18 + (w.player.air || 0) : 0;
     const flyUp = art.fly ? 6 + Math.sin(w.t * 3 + e.phase) * 2 : 0; // 나는 몬스터는 땅 위에 떠 있다
-    const dx = Math.round(e.x - w0 / 2 + wobble), dy = Math.round(e.y + 4 - h0 - carryLift + lungeY - flyUp - (hop?.h || 0) - (ip?.lift || 0) - (e.jumpH || 0) + (ip?.sink || 0) * h0);
+    let dx = Math.round(e.x - w0 / 2 + wobble), dy = Math.round(e.y + 4 - h0 - carryLift + lungeY - flyUp - (hop?.h || 0) - (ip?.lift || 0) - (e.jumpH || 0) + (ip?.sink || 0) * h0);
     if (ip) { g.globalAlpha *= ip.alpha; if (ip.sink > 0) { g.save(); g.beginPath(); g.rect(dx - 4, dy - 4, Math.round(w0) + 8, Math.round(e.y + 4 - dy) + 4); g.clip(); } }
-    let bp = e.pose && !hop ? beastPose(e.pose, e.dir || 1, w.t) : null;
+    let bp = e.pose && !hop && !hasAtk ? beastPose(e.pose, e.dir || 1, w.t) : null;
     if (e.slimeSink && art.sheet) { const K = e.slimeSink, t = K.t, wob = t < K.down ? Math.sin(t * 34) * (0.12 + 0.18 * t / K.down) : t > K.down + K.under ? Math.sin(t * 30) * 0.16 * (1 - (t - K.down - K.under) / K.up) : 0; bp = { x: 0, y: 0, rot: 0, sx: 1 + wob, sy: 1 - wob * 0.9 }; } // 꿀렁 (가로로 퍼졌다 세로로 솟았다)
     if (bp && art.sheet && e.pose && !e.slimeSink) { // 통째로 그린 보스 그림은 기울이거나 늘이지 않는다: 일어서기(땅 찍기 준비)는 몸을 웅크렸다 뛰어올라 내려찍는 점프로
       const pk = 1 - e.pose.t / e.pose.max;
@@ -1474,6 +1479,7 @@ export class Renderer {
     }
     if (ip?.sink > 0) g.restore();
     g.globalAlpha = 1;
+    if (bb && !e.held && !def.boss) { const foot = dy + h0; w0 = Math.min(bb.w, bodyW) * sc; h0 = (still.height - bb.y0) * sc; dx = Math.round(e.x - w0 / 2 + wobble); dy = Math.round(foot - h0); } // 여기부터는 몸 상자
     if (e.trait === 'shield' && e.shieldHp > 0 && !(e.feignT > 0)) { // 방패병: 바라보는 쪽에 큰 방패 (방패 체력이 줄면 금이 간다)
       const fx = e.x + Math.cos(e.face) * (e.r + 2), fy = e.y - 8 + Math.sin(e.face) * (e.r * 0.5), k2 = e.shieldHp / (e.maxHp * 2);
       g.fillStyle = '#16121c'; g.fillRect(Math.round(fx - 4), Math.round(fy - 7), 8, 13);

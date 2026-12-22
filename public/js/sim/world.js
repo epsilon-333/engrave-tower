@@ -3129,6 +3129,7 @@ export class World {
   isBossFoe(e) { return !!(e.def?.boss || e.lair || e.kit || e.def?.ownKit || DUNGEON_BOSSES[e.defId]); }
   enemyShot(e, ang, n, spread) {
     const pr = e.def.proj, pat = pr.pat, p = this.player;
+    e.shotAt = this.t; // 쏘는 몸짓 (render/mobpose.js)
     if (this.isBossFoe(e) && pat !== 'laser') { const d0 = Math.atan2(p.y - e.y, p.x - e.x), dd = Math.atan2(Math.sin(ang - d0), Math.cos(ang - d0)); if (Math.abs(dd) < 0.05) ang = this.bossLeadAng(e, pr.speed); } // 나를 곧장 겨눈 탄만
     if (pat === 'laser') { // 레이저: 0.7초 예고선 뒤 벽까지 곧게 (예고선 밖으로 비키면 피한다)
       const x1 = e.x, y1 = e.y - 6, len = this.rayLen(x1, y1, ang, 260), x2 = x1 + Math.cos(ang) * len, y2 = y1 + Math.sin(ang) * len;

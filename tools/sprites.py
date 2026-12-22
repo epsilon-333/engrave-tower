@@ -27,9 +27,12 @@ def build_manifest(out=OUT):
         sheets.append({'img': img, 'prefix': prefix, 'w': m['w'], 'h': m['h'], 'y0': y0, 'anims': m['anims']})
     dk = _load('dragonkin')
     if dk: add('dragonkin.png', 'dragonkin', dk)
-    pp = _load('people')
+    pp = _load('people'); mp = _load('mon_people') or {}
+    for pre, m in mp.items(): add(m['img'], pre, m, m['y0'])  # 사람 모양 몬스터 (tools/mon_people.py)
     if pp:
-        for cid, c in pp['chars'].items(): add('people.png', 'p_' + cid, {'w': pp['w'], 'h': pp['h'], 'anims': c['anims']})
+        for cid, c in pp['chars'].items():
+            if 'p_' + cid in mp: continue
+            add('people.png', 'p_' + cid, {'w': pp['w'], 'h': pp['h'], 'anims': c['anims']})
     rp = _load('raptors')
     if rp:
         for key, prefix in (('raptor', 'raptor_beast'), ('raptor_alpha', 'raptor_alpha'), ('raptor_mount', 'raptor_mount')):
@@ -52,7 +55,7 @@ def build_manifest(out=OUT):
     for pre, m in px.items(): add(m['img'], pre, m, m.get('y0', 0))
     for pre, m in (_load('goblin_sage') or {}).items(): add(m['img'], pre, m)  # 고블린 대주술사 (tools/goblin_sage.py)
     for pre, m in (_load('spider') or {}).items(): add(m['img'], pre, m)  # 거미 (tools/spider_cut.py · 사용자 그림)
-    for pre, m in (_load('spike_slime') or {}).items(): add(m['img'], pre, m)  # 가시 슬라임 (tools/spike_slime.py)
+    for pre, m in (_load('spike_slime') or {}).items(): add(m['img'], pre, m, m.get('y0', 0))  # 가시 슬라임 (tools/spike_slime.py)
     for pre, m in (_load('user_mons') or {}).items(): add(m['img'], pre, m, m.get('y0', 0))  # 사용자 몬스터 시트 (tools/mon_cut.py)
     for pre, m in (_load('mole') or {}).items(): add(m['img'], pre, m)  # 두더지 (tools/mole_cut.py · 사용자 시트)
     for pre, m in (_load('swamp_giant') or {}).items(): add(m['img'], pre, m)  # 늪의 거인 (tools/swamp_cut.py · 사용자 시트)

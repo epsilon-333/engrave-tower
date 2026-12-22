@@ -162,13 +162,16 @@ const B = {
     P.p(8, by, '#141018'); P.p(12, by, '#141018'); P.p(8, by - 1, '#ffffff'); P.p(12, by - 1, '#ffffff'); P.r(9, by + 2, 2, 1, '#2a0a48');
   } },
   // 철갑 딱정벌레: 금속처럼 빛나는 등껍질 · 뿔 · 다리 6개
-  beetle: { W: 22, H: 15, draw(P, f, pose) {
-    const st = pose === 'walk' ? f % 2 : 0, by = 8 + (pose === 'wind' || pose === 'crouch' ? 2 : 0); // 박치기 준비: 뿔을 낮춘다
-    for (let i = 0; i < 3; i++) { const x = 7 + i * 4, k = (i + st) % 2 ? 1 : -1; P.l(x, by + 3, x + k, 14, '#1a222a'); }
-    P.e(10, by, 8, 5, '#2a3a4a'); P.e(10, by - 1, 7, 4, '#5a7088'); P.e(9, by - 2, 5, 2, '#8aa4c0');
-    P.l(4, by - 3, 14, by - 3, '#d8ecff'); P.p(6, by - 4, '#ffffff'); P.l(10, by - 4, 10, by + 3, '#2a3a4a'); // 광택 · 날개 틈
-    P.e(18, by + 1, 2.5, 2.5, '#2a3a4a'); P.e(18, by, 1.8, 1.6, '#5a7088');
-    P.l(19, by - 1, 21, by - 4, '#8aa4c0'); P.p(21, by - 5, '#d8ecff'); P.p(19, by + 1, '#ff5a3a'); // 뿔 · 눈
+  beetle: { W: 25, H: 17, draw(P, f, pose) { // 2026-12-22: 등딱지 · 가슴 · 머리를 나누고 다리를 길게 (뭉툭한 덩어리로 보이던 것)
+    const w = pose === 'walk', low = pose === 'wind' || pose === 'crouch' ? 2 : 0, by = 9 + Math.min(1, low) - (w && f % 2 ? 1 : 0);
+    [[5, -1], [10, 0], [15, 1]].forEach(([x, o], i) => { const k = w ? [1, 0, -1, 0][(f + i * 2) % 4] : 0; P.l(x, by + 3, x + o * 2 + k, by + 5, '#1e2a36'); P.r(x + o * 3 + k, by + 5, 1, 17 - by - 5, '#34465a'); }); // 옆으로 벌린 여섯 다리 (보이는 셋)
+    P.e(9, by, 8, 5, '#2a3a4a'); P.e(9, by - 1, 7.4, 4, '#4e6680'); P.e(8, by - 2, 6, 2.4, '#7c98b4');
+    P.l(4, by - 3, 10, by - 4, '#d8ecff'); P.p(5, by - 2, '#ffffff'); // 광택
+    P.l(12, by - 4, 9, by + 4, '#22303e'); P.p(5, by + 1, '#3a4e64'); P.p(13, by + 1, '#3a4e64'); // 날개 틈 · 못
+    P.e(17, by, 2.2, 4, '#22303e'); P.e(17, by - 1, 1.4, 3, '#5a7490'); // 가슴
+    P.e(20, by + 1, 2.4, 2.8, '#2a3a4a'); P.r(19, by - 1, 2, 2, '#5a7490');
+    P.r(21, by, 1, 2, '#ff7a3a'); P.p(21, by, '#ffd0a0'); // 눈 (가로 1 · 세로 2)
+    P.l(20, by - 2, 22, by - 5, '#8aa4c0'); P.p(23, by - 5, '#d8ecff'); P.p(22, by - 4, '#c0d8f0'); P.p(22, by + 3, '#8aa4c0'); P.p(23, by + 2, '#8aa4c0'); // 뿔 · 턱
   } },
   // 불꽃 정령: 불꽃이 뭉친 작은 몸 · 프레임마다 일렁인다
   fireSpirit: { W: 16, H: 19, draw(P, f) {
@@ -216,17 +219,17 @@ const B = {
     P.p(23, by - 2, '#c070ff'); P.p(24, by - 1, '#e0b0ff'); P.p(25, by, '#141018');
   } },
   // 날아다니는 마도서: 가죽 표지가 날개처럼 펄럭이고, 펼친 책장 위에 빛나는 문장 · 떨어지는 종잇조각
-  book: { W: 20, H: 16, draw(P, f, pose) {
-    const flap = [0, -2, -3, -1][f], cy = 9, glow = pose === 'wind' ? '#ff8ad8' : '#c8a8ff';
-    for (const s of [-1, 1]) { // 표지: 책등에서 바깥으로 들린다
-      for (let i = 0; i <= 7; i++) { const x = 10 + s * i, y = cy + 1 + Math.round(flap * i / 7); P.r(x, y - 1, 1, 3, i === 7 ? '#3a1a10' : '#6a3a22'); if (i > 1 && i < 7) P.p(x, y - 1, '#8a5232'); }
-      P.p(10 + s * 3, cy + 1 + Math.round(flap * 3 / 7), '#d8a840'); // 금박 모서리
+  book: { W: 25, H: 19, draw(P, f, pose) { // 2026-12-22: 펼친 책이 날갯짓한다 (비행접시처럼 보이던 것)
+    const lift = [3, 1, -2, 0][f], cy = 9, hot = pose === 'wind', ink = hot ? '#ff5ac8' : '#7a5ac0';
+    for (const s of [-1, 1]) for (let i = 1; i <= 9; i++) {
+      const x = 12 + s * i, y = cy + 1 - Math.round(lift * (i / 9) ** 1.4) - (i > 1 && i < 6 ? 1 : 0); // 책장은 책등 곁이 볼록하다
+      P.r(x, y - 5, 1, 11, i === 9 ? '#5a2a1c' : '#8a4a2c'); // 표지
+      if (i < 9) { P.r(x, y - 4, 1, 8, i === 1 ? '#c8b48c' : i > 6 ? '#fff8e4' : '#f0e4c4'); P.p(x, y + 4, '#d0bc94'); }
+      if (i >= 3 && i <= 7) for (const ty of s < 0 ? [-2, 0, 2] : [2]) if (!(ty === 2 && i > 5)) P.p(x, y + ty, '#a08c6c'); // 글줄
+      if (s > 0 && i >= 3 && i <= 6) { const g = ['.##.', '#..#', '.##.'], q = i - 3; for (let j = 0; j < 3; j++) if (g[j][q] === '#') P.p(x, y - 3 + j + (j > 1 ? 1 : 0), ink); if (q === 1 || q === 2) P.p(x, y - 1, ink); } // 문양
+      if (i === 8) { P.p(x + s, y - 5, '#f0c040'); P.p(x + s, y + 5, '#f0c040'); } // 금박 모서리
     }
-    for (const s of [-1, 1]) for (let i = 1; i <= 6; i++) { const x = 10 + s * i, y = cy - 1 + Math.round((flap + 2) * i / 9); P.r(x, y - 2, 1, 2, i % 2 ? '#f0e8d0' : '#e0d4b4'); } // 책장
-    P.r(10, cy - 3, 1, 5, '#4a2a18'); // 책등
-    P.p(7, cy - 3 + Math.round((flap + 2) * 3 / 9), glow); P.p(8, cy - 4 + Math.round((flap + 2) * 2 / 9), glow); P.p(12, cy - 4 + Math.round((flap + 2) * 2 / 9), glow); P.p(13, cy - 3 + Math.round((flap + 2) * 3 / 9), glow); // 문장
-    P.p(10, cy - 6 - (f % 2), '#ffffff'); P.p(9, cy - 5, glow); P.p(11, cy - 5, glow);
-    const fall = (f * 3) % 6; P.p(4 + f, cy + 4 + fall % 3, '#f0e8d0'); P.p(15 - f, cy + 5 + (fall + 1) % 3, '#e0d4b4'); // 떨어지는 종잇조각
+    P.r(12, cy - 3, 1, 10, '#4a2418'); P.r(13, cy + 7, 1, 2, '#d84a4a'); P.p(13, cy + 9, '#a02a34'); // 책등 · 가름끈
   } },
 };
 

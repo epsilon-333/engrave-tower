@@ -47,7 +47,7 @@ registerHiddenEchoes(ECHOES); // 숨은 각인의 증표 (data/hidden.js)
 // shield: 정면 공격 피해 감소
 export const MONSTERS = {
   miniSnowman: { name: '꼬마 눈골렘', shape: 'blob', pal: { a: '#eef4ff' }, hp: 40, atk: 8, type: 'phys', speed: 60, ai: 'chase', hop: true, status: 'chill', r: 6, xp: 0, gold: 0, pres: 0, mres: 20, gone: true }, // 서리 눈사람이 부른다 (근접만 · 통통 튄다 sim/frost.js)
-  slime: { name: '이끼 늪괴', shape: 'blob', pal: { a: '#5fbf4a', b: '#3a7d2c', c: '#a6ef8a', e: '#102010' }, hp: 34, atk: 6, type: 'phys', speed: 38, ai: 'chase', r: 6, xp: 4, gold: 2, pres: 0, mres: 10, echo: { id: 'goo', rate: 0.45 } },
+  slime: { name: '이끼 늪괴', shape: 'blob', pal: { a: '#5fbf4a', b: '#3a7d2c', c: '#a6ef8a', e: '#102010' }, hp: 34, atk: 6, type: 'phys', speed: 38, ai: 'chase', bounce: true, r: 6, xp: 4, gold: 2, pres: 0, mres: 10, echo: { id: 'goo', rate: 0.45 } },
   bat: { name: '동굴 박쥐', shape: 'flyer', pal: { a: '#6a5aa8', b: '#40356e', c: '#9a8cff', e: '#ff4040' }, hp: 20, atk: 5, type: 'phys', speed: 82, ai: 'erratic', r: 5, xp: 4, gold: 2, pres: 0, mres: 0, echo: { id: 'wing', rate: 0.45 } },
   goblin: { name: '고블린', shape: 'humanoid', pal: { s: '#6fa83a', h: '#3a2a1a', a: '#7a5a3a', b: '#4a3422', e: '#ffee00' }, hp: 44, atk: 8, type: 'phys', speed: 52, ai: 'chase', r: 6, xp: 6, gold: 4, pres: 10, mres: 0, echo: { id: 'rust', rate: 0.4 } },
   goblinChief: { name: '가면 족장', shape: 'humanoid', scale: 1.6, elite: true, pal: { s: '#5a9a2a', h: '#c0302a', a: '#8a6a2a', b: '#5a4218', e: '#ff3300' }, hp: 320, atk: 15, type: 'phys', speed: 46, ai: 'charge', r: 9, xp: 40, gold: 30, pres: 20, mres: 5, echo: { id: 'chief', rate: 1 } },
@@ -221,7 +221,7 @@ Object.assign(MONSTERS, {
   // 61~70 거울 미궁
   mirrorKnight: { name: '거울 기사', shape: 'humanoid', pal: { a: '#d8e0ec' }, hp: 460, atk: 32, type: 'phys', speed: 52, ai: 'chase', moves: ['combo', 'shove'], r: 7, xp: 52, gold: 28, pres: 90, mres: 60, echo: { id: 'mirror', rate: 0.4 } },
   glassCrawler: { name: '유리 거미', shape: 'quad', pal: { a: '#d8ecff' }, hp: 260, atk: 28, type: 'phys', speed: 92, ai: 'chase', status: 'bleed', moves: ['leap', 'combo'], r: 6, xp: 44, gold: 24, pres: 30, mres: 40, echo: { id: 'glass', rate: 0.4 } },
-  mirrorSlime: { name: '반사 슬라임', shape: 'blob', pal: { a: '#e0f0ff' }, hp: 340, atk: 26, type: 'mag', speed: 50, ai: 'chase', r: 7, xp: 44, gold: 24, pres: 40, mres: 80, echo: { id: 'mirror', rate: 0.4 } },
+  mirrorSlime: { name: '반사 슬라임', shape: 'blob', pal: { a: '#e0f0ff' }, hp: 340, atk: 26, type: 'mag', speed: 50, ai: 'chase', bounce: true, r: 7, xp: 44, gold: 24, pres: 40, mres: 80, echo: { id: 'mirror', rate: 0.4 } },
   shardBird: { name: '파편 새', shape: 'flyer', pal: { a: '#c8e0ff' }, hp: 200, atk: 26, type: 'phys', speed: 110, ai: 'erratic', status: 'bleed', proj: { speed: 200, color: '#e8f4ff', spread: 3 }, moves: ['fan', 'leap'], r: 5, xp: 40, gold: 22, pres: 20, mres: 30, echo: { id: 'glass', rate: 0.4 } },
   phantomArcher: { name: '환영 궁수', shape: 'humanoid', ghost: true, pal: { a: '#b8d0f0' }, hp: 240, atk: 30, type: 'phys', speed: 66, ai: 'ranged', range: 160, proj: { speed: 240, color: '#d8e8ff' }, moves: ['retreat', 'fan'], blinkInv: 0.4, r: 6, xp: 44, gold: 26, pres: 20, mres: 40, echo: { id: 'glass', rate: 0.4 } },
   mirrorWitch: { name: '거울 마녀', shape: 'humanoid', pal: { a: '#c8d8f0' }, hp: 300, atk: 28, type: 'mag', speed: 44, ai: 'summoner', summon: 'mirrorSlime', range: 140, proj: { speed: 170, color: '#e8f0ff' }, moves: ['beam', 'blink'], r: 6, xp: 48, gold: 28, pres: 20, mres: 90, echo: { id: 'mirror', rate: 0.45 } },

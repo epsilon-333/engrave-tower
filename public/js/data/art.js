@@ -14,7 +14,7 @@ export const RACE_ART = {
 };
 
 export const MONSTER_ART = { // 2026-12-12 사용자: 옛 그림(c_ · 짐승) 대신 사용자 시트 · 에셋에 색만 바꿔 쓴다
-  slime: { base: 'swampy' },
+  slime: { base: 'u_mossSlime', hopAtk: true },
   bat: { base: 'u_bat2s', fly: true, scale: 1, fpsIdle: 9, fpsRun: 9 }, // 버섯 · 박쥐 · 황금 고블린은 사용자 시트(tools/mon_cut.py · 2026-12-12)
   goblin: { base: 'goblin' },
   goblinChief: { base: 'masked_orc', scale: 1.6 },
@@ -30,7 +30,7 @@ export const MONSTER_ART = { // 2026-12-12 사용자: 옛 그림(c_ · 짐승) �
   glassSpider: { base: 'u_spider', tint: 'hue-rotate(160deg) saturate(0.6) brightness(1.5)' },
   iceGolem: { base: 'u_iceGolem', sheet: true, idleRun: true }, // 사용자 동작 시트 (tools/mon_cut.py · 2026-12-12): 서기 · 걷기 · 공격 · 맞음 · 쓰러짐
   frostWitch: { base: 'p_m_frostWitch', scale: 1.7 },
-  skeleton: { base: 'skelet' },
+  skeleton: { base: 'p_m_skelSoldier' },
   wraith: { base: 'p_m_wraith', ghost: true },
   ghoul: { base: 'p_m_ghoul' },
   mossSlug: { base: 'c_mossSlug' },
@@ -87,12 +87,12 @@ export const MONSTER_ART = { // 2026-12-12 사용자: 옛 그림(c_ · 짐승) �
   boneArcher: { base: 'p_m_boneArcher' },
   iceArcher: { base: 'p_m_iceArcher' },
   yeti: { base: 'u_iceGolem', sheet: true, idleRun: true, tint: 'saturate(0.25) brightness(1.3)' },
-  rockThrower: { base: 'p_m_rockThrower', scale: 1.15 },
+  rockThrower: { base: 'p_m_rockThrower' },
   harpy: { base: 'c_harpy', fly: true },
   lavaLizard: { base: 'p_m_lavaLizard' },
   sandWorm: { base: 'c_sandWorm', scale: 1.1 },
   venomSpitter: { base: 'u_frog', scale: 0.5, fpsIdle: 6, fpsRun: 9 },
-  fallenKnight: { base: 'p_m_fallenKnight', scale: 1.6 },
+  fallenKnight: { base: 'p_m_fallenKnight', scale: 1.5 },
   // 탑 등반: 수호자 · 구역의 주인
   climbChief: { base: 'masked_orc', scale: 1.7 },
   mossLord: { base: 'c_swampTroll', scale: 1.9, tint: 'hue-rotate(20deg) saturate(1.3) brightness(1.05)' },
@@ -109,13 +109,13 @@ export const MONSTER_ART = { // 2026-12-12 사용자: 옛 그림(c_ · 짐승) �
   harpyWarrior: { base: 'u_harpyWarrior', fly: true, sheet: true }, // 사용자 검은 새 시트 (tools/harpy_cut.py · 2026-12-15)
   petalSprite: { base: 'u_elemLeaf', fly: true, scale: 0.5, fpsIdle: 9, fpsRun: 9 },
   cloudSheep: { beast: 'boar', tint: 'grayscale(1) brightness(2.3) contrast(0.75)' },
-  hawkRider: { base: 'p_m_forestArcher', tint: 'hue-rotate(110deg) saturate(0.8) brightness(1.15)' },
+  hawkRider: { base: 'p_m_hawkRider' },
   gargoyle: { base: 'u_rockGolem', sheet: true, tint: 'hue-rotate(200deg) saturate(0.8) brightness(1.1)' },
   stormHarpy: { base: 'c_harpy', fly: true, scale: 1.9, tint: 'hue-rotate(190deg) saturate(1.8) brightness(1.15) contrast(1.15)' },
   skyWhale: { base: 'c_seaSerpent', fly: true, scale: 2.3, tint: 'hue-rotate(10deg) saturate(0.7) brightness(1.35)' },
-  mirrorKnight: { base: 'p_m_wraithKnight', tint: 'grayscale(0.8) brightness(1.55) contrast(1.15)' },
+  mirrorKnight: { base: 'p_m_mirrorKnight' },
   glassCrawler: { base: 'u_spider', tint: 'grayscale(0.7) brightness(1.9) hue-rotate(180deg)' },
-  mirrorSlime: { base: 'u_spikeSlime', tint: 'grayscale(0.85) brightness(1.9)' },
+  mirrorSlime: { base: 'u_spikeSlime', hopAtk: true, tint: 'grayscale(0.85) brightness(1.9)' },
   shardBird: { base: 'u_bat2s', fly: true, scale: 1, fpsIdle: 9, fpsRun: 9, tint: 'hue-rotate(180deg) brightness(1.3)' },
   phantomArcher: { base: 'p_m_darkArcher', ghost: true, tint: 'hue-rotate(160deg) brightness(1.7) saturate(0.6)' },
   mirrorWitch: { base: 'p_m_frostWitch', tint: 'grayscale(0.7) brightness(1.3)' },
@@ -127,13 +127,13 @@ export const MONSTER_ART = { // 2026-12-12 사용자: 옛 그림(c_ · 짐승) �
   timeBat: { base: 'u_bat2s', fly: true, scale: 1, fpsIdle: 9, fpsRun: 9, tint: 'sepia(1) saturate(2.2) hue-rotate(5deg) brightness(1.2)' },
   hourglassSpirit: { base: 'u_elemFire', fly: true, scale: 0.5, fpsIdle: 9, fpsRun: 9, tint: 'sepia(1) saturate(1.6) hue-rotate(8deg) brightness(1.25)' }, // 불 정령 그림에 금모래 색 (2026-12-15 사용자)
   steamGolem: { base: 'u_iceGolem', sheet: true, idleRun: true, tint: 'sepia(0.8) saturate(1.2) brightness(0.95)' },
-  clockmaker: { base: 'p_m_goblinShaman', tint: 'sepia(0.9) saturate(1.2) hue-rotate(-20deg)' },
+  clockmaker: { base: 'p_m_clockmaker' },
   foreman: { base: 'c_raidGolem', scale: 1.5, tint: 'sepia(1) saturate(1.6) hue-rotate(-10deg) brightness(1.05)' },
   clockKeeper: { base: 'p_m_iceShaman', scale: 2.0, tint: 'sepia(1) saturate(2.2) hue-rotate(5deg) brightness(1.25)' },
   bookworm: { beast: 'beetle', tint: 'sepia(1) saturate(0.9) brightness(1.2)' },
   grimoire: { beast: 'book', fly: true },
   inkWraith: { beast: 'ghost', ghost: true, fly: true, tint: 'brightness(0.5) saturate(1.5) hue-rotate(40deg)' },
-  stargazer: { base: 'p_m_necroAcolyte', tint: 'hue-rotate(-50deg) saturate(1.3) brightness(1.3)' },
+  stargazer: { base: 'p_m_stargazer' },
   archiveKeeper: { base: 'u_rockGolem', sheet: true, tint: 'hue-rotate(230deg) saturate(1.4)' },
   erasedRecord: { base: 'p_m_cultist', tint: 'grayscale(1) brightness(1.7)' },
   archivist: { base: 'p_royalMage', scale: 1.9, tint: 'hue-rotate(200deg) saturate(1.3) brightness(1.05)' },

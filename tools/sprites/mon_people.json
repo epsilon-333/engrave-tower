@@ -1,0 +1,562 @@
+{
+ "p_m_skelSoldier": {
+  "img": "mon_people.png",
+  "w": 48,
+  "h": 44,
+  "y0": 0,
+  "anims": {
+   "idle": {
+    "row": 0,
+    "n": 4
+   },
+   "run": {
+    "row": 1,
+    "n": 4
+   },
+   "attack": {
+    "row": 2,
+    "n": 4
+   }
+  }
+ },
+ "p_m_boneGuard": {
+  "img": "mon_people.png",
+  "w": 48,
+  "h": 44,
+  "y0": 132,
+  "anims": {
+   "idle": {
+    "row": 0,
+    "n": 4
+   },
+   "run": {
+    "row": 1,
+    "n": 4
+   },
+   "attack": {
+    "row": 2,
+    "n": 4
+   }
+  }
+ },
+ "p_m_boneArcher": {
+  "img": "mon_people.png",
+  "w": 48,
+  "h": 44,
+  "y0": 264,
+  "anims": {
+   "idle": {
+    "row": 0,
+    "n": 4
+   },
+   "run": {
+    "row": 1,
+    "n": 4
+   },
+   "attack": {
+    "row": 2,
+    "n": 4
+   }
+  }
+ },
+ "p_m_wraithKnight": {
+  "img": "mon_people.png",
+  "w": 48,
+  "h": 44,
+  "y0": 396,
+  "anims": {
+   "idle": {
+    "row": 0,
+    "n": 4
+   },
+   "run": {
+    "row": 1,
+    "n": 4
+   },
+   "attack": {
+    "row": 2,
+    "n": 4
+   }
+  }
+ },
+ "p_m_fallenKnight": {
+  "img": "mon_people.png",
+  "w": 48,
+  "h": 44,
+  "y0": 528,
+  "anims": {
+   "idle": {
+    "row": 0,
+    "n": 4
+   },
+   "run": {
+    "row": 1,
+    "n": 4
+   },
+   "attack": {
+    "row": 2,
+    "n": 4
+   }
+  }
+ },
+ "p_m_mirrorKnight": {
+  "img": "mon_people.png",
+  "w": 48,
+  "h": 44,
+  "y0": 660,
+  "anims": {
+   "idle": {
+    "row": 0,
+    "n": 4
+   },
+   "run": {
+    "row": 1,
+    "n": 4
+   },
+   "attack": {
+    "row": 2,
+    "n": 4
+   }
+  }
+ },
+ "p_m_necroAcolyte": {
+  "img": "mon_people.png",
+  "w": 48,
+  "h": 44,
+  "y0": 792,
+  "anims": {
+   "idle": {
+    "row": 0,
+    "n": 4
+   },
+   "run": {
+    "row": 1,
+    "n": 4
+   },
+   "attack": {
+    "row": 2,
+    "n": 4
+   }
+  }
+ },
+ "p_m_wraith": {
+  "img": "mon_people.png",
+  "w": 48,
+  "h": 44,
+  "y0": 924,
+  "anims": {
+   "idle": {
+    "row": 0,
+    "n": 4
+   },
+   "run": {
+    "row": 1,
+    "n": 4
+   },
+   "attack": {
+    "row": 2,
+    "n": 4
+   }
+  }
+ },
+ "p_m_cultist": {
+  "img": "mon_people.png",
+  "w": 48,
+  "h": 44,
+  "y0": 1056,
+  "anims": {
+   "idle": {
+    "row": 0,
+    "n": 4
+   },
+   "run": {
+    "row": 1,
+    "n": 4
+   },
+   "attack": {
+    "row": 2,
+    "n": 4
+   }
+  }
+ },
+ "p_m_stargazer": {
+  "img": "mon_people.png",
+  "w": 48,
+  "h": 44,
+  "y0": 1188,
+  "anims": {
+   "idle": {
+    "row": 0,
+    "n": 4
+   },
+   "run": {
+    "row": 1,
+    "n": 4
+   },
+   "attack": {
+    "row": 2,
+    "n": 4
+   }
+  }
+ },
+ "p_m_graveKeeper": {
+  "img": "mon_people.png",
+  "w": 48,
+  "h": 44,
+  "y0": 1320,
+  "anims": {
+   "idle": {
+    "row": 0,
+    "n": 4
+   },
+   "run": {
+    "row": 1,
+    "n": 4
+   },
+   "attack": {
+    "row": 2,
+    "n": 4
+   }
+  }
+ },
+ "p_m_darkArcher": {
+  "img": "mon_people.png",
+  "w": 48,
+  "h": 44,
+  "y0": 1452,
+  "anims": {
+   "idle": {
+    "row": 0,
+    "n": 4
+   },
+   "run": {
+    "row": 1,
+    "n": 4
+   },
+   "attack": {
+    "row": 2,
+    "n": 4
+   }
+  }
+ },
+ "p_m_goblinShaman": {
+  "img": "mon_people.png",
+  "w": 48,
+  "h": 44,
+  "y0": 1584,
+  "anims": {
+   "idle": {
+    "row": 0,
+    "n": 4
+   },
+   "run": {
+    "row": 1,
+    "n": 4
+   },
+   "attack": {
+    "row": 2,
+    "n": 4
+   }
+  }
+ },
+ "p_m_iceShaman": {
+  "img": "mon_people.png",
+  "w": 48,
+  "h": 44,
+  "y0": 1716,
+  "anims": {
+   "idle": {
+    "row": 0,
+    "n": 4
+   },
+   "run": {
+    "row": 1,
+    "n": 4
+   },
+   "attack": {
+    "row": 2,
+    "n": 4
+   }
+  }
+ },
+ "p_m_clockmaker": {
+  "img": "mon_people.png",
+  "w": 48,
+  "h": 44,
+  "y0": 1848,
+  "anims": {
+   "idle": {
+    "row": 0,
+    "n": 4
+   },
+   "run": {
+    "row": 1,
+    "n": 4
+   },
+   "attack": {
+    "row": 2,
+    "n": 4
+   }
+  }
+ },
+ "p_m_chortShaman": {
+  "img": "mon_people.png",
+  "w": 48,
+  "h": 44,
+  "y0": 1980,
+  "anims": {
+   "idle": {
+    "row": 0,
+    "n": 4
+   },
+   "run": {
+    "row": 1,
+    "n": 4
+   },
+   "attack": {
+    "row": 2,
+    "n": 4
+   }
+  }
+ },
+ "p_m_shieldDemon": {
+  "img": "mon_people.png",
+  "w": 48,
+  "h": 44,
+  "y0": 2112,
+  "anims": {
+   "idle": {
+    "row": 0,
+    "n": 4
+   },
+   "run": {
+    "row": 1,
+    "n": 4
+   },
+   "attack": {
+    "row": 2,
+    "n": 4
+   }
+  }
+ },
+ "p_m_bogWitch": {
+  "img": "mon_people.png",
+  "w": 48,
+  "h": 44,
+  "y0": 2244,
+  "anims": {
+   "idle": {
+    "row": 0,
+    "n": 4
+   },
+   "run": {
+    "row": 1,
+    "n": 4
+   },
+   "attack": {
+    "row": 2,
+    "n": 4
+   }
+  }
+ },
+ "p_m_frostWitch": {
+  "img": "mon_people.png",
+  "w": 48,
+  "h": 44,
+  "y0": 2376,
+  "anims": {
+   "idle": {
+    "row": 0,
+    "n": 4
+   },
+   "run": {
+    "row": 1,
+    "n": 4
+   },
+   "attack": {
+    "row": 2,
+    "n": 4
+   }
+  }
+ },
+ "p_m_raidQueen": {
+  "img": "mon_people.png",
+  "w": 48,
+  "h": 44,
+  "y0": 2508,
+  "anims": {
+   "idle": {
+    "row": 0,
+    "n": 4
+   },
+   "run": {
+    "row": 1,
+    "n": 4
+   },
+   "attack": {
+    "row": 2,
+    "n": 4
+   }
+  }
+ },
+ "p_m_forestArcher": {
+  "img": "mon_people.png",
+  "w": 48,
+  "h": 44,
+  "y0": 2640,
+  "anims": {
+   "idle": {
+    "row": 0,
+    "n": 4
+   },
+   "run": {
+    "row": 1,
+    "n": 4
+   },
+   "attack": {
+    "row": 2,
+    "n": 4
+   }
+  }
+ },
+ "p_m_hawkRider": {
+  "img": "mon_people.png",
+  "w": 48,
+  "h": 44,
+  "y0": 2772,
+  "anims": {
+   "idle": {
+    "row": 0,
+    "n": 4
+   },
+   "run": {
+    "row": 1,
+    "n": 4
+   },
+   "attack": {
+    "row": 2,
+    "n": 4
+   }
+  }
+ },
+ "p_m_iceArcher": {
+  "img": "mon_people.png",
+  "w": 48,
+  "h": 44,
+  "y0": 2904,
+  "anims": {
+   "idle": {
+    "row": 0,
+    "n": 4
+   },
+   "run": {
+    "row": 1,
+    "n": 4
+   },
+   "attack": {
+    "row": 2,
+    "n": 4
+   }
+  }
+ },
+ "p_m_bandit": {
+  "img": "mon_people.png",
+  "w": 48,
+  "h": 44,
+  "y0": 3036,
+  "anims": {
+   "idle": {
+    "row": 0,
+    "n": 4
+   },
+   "run": {
+    "row": 1,
+    "n": 4
+   },
+   "attack": {
+    "row": 2,
+    "n": 4
+   }
+  }
+ },
+ "p_m_orcRaider": {
+  "img": "mon_people.png",
+  "w": 48,
+  "h": 44,
+  "y0": 3168,
+  "anims": {
+   "idle": {
+    "row": 0,
+    "n": 4
+   },
+   "run": {
+    "row": 1,
+    "n": 4
+   },
+   "attack": {
+    "row": 2,
+    "n": 4
+   }
+  }
+ },
+ "p_m_orcWarlord": {
+  "img": "mon_people.png",
+  "w": 48,
+  "h": 44,
+  "y0": 3300,
+  "anims": {
+   "idle": {
+    "row": 0,
+    "n": 4
+   },
+   "run": {
+    "row": 1,
+    "n": 4
+   },
+   "attack": {
+    "row": 2,
+    "n": 4
+   }
+  }
+ },
+ "p_m_rockThrower": {
+  "img": "mon_people.png",
+  "w": 48,
+  "h": 44,
+  "y0": 3432,
+  "anims": {
+   "idle": {
+    "row": 0,
+    "n": 4
+   },
+   "run": {
+    "row": 1,
+    "n": 4
+   },
+   "attack": {
+    "row": 2,
+    "n": 4
+   }
+  }
+ },
+ "p_m_ghoul": {
+  "img": "mon_people.png",
+  "w": 48,
+  "h": 44,
+  "y0": 3564,
+  "anims": {
+   "idle": {
+    "row": 0,
+    "n": 4
+   },
+   "run": {
+    "row": 1,
+    "n": 4
+   },
+   "attack": {
+    "row": 2,
+    "n": 4
+   }
+  }
+ }
+}

@@ -292,17 +292,17 @@ def crab(shell, claw, coral):
     W, H = 30, 20
     G = H - 1
     ramps = {'s': ramp(shell), 'c': ramp(claw), 'leg': ramp(shade(shell, -0.1)), 'co': ramp(coral)}
-    flats = {'eye': '#1a0e10', 'co2': shade(coral, 0.35)}
+    flats = {'eye': '#1a0e10', 'co2': shade(coral, 0.35), 'nip': OUT}
     parts = []
     for side, nm, z in ((-1, 'F', 0.5), (1, 'N', 2.4)):
         for k in range(3):
             sx = 10 + k * 4
             parts.append(Part('leg%s%d' % (nm, k), 'body', (sx, G - 6), z + k * 0.01, [C('leg', (sx, G - 6), (sx - 3 + k, G - 4), 0.9), C('leg', (sx - 3 + k, G - 4), (sx - 4.4 + k * 1.4, G - 0.5), 0.75)], sep=False))
-    parts.append(Part('clawF', 'body', (21, G - 8), 0.7, [C('c', (21, G - 8), (24.6, G - 11), 1.2), E('c', 26, G - 12.4, 2.6, 2.0)]))
+    parts.append(Part('clawF', 'body', (21, G - 8), 0.7, [C('c', (21, G - 8), (25.4, G - 10), 1.3), E('c', 27, G - 13, 2.4, 2.8), Pg('nip', (27, G - 13), (26.8, G - 16.5), (27.8, G - 16.5), flat=True)]))
     parts.append(Part('body', None, (15, G - 6), 2, [E('s', 15, G - 7.6, 9.0, 4.6), E('s', 15.6, G - 5.4, 8.0, 2.6), Pg('co', (8, G - 11), (7.2, G - 16.4), (9.6, G - 13), (10.6, G - 17.2), (11.6, G - 11.6)),
                                                     Pg('co', (14.6, G - 12), (15.6, G - 15.6), (17.4, G - 12.2)), E('co2', 10.4, G - 16.6, 0.7, 0.7, flat=True), E('co2', 7.4, G - 15.8, 0.6, 0.6, flat=True),
-                                                    C('s', (19.6, G - 10.4), (20.6, G - 14), 0.55), C('s', (21.4, G - 10), (23, G - 13.2), 0.55), E('eye', 20.6, G - 14.4, 0.9, 0.9, flat=True), E('eye', 23.2, G - 13.6, 0.9, 0.9, flat=True)], tex=0.14))
-    parts.append(Part('clawN', 'body', (22, G - 6), 3, [C('c', (22, G - 6), (25.6, G - 7), 1.4), E('c', 27.2, G - 7.6, 2.8, 2.4), Pg('c', (27, G - 9.6), (29.6, G - 11), (29.4, G - 8.2)), Pg('s', (27.2, G - 6.6), (29.8, G - 5.4), (27.8, G - 5.0))]))
+                                                    C('s', (17.6, G - 10.4), (18.0, G - 13.2), 1.0), C('s', (21.4, G - 10), (22.0, G - 13.2), 1.0), E('eye', 18.0, G - 13.4, 0.9, 0.9, flat=True), E('eye', 22.0, G - 13.4, 0.9, 0.9, flat=True)], tex=0.14))
+    parts.append(Part('clawN', 'body', (22, G - 6), 3, [C('c', (21, G - 5), (25.6, G - 4.6), 1.5), E('c', 28.4, G - 6.2, 3.3, 3.0), Pg('nip', (28.6, G - 6.4), (32.4, G - 7.4), (32.4, G - 6.2), flat=True)]))
     m = Model(W, H, parts, ramps, OUT, flats)
     names = ['leg%s%d' % (nm, k) for nm in 'FN' for k in range(3)]
 
@@ -656,6 +656,15 @@ C_ = {
 
 
 CREATURE_COLORS = 11
+# 2026-12-22: 줄여 그리면서 사라진 눈을 가로 1 · 세로 2 도트로 다시 찍는다 (위 칸 · 아래 칸 색)
+DK = '#140e12'
+EYES = {'frostWolf': ('#2a8ae0', DK), 'hyena': (DK, DK), 'boarRunner': (DK, DK), 'salamander': (DK, DK), 'seaSerpent': (DK, DK), 'sandScorpion': (DK, DK), 'bigBeetle': ('#ffe070', '#ff9a2a'), 'coralCrab': ('#ffffff', DK), 'raidDragon': ('#ffe040', DK), 'harpy': (DK, DK)}
+WIDER = ('frostWolf', 'hyena', 'boarRunner', 'salamander', 'seaSerpent', 'sandScorpion', 'bigBeetle', 'coralCrab')
+def eyes_on(model, cid):
+    for p in model.parts:
+        found = [s for s in p.shapes if s.key == 'eye' or s.key == 'eyeW' or s.key == 'pupil']
+        p.shapes = [s for s in p.shapes if s not in found]
+        for s in [s for s in found if s.key == 'eye']: model.stamps.append({'part': p.name, 'x': s.args[0], 'y': s.args[1], 'w': 1, 'h': 2, 'color': EYES[cid][0]})
 from pixelrig import reduce_colors
 
 if __name__ == '__main__':
@@ -665,8 +674,22 @@ if __name__ == '__main__':
     for cid, fn in C_.items():
         if only and cid not in only: continue
         model, an = fn()
-        rows = [[model.render(dict(p)) for p in fr] for _, fr in an]
+        if cid in WIDER: model.w += 8; model.offset = (model.offset[0] + 4, model.offset[1])  # 주둥이 · 집게가 칸 끝에서 잘리던 것
+        if cid in EYES: eyes_on(model, cid)
+        placed = []
+        def shot(p):
+            im = model.render(dict(p)); placed.append(list(getattr(model, 'placed', []))); return im
+        rows = [[shot(p) for p in fr] for _, fr in an]
         rows = reduce_colors(rows, CREATURE_COLORS)  # 플레이어(0x72) · 사람 도트와 같은 색 수 (재질마다 2~3단)
+        if cid in EYES:  # 색을 줄인 뒤에 눈을 다시 찍는다 (비슷한 색으로 뭉개지지 않게)
+            it = iter(placed)
+            for fr in rows:
+                for im in fr:
+                    q = im.load()
+                    for xs, y0 in next(it):
+                        for x in xs:
+                            for k, c in enumerate(EYES[cid]):
+                                if 0 <= x < im.width and 0 <= y0 + k < im.height: q[x, y0 + k] = tuple(int(c[i:i + 2], 16) for i in (1, 3, 5)) + (255,)
         cols = max(len(r) for r in rows)
         blk = Image.new('RGBA', (cols * model.w, len(rows) * model.h), (0, 0, 0, 0))
         for r, fr in enumerate(rows):
