@@ -1,8 +1,8 @@
 {
  "u_spikeSlime": {
   "img": "spike_slime.png",
-  "w": 22,
-  "h": 20,
+  "w": 28,
+  "h": 26,
   "y0": 0,
   "anims": {
    "idle": {
@@ -11,6 +11,14 @@
    },
    "run": {
     "row": 1,
+    "n": 4
+   },
+   "hop": {
+    "row": 2,
+    "n": 6
+   },
+   "attack": {
+    "row": 3,
     "n": 4
    }
   }

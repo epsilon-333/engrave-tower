@@ -311,6 +311,12 @@ export const EnemyAiMethods = {
         vx += nx * s; vy += ny * s; const L2 = Math.hypot(vx, vy) || 1; vx /= L2; vy /= L2;
       }
       e.moving = (vx || vy) && spd > 0;
+      if (def.bounce) { // 가시 슬라임: 웅크렸다 튀어 나아간다 — 땅에 붙어 있을 때는 멈추고 떴을 때만 나아간다 (한 번에 0.5초 · 평균 빠르기는 그대로)
+        const u = e.hopU || 0;
+        if (e.windT > 0 || frozen) e.hopU = 0;
+        else if (e.moving || u > 0) { e.hopU = u + DT / 0.5; if (e.hopU >= 1) { e.hopU = e.moving ? e.hopU - 1 : 0; this.emit({ t: 'slimeHop', x: e.x, y: e.y }); } }
+        if (!(e.windT > 0)) spd *= e.hopU > 0.3 && e.hopU < 0.9 ? 1.6 : 0.1;
+      }
       if (e.moving) e.walkT += DT;
       if (Math.abs(vx) > 0.1) e.dir = vx > 0 ? 1 : -1;
       if (e.faceLock) e.dir = Math.cos(e.face) >= 0 ? 1 : -1; // 방패병: 몸은 방패 쪽을 본다

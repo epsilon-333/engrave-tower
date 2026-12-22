@@ -238,6 +238,7 @@ export const EventMethods = {
         case 'shake': this.shake = Math.max(this.shake, ev.v); break;
         case 'telegraph': this.fx.push({ k: 'tele', ...ev, t: 0.6, max: 0.6 }); break;
         case 'windup': this.alerts.set(ev.id, 0.4); break;
+        case 'slimeHop': for (let i = 0; i < 5; i++) { const d = i % 2 ? 1 : -1; this.parts.push({ x: ev.x + d * (5 + Math.random() * 3), y: ev.y + 2, vx: d * (14 + Math.random() * 22), vy: -22 - Math.random() * 22, t: 0.35, max: 0.35, color: i < 2 ? '#c484ec' : '#8a4ac4', g: 190, chunk: true, floor: ev.y + 4, size: 1 }); } break; // 가시 슬라임 착지: 양옆으로 튀는 점액
         case 'strike': this.fx.push({ k: 'claw', ...ev, t: 0.16, max: 0.16 }); this.lunge.set(ev.id, { t: 0.14, ang: ev.ang }); break;
         case 'banner': this.banner = { text: ev.text, sub: ev.sub, t: ev.sub ? 3.5 : 2.5, color: ev.color }; sfx('levelup', { vol: 0.6 }); break;
         case 'hitstop': this.addStop(ev.v); break;

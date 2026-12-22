@@ -1151,6 +1151,21 @@ export class Renderer {
     if (art.teacherLook) { const ra = RACE_ART[e.raceLook || w.b?.race] || RACE_ART.knight; return { ...art, base: ra.base, tint: ra.tint }; } // 숨은 스승: 플레이어와 같은 종족 캐릭터 그림 (색 · 크기는 sim/teacher.js)
     return art;
   }
+  // 통통 뛰는 슬라임 (가시 슬라임 · 2026-12-22): 웅크림 → 솟음 → 뜸 → 떨어짐 → 철퍽 · 공격은 납작해졌다가 가시를 세우며 솟는다
+  hopFrame(w, e, art) {
+    const M = (e._hop ||= { h: 0, t: w.t, u: 0, ut: w.t, atk: -9 }), H = frames(art.base, 'hop'), A = frames(art.base, 'attack');
+    const dt = Math.max(0, w.t - M.t); M.t = w.t;
+    if (e.hopU !== M.u) { M.u = e.hopU; M.ut = w.t; }
+    const u = w.t - M.ut < 0.12 ? M.u || 0 : 0; // 다른 일로 걸음이 멈추면 공중에 떠 있지 않는다
+    let name, h = 0;
+    if (e.windT > 0) { M.atk = w.t; name = A[e.windT > 0.12 ? 0 : 1]; }
+    else if (w.t - M.atk < 0.22) name = A[w.t - M.atk < 0.13 ? 2 : 3];
+    else if (e.mv?.k === 'leap') name = e.jumpH > 0.5 ? H[e.mv.t > (e.mv.max || 0.75) * 0.35 ? 2 : 4] : H[0]; // 뛰어들기 (높이는 시뮬레이션의 jumpH)
+    else if (u > 0) { const a = (u - 0.3) / 0.6; h = a > 0 && a < 1 ? 9 * 4 * a * (1 - a) : 0; name = H[u < 0.16 ? 0 : u < 0.3 ? 1 : a < 0.35 ? 2 : a < 0.65 ? 3 : a < 1 ? 4 : 5]; }
+    else name = this.animFrame(art.base, 'idle', w.t + e.phase, 5);
+    M.h = Math.max(h, M.h - dt * 90); if (M.h < 0) M.h = 0; // 공중에서 끊겨도 툭 떨어진다
+    return { name, h: Math.round(M.h) };
+  }
   // 보스 시트: 지금 하는 일에 맞는 자세 그림 하나를 통째로 (조각을 움직이지 않는다)
   // 서기 = 두 자세를 천천히 번갈아 (숨쉬기) · 걷기 = 두 자세를 빠르게 · 내려치기 · 돌진 · 도약 = 공격 자세 · 그 밖의 큰 기술 = 기술 자세
   // 보스 시트 그림 고르기. 걷기는 「걸은 거리」로 넘기고(발이 미끄러지지 않게), 잠깐 멈춘 것은 걷기로 둔다(깜빡이지 않게),
@@ -1372,7 +1387,8 @@ export class Renderer {
     if (e.morphT > 0) e.morphT -= dt;
     const sc = art.sheet ? (art.px || 1) * (e.morphT > 0 ? 1 + 0.06 * Math.sin((1 - e.morphT / 0.9) * Math.PI) : 1) // 보스 시트: 도트 그대로 1:1 (키우면 번진다 · 키울 때는 정수 배 art.px)
       : (art.scale || 1) * (e.scale || 1) * (e.morphT > 0 ? 1 + 0.18 * Math.sin((1 - e.morphT / 0.9) * Math.PI) : 1);
-    const name = art.sheet ? this.bossFrame(w, e, art) : this.animFrame(art.base, e.moving ? 'run' : 'idle', w.t + e.phase, e.moving ? (art.fpsRun || 10) : (art.fpsIdle || 6));
+    const hop = art.hopAtk ? this.hopFrame(w, e, art) : null;
+    const name = hop ? hop.name : art.sheet ? this.bossFrame(w, e, art) : this.animFrame(art.base, e.moving ? 'run' : 'idle', w.t + e.phase, e.moving ? (art.fpsRun || 10) : (art.fpsIdle || 6));
     const wind = e.windT > 0;
     const fuse = e.fuse > 0 || e.blinkT > 0; // blinkT: 보스 기술 깜박임 신호 (슬라임 왕 부풀기)
     const flash = e.hitFlash > 0 ? true : ((wind && (!e.pose || e.windT < 0.22)) || fuse) && Math.floor(w.t * (fuse ? 30 : 20)) % 2 ? (fuse ? '#ffffff' : '#ff4040') : false; // 몸 기술: 준비 동작이 보이게 마지막 순간에만 번쩍
@@ -1417,16 +1433,16 @@ export class Renderer {
     else if (e.affix) { g.fillStyle = hexA(AFFIXES[e.affix].color, 0.25 + 0.1 * Math.sin(w.t * 5)); ellipse(g, e.x, e.y + 3, w0 * 0.5, w0 * 0.18); }
     if (fuse) { const R = def.boom?.r || 30, fl = 0.5 + 0.5 * Math.sin(w.t * 30); this.dfill(e.x, e.y, R, R * 0.62, '#ff6a2a', 0.18 + 0.16 * fl); this.dline(e.x, e.y, R, R * 0.62, `rgba(255,${190 + 50 * fl | 0},140,0.95)`, w.t * 12, 3, 2); } // 폭탄의 터질 자리: 맨 원 대신 다른 예고처럼 점묘 + 도는 점선 테두리 (깜빡인다)
     const ip = e.introT > 0 ? introPose(this, w, e) : this.digPose(w, e, dt); // 보스 등장: 떨어져 내린다 · 솟는다 · 모인다 / 땅 파고들기 · 튀어나오기
-    this.shadow(e.x, e.y + 3, Math.max(5, img.width * sc * 0.32) * (ip ? Math.max(0.2, ip.shadow) : 1));
+    this.shadow(e.x, e.y + 3, Math.max(5, (hop ? 18 : img.width) * sc * 0.32) * (ip ? Math.max(0.2, ip.shadow) : 1) * (hop ? 1 - hop.h * 0.035 : 1));
     if (art.ghost) g.globalAlpha = 0.65 + 0.15 * Math.sin(w.t * 3 + e.phase);
     if (e.fakeGhost) g.globalAlpha = 0.42 + 0.1 * Math.sin(w.t * 4 + e.id); // 얼굴 없는 자의 가짜 분신: 흐리다
     if (def.veil && !(e.revealT > 0)) g.globalAlpha = 0.13 + 0.05 * Math.sin(w.t * 5 + e.phase); // 지워진 기록: 맞기 전에는 거의 보이지 않는다
     if (e.cloak && !(e.revealT > 0)) g.globalAlpha = 0.16 + 0.06 * Math.sin(w.t * 4 + e.phase); // 은신 특성: 일렁이는 윤곽만
     const carryLift = e.carried > 0 ? 18 + (w.player.air || 0) : 0;
     const flyUp = art.fly ? 6 + Math.sin(w.t * 3 + e.phase) * 2 : 0; // 나는 몬스터는 땅 위에 떠 있다
-    const dx = Math.round(e.x - w0 / 2 + wobble), dy = Math.round(e.y + 4 - h0 - carryLift + lungeY - flyUp - (ip?.lift || 0) - (e.jumpH || 0) + (ip?.sink || 0) * h0);
+    const dx = Math.round(e.x - w0 / 2 + wobble), dy = Math.round(e.y + 4 - h0 - carryLift + lungeY - flyUp - (hop?.h || 0) - (ip?.lift || 0) - (e.jumpH || 0) + (ip?.sink || 0) * h0);
     if (ip) { g.globalAlpha *= ip.alpha; if (ip.sink > 0) { g.save(); g.beginPath(); g.rect(dx - 4, dy - 4, Math.round(w0) + 8, Math.round(e.y + 4 - dy) + 4); g.clip(); } }
-    let bp = e.pose ? beastPose(e.pose, e.dir || 1, w.t) : null;
+    let bp = e.pose && !hop ? beastPose(e.pose, e.dir || 1, w.t) : null;
     if (e.slimeSink && art.sheet) { const K = e.slimeSink, t = K.t, wob = t < K.down ? Math.sin(t * 34) * (0.12 + 0.18 * t / K.down) : t > K.down + K.under ? Math.sin(t * 30) * 0.16 * (1 - (t - K.down - K.under) / K.up) : 0; bp = { x: 0, y: 0, rot: 0, sx: 1 + wob, sy: 1 - wob * 0.9 }; } // 꿀렁 (가로로 퍼졌다 세로로 솟았다)
     if (bp && art.sheet && e.pose && !e.slimeSink) { // 통째로 그린 보스 그림은 기울이거나 늘이지 않는다: 일어서기(땅 찍기 준비)는 몸을 웅크렸다 뛰어올라 내려찍는 점프로
       const pk = 1 - e.pose.t / e.pose.max;
@@ -1437,7 +1453,7 @@ export class Renderer {
       const tw = e.feignT < 0.4 ? Math.sin(w.t * 40) * 1.5 : 0;
       g.save(); g.translate(Math.round(e.x), Math.round(e.y + 2)); g.rotate((e.dir || 1) * Math.PI / 2); g.drawImage(img, Math.round(-h0 + 2 + tw), Math.round(-w0 / 2), Math.round(w0), Math.round(h0)); g.restore();
     } else if (bp) {
-      g.save(); g.translate(Math.round(e.x + wobble + bp.x), Math.round(e.y + 4 - carryLift - flyUp + bp.y - (ip?.lift || 0) - (e.jumpH || 0) + (ip?.sink || 0) * h0)); g.rotate(bp.rot); g.scale(bp.sx, bp.sy);
+      g.save(); g.translate(Math.round(e.x + wobble + bp.x), Math.round(e.y + 4 - carryLift - flyUp - (hop?.h || 0) + bp.y - (ip?.lift || 0) - (e.jumpH || 0) + (ip?.sink || 0) * h0)); g.rotate(bp.rot); g.scale(bp.sx, bp.sy);
       g.drawImage(img, Math.round(-w0 / 2), Math.round(-h0), Math.round(w0), Math.round(h0)); g.restore();
       if (e.pose?.k === 'dizzy') for (let i = 0; i < 3; i++) { const a = w.t * 7 + i * 2.1; g.fillStyle = '#ffe060'; g.fillRect(Math.round(e.x + Math.cos(a) * 8), Math.round(dy - 5 + Math.sin(a) * 2), 2, 2); }
       if ((e.pose?.k === 'crouch' && e.mv?.k === 'headbutt') && dt > 0 && Math.random() < 0.35) this.parts.push({ x: e.x - (e.dir || 1) * e.r, y: e.y + 3, vx: -(e.dir || 1) * (30 + Math.random() * 40), vy: -20 - Math.random() * 20, t: 0.45, max: 0.45, color: '#a89880', g: 200, puff: true, size: 2 }); // 뒷발로 땅을 긁는 흙먼지

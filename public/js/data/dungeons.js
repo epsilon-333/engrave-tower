@@ -24,7 +24,7 @@ export const DUNGEONS = {
 
 // 우두머리: from(바탕 몬스터) · name · hp · atk · scale(그림 크기 배율) · tint(그림 색, CSS filter) · 그 밖에 덮어쓸 것
 export const DUNGEON_BOSSES = {
-  dgSlimeKing: { from: 'spikeSlime', name: '끈적 고블린 대장', hp: 320, atk: 9, scale: 1.9, r: 11, tint: 'hue-rotate(-60deg) saturate(1.4) brightness(1.1)', over: { elite: true, xp: 40, gold: 30, echo: { id: 'goo', rate: 1 } } },
+  dgSlimeKing: { from: 'spikeSlime', art: { base: 'goblin', tint: 'hue-rotate(-60deg) saturate(1.4) brightness(1.1)' }, name: '끈적 고블린 대장', hp: 320, atk: 9, scale: 1.9, r: 11, tint: 'hue-rotate(-60deg) saturate(1.4) brightness(1.1)', over: { bounce: false, elite: true, xp: 40, gold: 30, echo: { id: 'goo', rate: 1 } } },
   dgMossChief: { from: 'goblinChief', name: '이끼 가면 족장', hp: 380, atk: 15, scale: 1.05, tint: 'hue-rotate(55deg) saturate(1.25) brightness(0.95)', over: { xp: 60, gold: 40 } },
   dgGoblinSage: { from: 'goblinShaman', art: { base: 'u_goblinSage' }, name: '고블린 대주술사', hp: 360, atk: 10, scale: 1.6, r: 9, tint: 'hue-rotate(-40deg) saturate(1.5) brightness(0.9)', over: { elite: true, xp: 60, gold: 40, echo: { id: 'rust', rate: 1 } } },
   dgTempleWitch: { from: 'bogWitch', name: '가라앉은 사원의 무녀', hp: 800, atk: 13, scale: 1.6, r: 9, tint: 'hue-rotate(140deg) saturate(1.2) brightness(1.05)', over: { elite: true, xp: 90, gold: 60, echo: { id: 'venom', rate: 1 } } },

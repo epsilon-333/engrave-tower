@@ -67,7 +67,8 @@ export const MONSTER_ART = { // 2026-12-12 사용자: 옛 그림(c_ · 짐승) �
   raptorAlpha: { base: 'raptor_alpha', scale: 1.25 },
   // 새 몬스터 2 (직접 그린 그림)
   poisonSpider: { base: 'u_spider' }, chargeBoar: { beast: 'boar' }, iceWolf: { beast: 'wolf' }, fireBat: { base: 'u_bat2s', fly: true, scale: 1, fpsIdle: 9, fpsRun: 9, tint: 'sepia(1) saturate(4) hue-rotate(-25deg) brightness(1.1)' }, toxShroom: { base: 'u_shroom', tint: 'hue-rotate(280deg) saturate(1.2)' },
-  rockGolem: { base: 'u_rockGolem', sheet: true }, // 사용자 시트 (2026-12-12) desertScorpion: { beast: 'scorpion' }, shadeWraith: { beast: 'ghost', ghost: true, fly: true }, spikeSlime: { base: 'u_spikeSlime' },
+  rockGolem: { base: 'u_rockGolem', sheet: true }, // 사용자 시트 (2026-12-12)
+  desertScorpion: { beast: 'scorpion' }, shadeWraith: { beast: 'ghost', ghost: true, fly: true }, spikeSlime: { base: 'u_spikeSlime', hopAtk: true }, // hopAtk: 통통 뛰는 걸음 · 가시를 세우는 공격 그림 (2026-12-22)
   ironBeetle: { beast: 'beetle' }, fireSpirit: { base: 'u_elemFire', fly: true, scale: 0.5, fpsIdle: 9, fpsRun: 9 }, waterSpirit: { base: 'u_elemWater', fly: true, scale: 0.5, fpsIdle: 9, fpsRun: 9 }, watcherEye: { beast: 'eye', fly: true }, shadowPanther: { beast: 'panther' },
   lizardWarrior: { base: 'p_m_lizardWarrior' }, darkArcher: { base: 'p_m_darkArcher' }, mimic: { mimic: true },
   // 레이드 보스
