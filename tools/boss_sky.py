@@ -123,4 +123,52 @@ def whale(v):
     if v=='A': stamp(im,part,{2},up+V(24.6,-.2,6),[(0,0,'#fffbe0'),(1,0,'#ffe28a'),(-1,0,'#e6b04a'),(0,-1,'#0c1230'),(1,-1,'#0c1230'),(-1,-1,'#0c1230'),(2,0,'#0c1230'),(0,1,'#0c1230')],True)
     else: stamp(im,part,{2},up+V(22.4,.9,6),[(0,0,'#e2fff2'),(1,0,'#66ecc8'),(0,1,'#66ecc8'),(0,-1,'#22a090')],True)
     return im
-im=Image.fromarray((bird if which[0]=='b' else whale)(which[1])); print(which,im.size,im.getbbox()); im.save(sys.argv[2])
+def puffs(C,seed=0):      # 구름 덩이: 동글동글한 덩이를 녹여 붙이고 위는 희게 · 밑은 하늘빛 그늘
+    C=[(np.array(c,float),r) for c,r in C]
+    def f(p): return np.min(np.stack([L2_((p-c)/np.array([1.15,.85,.8]))-r for c,r in C],1),1)*.8
+    def mark(p,tn,mi):
+        d=np.stack([L2_(p-c)-r for c,r in C],1); k=d.argmin(1); y=np.array([(p[j,1]-C[q][0][1])/C[q][1] for j,q in enumerate(k)]); return np.where(y>.25,3,np.where(y>-.35,2,1)),mi
+    return (f,'cl',mark)
+def L2_(q): return np.sqrt((q*q).sum(1))
+def skywhale(v):
+    pal={'C':{'sk':['#1c3f7c','#2f66ae','#4a92d6','#7cbcee','#b4e0fa'],'bl':['#7ea6cc','#b4d2ea','#e2f1fb','#ffffff'],'gd':['#5a9ad0','#a8dcf6','#e6f8ff','#ffffff']},
+         'D':{'sk':['#2a2a6a','#4a4c9c','#6f7cc8','#9cb0e6','#d0dcfa'],'bl':['#c0708a','#f09a94','#ffc8a4','#fff0d0'],'gd':['#d0784a','#ffb25a','#ffe08a','#fff8d8']},
+         'E':{'sk':['#20567a','#3488a8','#5cbcc8','#9ce4de','#d8faf0'],'bl':['#8ab0c4','#c0dce4','#ecf8f6','#ffffff'],'gd':['#4a6a3a','#6e9c48','#a4cc62','#dcf0a0']}}[v]
+    pal['cl']=['#7ca4cc','#a8c8e6','#dcecf8','#ffffff'] if v!='D' else ['#a878a4','#e0a0a8','#ffd8c0','#fff6e8']
+    pal['st']=['#4a5060','#747c8c','#a4acb8','#d4dae0']
+    setup(120,96,58,76,pal,outline={'C':(18,36,78),'D':(30,24,70),'E':(16,48,66)}[v],yaw=0,pitch=0,rim=(),z=.76)
+    p=[]; G=np.eye(3); up=V(0,30,0)
+    def fin(P,mt,dk,rows=5):   # 날개 지느러미: 앞날은 매끈 · 뒷날은 깃처럼 갈라진다
+        F=loft(P); out=[(F,'sk',lm(F,(lambda t,v_,x,y,z:v_>-99,2-dk,None),(lambda t,v_,x,y,z:v_>.35,3-dk,None),(lambda t,v_,x,y,z:v_<-.4,1-dk if dk<2 else 0,None),(lambda t,v_,x,y,z:t>.86,2-dk,'gd')))]
+        return out
+    # 먼 날개 지느러미 (위로)
+    p.append((fin([(0,0,0,3.0,1.1),(-2,7,0,3.6,.9),(-7,14,0,3.2,.7),(-14,19.5,0,2.0,.5),(-22,22,0,.4,.3)],'sk',1),up+(V(12,3,-6) if v!='E' else V(19,3,-6)),G if v!='E' else rz(-.35),40))
+    # 꼬리: 크게 휘어 오른 두 갈래
+    tl=[]
+    for s_,k in ((1,1.0),(-1,.92)):
+        F=loft([(0,0,0,2.2,1.0),(-3.5,3.8*s_+.5,0,3.0,.8),(-8,8*s_+.6,0,2.4,.6),(-14*k,11*s_-.4,0,.4,.3)]); tl.append((F,'sk',lm(F,(lambda t,v_,x,y,z:v_*s_>.2,3,None),(lambda t,v_,x,y,z:v_*s_<-.45,1,None),(lambda t,v_,x,y,z:t>.80,2,'gd'))))
+    p.append((tl,up+V(-31,15.5,0),rz(.35 if v!='D' else .5),26))
+    B=loft([(-32,15.8,0,1.2,1.1),(-28,11.6,0,2.0,1.9),(-21,6.0,0,3.4,3.1),(-11,1.6,0,5.6,5.0),(1,0,0,7.4,6.4),(13,1.0,0,7.6,6.6),(23,3.2,0,6.0,5.4),(30,5.0,0,3.9,3.8),(33.6,6.0,0,1.8,2.0)],34)
+    R_=[(lambda t,v_,x,y,z:v_>-99,2,None),(lambda t,v_,x,y,z:v_>.42,3,None),(lambda t,v_,x,y,z:(v_>.78),4,None),(lambda t,v_,x,y,z:v_<-.05,1,None),(lambda t,v_,x,y,z:v_<-.30,2,'bl'),(lambda t,v_,x,y,z:v_<-.74,1,'bl'),(lambda t,v_,x,y,z:(v_<-.36)&(t>.42)&(np.sin(v_*24)>.5),1 if v!='D' else 1,None),(lambda t,v_,x,y,z:near(v_+.27+.10*np.clip((t-.78)*5,0,1),0,.06)&(t>.76),0,'sk')]
+    swirl=lambda t,v_: near(v_-.22-.16*np.sin(t*15),0,.085)&(t>.18)&(t<.74)
+    R_+= [(lambda t,v_,x,y,z:swirl(t,v_)&(np.sin(t*44)>-.55),3 if v=='C' else 2,'bl' if v=='C' else 'gd')]
+    p.append(([(B,'sk',lm(B,*R_))],up,G,46))
+    K=[]
+    if v=='C':      # 구름을 두른 고래: 등에 얹힌 구름 · 꼬리로 흘러가는 구름 줄기
+        K=[puffs([((8.5,8.8,1),2.8),((3,11.4,1),4.6),((-3.6,9.4,1),3.4),((-9.4,12.4,1),4.2),((-15.6,10.4,1),2.8),((-20.6,13.2,1),2.7),((-25.6,13.6,1),1.6),((-28.6,17.4,1),1.2)])]
+    elif v=='D':    # 노을 고래: 등지느러미와 뒤로 흐르는 노을빛 비단
+        for i,(x0,y0,l,h) in enumerate(((7,7,27,6),(0,7,30,10),(-8,7,24,7))):
+            F=loft([(x0,y0,0,1.4,.5),(x0-l*.3,y0+h*.75,0,1.9,.45),(x0-l*.62,y0+h*.75,0,1.6,.4),(x0-l,y0+h*1.5,0,.3,.3)]); K.append((F,'bl',lm(F,(lambda t,v_,x,y,z:v_>-99,1+(i%2),None),(lambda t,v_,x,y,z:v_>.3,3,None),(lambda t,v_,x,y,z:v_<-.5,0,None))))
+    else:           # 섬을 진 고래: 등에 풀밭 · 무너진 돌기둥 · 나무 한 그루
+        F=loft([(15,6.6,0,1.6,4),(9,8.0,0,2.6,5),(1,7.8,0,3.0,5.2),(-7,6.8,0,2.6,4.6),(-13,6.8,0,1.2,3)]); K.append((F,'gd',lm(F,(lambda t,v_,x,y,z:v_>-99,1,None),(lambda t,v_,x,y,z:v_>.35,2,None),(lambda t,v_,x,y,z:(v_>.35)&(np.sin(x*2.1)>.6),3,None),(lambda t,v_,x,y,z:v_<-.2+.3*np.sin(x*1.7),0,None))))
+        for x,h in ((11,8),(6,8),(-11,3.6)): K.append((box((x,9+h/2,1),(1.15,h/2,1.1),.2),'st',ink((lambda x_,y,z,x=x:x_>-99,2,None),(lambda x_,y,z,x=x:x_-x>.4,1,None),(lambda x_,y,z,x=x:np.sin(y*2.4)>.86,0,None),(lambda x_,y,z,x=x,h=h:y>9+h-1.4,3,None))))
+        K.append((box((8.5,17.8,1),(4.2,.9,1.3),.2,),'st',ink((lambda x_,y,z:x_>-99,3,None),(lambda x_,y,z:y<17.6,1,None))))
+        K.append((lock([(-3.4,9,0),(-3,13,0),(-3.8,16,0)],1.0,.7),'st',ink((lambda x_,y,z:x_>-99,0,None)))); T=puffs([((-4.4,20,0),4.4),((-9,17.6,.4),3.0),((0,17.6,.6),2.9)]); K.append((T[0],'gd',T[2]))
+    p.append((K,up,G,46))
+    if v in 'CE':   # 배 밑으로 흐르는 구름
+        p.append(([puffs([((-14,-3.4,3),2.0),((-19.4,-3.2,3),3.0),((-25.4,-4.2,3),2.2),((-30.4,-3.6,3),1.3)]),puffs([((20,-5.6,3),1.2),((16.4,-6.6,3),1.7),((12.6,-6.9,3),1.1)])] if v=='C' else [puffs([((-20,-1,3),1.2),((-24,-1.8,3),1.7),((-28,-1.4,3),1.0)])],up,G,44))
+    p.append((fin([(0,0,0,3.0,1.2),(-3,-6,0,4.0,1.0),(-9,-12.5,0,3.8,.8),(-17,-17.5,0,2.4,.6),(-26,-19.5,0,.4,.3)],'sk',0),up+V(12,-2.6,6),G,44))
+    im,part=L.down(*L.march(p)); e=up+V(23.2,4.6,6)
+    stamp(im,part,{2},e,[(0,0,'#ffffff'),(1,0,'#ffffff' if v!='D' else '#ffe08a'),(0,1,'#10204a'),(1,1,'#10204a'),(-1,0,'#10204a'),(-1,-1,'#10204a'),(0,-1,'#10204a'),(1,-1,'#10204a'),(2,-1,'#10204a')],True)
+    return im
+im=Image.fromarray((bird if which[0]=='b' else skywhale if which[1] in 'CDE' else whale)(which[1])); print(which,im.size,im.getbbox()); im.save(sys.argv[2])
