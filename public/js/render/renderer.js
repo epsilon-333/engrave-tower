@@ -187,7 +187,7 @@ import { OrigFxMethods } from './origfx.js';
 import { ChiefFxMethods } from './chieffx.js';
 import { GolemFxMethods } from './golemfx.js';
 import { WitchFxMethods } from './witchfx.js';
-import { SlimeFxMethods, puddle } from './slimefx.js';
+import { puddle } from './slimefx.js';
 import { TurtleFxMethods, lavaPool } from './turtlefx.js';
 import { FrostFxMethods } from './frostfx.js';
 import { LodeFxMethods } from './magnetfx.js';
@@ -333,7 +333,7 @@ export class Renderer {
       for (let cy = Math.floor((w.player.y - hh) / S); cy <= Math.floor((w.player.y + hh) / S); cy++) for (let cx = Math.floor((w.player.x - hw) / S); cx <= Math.floor((w.player.x + hw) / S); cx++) this.chunkAt(w, cx, cy, true);
     } else { this.mapCanvas = w.map.indoor ? renderInterior(w) : renderMap(w); this.mapCanvasNight = w.map.indoor ? renderInterior(w, true) : null; }
     this.fx = []; this.texts = []; this.parts = []; this.corpses = []; this.ambient = []; this.alerts.clear(); this.hpShow.clear(); this.healFx.clear(); this.squash.clear(); this.chestOpen.clear();
-    this.fxRocks = []; this.decals = []; this.cfx = []; this.gfx = []; this.hfx = []; this.ffx = []; this.frfx = []; this.lofx = []; this.sfx2 = []; this.tfx = []; this.wfx = []; this.cgfx = []; this.nmfx = []; this.swfx = []; this.fmfx = []; kitFxReset(this); this.cgArm = null; this.trail = []; this.rib = []; this.rhythmFx = []; // 층이 바뀌면 바닥 자국 · 보스 이펙트도 비운다 (2026-12-15)
+    this.fxRocks = []; this.decals = []; this.cfx = []; this.gfx = []; this.hfx = []; this.ffx = []; this.frfx = []; this.lofx = []; this.tfx = []; this.wfx = []; this.cgfx = []; this.nmfx = []; this.swfx = []; this.fmfx = []; kitFxReset(this); this.cgArm = null; this.trail = []; this.rib = []; this.rhythmFx = []; // 층이 바뀌면 바닥 자국 · 보스 이펙트도 비운다 (2026-12-15)
     this.banner = null; this.fade = 1;
     this.cam.x = w.player.x - this.VW / 2; this.cam.y = w.player.y - this.VH / 2;
     this.fog = document.createElement('canvas'); this.fog.width = w.tw; this.fog.height = w.th;
@@ -795,7 +795,7 @@ export class Renderer {
     }
     // 바닥 이펙트는 지형을 따른다: 땅에 새기는 것(갈라짐 · 그을음 · 먹물 · 긁힌 자국)은 걸을 수 있는 땅에만, 예고 원 · 마법진은 벽 위로만 안 보이게
     this.clipTiles(w, cx, cy, true); this.drawDecals(g, dt); this.anims.drawGround(g, dt); this.drawShadowWalk(w, dt); this.drawOoze(w); this.drawFx(w, dt, true, true); g.restore();
-    this.clipTiles(w, cx, cy, false); this.drawFx(w, dt, true, false); this.drawBog(w, cx, cy); this.drawChiefFx(w, dt, true); this.drawGolemFx(w, dt, true); this.drawTurtleFx(w, dt, true); this.drawFrostFx(w, dt, true); this.drawLodeFx(w, dt, true); this.drawCorpseFx(w, dt, true); this.drawNecroFx(w, dt, true); this.drawFactoryFx(w, dt, true); kitFxDraw(this, w, dt, true); this.drawHornFx(w, dt, true); this.drawFinFx(w, dt, true); this.drawWitchFx(w, dt, true); this.drawSlimeGround(w, dt); g.restore();
+    this.clipTiles(w, cx, cy, false); this.drawFx(w, dt, true, false); this.drawBog(w, cx, cy); this.drawChiefFx(w, dt, true); this.drawGolemFx(w, dt, true); this.drawTurtleFx(w, dt, true); this.drawFrostFx(w, dt, true); this.drawLodeFx(w, dt, true); this.drawCorpseFx(w, dt, true); this.drawNecroFx(w, dt, true); this.drawFactoryFx(w, dt, true); kitFxDraw(this, w, dt, true); this.drawHornFx(w, dt, true); this.drawFinFx(w, dt, true); this.drawWitchFx(w, dt, true); g.restore();
     if (w.veil?.size) { // 금 간 벽 너머 숨은 방: 깨기 전에는 벽 속 어둠처럼 덮어 둔다 (세린의 일지)
       for (const k of w.veil) { if (w.veilTile?.has(k)) continue; const x = (k % w.tw) * 16, y = ((k / w.tw) | 0) * 16; if (x < cx - 16 || x > cx + VW || y < cy - 16 || y > cy + VH) continue; g.fillStyle = '#000'; g.fillRect(x, y, 16, 16); } // 새까맣게 (2026-12-14)
     }
@@ -864,7 +864,7 @@ export class Renderer {
     this.drawTurtleFx(w, dt, false);
     this.drawFrostFx(w, dt, false); this.drawLodeFx(w, dt, false); this.drawCorpseFx(w, dt, false); this.drawNecroFx(w, dt, false); this.drawFactoryFx(w, dt, false); kitFxDraw(this, w, dt, false);
     this.drawWitchFx(w, dt, false);
-    this.drawSlimeAir(w, dt); this.drawWhipFx(w, dt); this.drawHornFx(w, dt, false); this.drawFinFx(w, dt, false); // 불채찍 (render/whipfx.js) · 뿔 기사 (render/hornfx.js)
+    this.drawWhipFx(w, dt); this.drawHornFx(w, dt, false); this.drawFinFx(w, dt, false); // 불채찍 (render/whipfx.js) · 뿔 기사 (render/hornfx.js)
     this.anims.draw(this.g, dt);
 
     if (w.climb) drawTowerOver(this, w, g, cx, cy); // 회오리 · 시간 칼날 · 되감기 잔상 · 고래 그림자 · 돌풍 예고
@@ -1653,19 +1653,11 @@ export class Renderer {
   drawCorpse(c, dt) {
     if (c.vx || c.vy) { c.x += c.vx * dt; c.y += c.vy * dt; const f = Math.exp(-7 * dt); c.vx *= f; c.vy *= f; if (Math.abs(c.vx) + Math.abs(c.vy) < 3) c.vx = c.vy = 0; } // 마지막 한 대에 튕겨 나간다
     if (!MONSTER_ART[c.defId]) { c.t = 0; return; }
-    const L = c.look || {}, art = this.enemyArt(this.world, { defId: c.defId, mirrorRace: L.mirrorRace, raceLook: L.raceLook }), tint = L.tintX || art.tint || ''; // 살아 있을 때와 같은 그림 · 색 · 크기
-    if (c.half) { // 갈라진 슬라임 왕의 작은 몸: 납작하게 퍼지며 땅에 녹아든다 (2026-12-11 · 큰 몸의 「갈라짐」 장면으로 쓰러지면 죽으면서 또 갈라지는 것처럼 보였다)
-      if (!c.melt) { c.melt = true; c.t = c.max = 1.4; this.sDrops?.(c.x, c.y - 6, 14, 100, 110); this.sSplat?.(c.x, c.y + 2, 14, 2); }
-      c.t -= dt; const k = Math.min(1, (c.max - c.t) / 0.9), img = sprite(frames(MONSTER_ART.slimeHalf.base, 'idle')[0], '', (c.max - c.t) < 0.08, c.dir < 0);
-      if (!img) return;
-      const sq = k * k, W = Math.round(img.width * (1 + 0.5 * sq)), H = Math.max(1, Math.round(img.height * (1 - 0.88 * sq)));
-      this.g.globalAlpha = Math.min(1, c.t / 0.5); this.g.drawImage(img, Math.round(c.x - W / 2), Math.round(c.y + 4 - H), W, H); this.g.globalAlpha = 1;
-      return;
-    }
+    const L = c.look || {}, art = c.half ? MONSTER_ART.slimeHalf : this.enemyArt(this.world, { defId: c.defId, mirrorRace: L.mirrorRace, raceLook: L.raceLook }), tint = L.tintX || art.tint || ''; // 살아 있을 때와 같은 그림 · 색 · 크기
     if (c.splitFx) { // 슬라임 왕이 처음 쓰러질 때: 시트의 「갈라짐」 장면을 빠르게 한 번 (그 사이 작은 몸 둘이 옆으로 나온다)
-      c.t -= dt; const fr = frames(art.base, 'death'), el = c.max - c.t, img = fr.length && sprite(fr[Math.min(fr.length - 1, Math.floor(el / c.max * fr.length))], '', false, c.dir < 0);
+      c.t -= dt; const fr = frames(art.base, 'split'), el = c.max - c.t, img = fr.length && sprite(fr[Math.min(fr.length - 1, Math.floor(el / c.max * fr.length))], '', false, c.dir < 0);
       if (!img) return;
-      this.g.globalAlpha = Math.min(1, c.t / 0.2); this.g.drawImage(img, Math.round(c.x - img.width / 2), Math.round(c.y + 4 - img.height)); this.g.globalAlpha = 1;
+      this.g.globalAlpha = Math.min(1, c.t / 0.2); this.g.drawImage(img, Math.round(c.x - img.width / 2), Math.round(c.y + 4 + (art.fy || 0) - img.height)); this.g.globalAlpha = 1;
       return;
     }
     if (art.sheet && atlas[`${art.base}_death_anim_f0`]) { // 보스: 시트의 쓰러지는 장면 → 누운 채 4초 → 흐려진다
@@ -2967,7 +2959,6 @@ export class Renderer {
     if (pr.hand && kitShot(this, pr)) return;
     if (pr.hand && this.drawHandProj(pr) !== false) return; // 손으로 짠 핵 단계의 탄 (render/handfx.js)
     if (pr.skind === 'voidfire') return this.drawVoidFire(pr); // 가면 족장의 보라 불덩이 (render/chieffx.js)
-    if (pr.skind === 'slimeBall' || pr.skind === 'slimeShard' || pr.skind === 'slimeBig') return this.drawSlimeProj(pr); // 슬라임 왕 (render/slimefx.js)
     if (pr.skind === 'venomOrb') return this.drawVenomOrb(pr); // 늪 마녀의 맹독 구슬 (render/witchfx.js)
     if (pr.skind === 'lavaOrb' || pr.skind === 'lavaDrop' || pr.skind === 'lavaBall') return this.drawLavaProj(pr); // 용암 거북 (render/turtlefx.js)
     if (pr.skind === 'lodeSpark') return this.drawLodeProj(pr); // 뇌철 군주의 불똥 (render/magnetfx.js)
@@ -4113,4 +4104,4 @@ function drawWeb(g, x, y, t, a) {
 }
 
 // 나눠 둔 메서드를 Renderer 에 붙인다
-Object.assign(Renderer.prototype, HudMethods, FxMethods, EventMethods, DecalMethods, AtmosMethods, OrigFxMethods, ChiefFxMethods, GolemFxMethods, WitchFxMethods, SlimeFxMethods, TurtleFxMethods, FrostFxMethods, LodeFxMethods, CorpseFxMethods, NecroFxMethods, FactoryFxMethods, WhipFxMethods, HornFxMethods, FinaleFxMethods);
+Object.assign(Renderer.prototype, HudMethods, FxMethods, EventMethods, DecalMethods, AtmosMethods, OrigFxMethods, ChiefFxMethods, GolemFxMethods, WitchFxMethods, TurtleFxMethods, FrostFxMethods, LodeFxMethods, CorpseFxMethods, NecroFxMethods, FactoryFxMethods, WhipFxMethods, HornFxMethods, FinaleFxMethods);

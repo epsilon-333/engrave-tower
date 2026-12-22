@@ -99,7 +99,6 @@ export const EventMethods = {
       if (this.finEvent(w, ev)) continue; // 핵 5단계 마무리 (render/finalefx.js)
       if (this.hornEvent(w, ev)) continue; // 뿔 기사 (render/hornfx.js)
       if (this.whipEvent(w, ev)) continue; // 불채찍 악마 (render/whipfx.js)
-      if (this.slimeEvent(w, ev)) continue; // 슬라임 왕 (render/slimefx.js)
       if (w.climb && towerEvent(this, w, ev)) continue; // 탑 51~100층 장치 · 보스 등장
       this._evSk = ev.foe ? null : ev.sk; // 갈래 그림이 스킬을 알도록 (origfx 가시 → 갈래 그림)
       if (ev.sk && !ev.foe && spacetimeFx.call(this, ev, w) === 'own') continue; // 시공 스킬은 세계가 뒤틀린다 (render/warpfx.js)
