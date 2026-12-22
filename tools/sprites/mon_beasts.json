@@ -1,5 +1,5 @@
 {
- "c_panther": {
+ "c_spStar": {
   "img": "mon_beasts.png",
   "w": 64,
   "h": 40,
@@ -19,7 +19,7 @@
    }
   }
  },
- "c_boarRunner": {
+ "c_eye": {
   "img": "mon_beasts.png",
   "w": 64,
   "h": 40,
@@ -39,7 +39,7 @@
    }
   }
  },
- "c_chargeBoar": {
+ "c_ghost": {
   "img": "mon_beasts.png",
   "w": 64,
   "h": 40,
@@ -59,7 +59,7 @@
    }
   }
  },
- "c_salamander": {
+ "c_ghostInk": {
   "img": "mon_beasts.png",
   "w": 64,
   "h": 40,
@@ -79,7 +79,7 @@
    }
   }
  },
- "c_desertScorpion": {
+ "c_gasBloat": {
   "img": "mon_beasts.png",
   "w": 64,
   "h": 40,
@@ -99,7 +99,7 @@
    }
   }
  },
- "c_bigBeetle": {
+ "c_jelly": {
   "img": "mon_beasts.png",
   "w": 64,
   "h": 40,
@@ -119,7 +119,7 @@
    }
   }
  },
- "c_ironBeetle": {
+ "c_mossSlug": {
   "img": "mon_beasts.png",
   "w": 64,
   "h": 40,
@@ -139,7 +139,7 @@
    }
   }
  },
- "c_coralCrab": {
+ "c_frostSlug": {
   "img": "mon_beasts.png",
   "w": 64,
   "h": 40,
@@ -159,339 +159,11 @@
    }
   }
  },
- "c_jungleWasp": {
-  "img": "mon_beasts.png",
-  "w": 64,
-  "h": 40,
-  "y0": 960,
-  "anims": {
-   "idle": {
-    "row": 0,
-    "n": 4
-   },
-   "run": {
-    "row": 1,
-    "n": 4
-   },
-   "attack": {
-    "row": 2,
-    "n": 4
-   }
-  }
- },
- "c_leech": {
-  "img": "mon_beasts.png",
-  "w": 64,
-  "h": 40,
-  "y0": 1080,
-  "anims": {
-   "idle": {
-    "row": 0,
-    "n": 4
-   },
-   "run": {
-    "row": 1,
-    "n": 4
-   },
-   "attack": {
-    "row": 2,
-    "n": 4
-   }
-  }
- },
- "c_sandWorm": {
-  "img": "mon_beasts.png",
-  "w": 64,
-  "h": 40,
-  "y0": 1200,
-  "anims": {
-   "idle": {
-    "row": 0,
-    "n": 4
-   },
-   "run": {
-    "row": 1,
-    "n": 4
-   },
-   "attack": {
-    "row": 2,
-    "n": 4
-   }
-  }
- },
- "c_raidDragon": {
-  "img": "mon_beasts.png",
-  "w": 64,
-  "h": 40,
-  "y0": 1320,
-  "anims": {
-   "idle": {
-    "row": 0,
-    "n": 4
-   },
-   "run": {
-    "row": 1,
-    "n": 4
-   },
-   "attack": {
-    "row": 2,
-    "n": 4
-   }
-  }
- },
- "c_horse": {
-  "img": "mon_beasts.png",
-  "w": 64,
-  "h": 40,
-  "y0": 1440,
-  "anims": {
-   "idle": {
-    "row": 0,
-    "n": 4
-   },
-   "run": {
-    "row": 1,
-    "n": 4
-   },
-   "attack": {
-    "row": 2,
-    "n": 4
-   }
-  }
- },
- "c_spStar": {
-  "img": "mon_beasts.png",
-  "w": 64,
-  "h": 40,
-  "y0": 1560,
-  "anims": {
-   "idle": {
-    "row": 0,
-    "n": 4
-   },
-   "run": {
-    "row": 1,
-    "n": 4
-   },
-   "attack": {
-    "row": 2,
-    "n": 4
-   }
-  }
- },
- "c_eye": {
-  "img": "mon_beasts.png",
-  "w": 64,
-  "h": 40,
-  "y0": 1680,
-  "anims": {
-   "idle": {
-    "row": 0,
-    "n": 4
-   },
-   "run": {
-    "row": 1,
-    "n": 4
-   },
-   "attack": {
-    "row": 2,
-    "n": 4
-   }
-  }
- },
- "c_ghost": {
-  "img": "mon_beasts.png",
-  "w": 64,
-  "h": 40,
-  "y0": 1800,
-  "anims": {
-   "idle": {
-    "row": 0,
-    "n": 4
-   },
-   "run": {
-    "row": 1,
-    "n": 4
-   },
-   "attack": {
-    "row": 2,
-    "n": 4
-   }
-  }
- },
- "c_ghostInk": {
-  "img": "mon_beasts.png",
-  "w": 64,
-  "h": 40,
-  "y0": 1920,
-  "anims": {
-   "idle": {
-    "row": 0,
-    "n": 4
-   },
-   "run": {
-    "row": 1,
-    "n": 4
-   },
-   "attack": {
-    "row": 2,
-    "n": 4
-   }
-  }
- },
- "c_gasBloat": {
-  "img": "mon_beasts.png",
-  "w": 64,
-  "h": 40,
-  "y0": 2040,
-  "anims": {
-   "idle": {
-    "row": 0,
-    "n": 4
-   },
-   "run": {
-    "row": 1,
-    "n": 4
-   },
-   "attack": {
-    "row": 2,
-    "n": 4
-   }
-  }
- },
- "c_jelly": {
-  "img": "mon_beasts.png",
-  "w": 64,
-  "h": 40,
-  "y0": 2160,
-  "anims": {
-   "idle": {
-    "row": 0,
-    "n": 4
-   },
-   "run": {
-    "row": 1,
-    "n": 4
-   },
-   "attack": {
-    "row": 2,
-    "n": 4
-   }
-  }
- },
- "c_mole": {
-  "img": "mon_beasts.png",
-  "w": 64,
-  "h": 40,
-  "y0": 2280,
-  "anims": {
-   "idle": {
-    "row": 0,
-    "n": 4
-   },
-   "run": {
-    "row": 1,
-    "n": 4
-   },
-   "attack": {
-    "row": 2,
-    "n": 4
-   },
-   "dig": {
-    "row": 3,
-    "n": 4
-   },
-   "rise": {
-    "row": 4,
-    "n": 4
-   }
-  }
- },
- "c_caveLurker": {
-  "img": "mon_beasts.png",
-  "w": 64,
-  "h": 40,
-  "y0": 2480,
-  "anims": {
-   "idle": {
-    "row": 0,
-    "n": 4
-   },
-   "run": {
-    "row": 1,
-    "n": 4
-   },
-   "attack": {
-    "row": 2,
-    "n": 4
-   }
-  }
- },
- "c_snowLurker": {
-  "img": "mon_beasts.png",
-  "w": 64,
-  "h": 40,
-  "y0": 2600,
-  "anims": {
-   "idle": {
-    "row": 0,
-    "n": 4
-   },
-   "run": {
-    "row": 1,
-    "n": 4
-   },
-   "attack": {
-    "row": 2,
-    "n": 4
-   }
-  }
- },
- "c_mossSlug": {
-  "img": "mon_beasts.png",
-  "w": 64,
-  "h": 40,
-  "y0": 2720,
-  "anims": {
-   "idle": {
-    "row": 0,
-    "n": 4
-   },
-   "run": {
-    "row": 1,
-    "n": 4
-   },
-   "attack": {
-    "row": 2,
-    "n": 4
-   }
-  }
- },
- "c_frostSlug": {
-  "img": "mon_beasts.png",
-  "w": 64,
-  "h": 40,
-  "y0": 2840,
-  "anims": {
-   "idle": {
-    "row": 0,
-    "n": 4
-   },
-   "run": {
-    "row": 1,
-    "n": 4
-   },
-   "attack": {
-    "row": 2,
-    "n": 4
-   }
-  }
- },
  "c_harpy": {
   "img": "mon_beasts.png",
   "w": 64,
   "h": 40,
-  "y0": 2960,
+  "y0": 960,
   "anims": {
    "idle": {
     "row": 0,

@@ -38,7 +38,7 @@ export const MONSTER_ART = { // 2026-12-12 사용자: 옛 그림(c_ · 짐승) �
   caveLurker: { base: 'c_caveLurker' },
   gasBloat: { base: 'c_gasBloat', fly: true, fpsIdle: 7, fpsRun: 9 },
   bogWitch: { base: 'p_m_bogWitch' },
-  mudLurker: { base: 'c_mole', digArt: true }, // 두더지: 파고들기 · 솟기 줄이 따로 있다 (tools/mon_beasts.py)
+  mudLurker: { base: 'u_mole', scale: 0.5, digArt: true, idleRun: true }, // 사용자 두더지 시트 (tools/mole_cut.py · 2026-12-13)
   pumpkinFiend: { base: 'pumpkin_dude' },
   chortShaman: { base: 'p_m_chortShaman' },
   shieldDemon: { base: 'p_m_shieldDemon' },
@@ -66,15 +66,15 @@ export const MONSTER_ART = { // 2026-12-12 사용자: 옛 그림(c_ · 짐승) �
   orcWarlord: { base: 'p_m_orcWarlord', scale: 1.35 },
   raptorAlpha: { base: 'f_raptorAlpha', scale: 1.25 },
   // 새 몬스터 2 (직접 그린 그림)
-  poisonSpider: { base: 'f_spider' }, chargeBoar: { base: 'c_chargeBoar' }, iceWolf: { beast: 'wolf' }, fireBat: { base: 'f_batFire', fly: true, fpsIdle: 9, fpsRun: 9 }, toxShroom: { base: 'u_shroom', tint: 'hue-rotate(280deg) saturate(1.2)' },
+  poisonSpider: { base: 'f_spider' }, chargeBoar: { beast: 'boar' }, iceWolf: { beast: 'wolf' }, fireBat: { base: 'f_batFire', fly: true, fpsIdle: 9, fpsRun: 9 }, toxShroom: { base: 'u_shroom', tint: 'hue-rotate(280deg) saturate(1.2)' },
   rockGolem: { base: 'u_rockGolem', sheet: true }, // 사용자 시트 (2026-12-12)
-  desertScorpion: { base: 'c_desertScorpion' }, shadeWraith: { base: 'c_ghost', ghost: true, fly: true }, spikeSlime: { base: 'u_spikeSlime', hopAtk: true }, // hopAtk: 통통 뛰는 걸음 · 가시를 세우는 공격 그림 (2026-12-22)
-  ironBeetle: { base: 'c_ironBeetle' }, fireSpirit: { base: 'f_elemFire', fly: true, fpsIdle: 9, fpsRun: 9 }, waterSpirit: { base: 'f_elemWater', fly: true, fpsIdle: 9, fpsRun: 9 }, watcherEye: { base: 'c_eye', fly: true, fpsIdle: 7, fpsRun: 9 }, shadowPanther: { beast: 'panther' },
+  desertScorpion: { beast: 'scorpion' }, shadeWraith: { base: 'c_ghost', ghost: true, fly: true }, spikeSlime: { base: 'u_spikeSlime', hopAtk: true }, // hopAtk: 통통 뛰는 걸음 · 가시를 세우는 공격 그림 (2026-12-22)
+  ironBeetle: { beast: 'beetle' }, fireSpirit: { base: 'f_elemFire', fly: true, fpsIdle: 9, fpsRun: 9 }, waterSpirit: { base: 'f_elemWater', fly: true, fpsIdle: 9, fpsRun: 9 }, watcherEye: { base: 'c_eye', fly: true, fpsIdle: 7, fpsRun: 9 }, shadowPanther: { beast: 'panther' },
   lizardWarrior: { base: 'p_m_lizardWarrior' }, darkArcher: { base: 'p_m_darkArcher' }, mimic: { mimic: true },
   // 레이드 보스
   raidGolem: { base: 'u_rockGolem', sheet: true, px: 2, tint: 'sepia(0.7) brightness(1.05)' },
   raidQueen: { base: 'p_m_raidQueen', scale: 2.1 },
-  raidDragon: { base: 'c_raidDragon', scale: 1.5 },
+  raidDragon: { base: 'c_raidDragon', scale: 1.25 },
   // 새 몬스터
   boarRunner: { base: 'c_boarRunner' },
   thornSprite: { base: 'u_vineSpirit', sheet: true, tint: 'hue-rotate(-30deg) saturate(1.2)' },
@@ -90,7 +90,7 @@ export const MONSTER_ART = { // 2026-12-12 사용자: 옛 그림(c_ · 짐승) �
   rockThrower: { base: 'p_m_rockThrower' },
   harpy: { base: 'c_harpy', fly: true },
   lavaLizard: { base: 'p_m_lavaLizard' },
-  sandWorm: { base: 'c_sandWorm' },
+  sandWorm: { base: 'c_sandWorm', scale: 1.1 },
   venomSpitter: { base: 'f_frog', fpsIdle: 6, fpsRun: 9 },
   fallenKnight: { base: 'p_m_fallenKnight', scale: 1.5 },
   // 탑 등반: 수호자 · 구역의 주인
@@ -108,7 +108,7 @@ export const MONSTER_ART = { // 2026-12-12 사용자: 옛 그림(c_ · 짐승) �
   windSpirit: { base: 'f_elemWind', fly: true, fpsIdle: 9, fpsRun: 9 },
   harpyWarrior: { base: 'f_harpyWarrior', fly: true, sheet: true }, // 사용자 검은 새 시트 (tools/harpy_cut.py · 2026-12-15)
   petalSprite: { base: 'f_elemLeaf', fly: true, fpsIdle: 9, fpsRun: 9 },
-  cloudSheep: { base: 'c_chargeBoar', tint: 'grayscale(1) brightness(2.3) contrast(0.75)' },
+  cloudSheep: { beast: 'boar', tint: 'grayscale(1) brightness(2.3) contrast(0.75)' },
   hawkRider: { base: 'p_m_hawkRider' },
   gargoyle: { base: 'u_rockGolem', sheet: true, tint: 'hue-rotate(200deg) saturate(0.8) brightness(1.1)' },
   stormHarpy: { base: 'c_harpy', fly: true, scale: 1.9, tint: 'hue-rotate(190deg) saturate(1.8) brightness(1.15) contrast(1.15)' },
@@ -130,7 +130,7 @@ export const MONSTER_ART = { // 2026-12-12 사용자: 옛 그림(c_ · 짐승) �
   clockmaker: { base: 'p_m_clockmaker' },
   foreman: { base: 'c_raidGolem', scale: 1.5, tint: 'sepia(1) saturate(1.6) hue-rotate(-10deg) brightness(1.05)' },
   clockKeeper: { base: 'p_m_iceShaman', scale: 2.0, tint: 'sepia(1) saturate(2.2) hue-rotate(5deg) brightness(1.25)' },
-  bookworm: { base: 'c_ironBeetle', tint: 'sepia(1) saturate(0.9) brightness(1.2)' },
+  bookworm: { beast: 'beetle', tint: 'sepia(1) saturate(0.9) brightness(1.2)' },
   grimoire: { beast: 'book', fly: true },
   inkWraith: { base: 'c_ghostInk', ghost: true, fly: true },
   stargazer: { base: 'p_m_stargazer' },
@@ -143,7 +143,7 @@ export const MONSTER_ART = { // 2026-12-12 사용자: 옛 그림(c_ · 짐승) �
   wingedApostle: { base: 'c_harpy', fly: true, tint: 'sepia(1) saturate(1.5) brightness(1.5)' },
   starlightSpirit: { base: 'c_spStar', fly: true, fpsIdle: 7, fpsRun: 9 },
   cultShade: { base: 'p_m_cultist', tint: 'brightness(0.55) contrast(1.4)' },
-  lightEater: { base: 'c_panther' },
+  lightEater: { beast: 'panther', tint: 'brightness(0.6) saturate(1.6) hue-rotate(30deg)' },
   highPriest: { base: 'p_cultist', scale: 1.9, tint: 'saturate(1.5) brightness(0.85) contrast(1.25)' },
   lastKing: { base: 'p_king', scale: 2.3, tint: 'sepia(0.5) saturate(1.4) brightness(1.4) contrast(1.1)' },
 };
