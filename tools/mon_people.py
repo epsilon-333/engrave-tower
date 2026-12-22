@@ -11,7 +11,7 @@ warnings.filterwarnings('ignore', category=DeprecationWarning)
 HERE = os.path.dirname(os.path.abspath(__file__)); X72 = os.path.join(HERE, '..', 'public', 'assets', '0x72')
 SHEET = Image.open(os.path.join(X72, 'sheet.png')).convert('RGBA')
 TL = {l.split()[0]: list(map(int, l.split()[1:5])) for l in open(os.path.join(X72, 'tile_list.txt'), encoding='utf-8') if len(l.split()) >= 5}
-W, H, CX, FOOT = 48, 44, 24, 43  # 발바닥은 맨 아래 줄 (다른 사람 그림과 같다)
+W, H, CX, FOOT = 64, 44, 32, 43  # 발바닥은 맨 아래 줄 (다른 사람 그림과 같다)
 OL = (34, 34, 34, 255)
 def hx(s): return tuple(int(s[i:i + 2], 16) for i in (1, 3, 5)) + (255,)
 
@@ -184,6 +184,12 @@ def wpn(kind, u, v, sp, pull=0):
     return None
 
 def draw(im, kind, x0, y0, deg, sp, pull=0):
+    # 무기 끝이 땅 아래(칸 밖)로 나가 잘리지 않게: 내려친 무기는 각도를 덜 숙이고 · 그래도 넘치면 손과 함께 올린다 (2026-12-22)
+    def low(d):
+        a = math.radians(d); ux, uy, vx, vy = math.cos(a), -math.sin(a), math.sin(a), math.cos(a)
+        return max((y for y in range(y0, H + 30) for x in range(W) if wpn(kind, (x - x0) * ux + (y - y0) * uy, (x - x0) * vx + (y - y0) * vy, sp, pull)), default=0) - (H - 2)
+    while deg < -2 and low(deg) > 0: deg += 2
+    up = max(0, low(deg)); y0 -= up
     a = math.radians(deg); ux, uy, vx, vy = math.cos(a), -math.sin(a), math.sin(a), math.cos(a)
     lay = Image.new('RGBA', (W, H)); p = lay.load(); hit = set()
     for y in range(H):
@@ -197,7 +203,7 @@ def draw(im, kind, x0, y0, deg, sp, pull=0):
                 # 활은 활대와 시위 사이를 비워 둔다
                 if kind == 'bow' and p[x, y][:3] == (244, 240, 228): continue
                 p[q] = OL
-    im.alpha_composite(lay)
+    im.alpha_composite(lay); return up
 
 def hand(im, x, y, c):
     p = im.load()
@@ -241,10 +247,10 @@ def armed(sp, im, bob, mode, i):
         if kind == 'rock': draw(out, 'rock', x + 1, y - 3, 90, sp); hand(out, x - 2, y, skin); return out
         if kind == 'claw': return out
         ang = {'spear': 90, 'staff': 90, 'bow': 90, 'shovel': 84}.get(kind, 62)
-        draw(out, kind, x + (1 if kind != 'bow' else 0), y, ang, sp); hand(out, x, y, skin); return out
+        y -= draw(out, kind, x + (1 if kind != 'bow' else 0), y, ang, sp); hand(out, x, y, skin); return out
     if kind == 'bow':
         x += (1, 2, 2, 1)[i]; y -= 3
-        draw(out, 'bow', x + 1, y, 90, sp, 5 if i == 0 else 0)
+        y -= draw(out, 'bow', x + 1, y, 90, sp, 5 if i == 0 else 0)
         if i == 0: draw(out, 'arrow', x + 1, y, 0, sp)
         hand(out, x + 3, y, skin)
         if i == 0: hand(out, x - 5, y, skin)
@@ -263,7 +269,7 @@ def armed(sp, im, bob, mode, i):
     dx, dy, ang = s
     if i == 0 and key == 'mel':  # 치켜든 무기는 몸 뒤에 (얼굴을 가리지 않게)
         back = Image.new('RGBA', (W, H)); draw(back, kind, x + dx - 2, y + dy, ang, sp); back.alpha_composite(im); hand(back, x + dx, y + dy, skin); return back
-    draw(out, kind, x + dx, y + dy, ang, sp); hand(out, x + dx, y + dy, skin)
+    dy -= draw(out, kind, x + dx, y + dy, ang, sp); hand(out, x + dx, y + dy, skin)
     return out
 
 def build(id):

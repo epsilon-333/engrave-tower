@@ -36,7 +36,7 @@ export const MONSTER_ART = { // 2026-12-12 사용자: 옛 그림(c_ · 짐승) �
   mossSlug: { base: 'c_mossSlug' },
   goblinShaman: { base: 'p_m_goblinShaman' },
   caveLurker: { base: 'c_caveLurker' },
-  gasBloat: { base: 'f_gasBloat', fly: true, runIdle: true },
+  gasBloat: { base: 'c_gasBloat', fly: true, fpsIdle: 7, fpsRun: 9 },
   bogWitch: { base: 'p_m_bogWitch' },
   mudLurker: { base: 'c_mole', digArt: true }, // 두더지: 파고들기 · 솟기 줄이 따로 있다 (tools/mon_beasts.py)
   pumpkinFiend: { base: 'pumpkin_dude' },
@@ -59,7 +59,7 @@ export const MONSTER_ART = { // 2026-12-12 사용자: 옛 그림(c_ · 짐승) �
   bandit: { base: 'p_m_bandit' },
   royalGuard: { base: 'p_royalGuard' },
   coralCrab: { base: 'c_coralCrab' },
-  jellyfish: { base: 'f_jelly', fly: true, runIdle: true },
+  jellyfish: { base: 'c_jelly', fly: true, fpsIdle: 7, fpsRun: 9 },
   seaSerpent: { base: 'f_seaSerpent' },
   dragonGuard: { base: 'p_m_dragonGuard', scale: 1.5 },
   labyrinthLord: { base: 'u_labyrinthLord', sheet: true, px: 2, atkT: 0.18, dieFps: 20, noIdle: true } /* 사용자 미노타우로스 시트 */,
@@ -69,7 +69,7 @@ export const MONSTER_ART = { // 2026-12-12 사용자: 옛 그림(c_ · 짐승) �
   poisonSpider: { base: 'f_spider' }, chargeBoar: { base: 'c_chargeBoar' }, iceWolf: { beast: 'wolf' }, fireBat: { base: 'f_batFire', fly: true, fpsIdle: 9, fpsRun: 9 }, toxShroom: { base: 'u_shroom', tint: 'hue-rotate(280deg) saturate(1.2)' },
   rockGolem: { base: 'u_rockGolem', sheet: true }, // 사용자 시트 (2026-12-12)
   desertScorpion: { base: 'c_desertScorpion' }, shadeWraith: { base: 'c_ghost', ghost: true, fly: true }, spikeSlime: { base: 'u_spikeSlime', hopAtk: true }, // hopAtk: 통통 뛰는 걸음 · 가시를 세우는 공격 그림 (2026-12-22)
-  ironBeetle: { base: 'c_ironBeetle' }, fireSpirit: { base: 'f_elemFire', fly: true, fpsIdle: 9, fpsRun: 9 }, waterSpirit: { base: 'f_elemWater', fly: true, fpsIdle: 9, fpsRun: 9 }, watcherEye: { beast: 'eye', fly: true }, shadowPanther: { beast: 'panther' },
+  ironBeetle: { base: 'c_ironBeetle' }, fireSpirit: { base: 'f_elemFire', fly: true, fpsIdle: 9, fpsRun: 9 }, waterSpirit: { base: 'f_elemWater', fly: true, fpsIdle: 9, fpsRun: 9 }, watcherEye: { base: 'c_eye', fly: true, fpsIdle: 7, fpsRun: 9 }, shadowPanther: { beast: 'panther' },
   lizardWarrior: { base: 'p_m_lizardWarrior' }, darkArcher: { base: 'p_m_darkArcher' }, mimic: { mimic: true },
   // 레이드 보스
   raidGolem: { base: 'u_rockGolem', sheet: true, px: 2, tint: 'sepia(0.7) brightness(1.05)' },

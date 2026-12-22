@@ -177,7 +177,6 @@ def build():
     R['f_elemWater'] = polish(el('u_elemWater'), .6, 4, 45, white(225), pair('#6fa8fa'))
     R['f_elemWind'] = polish(el('u_elemWind'), .6, 4, 50, lambda c, x, y, w, h: 31 <= x <= 39 and 17 <= y <= 22 and c[0] > 215, pair('#9b9ecc'))
     R['f_elemLeaf'] = polish(el('u_elemLeaf'), .6, 4, 22, white(225), pair('#a5e393'))
-    R['f_gasBloat'] = polish(cr('gasBloat'), 1, dark=22, ramp=['#b8c85a', '#8f9c46', '#727c38', '#d2e088', '#f8f0c0', '#3a1a10'], island=2)
     R['f_toad'] = polish(ct('u_toad'), .6, 5, 22, fix=at(TOAD, ['.kk.', 'kyyk', 'kykk', '.kk.'], {'y': '#f3b856', 'k': BK}, '#936556'))
     R['f_frog'] = polish(ct('u_frog'), .6, 5, 22, fix=at(FROG, ['wwk', 'wkk', 'wwk'], {'w': '#f4eec4', 'k': BK}, '#799c43'))
     R['f_spider'] = polish(load('spider', 'u_spider', 'spider.png'), 1, dark=22, ramp=['#4f455c', '#887b9a', '#3e3448'], fix=at(SPI, ['r.r', 'r.r'], {'r': '#ff4a3e'}))
@@ -212,7 +211,6 @@ def build():
     recol('f_spGlass', 'f_spider', {S1: '#6f9cb0', S2: '#d4ecf4', S3: '#507888', SE: '#3af0c0'}); recol('f_spCrawl', 'f_spider', {S1: '#b4c4d8', S2: '#f4f8fc', S3: '#8498b4', SE: '#4a8af0'}); recol('f_spGear', 'f_spider', {S1: '#a07434', S2: '#ecc868', S3: '#74501f', SE: '#ff7a3a'})
     fr = sorted({c[:3] for L in R['f_elemFire'].values() for im in L for _, c in im.getcolors() if c[3] and lum(c) > 36 and c[:3] != (255, 255, 255)}, key=lum)
     sand = ['#8a5c28', '#c8923c', '#e8bc60', '#f4d890', '#fff0c0']; recol('f_elemSand', 'f_elemFire', {'#ffffff': '#4a2c14'} | {'#%02x%02x%02x' % c: sand[round(i * 4 / max(1, len(fr) - 1))] for i, c in enumerate(fr)})
-    recol('f_jelly', 'f_gasBloat', {'#b8c85a': '#6cc4dc', '#8f9c46': '#4a94c0', '#727c38': '#3c74a8', '#d2e088': '#b0ecf4', '#3a1a10': '#142444'})
 
 if __name__ == '__main__':
     build(); meta = {}; W0 = max(L[0].width * len(L) for A in R.values() for L in A.values()); img = Image.new('RGBA', (W0, sum(L[0].height for A in R.values() for L in A.values()))); y = 0

@@ -9,7 +9,7 @@ from sprites import build_manifest, meta_path, OUT
 from people import shade
 from mon_people import tile
 HERE = os.path.dirname(os.path.abspath(__file__))
-W, H, G = 48, 40, 39  # G = 맨 아래 줄(발밑 외곽선)
+W, H, G = 64, 40, 39  # G = 맨 아래 줄(발밑 외곽선)
 K = '#222222'
 def hx(s): return tuple(int(s[i:i + 2], 16) for i in (1, 3, 5)) + (255,)
 def pal(a, u='#e8d8b0', g='#ffffff', **k):
@@ -19,7 +19,7 @@ def pal(a, u='#e8d8b0', g='#ffffff', **k):
 class Cv:
     def __init__(s, p): s.im = Image.new('RGBA', (W, H)); s.p = {k: hx(v) for k, v in p.items()}
     def put(s, rows, x, y, line=True, flip=False):  # 조각 하나: 외곽선을 두르고 얹는다 (조각이 겹치는 곳에도 짙은 선이 남는다)
-        px = s.im.load(); on = {}
+        px = s.im.load(); on = {}; x += 8  # 칸을 양옆 8칸 넓혔다 (날개 · 꼬리가 잘리지 않게)
         for j, r in enumerate(rows):
             r = r[::-1] if flip else r
             for i, ch in enumerate(r):
@@ -236,12 +236,12 @@ def slug(cols, lump):
         t = fr.getbbox()[1]; cv = Cv(lump['p'])
         if mode == 'attack':  # 움츠렸다 몸을 쭉 늘인다 (줄 단위로 옮기기만)
             d = [-2, 4, 5, 1][f]; o = Image.new('RGBA', (W, H)); n = fr.height - t
-            for j in range(t, fr.height): o.alpha_composite(fr.crop((0, j, fr.width, j + 1)), (16 + round(d * (1 - (j - t) / n)), H - fr.height + j + (1 if f == 0 and j < t + n - 4 else 0)))
+            for j in range(t, fr.height): o.alpha_composite(fr.crop((0, j, fr.width, j + 1)), (24 + round(d * (1 - (j - t) / n)), H - fr.height + j + (1 if f == 0 and j < t + n - 4 else 0)))
             cv.im = o; sh = d // 2
-        else: cv.im.alpha_composite(fr, (16, H - fr.height)); sh = 0
+        else: cv.im.alpha_composite(fr, (24, H - fr.height)); sh = 0
         a = cv.im.load()
         for x, y in lump['at']:  # 등에 붙은 덩이: 그 칸 위 첫 몸 칸에 얹는다
-            X = 16 + x + sh; top = next((j for j in range(H) if a[X, j][3]), None)
+            X = 16 + x + sh; top = next((j for j in range(H) if a[X + 8, j][3]), None)
             if top: cv.put(lump['map'], X - 1, max(top - y, H - 11))
         return cv.im
     return draw
@@ -252,7 +252,7 @@ WD = ["....aaaa", "...aaaaa", "..aaaaaa", ".caaaaa.", ".ccaaab.", "ccaab...", "c
 def harpy(p, hair, skin):
     sw = {'#ee8e2e': shade(hair, -.25), '#facb3e': hair, '#da4e38': shade(hair, -.25), '#fccba3': skin, '#5698cc': '#8a2a1a', '#3d734f': '#c8a070', '#4ba747': '#f0d8a8'}
     def draw(mode, f):
-        bx, by, dx, dy, op = MOT[mode][f]; cv = Cv(p); by = [0, -1, -1, 0][f] if mode != 'attack' else by * 2
+        bx, by, dx, dy, op = MOT[mode][f]; cv = Cv(p); by = [0, -1, -1, 0][f] if mode != "attack" else min(by, 0) * 2
         fr = tile(f'elf_f_idle_anim_f{0 if mode != "idle" else f}').copy(); px = fr.load()
         for y in range(fr.height):
             for x in range(fr.width):
@@ -263,7 +263,7 @@ def harpy(p, hair, skin):
         cv.put(w, x0 - 6, y0 + 15 + wy); cv.put(w, x0 + 13, y0 + 15 + wy, flip=True)
         kick = 4 if op else 0
         cv.put(['gg', '.g', 'ggg'] if not op else ['gg..', '.ggg', '.g.g'], x0 + 5 + kick, y0 + 27 - (2 if op else 0)); cv.put(['gg', '.g', 'ggg'] if not op else ['gg..', '.ggg', '.g.g'], x0 + 9 + kick, y0 + 27 - (3 if op else 0))
-        cv.im.alpha_composite(fr, (x0, y0)); return cv.im
+        cv.im.alpha_composite(fr, (x0 + 8, y0)); return cv.im
     return draw
 
 # ── 붉은 용: 큰 머리 · 짧은 목 · 박쥐 날개 (더 큰 칸) ──
@@ -457,7 +457,7 @@ if __name__ == '__main__':
     R['c_frostSlug'] = slug({'#4ba747': '#8cc4ec', '#3d734f': '#5a94c8', '#314152': '#40689a', '#9f294e': '#5a94c8'}, {'p': pal('#c4f0ff', g='#ffffff'), 'at': ((3, 4), (6, 5)), 'map': [".w.", ".w.", "wa.", "waa", "aab"]})
     R['c_harpyWar'] = harpy(pal('#4e4468', g='#f0b83c'), '#2e2840', '#e8b898')
     R['c_harpy'] = harpy(pal('#a86438', g='#f0b83c'), '#d8703a', '#fccba3')
-    for k in ['c_frostWolf', 'c_hyena', 'raptor_beast', 'raptor_alpha', 'c_sandScorpion', 'c_seaSerpent', 'c_spFire', 'c_spSand', 'c_spWater', 'c_spWind', 'c_spLeaf', 'c_eye', 'c_gasBloat', 'c_jelly', 'c_toad', 'c_frog', 'c_spider', 'c_spGlass', 'c_spCrawl', 'c_spGear', 'c_bat', 'c_batFire', 'c_batTime', 'c_batShard', 'c_harpyWar']: R.pop(k, None)  # 이 몬스터들은 원래 그림을 다듬은 것을 쓴다 (tools/mon_polish.py · 2026-12-22 사용자)
+    for k in ['c_frostWolf', 'c_hyena', 'raptor_beast', 'raptor_alpha', 'c_sandScorpion', 'c_seaSerpent', 'c_spFire', 'c_spSand', 'c_spWater', 'c_spWind', 'c_spLeaf', 'c_toad', 'c_frog', 'c_spider', 'c_spGlass', 'c_spCrawl', 'c_spGear', 'c_bat', 'c_batFire', 'c_batTime', 'c_batShard', 'c_harpyWar']: R.pop(k, None)  # 이 몬스터들은 원래 그림을 다듬은 것을 쓴다 (tools/mon_polish.py · 2026-12-22 사용자)
     meta = {}; img = Image.new('RGBA', (4 * W, (len(R) * 3 + 2) * H)); y0 = 0
     for n, (k, fn) in enumerate(R.items()):
         md = ('idle', 'run', 'attack') + (('dig', 'rise') if k == 'c_mole' else ()); blk = Image.new('RGBA', (4 * W, len(md) * H)); an = {}

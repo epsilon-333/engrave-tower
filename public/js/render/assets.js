@@ -57,7 +57,7 @@ export function frames(base, kind) {
 }
 // 서기 넉 장을 아예 쓰지 않는 그림 (얼음 오우거 · 2026-12-15 사용자): 서기 · 없는 동작은 걷기 그림으로
 const SKIP_IDLE = new Set(['u_iceGolem']);
-const RUN_IS_IDLE = new Set(['f_gasBloat', 'f_jelly']); // 가스 부풀이 · 물 부풀이: 윗줄(서기)만 — 걷기 줄은 어디서도 안 쓴다 (2026-12-15 사용자)
+const RUN_IS_IDLE = new Set([]); // 걷기 줄 없이 서기만 쓰는 그림
 function framesOf(base, kind) {
   const idle = SKIP_IDLE.has(base) ? 'run' : 'idle';
   if (kind === 'idle') kind = idle;

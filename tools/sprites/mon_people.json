@@ -1,7 +1,7 @@
 {
  "p_m_skelSoldier": {
   "img": "mon_people.png",
-  "w": 48,
+  "w": 64,
   "h": 44,
   "y0": 0,
   "anims": {
@@ -21,7 +21,7 @@
  },
  "p_m_boneGuard": {
   "img": "mon_people.png",
-  "w": 48,
+  "w": 64,
   "h": 44,
   "y0": 132,
   "anims": {
@@ -41,7 +41,7 @@
  },
  "p_m_boneArcher": {
   "img": "mon_people.png",
-  "w": 48,
+  "w": 64,
   "h": 44,
   "y0": 264,
   "anims": {
@@ -61,7 +61,7 @@
  },
  "p_m_wraithKnight": {
   "img": "mon_people.png",
-  "w": 48,
+  "w": 64,
   "h": 44,
   "y0": 396,
   "anims": {
@@ -81,7 +81,7 @@
  },
  "p_m_fallenKnight": {
   "img": "mon_people.png",
-  "w": 48,
+  "w": 64,
   "h": 44,
   "y0": 528,
   "anims": {
@@ -101,7 +101,7 @@
  },
  "p_m_mirrorKnight": {
   "img": "mon_people.png",
-  "w": 48,
+  "w": 64,
   "h": 44,
   "y0": 660,
   "anims": {
@@ -121,7 +121,7 @@
  },
  "p_m_necroAcolyte": {
   "img": "mon_people.png",
-  "w": 48,
+  "w": 64,
   "h": 44,
   "y0": 792,
   "anims": {
@@ -141,7 +141,7 @@
  },
  "p_m_wraith": {
   "img": "mon_people.png",
-  "w": 48,
+  "w": 64,
   "h": 44,
   "y0": 924,
   "anims": {
@@ -161,7 +161,7 @@
  },
  "p_m_cultist": {
   "img": "mon_people.png",
-  "w": 48,
+  "w": 64,
   "h": 44,
   "y0": 1056,
   "anims": {
@@ -181,7 +181,7 @@
  },
  "p_m_stargazer": {
   "img": "mon_people.png",
-  "w": 48,
+  "w": 64,
   "h": 44,
   "y0": 1188,
   "anims": {
@@ -201,7 +201,7 @@
  },
  "p_m_graveKeeper": {
   "img": "mon_people.png",
-  "w": 48,
+  "w": 64,
   "h": 44,
   "y0": 1320,
   "anims": {
@@ -221,7 +221,7 @@
  },
  "p_m_darkArcher": {
   "img": "mon_people.png",
-  "w": 48,
+  "w": 64,
   "h": 44,
   "y0": 1452,
   "anims": {
@@ -241,7 +241,7 @@
  },
  "p_m_goblinShaman": {
   "img": "mon_people.png",
-  "w": 48,
+  "w": 64,
   "h": 44,
   "y0": 1584,
   "anims": {
@@ -261,7 +261,7 @@
  },
  "p_m_iceShaman": {
   "img": "mon_people.png",
-  "w": 48,
+  "w": 64,
   "h": 44,
   "y0": 1716,
   "anims": {
@@ -281,7 +281,7 @@
  },
  "p_m_clockmaker": {
   "img": "mon_people.png",
-  "w": 48,
+  "w": 64,
   "h": 44,
   "y0": 1848,
   "anims": {
@@ -301,7 +301,7 @@
  },
  "p_m_chortShaman": {
   "img": "mon_people.png",
-  "w": 48,
+  "w": 64,
   "h": 44,
   "y0": 1980,
   "anims": {
@@ -321,7 +321,7 @@
  },
  "p_m_shieldDemon": {
   "img": "mon_people.png",
-  "w": 48,
+  "w": 64,
   "h": 44,
   "y0": 2112,
   "anims": {
@@ -341,7 +341,7 @@
  },
  "p_m_bogWitch": {
   "img": "mon_people.png",
-  "w": 48,
+  "w": 64,
   "h": 44,
   "y0": 2244,
   "anims": {
@@ -361,7 +361,7 @@
  },
  "p_m_frostWitch": {
   "img": "mon_people.png",
-  "w": 48,
+  "w": 64,
   "h": 44,
   "y0": 2376,
   "anims": {
@@ -381,7 +381,7 @@
  },
  "p_m_raidQueen": {
   "img": "mon_people.png",
-  "w": 48,
+  "w": 64,
   "h": 44,
   "y0": 2508,
   "anims": {
@@ -401,7 +401,7 @@
  },
  "p_m_forestArcher": {
   "img": "mon_people.png",
-  "w": 48,
+  "w": 64,
   "h": 44,
   "y0": 2640,
   "anims": {
@@ -421,7 +421,7 @@
  },
  "p_m_hawkRider": {
   "img": "mon_people.png",
-  "w": 48,
+  "w": 64,
   "h": 44,
   "y0": 2772,
   "anims": {
@@ -441,7 +441,7 @@
  },
  "p_m_iceArcher": {
   "img": "mon_people.png",
-  "w": 48,
+  "w": 64,
   "h": 44,
   "y0": 2904,
   "anims": {
@@ -461,7 +461,7 @@
  },
  "p_m_bandit": {
   "img": "mon_people.png",
-  "w": 48,
+  "w": 64,
   "h": 44,
   "y0": 3036,
   "anims": {
@@ -481,7 +481,7 @@
  },
  "p_m_orcRaider": {
   "img": "mon_people.png",
-  "w": 48,
+  "w": 64,
   "h": 44,
   "y0": 3168,
   "anims": {
@@ -501,7 +501,7 @@
  },
  "p_m_orcWarlord": {
   "img": "mon_people.png",
-  "w": 48,
+  "w": 64,
   "h": 44,
   "y0": 3300,
   "anims": {
@@ -521,7 +521,7 @@
  },
  "p_m_rockThrower": {
   "img": "mon_people.png",
-  "w": 48,
+  "w": 64,
   "h": 44,
   "y0": 3432,
   "anims": {
@@ -541,7 +541,7 @@
  },
  "p_m_lizardWarrior": {
   "img": "mon_people.png",
-  "w": 48,
+  "w": 64,
   "h": 44,
   "y0": 3564,
   "anims": {
@@ -561,7 +561,7 @@
  },
  "p_m_lavaLizard": {
   "img": "mon_people.png",
-  "w": 48,
+  "w": 64,
   "h": 44,
   "y0": 3696,
   "anims": {
@@ -581,7 +581,7 @@
  },
  "p_m_dragonGuard": {
   "img": "mon_people.png",
-  "w": 48,
+  "w": 64,
   "h": 44,
   "y0": 3828,
   "anims": {
@@ -601,7 +601,7 @@
  },
  "p_m_ghoul": {
   "img": "mon_people.png",
-  "w": 48,
+  "w": 64,
   "h": 44,
   "y0": 3960,
   "anims": {
@@ -621,7 +621,7 @@
  },
  "p_royalGuard": {
   "img": "mon_people.png",
-  "w": 48,
+  "w": 64,
   "h": 44,
   "y0": 4092,
   "anims": {
