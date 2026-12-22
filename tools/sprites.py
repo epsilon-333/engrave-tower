@@ -57,6 +57,7 @@ def build_manifest(out=OUT):
         for pre, m in bs.items():
             if pre not in px: add('bosses.png', pre, m, m['y0'])
     for pre, m in px.items(): add(m['img'], pre, m, m.get('y0', 0))
+    for pre, m in (_load('iceQueen3') or {}).items(): add(m['img'], pre, m)  # 40층 얼음 여왕 새 동작 (tools/ice_queen.py)
     for pre, m in (_load('goblin_sage') or {}).items(): add(m['img'], pre, m)  # 고블린 대주술사 (tools/goblin_sage.py)
     for pre, m in (_load('spider') or {}).items(): add(m['img'], pre, m)  # 거미 (tools/spider_cut.py · 사용자 그림)
     for pre, m in (_load('spike_slime') or {}).items(): add(m['img'], pre, m, m.get('y0', 0))  # 가시 슬라임 (tools/spike_slime.py)

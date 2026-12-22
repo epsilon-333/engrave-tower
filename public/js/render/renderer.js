@@ -1190,7 +1190,7 @@ export class Renderer {
     { // 바라보는 쪽: 공격 · 기술 · 예고 중에는 돌지 않고, 평소에도 0.15초 넘게 반대쪽이어야 돈다 (몸 밑에 사람이 있어도 좌우로 떨지 않게)
       const busy = e.mv || e.windT > 0 || w.t - M.kT < 0.25 && (M.kind === 'attack' || M.kind === 'skill');
       if (M.vd == null) M.vd = e.dir || 1;
-      if ((e.mv?.own === 'turtle' || e.mv?.own === 'lode') && M.mv0 !== e.mv) { M.mv0 = e.mv; M.vd = e.dir || 1; } // 용암 거북: 기술을 시작할 때 고른 쪽을 바로 본다 (브레스가 입에서 나오게)
+      if ((e.mv?.own === 'turtle' || e.mv?.own === 'lode' || e.mv && art.beat) && M.mv0 !== e.mv) { M.mv0 = e.mv; M.vd = e.dir || 1; } // 용암 거북: 기술을 시작할 때 고른 쪽을 바로 본다 (브레스가 입에서 나오게)
       if (!busy && (e.dir || 1) !== M.vd) { M.flipT = (M.flipT || 0) + Math.max(0, w.t - (M.ft ?? w.t)); if (M.flipT > 0.15) { M.vd = e.dir || 1; M.flipT = 0; } } else M.flipT = 0;
       M.ft = w.t;
     }
@@ -1224,7 +1224,7 @@ export class Renderer {
     const full = !!(atlas[`${base}_hit_anim_f0`] || atlas[`${base}_death_anim_f0`]); // 보내 주신 동작 시트가 있는 보스 (맞음 · 쓰러짐까지)
     if (full && atlas[`${base}_hit_anim_f0`] && !e.mv && !(e.introT > 0) && (e.exposedT > 0 || e.st?.stun > 0)) kind = 'hit'; // 기절 · 빈틈: 맞은 자세
     // 공격 · 기술이 막 끝났으면 마지막 장면을 0.15초 붙든다 (뚝 끊기지 않게)
-    if ((kind === 'idle' || kind === 'run') && (M.kind === 'attack' || M.kind === 'skill') && M.last) { if (M.endT < 0) M.endT = w.t; if (w.t - M.endT < 0.28) return M.last; }
+    if ((kind === 'idle' || kind === 'run') && (M.kind === 'attack' || M.kind === 'skill' || art.beat?.[M.kind]) && M.last) { if (M.endT < 0) M.endT = w.t; if (w.t - M.endT < 0.28) return M.last; }
     if (kind !== M.kind) { M.kind = kind; M.kT = w.t; M.endT = -1; if (kind === 'run') M.dist = 0; }
     const fr = frames(base, kind === 'run' && art.runIdle ? 'idle' : kind), since = w.t - M.kT; // runIdle: 걸을 때도 서기 넉 장 (가스 부풀이 · 2026-12-15 사용자)
     let name;
@@ -1238,13 +1238,18 @@ export class Renderer {
     else if (kind === 'idle' && art.idleRun) { const rf = frames(base, 'run'); name = rf[Math.floor(since * 3.5) % rf.length] || fr[0]; } // 서기 그림 대신 걷기 그림을 제자리에서 (오우거 · 2026-12-13 사용자)
     else if (kind === 'idle' && art.noIdle) name = frames(base, 'run')[0] || fr[0]; // 서기 그림을 안 쓰는 몬스터: 걷기 첫 장면에 멈춰 선다
     else name = fr[Math.floor(since * (fr.length >= 8 ? 4.8 : 2.8)) % fr.length]; // 서기 · 맞음: 자세가 바뀐 때부터 첫 장면
+    if (e.mv && art.beat?.[e.mv.k] && kind === art.as[e.mv.k]) { // 기술마다 제 줄: 예고 동안 준비 장면을 차례로(마지막 준비에서 버틴다) → 쏘는 순간부터 나머지 (2026-12-22)
+      const pre = Math.min(fr.length, art.beat[e.mv.k]), n = fr.length;
+      if (e.windT > 0) { M.fireT = null; name = fr[Math.min(pre - 1, Math.floor((1 - e.windT / (e.windMax || 1)) * (pre + 0.6)))]; }
+      else { M.fireT ??= w.t; const j = Math.floor((w.t - M.fireT) * 9); name = pre >= n ? fr[Math.max(0, n - 1 - Math.floor((w.t - M.fireT) * 11))] : fr[Math.min(n - 1, pre + j)]; } // 준비만 있는 줄(순간이동)은 거꾸로 되감는다
+    }
     if (e.mv?.own === 'lode' && e.mv.pose != null) name = fr[Math.min(fr.length - 1, e.mv.pose)]; // 뇌철 군주: 기술이 장면을 정한다 (예고 동안 모으는 자세 → 쏘는 순간)
-    if (kind === 'attack' && full && fr.length > 2 && e.mv?.own !== 'lode' && name === fr[fr.length - 1] && M.hitAt !== M.kT) { M.hitAt = M.kT; // 내려친 순간: 앞쪽 땅에 흙먼지 · 화면이 한 번 흔들린다
+    if (kind === 'attack' && full && fr.length > 2 && e.mv?.own !== 'lode' && !art.beat && name === fr[fr.length - 1] && M.hitAt !== M.kT) { M.hitAt = M.kT; // 내려친 순간: 앞쪽 땅에 흙먼지 · 화면이 한 번 흔들린다
       const fx0 = e.x + (M.vd || 1) * (e.r || 12) * 1.3;
       for (let i = 0; i < 12; i++) { const a = Math.PI + Math.random() * Math.PI; this.parts.push({ x: fx0 + (Math.random() - 0.5) * 14, y: e.y + 3, vx: Math.cos(a) * (30 + Math.random() * 50), vy: Math.sin(a) * 30, t: 0.45, max: 0.45, color: i % 3 ? '#a89880' : '#7a6a58', g: 60, puff: i % 2 === 0, size: 2 + (i % 2), floor: e.y + 5 }); }
       this.shake = Math.max(this.shake, 2.5);
     }
-    if (kind === 'attack' || kind === 'skill') M.last = name;
+    if (kind === 'attack' || kind === 'skill' || art.beat?.[kind]) M.last = name;
     return name;
   }
   // 땅 파고들기 (특성 · 짐승 기술): 구멍을 파며 몸이 땅 밑으로 내려가고 · 튀어나올 때는 흙을 뚫고 하늘로 솟았다 떨어진다
@@ -1373,6 +1378,8 @@ export class Renderer {
         ? { x: e.x + (Math.random() - 0.5) * e.r * 2.4, y: e.y - Math.random() * e.r * 3, vx: (Math.random() - 0.5) * 8, vy: 6, t: 0.7, max: 0.7, color: Math.random() < 0.5 ? '#4f8a22' : '#8fd84a', g: 160, chunk: true, floor: e.y + 3 }
         : e.defId === 'lodestorm' // 뇌철 군주: 불꽃 대신 몸에서 튀는 전기 불똥
         ? { x: e.x + (Math.random() - 0.5) * e.r * 2.6, y: e.y - 8 - Math.random() * 44, vx: (Math.random() - 0.5) * 60, vy: (Math.random() - 0.5) * 50, t: 0.25, max: 0.25, color: Math.random() < 0.5 ? '#fffbd8' : '#ffd040', g: 60, glow: true, size: 1 }
+        : e.def.status === 'chill' ? // 얼음 여왕 · 눈사람 · 고래: 몸에 불이 붙지 않게 눈가루만 (2026-12-22)
+          { x: e.x + (Math.random() - 0.5) * e.r * 3, y: e.y - 6 - Math.random() * e.r * 3.4, vx: (Math.random() - 0.5) * 12, vy: 10, t: 0.9, max: 0.9, color: Math.random() < 0.5 ? '#ffffff' : '#bfe0ff', g: 8, size: 1 }
         : { x: e.x + (Math.random() - 0.5) * e.r * 2, y: e.y - Math.random() * e.r * 2, vx: 0, vy: -30, t: 0.6, max: 0.6, color: '#ff5a3a', g: -10, flame: true, size: e.bphase >= 2 ? 1.8 : 1.3 });
     }
     if (e.soaring && art.ghostSoar) { // 망령 기사단장 혼령화: 하늘로 날아가지 않고 유령 그림(기술 줄)으로 그 자리에서 흐려진다 · 맞지 않는다

@@ -183,7 +183,7 @@ for (const [id, o] of Object.entries(BOSS_SHEET)) MONSTER_ART[id] = { base: 'b_'
 MONSTER_ART.climbRift = { base: 'u_hornKnight', sheet: true, atk: ['leap'], skl: [], as: { butt: 'run', rush: 'run', dash: 'spin', spin: 'spin', slash: 'spin', wave: 'spin', rain: 'idle', ignite: 'idle', cage: 'idle', pillars: 'idle', tornado: 'spin', orb: 'idle', flare: 'spin' } };
 // 35층 서리 눈사람 · 40층 얼음 여왕 (2026-12-16 사용자 시트 · tools/frost_cut.py · 줄: 서기 · 던지기/주문 · 내려찍기/망토 · 맞음+쓰러짐)
 MONSTER_ART.frostOgre = { base: 'u_snowman', sheet: true, atk: ['throw', 'fan', 'butt', 'breath'], skl: ['slam', 'roll', 'adds', 'rain'], as: { slide: 'idle', dazed: 'hit' } };
-MONSTER_ART.climbWitch = { base: 'u_iceQueen', sheet: true, atk: ['lance', 'chunk', 'comet'], skl: ['wall', 'spikes', 'blink'] };
+MONSTER_ART.climbWitch = { base: 'u_iceQueen3', sheet: true, shW: 26, bigDie: true, dieFps: 6, as: { wall: 'wall', spikes: 'spikes', lance: 'lance', chunk: 'chunk', comet: 'comet', blink: 'blink' }, beat: { wall: 2, spikes: 3, lance: 3, chunk: 3, comet: 3, blink: 4 } }; // 40층 여왕 새 그림 (tools/ice_queen.py · 2026-12-22): 기술마다 제 줄 · beat = 예고 동안 넘기는 장수
 // 65층 뇌철 군주 (2026-12-22 · tools/lodestorm.py · 어느 장면인지는 기술이 정한다 mv.pose, sim/magnet.js)
 MONSTER_ART.lodestorm = { base: 'u_lodestorm', sheet: true, shW: 44, bigDie: true, dieFps: 7, noLook: true, atk: ['fist'], skl: ['push', 'scrap', 'rods', 'bolts', 'pole', 'storm'], as: { pull: 'pull', rail: 'rail', over: 'over' } };
 // 45층 수호자 시체골렘 (2026-12-22 사용자 시트 · tools/boss_cut.py · sim/corpse.js): 줄 서기 · 걷기 · 공격 · 기술 · 맞음 · 쓰러짐 · 돌진 · 일어서기 · 발 구르기

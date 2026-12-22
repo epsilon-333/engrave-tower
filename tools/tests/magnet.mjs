@@ -26,7 +26,7 @@ const fight = (dx, secs, ph) => { const { w, e } = mk(dx, ph), moves = {}; let l
   for (let f = 0; f < secs * 60; f++) { const h = w.player.hp = w.d.maxHp; w.player.ccT = 0; if (!e.mv) { w.player.x = e.x + dx; w.player.y = e.y; w.player.kb = null; } w.step(go(w)); if (w.player.hp < h) hurt++; if (e.mv && e.mv !== last) moves[e.mv.k] = (moves[e.mv.k] || 0) + 1; last = e.mv; w.events.length = 0; }
   return { moves, hurt }; };
 ok(MONSTERS.lodestorm.r > 0 && !MONSTERS.mirrorSelf, '새 보스가 거울 기사 자리에'); ok(actOf(65).guardian === 'lodestorm', '65층 수호자');
-ok(CORE_FROM.m_mirrorSelf === 'shardQueen', '「또 하나의 나」는 거울의 여왕이 떨군다'); ok(Object.values(CORE_FROM).includes('lodestorm'), '제 핵이 있다');
+ok(CORE_FROM.m_mirrorSelf === 'engraveKing', '「또 하나의 나」는 사령술사가 떨군다'); ok(Object.values(CORE_FROM).includes('lodestorm'), '제 핵이 있다');
 for (const id of Object.keys(MONSTERS)) if (MONSTERS[id].boss && !(MONSTERS[id].r > 0 && MONSTERS[id].xp > 0 && MONSTERS[id].pres >= 0)) ok(false, `${id} 보스 정의가 비었다`);
 { const r = fight(45, 25, 0); ok(r.moves.fist && r.moves.push, `가까이 ${JSON.stringify(r.moves)}`); ok(r.hurt > 3, '맞는다'); }
 { const r = fight(120, 40, 0); ok(r.moves.scrap && r.moves.bolts && r.moves.rods && !r.moves.pole && !r.moves.storm, `가운데 1단계 ${JSON.stringify(r.moves)}`); }

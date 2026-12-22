@@ -1,0 +1,1 @@
+{"u_iceQueen3": {"img": "iceQueen3.png", "w": 92, "h": 80, "anims": {"idle": {"row": 0, "n": 6}, "run": {"row": 1, "n": 6}, "wall": {"row": 2, "n": 5}, "spikes": {"row": 3, "n": 5}, "lance": {"row": 4, "n": 5}, "chunk": {"row": 5, "n": 5}, "comet": {"row": 6, "n": 5}, "blink": {"row": 7, "n": 4}, "hit": {"row": 8, "n": 2}, "death": {"row": 9, "n": 5}}}}

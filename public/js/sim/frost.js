@@ -218,7 +218,7 @@ export const FrostMethods = {
       case 'lance': e.mv = { k, own: 'queen', t: Q.lance.wind + 0.25, ang: aim }; wind(Q.lance.wind); this.emit({ t: 'frostCast', id: e.id, x: e.x, y: e.y, dur: Q.lance.wind });
         for (let i = 0; i < Q.lance.n; i++) { const a2 = aim + (i - 1) * Q.lance.arc, L = this.rayLen(e.x, e.y, a2, Q.lance.spd * Q.lance.life); this.emit({ t: 'lineTele', x1: e.x, y1: e.y, x2: e.x + Math.cos(a2) * L, y2: e.y + Math.sin(a2) * L, dur: Q.lance.wind, color: '#ff3a3a', w: 3 }); }
         return true;
-      case 'chunk': e.mv = { k, own: 'queen', t: Q.chunk.wind + 0.3, ang: aim }; wind(Q.chunk.wind); this.emit({ t: 'frostGather', x: e.x + Math.cos(aim) * 14, y: e.y - 14, dur: Q.chunk.wind, ice: true }); return true;
+      case 'chunk': e.mv = { k, own: 'queen', t: Q.chunk.wind + 0.3, ang: aim }; wind(Q.chunk.wind); this.emit({ t: 'frostGather', x: e.x + e.dir * 15, y: e.y - 40, dur: Q.chunk.wind, ice: true }); return true;
       case 'comet': { const C = Q.comet, s = { x: p.x, y: p.y };
         this.emit({ t: 'telegraphCircle', x: s.x, y: s.y, r: C.r, dur: C.wind + C.fall });
         this.delayed.push({ t: C.wind, run: () => { if (!e.dead) this.emit({ t: 'frostFall', x: s.x, y: s.y, fall: C.fall, kind: 'comet' }); } });
