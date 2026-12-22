@@ -48,7 +48,10 @@ def frames():
     M.kneel('raise', -1, w=up, k=dict(st=(0, 1, .2), lit=1, cp=(0, 9, -9))); M.point('archers', -1, w=up, k=dict(st=(.2, 1, 0), lit=1, cp=(0, 6, -13))); M.roar('giant', w=up, k=dict(st=(.4, 1, 0), lit=1, cp=(0, 15, -12))); M.push('wraith', w=dict(st=(0, 1, -.3), lit=1), k=hz)
     M.sweep('swipe', 1, y=.6, w=dict(st=(.5, .7, -.6), cp=(4, 2, -8)), k=dict(st=(-.2, .25, 1), cp=(-6, 7, -13))); M.sky('wisp', -1, w=up, k=dict(st=(0, 1, 0), lit=1, cp=(0, 9, -11))); M.point('lance', 1, w=dict(st=(.1, .8, -.6), lit=1, cp=(0, 2, -8)), k=dict(st=(0, .12, 1), lit=1, cp=(0, 8, -15)))
     M.smash1('curse', 1, w=dict(st=(0, 1, -.2), lit=1, cp=(0, 4, -8)), k=dict(st=(0, 1, .1), lit=1, cp=(0, 11, -11))); M.sky('boom', 0, w=up, k=f_); M.point('chain', -1, y=.8, w=up, k=dict(st=(.3, 1, -.1), lit=1, cp=(0, 8, -12))); M.spin('ring', w=up, k=dict(st=(.6, .6, 0), lit=1, cp=(-6, 10, -10)))
-    M.smash('hands', w=up, k=dict(st=(0, .9, .3), lit=1, cp=(0, 12, -10))); M.roar('sac', w=dict(st=(0, 1, .2), lit=1, cp=(0, 0, -4)), k=dict(st=(.5, .9, 0), lit=1, cp=(0, 14, -10))); M.push('cage', w=up, k=dict(st=(.2, 1, .2), lit=1, cp=(0, 10, -13))); M.sky('march', 1, w=up, k=hz)
-    M.hit(st=(.4, 1, .2)); M.death(pel=-14, lie=1.3, st=(.6, .3, .8), cp=(0, 2, -3)); return M.A
+    M.smash('hands', w=up, k=dict(st=(0, .9, .3), lit=1, cp=(0, 12, -10))); M.go('sac', [M.p(lean=-.1, L=(-1.6, 1.1, .3), R=(1.7, .9, .5), st=(.2, 1, 0)), M.p(pel=(0, .5, -1), lean=-.25, head=(-.3, 0, 0), eye=2, L=(-1.9, 1.5, .25), R=(1.8, 1.2, .35), st=(.35, 1, 0), cp=(0, 3, -8))],
+        [M.p(pel=(0, -3, 0), lean=.45, head=(.3, 0, 0), eye=2, L=(-.1, .75, .6), R=(.9, .7, .6), st=(-.25, 1, .1), cp=(0, -2, -4)), M.p(pel=(0, -3.4, 0), lean=.5, head=(.35, 0, 0), eye=2, L=(0, .8, .55), R=(.8, .7, .6), st=(-.25, 1, .1), cp=(0, -2, -3)), M.p(pel=(0, .5, 0), lean=-.1, head=(-.25, 0, 0), eye=2, L=(-1.0, .9, .4), R=(1.5, .8, .5), st=(.1, 1, 0), cp=(0, 8, -9))], w=dict(lit=1), k=dict(lit=1)); M.push('cage', w=up, k=dict(st=(.2, 1, .2), lit=1, cp=(0, 10, -13))); M.sky('march', 1, w=up, k=hz)
+    M.hit(st=(.4, 1, .2)); M.death(pel=-14, lie=1.3, st=(.6, .3, .8), cp=(0, 2, -3))
+    for q in M.A['death'][1:]: q['st'] = (.45, 1, -.12)
+    return M.A
 A = frames()
 if __name__ == '__main__': M.art(); main(render, A, 'necro3', 'u_necro3')

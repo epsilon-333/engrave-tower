@@ -1,6 +1,58 @@
 """사람 꼴 보스의 기술 동작 모음 (tools/boss3d.py의 Rig 자세로). 기술마다 어느 동작을 쓸지 · 덧붙일 것(지팡이 각도 · 빛)만 보스 파일에서 정한다.
 손 자리는 몸 크기에 맞춘 단위: L/R = (어깨 너비의 몇 배, 어깨 높이의 몇 배, 팔 길이의 몇 배 앞) · 발 F = (왼발, 오른발, 벌림)"""
 from boss3d import *
+def flesh(prims, k=2.2, extra=(), wd=2.6, den=1.35, sm_=.8, nost=(), seam=None):   # seam: 실밥 대신 그 재질의 어두운 골만 (갑옷 · 돌 · 옷)
+    """prims: (거리, 재질, 임자). 녹여 붙인 한 덩이 + 임자가 다르면 꿰맨 자국 · 같으면 근육 골"""
+    F = [q[0] for q in prims]; mt = np.array([L.MATS.index(q[1]) for q in prims]); ow = np.array([q[2] for q in prims]); th = L.MATS.index('th' if seam is None else L.MATS[0] if seam == 'own' else seam)
+    def dist(p): d = np.stack([f(p) for f in F], 1); m = d.min(1); return m - np.log(np.exp(np.clip(-(d - m[:, None]) * 2 / k, -60, 0)).sum(1)) * k / 2
+    e2 = ink(*extra) if extra else None
+    def mark(p, tn, mi):
+        d = np.stack([f(p) for f in F], 1); a = d.argmin(1); n = np.arange(len(a)); d0 = d[n, a]; mi = mt[a].copy(); tn = tn.copy()
+        same = np.where((ow[None] == ow[a][:, None]) & (np.arange(len(F))[None] != a[:, None]), d, 1e9).min(1) - d0; oth = np.where(ow[None] != ow[a][:, None], d, 1e9).min(1) - d0
+        tn = np.where(same < .75, np.maximum(tn - 1, 0), tn)
+        if e2: tn, mi = e2(p, tn, mi)
+        u = p[:, 0] * .8 + p[:, 1] * .75 + p[:, 2] * .5; ns = np.isin(mt[a], [L.MATS.index(q) for q in nost]); st = (oth < wd) & (np.sin(u * den) > .80) & ~ns; sm = oth < sm_
+        fg = np.array([q[2] == 9 for q in prims])[a]; tn = np.where(fg & (same < 1.0), 0, tn)
+        if seam is None: tn = np.where(st, 2, tn); mi = np.where(st, th, mi)
+        tn = np.where(sm, 0, tn); mi = np.where(sm, th, mi) if seam != 'own' else mi; return tn, mi
+    return (dist, 'fl', mark)
+def loc(f, o, R): o = np.array(o, float); return lambda p: f((p - o) @ R)
+def fist(H0, F, sx, s, cu, m, ow=9, thin=1.0):
+    """손 하나: 손바닥 · 손가락 넷 · 엄지 (cu 0 편 손 · 1 주먹) → flesh에 넣을 조각들"""
+    W = lambda f: loc(f, H0, F); P_ = [(W(ell((0, 2.4 * s, 0), (4.7 * s * thin, 3.8 * s, 2.7 * s))), m, ow)]
+    for i in range(4):
+        x = (i - 1.5) * 2.85 * s * thin; a1 = V(x, 4.6 * s, -1.2 * s); a2 = a1 + V(x * .16 * (1 - cu), (3.7 - 1.5 * cu) * s, (.6 + 2.6 * cu) * s); a3 = a2 + V(x * .1 * (1 - cu), (3.2 - 5.4 * cu) * s, (1.0 + 1.8 * cu) * s); P_.append((W(lock([a1, a2, a3], 1.7 * s * thin, 1.45 * s * thin)), m, ow))
+    P_.append((W(lock([V(-sx * 3.6 * s * thin, 1.6 * s, 1.4), V(-sx * (5.4 - 1.4 * cu) * s * thin, 4.4 * s, 2.8 * s), V(-sx * (5.0 - 4.0 * cu) * s * thin, 6.4 * s, (3.4 + 1.2 * cu) * s)], 1.8 * s * thin, 1.3 * s * thin)), m, ow)); return P_
+def at(o, prims): return [(lambda q, f=f, o=o: f(q + o), a, b) for f, a, b in prims]      # 세상 자리 조각을 o 둘레로
+def slab(c, b, seed=0, n=7, cut=(.70, .88), rot=None):
+    """깎은 바위: 상자를 아무 방향 평면으로 쳐낸다 → (거리, 새김). 새김은 면마다 색이 조금씩 다르고 · 위쪽 모서리는 밝고 · 아래쪽 모서리는 어둡다 (칠한 돌처럼)"""
+    c, b = np.array(c, float), np.array(b, float); g = np.random.RandomState(seed); N = [V(*v) for v in ((1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0), (0, 0, 1), (0, 0, -1))]
+    for _ in range(n): v = g.normal(size=3); v /= np.linalg.norm(v); v = v * (1 / b); v /= np.linalg.norm(v); N.append(v)
+    N = np.array(N); D = np.abs(N) @ b; D[6:] *= g.uniform(*cut, n); J = g.choice([-1, 0, 0, 0, 1], len(N)); M_ = I3 if rot is None else rot
+    d_ = lambda p: ((p - c) @ M_) @ N.T - D
+    def mark(p, tn, mi):
+        d = d_(p); a = d.argmax(1); k = np.arange(len(a)); d0 = d[k, a]; d[k, a] = -1e9; b2 = d.argmax(1); e = d0 - d.max(1); up = (N[a] + N[b2]) @ M_[1]
+        tn = np.clip(tn + J[a], 0, 3); tn = np.where((e < .55) & (up > .35), np.minimum(tn + 1, 4), tn); return np.where((e < .45) & (up < -.3), np.maximum(tn - 1, 0), tn), mi
+    return (lambda p: d_(p).max(1) * .92), mark
+def shard(a, b, r, seed=0, n=7, tip=.55, flat=1.0, rough=.35, front=(0, 0, 1)):
+    """a→b로 길쭉하게 깨진 돌조각: 옆면마다 거리 · 기울기가 다르고 양 끝이 비스듬히 부러졌다 (tip 클수록 뾰족) · flat 앞뒤 납작 · 표면이 조금 울퉁불퉁 → (거리, 새김)"""
+    a, b = np.array(a, float), np.array(b, float); c = (a + b) / 2; h = np.linalg.norm(b - a) / 2; Q = frame(a, b, front); g = np.random.RandomState(seed); N, D = [], []; o0 = g.uniform(0, TAU)
+    for i in range(n): t = o0 + (i + g.uniform(-.28, .28)) / n * TAU; v = V(cos(t), g.uniform(-tip, tip) * r / h * 1.6, sin(t) / flat); v /= np.linalg.norm(v); N.append(v); D.append(r * g.uniform(.72, 1.08) * (1 if flat == 1 else math.hypot(v[0], v[2] * flat) / max(1e-6, math.hypot(v[0], v[2]))))
+    for s in (-1, 1):
+        for _ in range(3): v = V(g.uniform(-1, 1) * tip * 1.5, s, g.uniform(-1, 1) * tip * 1.5); v /= np.linalg.norm(v); N.append(v); D.append(h * g.uniform(.72, 1.0) * abs(v[1]) + r * .25 * (1 - abs(v[1])))
+    N, D = np.array(N), np.array(D); J = g.choice([-1, 0, 0, 0, 1], len(N)); up_ = Q[1]; w = g.uniform(0, 6, 3)
+    d_ = lambda p: ((p - c) @ Q) @ N.T - D
+    def mark(p, tn, mi):
+        d = d_(p); q = d.argmax(1); k = np.arange(len(q)); d0 = d[k, q]; d[k, q] = -1e9; q2 = d.argmax(1); e = d0 - d.max(1); up = (N[q] + N[q2]) @ up_; x, y, z = ((p - c) @ Q).T
+        tn = np.clip(tn + J[q], 0, 3); tn = np.where((e < .6) & (up > .25), np.minimum(tn + 1, 4), tn); tn = np.where((e < .5) & (up < -.3), np.maximum(tn - 1, 0), tn)
+        ck = np.abs(x * .8 + z * .5 + np.sin(y * 1.1 + w[0]) * .9 + np.sin(y * 2.7 + w[1]) * .4 - r * .1) < .3; return np.where(ck & (np.sin(y * .5 + w[2]) > .55) & (r > 2.6), np.maximum(tn - 2, 0), tn), mi
+    f = lambda p: d_(p).max(1) * .86 - (np.sin(p[:, 0] * .75 + w[0]) + np.sin(p[:, 1] * .8 + w[1]) + np.sin(p[:, 2] * .7 + w[2])) * rough * .5
+    return f, mark
+def then(*fs):      # 새김 여럿을 차례로
+    def f(p, tn, mi):
+        for q in fs: tn, mi = q(p, tn, mi)
+        return tn, mi
+    return f
 class Moves:
     def __init__(s, D, base, lean=0.15, step=0.5, F=(-0.25, 0.3, 0), L=(-1.3, 0.35, 0.25), R=(1.3, 0.35, 0.25), heavy=1.0):
         s.D, s.F0, s.L0, s.R0, s.lean, s.step, s.heavy = D, F, L, R, lean, step, heavy; s.al, s.ll = sum(D['arm']), sum(D['leg']); s.U = D['hip'] / 15; s.A, s.beat = {}, {}; s.base = {**STAND, 'ph': 0.0, 'lit': 0, 'mouth': 0, **base}

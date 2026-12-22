@@ -7,21 +7,6 @@ setup(168, 136, 84, 112, {
 }, outline=(18, 11, 20), yaw=.62, pitch=.14, rim=('fl', 'ol', 'bn', 'ir', 'rw'))
 D = dict(hip=22.0, hw=6.0, sh=(15.0, 19.0), neck=20.0, arm=(13.0, 13.5), leg=(11.4, 10.6), ank=2.6)
 M = Moves(D, {'cl': (1, 1)}, lean=.3, L=(-1.38, -.28, .22), R=(1.32, -.02, .34), F=(-.3, .35, 1), heavy=1.4)
-def flesh(prims, k=2.2, extra=(), wd=2.6, den=1.35, sm_=.8, nost=()):
-    """prims: (거리, 재질, 임자). 녹여 붙인 한 덩이 + 임자가 다르면 꿰맨 자국 · 같으면 근육 골"""
-    F = [q[0] for q in prims]; mt = np.array([L.MATS.index(q[1]) for q in prims]); ow = np.array([q[2] for q in prims]); th = L.MATS.index('th')
-    def dist(p): d = np.stack([f(p) for f in F], 1); m = d.min(1); return m - np.log(np.exp(np.clip(-(d - m[:, None]) * 2 / k, -60, 0)).sum(1)) * k / 2
-    e2 = ink(*extra) if extra else None
-    def mark(p, tn, mi):
-        d = np.stack([f(p) for f in F], 1); a = d.argmin(1); n = np.arange(len(a)); d0 = d[n, a]; mi = mt[a].copy(); tn = tn.copy()
-        same = np.where((ow[None] == ow[a][:, None]) & (np.arange(len(F))[None] != a[:, None]), d, 1e9).min(1) - d0; oth = np.where(ow[None] != ow[a][:, None], d, 1e9).min(1) - d0
-        tn = np.where(same < .75, np.maximum(tn - 1, 0), tn)
-        if e2: tn, mi = e2(p, tn, mi)
-        u = p[:, 0] * .8 + p[:, 1] * .75 + p[:, 2] * .5; ns = np.isin(mt[a], [L.MATS.index(q) for q in nost]); st = (oth < wd) & (np.sin(u * den) > .80) & ~ns; sm = oth < sm_
-        fg = np.array([q[2] == 9 for q in prims])[a]; tn = np.where(fg & (same < 1.0), 0, tn)
-        tn = np.where(st, 2, tn); mi = np.where(st, th, mi); tn = np.where(sm, 0, tn); mi = np.where(sm, th, mi); return tn, mi
-    return (dist, 'fl', mark)
-def loc(f, o, R): o = np.array(o, float); return lambda p: f((p - o) @ R)
 def build(P):
     R = Rig(D, P); R.HR = R.B @ ry(-.30) @ euler(P['head']); p = []; ph = P['ph']; br = sin(ph) * .4
     # 몸통: 승모 혹 · 가슴 둘 · 배 · 옆구리
