@@ -88,7 +88,7 @@ export const MONSTER_ART = { // 2026-12-12 사용자: 옛 그림(c_ · 짐승) �
   iceArcher: { base: 'p_m_iceArcher' },
   yeti: { base: 'u_iceGolem', sheet: true, idleRun: true, tint: 'saturate(0.25) brightness(1.3)' },
   rockThrower: { base: 'p_m_rockThrower' },
-  harpy: { base: 'c_harpy', fly: true },
+  harpy: { base: 'f_harpyWarrior', fly: true, sheet: true }, // 하피 전사의 새 그림 그대로 (2026-12-22 사용자)
   lavaLizard: { base: 'p_m_lavaLizard' },
   sandWorm: { base: 'c_sandWorm', scale: 1.1 },
   venomSpitter: { base: 'f_frog', fpsIdle: 6, fpsRun: 9 },
@@ -140,7 +140,7 @@ export const MONSTER_ART = { // 2026-12-12 사용자: 옛 그림(c_ · 짐승) �
   starReader: { base: 'p_lead_wizard', scale: 2.1, tint: 'hue-rotate(200deg) saturate(1.2) brightness(1.25)' },
   lightWarden: { base: 'u_rockGolem', sheet: true, tint: 'sepia(0.6) saturate(1.6) brightness(1.35)' },
   engravedShade: { raceLook: true, ghost: true, tint: 'grayscale(0.6) brightness(1.5) hue-rotate(180deg)' }, // 8종족의 옛 전사 (나올 때 종족 하나)
-  wingedApostle: { base: 'c_harpy', fly: true, tint: 'sepia(1) saturate(1.5) brightness(1.5)' },
+  wingedApostle: { base: 'f_harpyWarrior', fly: true, sheet: true, tint: 'sepia(1) saturate(1.5) brightness(1.5)' },
   starlightSpirit: { base: 'c_spStar', fly: true, fpsIdle: 7, fpsRun: 9 },
   cultShade: { base: 'p_m_cultist', tint: 'brightness(0.55) contrast(1.4)' },
   lightEater: { beast: 'panther', tint: 'brightness(0.6) saturate(1.6) hue-rotate(30deg)' },

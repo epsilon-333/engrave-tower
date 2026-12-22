@@ -457,7 +457,7 @@ if __name__ == '__main__':
     R['c_frostSlug'] = slug({'#4ba747': '#8cc4ec', '#3d734f': '#5a94c8', '#314152': '#40689a', '#9f294e': '#5a94c8'}, {'p': pal('#c4f0ff', g='#ffffff'), 'at': ((3, 4), (6, 5)), 'map': [".w.", ".w.", "wa.", "waa", "aab"]})
     R['c_harpyWar'] = harpy(pal('#4e4468', g='#f0b83c'), '#2e2840', '#e8b898')
     R['c_harpy'] = harpy(pal('#a86438', g='#f0b83c'), '#d8703a', '#fccba3')
-    KEEP = {'c_spStar', 'c_eye', 'c_ghost', 'c_ghostInk', 'c_gasBloat', 'c_jelly', 'c_mossSlug', 'c_frostSlug', 'c_harpy'}  # 새로 그린 것은 사용자가 고른 여섯(별 · 감시안 · 망령 둘 · 부풀이 둘)만 · 나머지는 원래 그림 (2026-12-22 사용자)
+    KEEP = {'c_spStar', 'c_eye', 'c_ghost', 'c_ghostInk', 'c_gasBloat', 'c_jelly', 'c_mossSlug', 'c_frostSlug'}  # 새로 그린 것은 사용자가 고른 여섯(별 · 감시안 · 망령 둘 · 부풀이 둘)만 · 나머지는 원래 그림 (2026-12-22 사용자)
     for k in [q for q in R if q not in KEEP]: R.pop(k)
     meta = {}; img = Image.new('RGBA', (4 * W, (len(R) * 3 + 2) * H)); y0 = 0
     for n, (k, fn) in enumerate(R.items()):
