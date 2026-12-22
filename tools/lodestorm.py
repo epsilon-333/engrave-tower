@@ -9,6 +9,7 @@ import numpy as np
 from PIL import Image
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 W, H, SS = 92, 84, 3
+NOINK = set()                # 선을 긋지 않는 조각 쌍 {(작은 번호, 큰 번호)}
 INK2 = None                  # 조각 사이 선 색 (없으면 바깥 외곽선과 같다)
 Z = 1.0                      # 모형 크기 (줄여도 도트는 1:1)
 CX, FOOT = 44, 79            # 몸 가운데 · 발밑 줄
@@ -194,7 +195,7 @@ def down(depth, pid, mat, tone):  # 3×3 표본 → 한 칸: 반 넘게 덮이�
             nb = [(y + a, x + b) for a, b in ((0, 1), (0, -1), (1, 0), (-1, 0)) if 0 <= y + a < H and 0 <= x + b < W]
             if part[y, x] < 0:
                 if any(part[q] >= 0 for q in nb): out[y, x] = (*INK, 255)        # 바깥 외곽선
-            elif any(part[q] >= 0 and part[q] != part[y, x] and dz[q] > dz[y, x] + 0.6 for q in nb): out[y, x] = (*(INK2 or INK), 255)  # 앞 조각 둘레: 뒤 조각 쪽에
+            elif any(part[q] >= 0 and part[q] != part[y, x] and dz[q] > dz[y, x] + 0.6 and (min(part[q], part[y, x]), max(part[q], part[y, x])) not in NOINK for q in nb): out[y, x] = (*(INK2 or INK), 255)  # 앞 조각 둘레: 뒤 조각 쪽에
     return out, part
 
 # ── 전기: 조각 사이를 잇는 도트 번개
