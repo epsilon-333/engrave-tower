@@ -53,6 +53,7 @@ import { HAG_KIT, joinHag } from './hag.js';
 import { MOSS_KIT, joinMoss } from './moss.js';
 import { MAGMA_KIT, joinMagma } from './magma.js';
 import { MASK_KIT, joinMask } from './mask.js';
+import { STEED_KIT, joinSteed } from './steed.js';
 import { Kit2Methods } from './kit2.js';
 import { CorpseMethods, CORPSE_KIT } from './corpse.js';
 import { NecroMethods, NECRO_KIT } from './necro.js';
@@ -3781,5 +3782,5 @@ export { ECHOES, T_FLOOR, T_WALL, T_LIQUID, T_CRACK, T_BUILD, T_GATE, T_DEEP };
 
 // 나눠 둔 메서드를 World 에 붙인다
 Object.assign(World.prototype, OrigMethods, EnemyAiMethods, SkillMethods, AllyMethods, TraitMethods, HiddenMethods, TeacherMethods, ResMethods, TeacherSkillMethods, MonCoreMethods, MercMethods, CorePerkMethods, SkillStageMethods, RAttackMethods, ChiefMethods, GolemMethods, WitchMethods, SlimeMethods, TurtleMethods, WhipMethods, HornMethods, FrostMethods, LodeMethods, Kit2Methods, CorpseMethods, NecroMethods, StormMethods, WhaleMethods, FactoryMethods, SeaMethods, SeaDragonMethods, MoonMethods, EclipseMethods, WhipperMethods, PharaohMethods, WetMethods);
-Object.assign(World.prototype, joinQueen(FrostMethods), joinSnow(FrostMethods), joinLode(LodeMethods), joinHag(WitchMethods), joinMoss(GolemMethods), joinMagma(TurtleMethods), joinMask(ChiefMethods));
-World.prototype.k2Kits = { slime: SLIME_KIT, queen: QUEEN_KIT, snow: SNOW_KIT, lode: LODE_KIT, witch: HAG_KIT, golem: MOSS_KIT, turtle: MAGMA_KIT, chief: MASK_KIT, corpse: CORPSE_KIT, necro: NECRO_KIT, storm: STORM_KIT, whale: WHALE_KIT, factory: FACTORY_KIT, sea: SEA_KIT, drg: DRG_KIT, moon: MOON_KIT, ecl: ECL_KIT, pha: PHA_KIT, whp: WHP_KIT };
+Object.assign(World.prototype, joinQueen(FrostMethods), joinSnow(FrostMethods), joinLode(LodeMethods), joinHag(WitchMethods), joinMoss(GolemMethods), joinMagma(TurtleMethods), joinMask(ChiefMethods), joinSteed(HornMethods));
+World.prototype.k2Kits = { slime: SLIME_KIT, queen: QUEEN_KIT, snow: SNOW_KIT, lode: LODE_KIT, witch: HAG_KIT, golem: MOSS_KIT, turtle: MAGMA_KIT, chief: MASK_KIT, horn: STEED_KIT, corpse: CORPSE_KIT, necro: NECRO_KIT, storm: STORM_KIT, whale: WHALE_KIT, factory: FACTORY_KIT, sea: SEA_KIT, drg: DRG_KIT, moon: MOON_KIT, ecl: ECL_KIT, pha: PHA_KIT, whp: WHP_KIT };
