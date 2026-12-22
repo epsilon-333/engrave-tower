@@ -1,4 +1,4 @@
-// 60층 하늘 고래 (sim/whale.js): 기술 열다섯 · 숨은 채 남지 않는다
+// 60층 하늘 고래 (sim/whale.js): 기술 열일곱 · 숨은 채 남지 않는다
 const root = new URL('../../public/js', import.meta.url).href;
 const { World } = await import(root + '/sim/world.js');
 const { computeBuild } = await import(root + '/sim/build.js');
@@ -27,6 +27,6 @@ const fight = (dx, secs, ph = 0, hpK = 1) => {
 };
 const all = {};
 for (const [dx, ph] of [[40, 0], [40, 1], [40, 2], [120, 0], [120, 1], [120, 2], [200, 1], [200, 2]]) { const r = fight(dx, 45, ph); Object.assign(all, r.moves); ok(r.stuckMax < 600, `기술 하나가 10초 넘게 붙잡지 않는다 (${(r.stuckMax / 60).toFixed(1)}초)`); ok(r.hurt > 0, `거리 ${dx} · ${ph + 1}단계 맞는다 (${Object.keys(r.moves).join(' ')})`); ok(!r.e.swGone || r.e.mv, '숨은 채 남지 않는다'); ok(Number.isFinite(r.e.x + r.e.y), '자리가 숫자'); }
-const SK = ['ram', 'tail', 'spout', 'song', 'breach', 'swallow', 'bubble', 'cloud', 'collapse', 'shadow', 'calves', 'band', 'drops', 'inhale', 'tide'];
-const miss = SK.filter((k) => !all[k]); ok(!miss.length, `기술 열다섯 모두 나온다 (빠짐: ${miss.join(' ') || '없음'})`);
+const SK = ['ram', 'tail', 'spout', 'song', 'breach', 'swallow', 'bubble', 'cloud', 'collapse', 'shadow', 'calves', 'band', 'drops', 'inhale', 'tide', 'thunder', 'twister'];
+const miss = SK.filter((k) => !all[k]); ok(!miss.length, `기술 열일곱 모두 나온다 (빠짐: ${miss.join(' ') || '없음'})`);
 console.log(fails ? `${fails} FAIL` : 'ALL OK'); process.exit(fails ? 1 : 0);
