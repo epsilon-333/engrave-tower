@@ -1,4 +1,9 @@
 [
+"Found a hidden chest",
+"Hidden echo",
+"Hidden passage",
+"Two fireballs fall at the end of the breath · 110% attack each · +1 burn stack",
+"Breath Dome",
 "Two spots of ground ahead burn for 3s · 20% attack every 0.5s",
 "Hidden Trap",
 "Enemies around you are bound for 1.2s as you vanish · 30% attack · 20% shield",
@@ -393,10 +398,5 @@
 "When used",
 "Marks the nearest enemy on use · 60% attack after 2s",
 "Five water jets toward the aimed direction on use · 100% attack each · Restores 8% health",
-"A ring of axes cuts around you on use · 80% attack",
-"Knocks back nearby enemies on use · 60% attack",
-"Axes rain around you for 4s on use · 40% attack",
-"A gust bursts around you on use · 40% attack · Knockback",
-"Water bursts around you on use · 70% attack · Knockback",
-"Six holy swords plunge around you on use · 100% attack each · Heal 15% health"
+"A ring of axes cuts around you on use · 80% attack"
 ]

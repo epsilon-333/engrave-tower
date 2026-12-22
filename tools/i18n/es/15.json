@@ -11,6 +11,9 @@
 "",
 "",
 "",
+"",
+"",
+"",
 "El último",
 "",
 "",
@@ -334,6 +337,7 @@
 "",
 "Al recibir un golpe, estallan rayos a tu alrededor",
 "Recurso obtenido al recibir golpes +30",
+"",
 "Por cada golpe recibido: daño +8% durante 4 s (máx. +40",
 "Por cada golpe recibido: daño +5% durante 5 s (máx. +50",
 "Cada golpe añade una placa (daño recibido por placa",
@@ -394,9 +398,5 @@
 "Bandido emboscado",
 "Derrota a los bandidos emboscados por fama · méritos · una paga",
 "",
-"Muy bajo",
-"Muy alto",
-"",
-"",
-"Lleno de flechas con plumas de halcón"
+"Muy bajo"
 ]

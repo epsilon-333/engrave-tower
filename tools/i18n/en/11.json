@@ -1,4 +1,5 @@
 [
+"Every dagger is coated in poison",
 "Training",
 "Hardened Fists",
 "Forge",
@@ -76,6 +77,7 @@
 "Shoves everything around you back as you land · 60% attack",
 "Untouchable Shadow",
 "Cost: max HP -8",
+"",
 "Alternates a diagonal cut · side cut · rising cut · thrust",
 "Cuts once more on the diagonal · 80% attack",
 "Greatsword",
@@ -126,6 +128,7 @@
 "Dash cooldown -6",
 "Dash cooldown -7",
 "Dash cooldown -8",
+"",
 "Dash becomes a shadow teleport (crosses walls · gaps · water",
 "Slams where the dash ends, 0.6s stun",
 "Slams down where the dash ends (damage 100",
@@ -395,8 +398,5 @@
 "Scatters nine poison daggers forward",
 "Venom Vines",
 "Poison Cloak",
-"Poison Immunity",
-"Poisoned Bait",
-"Venom Barbs",
-"Poison Drop"
+"Poison Immunity"
 ]

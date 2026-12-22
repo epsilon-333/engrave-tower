@@ -41,6 +41,7 @@ const tpl = tk.map((k, i) => [k, te[i]]);
 tpl.push(['가방 {0}/{1}칸', 'Bag {0}/{1} slots'], ['{0}/{1}칸', '{0}/{1} slots'], ['{0}등급', 'Grade {0}']); // {0}등급: 공명 제단 핵 목록 (2026-12-16)
 // 핵 단계 능력(coreasc.js tierText): 조사를 함수(jo)로 붙여 뽑히지 않은 글 · 마디(·)마다 따로 번역된다
 tpl.push(
+  ['극한일 때 모든 피해 +{0}', 'All damage +{0} at the extreme'], ['대가: 최대 HP -{0}', 'Cost: max HP -{0}'], ['대시 쿨타임 -{0}', 'Dash cooldown -{0}'], ['맞을 때 얻는 자원 +{0}', 'Resource gained when hit +{0}'], ['빙결에 필요한 냉기 -{0}', 'Chill needed to freeze -{0}'], ['언데드면 흡혈 +{0}', 'Lifesteal +{0} if Undead'], ['얻는 종족 자원 +{0}', 'Race resource gained +{0}'],
   ['{0}초 동안 {1}이 비처럼 쏟아진다 (반경 {2})', '{1} pours down like rain for {0}s (radius {2})'], ['{0}초 동안 {1}가 비처럼 쏟아진다 (반경 {2})', '{1} pours down like rain for {0}s (radius {2})'],
   ['{0}초 동안 내 둘레에 {1}이 쏟아진다', '{1} pours down around you for {0}s'], ['{0}초 동안 내 둘레에 {1}가 쏟아진다', '{1} pours down around you for {0}s'],
   ['공격력 {0}%', '{0}% attack'], ['공격력 {0}%/초', '{0}% attack/s'], ['2~4단계 ×{0}', 'stages 2–4 ×{0}'],

@@ -1,4 +1,7 @@
 [
+"Poisoned Bait",
+"Venom Barbs",
+"Poison Drop",
 "Dripping Venom",
 "Venom Drizzle",
 "Poison Imbue",
@@ -395,8 +398,5 @@
 "Gain a shield when you raise them (8% max health)",
 "Four shards fly out as you raise it · 30% attack each",
 "Blunt",
-"Slow",
-"Stronger slow, freeze time +30",
-"",
-"Both study magic. The Mage Tower's stargazers and the World Tree's priestesses exchange letters"
+"Slow"
 ]

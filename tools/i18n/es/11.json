@@ -1,4 +1,5 @@
 [
+"Cada daga está untada de veneno",
 "Entrenamiento",
 "",
 "",
@@ -78,6 +79,7 @@
 "Coste: vida máx. -8",
 "",
 "",
+"",
 "Mandoble",
 "",
 "Maestro del mandoble",
@@ -126,6 +128,7 @@
 "Reutilización de la embestida -6",
 "Reutilización de la embestida -7",
 "Reutilización de la embestida -8",
+"",
 "",
 "Golpea donde termina la embestida, aturdimiento de 0.6 s",
 "Golpea donde termina la embestida (daño 100",
@@ -395,8 +398,5 @@
 "Esparce nueve dagas envenenadas hacia delante",
 "",
 "Capa venenosa",
-"",
-"",
-"",
-"Gota venenosa"
+""
 ]

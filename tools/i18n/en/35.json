@@ -1,4 +1,11 @@
 [
+"The top of the tower. A king stands beneath the veiled sun",
+"The tower's summit. Revive the fading light",
+"Reached the summit of the tower",
+"Armor engraved at the tower's summit",
+"Rusty key of the tower",
+"The last shield that guarded the tower's gate",
+"Traitor of the Tower",
 "Light of the Tower",
 "The tower's light settled on eight races",
 "The tower's light spreads across the island",
@@ -391,12 +398,5 @@
 "Pellas",
 "Felik",
 "Friendly",
-"Enemies inside freeze for 1.5s the moment it opens · 60% attack",
-"Three sand pillars rise when cast · 50% attack per pillar",
-"Unfold it and stars fall onto the map",
-"Calm",
-"Plains",
-"You know the hole under the plains? Lately there's a slime stink coming up from it",
-"Composure",
-"Basic attack · weapon skill damage +15"
+"Enemies inside freeze for 1.5s the moment it opens · 60% attack"
 ]

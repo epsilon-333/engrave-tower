@@ -1,4 +1,7 @@
 [
+"After the last blow, three impacts burst ahead in turn · 60% attack each",
+"The final blow raises three stone spikes ahead · 63% attack",
+"The last blow splits the ground four ways · 50% attack",
 "The last blow splits the ground eight ways and four boulders rise · 80% attack · 60% per boulder",
 "The last blow brings three boulders down in front of you · 90% attack each",
 "The final blow sends four bursts of force rolling forward · 70% attack each",
@@ -334,6 +337,7 @@
 "Each shard that hits splits in two and flies on · 25% attack each",
 "Lightning sparks around you when hit",
 "Resource gained when hit +30",
+"",
 "Each hit taken: damage +8% for 4s (max +40",
 "Each hit taken: damage +5% for 5s (max +50",
 "Each hit adds a plate (damage taken per plate",
@@ -394,9 +398,5 @@
 "Ambushing bandit",
 "Defeat the ambushing bandits for fame · merit · a fee",
 "Piercing Glare",
-"Very low",
-"Very high",
-"Choking Smoke",
-"Hawk Dive",
-"Full of arrows fletched with hawk feathers"
+"Very low"
 ]

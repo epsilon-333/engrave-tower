@@ -1,4 +1,11 @@
 [
+"Pick gear",
+"Can be equipped in Gear",
+"Can be swapped in Gear",
+"Gear and Upgrades",
+"Places",
+"",
+"Accessory",
 "Accessory 1",
 "Accessory 2",
 "Accessory 1",
@@ -391,12 +398,5 @@
 "Slightly high",
 "Impatient Tower",
 "Don't be hasty. The tower isn't going anywhere",
-"Joren",
-"Ancestral Spirits",
-"Talk to shipwright Drek · my ship",
-"Watch yourself",
-"Joel",
-"Tightening Water",
-"Tightening Ribs",
-"Tightening Vines"
+"Joren"
 ]

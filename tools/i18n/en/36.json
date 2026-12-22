@@ -1,4 +1,11 @@
 [
+"Three sand pillars rise when cast · 50% attack per pillar",
+"Unfold it and stars fall onto the map",
+"Calm",
+"Plains",
+"You know the hole under the plains? Lately there's a slime stink coming up from it",
+"Composure",
+"Basic attack · weapon skill damage +15",
 "Attack Speed",
 "One basic attack",
 "Basic attack arrows bounce to a nearby enemy up to twice on hit (damage 70 per bounce",
@@ -391,12 +398,5 @@
 "Three great swords drop from the sky · 90% attack each",
 "Three giant arrows plunge from the sky · 100% attack each",
 "A giant sky-splitting strike. A slash stretching 16 tiles ahead deals 500% attack to every enemy in line · 0.8s stun (stronger with more aura",
-"Bowstring Aimed at the Sky",
-"Bowstring That Pierced the Sky",
-"Sky-Darkening Rain",
-"Sky Glyphs",
-"Axe of the Sky",
-"Sky Glyphs",
-"Shield from the Sky",
-"The stars in the sky go out one by one"
+"Bowstring Aimed at the Sky"
 ]

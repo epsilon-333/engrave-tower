@@ -1,4 +1,9 @@
 [
+"Glittering soil found everywhere",
+"Defeat 50 monsters within 10s, anywhere",
+"Some Cores drop from only one monster. If you want one, go hunt that monster",
+"Give it to someone in need as a donation: fame rises",
+"Hand money to people in need and everyone notices",
 "Hard",
 "Hard (Lv",
 "It's easy. Let's do it together",
@@ -19,6 +24,7 @@
 "Frozen Heart",
 "Undead",
 "Undead: lifesteal +3",
+"",
 "Undead engraving · wave of death",
 "Language · 언어",
 "Someday, when we rebuild the walls, I'll carve your name in them too",
@@ -35,6 +41,7 @@
 "Race resource gained +15",
 "Race resource gained +20",
 "Race resource gained +30",
+"",
 "Obtained",
 "The Faceless One",
 "Freeze time +0.5s",
@@ -391,12 +398,5 @@
 "The mausoleum is a good business partner. They don't talk",
 "My brother, taken to the mausoleum, still stands there, they say. You'll know him by his helmet",
 "Mausoleum keeper Mor",
-"Hero",
-"Endless Winter",
-"Soul",
-"",
-"Soul dust",
-"Soul Earring",
-"Soul Brand",
-"Great Soul Harvest"
+"Hero"
 ]

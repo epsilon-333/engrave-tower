@@ -1,4 +1,8 @@
 [
+"Gaining a shield gives for 6s Strength +6",
+"Gaining a shield gives for 6s health +5",
+"Gaining a shield slams the area (damage 90",
+"Gaining a shield makes a pillar of light around you (damage 100",
 "Gaining a shield makes ice spikes around you",
 "Shield broken",
 "When the shield breaks or after 3s, it shatters outward · 220% attack",
@@ -394,9 +398,5 @@
 "The browser blocked it",
 "Bryce",
 "Brak",
-"Bram",
-"Bron's blades would sell high. Bron won't sell them. A mystery",
-"Bron won't step over the library threshold. Says books are heavier than iron. It's true, so I had no comeback",
-"Bron likes apples. Found that out while paying off my tab",
-"Bron comes by once a month to check my candles in case of fire. Doesn't say a word. Just looks"
+"Bram"
 ]

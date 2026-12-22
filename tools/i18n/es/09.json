@@ -1,4 +1,5 @@
 [
+"Ganaste la puja pero te falta dinero o espacio en la bolsa, así que queda anulada",
 "",
 "Pesca",
 "Cebo de pesca. Llévalo encima para usar uno por pez: los peces pican antes y los raros más a menudo",
@@ -396,7 +397,6 @@
 "",
 "",
 "Al entregarlo, desaparece de tu bolsa",
-"",
 "",
 ""
 ]

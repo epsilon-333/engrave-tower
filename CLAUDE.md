@@ -295,3 +295,11 @@
 - **바깥 세계 바닥 (2026-12-22)**: 조약돌(`cobbleTile`) · 갈라진 땅(`crackTile`) · 구멍(`pitImg`) · 동굴 입(`caveImg`) · 소용돌이(`whirlImgs`)는 픽셀마다 셈한 그림을 한 번 그려 둔다(render/outdoor.js) — 칸마다 같은 조각을 찍지 않는다. 탑의 물 · 용암 · 눈밭 · 안개는 `liquidTile`(render/tiles.js · 물가가 들쭉날쭉). 땅 파는 몬스터의 구덩이는 땅 색에 맞춘다(`SOIL`, renderer.js)
 - **몬스터가 나타나는 자국 (2026-12-22)**: 땅이 벌어지는 틈(`render/rift.js` · 구역마다 색) — 외부 불 소용돌이 이펙트는 쓰지 않는다
 - **불 이펙트 (2026-12-22)**: 매끈한 타원 띠 · 줄무늬 원뿔 · 동그란 불덩이 더미 금지. `pxfx.js`의 `hot(q)`(불 농도 → 색) + `nz`(이어지는 잡음)로 한 장씩: 불숨 `fireConeSprite` · 불물결 `fireArcSprite` · 불 고리 `fireRingSprite` · 분출 `flareSprite` · 회오리 `tornadoSprite`. 새 불 · 바람 이펙트도 이 결로
+- **먼저 있던 보스에 새 기술 (2026-12-22 · 사용자: 스킬은 열다섯 개 이상 · 각기 다른 이펙트 · 기믹)**: 모든 탑 보스가 기술 열다섯 개 이상. 옛 기술 파일은 그대로 두고 `joinKit(이름, KIT, 옛 메서드, { share, first, hide })`(sim/kit2.js)로 섞는다 — `share` = 새 기술을 고를 몫 · `first` = 옛 보스가 꼭 먼저 해야 할 것이 있을 때. 옛 시험에서는 새 기술 쿨을 막는다. 또렷한 덩이 탄은 `lump`(render/fxkit.js · 작은 것에 `ditherShape`를 쓰면 빛처럼 번진다). 보스 → 기술 · 그림 · 도트 도구:
+  - 5층 가면 족장 `sim/mask.js` · `render/maskfx.js` · `tools/fx_mask.py`: 토템(네 갈래 보라 불 · 뿜을 때마다 돌아선다) · 허공의 가면(쫓아와 덥석) · 진자 도끼(옆으로 비켜야 한다) · 말뚝 우리(한쪽만 빈 채 조여든다) · 덤불 매복(독침) · 모닥불(불씨 나선)
+  - 10층 이끼 골렘 `sim/moss.js` · `mossfx.js` · `fx_moss.py`: 돌손 · 돌창 · 바위 물결 · 꽃밭(봉오리를 밟는다) · 돌얼굴
+  - 15층 늪 마녀 `sim/hag.js` · `hagfx.js` · `fx_hag.py`: 가마솥(뛰어드는 개구리를 밟으면 막는다) · 늪 악어 · 저주 인형 · 빗자루 · 독버섯 고리 · 파리지옥
+  - 25층 용암 거북 `sim/magma.js` · `magmafx.js` · `fx_turtle.py`: 용암 지렁이 · 새끼 거북 행진 · 열기 폭풍(흑요석 기둥 뒤에 숨는다) · 용암 분수 · 되돌아오는 흑요석 칼
+  - 30층 뿔 기사 `sim/steed.js` · `steedfx.js` · `fx_horn.py`: 유령 군마 떼(한 줄이 비어 있다) · 땅에서 솟아 맞물리는 거대한 뿔
+  - 35층 서리 눈사람 `sim/snowman.js` · `snowfx.js` · `fx_snow.py` / 40층 얼음 여왕 `sim/queen.js` · `queenfx.js` · `fx_queen.py` / 65층 뇌철 군주 `sim/lode2.js` · `lodefx.js` · `fx_lode.py` / 50층 사령술사 이펙트 `tools/fx_necro.py`(KITS_FX)
+- **`tools/bossdmg.mjs gen`은 세 번 재며 목표에 가장 가까웠던 배율을 쓴다** (2026-12-22 · 예전엔 마지막 것을 써서 오르내리면 어긋났다)

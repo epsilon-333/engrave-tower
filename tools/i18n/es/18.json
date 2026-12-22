@@ -1,4 +1,8 @@
 [
+"Escama de serpiente marina",
+"2 escamas de serpiente marina",
+"Carne de serpiente marina",
+"La serpiente marina te superó",
 "Carne de serpiente marina. Comerla alarga la respiración bajo el agua",
 "Una serpiente marina trepa a la cubierta",
 "Se pesca muy rara vez en el mar",
@@ -394,9 +398,5 @@
 "El escudo arde",
 "Golpearlo mientras brilla el escudo te hace daño",
 "No golpees cuando brille el escudo · ondas de la espada de cristal: primero entre las tres primeras líneas → luego entre las dos siguientes · sal de la prisión por el camino verde",
-"Requiere un escudo",
-"Reducción de daño al bloquear con escudo ×2",
-"Empuja con el escudo hacia delante, repele a los enemigos y los aturde 0.6 s",
-"Refleja un destello con el escudo que debilita a los enemigos a menos de 100 por delante durante 2 s (30% · debilidad) y golpea al enemigo de enfrente (120% · ×1.3 contra debilitados · empuje",
-"Empuja con el escudo hacia delante y manda volando a los enemigos con aturdimiento de 0.4 s"
+"Requiere un escudo"
 ]

@@ -1,4 +1,9 @@
 [
+"Knocks back nearby enemies on use · 60% attack",
+"Axes rain around you for 4s on use · 40% attack",
+"A gust bursts around you on use · 40% attack · Knockback",
+"Water bursts around you on use · 70% attack · Knockback",
+"Six holy swords plunge around you on use · 100% attack each · Heal 15% health",
 "Fires three homing arrows on use · 70% attack each",
 "Water wraps around you on use · Shield (10% max health)",
 "On use, four bolts and four fire pillars strike around you · 70% attack each",
@@ -393,10 +398,5 @@
 "Darkness rises",
 "You can go anywhere. The tower is visible in the distance",
 "Where to get",
-"Stone found everywhere",
-"Glittering soil found everywhere",
-"Defeat 50 monsters within 10s, anywhere",
-"Some Cores drop from only one monster. If you want one, go hunt that monster",
-"Give it to someone in need as a donation: fame rises",
-"Hand money to people in need and everyone notices"
+"Stone found everywhere"
 ]

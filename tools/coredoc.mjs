@@ -25,7 +25,7 @@ md += `- 떨어질 확률: 보통 ${C.CORE_RATE.normal * 100}% · 정예 · 이�
 md += `- 작업대: 같은 핵 · 같은 단계 둘 → 한 단계 위 · 하나 → 금화(단계마다 ×2) · 5단계 하나 = 1단계 16개\n`;
 md += `- 단계 몫(2~5단계): ${A.STEP.slice(2).join(' · ')} × 등급(${A.GR.slice(1).join(' · ')}) · 5단계면 2~4단계 ×${A.AW}\n`;
 md += `- 다음 단계 능력은 게임에서 보이지 않는다(이 문서에만)\n\n`;
-const kinds = {}; for (const id of ids) for (const P of T[id].tiers) { const nm = A.KINDS[P.k].name, k = typeof nm === 'function' ? nm({ noun: '○' }) : nm; kinds[k] = (kinds[k] || 0) + 1; }
+const kinds = {}; for (const id of ids) for (const P of T[id].tiers) { const nm = A.KINDS[P.k]?.name ?? '스킬마다 손으로 짠 단계', k = typeof nm === 'function' ? nm({ noun: '○' }) : nm; kinds[k] = (kinds[k] || 0) + 1; }
 md += `<details><summary>능력 종류 ${Object.keys(kinds).length}개 · 쓰인 수 (○ = 테마)</summary>\n\n${Object.entries(kinds).sort((a, b) => b[1] - a[1]).map(([k, n]) => `${k} ${n}`).join(' · ')}\n\n</details>\n\n`;
 
 for (let g = 5; g >= 1; g--) {

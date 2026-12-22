@@ -391,12 +391,12 @@
 "",
 "Glyph of Extremes",
 "In extreme state all damage +22",
+"",
 "STR",
 "Strength",
 "Strength +10%, stronger knockback",
 "Strength +{0}",
 "Per 3 Strength, health +1",
 "Strength and Magic raise attack, Agility raises attack speed and evasion, Vitality raises max HP, Sense raises critical hits, and Spirit lowers skill cooldowns and resists status effects",
-"Strength · Agility",
-"Strength · Health"
+"Strength · Agility"
 ]
