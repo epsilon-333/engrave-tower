@@ -11,8 +11,8 @@ from lodestorm import rx, ry, rz, sph, ell, box, cap, tor, ringz, ink, near, dot
 HERE = os.path.dirname(os.path.abspath(__file__))
 I3 = np.eye(3); V = lambda *a: np.array(a, float); sin, cos, pi, TAU = math.sin, math.cos, math.pi, math.tau
 
-def setup(w, h, cx, foot, pal, outline=(24, 20, 34), yaw=0.8, pitch=0.18, rim=None, glow=()):
-    L.W, L.H, L.CX, L.FOOT, L.INK = w, h, cx, foot, outline; L.VIEW = rx(pitch) @ ry(yaw)
+def setup(w, h, cx, foot, pal, outline=(24, 20, 34), yaw=0.8, pitch=0.18, rim=None, glow=(), z=1.0):
+    L.W, L.H, L.CX, L.FOOT, L.INK, L.Z = w, h, cx, foot, outline, z; L.VIEW = rx(pitch) @ ry(yaw)
     P = {k: [L.rgb(c) for c in v] for k, v in pal.items()}; P.setdefault('glow', P[next(iter(P))])
     L.PAL.clear(); L.PAL.update(P); L.MATS[:] = list(P); L.RIM = tuple(rim if rim is not None else [k for k in P if k != 'glow'])
 def euler(r): return ry(r[1]) @ rx(r[0]) @ rz(r[2])
@@ -107,7 +107,7 @@ def walk(base, n, step, lift, bob=1.0, arm=0.0, hw=None, sway=0.05):   # 걷기:
         out.append(p)
     return out
 
-def scr(q): v = L.VIEW @ np.array(q, float); return v[0] + L.CX - 0.5, L.FOOT - v[1] - 0.5
+def scr(q): v = L.VIEW @ np.array(q, float); return v[0] * L.Z + L.CX - 0.5, L.FOOT - v[1] * L.Z - 0.5
 def stamp(img, part, ids, q, dots, force=False):    # 눈처럼 작은 것은 다 찍은 뒤에 점으로 (장면마다 모양이 같게)
     x, y = scr(q); x, y = int(round(x)), int(round(y))
     for dx, dy, col in dots:

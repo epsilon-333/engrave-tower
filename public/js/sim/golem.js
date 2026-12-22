@@ -72,7 +72,7 @@ export const GolemMethods = {
   },
   golemStart(e, p, k, combo = false) {
     const K = e.gk, aim = Math.atan2(p.y - e.y, p.x - e.x), mul = combo ? G.comboMul : 1;
-    this.golemGap(e);
+    this.golemGap(e); if (p.x !== e.x) e.dir = p.x > e.x ? 1 : -1; // 기술은 언제나 내 쪽을 보고 시작한다
     switch (k) {
       case 'punch':
         e.mv = { k, own: 'golem', t: G.punch.wind + G.punch.after, ang: aim, mul }; e.windT = G.punch.wind; e.windMax = G.punch.wind; this.emit({ t: 'windup', id: e.id }); return true;

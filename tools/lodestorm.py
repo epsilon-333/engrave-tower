@@ -9,6 +9,8 @@ import numpy as np
 from PIL import Image
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 W, H, SS = 92, 84, 3
+INK2 = None                  # 조각 사이 선 색 (없으면 바깥 외곽선과 같다)
+Z = 1.0                      # 모형 크기 (줄여도 도트는 1:1)
 CX, FOOT = 44, 79            # 몸 가운데 · 발밑 줄
 YAW, PITCH = 0.62, 0.20
 INK = (24, 20, 34)
@@ -138,7 +140,7 @@ def hand(side, curl, o):  # 큰 손: 손바닥 앞은 +z · 손끝은 +y · curl
 
 VIEW = rx(PITCH) @ ry(YAW)
 def march(parts):
-    n = SS; hs = (np.arange(W * n) + 0.5) / n - CX; vs = FOOT - (np.arange(H * n) + 0.5) / n
+    n = SS; hs = ((np.arange(W * n) + 0.5) / n - CX) / Z; vs = (FOOT - (np.arange(H * n) + 0.5) / n) / Z
     depth = np.full((H * n, W * n), -1e9); pid = np.full((H * n, W * n), -1, int); tone = np.zeros((H * n, W * n), int); mat = np.zeros((H * n, W * n), int)
     for k, (shapes, pos, rot, rad) in enumerate(parts):
         ctr = VIEW @ np.array(pos, float); R = VIEW @ rot           # 보는 좌표 = R·p + ctr
@@ -192,7 +194,7 @@ def down(depth, pid, mat, tone):  # 3×3 표본 → 한 칸: 반 넘게 덮이�
             nb = [(y + a, x + b) for a, b in ((0, 1), (0, -1), (1, 0), (-1, 0)) if 0 <= y + a < H and 0 <= x + b < W]
             if part[y, x] < 0:
                 if any(part[q] >= 0 for q in nb): out[y, x] = (*INK, 255)        # 바깥 외곽선
-            elif any(part[q] >= 0 and part[q] != part[y, x] and dz[q] > dz[y, x] + 0.6 for q in nb): out[y, x] = (*INK, 255)  # 앞 조각 둘레: 뒤 조각 쪽에
+            elif any(part[q] >= 0 and part[q] != part[y, x] and dz[q] > dz[y, x] + 0.6 for q in nb): out[y, x] = (*(INK2 or INK), 255)  # 앞 조각 둘레: 뒤 조각 쪽에
     return out, part
 
 # ── 전기: 조각 사이를 잇는 도트 번개

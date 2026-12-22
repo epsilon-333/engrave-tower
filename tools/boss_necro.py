@@ -1,9 +1,9 @@
 """50층 사령술사 동작 (engraveKing · u_necro3): 깊은 두건 · 찢긴 보라 망토 · 해골 지팡이 · 얼굴 없는 어둠 속 청록 눈   python3 tools/boss_necro.py [보기.png [줄,줄 [배]]]"""
 from boss_moves import *
-setup(132, 116, 64, 100, {
+setup(96, 86, 46, 73, {
     'ro': ['#120e1e', '#211a34', '#33284c', '#4a3a68', '#6e5a8c'], 'cp': ['#2a1a40', '#42285e', '#5e3c80', '#80589e', '#a882bc'], 'bn': ['#4a4050', '#8c8088', '#c4b8b4', '#ece2d4', '#fffaf0'],
     'gh': ['#0e5c5c', '#1c9c90', '#4ee0c4', '#b0fff0', '#ffffff'], 'wd': ['#14101a', '#241c2c', '#3a2e42', '#54445a', '#786480'],
-}, outline=(10, 7, 18), yaw=.66, pitch=.15, rim=('ro', 'cp', 'bn'))
+}, outline=(10, 7, 18), yaw=.66, pitch=.15, rim=('ro', 'cp', 'bn'), z=.72)
 D = dict(hip=21.0, hw=3.4, sh=(8.6, 14.0), neck=15.5, arm=(8.6, 8.6), leg=(9.5, 9.5), ank=1.6)
 M = Moves(D, {'st': (0, 1, 0), 'cp': (0, 0, -7)}, lean=.12, L=(-1.2, .5, .5), R=(1.7, .75, .55), F=(-.15, .2, 0), step=.35)
 def build(P):
