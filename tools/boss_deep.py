@@ -1,4 +1,4 @@
-"""75~100층 새 보스 기본 모습 시안 (2026-12-22 사용자 · 아직 게임에 안 들어감): python3 tools/boss_deep.py 75|80|85|90|95|951|952|953|100 출력.png (951 창기병 · 952 은하 나방 · 953 달의 기사 = 95층 다른 컨셉)
+"""75~100층 새 보스 기본 모습 시안 (2026-12-22 사용자 · 아직 게임에 안 들어감): python3 tools/boss_deep.py 75|80|85|90|95|951|952|953|100 출력.png (951 창기병 · 952 은하 나방 · 953 달의 기사 = 95층 다른 컨셉 → 953으로 확정 · 101 = 100층 일식의 왕)
 빛(명암)은 절대 색 한 단으로 덮지 않는다 — 재질만 바꿀 때는 '+0' · '-1' 처럼 (사용자: 퀄리티 떨어진다)
 75 해룡 · 80 바다의 왕 (70층대 바다 신전) / 85 채찍꾼 · 90 파라오 (80층대 사막) / 95 별자리 궁수 · 100 일식의 군주 (90층대 우주)"""
 import sys
@@ -286,6 +286,58 @@ def b100():     # 일식의 군주: 검은 해가 머리 · 불꽃 관 · 금 �
     p.append(([(lambda q: np.maximum(np.hypot(q[:, 0], q[:, 1]) - 4.8, np.maximum(4.0 - np.hypot(q[:, 0] - 2.6, q[:, 1] - 1.2), np.abs(q[:, 2]) - 1.2)), 'gl', ink((lambda x, y, z: z < 99, 2, None), (lambda x, y, z: x + y < -4.8, 1, None)))], b_, V_, 8))
     im, pt = L.down(*L.march(p))
     for sx in (-1, 1): stamp(im, pt, {0}, HC + V_ @ V(sx * 2.8 + .3, .2, 9), [(0, 0, '#ffffff'), (sx, 0, '#ffe890'), (sx, 1, '#ffb040'), (sx * 2, 1, '#e0681c')], True)
+    return im
+def b101():     # 일식의 왕 (100층 · 마지막): 등 뒤에 뜬 검은 해 · 칼날 왕관 · 산 같은 어깨 갑옷 · 두 손으로 땅에 짚은 대검 · 은하 망토
+    setup(150, 136, 75, 122, {'ar': ['#07060f', '#15122a', '#292248', '#483c70', '#8074a8'], 'gd': ['#321a0c', '#744818', '#c08830', '#f4cc64', '#fff8cc'], 'ca': ['#0a0616', '#1a0e30', '#301850', '#542a78', '#8848a0'], 'ne': ['#1c1050', '#4a2484', '#9040a4', '#dc78b8', '#ffd0e0'], 'fl': ['#8c2414', '#e05c18', '#ffa830', '#ffe488', '#ffffff'], 'hd': ['#020206', '#06050c', '#0e0c18', '#1c1828', '#302a40'], 'gl': ['#3c68c0', '#7cc0f8', '#d0f0ff', '#ffffff', '#ffffff']}, outline=(4, 3, 10), yaw=.16, pitch=.08, rim=('ar', 'gd', 'ca'), z=.80)
+    D = dict(hip=27, hw=6.4, sh=(14.6, 21.0), neck=23.0, arm=(11.4, 11), leg=(13.6, 13), ank=2.8); P = {**STAND, 'pel': (0, 0, 0), 'lean': .05, 'hl': (-2.6, 8.2, 13.6), 'hr': (2.6, 10.8, 13.8), 'el': (-1.6, -.55, .2), 'er': (1.6, -.55, .2), 'fl': (-10.0, 0, 1), 'fr': (10.0, 0, 1), 'head': (.06, .0, 0)}; R = Rig(D, P); p = []; V_ = L.VIEW.T
+    low = lambda x, y, z: z < 999; neb = lambda x, y: np.sin(x * .23 + np.sin(y * .19) * 1.9) * np.sin(y * .20 + np.abs(x) * .10 + 1)
+    # 등 뒤 검은 해: 고르지 않은 불꽃 혀 · 한쪽만 다이아처럼 터지는 빛
+    HC = R.T((0, 33.0, -9)); g = np.random.RandomState(5); fl = []; r0 = 16.5
+    for i in range(34):
+        a = i / 34 * TAU + pi / 2; l = 3.0 + g.uniform(0, 3.4) + {0: 13, 3: 8, 31: 8, 6: 5.5, 28: 5.5, 9: 7, 25: 7}.get(i, 0); b = a + g.uniform(-.07, .07); c = a - .10 * (1 if i % 2 else -1)
+        fl.append((lock([(cos(a) * (r0 - 1), sin(a) * (r0 - 1), 0), (cos(c) * (r0 + l * .5), sin(c) * (r0 + l * .5), 0), (cos(b) * (r0 + 1 + l), sin(b) * (r0 + 1 + l), 0)], 2.8, .3), 'fl', ink((low, 0, None), (lambda x, y, z: np.hypot(x, y) < r0 + 8.5, 1, None), (lambda x, y, z: np.hypot(x, y) < r0 + 3.0, 2, None), (lambda x, y, z: np.hypot(x, y) < r0 + 1.2, 3, None))))
+    p.append((fl, HC + V_ @ V(0, 0, -2), V_, 44))
+    p.append(([(ell(O0, (r0, r0, 2)), 'hd', ink((low, 0, None), (lambda x, y, z: np.sin(x * .5 + np.sin(y * .4) * 1.4) * np.sin(y * .45) > .62, 1, None), (lambda x, y, z: np.hypot(x + 1.2, y + 1.4) > r0 - .4, 3, 'fl')))], HC, V_, 22))
+    # 망토
+    sky = ((lambda x, y, z: near(np.sin(x * .55), 1, .35), '+1', None), (lambda x, y, z: near(np.sin(x * .55), -1, .35), '-1', None), (lambda x, y, z: (neb(x, y) > .34) & (y < 6), 0, 'ne'), (lambda x, y, z: (neb(x, y) > .56) & (y < 6), 1, 'ne'), (lambda x, y, z: (neb(x, y) > .80) & (y < 6), 2, 'ne'), (lambda x, y, z: (y < 8) & star(x, y, .972), 2, 'gl'))
+    cape(p, R, P, 'ca', 13, 31, 48.5, back=-6, ph=.5, top=21.5, n=15, rag=6.5, th=1.0, rules=sky)
+    # 다리: 겹판 갑옷 · 뾰족한 무릎
+    for k, sx in (('l', -1), ('r', 1)):
+        a, kn, f, FR = R.leg[k]; kf = R.G @ ry(sx * .12) @ V(0, 0, 1); l1, l2 = np.linalg.norm(kn - a), np.linalg.norm(f - kn)
+        p.append(([(cap((0, 0, 0), (0, l1, 0), 5.4, 4.6), 'ar', ink((lambda x, y, z: near(np.sin(y * .9), 1, .10), '-2', None)))], a, frame(a, kn, kf), 20))
+        p.append(([(box((0, l2 * .52, 0), (4.7, 6.8, 4.6), 1.4, -.10), 'ar', ink((lambda x, y, z: near(x, 0, .6) & (z > 0), 3, 'gd'), (lambda x, y, z: near(y, l2 * .52 + 5.4, .7), 2, 'gd'))), (box((0, .4, 3.2), (3.8, 3.8, 2.4), 1.2, .5), 'gd'), (lock([(0, 1.4, 4.6), (0, -3.6, 6.0), (0, -7.4, 5.4)], 2.2, .3), 'gd')], kn, frame(kn, f, kf), 20))
+        p.append(([(ell((0, -.6, 2.0), (4.8, 3.6, 6.4)), 'ar', ink((lambda x, y, z: near(z + np.abs(x) * .4, 5.2, .6), 0, None))), (lock([(0, .4, 4.6), (0, -.2, 8.0), (0, -1.6, 11.0)], 2.7, .5), 'gd'), (tor((0, 1.6, 0), 4.2, 1.1), 'gd')], f, FR, 15))
+    # 허리: 금 띠 · 좌우 겹판 · 앞자락
+    p.append(([(box((0, -7.0, 5.4), (4.2, 10.4, .9), .4, -.25), 'ca', ink((lambda x, y, z: np.abs(x) > 3.2 + (-y - 7) * .08, 2, 'gd'), (lambda x, y, z: near(y + 12, 0, 1) & (np.abs(x) < 2), 2, 'gd')))], R.T(O0), R.G, 22))
+    for sx in (-1, 1):
+        for i in (1, 0): p.append(([(box((0, -3.6, 0), (4.4, 5.0, 1.6), .8, -.25), 'ar', ink((lambda x, y, z: y < -7.0, 2, 'gd'), (lambda x, y, z: near(x, 0, .5), '-2', None)))], R.T((sx * (6.6 + i * 3.0), .6 - i * .6, 4.4 - i * 3.4)), R.G @ ry(sx * (.4 + i * .5)) @ rz(sx * .16), 12))
+    # 흉갑: V자로 넓은 가슴 · 가운데 갇힌 별
+    p.append(([(box((0, 14.6, 0), (13.0, 7.8, 7.4), 2.0, .5), 'ar', ink((lambda x, y, z: near(y - np.abs(x) * .52, 9.0, .75) & (z > 0), 2, 'gd'), (lambda x, y, z: near(y - np.abs(x) * .52, 11.0, .45) & (z > 0), 0, None), (lambda x, y, z: near(y + np.abs(x) * .28, 21.4, .8) & (z > 0), 2, 'gd'))), (ell((0, 5.6, 0), (7.8, 7.0, 5.8)), 'ar', ink((lambda x, y, z: near(np.sin(y * 1.25), 1, .16), 0, None), (lambda x, y, z: near(x, 0, .5) & (z > 0), 0, None))), (box((0, .6, 0), (8.0, 1.9, 6.4), .8), 'gd', ink((lambda x, y, z: near(np.sin(x * 1.5), 1, .15), '-2', None)))], R.T(O0), R.B, 28))
+    p.append(([(gem((0, 16.0, 7.6), 3.0, 4.6, 6.0), 'fl', ink((low, 1, None), (lambda x, y, z: np.abs(x) + np.abs(y - 15.6) * .5 < 2.4, 2, None), (lambda x, y, z: np.abs(x) + np.abs(y - 15.6) * .5 < 1.2, 4, None)))], R.T(O0), R.B, 26))
+    # 팔 · 어깨 갑옷 (세 겹 판이 위로 치솟는다)
+    for k, sx in (('l', -1), ('r', 1)):
+        s_, e, h = R.arm[k]; Fu, Ff = frame(s_, e, R.front), frame(e, h, R.front); l1, l2 = np.linalg.norm(e - s_), np.linalg.norm(h - e)
+        p.append(([(cap((0, 0, 0), (0, l1, 0), 4.4, 3.8), 'ar', ink((lambda x, y, z: near(np.sin(y * 1.1), 1, .15), '-2', None)))], s_, Fu, 18)); p.append(([(box((0, l2 * .44, 0), (4.0, 5.2, 4.0), 1.3, -.15), 'ar', ink((lambda x, y, z: near(y, l2 * .44 + 3.8, .8), 2, 'gd'), (lambda x, y, z: near(x, 0, .6), 2, 'gd'))), (cone((0, 1.4, -1.6), (sx * 1.0, -5.6, -4.0), 2.8, .3), 'gd')], e, Ff, 18)); p.append(([flesh(at(h, fist(h + Ff @ V(0, -1.6, 0), Ff, sx, .78, 1.0, 'gd')), .6, ((lambda x, y, z: z < 999, '+1', None),), wd=0, sm_=.3, seam='own')], h, G0, 13))
+        sp = R.T((sx * 15.2, 21.4, .6))
+        for i in (2, 1, 0):
+            c = V(sx * (1.0 + i * 1.8), 2.4 - i * 4.0, 0); r_ = 8.8 - i * 1.1
+            p.append(([(ell(O0, (r_, 4.9, r_ * .94)), 'ar', ink((lambda x, y, z: near(y, -2.0, .9), 2, 'gd'), (lambda x, y, z: y < -2.9, 0, None), (lambda x, y, z: near(np.sin(np.arctan2(z, x * sx) * 3), 1, .05), '-1', None)))], sp + R.B @ c, R.B @ rz(-sx * (.10 + i * .26)), 16))
+        p.append(([(lock([(sx * 1, 3, 1), (sx * 7.0, 8.0, .6), (sx * 10.8, 15.4, 0), (sx * 10.2, 23.0, -.6)], 3.6, .3), 'gd', ink((lambda x, y, z: near(np.sin(y * .9 - np.abs(x) * .5), 1, .12), '-2', None))), (lock([(sx * 5, 1.6, 2), (sx * 12.2, 4.4, 1.4), (sx * 16.8, 10.4, .8)], 2.9, .3), 'gd')], sp, R.B, 32))
+    # 대검: 두 손 아래 초승달 날밑 · 넓은 검은 날 한가운데로 해가 새어 나온다
+    hp = (R.arm['l'][2] + R.arm['r'][2]) / 2 + V(0, 0, .6); BL = hp[1] - 6.0
+    wd = lambda y: np.interp(-y, [6, 10, BL - 8, BL + 6], [6.4, 5.0, 4.4, .2])
+    blade = lambda q: np.maximum(np.maximum(np.abs(q[:, 0]) - wd(q[:, 1]), np.abs(q[:, 2]) - 1.5 * np.clip(1 - np.abs(q[:, 0]) / 7.5, .2, 1)), np.maximum(q[:, 1] + 5.4, -q[:, 1] - BL - 6)) * .8
+    ck = lambda x, y: x + .9 * np.sin(y * .62) + .4 * np.sin(y * 1.5)
+    p.append(([(cap((0, 8.0, 0), (0, -5, 0), 1.5, 1.5), 'ar', ink((lambda x, y, z: np.sin(y * 1.6) > .3, '-1', None))), (gem((0, 9.6, 0), 2.7, 3.0), 'fl', ink((low, 1, None), (lambda x, y, z: x < 0, 2, None))), (blade, 'ar', ink((low, 1, None), (lambda x, y, z: x < -1.6, 2, None), (lambda x, y, z: wd(y) - np.abs(x) < 1.1, 4, None), (lambda x, y, z: near(ck(x, y), 0, 1.25) & (y > -BL + 1), 1, 'fl'), (lambda x, y, z: near(ck(x, y), 0, .62) & (y > -BL + 4), 3, 'fl'))),
+        (lock([(0, -4.4, 0), (-6.6, -3.6, 0), (-11.4, -6.4, 0), (-13.0, -11.0, 0)], 2.4, .4), 'gd'), (lock([(0, -4.4, 0), (6.6, -3.6, 0), (11.4, -6.4, 0), (13.0, -11.0, 0)], 2.4, .4), 'gd'), (gem((0, -4.8, 1.6), 2.6, 3.0), 'fl', ink((low, 2, None)))], hp, R.G, 52))
+    # 투구: 각진 얼굴 가리개 · 불타는 눈 · 칼날 다섯 왕관
+    HR = R.HR; N = R.neck; h0 = len(p)
+    p.append(([(box((0, 5.4, 0), (5.2, 6.4, 5.6), 1.4, .45), 'ar', ink((lambda x, y, z: (z > 1) & near(y - np.abs(x) * .42, 4.6, 1.3) & (np.abs(x) > .8), 0, 'hd'), (lambda x, y, z: (z > 1) & near(np.abs(x), 1.7, .4) & (y < 2.4), 0, None))), (box((0, 3.0, 5.6), (1.2, 5.4, 1.4), .5, .4), 'gd'), (tor((0, .0, 0), 5.0, 1.8), 'gd')], N, HR, 16))
+    cr = [(box((0, 10.4, .2), (5.8, 1.6, 6.0), .6, .1), 'gd', ink((lambda x, y, z: near(np.abs(x), 0, .9), 1, 'fl')))]
+    for x, h_, lean_ in ((-6.2, 9, -4.0), (-3.6, 9.5, -1.4), (0, 16, 0), (3.6, 9.5, 1.4), (6.2, 9, 4.0)): cr.append((lock([(x, 10.4, 3.4 if abs(x) < 6 else 0), (x + lean_ * .7, 10.4 + h_ * .5, 3), (x + lean_ * .8, 10.4 + h_, 1.6)], 2.0, .3), 'gd'))
+    p.append((cr, N, HR, 32)); p[h0:] = grow(p[h0:], 1.14)
+    im, pt = L.down(*L.march(p))
+    for sx in (-1, 1): stamp(im, pt, {0}, N + HR @ (V(sx * 2.5, 5.7, 7) * 1.14), [(0, 0, '#ffffff'), (sx, 0, '#ffe488'), (sx, -1, '#e05c18'), (sx * 2, -1, '#e05c18')], True)
     return im
 if __name__ == '__main__':
     from PIL import Image
