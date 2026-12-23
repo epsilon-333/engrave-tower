@@ -1869,9 +1869,8 @@ function affHtml(race, st, lv) {
   const gifts = L.likes.map((id) => `<button class="sm" data-gift="${id}" ${(save.bag[id] || 0) > 0 && giftsLeft > 0 ? '' : 'disabled'}>${GOODS[id]?.name || id} <small>${save.bag[id] || 0}개</small></button>`).join('');
   return `<div class="aff"><div class="aff-bar" style="--c:${S.color}"><i style="width:${pct}%"></i></div>
       <p>친밀도 <b style="color:${S.color}">${st.aff}${next ? ` / ${next}` : ''}</b></p></div>
-    <p class="muted">친밀도: 의뢰 +15~20 · 매일 의뢰 +8 · 수련 +${TRAIN_AFF} (하루 ${TRAINS_PER_DAY}번) · 성물 +10 · 선물 +${GIFT_AFF}</p>
-    <h4>좋아하는 것을 선물한다 <small>오늘 ${Math.max(0, giftsLeft)}번 남음</small></h4><div class="gift-row">${gifts}</div>
-    ${lv >= 3 ? (st.shardDay === today() ? '<p class="muted">오늘의 성물 조각은 받았다.</p>' : `<button id="dailyShard">${L.leader.name}에게 오늘의 성물 조각 받기</button>`) : ''}`;
+    <p class="muted">친밀도: 의뢰 +15~20 · 매일 의뢰 +8 · 선물 +${GIFT_AFF}</p>
+    <h4>좋아하는 것을 선물한다 <small>오늘 ${Math.max(0, giftsLeft)}번 남음</small></h4><div class="gift-row">${gifts}</div>`;
 }
 function giveGift(race, id) {
   const st = sanctState(save.story, race), S = SANCTUMS[race];
@@ -2113,7 +2112,7 @@ function enterPractice() {
   world.explored.fill(1);
   spawnArena(practice.arena);
   renderer.setWorld(world);
-  renderer.banner = { text: '연습 실험장', sub: '왼쪽 위: 갈래 · 스킬 · 상대 · 죽지 않고 기록도 남지 않는다', t: 3.5, color: '#7ad8ff' };
+  renderer.banner = { text: '연습 실험장', sub: '죽지 않는다', t: 3.5, color: '#7ad8ff' };
   startMusic('cave', 'combat');
   showPracticePanel();
   startLoop();
@@ -2193,7 +2192,7 @@ function showTutorial() {
 // ───── 패널 (마을 시설) ─────
 // 그 시설(집)에서 열면 그 시설의 탭까지, 키로 열면 캐릭터 · 가방 · 도감만
 const ALWAYS_TABS = ['char', 'skills', 'gear', 'where', 'bag', 'codex'];
-const STATION_TABS = { altar: ['altar'], shop: ['shop', 'forge'], forge: ['forge', 'shop'], codex: ['codex', 'learn'], char: ['char', 'learn'], quest: ['quest'], trade: ['trade'], hunt: ['hunt'], cook: ['cook', 'storage'], storage: ['storage', 'cook'], craft: ['fuse', 'storage'], dragonFuse: ['fuse'] }; // 핵 합치기: 집 작업대 · 용의 둥지 카스 (2026-12-18 사용자: 작업대에 다시)
+const STATION_TABS = { altar: ['altar'], shop: ['shop', 'forge'], forge: ['forge', 'shop'], codex: ['codex'], char: ['char'], quest: ['quest'], trade: ['trade'], hunt: ['hunt'], cook: ['cook', 'storage'], storage: ['storage', 'cook'], craft: ['fuse', 'storage'], dragonFuse: ['fuse'] }; // 핵 합치기: 집 작업대 · 용의 둥지 카스 (2026-12-18 사용자: 작업대에 다시)
 function openPanel(tab, fromStation = false) {
   window.__forgeAt = null; /* 종족 대장간 강화는 그 대장간 창에서만 */
   tutFlags.panel = true;

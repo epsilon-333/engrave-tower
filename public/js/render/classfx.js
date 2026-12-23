@@ -83,7 +83,7 @@ function shape(g, pts, P, al, hi = true) {
   if (hi) { g.fillStyle = hexA(P[4], al * 0.9); poly(g, pts.map(([x, y]) => [cx + (x - cx) * 0.45 - 1, cy + (y - cy) * 0.45 - 1])); g.fill(); }
 }
 // 가늘어지는 휜 줄 (발톱 · 칼자국 · 바람결): a0 에서 a1 까지 휘어 가며 두께 w
-function gash(g, x, y, ang, L, w, bend, P, al, outline = true, outer = 1.9, grains = 3) {
+export function gash(g, x, y, ang, L, w, bend, P, al, outline = true, outer = 1.9, grains = 3) {
   const ux = Math.cos(ang), uy = Math.sin(ang), nx = -uy, ny = ux, N = 9;
   const ptsAt = (sc) => { const top = [], bot = []; for (let i = 0; i <= N; i++) { const u = i / N, b = Math.sin(u * Math.PI) * bend, ww = Math.sin(u * Math.PI) ** 0.7 * w * sc, px = x + ux * L * (u - 0.5) * (0.92 + 0.08 * sc) + nx * b, py = y + uy * L * (u - 0.5) * (0.92 + 0.08 * sc) + ny * b; top.push([px + nx * ww, py + ny * ww]); bot.push([px - nx * ww * 0.5, py - ny * ww * 0.5]); } return top.concat(bot.reverse()); };
   if (outline) { g.strokeStyle = hexA(P[0], al); g.lineWidth = 2; poly(g, ptsAt(1)); g.stroke(); }

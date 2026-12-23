@@ -18,7 +18,7 @@ function buildLang(L) {
 const xx = L === 'en' ? en : readDir(L), U = L === 'en' ? {} : loadUnits(L), un = (t) => (L === 'en' || !t ? t : compose(t, U, true)); // 마디 사전 (units.mjs)
 const pick = (i) => xx[i] || un(en[i]);
 if (L !== 'en' && xx.length && xx.length !== ko.length) console.warn(`  ${L}: ${xx.length} ≠ ko ${ko.length} (빈 곳은 영어)`);
-const dict = Object.fromEntries(ko.map((k, i) => [k, pick(i)]));
+const dict = Object.fromEntries(ko.map((k, i) => [k, pick(i)]).filter(([k, v]) => v || k.length <= 2)); // 빈 번역은 넣지 않는다(조사만): 넣으면 그 글이 통째로 사라진다
 // 태그와 함께 뽑힌 조각(placeholder="…" title="…")에서 글자만 따로 넣는다: 화면에는 속성 글자만 나오므로 통째 조각으로는 찾지 못했다
 const ATTR = /(?:title|placeholder|aria-label|data-tip|value)="([^"]*)/g;
 ko.forEach((k, i) => {
@@ -32,7 +32,7 @@ Object.assign(dict, {
   화상면역: 'Burn Immunity', 독면역: 'Poison Immunity', '빙결(냉기)면역': 'Freeze (Chill) Immunity', 출혈면역: 'Bleed Immunity', 기절면역: 'Stun Immunity', 둔화면역: 'Slow Immunity',
 });
 // 스킬 핵 단계 (data/skillstage.js): 이름 · 설명의 영어는 데이터의 en 에 함께 적는다 — 글 통째로 (끝의 % 까지) · 다른 언어도 영어로
-for (const S of Object.values(STAGES)) for (let st = 2; st <= 5; st++) { const t = S[st]; if (!t?.en) continue; dict[t.name] = un(t.en[0]); dict[t.d] = un(t.en[1]); }
+for (const S of Object.values(STAGES)) for (let st = 2; st <= 5; st++) { const t = S[st]; if (!t?.en) continue; if (!dict[t.name]) dict[t.name] = un(t.en[0]); dict[t.d] = un(t.en[1]); } // 이미 다른 데서 쓰는 이름(공포 · 되감기 …)은 덮지 않는다 — 덮어서 「2종」이 The Bell로 나왔다
 // 문장 틀({0}의 보물 상자 열기 → Open the treasure chest of {0}): 이름 · 숫자가 낀 문장의 어순을 영어로 바꾼다
 const tk = JSON.parse(fs.readFileSync(path.join(HERE, 'tpl.json'), 'utf8')), te0 = JSON.parse(fs.readFileSync(path.join(HERE, 'tpl_en.json'), 'utf8'));
 const tf = path.join(HERE, `tpl_${L}.json`), te1 = L !== 'en' && fs.existsSync(tf) ? JSON.parse(fs.readFileSync(tf, 'utf8')) : [];
@@ -56,7 +56,7 @@ tpl.push(
 );
 // 손 조각 · 손 틀의 다른 언어 (hand_<언어>.json: { dict: {한국어: 번역}, tpl: [[틀, 번역]] }) — 없으면 영어 그대로
 const hf = path.join(HERE, `hand_${L}.json`);
-if (L !== 'en' && fs.existsSync(hf)) {
+if (fs.existsSync(hf)) {
   const h = JSON.parse(fs.readFileSync(hf, 'utf8'));
   Object.assign(dict, h.dict || {});
   for (const [k, v] of h.tpl || []) { const at = tpl.findIndex((t) => t[0] === k); if (at >= 0) tpl[at] = [k, v]; else tpl.push([k, v]); }

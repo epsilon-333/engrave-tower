@@ -31,10 +31,10 @@ const STAT_SHORT = { str: '근력', mag: '마력', agi: '민첩', vit: '체력',
 // 스킬을 쓰면 잠깐 오르는 스탯 [스탯, 양, 초]
 export const SKILL_TSTAT = {
   warCry: [['str', 20, 8]], eWarHorn: [['str', 15, 6]], berserkSkill: [['str', 20, 8], ['agi', 15, 8]], aimedShot: [['sen', 25, 6]], weakMark: [['sen', 10, 8]],
-  hardenShell: [['pres', 30, 6]], stoneSkin: [['pres', 30, 6]], ironWall: [['pres', 25, 4]], iceArmor: [['mres', 20, 8], ['vit', 10, 8]], scales: [['pres', 15, 6], ['mres', 15, 6]],
+  hardenShell: [['str', 30, 6]], stoneSkin: [['str', 30, 6]], ironWall: [['str', 25, 4]], iceArmor: [['mag', 20, 8], ['vit', 10, 8]], scales: [['str', 15, 6], ['mag', 15, 6]],
   steadfast: [['vit', 20, 4]], braceForIt: [['vit', 15, 4]], elemMark: [['mag', 15, 8]], elemSurge: [['mag', 25, 6]], eBloodPact: [['str', 10, 8], ['mag', 10, 8]],
   windStep: [['agi', 15, 4]], shadowEvade: [['agi', 15, 3]], stealth: [['sen', 20, 6]], apexPredator: [['agi', 30, 12], ['str', 20, 12]], dragonForm: [['str', 30, 10], ['vit', 20, 10]],
-  colossus: [['vit', 30, 12], ['pres', 30, 12]], extinction: [['vit', 30, 10], ['str', 20, 10]], wordScale: [['spi', 15, 6]], spiritEmpower: [['spi', 20, 8]],
+  colossus: [['vit', 30, 12], ['str', 30, 12]], extinction: [['vit', 30, 10], ['str', 20, 10]], wordScale: [['spi', 15, 6]], spiritEmpower: [['spi', 20, 8]],
 };
 import { createRng } from './rng.js';
 export const RANGED_SLOW = 0.55, RANGED_CD_MIN = 0.55; // 원거리 평타: 속도 ×0.55 · 아무리 빨라도 0.55초에 한 발
@@ -2925,7 +2925,7 @@ export class World {
       if ((vx * p.aimX + vy * p.aimY) / l > 0.25) { if (this.b.offItem?.guard) p.offShowT = this.t + 0.6; dmg *= 1 - Math.min(0.9, Math.max(this.b.weapon.guard || 0, this.b.offItem?.guard || 0) * (f.has('shieldX2') ? 2 : 1)); shieldBlock = true; this.emit({ t: 'block', x: p.x + p.aimX * 8, y: p.y - 6 + p.aimY * 8, small: true }); } // 철벽(숨은 각인): 방패가 줄이는 피해 2배
     }
     if (p.charging) dmg *= 0.75;
-    if (p.buffs.stoneSkin && type === 'phys') dmg *= 1 - 60 / (60 + 100 + Math.max(0, this.s.pres));
+    if (p.buffs.stoneSkin && type === 'phys') dmg *= 0.625; // 돌 피부: 물리 피해는 모두 합쳐 절반
     if (this.zones.some((z) => z.kind === 'sanctuary' && Math.hypot(p.x - z.x, p.y - z.y) < z.r)) dmg *= 0.6;
     dmg = Math.max(dmg, raw * 0.3); // 방어 · 감소를 아무리 쌓아도 받는 피해는 30% 밑으로 내려가지 않는다
     if (this.raceRes?.hurt) this.addRes((dmg / d.maxHp) * this.raceRes.hurt * (1 + d.hurtRes) * (p.buffs.ironWall || p.buffs.brace ? 2 : 1));

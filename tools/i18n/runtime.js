@@ -22,6 +22,7 @@
       const skip = best[i + 1]; let b = { cov: skip.cov, cnt: skip.cnt, k: null };
       for (const k of byFirst.get(s[i]) || []) {
         if (!s.startsWith(k, i) || !shortOk(s, i, k)) continue;
+        if (/\d$/.test(k) && /^\.?\d/.test(s.slice(i + k.length, i + k.length + 2))) continue; // 「회피 +5」가 「회피 +50%」의 앞을 물지 않게
         const nx = best[i + k.length], cov = nx.cov + (k.match(/[가-힣]/g) || []).length, cnt = nx.cnt + 1;
         if (cov > b.cov || (cov === b.cov && cnt < b.cnt && cov > skip.cov)) b = { cov, cnt, k };
       }
@@ -88,6 +89,7 @@
       const [k, isKey] = parts[j]; if (!isKey) { out += k; continue; }
       let v = DICT[k];
       const nextCh = parts[j + 1]?.[0]?.[0] || '';
+      if (v && (nextCh === '%' || nextCh === ')') && v.endsWith(nextCh) && !k.endsWith(nextCh)) v = v.slice(0, -1); // 조각에서 빠진 끝 부호를 번역이 이미 달고 있으면 겹치지 않게
       const unit = /\d$/.test(out) && /^(s|F|P|x|th|st|nd|rd|cm|m|-|º|ª)(?![a-z])/.test(v); // 3초 → 3s · 10층 → 10F (숫자에 붙는 단위는 띄우지 않는다)
       if (SP && v && !unit && /^[\w(「◆"\u0400-\u04ff]/.test(v) && word(out[out.length - 1])) v = ' ' + v; // 한국어는 붙여 쓰던 자리 → 영어는 한 칸
       if (SP && v && /[\w)」.!?…\u0400-\u04ff]$/.test(v) && /[\w「(◆가-힣]/.test(nextCh)) v += ' ';

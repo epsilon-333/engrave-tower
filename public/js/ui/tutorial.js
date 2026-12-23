@@ -237,7 +237,15 @@ export function createGuide(ctx) {
     const r = el.getBoundingClientRect();
     if (!r.width) { box.hidden = true; return; }
     boxEl = el; fitBox(r);
-    box.hidden = false;
+    box.hidden = false; beside(r);
+  }
+  // 카드는 강조한 것을 가리지 않는다: 오른쪽 · 왼쪽 · 아래 · 위 가운데 빈 곳 (2026-12-23)
+  function beside(r) {
+    card.style.cssText = ''; const c = card.getBoundingClientRect(), W = innerWidth, H = innerHeight, m = 14, w = c.width, h = c.height;
+    if (c.right < r.left || c.left > r.right || c.bottom < r.top || c.top > r.bottom) return;
+    const cy = Math.max(m, Math.min(H - h - m, (Math.max(0, r.top) + Math.min(H, r.bottom)) / 2 - h / 2)), cx = Math.max(m, Math.min(W - w - m, (r.left + r.right) / 2 - w / 2));
+    const q = r.right + m + w < W ? [r.right + m, cy] : r.left - m - w > 0 ? [r.left - m - w, cy] : r.bottom + m + h < H ? [cx, r.bottom + m] : r.top - m - h > 0 ? [cx, r.top - m - h] : null;
+    if (q) Object.assign(card.style, { left: `${q[0]}px`, top: `${q[1]}px`, right: 'auto', bottom: 'auto', transform: 'none', margin: '0' });
   }
   // ── 첫 각인 안내 (건너뛸 수 없다 · 그 동작을 해야 넘어간다) ──
   let fe = null; // { phase, el, spec, nudgeT }

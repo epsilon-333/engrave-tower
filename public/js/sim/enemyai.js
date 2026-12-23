@@ -311,6 +311,10 @@ export const EnemyAiMethods = {
         const s = Math.sin(this.t * 4.2 + e.id * 1.7) * 0.9, L = Math.hypot(vx, vy) || 1, nx = -vy / L, ny = vx / L;
         vx += nx * s; vy += ny * s; const L2 = Math.hypot(vx, vy) || 1; vx /= L2; vy /= L2;
       }
+      if (e.state === 'chase' && !def.ownKit && !(st.flee > 0) && !(e.lureT > 0) && ['chase', 'burrow', 'erratic', 'charge', 'boss'].includes(def.ai) && (!e.ai?.mode || e.ai.mode === 'move')) { // 근접 몬스터는 내 몸 속까지 들어오지 않고 앞에 붙어 선다 (겹쳐서 안 보이고 치는 방향이 엉뚱하던 것 · 2026-12-23)
+        const hold = e.r + p.r + 3;
+        if (dist < hold) { const q = dist > 1 ? dist : 1, ox = dist > 1 ? -dxp / q : -(e.dir || 1), oy = dist > 1 ? -dyp / q : 0; if (dist < hold - 3) { vx = ox; vy = oy; spd = Math.min(spd || 0, 45); } else { vx = vy = 0; } if (Math.abs(dxp) > 2) e.dir = dxp > 0 ? 1 : -1; e.backT = 1; } else e.backT = 0;
+      } else e.backT = 0;
       e.moving = (vx || vy) && spd > 0;
       if (def.bounce) { // 가시 슬라임: 웅크렸다 튀어 나아간다 — 땅에 붙어 있을 때는 멈추고 떴을 때만 나아간다 (한 번에 0.5초 · 평균 빠르기는 그대로)
         const u = e.hopU || 0;
@@ -319,7 +323,7 @@ export const EnemyAiMethods = {
         if (!(e.windT > 0)) spd *= e.hopU > 0.3 && e.hopU < 0.9 ? 1.6 : 0.1;
       }
       if (e.moving) e.walkT += DT;
-      if (Math.abs(vx) > 0.1) e.dir = vx > 0 ? 1 : -1;
+      if (Math.abs(vx) > 0.1 && !e.backT) e.dir = vx > 0 ? 1 : -1;
       if (def.ownKit && e.state === 'chase' && Math.abs(this.player.x - e.x) > 6) e.dir = this.player.x > e.x ? 1 : -1; // 보스는 옆걸음 · 뒷걸음 중에도 나를 본다 (2026-12-22)
       if (e.faceLock) e.dir = Math.cos(e.face) >= 0 ? 1 : -1; // 방패병: 몸은 방패 쪽을 본다
       if (e.trait === 'shield' && e.shieldHp > 0) spd *= 0.8;

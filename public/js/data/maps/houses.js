@@ -8,7 +8,7 @@ export const HOUSES = {
   guild: { name: '의뢰소', owner: '의뢰인 마르코', panel: 'quest', station: 'board', label: '의뢰인 마르코와 이야기 · 의뢰', w: 6, h: 4, floor: 'wood', wall: 'cream' },
   forge: { name: '대장간', owner: '대장장이 브론', panel: 'shop', station: 'shop', label: '대장장이 브론과 이야기 · 장비 · 강화', w: 7, h: 4, floor: 'stone', wall: 'brick' },
   shop: { name: '잡화점', owner: '잡화점 주인 토비', panel: 'trade', station: 'store', label: '잡화점 주인 토비와 이야기 · 사고팔기', w: 6, h: 4, floor: 'wood', wall: 'cream' },
-  dojo: { name: '수련장', owner: '교관 가르', panel: 'char', station: 'trainer', label: '교관 가르와 이야기 · 스탯 배분 · 기술 배우기', w: 7, h: 4, floor: 'tatami', wall: 'wood' },
+  dojo: { name: '수련장', owner: '교관 가르', panel: 'char', station: 'trainer', label: '교관 가르와 이야기 · 스탯 배분', w: 7, h: 4, floor: 'tatami', wall: 'wood' },
   home: { name: '내 집', owner: '나', w: 6, h: 4, floor: 'wood', wall: 'cream', mine: true },
 };
 

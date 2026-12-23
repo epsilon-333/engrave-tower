@@ -171,7 +171,7 @@ export const ENGRAVINGS = {
     name: '해골의 뼈대', slot: 'leg', grade: 2, load: 3, tags: ['giant', 'undying'],
     stats: { pres: 12, vit: 4 },
     effects: [
-      { when: { race: 'undead' }, type: 'stat', stat: 'pres', v: 10, text: '물리 저항 +10' },
+      { when: { race: 'undead' }, type: 'stat', stat: 'pres', v: 10, text: '근력 +10' },
       { type: 'on', event: 'hurt', chance: 0.2, action: { shield: 0.03 }, text: '맞으면 20% 확률로 보호막' },
     ],
     recipe: { bone: 5 },
@@ -684,7 +684,7 @@ export const TAGS = {
     { n: 3, text: '반사 피해의 절반이 주변 적에게도', effects: [{ type: 'flag', flag: 'reflectAoe' }] },
   ] },
   slime: { name: '점액', color: '#7ed957', tiers: [
-    { n: 2, text: '물리·마법 저항 +6, 나를 때린 적 둔화', effects: [{ type: 'stat', stat: 'pres', v: 6 }, { type: 'stat', stat: 'mres', v: 6 }, { type: 'flag', flag: 'slimeSlow' }] },
+    { n: 2, text: '근력 · 마력 +6, 나를 때린 적 둔화', effects: [{ type: 'stat', stat: 'pres', v: 6 }, { type: 'stat', stat: 'mres', v: 6 }, { type: 'flag', flag: 'slimeSlow' }] },
   ] },
   shadow: { name: '그림자', color: '#8a6aff', tiers: [
     { n: 2, text: '치명타 +12%, 대시 쿨타임 -25%, 대시 후 첫 공격 확정 치명타', effects: [{ type: 'add', key: 'crit', v: 0.12 }, { type: 'mul', key: 'dashCd', v: 0.75 }, { type: 'flag', flag: 'dashCrit' }] },

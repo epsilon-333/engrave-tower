@@ -1,3 +1,4 @@
+import { mobHit } from './mobhit.js';
 import { flameSprite } from './pxfx.js';
 import { TOME_COL } from './events.js';
 // 렌더러 — 이펙트 그리기 (this.fx 목록 · 바닥 층과 공중 층)
@@ -571,11 +572,7 @@ export const FxMethods = {
           g.beginPath(); g.moveTo(f.x + Math.cos(a) * r0, f.y - 6 + Math.sin(a) * r0 * 0.62); g.lineTo(f.x + Math.cos(a) * r1, f.y - 6 + Math.sin(a) * r1 * 0.62); g.stroke();
         }
         g.restore();
-      } else if (f.k === 'claw') {
-        g.strokeStyle = hexA('#ff4040', k); g.lineWidth = 2;
-        for (let i = -1; i <= 1; i++) {
-          g.beginPath(); g.arc(f.x, f.y - 4, f.r + i * 3, f.ang - 0.6, f.ang + 0.6); g.stroke();
-        }
+      } else if (f.k === 'claw') { mobHit(g, f, k); // 무엇으로 치는지에 맞는 자국 (render/mobhit.js)
       } else if (f.k === 'ghost') {
         const art = RACE_ART[w.b.race];
         const img = sprite(frames(art.base, 'run')[0], f.tint || 'brightness(2) saturate(0)', false, (f.dir || p.dir) < 0);

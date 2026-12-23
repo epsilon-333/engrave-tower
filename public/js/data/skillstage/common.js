@@ -81,7 +81,7 @@ export const COMMON = {
   wHamRing: { th: 'metal',
     2: { name: '바깥 금', d: '0.2초 뒤 바깥으로 땅이 한 번 더 갈라진다 · 공격력 40%', en: ['Outer Fracture', 'The ground splits again further out 0.2s later · 40% attack'] },
     3: { name: '떨리는 몸', d: '기절한 적이 떨리다 0.8초 뒤 터진다 · 공격력 35% · 곁에 공격력 20%', en: ['Ringing Bodies', 'Stunned foes quiver and burst 0.8s later · 35% attack · 20% attack nearby'] },
-    4: { name: '종', d: '큰 종이 내 위로 내려앉아 세 번 운다 · 한 번에 공격력 35% · 0.3초 기절', en: ['The Bell', 'A great bell drops over you and tolls three times · 35% attack each · 0.3s stun'] },
+    4: { name: '종소리', d: '큰 종이 내 위로 내려앉아 세 번 운다 · 한 번에 공격력 35% · 0.3초 기절', en: ['The Bell', 'A great bell drops over you and tolls three times · 35% attack each · 0.3s stun'] },
     5: { name: '깨지는 종', d: '종을 내리쳐 깨뜨리면 청동 조각이 사방으로 날아간다 · 공격력 180% · 멀리 공격력 80%', en: ['Shattered Bell', 'Strike the bell to shatter it, flinging bronze shards everywhere · 180% attack · 80% attack further out'] },
   },
   // 세 번 두들기기: 튀는 돌 → 꺼지는 땅 → 뛰어 내려찍기 → 갈라지는 땅

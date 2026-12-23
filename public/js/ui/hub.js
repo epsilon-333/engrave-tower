@@ -120,7 +120,7 @@ export class Hub {
     const rail = GROUPS.map(([gname, ks]) => { const list = ks.filter((k) => tabName[k]); return list.length ? `<div class="rail-g"><div class="rail-h">${gname}</div>${list.map((k) => `<button data-tab="${k}" class="${this.tab === k ? 'on' : ''}">${tabName[k]}${dot(k)}</button>`).join('')}</div>` : ''; }).join('');
     this.root.innerHTML = `
       <header class="hub-top">
-        <div class="title">각인의 탑</div>
+        <div class="title">ARCHE</div>
         <div class="who">${RACES[s.race].name} · Lv ${s.level} ${(() => { const lv = levelFor(codexPoints(s)); return `<span class="xp" title="도감 점수 ${lv.into}/${lv.need}: 다음 레벨까지"><i style="width:${(lv.into / lv.need) * 100}%"></i></span>`; })()} <span class="gold">◆ ${s.gold} 골드</span></div>
         <h2 class="hub-now">${tabName[this.tab] || ''}</h2>
         <button class="close icon" data-act="close" data-guide="hub-close" title="닫기 (Esc)">✕</button>
@@ -225,8 +225,7 @@ export class Hub {
     }).join('');
 
     const ownedIds = Object.keys(s.owned || {}).filter((id) => s.owned[id] > 0 && ENGRAVINGS[id]);
-    const lvSum = ownedIds.reduce((a, id) => a + ((s.coreLv?.[id] || 1) - 1), 0);
-    const echoInv = `<span class="muted">가진 핵 <b>${ownedIds.length}</b> · 강화 ${lvSum}단계${help(`몬스터가 드물게 떨군다 (보통 3% · 정예 10% · 보스 25%). 같은 핵은 낱개로 쌓인다. 작업대에서 같은 색 · 같은 단계 핵 둘을 합치면 한 단계 오른다 (최대 ${CORE_LV_MAX}).`)}</span>`;
+    const echoInv = `<span class="muted">가진 핵 <b>${ownedIds.length}</b>${help('몬스터가 드물게 떨군다 (보통 3% · 정예 10% · 보스 25%). 작업대에서 같은 핵 · 같은 별 둘을 합치면 별이 하나 는다 (최대 5).')}</span>`;
 
     const zonesOf = (id) => [...new Set(Object.keys(ENGRAVINGS[id].recipe).map(zoneOfEcho))];
     // 그 계열의 잔향을 주는 몬스터가 사는 바깥 세계의 던전들
@@ -283,7 +282,7 @@ export class Hub {
     const skillsFold = `<details class="alt-skills" data-guide="altar-skills" ${this.altarSkills ? 'open' : ''}><summary>스킬 자세히 보기 <small>Q · E · R · F · 우클릭 · ${RACES[s.race].name} 스킬</small></summary>${this.skillPanel(s, b)}</details>`;
     return `
       <section class="panel">
-        <h3>각인 <small>부하 <b>${b.load} / ${b.derived.loadCap}</b></small>${help('Q · E · R · F 칸: 그 각인의 스킬과 패시브. 마지막 칸: 패시브만. 부하 한도는 25 + 레벨 15마다 1.')}</h3>
+        <h3>각인 <small>부하 <b>${b.load} / ${b.derived.loadCap}</b></small>${help('Q · E · R · F 칸: 그 각인의 스킬과 패시브. 마지막 칸: 패시브만. 부하 한도는 25 (오크 성지에서 +5까지).')}</h3>
         <div class="slots" data-guide="altar-slots">${slotHtml}</div>
         <div class="echoes" data-guide="altar-mats">${echoInv}</div>
         <div class="builds">${[0, 1, 2].map((i) => { const B = s.builds?.[i]; return `<span class="bld"><b>빌드 ${i + 1}</b>${B ? `<small>${Object.values(B.slots).filter((x) => ENGRAVINGS[x]).map((x) => esc(ENGRAVINGS[x].name)).join(' · ') || '빈 칸'}</small><button class="sm" data-act="buildLoad" data-id="${i}">불러오기</button>` : '<small class="muted">비어 있음</small>'}<button class="sm ghost" data-act="buildSave" data-id="${i}">저장</button></span>`; }).join('')}${help('각인 칸 · 장비를 통째로 저장해 두고 한 번에 바꾼다')}</div>
@@ -806,7 +805,7 @@ const termify = (html) => html.replace(TERM_RE, (w) => `<span class="term" data-
 
 function codexGroups() {
   const groups = [
-    ...ZONES.map((z) => ({ name: `${z.floor}층 · ${z.name}`, ids: [...z.pool, z.elite, ...(z.id === 'cave' ? ['treasureGoblin'] : [])] })),
+    ...ZONES.map((z) => ({ name: `각인의 탑 ${z.floor * 10 - 9}~${z.floor * 10}층 · ${z.name}`, ids: [...z.pool, z.elite, ...(z.id === 'cave' ? ['treasureGoblin'] : [])] })),
     ...TOWER_ZONES.map((z) => ({ name: `각인의 탑 ${z.floor * 10 - 9}~${z.floor * 10}층 · ${z.name} (탑 전용)`, ids: [...z.pool] })),
     { name: `${WORLD_ZONE.name} · 들판과 동굴`, ids: [...WORLD_ZONE.pool, ...Object.values(ENTRANCES).map((d) => d.elite).filter(Boolean)] },
     { name: LABY_ZONE.name, ids: [...LABY_ZONE.pool, LABY_ZONE.elite] },
@@ -859,7 +858,7 @@ export function renderRaceSelect(root, onPick, onIntro, onBack) {
       <p class="ri-feel">${RACE_FEEL[id] || ''}</p>
       <div class="ri-stats">${BASE_STATS.map((k) => `<span><i>${STAT_INFO[k].name}</i><em><u style="width:${Math.round(r.base[k] / max * 100)}%"></u></em><b>${r.base[k]}</b></span>`).join('')}</div>`; };
   root.innerHTML = `<div class="race-select">
-    <h1>각인의 탑</h1>
+    <h1>ARCHE</h1>
     ${onBack ? '<button class="nt-back" id="rsBack">◀ 이전</button>' : ''}
     <div class="races">${ids.map((id) => `
       <button class="race" data-race="${id}">${id === 'knight' ? '<span class="rec">추천</span>' : ''}<canvas width="96" height="120" data-race="${id}"></canvas><b>${RACES[id].name}</b></button>`).join('')}</div>

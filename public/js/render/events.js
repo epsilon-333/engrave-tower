@@ -244,7 +244,7 @@ export const EventMethods = {
         case 'telegraph': this.fx.push({ k: 'tele', ...ev, t: 0.6, max: 0.6 }); break;
         case 'windup': this.alerts.set(ev.id, 0.4); break;
         case 'slimeHop': for (let i = 0; i < 5; i++) { const d = i % 2 ? 1 : -1; this.parts.push({ x: ev.x + d * (5 + Math.random() * 3), y: ev.y + 2, vx: d * (14 + Math.random() * 22), vy: -22 - Math.random() * 22, t: 0.35, max: 0.35, color: i < 2 ? '#c484ec' : '#8a4ac4', g: 190, chunk: true, floor: ev.y + 4, size: 1 }); } break; // 가시 슬라임 착지: 양옆으로 튀는 점액
-        case 'strike': this.fx.push({ k: 'claw', ...ev, t: 0.16, max: 0.16 }); this.lunge.set(ev.id, { t: 0.14, ang: ev.ang }); break;
+        case 'strike': this.fx.push({ k: 'claw', ...ev, mob: w.enemies.find((e) => e.id === ev.id)?.defId, t: 0.2, max: 0.2 }); this.lunge.set(ev.id, { t: 0.14, ang: ev.ang }); break;
         case 'banner': this.banner = { text: ev.text, sub: ev.sub, t: ev.sub ? 3.5 : 2.5, color: ev.color }; sfx('levelup', { vol: 0.6 }); break;
         case 'hitstop': this.addStop(ev.v); break;
         case 'deflect': sfx('hitArmor', { vol: 0.35, rate: 1.6 }); this.anims.px.add('impacts/hit-spark', ev.x, ev.y + 4, { scale: 0.7, max: 0.35, floor: 0, rot: Math.random() * 6.3 }); this.sparkBurst(ev.x, ev.y, ev.color || '#ffe8a0', 7); break; // 근접이 적 탄을 쳐냈다: 탄이 터지는 불똥만

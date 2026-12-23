@@ -47,7 +47,7 @@ function inkPuddle(g, x, y, r, sd, a) { ditherShape(g, (s) => blobPts(x, y, r, s
 function icicle(g, x, y, h, lean, a, w = 2.6) { const tx = x + lean * h, ty = y - h; FX.outl(g, [[x - w, y], [tx, ty], [x + w, y]], ICE, a); g.fillStyle = hexA(ICE[2], a); for (let i = 1; i < h * 0.8; i += 2) g.fillRect(R(lerp(x - w * 0.3, tx, i / h)), R(lerp(y, ty, i / h)), 1, 1); }
 // 땅의 금
 function crackPts(x, y, an, len, seed, step = 5) { const o = [[x, y]]; let X = x, Y = y; for (let d = step, i = 0; d <= len; d += step, i++) { const b = an + (rnd(seed * 7 + i) - 0.5) * 0.9; X += Math.cos(b) * step; Y += Math.sin(b) * step * 0.6; o.push([X, Y]); } return o; }
-function crack(g, pts, k, w, a, glow) { const n = Math.max(2, R(pts.length * k)); for (let i = 0; i < n - 1; i++) { const q = i / (pts.length - 1), wd = Math.max(1, w * (1 - q * 0.8)), [x1, y1] = pts[i], [x2, y2] = pts[i + 1], m = Math.ceil(Math.hypot(x2 - x1, y2 - y1));
+function crack(g, pts, k, w, a, glow) { const n = Math.min(pts.length, Math.max(2, R(pts.length * k))); for (let i = 0; i < n - 1; i++) { const q = i / (pts.length - 1), wd = Math.max(1, w * (1 - q * 0.8)), [x1, y1] = pts[i], [x2, y2] = pts[i + 1], m = Math.ceil(Math.hypot(x2 - x1, y2 - y1));
   for (let j = 0; j < m; j++) { const x = x1 + (x2 - x1) * j / m, y = y1 + (y2 - y1) * j / m; g.fillStyle = hexA('#0a0604', a); g.fillRect(R(x - wd / 2), R(y - wd / 2), R(wd), R(wd)); if (glow && wd > 1.2) dot(g, x, y, glow, a * 0.9); } } }
 // 사슬
 function chain(g, x1, y1, x2, y2, a, P = IRON, sag = 0) { const L = Math.hypot(x2 - x1, y2 - y1) || 1, n = Math.max(2, Math.floor(L / 3.5)), flat = Math.abs(x2 - x1) > Math.abs(y2 - y1);

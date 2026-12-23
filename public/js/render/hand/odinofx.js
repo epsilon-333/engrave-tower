@@ -23,7 +23,7 @@ function rock(g, x, y, s, rot, P = ROCK, a = 1) { const o = []; for (let i = 0; 
 function glob(g, x, y, r, P, a, sd = 1) { FX.outl(g, blobPts(x, y, r, sd, 1, 0.8), P, a); g.fillStyle = hexA(P[2], a); g.fillRect(R(x - r * 0.35), R(y - r * 0.4), 1, 1); }
 // 땅 금 (끝으로 가늘게)
 function crack(g, pts, k, wd, a, glow) {
-  const n = Math.max(2, R(pts.length * k)); if (pts.length < 2) return;
+  const n = Math.min(pts.length, Math.max(2, R(pts.length * k))); if (pts.length < 2) return;
   for (let i = 0; i < n - 1 && i < pts.length - 1; i++) { const q = i / (pts.length - 1), ww = Math.max(1, wd * (1 - q * 0.8)), [x1, y1] = pts[i], [x2, y2] = pts[i + 1], m = Math.ceil(Math.hypot(x2 - x1, y2 - y1));
     for (let j = 0; j < m; j++) { const x = x1 + (x2 - x1) * j / m, y = y1 + (y2 - y1) * j / m; g.fillStyle = hexA('#0a0604', a); g.fillRect(R(x - ww / 2), R(y - ww / 2), R(ww), R(ww)); if (glow && ww > 1.2) { g.fillStyle = hexA(glow, a); g.fillRect(R(x), R(y), 1, 1); } } }
 }

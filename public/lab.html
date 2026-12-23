@@ -2,7 +2,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>각인의 탑 · 체험실</title>
-<script>
+<script>if (/[?&]i18n/.test(location.search)) document.write('<script src="js/i18n.js"><' + '/script>');</script>
+  <script>
   // 체험실은 게임과 따로 저장하고(진짜 저장 · 서버는 건드리지 않는다) 디버그 모드로 연다
   if (!/[?&]lab\b/.test(location.search)) location.replace('lab.html?lab&debug');
 </script>

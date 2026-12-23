@@ -107,7 +107,7 @@ export function skillMarks(def) {
   return out;
 }
 const STATUS_KO = { burn: '화상', poison: '독', bleed: '출혈', chill: '냉기', slow: '둔화', stun: '기절' };
-const SCALE_KO = { str: '근력', agi: '민첩', mag: '마력', vit: '체력', sen: '감각', spi: '정신', pres: '물리 저항', mres: '마법 저항' };
+const SCALE_KO = { str: '근력', agi: '민첩', mag: '마력', vit: '체력', sen: '감각', spi: '정신', pres: '근력', mres: '마력' };
 // 표식 → 이어지는 패시브 각인 (제단의 「🔗」 줄)
 const LINKS = {
   crit: ['pOneShot', 'pCurseHunter'], ranged: ['pSniper'], multi: ['pRelentless'],

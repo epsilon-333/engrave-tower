@@ -25,7 +25,7 @@ function crackPts(x, y, an, len, seed, step = 5) {
   for (let d = step, i = 0; d <= len; d += step, i++) { const b = an + (rnd(seed * 7 + i) - 0.5) * 0.9; X += Math.cos(b) * step; Y += Math.sin(b) * step * 0.7; o.push([X, Y]); }
   return o;
 }
-function crack(g, pts, k, w, C, a) { const n = Math.max(2, R(pts.length * k)); stampLine(g, pts.slice(0, n), (q) => w * 0.5 * (1 - q * 0.8), C, a); } // 가는 금 (끝으로 갈수록 가늘게)
+function crack(g, pts, k, w, C, a) { const n = Math.min(pts.length, Math.max(2, R(pts.length * k))); stampLine(g, pts.slice(0, n), (q) => w * 0.5 * (1 - q * 0.8), C, a); } // 가는 금 (끝으로 갈수록 가늘게)
 // 흙먼지 덩이 (디더로 녹는다)
 function puff(g, x, y, r, col, a, seed = 0) { ditherShape(g, FX.discShape(x, y, r, r * 0.75, seed, 0.35), col, a, 1.6); }
 // 쇠사슬 (손 → 끝) · 고리를 번갈아 세로 · 가로로

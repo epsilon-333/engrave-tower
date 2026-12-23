@@ -17,7 +17,7 @@ function crackPts(x1, y1, x2, y2, seed, jag = 4, step = 6) {
   for (let i = 1; i < n; i++) { const k = i / n, j = (rnd(seed * 7 + i) - 0.5) * 2 * jag; o.push([x1 + dx * k + nx * j, y1 + dy * k + ny * j]); }
   o.push([x2, y2]); return o;
 }
-const crack = (g, pts, th, C, a, upto = 1) => { const n = Math.max(2, R(pts.length * upto)); if (pts.length < 2) return; stampLine(g, pts.slice(0, n), (q) => Math.max(0.6, th * (1 - q * 0.8)), C, a); };
+const crack = (g, pts, th, C, a, upto = 1) => { const n = Math.min(pts.length, Math.max(2, R(pts.length * upto))); if (pts.length < 2) return; stampLine(g, pts.slice(0, n), (q) => Math.max(0.6, th * (1 - q * 0.8)), C, a); };
 function flame(g, x, y, h, A, i, a = 1, hue) { const im = flameSprite(R(h), fr(A + i * 0.31), 1, hue); if (!im) return; g.globalAlpha = a; g.drawImage(im, R(x - im.width / 2), R(y - im.height + 2)); g.globalAlpha = 1; }
 function star5(g, x, y, r, rot, P, a) { const o = []; for (let i = 0; i < 10; i++) { const an = rot - Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? r * 0.42 : r; o.push([x + Math.cos(an) * rr, y + Math.sin(an) * rr]); } FX.outl(g, o, P, a); }
 function blot(g, x, y, r, seed, P, a) { // 먹 · 쇳물 얼룩: 들쭉날쭉 판 + 튄 방울

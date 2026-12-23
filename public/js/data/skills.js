@@ -112,7 +112,7 @@ export const SKILLS = {
   tremor: { name: '지축 울림', role: '제어', cd: 11, cost: 25, scale: 'phys', fx: 'quake', mo: 'stomp',
     desc: '발을 굴러 주변 적을 1.5초 기절시킨다.', do: [{ op: 'aoe', at: 'self', r: 80, mul: 1.3, stun: 1.5 }] },
   hardenShell: { name: '껍질 굳히기', role: '방어', cd: 14, cost: 1, scale: 'phys', fx: 'bubble', mo: 'guard',
-    desc: '6초 동안 받는 피해 -35%, 나에게 닿는 적을 튕겨낸다. 물리 저항 +30% (6초).',
+    desc: '6초 동안 받는 피해 -35%, 나에게 닿는 적을 튕겨낸다. 근력 +30% (6초).',
     do: [{ op: 'buff', id: 'shell', dur: 6, mods: { dmgTakenMul: 0.65 }, color: '#c8b088', bubble: true }] },
   extinction: { name: '대멸종', role: '궁극', cd: 32, costAll: { min: 60 }, scale: 'phys', fx: 'quake', ult: true, mo: 'stomp',
     desc: '10초 동안 거대해지고 빨라진다. 받는 피해 -40%, 닿는 적을 모두 들이받아 튕겨낸다. 변신하며 둘레 1초 기절. 본능이 많을수록 강하다. 체력 +30% · 근력 +20% (10초).',
@@ -161,7 +161,7 @@ export const SKILLS = {
   provoke: { name: '도발', role: '제어', cd: 10, cost: 10, scale: 'phys', fx: 'roar', aim: 'none', mo: 'roar',
     desc: '주변 적이 6초 동안 나만 노린다. 원거리 적도 거리를 두지 않고 다가온다.', do: [{ op: 'provoke', r: 130, dur: 6 }] },
   ironWall: { name: '철벽', role: '방어', cd: 14, cost: 15, scale: 'phys', fx: 'bubble', mo: 'guard',
-    desc: '4초 동안 정면 피해를 완전히 막고, 막은 피해의 80%를 때린 적에게 되돌려 준다. 그동안 오러를 2배로 얻는다. 물리 저항 +25% (4초).',
+    desc: '4초 동안 정면 피해를 완전히 막고, 막은 피해의 80%를 때린 적에게 되돌려 준다. 그동안 오러를 2배로 얻는다. 근력 +25% (4초).',
     do: [{ op: 'buff', id: 'ironWall', dur: 4, mods: {}, color: '#a8c8ff', bubble: true }] },
   shieldBash: { name: '방패 강타', role: '마무리', cd: 8, cost: 30, scale: 'phys', fx: 'smash', aim: 'tank', mo: 'bash',
     desc: '오러를 실어 방패로 내리친다. 공격력 360% 피해와 1.5초 기절, 강하게 밀쳐낸다.', do: [{ op: 'single', range: 50, mul: 3.6, stun: 1.5, knock: 260 }] },
@@ -305,7 +305,7 @@ export const SKILLS = {
   spiritGuard: { name: '정령의 품', role: '방어', cd: 14, cost: 20, scale: 'best', fx: 'spiritIn', aim: 'none', mo: 'castBig',
     desc: '함께하는 정령이 나를 감싸 4초 동안 받는 피해 -40%, 다가온 적을 밀쳐낸다. 정령이 나와 있지 않으면 불러낸다(20초).', do: [{ op: 'spiritGuard', dur: 4 }] },
   spiritAbsorb: { name: '생기 흡수', role: '준비', cd: 7, cost: 1, scale: 'best', fx: 'absorb', mo: 'channel',
-    desc: '1.2초 동안 주변 적의 생기를 빨아들인다 (0.3초마다 공격력 45%). 맞힌 적 하나마다.',
+    desc: '1.2초 동안 주변 적의 생기를 빨아들인다 (0.3초마다 공격력 45%).',
     do: [{ op: 'channel', dur: 1.2, every: 0.3, sub: { op: 'aoe', at: 'self', r: 80, mul: 0.45, gainPerHit: 4, fx: 'absorb' } }] },
   spiritArrow: { name: '정령의 화살', role: '공격', cd: 3.5, cost: 15, scale: 'best', fx: 'bolt', mo: 'shoot',
     desc: '정령의 힘으로 관통하는 큰 화살을 쏜다. 정령이 나와 있으면 그 정령의 속성이 붙고 피해 +50% (등급 · 결속이 높을수록 더).', do: [{ op: 'spiritArrow', speed: 340, range: 260, mul: 1.7, per: 0.45 }] },
@@ -331,7 +331,7 @@ export const SKILLS = {
 
   // ══════ 용족 · 화룡 전사 ══════
   breath: { name: '화염 숨결', role: '공격', cd: 7, cost: 1, scale: 'best', elem: 'fire', fx: 'breath', mo: 'breath',
-    desc: '1.2초 동안 앞쪽에 불을 뿜어 화상을 계속 쌓는다. 맞힐 때마다.',
+    desc: '1.2초 동안 앞쪽에 불을 뿜어 화상을 계속 쌓는다.',
     do: [{ op: 'channel', dur: 1.2, every: 0.1, sub: { op: 'cone', range: 86, angle: 0.8, mul: 0.3, stacks: 1, fx: 'breath' } }] },
   dragonClaw: { name: '용 발톱', role: '공격', cd: 4, cost: 1, scale: 'best', elem: 'fire', fx: 'claws', mo: 'claw',
     desc: '크게 두 번 할퀸다. 불타는 적에게 1.5배.', do: [{ op: 'channel', dur: 0.24, every: 0.12, sub: { op: 'cone', range: 50, angle: 1.8, mul: 1.1, bonusIf: 'burning', fx: 'claws' } }] },
@@ -340,7 +340,7 @@ export const SKILLS = {
   snatch: { name: '낚아채기', role: '제어', cd: 10, cost: 20, scale: 'best', elem: 'fire', fx: 'claws', aim: 'near', mo: 'claw',
     desc: '적을 움켜쥐고 날아올랐다가 떨어뜨린다. 떨어진 자리 주변에도 피해. 정예는 잠깐 기절만.', do: [{ op: 'snatch', range: 60, dur: 0.8, r: 44, mul: 2.0 }] },
   scales: { name: '비늘 갑옷', role: '방어', cd: 14, cost: 10, scale: 'best', fx: 'bubble', mo: 'guard',
-    desc: '6초 동안 받는 피해 -30%, 나를 때린 적은 화상 2중첩. 물리 저항 +15% · 마법 저항 +15% (6초).', do: [{ op: 'buff', id: 'scales', dur: 6, mods: { dmgTakenMul: 0.7 }, color: '#ff8a4a', bubble: true }] },
+    desc: '6초 동안 받는 피해 -30%, 나를 때린 적은 화상 2중첩. 근력 +15% · 마력 +15% (6초).', do: [{ op: 'buff', id: 'scales', dur: 6, mods: { dmgTakenMul: 0.7 }, color: '#ff8a4a', bubble: true }] },
   dragonForm: { name: '용화', role: '궁극', cd: 30, costAll: { min: 60 }, scale: 'best', fx: 'buff', ult: true, mo: 'power',
     desc: '10초 동안 진짜 용으로 변한다. 공격력 +40%, 평타가 화염 브레스가 되고 모든 공격에 화상, 숨결 재사용 대기 없음, 할퀴기·숨결 범위 1.4배. 근력 +30% · 체력 +20% (10초).',
     do: [{ op: 'aoe', at: 'self', r: 100, mul: 1.6, stacks: 3, elemFire: true, fx: 'pillar' }, { op: 'buff', id: 'dragonForm', dur: 10, mods: { dmgMul: 1.4 }, color: '#ff5a2a', scaleRes: true }] },
@@ -361,8 +361,8 @@ export const SKILLS = {
 
   // ══════ 골렘족 · 바위 수호자 ══════
   stoneSkin: { name: '암석 갑옷', role: '방어', cd: 14, cost: 1, scale: 'phys', fx: 'bubble',
-    desc: '6초 동안 물리 저항 +60, 받는 피해 -20%. 끝날 때 주변으로 파편이 튄다. 물리 저항 +30% (6초).',
-    do: [{ op: 'buff', id: 'stoneSkin', dur: 6, mods: { pres: 60, dmgTakenMul: 0.8 }, color: '#b8a888', bubble: true }, { op: 'aoe', at: 'self', r: 64, mul: 1.4, delay: 6, fx: 'rocks' }] },
+    desc: '6초 동안 받는 피해 -20%, 물리 피해는 -50%. 끝날 때 주변으로 파편이 튄다. 근력 +30% (6초).',
+    do: [{ op: 'buff', id: 'stoneSkin', dur: 6, mods: { dmgTakenMul: 0.8 }, color: '#b8a888', bubble: true }, { op: 'aoe', at: 'self', r: 64, mul: 1.4, delay: 6, fx: 'rocks' }] },
   reflectCrystal: { name: '반사 결정', role: '방어', cd: 15, cost: 15, scale: 'phys', fx: 'crystal',
     desc: '5초 동안 받는 피해의 80%를 되돌려준다.', do: [{ op: 'buff', id: 'reflect', dur: 5, mods: { reflect: 80 }, color: '#c8f0ff', bubble: true }] },
   quake: { name: '지진 강타', role: '공격', cd: 6, cost: 1, scale: 'phys', fx: 'quake',
@@ -372,7 +372,7 @@ export const SKILLS = {
   rockTremor: { name: '바위 진동', role: '제어', cd: 10, cost: 1, scale: 'phys', fx: 'roar',
     desc: '주변 적을 끌어당기고, 5초 동안 반사 +40%.', do: [{ op: 'aoe', at: 'self', r: 100, mul: 0.3, pull: true }, { op: 'buff', id: 'tremorReflect', dur: 5, mods: { reflect: 40 }, color: '#c8b088' }] },
   colossus: { name: '거신화', role: '궁극', cd: 34, costAll: { min: 60 }, scale: 'phys', fx: 'quake', ult: true,
-    desc: '12초 동안 거대해진다. 받는 피해 -40%, 공격력 +35%, 변신하며 큰 지진(1초 기절). 체력 +30% · 물리 저항 +30% (12초).',
+    desc: '12초 동안 거대해진다. 받는 피해 -40%, 공격력 +35%, 변신하며 큰 지진(1초 기절). 체력 +30% · 근력 +30% (12초).',
     do: [{ op: 'aoe', at: 'self', r: 120, mul: 2.6, scaleRes: true, stun: 1, fx: 'quake' }, { op: 'buff', id: 'giant', dur: 12, mods: { dmgTakenMul: 0.6, dmgMul: 1.35 }, color: '#c8b088' }] },
 
   // ══════ 골렘족 · 얼음 골렘 ══════
@@ -383,7 +383,7 @@ export const SKILLS = {
   frostCharge: { name: '빙결 돌진', role: '이동', cd: 7, cost: 1, scale: 'phys', elem: 'ice', fx: 'dash', aim: 'crowd',
     desc: '돌진해 경로의 적에게 냉기 3중첩. 지나간 길은 얼음으로 덮인다.', do: [{ op: 'dash', dist: 120, mul: 1.3, stacks: 3, iceTrail: true }] },
   iceArmor: { name: '얼음 갑옷', role: '방어', cd: 14, cost: 1, scale: 'phys', fx: 'bubble',
-    desc: '8초 동안 받는 피해 -25%. 나를 때린 적은 냉기 3중첩. 마법 저항 +20% · 체력 +10% (8초).', do: [{ op: 'buff', id: 'iceArmor', dur: 8, mods: { dmgTakenMul: 0.75 }, color: '#9fe3ff', bubble: true }] },
+    desc: '8초 동안 받는 피해 -25%. 나를 때린 적은 냉기 3중첩. 마력 +20% · 체력 +10% (8초).', do: [{ op: 'buff', id: 'iceArmor', dur: 8, mods: { dmgTakenMul: 0.75 }, color: '#9fe3ff', bubble: true }] },
   glacialSpikes: { name: '빙하 가시', role: '마무리', cd: 7, cost: 30, scale: 'phys', elem: 'ice', fx: 'spikes', aim: 'cluster',
     desc: '앞으로 얼음 가시가 줄지어 솟는다. 얼어 있는 적은 산산조각 나며 2.5배 피해.', do: [{ op: 'line', len: 200, w: 30, mul: 2.4, bonusIf: 'frozen', stacks: 2, fx: 'spikes' }] },
   absoluteZero: { name: '절대 영도', role: '궁극', cd: 32, costAll: { min: 60 }, cast: 0.5, scale: 'phys', elem: 'ice', fx: 'ice', ult: true,

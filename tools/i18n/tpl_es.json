@@ -318,6 +318,7 @@
 "Grabado obtenido: {0}{1} · Habilidad 「{2}」",
 "",
 "Torre del Grabado P{0}–{1}",
+"Torre del Grabado P{0}–{1} · {2}",
 "Torre del Grabado P{0}–{1} · {2} (solo en la torre)",
 "Torre del Grabado P{0}",
 "Torre del Grabado P{0} · {1}",

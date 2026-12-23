@@ -19,7 +19,7 @@ const blob = (g, x, y, r, sd, col, a, sy = 0.55) => ditherShape(g, (s) => blobPt
 // 땅의 금 (끝으로 갈수록 가늘게)
 function crackPts(x, y, an, len, seed, step = 5) { const o = [[x, y]]; let X = x, Y = y; for (let d = step, i = 0; d <= len; d += step, i++) { const b = an + (rnd(seed * 7 + i) - 0.5) * 0.9; X += Math.cos(b) * step; Y += Math.sin(b) * step * 0.7; o.push([X, Y]); } return o; }
 function crack(g, pts, k, wd, a, glow) {
-  const n = Math.max(2, R(pts.length * k));
+  const n = Math.min(pts.length, Math.max(2, R(pts.length * k)));
   for (let i = 0; i < n - 1; i++) { const q = i / (pts.length - 1), ww = Math.max(1, wd * (1 - q * 0.8)), [x1, y1] = pts[i], [x2, y2] = pts[i + 1], m = Math.ceil(Math.hypot(x2 - x1, y2 - y1));
     for (let j = 0; j < m; j++) { const x = x1 + (x2 - x1) * j / m, y = y1 + (y2 - y1) * j / m; g.fillStyle = hexA('#0a0604', a); g.fillRect(R(x - ww / 2), R(y - ww / 2), R(ww), R(ww)); if (glow && ww > 1.2) { g.fillStyle = hexA(glow, a * 0.9); g.fillRect(R(x), R(y), 1, 1); } } }
 }

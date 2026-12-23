@@ -16,7 +16,7 @@ const fade = (A, f, t = 0.4) => 1 - cl((A - f.max + t) / t);
 const disc = (g, x, y, rx, ry, col, a, seed = 0, rough = 0.35) => ditherShape(g, FX.discShape(x, y, rx, ry, seed, rough), col, a, 1.5);
 function rock(g, x, y, s, seed, a = 1, P = ROCK) { const o = []; for (let i = 0; i < 7; i++) { const an = seed + i * TAU / 7, j = 0.7 + rnd(seed * 3 + i) * 0.5; o.push([x + Math.cos(an) * s * j, y + Math.sin(an) * s * j * 0.8]); } FX.outl(g, o, P, a); }
 function crackPts(x, y, an, len, seed, step = 5) { const o = [[x, y]]; let X = x, Y = y; for (let d = step, i = 0; d <= len; d += step, i++) { const b = an + (rnd(seed * 7 + i) - 0.5) * 0.9; X += Math.cos(b) * step; Y += Math.sin(b) * step * 0.7; o.push([X, Y]); } return o; }
-function crack(g, pts, k, wd, a, C = ['#0a0604', '#2a1c10', '#6a4a2c']) { const n = Math.max(2, R(pts.length * k)); if (pts.length < 2) return; stampLine(g, pts.slice(0, n), (q) => wd * 0.5 * (1 - q * 0.8), C, a); }
+function crack(g, pts, k, wd, a, C = ['#0a0604', '#2a1c10', '#6a4a2c']) { const n = Math.min(pts.length, Math.max(2, R(pts.length * k))); if (pts.length < 2) return; stampLine(g, pts.slice(0, n), (q) => wd * 0.5 * (1 - q * 0.8), C, a); }
 // 김 덩이 (외곽선 없이 가운데 희고 가장자리 녹는다)
 function steam(g, x, y, r, a, sd2) { ditherShape(g, FX.discShape(x, y, r, r * 0.8, sd2, 0.45), STEAM[1], a * 0.7, 1.6); ditherShape(g, FX.discShape(x - r * 0.2, y - r * 0.25, r * 0.5, r * 0.4, sd2 + 3, 0.4), STEAM[2], a * 0.5, 1.4); }
 function chain(g, x1, y1, x2, y2, a = 1, sag = 0) {

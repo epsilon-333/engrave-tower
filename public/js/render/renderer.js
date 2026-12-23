@@ -599,7 +599,9 @@ export class Renderer {
     return !!w.climb?.boss && !w.climb.boss.dead || w.enemies.some((e) => !e.dead && !e.hidden && e.state === 'chase' && Math.hypot(e.x - p.x, e.y - p.y) < 220);
   }
   draw(w, dt) { // 멈춘 동안(창 · 표지판을 열었을 때 dt=0): 그리면서 생긴 불티 · 연기 · 빛 알갱이는 나이를 먹지 않아 겹겹이 쌓인다 → 그 프레임에 생긴 것은 버린다
-    if (dt > 0) return this.drawFrame(w, dt);
+    if (dt > 0) try { return this.drawFrame(w, dt); } catch (err) { // 이펙트 하나가 잘못돼도 화면이 멈춘 채로 남지 않게: 떠 있던 이펙트를 비우고 다음 장면부터 이어 그린다
+      for (let i = 0; i < 40; i++) this.g?.restore?.(); for (const k of ['fx', 'fxRocks', 'decals', 'cfx', 'gfx', 'hfx', 'ffx', 'frfx', 'lofx', 'tfx', 'wfx', 'cgfx', 'swfx', 'fmfx', 'sfx2', 'finfx']) if (Array.isArray(this[k])) this[k] = []; kitFxReset(this); throw err;
+    }
     const np = this.parts.length, nf = this.fx.length;
     try { return this.drawFrame(w, dt); } finally { if (this.parts.length > np) this.parts.length = np; if (this.fx.length > nf) this.fx.length = nf; }
   }

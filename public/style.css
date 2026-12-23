@@ -80,7 +80,7 @@ nav button.on { background: var(--accent); color: #241a00; border-color: #ffe79a
 .points { display: flex; align-items: center; gap: 10px; margin: 8px 0; }
 .points b { color: var(--accent); font-size: 18px; }
 .tier-help { font-size: 14px; color: var(--muted); margin-bottom: 8px; }
-.stat-row { display: grid; grid-template-columns: 70px 34px 1fr 110px 28px 28px; align-items: center; gap: 6px; padding: 3px 0; }
+.stat-row { display: grid; grid-template-columns: minmax(70px, auto) 34px minmax(60px, 1fr) minmax(110px, auto) 28px 28px; align-items: center; gap: 6px; padding: 3px 0; }
 .sn { cursor: help; }
 .sv { text-align: right; font-weight: bold; }
 .sv.tier1 { color: #b8e0a0; } .sv.tier2 { color: #7ec8ff; } .sv.tier3 { color: var(--accent); }
@@ -1125,3 +1125,16 @@ canvas.mport { width: 40px; height: 40px; image-rendering: pixelated; background
 .ctl-list { list-style: none; padding: 0; margin: 8px 0; display: grid; gap: 4px; }
 .ctl-list li { display: flex; align-items: center; gap: 10px; } .ctl-list li > span { color: #f0e0c0; }
 .ctl-list kbd { min-width: 22px; text-align: center; }
+
+/* 출시 점검 (2026-12-23): 긴 이름은 자르지 않고 두 줄로 */
+.er-name, .er-skill { white-space: normal; overflow-wrap: anywhere; line-height: 1.25; }
+.stat-row { grid-template-columns: 118px 34px minmax(60px, 1fr) 150px 28px 28px; }
+.stat-row .next { white-space: normal; line-height: 1.2; font-size: 12px; }
+.stat-row .rec { white-space: nowrap; display: inline-block; }
+.eng-row.gear-row { grid-template-columns: minmax(10em, 2fr) minmax(0, .6fr) 7.5em 6em; }
+.modal label.ck { text-align: left; align-items: flex-start; } .modal label.ck input { flex: none; margin-top: 3px; }
+.echoes { margin-top: 8px; }
+.c-head .role { white-space: nowrap; flex: none; } .c-head > b { min-width: 0; }
+.cards > p.muted { grid-column: 1 / -1; max-width: none; margin: 4px 0; }
+.c-head .grade { overflow-wrap: normal; word-break: keep-all; }
+.qrow.jn.next { white-space: normal; } .fz-grid > p.muted { grid-column: 1 / -1; flex: 1 0 100%; }

@@ -161,7 +161,7 @@ for (const [id, c] of Object.entries(CROPS)) {
 for (const [id, f] of Object.entries(FISH)) GOODS[id] = { name: f.name, cat: 'fish', price: f.price, desc: `${f.size[0]}~${f.size[1]}cm${f.legend ? ' · 전설의 물고기' : ''}`, icon: { t: 'fish', c: f.icon, shape: f.shape } };
 
 // ── 몬스터 부산물: 무기를 만들 때 넣으면 그 몬스터를 닮은 능력이 붙는다 (crafting.js 의 PART_FX) ──
-const PT = (name, shape, c, from, price, rare = false) => ({ name, cat: 'part', price, desc: `${from}에게서 얻는다.${rare ? ' 우두머리만 지닌 귀한 것.' : ''} 무기를 만들 때 넣으면 능력이 붙는다.`, icon: { t: 'part', k: shape, c }, rare });
+const PT = (name, shape, c, from, price, rare = false) => ({ name, cat: 'part', price, desc: `${from}에게서 얻는다.${rare ? ' 우두머리만 지닌 귀한 것.' : ''}`, icon: { t: 'part', k: shape, c }, rare });
 Object.assign(GOODS, {
   slimeGel: PT('끈적한 점액', 'gel', ['#7ed957', '#c8ffb0', '#3a7d2c'], '이끼 늪괴 · 민달팽이', 6),
   batWing: PT('박쥐 날개', 'wing', ['#6a5aa8', '#9a8cff', '#3a2e6a'], '동굴 박쥐 · 동굴 잠복자', 8),

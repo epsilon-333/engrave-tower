@@ -90,7 +90,7 @@ export function forgeTab(s) {
       ${rc ? `<span class="mats">→ +${lv + 1} (${rfText(k, lv + 1)}) · <b class="${rc.rate < 1 ? 'warn' : ''}">성공 ${Math.round(rc.rate * 100)}%</b><br>${matsHtml(s, rc.mats, rc.gold)}${echoHtml(s, rc.echoes)}</span><button class="sm" data-act="reinforce" data-slot="${k}" ${canPayR(s, rc) ? '' : 'disabled'}>강화</button>` : '<span class="muted">최고 단계</span>'}</div>`;
   }).join('') || '<p class="muted">장착한 장비가 없다.</p>';
   return `<section class="panel"><h3>도구 바꾸기 <small>"광석만 가져오면 뭐든 두드려 주지."</small></h3><div class="tlist">${tools}</div></section>
-    <section class="panel"><h3>장비 강화 <small>최대 ${REINFORCE_MAX}단계 · 실패하면 단계는 그대로, 코인은 잃고 광석 · 몬스터 부산물은 반(올림)을 돌려받는다</small></h3>
+    <section class="panel"><h3>장비 강화 <small>최대 ${REINFORCE_MAX}단계 · 실패하면 단계는 그대로, 금화는 사라지고 광석 · 부산물은 절반(올림) 돌려받는다</small></h3>
       ${rfRows}</section>
     <section class="panel"><h3>장비 만들기 </h3><div class="fcards">${gear}</div></section>`;
 }
