@@ -65,7 +65,7 @@ class Puppet:
         s.t, s.AT, s.x = tree, at, extra; s.ord = list(tree); s.P = {}
         for k, d in tree.items():
             G = d.get('grid') or SRC; A = d.get('lab') or LAB; dk = d.get('dark', 0); G = [[c and (c[0], max(0, c[1] - dk)) for c in r] for r in G] if dk else G
-            s.P[k] = Puff(G, A, d.get('src', k), d.get('ctr', at), d.get('ext'), d['dep'])
+            s.P[k] = Puff(G, A, d.get('src', k), d.get('ctr', at), d.get('ext'), d['dep'], d.get('soft', 2))
         s.J0 = s.joints(s.pose())
     def pose(s, **k): return {**{q: tuple(k.get(q, ())) + (0,) * (6 - len(k.get(q, ()))) for q in s.t}, **s.x, **{q: v for q, v in k.items() if q not in s.t}}
     def joints(s, P):
