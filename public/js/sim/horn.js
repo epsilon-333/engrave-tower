@@ -17,10 +17,10 @@ export const HORN = {
   leap: { wind: 0.35, air: 0.6, r: 46, k: 1.5, h: 46, cd: 6 },                             // 도약 내려찍기: 내 자리에 예고 원 → 내리꽂는다
   dash: { wind: 0.5, dist: 170, dur: 0.6, w: 22, k: 0.6, every: 0.15, cd: 8 },              // 돌진 회전: 돌며 일직선으로
   wave: { wind: 0.55, len: 160, spd: 260, arc: 1.1, band: 12, k: 1.2, cd: 7 },               // 화염 파동: 앞 부채꼴로 퍼진다
-  rain: { wind: 0.6, n: [6, 8, 10], r: 24, fall: 0.9, gap: 0.12, spread: 75, k: 1.0, cd: 10 }, // 불꽃 세례: 첫 불덩이는 내 자리
+  rain: { wind: 0.6, n: [6, 8, 10], r: 34, fall: 0.65, gap: 0.12, spread: 75, k: 1.0, cd: 10 }, // 불꽃 세례: 첫 불덩이는 내 자리
   slash: { wind: 0.4, n: [1, 2, 3], gap: 0.22, spd: 345, life: 0.8, rad: 20, k: 1.1, cd: 4 },  // 불꽃검기: 크고 빠르게 (2026-12-14 사용자 ×2.5 · ×1.5) · 단계마다 하나씩 더
   pillars: { wind: 0.5, n: 7, step: 30, gap: 0.1, r: 16, k: 1.2, cd: 9 },                   // 불기둥 행진: 나를 향해 차례로 솟는다
-  tornado: { wind: 0.6, life: 4, spd: 70, r: 18, tick: 0.4, k: 0.55, cd: 12 },              // 불꽃 회오리: 나를 천천히 쫓는다
+  tornado: { wind: 0.6, life: 4, spd: 98, r: 24, tick: 0.4, k: 0.55, cd: 12 },              // 불꽃 회오리: 나를 천천히 쫓는다
   orb: { wind: 0.7, spd: 95, life: 2.4, r: 14, boom: 52, k: 1.6, n: 8, bspd: 160, bk: 0.6, cd: 11 }, // 폭염구: 느린 큰 불덩이 → 터지며 사방으로 불꽃
   ignite: { hp: 0.7, wind: 0.9, dur: 20, k: 1.15 },                                          // 불꽃화
   cage: { hp: 0.4, wind: 0.9, r: 95, band: 10, dur: 5, k: 0.5, tick: 0.4, cd: 22 },          // 화염장막
@@ -166,7 +166,7 @@ export const HornMethods = {
         break; }
       case 'slash': { const S = H.slash;
         if (fire && mv.done < mv.n && el >= S.wind + mv.done * S.gap) {
-          const a = this.bossLeadAng ? this.bossLeadAng(e, S.spd) : Math.atan2(p.y - e.y, p.x - e.x), x = e.x + Math.cos(a) * 12, y = e.y - 10 + Math.sin(a) * 6;
+          const a = this.bossLeadAng ? this.bossLeadAng(e, S.spd, e.x, e.y - 10) : Math.atan2(p.y - e.y, p.x - e.x), x = e.x + Math.cos(a) * 12, y = e.y - 10 + Math.sin(a) * 6;
           this.projs.push({ owner: 'e', src: e, x, y, vx: Math.cos(a) * S.spd, vy: Math.sin(a) * S.spd, life: S.life, dmg: e.atk * S.k * (e.fireT > 0 ? H.ignite.k : 1), type: 'mag', status: 'burn', rad: S.rad, color: '#ffb040', skind: 'hornSlash', pierce: 9, hit: new Set() });
           mv.done++; this.emit({ t: 'hornSwing', id: e.id, ang: a }); }
         break; }
@@ -180,7 +180,7 @@ export const HornMethods = {
         if (fire && !mv.done) { mv.done = true; const a = mv.ang; (this.hornObjs ||= []).push({ k: 'tornado', x: e.x + Math.cos(a) * 20, y: e.y + Math.sin(a) * 20, t: H.tornado.life, tick: 0, src: e }); }
         break;
       case 'orb':
-        if (fire && !mv.done) { mv.done = true; const a = this.bossLeadAng ? this.bossLeadAng(e, H.orb.spd) : mv.ang; (this.hornObjs ||= []).push({ k: 'orb', x: e.x + Math.cos(a) * 16, y: e.y - 12 + Math.sin(a) * 8, vx: Math.cos(a) * H.orb.spd, vy: Math.sin(a) * H.orb.spd, t: H.orb.life, src: e }); this.emit({ t: 'hornSwing', id: e.id, ang: a }); }
+        if (fire && !mv.done) { mv.done = true; const a = this.bossLeadAng ? this.bossLeadAng(e, H.orb.spd, e.x, e.y - 12) : mv.ang; (this.hornObjs ||= []).push({ k: 'orb', x: e.x + Math.cos(a) * 16, y: e.y - 12 + Math.sin(a) * 8, vx: Math.cos(a) * H.orb.spd, vy: Math.sin(a) * H.orb.spd, t: H.orb.life, src: e }); this.emit({ t: 'hornSwing', id: e.id, ang: a }); }
         break;
       case 'ignite':
         if (fire && !mv.done) { mv.done = true; e.fireT = H.ignite.dur; this.emit({ t: 'hornBlast', x: e.x, y: e.y, r: 40 }); this.emit({ t: 'shake', v: 6 }); }

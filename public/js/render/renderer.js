@@ -802,7 +802,7 @@ export class Renderer {
     // 바닥 이펙트는 지형을 따른다: 땅에 새기는 것(갈라짐 · 그을음 · 먹물 · 긁힌 자국)은 걸을 수 있는 땅에만, 예고 원 · 마법진은 벽 위로만 안 보이게
     this.shoal = isShoal(w); // 얕은 물이 찬 보스 방 (render/shoal.js)
     this.clipTiles(w, cx, cy, true); if (this.shoal) drawShoal(this, g, w, cx, cy, VW, VH); else this.drawDecals(g, dt); this.anims.drawGround(g, dt); this.drawShadowWalk(w, dt); this.drawOoze(w); this.drawFx(w, dt, true, true); g.restore();
-    this.clipTiles(w, cx, cy, false); this.drawFx(w, dt, true, false); this.drawBog(w, cx, cy); this.drawChiefFx(w, dt, true); this.drawGolemFx(w, dt, true); this.drawTurtleFx(w, dt, true); this.drawFrostFx(w, dt, true); this.drawLodeFx(w, dt, true); this.drawCorpseFx(w, dt, true); this.drawFactoryFx(w, dt, true); kitFxDraw(this, w, dt, true); this.drawHornFx(w, dt, true); this.drawFinFx(w, dt, true); this.drawWitchFx(w, dt, true); g.restore();
+    this.clipTiles(w, cx, cy, false); this.drawBog(w, cx, cy); this.drawFx(w, dt, true, false); this.drawChiefFx(w, dt, true); this.drawGolemFx(w, dt, true); this.drawTurtleFx(w, dt, true); this.drawFrostFx(w, dt, true); this.drawLodeFx(w, dt, true); this.drawCorpseFx(w, dt, true); this.drawFactoryFx(w, dt, true); kitFxDraw(this, w, dt, true); this.drawHornFx(w, dt, true); this.drawFinFx(w, dt, true); this.drawWitchFx(w, dt, true); g.restore();
     if (w.veil?.size) { // 금 간 벽 너머 숨은 방: 깨기 전에는 벽 속 어둠처럼 덮어 둔다 (세린의 일지)
       for (const k of w.veil) { if (w.veilTile?.has(k)) continue; const x = (k % w.tw) * 16, y = ((k / w.tw) | 0) * 16; if (x < cx - 16 || x > cx + VW || y < cy - 16 || y > cy + VH) continue; g.fillStyle = '#000'; g.fillRect(x, y, 16, 16); } // 새까맣게 (2026-12-14)
     }

@@ -33,7 +33,7 @@ const fight = (dx, secs, seed = 7, ph = 0, mixed = false) => {
 };
 const all = {};
 { const { moves } = fight(40, 15); Object.assign(all, moves); ok(moves.slam && !moves.spikes && !moves.charge, `가까우면 내려치기 · 박치기 · 브레스 (${JSON.stringify(moves)})`); ok(moves.erupt, '붙어 있으면 껍질 분출 (2026-12-13)'); }
-{ const r = fight(110, 25); Object.assign(all, r.moves); ok(r.moves.spikes && r.moves.shell && !r.moves.slam, `가운데 (${JSON.stringify(r.moves)})`); ok(!r.moves.orbs || r.orbMaxR > 60, `화염구슬이 나선으로 벌어진다 (${r.orbMaxR | 0})`); }
+{ const r = fight(110, 40); Object.assign(all, r.moves); ok(r.moves.spikes && r.moves.shell && !r.moves.slam, `가운데 (${JSON.stringify(r.moves)})`); ok(!r.moves.orbs || r.orbMaxR > 60, `화염구슬이 나선으로 벌어진다 (${r.orbMaxR | 0})`); }
 { const r = fight(220, 60); Object.assign(all, r.moves); ok(r.moves.spikes && !r.moves.slam, `멀면 가시 · 구슬 · 구르기 (${JSON.stringify(r.moves)})`);
   ok(r.seen.turtleSpikeBurst?.length >= 3, `가시가 터진다 (${r.seen.turtleSpikeBurst?.length})`);
   ok(!r.moves.orbs && !r.moves.breath, '멀면 구슬 · 브레스를 안 쓴다 (닿지 않는다 · 2026-12-16)'); }

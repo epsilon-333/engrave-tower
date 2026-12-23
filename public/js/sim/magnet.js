@@ -10,12 +10,12 @@ export const LODE = {
   fist: { wind: 0.5, len: 118, out: 0.2, back: 0.34, w: 13, k: 1.2, push: 60, cd: 3 },                         // 주먹이 떨어져 날아갔다 돌아온다
   push: { wind: 0.55, r: 92, k: 1.0, push: 135, wall: 0.8, cd: 6 },                                            // 척력 · 벽에 부딪히면 기절
   scrap: { wind: 0.5, n: [5, 7, 9], arc: [0.95, 1.25, 1.6], len: 165, out: 0.42, hang: 0.55, back: 0.5, rad: 9, k: 0.7, cd: 6 }, // 쇳조각: 나갈 때 한 번 · 되당길 때 한 번
-  rods: { wind: 0.5, n: [3, 4, 5], ring: 84, fall: 0.75, r: 18, k: 0.9, beat: 1.35, tele: 0.75, beats: 3, w: 9, zk: 1.0, stun: 0.3, cd: 13 }, // 피뢰침: 꽂히고 → 사이에 번개 줄 세 번
+  rods: { wind: 0.5, n: [3, 4, 5], ring: 84, fall: 0.75, r: 18, k: 0.9, beat: 1.05, tele: 0.55, beats: 3, w: 13, zk: 1.0, stun: 0.3, cd: 13 }, // 피뢰침: 꽂히고 → 사이에 번개 줄 세 번
   bolts: { wind: 0.45, n: [4, 6, 8], gap: 0.27, tele: 0.62, r: 23, k: 1.1, sparks: 4, sk: 0.4, cd: 6 },         // 낙뢰
-  pull: { wind: 0.55, dur: 1.0, spd: 105, range: 250, boom: 50, bw: 0.42, k: 1.5, stun: 0.4, cd: 9 },           // 인력 → 방전 (멀어지면 버틴다)
-  pole: { wind: 1.35, force: 165, wall: 0.8, range: 270, boom: 50, bw: 0.5, k: 1.4, cd: 9 },                    // 극성: 빨강 밀림 · 파랑 끌림 → 방전
-  rail: { wind: 1.05, lock: 0.3, len: 420, w: 13, k: 2.0, again: 0.7, over: 1.7, takeK: 1.4, cd: 10 },          // 전자기포 · 과열
-  storm: { wind: 0.9, dur: 8, rings: [{ r: 62, n: 5, v: 1.5, gap: 1.9 }, { r: 112, n: 8, v: -1.0, gap: 1.7 }], rad: 9, k: 0.75, cd: 24 }, // 자기 폭풍
+  pull: { wind: 0.55, dur: 0.85, spd: 105, range: 250, boom: 66, bw: 0.34, k: 1.5, stun: 0.4, cd: 9 },           // 인력 → 방전 (멀어지면 버틴다)
+  pole: { wind: 0.95, force: 165, wall: 0.8, range: 270, boom: 66, bw: 0.4, k: 1.4, cd: 9 },                    // 극성: 빨강 밀림 · 파랑 끌림 → 방전
+  rail: { wind: 0.8, lock: 0.3, len: 420, w: 20, k: 2.0, again: 0.7, over: 1.7, takeK: 1.4, cd: 10 },          // 전자기포 · 과열
+  storm: { wind: 0.7, dur: 8, rings: [{ r: 62, n: 5, v: 1.5, gap: 1.9 }, { r: 112, n: 8, v: -1.0, gap: 1.7 }], rad: 9, k: 0.75, cd: 24 }, // 자기 폭풍
   melee: { r: 62, t: 2 },
 };
 const L = LODE, TAU = Math.PI * 2;
@@ -146,7 +146,7 @@ export const LodeMethods = {
       } else if (o.k === 'rods') { const M = L.rods;
         if (!o.down && o.el >= M.fall) { o.down = true; for (const q of o.ps) { this.emit({ t: 'lodeRodHit', x: q.x, y: q.y, r: M.r }); this.frostHit(e, (t) => Math.hypot(t.x - q.x, (t.y - q.y) / GROUND_RY) < M.r + (t.r || 5), M.k, q.x, q.y, null); } this.emit({ t: 'shake', v: 5 }); }
         const b = o.el - M.fall - 0.25 - o.n * M.beat; // 박자마다 예고선 → 번개 줄
-        if (o.down && o.n < M.beats && b >= 0 && !o.links) { const N = o.ps.length, st = o.star && o.n % 2 && N >= 4 ? 2 : 1; o.links = o.ps.map((q, i) => [q, o.ps[(i + st) % N]]).filter(([a, c]) => a !== c);
+        if (o.down && o.n < M.beats && b >= 0 && !o.links) { const N = o.ps.length, st = o.star && o.n === 2 && N >= 4 ? 2 : 1; o.links = o.n === 1 || (o.n === 0 && !o.star) ? o.ps.map((q) => [q, { x: p.x * 2 - q.x, y: p.y * 2 - q.y }]) : o.ps.map((q, i) => [q, o.ps[(i + st) % N]]).filter(([a, c]) => a !== c); /* 내 자리를 꿰뚫는 별 모양 ↔ 둘레 (예전엔 둘레만 이어 가만히 있으면 안 맞았다) */
           for (const [a, c] of o.links) this.lodeLine(a.x, a.y, Math.atan2(c.y - a.y, c.x - a.x), Math.hypot(c.x - a.x, c.y - a.y), M.tele); }
         if (o.links && b >= M.tele) { let hit = false; for (const [a, c] of o.links) { this.emit({ t: 'lodeLink', x1: a.x, y1: a.y, x2: c.x, y2: c.y }); if (segD(p.x, p.y, a.x, a.y, c.x, c.y) < M.w + (p.r || 5) * 0.5) hit = true; }
           if (hit && this.frostHit(e, (t) => t === p, M.zk, p.x, p.y, null)) this.ccPlayer({ stun: M.stun }); o.links = null; o.n++; this.emit({ t: 'shake', v: 3 }); }

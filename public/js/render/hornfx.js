@@ -42,11 +42,6 @@ export const HornFxMethods = {
   drawHornFx(w, dt, ground) {
     const g = this.g, T = now(), fr = (T * 12) | 0;
     if (!ground && !this._one) {
-      for (const e of w.enemies) { // 불꽃화: 온몸에서 불이 타오른다
-        if (e.dead || !(e.fireT > 0) || e.def?.ownKit !== 'horn') continue;
-        const d = e._bm?.vd ?? e.dir ?? 1, y0 = e.y - (e.jumpH || 0);
-        this.hFl(g, e.x - d * 18, y0 - 12, 6, fr + 2, 1); // 몸 앞은 작은 불 하나만 (큰 불은 몸 뒤에서 솟는다)
-      }
       for (const o of w.hornObjs || []) {
         if (o.k === 'tornado') { const im = tornadoSprite(84, fr); g.drawImage(im, R(o.x - im.width / 2), R(o.y - im.height + 4)); }
         else if (o.k === 'orb') { const a = Math.atan2(o.vy, o.vx); this.hRot(g, cometSprite(44, 12, fr), o.x, o.y, a); const im = fireballSprite(16, fr); g.drawImage(im, R(o.x - im.ox), R(o.y - im.oy)); } // 큰 불덩이 + 불꼬리 (그림 두 장)
@@ -56,7 +51,7 @@ export const HornFxMethods = {
     if (ground) for (const e of w.enemies) { // 불꽃화의 큰 불은 몸 뒤에서
       if (e.dead || !(e.fireT > 0) || e.def?.ownKit !== 'horn') continue;
       const d = e._bm?.vd ?? e.dir ?? 1, y0 = e.y - (e.jumpH || 0);
-      this.hFl(g, e.x - d * 4, y0 - 24, 10, fr, 1); this.hFl(g, e.x + d * 10, y0 - 34, 7, fr + 1, 0);
+      this.hFl(g, e.x - d * 6, y0 - 22, 15, fr, 1); this.hFl(g, e.x + d * 2, y0 - 26, 12, fr + 1, 0); // 등 뒤에서 솟는다 (작은 불덩이가 몸 앞에 따로 떠 보이지 않게)
     }
     const L = this.hfx; if (!L?.length) return;
     for (const f of this._one ? [this._one] : L) { if (!this._one && !ground && f.dz) continue;

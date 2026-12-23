@@ -6,13 +6,13 @@ import { DT, GROUND_RY } from './world.js';
 import { joinKit, k2ang } from './kit2.js';
 
 export const QUEEN2 = {
-  waltz: { wind: 0.65, t: [2.4, 2.9, 3.4], spd: [58, 66, 76], r: 30, k: 1.0, every: 0.13, pspd: 128, pk: 0.55, arms: [2, 2, 3] },
+  waltz: { wind: 0.65, t: [2.4, 2.9, 3.4], spd: [72, 82, 92], r: 30, k: 1.0, every: 0.13, pspd: 128, pk: 0.55, arms: [2, 2, 3] },
   fan: { wind: 0.6, t: [1.5, 1.8, 2.1], arc: 1.25, len: 210, push: [74, 84, 94], k: 0.5, tickT: 0.45, shard: 0.22 },
-  mirrors: { wind: 0.6, n: [3, 4, 5], r: 104, look: 0.85, shots: [4, 6, 8], every: 0.62, spd: 340, k: 1.0, hit: 15, daze: 2.4, takeK: 1.4 },
-  crush: { wind: 0.7, d: 150, wait: 0.7, spd: 130, half: 78, w: 22, k: 1.9, gap: 40, n: [1, 1, 2] },
+  mirrors: { wind: 0.6, n: [3, 4, 5], r: 104, look: 0.6, shots: [4, 6, 8], every: 0.5, spd: 430, k: 1.0, hit: 18, daze: 2.4, takeK: 1.4 },
+  crush: { wind: 0.7, d: 150, wait: 0.45, spd: 175, half: 78, w: 22, k: 1.9, gap: 40, n: [1, 1, 2] },
   rose: { wind: 0.6, n: [1, 2, 3], every: 0.45, grow: 1.05, r: 34, k: 1.2, petals: [12, 14, 16], pspd: 118, pk: 0.65, rings: [1, 2, 2] },
-  chandelier: { wind: 0.55, fall: 1.25, r: 50, k: 2.1, shards: [10, 12, 16], sspd: 150, sk: 0.6, n: [1, 1, 2] },
-  icicles: { wind: 0.55, n: [5, 6, 8], every: 0.17, fall: 0.6, r: 19, k: 1.1, stay: 0.9, step: 0.16, br: 36, bk: 1.1 },
+  chandelier: { wind: 0.55, fall: 0.8, r: 62, k: 2.1, shards: [10, 12, 16], sspd: 150, sk: 0.6, n: [1, 1, 2] },
+  icicles: { wind: 0.55, n: [5, 6, 8], every: 0.17, fall: 0.45, r: 27, k: 1.1, stay: 0.9, step: 0.16, br: 36, bk: 1.1 },
   ring: { wind: 0.6, n: [8, 10, 12], r: 92, hold: 0.75, every: 0.17, spd: 380, k: 0.85 },
   zero: { wind: 0.95, t: [4, 4.5, 5.5], fill: 1.15, thaw: 1.4, k: 1.6, stun: 1.0, flakes: 0.34 },
 };
@@ -54,7 +54,7 @@ const SK = {
       const q = ahead(w, 0.2), a = Math.atan2(q.y - o.y + 22, q.x - o.x); w.emit({ t: 'qnMirrorAim', x: o.x, y: o.y - 24, a, len: 230, dur: lead });
       w.k2Later(e, lead, () => { if (e.mv !== mv || mv.done) return; w.emit({ t: 'qnMirrorShot', x: o.x, y: o.y - 24, a }); for (const s of ph >= 2 ? [-0.2, 0, 0.2] : [0]) lance(w, e, o.x + Math.cos(a) * 10, o.y - 24 + Math.sin(a) * 10, a + s, K.spd, K.k); }); return true; } },
   crush: { cd: 14, cd0: 4, when: (w, e, p, d) => d > 50 ? 2 : 1.1, // 양쪽에서 밀려와 맞물린다: 위 아래로 빠지거나 뚫린 틈으로
-    start(w, e, p, mv, ph) { const K = C.crush; mv.t = K.wind + (K.n[ph] - 1) * 1.1 + 0.8; for (let j = 0; j < K.n[ph]; j++) w.k2Later(e, K.wind - 0.35 + j * 1.3, () => { const q = ahead(w, 0.15), gy = q.y + w.rng.range(-0.75, 0.75) * K.half; w.k2Obj({ kind: 'qnCrush', src: e, x: q.x, y: q.y, d: K.d, half: K.half, gy, gap: K.gap, w: K.w, wait: K.wait, t: K.wait + (K.d - K.w / 2) / K.spd + 0.55, tick(_, o) { o.at = K.d - Math.max(0, o.el - K.wait) * K.spd; if (o.at <= K.w / 2) { o.at = K.w / 2; if (!o.shut) { o.shut = true; w.emit({ t: 'qnCrushHit', x: o.x, y: o.y, half: K.half, gy, gap: K.gap }); w.emit({ t: 'shake', v: 11 }); } }
+    start(w, e, p, mv, ph) { const K = C.crush; mv.t = K.wind + (K.n[ph] - 1) * 1.1 + 0.8; for (let j = 0; j < K.n[ph]; j++) w.k2Later(e, K.wind - 0.35 + j * 1.3, () => { const q = ahead(w, 0.15), gy = q.y + (w.rng.chance(0.5) ? 1 : -1) * w.rng.range(0.45, 0.75) * K.half; /* 틈은 내 자리를 비켜서 */ w.k2Obj({ kind: 'qnCrush', src: e, x: q.x, y: q.y, d: K.d, half: K.half, gy, gap: K.gap, w: K.w, wait: K.wait, t: K.wait + (K.d - K.w / 2) / K.spd + 0.55, tick(_, o) { o.at = K.d - Math.max(0, o.el - K.wait) * K.spd; if (o.at <= K.w / 2) { o.at = K.w / 2; if (!o.shut) { o.shut = true; w.emit({ t: 'qnCrushHit', x: o.x, y: o.y, half: K.half, gy, gap: K.gap }); w.emit({ t: 'shake', v: 11 }); } }
         if (o.el < K.wait || o.t < 0.35) return; const pl = w.player, dx = Math.abs(pl.x - o.x), dy = Math.abs(pl.y - o.y); if (o.hit || dy > K.half || Math.abs(pl.y - gy) < K.gap / 2 || Math.abs(dx - o.at) > K.w / 2 + 4) return; o.hit = true; const s = Math.sign(pl.x - o.x) || 1; if (w.k2Hit(e, only(w), K.k, o.x + s * (o.at + 20), pl.y, 'chill')) w.knockPlayer(o.x + s * (o.at + 20), pl.y, 60); } }); }); return K.wind; } },
   rose: { cd: 11, cd0: 2, when: () => 2,
     start(w, e, p, mv, ph) { const K = C.rose; mv.t = K.wind + K.n[ph] * 0.3 + 0.5; for (let i = 0; i < K.n[ph]; i++) w.k2Later(e, K.wind + i * K.every, () => { const q = ahead(w, 0.35), a = w.rng.range(0, PI2), d = i ? w.rng.range(50, 90) : 0, s = w.k2Spot(q.x + Math.cos(a) * d, q.y + Math.sin(a) * d * 0.7, 6); if (!s) return; w.emit({ t: 'qnSeed', x: e.x + e.dir * 12, y: e.y - 26, tx: s.x, ty: s.y, dur: 0.3 }); w.k2Obj({ kind: 'qnRose', src: e, x: s.x, y: s.y, r: K.r, grow: K.grow, t: K.grow + 1.1, tick(_, o) { if (o.done || o.el < K.grow) return; o.done = true; w.k2Circle(e, o.x, o.y, K.r, K.k, 'chill'); w.emit({ t: 'qnBloom', x: o.x, y: o.y, r: K.r }); w.emit({ t: 'shake', v: 5 }); const n = K.petals[ph], b0 = w.rng.range(0, 1); for (let r = 0; r < K.rings[ph]; r++) w.k2Later(e, r * 0.35, () => { for (let j = 0; j < n; j++) petal(w, e, o.x + Math.cos(b0 + (j + r / 2) * PI2 / n) * 14, o.y - 8 + Math.sin(b0 + (j + r / 2) * PI2 / n) * 10, b0 + (j + r / 2) * PI2 / n, K.pspd, K.pk); }); } }); }); return K.wind; } },

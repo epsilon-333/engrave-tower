@@ -10,7 +10,7 @@ export const MASK = {
   totem: { wind: 0.7, n: [1, 2, 3], t: 5.4, first: 0.9, every: 1.25, tele: 0.6, len: 66, wd: 15, k: 0.75, d: 62 },
   maw: { wind: 0.7, n: [1, 2, 3], chase: 1.35, spd: 92, lock: 0.42, r: 31, k: 1.25, heal: 0 },
   axe: { wind: 0.7, n: [2, 3, 4], tele: 0.7, half: 0.85, span: 118, len: 150, r: 19, k: 1.1, push: 46 },
-  stake: { wind: 0.7, m: 14, gap: 3, R: [74, 44, 16], up: 0.7, every: 0.95, r: 12, k: 0.8, ph: [2, 3, 3] },
+  stake: { wind: 0.7, m: 14, gap: 3, R: [74, 44, 16], up: 0.5, every: 0.75, r: 15, k: 0.8, ph: [2, 3, 3] },
   ambush: { wind: 0.6, n: [3, 4, 6], from: 104, first: 0.75, every: 0.28, aim: 0.55, spd: 250, k: 0.65 },
   fire: { wind: 0.8, t: 4.6, every: 0.17, arms: [2, 3, 4], spd: 88, k: 0.5, tw: 0.24, step: 17 },
 };

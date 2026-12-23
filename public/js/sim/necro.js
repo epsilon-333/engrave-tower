@@ -14,15 +14,15 @@ export const NM = {
   wraith: { wind: 0.6, n: [2, 3, 4], spd: 62, life: 6.5, r: 12, k: 0.9 },
   swipe: { wind: 0.36, arc: 1.7, len: 50, k: 1.2, push: 70 },
   wisp: { wind: 0.55, n: 3, orbit: 0.9, spd: 120, turn: 2.6, life: 4.2, r: 9, k: 1.0 },
-  lance: { wind: 0.6, n: [3, 3, 4], gap: 0.16, spd: 330, w: 12, k: 1.15, len: 300 },
+  lance: { wind: 0.45, n: [3, 3, 4], gap: 0.16, spd: 330, w: 12, k: 1.15, len: 300 },
   curse: { wind: 0.9, r: 40, k: 0.8, n: 3 },
-  boom: { wind: 0.7, r: 34, k: 1.4 },
+  boom: { wind: 0.5, r: 46, k: 1.4 },
   chain: { wind: 0.5, t: 7, cut: 0.5 },
-  ring: { wind: 0.7, r0: 42, r1: 82, dur: 2.4, spin: 1.4, gw: 1.1, tick: 0.3, k: 0.6 },
+  ring: { wind: 0.5, r0: 42, r1: 82, dur: 2.4, spin: 1.4, gw: 1.1, tick: 0.3, k: 0.6 },
   hands: { wind: 0.85, r: 30, k: 1.0, bind: 1.2 },
   sac: { wind: 0.5, drag: 0.6, heal: 0.08, reach: 220 },
-  cage: { wind: 0.7, r: 38, t: 2.6, k: 1.3, spear: 1.0 },
-  march: { wind: 1.0, spd: 150, lanes: [2, 3, 3], lw: 26, span: 230, k: 1.3, gapW: 1 },
+  cage: { wind: 0.7, r: 38, t: 1.4, k: 1.3, spear: 0.65 },
+  march: { wind: 0.8, spd: 200, lanes: [2, 3, 3], lw: 26, span: 230, k: 1.3, gapW: 1 },
 };
 const C = NM;
 const staff = (e) => ({ x: e.x + e.dir * 13, y: e.y - 32 }); // 지팡이 끝 해골 구슬
@@ -67,8 +67,8 @@ const SK = {
             if (Math.hypot(pl.x - o.x, (pl.y - o.y) / GROUND_RY) < C.wisp.r) { w.k2Hit(src, (q) => q === pl, C.wisp.k, o.x, o.y); w.emit({ t: 'nmWispPop', x: o.x, y: o.y }); return false; } } }); }
       w.emit({ t: 'nmCast', id: e.id, dur: C.wisp.wind, col: 'wisp' }); return C.wisp.wind; }, dur: 0.6 },
   lance: { cd: 6, when: (w, e, p, d) => d > 70 ? 2.2 : 0.5,
-    start(w, e, p, mv, ph) { const n = C.lance.n[ph], a = w.k2Lead(e, C.lance.spd), s = staff(e), L = w.rayLen(s.x, e.y, a, C.lance.len); mv.ang = a;
-      line(w, e.x, e.y, a, L, C.lance.wind + n * C.lance.gap, C.lance.w);
+    start(w, e, p, mv, ph) { const n = C.lance.n[ph], a = w.k2Lead(e, C.lance.spd, 0.6, { x: e.x, y: e.y - 4 }), s = staff(e), L = w.rayLen(s.x, e.y, a, C.lance.len); mv.ang = a;
+      line(w, e.x, e.y - 4, a, L, C.lance.wind + n * C.lance.gap, C.lance.w);
       for (let i = 0; i < n; i++) w.k2Later(e, C.lance.wind + i * C.lance.gap, () => { w.k2Shot(e, e.x + Math.cos(a) * 8, e.y - 4, a, C.lance.spd, { k: C.lance.k, life: L / C.lance.spd, rad: 6, hand: 'nmLance', seed: i }); w.emit({ t: 'nmLanceOut', x: e.x + Math.cos(a) * 10, y: e.y - 8, a }); });
       return C.lance.wind; }, dur: 0.6 },
   curse: { cd: 9, when: () => 1.6,
@@ -111,8 +111,8 @@ const SK = {
             if (!o.speared && o.el > C.cage.spear) { o.speared = true; if (inside) { w.emit({ t: 'nmCageSpear', x: o.x, y: o.y }); w.k2Later(src, 0.35, () => { w.k2Circle(src, o.x, o.y, o.r * 0.7, C.cage.k); w.emit({ t: 'nmCageHit', x: o.x, y: o.y }); }); } } } }); });
       w.emit({ t: 'nmCast', id: e.id, dur: 0.5, col: 'bone' }); return 0.5; }, dur: 0.5 },
   march: { cd: 18, ph: 1, when: () => 1.3,
-    start(w, e, p, mv, ph) { const src = e, n = C.march.lanes[ph], cx = w.climb?.center?.x ?? e.x, dir = p.x < cx ? 1 : -1, gap = w.rng.int ? w.rng.int(0, n) : Math.floor(w.rng.range(0, n + 1)); // 화면을 가로지르는 줄 · 한 줄은 비어 있다
-      const lanes = []; for (let i = 0; i <= n; i++) { const y = p.y + (i - n / 2) * C.march.lw; if (i !== gap) lanes.push(y); }
+    start(w, e, p, mv, ph) { const src = e, n = C.march.lanes[ph], cx = w.climb?.center?.x ?? e.x, dir = p.x < cx ? 1 : -1, md = n >> 1, gap = w.rng.pick ? w.rng.pick([...Array(n + 1).keys()].filter((i) => i !== md)) : (md + 1) % (n + 1); // 가운데 줄은 언제나 내 자리 · 화면을 가로지르는 줄 · 한 줄은 비어 있다
+      const lanes = []; for (let i = 0; i <= n; i++) { const y = p.y + (i - md) * C.march.lw; if (i !== gap) lanes.push(y); }
       const x0 = cx - dir * C.march.span, x1 = cx + dir * C.march.span;
       w.emit({ t: 'nmMarchTele', x0, x1, lanes, lw: C.march.lw, dur: C.march.wind });
       w.k2Later(e, C.march.wind, () => w.k2Obj({ kind: 'nmMarch', src, keep: true, x0, x1, dir, lanes, x: x0, t: Math.abs(x1 - x0) / C.march.spd + 0.6, hit: new Set(),

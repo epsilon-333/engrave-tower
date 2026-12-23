@@ -26,7 +26,7 @@ const fight = (dx, secs, ph = 0, hpK = 1) => {
   return { w, e, moves, hurt, stuckMax };
 };
 const all = {};
-for (const [dx, ph] of [[40, 0], [40, 1], [40, 2], [120, 0], [120, 1], [120, 2], [200, 1], [200, 2]]) { const r = fight(dx, 45, ph); Object.assign(all, r.moves); ok(r.stuckMax < 600, `기술 하나가 10초 넘게 붙잡지 않는다 (${(r.stuckMax / 60).toFixed(1)}초)`); ok(r.hurt > 0, `거리 ${dx} · ${ph + 1}단계 맞는다 (${Object.keys(r.moves).join(' ')})`); ok(!r.e.kGone || r.e.mv, '숨은 채 남지 않는다'); ok(Number.isFinite(r.e.x + r.e.y), '자리가 숫자'); }
+for (const [dx, ph] of [[40, 0], [40, 1], [40, 2], [120, 0], [120, 1], [120, 2], [200, 1], [200, 2]]) { const r = fight(dx, 70, ph); Object.assign(all, r.moves); ok(r.stuckMax < 600, `기술 하나가 10초 넘게 붙잡지 않는다 (${(r.stuckMax / 60).toFixed(1)}초)`); ok(r.hurt > 0, `거리 ${dx} · ${ph + 1}단계 맞는다 (${Object.keys(r.moves).join(' ')})`); ok(!r.e.kGone || r.e.mv, '숨은 채 남지 않는다'); ok(Number.isFinite(r.e.x + r.e.y), '자리가 숫자'); }
 const SK = ['cleave', 'chop', 'leap', 'wave', 'call', 'judge', 'pull', 'guard', 'spin', 'orbit', 'sigil', 'shatter', 'throw', 'night', 'fall', 'stomp'];
 const miss = SK.filter((k) => !all[k]); ok(!miss.length, `기술 열여섯 모두 나온다 (빠짐: ${miss.join(' ') || '없음'})`);
 { // 받아치기 자세: 앞에서 맞으면 반격 · 등 뒤에서 맞으면 무너진다

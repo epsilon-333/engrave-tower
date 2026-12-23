@@ -162,7 +162,7 @@ export const FrostFxMethods = {
         case 'fall': { const h = 150 * k, y = f.y - h;
           if (f.kind === 'snow') { const img = ballSprite(9, f.seed & 3); g.drawImage(img, R(f.x - img.width / 2), R(y - img.height)); }
           else if (f.kind === 'icicle') { g.save(); g.translate(R(f.x), R(y)); g.scale(1, -1); drawCrystal(g, 0, 0, 4, 26, f.seed); g.restore(); }
-          else { g.save(); g.translate(R(f.x), R(y)); g.scale(1, -1); drawCrystal(g, 0, 0, 7, 22, f.seed); g.restore(); for (let i = 1; i < 6; i++) { g.fillStyle = i < 3 ? ICE.white : ICE.lite; g.fillRect(R(f.x + (hsh(i, f.seed) - 0.5) * 6), R(y - 22 - i * 6), 2, 3); } }
+          else { g.save(); g.translate(R(f.x), R(y)); g.scale(1, -1); for (const [dx, q, L] of [[-9, 5, 26], [9, 5, 28], [0, 12, 44]]) drawCrystal(g, dx, 0, q, L, f.seed + dx); g.restore(); for (let i = 1; i < 12; i++) { g.fillStyle = i < 6 ? ICE.white : ICE.lite; g.fillRect(R(f.x + (hsh(i, f.seed) - 0.5) * 18), R(y - 34 - i * 5), i < 6 ? 3 : 2, 5); } }
           break; }
         case 'wtele': { // 얼음벽이 솟을 줄: 서리가 번진다
           const px = -Math.sin(f.ang), py = Math.cos(f.ang);

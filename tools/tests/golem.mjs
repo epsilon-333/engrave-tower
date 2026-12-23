@@ -68,7 +68,7 @@ const fight = (dx, secs, hold = true) => {
     for (let f = 0; f < secs * 55; f++) { e.bphase = ph; w.player.hp = w.d.maxHp; w.player.invuln = 1e9; e.gk.cd = { ...NO }; e.gk.next = null; w.step(idle(w)); ev.push(...w.events); w.events.length = 0; for (const q of w.projs) pr.add(q); } return { ev, pr: [...pr] }; };
   { const a = go(0, 'scatter', 1.2).pr.filter((q) => q.big).length, b = go(1, 'scatter', 1.2).pr.filter((q) => q.big).length; ok(!a && b === 12, `2단계 돌뿌리기 큰 돌 ${a} → ${b}`); }
   { const n0 = go(0, 'throw', 2).ev.filter((v) => v.t === 'golemRockLand').length, n1 = go(1, 'throw', 2).ev.filter((v) => v.t === 'golemRockLand').length; ok(n0 === 1 && n1 === 4, `돌던지기 ${n0} → 2단계 ${n1}`); }
-  { const r = go(2, 'meteor', 3).ev.find((v) => v.t === 'golemMeteor')?.r; ok(r === 39, `3단계 돌떨구기 크기 ${r}`); }
+  { const r = go(2, 'meteor', 3).ev.find((v) => v.t === 'golemMeteor')?.r; ok(r === 54, `3단계 돌떨구기 크기 ${r}`); }
   { const { pr } = go(2, 'slab', 1.2, 120); ok(pr.some((q) => q.skind === 'stoneSlab'), '3단계 돌판'); }
   { const n = go(2, 'jump', 1.6).pr.filter((q) => q.shard).length, n0 = go(1, 'jump', 1.6).pr.filter((q) => q.shard).length; ok(n === 10 && !n0, `3단계 착지 파편 ${n} (2단계 ${n0})`); }
 }

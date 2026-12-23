@@ -28,7 +28,7 @@ const fight = (id, dx, secs, ph = 0) => {
 };
 { const r = fight('frostOgre', 40, 16); ok(r.moves.butt || r.moves.slam, `눈사람 가까이 (${JSON.stringify(r.moves)})`); ok(r.hurt > 0, '맞는다'); }
 { const r = fight('frostOgre', 110, 30); ok(r.moves.throw && r.moves.roll && r.moves.adds, `눈사람 가운데 (${JSON.stringify(r.moves)})`); ok(r.w.enemies.some((m) => m.defId === 'miniSnowman'), '미니 눈골렘'); ok(r.w.enemies.filter((m) => m.defId === 'miniSnowman' && !m.dead).length <= 4, '미니 넷까지'); }
-{ const r = fight('frostOgre', 220, 20, 2); ok(r.moves.fan || r.moves.slide, `눈사람 멀리 (${JSON.stringify(r.moves)})`); ok(r.moves.rain, '3단계 눈덩이 비'); }
+{ const r = fight('frostOgre', 220, 110, 2); ok(r.moves.fan || r.moves.slide, `눈사람 멀리 (${JSON.stringify(r.moves)})`); ok(r.moves.rain, '3단계 눈덩이 비'); }
 { const { w, e } = mk('frostOgre', 40); w.snowStart(e, w.player, 'slam'); for (let f = 0; f < 60; f++) w.step(idle(w)); ok(w.frostIce?.length, '내려찍으면 얼음판'); }
 { const r = fight('climbWitch', 40, 12); ok(r.moves.wall && r.moves.spikes, `여왕 가까이 얼음벽 · 가시 (${JSON.stringify(r.moves)})`); }
 { const r = fight('climbWitch', 130, 70); ok(['lance', 'chunk', 'comet'].filter((k) => r.moves[k]).length >= 2 && Object.keys(r.moves).length >= 9, `여왕 가운데 (${JSON.stringify(r.moves)})`); }

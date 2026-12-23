@@ -10,19 +10,19 @@ export const SEA = {
   thrust: { wind: 0.5, len: 104, w: 24, side: 0.34, k: 1.3, push: 90 },
   sweep: { wind: 0.5, arc: 2.5, len: 84, k: 1.1, push: 170 },
   slam: { wind: 0.75, r: 40, k: 1.6, stun: 0.6, rings: 3, gap: 0.22, step: 26, ringK: 0.6 },
-  javelin: { wind: 0.65, spd: 420, len: 300, w: 15, k: 1.4, stay: 0.7, boltR: 46, boltK: 0.9, back: 380, backK: 0.9 },
+  javelin: { wind: 0.5, spd: 420, len: 300, w: 22, k: 1.4, stay: 0.7, boltR: 58, boltK: 0.9, back: 380, backK: 0.9 },
   maw: { wind: 0.5, lure: 0.7, rise: 0.75, r: 44, k: 2.4, hold: 0.75, spit: 150, n: [1, 1, 3], gap: 0.95 },
   tide: { wind: 1.1, spd: 135, gapW: [66, 58, 52], w: 22, k: 1.2, push: 190, n: [1, 1, 2], next: 1.5 },
-  whirl: { wind: 0.7, t: 3.6, reach: 170, pull: 78, spin: 46, eye: 20, tick: 0.35, k: 0.45, endR: 62, endK: 1.2 },
-  sharks: { wind: 0.6, n: [2, 3, 4], spd: 96, turn: 2.4, life: 5, near: 46, jump: 0.55, tele: 0.35, r: 20, k: 1.0 },
-  kraken: { wind: 0.9, n: [2, 3, 4], gap: 0.5, up: 0.85, len: 104, w: 24, k: 1.3, stay: 0.5 },
-  clams: { wind: 0.5, n: [2, 3, 3], life: 7, every: 1.7, spd: 120, k: 0.55, shots: [3, 3, 5] },
-  rain: { wind: 0.7, n: [8, 11, 14], gap: 0.13, tele: 0.75, r: 17, k: 0.8 },
+  whirl: { wind: 0.5, t: 3.6, reach: 170, pull: 96, spin: 46, eye: 20, tick: 0.35, k: 0.45, endR: 62, endK: 1.2 },
+  sharks: { wind: 0.6, n: [2, 3, 4], spd: 122, turn: 2.4, life: 5, near: 46, jump: 0.42, tele: 0.28, r: 27, k: 1.0 },
+  kraken: { wind: 0.9, n: [2, 3, 4], gap: 0.5, up: 0.6, len: 104, w: 33, k: 1.3, stay: 0.5 },
+  clams: { wind: 0.5, n: [2, 3, 3], life: 7, every: 1.3, spd: 160, k: 0.55, shots: [3, 3, 5] },
+  rain: { wind: 0.7, n: [8, 11, 14], gap: 0.13, tele: 0.52, r: 27, k: 0.8 },
   geyser: { wind: 0.55, lines: [1, 3, 3], spread: 0.55, n: 9, step: 25, gap: 0.09, r: 19, k: 0.9 },
   part: { wind: 1.0, n: [1, 1, 2], len: 300, w: 20, hold: [1.15, 1.0, 0.9], cutK: 1.3, k: 1.5, out: 15, cross: 1.25 },
-  eel: { wind: 0.5, n: [1, 2, 3], spd: 170, amp: 1.15, freq: 5.2, life: 2.6, r: 11, k: 0.8 },
+  eel: { wind: 0.5, n: [1, 2, 3], spd: 205, amp: 1.15, freq: 5.2, life: 2.6, r: 11, k: 0.8 },
   flood: { wind: 1.2, t: 9, air: 4.2, pockets: [0, 3, 2], r: 34, dmg: 0.07 },
-  ship: { wind: 1.4, spd: 190, w: 74, k: 1.9, push: 230, wake: 46 },
+  ship: { wind: 1, spd: 240, w: 74, k: 1.9, push: 230, wake: 46 },
 };
 const C = SEA;
 const dist = (a, x, y) => Math.hypot(a.x - x, (a.y - y) / GROUND_RY);
@@ -128,7 +128,7 @@ const SK = {
     start(w, e, p, mv, ph) { const E = C.eel, src = e, n = E.n[ph];
       for (let i = 0; i < n; i++) w.k2Later(e, E.wind + i * 0.18, () => { const a = k2ang(src, w.player) + (i - (n - 1) / 2) * 0.5, s = i % 2 ? -1 : 1;
         w.emit({ t: 'skZap', x: src.x + Math.cos(a) * 20, y: src.y + Math.sin(a) * 14, r: 14 }); w.k2Obj({ kind: 'skEel', src, x: src.x, y: src.y, a0: a, trail: [], t: E.life, s, cd: 0, seed: i,
-          tick(w, o) { const pl = w.player, b = o.a0 + Math.sin(o.el * E.freq) * E.amp * o.s; o.a = b; const nx = o.x + Math.cos(b) * E.spd * DT, ny = o.y + Math.sin(b) * E.spd * DT; if (w.blocked(nx, ny, 3)) { o.a0 += Math.PI * 0.75; } else { o.x = nx; o.y = ny; }
+          tick(w, o) { const pl = w.player, hd = k2ang(o, pl) - o.a0; o.a0 += Math.max(-1.5 * DT, Math.min(1.5 * DT, Math.atan2(Math.sin(hd), Math.cos(hd)))); /* 천천히 나를 따라 휜다 */ const b = o.a0 + Math.sin(o.el * E.freq) * E.amp * o.s; o.a = b; const nx = o.x + Math.cos(b) * E.spd * DT, ny = o.y + Math.sin(b) * E.spd * DT; if (w.blocked(nx, ny, 3)) { o.a0 += Math.PI * 0.75; } else { o.x = nx; o.y = ny; }
             if ((o.st = (o.st || 0) + 1) % 2 === 0) { o.trail.unshift([o.x, o.y]); if (o.trail.length > 30) o.trail.pop(); } o.cd -= DT; if (o.cd <= 0 && (dist(pl, o.x, o.y) < E.r + 5 || o.trail.some(([x, y], k) => k % 3 === 0 && Math.hypot(pl.x - x, pl.y - y) < E.r - k * 0.15))) { o.cd = 0.6; w.k2Hit(src, (q) => q === pl, E.k, o.x, o.y, 'shock'); w.emit({ t: 'skZap', x: pl.x, y: pl.y - 6, r: 18 }); } } }); });
       w.emit({ t: 'skCharge', id: e.id, dur: E.wind }); return E.wind; }, dur: 0.6 },
   flood: { cd: 34, cd0: 1.5, ph: 1, when: (w) => w.seaFlood ? 0 : 3.2, // 가라앉히기: 방에 물이 찬다 · 공기방울 안에서만 숨을 쉰다 · 방울은 하나씩 터지고 새로 뜬다

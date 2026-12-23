@@ -6,13 +6,13 @@ import { DT, GROUND_RY } from './world.js';
 import { joinKit, k2ang } from './kit2.js';
 
 export const LODE2 = {
-  junk: { wind: 1.0, r: 24, spd: 165, turn: 0.55, out: 1.7, hang: 0.4, back: 230, k: 1.89, push: 70, cd: 0.7, bits: [0, 5, 8] },
+  junk: { wind: 0.8, r: 24, spd: 165, turn: 0.55, out: 1.7, hang: 0.4, back: 230, k: 1.89, push: 70, cd: 0.7, bits: [0, 5, 8] },
   coils: { wind: 0.6, n: [3, 3, 4], ring: 74, fall: 0.55, t: 7.5, beat: [1.25, 1.1, 0.95], warn: 0.6, w: 13, k: 1.35, touch: 15, daze: 2.4 },
-  train: { wind: 0.75, n: [1, 2, 3], every: 0.95, warn: 0.95, w: 30, spd: 520, len: 300, cars: 3, k: 2.29, push: 90 },
+  train: { wind: 0.55, n: [1, 2, 3], every: 0.95, warn: 0.6, w: 40, spd: 520, len: 300, cars: 3, k: 2.29, push: 90 },
   gears: { wind: 0.5, n: [6, 8, 10], out: 1.5, back: 1.3, R: 150, spin: 2.6, r: 10, k: 1.08, cd: 0.6 },
-  poles: { wind: 0.55, d: 92, fall: 0.5, t: [5, 6, 7], pull: [52, 60, 68], range: 150, zr: 30, tick: 0.5, k: 0.81, flip: 2.4 },
+  poles: { wind: 0.55, d: 92, fall: 0.5, t: [5, 6, 7], pull: [52, 60, 68], range: 190, zr: 44, tick: 0.5, k: 0.81, flip: 2.4 },
   ground: { wind: 2.6, n: [3, 3, 2], ring: [58, 105], r: 22, k: 3.24, stun: 0.6 },
-  sling: { wind: 0.95, lock: 0.25, spd: 560, max: 330, w: 20, k: 2.16, push: 110, n: [1, 2, 3], gap: 0.5, daze: 1.9 },
+  sling: { wind: 0.7, lock: 0.25, spd: 560, max: 330, w: 30, k: 2.16, push: 110, n: [1, 2, 3], gap: 0.5, daze: 1.9 },
 };
 const C = LODE2, PI2 = Math.PI * 2;
 const pd = (a, x, y) => Math.hypot(a.x - x, (a.y - y) / GROUND_RY);

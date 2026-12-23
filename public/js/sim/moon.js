@@ -9,22 +9,22 @@ import { TILE } from './mapgen.js';
 import { makeKit, k2ang } from './kit2.js';
 
 export const MOON = {
-  cleave: { wind: 0.95, arc: 2.7, len: 102, k: 1.7, push: 200, scar: 0.75, sk: 1.1, next: 0.72 },
-  chop: { wind: 1.15, len: 74, w: 38, k: 2.2, stun: 0.6, steps: 13, step: 18, gap: 0.05, wk: 1.3, rays: [1, 1, 3] },
+  cleave: { wind: 0.72, arc: 2.7, len: 102, k: 1.7, push: 200, scar: 0.75, sk: 1.1, next: 0.72 },
+  chop: { wind: 0.85, len: 74, w: 50, k: 2.2, stun: 0.6, steps: 13, step: 18, gap: 0.05, wk: 1.3, rays: [1, 1, 3] },
   leap: { wind: 0.6, air: 0.95, lock: 0.5, r: 50, k: 2.3, ring: 185, max: 165, gaps: [3, 3, 2], gw: 0.5, rk: 1.1 },
-  wave: { wind: 0.9, out: 190, spd: 215, r: 24, k: 1.5, n: [1, 2, 2], spread: 0.42 },
-  call: { wind: 0.85, n: [6, 8, 10], every: 0.2, tele: 0.85, r: 23, k: 1.2, stay: 1.0, back: 250, bk: 1.0 },
-  judge: { wind: 0.9, tele: 1.15, gap: 1.05, r: 230, k: 2.0, n: [2, 2, 3] },
-  pull: { wind: 0.65, t: 1.5, pull: [72, 80, 88], r: 62, k: 2.0, push: 240 },
+  wave: { wind: 0.65, out: 190, spd: 215, r: 24, k: 1.5, n: [1, 2, 2], spread: 0.42 },
+  call: { wind: 0.85, n: [6, 8, 10], every: 0.2, tele: 0.6, r: 32, k: 1.2, stay: 1.0, back: 250, bk: 1.0 },
+  judge: { wind: 0.9, tele: 0.85, gap: 1.05, r: 230, k: 2.0, n: [2, 2, 3] },
+  pull: { wind: 0.65, t: 1.2, pull: [72, 80, 88], r: 78, k: 2.0, push: 240 },
   guard: { wind: 0.4, t: 1.9, take: 0.25, tele: 0.3, arc: 1.9, len: 112, k: 2.0, daze: 1.5 },
   spin: { wind: 1.0, r0: 44, r1: 108, turn: 0.62, n: [2, 3, 3], k: 1.5 },
   orbit: { wind: 0.55, n: [4, 5, 6], t: 4.4, r0: 34, r1: 88, w: 1.9, hr: 9, k: 0.8, spd: 250 },
-  sigil: { wind: 0.4, chase: 0.75, lock: 0.55, r: 32, k: 1.8, n: [1, 2, 3], gap: 1.45 },
-  shatter: { wind: 0.95, arc: 2.1, rows: [30, 68, 106], h: 22, gap: 0.3, k: 1.6 },
-  throw: { wind: 0.95, out: 195, t: 1.05, hold: [0, 0.6, 0.9], r: 25, k: 1.3 },
+  sigil: { wind: 0.4, chase: 0.75, lock: 0.4, r: 44, k: 1.8, n: [1, 2, 3], gap: 1.45 },
+  shatter: { wind: 0.7, arc: 2.1, rows: [30, 68, 106], h: 22, gap: 0.3, k: 1.6 },
+  throw: { wind: 0.7, out: 195, t: 1.05, hold: [0, 0.6, 0.9], r: 32, k: 1.3 },
   night: { wind: 0.4, sink: 0.5, n: [3, 3, 5], gap: 0.5, tele: 0.75, len: 330, w: 24, k: 1.6, fin: 0.7 },
-  fall: { wind: 1.1, t: 2.3, r: 92, k: 3.0, boul: 8, spd: 125, br: 14, bk: 1.2, daze: 2.4 },
-  stomp: { wind: 0.5, every: 0.62, step: 42, r: 40, k: 1.3 },
+  fall: { wind: 1.1, t: 1.8, r: 112, k: 3.0, boul: 8, spd: 125, br: 14, bk: 1.2, daze: 2.4 },
+  stomp: { wind: 0.5, every: 0.62, step: 42, r: 50, k: 1.3 },
 };
 const C = MOON;
 const pd = (a, x, y) => Math.hypot(a.x - x, (a.y - y) / GROUND_RY);

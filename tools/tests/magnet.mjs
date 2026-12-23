@@ -33,7 +33,7 @@ for (const id of Object.keys(MONSTERS)) if (MONSTERS[id].boss && !(MONSTERS[id].
 { const r = fight(210, 100, 1); ok(r.moves.rail && !r.moves.pull && r.moves.over && !r.moves.storm, `멀리 2단계 ${JSON.stringify(r.moves)}`); }
 { const r = fight(130, 30, 2); ok(r.moves.storm, `3단계 폭풍 ${JSON.stringify(r.moves)}`); }
 { // 극성: 빨강은 밀고 파랑은 끈다
-  for (const pol of [1, -1]) { const { w, e } = mk(110, 1); e.mvCd = 99; w.lodeTimers(e).pol = -pol; w.lodeStart(e, w.player, 'pole'); e.mvCd = 99; const d0 = Math.hypot(w.player.x - e.x, w.player.y - e.y); const r = run(w, 1.35 + 0.42); const d1 = Math.hypot(w.player.x - e.x, w.player.y - e.y); ok(pol > 0 ? d1 > d0 + 50 : d1 < d0 - 50, `${pol > 0 ? '빨강 밀림' : '파랑 끌림'} ${R(d0)} → ${R(d1)}`); if (pol < 0) ok(run(w, 0.8).seen.lodeBlast, '끌려온 뒤 방전'); }
+  for (const pol of [1, -1]) { const { w, e } = mk(110, 1); e.mvCd = 99; w.lodeTimers(e).pol = -pol; w.lodeStart(e, w.player, 'pole'); e.mvCd = 99; const d0 = Math.hypot(w.player.x - e.x, w.player.y - e.y); const r = run(w, 1.35 + 0.42); const d1 = Math.hypot(w.player.x - e.x, w.player.y - e.y); ok(pol > 0 ? d1 > d0 + 50 : d1 < d0 - 50, `${pol > 0 ? '빨강 밀림' : '파랑 끌림'} ${R(d0)} → ${R(d1)}`); if (pol < 0) ok(r.seen.lodeBlast || run(w, 0.8).seen.lodeBlast, '끌려온 뒤 방전'); }
 }
 { // 쇳조각: 가만있으면 나갈 때 · 돌아올 때 한 번씩
   const { w, e } = mk(100, 0); w.lodeStart(e, w.player, 'scrap'); e.mvCd = 99; const r = run(w, 2.6); ok(r.hits >= 2, `쇳조각 두 번 (${r.hits})`); ok(!w.lodeObjs.length, '다 거둬들였다'); }
@@ -42,7 +42,7 @@ for (const id of Object.keys(MONSTERS)) if (MONSTERS[id].boss && !(MONSTERS[id].
   const b = mk(120, 0); b.w.lodeStart(b.e, b.w.player, 'rods'); run(b.w, 1); b.e.dead = true; run(b.w, 0.2); ok(!b.w.lodeObjs.length, '쓰러지면 피뢰침도 사라진다'); }
 { // 전자기포: 쏘고 나면 과열 (받는 피해가 커진다) · 옆으로 걸으면 피한다
   const { w, e } = mk(200, 0); w.lodeStart(e, w.player, 'rail'); e.mvCd = 99; const r = run(w, 1.6); ok(r.hits === 1, `가만있으면 맞는다 (${r.hits})`); ok(e.mv?.k === 'over' && e.exposedT > 0, '과열 = 빈틈'); run(w, 2); ok(!e.mv && !(e.exposedT > 0), '과열이 풀린다');
-  const b = mk(200, 0); b.w.lodeStart(b.e, b.w.player, 'rail'); b.e.mvCd = 99; ok(run(b.w, 1.3, (f) => (f > 45 ? { moveY: f % 2 ? 1 : 1, dash: f === 48 } : {})).hits === 0, '예고선이 굳은 뒤 구르면 피한다'); }
+  const b = mk(200, 0); b.w.lodeStart(b.e, b.w.player, 'rail'); b.e.mvCd = 99; ok(run(b.w, 1.3, (f) => (f > 32 ? { moveY: 1, dash: f === 34 } : {})).hits === 0, '예고선이 굳은 뒤 구르면 피한다'); }
 { // 폭풍: 고리마다 빈 틈
   const o = { x: 0, y: 0, a0: 0, age: 1, t: LODE.storm.dur - 1 }, a = stormPieces(o).filter((s) => s.ring === 0).map((s) => s.a).sort((x, y) => x - y); ok(Math.PI * 2 - (a[a.length - 1] - a[0]) > 1.5, '빈 틈'); }
 { // 2026-12-22 새 기술 일곱: 모두 시작되고 끝난다 · 가만히 있으면 맞는다

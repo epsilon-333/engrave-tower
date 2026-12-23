@@ -9,20 +9,20 @@ import { makeKit, k2ang } from './kit2.js';
 export const SW = {
   ram: { wind: 0.6, spd: 330, len: 170, r: 24, k: 1.3, push: 170 },
   tail: { wind: 0.5, arc: 2.2, len: 74, k: 1.2, push: 160 },
-  spout: { wind: 0.7, len: 230, w: 18, t: 1.1, tick: 0.2, k: 0.4, push: 60, turn: 0.7 },
-  song: { wind: 0.6, n: [2, 3, 3], gap: 0.6, spd: 120, max: 230, w: 14, arc: 0.9, k: 0.7 },
-  breach: { up: 0.55, fly: 0.55, down: 0.2, h: 110, r: 46, k: 1.6, push: 130 },
+  spout: { wind: 0.55, len: 230, w: 26, t: 1.1, tick: 0.2, k: 0.4, push: 60, turn: 0.7 },
+  song: { wind: 0.6, n: [2, 3, 3], gap: 0.6, spd: 160, max: 230, w: 14, arc: 0.7, k: 0.7 },
+  breach: { up: 0.4, fly: 0.42, down: 0.2, h: 110, r: 60, k: 1.6, push: 130 },
   swallow: { wind: 0.45, t: 1.5, arc: 1.1, len: 200, pull: 120, mouth: 28, k: 2.0, spit: 210 },
-  bubble: { wind: 0.5, n: [3, 4, 5], spd: 85, turn: 1.2, life: 4.5, r: 10, bind: 1.3, k: 0.8 },
+  bubble: { wind: 0.5, n: [3, 4, 5], spd: 112, turn: 1.2, life: 4.5, r: 10, bind: 1.3, k: 0.8 },
   cloud: { wind: 0.6, n: [2, 3, 3], r: 30, life: 5, tick: 0.5, k: 0.35 },
   collapse: { wind: 1.3, r: 3.6, t: 4.5, safe: 2.5 },
-  shadow: { sink: 0.4, run: 1.3, spd: 150, r: 38, k: 1.5, push: 130 },
+  shadow: { sink: 0.4, run: 0.9, spd: 150, r: 50, k: 1.5, push: 130 },
   calves: { wind: 0.6, n: [3, 3, 4], spd: 150, turn: 2.2, life: 4, r: 10, k: 0.8, push: 60 },
   band: { wind: 0.85, n: [2, 2, 3], w: 30, span: 270, t: 2.6, push: 95, k: 0.3 },
-  drops: { wind: 0.4, arms: [3, 4, 5], shots: 6, every: 0.12, spin: 0.35, spd: 150, k: 0.5 },
-  inhale: { wind: 0.35, t: 2.0, pull: 72, reach: 280, r: 84, k: 0.7, push: 160 },
-  thunder: { wind: 0.95, n: [5, 7, 9], every: 0.13, tele: 0.62, r: 24, k: 1.1 },
-  twister: { wind: 0.9, n: [1, 2, 2], spd: 58, turn: 0.9, life: 6.5, r: 17, pull: 46, reach: 88, k: 0.9, push: 190 },
+  drops: { wind: 0.3, arms: [3, 4, 5], shots: 6, every: 0.12, spin: 0.35, spd: 190, k: 0.5 },
+  inhale: { wind: 0.35, t: 1.5, pull: 72, reach: 280, r: 104, k: 0.7, push: 160 },
+  thunder: { wind: 0.7, n: [5, 7, 9], every: 0.13, tele: 0.5, r: 33, k: 1.1 },
+  twister: { wind: 0.6, n: [1, 2, 2], spd: 80, turn: 0.9, life: 6.5, r: 17, pull: 46, reach: 88, k: 0.9, push: 190 },
   tide: { wind: 1.1, span: 190, spd: 100, gapW: 46, w: 18, k: 1.0, push: 160 },
 };
 const C = SW;
@@ -46,7 +46,7 @@ const SK = {
     tick(w, e, p, mv) { if (e.windT > 0 || mv.done) return; mv.done = true; let hit = false; for (const a of [mv.ang, mv.back]) hit = w.k2Fan(e, e.x, e.y, a, C.tail.arc, C.tail.len, C.tail.k) || hit; if (hit) w.knockPlayer(e.x, e.y, C.tail.push);
       w.emit({ t: 'swTail', x: e.x, y: e.y, ang: mv.back, r: C.tail.len, dir: e.dir }); w.emit({ t: 'shake', v: 4 }); } },
   spout: { cd: 8, when: (w, e, p, d) => d > 50 ? 1.8 : 0.5,
-    start(w, e, p, mv) { mv.ang = w.k2Lead(e, 400); const m = mouth(e); line(w, m.x, m.y, mv.ang, C.spout.len, C.spout.wind, C.spout.w); w.emit({ t: 'swHuff', id: e.id, dur: C.spout.wind }); mv.t = C.spout.wind + C.spout.t; mv.cd = 0; return C.spout.wind; },
+    start(w, e, p, mv) { const m = mouth(e); mv.ang = w.k2Lead(e, 400, 0.6, m); line(w, m.x, m.y, mv.ang, C.spout.len, C.spout.wind, C.spout.w); w.emit({ t: 'swHuff', id: e.id, dur: C.spout.wind }); mv.t = C.spout.wind + C.spout.t; mv.cd = 0; return C.spout.wind; },
     tick(w, e, p, mv) { if (e.windT > 0) return; const pl = w.player, m = mouth(e), want = k2ang(m, pl), da = Math.atan2(Math.sin(want - mv.ang), Math.cos(want - mv.ang)); mv.ang += Math.max(-C.spout.turn * DT, Math.min(C.spout.turn * DT, da)); // 물줄기가 천천히 나를 따라 돈다
       const L = w.rayLen(m.x, m.y, mv.ang, C.spout.len), x2 = m.x + Math.cos(mv.ang) * L, y2 = m.y + Math.sin(mv.ang) * L; e.dir = Math.cos(mv.ang) >= 0 ? 1 : -1;
       if (!mv.J) { mv.J = w.k2Obj({ kind: 'swJet', src: e, x: m.x, y: m.y, t: C.spout.t + 0.12, tick(w, o) { if (e.mv !== mv && o.t > 0.12) o.t = 0.12; } }); w.emit({ t: 'swJetOn', x: m.x, y: m.y }); } Object.assign(mv.J, { x: m.x, y: m.y, x2, y2, a: mv.ang });

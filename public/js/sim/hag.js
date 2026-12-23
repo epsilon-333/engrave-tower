@@ -6,12 +6,12 @@ import { DT, GROUND_RY } from './world.js';
 import { joinKit, k2ang } from './kit2.js';
 
 export const HAG = {
-  cauldron: { wind: 0.7, t: 5.2, frogs: [3, 4, 5], from: 104, hop: 26, ht: 0.38, rest: 0.22, step: 13, lobs: 3, r: 19, k: 0.8, end: 0.8, er: 54, ek: 1.4 },
-  croc: { wind: 0.5, n: [1, 2, 3], chase: 1.25, spd: 112, lock: 0.42, out: 0.95, len: 62, w: 34, k: 1.5, push: 60 },
+  cauldron: { wind: 0.7, t: 5.2, frogs: [3, 4, 5], from: 104, hop: 26, ht: 0.38, rest: 0.12, step: 13, lobs: 3, r: 19, k: 0.8, end: 0.6, er: 70, ek: 1.4 },
+  croc: { wind: 0.5, n: [1, 2, 3], chase: 1, spd: 135, lock: 0.34, out: 0.95, len: 76, w: 44, k: 1.5, push: 60 },
   doll: { wind: 0.7, n: [3, 4, 6], every: 0.5, tele: 0.62, r: 17, k: 1.0, end: 0.75, er: 30, ek: 0.9 },
-  broom: { wind: 0.7, spd: 235, n: [1, 2, 3], every: 0.13, fall: 0.42, r: 20, k: 0.85, pool: 4, h: 30 },
-  mush: { wind: 0.7, n: 10, gap: 2, R: 72, grow: 0.75, every: 0.1, r: 25, k: 0.95, inner: [0, 4, 5], iR: 33 },
-  trap: { wind: 0.6, n: [2, 3, 4], t: 9, see: 50, open: 0.42, bite: 0.5, cd: 1.5, reach: 34, r: 19, k: 1.1, stun: 0.35, seed: 2.3, sk: 0.6 },
+  broom: { wind: 0.5, spd: 235, n: [1, 2, 3], every: 0.13, fall: 0.34, r: 28, k: 0.85, pool: 4, h: 30 },
+  mush: { wind: 0.7, n: 10, gap: 2, R: 72, grow: 0.5, every: 0.1, r: 32, k: 0.95, inner: [0, 4, 5], iR: 33 },
+  trap: { wind: 0.6, n: [2, 3, 4], t: 9, see: 64, open: 0.3, bite: 0.5, cd: 1.5, reach: 44, r: 24, k: 1.1, stun: 0.35, seed: 2.3, sk: 0.6 },
 };
 const C = HAG, PI2 = Math.PI * 2;
 const pd = (a, x, y) => Math.hypot(a.x - x, (a.y - y) / GROUND_RY);

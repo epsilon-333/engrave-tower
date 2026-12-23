@@ -78,7 +78,7 @@ export const WitchFxMethods = {
       case 'witchRootGone': { const f = L.find((o) => o.k === 'stalk' && o.id === ev.id); if (f) { f.goneAt = f.el; f.t = f.max = 0.4; } return true; } // 마녀가 쓰러졌다: 줄기가 땅속으로
       case 'witchRing': this.wDrops(ev.x, ev.y, 16, 90, 90); for (let i = 0; i < 14; i++) { const a = (i / 14) * Math.PI * 2; this.parts.push({ x: ev.x + Math.cos(a) * 8, y: ev.y + Math.sin(a) * 5, vx: Math.cos(a) * 70, vy: Math.sin(a) * 45, t: 0.45, max: 0.45, color: i % 2 ? '#b878e0' : V.hi, g: 0, glow: true }); } sfx('cast', { vol: 0.6, rate: 0.5 }); return true;
       case 'witchBind': L.push({ k: 'bind', t: ev.dur + 0.25, max: ev.dur + 0.25, seed: Math.random() * 100 }); { const p = w.player; this.wDrops(p.x, p.y, 6, 50, 60, V.mid); if (this.wWater(p.x, p.y)) this.gSplash(p.x, p.y, 8, 80); } sfx('hitHeavy', { vol: 0.6, rate: 1.2 }); sfx('reaction', { vol: 0.4, rate: 0.7 }); return true;
-      case 'witchBindMiss': L.push({ k: 'whip', x: ev.x, y: ev.y, t: 0.45, max: 0.45, seed: Math.random() * 100 }); return true;
+      case 'witchBindMiss': for (const [q, n] of [[0.88, 13], [0.5, 7]]) L.push({ k: 'whip', x: ev.x, y: ev.y, n, rx: ev.r * q, H: q > 0.6 ? 26 : 20, t: 0.55, max: 0.55, seed: Math.random() * 100 }); return true; // 예고 원 가득 덩굴이 솟아 안으로 휘감는다
       case 'witchRootRise': { // 내 자리에서 초록 줄기가 길게 솟는다
         L.push({ k: 'stalk', id: ev.id, x: ev.x, y: ev.y, el: 0, rise: ev.dur, len: 80, t: 9, max: 9, seed: Math.random() * 100 });
         if (this.wWater(ev.x, ev.y)) this.gSplash(ev.x, ev.y, 12, 120); else this.gChips(ev.x, ev.y, 8, 70);
@@ -143,10 +143,10 @@ export const WitchFxMethods = {
         for (let i = 0; i < 9; i++) { const q = tail + (head - tail) * hsh(i, 1, f.seed | 0), a = f.ang + up * (q * 2.4 - 1.2), rr = f.r * (0.7 + hsh(i, 2, f.seed | 0) * 0.22); g.fillStyle = i % 3 ? V.hi : V.glow; g.globalAlpha = al; g.fillRect(R(f.x + Math.cos(a) * rr), R(f.y + Math.sin(a) * rr * 0.62), i % 3 ? 1 : 2, 1); } // 거품
         g.globalAlpha = 1;
       } else if (f.k === 'sprout' || f.k === 'whip') { // 속박 예고: 덩굴 끝이 땅에서 꿈틀대며 솟는다 / 빗나감: 허공을 휘감고 가라앉는다
-        const n = f.sc > 1 ? 8 : 5, grow = f.k === 'sprout' ? Math.min(1, u * 1.3) : Math.sin(u * Math.PI);
-        for (let s = 0; s < n; s++) { const a = (s / n) * Math.PI * 2 + f.seed, bx = f.x + Math.cos(a) * 12 * (f.sc || 1), by = f.y + Math.sin(a) * 7 * (f.sc || 1), H = (f.k === 'sprout' ? 7 : 20) * grow * (0.7 + hsh(s, 1, f.seed | 0) * 0.5), pts = [];
-          for (let j = 0; j <= 8; j++) { const s2 = j / 8; pts.push([bx - Math.cos(a) * s2 * (f.k === 'whip' ? 8 : 2) + Math.sin(w.t * 10 + s * 2 + s2 * 4) * 1.5 * s2, by - H * s2]); }
-          if (H > 1) strand(g, pts, 1.0, 0.3, VINE); }
+        const n = f.n || (f.sc > 1 ? 8 : 5), grow = f.k === 'sprout' ? Math.min(1, u * 1.3) : Math.sin(u * Math.PI);
+        for (let s = 0; s < n; s++) { const a = (s / n) * Math.PI * 2 + f.seed, bx = f.x + Math.cos(a) * (f.rx || 12 * (f.sc || 1)), by = f.y + Math.sin(a) * (f.rx * 0.6 || 7 * (f.sc || 1)), H = (f.k === 'sprout' ? 7 : f.H || 20) * grow * (0.7 + hsh(s, 1, f.seed | 0) * 0.5), pts = [];
+          for (let j = 0; j <= 24; j++) { const s2 = j / 24; pts.push([bx - Math.cos(a) * s2 * s2 * (f.k === 'whip' ? 16 : 2) + Math.sin(w.t * 10 + s * 2 + s2 * 4) * 1.5 * s2, by - H * s2]); }
+          if (H > 1) strand(g, pts, f.k === 'whip' ? 1.7 : 1.0, 0.5, VINE); }
       } else if (f.k === 'bind') { // 덩굴이 몸을 휘감았다: 발밑에서 감아 올라가며 조인다 · 잎
         const p = w.player, gr2 = Math.min(1, u * 6), fade = Math.min(1, f.t / 0.25);
         if (fade <= 0) continue; g.globalAlpha = fade;

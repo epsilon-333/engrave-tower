@@ -64,8 +64,8 @@ export const CorpseFxMethods = {
       case 'cgMeatHit': this.cgDecal(ev.x, ev.y, ev.r * 0.85, BLD, 2.8); this.cgBits(ev.x, ev.y, 14, 70, 100, BLD, 2, true); this.cgBits(ev.x, ev.y, 6, 50, 80, FL, 2);
         sfx('hitHeavy', { vol: 0.7, rate: 0.9 }); return true;
       case 'cgHeave': { const e = w.enemies.find((z) => z.id === ev.id); if (!e) return true; this.cgP({ k: 'drool', id: ev.id, max: ev.dur, belly: ev.belly }); sfx('reaction', { vol: 0.4, rate: 0.5 }); return true; }
-      case 'cgGas': for (let i = 0; i < 2; i++) { const a = ev.ang + (Math.random() - 0.5) * ev.arc * 0.9, v = ev.len * (1.6 + Math.random() * 0.8);
-          this.cgP({ k: 'gas', x: ev.x, y: ev.y, z: ev.y - ev.gy, vx: Math.cos(a) * v, vy: Math.sin(a) * v * 0.6, r: 3, grow: 18 + Math.random() * 10, max: 0.75, drag: 2.6, seed: (Math.random() * 99) | 0 }); }
+      case 'cgGas': for (let i = 0; i < 2; i++) { const a = ev.ang + (Math.random() - 0.5) * ev.arc * 0.9, L = ev.len * (0.45 + Math.random() * 0.55), z = (ev.gy - ev.y) / 0.4, tx = Math.cos(a) * L, ty = Math.sin(a) * L * 0.8; // 입에서 나와 땅의 부채꼴로 내려앉는다 (z: 입 높이)
+          this.cgP({ k: 'gas', x: ev.x, y: ev.gy, z, vx: tx / 0.33, vy: ty / 0.33, r: 3, grow: 20 + Math.random() * 10, max: 0.75, drag: 2.6, seed: (Math.random() * 99) | 0 }); }
         if (Math.random() < 0.35) this.cgP({ k: 'fly', x: ev.x, y: ev.y, vx: Math.cos(ev.ang) * 60, vy: Math.sin(ev.ang) * 30, max: 0.9, seed: (Math.random() * 99) | 0 });
         if (Math.random() < 0.1) sfx('dash', { vol: 0.3, rate: 0.45 }); return true;
       case 'cgBoneTele': this.cgP({ k: 'boneTele', x: ev.x, y: ev.y, r: ev.r, max: ev.dur, seed: (Math.random() * 99) | 0 }); return true;
@@ -83,7 +83,7 @@ export const CorpseFxMethods = {
       case 'cgStomp': { const n = R(10 + ev.i * 6); for (let i = 0; i < n; i++) { const a = (i / n) * TAU + Math.random() * 0.3, d = ev.r0 + (ev.r - ev.r0) * (0.3 + Math.random() * 0.6);
           this.cgP({ k: 'dust', x: ev.x + Math.cos(a) * d, y: ev.y + Math.sin(a) * d * 0.6, vx: Math.cos(a) * 26, vy: Math.sin(a) * 10 - 8, r: 4 + Math.random() * 3, max: 0.6, col: DRT[2], seed: i });
           if (i % 2 === 0) this.cgP({ k: 'bit', x: ev.x + Math.cos(a) * d, y: ev.y + Math.sin(a) * d * 0.6, z: 0, vx: Math.cos(a) * 20, vy: 0, vz: 70 + Math.random() * 50, max: 0.6, col: DRT[3], dk: DRT[0], s: 2 }); }
-        this.cgP({ k: 'annCrack', x: ev.x, y: ev.y, r0: ev.r0, r: ev.r, max: 1.3, seed: (Math.random() * 99) | 0 }); sfx('hitHeavy', { vol: 0.7 + ev.i * 0.15, rate: 0.75 - ev.i * 0.1 }); return true; }
+        this.cgP({ k: 'annWall', x: ev.x, y: ev.y, r: ev.r, max: 0.5, seed: (Math.random() * 99) | 0 }); this.cgP({ k: 'annCrack', x: ev.x, y: ev.y, r0: ev.r0, r: ev.r, max: 1.3, seed: (Math.random() * 99) | 0 }); sfx('hitHeavy', { vol: 0.7 + ev.i * 0.15, rate: 0.75 - ev.i * 0.1 }); return true; }
       case 'cgFoot': return true;
       case 'cgSwell': this.cgP({ k: 'swell', id: ev.id, max: ev.dur, seed: (Math.random() * 99) | 0 }); sfx('reaction', { vol: 0.5, rate: 0.4 }); return true;
       case 'cgBurst': this.cgBits(ev.x, ev.y, 46, 150, 140, BLD, 14, true); this.cgBits(ev.x, ev.y, 22, 120, 120, FL, 14, true); this.cgBits(ev.x, ev.y, 10, 100, 130, BON, 14);
@@ -179,7 +179,7 @@ export const CorpseFxMethods = {
         case 'gush': { const r = f.r * (0.4 + u * 0.9); for (let i = 0; i < 16; i++) { const a = (i / 16) * TAU + hs(i, f.seed), d = r * (0.8 + hs(i, 2) * 0.4); thick(g, [[f.x + Math.cos(a) * d * 0.5, f.y + Math.sin(a) * d * 0.3], [f.x + Math.cos(a) * d, f.y + Math.sin(a) * d * 0.6]], 2, 1, i % 3 ? ROT[2] : ROT[3], k); } break; }
         case 'splat': { for (let i = 0; i < 10; i++) { const a = f.ang + Math.PI + (hs(i, f.seed) - 0.5) * 2.4, d = 6 + u * 22 * hs(i, 3); px(g, f.x + Math.cos(a) * d, f.y + Math.sin(a) * d * 0.7 - 4, i % 2 ? BLD[2] : FL[2], k, 2); } break; }
         case 'drool': { const e = w.enemies.find((z) => z.id === f.id); if (!e) { f.t = 0; break; } if (Math.random() < 0.5) this.cgP({ k: 'bit', x: e.x + e.dir * (f.belly ? 2 : 9) + (Math.random() - 0.5) * 8, y: e.y, z: f.belly ? 14 : 24, vx: 0, vy: 0, vz: -10, max: 0.6, col: f.belly ? '#efe6c8' : ROT[2], dk: ROT[0], s: 1, drop: true }); break; }
-        case 'gas': { f.vx *= 1 - Math.min(1, f.drag * dt); f.vy *= 1 - Math.min(1, f.drag * dt); f.x += f.vx * dt; f.y += f.vy * dt; f.z = Math.max(4, f.z * (1 - dt)); const r = f.r + f.grow * u;
+        case 'gas': { f.vx *= 1 - Math.min(1, f.drag * dt); f.vy *= 1 - Math.min(1, f.drag * dt); f.x += f.vx * dt; f.y += f.vy * dt; f.z = Math.max(4, f.z * (1 - Math.min(1, dt * 7))); const r = f.r + f.grow * u;
           ditherShape(g, blob(f.x, f.y - f.z * 0.4, r, f.seed, 0.7, 9), u < 0.4 ? ROT[2] : '#6a6a3a', 0.45 * k, 1.5); ditherShape(g, blob(f.x - r * 0.2, f.y - f.z * 0.4 - r * 0.2, r * 0.45, f.seed + 2, 0.7, 7), ROT[3], 0.35 * k, 1.3); break; }
         case 'fly': { if (f.orbit) { const e = w.enemies.find((z) => Math.hypot(z.x - f.x, z.y - f.y + 40) < 30); for (let i = 0; i < 3; i++) { const a = w.t * 7 + i * 2.1 + f.seed; px(g, f.x + Math.cos(a) * 9, f.y + Math.sin(a) * 3, '#0e0c0a', k); } if (e) { f.x = e.x; f.y = e.y - 40; } break; }
           f.x += f.vx * dt + Math.sin(w.t * 40 + f.seed) * 0.8; f.y += f.vy * dt + Math.cos(w.t * 33 + f.seed) * 0.8; px(g, f.x, f.y - 14, '#0e0c0a', k); if ((R(w.t * 30) & 1)) px(g, f.x - 1, f.y - 15, '#8a8a90', k * 0.7); break; }
@@ -203,9 +203,11 @@ export const CorpseFxMethods = {
         case 'snap': { for (let i = 0; i < 6; i++) { const a = (i / 6) * TAU; thick(g, [[f.x + Math.cos(a) * 3, f.y + Math.sin(a) * 2], [f.x + Math.cos(a) * (6 + u * 14), f.y + Math.sin(a) * (4 + u * 8)]], 2, 1, FL[2], k); } break; }
         case 'heal': { const e = w.enemies.find((z) => z.id === f.id); if (!e) { f.t = 0; break; } for (let i = 0; i < 8; i++) { const ph = (u * 1.4 + hs(i, f.seed)) % 1, x = e.x + (hs(i, f.seed + 1) - 0.5) * 34, y = e.y - 6 - ph * 40; // 살이 다시 붙는다: 고름빛 실이 위로
           px(g, x, y, ROT[3], k * (1 - ph)); px(g, x, y + 1, ROT[2], k * (1 - ph)); px(g, x, y + 2, ROT[1], k * (1 - ph) * 0.6); } break; }
-        case 'annTele': { const n = R(f.r * 1.1), pulse = (R(u * 14) & 1) ? 0.85 : 0.55;
-          for (let i = 0; i < n; i++) { const a = (i / n) * TAU; px(g, f.x + Math.cos(a) * f.r, f.y + Math.sin(a) * f.r * 0.6, '#ff3a2a', pulse * Math.min(1, u * 3), (i % 3) ? 1 : 2); if (f.r0 > 0 && i % 2) px(g, f.x + Math.cos(a) * f.r0, f.y + Math.sin(a) * f.r0 * 0.6, '#ffb08a', 0.4 * Math.min(1, u * 3)); }
-          for (let i = 0; i < n * 0.6; i++) { const a = hs(i, R(f.r)) * TAU, d = f.r0 + (f.r - f.r0) * hs(i, 7); if ((i + R(u * 20)) % 4 === 0) px(g, f.x + Math.cos(a) * d, f.y + Math.sin(a) * d * 0.6, '#ff5a3a', 0.3); } break; }
+        case 'annTele': { const n = R(f.r * TAU / 9), al = Math.min(1, u * 4), hot = u > 0.7; // 들썩이는 땅: 붉게 달아오른 흙 이빨이 바깥 둘레를 따라 선다
+          ditherShape(g, blob(f.x, f.y, f.r * 0.84, 3, 0.6, 22), '#8a1c14', al * (0.22 + u * 0.3), 1.04);
+          for (let i = 0; i < n; i++) { const a = (i / n) * TAU, x = f.x + Math.cos(a) * f.r, y = f.y + Math.sin(a) * f.r * 0.6, h = 3 + (i % 3) + (hot ? R(w.t * 30 + i) & 1 : 0); g.fillStyle = hexA('#1c0a08', al); g.fillRect(R(x) - 3, R(y) - h, 6, h + 1); g.fillStyle = hexA(hot ? '#ffb08a' : '#ff4a30', al); g.fillRect(R(x) - 2, R(y) - h + 1, 4, h - 1); } break; }
+        case 'annWall': { const n = R(f.r * TAU / 11), h0 = Math.sin(Math.PI * Math.min(1, u * 1.15 + 0.12)); // 발 구른 자리 둘레로 흙이 이빨처럼 솟았다 꺼진다 (뒤엣것부터)
+          for (const i of Array.from({ length: n }, (_, q) => q).sort((p, q) => Math.sin(p / n * TAU) - Math.sin(q / n * TAU))) { const a = i / n * TAU, x = f.x + Math.cos(a) * (f.r - 5), y = f.y + Math.sin(a) * (f.r - 5) * 0.6, h = (12 + hs(i, f.seed) * 12) * h0, wd = 6 + hs(i, f.seed + 1) * 3, lx = Math.cos(a) * 5; for (const [q, c] of [[1, DRT[0]], [0.72, DRT[2]], [0.4, DRT[3]]]) ditherShape(g, () => [[x - wd * q, y + 2 * q], [x - wd * 0.6 * q + lx * 0.4, y - h * 0.6 * q], [x + lx, y - h * q], [x + wd * 0.7 * q + lx * 0.4, y - h * 0.45 * q], [x + wd * q, y + 2 * q]], c, Math.min(1, k * 4), 1); } break; }
         case 'annCrack': { const a = Math.min(1, k * 2.5), n = R(f.r * 0.9); // 원 둘레를 따라 갈라진 가는 틈 (군데군데 끊기고 흙이 들린다)
           for (let i = 0; i < n; i++) { if (hs(R(i / 4), f.seed) < 0.3) continue; const an = (i / n) * TAU, jr = f.r - 2 + (hs(i, f.seed) - 0.5) * 3, x = f.x + Math.cos(an) * jr, y = f.y + Math.sin(an) * jr * 0.6;
             px(g, x, y, '#0e0a06', a * 0.9); if (i % 3 === 0) px(g, x, y - 1, DRT[3], a * 0.6); }

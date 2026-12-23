@@ -10,14 +10,14 @@ import { DT, GROUND_RY } from './world.js';
 export const SNOW = {
   near: 62, far: 150, gap: [0.5, 0.9],
   butt: { wind: 0.4, dist: 56, dur: 0.18, w: 16, k: 1.3, push: 90, cd: 4 },                 // 배치기
-  slam: { wind: 0.55, r: 58, k: 1.5, ice: 62, iceT: 7, again: 0.55, cd: 6 },               // 눈 내려찍기: 둘레 땅이 얼음판
+  slam: { wind: 0.55, r: 70, k: 1.5, ice: 62, iceT: 7, again: 0.55, cd: 6 },               // 눈 내려찍기: 둘레 땅이 얼음판
   breath: { wind: 0.45, len: 84, arc: 0.9, k: 0.9, push: 70, cd: 5 },                      // 눈 뿜기: 앞 부채꼴 · 냉기 · 밀어낸다 (목도리 휘두르기를 바꿈 · 사용자)
   throw: { wind: 0.45, spd: 230, life: 1.4, rad: 7, k: 1.1, burst: 22, kids: 4, kspd: 150, kk: 0.5, cd: 3 }, // 눈덩이 던지기 · 2단계부터 터지며 작은 눈덩이 넷
   fan: { wind: 0.5, n: 3, arc: 0.32, cd: 5 },                                               // 멀리: 눈덩이 셋
-  roll: { wind: 0.6, spd: 95, turn: 1.3, life: 4.5, r0: 7, r1: 22, grow: 3.2, k: 1.4, boom: 1.6, cd: 9 }, // 눈덩이 굴리기: 구를수록 커진다 · 벽이나 나에 닿으면 터진다
+  roll: { wind: 0.6, spd: 130, turn: 1.3, life: 4.5, r0: 7, r1: 22, grow: 3.2, k: 1.4, boom: 1.6, cd: 9 }, // 눈덩이 굴리기: 구를수록 커진다 · 벽이나 나에 닿으면 터진다
   adds: { wind: 0.8, n: [2, 3, 4], max: 4, cd: 16 },                                        // 미니 눈골렘
   slide: { wind: 0.55, dist: 230, dur: 0.75, w: 18, k: 1.2, push: 110, stun: 1.6, takeK: 1.4, cd: 8 }, // 배 미끄러지기: 벽에 부딪히면 기절 (받는 피해 ×1.4)
-  rain: { wind: 0.7, n: 7, r: 26, fall: 0.85, gap: 0.14, spread: 80, k: 1.0, cd: 11 },      // 3단계: 하늘에서 눈덩이 (첫 덩이는 내 자리)
+  rain: { wind: 0.7, n: 7, r: 36, fall: 0.62, gap: 0.14, spread: 80, k: 1.0, cd: 11 },      // 3단계: 하늘에서 눈덩이 (첫 덩이는 내 자리)
   melee: { r: 60, t: 2 },
 };
 export const QUEEN = {
@@ -25,8 +25,8 @@ export const QUEEN = {
   wall: { wind: 0.4, off: 18, len: 46, k: 1.1, push: 120, kt: 0.35, ice: 0.5, ir: 26, ik: 1.6, cd: 5 },  // 얼음벽 밀치기 · 2단계부터 밀려난 자리에 고드름 (0.5초 뒤)
   spikes: { wind: 0.45, n: [7, 8, 10], step: 22, gap: 0.035, r: 16, k: 1.2, ring: 8, rr: 44, cd: 6 },   // 얼음 가시: 나를 향해 한 줄로 확 솟는다 · 3단계는 내 둘레에도 고리
   lance: { wind: 0.5, n: 3, arc: 0.26, spd: 330, life: 1.0, rad: 6, k: 1.0, cd: 4 },                    // 얼음 창 셋
-  chunk: { wind: 0.6, spd: 150, life: 1.6, r: 11, boom: 40, k: 1.4, n: 8, sspd: 170, slife: 0.7, sk: 0.55, sboom: 20, sbk: 0.4, cd: 7 }, // 얼음 덩어리: 터지며 조각 여덟 · 3단계 조각이 한 번 더 터진다
-  comet: { wind: 0.7, r: 40, fall: 0.9, k: 1.7, cd: 9 },                                                 // 얼음 혜성: 내 자리에
+  chunk: { wind: 0.6, spd: 210, life: 1.6, r: 11, boom: 52, k: 1.4, n: 8, sspd: 170, slife: 0.7, sk: 0.55, sboom: 20, sbk: 0.4, cd: 7 }, // 얼음 덩어리: 터지며 조각 여덟 · 3단계 조각이 한 번 더 터진다
+  comet: { wind: 0.55, r: 54, fall: 0.62, k: 1.7, cd: 9 },                                                 // 얼음 혜성: 내 자리에
   blink: { wind: 0.45, back: 0.35, cd: 9 },                                                              // 눈가루 순간이동
   melee: { r: 62, t: 2 },
 };
@@ -116,7 +116,7 @@ export const FrostMethods = {
       case 'breath': { const fa = Math.atan2(Math.sin(aim) / 0.8, Math.cos(aim)); this.emit({ t: 'hornFanTele', x: e.x, y: e.y, ang: fa, arc: S.breath.arc, r: S.breath.len, dur: S.breath.wind }); // 납작한(×0.8) 부채 안에서 나를 향한 각
         e.mv = { k, own: 'snow', t: S.breath.wind + 0.35, ang: fa }; wind(S.breath.wind); return true; }
       case 'throw': e.mv = { k, own: 'snow', t: S.throw.wind + 0.25, ang: aim }; wind(S.throw.wind); return true;
-      case 'fan': e.mv = { k, own: 'snow', t: S.fan.wind + 0.25, ang: aim }; wind(S.fan.wind); return true;
+      case 'fan': e.mv = { k, own: 'snow', t: S.fan.wind + 0.25, ang: Math.atan2(p.y - e.y + 12, p.x - e.x) }; wind(S.fan.wind); return true;
       case 'roll': e.mv = { k, own: 'snow', t: S.roll.wind + 0.25, ang: aim }; wind(S.roll.wind); this.emit({ t: 'frostGather', x: e.x + Math.cos(aim) * 12, y: e.y, dur: S.roll.wind }); return true;
       case 'adds': e.mv = { k, own: 'snow', t: S.adds.wind + 0.3 }; wind(S.adds.wind); this.emit({ t: 'frostGather', x: e.x, y: e.y, dur: S.adds.wind, big: true }); return true;
       case 'slide': { const L = this.frostRay(e, aim, S.slide.dist + 40); line(aim, Math.min(L, S.slide.dist), S.slide.wind);
@@ -156,7 +156,7 @@ export const FrostMethods = {
           if (got) this.knockPlayer(e.x, e.y, B.push, { t: 0.3 });
           this.emit({ t: 'frostBreath', x: e.x + Math.cos(mv.ang) * 10, y: e.y - 14, ang: mv.ang, arc: B.arc, len: B.len }); }
         break;
-      case 'throw': if (fire && !mv.done) { mv.done = true; const a = this.bossLeadAng ? this.bossLeadAng(e, S.throw.spd) : mv.ang; this.snowBall(e, a); this.emit({ t: 'frostThrow', x: e.x, y: e.y - 12 }); } break;
+      case 'throw': if (fire && !mv.done) { mv.done = true; const a = this.bossLeadAng ? this.bossLeadAng(e, S.throw.spd, e.x, e.y - 12) /* 던지는 손 높이에서 겨눈다 (몸에서 겨누면 머리 위로 지나갔다) */ : mv.ang; this.snowBall(e, a); this.emit({ t: 'frostThrow', x: e.x, y: e.y - 12 }); } break;
       case 'fan': if (fire && !mv.done) { mv.done = true; for (let i = 0; i < S.fan.n; i++) this.snowBall(e, mv.ang + (i - (S.fan.n - 1) / 2) * S.fan.arc); this.emit({ t: 'frostThrow', x: e.x, y: e.y - 12 }); } break;
       case 'roll': if (fire && !mv.done) { mv.done = true; const R = S.roll; (this.frostObjs ||= []).push({ k: 'roll', x: e.x + Math.cos(mv.ang) * 16, y: e.y + 2, a: mv.ang, r: R.r0, t: R.life, src: e }); } break;
       case 'adds':
@@ -215,8 +215,8 @@ export const FrostMethods = {
         spots.forEach((s, i) => this.delayed.push({ t: P.wind + (s.ring ? 0.12 : i * P.gap), run: () => { if (e.dead) return;
           this.frostHit(e, (q) => Math.hypot(q.x - s.x, (q.y - s.y) / GROUND_RY) < P.r + (q.r || 5), P.k, s.x, s.y); this.emit({ t: 'frostSpike', x: s.x, y: s.y, r: P.r }); if (i % 3 === 0) this.emit({ t: 'shake', v: 3 }); } }));
         e.mv = { k, own: 'queen', t: P.wind + 0.3 }; wind(P.wind); this.emit({ t: 'frostCast', id: e.id, x: e.x, y: e.y, dur: P.wind }); return true; }
-      case 'lance': e.mv = { k, own: 'queen', t: Q.lance.wind + 0.25, ang: aim }; wind(Q.lance.wind); this.emit({ t: 'frostCast', id: e.id, x: e.x, y: e.y, dur: Q.lance.wind });
-        for (let i = 0; i < Q.lance.n; i++) { const a2 = aim + (i - 1) * Q.lance.arc, L = this.rayLen(e.x, e.y, a2, Q.lance.spd * Q.lance.life); this.emit({ t: 'lineTele', x1: e.x, y1: e.y, x2: e.x + Math.cos(a2) * L, y2: e.y + Math.sin(a2) * L, dur: Q.lance.wind, color: '#ff3a3a', w: 3 }); }
+      case 'lance': e.mv = { k, own: 'queen', t: Q.lance.wind + 0.25, ang: Math.atan2(p.y - e.y + 14, p.x - e.x) }; wind(Q.lance.wind); this.emit({ t: 'frostCast', id: e.id, x: e.x, y: e.y, dur: Q.lance.wind });
+        for (let i = 0; i < Q.lance.n; i++) { const a2 = e.mv.ang + (i - 1) * Q.lance.arc, X = e.x + Math.cos(a2) * 14, Y = e.y - 14 + Math.sin(a2) * 8, L = this.rayLen(X, Y, a2, Q.lance.spd * Q.lance.life); this.emit({ t: 'lineTele', x1: X, y1: Y, x2: X + Math.cos(a2) * L, y2: Y + Math.sin(a2) * L, dur: Q.lance.wind, color: '#ff3a3a', w: 3 }); }
         return true;
       case 'chunk': e.mv = { k, own: 'queen', t: Q.chunk.wind + 0.3, ang: aim }; wind(Q.chunk.wind); this.emit({ t: 'frostGather', x: e.x + e.dir * 15, y: e.y - 40, dur: Q.chunk.wind, ice: true }); return true;
       case 'comet': { const C = Q.comet, s = { x: p.x, y: p.y };
@@ -255,7 +255,7 @@ export const FrostMethods = {
           this.emit({ t: 'frostThrow', x: e.x, y: e.y - 14, ice: true }); }
         break;
       case 'chunk':
-        if (fire && !mv.done) { mv.done = true; const C = Q.chunk, a2 = this.bossLeadAng ? this.bossLeadAng(e, C.spd) : mv.ang;
+        if (fire && !mv.done) { mv.done = true; const C = Q.chunk, a2 = this.bossLeadAng ? this.bossLeadAng(e, C.spd, e.x, e.y - 14) : mv.ang;
           (this.frostObjs ||= []).push({ k: 'chunk', x: e.x + Math.cos(a2) * 16, y: e.y - 14 + Math.sin(a2) * 8, vx: Math.cos(a2) * C.spd, vy: Math.sin(a2) * C.spd, t: C.life, r: C.r, src: e }); }
         break;
       case 'blink':

@@ -13,16 +13,16 @@ export const DRAGON = {
   breath: { wind: 0.85, t: 2.6, turn: [0.5, 0.62, 0.75], w: 22, len: 330, k: 0.45, tick: 0.22, push: 70 },
   ring: { wind: 0.95, n: 13, gap: 2, r0: 104, r1: 44, t: 3.1, spin: [0.35, 0.5, 0.65], hr: 15, k: 0.8, crush: 1.6 },
   tail: { wind: 0.55, n: [2, 2, 3], gap: 1.4, up: 0.85, stay: 0.5, off: 54, len: 96, w: 24, k: 1.2, wave: 9, step: 20, wk: 0.7 },
-  pearl: { wind: 0.7, life: 10, every: 1.55, shots: [7, 9, 12], spd: 105, k: 0.6, flee: 30, daze: 2.6 },
+  pearl: { wind: 0.7, life: 10, every: 1.55, shots: [7, 9, 12], spd: 140, k: 0.6, flee: 30, daze: 2.6 },
   mist: { wind: 0.5, sink: 0.55, rounds: 3, look: 1.0, gap: 0.55, d: 104, w: 30, k: 1.3 },
   scales: { wind: 0.55, t: 2.3, arms: [3, 4, 5], every: 0.085, spd: 135, k: 0.5, spin: 1.9 },
-  roar: { wind: 0.7, r: 66, k: 0.6, stun: 0.5, push: 150, n: [8, 11, 15], tele: 0.85, rr: 18, rk: 0.95 },
-  bolts: { wind: 0.8, step: 40, gapY: 54, every: 0.15, tele: 0.65, r: 16, k: 1.0 },
+  roar: { wind: 0.7, r: 66, k: 0.6, stun: 0.5, push: 150, n: [8, 11, 15], tele: 0.6, rr: 27, rk: 0.95 },
+  bolts: { wind: 0.8, step: 40, gapY: 54, every: 0.15, tele: 0.5, r: 25, k: 1.0 },
   balls: { wind: 0.5, n: [3, 4, 5], every: 0.36, fly: 0.6, hop: 46, hops: 3, r: 23, k: 0.75 },
-  coil: { wind: 0.45, t: 2.0, take: 0.45, brk: 0.025, r: 78, k: 1.3, shots: [16, 22, 28] },
+  coil: { wind: 0.45, t: 1.5, take: 0.45, brk: 0.025, r: 78, k: 1.3, shots: [16, 22, 28] },
   sky: { wind: 0.5, up: 0.5, lanes: 4, tele: 0.8, spd: 470, w: 40, half: 118, k: 1.3, landR: 52, landK: 1.7 },
   heads: { wind: 0.55, n: [2, 3, 4], sets: 2, up: 0.75, d: 52, reach: 52, k: 1.0 },
-  current: { wind: 0.8, t: 5, band: 40, push: 74, every: 1.25, spd: 120, r: 9, k: 0.8 },
+  current: { wind: 0.8, t: 5, band: 40, push: 74, every: 0.95, spd: 150, r: 9, k: 0.8 },
 };
 const C = DRAGON;
 const dist = (a, x, y) => Math.hypot(a.x - x, (a.y - y) / GROUND_RY);

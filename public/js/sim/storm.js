@@ -9,19 +9,19 @@ export const SB = {
   dash: { wind: 0.6, spd: 430, len: 240, r: 16, k: 1.3, push: 90 },
   dash3: { wind: 0.5, n: [3, 3, 4], gap: 0.32, spd: 470, len: 200, k: 1.1 },
   fan: { wind: 0.45, n: [5, 7, 9], arc: 1.1, spd: 260, k: 0.8 },
-  rain: { wind: 0.4, fall: 0.85, n: [6, 8, 10], r: 14, k: 0.9 },
-  twister: { wind: 0.5, n: [1, 2, 2], spd: 52, life: 5.5, r: 18, tick: 0.45, k: 0.5, pull: 26 },
+  rain: { wind: 0.4, fall: 0.62, n: [6, 8, 10], r: 23, k: 0.9 },
+  twister: { wind: 0.5, n: [1, 2, 2], spd: 74, life: 5.5, r: 23, tick: 0.45, k: 0.5, pull: 26 },
   gust: { wind: 0.5, arc: 1.3, len: 150, k: 0.5, push: 150 },
-  bolt: { wind: 0.3, tele: 0.9, n: [3, 4, 5], r: 20, k: 1.1, gap: 0.18 },
-  dive: { up: 0.5, fly: 0.55, down: 0.18, h: 72, r: 34, k: 1.5 },
-  vanish: { gone: 1.1, tele: 0.6, spd: 520, k: 1.4 },
-  trap: { wind: 0.5, n: [3, 4, 5], r: 12, life: 9, stun: 0.6, k: 0.6 },
+  bolt: { wind: 0.3, tele: 0.62, n: [3, 4, 5], r: 29, k: 1.1, gap: 0.18 },
+  dive: { up: 0.36, fly: 0.42, down: 0.18, h: 72, r: 46, k: 1.5 },
+  vanish: { gone: 0.7, tele: 0.5, spd: 520, k: 1.4 },
+  trap: { wind: 0.5, n: [3, 4, 5], r: 17, life: 9, stun: 0.6, k: 0.6 },
   ring: { wind: 0.55, r1: 110, spd: 230, w: 18, k: 0.8, push: 120 },
   screech: { wind: 0.75, r: 96, stun: 0.5, k: 0.5 },
   circle: { wind: 0.4, t: 2.6, rad: 118, spd: 2.2, every: 0.28, k: 0.6 },
-  egg: { wind: 0.7, n: [2, 3, 4], life: 5, r: 62, k: 1.5, daze: 2.4 }, // 다가가면 깨진다 · 다 깨면 새가 비틀거린다
-  carpet: { wind: 0.7, spd: 250, r: 17, gap: 24, fall: 0.5, k: 0.9 },
-  chain: { wind: 0.85, life: 1.7, len: 70, w: 10, tick: 0.3, k: 0.6 },
+  egg: { wind: 0.7, n: [2, 3, 4], life: 4, r: 84, k: 1.5, daze: 2.4 }, // 다가가면 깨진다 · 다 깨면 새가 비틀거린다
+  carpet: { wind: 0.5, spd: 250, r: 26, gap: 24, fall: 0.4, k: 0.9 },
+  chain: { wind: 0.6, life: 1.7, len: 70, w: 10, tick: 0.3, k: 0.6 },
   eye: { wind: 1.1, t: 5.5, r0: 46, r1: 165, tick: 0.5, k: 0.5, pull: 40 },
 };
 const C = SB;
@@ -45,7 +45,7 @@ const SK = {
       if (mv.state === 'wait') { if ((mv.wait -= DT) <= 0) { mv.state = 'go'; mv.showAt = w.t; mv.showLoop = [3, 7]; } return; }
       sweep(w, e, mv, C.dash3.k); if (!fly(w, e, mv, C.dash3.spd)) { mv.i++; mv.state = 'aim'; } return; } },
   fan: { cd: 5, when: (w, e, p, d) => d > 60 ? 2 : 0.7,
-    start(w, e, p, mv, ph) { const n = C.fan.n[ph], a0 = w.k2Lead(e, C.fan.spd); w.emit({ t: 'sbWing', id: e.id, dur: C.fan.wind });
+    start(w, e, p, mv, ph) { const n = C.fan.n[ph], a0 = w.k2Lead(e, C.fan.spd, 0.6, { x: e.x, y: e.y - 10 }); w.emit({ t: 'sbWing', id: e.id, dur: C.fan.wind });
       w.k2Later(e, C.fan.wind, () => { for (let i = 0; i < n; i++) feather(w, e, a0 + (i / (n - 1) - 0.5) * C.fan.arc, C.fan.spd, C.fan.k, i); w.emit({ t: 'sbFlap', x: e.x, y: e.y - 14, a: a0 }); }); return C.fan.wind; }, dur: 0.4 },
   rain: { cd: 8, when: () => 1.6,
     start(w, e, p, mv, ph) { const src = e, n = C.rain.n[ph];
@@ -83,15 +83,15 @@ const SK = {
     start(w, e, p, mv) { mv.t = 8; mv.state = 'gone'; e.sbGone = true; e.invulnT = C.vanish.gone + C.vanish.tele; w.emit({ t: 'sbVanish', x: e.x, y: e.y }); return 0; },
     tick(w, e, p, mv, el) { const pl = w.player;
       if (mv.state === 'gone') { e.sbGone = true; if (el < C.vanish.gone) return; // 내 둘레에서 가장 트인 쪽 멀리서 나타난다
-        let best = null; for (let i = 0; i < 12; i++) { const a = (i / 12) * 6.28, L = w.rayLen(pl.x, pl.y, a, 230); if (!best || L > best.L) best = { a, L }; }
-        const sx = pl.x + Math.cos(best.a) * (best.L - 14), sy = pl.y + Math.sin(best.a) * (best.L - 14); e.x = sx; e.y = sy; e.sbGone = false;
+        let best = null; for (let i = 0; i < 12; i++) { const a = (i / 12) * 6.28, L = w.bodyRay({ x: pl.x, y: pl.y, r: e.r }, a, 230); if (!best || L > best.L) best = { a, L }; }
+        const m = Math.max(20, best.L - 6), sx = pl.x + Math.cos(best.a) * m, sy = pl.y + Math.sin(best.a) * m; /* 몸이 벽에 끼면 달리지 못한다 */ e.x = sx; e.y = sy; e.sbGone = false;
         mv.ang = best.a + Math.PI; mv.left = w.k2Ray(e, mv.ang, 420); mv.hit = false; e.dir = Math.cos(mv.ang) >= 0 ? 1 : -1;
         line(w, sx, sy, mv.ang, mv.left, C.vanish.tele, 22); w.emit({ t: 'sbAppear', x: sx, y: sy, a: mv.ang }); mv.state = 'tele'; mv.wait = C.vanish.tele; return; }
       if (mv.state === 'tele') { if ((mv.wait -= DT) <= 0) mv.state = 'go'; return; }
       sweep(w, e, mv, C.vanish.k); return fly(w, e, mv, C.vanish.spd); } },
   trap: { cd: 13, cd0: 7, when: (w) => (w.k2Objs || []).filter((o) => o.kind === 'sbTrap').length < 4 ? 1.1 : 0,
     start(w, e, p, mv, ph) { const src = e, n = C.trap.n[ph];
-      for (let i = 0; i < n; i++) { const a = (i / n) * 6.28 + w.rng.range(0, 1), d = w.rng.range(40, 90), q = w.k2Spot(p.x + Math.cos(a) * d, p.y + Math.sin(a) * d * GROUND_RY, 4); if (!q) continue;
+      for (let i = 0; i < n; i++) { const a = (i / n) * 6.28 + w.rng.range(0, 1), d = i ? w.rng.range(34, 74) : 0, q = w.k2Spot(p.x + Math.cos(a) * d, p.y + Math.sin(a) * d * GROUND_RY, 4); if (!q) continue;
         w.emit({ t: 'sbTrapThrow', x: e.x, y: e.y - 12, tx: q.x, ty: q.y, dur: C.trap.wind });
         w.k2Later(e, C.trap.wind, () => w.k2Obj({ kind: 'sbTrap', src, x: q.x, y: q.y, t: C.trap.life, seed: i,
           tick(w, o) { const pl = w.player; if (o.el < 0.4 || Math.hypot(pl.x - o.x, (pl.y - o.y) / GROUND_RY) > C.trap.r + (pl.r || 5)) return; // 밟으면 번개가 튀어 잠깐 굳는다

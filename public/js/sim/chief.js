@@ -11,7 +11,7 @@ export const CHIEF = {
   swing: { r: 54, arc: 1.4, k: 1.3, wind: 0.45 },           // 앞 반원(반각 1.4) · 공격력 130%
   roar: { r: 85, k: 0.6, push: 60, stun: 2.5, wind: 0.5, cd: 9 },
   jumps: { cd: 11 }, charge: { cd: 8 },
-  curse: { r: 34, wind: 0.85, t: 6, k: 0.5, cd: 13 },       // 저주 = 받는 피해 +30% (p.markT · 보스 저주의 표식과 같은 규칙)
+  curse: { r: 44, wind: 0.6, t: 6, k: 0.5, cd: 13 },       // 저주 = 받는 피해 +30% (p.markT · 보스 저주의 표식과 같은 규칙)
   summon: { n: 5, n3: 10, first: 7, every: 22, wind: 0.9, ring: 64 },        // 고블린 다섯 · 3단계 열 (사용자 확정 예외)
   sac: { after: 5, mark: 0.6, fly: 0.4, charge: 1.0, k: 0.9, r0: 70, rPer: 18, rPer3: 24, rMax: 280, empty: 2.5, heal: 0.02 }, // 제물 하나마다 족장 체력 2% 회복 // 「제물 선택」 2초 뒤 폭발 · 제물 하나마다 공격력 90% · 둘레 +18 (3단계 +24)
   jump: { h: 72, top: 0.6 },

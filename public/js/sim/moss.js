@@ -6,11 +6,11 @@ import { DT, GROUND_RY } from './world.js';
 import { joinKit } from './kit2.js';
 
 export const MOSS = {
-  clap: { wind: 0.75, n: [1, 2, 3], every: 0.95, up: 0.45, hold: 0.42, shut: 0.12, gap: 66, w: 32, h: 26, k: 1.1, stun: 0.4 },
+  clap: { wind: 0.6, n: [1, 2, 3], every: 0.95, up: 0.35, hold: 0.28, shut: 0.12, gap: 66, w: 40, h: 32, k: 1.1, stun: 0.4 },
   spear: { wind: 0.8, n: [3, 4, 5], every: 0.36, spd: 330, len: 230, rad: 9, k: 0.8, fuse: 0.75, r: 30, ek: 0.7 },
   ripple: { wind: 0.7, n: [1, 2, 2], every: 0.8, spd: 118, len: 260, col: 9, sp: 26, gap: 3, k: 0.9, push: 34 },
-  bloom: { wind: 0.8, n: [6, 8, 10], open: 3.2, step: 12, r: 30, k: 0.9, heal: 0.012 },
-  faces: { wind: 0.8, n: [2, 3, 4], t: 6.6, every: 1.9, open: 0.55, shots: [2, 3, 3], spd: 135, k: 0.55, d: 108 },
+  bloom: { wind: 0.8, n: [6, 8, 10], open: 2.4, step: 12, r: 44, k: 0.9, heal: 0.012 },
+  faces: { wind: 0.8, n: [2, 3, 4], t: 6.6, every: 1.9, open: 0.42, shots: [2, 3, 3], spd: 175, k: 0.55, d: 108 },
 };
 const C = MOSS, PI2 = Math.PI * 2;
 const pd = (a, x, y) => Math.hypot(a.x - x, (a.y - y) / GROUND_RY);

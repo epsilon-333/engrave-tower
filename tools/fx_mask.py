@@ -1,4 +1,4 @@
-"""가면 족장이 부리는 것들 (render/maskfx.js · 2026-12-22): 허공의 거대한 해골 가면 msk(다묾 · 벌림 · 덥석) · 얼굴 새긴 토템 tot(잠듦 · 뿜음 · 부서짐) · 매달린 거대한 뼈도끼 axe(아홉 각) · 나무 말뚝 stk(넷) · 덤불 속 고블린 amb(숨음 · 대롱) · 모닥불 장작 log
+"""가면 족장이 부리는 것들 (render/maskfx.js · 2026-12-22): 허공의 거대한 해골 가면 msk(다묾 · 벌림 · 덥석) · 얼굴 새긴 토템 tot(잠듦 · 뿜음 · 부서짐) · 매달린 거대한 뼈도끼 axe(열일곱 각) · 나무 말뚝 stk(넷) · 덤불 속 고블린 amb(숨음 · 대롱) · 모닥불 장작 log
 python3 tools/fx_mask.py [보기.png 이름,이름]"""
 from fx_sea import *
 from fx_moss import nz3
@@ -40,8 +40,8 @@ def tot(P):      # 토템: 각지게 깎은 통나무 · 위는 날개를 편 �
         p.append(([(rock((-17, 5, 12), (8, 5, 5), .74, 4, rz(.5)), 'wd', ink((lambda x, y, z: near(np.sin(x * .9), 1, .3) & (y > 4), 3, 'bn')))], O0, G0, 60))
     return shot(ground(p))
 def axe(P):      # 매달린 거대한 뼈도끼 (아래로 늘어진 자루 끝 · a 만큼 기운다): 기준점 = 날의 가운데
-    S_(128, 112, 64, 48, yaw=.12, pitch=.05); Q = rz(P['a']); bl = lambda s: (lambda q: np.maximum(np.maximum(np.hypot(q[:, 0] - s * 6, q[:, 1] + 2) - 29, 13 - np.hypot(q[:, 0] - s * 13, q[:, 1] - 25)), np.maximum(np.maximum(13 - np.hypot(q[:, 0] - s * 13, q[:, 1] + 29), 3 - s * q[:, 0]), np.abs(q[:, 2]) - 3.4 + np.clip(s * q[:, 0] - 14, 0, 40) * .16)))
-    return shot([([(cap((0, 60, 0), (0, -22, 0), 3.6, 3.4), 'wd', wood(3)), *[(bl(s), 'bn', ink((lambda x, y, z, s=s: np.hypot(x - s * 6, y + 2) > 25.5, 4, None), (lambda x, y, z, s=s: near(np.hypot(x - s * 6, y + 2), 21, .9), 0, None), (lambda x, y, z: np.abs(nz3(x * .12 + 4, y * .12, z * .1) - .5) < .02, 0, None))) for s in (1, -1)], (rock((0, -2, 0), (8, 9, 6.4), .76, 4), 'bn'), *[(ell((s * 3.4, -1, 6), (2, 2.3, 1.5)), 'vo', allc(3)) for s in (1, -1)], *[(tor_((0, y, 0), 4.2, 1.5), 'rd') for y in (12, 16, 40)]], O0, Q, 90)])
+    S_(104, 112, 52, 68, yaw=.12, pitch=.05); Q = rz(P['a']); bl = lambda s: (lambda q: np.maximum(np.maximum(np.hypot(q[:, 0] - s * 6, q[:, 1] + 2) - 29, 13 - np.hypot(q[:, 0] - s * 13, q[:, 1] - 25)), np.maximum(np.maximum(13 - np.hypot(q[:, 0] - s * 13, q[:, 1] + 29), 3 - s * q[:, 0]), np.abs(q[:, 2]) - 3.4 + np.clip(s * q[:, 0] - 14, 0, 40) * .16)))
+    return shot([([(cap((0, 60, 0), (0, -22, 0), 3.6, 3.4), 'wd', wood(3)), *[(bl(s), 'bn', ink((lambda x, y, z, s=s: np.hypot(x - s * 6, y + 2) > 25.5, 4, None), (lambda x, y, z, s=s: near(np.hypot(x - s * 6, y + 2), 21, .9), 0, None), (lambda x, y, z: np.abs(nz3(x * .12 + 4, y * .12, z * .1) - .5) < .02, 0, None))) for s in (1, -1)], (rock((0, -2, 0), (8, 9, 6.4), .76, 4), 'bn'), *[(ell((s * 3.4, -1, 6), (2, 2.3, 1.5)), 'vo', allc(3)) for s in (1, -1)], *[(tor_((0, y, 0), 4.2, 1.5), 'rd') for y in (12, 16, 40)], (tor_((0, 57, 0), 4.0, 2.2), 'dk')], O0, Q, 90)])
 def tor_(c, R_, r): return lambda q: np.hypot(np.hypot(q[:, 0] - c[0], q[:, 2] - c[2]) - R_, q[:, 1] - c[1]) - r
 def stk(P):      # 깎은 나무 말뚝
     k = P['k']; S_(32, 64, 16, 55, yaw=.4 + k, pitch=.14); t = (-.12, .1, -.04, .16)[k]; h = (44, 40, 47, 38)[k]; p = [([(cap((0, -4, 0), (0, h - 13, 0), 4.6, 4.2), 'wd', wood(k)), (cone((0, h - 15, 0), (0, h, 0), 4.4, .3), 'bn'), (tor_((0, h - 19, 0), 4.4, 1.3), 'rd')], O0, rz(t), 60)]
@@ -88,5 +88,5 @@ def log(P):      # 모닥불 장작 · 돌 테두리
     for i in range(6): a = i / 6 * TAU + .2; p.append(([(cap((math.cos(a) * 17, 2, math.sin(a) * 17), (math.cos(a) * -2, 13, math.sin(a) * -2), 3.6, 3), 'wd', ink((lambda x, y, z: y > 8, 2, 'vo'), (lambda x, y, z: near(np.sin(x + z), .2, .15), 1, None)))], O0, G0, 60))
     for i in range(12): a = i / 12 * TAU; p.append(([(rock((0, 2, 0), (5.4, 4, 4.6), .72, i), 'dk' if i % 3 else 'bn')], V(math.cos(a) * 23, 0, math.sin(a) * 23), ry(i), 20))
     return shot(p)
-SETS = {'msk': (msk, [dict(op=.05), dict(op=1), dict(op=.35)]), 'tot': (tot, [dict(k=i) for i in range(3)]), 'axe': (axe, [dict(a=(i - 4) * .25) for i in range(9)]), 'stk': (stk, [dict(k=i) for i in range(4)]), 'amb': (amb, [dict(k=0), dict(k=1)] + [dict(k=k, up=u) for u in (1, 0, -1) for k in (2, 3, 4)]), 'drt': (drt, [dict(a=-i / 16 * TAU) for i in range(16)]), 'log': (log, [dict()])}
+SETS = {'msk': (msk, [dict(op=.05), dict(op=1), dict(op=.35)]), 'tot': (tot, [dict(k=i) for i in range(3)]), 'axe': (axe, [dict(a=(i - 8) * .065) for i in range(17)]), 'stk': (stk, [dict(k=i) for i in range(4)]), 'amb': (amb, [dict(k=0), dict(k=1)] + [dict(k=k, up=u) for u in (1, 0, -1) for k in (2, 3, 4)]), 'drt': (drt, [dict(a=-i / 16 * TAU) for i in range(16)]), 'log': (log, [dict()])}
 if __name__ == '__main__': run(SETS, 'fxmask', 'cm')

@@ -8,8 +8,8 @@ import { joinKit } from './kit2.js';
 export const MAGMA = {
   wyrm: { wind: 0.7, n: [2, 3, 4], leap: 1.05, rest: 0.3, r: 27, r0: 18, k: 1.89, k0: 1.08, h: 64, from: 92 },
   heat: { wind: 1.7, pulses: 3, every: 0.5, cov: [3, 3, 2], d: 74, r: 14, range: 300, k: 1.08 },
-  spout: { wind: 0.6, arms: [2, 3, 4], n: 9, step: 0.13, tele: 0.55, r: 18, k: 1.49, d0: 34, dd: 20, tw: 0.42 },
-  blade: { wind: 0.6, n: [5, 7, 9], fly: 0.6, hold: 0.75, back: 330, r: 13, k: 1.22, bk: 1.35, rad: 9 },
+  spout: { wind: 0.6, arms: [2, 3, 4], n: 9, step: 0.13, tele: 0.42, r: 25, k: 1.49, d0: 34, dd: 20, tw: 0.42 },
+  blade: { wind: 0.6, n: [5, 7, 9], fly: 0.6, hold: 0.5, back: 330, r: 17, k: 1.22, bk: 1.35, rad: 9 },
 };
 const C = MAGMA, PI2 = Math.PI * 2;
 const ahead = (w, t) => { const pl = w.player; return { x: pl.x + (pl.walkVx || 0) * t, y: pl.y + (pl.walkVy || 0) * t }; };

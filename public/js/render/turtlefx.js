@@ -254,7 +254,7 @@ export const TurtleFxMethods = {
         const x = f.x0 + (f.x1 - f.x0) * u, y = f.y0 + (f.y1 - f.y0) * u - Math.sin(u * Math.PI) * f.h - (1 - u) * 6;
         const img = flameSprite(R(5 + u * 3), f.f + ((u * 10) | 0), 0, '');
         g.drawImage(img, R(x - img.width / 2), R(y - img.height + 5));
-        g.fillStyle = LAVA.ink; g.fillRect(R(x) - 2, R(y) - 1, 5, 4); g.fillStyle = LAVA.mid; g.fillRect(R(x) - 1, R(y), 3, 2); g.fillStyle = LAVA.white; g.fillRect(R(x), R(y), 1, 1);
+const D = [' kkk ', 'kommk', 'kmwok', 'kookk', ' kkk '], C = { k: LAVA.ink, m: LAVA.mid, w: LAVA.white, o: LAVA.dark || '#8a2a10' }; D.forEach((row, j) => { for (let i = 0; i < 5; i++) if (C[row[i]]) { g.fillStyle = C[row[i]]; g.fillRect(R(x) - 2 + i, R(y) - 2 + j, 1, 1); } }); // 불 속의 둥근 용암 덩이
         if (dt > 0 && Math.random() < 0.7) this.tFlame(x, y + 2, 3, 0.3, 0, 10);
       } else if (f.k === 'cone') {
         const age = performance.now() / 1000 - f.t0, im = fireConeSprite(f.len * Math.min(1, 0.25 + age * 3.2), f.arc, (age * 15) | 0);

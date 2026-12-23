@@ -3,6 +3,7 @@
 import { hexA } from './color.js';
 import { ditherShape } from './dither.js';
 import { sfx } from '../audio.js';
+import { chain, pixels, memo, mid } from './fxkit.js';
 
 const R = Math.round, TAU = Math.PI * 2;
 const VLT = ['#2a1440', '#6a3aa8', '#b07af0', '#f0e0ff'];   // 전기
@@ -25,10 +26,12 @@ function circuit(g, x1, y1, x2, y2, sd, a = 1, thick = 1) {
     for (const [ax, ay, bx, by] of [[x, y, mx, my], [mx, my, tx, ty]]) { const L = Math.max(Math.abs(bx - ax), Math.abs(by - ay)); for (let k = 0; k <= L; k++) { const qx = ax + (bx - ax) * k / (L || 1), qy = ay + (by - ay) * k / (L || 1); px(g, qx - (thick > 1 ? 1 : 0), qy - (thick > 1 ? 1 : 0), VLT[1], a * 0.8, thick + 1); px(g, qx, qy, (i++ % 5) ? VLT[2] : VLT[3], a, thick); } }
     px(g, tx - 1, ty - 1, VLT[3], a, 2); x = tx; y = ty; }
 }
-const DRONE = ['..mmmmm..', 'mmMMMMMmm', '.mMrMrMm.', '..mMMMm..', '...m.m...'];
-const PDR = { m: MET[1], M: MET[2], r: RED[2] };
-const FIST = ['..kkkk.', '.kMMMMk', 'kMMmMMk', 'kMMMMMk', '.kMMMk.', '..kkk..'];
-const PFI = { k: MET[0], M: MET[2], m: MET[3] };
+// 드론: 둥근 몸 · 붉은 두 눈 · 양팔 끝 기둥에 얹힌 날개 (f: 날개 두 장면) — 모두 이어진 한 덩이
+const dronePic = (f) => { const at = (X, Y) => { const q = Math.hypot(X / 9, (Y - 4) / 6); if (q <= 1) { if (Y >= 3 && Y <= 5 && (X === -4 || X === -3 || X === 3 || X === 4)) return Y === 3 ? RED[3] : RED[2]; if (Y === 7) return MET[1]; return Y < 1 ? MET[3] : Y < 3 ? MET[2] : X * 0.4 + Y > 7 ? MET[1] : MET[2]; } if (Y >= 1 && Y <= 2 && Math.abs(X) <= 14) return Y === 1 ? MET[2] : MET[1]; if (Math.abs(Math.abs(X) - 13) <= 1 && Y >= -4 && Y <= 2) return MET[2]; if (Y === -5 && Math.abs(Math.abs(X) - 13) <= (f ? 9 : 4)) return Math.abs(Math.abs(X) - 13) < 2 ? MET[2] : MET[3]; if (Math.abs(X) <= 1 && Y >= 9 && Y <= 12) return VLT[2]; return null; }; return pixels('fmdrone' + f, 49, 24, (x, y) => { const X = x - 24, Y = y - 8, c = at(X, Y); if (c) return [c, 1]; return at(X - 1, Y) || at(X + 1, Y) || at(X, Y - 1) || at(X, Y + 1) ? ['#0c0c12', 1] : null; }); };
+// 로켓 주먹: 노랑 검정 띠를 두른 소매 + 네 손가락을 쥔 쇠주먹 (서른두 방향)
+const fistPic = (n) => { const an = n / 32 * TAU, c = Math.cos(an), s = Math.sin(an), fl = c < 0 ? -1 : 1; const at = (x, y) => { const u = x * c + y * s, v = (-x * s + y * c) * fl; if (u >= -13 && u < -3 && Math.abs(v) <= 5) return u > -9 && u < -5 ? ((R(u + v + 40) >> 1) & 1 ? HAZ[0] : HAZ[1]) : v < -2 ? MET[2] : MET[1]; const q = Math.max(Math.abs((u - 4) / 8), Math.abs(v / 9)), rr = Math.hypot((u - 4) / 9.4, v / 10.4); if (q <= 1 && rr <= 1) { if (u > 3 && Math.abs(Math.abs(v) - 4.5) < 0.6) return MET[0]; if (u > 3 && Math.abs(v) < 0.6) return MET[0]; if (u > 2 && u <= 3.2) return MET[0]; if (u > 9) return MET[3]; return v < -5 ? MET[3] : v > 5 ? MET[1] : MET[2]; } return null; }; return pixels('fmfist' + n, 35, 35, (x, y) => { const X = x - 17, Y = y - 17, q = at(X, Y); if (q) return [q, 1]; return at(X - 1, Y) || at(X + 1, Y) || at(X, Y - 1) || at(X, Y + 1) ? ['#0c0c12', 1] : null; }); };
+// 전기 칸 하나: 보랏빛으로 달아오른 바닥 + 칸을 가로지르는 회로 번개 (여섯 장면)
+const cellPic = (cs, v) => memo(`fmcell${cs}_${v}`, cs, cs, (g) => { g.fillStyle = hexA(VLT[1], 0.42); g.fillRect(1, 1, cs - 2, cs - 2); g.fillStyle = VLT[2]; for (const [x, y, w, h] of [[1, 1, cs - 2, 1], [1, cs - 2, cs - 2, 1], [1, 1, 1, cs - 2], [cs - 2, 1, 1, cs - 2]]) g.fillRect(x, y, w, h); circuit(g, 4, 5 + hs(v, 1) * (cs - 12), cs - 5, 5 + hs(v, 2) * (cs - 12), v * 5, 1, 2); circuit(g, 5 + hs(v, 3) * (cs - 12), 4, 5 + hs(v, 4) * (cs - 12), cs - 5, v * 5 + 2, 1, 1); });
 const MISSILE = ['.r.', 'rMr', 'MMM', 'MMM', 'MmM', 'f.f'];
 const PMI = { r: RED[1], M: MET[2], m: MET[3], f: FIR[2] };
 const PYLON = ['..kvk..', '.kvVvk.', '.kMMMk.', '..kMk..', '..kMk..', '..kMk..', '.kMMMk.', 'kMMMMMk'];
@@ -82,10 +85,9 @@ export const FactoryFxMethods = {
   drawFactoryFx(w, dt, ground) {
     const g = this.g;
     for (const o of this._one ? [] : w.k2Objs || []) {
-      if (o.kind === 'fmFist' && !ground) { const hx = o.src.x + o.src.dir * 13, hy = o.src.y - 21, oy = o.y - 7, n = R(Math.hypot(o.x - hx, oy - hy) / 4); // 사슬 · 주먹 · 꽁무니 불
-        for (let i = 0; i < n; i++) { const v = i / n; px(g, hx + (o.x - hx) * v, hy + (oy - hy) * v + Math.sin(v * 9) * 1, i % 2 ? MET[1] : MET[2], 1, 2); }
-        if (!o.back) for (let i = 1; i < 4; i++) px(g, o.x - Math.cos(o.a) * (7 + i * 3), oy - Math.sin(o.a) * (7 + i * 3), i < 2 ? FIR[3] : FIR[2], 1 - i * 0.25, 2);
-        bmp(g, FIST, o.x, oy, PFI, 1, 2, Math.cos(o.a) >= 0 ? 1 : -1); }
+      if (o.kind === 'fmFist' && !ground) { const hx = o.src.x + o.src.dir * 13, hy = o.src.y - 21, oy = o.y - 7, c = Math.cos(o.a), s = Math.sin(o.a); // 손목에서 주먹 소매까지 맞물린 사슬 · 꽁무니 불 · 주먹
+        chain(g, hx, hy, o.x - c * 12, oy - s * 12); if (!o.back) for (let i = 0; i < 4; i++) px(g, o.x - c * (15 + i * 4) - 1 + (hs(i, R(w.t * 30)) - 0.5) * 4, oy - s * (15 + i * 4) - 1 + (hs(i, R(w.t * 30) + 1) - 0.5) * 4, i < 2 ? FIR[3] : FIR[2], 1 - i * 0.2, 4 - (i >> 1));
+        mid(g, fistPic(((R(o.a / TAU * 32) % 32) + 32) % 32), o.x, oy); }
       else if (o.kind === 'fmLaser') { const k = o.el / o.max, fl = (R(w.t * 40) & 1) ? 1 : 0.7; // 레이저: 가운데 하얗게 · 붉은 테 · 주사선이 지나간다
         for (const l of o.lines) { const L = o.horiz ? o.rx : o.ry; const bar = (d, dy, th, c, a) => { g.fillStyle = hexA(c, a); if (o.horiz) g.fillRect(R(o.cx - L), R(o.cy + l + d + dy), R(L * 2), th); else g.fillRect(R(o.cx + l + d), R(o.cy - L + dy), th, R(L * 2)); }; // 긴 줄은 한 번에 칠한다 (칸마다 찍으면 한 줄에 오천 번)
             if (ground) { bar(-6, 0, 12, RED[1], 0.25); continue; }
@@ -95,11 +97,10 @@ export const FactoryFxMethods = {
         const L = o.horiz ? o.rx : o.ry; for (let r = 0; r * o.st < 2 * (o.horiz ? o.ry : o.rx); r++) { if (r % 2 !== o.par) continue; const b0 = (o.horiz ? o.cy - o.ry : o.cx - o.rx) + r * o.st;
           for (let s = -L + 6; s < L; s += 9) for (let q = 4; q < o.st; q += 9) { const x = o.horiz ? o.cx + s + (r % 2) * 4 : b0 + q, y = o.horiz ? b0 + q : o.cy + s + (r % 2) * 4;
               if (ground) { px(g, x - 2, y, MET[0], 0.5, 5); continue; } if (h > 0.05) bmp(g, SPIKE, x, y - 2 * h, PSP, 1, 1); } } }
-      else if (o.kind === 'fmGrid' && ground) { const fl = (R(w.t * 30) & 1); for (let gy = 0; gy * o.cs < 2 * o.ry; gy++) for (let gx = 0; gx * o.cs < 2 * o.rx; gx++) { if ((gx + gy) % 2 !== o.par) continue; const x0 = o.cx - o.rx + gx * o.cs, y0 = o.cy - o.ry + gy * o.cs; // 전기 칸: 칸마다 회로 번개가 기어다닌다
-          for (let i = 0; i < 10; i++) px(g, x0 + hs(i + gx * 7, gy + R(w.t * 12)) * o.cs, y0 + hs(i + gy * 5, gx + R(w.t * 12)) * o.cs, VLT[fl ? 3 : 2], 0.9, 2);
-          if ((gx * 3 + gy + R(w.t * 10)) % 3 === 0) circuit(g, x0 + 3, y0 + 3, x0 + o.cs - 3, y0 + o.cs - 3, gx * 9 + gy + R(w.t * 15), 0.9); } }
+      else if (o.kind === 'fmGrid' && ground) { for (let gy = 0; gy * o.cs < 2 * o.ry; gy++) for (let gx = 0; gx * o.cs < 2 * o.rx; gx++) { if ((gx + gy) % 2 !== o.par) continue; const x0 = o.cx - o.rx + gx * o.cs, y0 = o.cy - o.ry + gy * o.cs; // 전기 칸: 칸마다 회로 번개가 기어다닌다
+          g.drawImage(cellPic(o.cs, (R(w.t * 14) + gx * 3 + gy) % 6), R(x0), R(y0)); } }
       else if (o.kind === 'fmDrone' && !ground) { const bob = Math.sin(w.t * 8 + o.seed) * 2, y = o.y - 14 + bob; // 드론: 날개가 돈다 · 아래 그림자
-        bmp(g, DRONE, o.x, y, PDR, 1, 2); const sp = R(w.t * 30) & 1; for (const s2 of [-1, 1]) for (let i = -4; i <= 4; i++) px(g, o.x + s2 * 10 + (sp ? i : i * 0.4), y - 7, MET[3], 0.85); g.fillStyle = hexA(MET[0], 0.3); g.fillRect(R(o.x - 5), R(o.y + 1), 10, 1); g.fillRect(R(o.x - 3), R(o.y), 6, 3); }
+        g.fillStyle = hexA(MET[0], 0.3); g.fillRect(R(o.x - 5), R(o.y + 1), 10, 1); g.fillRect(R(o.x - 3), R(o.y), 6, 3); mid(g, dronePic(R(w.t * 30) & 1), o.x, y); }
       else if (o.kind === 'fmOil') { const lit = o.lit; // 기름 웅덩이: 무지갯빛 테 · 불이 붙으면 불혀
         if (ground) { ditherShape(g, blob(o.x, o.y, o.r, o.seed, 0.55, 12), '#14101c', 0.85, 1.2); for (let i = 0; i < 18; i++) { const a = (i / 18) * TAU, rr = o.r * (0.8 + hs(i, o.seed) * 0.25); px(g, o.x + Math.cos(a) * rr, o.y + Math.sin(a) * rr * 0.55, ['#6a3aa8', '#2a8a8a', '#a8a83a'][(i + R(w.t * 3)) % 3], 0.8); }
           if (lit) ditherShape(g, blob(o.x, o.y, o.r * 0.9, o.seed + 3, 0.55, 10), FIR[1], 0.35, 1.15); continue; }
@@ -127,17 +128,18 @@ export const FactoryFxMethods = {
           const a = Math.min(1, k * 2.4), wd = f.big ? 11 : 7; ditherShape(g, (s2) => arc(s2, wd), MET[1], a, 1.35); ditherShape(g, (s2) => arc(s2, wd * 0.6), MET[2], a, 1.2); ditherShape(g, (s2) => arc(s2, wd * 0.28), MET[3], a, 1.15); break; }
         case 'smoke': { for (let i = 0; i < 3; i++) { const a = hs(i, f.seed) * TAU, d = u * 9; ditherShape(g, blob(f.x + Math.cos(a) * d, f.y + Math.sin(a) * d * 0.6 - u * 9, 3 + u * 5, f.seed + i, 0.8, 8), MET[1 + (i % 2)], k * 0.8, 1.4); } break; }
         case 'flash': { px(g, f.x - 2, f.y - 2, VLT[3], k, 4); break; }
-        case 'zapTele': { const e = w.enemies.find((z) => z.id === f.id); if (!e) { f.t = 0; break; } const n = 24; // 바닥에 회로 고리가 그려진다 → 번쩍
+        case 'zapTele': { const e = w.enemies.find((z) => z.id === f.id); if (!e) { f.t = 0; break; } const n = 24; ditherShape(g, blob(e.x, e.y, f.r * 0.9, f.seed, 0.6, 18), VLT[1], 0.12 + u * 0.35, 1.05); // 바닥에 회로 고리가 그려진다 → 번쩍
           for (let i = 0; i < n; i++) { if (i / n > u * 1.2) break; const a = (i / n) * TAU, a2 = ((i + 1) / n) * TAU; const x1 = e.x + Math.cos(a) * f.r, y1 = e.y + Math.sin(a) * f.r * 0.6, x2 = e.x + Math.cos(a2) * f.r, y2 = e.y + Math.sin(a2) * f.r * 0.6;
-            for (let s = 0; s <= 6; s++) px(g, x1 + (x2 - x1) * s / 6, i % 2 ? y1 : y1 + (y2 - y1) * s / 6, VLT[2], 0.9); if (i % 3 === 0) px(g, x1 - 1, y1 - 1, VLT[3], 1, 3); } break; }
-        case 'zap': { const n = 10; for (let i = 0; i < n; i++) { const a = (i / n) * TAU + hs(i, f.seed); circuit(g, f.x, f.y - 8, f.x + Math.cos(a) * f.r * (0.6 + u * 0.4), f.y - 8 + Math.sin(a) * f.r * 0.6 * (0.6 + u * 0.4), f.seed + i + R(u * 6), k, i % 3 ? 1 : 2); } break; } // 사방으로 직각 번개
+            for (let s = 0; s <= 6; s++) for (let z = 0; z < 3; z++) px(g, x1 + (x2 - x1) * (s + z / 3) / 6, y1 + (y2 - y1) * (s + z / 3) / 6, VLT[2], 1, 2); if (i % 3 === 0) px(g, x1 - 1, y1 - 1, VLT[3], 1, 3); } break; }
+        case 'zap': { const n = 12, a0 = Math.min(1, k * 2.2), rr = f.r * (0.7 + Math.min(1, u * 3) * 0.3); ditherShape(g, blob(f.x, f.y, f.r * 0.92, f.seed, 0.6, 18), VLT[1], a0 * 0.5, 1.1); ditherShape(g, blob(f.x, f.y, f.r * 0.45, f.seed + 1, 0.6, 14), VLT[2], a0 * 0.55, 1.3); // 사방으로 직각 번개 + 달아오른 바닥
+          for (let i = 0; i < n; i++) { const a = (i / n) * TAU + hs(i, f.seed) * 0.3; circuit(g, f.x, f.y - 4, f.x + Math.cos(a) * rr, f.y + Math.sin(a) * rr * 0.6, f.seed + i + R(u * 6), a0, i % 2 ? 2 : 3); } break; }
         case 'laserTele': { const a = Math.min(1, u * 2); for (const l of f.lines) { const Lh = f.horiz ? f.rx : f.ry; for (let s = -Lh; s <= Lh; s += 3) { if ((R(s / 3) + R(u * 12)) % 3 === 0) continue; const x = f.horiz ? f.cx + s : f.cx + l, y = f.horiz ? f.cy + l : f.cy + s; // 붉은 점선 · 양끝 발사구
               px(g, x - 1, y - 1, RED[2], a, 2); for (const e of [-6, 6]) px(g, x + (f.horiz ? 0 : e), y + (f.horiz ? e : 0), RED[1], a * 0.7); }
             for (const e of [-1, 1]) { const x = f.horiz ? f.cx + e * f.rx : f.cx + l, y = f.horiz ? f.cy + l : f.cy + e * f.ry; bmp(g, ['kMk', 'MrM', 'kMk'], x, y, { k: MET[0], M: MET[2], r: u > 0.7 && (R(w.t * 20) & 1) ? RED[3] : RED[1] }, 1, 2); } } break; }
         case 'spikeTele': { const a = Math.min(1, u * 2), Lh = f.horiz ? f.rx : f.ry; for (let r = 0; r * f.st < 2 * (f.horiz ? f.ry : f.rx); r++) { if (r % 2 !== f.par) continue; const b0 = (f.horiz ? f.cy - f.ry : f.cx - f.rx) + r * f.st; // 솟을 줄: 노랑 검정 경고 줄무늬 · 틈새가 들썩
             for (let s = -Lh; s < Lh; s += 2) { const stripe = (R((s + b0) / 4) % 2) ? HAZ[0] : HAZ[1]; for (const q of [1, f.st - 2]) px(g, f.horiz ? f.cx + s : b0 + q, f.horiz ? b0 + q : f.cy + s, stripe, a * 0.85, 2); }
             if (u > 0.5) for (let s = -Lh + 6; s < Lh; s += 9) for (let q = 4; q < f.st; q += 9) px(g, (f.horiz ? f.cx + s : b0 + q) - 1, (f.horiz ? b0 + q : f.cy + s) - ((R(w.t * 20) & 1) ? 1 : 0), MET[3], a, 2); } break; }
-        case 'gridTele': { const a = Math.min(1, u * 2); for (let gy = 0; gy * f.cs < 2 * f.ry; gy++) for (let gx = 0; gx * f.cs < 2 * f.rx; gx++) { if ((gx + gy) % 2 !== f.par) continue; const x0 = f.cx - f.rx + gx * f.cs, y0 = f.cy - f.ry + gy * f.cs; // 칸 테두리가 보라로 달아오른다
+        case 'gridTele': { const a = Math.min(1, u * 2); for (let gy = 0; gy * f.cs < 2 * f.ry; gy++) for (let gx = 0; gx * f.cs < 2 * f.rx; gx++) { if ((gx + gy) % 2 !== f.par) continue; const x0 = f.cx - f.rx + gx * f.cs, y0 = f.cy - f.ry + gy * f.cs; g.fillStyle = hexA(VLT[1], 0.08 + u * 0.26); g.fillRect(R(x0) + 1, R(y0) + 1, f.cs - 2, f.cs - 2); // 칸이 보라로 달아오른다
             for (let s = 0; s < f.cs; s += 2) { const c = (R(s / 2) + R(u * 10)) % 3 ? VLT[1] : VLT[3]; px(g, x0 + s, y0 + 1, c, a); px(g, x0 + s, y0 + f.cs - 2, c, a); px(g, x0 + 1, y0 + s, c, a); px(g, x0 + f.cs - 2, y0 + s, c, a); } } break; }
         case 'spinUp': { const e = w.enemies.find((z) => z.id === f.id); if (!e) { f.t = 0; break; } for (let i = 0; i < 8; i++) { const a = (i / 8) * TAU + w.t * 6, d = 18 * k + 4; px(g, e.x + Math.cos(a) * d, e.y - 12 + Math.sin(a) * d * 0.6, RED[2 + (i % 2)], 1, 2); } break; } // 레이저 모으기: 붉은 점이 몸으로 감긴다
         case 'oilArc': { const v = Math.min(1, u), x = f.x1 + (f.x2 - f.x1) * v, y = f.y1 + (f.y2 - f.y1) * v - Math.sin(v * Math.PI) * 40; for (let i = 0; i < 3; i++) px(g, x - (f.x2 - f.x1) * 0.02 * i, y + i, i ? '#2a1a3a' : '#6a3aa8', 1, 3 - i); break; } // 기름통이 포물선으로

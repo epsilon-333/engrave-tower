@@ -44,7 +44,7 @@ const FX = {
   seal: { g: true, d(r, g, w, f, k, u) { const hot = u > 0.78; drawC(g, seal(f.r, hot, f.seed), f.x, f.y, Math.min(1, u * 4)); const n = 12; for (let i = 0; i < n; i++) { if (i / n > u * 1.2) continue; const a = i / n * TAU - w.t * 0.7; glyph(g, i + f.seed, f.x + Math.cos(a) * f.r * 0.79, f.y + Math.sin(a) * f.r * 0.79 * GY, hot ? VI[4] : VI[3], 1); } } },
   scorch: { g: true, d(r, g, w, f, k) { const a = Math.min(1, k * 2.4); ditherShape(g, blob(f.x, f.y, f.r, f.seed, 0.56, 16, 0.6), GR[0], a * 0.75, 1.25); ditherShape(g, blob(f.x, f.y, f.r * 0.6, f.seed + 2, 0.56, 12, 0.7), f.vio ? VI[1] : SO[0], a * 0.8, 1.3); } },
   swipe: { d(r, g, w, f, k, u) { crescent(g, f.x, f.y + 6, f.ang, f.dir, f.r, u, k); } },
-  pile: { g: true, d(r, g, w, f, k, u) { const s = f.big ? 1.6 : 1, sh = u > 0.5 ? ((R(w.t * 30) & 1) ? 1 : -1) : 0; ditherShape(g, blob(f.x, f.y, f.r * (f.big ? 1.5 : 1), f.seed, GY, 18, 0.12), SO[1], 0.35 + 0.35 * u, 1.05); // 뼈 더미가 떨며 틈에서 혼불이 샌다 · 옅은 청록 자리가 터질 넓이
+  pile: { g: true, d(r, g, w, f, k, u) { const s = f.big ? 1.6 : 1, sh = u > 0.5 ? ((R(w.t * 30) & 1) ? 1 : -1) : 0; ditherShape(g, blob(f.x, f.y, f.r * (f.big ? 1.5 : 1), f.seed, GY, 30, 0.34), SO[1], 0.3 + 0.35 * u, 1.15); // 뼈 더미가 떨며 틈에서 혼불이 샌다 · 옅은 청록 자리가 터질 넓이
     fire(g, f.x, f.y + 2, R(22 * s), R((14 + u * 22) * s), w.t, false, 0.5 + u * 0.5); for (let i = 0; i < 9; i++) { const a = hs(i, f.seed) * 3.1, x = f.x + (hs(i, f.seed + 1) - 0.5) * 18 * s + sh, y = f.y - 2 + (hs(i, f.seed + 2) - 0.5) * 8 * s; for (let j = -4; j <= 4; j++) { px(g, x + Math.cos(a) * j * s, y + Math.sin(a) * j * 0.6 * s + 1, BO[0], 1, 2); px(g, x + Math.cos(a) * j * s, y + Math.sin(a) * j * 0.6 * s, Math.abs(j) > 3 ? BO[4] : BO[2], 1, Math.abs(j) > 3 ? 2 : 1); } } } },
   ringTele: { g: true, d(r, g, w, f, k, u) { drawC(g, ringPic(f, u > 0.75), f.x, f.y, Math.min(1, u * 3)); } },
   handTele: { g: true, d(r, g, w, f, k, u) { ditherShape(g, blob(f.x, f.y, f.r * 1.05, f.seed, GY, 18, 0.14), VI[1], 0.3 + 0.35 * u, 1.05); const n = 5; for (let i = 0; i < n; i++) { const a = i / n * TAU + 0.3, d = f.r * 0.82, x = f.x + Math.cos(a) * d, y = f.y + Math.sin(a) * d * GY, v = Math.min(1, Math.max(0, u * 1.8 - i * 0.1)); if (v <= 0) continue; grave(g, x, y, 7 * v, 1, i + f.seed, 0.7); } } },
@@ -74,7 +74,7 @@ function ringFlames(g, w, o, front) { const gap = o.a0 + o.sp * o.el, f = Math.m
 
 export const NECRO_FX = {
   name: 'necro', pre: 'nm', evolve: 'nmEvolve', fx: FX, objs: O,
-  shots: { nmLance(r, g, w, pr) { const a = Math.atan2(pr.vy, pr.vx), i = ((R(a / TAU * 16) % 16) + 16) % 16; for (let j = 1; j < 8; j++) px(g, pr.x - Math.cos(a) * (28 + j * 5) + Math.sin(j * 2 + w.t * 30) * 2, pr.y - Math.sin(a) * (28 + j * 5) + Math.cos(j * 2 + w.t * 30) * 2, j & 1 ? VI[3] : SO[3], 1 - j * 0.12, j < 4 ? 3 : 2); spr(g, 'nm_lnc', i, pr.x, pr.y, 38, 38); } },
+  shots: { nmLance(r, g, w, pr) { const a = Math.atan2(pr.vy, pr.vx), i = ((R(a / TAU * 16) % 16) + 16) % 16; for (let j = 1; j < 8; j++) px(g, pr.x - Math.cos(a) * (28 + j * 5) + Math.sin(j * 2 + w.t * 30) * 2, pr.y - Math.sin(a) * (28 + j * 5) + Math.cos(j * 2 + w.t * 30) * 2, j & 1 ? VI[3] : SO[3], 1 - j * 0.12, j < 4 ? 3 : 2); g.save(); g.translate(R(pr.x), R(pr.y)); g.rotate(a - Math.round(a / TAU * 16) / 16 * TAU); spr(g, 'nm_lnc', i, 0, 0, 38, 38); g.restore(); } },
   event(r, w, ev, add) {
     switch (ev.t) {
       case 'nmRune': add('rune', { x: ev.x, y: ev.y, r: ev.big ? 40 : 22, max: ev.dur }); return true;

@@ -13,10 +13,10 @@ export const WITCH = {
   swamp: { wind: 0.7, r: 72, t: 12, spread: 0.7, slow: 0.5, tick: 0.5, k: 0.2, cd: 15 }, // 늪 바꾸기: 둘레 72의 물 칸 · 12초
   roots: { n: 3, wind: 0.45, gap: 0.5, rise: 0.45, aim: 0.25, whip: 0.22, len: 80, w: 8, k: 1.2, cd: 8 }, // 뿌리 조종: 내 자리에 줄기가 길게 솟고(0.45초) → 내 쪽으로 겨눠(0.25초) 내려친다 · 셋 차례로
   circle: { n: [4, 5, 6], wind: 0.6, r: 46, w: 2.4, life: 5, rad: 8, k: 1.0, cd: 12 }, // 구슬 맴돌기: 마녀 둘레를 5초 동안 빙빙 (2026-12-15 사용자)
-  orbs: { n: 3, wind: 0.6, speed: 78, life: 2.6, rad: 8, burst: 34, k: 1.1, gapT: 0.28, fan: 0.42, cd: 5 }, // 맹독 구슬: 내 몸의 1.5배 · 벽 · 시간 · 나에 닿으면 터진다
+  orbs: { n: 3, wind: 0.6, speed: 125, life: 2, rad: 8, burst: 42, k: 1.1, gapT: 0.28, fan: 0.42, cd: 5 }, // 맹독 구슬: 내 몸의 1.5배 · 벽 · 시간 · 나에 닿으면 터진다
   wave: { wind: 1.1, r: 144, t: 0.9, w: 18, k: 0.9, push: 90, stun: 0.5, cd: 5, close: 1, again: 0.5, gapT: 0.3 }, // 늪의 파동: 사방으로 확 퍼진다 · 밀려나고 1.5초 기절 · 중독 · 내가 붙고 1초면 쓴다 (2026-12-13 사용자) · 3단계 50%로 한 번 더
   spray: { wind: 0.5, n: 9, fan: 1.1, speed: 190, life: 0.75, rad: 4, k: 0.45, cd: 7 }, // 독 뿜기: 부채꼴로 독 방울 아홉 (2026-12-13 사용자)
-  ring: { n: 8, wind: 0.7, speed: 70, life: 3.2, rad: 8, burst: 34, k: 1.0, cd: 10 }, // 3단계 보라초록 구슬: 여덟이 사방으로
+  ring: { n: 8, wind: 0.7, speed: 105, life: 2.4, rad: 8, burst: 42, k: 1.0, cd: 10 }, // 3단계 보라초록 구슬: 여덟이 사방으로
   bog3: { r: 520, speed: 150, t: 600 },                                         // 3단계가 되는 순간: 가까운 물부터 초당 150씩 퍼지며 독늪 (싸움 끝까지)
 };
 const W = WITCH;
@@ -107,7 +107,7 @@ export const WitchMethods = {
             this.emit({ t: 'text', x: q.x, y: q.y - 24, text: '묶였다', color: '#9be15d' }); this.emit({ t: 'witchBind', dur: T });
             for (let i = 1; i <= W.bind.ticks; i++) this.delayed.push({ t: (T / W.bind.ticks) * i, run: () => { if (e.dead || !(q.bindT > 0) || q.ccT <= 0) return; this.hurtPlayer(e.atk * W.bind.k, def.type, e, { direct: true }); } });
           });
-          if (!caught) this.emit({ t: 'witchBindMiss', x: mv.x, y: mv.y }); }
+          this.emit({ t: 'witchBindMiss', x: mv.x, y: mv.y, r: mv.r || W.bind.r }); }
         break;
       case 'swamp':
         if (fire) { mv.done = true; const S = W.swamp, bog = (this.bog ||= new Map()); this.bogAtk = e.atk;
@@ -135,7 +135,7 @@ export const WitchMethods = {
             this.projs.push({ owner: 'e', src: e, x: sx, y: sy, vx: Math.cos(a) * O.speed, vy: Math.sin(a) * O.speed, life: O.life, dmg: (e.atk * O.k) / 1.2, type: def.type, status: 'poison', burst: O.burst, burstOnly: true, burstFx: 'witchOrbPop', rad: O.rad, skind: 'venomOrb', hitFx: 'witchNone', color: '#9be15d', seed: this.rng.range(0, 6) });
             this.emit({ t: 'witchOrbShot', x: sx, y: sy, ang: a }); };
           if (mv.k === 'orbFan') for (let i = 0; i < O.n; i++) shoot(mv.ang + (i - (O.n - 1) / 2) * O.fan);
-          else for (let i = 0; i < O.n; i++) this.delayed.push({ t: i * O.gapT, run: () => shoot(this.bossLeadAng(e, O.speed)) }); } // 걷던 쪽을 조금 앞서 겨눈다 (2026-12-13)
+          else for (let i = 0; i < O.n; i++) this.delayed.push({ t: i * O.gapT, run: () => shoot(this.bossLeadAng(e, O.speed, e.x, e.y - 10)) }); } // 걷던 쪽을 조금 앞서 겨눈다 (2026-12-13)
         break;
       case 'circle': // 구슬 맴돌기: 마녀를 가운데 두고 돈다 (탄 움직임은 world.js의 orbit · 닿으면 터진다)
         if (fire) { mv.done = true; const C = W.circle, n = C.n[Math.min(2, e.bphase || 0)], a0 = this.rng.range(0, Math.PI * 2), spin = this.rng.chance(0.5) ? 1 : -1;

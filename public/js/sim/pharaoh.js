@@ -14,17 +14,17 @@ export const PHARAOH = {
   storm: { wind: 1.0, t: [5, 5.5, 6], eye: [50, 45, 41], spd: [30, 36, 42], every: 0.55, k: 0.5, grace: 0.9 },
   curse: { wind: 0.5, t: 3.0, r: 46, k: 2.0, pool: 0 },
   scarab: { wind: 0.65, spd: 128, w: 17, k: 0.7, t: 3.4, n: [1, 2, 2] },
-  ray: { wind: 0.95, t: [2.6, 3.0, 3.4], spd: [66, 74, 82], r: 17, k: 0.85, burn: 2.6 },
+  ray: { wind: 0.95, t: [2.6, 3.0, 3.4], spd: [84, 92, 100], r: 22, k: 0.85, burn: 2.6 },
   pyra: { wind: 0.75, n: [1, 2, 3], every: 0.75, fall: 0.85, r: 40, k: 1.9, crack: 150, cw: 11, ck: 1.1, stay: 5 },
-  obel: { wind: 0.7, n: [3, 4, 5], every: 0.22, up: 0.55, hold: 0.7, len: 96, w: 15, k: 1.7, rk: 1.0 },
-  coffin: { wind: 0.6, pull: 0.95, f: 66, r: 24, k: 1.0, lock: 0.85, bk: 0.9 },
-  wraps: { wind: 0.7, n: [5, 6, 8], len: 150, w: 8, k: 0.9, hold: 0.45, turn: 1.0, ang: 0.62, tk: 1.1 },
-  cobra: { wind: 0.5, n: [2, 3, 4], up: 0.7, spits: [2, 2, 3], gap: 0.85, spd: 170, k: 0.8 },
-  glyph: { wind: 0.7, n: [6, 8, 10], hold: 0.75, every: 0.2, spd: 235, k: 0.85 },
+  obel: { wind: 0.7, n: [3, 4, 5], every: 0.22, up: 0.4, hold: 0.45, len: 96, w: 22, k: 1.7, rk: 1.0 },
+  coffin: { wind: 0.6, pull: 0.7, f: 66, r: 24, k: 1.0, lock: 0.85, bk: 0.9 },
+  wraps: { wind: 0.5, n: [5, 6, 8], len: 150, w: 13, k: 0.9, hold: 0.3, turn: 1.0, ang: 0.62, tk: 1.1 },
+  cobra: { wind: 0.5, n: [2, 3, 4], up: 0.5, spits: [2, 2, 3], gap: 0.85, spd: 210, k: 0.8 },
+  glyph: { wind: 0.7, n: [6, 8, 10], hold: 0.55, every: 0.2, spd: 235, k: 0.85 },
   wing: { wind: 0.6, r: 78, arc: 3.0, k: 1.0, push: 300, n: [7, 9, 11], spd: 200, fk: 0.6 },
-  boat: { wind: 1.0, t: 3.6, every: 0.24, r: 24, k: 1.5, lanes: 5 },
-  trace: { wind: 0.8, rec: [1.6, 1.9, 2.2], step: 0.13, every: 0.085, r: 16, k: 1.0 },
-  gaze: { wind: 1.0, t: 4.0, len: 230, arc: 0.62, turn: 0.72, full: 0.95, k: 1.6, stun: 1.1, daze: 2.8 },
+  boat: { wind: 1.0, t: 3.6, every: 0.2, r: 31, k: 1.5, lanes: 5 },
+  trace: { wind: 0.8, rec: [1.6, 1.9, 2.2], step: 0.13, every: 0.085, r: 24, k: 1.0 },
+  gaze: { wind: 1.0, t: 4.0, len: 230, arc: 0.62, turn: 0.95, full: 0.7, k: 1.6, stun: 1.1, daze: 2.8 },
 };
 const C = PHARAOH, PI2 = Math.PI * 2;
 const pd = (a, x, y) => Math.hypot(a.x - x, (a.y - y) / GROUND_RY);
@@ -39,7 +39,7 @@ const stun = (w, t) => { const pl = w.player; pl.ccT = Math.max(pl.ccT || 0, t);
 
 const SK = {
   hook: { cd: 6, when: (w, e, p, d) => d < 150 ? 3 : 0, // 큰 갈고리: 바깥쪽을 훑어 안으로 끌어당긴다 (곁에 붙으면 빈다)
-    start(w, e, p, mv) { const K = C.hook; mv.t = K.wind + K.sweep + 0.4; w.emit({ t: 'npHookTele', x: e.x, y: e.y, ang: mv.ang, arc: K.arc, r: K.r, in: 40, dur: K.wind }); w.k2Later(e, K.wind, () => { w.emit({ t: 'npHook', x: e.x, y: e.y, ang: mv.ang, arc: K.arc, r: K.r, dur: K.sweep }); w.k2Later(e, K.sweep * 0.5, () => { if (pd(w.player, e.x, e.y) > 40 && w.k2Fan(e, e.x, e.y, mv.ang, K.arc, K.r, K.k)) { w.knockPlayer(w.player.x * 2 - e.x, w.player.y * 2 - e.y, K.pull); w.emit({ t: 'npCaught', x: w.player.x, y: w.player.y }); } w.emit({ t: 'shake', v: 5 }); }); }); return K.wind; } },
+    start(w, e, p, mv) { const K = C.hook; mv.t = K.wind + K.sweep + 0.4; w.emit({ t: 'npHookTele', x: e.x, y: e.y, ang: mv.ang, arc: K.arc, r: K.r, in: 40, dur: K.wind }); w.k2Later(e, K.wind, () => { w.emit({ t: 'npHook', id: e.id, x: e.x, y: e.y, ang: mv.ang, arc: K.arc, r: K.r, dur: K.sweep }); w.k2Later(e, K.sweep * 0.5, () => { if (pd(w.player, e.x, e.y) > 40 && w.k2Fan(e, e.x, e.y, mv.ang, K.arc, K.r, K.k)) { w.knockPlayer(w.player.x * 2 - e.x, w.player.y * 2 - e.y, K.pull); w.emit({ t: 'npCaught', x: w.player.x, y: w.player.y }); } w.emit({ t: 'shake', v: 5 }); }); }); return K.wind; } },
   flail: { cd: 5, when: (w, e, p, d) => d < 190 ? 2.6 : 0.8, // 도리깨: 세 갈래 구슬 줄이 땅을 친다 · 다음은 엇갈려
     start(w, e, p, mv, ph) { const K = C.flail, n = K.n[ph]; mv.t = K.wind + (n - 1) * K.next + 0.45; for (let j = 0; j < n; j++) { const at = K.wind + j * K.next, lead = j ? K.next * 0.8 : K.wind; w.k2Later(e, at - lead, () => { if (e.mv && e.mv !== mv) return; if (j) { face(w, e, mv); show(w, mv, 'flail', 4 / lead, 0); } const a = mv.ang + (j % 2 ? K.spread / 2 : 0); mv['a' + j] = a; for (let i = -1; i <= 1; i++) w.emit({ t: 'npLineTele', x: e.x, y: e.y, a: a + i * K.spread, len: K.len, dur: lead }); }); w.k2Later(e, at, () => { const a = mv['a' + j] ?? mv.ang; for (let i = -1; i <= 1; i++) { const b = a + i * K.spread; w.k2Seg(e, e.x + Math.cos(b) * 18, e.y + Math.sin(b) * 13, e.x + Math.cos(b) * K.len, e.y + Math.sin(b) * K.len, K.w, K.k); } w.emit({ t: 'npFlail', id: e.id, x: e.x, y: e.y, a, spread: K.spread, len: K.len }); w.emit({ t: 'shake', v: 6 }); }); } return K.wind; } },
   mummy: { cd: 20, cd0: 3, when: (w, e) => w.k2Minions(e) < 2 ? 2.2 : 0, // 관이 솟는다 → 열리면 미라 (관은 때리면 부서진다 · 저주가 곁에서 터져도 부서진다)

@@ -5,7 +5,7 @@ import { DT, GROUND_RY } from './world.js';
 import { joinKit } from './kit2.js';
 
 export const STEED = {
-  gore: { wind: 0.6, n: [2, 3, 4], every: 0.75, tele: 0.75, r: 33, k: 1.35, stay: 0.55, stun: 0.45, lead: 0.35 },
+  gore: { wind: 0.6, n: [2, 3, 4], every: 0.75, tele: 0.55, r: 42, k: 1.35, stay: 0.55, stun: 0.45, lead: 0.35 },
 };
 const C = STEED;
 const ahead = (w, t) => { const pl = w.player; return { x: pl.x + (pl.walkVx || 0) * t, y: pl.y + (pl.walkVy || 0) * t }; };

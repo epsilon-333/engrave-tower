@@ -85,7 +85,7 @@ export const Kit2Methods = {
   k2Move(e, x, y) { if (!this.blocked(x, y, e.r)) { e.x = x; e.y = y; e.moving = true; return true; } return false; },
   k2Ray(e, a, len) { return this.bodyRay ? Math.min(len, this.bodyRay(e, a, len)) : Math.min(len, this.rayLen(e.x, e.y, a, len)); },
   k2Spot(x, y, r = 4) { return this.floorNear?.(x, y, r) || (this.blocked(x, y, r) ? null : { x, y }); },
-  k2Lead(e, spd, k = 0.6) { return this.bossLeadAng ? this.bossLeadAng(e, spd) : k2ang(e, this.player); },
+  k2Lead(e, spd, k = 0.6, from = e) { return this.bossLeadAng ? this.bossLeadAng(e, spd, from.x, from.y) : k2ang(from, this.player); },
   k2Minions(e) { return this.enemies.filter((m) => !m.dead && m.summoner === e.id); },
   k2Summon(e, id, x, y, opt = {}) {
     const q = this.k2Spot(x, y, 6) || { x: e.x, y: e.y }, m = this.makeEnemy(id, q.x, q.y, { summoned: true });

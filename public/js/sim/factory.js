@@ -9,19 +9,19 @@ import { makeKit, k2ang } from './kit2.js';
 export const FM = {
   punch: { wind: 0.4, arc: 1.3, len: 56, k: 1.3, push: 100 },
   combo: { wind: 0.3, n: 3, gap: 0.24, step: 16, arc: 1.1, len: 50, k: 0.7 },
-  rocket: { wind: 0.6, spd: 300, len: 240, back: 260, r: 11, k: 1.1 },
-  zap: { wind: 0.8, r: 76, k: 1.2 },
-  lasers: { wind: 0.9, n: [2, 3, 3], on: 0.45, w: 12, k: 1.1, sets: [1, 1, 2] },
+  rocket: { wind: 0.45, spd: 380, len: 240, back: 260, r: 11, k: 1.1 },
+  zap: { wind: 0.6, r: 88, k: 1.2 },
+  lasers: { wind: 0.65, n: [2, 3, 3], on: 0.45, w: 19, k: 1.1, sets: [1, 1, 2] },
   spikes: { wind: 0.75, up: 0.5, stripe: 2, k: 0.9 },
   spin: { wind: 0.7, t: 3.0, arms: [2, 3, 4], len: 230, w: 8, turn: 1.1, tick: 0.3, k: 0.5 },
   drones: { wind: 0.5, n: [3, 3, 4], t: 6.5, r: 92, every: 1.4, spd: 170, k: 0.45 },
-  oil: { wind: 0.5, n: [3, 4, 5], r: 26, ign: 1.6, burn: 3.2, tick: 0.4, k: 0.4, slow: 0.6 },
+  oil: { wind: 0.5, n: [3, 4, 5], r: 36, ign: 1.1, burn: 3.2, tick: 0.4, k: 0.4, slow: 0.6 },
   grid: { wind: 0.7, on: 0.6, cell: 3, rounds: [2, 3, 3], k: 1.0 },
   press: { n: [3, 4, 5], gap: 0.45, tele: 0.7, r: 24, k: 1.5, stun: 0.4 },
-  missiles: { wind: 0.6, n: [6, 8, 10], gap: 0.16, tele: 0.8, r: 26, k: 0.9 },
-  magnet: { wind: 0.5, t: 3.6, pull: 70, reach: 240, every: 1.0, r: 42, k: 0.6 },
+  missiles: { wind: 0.6, n: [6, 8, 10], gap: 0.16, tele: 0.55, r: 36, k: 0.9 },
+  magnet: { wind: 0.5, t: 3.6, pull: 70, reach: 240, every: 0.8, r: 58, k: 0.6 },
   shutter: { wind: 1.0, t: 7, gap: 2 },
-  overload: { wind: 1.0, t: 6, every: 0.32, tele: 0.6, r: 22, k: 0.8, endR: 120, endK: 1.4, takeK: 1.3 },
+  overload: { wind: 1.0, t: 6, every: 0.32, tele: 0.48, r: 32, k: 0.8, endR: 120, endK: 1.4, takeK: 1.3 },
 };
 const C = FM;
 const dist = (a, x, y) => Math.hypot(a.x - x, (a.y - y) / GROUND_RY);
@@ -40,7 +40,7 @@ const SK = {
       w.k2Move(e, e.x + Math.cos(mv.ang) * C.combo.step, e.y + Math.sin(mv.ang) * C.combo.step);
       w.k2Fan(e, e.x, e.y, mv.ang, C.combo.arc, C.combo.len, C.combo.k); w.emit({ t: 'fmSwing', x: e.x, y: e.y - 10, ang: mv.ang + (mv.i % 2 ? 0.4 : -0.4), r: C.combo.len, i: mv.i }); mv.i++; } },
   rocket: { cd: 7, when: (w, e, p, d) => d > 70 ? 2 : 0.4,
-    start(w, e, p, mv) { const src = e, a = w.k2Lead(e, C.rocket.spd), h = hand(e), L = w.rayLen(h.x, h.y, a, C.rocket.len);
+    start(w, e, p, mv) { const src = e, h = hand(e), a = w.k2Lead(e, C.rocket.spd, 0.6, h), L = w.rayLen(h.x, h.y, a, C.rocket.len);
       w.emit({ t: 'lineTele', x1: h.x, y1: h.y, x2: h.x + Math.cos(a) * L, y2: h.y + Math.sin(a) * L, dur: C.rocket.wind, color: '#ff6a4a', w: 3 });
       w.k2Later(e, C.rocket.wind, () => { w.emit({ t: 'fmLaunch', x: h.x, y: h.y, a }); // 주먹이 날아갔다 사슬을 감아 돌아온다
         w.k2Obj({ kind: 'fmFist', src, x: h.x, y: h.y, a, L, go: 0, back: false, hitOut: false, hitBack: false,

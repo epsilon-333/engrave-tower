@@ -214,7 +214,7 @@ export function tornadoSprite(h, frame, pal) { // 2026-12-22: 고른 줄무늬 �
       const sag = Math.sqrt(1 - u * u) * hw * 0.34, vv = v + sag / h, n = nz(x + frame * 9, y * 2, 7, 21, 72);
       const s = (vv * 4.6 * (1.25 - v * 0.35) + u * 0.34 - ph + n * 0.35) % 1, q = s < 0 ? s + 1 : s, w = 0.52 + 0.2 * nz(y, 3, 9, 22, 0);
       if (v > 0.82 && nz(x, y, 4, 23, 0) < (v - 0.82) * 5) return null; // 꼭대기는 찢어진다
-      if (q > w) { return au > 0.8 || nz(x, y, 5, 24, 0) < 0.4 ? null : [...P[2][3], 255]; } // 자락 사이: 어두운 속
+      if (q > w) { const z = nz(x + frame * 5, y * 1.6, 6, 24, 0) - au * 0.25; return [...P[2][au < 0.9 && z > 0.46 ? 1 : au < 0.9 && z > 0.24 ? 2 : 3], 255]; } // 자락 사이도 속이 차 있다 (비우면 띠가 따로 떠 보인다)
       const e = q / w, k = e < 0.16 ? 0 : e < 0.42 ? 1 : e < 0.74 ? 2 : 3, side = au > 0.86 ? 2 : au > 0.62 ? 1 : 0;
       return [...P[Math.min(2, side)][Math.min(3, k + (side === 2 ? 1 : 0))], 255];
     }

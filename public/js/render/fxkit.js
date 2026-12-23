@@ -20,9 +20,14 @@ export function spr(g, base, i, x, y, ax, ay, { flip = 1, a = 1, tint = '', h = 
 }
 // 한 번 그려 두고 다시 쓰는 그림판 (넓은 장판 · 소용돌이를 매 장면 칸마다 찍지 않게)
 const MEMO = new Map();
-export function memo(key, w, h, draw) { let c = MEMO.get(key); if (!c) { c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); if (MEMO.size > 160) MEMO.delete(MEMO.keys().next().value); MEMO.set(key, c); } return c; }
+export function memo(key, w, h, draw) { let c = MEMO.get(key); if (!c) { c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); if (MEMO.size > 360) MEMO.delete(MEMO.keys().next().value); MEMO.set(key, c); } return c; }
 // 칸마다 색을 정하는 그림: f(x, y) → [색, 알파] | null
 export function pixels(key, w, h, f) { return memo(key, w, h, (g) => { const im = g.createImageData(w, h), D = im.data, C = {}; for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const q = f(x, y); if (!q) continue; const c = (C[q[0]] ||= [parseInt(q[0].slice(1, 3), 16), parseInt(q[0].slice(3, 5), 16), parseInt(q[0].slice(5, 7), 16)]), i = (y * w + x) * 4; D[i] = c[0]; D[i + 1] = c[1]; D[i + 2] = c[2]; D[i + 3] = 255 * (q[1] ?? 1); } g.putImageData(im, 0, 0); }); }
+// 맞물린 사슬: 납작한 고리와 세운 고리가 번갈아 · 두 끝까지 빈틈 없이 (매달거나 끌고 다니는 것은 이것으로 잇는다)
+export function chain(g, x1, y1, x2, y2, a = 1, C = ['#16161c', '#5a5a6a', '#9a9aac', '#d8d8e4']) { const L = Math.hypot(x2 - x1, y2 - y1), n = Math.max(1, R(L / 5)), v = Math.abs(y2 - y1) > Math.abs(x2 - x1); g.globalAlpha = a; for (const odd of [1, 0]) for (let i = 0; i <= n; i++) { if ((i & 1) !== odd) continue; const x = R(x1 + (x2 - x1) * i / n), y = R(y1 + (y2 - y1) * i / n), w = odd ? (v ? 3 : 8) : v ? 6 : 7, h = odd ? (v ? 8 : 3) : v ? 7 : 6; g.fillStyle = C[0]; g.fillRect(x - (w >> 1), y - (h >> 1), w, h); g.fillStyle = C[odd ? 1 : 2]; g.fillRect(x - (w >> 1) + 1, y - (h >> 1) + 1, w - 2, h - 2); if (!odd) { g.fillStyle = C[3]; g.fillRect(x - (w >> 1) + 1, y - (h >> 1) + 1, w - 3, 1); g.fillStyle = C[0]; g.fillRect(x - 1, y - 1, 2, 2); } } g.globalAlpha = 1; }
+// 매끈한 원판 (굵은 몸을 이어 찍을 때 네모 계단이 지지 않게)
+export const disc = (r, c) => { const q = Math.max(1, R(r * 2) / 2), W = R(q * 2) + 2; return pixels(`disc${q}_${c}`, W, W, (x, y) => Math.hypot(x + 0.5 - W / 2, y + 0.5 - W / 2) <= q ? [c, 1] : null); };
+export const mid = (g, im, x, y, a = 1) => { g.globalAlpha = a; g.drawImage(im, R(x - im.width / 2), R(y - im.height / 2)); g.globalAlpha = 1; };
 const BAY = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
 export const dith = (x, y, v) => (BAY[(y & 3) * 4 + (x & 3)] + 0.5) / 16 < v;
 // 울퉁불퉁한 덩이 하나 (탄 · 독 덩이): 또렷한 외곽선 · 끊어 칠한 네 단 · seed 로 모양이 다르다 → 그림 (디더 덩이는 작으면 빛처럼 번져 보인다)
