@@ -1,5 +1,7 @@
 [
 "",
+"",
+"",
 "Cuando muere un enemigo envenenado, sus acumulaciones de veneno se extienden sin cambios a los enemigos a menos de 80",
 "",
 "Nube venenosa",
@@ -396,7 +398,5 @@
 "",
 "",
 "",
-"",
-"",
-"Brazo machacador"
+""
 ]

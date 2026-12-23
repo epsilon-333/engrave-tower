@@ -1,4 +1,6 @@
 [
+"Shield Bash",
+"Four shields circle you, pushing back enemies that come close · 30% attack · When it ends, they fly out and strike · 120% attack each · 0.6s stun",
 "Shield Charge",
 "Shield Rush",
 "Twin Shields",
@@ -396,7 +398,5 @@
 "Owned ◆",
 "Gold",
 "Visible Chains",
-"Boiler Burst",
-"The boiler glows red hot",
-"Support"
+"Boiler Burst"
 ]

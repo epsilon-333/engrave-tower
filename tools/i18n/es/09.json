@@ -251,6 +251,7 @@
 "",
 "Los enemigos que derribo reciben daño y quedan aturdidos 1 s si chocan con una pared u otro enemigo",
 "",
+"",
 "Coloca una trampa bajo tus pies. El enemigo que la pisa recibe 150% del ataque, queda atado 2 s y recibe 4 acumulaciones de veneno. Máx. 3. Sombra 10",
 "",
 "",
@@ -397,6 +398,5 @@
 "",
 "",
 "Herida ancha",
-"",
 ""
 ]

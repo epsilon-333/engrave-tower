@@ -1,4 +1,7 @@
 [
+"Crit damage +50",
+"Crit damage +8",
+"Crit chance",
 "Crit chance +10",
 "Crit chance +2",
 "Crit chance +3",
@@ -395,8 +398,5 @@
 "Opens after tower floor 40. The Frost Queen raid opens then too",
 "Tower Floor 47 · beyond the cracked wall",
 "Tower Floor 53 · beyond the cracked wall",
-"Fishing opens after tower floor 5. Cast with G at the water and reel in on the beat when you get a bite",
-"After passing tower floor 5, you can fish. Cast your rod by the water, and when you get a bite, reel in to the rhythm",
-"Tower Floor 68 · beyond the cracked wall",
-"Tower Floor 72 · beyond the cracked wall"
+"Fishing opens after tower floor 5. Cast with G at the water and reel in on the beat when you get a bite"
 ]

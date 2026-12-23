@@ -1,4 +1,6 @@
 [
+"This monster's chapter is strange. Every book says something different. Go meet it yourself",
+"Can't slam with this weapon",
 "Can't slash with this weapon",
 "Can't use with this weapon",
 "Can't thrust with this weapon",
@@ -396,7 +398,5 @@
 "Well-rested effect · until 6 PM",
 "Invalid build code",
 "Well done!! Prize money! You're excused from push-ups",
-"Locked · The Keykeeper has the key",
-"Flooded Corridor",
-"Locked"
+"Locked · The Keykeeper has the key"
 ]

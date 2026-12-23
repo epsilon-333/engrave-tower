@@ -250,6 +250,7 @@
 "While you're slowed (slow · chill · bind), damage taken -25",
 "The spot you left burns for 3s · 20% attack every 0.5s",
 "Enemies I knock back take damage and are stunned 1s if they hit a wall or another enemy",
+"Places a trap where you stand. Enemies stepping on it take 120% attack damage, are bound 2s and get 4 poison stacks. Max 3",
 "Places a trap where you stand. Enemies stepping on it take 150% attack damage, are bound 2s and get 4 poison stacks. Max 3",
 "Places a trap where you stand. Enemies stepping on it take 150% attack damage, are bound 2s and get 4 poison stacks. Max 3. Shadow 10",
 "",
@@ -397,6 +398,5 @@
 "Wide Landing",
 "Wide Bars",
 "Wide Gash",
-"Wide Nova",
-"Wide Roar"
+"Wide Nova"
 ]

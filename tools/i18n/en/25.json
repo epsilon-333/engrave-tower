@@ -1,4 +1,6 @@
 [
+"Each kill grants +5% damage for 5s (max 10 stacks · +50",
+"Defeated",
 "Falling is not the end",
 "You keep everything picked up even if you fall",
 "Fell",
@@ -396,7 +398,5 @@
 "Two-handed twin swords: attack speed +15",
 "Two-handed ranged weapon: damage +8",
 "Two-Handed Battleaxe",
-"Two-handed fists: attack speed +8% · damage +5",
-"Flank Slabs",
-"Wind walls rise on both sides; enemies flung aside slam into them · 50% attack · 0.5s stun"
+"Two-handed fists: attack speed +8% · damage +5"
 ]

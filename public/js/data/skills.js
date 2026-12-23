@@ -284,7 +284,7 @@ export const SKILLS = {
 
   // ══════ 암살자 · 독침 사냥꾼 ══════
   snare: { name: '덫 설치', role: '제어', cd: 4, cost: 10, scale: 'dex', fx: 'trap', aim: 'none', mo: 'crouch',
-    desc: '내가 선 자리에 덫을 놓는다. 밟은 적은 공격력 150% 피해를 받고 2초 묶이며 독 4중첩. 최대 3개.', do: [{ op: 'zone', kind: 'trap', r: 18, dur: 30, at: 'self', max: 3 }] },
+    desc: '내가 선 자리에 덫을 놓는다. 밟은 적은 공격력 120% 피해를 받고 2초 묶이며 독 4중첩. 최대 3개.', do: [{ op: 'zone', kind: 'trap', r: 18, dur: 30, at: 'self', max: 3 }] },
   retreatShot: { name: '후퇴 사격', role: '이동', cd: 6, cost: 1, scale: 'dex', fx: 'dart', aim: 'near', mo: 'shoot',
     desc: '뒤로 뛰면서 독침 5발을 분다.', do: [{ op: 'dash', dist: -80, mul: 0 }, { op: 'proj', n: 5, spread: 0.18, speed: 340, range: 210, mul: 0.7, status: 'poison', stacks: 1, kind: 'dart' }] },
   bait: { name: '미끼', role: '제어', cd: 14, cost: 15, scale: 'dex', fx: 'trap', aim: 'cluster', mo: 'throw',
@@ -493,7 +493,7 @@ Object.assign(SKILLS, {
 
 // CC기(역할 「제어」)는 피해가 거의 없다: 공격력 15% (기절 · 속박 · 공포 · 침묵 · 끌어오기가 본업) · 설명의 피해 숫자도 맞춘다
 for (const sk of Object.values(SKILLS)) {
-  if (sk.role !== '제어') continue;
+  if (sk.role !== '제어' || sk === SKILLS.snare) { if (sk === SKILLS.snare) sk.aim ||= 'near'; continue; } // 덫은 밟아야만 맞으니 120% 그대로 (2026-12-23 사용자)
   const low = (o) => { if (!o) return; if (o.mul > 0.15) o.mul = 0.15; low(o.sub); };
   sk.do.forEach(low);
   sk.desc = sk.desc.replace(/공격력 \d+% ?(피해)?/g, '공격력 15% 피해').replace(/\(공격력 \d+% 피해\)/g, '(공격력 15% 피해)');

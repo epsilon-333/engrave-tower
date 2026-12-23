@@ -1,4 +1,6 @@
 [
+"Immune to Poison, Curse and Bleed · Physical dodge +5",
+"Venom Geysers",
 "Venom Froth",
 "When a poisoned enemy dies, its poison stacks spread unchanged to enemies within 80",
 "Poisoned Meat",
@@ -396,7 +398,5 @@
 "Thick Scales",
 "Thick Iron",
 "Thick Sac",
-"Thick Slab",
-"Thick Bubble",
-"Pounding Arm"
+"Thick Slab"
 ]

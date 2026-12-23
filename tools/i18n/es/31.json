@@ -1,4 +1,6 @@
 [
+"¿Seguro?",
+"¿Seguro que quieres borrar? Pulsa otra vez para reiniciar",
 "¿Romper el contrato? (La prima de contratación no se devuelve",
 "",
 "",
@@ -130,6 +132,7 @@
 "",
 "",
 "Habilidad combinada",
+"",
 "",
 "",
 "",
@@ -395,8 +398,5 @@
 "Juramento actual",
 "Ahora no pasa nada en la isla. Vuelve a mirar más tarde",
 "Con lo que tienes ahora",
-"Infamia actual",
-"Justo aquí",
-"Ahora este es tu punto de reaparición",
-"Gente en sus puestos ahora"
+"Infamia actual"
 ]

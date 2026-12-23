@@ -25,7 +25,7 @@ export const ASSASSIN = {
   snare: { th: 'earth',
     2: { name: '쇠 이빨', d: '덫이 물면 쇠 이빨이 닫힌다 · 공격력 40% · 출혈 +3중첩', en: ['Iron Teeth', 'When the trap springs, iron teeth snap shut · 40% attack · +3 bleed stacks'] },
     3: { name: '사슬 덫', d: '덫이 물면 사슬이 튀어 둘레 적 넷까지 끌어와 1초 묶는다 · 공격력 30%', en: ['Chain Trap', 'When the trap springs, chains shoot out and drag up to 4 nearby foes in · 1s root · 30% attack'] },
-    4: { name: '이어지는 덫', d: '덫이 물면 작은 덫 둘을 둘레에 던진다 · 12초 · 물면 공격력 24% · 출혈 +2중첩', en: ['Chained Snares', 'When the trap springs, it tosses two small traps nearby · 12s · 24% attack · +2 bleed stacks'] },
+    4: { name: '이어지는 덫', d: '덫이 물면 작은 덫 둘을 둘레에 던진다 · 12초 · 물면 공격력 84% · 출혈 +2중첩', en: ['Chained Snares', 'When the trap springs, it tosses two small traps nearby · 12s · 84% attack · +2 bleed stacks'] },
     5: { name: '가시 구덩이', d: '덫 자리 땅이 꺼진다 · 안의 적 1.5초 기절 · 나무 말뚝이 세 번 솟는다 · 한 번에 공격력 80% · 출혈 +1중첩', en: ['Spike Pit', 'The ground at the trap caves in · 1.5s stun to foes inside · Wooden stakes thrust up three times · 80% attack each · +1 bleed stack'] },
   },
   // 후퇴 사격: 마름쇠 → 꿰는 독침 → 두고 간 덫 → 남은 그림자

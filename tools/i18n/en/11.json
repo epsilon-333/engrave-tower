@@ -1,4 +1,5 @@
 [
+"Harder with every stage",
 "Every stage",
 "Hard",
 "Hard Shell",
@@ -286,6 +287,7 @@
 "When the trap springs, chains shoot out and drag up to 4 nearby foes in · 1s root · 30% attack",
 "When the trap springs, iron teeth snap shut · 40% attack · +3 bleed stacks",
 "When the trap springs, it tosses two small traps nearby · 12s · 24% attack · +2 bleed stacks",
+"When the trap springs, it tosses two small traps nearby · 12s · 84% attack · +2 bleed stacks",
 "Four slime drops fly as the trap bursts · 30% attack each",
 "Crushing Fall",
 "Covers",
@@ -396,7 +398,5 @@
 "Poison",
 "+2 poison stacks",
 "+2 poison stacks · 1.2x arrow size",
-"Hitting a foe with 6+ poison stacks makes the venom burst once every 3s · 15% attack per stack · Half the stacks spread nearby",
-"Immune to Poison, Curse and Bleed · Physical dodge +5",
-"Venom Geysers"
+"Hitting a foe with 6+ poison stacks makes the venom burst once every 3s · 15% attack per stack · Half the stacks spread nearby"
 ]

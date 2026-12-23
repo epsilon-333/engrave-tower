@@ -1,4 +1,6 @@
 [
+"No jobs taken · Talk to a villager and pick 「Job」",
+"Available",
 "Hawk Rider",
 "Hawk rider's feathered arrow",
 "Hawk Dive",
@@ -396,7 +398,5 @@
 "Grave Split",
 "Somewhere in the graveyard are three unlit soul lamps. Find them and light them again",
 "Cemetery Key",
-"Clean Up the Graveyard",
-"Cemetery Warden",
-"Gravekeeper"
+"Clean Up the Graveyard"
 ]

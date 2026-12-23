@@ -127,7 +127,7 @@ export const HAND_ASSASSIN = {
         const p = w.player, x0 = p.x, y0 = p.y, face = p.aimX >= 0 ? 1 : -1; fire(w, def, ctx);
         caltrops(w, x0, y0, 30, 4, 0.15, ctx);
         if (st >= 4) { const z = { kind: 'trap', x: x0, y: y0 + 2, r: 18, t: 15, max: 15, tick: 0, atk: ctx.atk * ctx.bonus }; w.zones.push(z); w.emit({ t: 'fin', s: 'aTrapSet', x: z.x, y: z.y, dur: 0.6 });
-          z.onSpring = (e) => { w.emit({ t: 'fin', s: 'aJaws', x: z.x, y: z.y, id: e.id, dur: 0.7 }); w.skillHit(e, H(0.4), ctx); w.applyStatus(e, 'bleed', 2); }; }
+          z.onSpring = (e) => { w.emit({ t: 'fin', s: 'aJaws', x: z.x, y: z.y, id: e.id, dur: 0.7 }); w.skillHit(e, H(0.3), ctx); w.applyStatus(e, 'bleed', 2); }; }
         if (st >= 5) { clone(w, x0, y0, 1.3, { face, pose: 'blow' });
           for (let i = 0; i < 7; i++) w.cpLater(0.3 + i * 0.05, () => { const e = nearest(w, x0, y0, 220); const an = e ? Math.atan2(e.y - y0, e.x - x0) : (face > 0 ? 0 : Math.PI);
             shoot(w, x0 + Math.cos(an) * 6, y0 - 8, an + (i - 3) * 0.08, 520, 220, 'dart', (t) => { w.skillHit(t, H(0.6), ctx); w.applyStatus(t, 'poison', 2); }, { color: '#9ad040' }); });
