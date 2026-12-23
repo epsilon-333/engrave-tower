@@ -20,7 +20,7 @@
   window.__cap = {
     seed(n) { sd = n * 7919; Math.random = rnd; }, // 찍을 때마다 같은 싸움이 나오게
     arm() { on = true; vt = t0 = R.now(); },
-    step() { vt += STEP; const due = tm.filter((x) => x.at <= vt); tm = tm.filter((x) => x.at > vt); for (const d of due) d.f(); const l = q; q = []; for (const f of l) f(vt); },
+    step(k = 1) { vt += STEP * k; const due = tm.filter((x) => x.at <= vt); tm = tm.filter((x) => x.at > vt); for (const d of due) d.f(); const l = q; q = []; for (const f of l) f(vt); },
     ready: () => q.length > 0,
     t: () => (vt - t0) / 1000,
     grab() { return document.getElementById('canvas').toDataURL('image/png').slice(22); },

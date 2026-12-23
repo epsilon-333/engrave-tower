@@ -1,20 +1,11 @@
 # 스팀 트레일러 잇기: python3 tools/trailer/edit.py <찍은 폴더> <자막 폴더> <나올 mp4>
 # 곡(boss.mp3)의 박(40장면 = 0.667초)에 맞춰 자른다 · CUT = (장면, 시작 초, 박 수, 자막)
-import subprocess, sys, os
+import subprocess, sys, os, json
 from concurrent.futures import ThreadPoolExecutor
 SRC, CARD, OUT = sys.argv[1:4]
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..')
 A = os.path.join(ROOT, 'public', 'assets')
-CUT = [
-  ('eclipse', 5.4, 4, None), ('sea', 0.7, 4, None), ('moonA', 5.1, 4, None), ('pharaoh', 3.9, 4, None),
-  ('village', 0.2, 4, 'explore'), ('castle', 0.0, 3, 'explore'), ('bridge', 0.0, 3, None), ('snowT', 0.0, 3, None), ('night', 0.3, 3, None),
-  ('hunt', 0.0, 4, 'cores'), ('st1', 0.3, 4, 'st1'), ('st5', 0.3, 4, 'st5'),
-  ('rWizard', 1.4, 2, 'races'), ('rOrc', 0.8, 2, 'races'), ('rElf', 0.7, 2, None), ('rUndead', 1.0, 2, None), ('rAssassin', 1.0, 2, None), ('rKnight', 1.2, 2, None), ('rDragon', 3.0, 2, None), ('rDino', 0.4, 2, None),
-  ('merc', 0.8, 4, 'climb'), ('merc', 5.3, 4, None),
-  ('whale', 5.9, 2, 'bosses'), ('queen', 4.0, 2, 'bosses'), ('whip', 4.3, 2, None), ('golem', 0.9, 2, None), ('storm', 4.6, 2, None), ('horn', 5.7, 2, None),
-  ('sea', 4.2, 2, None), ('necro', 1.4, 2, None), ('pharaoh', 7.0, 2, None), ('moon', 5.7, 2, None), ('eclipse', 2.0, 2, None), ('queen', 7.4, 2, None),
-  ('moon', 8.6, 6, 'END'),
-]
+CUT = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'cuts.json'))) # 찍기: cap.mjs <폴더> cuts
 BEAT, MUS = 40, 47.15
 T = OUT + '.parts'; os.makedirs(T, exist_ok=True)
 def run(*a): subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', *map(str, a)], check=True)
@@ -26,7 +17,7 @@ def seg(i):
     vf += f',fade=t=in:d=0.35:color=white' if card is None else f',fade=t=in:d=0.5:color=white,fade=t=out:st={d-1.2}:d=1.2'
     run('-ss', t0, '-stream_loop', 1, '-i', f'{A}/title_idle.mp4', '-vf', vf, '-frames:v', fr, '-an', *ENC, out + '.mkv')
     run('-f', 'lavfi', '-i', 'anullsrc=r=48000:cl=stereo', '-t', d, out + '.wav'); return
-  ins = ['-ss', t0, '-i', f'{SRC}/{n}.mkv']; f = f'[0:v]trim=end_frame={fr},setpts=PTS-STARTPTS'
+  ins = ['-i', f'{SRC}/{n}_{t0:g}.mkv']; f = f'[0:v]trim=end_frame={fr},setpts=PTS-STARTPTS'
   if last: f += f',fade=t=out:st={d-0.9}:d=0.9'
   if card:
     ins += ['-loop', 1, '-framerate', 60, '-i', f'{CARD}/c_{card}.png']; fd = ''
@@ -34,7 +25,7 @@ def seg(i):
     if nxt[i] != card: fd += f',fade=t=out:st={d-0.2}:d=0.2:alpha=1'
     f += f'[a];[1:v]format=rgba{fd}[b];[a][b]overlay=shortest=1:format=yuv444'
   run(*ins, '-filter_complex', f + '[v]', '-map', '[v]', '-frames:v', fr, *ENC, out + '.mkv')
-  run('-ss', t0, '-i', f'{SRC}/{n}.wav', '-af', f'aresample=48000,aformat=channel_layouts=stereo,apad,atrim=end_sample={fr*800},afade=t=in:d=0.02,afade=t=out:st={d-0.06}:d=0.06', out + '.wav')
+  run('-i', f'{SRC}/{n}_{t0:g}.wav', '-af', f'aresample=48000,aformat=channel_layouts=stereo,apad,atrim=end_sample={fr*800},afade=t=in:d=0.02,afade=t=out:st={d-0.06}:d=0.06', out + '.wav')
 ENC = ['-r', 60, '-c:v', 'libx264', '-preset', 'ultrafast', '-qp', 6, '-pix_fmt', 'yuv444p', '-threads', 2]
 with ThreadPoolExecutor(3) as ex: list(ex.map(seg, range(len(CUT))))
 for e in ('mkv', 'wav'): open(f'{T}/{e}.txt', 'w').write(''.join(f"file '{os.path.abspath(T)}/{i:02d}.{e}'\n" for i in range(len(CUT))))
