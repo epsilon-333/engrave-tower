@@ -282,7 +282,7 @@ export const ZONES = [
 ];
 
 // 탑 51~100층의 구역 (바깥 관문 · 의뢰에는 나오지 않는다 · 탑 안에서만)
-// liquid void: 발밑이 하늘 (떨어지면 체력 10%를 잃고 마지막에 선 자리로) · gimmick: 구역 장치 (sim/towerzone.js)
+// liquid void: 발밑이 하늘 (떨어지면 탑 바깥 들판으로 · 등반 끝) · gimmick: 구역 장치 (sim/towerzone.js)
 export const TOWER_ZONES = [
   { id: 'sky', name: '하늘 정원', floor: 6, rec: 44, tower: true, gimmick: 'gust', pal: ['#8a9cb0', '#94a8bc', '#8296aa'], wall: ['#2a3444', '#56687e', '#8aa0b8'], liquid: 'void', liquidPal: ['#6aa8e8', '#cfe8ff'], dark: 0.12, deco: ['flower', 'flower', 'petal', 'cloudTuft', 'pebble'], portal: '#bfe8ff', pool: ['windSpirit', 'shardBird', 'petalSprite', 'cloudSheep', 'hawkRider', 'gargoyle'], regions: ['구름 다리', '떠 있는 꽃밭', '바람의 계단'], elite: 'stormHarpy' },
   { id: 'mirror', name: '거울 미궁', floor: 7, rec: 49, tower: true, gimmick: 'mirror', pal: ['#4a5260', '#545e6e', '#444c5a'], wall: ['#1a2030', '#5a6a84', '#b8c8e0'], liquid: 'water', liquidPal: ['#8aa8c8', '#e8f4ff'], dark: 0.4, deco: ['mirrorShard', 'mirrorShard', 'crystalB', 'pebble'], portal: '#e6f3ff', pool: ['mirrorKnight', 'glassCrawler', 'mirrorSlime', 'shardBird', 'phantomArcher', 'mirrorWitch'], regions: ['거울 회랑', '깨진 방', '비추는 샘'], elite: 'shardQueen' },

@@ -1,6 +1,6 @@
 // 탑 51~100층 구역 장치 · 새 보스 기술 · 보스 등장 연출 (world.js 가 부른다)
 // 구역 장치 (숫자로 분명하게):
-//  하늘 정원  돌풍: 8초마다 1초 예고 뒤 3칸 밀린다 (적도 밀린다) · 하늘(가장자리 · 구멍)에 떨어지면 체력 -10%, 마지막에 선 자리로 (보통 몬스터는 떨어지면 죽는다)
+//  하늘 정원  돌풍: 8초마다 1초 예고 뒤 3칸 밀린다 (적도 밀린다) · 하늘(가장자리 · 구멍)에 떨어지면 탑 바깥 들판으로(등반 끝) (보통 몬스터는 떨어지면 죽는다)
 //  거울 미궁  거울 벽: 투사체가 한 번 튕긴다 (튕긴 뒤 피해 70%) · 두 번째 물결에 내 그림자(20초 · 내 공격력의 40%)와 적의 그림자 하나
 //  태엽 시계탑 톱니 바닥: 위에 서면 1초에 1칸 실려 간다 (적도) · 시간의 종: 20초마다 3초 동안 적 30% 느려짐 · 내 쿨타임이 2배 빨리
 //  별의 서고  책장: 물결마다 옆으로 옮겨진다 (1초 예고) · 별자리 장판: 그 안에서 주는 피해 +20% (적도)
@@ -95,7 +95,7 @@ const beltAt = (C, x, y) => { const tx = Math.floor(x / TILE), ty = Math.floor(y
 export const inStar = (w, x, y) => (w.climb?.stars || []).some((s) => Math.hypot(x - (s.x * TILE + 8), y - (s.y * TILE + 8)) < s.r * TILE);
 export const litAt = (w, x, y) => w.objects.some((o) => o.kind === 'lightPillar' && o.litT > 0 && Math.hypot(x - o.x, y - o.y) < LIGHT_R);
 
-// 하늘로 걸어 나가면 떨어져 죽는다: 1.1초 동안 허우적대며 구름 아래로 작아지다가 쓰러짐 (붙잡을 수 없다)
+// 하늘로 걸어 나가면 떨어진다: 1.1초 동안 허우적대며 구름 아래로 작아지다가 탑 바깥 들판으로 (등반은 끝난다) (붙잡을 수 없다)
 function playerFall(w) {
   const p = w.player;
   if (p.skyFall) return;
@@ -112,6 +112,7 @@ function skyFallTick(w) {
     w.emit({ t: 'text', x: p.x, y: p.y - 26, text: `깃털 발 (${PASSIVE_FX.featherN - Z.feathers}번 남음)`, color: '#e8f4ff' });
     return;
   }
+  if (F.t >= F.dur && w.state === 'play' && !w.coop && !w.pvp) { p.skyDead = true; w.state = 'fell'; p.skyFall = null; return; } // 죽지 않고 탑 바깥 들판으로 떨어진다 (2026-12-23 사용자 · ui/plunge.js)
   if (F.t >= F.dur && w.state === 'play') { p.skyDead = true; p.hp = 0; w.checkDeath(); p.skyFall = null; }
 }
 function enemyFall(w, e) {

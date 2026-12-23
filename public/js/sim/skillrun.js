@@ -967,9 +967,16 @@ export const SkillMethods = {
       return true;
     }
     if (p.drop) { // 위에서 떨어져 내린다 (구멍 아래 · 천장에서)
-      const D = p.drop; D.v += 900 * DT; D.h = Math.max(0, D.h - D.v * DT);
+      const D = p.drop; if (D.hold) { p.air = D.h; p.invuln = 1; p.moving = false; return true; } D.v += 900 * DT; D.h = Math.max(0, D.h - D.v * DT);
       p.air = D.h; p.invuln = Math.max(p.invuln, 0.3); p.moving = false;
+      if (D.h <= 0 && D.sky) { p.drop = null; p.air = 0; p.lie = { t: 0, dur: 1.9 }; this.emit({ t: 'skyLand', x: p.x, y: p.y }); return true; } // 탑에서 떨어졌다: 땅이 꺼지고 잠깐 누워 있다가 일어난다
       if (D.h <= 0) { p.drop = null; p.air = 0; p.landT = 0.32; this.emit({ t: 'thud', x: p.x, y: p.y, big: true }); }
+      return true;
+    }
+    if (p.lie) {
+      const L = p.lie; L.t += DT; if ((mx || my) && L.t > 0.7 && L.t < L.dur - 0.4) L.t = L.dur - 0.4; // 움직이려 하면 바로 일어난다
+      p.invuln = Math.max(p.invuln, 0.3); p.moving = false;
+      if (L.t >= L.dur) { p.lie = null; p.fellNote?.(); p.fellNote = null; }
       return true;
     }
     if (p.hop) { // 절벽에서 뛰어내린다: 살짝 뛰었다가 아래로 떨어져 착지

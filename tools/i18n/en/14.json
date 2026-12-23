@@ -1,4 +1,5 @@
 [
+"Wandering merchant Oban",
 "Shed Feathers",
 "The drop spot splits six ways · 60% attack",
 "The drop spot bursts once more · 50% attack",
@@ -83,6 +84,7 @@
 "An iceberg erupts where it lands · 200% attack · 1s freeze",
 "You ram the fallen foe again and send it flying · 60% attack · 60% more and 1.2s stun on walls",
 "A draconic glyph is written in fire at the spot, which burns for 3s · 20% attack every 0.5s",
+"Fell",
 "Swap Again",
 "Another Me",
 "Or",
@@ -396,7 +398,5 @@
 "Ripple of the Last Light",
 "Last King",
 "The last king walked in alone to close the tower's gate",
-"Last king's core of light",
-"Last king echo",
-"The last king knelt. 「…Now I entrust the light to you.」"
+"Last king's core of light"
 ]

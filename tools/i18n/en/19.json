@@ -1,4 +1,6 @@
 [
+"Shield broken",
+"The shield blazes",
 "Hitting it while the shield glows hurts you",
 "Don't hit when the shield glows · crystal sword waves: between the first three lines → then between the next two · escape the prison by the green path",
 "Requires a shield",
@@ -396,7 +398,5 @@
 "+6% shield",
 "15% shield · Stone plates cover your body",
 "20% shield · Golden armor plates cover your body",
-"20% shield · When it ends, eight rock shards fly out · 60% attack each",
-"",
-"Shield · half in the tower"
+"20% shield · When it ends, eight rock shards fly out · 60% attack each"
 ]

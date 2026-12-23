@@ -792,6 +792,12 @@ export const EventMethods = {
         sfx('hitHeavy', { vol: ev.big ? 0.8 : 0.45, rate: ev.big ? 0.5 : 0.75 }); sfx('step', { vol: 0.6, rate: 0.6 });
         return true;
       }
+      case 'skyLand': { // 하늘에서 떨어져 박혔다: 땅이 갈라져 꺼지고 흙 · 풀 · 돌이 높이 튄다
+        for (let i = 0; i < 7; i++) { const a = i * 0.9 + rnd() * 0.5, L = 22 + rnd() * 26; this.anims.ground.push({ type: 'split', x1: ev.x, y1: ev.y + 4, x2: ev.x + Math.cos(a) * L, y2: ev.y + 4 + Math.sin(a) * L * 0.6, w: 10, elem: 'earth', big: false, t: 0, max: 5, seed: i * 31 + 7 }); }
+        for (let i = 0; i < 34; i++) { const s = rnd() < 0.5 ? -1 : 1; P({ x: ev.x + s * rnd() * 10, y: ev.y + 4 + rnd() * 4, vx: s * (30 + rnd() * 120), vy: -6 - rnd() * 22, t: 0.9, max: 0.9, color: ['#a89880', '#8a7a66', '#c4b498'][i % 3], g: 24, big: true }); }
+        for (let i = 0; i < 30; i++) P({ x: ev.x + (rnd() - 0.5) * 16, y: ev.y + 2, vx: (rnd() - 0.5) * 150, vy: -90 - rnd() * 130, t: 0.95, max: 0.95, color: ['#6a5e50', '#4a3a2c', '#5d9e3b', '#86c25a'][i % 4], g: 380, chunk: i % 3 === 0, floor: ev.y + 6 + rnd() * 10 });
+        this.shake = Math.max(this.shake, 14); sfx('hitHeavy', { vol: 1, rate: 0.4 }); sfx('crack', { vol: 0.9, rate: 0.6 }); return true;
+      }
       case 'emberPop': for (let i = 0; i < 10; i++) P({ x: ev.x + (rnd() - 0.5) * 8, y: ev.y, vx: (rnd() - 0.5) * 60, vy: -30 - rnd() * 40, t: 0.45, max: 0.45, g: -20, flame: true, size: 1.2, color: '#ffffff' }); sfx('hit', { vol: 0.3, rate: 0.7 }); return true;
       case 'linkPulse': { // 고통이 사슬을 타고 건너간다
         for (let i = 0; i < 6; i++) { const u = i / 5; P({ x: ev.x1 + (ev.x2 - ev.x1) * u, y: ev.y1 + (ev.y2 - ev.y1) * u, vx: (rnd() - 0.5) * 10, vy: -6, t: 0.25 + u * 0.1, max: 0.35, color: '#e0a8ff', g: 0, glow: true, size: 1 }); }

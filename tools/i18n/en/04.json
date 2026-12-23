@@ -69,6 +69,7 @@
 " ",
 " (used first",
 " · switch with X",
+" · ◆",
 " · owned",
 " · claim rewards at the board",
 " · synergy",
@@ -397,6 +398,5 @@
 "Guard Chain",
 "The guards are chasing you",
 "Hand it to a guard as a bribe: infamy goes down",
-"They say if you slip the guards some money, they look the other way",
-"Stagger"
+"They say if you slip the guards some money, they look the other way"
 ]

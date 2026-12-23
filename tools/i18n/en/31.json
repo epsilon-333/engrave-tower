@@ -1,4 +1,6 @@
 [
+"Slightly low",
+"Slightly high",
 "Impatient Tower",
 "Don't be hasty. The tower isn't going anywhere",
 "Joren",
@@ -396,7 +398,5 @@
 "Areas lit up on the map ([KeyM]) are newly open to you",
 "Slip like a shadow to any explored place on the map",
 "Find it on the map",
-"Map and Regions",
-"Zyrath",
-"Earthworm"
+"Map and Regions"
 ]

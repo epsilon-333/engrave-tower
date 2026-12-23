@@ -1798,6 +1798,14 @@ export class Renderer {
       g.globalAlpha = 1;
       return;
     }
+    if ((p.lie || p.drop?.sky) && img) { // 탑에서 떨어진 몸: 빙글 돌며 떨어져 → 엎어져 누웠다가 → 몸을 일으킨다
+      const L = p.lie, k = L ? 1 - easeOut(Math.max(0, Math.min(1, (L.t - L.dur + 0.4) / 0.4))) : 1, bump = L && L.t < 0.3 ? Math.sin(L.t / 0.3 * Math.PI) * 7 : 0;
+      if (!L) this.shadow(p.x, p.y + 4, 3 + 7 * (1 - p.air / 150));
+      g.save();
+      if (L) { g.translate(Math.round(p.x), Math.round(p.y + 4 - bump)); g.rotate(-p.dir * k * Math.PI / 2); g.drawImage(img, Math.round(-img.width / 2), Math.round(-img.height + 1 + k * img.height * 0.3)); }
+      else { g.translate(Math.round(p.x), Math.round(p.y - p.air - img.height / 2)); g.rotate(Math.round(w.t * 14 * 8 / Math.PI) * Math.PI / 8); g.drawImage(img, Math.round(-img.width / 2), Math.round(-img.height / 2)); }
+      g.restore(); g.globalAlpha = 1; return;
+    }
     this.deadT = 0;
     this.weaponTrail(w, p, pose, bx, by, gs);
     if (pose.drag && !p.motion && p.swingT <= 0) {

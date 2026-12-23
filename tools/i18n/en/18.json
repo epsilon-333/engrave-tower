@@ -1,4 +1,6 @@
 [
+"Sea Temple: your breath runs down in flooded areas",
+"The sea swallows the room",
 "Breath the Sea Swallowed",
 "May the sea stay calm",
 "Sea Serpent",
@@ -396,7 +398,5 @@
 "Shield Dummy",
 "Gain a shield when the shield returns (6% max health)",
 "A golden crest stamps every enemy the shield hits and bursts 0.4s later · 35% attack",
-"Light bursts on every enemy the shield hits · 30% attack",
-"Shield broken",
-"The shield blazes"
+"Light bursts on every enemy the shield hits · 30% attack"
 ]

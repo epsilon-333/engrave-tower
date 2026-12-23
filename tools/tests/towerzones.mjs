@@ -59,12 +59,21 @@ for (const f of [52, 63, 72, 83, 94]) {
   if (g === 'space') ok(seen.has('starHit') && seen.has('zeroG'), `${f}층 별똥별 · 무중력`);
   if (g === 'mirror') ok(w.climb.gz.shadowDone || w.climb.waveI < 2, `${f}층 거울 그림자`);
 }
-// 하늘: 떨어지면 죽는다 (되살아나는 효과도 안 듣는다)
+// 하늘: 떨어지면 죽지 않고 등반이 끝난다 (state 'fell' → 탑 바깥 들판 · ui/plunge.js)
 {
   const { w } = mk(52); const p = w.player; let vi = -1;
   for (let i = 0; i < w.tiles.length; i++) if (w.tiles[i] === T_LIQUID) { vi = i; break; }
   ok(vi >= 0, '하늘 정원에 하늘(가장자리)이 있다');
-  if (vi >= 0) { for (let i = 0; i < 10; i++) w.step({ moveX: 0, moveY: 0, aimX: p.x + 1, aimY: p.y }); p.x = (vi % w.tw) * TILE + 8; p.y = Math.floor(vi / w.tw) * TILE + 5; for (let i = 0; i < 90; i++) w.step({ moveX: 0, moveY: 0, aimX: p.x + 1, aimY: p.y }); ok(p.skyDead && p.hp <= 0, '떨어지면 죽는다'); }
+  if (vi >= 0) { for (let i = 0; i < 10; i++) w.step({ moveX: 0, moveY: 0, aimX: p.x + 1, aimY: p.y }); p.x = (vi % w.tw) * TILE + 8; p.y = Math.floor(vi / w.tw) * TILE + 5; for (let i = 0; i < 90; i++) w.step({ moveX: 0, moveY: 0, aimX: p.x + 1, aimY: p.y }); ok(p.skyDead && w.state === 'fell' && p.hp > 0, `떨어지면 등반이 끝나고 살아 있다 (${w.state} · 체력 ${Math.round(p.hp)})`); }
+}
+
+// 탑 바깥에 떨어지기: 하늘에서 떨어져 박히고 → 누웠다가 → 일어나면 결산 글
+{
+  const { w } = mk(12); const p = w.player, seen = new Set(); let note = 0; const e0 = w.emit; w.emit = function (e) { seen.add(e.t); return e0.call(this, e); };
+  p.drop = { v: 380, h: 150, sky: true, hold: true }; p.fellNote = () => note++; const still = { moveX: 0, moveY: 0, aimX: p.x + 1, aimY: p.y };
+  for (let i = 0; i < 30; i++) w.step(still); ok(p.drop && p.air === 150, '장면이 끝날 때까지 하늘에 떠 기다린다');
+  p.drop.hold = false; for (let i = 0; i < 60; i++) w.step(still); ok(!p.drop && p.lie && seen.has('skyLand'), '땅에 박혀 눕는다');
+  for (let i = 0; i < 120; i++) w.step(still); ok(!p.lie && note === 1, '일어나면 결산 글 한 번');
 }
 
 // 5) 보스층: 등장 연출 → 모든 단계 · 모든 기술을 오류 없이

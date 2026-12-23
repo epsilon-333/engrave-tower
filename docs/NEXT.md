@@ -9,7 +9,6 @@
 
 ## ★ 지금 하던 일 (2026-12-23)
 - 스킬 핵 단계 338개: 동작은 모두 손으로 짰고(`sim/hand/*.js`) 단계마다 눈에 띄는 그림을 얹었다(`data/stagesee.js`). 사용자가 시연 화면 `stagedemo.html`에서 보고 고르는 것을 고친다
-- 사용자 확인: 하늘 층(51층~)에서 떨어지면 죽는 대신 탑 바깥 들판으로 떨어지는 연출(말로만 나온 이야기 · 아직 안 만듦)
 - 고칠 때: fin 이름은 겹치면 안 된다(`cd public/js/render && cat finalefx.js handfx.js hand/*fx.js | grep -o "^  fin_[A-Za-z0-9]*" | sort | uniq -d`)
 
 ## 작업 방식 (지금까지 해 온 대로)

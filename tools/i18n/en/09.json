@@ -1,4 +1,5 @@
 [
+"Winning bid",
 "",
 "Won the bid but not enough money or bag space, so it's void",
 "",
@@ -397,6 +398,5 @@
 "Wide Spin",
 "Wide Bash",
 "Wide Absorption",
-"Handing it over removes it from your bag",
-"The thrown foe hits the ground and cracks it around them · 40% attack"
+"Handing it over removes it from your bag"
 ]

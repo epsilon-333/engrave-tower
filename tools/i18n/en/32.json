@@ -1,4 +1,6 @@
 [
+"Zyrath",
+"Earthworm",
 "Worm bait",
 "Ground Crush",
 "Ground Collapse",
@@ -396,7 +398,5 @@
 "30% chance on kill: heal 0.8% health",
 "30% chance on kill to heal 1% health",
 "35% blizzard on kill",
-"35% tremor on kill",
-"35% light burst on kill",
-"35% chance on kill: phoenix flames"
+"35% tremor on kill"
 ]

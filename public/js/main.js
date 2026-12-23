@@ -58,6 +58,7 @@ import { SHIPS, cargoCap, GUILD_RANKS, guildRank } from './data/trade.js';
 import { econOf, econTick, planCaravan, deliver, caravanLost, taxArrived, taxLost, marketGossip, TOWNS } from './data/econ.js';
 import { ENG_STEP, ENG_MAX } from './sim/build.js';
 import { createClimb } from './ui/climb.js';
+import { playPlunge } from './ui/plunge.js';
 import { showGuild, showMercs, showParty, guildParty, guildOnCleared, guildActivity, pickMercCores, MERCS_OFF } from './ui/guild.js';
 import { mercRoster, ROLES as MERC_ROLES, renameOldMercs } from './data/guild.js';
 import { grantHidden, setHiddenSource } from './sim/hidden.js';
@@ -888,12 +889,36 @@ const climbUi = createClimb({
   save0: (now) => { writeSave(save); if (now) cloudSaveNow(save); },
   shared: () => shared(), codexNow: () => codexPoints(save),
   leave: () => { returnTo = null; enterWorld('tower'); },
+  fallOut: (r) => fallOut(r),
   beforeClimb: () => { if (world?.zone?.id === 'world') { save.zoneMemory ||= {}; save.zoneMemory.world = world.exportMemory(); } },
   partyLeader: () => isPartyLeader() && net.party.members.length > 1,
   awardHidden: (id) => awardHidden(id),
   onEvent: (k, d) => { journeyEvent(k, d); if (k === 'cleared' && coRun?.role === 'host') netSend({ t: 'co', k: 'cclear', f: d.f }); if (k === 'cleared') { if (world?.player?.down) world.coRevive?.(0.3); checkCcMissions(); const gt = guildOnCleared(save, save.run, d.f, d.kind); if (gt) { renderer.note(gt, '#ffd76a'); writeSave(save); } } },
 });
 
+// 하늘 층에서 떨어졌다: 추락 장면 → 탑 바깥 들판에 쿵 → 일어나면 결산 한 줄 (2026-12-23 사용자)
+function fallOut(r) {
+  returnTo = null;
+  const land = () => {
+    enterWorld('fall');
+    const p = world.player; p.hp = Math.max(1, Math.round(world.d.maxHp * 0.3)); p.drop = { v: 380, h: 150, sky: true, hold: true };
+    p.fellNote = () => { renderer.banner = { text: `${r.f}층에서 떨어졌다`, sub: `가져온 부산물 ${r.keptN}개 · ◆ ${r.gold} · 다음 등반 ${r.next}층부터`, t: 4.5, color: '#bfe8ff' }; if (r.ups) renderer.note(`레벨 업! Lv ${save.level}`, '#ffd76a'); };
+    const door = world.objects.find((o) => o.kind === 'towerDoor');
+    return { map: world.map, x: p.x, y: p.y, tower: { x: door.x, y: door.y } };
+  };
+  return playPlunge({ race: save.race, sfx, onWhite: land, onEnd: () => { if (world?.player?.drop) world.player.drop.hold = false; } });
+}
+// 떨어질 자리: 탑에서 스무 칸 안팎 · 둘레가 트인 풀밭
+function fallSpot(w) {
+  const o = w.objects.find((x) => x.kind === 'towerDoor'); let best = null, bs = -1e9;
+  for (let i = 0; i < 160; i++) {
+    const a = Math.random() * Math.PI * 2, x = Math.round(o.x / 16 + Math.cos(a) * (17 + Math.random() * 11)) * 16 + 8, y = Math.round(o.y / 16 + 3 + Math.sin(a) * (13 + Math.random() * 9)) * 16 + 8;
+    let bad = 0; for (let v = -3; v <= 3; v++) for (let u = -3; u <= 3; u++) if (w.tileAt(x + u * 16, y + v * 16) !== 0 || w.blocked(x + u * 16, y + v * 16, 5)) bad += Math.abs(u) < 2 && Math.abs(v) < 2 ? 50 : 1;
+    const s = -bad - w.enemies.filter((e) => !e.dead && Math.hypot(e.x - x, e.y - y) < 200).length * 8 - (y < o.y - 60 && Math.abs(x - o.x) < 90 ? 60 : 0); // 탑 뒤는 피한다
+    if (s > bs) { bs = s; best = { x, y }; }
+  }
+  return { x: best.x, y: best.y - 24 };
+}
 setHiddenSource(() => save?.hidden || {}); // 이미 얻은 숨은 각인 (전설 몬스터 · 그림자는 다시 나오지 않는다)
 // 숨은 각인: 위업을 채웠다 → 증표 · 칭호 (data/hidden.js · sim/hidden.js). 무엇을 했는지 이때 처음 알려 준다
 function awardHidden(id) {
@@ -1306,7 +1331,7 @@ function enterWorld(at = null, first = false) {
     world.revealed.push(-1); save.villageMapped = 1;
   }
   world.codexStart = codexPoints(save);
-  const door = at && typeof at === 'object' ? at : at === 'tower' ? world.objects.find((o) => o.kind === 'towerDoor') : null;
+  const door = at === 'fall' ? fallSpot(world) : at && typeof at === 'object' ? at : at === 'tower' ? world.objects.find((o) => o.kind === 'towerDoor') : null;
   if (door) { world.player.x = door.x; world.player.y = door.y + 24; world.reveal(true); }
   for (const o of world.objects) if (o.kind === 'relic' && save.relicSrc?.[o.rid]) o.opened = true; // 이미 주운 성물
   curInterior = null; stash = null;
@@ -4203,6 +4228,7 @@ function tick(ts) {
     guidebook.tick(1 / 60, paused || !overlay.hidden || !save?.tutorial?.done || !!firstEngState.phase || world?.state !== 'play');
     journeyTick(dt);
     onlineTick(dt);
+    if (world.state === 'fell') endRun('fall');
     if (world.state === 'dead' || world.state === 'done') {
       endTimer += dt;
       if (endTimer > (world.state === 'dead' ? 1.4 : 0.3)) endRun(world.state === 'dead' ? 'dead' : 'clear');
@@ -4256,6 +4282,7 @@ if (LAB) window.__lab = {
     save.run = newRun({ startF: 1, seed: (Math.random() * 1e9) >>> 0, oath: (save.climb || {}).oath });
     save.run.f = f - 1; climbUi.enterFloor('fight');
   },
+  fall() { if (world?.voidZone) { const p = world.player; p.skyFall = { t: 0, dur: 1.1, x: p.x, y: p.y, spin: p.dir || 1 }; } }, // 하늘 층에서 떨어지기 (추락 장면 확인)
   zone(id) { if (!save) return; enterZone(id); },
   // 용병과 함께 f층 (길드 레벨 4 · 오늘의 용병소에서 포지션이 다른 n명 · 체험실이라 내 레벨에 핵 셋을 쥐여 준다)
   mercTower(f, n) {

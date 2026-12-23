@@ -1,4 +1,6 @@
 [
+"35% light burst on kill",
+"35% chance on kill: phoenix flames",
 "35% chance on kill: door of darkness (damage 160",
 "35% chance on kill: dragon fireball",
 "35% chance on kill: blood spikes rise",
@@ -307,6 +309,7 @@
 "Can start from F",
 "Climb with the party from F",
 "On F",
+"Fell from Floor",
 "Can start on F",
 "Got on F · power ×",
 "F's",
@@ -395,8 +398,5 @@
 "35% chance on crit: 2 bleed stacks",
 "35% chance on crit: blood spikes",
 "40% chance on crit: 2 poison stacks",
-"45% void collapse on crit",
-"50% lightning on crit",
-"50% chance on crit: shadow slash in a 28 radius (60",
-"Crits give for 6s Sense +2"
+"45% void collapse on crit"
 ]

@@ -172,6 +172,7 @@ export function createClimb(ctx) {
     if (w) w.state = 'over';
     const title = kind === 'top' ? '탑의 꼭대기에 닿았다!' : kind === 'dead' ? '쓰러졌다…' : '탑에서 물러났다';
     const by = kind === 'dead' && w?.climb?.lastBy ? `${w.climb.f}층에서 ${w.climb.lastBy}에게 쓰러졌다` : '';
+    if (kind === 'fall') { ctx.fallOut({ f: w.climb.f, keptN: Object.values(res.kept || {}).reduce((a, b) => a + b, 0), gold: res.gold || 0, ups: res.ups || 0, next: climbStarts(c.lords).at(-1) }); return; } // 창 대신: 떨어지는 장면 → 바깥 들판
     const keptN = Object.values(res.kept || {}).reduce((a, b) => a + b, 0);
     const starts = climbStarts(c.lords), next = starts[starts.length - 1];
     ctx.sfx(kind === 'dead' ? 'error' : 'levelup', { vol: 0.7 });
@@ -187,7 +188,7 @@ export function createClimb(ctx) {
   function end(kind) { // 세계가 쓰러졌을 때 · 긴급 귀환
     const r = run(), w = ctx.world();
     if (!r) return false;
-    finish(kind === 'dead' ? 'dead' : 'retreat', r, w);
+    finish(kind === 'dead' || kind === 'fall' ? kind : 'retreat', r, w);
     return true;
   }
 
@@ -208,7 +209,7 @@ export function createClimb(ctx) {
   }
   function showRecords(back) {
     const c = CS();
-    const rows = (c.history || []).map((h) => `<tr><td>${h.startF || 1}→${h.f}층</td><td>${h.kind === 'top' ? '꼭대기!' : h.kind === 'dead' ? '쓰러짐' : '물러남'}</td><td>${fmtT(h.time)}</td><td>${h.oath ? `서약 ${h.oath}` : ''}</td></tr>`).join('');
+    const rows = (c.history || []).map((h) => `<tr><td>${h.startF || 1}→${h.f}층</td><td>${h.kind === 'top' ? '꼭대기!' : h.kind === 'dead' ? '쓰러짐' : h.kind === 'fall' ? '떨어짐' : '물러남'}</td><td>${fmtT(h.time)}</td><td>${h.oath ? `서약 ${h.oath}` : ''}</td></tr>`).join('');
     ctx.showModal(`<h2>등반 기록</h2><p>오른 횟수 ${c.runs} · 꼭대기 ${c.wins || 0}번 · 최고 ${c.best}층</p><table class="cl-rec">${rows}</table><div class="actions"><button id="clBack">돌아간다</button></div>`, () => {});
     document.getElementById('clBack').onclick = () => { close(); back?.(); };
   }

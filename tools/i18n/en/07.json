@@ -1,4 +1,5 @@
 [
+"Strength and Magic raise attack, Agility raises attack speed and evasion, Vitality raises max HP, Sense raises critical hits, and Spirit lowers skill cooldowns and resists status effects",
 "Strength · Agility",
 "Strength · Health",
 "Guard Charge",
@@ -397,6 +398,5 @@
 "The fading light",
 "Fire that relights after going out",
 "Cave-in",
-"An undying ember trapped in glass",
-"Undying Light"
+"An undying ember trapped in glass"
 ]
