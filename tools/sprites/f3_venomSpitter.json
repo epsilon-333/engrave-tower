@@ -1,1 +1,1 @@
-{"u_f3venomSpitter": {"img": "f3_venomSpitter.png", "w": 34, "h": 21, "art": {"fy": 1}, "anims": {"idle": {"row": 0, "n": 8}, "run": {"row": 1, "n": 8}, "attack": {"row": 2, "n": 6}, "hit": {"row": 3, "n": 2}, "death": {"row": 4, "n": 5}}}}
+{"u_f3venomSpitter": {"img": "f3_venomSpitter.png", "w": 34, "h": 25, "art": {"fy": 2}, "anims": {"idle": {"row": 0, "n": 8}, "run": {"row": 1, "n": 8}, "attack": {"row": 2, "n": 6}, "hit": {"row": 3, "n": 2}, "death": {"row": 4, "n": 5}}}}

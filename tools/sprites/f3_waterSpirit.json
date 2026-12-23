@@ -1,1 +1,1 @@
-{"u_f3waterSpirit": {"img": "f3_waterSpirit.png", "w": 34, "h": 23, "art": {"fy": 3}, "anims": {"idle": {"row": 0, "n": 8}, "run": {"row": 1, "n": 8}, "attack": {"row": 2, "n": 6}, "hit": {"row": 3, "n": 2}, "death": {"row": 4, "n": 5}}}}
+{"u_f3waterSpirit": {"img": "f3_waterSpirit.png", "w": 34, "h": 26, "art": {"fy": 3}, "anims": {"idle": {"row": 0, "n": 8}, "run": {"row": 1, "n": 8}, "attack": {"row": 2, "n": 6}, "hit": {"row": 3, "n": 2}, "death": {"row": 4, "n": 5}}}}

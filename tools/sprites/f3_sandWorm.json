@@ -1,1 +1,1 @@
-{"u_f3sandWorm": {"img": "f3_sandWorm.png", "w": 60, "h": 17, "art": {"fy": 1}, "anims": {"idle": {"row": 0, "n": 8}, "run": {"row": 1, "n": 8}, "attack": {"row": 2, "n": 6}, "hit": {"row": 3, "n": 2}, "death": {"row": 4, "n": 5}}}}
+{"u_f3sandWorm": {"img": "f3_sandWorm.png", "w": 60, "h": 36, "art": {"fy": 2}, "anims": {"idle": {"row": 0, "n": 8}, "run": {"row": 1, "n": 8}, "attack": {"row": 2, "n": 6}, "hit": {"row": 3, "n": 2}, "death": {"row": 4, "n": 5}}}}

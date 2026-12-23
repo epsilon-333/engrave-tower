@@ -1,1 +1,1 @@
-{"u_f3rockThrower": {"img": "f3_rockThrower.png", "w": 52, "h": 33, "art": {"fy": 2, "px": 1}, "anims": {"idle": {"row": 0, "n": 8}, "run": {"row": 1, "n": 8}, "attack": {"row": 2, "n": 6}, "hit": {"row": 3, "n": 2}, "death": {"row": 4, "n": 5}}}}
+{"u_f3rockThrower": {"img": "f3_rockThrower.png", "w": 52, "h": 34, "art": {"fy": 2, "px": 1}, "anims": {"idle": {"row": 0, "n": 8}, "run": {"row": 1, "n": 8}, "attack": {"row": 2, "n": 6}, "hit": {"row": 3, "n": 2}, "death": {"row": 4, "n": 5}}}}

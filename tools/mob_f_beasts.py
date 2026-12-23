@@ -53,7 +53,7 @@ raptor('raptor', 'raptor', 0); raptor('raptorAlpha', 'raptorAlpha', 1)
 # ── 두꺼비 · 개구리: 움츠렸다 뛴다
 def frog(name, img, eyes, at, recolor=None, shut=None):
     hop = [dict(sq=(1.1, .85)), dict(B=(0, 1)), dict(B=(1, 4)), dict(B=(1, 5)), dict(B=(1, 4)), dict(B=(0, 1)), dict(sq=(1.1, .85)), dict()]
-    soft(name, img, at, eyes, dict(idle=[dict(sq=(1, 1 if i < 4 else .93)) for i in range(8)], run=hop, attack=[dict(B=(-1, 0), sq=(1.08, .88)), dict(B=(-2, 0), sq=(1.15, .78)), dict(B=(3, 3), sq=(1, 1.08)), dict(B=(5, 1)), dict(B=(3, 0), sq=(1.1, .88)), dict(B=(1, 0))], hit=[dict(B=(-2, 1), eye=2), dict(B=(-1, 0), eye=2)], death=[dict(B=(-2, 1), eye=2), dict(B=(-3, 3), eye=2), dict(B=(-3, 0), sq=(1.1, .8), eye=2), dict(B=(-3, 0), sq=(1.2, .6), eye=2), dict(B=(-3, 0), sq=(1.2, .6), eye=2)]), recolor=recolor, shut=shut)
+    soft(name, img, at, eyes, dict(idle=[dict(sq=(1, 1 if i < 4 else .93)) for i in range(8)], run=hop, attack=[dict(B=(-1, 0), sq=(1.08, .88)), dict(B=(-2, 0), sq=(1.15, .78)), dict(B=(3, 3), sq=(1, 1.08)), dict(B=(5, 1)), dict(B=(3, 0), sq=(1.1, .88)), dict(B=(1, 0))], hit=[dict(B=(-2, 1), eye=2), dict(B=(-1, 0), eye=2)], death=fallback(pi)), recolor=recolor, shut=shut)
 frog('toad', 'toad', [(14, 3, 4, 3)], (11, 8))
 frog('venomSpitter', 'venomSpitter', None, (10, 8))
 # ── 웅크린 짐승 (잠복자): 앞발로 할퀸다
@@ -61,7 +61,7 @@ def lurk(name, img, head, neck, paw, pat, eyes, body, tail, H0):
     P_ = dict(J=P(paw, pat, z=5, th=2, r=.8, soft=0, thin=1), H=P(head, neck, z=3, th=3.5, r=2, soft=0)); m = Mob(img, dict(at=body, foot=(int(body[0]), H0), th=4, soft=0), P_, eyes=dict(p='H', box=eyes, sw=4), noink=[('H', 'B')]); j = lambda i, o=0: (r0(1.6 * sn(i, 8, o)), max(0, r0(1.6 * cos((i / 8 + o) * TAU))))
     mob(name, m, dict(idle=[dict(B=(0, 0), H=(0, BOB[i])) for i in range(8)], run=[dict(B=(0, UP[i]), H=(0, UP[i - 1] - UP[i]), J=(j(i)[0], j(i)[1] - UP[i])) for i in range(8)],
         attack=[dict(B=(-1, 0), H=(-1, 0), J=(0, 1)), dict(B=(-2, 0), H=(-1, 1), J=(2, 2, .2)), dict(B=(3, 1), H=(1, 0), J=(4, 2, .3)), dict(B=(4, 0), H=(1, -1), J=(4, 0)), dict(B=(3, 0), H=(0, -1), J=(2, 0)), dict(B=(1, 0))], hit=[dict(B=(-2, 0), H=(-1, 0), eye=2), dict(B=(-1, 0), eye=2)],
-        death=[dict(B=(-2, 0), H=(-1, 1), eye=2), dict(B=(-3, 2), H=(-1, 0), eye=2), dict(B=(-3, 0), H=(0, -1), sq=(1.05, .85), eye=2), dict(B=(-3, 0), H=(0, -2), sq=(1.12, .65), eye=2), dict(B=(-3, 0), H=(0, -2), sq=(1.12, .65), eye=2)]))
+        death=fallback(pi)))
 lurk('caveLurker', 'caveLurker', [13, -1, 99, 9], (15, 7), [[15, 10, 99, 17]], (17, 11), [(18, 5, 6, 4)], (8, 11), None, 18)
 lurk('snowLurker', 'snowLurker', [13, 1, 99, 7], (14, 6), [[14, 9, 99, 15]], (16, 10), [(17, 3, 6, 4)], (7, 9), None, 16)
 # ── 기는 것: 마디가 차례로 출렁인다
@@ -70,13 +70,13 @@ def crawl(name, img, eyes, at, L_, a=1.5, recolor=None, bite=0, shut=None, lift=
     f = lambda i, k=1, s=1: wave(a * k, L_, -i / 8 * TAU * s)
     soft(name, img, at, eyes, dict(idle=[dict(fx=wave(.8, L_, -i / 8 * TAU)) for i in range(8)], run=[dict(B=(r0(sn(i)), 0), fx=f(i)) for i in range(8)],
         attack=[dict(B=(-1, 0), sq=(.94, 1.08)), dict(B=(-3, 0), sq=(.86, 1.18)), dict(B=(4, 1), sq=(1.1, .95)), dict(B=(6, 0), sq=(1.12, .9)), dict(B=(3, 0)), dict(B=(1, 0))], hit=[dict(B=(-2, 0), sq=(.92, 1.08), eye=2), dict(B=(-1, 0), eye=2)],
-        death=[dict(B=(-2, 0), sq=(.9, 1.1), eye=2), dict(B=(-3, 2), sq=(.95, 1), eye=2), dict(B=(-3, 0), sq=(1.05, .85), eye=2), dict(B=(-3, 0), sq=(1.1, .65), eye=2), dict(B=(-3, 0), sq=(1.1, .65), eye=2)]), recolor=recolor, shut=shut, th=th, art=art)
+        death=fallback(pi)), recolor=recolor, shut=shut, th=th, art=art)
 crawl('leech', 'leech', None, (13, 5), 13)
 crawl('sandWorm', 'sandWorm', None, (19, 7), 18, a=2)
 crawl('salamander', 'salamander', None, (15, 5), 22, a=1)
 def slug(name, img, eyes):
     s = lambda a, i: (lambda x, y: (np.where(y > 8, np.rint(a * np.sin(i / 8 * TAU)) , 0), 0))      # 더듬이와 머리가 옆으로 살랑
     soft(name, img, (6, 11), eyes, dict(idle=[dict(fx=s(1, i)) for i in range(8)], run=[dict(sq=((1.14, .93) if i in (1, 2, 3) else (.93, 1.06) if i in (5, 6, 7) else (1, 1)), B=((0, 1, 1, 1, 0, -1, -1, -1)[i], 0)) for i in range(8)],
-        attack=[dict(sq=(1.1, .88)), dict(B=(-1, 0), sq=(1.2, .76)), dict(B=(3, 2), sq=(.92, 1.12)), dict(B=(4, 0), sq=(1.08, .95)), dict(B=(2, 0), sq=(1.1, .9)), dict(B=(1, 0))], hit=[dict(B=(-2, 0), eye=2), dict(B=(-1, 0), eye=2)], death=[dict(B=(-2, 0), eye=2), dict(B=(-2, 2), sq=(.95, 1.05), eye=2), dict(B=(-2, 0), sq=(1.15, .8), eye=2), dict(B=(-2, 0), sq=(1.35, .5), eye=2), dict(B=(-2, 0), sq=(1.45, .38), eye=0)]))
+        attack=[dict(sq=(1.1, .88)), dict(B=(-1, 0), sq=(1.2, .76)), dict(B=(3, 2), sq=(.92, 1.12)), dict(B=(4, 0), sq=(1.08, .95)), dict(B=(2, 0), sq=(1.1, .9)), dict(B=(1, 0))], hit=[dict(B=(-2, 0), eye=2), dict(B=(-1, 0), eye=2)], death=fallback()))
 slug('mossSlug', 'mossSlug', None); slug('frostSlug', 'frostSlug', None)
 if __name__ == '__main__': run()

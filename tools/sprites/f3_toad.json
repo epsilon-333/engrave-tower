@@ -1,1 +1,1 @@
-{"u_f3toad": {"img": "f3_toad.png", "w": 36, "h": 22, "art": {"fy": 1}, "anims": {"idle": {"row": 0, "n": 8}, "run": {"row": 1, "n": 8}, "attack": {"row": 2, "n": 6}, "hit": {"row": 3, "n": 2}, "death": {"row": 4, "n": 5}}}}
+{"u_f3toad": {"img": "f3_toad.png", "w": 38, "h": 28, "art": {"fy": 2}, "anims": {"idle": {"row": 0, "n": 8}, "run": {"row": 1, "n": 8}, "attack": {"row": 2, "n": 6}, "hit": {"row": 3, "n": 2}, "death": {"row": 4, "n": 5}}}}
