@@ -2,7 +2,6 @@
 // 몸 고리 · 꼬리 · 날아가는 온몸 · 물 용머리 · 여의주는 보스와 같은 방법으로 찍은 그림(tools/fx_dragon.py) · 나머지는 여기서
 import { R, TAU, hs, px, blob, bmp, spr, pixels, dith, ditherShape } from './fxkit.js';
 import { sfx } from '../audio.js';
-import { lashAt } from '../sim/seadragon.js';
 import { waterline, sunk, crown, vortex, poly } from './shoal.js';
 import { sprite, frames } from './assets.js';
 // 물에서 솟은 것: 그림을 찍고 밑동을 물속으로 이어 준다
@@ -115,39 +114,8 @@ function coilBody(g, w, o, front) { const n = R(Math.max(110, o.r * 2.6)), P = c
   for (const q of P) if (on(q) && (!front || Math.sin(q[4]) > k0)) disc(q, q[3] + 1, 0, 0, '#08091a'); for (const q of P) if (on(q)) disc(q, q[3], 0, 0, '#14394a'); for (const q of P) if (on(q)) disc(q, q[3] - 1.5, -0.5, -1.5, '#1f6068');
   for (let i = 0; i < n; i++) { const q = P[i], X = q[0], Y = q[1] - q[2], T = q[3]; if (!on(q)) continue; const c = Math.cos(q[4]), s = Math.sin(q[4]); if (i % 5 === 0) for (let j = -2; j <= 2; j++) { const v = j / 2.4, x = X + c * v * T * 0.8 - s * (1 - v * v) * 2 * o.dir, y = Y + s * v * T * 0.6 + c * (1 - v * v) * 1.4 * o.dir - 1; if (y < q[1] + 2) px(g, x, y, '#14394a', 1, j & 1 ? 1 : 2); } if (i % 5 === 2) px(g, X - 1, Y - T * 0.55, '#3c8c84', 1, 2); if (i % 5 === 3) px(g, X, Y - T * 0.55, '#86c4a0', 1, 1); } // 겹비늘 · 등 위의 빛
   for (let i = 0; i < n; i += 2) { const q = P[i]; if (!on(q)) continue; const c = Math.cos(q[4]), wl = q[1] + 4, z = q[3] * q[3] - (q[2] + 3) ** 2; if (z < 2) continue; const h = Math.sqrt(z); if (Math.sin(i * 0.9 + w.t * 4) < -0.55) continue; if (Math.abs(c) < 0.8) px(g, q[0], wl, '#c4e8e0', 1, 2); else for (const e of [-1, 1]) px(g, q[0] + e * (h + 1), wl - 2, '#c4e8e0', 1, 1); } } // 물이 닿는 줄
-// 꼬리 한 줄기: 점마다 [땅 x, 땅 y, 높이, 굵기, 끝까지 간 몫] — 물보다 낮은 자리는 그리지 않는다
-const TL = 104, TN = 62, ez = (v) => { const q = Math.max(0, Math.min(1, v)); return q * q * (3 - 2 * q); };
-const thick = (v) => 9.5 * (1 - 0.7 * v ** 1.5);
-// 솟아 내려치기: 마디마다 기운 각 φ (1.57 곧게 · 그보다 크면 뒤로 젖힘 · 0 물에 누움) — 끝으로 갈수록 늦게 따라온다
-function slamPts(o) {
-  const U = o.up, c = Math.cos(o.a), s = Math.sin(o.a) * 0.62, ds = TL / TN, out = Math.max(0, 1 - o.t / 0.3), slip = TL * Math.max(1 - ez(o.el / (U * 0.45)), out * out), P = []; let h = 0, z = 0;
-  for (let i = 0; i <= TN; i++) { const v = i / TN, tt = o.el - v * 0.13, back = ez((tt - U * 0.38) / (U * 0.3)), dn = Math.min(1, Math.max(0, (tt - (U - 0.3)) / 0.17)), S = dn * dn, after = Math.max(0, o.el - U);
-    const up = 1.42 + 0.34 * Math.sin(v * 4.2 - o.el * 7) * v + back * (0.5 + 0.75 * v), lie = (v < 0.5 ? 0.8 - 2.5 * v : -0.45 + 0.9 * (v - 0.5)) + 0.55 * Math.exp(-after * 7) * Math.sin(v * 8 - after * 22) * v, ph = up + (lie - up) * S;
-    if (i * ds < slip) { P.push([o.x, o.y, -14, thick(v), v]); continue; } h += Math.cos(ph) * ds; z = Math.max(S > 0.9 ? 1 : 0, z + Math.sin(ph) * ds); P.push([o.x + c * h, o.y + s * h, z - out * 5, thick(v), v]); }
-  return P;
-}
-const lashA = (o, el) => { const u = (el - o.wind) / o.sweep, back = ez(el / (o.wind * 0.9)) * (1 - ez(u * 3)); return lashAt(o.a, o.fl, u) - o.fl * 0.42 * back; };
-function lashPts(o) {
-  const e = o.src, ds = (o.len + 6) / TN, out = Math.max(0, 1 - o.t / 0.28), slip = (o.len + 6) * Math.max(1 - ez(o.el / (o.wind * 0.6)), out * out), b = lashA(o, o.el), P = [], cock = ez(o.el / o.wind) * (1 - ez((o.el - o.wind) / (o.sweep * 0.4))); let x = e.x + Math.cos(b) * 17, y = e.y + 3 + Math.sin(b) * 9;
-  for (let i = 0; i <= TN; i++) { const v = i / TN, a = lashA(o, o.el - v * 0.17) - o.fl * 0.25 * v * cock; if (i * ds < slip) { P.push([x, y, -14, thick(v), v]); continue; } x += Math.cos(a) * ds * 0.86; y += Math.sin(a) * ds * 0.62; P.push([x, y, 3 + 5 * Math.sin(Math.min(1, v * 1.5) * Math.PI) + cock * 30 * v ** 1.6 + 1.5 * Math.sin(v * 9 - o.el * 12) - out * 6, thick(v), v]); }
-  return P;
-}
-// 꼬리가 지나간 물: 끝이 그린 길을 따라 이는 흰 물결 · 튀는 물방울
-function lashWake(g, w, o) { const e = o.src, u = (o.el - o.wind) / o.sweep; if (u < 0.05) return; const f = Math.min(1, o.t * 3); for (let i = 0; i < 150; i++) { const q = i / 150, el = o.el - 0.1 - q * 0.34; if (el < o.wind) break; const a = lashA(o, el); if (el > o.wind + o.sweep) continue; for (const [d, n] of [[0.97, 3], [0.8, 2], [0.58, 1]]) { const sg = R((o.el - 0.1 - q * 0.34) * 36); if (hs(sg, n) < 0.2 + q * 0.55) continue; const rr = o.len * 0.92 * d + q * 7 + hs(sg, n + 4) * 6; px(g, e.x + Math.cos(a) * rr, e.y + 3 + Math.sin(a) * rr * 0.66, d > 0.9 && q < 0.4 ? '#ffffff' : INK[4], f * (1 - q) * 0.9, d > 0.9 && q < 0.5 ? 2 : 1); } } }
-function eel(g, w, P, o) {
-  const n = P.length, S = P.map((q) => [q[0], q[1] - q[2], q[1] + 3, q[3], q[4], q[2] + q[3] > 1]), on = (q) => q[5]; if (!S.some(on)) return;
-  const disc = (q, rr, dx, dy, c) => { const X = R(q[0] + dx), Y = q[1] + dy; g.fillStyle = c; for (let y = -R(rr); y <= rr; y++) { if (Y + y > q[2]) break; const h = R(Math.sqrt(Math.max(0, rr * rr - y * y))); g.fillRect(X - h, R(Y + y), h * 2 + 1, 1); } };
-  const tan = (i) => { const a = S[Math.max(0, i - 2)], b = S[Math.min(n - 1, i + 2)], dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1; return [dx / l, dy / l]; }, fl = Math.cos(o.a) < 0 ? -1 : 1; // 배는 내려치는 쪽 (왼쪽 법선 × fl)
-  for (let i = 5; i < n - 7; i += 7) { const q = S[i]; if (!on(q)) continue; const [tx, ty] = tan(i), nx = ty * fl, ny = -tx * fl, h = q[3] + 7 - q[4] * 3, b = q[3] - 2; for (const [k, m, c] of [[5, 1, '#1c0816'], [3.5, -0.5, RED[2]], [1.6, -1.5, RED[3]]]) poly(g, [[q[0] + nx * b - tx * k, q[1] + ny * b - ty * k], [q[0] + nx * b + tx * k, q[1] + ny * b + ty * k], [q[0] + nx * (h + m) - tx * 4, q[1] + ny * (h + m) - ty * 4]], c); } // 등지느러미: 끝이 밑동 쪽으로 눕는다
-  if (on(S[n - 1])) { // 꼬리지느러미: 마지막 마디가 향한 쪽으로 벌어진다
-    const q = S[n - 1], [tx, ty] = tan(n - 2), T = (d, v) => [q[0] + tx * d - ty * v, q[1] + ty * d + tx * v], sh = (m) => [T(-4 - m, 0), T(1, 5 + m), T(9, 10 + m), T(24 + m, 15 + m), T(17 + m, 7), T(15 + m, 3), T(20 + m, 0), T(15 + m, -3), T(17 + m, -7), T(24 + m, -15 - m), T(9, -10 - m), T(1, -5 - m)];
-    poly(g, sh(1.4), '#1c0816'); poly(g, sh(0), RED[2]); for (const s of [1, -1]) { poly(g, [T(0, 2 * s), T(8, 6 * s), T(22, 13 * s), T(13, 9 * s)], s * fl < 0 ? RED[3] : RED[1]); for (let d = 3; d < 18; d++) px(g, ...T(d, s * (1 + d * 0.5)), RED[1], 1, 1); } }
-  for (const q of S) if (on(q)) disc(q, q[3] + 1, 0, 0, '#08091a'); for (const q of S) if (on(q)) disc(q, q[3], 0, 0, '#14394a');
-  for (let i = 0; i < n; i++) { const q = S[i]; if (!on(q)) continue; const [tx, ty] = tan(i), nx = ty * fl, ny = -tx * fl; disc(q, q[3] * 0.72, nx * q[3] * 0.24 - 0.5, ny * q[3] * 0.24 - 0.5, '#1f6068'); }
-  for (let i = 0; i < n - 1; i++) { const q = S[i]; if (!on(q)) continue; const [tx, ty] = tan(i), nx = ty * fl, ny = -tx * fl, t = q[3]; for (let j = 0.42; j <= 0.9; j += 1 / Math.max(3, t)) { const y = q[1] - ny * t * j; if (y <= q[2]) px(g, q[0] - nx * t * j, y, i % 4 === 0 ? '#6c4c38' : j > 0.75 ? '#a88858' : '#d8c08c', 1, 2); } // 배 비늘
-    if (i % 5 === 2) for (const j of [0.05, 0.4]) { const y = q[1] + ny * t * j; if (y < q[2]) { px(g, q[0] + nx * t * j, y, '#14394a', 1, 2); px(g, q[0] + nx * t * (j + 0.2), y + ny * t * 0.2, '#3c8c84', 1, 1); } } if (i % 5 === 4) px(g, q[0] + nx * t * 0.62, q[1] + ny * t * 0.62, '#86c4a0', q[1] + ny * t * 0.62 < q[2] ? 1 : 0, 1); }
-  for (let i = 0; i < n; i++) { const q = S[i], p = P[i]; if (!on(q) || p[2] > q[3] + 1) continue; const z = q[3] * q[3] - Math.min(q[3], p[2] + 3) ** 2, h = Math.sqrt(Math.max(4, z)); if (Math.sin(i * 0.9 + w.t * 5) < -0.4) continue; if (Math.abs(tan(i)[0]) > 0.5) { if (q[1] + q[3] > q[2] - 3) px(g, q[0], Math.min(q[2], q[1] + q[3] + 1), '#c4e8e0', 1, 2); } else if (i < 4 || p[2] < 2) for (const e of [-1, 1]) px(g, q[0] + e * (h + 1), q[2], '#c4e8e0', 1, 2); } // 물이 닿는 줄
-}
+// 솟아 내려치는 꼬리: 몸과 같은 방법으로 찍은 그림 (tools/boss_dragonlash.py tail · 물 높이에서 잘림 · 물거품 · 물속 그늘까지 한 장)
+function slamTail(g, o) { const F = frames('u_seaTail', Math.sin(o.a) > 0 ? 'down' : 'up'), fl = Math.cos(o.a) < 0, im = F.length && sprite(F[Math.max(0, Math.min(F.length - 1, Math.floor(o.el / (o.el + o.t) * F.length)))], '', false, fl); if (im) g.drawImage(im, R(o.x) - (fl ? im.width - 40 : 40), R(o.y) - 130); }
 const OBJS = {
   sdBeam: { a(r, g, w, o) { const e = boss(w, o.id); if (!e) return; const q = tipOf(r, e), ex = o.x + Math.cos(o.a) * o.L, ey = o.y - 10 + Math.sin(o.a) * o.L, L = Math.hypot(ex - q.x, ey - q.y), a = Math.atan2(ey - q.y, ex - q.x), k = Math.min(1, o.el / 0.12, o.t / 0.2), im = beamTex(((Math.floor(-w.t * 26) % 8) + 8) % 8), hh = R(26 * k * (1 + 0.08 * Math.sin(w.t * 40))); g.save(); g.translate(R(q.x), R(q.y)); g.rotate(a); for (let d = 0; d < L; d += 96) { const n = Math.min(96, L - d); g.drawImage(im, 0, 0, n, 30, d, -hh / 2, n, hh); } g.restore();
       ditherShape(g, blob(q.x, q.y, 13 * k, R(w.t * 16), 0.9, 10, 0.5), INK[4], 1, 1.3); ditherShape(g, blob(q.x, q.y, 7 * k, R(w.t * 16) + 1, 0.9, 9, 0.4), '#ffffff', 1, 1.5); for (let i = 0; i < 12; i++) { const d = ((w.t * 3.2 + hs(i, 1)) % 1) * L, s = i % 2 ? 1 : -1, v = 14 + Math.sin(w.t * 9 + i * 2) * 4; for (let j = 0; j < 5; j++) px(g, q.x + Math.cos(a) * (d - j * 3) - Math.sin(a) * s * v, q.y + Math.sin(a) * (d - j * 3) + Math.cos(a) * s * v, j < 2 ? '#ffffff' : INK[3], (1 - j * 0.18) * k, j < 2 ? 2 : 1); } },
@@ -155,8 +123,7 @@ const OBJS = {
   sdRing: { slices: (o) => [o.y - o.r * 0.3, o.y + o.r * 0.55], s(r, g, w, o, y) { coilBody(g, w, o, y > o.y); },
     g(r, g, w, o) { sunk(g, coilPts(o, w, 0, 48).map(([x, Y]) => [x, Y + 5]), 26, 0.45, false); const gp = o.a + (0.5 / 13) * TAU; for (let j = 0; j < 3; j++) { const d = o.r + 12 + j * 8 + ((w.t * 16) % 8); for (const s of [-1, 1]) for (let i = 0; i < 5; i++) px(g, o.x + Math.cos(gp) * (d - i * 1.4) - Math.sin(gp) * s * i * 2, o.y + (Math.sin(gp) * (d - i * 1.4) + Math.cos(gp) * s * i * 2) * 0.62, GO[3], 0.9, 2); } } }, // 빈 틈: 금빛 화살 결
   // 꼬리: 물 밑으로 돌아간 몸이 이어져 있다 · 끝부터 솟아 → 뒤로 젖혔다가 → 밑동부터 넘어가고 끝이 늦게 따라와 물을 친다 → 물속으로 끌려 들어간다
-  sdTail: { sy: 3, g(r, g, w, o) { const e = o.src; if (!e || e.kGone) return; const x0 = e.x - e.dir * 20, k = Math.min(1, o.el * 4, o.t * 4), dx = o.x - x0, dy = o.y - e.y, l = Math.hypot(dx, dy) || 1, sd = Math.sin(o.a) > 0 ? -1 : 1, P = []; for (let i = 0; i <= 16; i++) { const v = i / 16, n = Math.sin(v * Math.PI) * 30 * sd + Math.sin(v * 9 - w.t * 5) * 5; P.push([x0 + dx * v, e.y + 6 + dy * v + n * Math.min(1, Math.abs(dx) / l + 0.4)]); } sunk(g, P, 20, 0.45 * k, false); }, s(r, g, w, o) { eel(g, w, slamPts(o), o); } },
-  sdLash: { slices: (o) => { const b = lashA(o, o.el); return [o.src.y + (Math.sin(b) > 0.05 ? 7 : -3)]; }, g(r, g, w, o) { lashWake(g, w, o); }, s(r, g, w, o) { eel(g, w, lashPts(o), o); } },
+  sdTail: { sy: 3, g(r, g, w, o) { const e = o.src; if (!e || e.kGone) return; const x0 = e.x - e.dir * 20, k = Math.min(1, o.el * 4, o.t * 4), dx = o.x - x0, dy = o.y - e.y, l = Math.hypot(dx, dy) || 1, sd = Math.sin(o.a) > 0 ? -1 : 1, P = []; for (let i = 0; i <= 16; i++) { const v = i / 16, n = Math.sin(v * Math.PI) * 30 * sd + Math.sin(v * 9 - w.t * 5) * 5; P.push([x0 + dx * v, e.y + 6 + dy * v + n * Math.min(1, Math.abs(dx) / l + 0.4)]); } sunk(g, P, 20, 0.45 * k, false); }, s(r, g, w, o) { slamTail(g, o); } },
   sdHead: { sy: 2, s(r, g, w, o) { wspr(g, 'fd_head', headF(o), o.x, o.y + 4, 40, 72, { flip: o.dir }, w.t); } },
   sdFly: { a(r, g, w, o) { spr(g, 'fd_fly', R(o.el * 12), o.x, o.y - 14, 125, 48, { flip: o.dir }); }, g(r, g, w, o) { ditherShape(g, (q) => { const P = [], n = 16; for (const s of [1, -1]) for (let i = 0; i <= n; i++) { const v = s > 0 ? i / n : 1 - i / n, X = (v * 2 - 1) * 110; P.push([o.x + X, o.y + 8 + Math.sin(X * 0.045 - w.t * 9) * 5 + s * 6 * q * Math.sin(Math.min(1, v * 1.4 + 0.1) * Math.PI / 2)]); } return P; }, '#04080e', 0.5, 1.2); } },
   sdPearl: { sy: 1, s(r, g, w, o) { const z = 14 + Math.sin(w.t * 3) * 3, fade = o.t < 1 && R(w.t * 14) % 2 ? 0.4 : 1; g.fillStyle = 'rgba(4,8,14,0.4)'; g.fillRect(R(o.x - 8), R(o.y), 16, 3); g.fillRect(R(o.x - 5), R(o.y - 1), 10, 5); spr(g, 'fd_orb', R(w.t * 9), o.x, o.y - z + 7, 22, 30, { a: fade }); if (o.cd < 0.5) for (let i = 0; i < 8; i++) { const a = i / 8 * TAU + o.sp, d = 28 * o.cd * 2 + 8; px(g, o.x + Math.cos(a) * d, o.y - z + Math.sin(a) * d * 0.8, '#e8ffff', 1, 2); } }, g(r, g, w, o) { for (let i = 0; i < 4; i++) { const a = w.t * 1.4 + i * TAU / 4, q = 17 + Math.sin(w.t * 5) * 2; for (let j = 0; j < 5; j++) px(g, o.x + Math.cos(a + j * 0.14) * q, o.y + 1 + Math.sin(a + j * 0.14) * q * 0.56, GO[j < 2 ? 3 : 2], 0.95, 2); } } },
@@ -178,6 +145,7 @@ export const SEADRAGON_FX = {
       case 'sdBiteTele': add('biteTele', { ...ev, max: ev.dur }); return true;
       case 'sdBite': add('bite', { ...ev, max: 0.34 }); chips(add, ev.x, ev.y, 6, 80, 90, [RED[3], RED[4], GO[3]]); sfx('hitArmor', { vol: 1, rate: 0.6 }); sfx('gulp', { vol: 0.6, rate: 1.4 }); return true;
       case 'sdWhipTele': add('whipTele', { ...ev, max: ev.dur }); return true;
+      case 'sdWake': add('burst', { x: ev.x, y: ev.y, r: 9, max: 0.45 }); add('burstB', { x: ev.x, y: ev.y, r: 9, max: 0.45 }); return true;
       case 'sdWhip': sfx('heavySwing', { vol: 1.1, rate: 0.65 }); sfx('wave', { vol: 0.5, rate: 1.6 }); return true;
       case 'sdDig': add('dig', { ...ev, max: ev.dur + 0.15 }); sfx('gurgle', { vol: 0.8, rate: 0.7 }); return true;
       case 'sdSink': add('burst', { ...ev, r: 26, max: 0.6 }); add('burstB', { ...ev, r: 26, max: 0.6 }); chips(add, ev.x, ev.y, 10, 70, 150, [INK[4], INK[3], '#ffffff']); sfx('gurgle', { vol: 0.8, rate: 0.5 }); return true;

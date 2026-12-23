@@ -9,7 +9,7 @@ import { makeKit, k2ang } from './kit2.js';
 
 export const SL = {
   slam: { wind: 0.5, r: 56, arc: 1.7, k: 1.35 },
-  lash: { wind: 0.55, sweep: 0.4, after: 0.45, lag: 0.08, len: 118, arc: 2.5, k: 1.1, push: 60 },
+  lash: { wind: 0.55, sweep: 0.5, after: 0.5, lag: 0.09, len: 118, from: -1.6, to: 1.0, k: 1.1, push: 60 },
   ball: { wind: 0.5, n: [3, 4, 5], spd: 140, dist: 150, fan: 0.35, k: 0.9, shards: 8, sSpd: 120, sK: 0.45 },
   big: { wind: 0.8, spd: 95, dist: 170, rad: 14, k: 1.3, shards: 10, slimes: 3 },
   rain: { wind: 0.55, fall: 0.9, n: [6, 8, 8], gap: 0.16, r: 24, k: 1.0 },
@@ -31,8 +31,8 @@ const Z = (e) => e.isHalf ? 0.75 : 1; // 갈라진 몸은 넓이도 작다
 const pin = (mv, k, i) => { mv.show = k; mv.showAt = 0; mv.showFps = 1; mv.showLoop = [i, i + 1]; }; // 그 줄의 한 장면에 멈춰 둔다
 const play = (w, mv, k, fps = 11, loop = null) => { mv.show = k; mv.showAt = w.t; mv.showFps = fps; mv.showLoop = loop; };
 const slow = (w, x, y, r) => { const p = w.player; if (Math.hypot(p.x - x, (p.y - y) / GROUND_RY) < r && !(p.airT > 0)) p.oozeT = 0.15; };
-/** 채찍 팔의 각: u 0→1 (느리게 떠나 가운데서 가장 빠르다) */
-export const armAt = (a, sd, u) => { const v = Math.max(0, Math.min(1, u)); return a + sd * SL.lash.arc * (v * v * (3 - 2 * v) - 0.5); };
+/** 휩쓰는 촉수의 각 (뒤에서 앞으로 · sd 바라보는 쪽 · tools/boss_slimelash.py와 같은 셈) */
+export const armAt = (sd, u) => { const v = Math.max(0, Math.min(1, u)), a = SL.lash.from + (SL.lash.to - SL.lash.from) * v * v * (3 - 2 * v); return sd > 0 ? a : Math.PI - a; };
 const goo = (w, x, y, r, t = SL.trail.life) => (w.slimeTrail ||= []).push({ x, y, t, max: t, r, s: Math.random() * 100 });
 const daze = (w, e, t) => { e.mv = null; e.jumpH = 0; e.kDaze = t; w.k2Start(e, w.player, 'slime', 'dazed'); return true; };
 const king = (f) => (w, e, ...a) => e.isHalf ? 0 : f(w, e, ...a); // 큰 몸만 쓰는 기술
@@ -42,11 +42,13 @@ const SK = {
     start(w, e, p, mv) { const K = SL.slam; w.emit({ t: 'kjFanTele', x: e.x, y: e.y, ang: mv.ang, arc: K.arc, r: K.r * Z(e), dur: K.wind });
       w.k2Later(e, K.wind, () => { w.k2Fan(e, e.x, e.y, mv.ang, K.arc, K.r * Z(e), K.k); const x = e.x + Math.cos(mv.ang) * 30 * Z(e), y = e.y + Math.sin(mv.ang) * 24 * Z(e); w.emit({ t: 'kjSlam', x, y, a: mv.ang, r: K.r * Z(e) }); w.emit({ t: 'shake', v: 4 }); if (!w.blocked(x, y, 3)) goo(w, x, y, 13); }); return K.wind; }, dur: 0.35 },
   // 채찍 팔: 한 팔을 길게 뽑아 옆에서 옆으로 휩쓴다
-  lash: { cd: 6, cd0: 2, when: (w, e, p, d) => d < 130 * Z(e) ? 1.8 : 0,
-    start(w, e, p, mv) { const K = SL.lash; mv.sd = e.dir; w.emit({ t: 'kjFanTele', x: e.x, y: e.y, ang: mv.ang, arc: K.arc, r: K.len * Z(e), dur: K.wind }); mv.t = K.wind + K.sweep + K.after; w.k2Obj({ kind: 'kjArm', src: e, mv, x: e.x, y: e.y, t: mv.t, a: mv.ang, len: K.len * Z(e), sd: mv.sd, wind: K.wind, sw: K.sweep, tick: (z, o) => o.src.mv === o.mv }); return K.wind; },
-    tick(w, e, p, mv, el) { const K = SL.lash, u = (el - K.wind) / K.sweep; if (u < 0) return; if (!mv.on) { mv.on = true; w.emit({ t: 'kjSwish', x: e.x, y: e.y }); }
-      const v = u - K.lag / K.sweep; if (!mv.slap && v >= 1) { mv.slap = true; const a = armAt(mv.ang, mv.sd, 1), x = e.x + Math.cos(a) * K.len * 1.04 * Z(e), y = e.y + 6 + Math.sin(a) * K.len * 1.04 * Z(e) * GROUND_RY; w.emit({ t: 'kjSlap', x, y, r: 15 * Z(e) }); w.emit({ t: 'shake', v: 3 }); if (!w.blocked(x, y, 3)) goo(w, x, y, 11); } // 끝까지 휘두른 끝이 땅을 철썩 친다
-      if (mv.hit || v < 0 || v > 1.05) return; const a = armAt(mv.ang, mv.sd, v); if (w.k2Seg(e, e.x, e.y, e.x + Math.cos(a) * K.len * Z(e), e.y + Math.sin(a) * K.len * Z(e) * GROUND_RY, 15, K.k)) { mv.hit = true; w.knockPlayer(e.x, e.y, K.push); } } },
+  lash: { cd: 6, cd0: 2, when: (w, e, p, d) => d < 130 * Z(e) && Math.atan2((p.y - e.y) / 0.62, Math.abs(p.x - e.x)) < 1.15 ? 1.8 : 0, // 몸 살이 쏠려 늘어난 촉수가 땅을 훑는다: 언제나 뒤에서 앞으로 (그림은 몸째 한 장)
+    start(w, e, p, mv) { const K = SL.lash; mv.sd = p.x >= e.x ? 1 : -1; mv.ang = armAt(mv.sd, 0.5); mv.t = K.wind + K.sweep + K.after; w.emit({ t: 'kjFanTele', x: e.x, y: e.y, ang: mv.ang, arc: K.to - K.from, r: K.len * Z(e), dur: K.wind }); return K.wind; },
+    tick(w, e, p, mv, el) { const K = SL.lash, u = (el - K.wind) / K.sweep; if (u < 0) return; if (!mv.on) { mv.on = true; mv.g = 0; w.emit({ t: 'kjSwish', x: e.x, y: e.y }); }
+      const v = u - K.lag / K.sweep, at = (q, d) => { const a = armAt(mv.sd, q); return [e.x + Math.cos(a) * d * Z(e), e.y + Math.sin(a) * d * Z(e) * GROUND_RY]; };
+      if (mv.g < 6 && v > 0.22 + mv.g * 0.11) { const [x, y] = at(v, 58 + (mv.g % 3) * 24); mv.g++; w.emit({ t: 'kjSmear', x, y, a: armAt(mv.sd, v) + mv.sd * 1.57 }); if (!w.blocked(x, y, 3)) goo(w, x, y, 7 + mv.g % 3); } // 훑고 지나간 자리에 점액
+      if (!mv.slap && v >= 1) { mv.slap = true; const [x, y] = at(1, K.len * 0.94); w.emit({ t: 'kjSlap', x, y, r: 13 * Z(e) }); w.emit({ t: 'shake', v: 3 }); }
+      if (mv.hit || v < 0 || v > 1.05) return; const [x, y] = at(v, K.len); if (w.k2Seg(e, e.x, e.y, x, y, 15, K.k)) { mv.hit = true; w.knockPlayer(e.x, e.y, K.push); } } },
   ball: { cd: 5, cd0: 1, when: (w, e, p, d) => d > 58 ? 2 : 0.3,
     start(w, e, p, mv, ph) { const K = SL.ball, n = K.n[ph]; w.k2Later(e, K.wind, () => { const a0 = w.k2Lead(e, K.spd); for (let i = 0; i < n; i++) w.k2Shot(e, e.x + e.dir * 14 * Z(e), e.y - 6, a0 + (i - (n - 1) / 2) * K.fan, K.spd, { k: K.k, rad: 6, life: K.dist / K.spd, status: 'poison', hand: 'kjBall', seed: i * 7, shatter: { n: K.shards, sp: K.sSpd, dmg: e.atk * K.sK } }); w.emit({ t: 'kjSpit', x: e.x + e.dir * 18 * Z(e), y: e.y - 12, a: a0 }); }); return K.wind; }, dur: 0.4 },
   big: { cd: 13, cd0: 4, ph: 1, when: king((w, e, p, d) => d > 60 ? 2 : 0.4),

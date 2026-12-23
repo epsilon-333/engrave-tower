@@ -3,9 +3,9 @@ python3 tools/fx_whipper.py [보기.png 이름,이름]"""
 from fx_sea import *
 CH = ['#240c1a', '#541a26', '#8c3028', '#c85c30', '#f4a04c']; GL = ['#c8581c', '#ff9a2c', '#ffdc74', '#fffbe0', '#ffffff']; SD = ['#4a2c20', '#7c5030', '#b07c44', '#d8a860', '#f4d890']; OU = (12, 7, 14); al = lambda x, y, z: z < 999
 def seg(P):      # 마디 하나: 겹친 껍질 (긴 쪽이 채찍 방향)
-    setup(16, 16, 8, 8, {'ch': CH}, outline=OU, yaw=0, pitch=0, z=1.0); return shot([([(ell(O0, (3.9, 2.9, 2.4)), 'ch', ink((lambda x, y, z: x < -1.8, 0, None), (lambda x, y, z: (y > .9) & (x > -1.8), 3, None), (lambda x, y, z: (y > 1.2) & (x > .4), 4, None)))], O0, rz(-P['a']), 7)])
+    setup(16, 16, 8, 8, {'ch': CH}, outline=OU, yaw=0, pitch=0, z=.76); return shot([([(ell(O0, (3.9, 2.9, 2.4)), 'ch', ink((lambda x, y, z: x < -1.8, 0, None), (lambda x, y, z: (y > .9) & (x > -1.8), 3, None), (lambda x, y, z: (y > 1.2) & (x > .4), 4, None)))], O0, rz(-P['a']), 7)])
 def stg(P):
-    setup(28, 28, 14, 14, {'ch': CH, 'gl': GL}, outline=OU, yaw=0, pitch=0, z=1.0); return shot([([(ell((-3, 0, 0), (4.4, 3.9, 3)), 'ch', ink((lambda x, y, z: y > 1.4, 3, None))), (lock([(-.4, 0, 0), (5, 2.4, 0), (9.4, -1.2, 0)], 2.3, .3), 'gl', ink((al, 1, None), (lambda x, y, z: x > 4, 2, None), (lambda x, y, z: x > 7, 3, None)))], O0, rz(-P['a']), 14)])
+    setup(28, 28, 14, 14, {'ch': CH, 'gl': GL}, outline=OU, yaw=0, pitch=0, z=.84); return shot([([(ell((-3, 0, 0), (4.4, 3.9, 3)), 'ch', ink((lambda x, y, z: y > 1.4, 3, None))), (lock([(-.4, 0, 0), (5, 2.4, 0), (9.4, -1.2, 0)], 2.3, .3), 'gl', ink((al, 1, None), (lambda x, y, z: x > 4, 2, None), (lambda x, y, z: x > 7, 3, None)))], O0, rz(-P['a']), 14)])
 def crab(P):      # 새끼 전갈: 오른쪽을 보고 달린다
     ph = P['ph']; setup(36, 30, 17, 24, {'ch': CH, 'gl': GL}, outline=OU, yaw=0, pitch=.35, z=1.0); s = lambda o=0: sin(ph + o); p = []
     for i in range(3):

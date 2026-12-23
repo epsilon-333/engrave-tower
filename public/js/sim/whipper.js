@@ -7,7 +7,7 @@ import { DT, GROUND_RY } from './world.js';
 import { makeKit, k2ang } from './kit2.js';
 
 export const WHIPPER = {
-  lash: { wind: 0.55, r: 128, arc: 2.6, k: 1.3, n: [2, 2, 3], next: 0.5, near: 26 },
+  lash: { wind: 0.55, r: 128, arc: 3.0, k: 1.3, n: [2, 2, 3], next: 0.5, near: 26 },
   crack: { wind: 0.7, len: 176, w: 15, k: 1.1, tip: 26, tk: 2.0, n: [1, 2, 3], next: 0.55, stuck: 1.8 },
   hook: { wind: 0.65, len: 190, w: 16, k: 0.5, pull: 0.3, kick: 0.42, kk: 1.7, r: 34, push: 280 },
   whirl: { wind: 0.7, t: [2.6, 3.0, 3.4], r0: 34, r1: 96, k: 0.9, spd: 74 },
@@ -38,10 +38,12 @@ const only = (w) => (q) => q === w.player;
 const daze = (w, e, t, k = 'dazed') => { e.mv = null; e.kDaze = t; w.k2Start(e, w.player, 'whp', k); return true; };
 const rise = (w, e, mv, x, y) => { e.x = x; e.y = y; hide(w, e, false); face(w, e, mv); show(w, mv, 'rise', 11, 0); w.emit({ t: 'jkRise', x, y }); };
 
+// 후려치기는 그림이 몸째 한 장이라 바라보는 쪽을 가운데로 뒤에서 앞까지 (tools/boss_whiplash.py)
+const side = (e, p, mv) => { e.dir = p.x >= e.x ? 1 : -1; mv.ang = e.dir > 0 ? -0.1 : Math.PI + 0.1; };
 const SK = {
-  lash: { cd: 3.5, when: (w, e, p, d) => d < 140 ? 3 : 0, // 가로 후려치기: 넓게 휩쓴다 · 바로 곁(26 안)은 덜 아프다
-    start(w, e, p, mv, ph) { const K = C.lash; mv.n = K.n[ph]; mv.i = 0; mv.at = K.wind; mv.t = K.wind + (mv.n - 1) * K.next + 0.55; w.emit({ t: 'jkFanTele', x: e.x, y: e.y, ang: mv.ang, arc: K.arc, r: K.r, dur: K.wind, flip: false }); return K.wind; },
-    tick(w, e, p, mv, el) { const K = C.lash; if (mv.i >= mv.n || el < mv.at) return; const fl = mv.i % 2 === 1; w.k2Fan(e, e.x, e.y, mv.ang, K.arc, K.r, pd(p, e.x, e.y) < K.near ? K.k * 0.5 : K.k, 'bleed'); w.emit({ t: 'jkLash', id: e.id, x: e.x, y: e.y, ang: mv.ang, arc: K.arc, r: K.r, flip: fl }); w.emit({ t: 'shake', v: 4 }); mv.i++; if (mv.i < mv.n) { mv.at = el + K.next; w.k2Later(e, 0.2, () => { if (e.mv !== mv) return; face(w, e, mv); show(w, mv, 'lash', 3 / (K.next - 0.2)); w.emit({ t: 'jkFanTele', x: e.x, y: e.y, ang: mv.ang, arc: K.arc, r: K.r, dur: K.next - 0.2, flip: mv.i % 2 === 1 }); }); } } },
+  lash: { cd: 3.5, when: (w, e, p, d) => d < 140 && Math.atan2((p.y - e.y) / 0.62, Math.abs(p.x - e.x)) < 1.4 ? 3 : 0, // 가로 후려치기: 넓게 휩쓴다 · 바로 곁(26 안)은 덜 아프다
+    start(w, e, p, mv, ph) { const K = C.lash; side(e, p, mv); mv.n = K.n[ph]; mv.i = 0; mv.at = K.wind; mv.t = K.wind + (mv.n - 1) * K.next + 0.55; w.emit({ t: 'jkFanTele', x: e.x, y: e.y, ang: mv.ang, arc: K.arc, r: K.r, dur: K.wind, flip: false }); return K.wind; },
+    tick(w, e, p, mv, el) { const K = C.lash; if (mv.i >= mv.n || el < mv.at) return; const fl = mv.i % 2 === 1; w.k2Fan(e, e.x, e.y, mv.ang, K.arc, K.r, pd(p, e.x, e.y) < K.near ? K.k * 0.5 : K.k, 'bleed'); w.emit({ t: 'jkLash', id: e.id, x: e.x, y: e.y, ang: mv.ang, arc: K.arc, r: K.r, flip: fl }); w.emit({ t: 'shake', v: 4 }); mv.i++; if (mv.i < mv.n) { mv.at = el + K.next; w.k2Later(e, 0.2, () => { if (e.mv !== mv) return; side(e, p, mv); w.emit({ t: 'jkFanTele', x: e.x, y: e.y, ang: mv.ang, arc: K.arc, r: K.r, dur: K.next - 0.2, flip: mv.i % 2 === 1 }); }); } } },
   crack: { cd: 5, when: (w, e, p, d) => d > 55 ? 3 : 1, // 내려치기: 채찍 끝이 「딱」 — 마지막 것은 땅에 박혀 못 뺀다 (빈틈)
     start(w, e, p, mv, ph) { const K = C.crack; mv.n = K.n[ph]; mv.i = 0; mv.at = K.wind; mv.t = 9; mv.L = Math.min(K.len, Math.max(70, pd(ahead(w, 0.35), e.x, e.y))); w.emit({ t: 'jkLineTele', x: e.x, y: e.y, a: mv.ang, len: mv.L, r: K.tip, dur: K.wind }); return K.wind; },
     tick(w, e, p, mv, el) { const K = C.crack; if (mv.i >= mv.n) return el < mv.at ? undefined : daze(w, e, K.stuck, 'stuck'); if (el < mv.at) return; const x = e.x + Math.cos(mv.ang) * mv.L, y = e.y + Math.sin(mv.ang) * mv.L; w.k2Seg(e, e.x, e.y, x, y, K.w, K.k, 'bleed'); w.k2Circle(e, x, y, K.tip, K.tk, 'bleed'); mv.i++; const last = mv.i === mv.n; w.emit({ t: 'jkCrack', id: e.id, x: e.x, y: e.y, tx: x, ty: y, r: K.tip, stuck: last ? K.stuck + 0.35 : 0 }); w.emit({ t: 'shake', v: 7 }); mv.at = el + (last ? 0.35 : K.next); if (!last) w.k2Later(e, 0.18, () => { if (e.mv !== mv) return; const q = ahead(w, 0.3); mv.ang = k2ang(e, q); e.dir = Math.cos(mv.ang) >= 0 ? 1 : -1; mv.L = Math.min(K.len, Math.max(60, Math.hypot(q.x - e.x, q.y - e.y))); show(w, mv, 'crack', 3 / (K.next - 0.18)); w.emit({ t: 'jkLineTele', x: e.x, y: e.y, a: mv.ang, len: mv.L, r: K.tip, dur: K.next - 0.18 }); }); } },

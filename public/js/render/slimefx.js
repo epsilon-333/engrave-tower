@@ -3,7 +3,6 @@
 import { R, TAU, hs, px, spr, ditherShape, blob } from './fxkit.js';
 import { GROUND_RY as GY } from '../sim/world.js';
 import { sfx } from '../audio.js';
-import { armAt } from '../sim/slime.js';
 const G = { ink: '#102014', dark: '#2c6a3a', mid: '#54a03c', hi: '#86cc4c', shine: '#d0f088' }, GO = ['#6a3c1c', '#e0a84c', '#f8d888', '#fff6d0'];
 const cache = new Map();
 function oval(g, x, y, rx, ry, col) { g.fillStyle = col; const ri = Math.max(1, R(ry)); for (let dy = -ri; dy <= ri; dy++) { const w = R(rx * Math.sqrt(Math.max(0, 1 - (dy * dy) / ((ri + 0.5) * (ri + 0.5))))); g.fillRect(R(x) - w, R(y) + dy, w * 2 + 1, 1); } }
@@ -84,37 +83,7 @@ const FX = {
 };
 const waveSegs = (o) => { const L = [], s = Math.sin(o.a), c = Math.cos(o.a), n = 9; for (let i = 0; i < n; i++) { const q = (i / (n - 1) - 0.5) * o.span; if (Math.abs(q - o.gap) < o.gapW / 2 + 6) continue; L.push([o.x - s * q, o.y + c * q, i]); } return L; };
 const ez = (v) => { const q = Math.max(0, Math.min(1, v)); return q * q * (3 - 2 * q); };
-const armA = (o, el) => { const u = (el - o.wind) / o.sw, back = ez(el / (o.wind * 0.9)) * (1 - ez(u * 3)); return armAt(o.a, o.sd, u) - o.sd * 0.5 * back; };
-function armPts(o) {
-  const e = o.src, z = sz(e), N = 46, el = o.el, W = o.wind, b = armA(o, el), grow = ez(el / (W * 0.75)), go = ez((el - W) / (o.sw * 0.45)), over = Math.max(0, el - W - o.sw), pull = Math.max(0, 1 - o.t / 0.24), cock = grow * (1 - go);
-  const L = o.len * (0.12 + 0.46 * grow + 0.42 * go) * (1 - pull * pull * 0.92), ds = L / N, P = []; const dn = Math.max(0, Math.sin(b)); let x = e.x + Math.cos(b) * 14 * z, y = e.y + Math.sin(b) * (5 + dn * 5) * z;
-  for (let i = 0; i <= N; i++) { const v = i / N, a = armA(o, el - v * 0.17) - o.sd * 0.5 * v * cock + 0.22 * v * Math.sin(v * 5 - el * 13) * (1 - go); x += Math.cos(a) * ds; y += Math.sin(a) * ds * GY; const land = ez((el - W - o.sw * 0.7) / (o.sw * 0.5)) * v;
-    P.push([x, y, z * ((11 - 8 * dn * (1 - v) + 3 * Math.sin(v * Math.PI)) * (1 - land) + 4 * land * (1 - v * 0.4) + cock * 30 * v ** 1.4 + 2.5 * Math.exp(-over * 9) * Math.sin(v * 9 - over * 26) * (over > 0 ? 1 : 0)), v]); }
-  return { P, L, z, go, pull, over, cock };
-}
-// 마디 굵기: 어깨는 두툼하고 끝으로 갈수록 가늘다 (많이 늘어날수록 가늘다 · 땅을 치면 끝이 납작하게 퍼진다)
-const armR = (v, A, t) => { const thin = 1.12 - 0.2 * A.go, sq = A.over > 0 ? 2.6 * Math.exp(-A.over * 7) * v ** 4 : 0; return A.z * ((10.5 - 8 * v ** 0.85) * thin + 0.6 * Math.sin(v * 13 - t * 9) * (1 - v) + sq); };
-function arm(g, w, o) {
-  const A = armPts(o), S = A.P.map(([x, y, h, v]) => [x, y - h, armR(v, A, w.t), v]), n = S.length, curl = A.cock * 5.2 + (A.over ? 0 : 0.9 * A.go * (1 - A.cock)), sd = o.sd, T = S.map((q) => [q[0], q[1]]);
-  for (let i = R(n * 0.4); i < n; i++) { const v = (i / n - 0.4) / 0.6, a = Math.atan2(T[i][1] - T[i - 1][1], T[i][0] - T[i - 1][0]) - sd * curl * v ** 1.5, l = Math.hypot(T[i][0] - T[i - 1][0], T[i][1] - T[i - 1][1]); S[i][0] = S[i - 1][0] + Math.cos(a) * l; S[i][1] = S[i - 1][1] + Math.sin(a) * l; } // 끝이 뒤로 말렸다가 휘두르며 풀린다
-  const D = (q, r, dx, dy, c) => oval(g, q[0] + dx, q[1] + dy, r, r, c);
-  const drip = [0.3, 0.52, 0.72].map((v, i) => { const q = S[R(v * (n - 1))], c = (w.t * 1.5 + i * 0.37) % 1; return [q[0], q[1] + q[2], (1.8 + i % 2) * A.z, 2 + c * 7]; }); // 밑으로 늘어지는 방울
-  for (const [x, y, r, d] of drip) { oval(g, x, y + d * 0.4, r * 0.8 + 1, d * 0.6 + 1, G.ink); oval(g, x, y + d, r + 1, r + 1, G.ink); }
-  for (const q of S) D(q, q[2] + 1, 0, 0, G.ink);
-  for (const [x, y, r, d] of drip) { oval(g, x, y + d * 0.4, r * 0.8, d * 0.6, G.dark); oval(g, x, y + d, r, r, G.dark); }
-  for (const q of S) D(q, q[2], 0, 0, G.dark);
-  for (let i = 0; i < n; i++) { const q = S[i], j = 0.9 * ((R(i / 2.5) % 3) - 1); D(q, q[2] * 0.8, 0, -q[2] * 0.26 + j * 0.5, G.mid); } // 몸처럼 아래 가장자리가 들쭉날쭉
-  for (const q of S) D(q, q[2] * 0.42, 0, -q[2] * 0.48, G.hi);
-  for (const v of [0.12, 0.17, 0.42, 0.66]) { const q = S[R(v * (n - 1))]; px(g, q[0], q[1] - q[2] * 0.62, G.shine, 1, 2); }
-}
-// 지나간 자리: 팔 끝에서 떨어져 나간 방울이 바깥으로 날아 땅에 떨어진다
-function armWake(g, w, o) {
-  const e = o.src, A = armPts(o); g.globalAlpha = 0.3; for (let i = 6; i < A.P.length; i += 3) { const q = A.P[i]; oval(g, q[0], q[1] + 4, 5 * A.z, 2, G.ink); } g.globalAlpha = 1;
-  for (let i = 0; i < 16; i++) { const t0 = o.wind + o.sw * (0.45 + i / 22), q = (o.el - t0) / 0.42; if (q < 0 || q > 1) continue; const a = armA(o, t0 - 0.14) + o.sd * 0.3 * q, d = o.len * (0.86 + hs(i, 3) * 0.12) + q * 26, h = 10 + q * 26 * (1 - q) * 2 - q * 10, x = e.x + Math.cos(a) * d, y = e.y + Math.sin(a) * d * GY, r = 1 + hs(i, 5) * 2; oval(g, x, y - h, r + 1, r + 1, G.ink); oval(g, x, y - h, r, r, i % 3 ? G.mid : G.hi); }
-}
 const OBJS = {
-  // 채찍 팔: 어깨에서 살이 밀려 나와 뒤로 젖혀졌다가 → 어깨부터 돌고 말린 끝이 늦게 풀리며 땅을 철썩 → 고무줄처럼 도로 빨려 든다
-  kjArm: { slices: (o) => { const b = armA(o, o.el); return [o.src.y + (Math.sin(b) > -0.05 ? 6 : -4)]; }, g(r, g, w, o) { armWake(g, w, o); }, s(r, g, w, o) { arm(g, w, o); } },
   kjCrown: { g(r, g, w, o) { g.globalAlpha = 0.35; oval(g, o.x, o.y + 3, 10, 4, G.ink); g.globalAlpha = 1; }, s(r, g, w, o) { const a = o.back ? Math.atan2(o.src.y - o.y, o.src.x - o.x) : o.a; for (let i = 3; i > 0; i--) spr(g, 'sl_krn', w.t * 22 - i, o.x - Math.cos(a) * i * 8, o.y - 9 - Math.sin(a) * i * 8, 20, 18, { a: 0.45 - i * 0.11 }); spr(g, 'sl_krn', w.t * 22, o.x, o.y - 9, 20, 18); if (R(w.t * 14) % 3 === 0) px(g, o.x + (hs(R(w.t * 14)) - 0.5) * 22, o.y - 12 + (hs(R(w.t * 14), 2) - 0.5) * 14, GO[3], 1, 2); } },
   kjWave: { g(r, g, w, o) { for (const [x, y, i] of waveSegs(o)) pool(g, x - Math.cos(o.a) * 14, y - Math.sin(o.a) * 10 + 2, 13, i, Math.min(1, o.t * 3) * 0.7); }, slices: (o) => waveSegs(o).map((q) => q[1]), s(r, g, w, o, y) { const q = waveSegs(o).find((z) => z[1] === y) || waveSegs(o)[0]; if (!q) return; const v = Math.abs(Math.cos(o.a)) > 0.35 ? [q] : waveSegs(o); if (v.length > 1 && q !== v[0]) return; for (const [x, Y, i] of v) spr(g, 'sl_wav', i + w.t * 9, x, Y + 5 + 1.5 * Math.sin(w.t * 9 + i), 32, 48, { flip: Math.cos(o.a) >= 0 ? 1 : -1, a: Math.min(1, o.t * 3, o.el * 6) }); } },
   kjPool: { g(r, g, w, o) { pool(g, o.x, o.y, 14, o.seed, Math.min(1, o.el * 5)); const v = (w.t * 2 + o.seed) % 1; oval(g, o.x + 3, o.y - 2 - v * 6, 1.2 + v * 2, 1.2 + v * 2, v > 0.8 ? G.shine : G.hi); } },
@@ -135,6 +104,7 @@ export const SLIME_FX = {
       case 'kjFanTele': add('fan', T); return true;
       case 'kjSlam': add('slam', { ...ev, max: 0.5 }); add('splat', { ...ev, r: 22, max: 2 }); drops(add, ev.x, ev.y, 8, 110, 130); sfx('hitHeavy', { vol: 0.9, rate: 0.7 }); return true;
       case 'kjSlap': add('crown', { ...ev, h: 14, n: 8, max: 0.42 }); add('splat', { ...ev, r: ev.r * 0.9, max: 1.8 }); drops(add, ev.x, ev.y, 6, 90, 110); sfx('splash', { vol: 0.8, rate: 0.85 }); sfx('hitHeavy', { vol: 0.5, rate: 0.8 }); return true;
+      case 'kjSmear': drops(add, ev.x, ev.y - 6, 4, 70, 70); return true;
       case 'kjSwish': sfx('heavySwing', { vol: 0.8, rate: 0.7 }); sfx('splash', { vol: 0.4, rate: 1.3 }); return true;
       case 'kjSpit': add('spit', { ...ev, max: 0.35 }); sfx('gurgle', { vol: 0.7, rate: 1.3 }); return true;
       case 'kjSwell': add('swell', T); sfx('gurgle', { vol: 0.6, rate: 0.7 }); return true;

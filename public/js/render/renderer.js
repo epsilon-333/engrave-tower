@@ -1246,6 +1246,8 @@ export class Renderer {
         M.vd = Math.floor(w.t * 9) % 2 ? 1 : -1; return si[n - 1]; // 날아가는 등딱지: 좌우로 번갈아 돌아 보인다
       }
     }
+    const bg = e.mv && art.big?.[e.mv.k]; // 몸에서 뻗은 촉수 · 꼬리 · 채찍까지 한 장으로 찍은 큰 칸 (2026-12-23): 기술이 흐른 시간으로 장면을 고른다
+    if (bg) { const [row, u] = bg.f(e.mv), q = frames(bg.base, row); if (q.length) { M.vd = e.dir || 1; M.kind = 'big'; M.kT = w.t; M.last = null; return q[Math.max(0, Math.min(q.length - 1, Math.floor(u * q.length)))]; } }
     if (e.mv?.show) { const q = frames(base, e.mv.show); if (q.length) { M.kind = 'show'; M.kT = w.t; M.last = null; const n = Math.max(0, Math.floor((w.t - e.mv.showAt) * (e.mv.showFps || 11))), Lp = e.mv.showLoop; return q[Lp ? Lp[0] + n % (Lp[1] - Lp[0]) : Math.min(q.length - 1, n)]; } } // 기술 도중에 다른 줄로 갈아탄다 (해룡: 파고든 뒤 솟기)
     const charging = e.mv?.k === 'charge' && e.mv.t <= e.mv.run; // 돌진: 달리는 그림을 빠르게
     let kind;
@@ -1483,12 +1485,13 @@ export class Renderer {
     if (e.morphT > 0) e.morphT -= dt;
     const sc = art.sheet ? (art.px || (art.mob && e.scale >= 1.5 ? 2 : art.mob && e.scale < 0.9 ? e.scale : 1)) * (e.morphT > 0 ? 1 + 0.06 * Math.sin((1 - e.morphT / 0.9) * Math.PI) : 1) // 보스 시트: 도트 그대로 1:1 (키우면 번진다 · 키울 때는 정수 배 art.px)
       : (art.scale || 1) * (e.scale || 1) * (e.morphT > 0 ? 1 + 0.18 * Math.sin((1 - e.morphT / 0.9) * Math.PI) : 1);
-    const FY = (art.fy || 0) * (art.mob ? sc : 1); // 발밑 빈 칸
+    let FY = (art.fy || 0) * (art.mob ? sc : 1); // 발밑 빈 칸
     const hop = art.hopAtk ? this.hopFrame(w, e, art) : null;
     const stage = hop || art.sheet || art.mimic || e.held || def.boss || (e.pose && !atlas[`${art.base}_attack_anim_f0`]) || e.feignT > 0 || e.hidden ? -1 : mobStage(w, e), hasAtk = stage >= 0 && !art.beast && atlas[`${art.base}_attack_anim_f0`];
     let name = e._fr = hop ? hop.name : hasAtk ? frames(art.base, 'attack')[stage] : art.mob ? this.mobFrame(w, e, art) : art.sheet ? this.bossFrame(w, e, art) : this.animFrame(art.base, e.moving ? 'run' : 'idle', w.t + e.phase, e.moving ? (art.fpsRun || 10) : (art.fpsIdle || 6));
     if (e._whipT > w.t - 0.07 && BARE_SKIP.test(name)) name = e._fr = 'u_whipper3_stuck_anim_f0'; // 채찍이 손을 떠나 있는 동안은 빈손 (채찍이 둘로 보이지 않게)
-    if (e._bm) { e._bm.tip = atlas[name]?.tip; e._bm.fy = art.fy || 0; }
+    const big = art.big && e.mv && art.big[e.mv.k] && name.startsWith(art.big[e.mv.k].base) ? art.big[e.mv.k] : null; if (big) FY = big.fy;
+    if (e._bm) { e._bm.tip = atlas[name]?.tip; e._bm.fy = FY; }
     const wind = e.windT > 0;
     const fuse = e.fuse > 0 || e.blinkT > 0; // blinkT: 보스 기술 깜박임 신호 (슬라임 왕 부풀기)
     const flash = e.hitFlash > 0 ? true : ((wind && (!e.pose || e.windT < 0.22)) || fuse) && Math.floor(w.t * (fuse ? 30 : 20)) % 2 ? (fuse ? '#ffffff' : 'rgba(255,64,64,0.5)') : false; // 몸 기술: 준비 동작이 보이게 마지막 순간에만 번쩍
@@ -1575,7 +1578,7 @@ export class Renderer {
         if (dt > 0 && Math.random() < 0.22) this.parts.push({ x: e.x + (Math.random() - 0.5) * w0 * 0.7, y: dy + h0 * (0.3 + Math.random() * 0.6), vx: (Math.random() - 0.5) * 6, vy: -18 - Math.random() * 14, t: 0.7, max: 0.7, color: e.outline, g: -4, size: 1 });
       }
       g.drawImage(img, dx, dy, Math.round(w0), Math.round(h0));
-      if (this.shoal && art.water) waterline(g, img, dx, dy, w.t, 1, img.height - (art.fy || 0) - 1);
+      if (this.shoal && art.water) waterline(g, img, dx, dy, w.t, 1, img.height - FY - 1);
     }
     if (ip?.sink > 0) g.restore();
     g.globalAlpha = 1;
@@ -1592,8 +1595,8 @@ export class Renderer {
     if (e.st.burn && Math.random() < 0.35) this.parts.push({ x: e.x + (Math.random() - 0.5) * w0 * 0.6, y: e.y - h0 * 0.4, vx: 0, vy: -30, t: 0.4, max: 0.4, color: Math.random() < 0.5 ? '#ff8a2a' : '#ffd040', g: -40 });
     if (e.st.poison && Math.random() < 0.15) this.parts.push({ x: e.x + (Math.random() - 0.5) * w0 * 0.6, y: e.y - h0 * 0.3, vx: 0, vy: -15, t: 0.5, max: 0.5, color: '#9be15d', g: -20 });
     if (e.st.bleed && Math.random() < 0.12) this.parts.push({ x: e.x + (Math.random() - 0.5) * w0 * 0.4, y: e.y - h0 * 0.5, vx: 0, vy: 10, t: 0.5, max: 0.5, color: '#c02030', g: 120 });
-    e._top = e.y + 4 + FY - h0 + (art.topPad || 0); // topPad: 칸 위쪽의 빈 자리 (팔을 들 자리) — 이름표가 머리 바로 위에
-    if (e.def?.boss) e._vis = h0 * (1 - opaqueTop(img)); // 보스: 그림 속 몸의 실제 키 (광선이 가슴께에서 나가게)
+    e._top = e.y + 4 + FY - h0 + (big ? big.top : art.topPad || 0); // topPad: 칸 위쪽의 빈 자리 (팔을 들 자리) — 이름표가 머리 바로 위에
+    if (e.def?.boss && !big) e._vis = h0 * (1 - opaqueTop(img)); // 보스: 그림 속 몸의 실제 키 (광선이 가슴께에서 나가게)
     // 체력바: 맞은 뒤 3초 동안만 (무리일 때 막대가 화면을 덮지 않게)
     if (e.hp < e.maxHp && !def.elite && !e.champion) { // 다친 몬스터는 체력바를 계속 (2026-12-15 사용자: 맞고 3초 뒤 사라져 피가 찬 것처럼 보였다)
       const bw = Math.max(16, Math.round(w0 * 0.9));
