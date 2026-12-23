@@ -60,7 +60,7 @@ def build_manifest(out=OUT):
     for pre, m in (_load('iceQueen3') or {}).items(): add(m['img'], pre, m)  # 40층 얼음 여왕 새 동작 (tools/ice_queen.py)
     for f in ('chief3', 'mossGolem3', 'witch3', 'slimeKing3', 'slimeHalf3', 'slimeLash', 'slimeLashHalf', 'seaLash', 'seaTail', 'whipLash', 'turtle3', 'hornKnight3', 'snowman3', 'corpseGolem3', 'necro3', 'stormBird3', 'skyWhale3', 'factory3', 'seaKing3', 'fxsea', 'fxnecro', 'fxqueen', 'fxsnow', 'fxlode', 'fxhag', 'fxmoss', 'fxmagma', 'fxmask', 'fxhorn', 'seaDragon3', 'fxdrg', 'moonKnight3', 'fxmoon', 'eclipseKing3', 'fxecl', 'whipper3', 'fxwhip', 'pharaoh3', 'fxphar', 'fxwhale', 'fxbird', 'fxslime'):  # 보스 새 동작 (tools/boss3d.py 를 쓰는 tools/boss_*.py · 2026-12-22)
         for pre, m in (_load(f) or {}).items(): add(m['img'], pre, m)
-    for f in sorted(glob.glob(os.path.join(HERE, 'sprites', 'm3_*.json'))):  # 새 구역 잡몹 (tools/mob3.py)
+    for f in sorted(glob.glob(os.path.join(HERE, 'sprites', 'm3_*.json')) + glob.glob(os.path.join(HERE, 'sprites', 'f3_*.json'))):  # 새 구역 잡몹 (tools/mob3.py)
         for pre, m in (_load(os.path.basename(f)[:-5]) or {}).items(): add(m['img'], pre, m)
     for pre, m in (_load('goblin_sage') or {}).items(): add(m['img'], pre, m)  # 고블린 대주술사 (tools/goblin_sage.py)
     for pre, m in (_load('spider') or {}).items(): add(m['img'], pre, m)  # 거미 (tools/spider_cut.py · 사용자 그림)
@@ -90,6 +90,12 @@ def build_manifest(out=OUT):
     except ImportError: pass
     json.dump({'sheets': sheets, 'meta': meta}, open(os.path.join(out, 'sprites.json'), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
     print('sprites.json:', len(sheets), 'sheets')
+    mobs = {}      # 처음 그림 그대로 입체로 옮긴 몬스터의 발밑 빈 칸 · 배율 → 게임 표 (tools/mob_rig.py)
+    for f in sorted(glob.glob(os.path.join(HERE, 'sprites', 'f3_*.json'))):
+        for pre, m in json.load(open(f, encoding='utf-8')).items(): mobs[pre[4:]] = m['art']
+    if out == OUT:
+        with open(os.path.join(HERE, '..', 'public', 'js', 'data', 'mobart.js'), 'w', encoding='utf-8') as fp:
+            fp.write('// 자동으로 만든 파일 (python3 tools/sprites.py) — 손으로 고치지 않는다: fy = 발밑 빈 칸 · px = 정수 배\nexport const MOB_F3 = {\n' + ''.join(f"  {k}: {{ {', '.join(f'{a}: {b}' for a, b in v.items())} }},\n" for k, v in mobs.items()) + '};\n')
 
 if __name__ == '__main__':
     build_manifest(sys.argv[1] if len(sys.argv) > 1 else OUT)

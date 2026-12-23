@@ -88,7 +88,7 @@ export const ENGRAVINGS = {
 
   // ── 화산 균열 ──
   emberHeart: {
-    name: '악귀의 불씨', slot: 'heart', grade: 2, load: 3, tags: ['fire'],
+    name: '도롱뇽의 불씨', slot: 'heart', grade: 2, load: 3, tags: ['fire'],
     stats: { mag: 5, fireAff: 5 },
     effects: [
       { type: 'on', event: 'hit', chance: 0.35, action: { status: 'burn', stacks: 1 }, text: '공격 시 35% 화상' },
@@ -124,7 +124,7 @@ export const ENGRAVINGS = {
 
   // ── 서리 회랑 ──
   frostFang: {
-    name: '서리 망자의 손톱', slot: 'arm', grade: 2, load: 3, tags: ['ice'],
+    name: '서리 늑대의 손톱', slot: 'arm', grade: 2, load: 3, tags: ['ice'],
     stats: { agi: 4, iceAff: 5 },
     effects: [
       { type: 'on', event: 'hit', chance: 0.35, action: { status: 'chill', stacks: 1 }, text: '공격 시 35% 냉기' },

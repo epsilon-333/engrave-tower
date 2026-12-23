@@ -1,4 +1,9 @@
 [
+"Drops",
+"",
+"Shed Armor",
+"Falling",
+"",
 "Where it lands",
 "Falling Steam",
 "Falling Bulk",
@@ -393,10 +398,5 @@
 "The last blow brings three boulders down in front of you · 90% attack each",
 "The final blow sends four bursts of force rolling forward · 70% attack each",
 "The final blow caves in the ground ahead · 40% attack · 0.6s stun",
-"The final blow erupts in front of you · 160% attack · The ground splits eight ways",
-"The final blow bores far ahead · 150% attack · Knockback",
-"A bramble thicket bursts from the ground at the last foe · 150% attack · +3 bleed stacks",
-"A bolt from the sky strikes the last enemy · 109% attack",
-"The shield flies back to your hand, striking enemies on the way · 40% attack · +4% shield",
-"A crossed scar is left on the last foe and bursts 0.35s later · 250% attack · +3 bleed stacks · 80% attack to nearby foes"
+"The final blow erupts in front of you · 160% attack · The ground splits eight ways"
 ]

@@ -1,4 +1,8 @@
 [
+"Gain a shield as it closes (10% max health)",
+"Save failed on close",
+"Closing Sigil",
+"Closing Jaws",
 "Each hit you take while closed fires a spine at the nearest foe · 50% attack",
 "Closed Constellation",
 "Heated Claw",
@@ -329,6 +333,7 @@
 "Stolen seal",
 "Dorak",
 "Doren",
+"Salamander Ember",
 "Slaughter",
 "Lizard Warrior",
 "Lizard warrior's scale shield",
@@ -393,10 +398,5 @@
 "Poison Imbue",
 "Poison Spout",
 "Venom Scatter",
-"Venom Downpour",
-"Poison Vortex",
-"Poison skills · poison engravings",
-"Venom Seeds",
-"Venom Mist",
-"The mist becomes a wyrm's head that lunges forward (120% attack) and breathes again at the end · 80% attack · +2 poison stacks each"
+"Venom Downpour"
 ]

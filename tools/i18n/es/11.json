@@ -1,5 +1,9 @@
 [
 "",
+"Fallo al guardar al cerrar",
+"",
+"",
+"",
 "",
 "Garra caldeada",
 "",
@@ -329,6 +333,7 @@
 "Sello robado",
 "Dorak",
 "Doren",
+"",
 "Matanza",
 "Guerrero lagarto",
 "Escudo de escamas del guerrero lagarto",
@@ -392,11 +397,6 @@
 "",
 "Imbuir Veneno",
 "Chorro de veneno",
-"",
-"",
-"Vórtice venenoso",
-"Habilidades de veneno · grabados de veneno",
-"",
 "",
 ""
 ]

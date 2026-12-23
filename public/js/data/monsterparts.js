@@ -49,7 +49,7 @@ const P = [
   ['ironBeetle', '철갑 딱정벌레 껍질', '철갑', 'back', 3, ['giant', 'reflect'], { pres: 7 }, [mul('dmgTakenMul', 0.94, '받는 피해 -6%'), add('reflect', 5, '반사 +5%'), conv('pres', 4, 'vit', '물리 저항 4마다 체력 +1')], 'stoneSkin'],
   ['venomSpitter', '독침 개구리 혀', '끈적한 혀', 'head', 2, ['poison'], { sen: 3, toxicity: 2 }, [on('crit', 0.3, st('poison', 2), '치명타면 30% 확률로 중독 2중첩')], 'harpoon'],
   // ── 화산 ──
-  ['salamander', '화염 악귀의 비늘', '악귀의 불씨', 'heart', 2, ['fire'], { mag: 5, fireAff: 2 }, [on('hit', 0.15, st('burn'), '공격하면 15% 확률로 화상')], 'eFirePillar'],
+  ['salamander', '불도롱뇽의 비늘', '도롱뇽의 불씨', 'heart', 2, ['fire'], { mag: 5, fireAff: 2 }, [on('hit', 0.15, st('burn'), '공격하면 15% 확률로 화상')], 'eFirePillar'],
   ['magmaGolem', '용암 오우거의 굳은 용암', '흐르는 용암', 'leg', 3, ['fire', 'giant'], { vit: 5, pres: 3 }, [on('hurt', 0.2, st('burn', 2), '맞으면 20% 확률로 때린 적에게 화상 2중첩')], 'quake'],
   ['imp', '임프의 꼬리 불꽃', '임프의 장난', 'back', 1, ['fire', 'wind'], { agi: 2, fireAff: 1 }, [on('dodge', 1, st('burn'), '회피하면 가까운 적에게 화상')], 'blinkBlast'],
   ['riftGuard/climbRift', '균열 수호자의 핵 조각', '회전하는 균열', 'heart', 5, ['fire', 'curse'], { mag: 10, fireAff: 6 }, [mul('magAtk', 1.1, '마법 공격력 +10%'), on('crit', 0.3, strike(56, 1.6, 'fire', 'burst', { status: 'burn', stacks: 2 }), '치명타면 30% 확률로 균열이 터진다')], 'grandFireball'],
@@ -62,7 +62,7 @@ const P = [
   ['lavaLizard', '용암 도마뱀 꼬리', '용암 꼬리', 'leg', 2, ['fire'], { str: 2, fireAff: 2 }, [on('hit', 0.1, st('burn'), '공격하면 10% 확률로 화상')], 'dragonClaw'],
   ['raidDragon', '화룡왕의 역린', '타오르는 장', 'heart', 5, ['fire', 'brawl'], { str: 10, mag: 8, fireAff: 6 }, [mul('dmgMul', 1.08, '모든 피해 +8%'), on('kill', 0.35, strike(60, 1.8, 'fire', 'meteor', { status: 'burn', stacks: 2 }), '처치하면 35% 확률로 용의 불덩이')], 'dragonForm'],
   // ── 서리 ──
-  ['frostWolf', '서리 망자의 손톱', '얼어붙은 손톱', 'arm', 1, ['ice'], { str: 2, iceAff: 1 }, [on('hit', 0.15, st('chill'), '공격하면 15% 확률로 냉기')], 'frostChain'],
+  ['frostWolf', '서리 늑대의 손톱', '얼어붙은 손톱', 'arm', 1, ['ice'], { str: 2, iceAff: 1 }, [on('hit', 0.15, st('chill'), '공격하면 15% 확률로 냉기')], 'frostChain'],
   ['glassSpider', '거울 거미의 파편', '비추는 파편', 'back', 2, ['reflect'], { mres: 4, sen: 1 }, [add('reflect', 6, '반사 +6%'), on('hurtMag', 0.3, shards(3, 0.5, 'mag'), '마법에 맞으면 30% 확률로 파편 3개')], 'eMirrorWall'],
   ['iceGolem', '얼음 오우거의 빙핵', '얼음 주먹', 'arm', 3, ['ice', 'giant'], { str: 4, vit: 4 }, [on('hit', 0.12, strike(36, 0.9, 'ice', 'ice', { status: 'chill' }), '공격하면 12% 확률로 얼음 가시')], 'glacialSpikes'],
   ['frostWitch/climbWitch', '서리 마녀의 눈동자', '얼어붙은 먹물', 'head', 5, ['ice', 'curse'], { mag: 10, iceAff: 6, spi: 4 }, [mul('chillMul', 1.25, '냉기 효과 +25%'), on('hurt', 0.25, strike(60, 1.2, 'ice', 'ice', { status: 'chill', stacks: 2 }), '맞으면 25% 확률로 둘레에 얼음 고리')], 'absoluteZero'],
@@ -130,7 +130,7 @@ const P = [
   ['mirrorKnight', '거울 기사의 은빛 방패', '은빛 방패', 'arm', 3, ['reflect', 'giant'], { pres: 6, mres: 4 }, [add('reflect', 8, '반사 +8%'), mul('dmgTakenMul', 0.97, '받는 피해 -3%')], 'shieldBash'],
   ['glassCrawler', '유리 거미의 투명 다리', '투명한 다리', 'leg', 3, ['bleed', 'shadow'], { agi: 5, sen: 2 }, [on('dash', 1, buff('glass', 1.5, { crit: 1.4 }, '유리 발걸음', '#d8ecff'), '대시 뒤 1.5초 동안 치명타 확률 1.4배')], 'pounce'],
   ['mirrorSlime', '반사 슬라임의 거울 막', '거울 점액', 'leg', 3, ['slime', 'reflect'], { pres: 4, mres: 5 }, [add('reflect', 7, '반사 +7%'), on('hurtMag', 0.3, shards(3, 0.6, 'mag'), '마법에 맞으면 30% 확률로 거울 파편 3개')], 'eMirrorWall'],
-  ['shardBird', '파편 새의 유리 깃', '유리 깃', 'back', 3, ['wind', 'bleed'], { agi: 4, sen: 3 }, [on('dodge', 1, shards(4, 0.6), '회피하면 유리 깃 4개를 쏜다'), add('crit', 0.02, '치명타 확률 +2%')], 'dartFan'],
+  ['shardBird', '밤까마귀의 검은 깃', '유리 깃', 'back', 3, ['wind', 'bleed'], { agi: 4, sen: 3 }, [on('dodge', 1, shards(4, 0.6), '회피하면 유리 깃 4개를 쏜다'), add('crit', 0.02, '치명타 확률 +2%')], 'dartFan'],
   ['phantomArcher', '환영 궁수의 빈 화살통', '환영 화살', 'arm', 3, ['shadow'], { sen: 5, agi: 3 }, [on('crit', 0.3, strike(30, 0.8, 'dark', 'doom'), '치명타면 30% 확률로 환영 화살이 한 번 더 (피해 80%)'), add('dodge', 0.02, '회피 +2%')], 'pierceArrow'],
   ['mirrorWitch', '거울 마녀의 손거울', '비추는 손거울', 'head', 3, ['reflect', 'curse'], { mag: 5, mres: 3 }, [mul('magAtk', 1.05, '마법 공격력 +5%'), add('reflect', 5, '반사 +5%')], 'reflectCrystal'],
   ['mirrorSelf', '비친 나의 거울 조각', '또 하나의 나', 'heart', 5, ['shadow', 'reflect'], { str: 6, agi: 6, mag: 6, sen: 6 }, [mul('dmgMul', 1.08, '모든 피해 +8%'), add('reflect', 8, '반사 +8%'), on('dodge', 1, strike(48, 1.4, 'dark', 'doom'), '회피하면 그림자가 대신 벤다 (피해 140%)')], 'shadowDance'],

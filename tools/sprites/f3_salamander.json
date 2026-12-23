@@ -1,0 +1,1 @@
+{"u_f3salamander": {"img": "f3_salamander.png", "w": 52, "h": 15, "art": {"fy": 1}, "anims": {"idle": {"row": 0, "n": 8}, "run": {"row": 1, "n": 8}, "attack": {"row": 2, "n": 6}, "hit": {"row": 3, "n": 2}, "death": {"row": 4, "n": 5}}}}

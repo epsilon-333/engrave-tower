@@ -1,4 +1,8 @@
 [
+"Trade",
+"Trade request",
+"Trade failed",
+"Trade canceled",
 "Can't be traded",
 "Traded",
 "Talk to old spectator Has",
@@ -394,9 +398,5 @@
 "Guard's Oath",
 "Melee",
 "Melee: damage taken -20% · hits interrupt enemy attacks",
-"Nearby",
-"When nearby bandits spot the caravan, escort it: defeat them for a fee (fame · merit +) · unguarded, it gets robbed",
-"Escort when nearby bandits strike: defeat them for merit · fame",
-"Nearby people",
-"Local Rumors"
+"Nearby"
 ]

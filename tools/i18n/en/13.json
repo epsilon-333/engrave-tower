@@ -1,4 +1,9 @@
 [
+"Puts up to five enemies within 130 to sleep for 3s (45% · stun). The first hit on a sleeping enemy wakes it and deals an extra 280%",
+"Stops time for enemies within 130 for 2s (60%). Damage taken while stopped is recorded and returned all at once when time resumes (150% + 60% of the recorded damage · up to 400% attack). Cost: max health 6",
+"Snuff out the light within 140: enemies lose you for 2.5s (50% · 3 curse), then darkness closes in for 200% · +10% per curse stack on that enemy. Cost: curses you too",
+"Brings enemies within 140 to their knees for 1s (50% · stun). Each kneeling enemy grants +4% damage dealt for 5s (max +24%). After 1s, the stone crown presses down on any still kneeling for 90",
+"A sea of ink spreads 150 around you for 4s · Foes inside are slowed and ink blades rise every 0.5s · 30% attack",
 "Shout to pull enemies within 150 toward you and make them target you (20%). 0.8s later, 60% · 0.5s stun to enemies within 45",
 "Marks a star on up to 5 foes within 160 (40%). After 1.2s the stars link with lines and shine: 80% per star, 100% to foes on a line. Cost: 7% max HP",
 "Carve stars on up to five enemies within 160 (40%). 1.2s later the stars link with lines and blaze: 80% per star, 100% to enemies on the lines. Cost: max health 7",
@@ -393,10 +398,5 @@
 "Trembling Voice",
 "Ringing Bodies",
 "Where the prey drops burns for 3s · 20% attack every 0.5s",
-"The drop site splits five ways · 70% attack · 0.6s stun",
-"Drops",
-"",
-"Shed Armor",
-"Falling",
-""
+"The drop site splits five ways · 70% attack · 0.6s stun"
 ]

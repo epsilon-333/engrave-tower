@@ -42,7 +42,7 @@ class Mob:
             for a, b, w, h in bx:
                 for y in range(b, b + h):
                     for x in range(a, a + w): px[x, y] = G[y][x]
-            face = rgb(eyes['face']) if 'face' in eyes else max(((c, n) for c, n in _count(G[y + j][x + i] for (x, y) in px for i, j in N8 if (x + i, y + j) not in px and not out(x + i, y + j) and G[y + j][x + i] != INK_).items()), key=lambda t: t[1])[0]
+            face = rgb(eyes['face']) if 'face' in eyes else max([(INK_, 0)] + list(_count(G[y + j][x + i] for (x, y) in px for i, j in N8 if (x + i, y + j) not in px and not out(x + i, y + j) and G[y + j][x + i] != INK_).items()), key=lambda t: t[1])[0]
             for (x, y) in px: g[y][x] = face; own[y][x] = k0
             ax, ay = bx[0][0], bx[0][1]; ln = rgb(eyes.get('shut', INK_)); sh = {}
             for a, b, w, h in bx:
@@ -57,17 +57,17 @@ class Mob:
                 if G[y][x] == INK_ and (x, y) not in eyec:
                     if any(out(x + i, y + j) for i, j in N4) and not body.get('keepink'): g[y][x] = None; continue
                     nb = {own[y + j][x + i] for i, j in N4 if not out(x + i, y + j) and G[y + j][x + i] != INK_}
-                    if len(nb) > 1: g[y][x] = None
+                    if len(nb) > 1 or nb and own[y][x] not in nb: g[y][x] = None
                 elif recolor and g[y][x]: g[y][x] = rgb(recolor(g[y][x]))
         T = {'B': body, **parts}; grids = {}
         for k, l in lay.items(): grids[k] = ([[c and (rgb(recolor(c)) if recolor and c != INK_ else c) for c in q] for q in l], [[k if c else '.' for c in q] for q in l])
         for k, d in parts.items():
             if d['src']:      # 다른 그림에서 가져온 부위 (무기): src=(그림, 옮길 x, y)
-                q = d['src']; Q = src(q[0]); g2 = [[None] * W for _ in range(H)]; a2 = [['.'] * W for _ in range(H)]; qo = lambda x, y: not (0 <= x < len(Q[0]) and 0 <= y < len(Q)) or Q[y][x] is None
+                q = d['src']; Q = [[c and (rgb(recolor(c)) if recolor and c != INK_ else c) for c in l] for l in src(q[0])]; g2 = [[None] * W for _ in range(H)]; a2 = [['.'] * W for _ in range(H)]; qo = lambda x, y: not (0 <= x < len(Q[0]) and 0 <= y < len(Q)) or Q[y][x] is None
                 pad = max(0, len(Q[0]) + q[1] - W, 0); g2 = [[None] * (W + pad) for _ in range(H)]; a2 = [['.'] * (W + pad) for _ in range(H)]
                 for y in range(len(Q)):
                     for x in range(len(Q[0])):
-                        if Q[y][x] and inside(d['where'], x, y) and not (Q[y][x] == INK_ and any(qo(x + i, y + j) for i, j in N4)) and 0 <= y + q[2] < H and 0 <= x + q[1] < W + pad: g2[y + q[2]][x + q[1]] = Q[y][x]; a2[y + q[2]][x + q[1]] = k
+                        if Q[y][x] and inside(d['where'], x, y) and not (Q[y][x] == INK_ and any(qo(x + i, y + j) for i, j in N4)) and 0 <= y + q[2] < H and 0 <= x + q[1] < W + pad: g2[y + q[2]][x + q[1]] = tuple(int(v * d['dark']) for v in Q[y][x]) if d['dark'] and Q[y][x] != INK_ else Q[y][x]; a2[y + q[2]][x + q[1]] = k
                 grids[k] = (g2, a2)
         pal = sorted({c for G_ in [g] + [q[0] for q in grids.values()] for r in G_ for c in r if c}); s.pal = pal; ix = {c: i for i, c in enumerate(pal)}
         cell = lambda G_: [[c and (f'x{ix[c] // 8}', ix[c] % 8) for c in r] for r in G_]
@@ -102,17 +102,19 @@ class Mob:
         while s.args[3][l[-1]].get('up'): l.append(s.args[3][l[-1]]['up'])
         return l
     def render(s, k):
-        s.ready(); PP = s.PP; k = dict(k); eye = k.pop('eye', 1); sx, sy = k.pop('sq', (1, 1)); hide = k.pop('hide', ()); fall = k.pop('fall', 0); ps = PP.pose(**k); s.plant(ps, k, fall)
+        s.ready(); PP = s.PP; k = dict(k); eye = k.pop('eye', 1); sx, sy = k.pop('sq', (1, 1)); hide = k.pop('hide', ()); fx = k.pop('fx', None); fall = k.pop('fall', 0); ps = PP.pose(**k); s.plant(ps, k, fall)
         p, J = PP.parts(ps); GONE = ([(lambda v: np.full(len(v), 9.), 'x0')], V(0, -500, 0), I3, 1); square = lambda Q: min(abs(np.arctan2(Q[1, 0], Q[0, 0]) - t * pi / 2) for t in (-2, -1, 0, 1, 2)) < .03
         def take(show):      # 무기(layer)는 몸과 따로 찍어 겹친다 — 몸과 주먹 사이가 메워져 없던 팔이 생기지 않게
             q = [v if (s.names[i] in s.layers) == show and s.names[i] not in hide else GONE for i, v in enumerate(p)]
             return tidy(*L.down(*L.march(ground(q))), s.thin + [i for i, q in enumerate(s.names) if square(J[q][1])], s.shine)
         im, part = take(False)
         if (sx, sy) != (1, 1): im, part = squash(im, part, sx, sy)
+        if fx: im, part = flow(im, part, fx)
         if s.eye and eye:
             k0, bxs, free = s.eye; o, Q = J[k0]; o0, Q0 = PP.J0[k0]; M = Q @ Q0.T; rz = np.arctan2(M[1, 0], M[0, 0]); t = int(round(rz / (pi / 2))); near = abs(rz - t * pi / 2) < .4; c, d = (1, 0, -1, 0)[t % 4], (0, 1, 0, -1)[t % 4]; px = {}; X0 = None      # 눈은 언제나 반듯하게: 얼굴이 누우면 눈도 눕는다
             for cx, cy, a, b in bxs:
                 q = V(cx - s.AT[0], s.AT[1] - cy, 0); e = o + M @ (q - V(o0[0], o0[1], 0)); u, v = scr(V(e[0] * sx, e[1] * sy, 0))
+                if fx: a_, b_ = fx(np.array([u - L.CX]), np.array([L.FOOT - v])); u += float(np.rint(a_)[0] if np.ndim(a_) else a_); v -= float(np.rint(b_)[0] if np.ndim(b_) else b_)
                 if X0 is None: X0 = (u, v, cx, cy)
                 elif near: i, j = cx - X0[2], cy - X0[3]; u, v = X0[0] + c * i + d * j, X0[1] - d * i + c * j
                 for (i, j), col in (b if eye == 2 else a).items(): px[int(np.floor(u + c * i + d * j + 1e-6)), int(np.floor(v - d * i + c * j + 1e-6))] = col
@@ -146,8 +148,28 @@ def tidy(img, part, thin, shine):
             for u in g: on[u] = False; out[u] = 0; pt[u] = -1
     ol = on & (out[..., :3] != np.array(INK_)).any(-1); out[np.logical_or.reduce([sh(ol, a, b) for a, b in N4]) & ~on] = (*INK_, 255); return out, pt
 def squash(im, pt, sx, sy):      # 납작 · 길쭉 (물렁한 몸): 외곽선 안쪽만 늘이고 다시 두른다
-    H, W = pt.shape; ys, xs = np.mgrid[0:H, 0:W]; F = L.FOOT; u = np.clip(np.floor((xs + .5 - L.CX) / sx + L.CX), 0, W - 1).astype(int); v = np.clip(np.floor(F - (F - ys - .5) / sy), 0, H - 1).astype(int); p = pt[v, u]; o = np.where((p >= 0)[..., None], im[v, u], 0).astype(np.uint8); on = p >= 0
+    H, W = pt.shape; ys, xs = np.mgrid[0:H, 0:W]; F = L.FOOT; u = np.clip(np.floor((xs + .5 - L.CX) / sx + L.CX), 0, W - 1).astype(int); top = F - np.nonzero((pt >= 0).any(1))[0].min() if sy < 0 else 0; v = np.clip(np.floor(F - ((F - ys - .5) / sy + top)), 0, H - 1).astype(int); p = pt[v, u]; o = np.where((p >= 0)[..., None], im[v, u], 0).astype(np.uint8); on = p >= 0
     o[np.logical_or.reduce([np.roll(np.roll(on, a, 0), b, 1) for a, b in N4]) & ~on] = (*INK_, 255); return o, p
+def flow(im, pt, fx):      # 출렁임: fx(x, y) → (옆으로, 위로) 몇 칸 옮길지 (x는 몸 가운데에서 · y는 발밑에서 위로) — 줄째 옮겨 도트가 깨지지 않는다
+    H, W = pt.shape; ys, xs = np.mgrid[0:H, 0:W]; a, b = fx(xs + .5 - L.CX, L.FOOT - ys - .5); a = np.rint(np.broadcast_to(a, pt.shape)).astype(int); b = np.rint(np.broadcast_to(b, pt.shape)).astype(int); u, v = np.clip(xs - a, 0, W - 1), np.clip(ys + b, 0, H - 1); p = pt[v, u]; o = np.where((p >= 0)[..., None], im[v, u], 0).astype(np.uint8); on = p >= 0
+    o[np.logical_or.reduce([np.roll(np.roll(on, a, 0), b, 1) for a, b in N4]) & ~on] = (*INK_, 255); return o, p
+def css(f):      # 화면 색 바꾸기(CSS filter)와 같은 셈 — 색만 다른 형제 몬스터용
+    import re
+    ops = [(n, float(v.replace('deg', ''))) for n, v in re.findall(r'([a-z-]+)\(([^)]+)\)', f)]
+    def go(c):
+        v = np.array(c, float) / 255
+        for n, a in ops:
+            if n == 'brightness': v = v * a
+            elif n == 'contrast': v = (v - .5) * a + .5
+            else:
+                if n == 'hue-rotate': t = a * pi / 180; C, Z = cos(t), sin(t); M = np.array([[.213, .715, .072]] * 3) + C * np.array([[.787, -.715, -.072], [-.213, .285, -.072], [-.213, -.715, .928]]) + Z * np.array([[-.213, -.715, .928], [.143, .14, -.283], [-.787, .715, .072]])
+                elif n == 'saturate': M = np.array([[.213, .715, .072]] * 3) * (1 - a) + np.eye(3) * a
+                elif n == 'grayscale': M = np.array([[.2126, .7152, .0722]] * 3) * a + np.eye(3) * (1 - a)
+                elif n == 'sepia': M = np.array([[.393, .769, .189], [.349, .686, .168], [.272, .534, .131]]) * a + np.eye(3) * (1 - a)
+                v = M @ v
+            v = np.clip(v, 0, 1)
+        return tuple(int(round(q * 255)) for q in v)
+    return go
 def eyes(img, part, H, x, y, px, lim=3):      # 눈: 모두 얼굴 안에 온전히 들어올 때까지 안쪽으로 옮긴다
     x, y = int(round(x)), int(round(y)); h, w = part.shape
     ok = lambda X, Y: sum(1 for a, b in px if 0 <= Y + b < h and 0 <= X + a < w and part[Y + b, X + a] == H)
@@ -191,5 +213,5 @@ def run():
             for i, im in enumerate(r[k]): s.paste(Image.fromarray(im), (i * w, j * h))
         foot = MOBS[n][0].n + 34; ed = f'{ROOT}/art/edit/u_f3{n}.png'
         if os.path.exists(ed): s = Image.open(ed).convert('RGBA')
-        s.save(f'{ROOT}/public/assets/custom/f3_{n}.png', optimize=True); art = {'fy': y1 - foot, **MOBS[n][2]}
+        s.save(f'{ROOT}/public/assets/custom/f3_{n}.png', optimize=True); art = {'fy': int(y1 - foot), **MOBS[n][2]}
         json.dump({f'u_f3{n}': {'img': f'f3_{n}.png', 'w': w, 'h': h, 'art': art, 'anims': {k: {'row': j, 'n': len(r[k])} for j, k in enumerate(ROWS)}}}, open(f'{ROOT}/tools/sprites/f3_{n}.json', 'w'), ensure_ascii=False); print(n, (w, h), art)

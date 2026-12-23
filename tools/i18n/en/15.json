@@ -1,4 +1,9 @@
 [
+"The final blow bores far ahead · 150% attack · Knockback",
+"A bramble thicket bursts from the ground at the last foe · 150% attack · +3 bleed stacks",
+"A bolt from the sky strikes the last enemy · 109% attack",
+"The shield flies back to your hand, striking enemies on the way · 40% attack · +4% shield",
+"A crossed scar is left on the last foe and bursts 0.35s later · 250% attack · +3 bleed stacks · 80% attack to nearby foes",
 "Final Thunder",
 "The final blow collapses the ground six ways · 100% attack · 1.15x damage",
 "Last one",
@@ -393,10 +398,5 @@
 "Hawk Blade",
 "Hawk's Wingbeat",
 "Hawk Eye",
-"Hawk Eye Ring",
-"Daily quests",
-"Ever hear of the madman who climbed the tower bare-handed? I don't believe it either. But they say a title came with it",
-"Legend of the Bare Body",
-"Legend of the Bare Body: empty slots",
-""
+"Hawk Eye Ring"
 ]

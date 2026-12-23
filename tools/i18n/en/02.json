@@ -170,6 +170,8 @@
 "",
 "",
 "",
+"Day {0} · {1} AM",
+"Day {0} · {1} PM",
 "",
 "",
 "",
@@ -396,7 +398,5 @@
 "」 fully tempered",
 "」 learned! Equip it in the character window",
 "」 bought",
-"",
-" ",
-"appears, hit"
+""
 ]

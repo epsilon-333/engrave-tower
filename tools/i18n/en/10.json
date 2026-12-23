@@ -1,4 +1,8 @@
 [
+"Four-Way Crack",
+"Four-Pronged Claw",
+"The four rakes converge over the nearest foe into a great X-shaped claw · 260% attack · +3 bleed stacks · 60% around",
+"Beams converge from four corners and burst where they meet · 240% attack",
 "Beams converge from four corners and burst where they meet · 240% attack · 1.25x area",
 "Your weapon rings differently than it did the day you came of age. It's you who changed",
 "Your weapon's edge sings differently than when you first came. You're the one who changed",
@@ -394,9 +398,5 @@
 "Close",
 "",
 "Close (J",
-"Close",
-"Gain a shield as it closes (10% max health)",
-"Save failed on close",
-"Closing Sigil",
-"Closing Jaws"
+"Close"
 ]

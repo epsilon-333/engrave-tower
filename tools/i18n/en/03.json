@@ -1,4 +1,6 @@
 [
+" ",
+"appears, hit",
 " show the way",
 "",
 "Shop",
@@ -248,6 +250,7 @@
 "Clear floor 10 of the Tower of Engraving to",
 "",
 "",
+"Tower of Engraving F{0}–{1} · {2}",
 "",
 "",
 "",
@@ -395,8 +398,5 @@
 "Armor repair",
 "Armorer Dork",
 "Talk to Armorer Dork · gear",
-"Armor Shards",
-"Briars grow in every gap of the armor",
-"Armor gets lighter the more you polish it. Probably just a feeling, though",
-"When the armor fades, eight ice crystals burst up around you · 80% attack each · 18% shield"
+"Armor Shards"
 ]

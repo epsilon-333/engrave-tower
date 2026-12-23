@@ -1,4 +1,14 @@
 [
+"Rain",
+"Three acid puddles where the rain fell · 4s · 15% attack every 0.5s · +1 poison stack",
+"Foes caught in the rain have their armor melted · +35% damage taken for 5s",
+"When the rain ends, bone spikes erupt there · 110% attack · 1s stun",
+"An acid bog where the rain fell for 5s · 25% attack every 0.5s",
+"Rain Cloud",
+"A rain cloud stays and follows a foe for 4s · 20% attack every 0.4s · +1 poison stack",
+"The rain cloud darkens and drops four bolts on foes · 70% attack each · +1 shock stack",
+"Glancing Breath",
+"Scale",
 "Scale Armor",
 "Scale Shield",
 "Scale Rain",
@@ -388,15 +398,5 @@
 "Chain Mail",
 "Chain Pull",
 "Chain Drag",
-"Swings an iron ball on a chain all around. Grows stronger the longer it spins",
-"Chain Trap",
-"Throws two chains",
-"Three chains fly out in a fan",
-"Chain Whirl",
-"Chain Swing",
-"Whirl the chained foe around you (40% attack to foes it strikes), then hurl it forward · 240% attack on landing · 1s stun · 100% attack around",
-"Yank the ball back by its chain, scraping the ground · 60% attack along the way · Foes are dragged toward you",
-"A harpoon on a chain · Bleed +2",
-"Chains rise, bind foes, drag them to the center and strike · 240% attack",
-"Chains rise, bind foes, drag them to the center and strike · 240% attack · +2 status stacks"
+"Swings an iron ball on a chain all around. Grows stronger the longer it spins"
 ]

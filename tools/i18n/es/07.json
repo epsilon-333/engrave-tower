@@ -1,4 +1,8 @@
 [
+"Cuando unos bandidos cercanos vean la caravana, escóltala: derrótalos a cambio de una paga (fama · mérito +) · sin escolta, la roban",
+"Escolta cuando ataquen bandidos cercanos: derrótalos por mérito · fama",
+"Gente cercana",
+"",
 "No hay nadie cerca",
 "Cerca",
 "",
@@ -394,9 +398,5 @@
 "Lámpara de almas apagada",
 "",
 "",
-"Perca mandarín",
-"",
-"",
-"",
-""
+"Perca mandarín"
 ]

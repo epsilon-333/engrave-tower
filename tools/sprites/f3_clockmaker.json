@@ -1,0 +1,1 @@
+{"u_f3clockmaker": {"img": "f3_clockmaker.png", "w": 48, "h": 26, "art": {"fy": 2}, "anims": {"idle": {"row": 0, "n": 8}, "run": {"row": 1, "n": 8}, "attack": {"row": 2, "n": 6}, "hit": {"row": 3, "n": 2}, "death": {"row": 4, "n": 5}}}}

@@ -1,4 +1,11 @@
 [
+"Throws your shield to bounce between three nearby enemies · 70% attack each · 0.4s stun",
+"Raising the shield shoves enemies in front of you · 50% attack",
+"Hit shield-bearers from behind. Take out healers first, and make sure the ones playing dead stay down",
+"Only 15% damage gets through on the shielded side, and the shield",
+"Raise your shield and charge far, dealing 160% attack damage to enemies in your path, knocking them back and stunning them 0.8s",
+"Charges far behind the shield, knocking aside enemies in the way",
+"Charges shield-first, 0.6s stun, for 3 seconds damage taken -30",
 "Shield Wall",
 "Break the Shield Wall",
 "The shield wall drives forward · 50% attack · Knockback",
@@ -391,12 +398,5 @@
 "Seen price",
 "Seen",
 "",
-"Instinct",
-"Dinokin who follow instinct",
-"Main story done · Five new zones on floors 51–100 · The Last King awaits at the top",
-"Main story complete · The upper tower is open",
-"Bowling Pins",
-"Volkar",
-"Uprising Leap",
-"Seal"
+"Instinct"
 ]

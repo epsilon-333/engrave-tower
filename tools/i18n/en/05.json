@@ -1,4 +1,7 @@
 [
+"Rank up",
+"Stairs",
+"",
 "Reached the stairs. Everyone climbs together",
 "Continue",
 "Continue ▸",
@@ -249,6 +252,7 @@
 "Resonant Chain",
 "Resonance Altar",
 "Resonance Altar · before Rune",
+"Open the Resonance Altar",
 "Resonance Altar and Engravings",
 "Go to the Resonance Altar. Rune will show you how to socket it",
 "At the Resonance Altar, 「",
@@ -394,9 +398,5 @@
 "A golden cross monument slams into the crossing and tolls three times · 80% attack each · Heal 3% max health per toll while beside it",
 "A blade of light plunges into the crossing · 90% attack",
 "Light ripples out from the crossing and strikes four nearby enemies · 120% attack · 60% per strike",
-"The crossing bursts once more · 40% attack",
-"Trade",
-"Trade request",
-"Trade failed",
-"Trade canceled"
+"The crossing bursts once more · 40% attack"
 ]

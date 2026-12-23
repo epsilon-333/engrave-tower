@@ -1,4 +1,9 @@
 [
+"Vórtice venenoso",
+"Habilidades de veneno · grabados de veneno",
+"",
+"",
+"",
 "",
 "Humo venenoso",
 "Charco venenoso",
@@ -393,10 +398,5 @@
 "Dos: velocidad de ataque +6",
 "Dos: daño +8",
 "Cosecha todas las quemaduras de los enemigos a menos de 100 y dispara una bola de fuego hacia delante con +25% por acumulación cosechada (máx. +280%) (80% · atraviesa a tres). Si no hay quemaduras que cosechar, incendia la zona (40% · 2 de quemadura",
-"Arranca el alma de hasta tres enemigos a menos de 120 (40%). 1.2 s después, los orbes vuelan juntos hacia el punto de mira (60% cada uno · atraviesan a uno",
-"Duerme hasta cinco enemigos a menos de 130 durante 3 s (45% · aturdimiento). El primer golpe a un enemigo dormido lo despierta e inflige un 280% extra",
-"Detiene el tiempo de los enemigos a menos de 130 durante 2 s (60%). El daño recibido mientras están detenidos se registra y se devuelve de golpe cuando el tiempo se reanuda (150% + 60% del daño registrado · hasta 400% del ataque). Coste: vida máx. 6",
-"Apaga la luz a menos de 140: los enemigos te pierden durante 2.5 s (50% · 3 maldiciones) y luego la oscuridad se cierra: 200% · +10% por cada maldición de ese enemigo. Coste: también te maldice a ti",
-"Pone de rodillas a los enemigos a menos de 140 durante 1 s (50% · aturdimiento). Cada enemigo arrodillado otorga +4% de daño infligido durante 5 s (máx. +24%). Tras 1 s, la corona de piedra aplasta a los que sigan de rodillas por 90",
-""
+"Arranca el alma de hasta tres enemigos a menos de 120 (40%). 1.2 s después, los orbes vuelan juntos hacia el punto de mira (60% cada uno · atraviesan a uno"
 ]
