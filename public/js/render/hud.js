@@ -266,7 +266,7 @@ export const HudMethods = {
     // 상태이상
     const names = { burn: ['화상', '#ff7a2a', '불에 데어 잠깐 동안 계속 피해를 받는다. 물에 들어가면 꺼진다.'], poison: ['중독', '#9be15d', '독이 퍼져 잠깐 동안 계속 피해를 받는다.'], bleed: ['출혈', '#e0445a', '피를 흘려 잠깐 동안 계속 피해를 받는다. 겹칠수록 세다.'], chill: ['냉기', '#9fe3ff', '몸이 얼어 이동 · 공격이 느려진다.'], curse: ['저주', '#b7a4ff', '저주가 몸을 갉아 잠깐 동안 계속 피해를 받는다.'], shock: ['감전', '#ffe14a', '몸이 저려 받는 피해가 15% 늘어난다.'] };
     let sxx = bx;
-    for (const k of Object.keys(p.st)) { const nm = names[k] || ['상태이상', '#ffffff', '']; this.text(nm[0], sxx, ry + 5 * u, u, nm[1]); tips.push({ x: sxx, y: ry, w: 26 * u, h: 10 * u, title: nm[0], color: nm[1], lines: [nm[2]].filter(Boolean), left: p.st[k]?.t }); sxx += 30 * u; }
+    for (const k of Object.keys(p.st)) { const nm = names[k] || ['상태이상', '#ffffff', '']; this.text(nm[0], sxx, ry + 5 * u, u, nm[1]); g.font = `${11 * u}px ${FONT}`; const nw = Math.max(26 * u, g.measureText(window.__tr ? window.__tr(nm[0]) : nm[0]).width + 6 * u); tips.push({ x: sxx, y: ry, w: nw, h: 10 * u, title: nm[0], color: nm[1], lines: [nm[2]].filter(Boolean), left: p.st[k]?.t }); sxx += nw; }
     // 용병 이름표 (2026-12-08): 체력 막대 아래 한 줄씩 · 역할 색 · 쓰러지면 회색 「쓰러짐」(층을 깨면 일어난다)
     let leftY = Math.max(ry + (Object.keys(p.st).length ? 12 : 4) * u, fy + frameH + 6 * u); // 왼쪽 줄: 나 → 동료 체력 → 여정 · 일거리 (2026-12-10 · 사용자)
     if (w.mercRoster?.length) {
@@ -453,8 +453,8 @@ export const HudMethods = {
       const bY = Math.max(H * 0.27, boss ? topY + 64 * u : w.climb ? topY + 44 * u : 0); // 보스 체력바 · 등반 글 아래로
       const fight = this.banner.region && w.enemies?.some((e) => !e.dead && !e.npcRef && e.def.ai !== 'dummy' && !e.hidden && Math.hypot(e.x - w.player.x, e.y - w.player.y) < 280) || w.t - (w.player.lastFight ?? -99) < 3;
       if (fight) { // 싸우는 중: 지역 이름은 위쪽에 한 줄로 작게 (싸움 글과 겹치지 않게)
-        const s1 = this.banner.text + (this.banner.sub ? ' · ' + this.banner.sub : ''), y1 = Math.max(18 * u, boss ? topY + 64 * u : w.climb ? topY + 44 * u : 0), rx = this.rightCol ? Math.min(W / 2, (this.rightCol.x - 10 * u) / 2) : W / 2;
-        this.text(s1, rx, y1, u, this.banner.color, 'center', true);
+        const s1 = this.banner.text + (this.banner.sub ? ' · ' + this.banner.sub : ''), y1 = Math.max(18 * u, boss ? topY + 64 * u : w.climb ? topY + 44 * u : 0), L0 = (this.leftRight || 0) + 44 * u, R0 = this.rightCol ? this.rightCol.x - 10 * u : W; g.font = `${11 * u}px ${FONT}`; const tw1 = g.measureText(window.__tr ? window.__tr(s1) : s1).width, rx = Math.max(L0 + tw1 / 2, Math.min(W / 2, R0 - tw1 / 2)); // 왼쪽 체력 막대 · 오른쪽 작은 지도 사이
+        this.text(tw1 > R0 - L0 ? this.banner.text : s1, tw1 > R0 - L0 ? (L0 + R0) / 2 : rx, y1, u, this.banner.color, 'center', true);
         g.globalAlpha = 1; if (this.banner.t <= 0) this.banner = null;
       } else {
       let ts = 3 * u, bx = W / 2, subL = []; // 긴 제목은 화면 안에 들어올 때까지 글씨를 줄인다 (좁은 창에서 양옆이 잘렸다)
@@ -582,7 +582,11 @@ export const HudMethods = {
     g.fillStyle = color; g.beginPath(); g.moveTo(11 * u, 0); g.lineTo(-4 * u, -7 * u); g.lineTo(-1 * u, 0); g.lineTo(-4 * u, 7 * u); g.closePath(); g.fill();
     g.restore();
     const lx = ax - Math.cos(ang) * 22 * u, ly = ay - Math.sin(ang) * 18 * u;
-    this.text(`${label ? label + ' · ' : ''}${dist}칸`, Math.max(40 * u, Math.min(W - 40 * u, lx)), ly, Math.max(1, u - 1), color, 'center', true, true);
+    const at = `${label ? label + ' · ' : ''}${dist}칸`, an = Math.max(1, u - 1); g.font = `bold ${11 * an}px ${FONT}`; const hw = g.measureText(window.__tr ? window.__tr(at) : at).width / 2 + 6 * u; // 글 폭만큼 안으로 (긴 이름이 화면 밖으로 잘리던 것)
+    let tx2 = Math.max(hw, Math.min(W - hw, lx)), ty2 = ly;
+    if (lb && tx2 - hw < lr + 4 * u && ty2 < lb + 8 * u) { if (ty2 > (this.journeyBottom || 0)) ty2 = lb + 12 * u; else tx2 = lr + hw + 6 * u; }
+    if (R && tx2 + hw > R.x - 4 * u && ty2 < R.bottom + 8 * u) tx2 = R.x - hw - 6 * u;
+    this.text(at, tx2, ty2, an, color, 'center', true, true);
   },
 
   // 시계: 하늘빛 동그라미(해 · 달) + 날짜 · 시각
@@ -615,7 +619,7 @@ export const HudMethods = {
     const box = 20 * v, gap = 12 * v;
     const sk4 = (w.b.skills || []).filter((x) => x !== 'weapon'); while (sk4.length < 4) sk4.push(null); // Q · E · R · F 자리는 늘 그대로 (빈 각인 칸은 빈 칸)
     const slots = [...sk4.slice(0, 4), 'weapon'];
-    const keys = [...['KeyQ', 'KeyE', 'KeyR', 'KeyF'].map((k) => keyLabel(keyFor(k))), '우클릭']; // 키 바꾸기를 따른다
+    const keys = [...['KeyQ', 'KeyE', 'KeyR', 'KeyF'].map((k) => keyLabel(keyFor(k))), { en: 'RMB', ru: 'ПКМ', es: 'Clic D', zh: '右键' }[window.__lang] || '우클릭']; // 키 바꾸기를 따른다
     const n = slots.length + 1;
     const total = n * box + (n - 1) * gap;
     // 데스크톱: 체력 · 자원 글자(왼쪽 아래 약 210) 오른쪽에. 좁은 창이라 거기에 다 들어가지 않으면 가운데 · 체력 덩어리 위로 올린다

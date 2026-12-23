@@ -298,6 +298,7 @@ export function drawBubbles(r, w) {
     if (o.kind !== 'resident' || !o.say || o._top == null) continue;
     const a = Math.min(1, o.say.t / 0.4), u = r.u, n = Math.max(1, u - (u > 2 ? 1 : 0)), g = r.g;
     const px = r.sx(o.x), py = r.sy(o._top - 4), tw = o.say.text.length * 10.5 * n + 12 * u, th = 15 * n;
+    if (w.near && w.near !== o && Math.abs(px - r.sx(w.near.x)) < tw / 2 + 70 * u && Math.abs(py - r.sy(w.near._top ?? w.near.y - 22)) < 34 * u) continue; // 「대화」 글 자리에는 옆 사람의 혼잣말을 겹쳐 띄우지 않는다
     g.globalAlpha = a;
     r.text(o.say.text, px, py - 4 * u - th / 2, n, '#f0e0c0', 'center', true); // 흰 바탕 없이 외곽선 글씨만 (2026-12-14 사용자)
     g.globalAlpha = 1;

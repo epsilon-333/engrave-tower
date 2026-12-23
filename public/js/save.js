@@ -14,9 +14,11 @@ import { LV_GRADE } from './data/skillengs.js';
 export const LAB = (typeof location !== 'undefined' && new URLSearchParams(location.search).has('lab')) || globalThis.__LAB === true; // __LAB: 주소 대신 페이지가 직접 켠다(Artifact 등)
 const KEY = LAB ? 'engrave-tower-lab-v1' : 'engrave-tower-save-v1';
 
+// 옛 저장 고치기(migrateSave, main.js)의 표시: 새 저장에는 처음부터 켜 둔다 — 없으면 처음 껐다 켤 때 찍은 능력치가 풀리고 · 각인이 저절로 끼워지고 · 영웅 무기 · 정령석을 거둬 갔다 (2026-12-23)
+export const FIXED = { noClass: true, sanctFix1: true, splitShield: true, statFix2: true, statFix3: true, statFix4: true, statFix5: true, stone2: true, twFix2: true };
 export function newSave(race) {
   return {
-    v: 1, gated: 1, race, level: 1, xp: 0, points: 0, alloc: {}, gold: 30, // gated: 탑을 올라 지역 · 체계를 해방한다 (data/unlocks.js)
+    v: 1, ...FIXED, gated: 1, race, level: 1, xp: 0, points: 0, alloc: {}, gold: 30, // gated: 탑을 올라 지역 · 체계를 해방한다 (data/unlocks.js)
     echoes: {}, owned: {}, coreLv: {}, cores: 1, slots: {}, items: ['rustySword', 'bareHands'], gear: { weapon: 'rustySword' },
     codex: { kills: {}, echoes: {}, reactions: {}, condSeen: {}, places: {}, journals: {}, lore: [] },
     story: newStory(),

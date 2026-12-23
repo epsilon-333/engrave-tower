@@ -256,6 +256,14 @@
 [
 "최대 {0}단계 · 실패하면 단계는 그대로, 금화는 사라지고 광석 · 부산물은 절반(올림) 돌려받는다",
 "Hasta +{0} · si falla, el nivel se mantiene, el oro se pierde y vuelve la mitad de los materiales (al alza)"
+],
+[
+"{0}일 · 오전 {1}",
+"Día {0} · {1} a. m."
+],
+[
+"{0}일 · 오후 {1}",
+"Día {0} · {1} p. m."
 ]
 ]
 }

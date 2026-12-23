@@ -111,7 +111,7 @@ export const EventMethods = {
         case 'dmg':
           if (ev.who === 'p') {
             this.texts.push({ x: ev.x, y: ev.y, text: fmt(ev.v), color: '#ff6060', t: 0.9, vy: -26, vx: 0, size: 2, pop: 0.12 });
-            this.hurtFlash = 0.35; sfx('hurt', { vol: 0.8 });
+            this.hurtFlash = Math.max(this.hurtFlash, Math.min(0.32, 0.1 + 1.2 * ev.v / Math.max(1, w.d.maxHp))); // 살짝 긁힌 것과 크게 맞은 것이 다르게 sfx('hurt', { vol: 0.8 });
             break;
           }
           { // 같은 적에게 짧은 사이에 들어온 피해는 숫자 하나로 합친다 (숫자가 겹쳐 지저분하지 않게) · 치명타는 따로 크게

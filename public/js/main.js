@@ -13,7 +13,7 @@ import { NPC_ART } from './data/art.js';
 import { Hub, renderRaceSelect } from './ui/hub.js';
 import { createIntro } from './intro/intro.js';
 import { padState, applyPad, padMenu } from './gamepad.js';
-import { grantDailyRaceCore, LAB, newSave, newLife, loadSave, writeSave, clearSave, toLoadout, applyRun, refreshQuests, progressQuests, setSaveHook, syncLevel, grantClassEngravings, grantRaceSkills, grantRaceMats, raceSkills, classEngravingFor, setStaleHook, onLocalSave, isStale } from './save.js';
+import { grantDailyRaceCore, LAB, newSave, newLife, loadSave, writeSave, clearSave, toLoadout, applyRun, refreshQuests, progressQuests, setSaveHook, syncLevel, grantClassEngravings, grantRaceSkills, grantRaceMats, raceSkills, classEngravingFor, setStaleHook, onLocalSave, isStale, FIXED } from './save.js';
 import { JOURNALS, newStory } from './data/story.js';
 import { codexPoints } from './data/codex.js';
 import { TILE, generateField } from './sim/mapgen.js';
@@ -770,7 +770,7 @@ function onKnackLearned(id) {
 }
 hub.onQuest = () => checkCcMissions();
 hub.onKnack = (act, n = 1) => { for (const id of knackTick((save.knack ||= newKnack()), act, Math.random, n)) onKnackLearned(id); };
-hub.onCodex = () => { const ups = syncLevel(save); if (ups && world) { world.setBuild(buildNow()); renderer.levelUp(world, save.level, ups); } };
+hub.onCodex = () => { const ups = syncLevel(save); if (ups && world) { world.setBuild(buildNow()); renderer.levelUp(world, save.level, pointsAt(save.level) - pointsAt(save.level - ups)); } };
 
 let skillPresses = 0;
 let world = null, paused = false, endTimer = 0, last = 0, acc = 0, modal = null;
@@ -844,6 +844,7 @@ function journeyTick(dt) {
   const G = J.stage !== 'do' && GIVERS[J.step.giver]; // 맡기는 사람에게 가야 하는 때: 화살표는 그 사람에게 (늘)
   const to = G ? G.to : J.step.to, following = G || save.follow === J.step.id; // 따라가기를 켠 여정만 화살표
   if (to && following && world.zone?.id === 'world') target = journeyTarget(to);
+  if (target && to.region && J.stage === 'do' && [].concat(to.region).includes(world.map.regionInfo?.[world.map.regions?.[Math.floor(world.player.y / 16) * world.tw + Math.floor(world.player.x / 16)]]?.name)) target = null; // 이미 그 땅에 서 있으면 화살표가 딴 곳을 가리키지 않게
   if (fwT && J.stage === 'do') target = fwT;
   const title = J.stage === 'talk' ? `${G.name}에게 말 걸기` : J.stage === 'report' ? `${G.name}에게 알리기` : J.step.title;
   const hint = J.stage === 'talk' ? `${G.name}이(가) 맡길 일이 있다 (머리 위 「!」 · G로 말 걸기)` : J.stage === 'report' ? `끝냈다: ${J.step.title} · 돌아가서 알리자 (머리 위 「?」)` : J.step.hint;
@@ -1185,6 +1186,7 @@ function adminKit(sv) { // 운영자: 탑의 무기 · 장비 모두 · 100레�
 onNet('welcome', (m) => { if (m.admin && save) { adminKit(save); writeSave(save); } });
 function migrateSave(sv) {
   if (!sv) return sv;
+  if (sv.prologue && sv.cores && !Object.keys(FIXED).some((k) => sv[k])) Object.assign(sv, FIXED); // 표시 없이 만들어졌던 새 저장 (아직 한 번도 안 껐다 켠 것)
   if (sv.tower?.max && !sv.climb?.fromOld) { // 예전 탑(시간 등급)에서 오른 층만큼 별빛으로 바꿔 준다
     sv.climb ||= newClimbSave(); sv.climb.fromOld = 1; sv.climb.shards = (sv.climb.shards || 0) + sv.tower.max * 3;
   }
@@ -2254,7 +2256,7 @@ function endRun(kind) {
     <p class="muted">${kind === 'clear' ? '골드를 모두 가져왔다.' : kind === 'retreat' ? '골드의 70%만 지켰다.' : '골드의 절반을 잃었다.'}${bank && kind !== 'clear' ? ' 야영지에 맡긴 몫은 지켰다.' : ''}${world.depth ? ` · 도달: 지하 ${world.depth + 1}층` : ''}</p>
     <div class="echoes">${echoes}</div>
     <p>골드 +${res.gold} · 도감 +${Math.max(0, codexPoints(save) - (world.codexStart ?? codexPoints(save)))}점 · 상자 ${world.loot.chests}개 · 탐험 ${Math.round(world.exploredPct(true) * 100)}%</p>
-    ${res.ups ? `<p class="lvup">레벨 업! Lv ${save.level} · 스탯 포인트 +${res.ups}</p>` : ''}
+    ${res.ups ? `<p class="lvup">레벨 업! Lv ${save.level} · 스탯 포인트 +${pointsAt(save.level) - pointsAt(save.level - res.ups)}</p>` : ''}
     ${world.discovered.size ? '<p class="lvup">새 원소 반응을 서고에 기록했다.</p>' : ''}
     ${done ? `<p class="lvup">끝낸 의뢰 ${done}개 · 게시판에서 보상</p>` : ''}
     <button data-close>${world.zone.id === 'world' ? '마을에서 다시 일어난다' : '밖으로 나간다'}</button>`, () => { overlay.hidden = true; const back = world.zone.id === 'world' || kind === 'dead' ? null : curInterior ? { x: curInterior.x, y: curInterior.y } : returnTo || 'tower'; enterWorld(back); });
@@ -2813,7 +2815,7 @@ function handleSignals() {
       if (ups) {
         world.setBuild(buildNow());
         if (!world.climb) world.player.hp = world.d.maxHp; // 탑 안에서는 레벨 업으로 체력이 차지 않는다 (2026-12-13 사용자: 보스를 잡으면 40%만인데 레벨 업이 겹쳐 풀피가 됐다)
-        renderer.levelUp(world, save.level, ups);
+        renderer.levelUp(world, save.level, pointsAt(save.level) - pointsAt(save.level - ups));
       }
     } else if (s.t === 'journal') {
       const j = JOURNALS[s.id];
@@ -4157,7 +4159,7 @@ function padTick() { // 게임패드: 창이 떠 있으면 버튼 고르기, 아
 // 레벨업으로 받은 내 클래스 스킬 각인을 알린다 (받은 뒤 처음 보이는 화면에서 한 번)
 function announceClassEng() {
   const L = save.newEng.filter((id) => ENGRAVINGS[id]); save.newEng = [];
-  for (const id of L) { const sk = SKILLS[ENGRAVING_SKILLS[id]]; renderer.note(`각인 획득: ${ENGRAVINGS[id].name}${sk ? ` · 스킬 「${sk.name}」` : ''} (제단에서 끼운다)`, '#e9b85c'); }
+  for (const id of L) { const sk = SKILLS[ENGRAVING_SKILLS[id]]; renderer.note(`각인 획득: ${ENGRAVINGS[id].name}${sk ? ` · 스킬 「${sk.name}」` : ''}`, '#e9b85c'); }
   if (L.length) writeSave(save);
 }
 function frame(ts) {

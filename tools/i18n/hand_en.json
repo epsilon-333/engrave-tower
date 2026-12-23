@@ -179,6 +179,14 @@
 [
 "최대 {0}단계 · 실패하면 단계는 그대로, 금화는 사라지고 광석 · 부산물은 절반(올림) 돌려받는다",
 "Up to +{0} · on failure the level stays, the gold is lost and half the materials (rounded up) come back"
+],
+[
+"{0}일 · 오전 {1}",
+"Day {0} · {1} AM"
+],
+[
+"{0}일 · 오후 {1}",
+"Day {0} · {1} PM"
 ]
 ]
 }

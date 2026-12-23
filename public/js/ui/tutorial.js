@@ -350,7 +350,7 @@ function firstEngSpec(phase, s) {
     case 'report': return { text: `${kc(G)} <em>촌장에게 알리기</em>` };
     case 'mats': return { text: `종족의 핵 ${nm} 획득!`, btn: '확인', act: 'ack' };
     case 'rune': return { text: `${kc(G)} <em>루네에게 말 걸기</em>` };
-    case 'open': return { text: `${kc(G)} <em>공명 제단</em> 열기` };
+    case 'open': return { text: `${kc(G)} <em>공명 제단 열기</em>` };
     case 'select': return { sel: `[data-act="aselect"][data-id="${eid}"]`, text: `목록에서 ${nm} 고르기` };
     case 'equip': return { sel: '[data-guide="altar-equip"]', text: '<em>장착</em> 누르기' };
     case 'close': return { sel: '[data-guide="hub-close"]', text: `창 닫기 ${kc('Esc')}` };
