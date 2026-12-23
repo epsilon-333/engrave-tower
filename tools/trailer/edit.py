@@ -32,5 +32,5 @@ for e in ('mkv', 'wav'): open(f'{T}/{e}.txt', 'w').write(''.join(f"file '{os.pat
 D = sum(c[2] for c in CUT) * BEAT / 60
 run('-f', 'concat', '-safe', 0, '-i', f'{T}/mkv.txt', '-f', 'concat', '-safe', 0, '-i', f'{T}/wav.txt', '-ss', MUS, '-i', f'{A}/music/boss.mp3', '-filter_complex',
     f'[2:a]aresample=48000,volume=-2dB,afade=t=in:d=0.05,afade=t=out:st={D-2.5}:d=2.5[m];[1:a]volume=-9dB[s];[m][s]amix=inputs=2:normalize=0:duration=longest,loudnorm=I=-15:TP=-1.5:LRA=11,aresample=48000[a]',
-    '-map', '0:v', '-map', '[a]', '-t', D, '-c:v', 'libx264', '-preset', 'medium', '-crf', 17, '-maxrate', '30M', '-bufsize', '60M', '-pix_fmt', 'yuv420p', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-c:a', 'aac', '-b:a', '320k', '-movflags', '+faststart', OUT)
+    '-map', '0:v', '-map', '[a]', '-t', D, '-c:v', 'libx264', '-preset', 'medium', '-crf', 19, '-maxrate', '10M', '-bufsize', '20M', '-pix_fmt', 'yuv420p', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-c:a', 'aac', '-b:a', '320k', '-movflags', '+faststart', OUT)
 print('길이', D)
