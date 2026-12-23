@@ -8,17 +8,19 @@ const setupBoss = async (a) => {
 const readyBoss = (a) => {
   window.__quiet();
   const w = window.__game.world, e = w.climb.boss, p = w.player; if (!e) return; if (a.ph) { e.bphase = e.raidPhase = a.ph; } w.bossTransform = () => {}; // 단계는 장면이 정한다
-  e.maxHp *= a.hpK || 3; e.hp = e.maxHp * (a.hp || 0.8);
-  e.x += a.ox || 0; e.y += a.oy || 0; p.x = e.x - (a.dx ?? 105); p.y = e.y + (a.dy ?? 45); window.__tame = e; e.mv = null; e.mvCd = 0.6; e.state = 'chase'; window.__cue = a.mv.slice(); window.__own = e.def.ownKit; window.__calm = a.calm;
+  e.maxHp *= a.hpK || 40; e.hp = e.maxHp * (a.hp || 0.8);
+  e.x += a.ox || 0; e.y += a.oy || 0; p.x = e.x - (a.dx ?? 105); p.y = e.y + (a.dy ?? 45); window.__tame = e; e.mv = null; e.mvCd = 0.6; e.state = 'chase'; window.__cue = a.mv.slice(); window.__own = e.def.ownKit; window.__calm = a.calm; window.__home = { x: e.x, y: e.y, r: a.leash ?? 60 }; window.__camK = a.cam ?? 0.5; window.__fx = null;
 };
 const eachBoss = (t) => { if (window.__calm) window.__game.renderer.hurtFlash = 0; //
   // 정한 때가 되면 그 기술을 시작한다 (하던 기술이 끝난 뒤에)
   const w = window.__game.world, e = w.climb?.boss, c = window.__cue; if (e) { e._fc = (e._fc || 0) - 1; if (e.hitFlash > 0) { if (e._fc > 0) e.hitFlash = 0; else e._fc = 26; } } // 하얀 번쩍임이 쉬지 않고 겹쳐 보스가 안 보이는 것만 막는다
+  if (e) { const p = w.player, H = window.__home, d = Math.hypot(e.x - H.x, e.y - H.y); if (!e.mv && d > H.r) { e.x += (H.x - e.x) / d * 1.6; e.y += (H.y - e.y) / d * 1.6; } // 방 가운데에서 싸운다 · 카메라는 나와 보스의 사이
+    const k = window.__camK, tx = p.x + (e.x - p.x) * k, ty = p.y + (e.y - 22 - p.y) * k, f = (window.__fx ||= { x: tx, y: ty }); f.x += (tx - f.x) * 0.05; f.y += (ty - f.y) * 0.05; window.__game.renderer.camFocus = { x: f.x, y: f.y, t: 1 }; }
   if (e) { e.hp = Math.max(e.hp, e.maxHp * 0.12); e.stunT = 0; for (const k of ['stun', 'frozen', 'fear', 'root', 'chill']) if (e.st?.[k]) e.st[k] = 0; }
   if (!e || e.dead || !c?.length) return; const own = window.__own;
   if (t >= c[0][0] && !(e.stunT > 0)) { if (e.mv && t < c[0][0] + 0.9 && !c[0][2]) return; e.kGone = false; if (e.st) e.st.stun = e.st.frozen = 0; const [, k] = c.shift(); e.mv = null; e.kGone = false; try { w[own + 'Timers']?.(e); w[own + 'Start'](e, w.player, k); } catch (x) { console.error('cue ' + k + ' ' + x.message); } } else if (!e.mv) e.mvCd = Math.max(e.mvCd || 0, 0.2);
 };
-const boss = (secs, arg, bot, more = {}) => ({ secs, arg, setup: setupBoss, ready: readyBoss, each: eachBoss, load: 3500, warm: 2, bot, ...more });
+const boss = (secs, arg, bot, more = {}) => ({ secs, arg, setup: setupBoss, ready: readyBoss, each: eachBoss, load: 3500, warm: 2, zoom: 5, hud: 'boss', bot, ...more });
 const WIZ = ['m_riftGuard', 'eLightningChain', 'eElemSurge', 'm_dragonGuard'], ELF = ['m_forestArcher', 'm_boneArcher', 'eSkyPiercer', 'eSpiritArrow'], KNI = ['stormHeart', 'eSwordWave', 'eBladeStorm', 'm_fallenKnight'], ORC = ['eGreatAxe', 'eEarthSplitter', 'eTomahawkRain', 'rageFang'];
 const UND = ['m_skeleton', 'eDeathNova', 'eLichLord', 'eSoulDrain'], ASN = ['eThousandCuts', 'goblinThrow', 'm_wraithLord', 'eVenomBurst'], DRA = ['chainEmber', 'eInfernoDive', 'riftShard', 'm_lavaLizard'], DIN = ['m_labyrinthLord', 'm_ghoul', 'm_rockThrower', 'm_swampQueen'];
 
@@ -37,8 +39,16 @@ const readyFloor = (a) => {
   window.__cast = (a.cast || []).slice();
 };
 const eachFloor = (t) => { const w = window.__game.world, c = window.__cast; if (window.__line) for (let i = w.enemies.length; i--;) if (!w.enemies[i].lineT) w.enemies.splice(i, 1); w.player.res = 999; w.player.hp = Math.max(w.player.hp, w.d.maxHp * 0.5); if (c?.length && t >= c[0][0]) { const s = c.shift()[1]; w.player.cds = {}; const old = window.__bot; window.__bot = (i, q) => { old?.(i, q); i['s' + s] = true; window.__bot = old; }; } };
-const floor = (secs, arg, bot, more = {}) => ({ secs, arg, setup: setupFloor, ready: readyFloor, each: eachFloor, load: 3000, warm: 0.3, bot: { skills: [9], every: 9999, ...bot }, ...more });
+const floor = (secs, arg, bot, more = {}) => ({ secs, arg, setup: setupFloor, ready: readyFloor, each: eachFloor, load: 3000, warm: 0.3, zoom: 5, hud: 'none', bot: { skills: [9], every: 9999, ...bot }, ...more });
 
+// 낚시 · 농사: 봇이 박자에 맞춰 당기고 · 밭은 빠르게 자란다
+const setupLife = async (a) => { window.__lab.build({ race: a.race, level: 30, coreLv: 1, weapon: a.w || null, slots: {} }); };
+const readyFish = (a) => { window.__quiet(); const G = window.__game, w = G.world, p = w.player; w.clock.min = a.min; w.life.bag.worm = 5; w.life.tools.rod = 4; w.enemies.length = 0; p.x = a.x; p.y = a.y; let b = null, bd = 1e9; const wet = (x, y) => { const c = w.tiles[(y >> 4) * w.tw + (x >> 4)]; return c === a.deep[0] || c === a.deep[1]; };
+  for (let r = 0; r < 500; r += 8) for (let k = 0; k < 24; k++) { const x = a.x + Math.cos(k * 0.262) * r, y = a.y + Math.sin(k * 0.262) * r; if (w.blocked(x, y, 7) || wet(x, y) || r >= bd) continue; if ([18, 34, 50, 66, 90].every((d) => wet(x + d, y))) { bd = r; b = [x, y]; } } if (b) { p.x = b[0]; p.y = b[1]; } window.__fishAt = b; };
+const goFish = (a) => { let k = 0; window.__bot = (inp, w) => { const p = w.player, f = p.fish; k++; inp.moveX = inp.moveY = 0; inp.interact = false; inp.attack = false; inp.aimX = p.x + 60; inp.aimY = p.y; if (!f) { if (k === 6) inp.interact = true; return; } if (f.phase === 'cast') f.wait = 0.8; if (f.phase === 'bite') { f.catch = a.fish; if (f.t > 0.35) inp.interact = true; } if (f.phase === 'rhythm') { if (!f._cut) { f._cut = 1; const c = f.chart; c.notes.length = Math.min(c.notes.length, 7); c.end = c.notes.at(-1).t + c.spb; } const n = f.chart.notes.find((q) => !q.hit); if (n && f.t >= n.t - 0.017) inp.interact = true; } }; };
+const readyFarm = (a) => { window.__quiet(); const w = window.__game.world, p = w.player, F = w.farmRect, farm = w.life.farm; w.clock.min = a.min; w.enemies.length = 0; w.life.tools.can = 3; w.life.tools.hoe = 3; for (const k in farm) delete farm[k]; const C = ['turnip', 'carrot', 'strawberry', 'wheat', 'pumpkin', 'starflower', 'potato']; for (let y = F.y0 + 1; y <= F.y1 - 1; y++) for (let x = F.x0 + 1; x <= F.x1 - 1; x++) if ((y - F.y0) % 4 !== 0) farm[`${x},${y}`] = { crop: C[(y - F.y0 - 1) % 7], stage: 0, wateredAt: Date.now() }; p.x = (F.x0 + 1) * 16 + 8; p.y = (F.y0 + 4) * 16 + 8; window.__F = F; window.__fs = 0; };
+const goFarm = (a) => { let k = 0, wait = 0; window.__bot = (inp, w) => { const p = w.player; k++; inp.moveX = inp.moveY = 0; inp.interact = false; inp.aimX = p.x + 6; inp.aimY = p.y - 40; if (k < a.wait * 60) return; if (p.gather) return; if (wait-- > 0) { inp.moveX = 1; inp.aimX = p.x + 40; return; } inp.interact = true; wait = 7; }; };
+const eachFarm = (t) => { const w = window.__game.world, s = Math.floor(t / 0.334); if (s > window.__fs) { window.__fs = s; for (const [k, pl] of Object.entries(w.life.farm)) { if (!pl.crop || pl._done) continue; const n = window.__crops[pl.crop].stages; if (pl.stage < n) { pl.stage++; pl.wateredAt = pl.stage < n ? Date.now() : null; const [x, y] = k.split(',').map(Number); if ((x + y + s) % 3 === 0) w.emit({ t: 'farmPlant', x: x * 16 + 8, y: y * 16 + 8, crop: pl.crop }); } if (pl.stage >= n) pl._done = 1; } } };
 export const PRE = QUIET.toString();
 export const CLIPS = {
   // 보스
@@ -58,10 +68,16 @@ export const CLIPS = {
   slime: boss(9, { f: 20, race: 'dragon', w: 'dragonSpearT', e: DRA, ph: 1, hpK: 14, mv: [[0.1, 'big'], [3, 'wave'], [6, 'bounce']] }, { range: 85 }),
   necro: boss(9, { f: 50, race: 'undead', w: 'lichStaff', e: UND, ph: 1, mv: [[0.1, 'march'], [4, 'hands']] }, { range: 100 }),
   lode: boss(9, { f: 65, race: 'dino', w: 'cinderKnuckle', e: DIN, ph: 1, mv: [[0.1, 'scrap'], [3, 'bolts'], [6, 'rail']] }, { range: 85 }),
+  corpse: boss(9, { f: 45, race: 'knight', w: 'vowLong', e: KNI, ph: 2, mv: [[0.1, 'spikes'], [3, 'burst'], [6, 'stomp']] }, { range: 75 }),
+  factory: boss(10, { f: 70, race: 'wizard', w: 'starfallOrb', e: WIZ, ph: 2, mv: [[0.1, 'spin'], [4, 'missiles'], [7, 'overload']] }, { range: 100 }),
+  snow: boss(9, { f: 35, race: 'dragon', w: 'dragonSpearT', e: DRA, ph: 1, mv: [[0.1, 'saws'], [3, 'hole'], [6, 'globe']] }, { range: 90 }),
+  hag: boss(9, { f: 15, race: 'elf', w: 'phoenixBow', e: ELF, ph: 1, mv: [[0.1, 'croc'], [3, 'trap'], [6, 'cauldron']] }, { range: 105 }),
+  fish: { secs: 9, arg: { race: 'elf', w: 'phoenixBow', x: 5060, y: 2860, min: 1050, fish: 'goldCarp', deep: [2, 6] }, zoom: 6, hud: 'fish', warm: 0.6, setup: setupLife, ready: readyFish, go: goFish },
+  farm: { secs: 8, arg: { race: 'knight', w: 'vowLong', min: 560, wait: 2.3 }, zoom: 6, hud: 'none', warm: 0.6, setup: async (a) => { window.__crops = (await import('/js/data/goods.js')).CROPS; window.__lab.build({ race: a.race, level: 30, coreLv: 1, weapon: a.w || null, slots: {} }); }, ready: readyFarm, go: goFarm, each: eachFarm },
   // 섬
   village: walk(6, { race: 'knight', w: 'vowLong', x: 3900, y: 5160 }, [[2.2, -1, 0], [9, 0, 1]]),
   forest: walk(6, { race: 'elf', w: 'phoenixBow', x: 1608, y: 3780 }, [[9, 1, 0.3]]),
-  snow: walk(6, { race: 'wizard', w: 'starfallOrb', x: 2860, y: 900 }, [[9, 0.3, 1]]),
+  snowT: walk(6, { race: 'wizard', w: 'starfallOrb', x: 2860, y: 900 }, [[9, 0.3, 1]]),
   volcano: walk(6, { race: 'dragon', w: 'dragonSpearT', x: 6160, y: 1660 }, [[9, 1, 0]]),
   lake: walk(6, { race: 'elf', w: 'phoenixBow', x: 4808, y: 2690 }, [[9, 1, 0.2]]),
   jungle: walk(6, { race: 'dino', w: 'cinderKnuckle', x: 6616, y: 4900 }, [[9, 1, 0.2]]),

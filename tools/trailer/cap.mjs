@@ -6,7 +6,7 @@ const [OUT, WANT] = process.argv.slice(2), si = process.argv.indexOf('--still'),
 const here = new URL('.', import.meta.url).pathname;
 for (const id of WANT === 'all' ? Object.keys(CLIPS) : WANT.split(',')) {
   const C = CLIPS[id]; if (!C) { console.log('없음', id); continue; }
-  const b = await chromium.launch(), pg = await b.newPage({ viewport: { width: 1920, height: 1080 } }), errs = new Set();
+  const b = await chromium.launch({ args: ['--disable-gpu-vsync'] }), pg = await b.newPage({ viewport: { width: 1920, height: 1080 } }), errs = new Set();
   pg.on('pageerror', (e) => errs.add(e.message.slice(0, 160))); pg.on('console', (m) => { if (m.type() === 'error' && !/404|Failed to load|ERR_/.test(m.text())) errs.add(m.text().slice(0, 160)); });
   await pg.addInitScript(() => { localStorage.setItem('lang', 'en'); localStorage.setItem('et-autoaim', '1'); localStorage.setItem('et-vol', '{"sfx":0.7,"music":0}'); });
   await pg.route(/lab\.html/, async (r) => { const q = await r.fetch(); r.fulfill({ response: q, body: (await q.text()).replace('<link rel="stylesheet"', '<script src="js/i18n.js"></script><link rel="stylesheet"') }); }); // 체험실도 영어로
@@ -20,6 +20,8 @@ for (const id of WANT === 'all' ? Object.keys(CLIPS) : WANT.split(',')) {
   if (C.setup) await pg.evaluate(C.setup, C.arg);
   for (let i = 0; i < 90; i++) { await pg.evaluate(() => window.__cap.step()); if (i < 40) await pg.waitForTimeout(25); } // 그림 · 맵이 다 들어올 때까지
   await pg.evaluate(`window.__quiet = ${PRE}`); if (C.ready) await pg.evaluate(C.ready, C.arg);
+  if (C.zoom) await pg.evaluate((z) => { const R = window.__game.renderer; R.baseS = z; R.applyZoom(R.world); }, C.zoom); // 카메라를 당긴다 (도트는 정수 배 그대로)
+  if (C.hud) await pg.evaluate((m) => { const R = window.__game.renderer, f = R.drawHud; R.drawHud = function (w, dt) { const g = this.g, W = this.c.width; g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.beginPath(); if (m === 'boss') g.rect(W * 0.3, 0, W * 0.4, this.c.height * 0.17); else if (m === 'fish') g.rect(W * 0.15, this.c.height * 0.1, W * 0.7, this.c.height * 0.75); else g.rect(0, 0, 0, 0); g.clip(); f.call(this, w, dt); g.restore(); }; if (m !== 'fish') Object.defineProperty(R, 'banner', { get: () => null, set() {}, configurable: true }); }, C.hud); // 화면 표시는 보스 체력바만 (또는 모두 감춘다)
   await pg.evaluate(([o, n]) => { window.__cap.seed(n + 50); if (o) window.__bot = window.__pilot(o); }, [C.bot || null, C.seed || 1]);
   const warm = Math.round((C.warm ?? 0.5) * 60), N = Math.round(C.secs * 60);
   for (let i = 0; i < warm; i++) await pg.evaluate(() => window.__cap.step());

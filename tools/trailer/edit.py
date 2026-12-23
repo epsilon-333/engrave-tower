@@ -7,7 +7,7 @@ ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..')
 A = os.path.join(ROOT, 'public', 'assets')
 CUT = [
   ('eclipse', 5.4, 4, None), ('sea', 0.7, 4, None), ('moonA', 5.1, 4, None), ('pharaoh', 3.9, 4, None),
-  ('village', 0.2, 4, 'explore'), ('castle', 0.0, 3, 'explore'), ('bridge', 0.0, 3, None), ('snow', 0.0, 3, None), ('night', 0.3, 3, None),
+  ('village', 0.2, 4, 'explore'), ('castle', 0.0, 3, 'explore'), ('bridge', 0.0, 3, None), ('snowT', 0.0, 3, None), ('night', 0.3, 3, None),
   ('hunt', 0.0, 4, 'cores'), ('st1', 0.3, 4, 'st1'), ('st5', 0.3, 4, 'st5'),
   ('rWizard', 1.4, 2, 'races'), ('rOrc', 0.8, 2, 'races'), ('rElf', 0.7, 2, None), ('rUndead', 1.0, 2, None), ('rAssassin', 1.0, 2, None), ('rKnight', 1.2, 2, None), ('rDragon', 3.0, 2, None), ('rDino', 0.4, 2, None),
   ('merc', 0.8, 4, 'climb'), ('merc', 5.3, 4, None),
