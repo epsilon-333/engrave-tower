@@ -57,17 +57,17 @@ export const HudMethods = {
       }
       for (const o of w.objects) if (o.kind === 'gate') this.text(o.label.split(' (')[0], this.sx(o.x), this.sy(o.y + 12), u, o.color, 'center');
     }
-    for (const e of w.enemies) if (e.affix && !e.champion && e._top != null && ((this.hpShow.get(e.id) ?? 0) > w.t || Math.hypot(e.x - w.player.x, e.y - w.player.y) < 60)) { // 강화 개체 이름: 맞은 직후 · 가까이 왔을 때만
-      this.text(`${AFFIXES[e.affix].name} ${e.def.name}`, this.sx(e.x), this.sy(e._top - 8), Math.max(1, u - 1), AFFIXES[e.affix].color, 'center', true);
-    }
     for (const al of w.allies) if (al.kind === 'merc' && al._top != null) this.text(al.name.split(' ')[0], this.sx(al.x), this.sy(al._top - 2), Math.max(1, u - 1), al.color || '#ffffff', 'center', true); // 용병 이름 (성은 빼고 짧게)
-    for (const e of w.enemies) if ((e.def.elite || e.champion) && e !== this.hudBoss && !e.isHalf && e._top != null && Math.abs(e.x - w.player.x) < 260 && Math.abs(e.y - w.player.y) < 160) {
-      this.text(`${e.lv ? `Lv ${e.lv} ` : ''}${e.champion || e.def.name}`, this.sx(e.x), this.sy(e._top - 8), u, '#ff9a8a', 'center', true, true);
-    }
-    { // 몬스터 레벨: 내 레벨보다 5 넘게 높으면 빨강, 5 넘게 낮으면 회색
-      const my = w.b.level || 1;
-      for (const e of w.enemies) if (e.lv && Math.abs(e.lv - my) > 5 && !e.dead && !e.champion && !e.def.elite && !e.affix && e._top != null && Math.abs(e.x - w.player.x) < 150 && Math.abs(e.y - w.player.y) < 100) // 레벨이 비슷하면 숨긴다
-        this.text(`Lv ${e.lv}`, this.sx(e.x), this.sy(e._top - 6), Math.max(1, u - 1), e.lv > my + 5 ? '#ff6a5a' : e.lv < my - 5 ? '#9a96a4' : '#f0e6c8', 'center', true);
+    { // 몬스터 이름 · 레벨: 정예 → 강화 개체 → 레벨 차례로 · 나에게 가까운 것부터 · 이미 적힌 글과 겹치면 적지 않는다
+      const my = w.b.level || 1, P = w.player, done = [], s1 = Math.max(1, u - 1), seen = (e) => !w.explored || w.explored[Math.floor(e.y / TILE) * w.tw + Math.floor(e.x / TILE)], near = w.enemies.filter((e) => !e.dead && e._top != null && seen(e)).sort((a, b) => Math.hypot(a.x - P.x, a.y - P.y) - Math.hypot(b.x - P.x, b.y - P.y));
+      const put = (str, x, y, n, col, bold) => {
+        const hw = [...str].reduce((q, ch) => q + (ch > '\u2e80' ? 11 : 6.5), 0) * n / 2, hh = 6 * n;
+        if (done.some((r) => Math.abs(r[0] - x) < r[2] + hw && Math.abs(r[1] - y) < r[3] + hh)) return;
+        done.push([x, y, hw, hh]); this.text(str, x, y, n, col, 'center', true, bold);
+      };
+      for (const e of near) if ((e.def.elite || e.champion) && e !== this.hudBoss && !e.isHalf && Math.abs(e.x - P.x) < 260 && Math.abs(e.y - P.y) < 160) put(`${e.lv ? `Lv ${e.lv} ` : ''}${e.champion || e.def.name}`, this.sx(e.x), this.sy(e._top - 8), u, '#ff9a8a', true);
+      for (const e of near) if (e.affix && !e.champion && !e.def.elite && ((this.hpShow.get(e.id) ?? 0) > w.t || Math.hypot(e.x - P.x, e.y - P.y) < 60)) put(`${AFFIXES[e.affix].name} ${e.def.name}`, this.sx(e.x), this.sy(e._top - 8), s1, AFFIXES[e.affix].color, false); // 맞은 직후 · 가까이 왔을 때만
+      for (const e of near) if (e.lv && Math.abs(e.lv - my) > 5 && !e.champion && !e.def.elite && !e.affix && Math.abs(e.x - P.x) < 150 && Math.abs(e.y - P.y) < 100) put(`Lv ${e.lv}`, this.sx(e.x), this.sy(e._top - 6), s1, e.lv > my + 5 ? '#ff6a5a' : '#9a96a4', false); // 내 레벨보다 5 넘게 높으면 빨강 · 낮으면 회색 · 비슷하면 숨긴다
     }
     for (const e of w.enemies) if (e._pips) {
       let px = Math.round(e.x - (e._pips.length * 6) / 2);

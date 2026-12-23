@@ -76,7 +76,7 @@ spirit('fireSpirit', 'fireSpirit', (12, 9), [(15, 10, 1, 2), (18, 10, 1, 2)], 2)
 def slime(name, img, eyes, recolor=None):
     s = lambda x, y, e=1, B=(0, 0): dict(sq=(x, y), B=B, eye=e)
     soft(name, img, (8, len(src(img)) // 2), eyes, dict(idle=[s(1 + .07 * max(0, sn(i)), 1 - .1 * max(0, sn(i))) for i in range(8)], run=[s(1.2, .76), s(1.05, .95), s(.86, 1.14), s(.95, 1.05), s(.9, 1.1), s(1.24, .72)], attack=[s(1.14, .84), s(1.28, .68), s(.84, 1.2, 1, (4, 3)), s(1.0, 1.0, 1, (5, 0)), s(1.18, .8, 1, (3, 0)), s(1, 1, 1, (1, 0))], hit=[s(.88, 1.1, 2, (-2, 0)), s(1.05, .95, 2, (-1, 0))], death=[s(.9, 1.1, 2, (-1, 0)), s(1.15, .85, 2, (-1, 0)), s(1.35, .55, 2, (-1, 0)), s(1.5, .36, 0, (-1, 0)), s(1.6, .24, 0, (-1, 0))]), recolor=recolor)
-slime('slime', 'slime', [(6, 3, 2, 2), (11, 3, 1, 2)]); slime('spikeSlime', 'spikeSlime', [(6, 7, 2, 2), (11, 7, 1, 2)]); slime('mirrorSlime', 'mirrorSlime', [(6, 7, 2, 2), (11, 7, 1, 2)])
+slime('slime', 'slime', [(6, 3, 2, 2), (11, 3, 1, 2)]); slime('spikeSlime', 'spikeSlime', [(6, 7, 2, 2), (11, 7, 1, 2)]); slime('mirrorSlime', 'mirrorSlime', [(6, 7, 2, 2), (11, 7, 1, 2)], css('grayscale(.85) brightness(1.45)'))
 # ── 버섯
 def shroom(name, recolor=None):
     P_ = dict(H=P([-1, -1, 99, 7], (7, 6), z=2, th=4, r=.5, soft=0, thin=1)); f = lambda H=(0, 0), B=(0, 0), **k: dict(H=H, B=B, **k)
