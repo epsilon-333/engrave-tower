@@ -169,7 +169,7 @@ function cloneSave(save) {
 // 같은 브라우저의 다른 창이 더 새 진행을 저장했다: 이 창은 더 쓰지 않는다
 export function markStale() { cloud.state = 'stale'; pending = null; clearTimeout(timer); emit(); }
 // 즉시 저장 (사냥 결과처럼 중요한 순간)
-export function cloudSaveNow(save) { if (LAB) return; cloudSave(save); clearTimeout(timer); flush(); }
+export function cloudSaveNow(save) { if (LAB) return; cloudSave(save); clearTimeout(timer); return flush(); }
 // 창을 닫거나 다른 앱으로 넘어갈 때: 1.5초 기다리던 저장을 바로 보낸다 (예전엔 기다리는 사이 창을 닫으면 마지막 진행이 서버에 안 올라갔다)
 export function cloudFlushOnHide(save) {
   if (save) cloudSave(save);
@@ -221,6 +221,6 @@ export function cloudLabel() {
     case 'expired': return '로그인이 풀림 · 다시 로그인하면 저장돼요';
     case 'stale': return '다른 창에서 진행 중 · 이 창은 저장 안 됨';
     case 'readonly': return '보기 권한이라 이 브라우저에만 저장';
-    default: return '게스트 · 이 브라우저에만 저장';
+    default: return window.__desk ? '게스트 · 이 컴퓨터에만 저장' : '게스트 · 이 브라우저에만 저장'; // __desk: 윈도우 실행 파일(desktop/)
   }
 }

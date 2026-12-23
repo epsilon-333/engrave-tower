@@ -1,4 +1,7 @@
 [
+"A nearby enemy is grabbed by the ankle and dragged too · 25% attack every 0.3s · +1 Chill stack",
+"A nearby foe is caught in a small rib cage too · 60% attack · 1.5s stun",
+"Also rends one nearby enemy · 120% attack",
 "A doll is bound to a nearby enemy too · 40% attack · +2 curse stacks",
 "A second line links to a nearby foe · 15% attack every 0.4s · heals 30% of damage dealt",
 "Rank",
@@ -395,8 +398,5 @@
 "",
 "",
 "Lose half your trade goods",
-"Trade cargo",
-"Crossfire",
-"Golden nails drive down into up to three enemies at the crossing · 60% attack · 0.8s stun",
-"A golden cross monument slams into the crossing and tolls three times · 80% attack each · Heal 3% max health per toll while beside it"
+"Trade cargo"
 ]

@@ -1010,6 +1010,11 @@ function startAs(race) {
   writeSave(save); titleEl.hidden = true; enterWorld(null, true);
 }
 
+// 윈도우 실행 파일(desktop/)에서만: 저장하고 게임을 끈다 (서버 저장은 3초까지만 기다린다)
+async function quitGame() {
+  if (save && world) { writeSave(save); await Promise.race([Promise.resolve(cloudSaveNow(save)).catch(() => {}), new Promise((r) => setTimeout(r, 3000))]); }
+  window.__desk.quit();
+}
 // ───── 타이틀 화면: 게임을 켜면 언제나 여기부터 (로그인은 하고 싶을 때만) ─────
 // 뒤에는 사용자가 준 탑 그림(assets/title_bg.webp · 2026-12-11)이 천천히 다가온다
 function showTitle() {
@@ -1023,6 +1028,7 @@ function showTitle() {
       <button id="tsGo" class="primary">Start</button>
       ${acct ? `<div class="ts-acct"><button id="tsLogout" class="ghost">Log out</button></div>` : canLogin ? '<button id="tsLogin" class="ghost">Log in</button>' : ''}
       <button id="tsLang" class="ghost" translate="no">Language · ${LANG_NAMES[window.__lang] || 'English'}</button>
+      ${window.__desk ? '<button id="tsQuit" class="ghost" translate="no">Exit</button>' : ''}
     </div>
     ${IN_APP ? '<p class="title-warn"><b>앱 안 브라우저</b>: 창을 닫으면 진행이 지워질 수 있다. 「다른 브라우저로 열기」(크롬 · 사파리)나 로그인하면 안전하다.</p>' : ''}
     <p class="title-foot">그래픽 0x72 (CC0) · 효과음 Kenney (CC0) · 글꼴 갈무리 (OFL) · 이펙트 pixelfx (MIT)</p></div></div>`;
@@ -1042,6 +1048,7 @@ function showTitle() {
     if (save) busy(() => { refreshQuests(save); writeSave(save); enterWorld(); }); else firstStart();
   };
   document.getElementById('tsGo').onclick = go;
+  if (window.__desk) document.getElementById('tsQuit').onclick = quitGame;
   const li = document.getElementById('tsLogin'); if (li) li.onclick = () => showLogin((remote) => { afterLogin(remote); });
   const lo = document.getElementById('tsLogout'); if (lo) lo.onclick = async () => { sfx('select'); await logout(); clearSave(); save = null; world = null; showTitle(); };
   titleEl.onkeydown = null;
@@ -1061,7 +1068,7 @@ function showLogin(onDone) {
       <input id="lgPw" name="password" type="password" autocomplete="current-password" minlength="4" placeholder="4자 이상" required>
       <p id="lgErr" class="err" role="alert"></p>
       <div class="row"><button type="submit" id="lgLogin">로그인</button><button type="button" id="lgReg" class="ghost">회원가입</button></div>
-      <button type="button" id="lgGuest" class="link">← 로그인 없이 하기 (이 브라우저에만 저장)</button>
+      <button type="button" id="lgGuest" class="link">${window.__desk ? '← 로그인 없이 하기' : '← 로그인 없이 하기 (이 브라우저에만 저장)'}</button>
     </form></div>`;
   const $ = (id) => document.getElementById(id);
   const go = async (fn) => {
@@ -2285,7 +2292,8 @@ function showPause() {
     <button id="settingsBtn" class="ghost">설정</button>
     <button id="howto" class="ghost">모험 안내서 · L</button>
     ${leave}
-    ${canTitle ? '<button id="titleBtn" class="ghost">저장하고 타이틀로</button>' : ''}`);
+    ${canTitle ? '<button id="titleBtn" class="ghost">저장하고 타이틀로</button>' : ''}
+    ${canTitle && window.__desk ? '<button id="quitBtn" class="ghost">게임 끝내기</button>' : ''}`);
   const $ = (id) => document.getElementById(id);
   const close0 = hideModal;
   const on = (id, f) => { const el = $(id); if (el) el.onclick = f; };
@@ -2295,6 +2303,7 @@ function showPause() {
   on('exitPractice', () => { close0(); exitPractice(); });
   on('retreat', () => { overlay.hidden = true; endRun('retreat'); });
   on('howto', () => { close0(); guidebook.open(); });
+  on('quitBtn', quitGame);
   on('titleBtn', () => { writeSave(save); cloudSaveNow(save); close0(); stopMusic(); world = null; showTitle(); });
 }
 
@@ -2316,7 +2325,7 @@ function showSettings(back, openKeys = false) {
     <p class="set-row">화면 흔들림 ${sel('optShake', opts.shake, [[1, '보통'], [0.5, '약하게'], [0, '끔']])}</p>
     <p class="set-row">피해 숫자 ${sel('optDmg', opts.dmgNum, [['all', '모두'], ['crit', '치명타만'], ['off', '끔']])}</p>
     <label class="ck"><input type="checkbox" id="optBig" ${opts.bigText ? 'checked' : ''}> 창 글자 크게</label>
-    ${document.fullscreenEnabled ? `<button id="fsBtn" class="ghost">${document.fullscreenElement ? '창 모드로' : '전체 화면'}</button>` : ''}
+    ${document.fullscreenEnabled ? `<button id="fsBtn" class="ghost">${(window.__desk ? window.__desk.isFull() : document.fullscreenElement) ? '창 모드로' : '전체 화면'}</button>` : ''}
     <h4>계정 · 저장</h4>
     ${isClaudePage() ? '<p class="muted">이 페이지의 Claude 계정에 저장된다</p>' : cloud.mode === 'account' ? `<p class="muted">${esc(cloud.name)} 계정으로 로그인 중</p><button id="logoutBtn" class="ghost">로그아웃</button>` : '<button id="loginBtn" class="ghost">로그인 / 회원가입 (어느 기기에서든 이어서)</button>'}
     <details class="danger-zone"><summary class="muted">처음부터 다시 시작</summary><p class="muted">모두 지워지고 되돌릴 수 없다${cloud.mode !== 'local' ? ' (서버 저장도)' : ''}. 아래에 <b>지운다</b>를 적는다.</p><input id="resetIn" placeholder="지운다"> <button id="resetGo" class="sm ghost">지우기</button></details>
@@ -2331,7 +2340,7 @@ function showSettings(back, openKeys = false) {
   $('optShake').onchange = (e) => setOpt('shake', +e.target.value);
   $('optDmg').onchange = (e) => setOpt('dmgNum', e.target.value);
   $('optBig').onchange = (e) => { setOpt('bigText', e.target.checked); document.body.classList.toggle('big-text', e.target.checked); };
-  if ($('fsBtn')) $('fsBtn').onclick = () => { (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen()).catch(() => {}); setTimeout(() => showSettings(back), 300); };
+  if ($('fsBtn')) $('fsBtn').onclick = () => { if (window.__desk) window.__desk.full(!window.__desk.isFull()); else (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen()).catch(() => {}); setTimeout(() => showSettings(back), 300); };
   if ($('logoutBtn')) $('logoutBtn').onclick = async () => { await logout(); clearSave(); save = null; world = null; hideModal(); showTitle(); };
   if ($('loginBtn')) $('loginBtn').onclick = () => { writeSave(save); hideModal(); world = null; showLogin(afterLogin); };
   $('resetGo').onclick = () => { if (!['지운다', 'erase'].includes($('resetIn').value.trim())) { $('resetIn').focus(); return; } hideModal(); resetGame(); };

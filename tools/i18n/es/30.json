@@ -1,4 +1,7 @@
 [
+"Mejora de equipo",
+"Fabricar equipo",
+"Cámbialo en la ventana de equipo (I)",
 "Elegir equipo",
 "Se puede equipar en Equipo",
 "Se puede cambiar en Equipo",
@@ -395,8 +398,5 @@
 "Condición",
 "Efecto condicional",
 "",
-"",
-"",
-"No te precipites. La torre no se va a ir a ninguna parte",
-"Joren"
+""
 ]

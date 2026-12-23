@@ -2,6 +2,9 @@
 "",
 "",
 "",
+"",
+"",
+"",
 "Intercambio",
 "Solicitud de intercambio",
 "El intercambio falló",
@@ -395,8 +398,5 @@
 "Además, Fuerza reduce un poco el daño físico recibido y Magia, el mágico",
 "Carga del Guardia",
 "La armadura de la guardia real se oxidó. Con cinco menas de hierro se puede reforjar",
-"Escudo de la Guardia Real",
-"Muñeco de la Guardia Real",
-"Medalla de la Guardia Real",
-"Juramento del Guardia"
+"Escudo de la Guardia Real"
 ]

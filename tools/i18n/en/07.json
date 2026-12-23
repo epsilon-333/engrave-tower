@@ -1,4 +1,7 @@
 [
+"Royal Guard Dummy",
+"Royal Guard Medal",
+"Guard's Oath",
 "Melee",
 "Melee: damage taken -20% · hits interrupt enemy attacks",
 "Nearby",
@@ -395,8 +398,5 @@
 "Altar of the Unlit Lamp",
 "Inscription on the Altar of the Unlit Lamp: On the day all light goes out, the island returns to the beginning. We are those who extinguish and those who relight. The flame atop the tower is put out last",
 "Sunken Ground",
-"Dead campfire · read the log",
-"Place of the Dead Star",
-"Snuffed Wick",
-"Unlit soul lamp"
+"Dead campfire · read the log"
 ]

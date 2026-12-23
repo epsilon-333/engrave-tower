@@ -1,4 +1,7 @@
 [
+"Place of the Dead Star",
+"Snuffed Wick",
+"Unlit soul lamp",
 "The sunken ground stays heavy for 3s · Slows · 13% attack every 0.5s",
 "When it ends the lantern breaks, leaving three white fires for 2s · 20% attack every 0.5s",
 "Mandarin fish",
@@ -395,8 +398,5 @@
 "Fishing",
 "Fishing bait. Carry it to use one per fish so fish bite faster and rare ones more often",
 "",
-"Angler's Instinct",
-"",
-"Fish",
-"Fishing rod"
+"Angler's Instinct"
 ]

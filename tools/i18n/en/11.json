@@ -1,4 +1,7 @@
 [
+"A place to measure single-target damage over time",
+"Weaknesses:",
+"Close",
 "",
 "Close (J",
 "Close",
@@ -395,8 +398,5 @@
 "Poison Immunity",
 "Poisoned Bait",
 "Venom Barbs",
-"Poison Drop",
-"Dripping Venom",
-"Venom Drizzle",
-"Poison Imbue"
+"Poison Drop"
 ]

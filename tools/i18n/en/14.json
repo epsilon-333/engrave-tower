@@ -1,4 +1,7 @@
 [
+"Rake the dropped foe twice more · 40% attack each",
+"Shaking Legs",
+"Trembling Voice",
 "Ringing Bodies",
 "Where the prey drops burns for 3s · 20% attack every 0.5s",
 "The drop site splits five ways · 70% attack · 0.6s stun",
@@ -395,8 +398,5 @@
 "Final Rite",
 "The last name is struck out with heavy brush strokes · 250% attack · Ink pool for 3s",
 "After the last blow, three impacts burst ahead in turn · 60% attack each",
-"The final blow raises three stone spikes ahead · 63% attack",
-"The last blow splits the ground four ways · 50% attack",
-"The last blow splits the ground eight ways and four boulders rise · 80% attack · 60% per boulder",
-"The last blow brings three boulders down in front of you · 90% attack each"
+"The final blow raises three stone spikes ahead · 63% attack"
 ]

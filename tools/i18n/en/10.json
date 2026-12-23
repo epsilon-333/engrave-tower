@@ -1,4 +1,7 @@
 [
+"Overflowing Power",
+"Overflowing Light",
+"Overflow healing becomes a shield",
 "Insert",
 "Inserted",
 "Four-Way Rift",
@@ -395,8 +398,5 @@
 "Training",
 "Hardened Fists",
 "Forge",
-"Clue",
-"A place to measure single-target damage over time",
-"Weaknesses:",
-"Close"
+"Clue"
 ]

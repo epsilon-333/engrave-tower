@@ -1,4 +1,7 @@
 [
+"The last blow splits the ground four ways · 50% attack",
+"The last blow splits the ground eight ways and four boulders rise · 80% attack · 60% per boulder",
+"The last blow brings three boulders down in front of you · 90% attack each",
 "The final blow sends four bursts of force rolling forward · 70% attack each",
 "The final blow caves in the ground ahead · 40% attack · 0.6s stun",
 "The final blow erupts in front of you · 160% attack · The ground splits eight ways",
@@ -395,8 +398,5 @@
 "Piercing Glare",
 "Very low",
 "Very high",
-"Choking Smoke",
-"Hawk Dive",
-"Full of arrows fletched with hawk feathers",
-"Hawk Blade"
+"Choking Smoke"
 ]

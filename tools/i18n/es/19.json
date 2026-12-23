@@ -1,4 +1,7 @@
 [
+"Empuja con el escudo hacia delante y manda volando a los enemigos con aturdimiento de 0.4 s",
+"",
+"Barre con el escudo hacia delante. Espíritu de lucha +12",
 "",
 "",
 "Lanza el escudo para que rebote entre tres enemigos a menos de 110 (80% cada uno). El escudo, al volver, otorga un escudo del 4% de la vida máxima por enemigo golpeado (máx. 12",
@@ -395,8 +398,5 @@
 "",
 "",
 "",
-"",
-"Copiar",
-"",
-"Precio visto"
+""
 ]

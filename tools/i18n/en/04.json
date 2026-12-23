@@ -1,4 +1,5 @@
 [
+"Armor repair",
 "Armorer Dork",
 "Talk to Armorer Dork · gear",
 "Armor Shards",
@@ -316,7 +317,9 @@
 "Intimidating Shout",
 "Crab meat",
 "Guest · saved only in this browser",
+"Guest · saved only on this computer",
 "Half the jobs on the board, I made up. If there's no work, you make some. That's business",
+"Quit Game",
 "Ends in game time (continues through houses",
 "A shadow pool at the aimed spot for 4s · 15% attack every 0.5s",
 "A poison bog at the aimed spot for 5s · 20% attack every 0.5s",
@@ -395,8 +398,5 @@
 "A spirit flying alongside strikes each pierced enemy again · 35% attack",
 "Turns and dashes once more at another nearby enemy · 70% attack",
 "Two nearby enemies are caged in ribs too · 2s stun · All three cages burst together · 160% attack",
-"Knives also fly into two nearby foes · 50% attack · 0.8s root",
-"A nearby enemy is grabbed by the ankle and dragged too · 25% attack every 0.3s · +1 Chill stack",
-"A nearby foe is caught in a small rib cage too · 60% attack · 1.5s stun",
-"Also rends one nearby enemy · 120% attack"
+"Knives also fly into two nearby foes · 50% attack · 0.8s root"
 ]

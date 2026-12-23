@@ -1,4 +1,7 @@
 [
+"Crossfire",
+"Golden nails drive down into up to three enemies at the crossing · 60% attack · 0.8s stun",
+"A golden cross monument slams into the crossing and tolls three times · 80% attack each · Heal 3% max health per toll while beside it",
 "A blade of light plunges into the crossing · 90% attack",
 "Light ripples out from the crossing and strikes four nearby enemies · 120% attack · 60% per strike",
 "The crossing bursts once more · 40% attack",
@@ -395,8 +398,5 @@
 "Strength also softens physical damage a little, and Magic softens magic damage",
 "Guard Charge",
 "The royal guard armor has rusted. Five iron ores and it can be reforged",
-"Royal Guard Shield",
-"Royal Guard Dummy",
-"Royal Guard Medal",
-"Guard's Oath"
+"Royal Guard Shield"
 ]
