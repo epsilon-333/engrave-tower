@@ -37,7 +37,7 @@ export function lockText(save, kind, id) {
   if (isOpen(save, kind, id)) return null;
   if (kind === 'systems' && SHELVED.has(id)) return '지금은 닫혀 있다';
   const f = need(kind, id);
-  return `탑 ${f}층의 ${f % 10 === 0 ? '주인' : '수호자'}을 쓰러뜨리면 열린다`;
+  return f % 10 === 0 ? `탑 ${f}층의 주인을 쓰러뜨리면 열린다` : `탑 ${f}층의 수호자를 쓰러뜨리면 열린다`;
 }
 // prev층 다음부터 best층까지 새로 열린 것 (탑에서 돌아왔을 때 알려 준다)
 // 닫은 것(SHELVED)과 없앤 것(레이드 · 정령 계약)은 알리지 않는다

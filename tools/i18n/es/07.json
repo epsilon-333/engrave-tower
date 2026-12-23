@@ -1,4 +1,8 @@
 [
+"",
+"Por cada 10 de Fuerza, Fuerza +1",
+"Por cada 3 de Fuerza, salud +1",
+"Por cada 6 de Fuerza, salud +1",
 "Fuerza · Magia +6, ralentiza a quien te golpea",
 "",
 "Fuerza y Magia suben el ataque; Agilidad, la velocidad de ataque y la evasión; Vitalidad, la vida máxima; Percepción, los críticos; y Espíritu acorta el lanzamiento y resiste estados",
@@ -394,9 +398,5 @@
 "",
 "Un rayo se enrosca en cada flecha que tensas",
 "Luz Menguante",
-"Círculo de Luz Menguante",
-"Onda de Luz Menguante",
-"El núcleo de la luz menguante queda expuesto",
-"La luz menguante",
-"Fuego que se reaviva tras apagarse"
+"Círculo de Luz Menguante"
 ]

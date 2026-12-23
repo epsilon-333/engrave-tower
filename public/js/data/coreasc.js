@@ -123,7 +123,7 @@ export const KINDS = {
   feign: { trig: ['lethal'], T: 0, cd: 90, dmg: false, name: () => '죽은 척', d: (P) => `쓰러질 피해를 받으면 쓰러진 척했다가 체력 ${pct(P.v)}로 일어난다 (90초)`, trait: 'feign' },
   split: { trig: ['kill'], T: 0.8, cd: 1, n: 2, name: (h) => `${h.noun} 분열`, d: (P) => `쓰러진 적이 ${P.n}덩이로 갈라져 다른 적에게 달려든다`, trait: 'split' },
   rammer: { trig: ['dash'], T: 1.6, cd: 3, len: 70, name: () => '돌진', d: () => '구른 뒤 그대로 앞으로 들이받는다', trait: 'rammer' },
-  mend: { trig: ['low', 'hurt'], T: 0, cd: 8, dmg: false, name: (h) => `${h.noun} 치유의 맥`, d: (P) => `${P.th.noun} 꽃이 피어 체력 ${pct(P.v)} · 함께하는 동료도`, trait: 'healer' },
+  mend: { trig: ['low', 'hurt'], T: 0, cd: 8, dmg: false, name: (h) => `${h.noun} 치유의 맥`, d: (P) => `${P.th.noun} 꽃이 피어 체력 ${pct(P.v)}`, trait: 'healer' },
   bomb: { trig: ['hurt', 'dash', 'kill'], T: 1.8, cd: 4, r: 38, name: (h) => `${h.noun} 폭탄`, d: (P) => `1.2초 뒤 터지는 폭탄을 떨군다 (반경 ${P.r})`, trait: 'bomber' },
   stealth: { trig: ['kill', 'low'], T: 1, cd: 8, name: () => '그늘 숨기', d: (P) => `2초 숨는다 · 다음 한 방 피해 ×${P.k}`, trait: 'stalker' },
   plates: { trig: ['hurt'], T: 0, cd: 1, dmg: false, n: 4, name: (h) => `${h.noun} 갑각`, d: (P) => `맞을 때마다 판이 붙는다 (하나에 받는 피해 -${Math.round(P.v * 100)}% · ${P.n}장까지)`, trait: 'carapace' },

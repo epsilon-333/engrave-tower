@@ -1,4 +1,13 @@
 [
+"Two behemoth shadows run alongside you, trampling foes in their path · 80% attack",
+"Sends two more waves to the sides · 90% attack",
+"Two more cracks spread to either side · 120% attack · 0.5s stun · 1.25x damage",
+"Two more rifts split off to the sides · 119% attack",
+"Two more slashes spread to either side · 90% attack",
+"Two more slabs lift and fall on either side · 80% attack each",
+"Phantom Archers on Both Sides",
+"A bowstring links the outer arrows, cutting foes between them · 30% attack · +1 bleed stack (up to 2 per foe)",
+"Wool bundle",
 "Shallow sea",
 "Oh, oh! Show me the mark. …Wow, it's real. Ah, hello. I'm Rune, the Engraver. It's not a tattoo",
 "Stone scale plates grow on your shoulders and back · Shield (10% max health)",
@@ -389,14 +398,5 @@
 "Chain Throw",
 "Rapid Slash",
 "Chain ×",
-"",
-"Chain Headbutt",
-"Chain Blast",
-"End practice",
-"Practice mode",
-"Practice testing ground",
-"Practice ground",
-"Try it in the practice yard",
-"Win streak",
-"Salmon"
+""
 ]

@@ -1,4 +1,11 @@
 [
+"Hawk Rider",
+"Hawk rider's feathered arrow",
+"Hawk Dive",
+"Twin Hawks",
+"Falconer",
+"Falconer's Feather Arrow",
+"The spot the hawk strikes bursts · 40% attack",
 "Four feathers scatter as the hawk strikes · 30% attack each",
 "The hawk's wingbeat shoves nearby foes away as it strikes · 30% attack",
 "The hawk seizes the foe and slams it into the ground · 220% attack · 1.2s stun",
@@ -365,6 +372,7 @@
 "Body",
 "Body techniques, shouts and heals work with any weapon",
 "Spins around in a big slash. Slow but heavy",
+"Clears all status effects (Burn · Poison · Bleed · Chill · Curse …) and blocks new ones for 3s",
 "Removes every status effect on you (burn · poison · bleed · chill · curse …) and grants 3s of immunity · allies too",
 "Dark motes leave your body and burn white · Restores 5% health",
 "Shadows reach out from your body, drag up to five nearby enemies to you and cut 50% of their max health (200%–600% attack per enemy · up to 600% vs bosses too). Survivors are staggered 1.5s",
@@ -390,13 +398,5 @@
 "Cemetery Key",
 "Clean Up the Graveyard",
 "Cemetery Warden",
-"Gravekeeper",
-"Gravekeeper Grey",
-"Gravekeeper's Flail",
-"Gravekeeper's",
-"Gravekeeper's Sword",
-"Gravekeeper's Pact",
-"Gravekeeper's Scythe",
-"Gravekeeper's Lamp",
-"Gravekeeper's Bell"
+"Gravekeeper"
 ]

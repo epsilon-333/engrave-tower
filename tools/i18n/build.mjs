@@ -75,6 +75,6 @@ fs.writeFileSync(path.join(ROOT, 'js/i18n.js'), `// node tools/i18n/build.mjs �
   let L = null; try { L = localStorage.getItem('lang'); } catch { /* 저장소 막힘 */ }
   if (!OK.includes(L)) { const n = (navigator.language || '').toLowerCase(); L = n.startsWith('ko') ? 'ko' : n.startsWith('zh') ? 'zh' : n.startsWith('ru') ? 'ru' : n.startsWith('es') ? 'es' : 'en'; }
   window.__lang = L;
-  if (L !== 'ko') document.write('<script src="js/i18n/' + L + '.js"><' + '/script>');
-})();
+  if (L !== 'ko') document.write('<script src="js/i18n/' + L + '.js"><' + '/script>'); else koJosa();
+` + fs.readFileSync(path.join(HERE, 'josa.js'), 'utf8') + `})();
 `);

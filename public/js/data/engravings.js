@@ -578,13 +578,13 @@ export const ENGRAVINGS = {
   chainEmber: {
     name: '화염 연쇄', slot: 'heart', grade: 3, load: 5, tags: ['fire', 'wind'],
     stats: { mag: 5, fireAff: 4 },
-    effects: [{ type: 'on', event: 'kill', chance: 1, action: { aoe: { r: 50, mul: 0.8, type: 'mag', status: 'burn' } }, text: '처치 시 둘레 50에 화염 폭발 (마법 공격력 80%)' }],
+    effects: [{ type: 'on', event: 'kill', chance: 1, action: { aoe: { r: 50, mul: 0.8, type: 'mag', status: 'burn' } }, text: '처치 시 화염 폭발' }],
     recipe: { ember: 6, cinder: 3 },
   },
   frostNova: {
     name: '서리 파동', slot: 'back', grade: 3, load: 5, tags: ['ice'],
     stats: { mres: 6, iceAff: 4 },
-    effects: [{ type: 'on', event: 'hurt', chance: 0.35, action: { aoe: { r: 60, mul: 0.6, type: 'mag', status: 'chill' } }, text: '맞으면 35% 확률로 둘레 60에 서리 파동 (마법 공격력 60%)' }],
+    effects: [{ type: 'on', event: 'hurt', chance: 0.35, action: { aoe: { r: 60, mul: 0.6, type: 'mag', status: 'chill' } }, text: '맞으면 35% 확률로 서리 파동' }],
     recipe: { frost: 5, icecore: 2 },
   },
   venomCloak: {
@@ -602,7 +602,7 @@ export const ENGRAVINGS = {
   shadowStrike: {
     name: '그림자 일격', slot: 'arm', grade: 3, load: 5, tags: ['shadow'],
     stats: { sen: 5 },
-    effects: [{ type: 'add', key: 'crit', v: 0.08, text: '치명타 확률 +8%' }, { type: 'on', event: 'crit', chance: 0.5, action: { aoe: { r: 28, mul: 0.6, type: 'phys' } }, text: '치명타면 50% 확률로 둘레 28에 그림자 베기 (60%)' }],
+    effects: [{ type: 'add', key: 'crit', v: 0.08, text: '치명타 확률 +8%' }, { type: 'on', event: 'crit', chance: 0.5, action: { aoe: { r: 28, mul: 0.6, type: 'phys' } }, text: '치명타면 50% 확률로 그림자 베기' }],
     recipe: { soul: 4, wing: 4 },
   },
   bloodRitual: {
@@ -620,7 +620,7 @@ export const ENGRAVINGS = {
   stormHeart: {
     name: '폭풍의 심장', slot: 'heart', grade: 5, load: 10, tags: ['wind', 'fire'],
     stats: { agi: 8, mag: 6 },
-    effects: [{ type: 'mul', key: 'atkSpeed', v: 1.18, text: '공격 속도 +18%' }, { type: 'on', event: 'dash', chance: 1, action: { aoe: { r: 60, mul: 1.2, type: 'mag', status: 'burn' } }, text: '대시하면 둘레 60에 불꽃 폭풍 (마법 공격력 120%)' }],
+    effects: [{ type: 'mul', key: 'atkSpeed', v: 1.18, text: '공격 속도 +18%' }, { type: 'on', event: 'dash', chance: 1, action: { aoe: { r: 60, mul: 1.2, type: 'mag', status: 'burn' } }, text: '대시하면 불꽃 폭풍' }],
     recipe: { cinder: 8, wing: 8, core: 1 },
   },
   glacierCore: {

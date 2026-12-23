@@ -2216,12 +2216,12 @@ export class World {
           z.t = 0;
           this.emit({ t: 'skillAoe', x: z.x, y: z.y, r: 30, elem: 'poison', fx: 'trap' });
           this.stunE(e, e.def.elite ? 0.8 : 2); e.rooted = 2;
-          this.damageEnemy(e, z.atk * 1.2, 'phys', { src: 'aoe' }); this.applyStatus(e, 'poison', 4);
+          this.damageEnemy(e, z.atk * 0.15, 'phys', { src: 'aoe' }); this.applyStatus(e, 'poison', 4);
           z.onSpring?.(e, z); // 핵 단계 (sim/hand/assassin.js)
         }
         continue;
       }
-      if (z.kind === 'slow') for (const e of this.enemiesNear(z.x, z.y, z.r)) { e.st.slowZ = 0.3; e.st.weak = Math.max(e.st.weak || 0, 0.3); }
+      if (z.kind === 'slow') for (const e of this.enemiesNear(z.x, z.y, z.r)) { e.st.slowZ = 0.3; this.zoneWeak(e, 0.3); }
       if (z.kind === 'smoke') { // 연기 속에 있으면 적이 나를 놓친다 (바로 붙어 있으면 그래도 친다)
         if (Math.hypot(p.x - z.x, p.y - z.y) < z.r * 0.9) for (const e of this.enemies) { if (e.dead || e.def.ai === 'dummy') continue; const de = Math.hypot(e.x - p.x, e.y - p.y); if (de > e.r + p.r + 12 && (e.state === 'chase' || de < 200)) { e.loseT = Math.max(e.loseT || 0, 0.5); e.windT = 0; } }
         continue;
@@ -2265,7 +2265,7 @@ export class World {
       z.tick = 0.5;
       if (z.kind === 'sanctuary') continue;
       for (const e of this.enemiesNear(z.x, z.y, z.r)) {
-        if (z.kind === 'fog') { this.damageEnemy(e, z.atk * 0.22, 'mag', { src: 'dot', elem: 'dark' }); this.applyStatus(e, 'curse', 1); e.st.weak = Math.max(e.st.weak || 0, 0.6); }
+        if (z.kind === 'fog') { this.damageEnemy(e, z.atk * 0.22, 'mag', { src: 'dot', elem: 'dark' }); this.applyStatus(e, 'curse', 1); this.zoneWeak(e, 0.6); }
         else if (z.kind === 'poison') { this.damageEnemy(e, z.atk * 0.25, 'true', { src: 'dot', elem: 'poison' }); this.applyStatus(e, 'poison', 2); }
         else if (z.kind === 'fire') { this.damageEnemy(e, z.atk * 0.2, 'mag', { src: 'dot', elem: 'fire' }); this.applyStatus(e, 'burn', 1); }
         else if (z.kind === 'inferno') { this.damageEnemy(e, z.atk * 0.5, 'mag', { src: 'aoe', elem: 'fire' }); this.applyStatus(e, 'burn', 2); }
@@ -2832,6 +2832,7 @@ export class World {
     return this.rng.chance(tr.chance ?? 1);
   }
   // 동료(용병): 지원 각인이 함께 닿는다 (sim/mercs.js가 채운다 · 없으면 빈 목록)
+  zoneWeak(e, T) { if (!(e.st.weak > 0)) e.st.weakK = 1.2; e.st.weak = Math.max(e.st.weak || 0, T); } // 장판 안: 받는 피해 +20% (더 센 약화가 걸려 있으면 그대로)
   mates() { return this.allies.filter((a) => a.kind === 'merc' && a.hp > 0); }
   healMate(m, v) { if (m.down || !(v > 0)) return; m.hp = Math.min(m.maxHp, m.hp + v); }
 

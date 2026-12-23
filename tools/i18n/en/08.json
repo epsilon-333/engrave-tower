@@ -1,4 +1,8 @@
 [
+"Ripple of Fading Light",
+"The core of the fading light is exposed",
+"The fading light",
+"Fire that relights after going out",
 "Cave-in",
 "An undying ember trapped in glass",
 "Undying Light",
@@ -394,9 +398,5 @@
 "Thunderbolt",
 "Leaf Wind",
 "Brand",
-"Brand Runes",
-"A curse mist hangs around the brand for 3s · 15% attack every 0.5s",
-"Curse runes burst on the branded enemy · 40% attack",
-"If the branded enemy falls, the brand jumps to the nearest enemy · 80% attack · +2 curse stacks",
-"Curse threads tie the brand to nearby enemies for 3s · 20% attack every second"
+"Brand Runes"
 ]

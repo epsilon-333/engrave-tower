@@ -1,4 +1,13 @@
 [
+"Shield Charge",
+"Shield Rush",
+"Twin Shields",
+"Don't hit shield-bearers head-on. Circle around and hit their backs. Shields can't turn fast",
+"Hit shield-bearers from behind. Take down healers first, and watch whether enemies playing dead get back up",
+"Shield Push",
+"Shield Shove",
+"Shield Fiend",
+"Shield Fiend Captain",
 "Shield fiend shield shard",
 "An ember is held inside the shield",
 "Spikes grew on the shield's face",
@@ -389,14 +398,5 @@
 "Visible Chains",
 "Boiler Burst",
 "The boiler glows red hot",
-"Support",
-"Equipped (Sub)",
-"Sub-Weapon",
-"Weapon held as a sub-weapon",
-"an off-hand weapon also works",
-"Normal",
-"Shield",
-"Gain a shield (12% max health)",
-"Gain a shield (15% max health) · Six orbs of light chase enemies · 40% attack each",
-"Gain a shield (6% max health)"
+"Support"
 ]

@@ -1,4 +1,9 @@
 [
+"Slashes enemies between where you left and where you land · 80% attack",
+"Your afterimage looses an arrow at the nearest enemy · 75% attack",
+"The afterimage you leave behind bursts · 96% attack",
+"Leave",
+"Floating forbidden book",
 "Wandering",
 "",
 "Wandering Wraiths",
@@ -393,10 +398,5 @@
 "One more volley after the last · 100% attack",
 "Final Shove",
 "Final Needle",
-"After the last turn a giant cleaver drops onto the toughest foe · 250% attack · +3 bleed stacks · 0.8s stun",
-"The last turn raises six bone spikes around you · 60% attack each",
-"Final Beat",
-"On the last beat six stone pillars rise and collapse around you · 80% + 60% attack · 0.6s stun",
-"On the last beat the ground splits eight ways and three boulders fall · 100% ground · 80% per boulder",
-"Two more bolts strike nearby after the last one · 90% attack each"
+"After the last turn a giant cleaver drops onto the toughest foe · 250% attack · +3 bleed stacks · 0.8s stun"
 ]

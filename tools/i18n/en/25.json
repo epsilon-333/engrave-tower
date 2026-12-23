@@ -1,4 +1,13 @@
 [
+"Falling is not the end",
+"You keep everything picked up even if you fall",
+"Fell",
+"You fell. The master keeps waiting in the room beside the tower gate",
+"Toppling Wall",
+"Toppling Wall",
+"Explodes big around it 1.4s after falling",
+"Fall, and you're sent back outside. Each Lord you beat every 10 floors lets you start from the floor after it next time",
+"Fall, and you're sent back outside. Beat the Lord every 10 floors to set a checkpoint",
 "When you fall, rise with 1 health and 3s of invulnerability · double attack for 10s (in the tower, once per climb · outside, once per outing",
 "Revives once at 30% health when falling",
 "A greatsword carved from a fallen ancient tree. You don't swing it, you topple it",
@@ -389,14 +398,5 @@
 "Two-Handed Battleaxe",
 "Two-handed fists: attack speed +8% · damage +5",
 "Flank Slabs",
-"Wind walls rise on both sides; enemies flung aside slam into them · 50% attack · 0.5s stun",
-"Two behemoth shadows run alongside you, trampling foes in their path · 80% attack",
-"Sends two more waves to the sides · 90% attack",
-"Two more cracks spread to either side · 120% attack · 0.5s stun · 1.25x damage",
-"Two more rifts split off to the sides · 119% attack",
-"Two more slashes spread to either side · 90% attack",
-"Two more slabs lift and fall on either side · 80% attack each",
-"Phantom Archers on Both Sides",
-"A bowstring links the outer arrows, cutting foes between them · 30% attack · +1 bleed stack (up to 2 per foe)",
-"Wool bundle"
+"Wind walls rise on both sides; enemies flung aside slam into them · 50% attack · 0.5s stun"
 ]

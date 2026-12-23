@@ -1,6 +1,14 @@
 [
 "",
 "",
+"Solo se puede leer en el mundo exterior",
+"",
+"",
+"Cambiar",
+"",
+"",
+"",
+"",
 "",
 "",
 "La aguja no señala al norte, sino al centro del mar. Hacia el Palacio del Dragón",
@@ -314,6 +322,7 @@
 "",
 "",
 "Una explosión de vapor bajo tus pies (radio 50 · 90% · empuje) te lanza hacia arriba; 0.6 s después caes martillo por delante en el punto de mira (hasta 160) (radio 80 · 250% · 2 de quemadura · aturdimiento de 1 s). Coste: vida máx. 8",
+"Brota un manantial a tus pies durante 8 s (radio 52). Dentro recuperas un 5% de la salud máxima por segundo",
 "Brota un manantial bajo tus pies durante 8 s (radio 52). Dentro, cura el 5% de la vida máxima cada segundo · también a los aliados",
 "",
 "",
@@ -389,14 +398,5 @@
 "Escudo · daño frontal -25% · plena potencia en habilidades de escudo y parada",
 "",
 "Golpe de escudo",
-"",
-"Carga con escudo",
-"Acometida con escudo",
-"",
-"",
-"",
-"Empujón de escudo",
-"Empujón de Escudo",
-"Demonio escudero",
-"Capitán de los demonios escuderos"
+""
 ]

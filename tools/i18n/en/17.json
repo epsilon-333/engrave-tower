@@ -1,4 +1,12 @@
 [
+"Gravekeeper Grey",
+"Gravekeeper's Flail",
+"Gravekeeper's",
+"Gravekeeper's Sword",
+"Gravekeeper's Pact",
+"Gravekeeper's Scythe",
+"Gravekeeper's Lamp",
+"Gravekeeper's Bell",
 "Gravekeeper echo",
 "From graveyard soil",
 "Master of the Graveyard Dead",
@@ -390,13 +398,5 @@
 "Outer Fracture",
 "Six blades of light plunge around the outer edge · 50% attack each",
 "Outer world",
-"Not in the outer world",
-"",
-"Only usable in the outside world",
-"Can only be read in the outer world",
-"",
-"",
-"Change",
-"Embers linger between the two swapped spots for 2.4s · 17% attack every 0.4s",
-"Flame erupts in every direction from the swapped spot and three fireballs fall · 140% attack · 60% per fireball"
+"Not in the outer world"
 ]

@@ -1,4 +1,12 @@
 [
+"Grey el sepulturero",
+"Mangual del sepulturero",
+"del sepulturero",
+"Espada del sepulturero",
+"Pacto del sepulturero",
+"Guadaña del sepulturero",
+"Lámpara del sepulturero",
+"Campana del sepulturero",
 "Eco del sepulturero",
 "De tierra del cementerio",
 "Amo de los muertos del cementerio",
@@ -390,13 +398,5 @@
 "",
 "",
 "Mundo exterior",
-"No estás en el mundo exterior",
-"",
-"",
-"Solo se puede leer en el mundo exterior",
-"",
-"",
-"Cambiar",
-"",
-""
+"No estás en el mundo exterior"
 ]

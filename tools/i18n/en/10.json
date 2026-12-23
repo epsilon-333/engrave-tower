@@ -1,4 +1,8 @@
 [
+"Wide Burst",
+"Wide Storm",
+"Wide Sky",
+"Wide Spin",
 "Wide Bash",
 "Wide Absorption",
 "Handing it over removes it from your bag",
@@ -394,9 +398,5 @@
 "-stage core created",
 "Different stages",
 "Each new Stage adds power to that skill or ability. You won't know what the next Stage brings until you reach it",
-"Harder with every stage",
-"Every stage",
-"Hard",
-"Hard Shell",
-"Hardwood"
+"Harder with every stage"
 ]

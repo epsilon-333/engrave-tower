@@ -1,4 +1,9 @@
 [
+"Venom Froth",
+"When a poisoned enemy dies, its poison stacks spread unchanged to enemies within 80",
+"Poisoned Meat",
+"Poison cloud",
+"Poison cloud size +50",
 "Poison Aura",
 "Venom Trail",
 "Venom Tail",
@@ -393,10 +398,5 @@
 "Thick Sac",
 "Thick Slab",
 "Thick Bubble",
-"Pounding Arm",
-"Each blow kicks two rocks forward · 25% attack each",
-"While worn, fire vents from the scales every 1s · 25% attack around you · +1 burn stack",
-"1.3x duration",
-"1.4x duration",
-"While worn, three stone spikes rise around you every 1s · 20% attack each"
+"Pounding Arm"
 ]

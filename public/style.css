@@ -1139,3 +1139,7 @@ body:has(#tut:not([hidden])) #gbToast, body:has(#guide:not([hidden])) #gbToast {
 .cards > p.muted { grid-column: 1 / -1; max-width: none; margin: 4px 0; }
 .c-head .grade { overflow-wrap: normal; word-break: keep-all; }
 .qrow.jn.next { white-space: normal; } .fz-grid > p.muted { grid-column: 1 / -1; flex: 1 0 100%; }
+/* 창 속 목록: 점은 글 바로 앞에 (2026-12-23 · 가운데 맞춤 창에서 점만 왼쪽 끝에 떨어져 있었다) */
+.modal ul:not(.pro-next):not(.ctl-list):not(.li) { list-style: none; margin: 0 auto; padding: 0; width: fit-content; max-width: 100%; text-align: left; word-break: keep-all; line-height: 1.6; }
+.modal ul:not(.pro-next):not(.ctl-list) > li { padding-left: 14px; position: relative; }
+.modal ul:not(.pro-next):not(.ctl-list) > li::before { content: ''; position: absolute; left: 0; top: .6em; width: 6px; height: 6px; background: #f0b848; }

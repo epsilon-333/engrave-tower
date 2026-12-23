@@ -1,4 +1,13 @@
 [
+"Guardian's Wrath",
+"Harvest",
+"30% chance of one more when harvesting",
+"Mastery",
+"Inn",
+"Inn · rest · respawn point",
+"Rested at the inn · it's now your respawn point",
+"Nemesis",
+"Instant Freeze",
 "Teleport",
 "Only cuts made right after (1.2s) a teleport · charge · dash · stealth land properly",
 "Teleports. The afterimage left behind causes an arcane explosion after 1.5s",
@@ -389,14 +398,5 @@
 "Two wisps from each fallen enemy chase the next · 50% attack",
 "Two wisps from each fallen enemy chase the next · 50% attack each",
 "Each kill grants +5% damage for 5s (max 10 stacks · +50",
-"Defeated",
-"Falling is not the end",
-"You keep everything picked up even if you fall",
-"Fell",
-"You fell. The master keeps waiting in the room beside the tower gate",
-"Toppling Wall",
-"Toppling Wall",
-"Explodes big around it 1.4s after falling",
-"Fall, and you're sent back outside. Each Lord you beat every 10 floors lets you start from the floor after it next time",
-"Fall, and you're sent back outside. Beat the Lord every 10 floors to set a checkpoint"
+"Defeated"
 ]

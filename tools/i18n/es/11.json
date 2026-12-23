@@ -1,4 +1,8 @@
 [
+"Cada etapa",
+"Duro",
+"",
+"Madera dura",
 "También cae madera dura",
 "Caparazón duro",
 "Cuerpo duro",
@@ -158,6 +162,7 @@
 "Al embestir creas una tormenta de fuego en un radio de 60 (ataque mágico 120",
 "Al embestir creas hojas de viento a tu alrededor",
 "Al embestir creas hojas de viento a tu alrededor (daño 80",
+"Tormenta de llamas al esquivar",
 "Al embestir creas hojas de tormenta (daño 140% · 2 acumulaciones de sangrado",
 "Lanza 3 dagas en la dirección de la embestida (ataque 60",
 "",
@@ -393,10 +398,5 @@
 "",
 "",
 "",
-"",
-"",
-"Cuando muere un enemigo envenenado, sus acumulaciones de veneno se extienden sin cambios a los enemigos a menos de 80",
-"",
-"Nube venenosa",
-"Tamaño de la nube venenosa +50"
+""
 ]

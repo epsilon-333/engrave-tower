@@ -1,4 +1,13 @@
 [
+"Equipped (Sub)",
+"Sub-Weapon",
+"Weapon held as a sub-weapon",
+"an off-hand weapon also works",
+"Normal",
+"Shield",
+"Gain a shield (12% max health)",
+"Gain a shield (15% max health) · Six orbs of light chase enemies · 40% attack each",
+"Gain a shield (6% max health)",
 "Gain a shield (8% max health)",
 "Gain a shield (8% max health) · +30% damage",
 "+12% shield · 4s later the ward shatters in a great burst around you · 150% attack",
@@ -154,7 +163,7 @@
 "Call Minions",
 "Over the Load limit",
 "",
-"",
+"Over the Load limit · remove another Engraving",
 "The Necromancer hardens while his minions live",
 "No minions",
 "Up to 10 minions",
@@ -389,14 +398,5 @@
 "Glows only on nights with a red moon",
 "Red Sand Isle",
 "Spice from the Red Sand Isle oasis. Precious on the cold islands",
-"The duel at the red sands was fair. The poison… wasn't us. Still, we can't forgive them for breaking the walls",
-"Red Dunes",
-"Red Chains",
-"Red Hand",
-"Crimson Crescent",
-"Red spice",
-"Six red spirit warriors charge out in all directions · 108% attack · 0.4s stun",
-"Redhawk",
-"Brushstroke",
-"Bandages"
+"The duel at the red sands was fair. The poison… wasn't us. Still, we can't forgive them for breaking the walls"
 ]

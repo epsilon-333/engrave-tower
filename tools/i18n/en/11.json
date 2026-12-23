@@ -1,4 +1,8 @@
 [
+"Every stage",
+"Hard",
+"Hard Shell",
+"Hardwood",
 "Hardwood drops too",
 "Hard Shell",
 "Hard Body",
@@ -158,6 +162,7 @@
 "Dashing makes a fire storm in a 60 radius (magic attack 120",
 "Dashing makes wind blades around you",
 "Dashing makes wind blades around you (damage 80",
+"Flame storm on dash",
 "Dashing makes storm blades (damage 140% · 2 bleed stacks",
 "Throw 3 daggers in the dash direction (attack 60",
 "Grand Cross",
@@ -393,10 +398,5 @@
 "+2 poison stacks · 1.2x arrow size",
 "Hitting a foe with 6+ poison stacks makes the venom burst once every 3s · 15% attack per stack · Half the stacks spread nearby",
 "Immune to Poison, Curse and Bleed · Physical dodge +5",
-"Venom Geysers",
-"Venom Froth",
-"When a poisoned enemy dies, its poison stacks spread unchanged to enemies within 80",
-"Poisoned Meat",
-"Poison cloud",
-"Poison cloud size +50"
+"Venom Geysers"
 ]

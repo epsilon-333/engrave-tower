@@ -1,4 +1,8 @@
 [
+"Trader Brin",
+"Trading post",
+"Extra share at trading posts",
+"Trade profits ◆",
 "Trade goods",
 "",
 "",
@@ -394,9 +398,5 @@
 "STR",
 "Strength",
 "Strength +10",
-"Strength +10%, stronger knockback",
-"Strength +{0}",
-"Per 10 Strength, Strength +1",
-"Per 3 Strength, health +1",
-"Per 6 Strength, health +1"
+"Strength +10%, stronger knockback"
 ]

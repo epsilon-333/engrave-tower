@@ -1,4 +1,13 @@
 [
+"Seen the burnt branch to the west? They say the dragonkin did it",
+"Crossbow",
+"Coal",
+"Coal vein",
+"Petrify",
+"Cores from petrifying monsters have hard shells. Those monsters are weak from behind, they say. The Cores are shaped that way",
+"Petrifying Eye",
+"Leave a wind mark where you stand, claw ahead (60%) and leap back 70. 0.9s later, rush back to the mark like the wind, cutting enemies in your path (90",
+"Leave a phantom where you stand and slip 50 to the side. For 2.5s the phantom cuts the nearest enemy within 70 every 0.5s (55%), then bursts at the end (radius 50 · 120%). Cost: max health 5",
 "Gift",
 "Received a gift · merit",
 "",
@@ -389,14 +398,5 @@
 "You beat the Guardian! I can raise the rate on your jobs. Your rate, not mine",
 "You beat the Guardian? Buy ingredients for a celebration meal. Today only, a discount! It's the regular price",
 "Guardians and Lords",
-"Guardian's Chamber",
-"Guardian's Wrath",
-"Harvest",
-"30% chance of one more when harvesting",
-"Mastery",
-"Inn",
-"Inn · rest · respawn point",
-"Rested at the inn · it's now your respawn point",
-"Nemesis",
-"Instant Freeze"
+"Guardian's Chamber"
 ]

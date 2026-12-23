@@ -1,4 +1,9 @@
 [
+"",
+"Cuando muere un enemigo envenenado, sus acumulaciones de veneno se extienden sin cambios a los enemigos a menos de 80",
+"",
+"Nube venenosa",
+"Tamaño de la nube venenosa +50",
 "Aura venenosa",
 "",
 "",
@@ -393,10 +398,5 @@
 "",
 "",
 "",
-"Brazo machacador",
-"",
-"",
-"",
-"",
-""
+"Brazo machacador"
 ]

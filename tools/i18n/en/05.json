@@ -1,4 +1,8 @@
 [
+"Stagger",
+"Brisk",
+"EXP",
+"Side Blades",
 "Comes along beside you",
 "A spirit flying alongside strikes each pierced enemy again · 35% attack",
 "Turns and dashes once more at another nearby enemy · 70% attack",
@@ -394,9 +398,5 @@
 "Trader Doro",
 "Talk to trader Doro · trade goods",
 "Trader Mathilde",
-"Trader Mira",
-"Trader Brin",
-"Trading post",
-"Extra share at trading posts",
-"Trade profits ◆"
+"Trader Mira"
 ]

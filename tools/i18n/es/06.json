@@ -1,4 +1,8 @@
 [
+"Comerciante Brin",
+"Puesto comercial",
+"Parte extra en los puestos comerciales",
+"Ganancias comerciales ◆",
 "Mercancías",
 "",
 "",
@@ -394,9 +398,5 @@
 "FUE",
 "Fuerza",
 "Fuerza +10",
-"Fuerza +10%, empuje más fuerte",
-"",
-"Por cada 10 de Fuerza, Fuerza +1",
-"Por cada 3 de Fuerza, salud +1",
-"Por cada 6 de Fuerza, salud +1"
+"Fuerza +10%, empuje más fuerte"
 ]

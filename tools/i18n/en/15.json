@@ -1,4 +1,9 @@
 [
+"The last turn raises six bone spikes around you · 60% attack each",
+"Final Beat",
+"On the last beat six stone pillars rise and collapse around you · 80% + 60% attack · 0.6s stun",
+"On the last beat the ground splits eight ways and three boulders fall · 100% ground · 80% per boulder",
+"Two more bolts strike nearby after the last one · 90% attack each",
 "Final Star",
 "A line closes from the last star back to the first (40% attack) and starlight bursts at the center · 60% attack",
 "After the last blast, breathe a long stream of fire forward · 28% attack three times",
@@ -223,6 +228,7 @@
 "20% chance when hit for vines to spring up",
 "20% chance when hit: freeze the area (100% damage · 2 chill stacks",
 "20% chance when hit: poison puddle around you",
+"When hit, 20% chance of flames from the shell",
 "20% chance when hit for the ground to rumble",
 "20% chance when hit: 2 chill stacks on the attacker",
 "20% chance when hit: 1 curse stack on the attacker",
@@ -251,6 +257,7 @@
 "30% chance when hit: counterattack",
 "30% chance when hit: arcane counter",
 "35% chance when hit: frost wave in a 60 radius (magic attack 60",
+"When hit, 35% chance of a frost wave",
 "50% chance when hit: chain swing",
 "60% chance when hit: flame spout",
 "Rage When Hit",
@@ -391,12 +398,5 @@
 "Take on",
 "Accepted quests",
 "No jobs taken · Talk to a villager and pick 「Job」",
-"Available",
-"Hawk Rider",
-"Hawk rider's feathered arrow",
-"Hawk Dive",
-"Twin Hawks",
-"Falconer",
-"Falconer's Feather Arrow",
-"The spot the hawk strikes bursts · 40% attack"
+"Available"
 ]

@@ -764,7 +764,7 @@ function showTower() { climbUi.showTowerMenu(); }
 function onKnackLearned(id) {
   const k = KNACKS[id]; if (!k) return;
   if (k.kind === 'skill') learnSkill(k.skill, k.hint);
-  else { renderer.calmBanner({ text: `생활 기술 「${k.name}」을 깨달았다`, sub: k.desc, t: 4.5, color: '#c8e8a0' }); sfx('levelup', { vol: 0.6 }); }
+  else { renderer.calmBanner({ text: `생활 기술 「${k.name}」을(를) 깨달았다`, sub: k.desc, t: 4.5, color: '#c8e8a0' }); sfx('levelup', { vol: 0.6 }); }
   SELL_BONUS.v = hasKnack(save.knack, 'haggler') ? 1.1 : 1;
   writeSave(save);
 }
@@ -936,7 +936,7 @@ function awardHidden(id) {
   const h = HIDDEN_BY_ID[id];
   writeSave(save); cloudSaveNow(save);
   sfx('levelup', { vol: 0.8 });
-  renderer.banner = { text: `숨은 각인 · 「${h.title}」`, sub: `${h.cond} · 공명 제단에서 「${h.name}」을 새길 수 있다`, t: 6, color: h.color };
+  renderer.banner = { text: `숨은 각인 · 「${h.title}」`, sub: `${h.cond} · 공명 제단에서 「${h.name}」을(를) 새길 수 있다`, t: 6, color: h.color };
   if (world) world.emit({ t: 'text', x: world.player.x, y: world.player.y - 34, text: `칭호 「${h.title}」`, color: h.color, big: true });
 }
 
@@ -951,7 +951,7 @@ function hiddenCount(key) {
 function trialDone(s) {
   const T = TEACHERS[s.fam];
   if (s.ok && T) { awardHidden(T.id); if (save.hidden?.teacher === s.fam) delete save.hidden.teacher; writeSave(save); }
-  showModal(`<h2>${esc(T?.name || '스승')}의 시련</h2><p>${s.ok ? `시련을 넘었다. 공명 제단에서 「${esc(HIDDEN_BY_ID[T.id].name)}」을 새길 수 있다.` : '쓰러졌다. 스승은 탑 문 옆 방에서 계속 기다린다.'}</p><div class="actions"><button data-close>탑 문 앞으로</button></div>`, () => { hideModal(); returnTo = null; enterWorld('tower'); });
+  showModal(`<h2>${esc(T?.name || '스승')}의 시련</h2><p>${s.ok ? `시련을 넘었다. 공명 제단에서 「${esc(HIDDEN_BY_ID[T.id].name)}」을(를) 새길 수 있다.` : '쓰러졌다. 스승은 탑 문 옆 방에서 계속 기다린다.'}</p><div class="actions"><button data-close>탑 문 앞으로</button></div>`, () => { hideModal(); returnTo = null; enterWorld('tower'); });
 }
 
 // 누르면 바로 「Loading」을 띄우고 (그려질 틈을 준 뒤) 무거운 일을 한다 — 시작 · 이어하기 · 언어 (2026-12-11 사용자)
@@ -1273,14 +1273,14 @@ function migrateSave(sv) {
   sv.sanctum ||= {}; sv.relics ||= {}; sv.relicSrc ||= {}; sv.shards ||= {}; sv.reinforce ||= {};
   if (sv.guild && !Array.isArray(sv.guild.members)) { if (sv.guild.id) sv.netGuild = sv.guild; sv.guild = null; } // 예전 온라인 길드 { id, name, rank }가 용병 길드 자리에 있었다
   renameOldMercs(sv.guild); // 용병 이름: 판타지 이름 하나 (2026-12-09)
-  { const g = migrateCores(sv, (ex) => (ex.startsWith('hx_') ? hiddenEngId(ex.slice(3)) : null)); if (g) sv.migrateNote = `각인이 「핵」으로 바뀌었다 · 남은 잔향은 금화 ${g}로 바꿨다`; } // 핵 (2026-12-03)
+  { const g = migrateCores(sv, (ex) => (ex.startsWith('hx_') ? hiddenEngId(ex.slice(3)) : null)); if (g) sv.migrateNote = `각인이 「핵」으로 바뀌었다 · 남은 잔향은 금화 ${g}(으)로 바꿨다`; } // 핵 (2026-12-03)
   migrateBag(sv); // 핵 가방 (2026-12-05 · 작업대에서 합치기)
   if (!sv.stone2 && sv.bag?.spiritStone) { const g = sv.bag.spiritStone * STONE_PRICE; sv.gold = (sv.gold || 0) + g; delete sv.bag.spiritStone; sv.migrateNote = `정령석이 없어졌다 · 금화 ${g}`; } sv.stone2 = true; // 한 번만 (정령석은 속성 강화로 다시 쓴다) // 정령 뽑기를 없앴다 (2026-12-15 사용자)
   { // 족쇄 철퇴를 없앴다 (2026-12-11 · 사용자): 가진 것은 금화로 돌려주고 · 들고 있으면 맨손 · 용병이 들었으면 그 용병도 맨손
     const GONE = new Set(['shackleFlail', 'rustFlail', 'graveFlail', 'bogFlail', 'stormFlail']);
     for (const [id, rec] of Object.entries(sv.crafted || {})) if (rec?.type === 'flail') { GONE.add(id); delete sv.crafted[id]; }
     const had = (sv.items || []).filter((id) => GONE.has(id));
-    if (had.length) { sv.items = sv.items.filter((id) => !GONE.has(id)); sv.gold = (sv.gold || 0) + 900 * had.length; sv.migrateNote = `족쇄 철퇴가 없어졌다 · 금화 ${900 * had.length}로 돌려받았다`; }
+    if (had.length) { sv.items = sv.items.filter((id) => !GONE.has(id)); sv.gold = (sv.gold || 0) + 900 * had.length; sv.migrateNote = `족쇄 철퇴가 없어졌다 · 금화 ${900 * had.length}(으)로 돌려받았다`; }
     for (const k of Object.keys(sv.gear || {})) if (GONE.has(sv.gear[k])) { if (k === 'weapon') sv.gear.weapon = 'bareHands'; else delete sv.gear[k]; }
     for (const m of sv.guild?.members || []) if (GONE.has(m.weapon)) m.weapon = 'bareHands';
   }
@@ -1792,7 +1792,7 @@ function offerRelic(race) {
   const nt = tier + 1;
   let sub = `${sanctumBonusText(race, nt, own)}`;
   if (nt === PERK_TIER) sub += ` · 은총: ${S.perk.text}`;
-  if (nt === TREASURE_TIER && !save.items.includes(S.treasure)) { save.items.push(S.treasure); sub += ` · 보물 「${ITEMS[S.treasure].name}」을 받았다 (대장간에서 장착)`; }
+  if (nt === TREASURE_TIER && !save.items.includes(S.treasure)) { save.items.push(S.treasure); sub += ` · 보물 「${ITEMS[S.treasure].name}」을(를) 받았다 (대장간에서 장착)`; }
   addAff(race, 10);
   writeSave(save); cloudSaveNow(save);
   world.setBuild(buildNow());
@@ -2763,7 +2763,7 @@ function handleSignals() {
       const it = ITEMS[s.id];
       (save.towerGot ||= {})[s.id] = 1;
       if (!save.items.includes(s.id)) { save.items.push(s.id); renderer.banner = { text: it.name, sub: it.weapon ? `${it.lines[0]}${rAtkOf(it, s.id) ? ` · 우클릭 「${rAtkOf(it, s.id).name}」` : ''}` : it.lines.join(' · '), t: 3.5, color: it.rarityColor }; }
-      else { const g = (it.towerGear ? 100 : 200) * it.tier * (it.rarity + 1); save.gold = (save.gold || 0) + g; renderer.banner = { text: `이미 가진 ${it.name}`, sub: `금화 ${g}로 바꿨다`, t: 2.5, color: it.rarityColor }; }
+      else { const g = (it.towerGear ? 100 : 200) * it.tier * (it.rarity + 1); save.gold = (save.gold || 0) + g; renderer.banner = { text: `이미 가진 ${it.name}`, sub: `금화 ${g}(으)로 바꿨다`, t: 2.5, color: it.rarityColor }; }
       writeSave(save);
     }
     else if (s.t === 'lootWeapon') { // 탑에서 주운 무기: 만든 무기처럼 장비 목록에 들어간다
@@ -3056,7 +3056,7 @@ function voyageResult(s) {
     else {
       let lost = 0; for (const k of Object.keys(CARGO)) { const n = save.bag[k] || 0, l = Math.ceil(n / 2); if (l) { save.bag[k] = n - l; lost += l; if (!save.bag[k]) delete save.bag[k]; } }
       const g = Math.floor(save.gold * 0.1); save.gold -= g;
-      renderer.banner = { text: '해적에게 졌다', sub: `교역품 ${lost}개와 ◆ ${g}를 빼앗겼다 · 해적은 떠났다`, t: 3.8, color: '#ffb0a0' };
+      renderer.banner = { text: '해적에게 졌다', sub: `교역품 ${lost}개와 ◆ ${g}을(를) 빼앗겼다 · 해적은 떠났다`, t: 3.8, color: '#ffb0a0' };
     }
   }
   writeSave(save);
@@ -3443,7 +3443,7 @@ function sanctTalk(id) {
     const L = (save.engLv ||= {}), disc = own ? 0.7 : 1;
     const cost = (lv) => ({ gold: Math.round(150 * (lv + 1) * (lv + 1) * disc), obsidian: lv + 1, fireBloom: lv });
     const rows = owned.map((k) => { const lv = L[k] || 0, c = cost(lv), can = lv < ENG_MAX && save.gold >= c.gold && (save.bag.obsidian || 0) >= c.obsidian && (save.bag.fireBloom || 0) >= c.fireBloom;
-      return `<div class="soc-row ${lv ? 'on' : ''}"><span class="nm"><b>${esc(ENGRAVINGS[k].name)}</b> <small class="muted">+${lv} / ${ENG_MAX} · 수치 +${Math.round(lv * ENG_STEP * 100)}%</small></span><span class="muted">${lv >= ENG_MAX ? '가장 높은 단계' : `◆ ${c.gold} · 흑요석 ${c.obsidian}${c.fireBloom ? ` · 불꽃 꽃 ${c.fireBloom}` : ''}`}</span><span class="btns">${lv < ENG_MAX ? `<button class="sm" data-elv="${k}" ${can ? '' : 'disabled'}>+${lv + 1}로 강화</button>` : ''}</span></div>`; }).join('');
+      return `<div class="soc-row ${lv ? 'on' : ''}"><span class="nm"><b>${esc(ENGRAVINGS[k].name)}</b> <small class="muted">+${lv} / ${ENG_MAX} · 수치 +${Math.round(lv * ENG_STEP * 100)}%</small></span><span class="muted">${lv >= ENG_MAX ? '가장 높은 단계' : `◆ ${c.gold} · 흑요석 ${c.obsidian}${c.fireBloom ? ` · 불꽃 꽃 ${c.fireBloom}` : ''}`}</span><span class="btns">${lv < ENG_MAX ? `<button class="sm" data-elv="${k}" ${can ? '' : 'disabled'}>+${lv + 1}(으)로 강화</button>` : ''}</span></div>`; }).join('');
     showModal(`<h2>용족 대장장이 카스 · 각인 강화</h2><p>"용암 화로에 각인을 다시 달구면 문양이 깊어진다. 단계마다 각인의 능력치와 효과가 12%씩 강해지지. 흑요석과 불꽃 꽃을 가져와라."${own ? ' (용족은 30% 싸게)' : ''}</p>${portGoldRow()}<p class="muted">흑요석 ${save.bag.obsidian || 0} · 불꽃 꽃 ${save.bag.fireBloom || 0}</p>
       <div class="soc-list">${rows || '<p class="muted">새긴 각인이 없다. 공명 제단에서 먼저 새기자.</p>'}</div><div class="actions"><button data-close class="ghost">돌아간다</button></div>`);
     overlay.querySelectorAll('[data-elv]').forEach((b) => (b.onclick = () => {

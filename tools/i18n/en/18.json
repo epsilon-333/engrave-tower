@@ -1,4 +1,12 @@
 [
+"",
+"Only usable in the outside world",
+"Can only be read in the outer world",
+"",
+"",
+"Change",
+"Embers linger between the two swapped spots for 2.4s · 17% attack every 0.4s",
+"Flame erupts in every direction from the swapped spot and three fireballs fall · 140% attack · 60% per fireball",
 "Three fire pillars rise around the swapped enemy · 60% attack each",
 "A fuse burns down over the swapped foe and a firecracker bursts 1.2s later · 77% attack · 44% to nearby foes",
 "Needle Spray",
@@ -314,6 +322,7 @@
 "A spinning sigil sprays bolts in a triple spiral · 100% attack · 1.15x damage",
 "A spinning sigil sprays bolts in a triple spiral · 160% attack",
 "A steam blast underfoot (radius 50 · 90% · knockback) launches you up; 0.6s later you crash down hammer-first at your aim (up to 160) (radius 80 · 250% · 2 burn · 1s stun). Cost: max health 8",
+"A spring wells up at your feet for 8s (radius 52). Inside it, restore 5% max health every second",
 "A spring wells up beneath you for 8s (radius 52). Inside, heal 5% max health every second · allies too",
 "A pact sigil fills beneath you and bursts · 80% attack · Knockback",
 "A shadow sanctum spreads at your feet · Rows of hands strike four times · 60% attack · Finally a giant hand crushes the toughest enemy · 200% attack",
@@ -389,14 +398,5 @@
 "Shield · damage from the front -25% · full power for shield and parry skills",
 "The shield edge scrapes the ground in sparks · Shoved enemies gain +1 bleed stack every 0.2s",
 "Shield Bash",
-"Four shields circle you, pushing back enemies that come close · 30% attack · When it ends, they fly out and strike · 120% attack each · 0.6s stun",
-"Shield Charge",
-"Shield Rush",
-"Twin Shields",
-"Don't hit shield-bearers head-on. Circle around and hit their backs. Shields can't turn fast",
-"Hit shield-bearers from behind. Take down healers first, and watch whether enemies playing dead get back up",
-"Shield Push",
-"Shield Shove",
-"Shield Fiend",
-"Shield Fiend Captain"
+"Four shields circle you, pushing back enemies that come close · 30% attack · When it ends, they fly out and strike · 120% attack each · 0.6s stun"
 ]

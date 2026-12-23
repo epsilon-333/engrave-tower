@@ -1,4 +1,11 @@
 [
+"Jinete de halcón",
+"Flecha emplumada del jinete de halcón",
+"Picado del halcón",
+"",
+"",
+"",
+"",
 "",
 "",
 "",
@@ -365,6 +372,7 @@
 "Cuerpo",
 "",
 "Gira con un gran tajo. Lento pero pesado",
+"Elimina todos los estados (quemadura · veneno · sangrado · frío · maldición…) y evita otros nuevos durante 3 s",
 "Elimina todos tus estados (quemadura · veneno · sangrado · frío · maldición…) y otorga 3 s de inmunidad · también a los aliados",
 "",
 "Unas sombras salen de tu cuerpo, arrastran hasta ti a hasta cinco enemigos cercanos y les cortan el 50% de su vida máxima (200%–600% del ataque por enemigo · máximo 600% también contra jefes). Los supervivientes quedan aturdidos 1.5 s",
@@ -390,13 +398,5 @@
 "Llave del cementerio",
 "Limpiar el cementerio",
 "Vigilante del cementerio",
-"Sepulturero",
-"Grey el sepulturero",
-"Mangual del sepulturero",
-"del sepulturero",
-"Espada del sepulturero",
-"Pacto del sepulturero",
-"Guadaña del sepulturero",
-"Lámpara del sepulturero",
-"Campana del sepulturero"
+"Sepulturero"
 ]
