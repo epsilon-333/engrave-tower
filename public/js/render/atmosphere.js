@@ -144,7 +144,7 @@ export const AtmosMethods = {
         for (let y = y0 - (y0 & 1); y <= y1; y += 2) for (let x = x0 - (x0 & 1); x <= x1; x += 2) if (w.map.ground[y * w.tw + x] === G.LAVA) light(x * TILE + 8, y * TILE + 8, 40, '#ff7a30', 0.55 * L);
       }
       if (w.farmRect && w.life) for (const [key, pl] of Object.entries(w.life.farm)) if (pl.crop === 'starflower' && pl.stage >= 3) { const [fx, fy] = key.split(',').map(Number); light(fx * TILE + 8, fy * TILE + 4, 30, '#fff2a0', 0.6 * L); }
-      for (const pr of w.projs) light(pr.x, pr.y, 34, pr.color || '#ffffff', 0.7 * L);
+      for (const pr of w.projs) if (pr.color || !pr.hand) light(pr.x, pr.y, 34, pr.color || '#ffffff', 0.7 * L);
       for (const e of w.enemies) {
         if (e.dead || !inView(e.x, e.y, 40)) continue;
         if (e.def.glow || e.def.ghost) light(e.x, e.y - 10, e.def.glow ? 58 : 34, e.def.glowColor || e.def.pal?.a || '#8ad8ff', 0.7 * L);
@@ -206,7 +206,7 @@ export const AtmosMethods = {
       else if (o.kind === 'barrier') { if (!o.opened && o.look === 'thorn') hole(o.x, o.y - 4, 26, 0.5); }
       else if (!o.opened) { hole(o.x, o.y - 6, 30, 0.7); colored.push([o.x, o.y - 6, 22, o.kind === 'lore' ? '#8ad8ff' : '#ffd88a']); }
     }
-    for (const pr of w.projs) if (inView(pr.x, pr.y)) { hole(pr.x, pr.y, 24, 0.8); colored.push([pr.x, pr.y, 14, pr.color]); }
+    for (const pr of w.projs) if (inView(pr.x, pr.y)) { hole(pr.x, pr.y, 24, 0.8); if (pr.color || !pr.hand) colored.push([pr.x, pr.y, 14, pr.color]); }
     for (const e of w.enemies) {
       if (!inView(e.x, e.y)) continue;
       if (e.st.burn) { hole(e.x, e.y - 8, 30, 0.8); colored.push([e.x, e.y - 8, 22, '#ff7a2a']); }

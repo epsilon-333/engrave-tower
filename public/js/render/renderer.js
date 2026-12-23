@@ -193,8 +193,6 @@ import { FrostFxMethods } from './frostfx.js';
 import { LodeFxMethods } from './magnetfx.js';
 import { CorpseFxMethods } from './corpsefx.js';
 import { depthSort } from './fxdepth.js';
-// 85층 채찍꾼: 채찍을 말아 쥔 뒤쪽 장면들
-const BARE_SKIP = /^u_whipper3_(idle_anim|run_anim|(lash_anim_f[5-7]|crack_anim_f[67]|hook_anim_f[45]|whirl_anim_f6|fan_anim_f[34]|lasso_anim_f[56]|swing_anim_f[34]|cross_anim_f[56]|snake_anim_f[34]|rain_anim_f[45]|wire_anim_f[45])$)/;
 import { drawShoal, waterline } from './shoal.js';
 import { isShoal } from './towerground.js';
 import { kitFxReset, kitFxSort, kitFxDraw, kitShot } from './kitfx.js';
@@ -1489,7 +1487,7 @@ export class Renderer {
     const hop = art.hopAtk ? this.hopFrame(w, e, art) : null;
     const stage = hop || art.sheet || art.mimic || e.held || def.boss || (e.pose && !atlas[`${art.base}_attack_anim_f0`]) || e.feignT > 0 || e.hidden ? -1 : mobStage(w, e), hasAtk = stage >= 0 && !art.beast && atlas[`${art.base}_attack_anim_f0`];
     let name = e._fr = hop ? hop.name : hasAtk ? frames(art.base, 'attack')[stage] : art.mob ? this.mobFrame(w, e, art) : art.sheet ? this.bossFrame(w, e, art) : this.animFrame(art.base, e.moving ? 'run' : 'idle', w.t + e.phase, e.moving ? (art.fpsRun || 10) : (art.fpsIdle || 6));
-    if (e._whipT > w.t - 0.07 && BARE_SKIP.test(name)) name = e._fr = 'u_whipper3_stuck_anim_f0'; // 채찍이 손을 떠나 있는 동안은 빈손 (채찍이 둘로 보이지 않게)
+    if (e._whipT > w.t - 0.07) { const q = name.replace(/^(u_whipper3_[a-z]+)_anim/, '$10_anim'); if (atlas[q]) name = e._fr = q; } // 채찍이 손을 떠나 있는 동안은 같은 자세의 빈손 (채찍이 둘로 보이지 않게)
     const big = art.big && e.mv && art.big[e.mv.k] && name.startsWith(art.big[e.mv.k].base) ? art.big[e.mv.k] : null; if (big) FY = big.fy;
     if (e._bm) { e._bm.tip = atlas[name]?.tip; e._bm.fy = FY; }
     const wind = e.windT > 0;

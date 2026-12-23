@@ -1,5 +1,5 @@
 """85층 전갈 채찍꾼 동작 (archivist · u_whipper3 · 2026-12-22): 기본 모습은 tools/boss_deep.py 85 (사용자 확정) 그대로
-마디진 꼬리 채찍은 준비 동안만 그림에 있고 · 휘두르는 순간에는 게임이 마디마다 휘게 그린다 (render/whipperfx.js).   python3 tools/boss_whipper.py [보기.png [줄,줄]]"""
+마디진 꼬리 채찍은 준비 동안만 그림에 있고 · 휘두르는 순간에는 빈손 줄(이름 끝 0)에 입체 채찍을 잇는다 (render/rope3.js).   python3 tools/boss_whipper.py [보기.png [줄,줄]]"""
 from boss_deep import *
 from boss_puff import ground, Poser
 from math import atan2
@@ -106,4 +106,5 @@ def frames():
     M.A['death'] = [t(.5, lean=-.3, z=-4, y=-3, head=(-.4, .3, .15), w=HANG, hl=(-18, 15, 2), cu=0, up_=1), q(F=(-.5, .1, .4), y=-11, lean=.3, hr=(13, 2, 9), hl=(-4, 9, 9), w=HANG, head=(.2, 0, 0)), q(F=(-.5, .1, .4), y=-14, lean=.7, hr=(14, -6, 14), hl=(-9, -4, 15), w=HANG, head=(.4, 0, 0), ey=0), q(F=(-.8, -.4, .3), y=-19, lean=1.15, hr=(13, 2, 13), hl=(-12, 3, 12), wh=0, head=(.3, 0, 0), ey=0, up_=1.4), q(F=(-1.2, -.9, .3), y=-21.4, lean=1.5, hr=(15, 9, 6), hl=(-13, 11, 5), wh=0, head=(0, .3, 0), ey=0, up_=1.6), q(F=(-1.2, -.9, .3), y=-21.6, lean=1.52, hr=(15, 9, 6), hl=(-13, 11, 5), wh=0, head=(0, .3, 0), ey=0, up_=.6)]
     return M.A
 A = frames()
+for k_ in ('idle', 'run', 'crack', 'hook', 'whirl', 'rise', 'fan', 'lasso', 'swing', 'tail', 'cross', 'snake', 'rain', 'wire', 'veil', 'kick'): A[k_ + '0'] = [{**f_, 'wh': 0} for f_ in A[k_]]      # 채찍이 손을 떠나 있는 동안의 빈손 (renderer.js _whipT)
 if __name__ == '__main__': print(M.beat); main(render, A, 'whipper3', 'u_whipper3', tip=tip)
