@@ -118,6 +118,7 @@ export const CLIPS = {
   rAssassin: floor(5, { line: 1, n: 8, hpK: 6, off2: 45, f: 37, race: 'assassin', w: 'venomFang', e: ASN, cast: [[0.3, 1], [2.4, 4]] }, { range: 45 , noDash: 1 }, { zoom: 6, warm: 1 }),
   rDino: floor(5, { line: 1, n: 8, hpK: 6, off2: 45, f: 13, race: 'dino', w: 'cinderKnuckle', e: DIN, cast: [[0.3, 1], [2.4, 3]] }, { range: 45 , noDash: 1 }, { zoom: 6, warm: 1 }),
   rDragon: floor(5, { line: 1, n: 8, hpK: 6, off2: 45, f: 27, race: 'dragon', w: 'dragonSpearT', e: DRA, cast: [[0.3, 1], [2.6, 2]] }, { range: 60 , noDash: 1 }, { zoom: 6, warm: 1 }),
-  merc: floor(8, { f: 76, race: 'knight', w: 'vowLong', e: KNI, mercs: 4, n: 14, hpK: 2, cast: [[0.5, 2], [2.5, 3], [5, 1]] }, { range: 50 }),
+  climbA: floor(6, { f: 93, race: 'orc', w: 'avalancheAxe', e: ORC, n: 14, ring: 1, hpK: 4, cast: [[0.3, 3], [2.8, 2]] }, { range: 45 }, { zoom: 6, warm: 0.8 }),
+  climbB: floor(6, { f: 97, race: 'dragon', w: 'dragonSpearT', e: DRA, n: 14, ring: 1, hpK: 4, cast: [[0.3, 2], [2.6, 1]] }, { range: 50 }, { zoom: 6, warm: 0.8 }),
   sand: floor(7, { f: 82, race: 'wizard', w: 'starfallOrb', e: WIZ, mercs: 3, n: 14, hpK: 2, cast: [[0.5, 4], [2.5, 2], [5, 1]] }, { range: 90 }),
 };

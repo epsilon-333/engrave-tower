@@ -3,6 +3,7 @@
 //   가운데 분수 광장, 남 · 서 · 동 성문. 하수구 철창은 처형장 뒷골목 (녹트 하벤으로 가는 숨은 길)
 // 바깥 세계 길 · 나무 · 몬스터를 놓기 전에 짓는다 (길은 성문으로 들어오고, 성 안에는 나무 · 몬스터 무리가 생기지 않게)
 import { T_FLOOR, T_BUILD } from '../../sim/mapgen.js';
+import { SHELVED } from '../unlocks.js';
 
 export const CAP = { x0: 280, y0: 224, x1: 362, y1: 290, name: '왕도 아우렐리온' };
 export const capInside = (x, y, pad = 0) => x >= CAP.x0 - pad && x <= CAP.x1 + pad && y >= CAP.y0 - pad && y <= CAP.y1 + pad;
@@ -107,8 +108,8 @@ export function buildCapital(c) {
   for (const [lx, ly] of [[290, 268], [302, 268]]) prop('lampPost', lx, ly, 1, 1);
   npc('cap_herald', 'cap_herald', 296, 275, '전령 피에르와 이야기 · 포고문 · 처형');
   // 길드 회관 · 용병소 (2026-12-03): 처형장 광장 양쪽 (ui/guild.js)
-  npc('cap_guild', 'guildMaster', 287, 272, '길드 회관 · 길드장 오르벤과 이야기');
-  npc('cap_merc', 'mercCaptain', 307, 272, '용병소 · 용병 대장 하르크와 이야기');
+  if (!SHELVED.has('social')) npc('cap_guild', 'guildMaster', 287, 272, '길드 회관 · 길드장 오르벤과 이야기');
+  if (!SHELVED.has('social')) npc('cap_merc', 'mercCaptain', 307, 272, '용병소 · 용병 대장 하르크와 이야기');
   npc('cap_folk4', 'cap_folk4', 290, 278, '구경꾼 노인 하스와 이야기');
   npc('cap_folk5', 'cap_folk5', 302, 279, '구경꾼 리스와 이야기');
   npc('cap_beggar', 'cap_beggar', 312, 285, '거지 노인과 이야기');

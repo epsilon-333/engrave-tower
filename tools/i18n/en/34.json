@@ -321,10 +321,12 @@
 "Clear tower floor 1",
 "Farming opens after tower floor 20. Till the field by your home, plant seeds and water them (X to choose seeds",
 "Opens past tower floor 20. Farming · companions (party · duel) open then too",
+"Opens past tower floor 20. Farming opens then too",
 "Tower Floor 28 · beyond the cracked wall",
 "Opens past Tower Floor 30",
 "Opens past tower floor 30. Sailing · mounts · raids open then too",
 "Tower Floor 34 · beyond the cracked wall",
+"Opens past Tower Floor 40",
 "Opens after tower floor 40. The Frost Queen raid opens then too",
 "Tower Floor 47 · beyond the cracked wall",
 "Tower Floor 53 · beyond the cracked wall",
@@ -396,7 +398,5 @@
 "Unlocking the Island",
 "Newly opened by climbing the tower. Go to the lit areas on the map (M",
 "A place only those who fully conquer the tower reach",
-"A Guardian waits every 5 floors of the tower, and a Lord every 10",
-"Rules of the Tower",
-"Memory of the Tower"
+"A Guardian waits every 5 floors of the tower, and a Lord every 10"
 ]

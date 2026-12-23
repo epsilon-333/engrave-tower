@@ -1,4 +1,5 @@
 [
+"Six holy swords plunge around you on use · 100% attack each · Heal 15% health",
 "Fires three homing arrows on use · 70% attack each",
 "Water wraps around you on use · Shield (10% max health)",
 "On use, four bolts and four fire pillars strike around you · 70% attack each",
@@ -397,6 +398,5 @@
 "Stone found everywhere",
 "Glittering soil found everywhere",
 "Defeat 50 monsters within 10s, anywhere",
-"Some Cores drop from only one monster. If you want one, go hunt that monster",
-"Give it to someone in need as a donation: fame rises"
+"Some Cores drop from only one monster. If you want one, go hunt that monster"
 ]

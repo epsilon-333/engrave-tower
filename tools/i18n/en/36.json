@@ -1,4 +1,6 @@
 [
+"Enemies inside freeze for 1.5s the moment it opens · 60% attack",
+"Three sand pillars rise when cast · 50% attack per pillar",
 "Unfold it and stars fall onto the map",
 "Calm",
 "Plains",
@@ -396,7 +398,5 @@
 "A giant sky-splitting strike. A slash stretching 16 tiles ahead deals 500% attack to every enemy in line · 0.8s stun (stronger with more aura",
 "Bowstring Aimed at the Sky",
 "Bowstring That Pierced the Sky",
-"Sky-Darkening Rain",
-"Sky Glyphs",
-"Axe of the Sky"
+"Sky-Darkening Rain"
 ]

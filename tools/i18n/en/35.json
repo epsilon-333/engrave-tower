@@ -1,4 +1,6 @@
 [
+"Rules of the Tower",
+"Memory of the Tower",
 "The top of the tower. A king stands beneath the veiled sun",
 "The tower's summit. Revive the fading light",
 "Reached the summit of the tower",
@@ -396,7 +398,5 @@
 "Faelon",
 "Pellas",
 "Felik",
-"Friendly",
-"Enemies inside freeze for 1.5s the moment it opens · 60% attack",
-"Three sand pillars rise when cast · 50% attack per pillar"
+"Friendly"
 ]

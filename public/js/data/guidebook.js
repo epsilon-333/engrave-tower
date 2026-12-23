@@ -2,6 +2,9 @@
 // 해 보거나 만난 것만 열리고(open), 새로 열린 글은 점으로 알려 준다(s.gbSeen). 키는 L (settings.js KEY_ACTIONS)
 // 글 속 [KeyG] 같은 표시는 지금 키 그림으로, [Mouse1] · [Mouse2]은 마우스 그림으로 바뀐다 (ui/guidebook.js)
 
+import { SHELVED } from './unlocks.js';
+const PARTY = !SHELVED.has('social'); // 길드 · 용병을 닫아 두면 그 글도 뺀다
+
 const kills = (s) => Object.values(s.codex?.kills || {}).reduce((a, n) => a + n, 0);
 const lv = (s) => s.level || 1;
 const best = (s) => s.climb?.best || 0;
@@ -12,7 +15,7 @@ const cores = (s) => Object.keys(s.coreLv || s.owned || {}).length;
 
 export const GB_CATS = [
   ['basic', '기본 조작'], ['fight', '전투'], ['core', '핵과 각인'], ['tower', '각인의 탑'], ['grow', '성장'], ['island', '섬과 생활'], ['guild', '길드와 용병'],
-];
+].filter(([c]) => PARTY || c !== 'guild');
 
 export const GUIDEBOOK = [
   // ── 기본 조작 ──
@@ -145,7 +148,7 @@ export const GUIDEBOOK = [
     '길드 회관이나 용병소에서 용병과 계약해요. 길드 등급이 높을수록 많이 데려갈 수 있어요.',
     '용병은 핵 없이 와요. 「선물」로 핵을 나눠 주면 그 스킬을 써요(넷까지). 내 핵은 그대로 남아요.',
     '용병과 함께 오르면 적도 많아지고 세져요. 용병에게 맡기지 말고 같이 싸우세요.'] },
-];
+].filter((e) => PARTY || e.cat !== 'guild');
 
 // 지금 읽을 수 있는 글 · 아직 안 읽은 새 글
 export const gbOpen = (s) => GUIDEBOOK.filter((e) => { try { return e.open(s); } catch { return false; } });

@@ -1,4 +1,5 @@
 [
+"Two spots of ground ahead burn for 3s · 20% attack every 0.5s",
 "Hidden Trap",
 "Enemies around you are bound for 1.2s as you vanish · 30% attack · 20% shield",
 "1.4x duration",
@@ -397,6 +398,5 @@
 "Knocks back nearby enemies on use · 60% attack",
 "Axes rain around you for 4s on use · 40% attack",
 "A gust bursts around you on use · 40% attack · Knockback",
-"Water bursts around you on use · 70% attack · Knockback",
-"Six holy swords plunge around you on use · 100% attack each · Heal 15% health"
+"Water bursts around you on use · 70% attack · Knockback"
 ]

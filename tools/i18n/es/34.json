@@ -321,10 +321,12 @@
 "Supera el piso 1 de la torre",
 "La agricultura se abre tras el piso 20 de la torre. Labra el campo junto a tu casa, planta semillas y riégalas (X para elegir semillas",
 "Se abre tras el piso 20 de la torre. También se abren la agricultura · los compañeros (grupo · duelo)",
+"Se abre tras el piso 20 de la torre. También se abre entonces la agricultura",
 "Torre, piso 28 · tras la pared agrietada",
 "Se abre al superar el piso 30 de la Torre",
 "Se abre tras el piso 30 de la torre. También se abren la navegación · las monturas · las incursiones",
 "Torre, piso 34 · tras la pared agrietada",
+"Se abre al superar el piso 40 de la Torre",
 "Se abre tras el piso 40 de la torre. También se abre la incursión de la Reina de la Escarcha",
 "Torre, piso 47 · tras la pared agrietada",
 "Torre, piso 53 · tras la pared agrietada",
@@ -396,7 +398,5 @@
 "",
 "Recién abierto al subir la torre. Ve a las zonas iluminadas del mapa (M",
 "Un lugar al que solo llegan quienes conquistan la torre por completo",
-"",
-"",
-"Memoria de la Torre"
+""
 ]
