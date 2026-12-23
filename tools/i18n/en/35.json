@@ -1,4 +1,7 @@
 [
+"A Guardian waits every 5 floors of the tower, and a Lord every 10",
+"Rules of the Tower",
+"Memory of the Tower",
 "The top of the tower. A king stands beneath the veiled sun",
 "The tower's summit. Revive the fading light",
 "Reached the summit of the tower",
@@ -395,8 +398,5 @@
 "Spreading Curse",
 "The sky weeps every time it flutters",
 "Faelon",
-"Pellas",
-"Felik",
-"Friendly",
-"Enemies inside freeze for 1.5s the moment it opens · 60% attack"
+"Pellas"
 ]

@@ -116,7 +116,7 @@ export const EventMethods = {
           }
           { // 같은 적에게 짧은 사이에 들어온 피해는 숫자 하나로 합친다 (숫자가 겹쳐 지저분하지 않게) · 치명타는 따로 크게
             const same = ev.id != null && this.texts.find((q) => q.tid === ev.id && !!q.crit === !!ev.crit && q.t > 0.35); // 0.4초 안의 같은 적 피해는 하나로 (치명타는 치명타끼리)
-            if (opts.dmgNum === 'off' || (opts.dmgNum === 'crit' && !ev.crit)) { /* 설정: 피해 숫자 숨김 */ }
+            if (opts.dmgNum === 'off' || (opts.dmgNum === 'crit' && !ev.crit) || (!same && ev.v < 0.5)) { /* 설정: 피해 숫자 숨김 · 0은 안 띄운다 */ }
             else if (same) { same.val += ev.v; same.text = fmt(same.val); same.t = 0.75; same.pop = 0.07; if (ev.heavy) same.heavy = true; }
             else this.texts.push({ tid: ev.id, val: ev.v, x: ev.x + (Math.random() - 0.5) * 6, y: ev.y, text: fmt(ev.v), color: ev.color, t: 0.75, crit: ev.crit, heavy: ev.heavy, small: ev.small, vy: -34, vx: (Math.random() - 0.5) * 24, pop: ev.crit || ev.heavy ? 0.14 : 0.07 });
           }

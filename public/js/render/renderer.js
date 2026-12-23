@@ -28,7 +28,7 @@ import { renderMap, hash } from './tiles.js';
 import { ECHOES, AFFIXES } from '../data/monsters.js';
 import { ITEMS, OFF_LOOK, weaponCat } from '../data/items.js';
 import { SKILLS, ELEM } from '../data/skills.js';
-import { mobStage, poseImg, bodyBox } from './mobpose.js';
+import { mobStage, poseImg, bodyBox, iceImg } from './mobpose.js';
 import { RACE_ART, MONSTER_ART, NPC_ART, weaponArt, RACE_LOOK } from '../data/art.js';
 import { BOSS_PASSIVES } from '../data/tower.js';
 import { SkillAnims, drawMiasma, RARITY_ANIM, PAL, shadePal } from './skillanim.js';
@@ -1300,14 +1300,19 @@ export class Renderer {
     const line = (len, w2) => { const L = w.rayLen ? w.rayLen(x0, y0, ang, len) : len, nx = -ay, ny = ax;
       for (let d = march; d < L; d += 6) for (const s of [-w2, w2]) { dot(x0 + ax * d + nx * s, y0 + ay * d + ny * s, 0.75); dot(x0 + ax * (d + 1) + nx * s, y0 + ay * (d + 1) + ny * s, 0.45); }
       return L; };
-    const ring = (cx, cy, r) => { const n = Math.max(14, Math.round(r * 0.55)); for (let i = 0; i < n; i++) { const a = (i / n) * Math.PI * 2 + t * 0.6, rr = r + ((i * 7) % 3) - 1; dot(cx + Math.cos(a) * rr, cy + Math.sin(a) * rr * 0.62, i % 2 ? 0.5 : 0.85); }
+    const ring = (cx, cy, r) => { const n = Math.max(18, Math.round(r * 1.1)); for (let i = 0; i < n; i++) { const a = (i / n) * Math.PI * 2 + t * 0.6, rr = r + ((i * 7) % 3) - 1; dot(cx + Math.cos(a) * rr, cy + Math.sin(a) * rr * 0.62, i % 2 ? 0.5 : 0.85); }
       for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2 + Math.PI / 4; for (let k = 2; k < 6; k++) dot(cx + Math.cos(a) * k, cy + Math.sin(a) * k * 0.75, 0.8); } };
-    if (S.k === 'line') { const L = line(S.range, Math.max(2, (S.w || 6) * 0.6)); for (let k = -3; k <= 3; k++) dot(x0 + ax * L + -ay * k, y0 + ay * L + ax * k, 0.9); }
-    else if (S.k === 'cone') { const n = 9, aP = Math.atan2(Math.sin(ang) / 0.62, Math.cos(ang)), cy0 = p.y; // 맞는 범위와 같은 납작한 부채꼴 (발 자리 기준 · GROUND_RY)
+    if (S.k === 'line' && S.n > 1) { const nx = -ay, ny = ax; for (let i = 0; i < S.n; i++) { const a = ang + (i - (S.n - 1) / 2) * S.spread, L = w.rayLen ? w.rayLen(x0, y0, a, S.range) : S.range, cx = Math.cos(a), cy = Math.sin(a); for (let d = 10 + march; d < L; d += 6) { dot(x0 + cx * d, y0 + cy * d, 0.75); dot(x0 + cx * (d + 1), y0 + cy * (d + 1), 0.45); } for (let k = -2; k <= 2; k++) dot(x0 + cx * L + nx * k, y0 + cy * L + ny * k, 0.9); } } // 여러 갈래
+    else if (S.k === 'front') { ring(p.x + ax * S.dist, p.y + ay * S.dist, S.r); }
+    else if (S.k === 'pick') { const e = w.aimPick(S.range, true); // 맞을 적에게 꺾쇠 · 없으면 닿는 거리까지 점선
+      if (!e) { const L = line(S.range, 1); void L; } else { const ex = e.x, ey = e.y - 6, d = Math.hypot(ex - x0, ey - y0) || 1, R = Math.max(9, e.r + 5) + Math.sin(t * 6); for (let k = 10 + march; k < d - R; k += 7) dot(x0 + (ex - x0) / d * k, y0 + (ey - y0) / d * k, 0.6); for (const sx of [-1, 1]) for (const sy of [-1, 1]) for (let k = 0; k < 4; k++) { dot(ex + sx * (R - k), ey + sy * R, 0.95); dot(ex + sx * R, ey + sy * (R - k), 0.95); } } }
+    else if (S.k === 'bar') { const d = Math.min(L0, S.range), cx = x0 + ax * d, cy = y0 + ay * d + 4, nx = -ay, ny = ax; for (let q = -S.half + march; q <= S.half; q += 6) for (const s of [-1, 1]) dot(cx + nx * q + ax * s * S.w * 0.8, cy + ny * q + ay * s * S.w * 0.8, 0.75); for (const s of [-1, 1]) for (let q = -S.w * 0.8; q <= S.w * 0.8; q += 4) dot(cx + nx * S.half * s + ax * q, cy + ny * S.half * s + ay * q, 0.75); for (let k = march; k < d - S.w; k += 9) dot(x0 + ax * k, y0 + ay * k, 0.35); }
+    else if (S.k === 'line') { const L = line(S.range, Math.max(2, (S.w || 6) * 0.6)); for (let k = -3; k <= 3; k++) dot(x0 + ax * L + -ay * k, y0 + ay * L + ax * k, 0.9); }
+    else if (S.k === 'cone') { const n = Math.max(9, Math.round(S.angle * S.range / 6)), aP = Math.atan2(Math.sin(ang) / 0.62, Math.cos(ang)), cy0 = p.y; // 맞는 범위와 같은 납작한 부채꼴 (발 자리 기준 · GROUND_RY)
       for (let i = 0; i <= n; i++) { const a = aP - S.angle / 2 + (S.angle * i) / n; dot(x0 + Math.cos(a) * S.range, cy0 + Math.sin(a) * S.range * 0.62, 0.85); }
       for (const s of [-1, 1]) { const a = aP + s * S.angle / 2; for (let d = march; d < S.range; d += 6) dot(x0 + Math.cos(a) * d, cy0 + Math.sin(a) * d * 0.62, 0.6); } }
-    else if (S.k === 'dash') { const L = line(S.range, 1); ring(x0 + ax * L, y0 + ay * L + 4, 8); }
-    else if (S.k === 'spot') { const d = Math.min(L0, S.range); ring(x0 + ax * d, y0 + ay * d + 4, S.r);
+    else if (S.k === 'dash') { const L = line(S.range, 1); ring(x0 + ax * L, y0 + ay * L + 4, S.r || 8); }
+    else if (S.k === 'spot') { const d = Math.min(L0, S.range), q = w.groundPoint ? w.groundPoint(p.x + ax * d, p.y + ay * d) : { x: x0 + ax * d, y: y0 + ay * d + 4 }; ring(q.x, q.y, S.r); // 벽 · 허공이면 실제로 떨어지는 땅에
       for (let k = march; k < d - S.r; k += 9) dot(x0 + ax * k, y0 + ay * k, 0.35); }
   }
   drawOoze(w) {
@@ -1514,6 +1519,7 @@ export class Renderer {
     if (lg) { lg.t -= dt; if (lg.t <= 0) this.lunge.delete(e.id); else { const q = Math.sin((lg.t / 0.14) * Math.PI); wobble += Math.cos(lg.ang) * (art.sheet ? 6 : 4) * q; lungeY = Math.sin(lg.ang) * 2 * q; } }
     else if (wind) wobble -= art.sheet ? vdir * (1 + 3 * easeOut(Math.min(1, (e._wind0 = Math.max(e._wind0 || 0, e.windT), 1 - e.windT / (e._wind0 || 1))))) : e.dir * 1.5; // 큰 보스: 천천히 뒤로 젖혀 힘을 모은다
     if (!wind) e._wind0 = 0;
+    if (e.st?.frozen > 0 && !(e.hitFlash > 0) && img.getContext) img = iceImg(img); // 얼음은 몸 모양 그대로 (예전엔 그림 칸만 한 네모가 떴다)
     let w0 = img.width * sc * sx, h0 = img.height * sc * sy;
     // 그림 칸이 아니라 몸 크기로: 그림자 · 발밑 빛 · 체력바 · 얼음 (무기를 뻗을 자리 때문에 칸이 몸보다 크다)
     const still = (!art.sheet || art.mob) && !art.beast && !art.mimic ? sprite(frames(art.base, 'idle')[0]) : null, bb = still && bodyBox(still), bodyW = bb ? Math.min(bb.w, 22 + bb.w * 0.2) : 0, aw = bodyW ? bodyW * sc * 1.3 : w0;
@@ -1572,10 +1578,6 @@ export class Renderer {
     }
     if (e.trait === 'carapace' && e.shellHp > 0 && dt > 0 && Math.random() < 0.05) this.parts.push({ x: e.x + (Math.random() - 0.5) * e.r * 2, y: e.y - 6 - Math.random() * e.r, vx: 0, vy: -6, t: 0.4, max: 0.4, color: '#e8e0c8', g: 0, glow: true, size: 1 }); // 갑각: 단단한 껍질이 반짝인다
     if (e.stoneT > 0 && dt > 0 && Math.random() < 0.12) this.parts.push({ x: e.x + (Math.random() - 0.5) * e.r * 2, y: e.y - Math.random() * e.r * 2, vx: (Math.random() - 0.5) * 10, vy: 10, t: 0.5, max: 0.5, color: '#9a9488', g: 120, size: 1 }); // 석화: 돌가루가 떨어진다
-    if (e.st.frozen > 0) {
-      g.fillStyle = 'rgba(170,225,255,0.5)'; g.fillRect(dx, dy + 2, Math.round(w0), Math.round(h0) - 2);
-      g.fillStyle = '#e8f8ff'; g.fillRect(dx + 1, dy + 3, 2, 1); g.fillRect(dx + Math.round(w0) - 4, dy + 6, 2, 1);
-    }
     if (e.st.burn && Math.random() < 0.35) this.parts.push({ x: e.x + (Math.random() - 0.5) * w0 * 0.6, y: e.y - h0 * 0.4, vx: 0, vy: -30, t: 0.4, max: 0.4, color: Math.random() < 0.5 ? '#ff8a2a' : '#ffd040', g: -40 });
     if (e.st.poison && Math.random() < 0.15) this.parts.push({ x: e.x + (Math.random() - 0.5) * w0 * 0.6, y: e.y - h0 * 0.3, vx: 0, vy: -15, t: 0.5, max: 0.5, color: '#9be15d', g: -20 });
     if (e.st.bleed && Math.random() < 0.12) this.parts.push({ x: e.x + (Math.random() - 0.5) * w0 * 0.4, y: e.y - h0 * 0.5, vx: 0, vy: 10, t: 0.5, max: 0.5, color: '#c02030', g: 120 });

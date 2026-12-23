@@ -1,4 +1,5 @@
 [
+"Dagger belt",
 "Every dagger is coated in poison",
 "Training",
 "Hardened Fists",
@@ -76,6 +77,8 @@
 "Six feathers fly out as you arrive · 30% attack each",
 "Shoves everything around you back as you land · 60% attack",
 "Untouchable Shadow",
+"Cost",
+"",
 "Cost: max HP -8",
 "",
 "Alternates a diagonal cut · side cut · rising cut · thrust",
@@ -395,8 +398,5 @@
 "Venom Fireworks",
 "Venom Bog",
 "Poison Dagger Shower",
-"Scatters nine poison daggers forward",
-"Venom Vines",
-"Poison Cloak",
-"Poison Immunity"
+"Scatters nine poison daggers forward"
 ]

@@ -303,3 +303,8 @@
   - 30층 뿔 기사 `sim/steed.js` · `steedfx.js` · `fx_horn.py`: 유령 군마 떼(한 줄이 비어 있다) · 땅에서 솟아 맞물리는 거대한 뿔
   - 35층 서리 눈사람 `sim/snowman.js` · `snowfx.js` · `fx_snow.py` / 40층 얼음 여왕 `sim/queen.js` · `queenfx.js` · `fx_queen.py` / 65층 뇌철 군주 `sim/lode2.js` · `lodefx.js` · `fx_lode.py` / 50층 사령술사 이펙트 `tools/fx_necro.py`(KITS_FX)
 - **`tools/bossdmg.mjs gen`은 세 번 재며 목표에 가장 가까웠던 배율을 쓴다** (2026-12-22 · 예전엔 마지막 것을 써서 오르내리면 어긋났다)
+- **핵 단계 1~5는 한눈에 달라야 한다 (2026-12-23 · 사용자)**: 스킬마다 그 단계 글에 적힌 일을 그대로 보이게 하는 그림 하나씩을 손으로 골라 얹는다 — 표 `data/stagesee.js`(`SEE`: 「단계 자리 움직임 물건 색 …」) · 실행 `sim/stagesee.js`(보이는 것만 · 피해 · 효과는 `sim/hand/*.js` 그대로) · 그림 `render/stageseefx.js`(작은 도트를 매끈하게 키워 16방향으로 돌려 둔다 · 큰 것은 5배까지 · 돌 · 해골 손은 따로 깎는다). 단계 글을 바꾸면 표도 같이. 재기 `node tools/stagecap/audit.mjs <폴더> 0/1 <스킬,…>`(1~5단계를 나란히 찍는다 · PORT=5290 서버) · 시험 `tools/tests/stagesee.mjs`
+- **조준선은 맞는 자리와 같다 (2026-12-23 · 사용자)**: 모양은 `aimShape`(data/skills.js) · 독창 스킬은 `ORIG_AIM`(data/skillaim.js) — 일직선 · 부채꼴 · 원 · 앞 원 `front` · 고른 적 `pick`(꺾쇠) · 막대 `bar` · 돌진. 새 스킬을 만들면 여기에. 시험 `tools/tests/aim.mjs`(조준선 끝과 실제로 맞는 거리를 견준다)
+- **닿는 적이 없으면 스킬이 안 나간다 (2026-12-23 · 사용자: 폭풍의 눈을 썼는데 아무것도 안 나오고 체력만 닳았다)**: 자원 · 재사용 · 체력을 쓰지 않고 까닭을 글로(`skillNoTarget` · `ORIG_NEED`) · 2단계부터 스스로 거는 스킬은 `STAGE2_REACH` · 체력을 내는 스킬은 「대가 -N」을 띄운다
+- **번역은 네 언어 모두 100% (2026-12-23)**: 영어 · 중국어 · 러시아어 · 스페인어. 마디 사전 `tools/i18n/units/{zh,ru,es}.json` → `build.mjs`가 조각으로 맞춘다. 글을 바꾸면 네 언어를 같은 날
+- **트레일러 (2026-12-23)**: `tools/trailer/`(`cap.mjs` 찍기 · `clips.mjs` 장면 · `edit.py` 잇기) — ARCHE 시작 화면은 넣지 않는다(사용자) · 나온 영상은 저장소에 올리지 않는다. 95층 달은 제 시간에 스스로 떨어져 부딪힌다(흔들림 · 번쩍임)

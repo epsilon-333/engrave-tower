@@ -1,4 +1,7 @@
 [
+"Three drops of venom fall and pool for 2.5s · 15% attack every 0.5s · +1 poison stack",
+"Hidden path · cult's trust",
+"Hidden treasure chest",
 "Found a hidden chest",
 "Hidden echo",
 "Hidden passage",
@@ -395,8 +398,5 @@
 "Down",
 "Also on you",
 "",
-"When used",
-"Marks the nearest enemy on use · 60% attack after 2s",
-"Five water jets toward the aimed direction on use · 100% attack each · Restores 8% health",
-"A ring of axes cuts around you on use · 80% attack"
+"When used"
 ]

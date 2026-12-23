@@ -1,5 +1,6 @@
 // 전투·탐험 시뮬레이션. 고정 틱(60Hz) + 시드 난수 + 입력만으로 진행 → 서버 권한 방식으로 옮기기 쉽다.
 // 렌더러는 world 상태와 world.events 만 읽고, main 은 world.signals 로 화면 전환을 한다.
+import { needOf, STAGE2_REACH } from '../data/skillaim.js';
 import { WCOMBO, comboFam } from '../data/wcombo.js';
 import { MONSTERS, ALL_ZONES, DUMMIES, ECHOES, LORES, AFFIXES } from '../data/monsters.js';
 import { zoneInit, zoneTick, zoneTakeMul, zoneHitMul, mirrorBounce, lightPillar, shiftShelves, arenaShift, shardHit, shardFakeDie, startIntro, introTick } from './towerzone.js';
@@ -880,7 +881,7 @@ export class World {
       else if (this.b.wcat === 'bow' || this.b.wcat === 'tube') sh.range *= 1.3;
     }
     const k = this.d.areaMul || 1;
-    if (k !== 1) { if (sh.r) sh.r *= k; if (sh.w) sh.w *= k; if (sh.k !== 'dash') sh.range *= k; }
+    if (k !== 1 && !def.orig) { if (sh.r) sh.r *= k; if (sh.k === 'line' && o.op === 'line') sh.w *= k; if (sh.k === 'line' || sh.k === 'cone') sh.range *= k; } // 닿는 거리(원 · 도약 · 돌진)는 마력으로 늘지 않는다 (sim/skillrun.js SZ_KEYS)
     return sh;
   }
   updatePlayer(inp0) {
@@ -1956,6 +1957,29 @@ export class World {
     return { x: p.x + p.aimX * dist, y: p.y + p.aimY * dist };
   }
 
+  // 겨눈 쪽의 적 하나: 마우스에 가장 가까운 적(30 안) → 겨눈 방향 ±0.6 안에서 가장 곧은 적 → (strict 가 아니면) 가장 가까운 적. 조준선 pick 도 이것으로 보여 준다
+  aimPick(range, strict = false) {
+    const p = this.player, a = this.aimPt || { x: p.x + p.aimX * 100, y: p.y + p.aimY * 100 }, ang = Math.atan2(p.aimY, p.aimX); let b1 = null, d1 = 30, b2 = null, d2 = 0.6, b3 = null, d3 = range;
+    for (const e of this.enemies) {
+      if (!this.targetable(e)) continue; const dx = e.x - p.x, dy = e.y - p.y, d = Math.hypot(dx, dy); if (d > range + e.r) continue;
+      const m = Math.hypot(e.x - a.x, e.y - 6 - a.y); if (m < d1) { d1 = m; b1 = e; }
+      const q = Math.abs(Math.atan2(Math.sin(Math.atan2(dy, dx) - ang), Math.cos(Math.atan2(dy, dx) - ang))) + d / range * 0.2; if (q < d2) { d2 = q; b2 = e; }
+      if (d <= d3) { d3 = d; b3 = e; }
+    }
+    return b1 || b2 || (strict ? null : b3);
+  }
+  // 닿는 적이 없으면 스킬을 쓰지 않는다: 못 쓰는 까닭 글 · 쓸 수 있으면 null (data/skillaim.js needOf)
+  skillNoTarget(def, id) {
+    if (this.pvp || this.npcAttack) return null;
+    const N = needOf(def), p = this.player; if (!N) return null;
+    const near = (r) => this.enemies.some((e) => this.targetable(e) && Math.hypot(e.x - p.x, e.y - p.y) <= r + e.r);
+    const S2 = STAGE2_REACH[id]; if (S2 && this.coreStage(id) >= 2 && near(S2)) return null; // 2단계부터는 조건이 없어도 둘레의 적에게 먼저 건다
+    if (N.st) return this.enemies.some((e) => !e.dead && e.st[N.st]) ? null : N.st === 'curse' ? '저주받은 적이 없다' : N.st === 'poison' ? '중독된 적이 없다' : '불타는 적이 없다';
+    if (N.kind === 'ally') return this.allies.some((a) => a.hp > 0) ? null : '부하가 없다';
+    if (N.kind === 'blast') return this.allies.some((a) => a.kind !== 'spirit' && a.kind !== 'spiritKing') || near(160) ? null : '터뜨릴 대상이 없다';
+    if (N.kind === 'link') return this.enemies.filter((e) => this.targetable(e) && Math.hypot(e.x - p.x, e.y - p.y) < 200 + N.r).length >= 2 ? null : '이을 적이 부족하다';
+    return near(N.r) ? null : '닿는 적이 없다';
+  }
   nearestEnemy(range, fromAim = true) {
     const p = this.player;
     let best = null, bd = range;
@@ -2547,7 +2571,7 @@ export class World {
     if (e.def.trial) return this.trialHit(e, amount, type, opt); // 숨은 스승의 시련: 피해 대신 「맞는 공격」만 센다 (sim/teacher.js)
     if ((e.mv?.k === 'channel' || e.mv?.k === 'repair' || e.mv?.k === 'shell') && !opt.fromDot) e.mv.taken = (e.mv.taken || 0) + amount; // 늪의 마녀: 의식 중 받은 피해 (대략)
     if (e.cgDown) return 0; // 쓰러진 척하는 시체골렘 (sim/corpse.js)
-    if (e.invulnT > 0) { if (!opt.fromDot) this.emit({ t: 'text', x: e.x, y: e.y - 18, text: '무적', color: '#c8a8ff' }); return 0; } // 망령: 순간이동 뒤 잠깐 무적
+    if (e.invulnT > 0) { if (!opt.fromDot && !(this.t - (e.invTxt ?? -9) < 0.6) && ((e.invTxt = this.t), true)) this.emit({ t: 'text', x: e.x, y: e.y - 18, text: '무적', color: '#c8a8ff' }); return 0; } // 망령: 순간이동 뒤 잠깐 무적
     if (e.dormant) { e.dormant = false; e.state = 'chase'; this.aggro(e); this.emit({ t: 'text', x: e.x, y: e.y - 20, text: '미믹!', color: '#ff5a3a' }); }
     const d = this.d, p = this.player;
     if (opt.linked) { // 사슬로 나눠 받는 피해: 이미 셈한 피해를 그대로 (배율 · 흡혈 없음)

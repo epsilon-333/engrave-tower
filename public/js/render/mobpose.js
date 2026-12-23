@@ -25,6 +25,21 @@ export function bodyBox(img) {
   boxes.set(img, b); return b;
 }
 
+// 얼어붙은 몸: 몸 모양 그대로 얼음 빛 · 아래쪽부터 끼는 서리 (그림 칸을 네모로 덮지 않는다)
+const iced = new WeakMap();
+export function iceImg(img) {
+  let c = iced.get(img); if (c) return c;
+  const W = img.width, H = img.height, b = bodyBox(img); c = document.createElement('canvas'); c.width = W; c.height = H; iced.set(img, c);
+  const g = c.getContext('2d'); g.drawImage(img, 0, 0); const D = g.getImageData(0, 0, W, H), d = D.data;
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const i = (y * W + x) * 4; if (d[i + 3] < 40) continue;
+    const l = (d[i] * 0.3 + d[i + 1] * 0.55 + d[i + 2] * 0.15) / 255, up = y === 0 || d[i - W * 4 + 3] < 40, dn = (y - b.y0) / b.h, fr = ((x * 7 + (y >> 1) * 13) % 11) / 11 < dn * 0.7 - 0.12;
+    const t = up ? [232, 248, 255] : fr ? [196, 232, 250] : l < 0.16 ? [38, 70, 112] : l < 0.4 ? [84, 140, 190] : l < 0.7 ? [132, 192, 226] : [204, 238, 252], k = up || fr ? 0.9 : 0.68;
+    for (let j = 0; j < 3; j++) d[i + j] = d[i + j] * (1 - k) + t[j] * k;
+  }
+  g.putImageData(D, 0, 0); return c;
+}
+
 // 몸을 칸 단위로 옮긴 그림 (img는 sprite() · beastImg()가 기억해 둔 그림판)
 export function poseImg(img, stage, dir) {
   let m = poses.get(img); if (!m) poses.set(img, m = {});

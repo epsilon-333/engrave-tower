@@ -1,4 +1,7 @@
 [
+"35% chance on kill: door of darkness (damage 160",
+"35% chance on kill: dragon fireball",
+"35% chance on kill: blood spikes rise",
 "Kills give for 3s attack speed +20",
 "Kills give for 3s move speed +20",
 "40% great fire burst on kill",
@@ -395,8 +398,5 @@
 "45% void collapse on crit",
 "50% lightning on crit",
 "50% chance on crit: shadow slash in a 28 radius (60",
-"Crits give for 6s Sense +2",
-"Crits give for 6s Sense +3",
-"Crits give for 6s Agility +2",
-"Void bursts on crit"
+"Crits give for 6s Sense +2"
 ]

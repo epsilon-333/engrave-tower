@@ -727,6 +727,7 @@ export const SkillMethods = {
     if (fit <= 0) { this.emit({ t: 'noRes', x: p.x, y: p.y, name: def.name, text: (CANT_TEXT[kindOf(def)] || '이 무기로는 쓸 수 없다') + ' · 보조무기로도 된다' }); p.cds[id] = 0.4; return; }    if (p.swim && !['dive', 'waterBreath'].includes(id)) { this.emit({ t: 'noRes', x: p.x, y: p.y, name: def.name, text: '헤엄치는 중에는 쓸 수 없다' }); p.cds[id] = 0.3; return; }
     if (def.needSpirit && !p.spirits.length) { this.emit({ t: 'noRes', x: p.x, y: p.y, name: '깃든 정령', text: '깃든 정령이 없다' }); p.cds[id] = 0.3; return; }
     // 계약한 정령이 없어도 쓴다 (정령 뽑기를 없앤 뒤 · summonFamiliar 가 바람 정령을 부른다 · 2026-12-16)
+    { const why = this.skillNoTarget(def, id); if (why) { this.emit({ t: 'noRes', x: p.x, y: p.y, name: def.name, text: why }); p.cds[id] = 0.3; return; } } // 닿는 적이 없으면 자원 · 재사용을 쓰지 않는다 (2026-12-23 사용자)
     let spent = 0;
     if (this.f.has('brimPower') && p.res >= 100 && (usesCost(def) || def.costAll)) p.buffs.brimPower = { t: PASSIVE_FX.brimT, max: PASSIVE_FX.brimT, mods: { dmgMul: PASSIVE_FX.brimMul }, name: '넘치는 힘', color: '#ffe08a' }; // 넘치는 힘: 자원이 가득일 때 쓴 스킬 +25%
     if (surge) { /* 마력 폭주: 마법은 자원을 쓰지 않는다 */ } else if (def.costAll) {
@@ -737,7 +738,7 @@ export const SkillMethods = {
       if (p.res < cost && !this.bloodPay(cost - p.res)) { p.noResT = this.t; this.emit({ t: 'noRes', x: p.x, y: p.y, name: this.raceRes?.name || '자원' }); p.cds[id] = 0.3; return; }
       p.res = Math.max(0, p.res - cost); spent = cost;
     }
-    if (def.price?.hp) p.hp = Math.max(1, p.hp - this.d.maxHp * def.price.hp); // 대가: 체력 (독창 스킬 price)
+    if (def.price?.hp) { p.hp = Math.max(1, p.hp - this.d.maxHp * def.price.hp); this.emit({ t: 'text', x: p.x, y: p.y - 26, text: `대가 -${Math.round(this.d.maxHp * def.price.hp)}`, color: '#d86a8a' }); } // 대가: 체력 (독창 스킬 price)
     if (def.gain) this.addRes(def.gain);
     let cd = def.cd * this.d.skillCdMul * (1 - this.d.cdr) * skillScale(id, this.b).cd * (wizHeavy(def, this.b) ? WIZ_HEAVY.cd : 1); // 스탯 70: 재사용 -20% · 마법사 마법은 느리고 세게
     if (bid === 'breath' && p.buffs.dragonForm) cd = 0.3;
@@ -798,6 +799,7 @@ export const SkillMethods = {
         if (tg.kind !== 'none') this.emit({ t: 'lockOn', x: tg.x, y: tg.y, kind: tg.kind, ult: def.ult });
       }
     }
+    else if (!opt.weapon) { const sh = def.orig ? { k: 'pick', range: 200 } : this.aimShapeNow(def); if (sh?.k === 'pick') ctx.target = this.aimPick(sh.range, def.orig); } // 손으로 겨눌 때: 겨눈 쪽의 적 (조준선이 보여 준 그 적)
     if (!opt.weapon && this.isHandStage(id)) this.stageCast(ctx, def, opt); // 손으로 짠 단계는 자동 조준 뒤 (ctx.target 이 정해져 있다)
     this.emit({ t: 'skillFx', fx: def.fx, x: p.x, y: p.y, ang: Math.atan2(p.aimY, p.aimX), elem, name: def.name, ult: def.ult, role: def.role, charge: lvl });
     const heavy = !opt.weapon && this.b.weapon?.great && def.kind !== 'spell' && !def.cast && def.role !== '방어' && def.role !== '강화'; // 대검으로 쓰는 몸 기술: 느리게 들어 올려 무게로 내리친다
@@ -826,6 +828,7 @@ export const SkillMethods = {
   // 스킬 피해 한 번: 치명타·각인 트리거가 붙는다
   skillHit(e, op, ctx, mulExtra = 1) {
     if (!e || e.dead) return false;
+    if (ctx.see) this.seeHit(e, ctx); // 단계마다 눈에 띄는 한 가지 (sim/stagesee.js)
     const p = this.player;
     let mul = (op.mul || 0) * ctx.bonus * mulExtra;
     if (op.scaleRes) mul *= ctx.resMul;

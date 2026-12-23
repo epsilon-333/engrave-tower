@@ -1,17 +1,16 @@
 # 2026-12-22 밤에 한 일 (다 했다 · 사용자가 보고 정할 것만 남음)
 
 - 보스 스무 마리 모두 새 동작 · 기술 열다섯 개 이상 · 잡몹 모두 새 그림 · 71~100층 새 테마 · 그림 · 이펙트 · 렉 점검. 규칙은 CLAUDE.md 끝쪽
-- **남은 것**: main에 올리기(사용자 허락 뒤 · 지금은 `claude/serene-shannon-292gi2`에만) · 중국어 · 러시아어 · 스페인어는 새 글이 아직 영어로 나온다(번역 35%) · 얼음 여왕 제 핵 없음 · `tools/coredoc.mjs`가 TypeError로 멈춘다(예전부터)
+- **남은 것**: 얼음 여왕 제 핵 없음 · `tools/coredoc.mjs`가 TypeError로 멈춘다(예전부터)
 
 # 다음에 할 일 (2026-12-03 · 대화가 길어져 새로 시작할 때 이어받기용)
 
 새 대화를 시작하면 이 파일부터 읽고 위에서부터 이어서 한다. 끝낸 항목은 지우고 CLAUDE.md 설계 규칙에 한 줄로 옮긴다.
 
-## ★ 지금 하던 일 (2026-12-18) — 스킬 핵 단계 337개 손으로 다시 짜기 끝 · 이제 눈으로 보고 고치기
-- 337개 모두 손으로 짠 단계(`sim/hand/*.js` · `render/hand/*fx.js` · 질풍 사격은 `sim/skillstage.js`) · `tools/finale/table.txt`는 빈 표(마무리 일괄 배정은 더 안 쓴다)
-- **남은 일**: 사용자가 시연 화면 `http://localhost:5180/stagedemo.html`(스킬을 누르면 1~5단계가 다섯 칸에 동시에 · `#<스킬>`로 바로 연다 · 체험실 `lab.html?demo=<스킬>&st=<단계>` 다섯 개)로 보고 조잡하거나 스킬과 관계없는 단계를 짚으면 그 스킬만 다시 짠다
-- 에이전트들이 그림을 거의 못 본 것(대부분 2~4단계) · 알려진 문제: 고쳐 놓는 손 5단계 톱니바퀴가 붉은 덩어리 · 포식이 몸 앞에 빨간 네모(원래 이펙트)
-- 고칠 때 규칙 (예전 「한 종족을 하는 법」): 동작 `sim/hand/<묶음>.js` · 그림 `render/hand/<묶음>fx.js` · fin 이름 겹침 금지(`cd public/js/render && cat finalefx.js handfx.js hand/*fx.js | grep -o "^  fin_[A-Za-z0-9]*" | sort | uniq -d`) · 글은 `data/skillstage/<묶음>.js` · `ONLY=… node tools/tests/skillstage.mjs` · 번역 `node tools/i18n/sync.mjs && node tools/i18n/stagefill.mjs && node tools/i18n/build.mjs` · `node tools/stagedoc.mjs`
+## ★ 지금 하던 일 (2026-12-23)
+- 스킬 핵 단계 338개: 동작은 모두 손으로 짰고(`sim/hand/*.js`) 단계마다 눈에 띄는 그림을 얹었다(`data/stagesee.js`). 사용자가 시연 화면 `stagedemo.html`에서 보고 고르는 것을 고친다
+- 사용자 확인: 하늘 층(51층~)에서 떨어지면 죽는 대신 탑 바깥 들판으로 떨어지는 연출(말로만 나온 이야기 · 아직 안 만듦)
+- 고칠 때: fin 이름은 겹치면 안 된다(`cd public/js/render && cat finalefx.js handfx.js hand/*fx.js | grep -o "^  fin_[A-Za-z0-9]*" | sort | uniq -d`)
 
 ## 작업 방식 (지금까지 해 온 대로)
 - 큰 작업은 worktree 에이전트(노력 low)에게 맡기고, 끝나면 `claude/epic-fermat-bmzl3o`에 합쳐 `node tools/tests/all.mjs` ALL OK 확인 뒤 **브랜치와 main 둘 다 push**.

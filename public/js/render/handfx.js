@@ -6,6 +6,7 @@ import { ditherShape } from './dither.js';
 import { sfx } from '../audio.js';
 import { spiritSprite } from './spirits.js';
 import { SPIRIT_ELEMS } from '../data/spirits.js';
+import { StageSeeFx } from './stageseefx.js';
 import { WizardFxMethods } from './hand/wizardfx.js';
 import { OrcFxMethods } from './hand/orcfx.js';
 import { KnightFxMethods } from './hand/knightfx.js';
@@ -587,3 +588,4 @@ Object.assign(HandFxMethods, OUndeadFxMethods); // 언데드 독창 스킬 (rend
 Object.assign(HandFxMethods, OOrcFxMethods); // 오크 독창 (render/hand/oorcfx.js)
 Object.assign(HandFxMethods, OWizardFxMethods); // 마법사 독창 스킬 (render/hand/owizardfx.js)
 Object.assign(HandFxMethods, OWildFxMethods); // 야생 · 각인 독창 (render/hand/owildfx.js)
+Object.assign(HandFxMethods, StageSeeFx); // 단계마다 눈에 띄는 한 가지 (render/stageseefx.js)

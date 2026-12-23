@@ -113,7 +113,7 @@ export const OElfFxMethods = {
     this.finOnce(f, 's', () => { sfx('reaction', { vol: f.big ? 0.7 : 0.3, rate: 1.2 }); this.finChips(f.x2, f.y2, BOLT, f.big ? 10 : 3, 80, 20, true); }); },
   fin_oelCloud(g, f, A, u, w, ground) { // 머리 위 먹구름 (울퉁불퉁 덩이 · 빗줄기)
     if (ground) return; const p = w.player, a = cl(A / 0.4) * fade(A, f, 0.5), y = p.y - 70;
-    for (let i = 0; i < 6; i++) { const x = p.x - 32 + i * 13 + Math.sin(A + i) * 2, r = 9 + rnd(i) * 5; ditherShape(g, (s) => { const o = []; for (let j = 0; j < 12; j++) { const an = j / 12 * TAU, jj = 0.8 + rnd(i * 12 + j) * 0.3; o.push([x + Math.cos(an) * r * s * jj, y + Math.sin(an) * r * 0.55 * s * jj]); } return o; }, CLOUD[i % 2 + 1], a * 0.85, 1.4); }
+    for (let q = 0; q < 3; q++) for (let i = 0; i < 7 - q; i++) { const x = p.x - 36 + q * 5 + i * 12 + Math.sin(A * 1.3 + i) * 2, r = 11 + rnd(i) * 5 - q * 3, yy = y - q * 4 + (rnd(i + 9) - 0.5) * 5; ditherShape(g, (s) => { const o = []; for (let j = 0; j < 12; j++) { const an = j / 12 * TAU, jj = 0.85 + rnd(i * 12 + j) * 0.25; o.push([x + Math.cos(an) * r * s * jj, yy + Math.sin(an) * r * 0.7 * s * jj]); } return o; }, ['#1c2038', '#3c4468', '#6c7ca4'][q], a * 0.95, 1.12); } // 아래는 짙고 위는 밝은 세 겹 덩이
     g.fillStyle = hexA('#8aa0c0', a * 0.6); for (let i = 0; i < 12; i++) { const x = p.x - 36 + rnd(i) * 72, ph = (A * 3 + rnd(i * 3)) % 1, yy = y + 6 + ph * 50; g.fillRect(R(x - ph * 3), R(yy), 1, 3); } },
   fin_oelHail(g, f, A, u, w, ground) { const k = cl(A / f.ft), x = f.x + (1 - k) * 8, y = f.y - 8 - (1 - k * k) * 70, a = fade(A, f, 0.2);
     if (ground) return; if (k < 1) { FX.outl(g, [[x - 2, y], [x, y - 2.5], [x + 2.5, y - 0.5], [x + 1, y + 2], [x - 1.5, y + 1.5]], ICE, a); return; }

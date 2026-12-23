@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { ROOT } from './extract.mjs';
+import { compose, loadUnits } from './units.mjs';
 const { STAGES } = await import(new URL('../../public/js/data/skillstage.js', import.meta.url).href);
 const HERE = fileURLToPath(new URL('.', import.meta.url));
 const ko = JSON.parse(fs.readFileSync(path.join(HERE, 'ko.json'), 'utf8'));
@@ -14,7 +15,8 @@ const en = readDir('en');
 if (ko.length !== en.length) throw new Error(`ko ${ko.length} ≠ en ${en.length}`);
 for (const L of LANGS) buildLang(L);
 function buildLang(L) {
-const xx = L === 'en' ? en : readDir(L), pick = (i) => xx[i] || en[i];
+const xx = L === 'en' ? en : readDir(L), U = L === 'en' ? {} : loadUnits(L), un = (t) => (L === 'en' || !t ? t : compose(t, U, true)); // 마디 사전 (units.mjs)
+const pick = (i) => xx[i] || un(en[i]);
 if (L !== 'en' && xx.length && xx.length !== ko.length) console.warn(`  ${L}: ${xx.length} ≠ ko ${ko.length} (빈 곳은 영어)`);
 const dict = Object.fromEntries(ko.map((k, i) => [k, pick(i)]));
 // 태그와 함께 뽑힌 조각(placeholder="…" title="…")에서 글자만 따로 넣는다: 화면에는 속성 글자만 나오므로 통째 조각으로는 찾지 못했다
@@ -30,11 +32,11 @@ Object.assign(dict, {
   화상면역: 'Burn Immunity', 독면역: 'Poison Immunity', '빙결(냉기)면역': 'Freeze (Chill) Immunity', 출혈면역: 'Bleed Immunity', 기절면역: 'Stun Immunity', 둔화면역: 'Slow Immunity',
 });
 // 스킬 핵 단계 (data/skillstage.js): 이름 · 설명의 영어는 데이터의 en 에 함께 적는다 — 글 통째로 (끝의 % 까지) · 다른 언어도 영어로
-for (const S of Object.values(STAGES)) for (let st = 2; st <= 5; st++) { const t = S[st]; if (!t?.en) continue; dict[t.name] = t.en[0]; dict[t.d] = t.en[1]; }
+for (const S of Object.values(STAGES)) for (let st = 2; st <= 5; st++) { const t = S[st]; if (!t?.en) continue; dict[t.name] = un(t.en[0]); dict[t.d] = un(t.en[1]); }
 // 문장 틀({0}의 보물 상자 열기 → Open the treasure chest of {0}): 이름 · 숫자가 낀 문장의 어순을 영어로 바꾼다
 const tk = JSON.parse(fs.readFileSync(path.join(HERE, 'tpl.json'), 'utf8')), te0 = JSON.parse(fs.readFileSync(path.join(HERE, 'tpl_en.json'), 'utf8'));
 const tf = path.join(HERE, `tpl_${L}.json`), te1 = L !== 'en' && fs.existsSync(tf) ? JSON.parse(fs.readFileSync(tf, 'utf8')) : [];
-const te = te0.map((v, i) => te1[i] || v);
+const te = te0.map((v, i) => te1[i] || un(v));
 if (tk.length !== te.length) throw new Error(`tpl ${tk.length} ≠ ${te.length}`);
 const tpl = tk.map((k, i) => [k, te[i]]);
 // 손으로 더한 틀 (같은 낱말이 자리마다 뜻이 다른 것): 칸 = 가방에서는 slot, 거리에서는 tile
@@ -63,7 +65,7 @@ fs.mkdirSync(path.join(ROOT, 'js/i18n'), { recursive: true });
 fs.writeFileSync(path.join(ROOT, `js/i18n/${L}.js`), `const DICT = ${JSON.stringify(dict)};
 const TPL = ${JSON.stringify(tpl)};
 ` + fs.readFileSync(path.join(HERE, 'runtime.js'), 'utf8'));
-const done = L === 'en' ? ko.length : xx.filter(Boolean).length;
+const done = L === 'en' ? ko.length : en.filter((e, i) => xx[i] || !e || compose(e, U) != null).length;
 console.log(`public/js/i18n/${L}.js · 조각 ${ko.length} · 번역 ${done} (${Math.round((done / ko.length) * 100)}%)`);
 }
 // 고르는 곳: 저장한 언어 → 브라우저 언어 → 영어. 한국어가 아니면 그 언어 사전을 곧바로(동기) 읽는다

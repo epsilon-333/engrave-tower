@@ -72,7 +72,7 @@ export const FinaleFxMethods = {
   finEvent(w, ev) {
     if (ev.t === 'finMove') { const f = this.ffx?.find((q) => q.id === ev.id); if (f) { f.x = ev.x; f.y = ev.y; } return true; }
     if (ev.t !== 'fin') return false;
-    const f = { ...ev, k: ev.s, P: OPAL[ev.pal] || OPAL.holy, t: ev.dur, max: ev.dur, age: 0, seed: Math.random() * 99, once: {} };
+    const f = { ...ev, k: ev.s, P: OPAL[ev.pal] || OPAL.holy, t: ev.dur, max: ev.dur, age: 0, seed: ev.seed ?? Math.random() * 99, once: {} };
     (this.ffx ||= []).push(f);
     const sd = SND[ev.s]; if (sd) sfx(sd[0], { vol: 0.6, rate: sd[1] });
     return true;

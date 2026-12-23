@@ -1,0 +1,95 @@
+// 장면 목록: 보스 장면은 층 · 종족 · 무기 · 핵 넷 · 보스가 쓸 기술 차례
+const SL = ['head', 'arm', 'heart', 'leg'];
+// 알림 글 · 여정 칸은 감춘다 (전투와 상관없는 글)
+const QUIET = () => { const w = window.__game.world, R = window.__game.renderer; w.canWalk = (x, y) => !w.blocked(x, y, 9) && !(w.climb && w.f > 50); R.note = () => {}; R.notes = []; Object.defineProperty(R, 'journey', { get: () => null, set() {}, configurable: true }); let b = null; Object.defineProperty(R, 'banner', { get: () => b, set(v) { b = v && /완료|발견|새 |열렸|배웠|업적|칭호/.test((v.text || '') + (v.sub || '')) ? null : v; }, configurable: true }); };
+const setupBoss = async (a) => {
+  const L = window.__lab; L.build({ race: a.race, level: a.lv || Math.min(100, a.f + 12), coreLv: 5, weapon: a.w, off: a.off || null, slots: Object.fromEntries(a.e.map((id, i) => [['head', 'arm', 'heart', 'leg'][i], id])) }); L.tower(a.f);
+};
+const readyBoss = (a) => {
+  window.__quiet();
+  const w = window.__game.world, e = w.climb.boss, p = w.player; if (!e) return; if (a.ph) { e.bphase = e.raidPhase = a.ph; } w.bossTransform = () => {}; // 단계는 장면이 정한다
+  e.maxHp *= a.hpK || 3; e.hp = e.maxHp * (a.hp || 0.8);
+  e.x += a.ox || 0; e.y += a.oy || 0; p.x = e.x - (a.dx ?? 105); p.y = e.y + (a.dy ?? 45); window.__tame = e; e.mv = null; e.mvCd = 0.6; e.state = 'chase'; window.__cue = a.mv.slice(); window.__own = e.def.ownKit; window.__calm = a.calm;
+};
+const eachBoss = (t) => { if (window.__calm) window.__game.renderer.hurtFlash = 0; //
+  // 정한 때가 되면 그 기술을 시작한다 (하던 기술이 끝난 뒤에)
+  const w = window.__game.world, e = w.climb?.boss, c = window.__cue; if (e) { e._fc = (e._fc || 0) - 1; if (e.hitFlash > 0) { if (e._fc > 0) e.hitFlash = 0; else e._fc = 26; } } // 하얀 번쩍임이 쉬지 않고 겹쳐 보스가 안 보이는 것만 막는다
+  if (e) { e.hp = Math.max(e.hp, e.maxHp * 0.12); e.stunT = 0; for (const k of ['stun', 'frozen', 'fear', 'root', 'chill']) if (e.st?.[k]) e.st[k] = 0; }
+  if (!e || e.dead || !c?.length) return; const own = window.__own;
+  if (t >= c[0][0] && !(e.stunT > 0)) { if (e.mv && t < c[0][0] + 0.9 && !c[0][2]) return; e.kGone = false; if (e.st) e.st.stun = e.st.frozen = 0; const [, k] = c.shift(); e.mv = null; e.kGone = false; try { w[own + 'Timers']?.(e); w[own + 'Start'](e, w.player, k); } catch (x) { console.error('cue ' + k + ' ' + x.message); } } else if (!e.mv) e.mvCd = Math.max(e.mvCd || 0, 0.2);
+};
+const boss = (secs, arg, bot, more = {}) => ({ secs, arg, setup: setupBoss, ready: readyBoss, each: eachBoss, load: 3500, warm: 2, bot, ...more });
+const WIZ = ['m_riftGuard', 'eLightningChain', 'eElemSurge', 'm_dragonGuard'], ELF = ['m_forestArcher', 'm_boneArcher', 'eSkyPiercer', 'eSpiritArrow'], KNI = ['stormHeart', 'eSwordWave', 'eBladeStorm', 'm_fallenKnight'], ORC = ['eGreatAxe', 'eEarthSplitter', 'eTomahawkRain', 'rageFang'];
+const UND = ['m_skeleton', 'eDeathNova', 'eLichLord', 'eSoulDrain'], ASN = ['eThousandCuts', 'goblinThrow', 'm_wraithLord', 'eVenomBurst'], DRA = ['chainEmber', 'eInfernoDive', 'riftShard', 'm_lavaLizard'], DIN = ['m_labyrinthLord', 'm_ghoul', 'm_rockThrower', 'm_swampQueen'];
+
+// 바깥 세계 걷기: 한 곳에서 걸어가는 모습
+const setupWorld = async (a) => { window.__lab.build({ race: a.race, level: 45, coreLv: 4, weapon: a.w || null, slots: {} }); };
+const readyWorld = (a) => { window.__quiet(); if (a.min != null) window.__game.world.clock.min = a.min; const w = window.__game.world, p = w.player; p.x = a.x; p.y = a.y; if (w.canWalk && !w.canWalk(p.x, p.y)) { for (let r = 16; r < 400; r += 16) for (let k = 0; k < 16; k++) { const x = a.x + Math.cos(k * 0.4) * r, y = a.y + Math.sin(k * 0.4) * r; if (w.canWalk(x, y)) { p.x = x; p.y = y; r = 999; break; } } } window.__game.renderer.banner = null; };
+const walk = (secs, arg, path, more = {}) => ({ secs, arg, setup: setupWorld, ready: readyWorld, load: 4000, warm: 1.5, bot: { path }, ...more });
+// 종족 · 스킬 자랑: 탑의 한 층에 몬스터를 몰아 놓고 정한 때에 스킬을 쓴다
+const setupFloor = async (a) => { const L = window.__lab; L.build({ race: a.race, level: Math.min(100, a.f + 16), coreLv: a.st || 5, weapon: a.w, off: a.off || null, slots: Object.fromEntries(a.e.map((id, i) => [['head', 'arm', 'heart', 'leg'][i], id])) }); if (a.mercs) L.mercTower(a.f, a.mercs); else L.tower(a.f); };
+const readyFloor = (a) => {
+  window.__quiet();
+  const w = window.__game.world, p = w.player, ids = [...new Set(w.enemies.filter((e) => !e.def.boss).map((e) => e.defId))]; { let b = null, bd = 1e9; const cx = w.tw * 8 + (a.at?.[0] || 0), cy = w.th * 8 + (a.at?.[1] || 0); for (let y = 40; y < w.th * 16; y += 16) for (let x = 40; x < w.tw * 16; x += 16) { let open = 0; for (let k = 0; k < 12; k++) if (!w.blocked(x + Math.cos(k * 0.524) * 80, y + Math.sin(k * 0.524) * 70, 9)) open++; const d = Math.hypot(x - cx, y - cy) + (12 - open) * 60; if (!w.blocked(x, y, 12) && d < bd) { bd = d; b = [x, y]; } } if (b) { p.x = b[0]; p.y = b[1]; for (const m of w.allies) { m.x = p.x - 20 - Math.random() * 30; m.y = p.y + (Math.random() - 0.5) * 60; } } }
+  window.__line = !!a.line;
+  const n = a.n ?? 9, L = a.ids || (ids.length > 2 ? ids : w.zone.pool); w.enemies.length = 0;
+  for (let i = 0; i < n; i++) { const g = a.ring ? (i / n) * 6.283 : ((i * 0.618) % 1 - 0.5) * 1.5, r = a.ring ? 62 + (i % 3) * 20 : 90 + (i % 4) * 26, x = p.x + Math.cos(g) * r, y = p.y + Math.sin(g) * r * 0.8; if (w.blocked(x, y, 10)) continue; const e = w.makeEnemy(L[i % L.length], x, y, { noAffix: true }); if (e) { e.state = 'chase'; e.hp = e.maxHp *= a.hpK || 1; if (a.line) { e.x = p.x + 100 + (i >> 1) * 26; e.y = p.y + (i % 2 ? 9 : -9); e.speedMul = 0.0001; e.atkCd = e.shotCd = e.windCd = 99; e.trait = null; e.lineT = 1; } w.enemies.push(e); } }
+  window.__cast = (a.cast || []).slice();
+};
+const eachFloor = (t) => { const w = window.__game.world, c = window.__cast; if (window.__line) for (let i = w.enemies.length; i--;) if (!w.enemies[i].lineT) w.enemies.splice(i, 1); w.player.res = 999; w.player.hp = Math.max(w.player.hp, w.d.maxHp * 0.5); if (c?.length && t >= c[0][0]) { const s = c.shift()[1]; w.player.cds = {}; const old = window.__bot; window.__bot = (i, q) => { old?.(i, q); i['s' + s] = true; window.__bot = old; }; } };
+const floor = (secs, arg, bot, more = {}) => ({ secs, arg, setup: setupFloor, ready: readyFloor, each: eachFloor, load: 3000, warm: 0.3, bot: { skills: [9], every: 9999, ...bot }, ...more });
+
+export const PRE = QUIET.toString();
+export const CLIPS = {
+  // 보스
+  sea: boss(9, { f: 80, race: 'elf', w: 'phoenixBow', e: ELF, mv: [[0.1, 'maw'], [3.4, 'kraken'], [6, 'horses']] }, { range: 110 }),
+  eclipse: boss(12, { f: 100, race: 'knight', w: 'vowLong', e: KNI, ph: 2, hp: 0.3, mv: [[0.1, 'corona'], [3, 'slash'], [5, 'fall']] }, { range: 70 }),
+  pharaoh: boss(10, { f: 90, race: 'wizard', w: 'starfallOrb', e: WIZ, ph: 1, mv: [[0.1, 'pyra'], [3, 'boat'], [7, 'obel']] }, { range: 105 }),
+  dragon: boss(12, { f: 75, race: 'dragon', w: 'dragonSpearT', e: DRA, ph: 2, mv: [[0.1, 'sky'], [5, 'dive'], [9, 'heads']] }, { range: 90 }),
+  moon: boss(13.5, { calm: 1, f: 95, race: 'orc', w: 'avalancheAxe', e: ORC, ph: 2, mv: [[0.1, 'chop'], [3, 'judge'], [6.5, 'fall']] }, { range: 85 }),
+  whale: boss(10, { f: 60, race: 'assassin', w: 'venomFang', e: ASN, ph: 1, mv: [[0.1, 'breach'], [4, 'twister'], [7, 'thunder']] }, { range: 85, noDash: 1 }),
+  whip: boss(10, { f: 85, race: 'dino', w: 'cinderKnuckle', e: DIN, ph: 2, mv: [[0.1, 'giant'], [6, 'crack']] }, { range: 80 }),
+  storm: boss(9, { f: 55, race: 'elf', w: 'phoenixBow', e: ELF, ph: 1, mv: [[0.1, 'dash3'], [3.5, 'twister'], [6, 'carpet']] }, { range: 110, still: 1, noDash: 1 }),
+  queen: boss(9, { f: 40, race: 'wizard', w: 'starfallOrb', e: WIZ, ph: 1, hpK: 14, mv: [[0.1, 'swans'], [3, 'chandelier'], [6, 'rose']] }, { range: 100 }),
+  horn: boss(9, { f: 30, race: 'knight', w: 'vowLong', e: KNI, ph: 1, mv: [[0.1, 'steeds'], [4, 'gore'], [6.5, 'steeds']] }, { range: 75 }),
+  turtle: boss(9, { f: 25, race: 'orc', w: 'avalancheAxe', e: ORC, ph: 1, mv: [[0.1, 'wyrm'], [3.5, 'spout'], [6, 'march']] }, { range: 90 }),
+  golem: boss(9, { f: 10, race: 'wizard', w: 'starfallOrb', e: WIZ, ph: 1, hpK: 14, mv: [[0.1, 'clap'], [3, 'spear'], [6, 'ripple']] }, { range: 100 }),
+  mask: boss(9, { f: 5, race: 'assassin', w: 'venomFang', e: ASN, ph: 1, hpK: 14, mv: [[0.1, 'axe'], [3.5, 'fire'], [7, 'maw']] }, { range: 85 }),
+  slime: boss(9, { f: 20, race: 'dragon', w: 'dragonSpearT', e: DRA, ph: 1, hpK: 14, mv: [[0.1, 'big'], [3, 'wave'], [6, 'bounce']] }, { range: 85 }),
+  necro: boss(9, { f: 50, race: 'undead', w: 'lichStaff', e: UND, ph: 1, mv: [[0.1, 'march'], [4, 'hands']] }, { range: 100 }),
+  lode: boss(9, { f: 65, race: 'dino', w: 'cinderKnuckle', e: DIN, ph: 1, mv: [[0.1, 'scrap'], [3, 'bolts'], [6, 'rail']] }, { range: 85 }),
+  // 섬
+  village: walk(6, { race: 'knight', w: 'vowLong', x: 3900, y: 5160 }, [[2.2, -1, 0], [9, 0, 1]]),
+  forest: walk(6, { race: 'elf', w: 'phoenixBow', x: 1608, y: 3780 }, [[9, 1, 0.3]]),
+  snow: walk(6, { race: 'wizard', w: 'starfallOrb', x: 2860, y: 900 }, [[9, 0.3, 1]]),
+  volcano: walk(6, { race: 'dragon', w: 'dragonSpearT', x: 6160, y: 1660 }, [[9, 1, 0]]),
+  lake: walk(6, { race: 'elf', w: 'phoenixBow', x: 4808, y: 2690 }, [[9, 1, 0.2]]),
+  jungle: walk(6, { race: 'dino', w: 'cinderKnuckle', x: 6616, y: 4900 }, [[9, 1, 0.2]]),
+  canyon: walk(6, { race: 'orc', w: 'avalancheAxe', x: 9064, y: 1860 }, [[9, 1, 0.1]]),
+  towerd: walk(6, { race: 'knight', w: 'vowLong', x: 3912, y: 2960 }, [[9, 0, -1]]),
+  meadow: walk(6, { race: 'assassin', w: 'venomFang', x: 5448, y: 4130 }, [[9, 1, 0.1]]),
+  bridge: walk(6, { race: 'dino', w: 'cinderKnuckle', x: 6640, y: 4870 }, [[9, 1, 0.45]]),
+  night: walk(6, { race: 'undead', w: 'lichStaff', x: 1688, y: 1780, min: 1300 }, [[9, 1, 0.1]]),
+  castle: walk(6, { race: 'knight', w: 'vowLong', x: 5272, y: 4150 }, [[9, 0, -1]]),
+  // 핵 줍기 · 제단
+  hunt: { secs: 7, arg: { race: 'knight', w: 'vowLong', x: 3560, y: 4460, e: ['eBladeStorm', 'm_fallenKnight', 'eSwordWave', 'stormHeart'] }, load: 4000, warm: 0.5, bot: { range: 30, reach: 60, skills: [2, 1, 3], every: 40, cast: 90 },
+    setup: async (a) => { window.__cores = (await import('/js/data/cores.js')).MONSTER_CORES; window.__lab.build({ race: a.race, level: 24, coreLv: 2, weapon: a.w, slots: { head: a.e[0], arm: a.e[1], heart: a.e[2], leg: a.e[3] } }); },
+    ready: (a) => { const w = window.__game.world, p = w.player, R = window.__game.renderer, note = R.note.bind(R); window.__quiet(); R.note = (t, c) => { if (/핵/.test(t)) note(t, c); }; p.x = a.x; p.y = a.y; w.enemies = w.enemies.filter((e) => Math.hypot(e.x - p.x, e.y - p.y) > 500); for (const [id, dx, dy] of [['goblin', 70, -10], ['goblinThrower', 110, 30], ['goblin', 95, -40], ['mossSlime', 60, 40], ['wildBoar', 130, 0], ['boarRunner', 130, 10], ['goblinShaman', 140, -30]]) { let e = null; try { e = w.makeEnemy(id, p.x + dx, p.y + dy, { noAffix: true }); } catch { continue; } if (e) { e.state = 'chase'; e.hp = e.maxHp *= 0.5; w.enemies.push(e); } } window.__hunt = w.enemies.slice(-7); },
+    each: () => { const w = window.__game.world; for (const e of window.__hunt) if ((e.dead || e.hp <= 0) && !e._cd) { e._cd = 1; const c = window.__cores[e.defId]?.[0]; if (c) w.spawnDrop(e.x, e.y, 'core', c); } } },
+  altar: { secs: 6, dom: true, arg: {}, load: 3500, warm: 0.3, setup: () => { window.__lab.build({ race: 'wizard', level: 40, coreLv: 3, weapon: 'starfallOrb', slots: { head: 'm_riftGuard', arm: 'eLightningChain', heart: 'eElemSurge', leg: 'm_dragonGuard' } }); }, ready: () => { window.__quiet(); window.__lab.panel('altar'); } },
+  st1: floor(4, { f: 8, st: 1, line: 1, ids: ['goblin'], race: 'elf', w: 'phoenixBow', e: ELF, hpK: 60, cast: [[0.5, 1]] }, { range: 120, still: 1, reach: 0, noDash: 1 }),
+  st5: floor(4, { f: 8, st: 5, line: 1, ids: ['goblin'], race: 'elf', w: 'phoenixBow', e: ELF, hpK: 60, cast: [[0.5, 1]] }, { range: 120, still: 1, reach: 0, noDash: 1 }),
+  eye0: floor(4, { f: 8, st: 1, race: 'elf', w: 'phoenixBow', e: ['m_stormHarpy', 'eSpiritArrow'], n: 0, cast: [[0.3, 1]] }, { range: 120, reach: 0, noDash: 1 }),
+  eye5: floor(6, { f: 8, st: 5, race: 'elf', w: 'phoenixBow', e: ['m_stormHarpy', 'eSpiritArrow'], hpK: 60, cast: [[0.3, 1]] }, { range: 120, reach: 0, noDash: 1 }),
+  // 종족
+  rWizard: floor(5, { f: 22, race: 'wizard', w: 'starfallOrb', e: WIZ, cast: [[0.3, 1], [2.2, 3]] }, { range: 110 }),
+  rOrc: floor(5, { f: 82, race: 'orc', w: 'avalancheAxe', e: ORC, cast: [[0.3, 2], [2.2, 3]] }, { range: 60 }),
+  rKnight: floor(5, { f: 17, race: 'knight', w: 'vowLong', e: KNI, cast: [[0.3, 1], [2.4, 3]] }, { range: 45 }),
+  rElf: floor(5, { f: 3, race: 'elf', w: 'phoenixBow', e: ELF, cast: [[0.3, 1], [2.2, 2]] }, { range: 120 }),
+  rUndead: floor(5, { f: 47, race: 'undead', w: 'lichStaff', e: UND, ring: 1, cast: [[0.3, 2], [2.4, 1]] }, { range: 80 }),
+  rAssassin: floor(5, { f: 37, race: 'assassin', w: 'venomFang', e: ASN, ring: 1, cast: [[0.3, 1], [2.4, 4]] }, { range: 45 }),
+  rDino: floor(5, { f: 13, race: 'dino', w: 'cinderKnuckle', e: DIN, cast: [[0.3, 1], [2.4, 3]] }, { range: 45 }),
+  rDragon: floor(5, { f: 27, race: 'dragon', w: 'dragonSpearT', e: DRA, cast: [[0.3, 1], [2.6, 2]] }, { range: 60 }),
+  merc: floor(8, { f: 76, race: 'knight', w: 'vowLong', e: KNI, mercs: 4, n: 14, hpK: 2, cast: [[0.5, 2], [2.5, 3], [5, 1]] }, { range: 50 }),
+  sand: floor(7, { f: 82, race: 'wizard', w: 'starfallOrb', e: WIZ, mercs: 3, n: 14, hpK: 2, cast: [[0.5, 4], [2.5, 2], [5, 1]] }, { range: 90 }),
+};

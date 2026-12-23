@@ -1,4 +1,7 @@
 [
+"Gain a shield (8% max health). Spirit word 「Scale」: as the body, a big shield; spoken strongly, brief invulnerability. After Earth it's 「Rock Armor」. Courage 14",
+"Gain a shield (8% max health). Spirit word 「Scale」: as the body, a big shield; spoken strongly, brief invulnerability. After Earth it's 「Rock Armor」. Spirit +15% (for 6s",
+"Gaining a shield has a 50% chance of: for 3s damage taken -10",
 "Gaining a shield gives for 6s Strength +6",
 "Gaining a shield gives for 6s health +5",
 "Gaining a shield slams the area (damage 90",
@@ -395,8 +398,5 @@
 "Grasping Fingers",
 "Caught",
 "Shadow mist lingers where the enemy is held for 3s · 20% attack every 0.5s",
-"The browser blocked it",
-"Bryce",
-"Brak",
-"Bram"
+"The browser blocked it"
 ]

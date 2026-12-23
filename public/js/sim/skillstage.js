@@ -1,3 +1,4 @@
+import { StageSeeMethods } from './stagesee.js';
 import { createRng } from './rng.js';
 // 스킬 핵 단계 (2026-12-15 사용자: 1~5단계 이펙트 · 기술이 확실히 달라야 모을 맛이 난다 · 정형화하지 말고 스킬마다 하나하나)
 // 스킬마다 손으로 짠 단계 — 글은 data/skillstage.js · 여기는 실제 동작. 그림은 render/hornfx.js 의 stg… 사건
@@ -247,6 +248,7 @@ export const SkillStageMethods = {
   // 스킬을 쓸 때: 크기 · 세기 · 수 · 중첩 · 메아리를 ctx 에 싣고 「쓸 때」 기술을 일으킨다
   stageCast(ctx, def, opt) {
     const st = ctx.cs || 1; if (st < 2 || opt.weapon) return;
+    if (!opt.stgEcho) this.seeCast(ctx); // 단계마다 눈에 띄는 한 가지 (sim/stagesee.js)
     if (RUN[ctx.id]) { if (RUN[ctx.id].cast && !opt.stgEcho) RUN[ctx.id].cast(this, ctx, def, opt, st); return; } // 손으로 짠 단계 (sim/handstage.js)
     const S = stageSpec(ctx.id, st); if (!S) return;
     if (!opt.stgEcho) { ctx.stg = S; ctx.stgHits = 0; ctx.stgFirst = false; }
@@ -333,4 +335,4 @@ export const SkillStageMethods = {
     }
   },
 };
-Object.assign(SkillStageMethods, HandStageMethods, { isHandStage(id) { return !!HAND_RUN[id]; } });
+Object.assign(SkillStageMethods, HandStageMethods, StageSeeMethods, { isHandStage(id) { return !!HAND_RUN[id]; } });

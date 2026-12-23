@@ -1,4 +1,5 @@
 [
+"Cinturón de dagas",
 "Cada daga está untada de veneno",
 "Entrenamiento",
 "",
@@ -76,6 +77,8 @@
 "",
 "",
 "Sombra intocable",
+"Coste",
+"",
 "Coste: vida máx. -8",
 "",
 "",
@@ -395,8 +398,5 @@
 "",
 "",
 "Lluvia de dagas envenenadas",
-"Esparce nueve dagas envenenadas hacia delante",
-"",
-"Capa venenosa",
-""
+"Esparce nueve dagas envenenadas hacia delante"
 ]

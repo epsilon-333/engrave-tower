@@ -1,4 +1,7 @@
 [
+"Marks the nearest enemy on use · 60% attack after 2s",
+"Five water jets toward the aimed direction on use · 100% attack each · Restores 8% health",
+"A ring of axes cuts around you on use · 80% attack",
 "Knocks back nearby enemies on use · 60% attack",
 "Axes rain around you for 4s on use · 40% attack",
 "A gust bursts around you on use · 40% attack · Knockback",
@@ -395,8 +398,5 @@
 "When darkness falls, move to where light shines · Do not move while the Eye of the Sun is open · Only the golden ring is safe · Endure the black sun and the king falls to his knees",
 "Darkness rushes in from the edges, drags enemies in, and bursts · 200% attack · 1s stun",
 "As the dark closes in, eight wisps chase enemies and the area bursts · 40% per wisp · 120% burst",
-"Darkness rises",
-"You can go anywhere. The tower is visible in the distance",
-"Where to get",
-"Stone found everywhere"
+"Darkness rises"
 ]

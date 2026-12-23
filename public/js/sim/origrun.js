@@ -251,7 +251,7 @@ export const OrigMethods = {
         break;
       }
       case 'shotgun': { // 가까우면 넓게 · 멀면 좁게
-        const e0 = near(p.x, p.y, 200), d = e0 ? Math.hypot(e0.x - p.x, e0.y - p.y) : 120, spread = d < 50 ? 0.32 : d < 100 ? 0.18 : 0.06;
+        const e0 = ctx.auto ? near(p.x, p.y, 200) : AT(ctx.target) ? ctx.target : null, d = e0 ? Math.hypot(e0.x - p.x, e0.y - p.y) : 120, spread = d < 50 ? 0.32 : d < 100 ? 0.18 : 0.06;
         const a0 = e0 ? Math.atan2(e0.y - p.y, e0.x - p.x) : ang;
         for (let i = 0; i < op.n; i++) { const a = a0 + (i - (op.n - 1) / 2) * spread, mz = W.muzzle(a); shoot(mz.x, mz.y, a, 320, 170, 'dart', (e) => { H(e, op.mul, { status: 'poison', stacks: 1 }); F('rays', { x: e.x, y: e.y, r: 10, pal: 'poison', n: 5 }); }, { skin: 'thorn', pal: 'poison' }); } F('rays', { x: p.x + Math.cos(a0) * 10, y: p.y + Math.sin(a0) * 10, r: 30, ang: a0, spread: spread * op.n + 0.3, n: 7, pal: 'poison' });
         later(0.05, () => dash(-60));
@@ -362,13 +362,13 @@ export const OrigMethods = {
           for (let i = 0; i < 8; i++) { const a = (i / 8) * Math.PI * 2; shoot(p.x, p.y - 4, a, 260, 100, 'knife', (e) => H(e, op.mul2, { status: 'bleed', stacks: 1 }), { color: '#e8f6ff', skin: 'feather', pal: 'wind' }); } });
         break;
       }
-      case 'stormEye': { // 따라오는 폭풍
+      case 'stormEye': { // 따라오는 폭풍: 먹구름은 언제나 보이고 · 적이 없으면 벼락이 빈 땅을 친다 (2026-12-23 사용자: 써도 아무것도 안 나온다)
+        W.emit({ t: 'fin', s: 'oelCloud', x: p.x, y: p.y, dur: op.dur });
         every(0.3, Math.round(op.dur / 0.3), () => {
-          const list = W.enemiesNear(p.x, p.y, 120); if (!list.length) return;
-          for (const o of list) pullTo(o, p.x, p.y, 0.12);
-          const e = list[Math.floor(W.rng.range(0, list.length)) % list.length];
-          F('bolt', { x1: e.x + W.rng.range(-8, 8), y1: e.y - 90, x2: e.x, y2: e.y - 4, pal: 'bolt', dur: 0.22 }); F('rays', { x: e.x, y: e.y + 2, r: 18, pal: 'bolt', n: 8 });
-          AOE(e.x, e.y, 26, 'bolt', { lite: true }); for (const o of W.enemiesNear(e.x, e.y, 26)) H(o, op.mul, { status: 'shock', stacks: 1 });
+          const list = W.enemiesNear(p.x, p.y, 170), t = list.length ? list[Math.floor(W.rng.range(0, list.length)) % list.length] : null;
+          const a = W.rng.range(0, 6.28), d = W.rng.range(30, 80), e = t || W.groundPoint(p.x + Math.cos(a) * d, p.y + Math.sin(a) * d * 0.7);
+          F('bolt', { x1: e.x + W.rng.range(-8, 8), y1: e.y - 90, x2: e.x, y2: e.y - 4, pal: 'bolt', dur: 0.22 }); F('rays', { x: e.x, y: e.y + 2, r: 18, pal: 'bolt', n: 8 }); if (!t) return;
+          AOE(e.x, e.y, 26, 'bolt', { lite: true }); for (const o of W.enemiesNear(e.x, e.y, 26)) { H(o, op.mul, { status: 'shock', stacks: 1 }); o.st.slowZ = Math.max(o.st.slowZ || 0, 1); }
         });
         break;
       }
@@ -702,7 +702,7 @@ export const OrigMethods = {
       case 'flankArchers': { // 양옆 환영 궁수가 함께 쏜다
         const sx = -p.aimY, sy = p.aimX, A = [-1, 1].map((s) => W.groundPoint(p.x + sx * 30 * s, p.y + sy * 30 * s));
         for (const q of A) E({ t: 'afterimage', x1: p.x, y1: p.y, x2: q.x, y2: q.y });
-        every(0.3, 4, () => { const t = near(p.x, p.y, 200); for (const q of A) { E({ t: 'afterimage', x1: q.x, y1: q.y, x2: q.x + 1, y2: q.y }); const a = t ? Math.atan2(t.y - q.y, t.x - q.x) : ang; F('rays', { x: q.x + Math.cos(a) * 8, y: q.y + Math.sin(a) * 8, r: 12, ang: a, spread: 1, n: 5, pal: 'shadow' }); shoot(q.x, q.y - 4, a, 300, 200, 'arrow', (e) => { H(e, op.mul); F('rays', { x: e.x, y: e.y, r: 12, pal: 'shadow', n: 6 }); }, { color: '#a890e0', skin: 'thorn', pal: 'shadow' }); } });
+        every(0.3, 4, () => { const t = ctx.auto ? near(p.x, p.y, 200) : AT(ctx.target) ? ctx.target : { x: p.x + Math.cos(ang) * 180, y: p.y + Math.sin(ang) * 180 }; for (const q of A) { E({ t: 'afterimage', x1: q.x, y1: q.y, x2: q.x + 1, y2: q.y }); const a = t ? Math.atan2(t.y - q.y, t.x - q.x) : ang; F('rays', { x: q.x + Math.cos(a) * 8, y: q.y + Math.sin(a) * 8, r: 12, ang: a, spread: 1, n: 5, pal: 'shadow' }); shoot(q.x, q.y - 4, a, 300, 200, 'arrow', (e) => { H(e, op.mul); F('rays', { x: e.x, y: e.y, r: 12, pal: 'shadow', n: 6 }); }, { color: '#a890e0', skin: 'thorn', pal: 'shadow' }); } });
         break;
       }
       case 'skewerPin': { // 첫 적을 꿰어 끝까지 끌고 가 박는다
@@ -960,7 +960,7 @@ export const OrigMethods = {
         break;
       }
       case 'curveArrow': { // 크게 휘어 적의 등 뒤에서 꽂힌다
-        const t = tgt(200), tx = t ? t.x : p.x + p.aimX * 150, ty = t ? t.y : p.y + p.aimY * 150, sx = p.x, sy = p.y, dx = tx - sx, dy = ty - sy, d = Math.hypot(dx, dy) || 1, nx = -dy / d, ny = dx / d;
+        const t = ctx.auto || AT(ctx.target) ? tgt(200) : null, tx = t ? t.x : p.x + p.aimX * 150, ty = t ? t.y : p.y + p.aimY * 150, sx = p.x, sy = p.y, dx = tx - sx, dy = ty - sy, d = Math.hypot(dx, dy) || 1, nx = -dy / d, ny = dx / d;
         let px0 = sx, py0 = sy; const N = 12;
         every(0.04, N, (i) => { const s = (i + 1) / N, bend = Math.sin(s * Math.PI) * 50, x = sx + dx * s + nx * bend, y = sy + dy * s + ny * bend;
           E({ t: 'skillLine', x1: px0, y1: py0, x2: x, y2: y, w: 3, elem: el, fx: 'wind' }); F('tether', { x1: px0, y1: py0 - 6, x2: x, y2: y - 6, pal: 'wind', w: 1.6, wob: 0, dur: 0.3 }); F('orb', { x, y, r: 3, h: 6, pal: 'wind', dur: 0.06 }); px0 = x; py0 = y; },

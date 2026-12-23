@@ -1,3 +1,4 @@
+import { ORIG_AIM } from './skillaim.js';
 import { SKILL_BAL_GEN } from './skillbal.js';
 import { registerPartSkills } from './monsterparts.js';
 import { registerSkillEngravingSkills } from './skillengs.js';
@@ -823,24 +824,25 @@ export const skillBase = (id) => SKILLS[id]?.base || id;
 export const fitWeapon = (def, ITEMS, weaponCat) => (skillFit(def, 'blade') > 0 ? null : Object.keys(ITEMS).find((k) => ITEMS[k].weapon && skillFit(def, weaponCat(ITEMS[k])) > 0) || null);
 
 // 스킬 조준 (2026-12-15 사용자): 방향 · 자리가 중요한 스킬만 「눌러서 조준」(자동 조준을 껐을 때) — 키를 누르면 준비 → 좌클릭으로 쏜다
-//   line 일직선(탄 · 화살 · 숨결 · 부채꼴) · spot 고른 자리(떨어지는 원 · 장판 · 도약) · dash 돌진 · 순간이동 / null = 바로 쓰는 스킬
-const AIM_LINE_MO = new Set(['shoot', 'throw', 'point', 'aim', 'breath']);
+//   모양 이름 · 독창 스킬 표는 data/skillaim.js · null = 바로 쓰는 스킬
 export function aimShape(def) {
   if (!def?.do?.length) return null;
-  const o0 = def.do[0], o = o0.op === 'channel' ? o0.sub || o0 : o0;
-  if (def.orig) {
-    if (def.mo === 'castBig' || def.mo === 'leap') return { k: 'spot', range: 220, r: o.r || 50 };
-    if (def.mo === 'dash' || def.mo === 'charge') return { k: 'dash', range: o.dist || 100 };
-    if (def.marks?.includes('ranged') || AIM_LINE_MO.has(def.mo)) return { k: 'line', range: o.range || 240, w: 6 };
-    return null;
-  }
+  const o0 = def.do[0], ch = o0.op === 'channel', o = ch ? o0.sub || o0 : o0;
+  if (def.orig) return ORIG_AIM[o.k] || null; // 독창 스킬은 실행 종류마다 (data/skillaim.js)
+  if (o.op === 'dash' && o.dist < 0) { const q = def.do.find((x) => x.op === 'proj'); return q ? aimShape({ do: [q] }) : null; } // 물러나며 쏘기
   switch (o.op) {
-    case 'proj': case 'line': case 'chain': case 'spiritArrow': return { k: 'line', range: o.range || o.len || 260, w: o.w || 6 };
+    case 'proj': return { k: 'line', range: (o.range || 260) * (o.boomerang && o.range <= 200 ? 0.5 : 1), w: 6, n: o.n || 1, spread: o.spread || 0 };
+    case 'spiritArrow': return { k: 'line', range: o.range || 260, w: 6 };
+    case 'line': return { k: 'line', range: o.len || o.range || 260, w: o.w || 6 };
+    case 'chain': return { k: 'pick', range: 170 };
     case 'cone': return { k: 'cone', range: o.range || 60, angle: o.angle || 1.2 };
-    case 'aoe': case 'zone': return o.at === 'aim' ? { k: 'spot', range: o.range || 220, r: o.r || 40 } : null;
-    case 'dash': return o.dist > 0 ? { k: 'dash', range: o.dist } : null;
+    case 'aoe': case 'zone': { const A = def.do.filter((x) => x.op === o.op && x.at === o.at), r = Math.max(o.r || 40, ...A.map((x) => x.r || 0));
+      return o.at === 'aim' ? { k: 'spot', range: 200, r } : o.at === 'front' ? { k: 'front', dist: o.dist || 26, r } : null; }
+    case 'dash': { const D = def.do.filter((x) => x.op === 'dash' && x.dist > 0); return o.dist > 0 && !o.toward ? { k: 'dash', range: D.reduce((a, x) => a + x.dist, 0) } : null; }
+    case 'comboSpin': return { k: 'dash', range: o.n * o.step, r: o.r };
+    case 'ram': return { k: 'dash', range: o.dist };
     case 'teleport': return { k: 'dash', range: o.dist || 120, blink: true };
-    case 'leap': return { k: 'spot', range: o.dist || o.range || 160, r: o.r || 50 };
+    case 'leap': return { k: 'spot', range: o.dist || 160, r: o.r || 50 };
     default: return null;
   }
 }

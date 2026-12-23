@@ -91,7 +91,7 @@ export const ORIG_SKILLS = {
   m_harpyWarrior: { id: 'o_featherNova', name: '칼깃 내려앉기', mo: 'leap', fx: 'slam', elem: 'wind',
     desc: '날아올라(0.5초 · 맞지 않는다) 조준한 곳 90 안에 내려앉으며 둘레 30에 50%, 칼깃 여덟이 사방으로 날아간다(하나 45% · 출혈 1).', do: O('featherNova', { mul: 0.5, mul2: 0.45 }), marks: ['multi'] },
   m_stormHarpy: { id: 'o_stormEye', name: '폭풍의 눈', mo: 'castBig', fx: 'bolt', elem: 'lightning',
-    desc: '3초 동안 나를 따라오는 폭풍: 0.3초마다 둘레 120의 적 하나에 벼락(둘레 26 · 55% · 감전), 둘레 적을 나에게로 끌어당긴다. 대가: 최대 체력 8%.', do: O('stormEye', { mul: 0.55, dur: 3 }), price: { hp: 0.08 }, marks: ['multi'] },
+    desc: '3초 동안 나를 따라오는 폭풍: 0.3초마다 둘레 170의 적 하나에 벼락(둘레 26 · 55% · 감전) · 맞은 적은 1초 동안 느려진다.', do: O('stormEye', { mul: 0.55, dur: 3 }), marks: ['multi'] },
   m_wraith: { id: 'o_soulOrbs', name: '혼 구슬 거두기', mo: 'cast', fx: 'soul', elem: 'dark',
     desc: '둘레 120의 적 셋까지 혼을 뽑는다(40%). 뽑은 구슬은 1.2초 뒤 조준한 쪽으로 한꺼번에 날아간다(구슬마다 60% · 하나를 꿰뚫는다).', do: O('soulOrbs', { mul: 0.4, mul2: 0.6 }), marks: ['ranged', 'multi'] },
   m_fireSpirit: { id: 'o_burnHarvest', name: '불꽃 거두기', mo: 'breath', fx: 'breath', elem: 'fire',

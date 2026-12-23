@@ -1,4 +1,7 @@
 [
+"Venom Vines",
+"Poison Cloak",
+"Poison Immunity",
 "Poisoned Bait",
 "Venom Barbs",
 "Poison Drop",
@@ -395,8 +398,5 @@
 "Frost spreads around you for 4s · Slows · 15% attack every 0.5s",
 "Donning splits the ground six ways and lava flows · 120% attack · 20% attack on the cracks every 0.5s for 4s · Heat every 0.5s · Shards 60% attack",
 "Gain a shield when forming (10% max health)",
-"Gain a shield when you raise them (8% max health)",
-"Four shards fly out as you raise it · 30% attack each",
-"Blunt",
-"Slow"
+"Gain a shield when you raise them (8% max health)"
 ]

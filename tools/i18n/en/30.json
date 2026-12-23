@@ -1,4 +1,7 @@
 [
+"Gear enhancement",
+"Craft gear",
+"Swap in the gear window (I)",
 "Pick gear",
 "Can be equipped in Gear",
 "Can be swapped in Gear",
@@ -395,8 +398,5 @@
 "Condition",
 "Conditional effect",
 "Slightly low",
-"Slightly high",
-"Impatient Tower",
-"Don't be hasty. The tower isn't going anywhere",
-"Joren"
+"Slightly high"
 ]

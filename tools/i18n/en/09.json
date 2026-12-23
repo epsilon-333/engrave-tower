@@ -1,4 +1,5 @@
 [
+"",
 "Won the bid but not enough money or bag space, so it's void",
 "",
 "Fishing",
@@ -397,6 +398,5 @@
 "Wide Bash",
 "Wide Absorption",
 "Handing it over removes it from your bag",
-"The thrown foe hits the ground and cracks it around them · 40% attack",
-"The floor where the thrown enemy lands cracks six ways · 80% attack · Catches once more 0.5s later (60% damage)"
+"The thrown foe hits the ground and cracks it around them · 40% attack"
 ]
