@@ -159,7 +159,7 @@ export const SANCT_LIFE = {
     talk: ['룬석에 불꽃을 맞히는 연습 중이에요. 아직 반은 빗나가지만요.', '마탑 꼭대기 구슬은 백 년째 떠 있대요.', '책을 빌려 가실 거면 접지 말고 돌려주세요.', '오늘 밤은 별이 낮게 떠요. 좋은 징조죠.'],
     likes: ['manaCrystal', 'starflower', 'sapphire'],
     quests: [
-      { id: 'wiz1', kind: 'kill', targets: ['iceShaman', 'frostSlug', 'snowLurker'], n: 8, title: '별빛을 가리는 자들', text: '얼음 주술사들이 눈보라를 불러 마탑의 별빛을 가린다. 설원에서 얼음 주술사 · 서리 민달팽이 · 눈 속 매복자 8마리를 물리쳐 다오.', reward: { gold: 150, aff: 15 } },
+      { id: 'wiz1', kind: 'kill', targets: ['iceShaman', 'frostSlug', 'snowLurker'], n: 8, title: '별빛을 가리는 자들', text: '서리 주술사들이 눈보라를 불러 마탑의 별빛을 가린다. 설원에서 서리 주술사 · 얼음 민달팽이 · 설원 잠복자 8마리를 물리쳐 다오.', reward: { gold: 150, aff: 15 } },
       { id: 'wiz2', kind: 'bring', item: 'manaCrystal', n: 3, title: '마력 수정', text: '연구에 쓸 마력 수정이 바닥났다. 바위산이나 동굴에서 캐어 3개만 구해 와 주겠나?', reward: { gold: 200, aff: 15, goods: { sapphire: 1 } } },
       { id: 'wiz3', kind: 'find', n: 3, look: 'runePage', title: '날아간 별의 책장', text: '눈보라에 별의 책장 세 장이 날아갔다. 설원 어딘가에서 푸르게 빛나고 있을 게다.', reward: { gold: 250, aff: 20 } },
     ],
@@ -201,7 +201,7 @@ export const SANCT_LIFE = {
     talk: ['한 번 더! 이번엔 방패를 낮추지 않을게.', '왕녀님은 매일 아침 성벽을 한 바퀴 도세요.', '갑옷은 닦을수록 가벼워져요. 기분 탓이지만요.', '저 탑의 깃발, 제가 다시 달았어요.'],
     likes: ['ironOre', 'wheat', 'ruby'],
     quests: [
-      { id: 'kni1', kind: 'kill', targets: ['goblin', 'mudLurker', 'slime'], n: 10, title: '들판의 약탈자', text: '들판의 마을 길에 고블린과 진흙 매복자가 들끓어요. 10마리만 쫓아 주세요.', reward: { gold: 120, aff: 15 } },
+      { id: 'kni1', kind: 'kill', targets: ['goblin', 'mudLurker', 'slime'], n: 10, title: '들판의 약탈자', text: '들판의 마을 길에 고블린과 진흙 두더지가 들끓어요. 10마리만 쫓아 주세요.', reward: { gold: 120, aff: 15 } },
       { id: 'kni2', kind: 'bring', item: 'ironOre', n: 5, title: '갑옷 수선', text: '근위대 갑옷이 녹슬었어요. 철광석 5개면 다시 두드려 쓸 수 있어요.', reward: { gold: 180, aff: 15, goods: { ruby: 1 } } },
       { id: 'kni3', kind: 'find', n: 3, look: 'oldShield', title: '흩어진 근위대 방패', text: '왕성이 무너지던 날, 근위대 방패 셋이 들판에 버려졌어요. 찾아 주시겠어요?', reward: { gold: 240, aff: 20 } },
     ],

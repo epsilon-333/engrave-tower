@@ -1,4 +1,13 @@
 [
+"Fuerza · Magia +6, ralentiza a quien te golpea",
+"",
+"Fuerza y Magia suben el ataque; Agilidad, la velocidad de ataque y la evasión; Vitalidad, la vida máxima; Percepción, los críticos; y Espíritu acorta el lanzamiento y resiste estados",
+"Fuerza · Agilidad",
+"Fuerza · Salud",
+"Además, Fuerza reduce un poco el daño físico recibido y Magia, el mágico",
+"Carga del Guardia",
+"La armadura de la guardia real se oxidó. Con cinco menas de hierro se puede reforjar",
+"Escudo de la Guardia Real",
 "Muñeco de la Guardia Real",
 "Medalla de la Guardia Real",
 "Juramento del Guardia",
@@ -389,14 +398,5 @@
 "Onda de Luz Menguante",
 "El núcleo de la luz menguante queda expuesto",
 "La luz menguante",
-"Fuego que se reaviva tras apagarse",
-"",
-"Una brasa inmortal atrapada en cristal",
-"Luz Inmortal",
-"Brasero Inmortal",
-"Lámpara Apagada",
-"Altar de la Lámpara Apagada",
-"Inscripción del Altar de la Lámpara Apagada: el día en que toda luz se apague, la isla volverá al principio. Somos quienes apagan y quienes vuelven a encender. La llama en lo alto de la torre es la última en apagarse",
-"",
-"Hoguera apagada · leer el registro"
+"Fuego que se reaviva tras apagarse"
 ]

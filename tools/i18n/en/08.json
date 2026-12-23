@@ -1,4 +1,13 @@
 [
+"Cave-in",
+"An undying ember trapped in glass",
+"Undying Light",
+"Undying Brazier",
+"Unlit Lamp",
+"Altar of the Unlit Lamp",
+"Inscription on the Altar of the Unlit Lamp: On the day all light goes out, the island returns to the beginning. We are those who extinguish and those who relight. The flame atop the tower is put out last",
+"Sunken Ground",
+"Dead campfire · read the log",
 "Place of the Dead Star",
 "Snuffed Wick",
 "Unlit soul lamp",
@@ -389,14 +398,5 @@
 "A curse mist hangs around the brand for 3s · 15% attack every 0.5s",
 "Curse runes burst on the branded enemy · 40% attack",
 "If the branded enemy falls, the brand jumps to the nearest enemy · 80% attack · +2 curse stacks",
-"Curse threads tie the brand to nearby enemies for 3s · 20% attack every second",
-"When a brand flares it leaps once to the nearest other foe (70%)",
-"Winning bid",
-"",
-"Won the bid but not enough money or bag space, so it's void",
-"",
-"Fishing",
-"Fishing bait. Carry it to use one per fish so fish bite faster and rare ones more often",
-"",
-"Angler's Instinct"
+"Curse threads tie the brand to nearby enemies for 3s · 20% attack every second"
 ]

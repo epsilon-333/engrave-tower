@@ -69,6 +69,15 @@ for (const [eid, mid] of Object.entries(CORE_MAP)) {
   CORE_FROM[eid] = mid; (MONSTER_CORES[mid] ||= []).push(eid);
 }
 
+// 이름이 떨구는 몬스터와 어긋나던 것 · 20층 주인이 1등급만 주던 것을 손으로 바로잡는다 (2026-12-23 · coreassign을 다시 돌려도 남는다)
+const FIX_FROM = { frostFang: 'frostWolf', m_frostWolf: 'frostWolf', m_clockSoldier: 'coralCrab', eSkeletons: 'necroAcolyte', supRegen: 'swampQueen', toxicFlask: 'swampQueen', m_jellyfish: 'swampQueen',
+  demonHorn: 'chortShaman', emberHeart: 'salamander', leechFang: 'hyena', pKillBreath: 'raptor' };
+for (const [eid, mid] of Object.entries(FIX_FROM)) {
+  const from = CORE_FROM[eid]; if (!from || !MONSTERS[mid] || from === mid) continue;
+  const old = MONSTER_CORES[from]; old.splice(old.indexOf(eid), 1); if (!old.length) delete MONSTER_CORES[from];
+  CORE_FROM[eid] = mid; (MONSTER_CORES[mid] ||= []).push(eid);
+}
+
 // 숨은 각인의 핵도 몬스터가 떨군다 (2026-12-13 · 사용자): 탑 보스 · 던전 우두머리 하나에 숨은 핵 하나 · 쓰러뜨릴 때 3% · 조건을 채워 받는 길도 그대로
 export const HIDDEN_RATE = 0.03;
 export const HIDDEN_FROM = {}; const HIDDEN_OF = {};

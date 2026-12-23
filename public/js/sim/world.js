@@ -23,6 +23,7 @@ import { SPIRITS, SPIRIT_ELEMS, SPIRIT_GRADES, spiritPower } from '../data/spiri
 export const SPIRIT_OPS = new Set(['summonSpirit', 'spiritEmpower', 'spiritGuard']);
 export const SPIRIT_DMG_ELEM = { fire: 'fire', ice: 'ice', lightning: 'lightning', wind: 'wind', forest: 'poison', dark: 'dark' };
 import { RACES, RACE_FX, RACE_IMMUNE } from '../data/races.js';
+import { RES_START } from '../data/resengs.js';
 import { PASSIVE_FX } from '../data/passives.js';
 import { WPN_BAL } from '../data/wpnbal.js';
 import { computeBuild } from './build.js';
@@ -181,7 +182,7 @@ export class World {
       swingT: 0, swingAng: 0, swingDir: 1, swingMax: 0.16, walkT: 0, liquidT: 0, onLiquid: false, skillCd: 0, skillMax: 6, spinT: 0,
       lastCast: -9, rage: 0, rageT: 0, lastFight: -9,
       dashCharges: 1, dashRecharge: 0, dashCritReady: false, lastShot: -9, whirlT: 0, whirlTick: 0,
-      res: pvp ? Math.max(50, RACES[this.b.race]?.res?.start || 0) : RACES[this.b.race]?.res?.start || 0, /* 결투는 자원 50으로 시작 */ elem: 'fire', elemBonusT: 0, buffs: {}, cds: {}, parryT: 0, parry: null,
+      res: RES_START, /* 어느 종족이든 자원 50으로 시작 (2026-12-23 · 예전엔 마법사만 100 · 나머지 0이라 첫 스킬까지 15초 넘게 기다렸다) */ elem: 'fire', elemBonusT: 0, buffs: {}, cds: {}, parryT: 0, parry: null,
       castT: 0, castMax: 0, castSkill: null, channel: null, souls: souls || [], // 사령술사: 거둔 영혼 (저장과 같은 배열 · 30개까지)
       spirits: [], words: [], focus: 0, focusT: 0, stealthT: 0, airT: 0, soar: null, rush: null, leap: null, charging: null, stored: 0, storedT: 0, hist: [], histT: 0,
       motion: null,
@@ -1001,7 +1002,7 @@ export class World {
         const blink = this.b.race === 'assassin' && !p.riding, bx = p.x, by = p.y;
         let bt = null;
         if (blink) bt = this.blinkDash(dx, dy, true); // 암살자: 대시가 그림자 이동
-        else { p.dashT = 0.16; p.dvx = dx * 400 * (p.riding ? 1.5 : 1); p.dvy = dy * 400 * (p.riding ? 1.5 : 1); }
+        else { p.dashAt = this.t; p.dashT = 0.16; p.dvx = dx * 400 * (p.riding ? 1.5 : 1); p.dvy = dy * 400 * (p.riding ? 1.5 : 1); }
         if (blink) p.invuln = Math.max(p.invuln, BLINK_T.lock + 0.08); // 대시는 무적이 아니다 (2026-12-16 사용자 · 그림자로 가라앉는 암살자 순간이동만 그동안)
         if (p.riding) this.emit({ t: 'raptorLeap', x: p.x, y: p.y });
         p.dashCharges--; if (p.dashRecharge <= 0) p.dashRecharge = d.dashCd * (1 - d.cdr);
@@ -3394,7 +3395,7 @@ export class World {
         const dd = Math.hypot(p.x - e.x, p.y - e.y);
         if (dd > 7 * TILE && !p.down) {
           this.emit({ t: 'lineTele', x1: e.x, y1: e.y, x2: p.x, y2: p.y, dur: 0.8, color: '#c8a0ff', w: 8 }); this.emit({ t: 'text', x: p.x, y: p.y - 26, text: '끌어당김: 구르면 끊긴다', color: '#c8a0ff' });
-          this.delayed.push({ t: 0.8, run: () => { if (e.dead || p.invuln > 0) return; const d2 = Math.hypot(p.x - e.x, p.y - e.y); if (d2 > e.r + 50) { this.knockPlayer(e.x, e.y, d2 - e.r - 40, { ang: Math.atan2(e.y - p.y, e.x - p.x) }); this.emit({ t: 'beamFx', x1: e.x, y1: e.y - 6, x2: p.x, y2: p.y, elem: 'dark' }); } } });
+          const t0 = this.t; this.delayed.push({ t: 0.8, run: () => { if (e.dead || p.invuln > 0 || p.dashAt >= t0) return; /* 예고 동안 구르면 끊긴다 */ const d2 = Math.hypot(p.x - e.x, p.y - e.y); if (d2 > e.r + 50) { this.knockPlayer(e.x, e.y, d2 - e.r - 40, { ang: Math.atan2(e.y - p.y, e.x - p.x) }); this.emit({ t: 'beamFx', x1: e.x, y1: e.y - 6, x2: p.x, y2: p.y, elem: 'dark' }); } } });
         }
       }
       if (k === 'ward' && tick(k, 15)) { e.wardT = this.t + 4; this.emit({ t: 'text', x: e.x, y: e.y - 40, text: '화살 막이 · 4초 동안 투사체 피해 -40%', color: '#9fd8ff' }); }

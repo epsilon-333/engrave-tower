@@ -140,7 +140,7 @@ export const ENGRAVINGS = {
     recipe: { mirror: 6 },
   },
   iceCore: {
-    name: '오우거의 빙핵', slot: 'heart', grade: 3, load: 5, tags: ['ice', 'giant'],
+    name: '눈사람의 빙핵', slot: 'heart', grade: 3, load: 5, tags: ['ice', 'giant'],
     stats: { vit: 8, mres: 10 },
     effects: [
       { type: 'on', event: 'hurt', chance: 1, action: { status: 'chill', stacks: 1 }, text: '나를 때린 적에게 냉기' },
@@ -193,7 +193,7 @@ export const ENGRAVINGS = {
     recipe: { rot: 5 },
   },
   graveContract: {
-    name: '묘지기의 계약', slot: 'back', grade: 5, load: 10, tags: ['shadow'],
+    name: '무덤의 계약', slot: 'back', grade: 5, load: 10, tags: ['shadow'],
     stats: { str: 10, mag: 10, sen: 8 },
     effects: [
       { type: 'add', key: 'crit', v: 0.3, text: '치명타 확률 +30%' },
@@ -210,7 +210,7 @@ export const ENGRAVINGS = {
     recipe: { goo: 5 },
   },
   wogolEye: {
-    name: '늪 거인의 눈', slot: 'head', grade: 1, load: 2, tags: ['shadow'],
+    name: '물 정령의 눈', slot: 'head', grade: 1, load: 2, tags: ['shadow'],
     stats: { sen: 5 },
     effects: [{ type: 'on', event: 'crit', chance: 0.4, action: { status: 'bleed', stacks: 1 }, text: '치명타 시 40% 출혈' }],
     recipe: { wing: 5 },
@@ -339,7 +339,7 @@ export const ENGRAVINGS = {
     recipe: { mirror: 5, wing: 3 },
   },
   ogreFist: {
-    name: '얼음 오우거의 주먹', slot: 'arm', grade: 3, load: 5, tags: ['ice', 'brawl'],
+    name: '눈사람의 주먹', slot: 'arm', grade: 3, load: 5, tags: ['ice', 'brawl'],
     stats: { str: 8 },
     effects: [
       { type: 'on', event: 'hit', chance: 0.2, action: { status: 'chill', stacks: 1 }, text: '공격 시 20% 냉기' },
@@ -400,7 +400,7 @@ export const ENGRAVINGS = {
     recipe: { grave: 1, bone: 4 },
   },
   graveScythe: {
-    name: '묘지기의 낫', slot: 'arm', grade: 5, load: 10, tags: ['shadow', 'bleed'],
+    name: '무덤의 낫', slot: 'arm', grade: 5, load: 10, tags: ['shadow', 'bleed'],
     stats: { str: 10, sen: 10 },
     effects: [
       { type: 'flag', flag: 'critBleed', text: '치명타가 출혈 2중첩' },

@@ -465,7 +465,7 @@ export const CLASS_BAL = {"predator": 1, "behemoth": 0.92, "elementalist": 1.07,
 // 몬스터를 상대할 때의 클래스 보정 (tools/tests/climbsim.mjs 로 클래스마다 오른 층을 비교해 맞춤)
 export const CLASS_BAL_PVE = {}; // 갈래 보정 없음 (2026-11-15): 힘은 각인 등급(SKILL_BAL) · 종족 특성으로 맞춘다
 // 종족 보정 (임시): 종족 특성 · 각인 등급을 맞춘 뒤에도 남는 종족 차이 (등반 시뮬레이션: 종족 각인을 섞어 끼우고 약 30층)
-export const RACE_BAL_PVE = {"dino": 4.22, "wizard": 3.96, "knight": 5.05, "orc": 3.99, "undead": 4.19, "assassin": 3.55, "elf": 3.29, "dragon": 4.71}; // 2026-11-24 종족마다 실제 시작 무기로 레벨 10 · 30 · 60을 재서 평균이 같아지게 (tools/racebal.mjs OWN=1 RAW=1)
+export const RACE_BAL_PVE = {"dino": 3.9, "wizard": 4.64, "knight": 3.85, "orc": 3.92, "undead": 4.74, "assassin": 4.26, "elf": 3.5, "dragon": 3.86}; // 종족마다 실제 시작 무기로 레벨 10 · 30 · 60을 재서 평균이 같아지게 (OWN=1 NOEXT=1 tools/racebal.mjs · 원거리 셋은 0.95 · 2026-12-23 다시 맞춤)
 
 // ── 돈 · 미션으로 얻는 CC기 (누구나 · 어떤 무기로든 · 내 종족의 자원으로 쓴다) ──
 export const CC_EXTRA = {

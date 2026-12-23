@@ -2,7 +2,7 @@
 // DICT(한국어 조각 → 영어)는 build.mjs가 이 파일 앞에 붙인다. 게임 안의 판단(이름 · 정규식 · 표의 열쇠)은 한국어 그대로라 놀이가 바뀌지 않는다.
 (() => {
   if (!window.__lang) { let L = null; try { L = localStorage.getItem('lang'); } catch { /* 저장소 막힘 */ } window.__lang = L || 'en'; }
-  if (window.__lang === 'ko') return;
+  if (window.__lang === 'ko') { koJosa(); return; }
   const SP = window.__lang !== 'zh'; // 낱말 사이를 띄우는 언어 (중국어는 붙여 쓴다)
   const HANGUL = /[가-힣]/;
   const LV = { ru: 'Ур.', es: 'Nv' }[window.__lang], lvOnly = (s) => (LV && s.length < 16 && /^\s*Lv \d/.test(s) ? s.replace(/Lv(?= \d)/g, LV) : s); // 한글 없이 숫자만 붙은 「Lv 12」
@@ -128,4 +128,20 @@
     document.title = tr(document.title);
   };
   if (document.documentElement) start(); else document.addEventListener('DOMContentLoaded', start);
+  // 한국어: 「토비을(를)」처럼 이름 뒤에 둘 다 적어 둔 조사를 화면에 나갈 때 받침에 맞춰 하나로 (2026-12-23)
+  function koJosa() {
+    const RE = /을\(를\)|이\(가\)|은\(는\)|과\(와\)|와\(과\)|\(으\)로/g, HAS = /\((를|가|는|와|과|으)\)/;
+    const DIGIT = { 0: 21, 1: 8, 2: 0, 3: 16, 4: 0, 5: 0, 6: 1, 7: 8, 8: 8, 9: 0 }; // 숫자를 읽은 소리의 받침 (영 일 이 삼 …)
+    const last = (s) => { const m = /([가-힣0-9A-Za-z])[^가-힣0-9A-Za-z]*$/.exec(s); if (!m) return 0; const c = m[1]; if (/\d/.test(c)) return DIGIT[c]; if (/[A-Za-z]/.test(c)) return /[lr]/i.test(c) ? 8 : /[mn]/i.test(c) ? 16 : 0; return (c.charCodeAt(0) - 0xac00) % 28; };
+    const fix = (s, before = '') => (HAS.test(s) ? s.replace(RE, (m, at) => { const b = last(before + s.slice(0, at)); return m === '(으)로' ? (b && b !== 8 ? '으로' : '로') : m[0] === '을' ? (b ? '을' : '를') : m[0] === '이' ? (b ? '이' : '가') : m[0] === '은' ? (b ? '은' : '는') : b ? '과' : '와'; }) : s);
+    window.__josa = fix;
+    const P = CanvasRenderingContext2D.prototype;
+    for (const m of ['fillText', 'strokeText', 'measureText']) { const f = P[m]; P[m] = function (t, ...a) { return f.call(this, typeof t === 'string' ? fix(t) : t, ...a); }; }
+    const node = (n) => {
+      if (n.nodeType === 3) { if (HAS.test(n.data)) { const v = fix(n.data, n.previousSibling?.textContent || ''); if (v !== n.data) n.data = v; } return; }
+      if (n.nodeType === 1 && HAS.test(n.textContent)) for (const c of n.childNodes) node(c);
+    };
+    const go = () => { node(document.documentElement); new MutationObserver((ms) => { for (const m of ms) if (m.type === 'characterData') node(m.target); else for (const n of m.addedNodes) node(n); }).observe(document.documentElement, { subtree: true, childList: true, characterData: true }); };
+    if (document.documentElement) go(); else document.addEventListener('DOMContentLoaded', go);
+  }
 })();

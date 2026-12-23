@@ -1,4 +1,8 @@
 [
+"",
+"Armadura",
+"Rompearmadura aplica 2 acumulaciones de golpe",
+"Destrozo de Armadura",
 "Reparar armadura",
 "Armero Dork",
 "Hablar con el armero Dork · equipo",
@@ -195,6 +199,7 @@
 "Laberinto de Espejos",
 "Laberinto de Espejos. Algo idéntico a mí imita cada uno de mis movimientos. Solo uno es real. El borroso es falso",
 "Laberinto de Espejos: encuentra al verdadero entre los dobles falsos",
+"Laberinto de Espejos: los muros de espejo rebotan los proyectiles. Cuidado con los que vuelven",
 "Caballero de cristal que guarda el Laberinto de Espejos",
 "Muralla de Espejo",
 "Escudo de Espejo",
@@ -393,10 +398,5 @@
 "Tambaleo",
 "Brioso",
 "EXP",
-"",
-"Te acompaña a tu lado",
-"",
-"",
-"",
 ""
 ]

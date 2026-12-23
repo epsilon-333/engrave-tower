@@ -1,4 +1,10 @@
 [
+"Trade goods",
+"",
+"",
+"",
+"Lose half your trade goods",
+"Trade cargo",
 "Crossfire",
 "Golden nails drive down into up to three enemies at the crossing · 60% attack · 0.8s stun",
 "A golden cross monument slams into the crossing and tolls three times · 80% attack each · Heal 3% max health per toll while beside it",
@@ -361,6 +367,7 @@
 "Shadow Cyclone",
 "Shadow Evasion",
 "The shade scatters into eight crows that peck up to four nearby foes · 45% attack each · +1 bleed stack",
+"The shade scatters into eight crows that peck up to four nearby foes · 45% attack each · +1 bleed stack",
 "A wide shadow falls and the rain sweeps across · 85% attack five times · Arrow field",
 "the side with the darker shadow",
 "Shadows need light to exist. Don't forget",
@@ -389,14 +396,7 @@
 "Strength +10",
 "Strength +10%, stronger knockback",
 "Strength +{0}",
+"Per 10 Strength, Strength +1",
 "Per 3 Strength, health +1",
-"Strength · Magic +6, slows enemies that hit you",
-"Strength and Magic raise attack, Agility raises attack speed and evasion, Vitality raises max HP, Sense raises critical hits, and Spirit lowers skill cooldowns and resists status effects",
-"Strength and Magic raise attack, Agility raises attack speed and evasion, Vitality raises max health, Sense raises crits, and Spirit shortens cast time and resists status effects",
-"Strength · Agility",
-"Strength · Health",
-"Strength also softens physical damage a little, and Magic softens magic damage",
-"Guard Charge",
-"The royal guard armor has rusted. Five iron ores and it can be reforged",
-"Royal Guard Shield"
+"Per 6 Strength, health +1"
 ]

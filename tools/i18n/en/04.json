@@ -1,4 +1,8 @@
 [
+"Blades slide off the shelled ones. Change your angle",
+"Armor",
+"Armor break applies 2 stacks at once",
+"Armor Shatter",
 "Armor repair",
 "Armorer Dork",
 "Talk to Armorer Dork · gear",
@@ -195,6 +199,7 @@
 "Mirror Labyrinth",
 "Mirror Labyrinth. Something that looks exactly like me mimics my every move. Only one is real. The blurry one is fake",
 "Mirror Labyrinth: find the real one among the fake doubles",
+"Mirror Labyrinth: mirror walls bounce projectiles. Watch for shots coming back at you",
 "Crystal knight guarding the Mirror Labyrinth",
 "Mirror Rampart",
 "Mirror Shield",
@@ -393,10 +398,5 @@
 "Stagger",
 "Brisk",
 "EXP",
-"Side Blades",
-"Comes along beside you",
-"A spirit flying alongside strikes each pierced enemy again · 35% attack",
-"Turns and dashes once more at another nearby enemy · 70% attack",
-"Two nearby enemies are caged in ribs too · 2s stun · All three cages burst together · 160% attack",
-"Knives also fly into two nearby foes · 50% attack · 0.8s root"
+"Side Blades"
 ]

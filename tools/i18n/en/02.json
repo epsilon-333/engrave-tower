@@ -44,6 +44,7 @@
 "",
 "",
 "",
+"",
 "That's {0}'s job",
 "",
 "",
@@ -344,6 +345,8 @@
 "In 「The Master's Room」, defeat the Old Archer who uses 「Heavenly Arrow Rain」 (only shots from afar",
 "In 「The Master's Room」, defeat the Champion of Bloodied Chains who uses 「Battle Cry Written in Blood」 (hits land only after you batter down the guard",
 "In 「The Master's Room」, defeat the First of the Dead, who refuses death (you must cut with the tip of the scythe · it rises once more",
+"「Time Stop」·「Gravity Collapse」 damage +40",
+"「Corpse Explosion」 +45% · 「Summon Lich」 +35",
 "「Corpse Explosion」 +45% · 「Lord of the Dead」 +35",
 "「Also inflicts on you",
 "Skills marked 「Also slows · chills you」",
@@ -362,6 +365,7 @@
 "「Spirits don't come just because you call. A spirit that suits you reaches out on its own.」",
 "「Spirits only reach out to those born beneath the World Tree.」",
 "「Spirit Arrow」",
+"「Spirit Arrow」 +45% · 「Spirit Burst」 +35",
 "「Spirit Arrow」 +45% · 「Spirit King Descent」 +35",
 "",
 "「One who chants a spell is defenseless.」",
@@ -394,9 +398,5 @@
 "」 is that race only",
 "」 setting sail",
 "」 received",
-"」 picked up · a return portal opened",
-"」 · other races +30",
-"」 learned",
-"」 received (equip at the smithy",
-"」 can be engraved"
+"」 picked up · a return portal opened"
 ]

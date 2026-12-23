@@ -1477,7 +1477,6 @@ function showLifeIntro() {
       <p><b>캐기 · 베기 · 파기</b>: 바위 · 나무 · 반짝이는 흙 앞에서 G (누르고 있으면 계속)</p>
       <p><b>낚시</b>: 물가에서 G → 찌가 가라앉으면 G → 박이 원에 닿을 때 G</p>
       <p><b>농사</b>: 마을 동쪽 텃밭 · 갈고 → 심고 → 물 주기 (X: 씨앗 바꾸기)</p>
-      <p><b>성지</b>: 어느 종족이든 축복 (내 종족 1.5배) · 5단계</p>
     </div>
     <button data-close>확인</button>`);
 }
@@ -2187,7 +2186,7 @@ function showTutorial() {
     <div class="tut">
       <p><b>1. 탐험</b>: 섬을 돌아다니며 몬스터 지대를 찾는다. 지역마다 권장 레벨 · 몬스터가 다르다.</p>
       <p><b>2. 사냥</b>: 몬스터는 가끔 자기 <b>핵</b>을 떨군다. 정예 · 보스일수록 잘 떨군다. 무엇이 어디서 나는지는 「어디서 얻나」.</p>
-      <p><b>3. 각인</b>: 바람결 마을의 <b>공명 제단</b>에서 핵을 끼운다. 스킬 넷은 Q · E · R · F에. 같은 등급 · 같은 단계의 핵 둘은 <b>작업대</b>에서 합쳐 단계를 올린다.</p>
+      <p><b>3. 각인</b>: 바람결 마을의 <b>공명 제단</b>에서 핵을 끼운다. 스킬 넷은 Q · E · R · F에. 똑같은 핵 둘은 <b>작업대</b>에서 합쳐 단계를 올린다.</p>
       <p><b>4. 등반</b>: 각인의 탑은 층마다 몬스터, 5층마다 수호자, 10층마다 구역의 주인. 탑 안에는 각인 · 보상이 없다. 주인을 쓰러뜨리면 체크포인트. 회복은 수호자 · 주인 처치(체력 40%) · 음식(H) · 물약(Z).</p>
       <p><b>5. 수련 · 생활</b>: 종족 성지에서 수련 · 의뢰, 대장간에서 장비 강화. 농사 · 낚시 · 요리(요리 = 탑 안 회복).</p>
       <p>무엇을 할지 모르겠다면 <b>여정(J)</b>과 화면 가장자리의 화살표를 따라가자.</p>
@@ -2383,7 +2382,7 @@ addEventListener('keydown', (e) => {
   if (code === 'Space') { input.dash = true; e.preventDefault(); }
   if (code === 'KeyG' && (world.near || world.act)) tutFlags.interact = true;
   if (code === 'KeyG' && world.nearRemote && !world.near && !world.act) openMeet(world.nearRemote);
-  if (code === 'KeyO' && !world.practice) showSocial();
+  if (code === 'KeyO' && net.up && !world.practice) showSocial();
   if (code === 'Enter' && net.up && !world.pvp) { e.preventDefault(); openChat(); }
   if (code === 'KeyG') input.interact = true;
   if (code === 'KeyQ' || code === 'Digit1') input.s1 = true;
@@ -2397,7 +2396,7 @@ addEventListener('keydown', (e) => {
   if (code === 'KeyK' && world.state === 'play' && !world.practice) openPanel('skills'); // 스킬 화면
   if (code === 'KeyX' && world.life && world.farmRect) { const sd = cycleSeed(world); renderer.banner = { text: sd ? `${GOODS[sd].name} (${save.bag[sd]}개)` : '씨앗이 없다', sub: sd ? '이 씨앗을 심는다 · X로 바꾸기' : '잡화점에서 씨앗을 산다', t: 1.6, color: '#c8e8a0' }; }
   if (code === 'KeyM' && world.map?.outdoor) renderer.bigMap = !renderer.bigMap;
-  if (code === 'KeyN') showRank(); // 랭킹
+  if (code === 'KeyN' && net.up) showRank(); // 랭킹 (온라인일 때만)
   if (code === 'KeyJ' && world.state === 'play' && !world.practice) showQuestLog();
   if (code === 'KeyL' && world.state === 'play') guidebook.open(); // 모험 안내서
   if (code === 'KeyH' && world.state === 'play') eatQuick();

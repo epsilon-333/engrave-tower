@@ -211,6 +211,7 @@
 "",
 "",
 "",
+"",
 "…Cuando tu mayor poder duplica al siguiente, eso se llama el extremo",
 "",
 "…Graba solo lo que tu cuerpo pueda soportar. El espíritu ensancha ese recipiente",
@@ -344,6 +345,8 @@
 "En 「La Sala del Maestro」, derrota al Viejo Arquero que usa 「Lluvia de Flechas Celestial」 (solo disparos desde lejos",
 "En 「La Sala del Maestro」, derrota al Campeón de las Cadenas Ensangrentadas que usa 「Grito de Guerra Escrito con Sangre」 (los golpes solo entran tras romper su guardia",
 "En 「La Sala del Maestro」, derrota al Primero de los Muertos, que rechaza la muerte (debes cortar con la punta de la guadaña · se levanta una vez más",
+"Daño de 「Detener el Tiempo」·「Colapso Gravitatorio」 +40",
+"「Explosión de Cadáver」 +45% · 「Invocar liche」 +35",
 "「Explosión de Cadáver」 +45% · 「Señor de los Muertos」 +35",
 "「También te inflige",
 "Habilidades marcadas 「También te ralentiza · enfría」",
@@ -362,6 +365,7 @@
 "「Los espíritus no vienen solo porque llames. Un espíritu que te va bien te tiende la mano por sí solo.」",
 "「Los espíritus solo tienden la mano a quienes nacieron bajo el Árbol del Mundo.」",
 "「Flecha Espiritual」",
+"「Flecha Espiritual」 +45% · 「Estallido Espiritual」 +35",
 "「Flecha Espiritual」 +45% · 「Descenso del Rey Espiritual」 +35",
 "",
 "「Quien recita un hechizo está indefenso.」",
@@ -394,9 +398,5 @@
 "」 es solo de esa raza",
 "」 zarpa",
 "」 recibido",
-"」 recogido · se abrió un portal de regreso",
-"」 · otras razas +30",
-"」 aprendido",
-"」 recibido (equípalo en la herrería",
-"」 se puede grabar"
+"」 recogido · se abrió un portal de regreso"
 ]

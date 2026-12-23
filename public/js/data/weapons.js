@@ -233,7 +233,7 @@ export const TOWER_WEAPONS = {
   cryptShield: { base: 'swordShield', t: 5, r: 3, tint: TINT.grave, name: '납골당 기사검', lore: '납골당 문의 쇠빗장을 벼린 검. 망자들이 같이 막아 준다.',
     st: { pres: 10, mres: 8, vit: 4 }, fx: [on('hurt', 0.2, buff('crypt', 2, { dmgTakenMul: 0.7 }, '망자의 방패', '#c45cff'), '맞으면 20% 확률로 2초 동안 받는 피해 -30%')],
     sk: { name: '망자의 벽', cd: 12, elem: 'dark', desc: '4초 동안 받는 피해 -50%, 둘레에 저주.', mo: 'guard', do: [{ op: 'buff', id: 'wCrypt', dur: 4, mods: { dmgTakenMul: 0.5 }, color: '#c45cff' }, { op: 'aoe', at: 'self', r: 56, mul: 1.0, stacks: 1, fx: 'doom' }] } },
-  kingsEdge: { base: 'greatsword', t: 5, r: 4, s: 'weapon_lavish_sword', tint: TINT.gold, name: '각인왕의 대검', lore: '50층의 왕이 들던 대검. 쓰러뜨린 자의 수만큼 무거워진다.',
+  kingsEdge: { base: 'greatsword', t: 5, r: 4, s: 'weapon_lavish_sword', tint: TINT.gold, name: '각인왕의 대검', lore: '옛 각인왕이 들던 대검. 쓰러뜨린 자의 수만큼 무거워진다.',
     st: { str: 8, vit: 4 }, fx: [on('kill', 1, buff('kingsEdge', 8, { dmgMul: 1.06 }, null, null, { stack: true, cap: { dmgMul: 1.3 } }), '처치마다 8초 동안 피해 +6% (최대 +30%)')],
     sk: { name: '왕의 심판', cd: 11, desc: '조준한 곳에 빛의 일격. 1초 기절.', mo: 'overhead', do: [{ op: 'aoe', at: 'aim', r: 70, mul: 3.4, stun: 1.0, delay: 0.4, fx: 'holy' }] } },
 

@@ -14,7 +14,7 @@ export const UNLOCKS = [
 ];
 
 export const SYSTEM_NAME = {
-  fishing: '낚시', sanctum: '종족 성지 · 수련', spirit: '정령 계약', farming: '농사', social: '동료 (파티 · 결투 · 길드)', coach: '역마차 (왕도행)',
+  fishing: '낚시', sanctum: '종족 성지', spirit: '정령 계약', farming: '농사', social: '동료 (파티 · 결투 · 길드)', coach: '역마차 (왕도행)',
   mount: '탈것', sailing: '항해 · 섬', 'raid:golem': '레이드 · 고대 골렘', politics: '왕도 정치', 'raid:queen': '레이드 · 서리 여왕',
   oath: '서약', rank: '랭킹', 'raid:dragon': '레이드 · 화룡왕',
 };

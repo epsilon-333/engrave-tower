@@ -20,7 +20,7 @@ export const RACES = {
     growth: { mag: 1 },
     mult: { mag: 1.0, spi: 1.1, str: 0.7, vit: 1.15, pres: 1 }, // 능력치 비율 보정 (높아지는 것 · 낮아지는 것)
     passive: '주문 증폭',
-    res: { key: 'mana', name: '마력', color: '#4a8aff', regen: 2, kill: 5, start: 100 },
+    res: { key: 'mana', name: '마력', color: '#4a8aff', regen: 2, kill: 5 },
   },
   knight: {
     name: '기사', origin: '인간',

@@ -156,7 +156,7 @@ for (const m of pool.filter((x) => !RAIDB.has(x) && !coresOf(x).length)) {
   if (give[0]) FROM[give[0]] = m;
 }
 // 12) 5등급 핵 중 이름으로 몬스터를 정한 것 (세기 5 몬스터 안에서 · 2026-12-13 사용자: 외형 · 이름 · 세기가 다 맞게)
-const PIN = { '좀먹은 심장': 'bookworm', '책벌레의 맥박': 'bookworm', '용궁의 왕관': 'dragonGuard', '얼어붙은 시간': 'timeBat', '얼어붙은 모래시계': 'hourglassSpirit', '얼어붙은 먹물': 'inkWraith', '잉크 왕관': 'inkWraith', '서고의 찬 숨': 'archiveKeeper', '타오르는 장': 'grimoire', '심판의 불길': 'wingedApostle', '망령의 성물함': 'engravedShade', '태엽 군단의 깃발': 'clockSoldier' };
+const PIN = { '좀먹은 심장': 'bookworm', '풍뎅이의 맥박': 'bookworm', '용궁의 왕관': 'dragonGuard', '얼어붙은 시간': 'timeBat', '얼어붙은 모래시계': 'hourglassSpirit', '얼어붙은 먹물': 'inkWraith', '잉크 왕관': 'inkWraith', '서고의 찬 숨': 'archiveKeeper', '타오르는 장': 'grimoire', '심판의 불길': 'wingedApostle', '망령의 성물함': 'engravedShade', '태엽 군단의 깃발': 'clockSoldier' };
 for (const [n, m] of Object.entries(PIN)) { const e = Object.keys(ENGRAVINGS).find((x) => ENGRAVINGS[x].name === n); if (!e || !MONSTERS[m]) { console.log('PIN 없음', n); continue; } if (!gOk(e, m)) console.log('PIN 세기 어긋남', n, m); else FROM[e] = m; }
 if (process.argv[2] === "nowhere") for (const e of Object.keys(FROM)) if (PG[FROM[e]] == null) console.log("나오지 않는 몬스터:", ENGRAVINGS[e].name, FROM[e]);
 const misfit = Object.keys(FROM).filter((e) => !fits(e, FROM[e]));

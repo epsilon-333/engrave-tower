@@ -1,4 +1,13 @@
 [
+"When a brand flares it leaps once to the nearest other foe (70%)",
+"Winning bid",
+"",
+"Won the bid but not enough money or bag space, so it's void",
+"",
+"Fishing",
+"Fishing bait. Carry it to use one per fish so fish bite faster and rare ones more often",
+"",
+"Angler's Instinct",
 "",
 "Fish",
 "Fishing rod",
@@ -231,6 +240,7 @@
 "Cook the fish and crops you gather in your home kitchen. In the Tower, only food (H) and potions (Z) restore health",
 "",
 "Till the field by your house, plant seeds and water them to make them grow",
+"Place two identical Cores with the same number of stars on the Workbench at home or at the Dragon's Nest to gain one star. Five stars is the most",
 "",
 "At the workbench in your house or the smithy, combine two Cores of the same Grade color and Stage, and the left one goes up a Stage. Stage 5 is the max",
 "While you're slowed (slow · chill · bind), damage taken -25",
@@ -388,15 +398,5 @@
 "Wide Burst",
 "Wide Storm",
 "Wide Sky",
-"Wide Spin",
-"Wide Bash",
-"Wide Absorption",
-"Handing it over removes it from your bag",
-"The thrown foe hits the ground and cracks it around them · 40% attack",
-"The floor where the thrown enemy lands cracks six ways · 80% attack · Catches once more 0.5s later (60% damage)",
-"Stomp the downed foe twice · 35% attack each",
-"Overflowing Bog",
-"Overflowing Mana",
-"Overflowing Drops",
-"Overflowing Care"
+"Wide Spin"
 ]

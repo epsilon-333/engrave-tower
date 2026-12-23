@@ -12,7 +12,7 @@ export const COMMON = {
     2: { name: '검은 깃털', d: '떠난 자리에 검은 깃털이 터져 흩날리며 둘레를 벤다 · 공격력 40%', en: ['Black Feathers', 'Black feathers burst where you stood, cutting nearby foes · 40% attack'] },
     3: { name: '남은 그림자', d: '떠난 자리에 그림자가 2초 남아 적을 끈다 · 사라질 때 깃털이 터진다 · 공격력 50%', en: ['Lingering Shade', 'A shade stays where you stood for 2s, luring foes · Bursts into feathers as it fades · 50% attack'] },
     4: { name: '따라오는 깃털', d: '깃털이 줄지어 나를 따라 날아오며 길 위의 적을 벤다 · 공격력 60%', en: ['Trailing Feathers', 'Feathers stream after you, cutting foes along the way · 60% attack'] },
-    5: { name: '까마귀 떼', d: '그림자가 까마귀 여덟로 흩어져 가까운 적 넷을 쫀다 · 하나에 공격력 45% · 출혈 +1중첩', en: ['Murder of Crows', 'The shade scatters into eight crows that peck up to four nearby foes · 45% attack each · +1 bleed stack'] },
+    5: { name: '까마귀 떼', d: '그림자가 까마귀 여덟 마리로 흩어져 가까운 적 넷을 쫀다 · 하나에 공격력 45% · 출혈 +1중첩', en: ['Murder of Crows', 'The shade scatters into eight crows that peck up to four nearby foes · 45% attack each · +1 bleed stack'] },
   },
   // 돌아오는 쌍날: X 자국 → 쇠줄 → 받아 돌기 → 쌍날 톱
   wThrowTwin: { th: 'earth',

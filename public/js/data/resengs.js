@@ -3,6 +3,7 @@
 // 예외 「자원의 불꽃」: 스킬(화염 부여)은 자원을 얻지 않고, 패시브가 불타는 적마다 자원을 준다.
 // 기본 수입은 종족 공통: 처치 +5 · 초당 +2(보스와 싸우는 중엔 초당 +5) — data/races.js · RES_BASE.
 export const RES_BASE = { regen: 2, bossRegen: 5, kill: 5 };
+export const RES_START = 50; // 어느 종족이든 이만큼 갖고 시작한다 (첫 스킬을 바로 쓸 수 있게)
 
 const on = (event, chance, action, text, extra = {}) => ({ type: 'on', event, chance, action, text, ...extra });
 const add = (key, v, text) => ({ type: 'add', key, v, text });

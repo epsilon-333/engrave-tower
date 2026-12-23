@@ -126,10 +126,10 @@ export function createClimb(ctx) {
       if (s.kind === 'lord') {
         const act = actOf(s.f), first = !c.lords[act.n];
         c.lords[act.n] = (c.lords[act.n] || 0) + 1;
-        if (first && act.n === 5) setTimeout(() => ctx.showModal(`<h2>각인의 왕이 쓰러졌다</h2>
+        if (first && act.n === 5) setTimeout(() => ctx.showModal(`<h2>사령술사가 쓰러졌다</h2>
           <p class="lvup">탑 한가운데의 빛이 다시 타오른다.</p>
           <p>삼백 년 전 마지막 왕이 닫은 문 너머, 잠들어 있던 <b>탑의 기억</b>이 깨어난다. 오를수록 그날의 진실에 다가간다.</p>
-          <p class="muted">본편 끝 · 위쪽 탑이 열렸다</p>
+          <p class="muted">위쪽 탑이 열렸다</p>
           <div class="actions"><button data-close>계속</button></div>`), 1200); // 본편 끝 (50층)
         if (s.f < CLIMB_TOP) ctx.banner({ text: '체크포인트', sub: `${s.f + 1}층${first && act.n === 1 && !ctx.locked?.('oath') ? ' · 서약이 열렸다' : ''}`, t: 4, color: '#8ad8ff' });
       }

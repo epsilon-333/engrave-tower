@@ -27,13 +27,12 @@ const dgOf = (save, id) => ((save.dungeons ||= {})[id] ||= { clears: 0 });
 export function dungeonCardHtml(id, save, opts = {}) {
   const L = dungeonLoot(id), en = ENTRANCES[id];
   if (!L) return `<h2>${esc(en?.name || id)}</h2>`;
-  const { D, boss, partName, eng, need, part } = L, rec = dgOf(save, id), have = save.echoes?.[part] || 0;
+  const { D, boss, eng } = L, rec = dgOf(save, id);
   const low = save.level < D.lv - 2;
   return `<h2>${esc(en.name)}</h2><p>${esc(D.blurb)}</p>
     <div class="sq"><p>권장 Lv <b>${D.lv}</b> · 지금 Lv ${save.level}${low ? ' <span class="warn">(위험하다)</span>' : ''}</p>
     <p>가장 깊은 곳의 우두머리: <b>${esc(boss.name)}</b></p>
-    <p>이곳에서만 나는 부산물: <b>${esc(partName)}</b> <small class="muted">(우두머리가 꼭 떨어뜨린다 · 다른 곳에서는 나지 않는다)</small></p>
-    ${eng ? `<p>→ 공명 제단에서 각인 「<b>${esc(eng.name)}</b>」 <small class="muted">(${'★'.repeat(eng.grade)} · 가진 부산물 ${have}개)</small></p>` : ''}
+    ${eng ? `<p>이곳에서만 나는 핵: <b>${esc(eng.name)}</b> <small class="muted">${eng.grade}등급</small></p>` : ''}
     <p>${dgFloorText(dgFloors(id))}</p>
     <p class="muted">${rec.clears ? `정복 ${rec.clears}번${rec.hard ? ` · 어려움 ${rec.hard}번` : ''}` : `처음 정복하면 ◆ ${D.first}`} · 시작 지점의 포탈로 언제든 밖에 나갈 수 있다</p></div>
     <div class="actions"><button id="dgGo">${opts.go || '들어간다'}</button>${rec.clears ? `<button id="dgHard">어려움 (Lv ${D.lv + DG_HARD_LV})</button>` : ''}<button data-close class="ghost">돌아간다</button></div>`;
@@ -46,6 +45,5 @@ export function dungeonCleared(save, s) {
   rec.clears++; if (s.hard) rec.hard = (rec.hard || 0) + 1; rec.best = Math.max(rec.best || 0, s.depth + 1);
   const sub = [], k = s.hard ? 1.5 : 1, g = Math.round(L.D.first * (first ? 1 : 0.3) * k);
   save.gold = (save.gold || 0) + g; sub.push(`${first ? '처음 정복' : '정복'} ◆ ${g}`);
-  sub.push(`${L.partName} → 각인 「${L.eng?.name || ''}」`);
   return { text: `${ENTRANCES[s.id]?.name || ''} 정복!`, sub: sub.join(' · ') };
 }

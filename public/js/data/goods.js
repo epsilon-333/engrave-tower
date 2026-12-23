@@ -48,7 +48,7 @@ export const GOODS = {
   beastMeat: { name: '짐승 고기', cat: 'meat', price: 14, desc: '하이에나 · 랩터 · 서리 늑대에게서 얻는다. 구우면 힘이 난다.', icon: { t: 'meat', c: ['#c8504a', '#f0a0a0', '#f4ecd8'] } },
   crabMeat: { name: '게살', cat: 'meat', price: 18, desc: '산호 게의 단단한 살. 먹으면 몸이 단단해진다.', icon: { t: 'meat', c: ['#f0a080', '#ffe0d0', '#e8603a'] } },
   serpentMeat: { name: '바다뱀 살', cat: 'meat', price: 20, desc: '바다뱀의 살. 먹으면 물속에서 숨이 길어진다.', icon: { t: 'meat', c: ['#6ac8c0', '#c8f0e8', '#3a8a8a'] } },
-  frogLeg: { name: '개구리 다리', cat: 'meat', price: 9, desc: '늪의 진흙 괴물에게서 얻는다. 먹으면 몸이 가벼워진다.', icon: { t: 'meat', c: ['#8ab060', '#d8e8b0', '#5a7a3a'] } },
+  frogLeg: { name: '개구리 다리', cat: 'meat', price: 9, desc: '진흙 괴물 · 독침 개구리에게서 얻는다. 먹으면 몸이 가벼워진다.', icon: { t: 'meat', c: ['#8ab060', '#d8e8b0', '#5a7a3a'] } },
   // ── 잡동사니 ──
   oldBoot: { name: '낡은 장화', cat: 'junk', price: 1, desc: '누군가 잃어버린 장화. 물이 줄줄 샌다.', icon: { t: 'boot', c: ['#6a4a32', '#8a6a4a', '#3a2818'] } },
   // ── 정령석: 세계수 성지에서 정령과 계약할 때 바친다 (몬스터가 가끔 떨어뜨리고, 숲에서 더 자주) ──
@@ -163,7 +163,7 @@ for (const [id, f] of Object.entries(FISH)) GOODS[id] = { name: f.name, cat: 'fi
 // ── 몬스터 부산물: 무기를 만들 때 넣으면 그 몬스터를 닮은 능력이 붙는다 (crafting.js 의 PART_FX) ──
 const PT = (name, shape, c, from, price, rare = false) => ({ name, cat: 'part', price, desc: `${from}에게서 얻는다.${rare ? ' 우두머리만 지닌 귀한 것.' : ''}`, icon: { t: 'part', k: shape, c }, rare });
 Object.assign(GOODS, {
-  slimeGel: PT('끈적한 점액', 'gel', ['#7ed957', '#c8ffb0', '#3a7d2c'], '이끼 늪괴 · 민달팽이', 6),
+  slimeGel: PT('끈적한 점액', 'gel', ['#7ed957', '#c8ffb0', '#3a7d2c'], '이끼 늪괴 · 이끼 민달팽이', 6),
   batWing: PT('박쥐 날개', 'wing', ['#6a5aa8', '#9a8cff', '#3a2e6a'], '동굴 박쥐 · 동굴 잠복자', 8),
   goblinTooth: PT('고블린 이빨', 'fang', ['#e8dca0', '#ffffff', '#a89a5a'], '고블린 · 고블린 주술사', 8),
   poisonGland: PT('독샘', 'gland', ['#9be15d', '#e0ffb0', '#4a7a2a'], '진흙 괴물 · 늪 마녀', 12),
@@ -171,7 +171,7 @@ Object.assign(GOODS, {
   sporeSac: PT('포자 주머니', 'sac', ['#d9b36b', '#fff0b0', '#8a6a2a'], '포자 버섯 · 가스 부풀이', 12),
   salaTail: PT('불도롱뇽 꼬리', 'tail', ['#ff7a2a', '#ffd08a', '#a83a0a'], '불도롱뇽 · 악귀 술사', 18),
   emberDust: PT('불씨 가루', 'dust', ['#ffb066', '#fff0c0', '#c85a1a'], '화염 임프 · 불꽃 호박귀', 18),
-  magmaCore: PT('마그마 핵', 'core', ['#ff5a1a', '#ffd040', '#3a1a10'], '용암 오우거', 26),
+  magmaCore: PT('마그마 핵', 'core', ['#ff5a1a', '#ffd040', '#3a1a10'], '용암 골렘', 26),
   demonHorn: PT('악귀 뿔', 'horn', ['#8a2a2a', '#d86a5a', '#3a0e0e'], '방패 악귀', 22),
   frostFang: PT('서리 송곳니', 'fang', ['#c8e8ff', '#ffffff', '#5a90b8'], '서리 늑대 · 서리 주술사', 22),
   iceCore: PT('얼음 핵', 'core', ['#7ac8f0', '#e0f6ff', '#1a3a8a'], '얼음 오우거 · 얼음 민달팽이', 28),
