@@ -21,6 +21,7 @@ def label(G, lab):
 class Puff:
     """k 부위 · at (몸 가운데 열, 발밑 줄) · ext 가려진 자리까지 넓힌 몫 (열, 줄, 반너비, 반높이) 하나나 여럿 · dep (깊이 가운데, 앞뒤 반두께)"""
     def __init__(s, G, LAB, k, at, ext, dep, soft=2):
+        s.kl = 5      # 돌아갔을 때 명암이 옮겨 가는 세기 (작을수록 납작)
         n, pad = 3, 6; GH, GW = len(G), len(G[0]); s.CX0, s.FT0 = at; s.GH, s.GW = GH, GW; ys, xs = np.mgrid[0:(GH + pad * 2) * n, 0:(GW + pad * 2) * n]; X, Y = (xs + .5) / n - pad, (ys + .5) / n - pad; own = np.array([[LAB[y][x] == k for x in range(GW)] for y in range(GH)])
         ix, iy = np.floor(X).astype(int), np.floor(Y).astype(int); ok = (ix >= 0) & (iy >= 0) & (ix < GW) & (iy < GH); m = np.zeros(X.shape, bool); m[ok] = own[iy[ok], ix[ok]]
         for a, b, rx_, ry_ in ([] if not ext else [ext] if not isinstance(ext, list) else ext): m |= ((X - a - .5) / rx_) ** 2 + ((Y - b - .5) / ry_) ** 2 < 1
@@ -39,7 +40,7 @@ class Puff:
         def mark(p, tn, mi):
             v = to(p); G = np.stack([s.f(v + I3[a] * .3) - s.f(v - I3[a] * .3) for a in range(3)], 1); G /= np.maximum(np.linalg.norm(G, axis=1), 1e-6)[:, None]; dl = lit(G @ A @ Rn.T) - lit(G)      # 돌아가서 빛을 더/덜 받은 만큼만 색을 옮긴다
             x, y = v[:, 0] + s.CX0, s.FT0 - v[:, 1]; bk = np.maximum(0, s.zc - v[:, 2]) * .8; q = np.stack([x, y], 1) - s.c; r = np.maximum(np.linalg.norm(q, axis=1), 1e-3); g = np.maximum(r - bk, -r) / r; x, y = s.c[0] + q[:, 0] * g, s.c[1] + q[:, 1] * g
-            i, j = np.clip(np.floor(x), 0, s.GW - 1).astype(int), np.clip(np.floor(y), 0, s.GH - 1).astype(int); T, K = s.ti[j, i], s.mk[j, i]; ln = s.ln[K]; return np.clip(T + np.round(dl * np.where(ln > 6, 5, 1.8)).astype(int), 0, ln - 1), K
+            i, j = np.clip(np.floor(x), 0, s.GW - 1).astype(int), np.clip(np.floor(y), 0, s.GH - 1).astype(int); T, K = s.ti[j, i], s.mk[j, i]; ln = s.ln[K]; return np.clip(T + np.round(dl * np.where(ln > 6, s.kl, 1.8)).astype(int), 0, ln - 1), K
         return ([(lambda p: s.f(to(p)) * slow, L.MATS[0], mark)], o + Q @ cw, Q, sh or s.rad + (5 if warp else 1))
 def ground(parts):      # 땅 밑으로 내려간 자리는 잘라 낸다 (가라앉기 · 솟기 · 쓰러짐)
     out = []

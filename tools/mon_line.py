@@ -56,6 +56,23 @@ def line(g):
         for q in rm: g.pop(q, None)
     for q in [(x + a, y + b) for (x, y), v in list(g.items()) if v != INK for a, b in N4 if (x + a, y + b) not in g]: g[q] = INK
     return g
+def fill(g, big=10):      # 구멍: 몸에 갇힌 작은 빈칸 · 한 칸 너비로 파인 홈을 외곽선 색으로 메운다
+    g = dict(g); xs = [q[0] for q in g]; ys = [q[1] for q in g]; X0, X1, Y0, Y1 = min(xs) - 1, max(xs) + 1, min(ys) - 1, max(ys) + 1
+    for _ in range(4):
+        add = [(x, y) for y in range(Y0, Y1 + 1) for x in range(X0, X1 + 1) if (x, y) not in g and sum((x + a, y + b) in g for a, b in N4) >= 3]
+        for q in add: g[q] = INK
+        if not add: break
+    left = {(x, y) for y in range(Y0, Y1 + 1) for x in range(X0, X1 + 1)} - set(g)
+    while left:
+        st = [left.pop()]; c = set(st)
+        while st:
+            x, y = st.pop()
+            for a, b in N4:
+                q = (x + a, y + b)
+                if q in left: left.discard(q); c.add(q); st.append(q)
+        if len(c) <= big and (X0, Y0) not in c:
+            for q in c: g[q] = INK
+    return g
 def orphan(g, lim=150):
     o = dict(g)
     for (x, y), v in g.items():
@@ -75,7 +92,7 @@ def polish(anims, near=34, light=False):
     for k, l in G.items():
         out[k] = []
         for im, g in zip(anims[k], l):
-            g = attach(ring(g), fix) if light else line(orphan({q: mp[v] for q, v in g.items()})); r = np.zeros((im.height + 4, im.width + 4, 4), np.uint8)
+            g = attach(ring(g), fix) if light else fill(line(fill(orphan({q: mp[v] for q, v in g.items()})))); r = np.zeros((im.height + 4, im.width + 4, 4), np.uint8)
             for (x, y), v in g.items(): r[y, x] = (*v, 255)
             out[k].append(Image.fromarray(r))
     return out
