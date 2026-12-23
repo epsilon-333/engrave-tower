@@ -47,13 +47,13 @@ def ishaman(P):    # 서리 주술사: 늑대 머리 가죽을 뒤집어썼다 �
 
 @mob('SnowLurker', {'fu': FU, 'ha': ['#243050', '#3c5078', '#6480a4', '#98b8d0', '#d4e8f0'], 'cl': ['#24344c', '#4c6480', '#84a4b8', '#c0dce4', '#ffffff'], 'ic': IC, **EY}, W=84, H=56, foot=46, yaw=.38, pitch=.18, outline=(18, 26, 48), run=8)
 def slurker(P):    # 설원 잠복자: 눈 털로 뒤덮인 납작한 사냥꾼 · 턱이 옆으로 벌어지는 큰 입 · 눈삽 앞발
-    w, s, d, t = W_(P), S_(P), D_(P), P['t']; run = run_(P); y = 6.6 + .4 * sin(t) + (.9 * sin(t * 2) if run else 0) - 1.8 * w + 2.4 * s * (P['u'] == 1.5) - 3.2 * d; C = V(-3 * w + 6 * s - 2 * hit_(P), y, 0); R = rz(.02 - .16 * w + .10 * s + .14 * hit_(P)) @ rx(.45 * d); p = []; sh = lambda x, y_, z: np.sin(z * 2.0 + np.sin(x * .8) * 1.4) > .5
+    w, s, d, t = W_(P), S_(P), D_(P), P['t']; run = run_(P); y = 6.6 + .4 * sin(t) + (.9 * sin(t * 2) if run else 0) - 1.8 * w + 2.4 * s * (P['u'] == 1.5) - 3.2 * d; C = V(-3 * w + 6 * s - 2 * hit_(P), y, 0); R = rz(.02 - .16 * w + .10 * s + .14 * hit_(P)) @ rx(.45 * d); p = []; sh = lambda x, y_, z: (np.sin(x * .9 + np.sin(y_ * 1.1) * .8) > .72) & (np.sin(y_ * 1.6 + z) > 0)
     p.append(([(lambda q: loft([(-12, -.6, 0, 2.6, 4.2), (-7, .8, 0, 5.2, 7.4), (0, 1.8, 0, 6.2, 8.4), (6, .8, 0, 4.8, 7.0)], 18)(q) - .5 * np.sin(q[:, 0] * 1.7 + q[:, 2] * .6), 'fu', ink((lambda x, y_, z: y_ < -2.6 + np.sin(x * 1.6) * .8, 1, 'ha'), (sh, '-1', None)))], C, R, 22))
     p.append(([(shard((x, 5.6 - abs(x + 2) * .16, z), (x - 3.2, 9.6 + l + 1.6 * w, z * 1.3), 1.6), 'ic', ink((lambda X, Y, Z, z=z: Z > z, 3, None))) for x, z, l in ((2.4, 0, 0), (-1.6, 1.4, 1.4), (-5.4, -.6, .6), (-8.6, .6, -1.6))], C, R, 22))
-    H = C + R @ V(8.6, .2, 0); HR = R @ rz(.05 * sin(t) - .06 * s + .16 * w); mo = .16 + 1.0 * w + .5 * s * (P['u'] == 1.5) + .4 * hit_(P)
+    H = C + R @ V(8.6, .2, 0); HR = R @ ry(-1.15) @ rz(.05 * sin(t) - .06 * s + .16 * w); mo = .16 + 1.0 * w + .5 * s * (P['u'] == 1.5) + .4 * hit_(P)
     p.append(([(ell((0, .6, 0), (4.6, 4.0, 5.8)), 'fu', ink((sh, '-1', None), (lambda x, y_, z: (x > 1.6) & (y_ < 1.4), 0, 'mo')))], H, HR, 11))
     for sz in (-1, 1): p.append(([(lambda q, sz=sz: np.maximum(cap((0, -.6, sz * 1.6), (6.6, -.8, sz * .8), 2.7, 1.3)(q), -q[:, 2] * sz + .05), 'ha', ink((lambda x, y_, z, sz=sz: np.abs(z) < .7, 1, 'mo'))), *[(cone((x, -.4, sz * .9), (x + .4, -.4, -sz * .6), .6, .1), 'wh') for x in (2.4, 4.2, 6.0)]], H, HR @ ry(-sz * .55 * mo), 12))
     for fx, ph in ((5.0, 0.), (-7.6, pi)):
         for sz in (-1, 1): a = t + ph + (0 if sz > 0 else pi); lf = max(0, sin(a)) * 2.6 * run; st = cos(a) * 3.8 * run; fr = fx > 0; b = C + R @ V(fx, -.8, sz * 5.4); g = V(C[0] * .5 + fx + 1.6 + st + (5.4 * s if fr else -1.6 * s), 1.3 + lf + (5 * w if fr else 0), sz * (9.6 + d)); p.append(([(cap(b, g, 3.0, 2.3), 'fu', ink((sh, '-1', None))), (ell(g + V(.8, 0, 0), (2.9, 1.5, 2.8)), 'ha'), *[(cone(g + V(2.4, 0, o), g + V(5.6 if fr else 4.2, -.9, o * 1.4), .9, .2), 'cl') for o in (-1.7, 0, 1.7)]], O0, G0, 60))
-    e = [(0, 0, '#38f0ff'), (0, -1, '#d8ffff')] if d < .5 else []; return p, [(H + HR @ V(2.6, 2.8, 4.6), e), (H + HR @ V(3.6, 2.9, 1.2), e)]
+    e = [(0, 0, '#38f0ff'), (0, -1, '#d8ffff')] if d < .5 else []; return p, [(H + HR @ V(3.8, 2.4, 2.4), e), (H + HR @ V(3.8, 2.4, -2.4), e)]
 if __name__ == '__main__': main()

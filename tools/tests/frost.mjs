@@ -44,8 +44,8 @@ const fight = (id, dx, secs, ph = 0) => {
     for (let f = 0; f < 150; f++) { w.player.hp = w.d.maxHp; w.player.x += 0; w.step(idle(w)); pops += w.events.filter((v) => v.t === 'frostPop').length; w.events.length = 0; }
     ok(ph ? pops >= 6 : pops < 6, `${ph ? 3 : 1}단계 조각 터짐 ${pops}`); }
 }
-{ // 2026-12-22 새 기술 열: 모두 시작되고 끝난다 · 가만히 있으면 맞는다
-  const { QUEEN_KIT } = await import(root + '/sim/queen.js'), ks = Object.keys(QUEEN_KIT.skills); ok(ks.length === 10, `새 기술 ${ks.length}`);
+{ // 2026-12-22 새 기술 아홉(떼 기술 백조는 뺐다): 모두 시작되고 끝난다 · 가만히 있으면 맞는다
+  const { QUEEN_KIT } = await import(root + '/sim/queen.js'), ks = Object.keys(QUEEN_KIT.skills); ok(ks.length === 9, `새 기술 ${ks.length}`);
   for (const k of ks) { const { w, e } = mk('climbWitch', 80, 2); w.player.y += 0; const on = w.queenStart(e, w.player, k); let hurt = 0, end = 0; const mv = e.mv;
     for (let f = 0; f < 60 * 9; f++) { w.player.hp = w.d.maxHp; e.mvCd = 9; e.boCd = 9; e.qk.cd.wall = 9; w.step(idle(w)); if (w.player.hp < w.d.maxHp) hurt++; if (!end && e.mv !== mv) end = f; w.events.length = 0; }
     ok(on && end > 0 && hurt > 0 && !e.kGone, `${k}: 끝 ${(end / 60).toFixed(1)}초 · 맞은 ${hurt}`); }

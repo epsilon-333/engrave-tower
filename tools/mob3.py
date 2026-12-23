@@ -53,6 +53,7 @@ def man(P, style, D=MD, floaty=0, lean=.12, step=4.6, both=False):
     if k == 'attack' and D is not MD: K_ = max(1, D['sh'][1] / 8.8); X(hr=tuple(v * K_ for v in q['hr']), hl=tuple(v * K_ for v in q['hl']))
     if k == 'hit': X(pel=(0, -1 + floaty, -2.2), lean=-.24, roll=.12, head=(-.3, .2, .15), hl=(-8.6, 7, 1), hr=(8.6, 7.6, 1)); dr = V(.55, .8, -.1)
     if k == 'death': d = u; X(fall=(-1.45 * d ** 1.4, 0, .12 * d, 0, 2.4 * d, 4 * d), pel=(0, -1.4 * (1 - d) - .6 + floaty * (1 - d), 0), lean=-.15, head=(-.3 * d, 0, .2 * d), hl=(-8.8, 7, 1.4), hr=(8.8, 6.4, 1.4)); dr = V(.8, .6 * (1 - d) + .15, .2); dl = V(-.8, .3, .2)
+    if k == 'attack': q['twist'] = q.get('twist', 0) * .3; q['lean'] = min(q.get('lean', 0), .34)      # 칠 때도 얼굴이 보이게 (몸이 옆으로 돌아가면 모형 티가 난다)
     R = Rig(D, q); R.q = q; wd = lambda v: R.B @ (v / np.linalg.norm(v)); return R, wd(dr), wd(dl)
 def limb2(p, R, am, lm_, r=(1.9, 1.6), l=(2.2, 1.7), hand=None, foot=None, arms='lr', legs='lr', ex=()):      # 팔 · 다리 · 손 · 발
     for k in arms:
@@ -66,9 +67,50 @@ def bow(p, P, R, d, m, st, L_=9.6, tip=None, arrow=None):      # 활: 오른손�
     if arrow and dn: v = h - hl; v = v / np.linalg.norm(v); e = h + v * 4.4; p.append(([(cap(hl, e, .45, .45), arrow), (cone(e, e + v * 3.0, 1.3, .15), arrow)], O0, G0, 60))
 def pole(p, h, d, a, b, r, m, extra=(), front=(0, 0, 1)): rod(p, h, d, a, b, r, m, extra, front, (), 40)
 _M = None
+# ── 납작한 도트로 (2026-12-23 사용자: 「입체 같은 것들도 많이 보이고 · 평면처럼 · 그림체도 맞춰서」)
+#  모형은 자세를 잡는 데만 쓰고 명암은 버린다: 부위마다 색 하나 + 아래로 숨는 면만 한 단 어둡게 · 밝은 테는 몸 윗윤곽에만
+#  부위 사이는 검은 선 대신 그 부위의 짙은 색 · 외톨이 점과 두 칸짜리 얼룩은 둘레 색으로 메운다 (0x72 주인공과 같은 문법)
+CUT = .30
+def march_flat(parts):
+    old = np.digitize; np.digitize = lambda v, b, *a: np.where(old(v, [CUT]) > 0, 2, 1); 
+    try: return L.march_raw(parts)
+    finally: np.digitize = old
+L.march_raw = L.march; L.march = march_flat
+def flat(depth, pid, mat, tone):
+    H, W, n = L.H, L.W, L.SS; B = lambda a: a.reshape(H, n, W, n).transpose(0, 2, 1, 3).reshape(H, W, n * n); P, M, T, D = B(pid), B(mat), B(tone), B(depth); on = (P >= 0).sum(2) >= 5; part = np.full((H, W), -1); mt = np.zeros((H, W), int); tn = np.zeros((H, W), int); dz = np.full((H, W), -1e9)
+    for y, x in zip(*np.nonzero(on)):
+        p = P[y, x]; pm = np.bincount(p[p >= 0]).argmax(); w = p == pm; k = np.bincount(M[y, x][w] * 10 + T[y, x][w]).argmax(); part[y, x], mt[y, x], tn[y, x], dz[y, x] = pm, k // 10, k % 10, D[y, x][w].max()
+    key = np.where(on, mt * 10 + tn, -1); N4 = ((0, 1), (1, 0), (0, -1), (-1, 0))
+    for _ in range(3):      # 작은 얼룩 메우기: 같은 색으로 이어진 덩이가 두 칸 이하면 (빛나는 것은 남긴다)
+        seen = np.zeros((H, W), bool); ch = False
+        for y0, x0 in zip(*np.nonzero(on)):
+            if seen[y0, x0]: continue
+            st = [(y0, x0)]; seen[y0, x0] = True; C = []; nb = {}
+            while st:
+                y, x = st.pop(); C.append((y, x))
+                for a, b in N4:
+                    q = (y + a, x + b)
+                    if not (0 <= q[0] < H and 0 <= q[1] < W) or key[q] < 0: continue
+                    if key[q] == key[y0, x0]:
+                        if not seen[q]: seen[q] = True; st.append(q)
+                    else: nb[key[q]] = nb.get(key[q], 0) + (2 if part[q] == part[y, x] else 1)
+            if len(C) <= 2 and nb and L.MATS[key[y0, x0] // 10] not in ('gl', 'glow', 'ey'):
+                k = max(nb, key=nb.get); ch = True
+                for q in C: key[q] = k
+        if not ch: break
+    mt, tn = np.where(on, key // 10, 0), np.where(on, key % 10, 0); img = np.zeros((H, W, 4), np.uint8); col = lambda m, t: (*L.PAL[L.MATS[m]][int(max(0, min(4, t)))], 255)
+    for y, x in zip(*np.nonzero(on)): img[y, x] = col(mt[y, x], tn[y, x] + (1 if y and not on[y - 1, x] and tn[y, x] == 2 and L.MATS[mt[y, x]] in L.RIM else 0))
+    out = img.copy()
+    for y in range(H):
+        for x in range(W):
+            nb = [(y + a, x + b) for a, b in N4 if 0 <= y + a < H and 0 <= x + b < W]
+            if not on[y, x]:
+                if any(on[q] for q in nb): out[y, x] = (*L.INK, 255)
+            elif any(on[q] and part[q] != part[y, x] and dz[q] > dz[y, x] + .6 and (min(part[q], part[y, x]), max(part[q], part[y, x])) not in L.NOINK for q in nb): out[y, x] = col(mt[y, x], 0)
+    return out, part
 def one(a):
     n, P = a; m = MOBS[n]; m['set'](); r = m['fn'](P); p, dots = r if isinstance(r, tuple) else (r, [])
-    img, part = L.down(*L.march(p)); eyes(img, part, dots); return img
+    img, part = flat(*L.march(p)); eyes(img, part, dots); return img
 def main():
     a = sys.argv[1:]; names = a[0].split(',') if a else [n for n in MOBS if MOBS[n]['mod'] == '__main__']; pv = a[1] if len(a) > 1 else None; out = []
     with Pool(4) as pool:

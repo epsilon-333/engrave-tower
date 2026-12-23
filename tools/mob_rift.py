@@ -18,7 +18,7 @@ def salamander(P): # 화염 악귀: 등줄기가 타는 도마뱀 · 꼬리 끝 
         for sz in (-1, 1): a = t + ph + (0 if sz > 0 else pi); lf = max(0, sin(a)) * 2.2 * run; st = cos(a) * 3.4 * run; b = C + R @ V(fx, .2, sz * 3.6); k = V(C[0] * .6 + fx + (1.0 if i == 0 else -1.6) + st * .5, 5.0 - 2 * d, sz * 8.2); g = V(C[0] * .5 + fx + 1.6 + st + (2.6 * s if i == 0 else -1.6 * s), 1.0 + lf, sz * 9.0); p.append(([(cap(b, k, 2.1, 1.7), 'la', ink((al, '-1' if sz < 0 else '+0', None))), (cap(k, g, 1.6, 1.2), 'la', ink((al, '-1' if sz < 0 else '+0', None))), *[(cone(g, g + V(2.4, -.6, o), .8, .2), 'ho') for o in (-1.2, 0, 1.2)]], O0, G0, 60))
     c = '#fff8c0' if d < .5 else '#4c1810'; return p, [(H + HR @ V(1.8, 1.6, 3.8), [(0, 0, '#1c0808'), (1, 0, c), (0, -1, c), (1, -1, c)] if d < .5 else [(0, 0, c)])]
 
-def ogre(P, m, ck=None, back=None, face=('#fff4a8', '#ffffff'), fist=None, belly=None, tusk='ho', hair=None):
+def ogre(P, m, ck=None, back=None, face=('#fff4a8', '#ffffff'), fist=None, belly=None, tusk='ho', hair=None, rocky=0):
     """오우거: 고릴라처럼 주먹을 짚는 거구 · 두 주먹을 들어 내려친다"""
     D = dict(hip=8.6, hw=4.2, sh=(9.4, 9.6), neck=8.8, arm=(8.2, 8.0), leg=(4.6, 4.4), ank=1.6); w, s, d, t = W_(P), S_(P), D_(P), P['t']; run = run_(P); a = t; q = {**STAND, 'pel': (0, -.6 + .5 * sin(t) + (.7 * sin(2 * t) if run else 0), 0), 'lean': .50, 'fl': (-4.8, 0, .6), 'fr': (4.8, 0, -.6), 'hl': (-12.4, -8.0 + .4 * sin(t), 7), 'hr': (12.4, -8.0 + .4 * sin(t), 7)}
     if run: q.update(fl=(-4.8, max(0, sin(a)) * 2.6, 4.0 * cos(a)), fr=(4.8, max(0, -sin(a)) * 2.6, -4.0 * cos(a)), hl=(-12, -7.6 + max(0, -sin(a)) * 3, 8 - 4.6 * cos(a)), hr=(12, -7.6 + max(0, sin(a)) * 3, 8 + 4.6 * cos(a)))
@@ -27,17 +27,25 @@ def ogre(P, m, ck=None, back=None, face=('#fff4a8', '#ffffff'), fist=None, belly
     if hit_(P): q.update(lean=.1, pel=(0, -1, -2), hl=(-13, 0, 2), hr=(13, 1, 2), roll=.10)
     if d: q.update(fall=(1.25 * d ** 1.4, 0, .10 * d, 0, 1.0 * d, -2 * d), pel=(0, -1.6, 0), hl=(-12, -6 + 6 * d, 5), hr=(12, -6 + 6 * d, 5))
     R = Rig(D, q); p = []; B = R.B; ik_ = list(ck or ())
-    for k, sx in (('l', -1), ('r', 1)):
-        A, kn, f, FR = R.leg[k]; p.append(([(cap(A, kn, 3.6, 3.0), m, ink(*ik_)), (cap(kn, f, 3.0, 2.4), m, ink(*ik_))], O0, G0, 60)); p.append(([(box((0, -.4, 1.2), (2.8, 1.5, 3.6), .7), m)], f, FR, 9))
-        S, e, h = R.arm[k]; p.append(([(cap(S, e, 4.6, 3.7), m, ink(*ik_)), (cap(e, h, 4.0, 4.4), m, ink(*ik_)), (ell(h, (4.8, 4.4, 4.8)), fist or m, ink(*ik_, *[(lambda x, y, z, h=h, o=o: near(x - h[0], o, .45) & (z - h[2] > 1.6), 0, None) for o in (-1.6, 1.0)]))], O0, G0, 60))
-    p.append(([(ell((0, 6.4, -.4), (9.4, 6.8, 6.6)), m, ink(*ik_)), (ell((0, 1.4, .6), (6.6, 5.4, 5.8)), belly or m, ink(*([] if belly else ik_))), *(back(t, w, d) if back else [])], R.pel, B, 19))
-    H, C = R.HR @ rx(-.42), R.H((0, 2.4, 3.4)); mo = .4 + .9 * w + .5 * hit_(P); p.append(([(ell((0, 0, 0), (4.8, 4.4, 4.4)), m, ink((lambda x, y, z: near(y, 1.7, .55) & (z > 1), 0, None))), (lambda q_: np.maximum(ell((0, -1.8, .8), (4.7, 3.2 + mo * .5, 4.6))(q_), q_[:, 1] + .4), m, ink((lambda x, y, z: near(y, -1.2 - mo * .5, .35 + .6 * mo) & (np.abs(x) < 3.2) & (z > 2), 0, 'mo'))), *[(cone((sx * 2.4, -1.8, 4.4), (sx * 2.9, 1.0, 4.8), .8, .2), tusk) for sx in (-1, 1)], *(hair(t, w) if hair else [])], C, H, 12))
-    return p, [(C + H @ V(sx * 1.9, .7, 4.4), [(0, 0, face[0])] + ([(0, -1, face[1])] if face[1] else [])) for sx in (-1, 1)] if d < .5 else [], R, C, H
+    if rocky:      # 골렘: 매끈한 팔다리 대신 모난 돌덩이를 마디마다 쌓는다 (돌 사이는 짙은 틈)
+        J = lambda c, b, F, sd, cut=.66, mm=None: p.append(([(rock((0, 0, 0), b, cut, sd), mm or m, ink(*ik_))], c, F, max(b) * 1.8))
+        for k, sx in (('l', -1), ('r', 1)):
+            A, kn, f, FR = R.leg[k]; J((A + kn) / 2 + V(0, -.6, 0), (3.5, 3.4, 3.5), B, 5 + sx); J(f + V(0, 1.4, .8), (3.6, 2.6, 4.2), FR, 9 + sx, .7)
+            S, e, h = R.arm[k]; F1, F2 = frame(S, e, V(*R.front)), frame(e, h, V(*R.front)); J(S + B @ V(sx * .4, .6, 0), (5.4, 4.6, 5.2), B @ rz(sx * -.25), 21 + sx); J((S + e) / 2 + (e - S) * .14, (3.3, 3.6, 3.3), F1, 27 + sx); J((e + h) / 2 + (e - h) * .10, (4.3, 4.4, 4.3), F2, 33 + sx); J(h, (5.2, 4.4, 5.2), F2, 39 + sx, .7, fist)
+        p.append(([(rock((0, 7.0, -.4), (8.8, 6.0, 6.6), .64, 51), m, ink(*ik_)), *(back(t, w, d) if back else [])], R.pel, B, 19)); p.append(([(rock((0, .8, .6), (5.8, 4.2, 5.4), .66, 57), belly or m, ink(*ik_))], R.pel, B, 12))
+    else:
+        for k, sx in (('l', -1), ('r', 1)):
+            A, kn, f, FR = R.leg[k]; p.append(([(cap(A, kn, 3.6, 3.0), m, ink(*ik_)), (cap(kn, f, 3.0, 2.4), m, ink(*ik_))], O0, G0, 60)); p.append(([(box((0, -.4, 1.2), (2.8, 1.5, 3.6), .7), m)], f, FR, 9))
+            S, e, h = R.arm[k]; p.append(([(cap(S, e, 4.6, 3.7), m, ink(*ik_)), (cap(e, h, 4.0, 4.4), m, ink(*ik_)), (ell(h, (4.8, 4.4, 4.8)), fist or m, ink(*ik_, *[(lambda x, y, z, h=h, o=o: near(x - h[0], o, .45) & (z - h[2] > 1.6), 0, None) for o in (-1.6, 1.0)]))], O0, G0, 60))
+        p.append(([(ell((0, 6.4, -.4), (9.4, 6.8, 6.6)), m, ink(*ik_)), (ell((0, 1.4, .6), (6.6, 5.4, 5.8)), belly or m, ink(*([] if belly else ik_))), *(back(t, w, d) if back else [])], R.pel, B, 19))
+    H, C = R.HR @ rx(-.42), R.H((0, 3.2, 4.6)); mo = .4 + .9 * w + .5 * hit_(P); K_ = 1.18
+    skull_ = rock((0, .2, 0), (5.2, 4.7, 4.7), .74, 63) if rocky else ell((0, 0, 0), (5.4, 5.0, 4.8)); p.append(([(skull_, m, ink((lambda x, y, z: near(y, 1.0, 1.35) & (np.abs(x) < 4.2) & (z > 1), 0, None))), (lambda q_: np.maximum(ell((0, -2.0, .8), (5.2, 3.5 + mo * .5, 4.9))(q_), q_[:, 1] + .5), m, ink((lambda x, y, z: near(y, -1.9 - mo * .5, .45 + .6 * mo) & (np.abs(x) < 3.4) & (z > 2), 0, 'mo'))), *[(cone((sx * 2.6, -2.4, 4.8), (sx * 3.1, .4, 5.2), .9, .25), tusk) for sx in (-1, 1)], *([(lambda q, s_=s_: s_(q / K_) * K_, *g) for s_, *g in hair(t, w)] if hair else [])], C, H, 15))
+    return p, [(C + H @ V(sx * 2.2, .7, 4.9), [(0, 0, face[0])] + ([(0, -1, face[1])] if face[1] else [])) for sx in (-1, 1)] if d < .5 else [], R, C, H
 @mob('MagmaOgre', {'la': LA, 'fi': FI, 'ho': HN, **EY}, W=112, H=80, foot=64, yaw=.55, pitch=.16, outline=(16, 8, 10), z=.92)
 def magma(P):      # 용암 오우거: 식은 돌껍질이 갈라져 속이 비친다 · 등에서 용암이 솟는다
     w, s, d = W_(P), S_(P), D_(P); ck = [(crk(.52, .30 + .12 * w), 1 if d < .6 else 0, 'fi'), (crk(.52, .13 + .14 * w), 2 if d < .6 else 0, 'fi')]
     back = lambda t, w, d: [(cone((x, 10.4, z), (x * 1.35, 14.4 + h, z - 2.6), 2.4, .5), 'la', ink((lambda X, Y, Z, h=h: Y > 13 + h * .4, 1 + int(w > .5), 'fi'))) for x, z, h in ((-5, -3, 1.4), (0, -4, 3.4), (5, -3, 1.6), (-2.6, -5, .4), (3, -5.4, .6))]
-    p, e, R, C, H = ogre(P, 'la', ck, back, ('#fff4a8', '#ffc040')); return p, e
+    p, e, R, C, H = ogre(P, 'la', ck, back, ('#fff4a8', '#ffc040'), rocky=1); return p, e
 
 @mob('Imp', {'rd': RD, 'wi': ['#280c1c', '#581830', '#8c2c44', '#c4505c', '#f09c90'], 'ho': HN, 'fi': FI, **EY}, W=68, H=60, foot=50, yaw=.52, pitch=.12, outline=(28, 6, 14), z=.94)
 def imp(P):        # 화염 임프: 큰 머리 · 작은 박쥐 날개 · 세모 꼬리 · 삼지창을 흔들며 뛰어다닌다

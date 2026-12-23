@@ -40,14 +40,14 @@ def slug(P, m, back=None, L_=11.0, r=4.6, eye=('#101018', '#ffffff'), belly=None
     lift = 5.2 * (1 - d) + 3 * w - 1.6 * s; pts = [(-L_ * st, .9, 0, 1.4, 1.6), (-L_ * .55 * st, rr * .72, 0, rr * .82, r * .9), (0, rr * .86, 0, rr, r * 1.05), (L_ * .52 * st, rr * .9 + lift * .5, 0, rr * .84, r * .86), (L_ * .82 * st, rr * 1.05 + lift, 0, rr * .86, r * .88)]
     p.append(([(loft(pts, 16), m, ink((lambda x, y_, z: y_ < 1.5, 1, belly or m), (lambda x, y_, z: (np.sin(x * 1.1) > .75) & (y_ < rr * 1.1), '-1', None)))], C, G0, L_ * 2))
     H = C + V(L_ * .9 * st, rr * 1.1 + lift, 0); p.append(([(ell((0, 0, 0), (r * .92, r * .86, r * .88)), m)], H, rz(.1 * sin(t)), r * 1.4)); e = []
-    for sx in (-1, 1): q = H + V(.8 + .6 * sin(t + sx) - 2 * s * 0, 5.6 * (1 - d) + .6 + 1.2 * w, sx * 2.4); p.append(([(cap(H + V(.2, 1.4, sx * 1.4), q, .95, .75), m), (sph(q, 1.75), 'ey')], O0, G0, 60)); e.append((q + V(.4, 0, 1.2 if sx > 0 else .6), [(0, 0, eye[0])] if d < .5 else []))
+    for sx in (-1, 1): q = H + V(.8 + .6 * sin(t + sx) - 2 * s * 0, 5.6 * (1 - d) + .6 + 1.2 * w, sx * 2.4); p.append(([(cap(H + V(.2, 1.4, sx * 1.4), q, .95, .75), m), (sph(q, 2.15), 'ey')], O0, G0, 60)); e.append((q + V(.7, -.2, 1.2 if sx > 0 else .6), [(0, 0, eye[0]), (0, -1, eye[0])] if d < .5 else []))
     if back: p += back(C, st, rr, up, t, P)
     return p, e
 def spider(P, m, lm, eyec, R0=(7.4, 5.8, 7.0), hd=4.2, leg=(8.6, 10.6), n=4, ink_b=(), ink_l=(), deco=None, fang='wh', y0=7.4, r=1.25, wide=1.0, eyes_=2):
     """거미 꼴: 관절이 몸 위로 솟은 긴 다리 여덟 · 배와 머리가슴 (x가 앞)"""
     w, s, d, t = W_(P), S_(P), D_(P), P['t']; y = y0 + .5 * sin(t) - 1.8 * w + 1.2 * s - (y0 - 2.4) * d; C = V(-3 * w + 7 * s - 2 * hit_(P), y, 0); R = rz(.10 + .26 * w - .20 * s + .18 * hit_(P)); p = []
-    p.append(([(ell((-7.2, 1.8, 0), R0), m, ink(*ink_b))], C, R @ rz(.06 * sin(t + 1)), 18)); p.append(([(ell((1.6, 0, 0), (5.0, 3.9, 4.6)), m, ink((lambda x, y_, z: y_ < -1.4, '-1', None))), (ell((5.6, -.4, 0), (hd * .86, hd * .8, hd)), m)], C, R, 13))
-    for sx in (-1, 1): p.append(([(lock([(7.4, -1.8, sx * 1.5), (9.8 + s, -3.0 + w * 2.4, sx * 1.9), (9.6 + 1.6 * s, -5.6 + w * 3.6, sx * 1.3)], 1.2, .25), fang)], C, R, 16))
+    p.append(([(ell((-7.2, 1.8, 0), R0), m, ink(*ink_b))], C, R @ rz(.06 * sin(t + 1)), 18)); p.append(([(ell((1.6, 0, 0), (5.0, 3.9, 4.6)), m, ink((lambda x, y_, z: y_ < -1.4, '-1', None)))], C, R, 13)); H = C + R @ V(6.2, .6, 1.0); HR = R @ ry(-1.25); p.append(([(ell((0, 0, 0), (hd * 1.12, hd * 1.02, hd * 1.18)), m)], H, HR, 9))      # 머리는 화면 쪽으로 틀어 얼굴이 보이게
+    for sx in (-1, 1): p.append(([(lock([(3.4, -1.8, sx * 1.7), (5.4 + s, -3.0 + w * 2.0, sx * 2.1), (5.2 + 1.6 * s, -5.4 + w * 3.0, sx * 1.5)], 1.2, .25), fang)], H, HR, 12))
     for i in range(n):
         for sx in (-1, 1):
             a = t + i * 1.7 + (0 if sx > 0 else pi); lf = max(0, sin(a)) * 3.2 * run_(P); sw = cos(a) * 2.6 * run_(P); f0 = i / (n - 1) * 2 - 1; ang = -f0 * 1.05; b = C + R @ V(2.6 - i * 1.8, .4, sx * 3.4); fr = i == 0
@@ -55,7 +55,7 @@ def spider(P, m, lm, eyec, R0=(7.4, 5.8, 7.0), hd=4.2, leg=(8.6, 10.6), n=4, ink
             if d: k = k + V(0, 2 * d, -sx * 3 * d); g = g + V(0, 3 * d * (d > .5), -sx * 6 * d)
             p.append(([(cap(b, k, r * 1.05, r), lm, ink(*ink_l)), (cap(k, g, r, .35), lm, ink((lambda x, y_, z, g=g: y_ < g[1] + 2.2, '-1', None), *ink_l))], O0, G0, 60))
     if deco: p += deco(C, R, P)
-    e = [(C + R @ V(8.4, 1.1 + .8 * (i // 2), zz), [(0, 0, eyec[0]), (0, -1, eyec[1])] if i < 2 else [(0, 0, eyec[0])]) for i, zz in enumerate((3.2, -.4, 4.4, 1.4)[:eyes_ * 2 if eyes_ > 1 else 2])] if d < .6 else []; return p, e
+    e = [(H + HR @ V(hd * (1.0 - .25 * (i // 2)), .4 + 2.4 * (i // 2), zz), [(0, 0, eyec[0]), (0, -1, eyec[1])] if i < 2 else [(0, 0, eyec[0])]) for i, zz in enumerate((2.2, -2.2, 2.6, -2.6)[:eyes_ * 2 if eyes_ > 1 else 2])] if d < .6 else []; return p, e
 def ears(p, C, H, m, l=6.2, y=.4, w=2.0, inn=None):
     for sx in (-1, 1): p.append(([(puffy([(0, w), (sx * l * .6, w * 1.3), (sx * l, w * .9 + 1.6), (sx * l * .7, -w * .3), (0, -w * .9)], .8, 1.6), m, ink((lambda x, y_, z: (np.abs(x) < l * .75) & (np.abs(y_ - np.abs(x) * .28) < w * .42), '-1', inn)))], C + H @ V(sx * 3.7, y, -.4), H @ ry(-sx * .35), l + 2))
 def robe(P, R, p, m, hem=None, belt=None, r0=3.3, r1=6.0, h=10.6, n=5, amp=1.4, sway=0):
