@@ -5,8 +5,9 @@ BO = ['#4c4438', '#8c8068', '#c8bc98', '#f0e8cc', '#ffffff']; RU = ['#28201c', '
 MD_ = dict(hip=8.8, hw=2.6, sh=(5.6, 8.6), neck=10.4, arm=(5.4, 5.4), leg=(4.6, 4.4), ank=1.0)
 def skull(p, C, H, w, m='bo', eye=None, hit=0):
     mo = .3 + 1.1 * w + .8 * hit; p.append(([(ell((0, .9, -.2), (4.6, 4.3, 4.8)), m, ink((lambda x, y, z: (np.hypot((np.abs(x) - 1.9), (y - .3) * .9) < 1.5) & (z > 2), 0, 'mo'), (lambda x, y, z: (np.abs(x) < .7 - .3 * (y + 1)) & near(y, -1.7, .8) & (z > 2), 0, 'mo'))), (box((0, -2.6, 1.6), (2.5, 1.0, 2.6), .5), m, ink((lambda x, y, z: (np.sin(x * 3.2) > .5) & (y < -2.2), 0, None))), (box((0, -3.8 - mo, 1.4), (2.3, .8, 2.4), .4), m), (box((0, -3.3 - mo * .4, .8), (1.8, .4 + mo * .4, 1.8), .1), 'mo', ink((al, 0, None)))], C, H, 11))
-def ribs(p, R, m='bo', n=4):
-    B = R.B; p.append(([(lock([(0, 0, -1), (0, 4, -1.8), (0, 9, -1.2)], 1.1, 1.0), m, ink((lambda x, y, z: np.sin(y * 2.6) > .5, 0, None))), *[(lock([(0, 8.6 - i * 1.7, -1.6), (sx * (3.6 - .25 * i), 8.2 - i * 1.7, -.4), (sx * (3.2 - .3 * i), 7.4 - i * 1.7, 2.2), (sx * .7, 7.6 - i * 1.6, 3.0)], .75, .6), m) for i in range(n) for sx in (-1, 1)], (ell((0, .4, 0), (3.6, 1.7, 2.6)), m, ink((lambda x, y, z: (np.hypot(np.abs(x) - 1.6, y - .4) < .8) & (z > 0), 0, None)))], R.pel, B, 13))
+def ribs(p, R, m='bo', n=4):      # 갈비: 새까만 속 위에 굵은 뼈 줄 셋 · 가운데 가슴뼈 · 잘록한 등뼈 · 골반 (작은 크기에서도 해골로 읽히게)
+    B = R.B; bar = lambda x, y, z: (np.abs(np.mod(y - 4.2 + .10 * np.abs(x), 2.3) - 1.15) < .62) | (np.abs(x) < .6)
+    p.append(([(ell((0, 6.7, 0), (4.5, 3.6, 3.2)), 'mo', ink((bar, 2, m), (lambda x, y, z: bar(x, y, z) & (x > 2.4), 1, m)))], R.pel, B, 13)); p.append(([(cap((0, 0, 0), (0, 4, 0), 1.0, 1.0), m, ink((al, '-1', None)))], R.pel, B, 8)); p.append(([(ell((0, .3, 0), (3.5, 1.5, 2.5)), m, ink((lambda x, y, z: (np.hypot(np.abs(x) - 1.5, y - .3) < .75) & (z > 0), 0, 'mo')))], R.pel, B, 8))
 PAL = {'bo': BO, 'ru': RU, 'ir': IR, 'so': SO, 'rt': RT, 'sh': SH, 'pu': PU, 'cl': ['#381420', '#6c2430', '#a03c40', '#cc6858', '#f0a890'], **EY}
 
 @mob('Skeleton', PAL, W=80, H=68, foot=54, yaw=.60, pitch=.13, outline=(24, 20, 24), z=.94)

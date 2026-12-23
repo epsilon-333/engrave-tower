@@ -1,7 +1,7 @@
 """탑 밖 사람 꼴 · 거구 · 우두머리 (공용 틀 tools/mob3.py · 식구 tools/mobfam.py)"""
 from mobfam import *
 from mob_cave import EY, MO, gob_head, GB, GD
-from mob_rift import ogre, crk, demon_face, FI, HN, IR, RD
+from mob_rift import ogre, golem, slab, crk, demon_face, FI, HN, IR, RD
 from mob_grave import skull, ribs, BO, RU, SO, SH, PU, MD_
 from mob_frost import IC, FU, GL, BL, SK, shard
 GO = ['#5c3814', '#a06c1c', '#dca834', '#fce078', '#fffcd0']; ST_ = ['#242c3c', '#4c5c70', '#8094a4', '#b8ccd0', '#f0fcf8']; LE = ['#24160f', '#4c301f', '#7c5434', '#ac8054', '#dcb888']; HU = ['#6c3c2c', '#a86c48', '#dca478', '#f8d4a8', '#fff0d4']; WD = ['#2c1c18', '#543828', '#84603c', '#b88c5c', '#e4c090']
@@ -106,16 +106,19 @@ seam = [(lambda x, y, z: np.abs(np.sin(x * .5 + np.sin(y * .6) * 1.6 + z * .4)) 
 RKC = ['#2c2824', '#54483c', '#847460', '#b4a488', '#e4d8b8']
 def rocks(m, cr=None, n=1): return lambda t, w, d: [(cone((x, 9.6, z), (x * 1.3, 13.4 + h, z - 2.0), 2.8, 1.0), m) for x, z, h in ((-5.4, -2.4, .6), (.6, -3.6, 2.2), (5.6, -2.0, .2))] + ([(cone((x, 10.4, z), (x * 1.5, 16.4 + h + w, z - 4), 1.8, .2), cr, ink((lambda X, Y, Z, x=x: X > x * 1.2 + .2, 3, None))) for x, z, h in ((-2.6, -3.4, 1.6), (3.2, -3.0, 0), (-6.6, -1.6, -2))] if cr else [])
 mossy = lambda m: (lambda q: np.maximum(ell((0, 8.4, -.4), (9.9, 5.0, 7.1))(q), 9.0 + 1.1 * np.sin(np.arctan2(q[:, 0], q[:, 2]) * 5) - q[:, 1]), m, ink((lambda x, y, z: np.sin(x * 1.8) * np.sin(z * 1.7 + y) > .4, '+1', None)))
+mantle = lambda m, y0=8.4: (lambda q: np.maximum(ell((0, 8.2, -.6), (12.6, 5.6, 6.6))(q), y0 + 1.4 * np.sin(np.arctan2(q[:, 0], q[:, 2]) * 5) - 1.4 * np.cos(q[:, 0] * .24) - q[:, 1]), m)      # 두 어깨를 덮는 이끼 망토
 @mob('RockGolem', {'st': RKC, 'cr': ['#5c3014', '#b8641c', '#f8a838', '#ffe48c', '#ffffff'], **EY}, outline=(24, 18, 18), **OG)
-def rgolem(P): p, e, R, C, H = ogre(P, 'st', rocky=1, ck=seam, back=rocks('st', 'cr'), face=('#ffd048', '#fff4b0'), tusk='st'); return p, e      # 바위 골렘: 호박빛 결정
+def rgolem(P): return golem(P, 'st', seam, ('#ffd048', '#fff4b0'), 'cr', lambda t, w: [(cone((x, 9.0, z), (x * 1.4, 13.0 + h + w, z - 3.4), 2.2, .2), 'cr', ink((lambda X, Y, Z, x=x: X > x * 1.2, 3, None))) for x, z, h in ((-6, -3, 1.6), (-1.6, -4.4, 4.6), (3.4, -4, 2.6), (7.4, -2.4, -.6))])[:2]      # 바위 골렘: 등과 가슴에 호박빛 결정
 @mob('SwampTroll', {'st': ['#28302c', '#4c5848', '#788468', '#a8b48c', '#dce4bc'], 'mo_': MO, 'fl': ['#6c2448', '#b84878', '#f488ac', '#ffd0dc', '#ffffff'], **EY}, outline=(14, 24, 20), **OG)
-def stroll(P):     # 이끼 골렘(들판): 이끼 망토와 덩굴 · 등에 핀 꽃
-    p, e, R, C, H = ogre(P, 'st', rocky=1, ck=seam + [(lambda x, y, z: np.sin(x * .7 + 1) * np.sin(y * .8 + z * .5) > .62, 2, 'mo_')], back=rocks('st'), face=('#e8ff80', '#ffffff'), tusk='st', hair=lambda t, w: [(lambda q: np.maximum(ell((0, .6, -.3), (5.3, 5.0, 5.0))(q), 2.0 + .8 * np.sin(q[:, 0] * 2) - q[:, 1]), 'mo_'), *[(lock([(x, 2.4, 3.6), (x * 1.1, -1, 4.8), (x * 1.2 + .4 * sin(t), -4.4, 4.4)], .9, .3), 'mo_') for x in (-3.8, 3.8)]])
-    p.append(([mossy('mo_'), *[(lambda q, x=x, z=z: np.hypot(np.hypot(q[:, 0] - x, q[:, 2] - z) - 0, q[:, 1] - y) - 1.5, 'fl', ink((lambda X, Y, Z, x=x, z=z: np.hypot(X - x, Z - z) < .6, 3, 'wh'))) for x, y, z in ((-4.4, 13.2, 1.6), (3.0, 14.2, .4), (6.6, 11.6, 2.4))]], R.pel, R.B, 18)); return p, e
+def stroll(P):     # 이끼 골렘(들판): 이끼 망토와 덩굴 · 어깨에 핀 꽃
+    p, e, R, C, H = golem(P, 'st', seam, ('#e8ff80', '#ffffff'), None, None, [mantle('mo_')]); t = P['t']
+    p.append(([(lambda q: np.maximum(slab((5.3, 5.0, 4.9))(q), 2.6 + .8 * np.sin(q[:, 0] * 1.8) - q[:, 1]), 'mo_'), *[(lock([(x, 3.4, 4.0), (x * 1.1, 0, 4.8), (x * 1.1 + .4 * sin(t), -3.4, 4.4)], 1.0, .4), 'mo_') for x in (-4.4, 4.4)]], C, H, 11)); p.append(([(sph((x, y, z), 1.7), 'fl', ink((lambda X, Y, Z, x=x, y=y: np.hypot(X - x, Y - y) < .7, 3, 'wh'))) for x, y, z in ((-8.4, 13.4, 2.6), (-5.0, 14.4, .4), (9.4, 12.8, 2.4))], R.pel, R.B, 20)); return p, e
 @mob('RuinSentinel', {'st': ['#3c3444', '#6c6070', '#a0949c', '#d0c8c4', '#f8f4e8'], 'gl': GL, 'go': GO, **EY}, outline=(24, 20, 34), **OG)
-def rsent(P):      # 폐허 파수꾼: 깎은 돌 판에 푸른 글자 · 왕관 같은 투구
-    w, d = W_(P), D_(P); gly = [(lambda x, y, z: (np.abs(np.mod(y + 20, 4.4) - 2.2) < .4) | ((np.abs(np.mod(x + 20, 5.0) - 2.5) < .4) & (np.sin(y * .7) > 0)), 0, None), (lambda x, y, z: (np.abs(np.mod(x + y * .5 + 40, 6.4) - 3.2) < .55) & (np.abs(np.mod(y + 20, 4.4) - 4.2) < 1.0), (1 + int(w > .5)) if d < .6 else 0, 'gl')]
-    p, e, R, C, H = ogre(P, 'st', rocky=1, ck=gly, back=rocks('st'), face=('#78f0ff', '#e0ffff'), tusk='st', hair=lambda t, w: [(lambda q: np.maximum(ell((0, .8, -.2), (5.5, 5.0, 5.2))(q), 2.0 - q[:, 1]), 'st', ink((lambda x, y, z: y < 3.0, 2, 'go'))), *[(box((x, 6.0, zz), (.9, 1.8, .8), .2), 'st') for x, zz in ((-3.4, 1), (0, 2), (3.4, 1))]]); return p, e
+def rsent(P):      # 폐허 파수꾼: 깎은 돌 판 · 푸른 심장 · 금테 두른 왕관 투구
+    w, d = W_(P), D_(P); gly = [(lambda x, y, z: (np.abs(np.mod(y + 20, 5.2) - 2.6) < .4), 0, None)]
+    p, e, R, C, H = golem(P, 'st', gly, ('#78f0ff', '#e0ffff'), 'gl'); p.append(([(box((0, 4.6, -.2), (5.2, 1.3, 4.9), .4), 'go'), *[(box((x, 7.2, zz), (1.0, 2.4 if x == 0 else 1.7, .9), .2), 'st', ink((al, '+1', None))) for x, zz in ((-4, 2.6), (0, 4.0), (4, 2.6))]], C, H, 12))
+    for k, sx in (('l', -1), ('r', 1)): p.append(([(box((sx * 1.0, 3.4, 0), (4.2, 1.0, 4.4), .4), 'go')], R.arm[k][0], R.B @ rz(sx * -.30), 10))
+    return p, e
 @mob('Yeti', {'fu': FU, 'sk': ['#243860', '#3c6090', '#6890b8', '#a0c4d8', '#dcf0f4'], 'ho': HN, 'cl': ['#481c2c', '#8c3440', '#c86054', '#f0a080', '#ffe0c4'], **EY}, outline=(24, 32, 56), **OG)
 def yeti(P):       # 설원 오우거: 흰 털 거구 · 푸른 얼굴과 주먹 · 굽은 뿔
     tuft = [(lambda x, y, z: np.sin(x * 1.5 + np.sin(y * 1.3) * 1.4) * np.sin(y * 1.1 + z * .8) > .55, '-1', None)]; p, e, R, C, H = ogre(P, 'fu', tuft, lambda t, w, d: [(cone((x, 9.0, z), (x * 1.4, 12.6, z - 3), 2.4, .3), 'fu') for x, z in ((-6, -2), (-2, -4), (2.4, -4), (6, -2))], ('#ffe860', '#ffffff'), fist='sk', belly='sk', hair=lambda t, w: [(lambda q: np.maximum(ell((0, .9, -.6), (5.8, 5.6, 5.2))(q), -ell((0, -.6, 5.0), (4.0, 3.8, 4.6))(q)), 'fu', ink((lambda x, y, z: np.sin(x * 2.4 + y) > .5, '-1', None))), *[(lock([(sx * 3.6, 4.0, .4), (sx * 7.2, 5.4, .6), (sx * 7.6, 9.6, 2.2)], 1.6, .25), 'ho') for sx in (-1, 1)]]); return p, e
@@ -125,8 +128,10 @@ def rthrow(P):     # 바위 투척꾼: 외눈 거인 · 머리 위로 바위를 
     if w > .4: h = (R.arm['l'][2] + R.arm['r'][2]) / 2 + V(0, 5.0, 0); p.append(([(lambda q: ell((0, 0, 0), (7.0, 6.0, 6.2))(q) + .5 * np.sin(q[:, 0] * .9 + 1) * np.sin(q[:, 1] * 1.1), 'st', ink(*seam, (lambda x, y, z: np.sin(x * .9) * np.sin(y + z) > .6, '-1', None)))], h, rz(.3), 9))
     return p, [(C + H @ V(.6, 1.0, 5.4), [(x, y, '#f8f0dc') for x in (-1, 0, 1) for y in (0, -1, -2)] + [(0, 0, '#201010'), (0, -1, '#201010')])] if D_(P) < .5 else [(C + H @ V(.6, 1.0, 5.4), [(x, 0, '#401c14') for x in (-1, 0, 1)])]
 @mob('RaidGolem', {'st': ['#1c2030', '#38405c', '#606c8c', '#98a8bc', '#dce8ec'], 'gl': ['#5c3410', '#c07818', '#fcc040', '#fff0a4', '#ffffff'], 'mo_': MO, **EY}, outline=(12, 14, 28), **BG)
-def raidg(P):      # 고대 골렘: 금빛 글자가 타오르는 검푸른 거석
-    w, d = W_(P), D_(P); gly = seam + [(lambda x, y, z: np.abs(np.sin(x * .55 + np.sin(y * .5) * 1.5 + z * .3)) < .05 + .06 * w, 1 + int(w > .5), 'gl')]; p, e, R, C, H = ogre(P, 'st', rocky=1, ck=gly, back=rocks('st', 'gl'), face=('#ffd048', '#ffffff'), tusk='st'); p.append(([mossy('mo_')], R.pel, R.B, 17)); return p, e
+def raidg(P):      # 고대 골렘: 금빛 심장이 타오르는 검푸른 거석 · 어깨의 선돌 · 이끼
+    t, w, d = P['t'], W_(P), D_(P); p, e, R, C, H = golem(P, 'st', seam, ('#ffd048', '#ffffff'), 'gl', None, [mantle('mo_', 10.4)])
+    for k, sx in (('l', -1), ('r', 1)): p.append(([(box((sx * 2.4, 6.6, -1.6), (1.7, 4.4, 1.6), .5), 'st', ink((al, '+1', None), (lambda x, y, z: (z > 0) & (np.abs(x - sx * 2.4) < .7) & (y > 5.4) & (y < 9.4), 2 + int(w > .5), 'gl')))], R.arm[k][0], R.B @ rz(sx * -.22), 14)); h, e_ = R.arm[k][2], R.arm[k][1]; p.append(([(lambda q: np.maximum(slab((3.8, 3.6, 3.8))(q), np.abs(q[:, 1] - .4) - .8), 'gl')], e_ * .45 + h * .55, frame(e_, h, V(*R.front)), 9))
+    p.append(([(cone((0, 4.4, .6), (0, 9.0, -.4), 2.2, .5), 'gl', ink((lambda x, y, z: x > .2, 3, None)))], C, H, 11)); return p, e
 
 # ── 들판 · 던전 우두머리
 def keeper(P, orb='so'):

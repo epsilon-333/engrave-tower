@@ -6,6 +6,19 @@ import sys, json, os
 from boss_deep import *
 from boss_deep import O0, G0
 HERE = os.path.dirname(os.path.abspath(__file__))
+# ── 모난 재료 (2026-12-23 사용자: 「퀄리티 떨어지는 원인이 곡선이 너무 많아」): 플레이어 그림은 네모난 머리 · 곧은 옆선이다 → 공 · 통 대신 모서리를 친 네모 덩이로
+def oct_(d, a=1.42, b=1.95): d = np.abs(d); x, y, z = d.T; return np.maximum.reduce([x, y, z, (x + y) / a, (x + z) / a, (y + z) / a, (x + y + z) / b])
+def ell(c, r):
+    c, r = np.array(c, float), np.array(r, float) * .94; m = r.min(); return lambda p: (oct_((p - c) / r) - 1) * m * .8
+def sph(c, r): return ell(c, (r, r, r))
+def cap(a, b, r, r2=None):
+    a, b = np.array(a, float), np.array(b, float); ab = b - a; r2 = r if r2 is None else r2; n = max(1e-9, ab @ ab)
+    def f(p): h = np.clip((p - a) @ ab / n, 0, 1); return (oct_(p - a - h[:, None] * ab) - (r + (r2 - r) * h) * .94) * .7
+    return f
+import boss3d, boss_moves, boss_sky, boss_deep
+for m_ in (L, boss3d, boss_moves, boss_sky, boss_deep):
+    for k_ in ('ell', 'sph', 'cap'):
+        if hasattr(m_, k_): setattr(m_, k_, globals()[k_])
 MOBS = {}
 def mob(name, pal, W=72, H=64, foot=54, outline=(14, 16, 24), yaw=.55, pitch=.16, rim=None, z=1.0, idle=8, run=6):
     def deco(fn): MOBS[name] = dict(fn=fn, mod=sys._getframe(1).f_globals.get('__name__'), set=lambda: setup(W, H, W // 2, foot, pal, outline=outline, yaw=yaw, pitch=pitch, rim=tuple(rim if rim is not None else pal), z=z), W=W, H=H, foot=foot, idle=idle, run=run); return fn
@@ -54,7 +67,23 @@ def man(P, style, D=MD, floaty=0, lean=.12, step=4.6, both=False):
     if k == 'hit': X(pel=(0, -1 + floaty, -2.2), lean=-.24, roll=.12, head=(-.3, .2, .15), hl=(-8.6, 7, 1), hr=(8.6, 7.6, 1)); dr = V(.55, .8, -.1)
     if k == 'death': d = u; X(fall=(-1.45 * d ** 1.4, 0, .12 * d, 0, 2.4 * d, 4 * d), pel=(0, -1.4 * (1 - d) - .6 + floaty * (1 - d), 0), lean=-.15, head=(-.3 * d, 0, .2 * d), hl=(-8.8, 7, 1.4), hr=(8.8, 6.4, 1.4)); dr = V(.8, .6 * (1 - d) + .15, .2); dl = V(-.8, .3, .2)
     if k == 'attack': q['twist'] = q.get('twist', 0) * .3; q['lean'] = min(q.get('lean', 0), .34)      # 칠 때도 얼굴이 보이게 (몸이 옆으로 돌아가면 모형 티가 난다)
-    R = Rig(D, q); R.q = q; wd = lambda v: R.B @ (v / np.linalg.norm(v)); return R, wd(dr), wd(dl)
+    R = Rig(D, q); R.q = q; HEAD.clear(); bigger(R, D); wd = lambda v: R.B @ (v / np.linalg.norm(v)); return R, wd(dr), wd(dl)
+HEAD = []
+def bigger(R, D):      # 플레이어처럼 머리를 크게 (작은 사람 꼴만): 처음 부른 머리 자리를 적어 두고 shape()가 그 자리의 조각을 키운다
+    if D['hip'] + D['neck'] > 22.5: return
+    H0 = R.H
+    def H(q): c = H0(q); HEAD.append(c) if not HEAD else 0; return c
+    R.H = H
+HK = 1.24
+def shape(n, P):      # 한 자세의 조각 · 눈
+    HEAD.clear(); r = MOBS[n]['fn'](P); p, dots = r if isinstance(r, tuple) else (r, [])
+    if not HEAD or MOBS[n].get('hk') == 1: return p, dots
+    C = HEAD[0]; up = V(0, .9, 0); o = []
+    for e in p:
+        d = np.asarray(e[1], float) - C
+        if d @ d < .01: o.append(grow([e], HK)[0]); o[-1] = (o[-1][0], o[-1][1] + up, *o[-1][2:])
+        else: o.append(e)
+    return o, [(C + (np.asarray(q, float) - C) * HK + up, D) if np.linalg.norm(np.asarray(q, float) - C) < 9 else (q, D) for q, D in dots]
 def limb2(p, R, am, lm_, r=(1.9, 1.6), l=(2.2, 1.7), hand=None, foot=None, arms='lr', legs='lr', ex=()):      # 팔 · 다리 · 손 · 발
     for k in arms:
         s, e, h = R.arm[k]; p.append(([(cap(s, e, *r), am, ink(*ex)), (cap(e, h, r[1], r[1] * .9), am, ink(*ex)), (sph(h, 1.95), hand or am)], O0, G0, 60))
@@ -70,9 +99,9 @@ _M = None
 # ── 납작한 도트로 (2026-12-23 사용자: 「입체 같은 것들도 많이 보이고 · 평면처럼 · 그림체도 맞춰서」)
 #  모형은 자세를 잡는 데만 쓰고 명암은 버린다: 부위마다 색 하나 + 아래로 숨는 면만 한 단 어둡게 · 밝은 테는 몸 윗윤곽에만
 #  부위 사이는 검은 선 대신 그 부위의 짙은 색 · 외톨이 점과 두 칸짜리 얼룩은 둘레 색으로 메운다 (0x72 주인공과 같은 문법)
-CUT = .30
+CUT, TOP = .34, .86      # 면마다 한 단: 옆 · 아랫면 어둡게 · 윗면 밝게 (그늘은 윤곽선이 아니라 면을 따른다)
 def march_flat(parts):
-    old = np.digitize; np.digitize = lambda v, b, *a: np.where(old(v, [CUT]) > 0, 2, 1); 
+    old = np.digitize; np.digitize = lambda v, b, *a: old(v, [CUT, TOP]) + 1; 
     try: return L.march_raw(parts)
     finally: np.digitize = old
 L.march_raw = L.march; L.march = march_flat
@@ -109,7 +138,7 @@ def flat(depth, pid, mat, tone):
             elif any(on[q] and part[q] != part[y, x] and dz[q] > dz[y, x] + .6 and (min(part[q], part[y, x]), max(part[q], part[y, x])) not in L.NOINK for q in nb): out[y, x] = col(mt[y, x], 0)
     return out, part
 def one(a):
-    n, P = a; m = MOBS[n]; m['set'](); r = m['fn'](P); p, dots = r if isinstance(r, tuple) else (r, [])
+    n, P = a; m = MOBS[n]; m['set'](); p, dots = shape(n, P)
     img, part = flat(*L.march(p)); eyes(img, part, dots); return img
 def main():
     a = sys.argv[1:]; names = a[0].split(',') if a else [n for n in MOBS if MOBS[n]['mod'] == '__main__']; pv = a[1] if len(a) > 1 else None; out = []

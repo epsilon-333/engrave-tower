@@ -1,17 +1,20 @@
 """하늘 정원(51~60층) 잡몹 여섯: 바람 정령 · 파편 새 · 꽃잎 요정 · 구름 멧돼지 · 매 사냥꾼 · 돌날개 가고일"""
 from mobfam import *
 from mob_cave import EY
-from mob_rift import ogre
+from mob_rift import golem, ogre
 WI = ['#343c74', '#6474b4', '#a0b4e4', '#d8e8fc', '#ffffff']; GO = ['#5c3818', '#a06c24', '#dca43c', '#f8d874', '#fffcd0']; CL = ['#6878a0', '#a0b0cc', '#d4e0ec', '#f8fcff', '#ffffff']; GL = ['#1c4c88', '#3c8cc8', '#7cccf0', '#d0f8ff', '#ffffff']; LF = ['#1c4430', '#34784c', '#60b468', '#a8e488', '#e8ffc4']; PK = ['#7c2450', '#c04c80', '#f088ac', '#fcc4d4', '#fff4f4']; ST = ['#282c3c', '#4c5468', '#788498', '#a8b4c0', '#dce4e4']; BR = ['#30201c', '#5c4030', '#906848', '#c49c70', '#ecd4a8']; BL = ['#1c2c50', '#34548c', '#5888c0', '#90c0e0', '#d8f4fc']
 
 @mob('WindSpirit', {'wi': WI, 'go': GO, 'ey': GL, **{k: v for k, v in EY.items() if k != 'ey'}}, W=76, H=60, foot=50, yaw=.46, pitch=.10, outline=(28, 32, 64), z=.98)
-def wind(P):       # 바람 정령: 바람 자락이 소용돌이쳐 여우 꼴이 된 것 · 금빛 이마 구슬 · 꼬리가 말려 흩어진다
-    w, s, d, t = W_(P), S_(P), D_(P), P['t']; C = V(5 - 3 * w + 4 * s - 2 * hit_(P), 17 + 1.6 * sin(t) * (1 - d) + 1.6 * w - 13 * d, 0); R = rz(.05 * sin(t + 1) + .2 * w - .1 * s - .4 * d); p = []; k = 1 - .45 * d; st = lambda x, y, z: np.sin(x * .7 + y * 1.4 + t) > .55
-    p.append(([(loft([(4, .6, 0, 3.4, 3.4), (-1, -1.6, .4 * sin(t), 4.2 * k, 4.0 * k), (-6.4, -3.4 + .6 * sin(t + 1), .6, 3.8 * k, 3.6 * k), (-12, -2.6 + 1.4 * sin(t + 2), 0, 3.0 * k, 2.8 * k), (-16.6, .6 + 2 * sin(t + 2.6), 0, 2.0 * k, 1.8 * k), (-18.4, 5.4 + 2 * sin(t + 3), 0, 1.3 * k, 1.2), (-15.6, 8.4 + 2 * sin(t + 3), 0, .6, .6)], 26), 'wi', ink((lambda x, y, z: st(x, y, z), '+1', None), (lambda x, y, z: y < -4.4, '-1', None)))], C, R, 26))
-    for i, (x, y, l, a) in enumerate(((-2, 1.6, 9.0, .5), (-6, 0, 8.0, 1.6), (-3.4, -4.6, 7.0, 2.7))): v = V(-1, .55 - .5 * i + .25 * sin(t + a), .5 - .5 * i); v = v / np.linalg.norm(v) * l * k * (1 + .3 * w); b = V(x, y, 2.4 - i); p.append(([(lock([b, b + v * .6 + V(0, 1.2, 0), b + v + V(0, .2, 0), b + v * 1.05 + V(1.6, 1.8, 0)], 1.8, .35), 'wi', ink((lambda X, Y, Z: st(X, Y, Z), 3, None)))], C, R, 24))
-    H = C + R @ V(6.0, 2.4, 0); HR = R @ ry(-1.2) @ rz(.08 * sin(t)); mo = .1 + .9 * w + .5 * hit_(P); p.append(([(ell((0, 0, 0), (4.9, 4.5, 4.8)), 'wi', ink((lambda x, y, z: y < -1.4, 3, None))), (cap((2.4, -1.4, 0), (5.6, -1.8, 0), 2.1, 1.2), 'wi', ink((lambda x, y, z: x > 6.0, 0, None), (al, 3, None))), (cap((2.0, -3.0, 0), (4.8, -3.2 - mo, 0), 1.3, .7), 'wi', ink((al, 1, None)))] + [(puffy([(0, 0), (-1.8, 5.2), (-6.4, 10.4 + 1.2 * sin(t + z)), (-5.4, 5.0), (-4.2, .4)], .7, 1.5), 'wi', ink((lambda x, y, z: (np.abs(y + x * 1.6 - 1) < 1.0), 1, 'go'), )) for z in ()], H, HR, 11))
-    for sz in (-1, 1): p.append(([(puffy([(1.6, 0), (.4, 5.4), (-4.6, 11.4 + 1.2 * sin(t + sz)), (-4.4, 5.4), (-2.8, .2)], .8, 1.6), 'wi', ink((lambda x, y, z: np.abs(x + .45 * y) < .9, '-1', None), (lambda x, y, z: y > 8.4, 2, 'go')))], H + HR @ V(-.6, 2.6, sz * 2.8), HR @ rx(sz * .35) @ rz(.25 * w - .3 * s), 14))
-    p.append(([(sph((3.0, 2.8, 1.2), 1.4), 'go', ink((al, 3, None)))], H, HR, 7)); c = [(0, 0, '#1c3c80'), (0, -1, '#38b8f0')] if d < .6 else [(0, 0, '#343c74')]; return p, [(H + HR @ V(4.6, .5, sz), c) for sz in (-2.1, 2.1)]
+def wind(P):       # 바람 정령: 회오리 꼬리 위에 뜬 둥근 얼굴 · 뒤로 말린 두 귀 자락 · 금빛 이마 구슬 (2026-12-23 다시: 여우 꼴은 무엇인지 안 읽혔다)
+    w, s, d, t = W_(P), S_(P), D_(P), P['t']; k = 1 - .7 * d; C = V(-1.5 * w + 2.5 * s, 16.5 * k + 3 + 1.4 * sin(t), -1.4 * w + 3 * s - 2 * hit_(P)); R = rz(.07 * sin(t + 1) - .10 * s) @ rx(-.1 * w + .22 * s + .22 * run_(P)); p = []
+    p.append(([(ell((0, 0, 0), (7.4, 6.8, 6.4)), 'wi', ink((lambda x, y, z: (np.hypot(x / 5.2, (y + 1.2) / 4.6) < 1) & (z > 0), 3, None))), (sph((0, 5.0, 4.4), 1.7), 'go')], C, R, 11))
+    for sx in (-1, 1):
+        f = .8 * sin(t + sx) + 1.4 * w - 1.6 * s; p.append(([(lock([(sx * 4.0, 3.6, -.6), (sx * 7.6, 8.0 + f, -2.0), (sx * 11.6, 9.4 + f, -3.0), (sx * 13.6, 6.6 + f, -3.0), (sx * 11.6, 5.0 + f, -3.0)], 3.2, .5), 'wi', ink((lambda x, y, z: np.abs(x) > 9.4, 1, None)))], C, R, 21))
+        h = C + R @ V(sx * (9.4 + 1.6 * w - 2 * s), -2.4 + 5 * w + 1.0 * sin(t + sx * 2), 2.6 + 5 * s); p.append(([(lock([(0, 0, 0), (-sx * 1.6, -2.4, -.4), (-sx * .2, -4.4, -.8)], 2.2, .4), 'wi', ink((lambda x, y, z: y > -.6, 3, None)))], h, G0, 8)) if d < .6 else None
+    if d < .8:
+        for i, (y, r_, a) in enumerate(((-7.4, 5.0, 0.), (-10.8, 3.7, .9), (-13.8, 2.4, 1.8))): o = 1.3 * sin(t + a); p.append(([(ell((o, y * k, 0), (r_, 1.9, r_ * .9)), 'wi', ink((lambda x, y_, z, y=y, o=o: y_ - y * k + .25 * (x - o) > .3, 3, None), (lambda x, y_, z, y=y, o=o: y_ - y * k + .25 * (x - o) < -.7, 1, None)))], C, R, 20))
+        p.append(([(lock([(1.0 * sin(t + 2), -15.4 * k, 0), (2.4 + sin(t + 2), -17.0 * k, 0), (4.4 + sin(t + 2), -16.4 * k, 0)], 1.4, .4), 'wi', ink((al, 1, None)))], C, R, 21))
+    c = '#1c3c80'; return p, [(C + R @ V(sx * 2.4, -.6, 6.0), [(0, 0, c), (0, -1, c)] + ([(0, 1, c)] if w < .5 else [(-sx, -2, c)])) for sx in (-1, 1)] if d < .6 else [(C + R @ V(sx * 2.4, -.6, 6.0), [(0, 0, c), (1, 0, c)]) for sx in (-1, 1)]
 
 @mob('ShardBird', {'gl': GL, 'wm': ['#1c3470', '#3464b0', '#5ca4e0', '#acecfc', '#ffffff'], 'be': GO, **EY}, W=72, H=56, foot=46, yaw=.62, pitch=.08, outline=(12, 20, 52), run=8)
 def sbird(P):      # 파편 새: 깨진 유리 조각을 겹쳐 만든 매 · 금빛 부리 · 갈라진 꽁지
@@ -60,7 +63,7 @@ def hawk(P):       # 매 사냥꾼: 흰머리수리 투구 · 깃털 망토 · �
 
 @mob('Gargoyle', {'st': ST, 'mo_': ['#283c34', '#406450', '#649474', '#98c49c', '#d4ecc4'], 'gl': GL, 'ho': ST, **EY}, W=116, H=84, foot=66, yaw=.55, pitch=.14, outline=(18, 20, 36), z=.90)
 def garg(P):       # 돌날개 가고일: 성당 처마에서 내려온 돌짐승 · 이끼 낀 어깨 · 부러진 한쪽 날개
-    w, s, d, t = W_(P), S_(P), D_(P), P['t']; crk = [(lambda x, y, z: np.abs(np.sin(x * .5 + np.sin(y * .6) * 1.6 + z * .4)) < .07, 0, None)]; p, e, R, C, H = ogre(P, 'st', crk, None, ('#78f0ff', '#e0ffff'), tusk='st', rocky=1); B = R.B; f = .12 * sin(t) + .75 * w - .55 * s - .6 * d
+    w, s, d, t = W_(P), S_(P), D_(P), P['t']; crk = [(lambda x, y, z: np.abs(np.sin(x * .5 + np.sin(y * .6) * 1.6 + z * .4)) < .07, 0, None)]; p, e, R, C, H = golem(P, 'st', crk, ('#78f0ff', '#e0ffff')); B = R.B; f = .12 * sin(t) + .75 * w - .55 * s - .6 * d
     p.append(([(lambda q: np.maximum(ell((0, 9.0, -.4), (9.7, 4.6, 6.9))(q), 9.8 + .9 * np.sin(np.arctan2(q[:, 0], q[:, 2]) * 5) - q[:, 1]), 'mo_', ink((lambda x, y, z: np.sin(x * 1.8) * np.sin(z * 1.7) > .4, '+1', None)))], R.pel, B, 15))
     for sx in (-1, 1):
         W1 = [(0, 2), (5, 10), (11, 15), (17.5, 13), (16.6, 6.4), (13.2, 5.6), (13.4, .4), (9.6, 1.0), (8.4, -4), (4.6, -1.6), (0, -3)] if sx > 0 else [(0, 2), (5, 10), (10.4, 14.4), (11.6, 10.4), (9.4, 8.0), (10.4, 4.6), (7.4, 3.4), (7.6, -1.6), (4.6, -1.4), (0, -3)]; q = [(sx * x, y) for x, y in W1]; j = (sx * 11, 15); ends = [(sx * 16.6, 6.4), (sx * 13.4, .4), (sx * 8.4, -4)] if sx > 0 else [(sx * 9.4, 8), (sx * 7.4, 3.4)]
