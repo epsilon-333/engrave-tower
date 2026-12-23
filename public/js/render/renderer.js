@@ -193,6 +193,10 @@ import { FrostFxMethods } from './frostfx.js';
 import { LodeFxMethods } from './magnetfx.js';
 import { CorpseFxMethods } from './corpsefx.js';
 import { depthSort } from './fxdepth.js';
+// 85층 채찍꾼: 채찍을 말아 쥔 뒤쪽 장면들
+const BARE_SKIP = /^u_whipper3_(idle_anim|run_anim|(lash_anim_f[5-7]|crack_anim_f[67]|hook_anim_f[45]|whirl_anim_f6|fan_anim_f[34]|lasso_anim_f[56]|swing_anim_f[34]|cross_anim_f[56]|snake_anim_f[34]|rain_anim_f[45]|wire_anim_f[45])$)/;
+import { drawShoal, waterline } from './shoal.js';
+import { isShoal } from './towerground.js';
 import { kitFxReset, kitFxSort, kitFxDraw, kitShot } from './kitfx.js';
 import { FactoryFxMethods } from './factoryfx.js';
 import { WhipFxMethods } from './whipfx.js';
@@ -796,7 +800,8 @@ export class Renderer {
       }
     }
     // 바닥 이펙트는 지형을 따른다: 땅에 새기는 것(갈라짐 · 그을음 · 먹물 · 긁힌 자국)은 걸을 수 있는 땅에만, 예고 원 · 마법진은 벽 위로만 안 보이게
-    this.clipTiles(w, cx, cy, true); this.drawDecals(g, dt); this.anims.drawGround(g, dt); this.drawShadowWalk(w, dt); this.drawOoze(w); this.drawFx(w, dt, true, true); g.restore();
+    this.shoal = isShoal(w); // 얕은 물이 찬 보스 방 (render/shoal.js)
+    this.clipTiles(w, cx, cy, true); if (this.shoal) drawShoal(this, g, w, cx, cy, VW, VH); else this.drawDecals(g, dt); this.anims.drawGround(g, dt); this.drawShadowWalk(w, dt); this.drawOoze(w); this.drawFx(w, dt, true, true); g.restore();
     this.clipTiles(w, cx, cy, false); this.drawFx(w, dt, true, false); this.drawBog(w, cx, cy); this.drawChiefFx(w, dt, true); this.drawGolemFx(w, dt, true); this.drawTurtleFx(w, dt, true); this.drawFrostFx(w, dt, true); this.drawLodeFx(w, dt, true); this.drawCorpseFx(w, dt, true); this.drawFactoryFx(w, dt, true); kitFxDraw(this, w, dt, true); this.drawHornFx(w, dt, true); this.drawFinFx(w, dt, true); this.drawWitchFx(w, dt, true); g.restore();
     if (w.veil?.size) { // 금 간 벽 너머 숨은 방: 깨기 전에는 벽 속 어둠처럼 덮어 둔다 (세린의 일지)
       for (const k of w.veil) { if (w.veilTile?.has(k)) continue; const x = (k % w.tw) * 16, y = ((k / w.tw) | 0) * 16; if (x < cx - 16 || x > cx + VW || y < cy - 16 || y > cy + VH) continue; g.fillStyle = '#000'; g.fillRect(x, y, 16, 16); } // 새까맣게 (2026-12-14)
@@ -1481,7 +1486,8 @@ export class Renderer {
     const FY = (art.fy || 0) * (art.mob ? sc : 1); // 발밑 빈 칸
     const hop = art.hopAtk ? this.hopFrame(w, e, art) : null;
     const stage = hop || art.sheet || art.mimic || e.held || def.boss || (e.pose && !atlas[`${art.base}_attack_anim_f0`]) || e.feignT > 0 || e.hidden ? -1 : mobStage(w, e), hasAtk = stage >= 0 && !art.beast && atlas[`${art.base}_attack_anim_f0`];
-    const name = hop ? hop.name : hasAtk ? frames(art.base, 'attack')[stage] : art.mob ? this.mobFrame(w, e, art) : art.sheet ? this.bossFrame(w, e, art) : this.animFrame(art.base, e.moving ? 'run' : 'idle', w.t + e.phase, e.moving ? (art.fpsRun || 10) : (art.fpsIdle || 6));
+    let name = e._fr = hop ? hop.name : hasAtk ? frames(art.base, 'attack')[stage] : art.mob ? this.mobFrame(w, e, art) : art.sheet ? this.bossFrame(w, e, art) : this.animFrame(art.base, e.moving ? 'run' : 'idle', w.t + e.phase, e.moving ? (art.fpsRun || 10) : (art.fpsIdle || 6));
+    if (e._whipT > w.t - 0.07 && BARE_SKIP.test(name)) name = e._fr = 'u_whipper3_stuck_anim_f0'; // 채찍이 손을 떠나 있는 동안은 빈손 (채찍이 둘로 보이지 않게)
     if (e._bm) { e._bm.tip = atlas[name]?.tip; e._bm.fy = art.fy || 0; }
     const wind = e.windT > 0;
     const fuse = e.fuse > 0 || e.blinkT > 0; // blinkT: 보스 기술 깜박임 신호 (슬라임 왕 부풀기)
@@ -1569,6 +1575,7 @@ export class Renderer {
         if (dt > 0 && Math.random() < 0.22) this.parts.push({ x: e.x + (Math.random() - 0.5) * w0 * 0.7, y: dy + h0 * (0.3 + Math.random() * 0.6), vx: (Math.random() - 0.5) * 6, vy: -18 - Math.random() * 14, t: 0.7, max: 0.7, color: e.outline, g: -4, size: 1 });
       }
       g.drawImage(img, dx, dy, Math.round(w0), Math.round(h0));
+      if (this.shoal && art.water) waterline(g, img, dx, dy, w.t, 1, img.height - (art.fy || 0) - 1);
     }
     if (ip?.sink > 0) g.restore();
     g.globalAlpha = 1;

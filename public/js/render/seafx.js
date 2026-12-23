@@ -2,6 +2,7 @@
 // 큰 것들(거대 아귀 · 상어 · 말 · 촉수 · 유령선 · 조개 · 해일 · 물기둥)은 보스와 같은 방법으로 찍은 그림(tools/fx_sea.py) · 나머지는 여기서
 import { R, TAU, hs, px, blob, bmp, spr, pixels, dith, ditherShape, hexA } from './fxkit.js';
 import { sfx } from '../audio.js';
+import { poly, crown } from './shoal.js';
 const WA = ['#0a1830', '#12345a', '#1e5c84', '#3c94b0', '#a4e4e0'], FO = ['#4c8cb0', '#8cc4d4', '#c8ecec', '#ffffff'], DEEP = ['#040814', '#081428', '#0e2440'], VOL = ['#1c8cb0', '#4cd4e8', '#b4fcff', '#ffffff'], GHO = ['#0c2c30', '#1c8c88', '#3cdcb8', '#a8ffe0'], YE = ['#d08c20', '#ffc840', '#fff0a0'];
 const boss = (w, id) => w.enemies.find((e) => e.id === id && !e.dead);
 const jetAt = (r, g, x, y, u, a = 1) => spr(g, 'fx_jet', Math.min(6, Math.floor(u * 7)), x, y, 28, 86, { a });
@@ -18,6 +19,7 @@ const PEARL = ['..ooo..', '.oWWpo.', 'oWWpppo', 'oWppppo', 'opppqqo', '.opqqo.',
 const EELH = ['..kkkkk..', '.kyybbbk.', 'kbbbbbwbk', 'kbbbbbkbbk', 'kyybbbbbk', '.kwkwkwk.', '..kkkkk..'], PEE = { k: '#080c1c', b: '#24506c', y: '#ffd040', w: '#ffffff' };
 
 const FX = {
+  shut: { s: true, sy: 4, d(r, g, w, f, k, u) { crown(g, f.x, f.y, f.r, u, f.seed, false, WA.slice(1)); } }, shutB: { g: true, d(r, g, w, f, k, u) { crown(g, f.x, f.y, f.r, u, f.seed + 2, true, WA.slice(1)); } },
   drop: { d(r, g, w, f, k, u, dt) { f.x += f.vx * dt; f.y += f.vy * dt; f.z += f.vz * dt; f.vz -= 330 * dt; if (f.z <= 0) { f.t = 0; return; } const s = f.big ? 2 : 1; px(g, f.x, f.y - f.z, f.c, 1, s); px(g, f.x, f.y - f.z - Math.sign(f.vz) * s, WA[3], 0.7, s); px(g, f.x, f.y, WA[0], 0.25); } },
   call: { d(r, g, w, f, k, u) { const e = boss(w, f.id); if (!e) { f.t = 0; return; } const C = f.col === 'ghost' ? GHO : f.col === 'deep' ? ['#200c28', '#7a2c58', '#e48c90', '#fcd8c4'] : f.col === 'storm' ? VOL : FO; // 부르는 손짓: 몸 둘레 물방울이 나선으로 떠올라 왕관 위에서 모인다 (뒤쪽 반은 흐리게)
     for (let i = 0; i < 16; i++) { const t = (w.t * 1.1 + i / 16) % 1, a = i * 2.4 + t * 5, rr = 26 * (1 - t * 0.75), back = Math.sin(a) < 0; if (back && t < 0.7) continue; const x = e.x + Math.cos(a) * rr, y = e.y + 2 - t * 74 + Math.sin(a) * rr * 0.4; px(g, x, y, C[t > 0.6 ? 3 : 2], Math.min(1, t * 4) * Math.min(1, k * 4), t > 0.5 ? 1 : 2); px(g, x, y + 2, C[1], 0.6 * Math.min(1, t * 4)); } } },
@@ -84,7 +86,13 @@ const FX = {
 };
 const mawF = (v) => v < 0.05 ? 0 : v < 0.11 ? 1 : v < 0.18 ? 2 : v < 0.24 ? 3 : v < 0.72 ? 4 : v < 0.95 ? 5 : v < 1.1 ? 6 : v < 1.24 ? 7 : 8;
 const tentF = (o) => { const v = o.el / o.up; return v < 0.12 ? 0 : v < 0.26 ? 1 : v < 0.62 ? 2 : v < 0.88 ? 3 : v < 1 ? 4 : o.t > 0.3 ? (R(o.el * 9) & 1 ? 5 : 6) : 7; };
+// 갈라진 바다: 바닥이 드러난 골과 양쪽 물벽 (q 벌어진 정도 0~1)
+const cleft = (o) => { const op = Math.min(1, o.el * 5), sh = Math.min(1, o.t / 0.22); return { q: op * sh, h: 26 * op, c: Math.cos(o.a), s: Math.sin(o.a) }; };
+const cleftEdge = (o, side, z, t, k = 1) => { const { q, c, s } = cleft(o), P = [], n = Math.ceil(o.len / 7); for (let i = 0; i <= n; i++) { const v = i / n, wd = o.w * q * Math.min(1, (1 - v) * 5, v * 7 + 0.15) * (1 + 0.1 * Math.sin(i * 1.7 + o.seed)) * k; P.push([o.x + c * o.len * v - s * wd * side, o.y + s * o.len * v + c * wd * side * (0.75) - z * Math.min(1, (1 - v) * 6, v * 8 + 0.2) * (0.82 + 0.18 * Math.sin(i * 0.9 - t * 7 + side))]); } return P; };
+function cleftWall(g, o, side, t) { const { q, h } = cleft(o); if (q < 0.03) return; const z = h * (0.5 + 0.5 * q), B = cleftEdge(o, side, 0, t), T = cleftEdge(o, side, z, t), M = cleftEdge(o, side, z * 0.55, t); poly(g, B.concat(T.slice().reverse()), WA[1]); poly(g, M.concat(T.slice().reverse()), WA[2]); const U = cleftEdge(o, side, z * 0.82, t); poly(g, U.concat(T.slice().reverse()), WA[3]);
+  for (let i = 0; i < T.length - 1; i++) { const [x, y] = T[i], [x2, y2] = T[i + 1]; for (let j = 0; j < 7; j += 2) px(g, x + (x2 - x) * j / 7, y + (y2 - y) * j / 7 - 1, j & 2 ? FO[2] : FO[3], 1, 2); if (i % 3 === 0) { const [bx, by] = B[i], u = (t * 1.3 + i * 0.37) % 1; px(g, bx, by + (y - by) * (1 - u), WA[4], 0.9, 1); px(g, bx, by + (y - by) * (1 - u) + 1, WA[3], 0.9, 2); } } }
 const OBJS = {
+  skPart: { g(r, g, w, o) { const A = cleftEdge(o, -1, 0, w.t), B = cleftEdge(o, 1, 0, w.t).reverse(); poly(g, A.concat(B), '#5a4a3c'); poly(g, cleftEdge(o, -1, 0, w.t, 0.78).concat(cleftEdge(o, 1, 0, w.t, 0.78).reverse()), '#9a8258'); poly(g, cleftEdge(o, -1, 0, w.t, 0.45).concat(cleftEdge(o, 1, 0, w.t, 0.45).reverse()), '#b8a070'); const { q, c, s } = cleft(o); if (q > 0.6) for (let i = 0; i < o.len / 13; i++) { const d = 12 + i * 13, m = (hs(i, o.seed) - 0.5) * o.w * 1.2, X = o.x + c * d - s * m, Y = o.y + s * d + c * m * 0.75; if (i % 3 === 0) bmp(g, ['.ww.', 'wpww', '.pw.'], X, Y, { w: '#e8dcc0', p: '#a87c64' }); else for (let j = 0; j < 5; j++) px(g, X + j * 2, Y + Math.sin(j * 1.4) * 1, '#7c6848', 1, 1); } cleftWall(g, o, Math.cos(o.a) >= 0 ? -1 : 1, w.t); }, slices: (o) => [o.y + Math.sin(o.a) * o.len * 0.5 + o.w * 0.75 * Math.abs(Math.cos(o.a))], s(r, g, w, o) { cleftWall(g, o, Math.cos(o.a) >= 0 ? 1 : -1, w.t); } },
   skSpear: { a(r, g, w, o) { const y = o.y - 12; if (o.ph === 1) { const i = Math.cos(o.a) >= 0 ? 2 : 6, sh = o.el < 0.1 ? 0 : Math.sin(w.t * 60) * Math.max(0, 1.4 - (0.7 - o.st) * 4); spr(g, 'fx_trident', i, o.x - (i === 2 ? 14 : -14) + sh, o.y - 18, 42, 42); return; }
     const i = ((R(o.a / TAU * 16) % 16) + 16) % 16, c = Math.cos(o.a) * (o.ph === 2 ? -1 : 1), s = Math.sin(o.a) * (o.ph === 2 ? -1 : 1); for (let d = 0; d < 80; d += 2) for (const q of [-1, 1]) { const h = Math.sin(d * 0.16 - w.t * 30) * q * (4 + d * 0.05); px(g, o.x - c * (d + 6) - s * h, y - s * (d + 6) + c * h, q > 0 ? FO[3] : WA[3], 1 - d / 80, d < 30 ? 2 : 1); } spr(g, 'fx_trident', i, o.x, y, 42, 42); },
     g(r, g, w, o) { if (o.ph !== 1) for (let i = -9; i <= 9; i += 2) px(g, o.x + i * Math.cos(o.a), o.y + i * Math.sin(o.a), WA[0], 0.35, 3); } },
@@ -133,6 +141,7 @@ export const SEA_FX = {
       case 'skMawUp': add('crown', { ...ev, max: 0.6 }); drops(add, ev.x, ev.y, 30, 170, 230); sfx('splash', { vol: 1.2, rate: 0.5 }); setTimeout(() => sfx('gulp', { vol: 1.2 }), 180); return true;
       case 'skSpit': add('spit', { ...ev, max: 0.5 }); sfx('gulp', { vol: 0.8, rate: 1.5 }); return true;
       case 'skMawDown': add('eddy', { ...ev, max: 0.9 }); add('ripple', { x: ev.x, y: ev.y, r: 54, big: true, max: 0.8 }); drops(add, ev.x, ev.y, 12, 110, 120); sfx('splash', { vol: 0.9, rate: 0.7 }); return true;
+      case 'skPart': case 'skPartShut': { const n = Math.ceil(ev.len / 34), big = ev.t === 'skPartShut'; for (let i = 0; i < n; i++) { const d = (i + 0.5) / n * ev.len, q = { x: ev.x + Math.cos(ev.a) * d, y: ev.y + Math.sin(ev.a) * d, r: big ? 26 + hs(i, 3) * 8 : 13, max: (big ? 0.75 : 0.4) + i * 0.02 }; add('shut', { ...q }); add('shutB', { ...q }); if (big) drops(add, q.x, q.y, 4, 70, 210); } sfx('splash', { vol: big ? 1.1 : 0.8, rate: big ? 0.5 : 0.8 }); sfx('hitHeavy', { vol: big ? 1 : 0.7, rate: 0.5 }); return true; }
       case 'skRipple': add('ripple', { ...ev, max: ev.big ? 0.6 : 0.45 }); drops(add, ev.x, ev.y, ev.big ? 9 : 4, 70, 90); sfx('splash', { vol: 0.45, rate: 1.3 }); return true;
       case 'skSchoolTele': add('schoolTele', { ...ev, max: ev.dur + 0.9 }); return true;
       case 'skTideTele': add('tideTele', { ...ev, max: ev.dur + 0.8 }); sfx('wave', { vol: 1, rate: 0.55 }); return true;

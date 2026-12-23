@@ -42,7 +42,7 @@ const floor = (secs, arg, bot, more = {}) => ({ secs, arg, setup: setupFloor, re
 export const PRE = QUIET.toString();
 export const CLIPS = {
   // 보스
-  sea: boss(9, { f: 80, race: 'elf', w: 'phoenixBow', e: ELF, mv: [[0.1, 'maw'], [3.4, 'kraken'], [6, 'horses']] }, { range: 110 }),
+  sea: boss(9, { f: 80, race: 'elf', w: 'phoenixBow', e: ELF, mv: [[0.1, 'maw'], [3.4, 'kraken'], [6, 'part']] }, { range: 110 }),
   eclipse: boss(12, { f: 100, race: 'knight', w: 'vowLong', e: KNI, ph: 2, hp: 0.3, mv: [[0.1, 'corona'], [3, 'slash'], [5, 'fall']] }, { range: 70 }),
   pharaoh: boss(10, { f: 90, race: 'wizard', w: 'starfallOrb', e: WIZ, ph: 1, mv: [[0.1, 'pyra'], [3, 'boat'], [7, 'obel']] }, { range: 105 }),
   dragon: boss(12, { f: 75, race: 'dragon', w: 'dragonSpearT', e: DRA, ph: 2, mv: [[0.1, 'sky'], [5, 'dive'], [9, 'heads']] }, { range: 90 }),
@@ -50,8 +50,8 @@ export const CLIPS = {
   whale: boss(10, { f: 60, race: 'assassin', w: 'venomFang', e: ASN, ph: 1, mv: [[0.1, 'breach'], [4, 'twister'], [7, 'thunder']] }, { range: 85, noDash: 1 }),
   whip: boss(10, { f: 85, race: 'dino', w: 'cinderKnuckle', e: DIN, ph: 2, mv: [[0.1, 'giant'], [6, 'crack']] }, { range: 80 }),
   storm: boss(9, { f: 55, race: 'elf', w: 'phoenixBow', e: ELF, ph: 1, mv: [[0.1, 'dash3'], [3.5, 'twister'], [6, 'carpet']] }, { range: 110, still: 1, noDash: 1 }),
-  queen: boss(9, { f: 40, race: 'wizard', w: 'starfallOrb', e: WIZ, ph: 1, hpK: 14, mv: [[0.1, 'swans'], [3, 'chandelier'], [6, 'rose']] }, { range: 100 }),
-  horn: boss(9, { f: 30, race: 'knight', w: 'vowLong', e: KNI, ph: 1, mv: [[0.1, 'steeds'], [4, 'gore'], [6.5, 'steeds']] }, { range: 75 }),
+  queen: boss(9, { f: 40, race: 'wizard', w: 'starfallOrb', e: WIZ, ph: 1, hpK: 14, mv: [[0.1, 'icicles'], [3, 'chandelier'], [6, 'rose']] }, { range: 100 }),
+  horn: boss(9, { f: 30, race: 'knight', w: 'vowLong', e: KNI, ph: 1, mv: [[0.1, 'rain'], [4, 'gore'], [6.5, 'cage']] }, { range: 75 }),
   turtle: boss(9, { f: 25, race: 'orc', w: 'avalancheAxe', e: ORC, ph: 1, mv: [[0.1, 'wyrm'], [3.5, 'spout'], [6, 'march']] }, { range: 90 }),
   golem: boss(9, { f: 10, race: 'wizard', w: 'starfallOrb', e: WIZ, ph: 1, hpK: 14, mv: [[0.1, 'clap'], [3, 'spear'], [6, 'ripple']] }, { range: 100 }),
   mask: boss(9, { f: 5, race: 'assassin', w: 'venomFang', e: ASN, ph: 1, hpK: 14, mv: [[0.1, 'axe'], [3.5, 'fire'], [7, 'maw']] }, { range: 85 }),

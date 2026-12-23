@@ -64,9 +64,8 @@ ok(new World({ build: computeBuild({ race: c.race, cls: 'guardian', level: 1, al
 { // 새 기술 둘 (sim/steed.js): 맞히고 · 비켜서면 안 맞고 · 섞여 나온다
   const go = (k, ph, secs, act) => { const { w, e } = mk(110); w.hornTimers(e); e.forms = null; const stop = () => { for (const q in e.hk.cd) e.hk.cd[q] = 99; for (const q in e.hornK.cd) e.hornK.cd[q] = 99; e.hk.meleeT = 0; e.mvCd = 9; e.atkCd = 9; e.bphase = ph; e.boCd = 9; }; stop(); w.hornStart(e, w.player, k); let hurt = 0; const ev = new Set();
     for (let i = 0; i < secs * 60; i++) { stop(); w.projs = w.projs.filter((q) => q.owner === 'p'); w.player.ccT = 0; act?.(w, w.player); w.player.hp = w.d.maxHp; w.step(idle(w)); if (w.player.hp < w.d.maxHp) hurt++; for (const v of w.events) ev.add(v.t); w.events.length = 0; } return { hurt, ev, left: (w.k2Objs || []).filter((o) => o.kind.startsWith('hs')).length }; };
-  { const r = go('steeds', 2, 7), r2 = go('gore', 2, 6); ok(r2.hurt > 0 && r2.ev.has('hsClamp') && !r2.left, `거대한 뿔: 맞은 ${r2.hurt}`); ok(r.ev.has('hsHorn') && !r.left, `유령 군마 세 물결 (맞은 ${r.hurt})`); }
-  { const r = go('steeds', 0, 4, (w, p) => { const o = (w.k2Objs || []).find((q) => q.kind === 'hsSteed'); if (o) p.y = o.y; }); ok(r.hurt > 0, `군마 줄에 서 있으면 맞는다 (${r.hurt})`); }
+  { const r2 = go('gore', 2, 6); ok(r2.hurt > 0 && r2.ev.has('hsClamp') && !r2.left, `거대한 뿔: 맞은 ${r2.hurt}`); }
   { const r = go('gore', 0, 4, (w, p) => { const o = (w.k2Objs || []).filter((q) => q.kind === 'hsGore' && !q.hit); if (o.length) { p.x = o[o.length - 1].x + 60; } }); ok(!r.hurt, `뿔 밖으로 나가면 안 맞는다 (${r.hurt})`); }
-  { const { moves } = fight(130, 80); ok(moves.steeds && moves.gore, `섞여 나온다 (${JSON.stringify(moves)})`); }
+  { const { moves } = fight(130, 80); ok(moves.gore, `섞여 나온다 (${JSON.stringify(moves)})`); }
 }
 console.log(fails ? `${fails} FAIL` : 'ALL OK'); process.exit(fails ? 1 : 0);

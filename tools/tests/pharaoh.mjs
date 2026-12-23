@@ -27,7 +27,7 @@ const fight = (dx, secs, ph = 0, hpK = 1) => {
 };
 const all = {};
 for (const [dx, ph] of [[40, 0], [40, 1], [40, 2], [120, 0], [120, 1], [120, 2], [200, 1], [200, 2]]) { const r = fight(dx, 45, ph); Object.assign(all, r.moves); ok(r.stuckMax < 600, `기술 하나가 10초 넘게 붙잡지 않는다 (${(r.stuckMax / 60).toFixed(1)}초)`); ok(r.hurt > 0, `거리 ${dx} · ${ph + 1}단계 맞는다 (${Object.keys(r.moves).join(' ')})`); ok(!r.e.kGone || r.e.mv, '숨은 채 남지 않는다'); ok(Number.isFinite(r.e.x + r.e.y), '자리가 숫자'); }
-const SK = ['hook', 'flail', 'mummy', 'storm', 'curse', 'scarab', 'ray', 'pyra', 'obel', 'coffin', 'wraps', 'cobra', 'jackal', 'glyph', 'wing', 'boat', 'trace', 'gaze', 'dazed'];
+const SK = ['hook', 'flail', 'mummy', 'storm', 'curse', 'scarab', 'ray', 'pyra', 'obel', 'coffin', 'wraps', 'cobra', 'glyph', 'wing', 'boat', 'trace', 'gaze', 'dazed'];
 const miss = SK.filter((k) => !all[k]); ok(!miss.length, `기술이 모두 나온다 (빠짐: ${miss.join(' ') || '없음'})`);
 { // 폭풍의 눈 안은 안전하다 · 저주가 관 곁에서 터지면 관이 부서진다
   const st = (inside) => { const { w, e } = mk(100); w.k2Start(e, w.player, 'pha', 'storm'); let hurt = 0; for (let i = 0; i < 60 * 6; i++) { const o = w.k2Objs.find((q) => q.kind === 'npStorm'); if (o) { w.player.x = o.x + (inside ? 0 : o.r + 30); w.player.y = o.y; } const h = w.player.hp = w.d.maxHp; w.step(idle(w)); if (e.mv?.k !== 'storm') break; if (w.player.hp < h) hurt++; } return hurt; };

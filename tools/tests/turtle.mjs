@@ -100,9 +100,9 @@ const hit1 = (w, e) => { const h0 = e.hp; w.damageEnemy(e, 100, 'true', {}); con
 { // 새 기술 다섯 (sim/magma.js): 맞히고 · 피할 길이 있다 · 싸움에서 섞여 나온다
   const go = (k, ph, secs, act) => { const { w, e, cx, cy } = arena(ph); e.x = cx + 45; e.speedMul = 0.0001; w.turtleTimers(e); const stop = () => { for (const q in e.tk.cd) e.tk.cd[q] = 99; for (const q in e.turtleK.cd) e.turtleK.cd[q] = 99; e.tk.meleeT = 0; e.mvCd = 9; }; stop(); w.turtleStart(e, w.player, k); const ev = []; let hurt = 0;
     for (let i = 0; i < secs * 60; i++) { e.bphase = ph; e.forms = null; if (w.enemies.length > 1) w.enemies = [e]; stop(); const p = w.player; p.ccT = 0; act?.(w, e, p, i); p.hp = w.d.maxHp; w.step(idle(w)); if (p.hp < w.d.maxHp - 5) hurt++; ev.push(...w.events); w.events.length = 0; } return { hurt, ev, left: (w.k2Objs || []).filter((o) => o.kind.startsWith('mt')).length }; };
-  for (const [k, s, ev] of [['wyrm', 11, 'mtDive'], ['march', 9, 'mtTramp'], ['heat', 6, 'mtWave'], ['spout', 5, 'mtSpurt'], ['blade', 5, 'mtPull']]) { const r = go(k, 2, s); ok(r.ev.some((v) => v.t === ev) && r.hurt > 0 && !r.left, `새 기술 ${k}: 맞은 ${r.hurt} · 남은 물건 ${r.left}`); }
+  for (const [k, s, ev] of [['wyrm', 11, 'mtDive'], ['heat', 6, 'mtWave'], ['spout', 5, 'mtSpurt'], ['blade', 5, 'mtPull']]) { const r = go(k, 2, s); ok(r.ev.some((v) => v.t === ev) && r.hurt > 0 && !r.left, `새 기술 ${k}: 맞은 ${r.hurt} · 남은 물건 ${r.left}`); }
   { const r = go('heat', 0, 6, (w, e, p) => { const o = (w.k2Objs || []).find((q) => q.kind === 'mtCover'); if (o) { const a = Math.atan2(o.y - e.y, o.x - e.x); p.x = o.x + Math.cos(a) * 16; p.y = o.y + Math.sin(a) * 16; } }); ok(r.ev.some((v) => v.t === 'mtWave') && !r.hurt, `흑요석 기둥 뒤에 숨으면 안 맞는다 (${r.hurt})`); }
-  { const { moves } = fight(110, 60, 7, 1, true); ok(['wyrm', 'march', 'heat', 'spout', 'blade'].filter((k) => moves[k]).length >= 4, `싸움에서 섞여 나온다 (${JSON.stringify(moves)})`); }
+  { const { moves } = fight(110, 60, 7, 1, true); ok(['wyrm', 'heat', 'spout', 'blade'].filter((k) => moves[k]).length >= 3, `싸움에서 섞여 나온다 (${JSON.stringify(moves)})`); }
 }
 console.log(fails ? `\n${fails}개 실패` : '\nALL OK');
 process.exitCode = fails ? 1 : 0;

@@ -12,7 +12,6 @@ export const SEA = {
   slam: { wind: 0.75, r: 40, k: 1.6, stun: 0.6, rings: 3, gap: 0.22, step: 26, ringK: 0.6 },
   javelin: { wind: 0.65, spd: 420, len: 300, w: 15, k: 1.4, stay: 0.7, boltR: 46, boltK: 0.9, back: 380, backK: 0.9 },
   maw: { wind: 0.5, lure: 0.7, rise: 0.75, r: 44, k: 2.4, hold: 0.75, spit: 150, n: [1, 1, 3], gap: 0.95 },
-  school: { wind: 0.8, rows: [2, 3, 3], w: 34, spd: 260, every: 0.055, t: 1.3, k: 0.35 },
   tide: { wind: 1.1, spd: 135, gapW: [66, 58, 52], w: 22, k: 1.2, push: 190, n: [1, 1, 2], next: 1.5 },
   whirl: { wind: 0.7, t: 3.6, reach: 170, pull: 78, spin: 46, eye: 20, tick: 0.35, k: 0.45, endR: 62, endK: 1.2 },
   sharks: { wind: 0.6, n: [2, 3, 4], spd: 96, turn: 2.4, life: 5, near: 46, jump: 0.55, tele: 0.35, r: 20, k: 1.0 },
@@ -20,7 +19,7 @@ export const SEA = {
   clams: { wind: 0.5, n: [2, 3, 3], life: 7, every: 1.7, spd: 120, k: 0.55, shots: [3, 3, 5] },
   rain: { wind: 0.7, n: [8, 11, 14], gap: 0.13, tele: 0.75, r: 17, k: 0.8 },
   geyser: { wind: 0.55, lines: [1, 3, 3], spread: 0.55, n: 9, step: 25, gap: 0.09, r: 19, k: 0.9 },
-  horses: { wind: 0.95, n: [2, 3, 3], sets: [1, 1, 2], lane: 46, w: 30, spd: 300, k: 1.1, push: 120 },
+  part: { wind: 1.0, n: [1, 1, 2], len: 300, w: 20, hold: [1.15, 1.0, 0.9], cutK: 1.3, k: 1.5, out: 15, cross: 1.25 },
   eel: { wind: 0.5, n: [1, 2, 3], spd: 170, amp: 1.15, freq: 5.2, life: 2.6, r: 11, k: 0.8 },
   flood: { wind: 1.2, t: 9, air: 4.2, pockets: [0, 3, 2], r: 34, dmg: 0.07 },
   ship: { wind: 1.4, spd: 190, w: 74, k: 1.9, push: 230, wake: 46 },
@@ -70,12 +69,6 @@ const SK = {
             if (o.ate && v >= M.hold && !o.spat) { o.spat = true; w.k2Hit(src, (q2) => q2 === pl, M.k * 0.4, o.x, o.y); const b = k2ang(o, arena(w)); w.knockPlayer(o.x, o.y, M.spit, { ang: b }); w.emit({ t: 'skSpit', x: o.x, y: o.y, a: b }); w.emit({ t: 'shake', v: 5 }); }
             if (v > 1.0 && !o.dove) { o.dove = true; w.emit({ t: 'skMawDown', x: o.x, y: o.y, r: M.r }); } } }); });
       return 0.6; }, dur: 0.6 },
-  school: { cd: 9, when: () => 1.4, // 날치 떼: 띠마다 떼 지어 뛰어넘어 간다 (띠 사이는 비어 있다)
-    start(w, e, p, mv, ph) { const S = C.school, src = e, A = arena(w), dir = p.x > e.x ? 1 : -1, n = S.rows[ph], ys = [p.y]; for (let i = 1; i < n; i++) ys.push(p.y + (i % 2 ? 1 : -1) * Math.ceil(i / 2) * (S.w + 40));
-      w.emit({ t: 'skSchoolTele', cx: A.x, rx: A.rx, ys, w: S.w, dir, dur: S.wind }); call(w, e, S.wind, 'sea');
-      w.k2Later(e, S.wind, () => w.k2Obj({ kind: 'skSchool', src, cx: A.x, rx: A.rx, ys, w: S.w, dir, t: S.t + (A.rx * 2) / S.spd, cd: 0, run: S.t, spd: S.spd,
-        tick(w, o) { const pl = w.player, head = o.el * S.spd, tail = Math.max(0, (o.el - o.run)) * S.spd, u = o.dir > 0 ? pl.x - (o.cx - o.rx) : o.cx + o.rx - pl.x; if ((o.cd -= DT) > 0) return; if (u > head || u < tail) return;
-          if (o.ys.some((y) => Math.abs(pl.y - y) < S.w / 2 + 3)) { o.cd = 0.25; w.k2Hit(src, (q) => q === pl, S.k, pl.x - o.dir * 10, pl.y, 'bleed'); shove(w, o.dir * 5, 0); } } })); return S.wind; }, dur: 0.4 },
   tide: { cd: 14, cd0: 5, when: () => 1.5, // 해일: 벽만 한 파도가 방을 가로지른다 · 갈라진 틈 하나 (3단계는 반대쪽에서 한 번 더)
     start(w, e, p, mv, ph) { const T = C.tide, src = e, A = arena(w), first = w.rng.range(0, 1) < 0.5 ? 1 : -1; call(w, e, T.wind, 'storm'); let gap0 = p.y;
       for (let i = 0; i < T.n[ph]; i++) { const dir = i ? -first : first, gap = Math.max(A.y - A.ry * 0.62, Math.min(A.y + A.ry * 0.62, gap0 + (w.rng.range(0, 1) < 0.5 ? -1 : 1) * w.rng.range(50, 100))); gap0 = gap; const gw = T.gapW[ph];
@@ -124,13 +117,13 @@ const SK = {
       w.k2Later(e, G.wind, () => { w.emit({ t: 'skRipple', x: x0, y: y0, r: 30, big: true }); w.emit({ t: 'shake', v: 4 }); });
       for (let j = 0; j < n; j++) { const a = a0 + (j - (n - 1) / 2) * G.spread, L = w.rayLen(e.x, e.y, a, G.n * G.step + 14); let hit = false; for (let i = 1; i <= G.n; i++) { if (i * G.step > L) break; const x = x0 + Math.cos(a) * i * G.step, y = y0 + Math.sin(a) * i * G.step; w.k2Later(e, G.wind + i * G.gap, () => { if (!hit && w.k2Circle(src, x, y, G.r, G.k)) { hit = true; w.player.flyT = 0.45; w.ccPlayer({ stun: 0.4 }); } w.emit({ t: 'skGeyser', x, y, r: G.r, i }); }); } }
       return G.wind; }, dur: 0.6 },
-  horses: { cd: 11, cd0: 3.5, when: (w, e, p, d) => d > 60 ? 1.8 : 0.8, // 물의 말 떼가 나란히 달려 지나간다 (사이로 비켜서라)
-    start(w, e, p, mv, ph) { const H = C.horses, src = e, n = H.n[ph], A = arena(w); call(w, e, H.wind, 'storm');
-      for (let s = 0; s < H.sets[ph]; s++) w.k2Later(e, s * 1.1, () => { const pl = w.player, dir = (s % 2 ? -1 : 1) * (pl.x > src.x ? 1 : -1), off = s % 2 ? H.lane / 2 : 0, x0 = pl.x - dir * 190, L = 400, ys = []; for (let i = 0; i < n; i++) ys.push(pl.y + (i - (n - 1) / 2) * H.lane + (n % 2 ? 0 : H.lane / 2) + off);
-        for (const y of ys) w.emit({ t: 'skHoofTele', x: x0, y, dir, len: L, w: H.w, dur: H.wind });
-        w.k2Later(src, H.wind, () => { for (const [i, y] of ys.entries()) w.k2Obj({ kind: 'skHorse', src, x: x0 - dir * i * 40, y, dir, t: (L + i * 40) / H.spd, seed: i, hit: false,
-          tick(w, o) { o.x += o.dir * H.spd * DT; const q = w.player; if ((o.fx = (o.fx || 0) - DT) <= 0) { o.fx = 0.07; w.emit({ t: 'skHoof', x: o.x - o.dir * 16, y: o.y }); } if (!o.hit && Math.abs(q.x - o.x) < 22 && Math.abs(q.y - o.y) < H.w / 2 + 2) { o.hit = true; w.k2Hit(src, (z) => z === q, H.k, o.x, o.y); w.knockPlayer(o.x, o.y, H.push, { ang: o.dir > 0 ? 0 : Math.PI }); } if (o.t <= DT * 1.5) w.emit({ t: 'skBreak', x: o.x, y: o.y }); } }); }); });
-      return H.wind; }, dur: 0.5 },
+  part: { cd: 11, cd0: 3, when: (w, e, p, d) => d > 50 ? 2 : 1.2, // 바다 가르기: 삼지창으로 물을 내려찍으면 바닥까지 곧게 갈라져 물벽 둘이 서고 → 잠시 뒤 물벽이 맞부딪친다 (골 밖으로 나온다)
+    start(w, e, p, mv, ph) { const K = C.part, src = e, n = K.n[ph], a0 = w.k2Lead(e, 260); mv.t = K.wind + 0.6 + (n - 1) * K.cross; call(w, e, K.wind, 'sea');
+      const open = (x0, y0, a, L) => { const x1 = x0 + Math.cos(a) * L, y1 = y0 + Math.sin(a) * L, seg = (r) => { const pl = w.player, dx = x1 - x0, dy = y1 - y0, u = Math.max(0, Math.min(1, ((pl.x - x0) * dx + (pl.y - y0) * dy) / (dx * dx + dy * dy))); return Math.hypot(pl.x - x0 - dx * u, pl.y - y0 - dy * u) < r; };
+        if (seg(K.w * 0.7)) w.k2Hit(src, (q) => q === w.player, K.cutK, x0, y0); w.emit({ t: 'skPart', x: x0, y: y0, a, len: L }); w.emit({ t: 'shake', v: 7 });
+        w.k2Obj({ kind: 'skPart', src, x: x0, y: y0, a, len: L, w: K.w, seed: a * 9, t: K.hold[ph] + 0.3, tick(w, o) { if (o.t > DT * 1.5 || o.end) return; o.end = true; if (seg(K.w + K.out)) { w.k2Hit(src, (q) => q === w.player, K.k, w.player.x, w.player.y); w.ccPlayer({ stun: 0.35 }); } w.emit({ t: 'skPartShut', x: x0, y: y0, a, len: L }); w.emit({ t: 'shake', v: 9 }); } }); };
+      for (let j = 0; j < n; j++) { const lead = j ? 0.8 : K.wind, at = K.wind + j * K.cross; let a = a0, x = e.x + Math.cos(a0) * 16, y = e.y + Math.sin(a0) * 12, L; w.k2Later(e, at - lead + 0.01, () => { if (j) { const q = ahead(w, 0.3); a = a0 + Math.PI / 2; const b = w.rayLen(q.x, q.y, a + Math.PI, K.len / 2); x = q.x - Math.cos(a) * b; y = q.y - Math.sin(a) * b; mv.show = 'horses'; mv.showAt = w.t; mv.showFps = 3 / lead; } L = w.rayLen(x, y, a, K.len); line(w, x, y, a, L, lead, K.w * 1.4); }); w.k2Later(e, at, () => open(x, y, a, L)); }
+      return K.wind; }, dur: 0.6 },
   eel: { cd: 9, when: () => 1.5, // 전기뱀장어: 구불구불 헤엄쳐 온다 · 지나간 물길에 전기가 잠깐 남는다
     start(w, e, p, mv, ph) { const E = C.eel, src = e, n = E.n[ph];
       for (let i = 0; i < n; i++) w.k2Later(e, E.wind + i * 0.18, () => { const a = k2ang(src, w.player) + (i - (n - 1) / 2) * 0.5, s = i % 2 ? -1 : 1;
