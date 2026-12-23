@@ -5,6 +5,7 @@
   if (window.__lang === 'ko') return;
   const SP = window.__lang !== 'zh'; // 낱말 사이를 띄우는 언어 (중국어는 붙여 쓴다)
   const HANGUL = /[가-힣]/;
+  const LV = { ru: 'Ур.', es: 'Nv' }[window.__lang], lvOnly = (s) => (LV && s.length < 16 && /^\s*Lv \d/.test(s) ? s.replace(/Lv(?= \d)/g, LV) : s); // 한글 없이 숫자만 붙은 「Lv 12」
   const byFirst = new Map(); // 첫 글자 → 그 글자로 시작하는 조각 (긴 것부터)
   for (const k of Object.keys(DICT)) { const c = k[0]; if (!byFirst.has(c)) byFirst.set(c, []); byFirst.get(c).push(k); }
   for (const list of byFirst.values()) list.sort((a, b) => b.length - a.length);
@@ -60,7 +61,7 @@
     return best;
   }
   function tr(s) {
-    if (typeof s !== 'string' || !HANGUL.test(s)) return s;
+    if (typeof s !== 'string') return s; if (!HANGUL.test(s)) return lvOnly(s);
     const hit = cache.get(s); if (hit !== undefined) return hit;
     const whole = s.trim();
     let done = DICT[whole] != null ? DICT[whole] : whole.includes('\n') ? whole.split('\n').map((l) => tr(l)).join('\n') : fromTpl(whole); // 문장 통째로 · 여러 줄이면 줄마다 · 문장 틀로 먼저
@@ -108,7 +109,7 @@
   const ATTRS = ['title', 'placeholder', 'aria-label', 'data-tip', 'value'];
   function fixNode(n) {
     if (n.nodeType === 3) {
-      const o = n.data; if (!HANGUL.test(o)) return;
+      const o = n.data; if (!HANGUL.test(o)) { if (LV) { const v = lvOnly(o); if (v !== o) n.data = v; } return; }
       if (n.parentElement?.closest?.('[translate="no"]')) return; // 언어 이름처럼 옮기지 않는 글
       let v = tr(o); if (v === o) return;
       if (SP && /^[\w(「◆\u0400-\u04ff]/.test(v) && !/^\s/.test(o) && n.previousSibling) v = ' ' + v; // <b>낱말</b>을 … → 영어는 굵은 낱말 옆을 띄운다

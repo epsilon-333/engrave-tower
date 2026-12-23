@@ -900,6 +900,7 @@ canvas.mport { width: 40px; height: 40px; image-rendering: pixelated; background
 #gbToast { position: fixed; left: calc(14px + env(safe-area-inset-left, 0px)); bottom: calc(90px + env(safe-area-inset-bottom, 0px)); z-index: 40; padding: 8px 14px; font-size: 13px; color: #f0e0c0;
   border: 8px solid transparent; border-image: url('assets/ui/frame_thin.png') 4 fill / 8px repeat; image-rendering: pixelated; background: rgba(30,22,14,0.92); animation: gbin 0.25s steps(3) 1; cursor: pointer; }
 #gbToast[hidden] { display: none; }
+body:has(#tut:not([hidden])) #gbToast, body:has(#guide:not([hidden])) #gbToast { bottom: calc(160px + env(safe-area-inset-bottom, 0px)); } /* 안내 띠와 겹치지 않게 위로 */
 @keyframes gbin { 0% { transform: translateX(-30px); opacity: 0; } 100% { transform: none; opacity: 1; } }
 @media (max-width: 640px) { .gbook { grid-template-columns: 1fr; max-height: 70vh; } .gb-nav { max-height: 160px; } }
 /* 첫걸음 끝 */

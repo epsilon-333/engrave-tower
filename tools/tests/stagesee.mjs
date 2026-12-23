@@ -5,6 +5,10 @@ import { SKILLS } from '../../public/js/data/skills.js';
 import { SEE_SPEC, StageSeeMethods } from '../../public/js/sim/stagesee.js';
 const src = readFileSync(new URL('../../public/js/render/stageseefx.js', import.meta.url), 'utf8'), opal = readFileSync(new URL('../../public/js/render/origfx.js', import.meta.url), 'utf8').match(/OPAL = \{([\s\S]*?)\n\};/)[1];
 const names = (re, t) => new Set([...t.matchAll(re)].map((m) => m[1])), PAT = names(/^  (\w+): '/gm, src), VERB = names(/^  (\w+)\(g, f, A/gm, src), PAL = names(/(\w+): \[/g, opal);
+{ // 한 스킬의 단계 글이 두 파일(묶음)에 있으면 뒤의 것이 앞의 것을 덮어 글과 동작이 어긋난다
+  const { readdirSync } = await import('node:fs'), dir = new URL('../../public/js/data/skillstage/', import.meta.url), at = {};
+  for (const f of readdirSync(dir)) if (!/^(index|vars)\.js$/.test(f)) for (const [n, o] of Object.entries(await import(new URL(f, dir).href))) for (const k in o) { if (at[k]) { console.log('FAIL 단계 글이 두 번', k, at[k], f); process.exitCode = 1; } at[k] = f + ':' + n; }
+}
 let fails = 0; const ok = (v, m) => { if (!v) { fails++; console.log('FAIL', m); } };
 for (const id in SEE) {
   ok(SKILLS[id], `${id}: 없는 스킬`);

@@ -1,269 +1,281 @@
 {
-"dict": {
-"그래픽 0x72 (CC0)": "Gráficos 0x72 (CC0)",
-"글꼴 갈무리 (OFL)": "Fuente Galmuri (OFL)",
-"이펙트 pixelfx (MIT)": "Efectos pixelfx (MIT)",
-"화상면역": "Inmunidad a Quemadura",
-"독면역": "Inmunidad a Veneno",
-"빙결(냉기)면역": "Inmunidad a Congelación (Frío)",
-"출혈면역": "Inmunidad a Sangrado",
-"기절면역": "Inmunidad a Aturdimiento",
-"둔화면역": "Inmunidad a Ralentización",
-"도적": "Bandido",
-"랩터": "Raptor",
-"핵 승급": "Mejora de núcleos",
-"작업대 · 핵 승급": "Banco · Mejora de núcleos",
-"용족 대장장이 카스 · 핵 승급": "Kas, herrero dracónico · Mejora de núcleos",
-"작업대에서 승급": "Se mejora en el banco",
-"같은 핵 · 같은 별 둘 → 별 하나 위. 하나만 넣으면 금화": "Dos núcleos iguales con las mismas estrellas → una estrella más. Si pones solo uno, se vende",
-"같은 핵 · 같은 별만 올릴 수 있다": "Solo el mismo núcleo con las mismas estrellas",
-"별이 다르다": "Estrellas distintas",
-"별 다섯": "Cinco estrellas",
-"내 집 작업대나 용의 둥지에서 별이 같은 같은 핵 둘을 올리면 별이 하나 늘어요. 별은 다섯까지예요.": "Une dos núcleos iguales con las mismas estrellas en el banco de tu casa o en el Nido del Dragón para ganar una estrella. El máximo son cinco.",
-"별이 늘면 그 스킬이나 능력에 새 힘이 붙어요. 다음 별에 무엇이 붙는지는 올려 봐야 알아요.": "Cada estrella añade un poder nuevo a la habilidad. Solo sabrás qué trae la siguiente cuando llegues a ella.",
-"낚시 미끼. 물고기가 더 빨리 물고, 귀한 물고기가 낚일 확률도 오른다.": "Cebo. Los peces pican antes y es más fácil sacar uno raro.",
-"바깥 세계에서 사용하면, 깨운 이동 포탈 가운데 한 곳으로 바로 간다.": "Úsalo en el mundo exterior para ir al instante a cualquier portal que hayas despertado.",
-"읽으면 5분 동안 주위가 밝아진다. 어두운 던전이나 밤길을 다닐 때 유용하다.": "Ilumina tu alrededor 5 minutos. Útil en mazmorras oscuras o de noche.",
-"둘레 80의 적 넷까지 촉수를 꽂는다. 1.5초 동안 0.3초마다 촉수로 찌른다(30% · 독 1). 100보다 멀어지면 그 촉수는 끊긴다.": "Clava tentáculos en hasta 4 enemigos a 80. Durante 1.5 s pican cada 0.3 s (30% · veneno 1). El tentáculo se rompe si el objetivo se aleja más de 100.",
-"먹 방울을 쏜다(60%). 맞거나 멈춘 자리에서 먹이 2.4초 동안 0.4초마다 번진다(둘레 20 → 70 · 25% · 저주 1).": "Dispara una gota de tinta (60%). Donde acierta o se detiene, la tinta se extiende cada 0.4 s durante 2.4 s (radio 20 → 70 · 25% · maldición 1).",
-"덩굴이 적에서 가장 가까운 적으로 넷까지 이어 감긴다(60%). 2초 동안 감긴 적끼리 서로 끌려 뭉치고 0.5초마다 부딪혀 30%. 혼자 감긴 적은 0.5초마다 조여 60%.": "Las enredaderas saltan de un enemigo al más cercano, hasta 4 (60%). Durante 2 s se atraen y chocan cada 0.5 s (30%). A un enemigo solo lo aprietan cada 0.5 s (60%).",
-"적을 때리면 20% 확률로 1초 동안 이동 +10%": "20% al golpear: movimiento +10% durante 1 s",
-"공격하면 10% 확률로 2초 동안 피해 +8%": "10% al atacar: daño +8% durante 2 s",
-"치명타 확률 ½ · 치명타 피해 +120%p (150% → 270%)": "Prob. de crítico ½ · Daño crítico +120 p. p. (150% → 270%)",
-"체력이 줄어든 쪽을 고치고(4초마다 최대 체력 12%) 보호막을 씌운다(10초마다 15%)": "Cura al más herido (12% de vida máx. cada 4 s) y da escudos (15% cada 10 s)",
-"번개가 적 사이를 6번 튄다. 감전된 적은 받는 피해 +15%.": "El rayo salta 6 veces entre enemigos. Los electrizados reciben un 15% más de daño.",
-"6초 동안 시간이 느려지는 장판. 안의 적과 적 투사체가 60% 느려지고, 받는 피해 +20%.": "Un campo de tiempo lento durante 6 s. Los enemigos y sus proyectiles van un 60% más lentos y reciben un 20% más de daño.",
-"3초 전의 위치와 체력으로 돌아간다(지금 체력이 더 높으면 그대로).": "Vuelves al lugar y a la vida que tenías hace 3 s (si ahora tienes más vida, la conservas).",
-"발밑에 연막을 터뜨린다. 6초 동안 연기가 퍼진 자리에 있으면 적이 나를 놓친다 (바로 붙어 있는 적은 그래도 친다). 4초 동안 회피 +50%.": "Revienta una cortina de humo a tus pies. Durante 6 s los enemigos te pierden mientras estés dentro (los pegados a ti aún golpean). Evasión +50% durante 4 s.",
-"함께하는 정령이 나를 감싸 4초 동안 받는 피해 -40%, 다가온 적을 밀쳐낸다. 정령이 나와 있지 않으면 불러낸다(20초).": "Tu espíritu te envuelve: daño recibido -40% durante 4 s y aparta a quien se acerque. Si no hay espíritu, lo invoca (20 s).",
-"정령의 힘으로 관통하는 큰 화살을 쏜다. 정령이 나와 있으면 그 정령의 속성이 붙고 피해 +50% (등급 · 결속이 높을수록 더).": "Dispara una gran flecha perforante con poder espiritual. Si hay un espíritu, toma su elemento y hace un 50% más de daño (más con mayor grado y vínculo).",
-"4초 동안 받는 피해 -20%, 반사 +50%.": "Durante 4 s: daño recibido -20%, reflejo +50%.",
-"2.5초 동안 받는 피해 -60% · 움직임 -30%.": "Durante 2.5 s: daño recibido -60% · movimiento -30%.",
-"물리 회피 +30% · 독 · 저주 · 출혈 피해 -30%": "Evasión física +30% · Daño de veneno, maldición y sangrado -30%",
-"둘레 적에게 공격력 120% 피해, 8초 동안 받는 피해 +30%.": "Inflige 120% de ataque a los enemigos cercanos, que reciben un 30% más de daño durante 8 s.",
-"1.2초 동안 주변 적의 생기를 빨아들인다 (0.3초마다 공격력 45%).": "Absorbe la vida de los enemigos cercanos 1.2 s (45% de ataque cada 0.3 s).",
-"1.2초 동안 앞쪽에 불을 뿜어 화상을 계속 쌓는다.": "Escupe fuego hacia delante 1.2 s y acumula quemadura sin parar.",
-"각인의 탑 안": "Dentro de la Torre de los Grabados",
-"「제작」에서 재료로 만든다": "Se fabrica con materiales en «Fabricar»",
-"그 종족이 아니면 친밀도 「친구」부터": "Otras razas necesitan afinidad «Amigo»",
-"그 지역에서 나온다": "Se encuentra en esa región",
-"낚시를 하다 가끔 걸려 올라온다 (미끼를 끼우면 덜 나온다)": "A veces sale al pescar (menos si usas cebo)",
-"낚싯대 · 미끼를 들고 물가에서 G": "Con caña y cebo, pulsa G junto al agua",
-"도끼 2단계 이상으로 나무를 끝까지 베면 1~2개": "1–2 al talar un árbol con un hacha de nivel 2 o más",
-"도끼를 들고 나무 앞에서 G를 눌러 벤다": "Con un hacha, pulsa G ante un árbol",
-"몬스터가 드물게 떨군다 · 높은 층일수록 높은 등급이 잘 나온다": "Botín raro de monstruos · a más piso, mayor rareza",
-"물가 어디서나": "En cualquier orilla",
-"바깥 어디서나 반짝이는 흙": "Tierra brillante en cualquier lugar del exterior",
-"바깥의 나무 (선인장 · 마른 나무도)": "Árboles del exterior (también cactus y árboles secos)",
-"바람결 마을 대장간 (브론)": "Herrería de la aldea del Viento (Bron)",
-"바람결 마을 잡화점 (토비)": "Tienda de la aldea del Viento (Toby)",
-"삽을 들고 반짝이는 흙 위에서 G": "Con una pala, pulsa G sobre la tierra brillante",
-"성지 상점에서 산다": "Se vende en la tienda del santuario",
-"씨앗이 나올 때 12%로 별빛 꽃 씨앗": "El 12% de las semillas son de flor estelar",
-"참나무 · 소나무 같은 큰 나무": "Árboles grandes, como robles y pinos",
-"따라가기": "Seguir",
-"그만 따라가기": "Dejar de seguir",
-"찾으러": "Buscar",
-"이름 · 설명으로 찾기 (예: 철, 발톱, 붉은 꽃)": "Buscar por nombre o descripción (hierro, garra, flor roja)",
-"이름으로 찾기 (예: 철, 발톱, 장궁)": "Buscar por nombre (hierro, garra, arco largo)",
-"이름으로 찾기 (Enter)": "Buscar por nombre (Enter)",
-"이름으로 찾기": "Buscar por nombre",
-"각인 이름 · 스킬 이름 · 몬스터 · 효과로 찾기": "Buscar por grabado, habilidad, monstruo o efecto",
-"스킬 찾기": "Buscar habilidad",
-"다른 빌드 코드 붙여 넣기": "Pega otro código de build",
-"계정 이름": "Nombre de cuenta",
-"2~16자 한글·영문·숫자": "2–16 letras o números",
-"4자 이상": "4 caracteres o más",
-"길드 이름 (2~12글자)": "Nombre del gremio (2–12 caracteres)",
-"나눌 스탯 포인트": "Puntos de atributo por repartir",
-"닫기 (Esc)": "Cerrar (Esc)",
-"메뉴": "Menú",
-"다 한 일거리가 있다": "Hay un encargo terminado",
-"보상을 받을 의뢰가 있다": "Hay una recompensa pendiente",
-"다루기 어려운 정도": "Dificultad",
-"마을 일거리 (J)": "Encargos de la aldea (J)",
-"아직 만나지 못했다": "Aún no lo has encontrado",
-"아직 찾지 못한 장소": "Lugar sin descubrir",
-"아직 만나지 못한 사람": "Alguien que aún no conoces",
-"아직 잠들어 있다": "Aún duerme",
-"뒤 칸과 바꾸기": "Cambiar con la ranura siguiente",
-"앞 칸과 바꾸기": "Cambiar con la ranura anterior",
-"잠든 포탈 · 성지가 열리면 깨어난다": "Portal dormido · despierta cuando se abra el santuario",
-"탑 문 앞으로 나를 보냈다": "Te enviaron a la puerta de la torre",
-"구르다 벽에 부딪히면 잠깐 빈틈": "Queda vulnerable un momento si rueda contra un muro",
-"내 집 앞 밭": "El huerto de tu casa",
-"내 집 · 대장간의 작업대": "Banco de tu casa o de la herrería",
-"바다 · 호수 · 강의 물가": "Orillas de mares, lagos y ríos",
-"\"잔향이 필요하오? 값만 맞으면 드리지.\"": "«¿Necesitas algo? Por el precio justo, es tuyo.»",
-"몬스터가 드물게 떨군다 (보통 3% · 정예 10% · 보스 25%). 작업대에서 같은 핵 · 같은 별 둘을 합치면 별이 하나 는다 (최대 5).": "Botín raro (normales 3% · élite 10% · jefes 25%). Une en el banco dos núcleos iguales con las mismas estrellas para ganar una más (máx. 5).",
-"Q · E · R · F 칸: 그 각인의 스킬과 패시브. 마지막 칸: 패시브만. 부하 한도는 25 (오크 성지에서 +5까지).": "Ranuras Q · E · R · F: habilidad y pasiva del grabado. Última ranura: solo pasivas. Límite de carga 25 (hasta +5 en el santuario orco).",
-"죽지 않는다": "Aquí no puedes morir",
-"연습 실험장": "Campo de práctica"
-},
-"tpl": [
-[
-"가방 {0}/{1}칸",
-"Bolsa {0}/{1} ranuras"
-],
-[
-"{0}/{1}칸",
-"{0}/{1} ranuras"
-],
-[
-"{0}초 동안 {1}이 비처럼 쏟아진다 (반경 {2})",
-"{1} cae como lluvia durante {0} s (radio {2})"
-],
-[
-"{0}초 동안 {1}가 비처럼 쏟아진다 (반경 {2})",
-"{1} cae como lluvia durante {0} s (radio {2})"
-],
-[
-"{0}초 동안 내 둘레에 {1}이 쏟아진다",
-"{1} cae a tu alrededor durante {0} s"
-],
-[
-"{0}초 동안 내 둘레에 {1}가 쏟아진다",
-"{1} cae a tu alrededor durante {0} s"
-],
-[
-"공격력 {0}%",
-"{0}% de ataque"
-],
-[
-"공격력 {0}%/초",
-"{0}% de ataque/s"
-],
-[
-"2~4단계 ×{0}",
-"etapas 2–4 ×{0}"
-],
-[
-"{0}초 숨는다",
-"ocultarse {0} s"
-],
-[
-"다음 한 방 피해 ×{0}",
-"daño del siguiente golpe ×{0}"
-],
-[
-"{0} 꽃이 피어 체력 {1}",
-"florecen {0} flores, curando {1}"
-],
-[
-"부하 {0}",
-"Carga {0}"
-],
-[
-"내가 선 자리에 덫을 놓는다. 밟은 적은 공격력 {0}% 피해를 받고 {1}초 묶이며 독 {2}중첩. 최대 {3}개. 그림자 {4}.",
-"Coloca una trampa donde estás. Los enemigos que la pisan reciben {0}% de daño de ataque, quedan atados {1} s y reciben {2} acumulaciones de veneno. Máx. {3}. Sombra {4}."
-],
-[
-"{0}층의 주인",
-"Señor del P{0}"
-],
-[
-"{0}층의 수호자",
-"Guardián del P{0}"
-],
-[
-"{0}등급",
-"Grado {0}"
-],
-[
-"{0}층에서 떨어졌다",
-"Caíste del piso {0}"
-],
-[
-"가져온 부산물 {0}개 · ◆ {1} · 다음 등반 {2}층부터",
-"Botín: {0} · ◆ {1} · Próxima subida desde el piso {2}"
-],
-[
-"레벨 업! Lv {0}",
-"¡Subes de nivel! Lv {0}"
-],
-[
-"「{0}의 물건이오. 이 땅에서만 구할 수 있지.」",
-"「Productos de {0}. No los hallarás en ningún otro sitio.」"
-],
-[
-"{0}의 무기",
-"Armas · {0}"
-],
-[
-"{0}종",
-"{0} tipos"
-],
-[
-"핵 {0}종",
-"{0} núcleos"
-],
-[
-"내가 선 자리에 덫을 놓는다. 밟은 적은 공격력 {0}% 피해를 받고 {1}초 묶이며 독 {2}중첩. 최대 {3}개.",
-"Coloca una trampa a tus pies. Quien la pisa recibe {0}% de ataque, queda atrapado {1} s y recibe {2} cargas de veneno. Máximo {3}."
-],
-[
-"앞의 적 하나를 세게 쳐서 공격력 {0}% 피해 · {1}초 기절.",
-"Golpea con fuerza a un enemigo delante: {0}% de ataque · aturde {1} s."
-],
-[
-"올가미를 던져 맞은 적에게 공격력 {0}% 피해 · {1}초 기절 · 냉기 {2}중첩(느려짐).",
-"Lanza unas boleadoras: {0}% de ataque · aturde {1} s · {2} cargas de frío (ralentiza)."
-],
-[
-"땅을 굴러 둘레 {0} 안의 적에게 공격력 {1}% 피해 · {2}초 기절.",
-"Pisotea el suelo: {1}% de ataque a enemigos a {0} · aturde {2} s."
-],
-[
-"둘레 {0} 안의 적이 {1}초 동안 겁에 질려 달아난다 (공격력 {2}% 피해).",
-"Los enemigos a {0} huyen aterrados {1} s ({2}% de ataque)."
-],
-[
-"쇠사슬로 적 하나를 내 바로 앞까지 끌어오고 {0}초 기절 (공격력 {1}% 피해 · 정예도 거의 끝까지).",
-"Arrastra a un enemigo hasta ti con una cadena y lo aturde {0} s ({1}% de ataque · los élite también, casi del todo)."
-],
-[
-"산다 · ◆ {0}",
-"Se compra · ◆ {0}"
-],
-[
-"{0} 씨앗을 심고 물을 주면 자란다 · 탑 20층을 넘으면 열린다",
-"Planta semillas de {0} y riégalas · se abre tras el piso 20"
-],
-[
-"{0}에 다가가 G로 딴다",
-"Pulsa G junto a {0} para recoger"
-],
-[
-"{0}에 다가가 G · 곡괭이가 있어야 한다",
-"Pulsa G junto a {0} · requiere pico"
-],
-[
-"{0}에 다가가 G · 곡괭이 {1}단계 이상이 있어야 한다",
-"Pulsa G junto a {0} · requiere pico de nivel {1} o más"
-],
-[
-"용병은 핵 없이 온다. 「명부 → 선물」로 핵을 나눠 줘야 스킬을 쓴다. 함께 오르며 내 레벨까지 자란다. 오는 레벨은 길드 등급을 따른다 (Lv {0}~{1})",
-"Los mercenarios llegan sin núcleos. Compártelos en «Lista → Regalo» para que usen habilidades. Crecen hasta tu nivel subiendo contigo. Su nivel inicial depende del grado del gremio (Lv {0}–{1})"
-],
-[
-"{0}칸 → {1}칸",
-"{0} → {1} ranuras"
-],
-[
-"처음 보는 몬스터 {0}종 쓰러뜨리기",
-"Derrota tipos nuevos de monstruo: {0}"
-],
-[
-"최대 {0}단계 · 실패하면 단계는 그대로, 금화는 사라지고 광석 · 부산물은 절반(올림) 돌려받는다",
-"Hasta +{0} · si falla, el nivel se mantiene, el oro se pierde y vuelve la mitad de los materiales (al alza)"
-],
-[
-"{0}일 · 오전 {1}",
-"Día {0} · {1} a. m."
-],
-[
-"{0}일 · 오후 {1}",
-"Día {0} · {1} p. m."
-]
-]
+ "dict": {
+  "그래픽 0x72 (CC0)": "Gráficos 0x72 (CC0)",
+  "글꼴 갈무리 (OFL)": "Fuente Galmuri (OFL)",
+  "이펙트 pixelfx (MIT)": "Efectos pixelfx (MIT)",
+  "화상면역": "Inmunidad a Quemadura",
+  "독면역": "Inmunidad a Veneno",
+  "빙결(냉기)면역": "Inmunidad a Congelación (Frío)",
+  "출혈면역": "Inmunidad a Sangrado",
+  "기절면역": "Inmunidad a Aturdimiento",
+  "둔화면역": "Inmunidad a Ralentización",
+  "도적": "Bandido",
+  "랩터": "Raptor",
+  "핵 승급": "Mejora de núcleos",
+  "작업대 · 핵 승급": "Banco · Mejora de núcleos",
+  "용족 대장장이 카스 · 핵 승급": "Kas, herrero dracónico · Mejora de núcleos",
+  "작업대에서 승급": "Se mejora en el banco",
+  "같은 핵 · 같은 별 둘 → 별 하나 위. 하나만 넣으면 금화": "Dos núcleos iguales con las mismas estrellas → una estrella más. Si pones solo uno, se vende",
+  "같은 핵 · 같은 별만 올릴 수 있다": "Solo el mismo núcleo con las mismas estrellas",
+  "별이 다르다": "Estrellas distintas",
+  "별 다섯": "Cinco estrellas",
+  "내 집 작업대나 용의 둥지에서 별이 같은 같은 핵 둘을 올리면 별이 하나 늘어요. 별은 다섯까지예요.": "Une dos núcleos iguales con las mismas estrellas en el banco de tu casa o en el Nido del Dragón para ganar una estrella. El máximo son cinco.",
+  "별이 늘면 그 스킬이나 능력에 새 힘이 붙어요. 다음 별에 무엇이 붙는지는 올려 봐야 알아요.": "Cada estrella añade un poder nuevo a la habilidad. Solo sabrás qué trae la siguiente cuando llegues a ella.",
+  "낚시 미끼. 물고기가 더 빨리 물고, 귀한 물고기가 낚일 확률도 오른다.": "Cebo. Los peces pican antes y es más fácil sacar uno raro.",
+  "바깥 세계에서 사용하면, 깨운 이동 포탈 가운데 한 곳으로 바로 간다.": "Úsalo en el mundo exterior para ir al instante a cualquier portal que hayas despertado.",
+  "읽으면 5분 동안 주위가 밝아진다. 어두운 던전이나 밤길을 다닐 때 유용하다.": "Ilumina tu alrededor 5 minutos. Útil en mazmorras oscuras o de noche.",
+  "둘레 80의 적 넷까지 촉수를 꽂는다. 1.5초 동안 0.3초마다 촉수로 찌른다(30% · 독 1). 100보다 멀어지면 그 촉수는 끊긴다.": "Clava tentáculos en hasta 4 enemigos a 80. Durante 1.5 s pican cada 0.3 s (30% · veneno 1). El tentáculo se rompe si el objetivo se aleja más de 100.",
+  "먹 방울을 쏜다(60%). 맞거나 멈춘 자리에서 먹이 2.4초 동안 0.4초마다 번진다(둘레 20 → 70 · 25% · 저주 1).": "Dispara una gota de tinta (60%). Donde acierta o se detiene, la tinta se extiende cada 0.4 s durante 2.4 s (radio 20 → 70 · 25% · maldición 1).",
+  "덩굴이 적에서 가장 가까운 적으로 넷까지 이어 감긴다(60%). 2초 동안 감긴 적끼리 서로 끌려 뭉치고 0.5초마다 부딪혀 30%. 혼자 감긴 적은 0.5초마다 조여 60%.": "Las enredaderas saltan de un enemigo al más cercano, hasta 4 (60%). Durante 2 s se atraen y chocan cada 0.5 s (30%). A un enemigo solo lo aprietan cada 0.5 s (60%).",
+  "적을 때리면 20% 확률로 1초 동안 이동 +10%": "20% al golpear: movimiento +10% durante 1 s",
+  "공격하면 10% 확률로 2초 동안 피해 +8%": "10% al atacar: daño +8% durante 2 s",
+  "치명타 확률 ½ · 치명타 피해 +120%p (150% → 270%)": "Prob. de crítico ½ · Daño crítico +120 p. p. (150% → 270%)",
+  "체력이 줄어든 쪽을 고치고(4초마다 최대 체력 12%) 보호막을 씌운다(10초마다 15%)": "Cura al más herido (12% de vida máx. cada 4 s) y da escudos (15% cada 10 s)",
+  "번개가 적 사이를 6번 튄다. 감전된 적은 받는 피해 +15%.": "El rayo salta 6 veces entre enemigos. Los electrizados reciben un 15% más de daño.",
+  "6초 동안 시간이 느려지는 장판. 안의 적과 적 투사체가 60% 느려지고, 받는 피해 +20%.": "Un campo de tiempo lento durante 6 s. Los enemigos y sus proyectiles van un 60% más lentos y reciben un 20% más de daño.",
+  "3초 전의 위치와 체력으로 돌아간다(지금 체력이 더 높으면 그대로).": "Vuelves al lugar y a la vida que tenías hace 3 s (si ahora tienes más vida, la conservas).",
+  "발밑에 연막을 터뜨린다. 6초 동안 연기가 퍼진 자리에 있으면 적이 나를 놓친다 (바로 붙어 있는 적은 그래도 친다). 4초 동안 회피 +50%.": "Revienta una cortina de humo a tus pies. Durante 6 s los enemigos te pierden mientras estés dentro (los pegados a ti aún golpean). Evasión +50% durante 4 s.",
+  "함께하는 정령이 나를 감싸 4초 동안 받는 피해 -40%, 다가온 적을 밀쳐낸다. 정령이 나와 있지 않으면 불러낸다(20초).": "Tu espíritu te envuelve: daño recibido -40% durante 4 s y aparta a quien se acerque. Si no hay espíritu, lo invoca (20 s).",
+  "정령의 힘으로 관통하는 큰 화살을 쏜다. 정령이 나와 있으면 그 정령의 속성이 붙고 피해 +50% (등급 · 결속이 높을수록 더).": "Dispara una gran flecha perforante con poder espiritual. Si hay un espíritu, toma su elemento y hace un 50% más de daño (más con mayor grado y vínculo).",
+  "4초 동안 받는 피해 -20%, 반사 +50%.": "Durante 4 s: daño recibido -20%, reflejo +50%.",
+  "2.5초 동안 받는 피해 -60% · 움직임 -30%.": "Durante 2.5 s: daño recibido -60% · movimiento -30%.",
+  "물리 회피 +30% · 독 · 저주 · 출혈 피해 -30%": "Evasión física +30% · Daño de veneno, maldición y sangrado -30%",
+  "둘레 적에게 공격력 120% 피해, 8초 동안 받는 피해 +30%.": "Inflige 120% de ataque a los enemigos cercanos, que reciben un 30% más de daño durante 8 s.",
+  "1.2초 동안 주변 적의 생기를 빨아들인다 (0.3초마다 공격력 45%).": "Absorbe la vida de los enemigos cercanos 1.2 s (45% de ataque cada 0.3 s).",
+  "1.2초 동안 앞쪽에 불을 뿜어 화상을 계속 쌓는다.": "Escupe fuego hacia delante 1.2 s y acumula quemadura sin parar.",
+  "각인의 탑 안": "Dentro de la Torre de los Grabados",
+  "「제작」에서 재료로 만든다": "Se fabrica con materiales en «Fabricar»",
+  "그 종족이 아니면 친밀도 「친구」부터": "Otras razas necesitan afinidad «Amigo»",
+  "그 지역에서 나온다": "Se encuentra en esa región",
+  "낚시를 하다 가끔 걸려 올라온다 (미끼를 끼우면 덜 나온다)": "A veces sale al pescar (menos si usas cebo)",
+  "낚싯대 · 미끼를 들고 물가에서 G": "Con caña y cebo, pulsa G junto al agua",
+  "도끼 2단계 이상으로 나무를 끝까지 베면 1~2개": "1–2 al talar un árbol con un hacha de nivel 2 o más",
+  "도끼를 들고 나무 앞에서 G를 눌러 벤다": "Con un hacha, pulsa G ante un árbol",
+  "몬스터가 드물게 떨군다 · 높은 층일수록 높은 등급이 잘 나온다": "Botín raro de monstruos · a más piso, mayor rareza",
+  "물가 어디서나": "En cualquier orilla",
+  "바깥 어디서나 반짝이는 흙": "Tierra brillante en cualquier lugar del exterior",
+  "바깥의 나무 (선인장 · 마른 나무도)": "Árboles del exterior (también cactus y árboles secos)",
+  "바람결 마을 대장간 (브론)": "Herrería de la aldea del Viento (Bron)",
+  "바람결 마을 잡화점 (토비)": "Tienda de la aldea del Viento (Toby)",
+  "삽을 들고 반짝이는 흙 위에서 G": "Con una pala, pulsa G sobre la tierra brillante",
+  "성지 상점에서 산다": "Se vende en la tienda del santuario",
+  "씨앗이 나올 때 12%로 별빛 꽃 씨앗": "El 12% de las semillas son de flor estelar",
+  "참나무 · 소나무 같은 큰 나무": "Árboles grandes, como robles y pinos",
+  "따라가기": "Seguir",
+  "그만 따라가기": "Dejar de seguir",
+  "찾으러": "Buscar",
+  "이름 · 설명으로 찾기 (예: 철, 발톱, 붉은 꽃)": "Buscar por nombre o descripción (hierro, garra, flor roja)",
+  "이름으로 찾기 (예: 철, 발톱, 장궁)": "Buscar por nombre (hierro, garra, arco largo)",
+  "이름으로 찾기 (Enter)": "Buscar por nombre (Enter)",
+  "이름으로 찾기": "Buscar por nombre",
+  "각인 이름 · 스킬 이름 · 몬스터 · 효과로 찾기": "Buscar por grabado, habilidad, monstruo o efecto",
+  "스킬 찾기": "Buscar habilidad",
+  "다른 빌드 코드 붙여 넣기": "Pega otro código de build",
+  "계정 이름": "Nombre de cuenta",
+  "2~16자 한글·영문·숫자": "2–16 letras o números",
+  "4자 이상": "4 caracteres o más",
+  "길드 이름 (2~12글자)": "Nombre del gremio (2–12 caracteres)",
+  "나눌 스탯 포인트": "Puntos de atributo por repartir",
+  "닫기 (Esc)": "Cerrar (Esc)",
+  "메뉴": "Menú",
+  "다 한 일거리가 있다": "Hay un encargo terminado",
+  "보상을 받을 의뢰가 있다": "Hay una recompensa pendiente",
+  "다루기 어려운 정도": "Dificultad",
+  "마을 일거리 (J)": "Encargos de la aldea (J)",
+  "아직 만나지 못했다": "Aún no lo has encontrado",
+  "아직 찾지 못한 장소": "Lugar sin descubrir",
+  "아직 만나지 못한 사람": "Alguien que aún no conoces",
+  "아직 잠들어 있다": "Aún duerme",
+  "뒤 칸과 바꾸기": "Cambiar con la ranura siguiente",
+  "앞 칸과 바꾸기": "Cambiar con la ranura anterior",
+  "잠든 포탈 · 성지가 열리면 깨어난다": "Portal dormido · despierta cuando se abra el santuario",
+  "탑 문 앞으로 나를 보냈다": "Te enviaron a la puerta de la torre",
+  "구르다 벽에 부딪히면 잠깐 빈틈": "Queda vulnerable un momento si rueda contra un muro",
+  "내 집 앞 밭": "El huerto de tu casa",
+  "내 집 · 대장간의 작업대": "Banco de tu casa o de la herrería",
+  "바다 · 호수 · 강의 물가": "Orillas de mares, lagos y ríos",
+  "\"잔향이 필요하오? 값만 맞으면 드리지.\"": "«¿Necesitas algo? Por el precio justo, es tuyo.»",
+  "몬스터가 드물게 떨군다 (보통 3% · 정예 10% · 보스 25%). 작업대에서 같은 핵 · 같은 별 둘을 합치면 별이 하나 는다 (최대 5).": "Botín raro (normales 3% · élite 10% · jefes 25%). Une en el banco dos núcleos iguales con las mismas estrellas para ganar una más (máx. 5).",
+  "Q · E · R · F 칸: 그 각인의 스킬과 패시브. 마지막 칸: 패시브만. 부하 한도는 25 (오크 성지에서 +5까지).": "Ranuras Q · E · R · F: habilidad y pasiva del grabado. Última ranura: solo pasivas. Límite de carga 25 (hasta +5 en el santuario orco).",
+  "죽지 않는다": "Aquí no puedes morir",
+  "연습 실험장": "Campo de práctica"
+ },
+ "tpl": [
+  [
+   "가방 {0}/{1}칸",
+   "Bolsa {0}/{1} ranuras"
+  ],
+  [
+   "{0}/{1}칸",
+   "{0}/{1} ranuras"
+  ],
+  [
+   "{0}초 동안 {1}이 비처럼 쏟아진다 (반경 {2})",
+   "{1} cae como lluvia durante {0} s (radio {2})"
+  ],
+  [
+   "{0}초 동안 {1}가 비처럼 쏟아진다 (반경 {2})",
+   "{1} cae como lluvia durante {0} s (radio {2})"
+  ],
+  [
+   "{0}초 동안 내 둘레에 {1}이 쏟아진다",
+   "{1} cae a tu alrededor durante {0} s"
+  ],
+  [
+   "{0}초 동안 내 둘레에 {1}가 쏟아진다",
+   "{1} cae a tu alrededor durante {0} s"
+  ],
+  [
+   "공격력 {0}%",
+   "{0}% de ataque"
+  ],
+  [
+   "공격력 {0}%/초",
+   "{0}% de ataque/s"
+  ],
+  [
+   "2~4단계 ×{0}",
+   "etapas 2–4 ×{0}"
+  ],
+  [
+   "{0}초 숨는다",
+   "ocultarse {0} s"
+  ],
+  [
+   "다음 한 방 피해 ×{0}",
+   "daño del siguiente golpe ×{0}"
+  ],
+  [
+   "{0} 꽃이 피어 체력 {1}",
+   "florecen {0} flores, curando {1}"
+  ],
+  [
+   "부하 {0}",
+   "Carga {0}"
+  ],
+  [
+   "내가 선 자리에 덫을 놓는다. 밟은 적은 공격력 {0}% 피해를 받고 {1}초 묶이며 독 {2}중첩. 최대 {3}개. 그림자 {4}.",
+   "Coloca una trampa donde estás. Los enemigos que la pisan reciben {0}% de daño de ataque, quedan atados {1} s y reciben {2} acumulaciones de veneno. Máx. {3}. Sombra {4}."
+  ],
+  [
+   "{0}층의 주인",
+   "Señor del P{0}"
+  ],
+  [
+   "{0}층의 수호자",
+   "Guardián del P{0}"
+  ],
+  [
+   "{0}등급",
+   "Grado {0}"
+  ],
+  [
+   "{0}층에서 떨어졌다",
+   "Caíste del piso {0}"
+  ],
+  [
+   "가져온 부산물 {0}개 · ◆ {1} · 다음 등반 {2}층부터",
+   "Botín: {0} · ◆ {1} · Próxima subida desde el piso {2}"
+  ],
+  [
+   "레벨 업! Lv {0}",
+   "¡Subes de nivel! Nv {0}"
+  ],
+  [
+   "「{0}의 물건이오. 이 땅에서만 구할 수 있지.」",
+   "「Productos de {0}. No los hallarás en ningún otro sitio.」"
+  ],
+  [
+   "{0}의 무기",
+   "Armas · {0}"
+  ],
+  [
+   "{0}종",
+   "{0} tipos"
+  ],
+  [
+   "핵 {0}종",
+   "{0} núcleos"
+  ],
+  [
+   "내가 선 자리에 덫을 놓는다. 밟은 적은 공격력 {0}% 피해를 받고 {1}초 묶이며 독 {2}중첩. 최대 {3}개.",
+   "Coloca una trampa a tus pies. Quien la pisa recibe {0}% de ataque, queda atrapado {1} s y recibe {2} cargas de veneno. Máximo {3}."
+  ],
+  [
+   "앞의 적 하나를 세게 쳐서 공격력 {0}% 피해 · {1}초 기절.",
+   "Golpea con fuerza a un enemigo delante: {0}% de ataque · aturde {1} s."
+  ],
+  [
+   "올가미를 던져 맞은 적에게 공격력 {0}% 피해 · {1}초 기절 · 냉기 {2}중첩(느려짐).",
+   "Lanza unas boleadoras: {0}% de ataque · aturde {1} s · {2} cargas de frío (ralentiza)."
+  ],
+  [
+   "땅을 굴러 둘레 {0} 안의 적에게 공격력 {1}% 피해 · {2}초 기절.",
+   "Pisotea el suelo: {1}% de ataque a enemigos a {0} · aturde {2} s."
+  ],
+  [
+   "둘레 {0} 안의 적이 {1}초 동안 겁에 질려 달아난다 (공격력 {2}% 피해).",
+   "Los enemigos a {0} huyen aterrados {1} s ({2}% de ataque)."
+  ],
+  [
+   "쇠사슬로 적 하나를 내 바로 앞까지 끌어오고 {0}초 기절 (공격력 {1}% 피해 · 정예도 거의 끝까지).",
+   "Arrastra a un enemigo hasta ti con una cadena y lo aturde {0} s ({1}% de ataque · los élite también, casi del todo)."
+  ],
+  [
+   "산다 · ◆ {0}",
+   "Se compra · ◆ {0}"
+  ],
+  [
+   "{0} 씨앗을 심고 물을 주면 자란다 · 탑 20층을 넘으면 열린다",
+   "Planta semillas de {0} y riégalas · se abre tras el piso 20"
+  ],
+  [
+   "{0}에 다가가 G로 딴다",
+   "Pulsa G junto a {0} para recoger"
+  ],
+  [
+   "{0}에 다가가 G · 곡괭이가 있어야 한다",
+   "Pulsa G junto a {0} · requiere pico"
+  ],
+  [
+   "{0}에 다가가 G · 곡괭이 {1}단계 이상이 있어야 한다",
+   "Pulsa G junto a {0} · requiere pico de nivel {1} o más"
+  ],
+  [
+   "용병은 핵 없이 온다. 「명부 → 선물」로 핵을 나눠 줘야 스킬을 쓴다. 함께 오르며 내 레벨까지 자란다. 오는 레벨은 길드 등급을 따른다 (Lv {0}~{1})",
+   "Los mercenarios llegan sin núcleos. Compártelos en «Lista → Regalo» para que usen habilidades. Crecen hasta tu nivel subiendo contigo. Su nivel inicial depende del grado del gremio (Lv {0}–{1})"
+  ],
+  [
+   "{0}칸 → {1}칸",
+   "{0} → {1} ranuras"
+  ],
+  [
+   "처음 보는 몬스터 {0}종 쓰러뜨리기",
+   "Derrota tipos nuevos de monstruo: {0}"
+  ],
+  [
+   "최대 {0}단계 · 실패하면 단계는 그대로, 금화는 사라지고 광석 · 부산물은 절반(올림) 돌려받는다",
+   "Hasta +{0} · si falla, el nivel se mantiene, el oro se pierde y vuelve la mitad de los materiales (al alza)"
+  ],
+  [
+   "{0}일 · 오전 {1}",
+   "Día {0} · {1} a. m."
+  ],
+  [
+   "{0}일 · 오후 {1}",
+   "Día {0} · {1} p. m."
+  ],
+  [
+   "{0}층부터",
+   "Desde el piso {0}"
+  ],
+  [
+   "{0}층부터 파티와 오르기",
+   "Desde el piso {0} con el grupo"
+  ],
+  [
+   "{0}층부터 다시 오르기",
+   "Subir de nuevo desde el piso {0}"
+  ]
+ ]
 }

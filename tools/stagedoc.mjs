@@ -8,7 +8,7 @@ const GROUPS = [
   ['마법사', 'wizard', 'WIZARD'], ['오크', 'orc', 'ORC'], ['기사', 'knight', 'KNIGHT'], ['엘프', 'elf', 'ELF'], ['언데드', 'undead', 'UNDEAD'],
   ['암살자', 'assassin', 'ASSASSIN'], ['공룡 수인', 'dino', 'DINO'], ['용족', 'dragon', 'DRAGON'], ['야생 각인', 'wild', 'WILD'],
   ['누구나 (무기 갈래 · 사령 · 제어 · 숨은 각인 · 자원 · 지원)', 'common', 'COMMON'], ['각인 · 무기 부여', 'engraving', 'ENGRAVING'],
-  ['독창: 마법사', 'orig_wizard', 'ORIG_WIZARD'], ['독창: 기사', 'orig_knight', 'ORIG_KNIGHT'], ['독창: 용족', 'orig_knight', 'ORIG_DRAGON'],
+  ['독창: 마법사', 'orig_wizard', 'ORIG_WIZARD'], ['독창: 기사 · 용족', 'orig_knight', 'ORIG_KNIGHT'],
   ['독창: 오크', 'orig_orc', 'ORIG_ORC'], ['독창: 언데드', 'orig_undead', 'ORIG_UNDEAD'], ['독창: 엘프', 'orig_elf', 'ORIG_ELF'],
   ['독창: 암살자', 'orig_assassin', 'ORIG_ASSASSIN'], ['독창: 공룡 수인', 'orig_dino', 'ORIG_DINO'], ['독창: 야생', 'orig_wild', 'ORIG_WILD'], ['독창: 각인', 'orig_wild', 'ORIG_ENGRAVING'],
 ];

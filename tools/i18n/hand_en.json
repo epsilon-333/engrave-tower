@@ -1,192 +1,204 @@
 {
-"dict": {
-"도적": "Bandit",
-"랩터": "Raptor",
-"핵 승급": "Core Upgrade",
-"작업대 · 핵 승급": "Workbench · Core Upgrade",
-"용족 대장장이 카스 · 핵 승급": "Dragonkin Smith Kas · Core Upgrade",
-"작업대에서 승급": "Upgrade at a workbench",
-"같은 핵 · 같은 별 둘 → 별 하나 위. 하나만 넣으면 금화": "Two of the same core with the same stars → one star higher. Put in just one to sell it",
-"같은 핵 · 같은 별만 올릴 수 있다": "Only the same core with the same stars",
-"별이 다르다": "Different stars",
-"별 다섯": "Five stars",
-"내 집 작업대나 용의 둥지에서 별이 같은 같은 핵 둘을 올리면 별이 하나 늘어요. 별은 다섯까지예요.": "Combine two of the same core with the same stars at your home workbench or the Dragon’s Nest to gain one star. Five stars is the most.",
-"별이 늘면 그 스킬이나 능력에 새 힘이 붙어요. 다음 별에 무엇이 붙는지는 올려 봐야 알아요.": "Each star adds a new power to that skill or ability. You only find out what the next star brings by reaching it.",
-"낚시 미끼. 물고기가 더 빨리 물고, 귀한 물고기가 낚일 확률도 오른다.": "Fishing bait. Fish bite sooner and rare fish are more likely.",
-"바깥 세계에서 사용하면, 깨운 이동 포탈 가운데 한 곳으로 바로 간다.": "Use it in the outside world to travel at once to any portal you have awakened.",
-"읽으면 5분 동안 주위가 밝아진다. 어두운 던전이나 밤길을 다닐 때 유용하다.": "Lights up your surroundings for 5 minutes. Handy in dark dungeons or at night.",
-"둘레 80의 적 넷까지 촉수를 꽂는다. 1.5초 동안 0.3초마다 촉수로 찌른다(30% · 독 1). 100보다 멀어지면 그 촉수는 끊긴다.": "Sink tentacles into up to 4 enemies within 80. For 1.5s they sting every 0.3s (30% · poison 1). A tentacle snaps if its target gets farther than 100.",
-"먹 방울을 쏜다(60%). 맞거나 멈춘 자리에서 먹이 2.4초 동안 0.4초마다 번진다(둘레 20 → 70 · 25% · 저주 1).": "Fire a drop of ink (60%). Where it hits or stops, ink spreads every 0.4s for 2.4s (radius 20 → 70 · 25% · curse 1).",
-"덩굴이 적에서 가장 가까운 적으로 넷까지 이어 감긴다(60%). 2초 동안 감긴 적끼리 서로 끌려 뭉치고 0.5초마다 부딪혀 30%. 혼자 감긴 적은 0.5초마다 조여 60%.": "Vines wind from enemy to nearest enemy, up to 4 (60%). For 2s bound enemies are pulled together and collide every 0.5s for 30%. A lone enemy is squeezed for 60% every 0.5s.",
-"적을 때리면 20% 확률로 1초 동안 이동 +10%": "20% chance on hit: move speed +10% for 1s",
-"공격하면 10% 확률로 2초 동안 피해 +8%": "10% chance on hit: damage +8% for 2s",
-"치명타 확률 ½ · 치명타 피해 +120%p (150% → 270%)": "Crit chance ½ · Crit damage +120%p (150% → 270%)",
-"체력이 줄어든 쪽을 고치고(4초마다 최대 체력 12%) 보호막을 씌운다(10초마다 15%)": "Heals the most wounded (12% max health every 4s) and grants shields (15% every 10s)",
-"번개가 적 사이를 6번 튄다. 감전된 적은 받는 피해 +15%.": "Lightning jumps between enemies 6 times. Shocked enemies take 15% more damage.",
-"6초 동안 시간이 느려지는 장판. 안의 적과 적 투사체가 60% 느려지고, 받는 피해 +20%.": "A field of slowed time for 6s. Enemies and their projectiles inside are 60% slower, and enemies take 20% more damage.",
-"3초 전의 위치와 체력으로 돌아간다(지금 체력이 더 높으면 그대로).": "Return to where you were 3 seconds ago, with the health you had then (kept if it is higher now).",
-"발밑에 연막을 터뜨린다. 6초 동안 연기가 퍼진 자리에 있으면 적이 나를 놓친다 (바로 붙어 있는 적은 그래도 친다). 4초 동안 회피 +50%.": "Bursts a smoke screen at your feet. For 6s enemies lose you while you stand in it (ones right beside you still hit). Evasion +50% for 4s.",
-"함께하는 정령이 나를 감싸 4초 동안 받는 피해 -40%, 다가온 적을 밀쳐낸다. 정령이 나와 있지 않으면 불러낸다(20초).": "Your spirit wraps around you: damage taken -40% for 4s, pushing away enemies who come close. If no spirit is out, one is called (20s).",
-"정령의 힘으로 관통하는 큰 화살을 쏜다. 정령이 나와 있으면 그 정령의 속성이 붙고 피해 +50% (등급 · 결속이 높을수록 더).": "Fires a large piercing arrow of spirit power. If a spirit is out, the arrow takes its element and deals 50% more damage (more with higher grade and bond).",
-"4초 동안 받는 피해 -20%, 반사 +50%.": "Damage taken -20% and reflect +50% for 4s.",
-"2.5초 동안 받는 피해 -60% · 움직임 -30%.": "Damage taken -60% · move speed -30% for 2.5s.",
-"물리 회피 +30% · 독 · 저주 · 출혈 피해 -30%": "Physical evasion +30% · Poison, curse and bleed damage -30%",
-"둘레 적에게 공격력 120% 피해, 8초 동안 받는 피해 +30%.": "Deals 120% attack damage to nearby enemies, who take 30% more damage for 8s.",
-"1.2초 동안 주변 적의 생기를 빨아들인다 (0.3초마다 공격력 45%).": "Drains life from nearby enemies for 1.2s (45% attack every 0.3s).",
-"1.2초 동안 앞쪽에 불을 뿜어 화상을 계속 쌓는다.": "Breathes fire ahead for 1.2s, stacking burn all the while.",
-"각인의 탑 안": "Inside the Tower of Engraving",
-"「제작」에서 재료로 만든다": "Made from materials under “Craft”",
-"그 종족이 아니면 친밀도 「친구」부터": "Other races need “Friend” affinity",
-"그 지역에서 나온다": "Found in that region",
-"낚시를 하다 가끔 걸려 올라온다 (미끼를 끼우면 덜 나온다)": "Sometimes hooked while fishing (less often with bait)",
-"낚싯대 · 미끼를 들고 물가에서 G": "Press G at the water with a rod and bait",
-"도끼 2단계 이상으로 나무를 끝까지 베면 1~2개": "1–2 for felling a tree with a tier 2+ axe",
-"도끼를 들고 나무 앞에서 G를 눌러 벤다": "Press G at a tree with an axe",
-"몬스터가 드물게 떨군다 · 높은 층일수록 높은 등급이 잘 나온다": "Rare monster drop · higher floors give higher rarities",
-"물가 어디서나": "Any shore",
-"바깥 어디서나 반짝이는 흙": "Glittering soil anywhere outside",
-"바깥의 나무 (선인장 · 마른 나무도)": "Trees outside (cacti and dead trees too)",
-"바람결 마을 대장간 (브론)": "Windward Village smithy (Bron)",
-"바람결 마을 잡화점 (토비)": "Windward Village general store (Toby)",
-"삽을 들고 반짝이는 흙 위에서 G": "Press G on glittering soil with a shovel",
-"성지 상점에서 산다": "Sold at the sanctum shop",
-"씨앗이 나올 때 12%로 별빛 꽃 씨앗": "12% of seeds found are starlight flower seeds",
-"참나무 · 소나무 같은 큰 나무": "Large trees such as oaks and pines",
-"따라가기": "Follow",
-"그만 따라가기": "Stop following",
-"찾으러": "To find",
-"이름 · 설명으로 찾기 (예: 철, 발톱, 붉은 꽃)": "Search by name or description (e.g. iron, claw, red flower)",
-"이름으로 찾기 (예: 철, 발톱, 장궁)": "Search by name (e.g. iron, claw, longbow)",
-"이름으로 찾기 (Enter)": "Search by name (Enter)",
-"이름으로 찾기": "Search by name",
-"각인 이름 · 스킬 이름 · 몬스터 · 효과로 찾기": "Search by engraving, skill, monster or effect",
-"스킬 찾기": "Find a skill",
-"다른 빌드 코드 붙여 넣기": "Paste another build code",
-"계정 이름": "Account name",
-"2~16자 한글·영문·숫자": "2–16 letters or digits",
-"4자 이상": "4 or more characters",
-"길드 이름 (2~12글자)": "Guild name (2–12 characters)",
-"나눌 스탯 포인트": "Stat points to assign",
-"닫기 (Esc)": "Close (Esc)",
-"메뉴": "Menu",
-"다 한 일거리가 있다": "A finished job to report",
-"보상을 받을 의뢰가 있다": "A quest reward is waiting",
-"다루기 어려운 정도": "Difficulty",
-"마을 일거리 (J)": "Village Jobs (J)",
-"아직 만나지 못했다": "Not met yet",
-"아직 찾지 못한 장소": "Undiscovered place",
-"아직 만나지 못한 사람": "Someone you haven’t met",
-"아직 잠들어 있다": "Still asleep",
-"뒤 칸과 바꾸기": "Swap with next slot",
-"앞 칸과 바꾸기": "Swap with previous slot",
-"잠든 포탈 · 성지가 열리면 깨어난다": "Dormant portal · wakes when the sanctum opens",
-"탑 문 앞으로 나를 보냈다": "You were sent back to the tower gate",
-"구르다 벽에 부딪히면 잠깐 빈틈": "Open for a moment after rolling into a wall",
-"내 집 앞 밭": "The field by your house",
-"내 집 · 대장간의 작업대": "Workbench at home or the smithy",
-"바다 · 호수 · 강의 물가": "Shores of seas, lakes and rivers",
-"\"잔향이 필요하오? 값만 맞으면 드리지.\"": "\"Need something? For the right price, it’s yours.\"",
-"몬스터가 드물게 떨군다 (보통 3% · 정예 10% · 보스 25%). 작업대에서 같은 핵 · 같은 별 둘을 합치면 별이 하나 는다 (최대 5).": "Rare monster drop (normal 3% · elite 10% · boss 25%). Merge two of the same core with the same stars at a workbench to gain one star (max 5).",
-"Q · E · R · F 칸: 그 각인의 스킬과 패시브. 마지막 칸: 패시브만. 부하 한도는 25 (오크 성지에서 +5까지).": "Q · E · R · F slots: the engraving’s skill and passive. Last slot: passives only. Load limit 25 (up to +5 at the orc sanctum).",
-"죽지 않는다": "You cannot die here",
-"연습 실험장": "Practice Ground"
-},
-"tpl": [
-[
-"{0}층에서 떨어졌다",
-"Fell from F{0}"
-],
-[
-"가져온 부산물 {0}개 · ◆ {1} · 다음 등반 {2}층부터",
-"Loot kept {0} · ◆ {1} · Next climb from F{2}"
-],
-[
-"레벨 업! Lv {0}",
-"Level up! Lv {0}"
-],
-[
-"「{0}의 물건이오. 이 땅에서만 구할 수 있지.」",
-"「Goods of the {0}. You won’t find them anywhere else.」"
-],
-[
-"{0}의 무기",
-"Weapons · {0}"
-],
-[
-"{0}종",
-"{0} kinds"
-],
-[
-"핵 {0}종",
-"{0} Cores"
-],
-[
-"내가 선 자리에 덫을 놓는다. 밟은 적은 공격력 {0}% 피해를 받고 {1}초 묶이며 독 {2}중첩. 최대 {3}개.",
-"Set a trap where you stand. Enemies that step on it take {0}% attack damage, are rooted for {1}s and gain {2} poison stacks. Up to {3}."
-],
-[
-"앞의 적 하나를 세게 쳐서 공격력 {0}% 피해 · {1}초 기절.",
-"Strike one enemy in front hard for {0}% attack damage · {1}s stun."
-],
-[
-"올가미를 던져 맞은 적에게 공격력 {0}% 피해 · {1}초 기절 · 냉기 {2}중첩(느려짐).",
-"Throw a bolas: {0}% attack damage · {1}s stun · {2} chill stacks (slowed)."
-],
-[
-"땅을 굴러 둘레 {0} 안의 적에게 공격력 {1}% 피해 · {2}초 기절.",
-"Stomp the ground: {1}% attack damage to enemies within {0} · {2}s stun."
-],
-[
-"둘레 {0} 안의 적이 {1}초 동안 겁에 질려 달아난다 (공격력 {2}% 피해).",
-"Enemies within {0} flee in fear for {1}s ({2}% attack damage)."
-],
-[
-"쇠사슬로 적 하나를 내 바로 앞까지 끌어오고 {0}초 기절 (공격력 {1}% 피해 · 정예도 거의 끝까지).",
-"Haul one enemy right up to you with a chain and stun it for {0}s ({1}% attack damage · even elites come almost all the way)."
-],
-[
-"산다 · ◆ {0}",
-"Buy · ◆ {0}"
-],
-[
-"{0} 씨앗을 심고 물을 주면 자란다 · 탑 20층을 넘으면 열린다",
-"Plant {0} seeds and water them · opens after floor 20"
-],
-[
-"{0}에 다가가 G로 딴다",
-"Press G at {0} to pick"
-],
-[
-"{0}에 다가가 G · 곡괭이가 있어야 한다",
-"Press G at {0} · needs a pickaxe"
-],
-[
-"{0}에 다가가 G · 곡괭이 {1}단계 이상이 있어야 한다",
-"Press G at {0} · needs a tier {1}+ pickaxe"
-],
-[
-"용병은 핵 없이 온다. 「명부 → 선물」로 핵을 나눠 줘야 스킬을 쓴다. 함께 오르며 내 레벨까지 자란다. 오는 레벨은 길드 등급을 따른다 (Lv {0}~{1})",
-"Mercenaries arrive without cores. Share cores through “Roster → Gift” so they can use skills. They grow up to your level by climbing with you. Their starting level follows your guild grade (Lv {0}–{1})"
-],
-[
-"{0}칸 → {1}칸",
-"{0} → {1} slots"
-],
-[
-"처음 보는 몬스터 {0}종 쓰러뜨리기",
-"Defeat new monster types: {0}"
-],
-[
-"최대 {0}단계 · 실패하면 단계는 그대로, 금화는 사라지고 광석 · 부산물은 절반(올림) 돌려받는다",
-"Up to +{0} · on failure the level stays, the gold is lost and half the materials (rounded up) come back"
-],
-[
-"{0}일 · 오전 {1}",
-"Day {0} · {1} AM"
-],
-[
-"{0}일 · 오후 {1}",
-"Day {0} · {1} PM"
-]
-]
+ "dict": {
+  "도적": "Bandit",
+  "랩터": "Raptor",
+  "핵 승급": "Core Upgrade",
+  "작업대 · 핵 승급": "Workbench · Core Upgrade",
+  "용족 대장장이 카스 · 핵 승급": "Dragonkin Smith Kas · Core Upgrade",
+  "작업대에서 승급": "Upgrade at a workbench",
+  "같은 핵 · 같은 별 둘 → 별 하나 위. 하나만 넣으면 금화": "Two of the same core with the same stars → one star higher. Put in just one to sell it",
+  "같은 핵 · 같은 별만 올릴 수 있다": "Only the same core with the same stars",
+  "별이 다르다": "Different stars",
+  "별 다섯": "Five stars",
+  "내 집 작업대나 용의 둥지에서 별이 같은 같은 핵 둘을 올리면 별이 하나 늘어요. 별은 다섯까지예요.": "Combine two of the same core with the same stars at your home workbench or the Dragon’s Nest to gain one star. Five stars is the most.",
+  "별이 늘면 그 스킬이나 능력에 새 힘이 붙어요. 다음 별에 무엇이 붙는지는 올려 봐야 알아요.": "Each star adds a new power to that skill or ability. You only find out what the next star brings by reaching it.",
+  "낚시 미끼. 물고기가 더 빨리 물고, 귀한 물고기가 낚일 확률도 오른다.": "Fishing bait. Fish bite sooner and rare fish are more likely.",
+  "바깥 세계에서 사용하면, 깨운 이동 포탈 가운데 한 곳으로 바로 간다.": "Use it in the outside world to travel at once to any portal you have awakened.",
+  "읽으면 5분 동안 주위가 밝아진다. 어두운 던전이나 밤길을 다닐 때 유용하다.": "Lights up your surroundings for 5 minutes. Handy in dark dungeons or at night.",
+  "둘레 80의 적 넷까지 촉수를 꽂는다. 1.5초 동안 0.3초마다 촉수로 찌른다(30% · 독 1). 100보다 멀어지면 그 촉수는 끊긴다.": "Sink tentacles into up to 4 enemies within 80. For 1.5s they sting every 0.3s (30% · poison 1). A tentacle snaps if its target gets farther than 100.",
+  "먹 방울을 쏜다(60%). 맞거나 멈춘 자리에서 먹이 2.4초 동안 0.4초마다 번진다(둘레 20 → 70 · 25% · 저주 1).": "Fire a drop of ink (60%). Where it hits or stops, ink spreads every 0.4s for 2.4s (radius 20 → 70 · 25% · curse 1).",
+  "덩굴이 적에서 가장 가까운 적으로 넷까지 이어 감긴다(60%). 2초 동안 감긴 적끼리 서로 끌려 뭉치고 0.5초마다 부딪혀 30%. 혼자 감긴 적은 0.5초마다 조여 60%.": "Vines wind from enemy to nearest enemy, up to 4 (60%). For 2s bound enemies are pulled together and collide every 0.5s for 30%. A lone enemy is squeezed for 60% every 0.5s.",
+  "적을 때리면 20% 확률로 1초 동안 이동 +10%": "20% chance on hit: move speed +10% for 1s",
+  "공격하면 10% 확률로 2초 동안 피해 +8%": "10% chance on hit: damage +8% for 2s",
+  "치명타 확률 ½ · 치명타 피해 +120%p (150% → 270%)": "Crit chance ½ · Crit damage +120%p (150% → 270%)",
+  "체력이 줄어든 쪽을 고치고(4초마다 최대 체력 12%) 보호막을 씌운다(10초마다 15%)": "Heals the most wounded (12% max health every 4s) and grants shields (15% every 10s)",
+  "번개가 적 사이를 6번 튄다. 감전된 적은 받는 피해 +15%.": "Lightning jumps between enemies 6 times. Shocked enemies take 15% more damage.",
+  "6초 동안 시간이 느려지는 장판. 안의 적과 적 투사체가 60% 느려지고, 받는 피해 +20%.": "A field of slowed time for 6s. Enemies and their projectiles inside are 60% slower, and enemies take 20% more damage.",
+  "3초 전의 위치와 체력으로 돌아간다(지금 체력이 더 높으면 그대로).": "Return to where you were 3 seconds ago, with the health you had then (kept if it is higher now).",
+  "발밑에 연막을 터뜨린다. 6초 동안 연기가 퍼진 자리에 있으면 적이 나를 놓친다 (바로 붙어 있는 적은 그래도 친다). 4초 동안 회피 +50%.": "Bursts a smoke screen at your feet. For 6s enemies lose you while you stand in it (ones right beside you still hit). Evasion +50% for 4s.",
+  "함께하는 정령이 나를 감싸 4초 동안 받는 피해 -40%, 다가온 적을 밀쳐낸다. 정령이 나와 있지 않으면 불러낸다(20초).": "Your spirit wraps around you: damage taken -40% for 4s, pushing away enemies who come close. If no spirit is out, one is called (20s).",
+  "정령의 힘으로 관통하는 큰 화살을 쏜다. 정령이 나와 있으면 그 정령의 속성이 붙고 피해 +50% (등급 · 결속이 높을수록 더).": "Fires a large piercing arrow of spirit power. If a spirit is out, the arrow takes its element and deals 50% more damage (more with higher grade and bond).",
+  "4초 동안 받는 피해 -20%, 반사 +50%.": "Damage taken -20% and reflect +50% for 4s.",
+  "2.5초 동안 받는 피해 -60% · 움직임 -30%.": "Damage taken -60% · move speed -30% for 2.5s.",
+  "물리 회피 +30% · 독 · 저주 · 출혈 피해 -30%": "Physical evasion +30% · Poison, curse and bleed damage -30%",
+  "둘레 적에게 공격력 120% 피해, 8초 동안 받는 피해 +30%.": "Deals 120% attack damage to nearby enemies, who take 30% more damage for 8s.",
+  "1.2초 동안 주변 적의 생기를 빨아들인다 (0.3초마다 공격력 45%).": "Drains life from nearby enemies for 1.2s (45% attack every 0.3s).",
+  "1.2초 동안 앞쪽에 불을 뿜어 화상을 계속 쌓는다.": "Breathes fire ahead for 1.2s, stacking burn all the while.",
+  "각인의 탑 안": "Inside the Tower of Engraving",
+  "「제작」에서 재료로 만든다": "Made from materials under “Craft”",
+  "그 종족이 아니면 친밀도 「친구」부터": "Other races need “Friend” affinity",
+  "그 지역에서 나온다": "Found in that region",
+  "낚시를 하다 가끔 걸려 올라온다 (미끼를 끼우면 덜 나온다)": "Sometimes hooked while fishing (less often with bait)",
+  "낚싯대 · 미끼를 들고 물가에서 G": "Press G at the water with a rod and bait",
+  "도끼 2단계 이상으로 나무를 끝까지 베면 1~2개": "1–2 for felling a tree with a tier 2+ axe",
+  "도끼를 들고 나무 앞에서 G를 눌러 벤다": "Press G at a tree with an axe",
+  "몬스터가 드물게 떨군다 · 높은 층일수록 높은 등급이 잘 나온다": "Rare monster drop · higher floors give higher rarities",
+  "물가 어디서나": "Any shore",
+  "바깥 어디서나 반짝이는 흙": "Glittering soil anywhere outside",
+  "바깥의 나무 (선인장 · 마른 나무도)": "Trees outside (cacti and dead trees too)",
+  "바람결 마을 대장간 (브론)": "Windward Village smithy (Bron)",
+  "바람결 마을 잡화점 (토비)": "Windward Village general store (Toby)",
+  "삽을 들고 반짝이는 흙 위에서 G": "Press G on glittering soil with a shovel",
+  "성지 상점에서 산다": "Sold at the sanctum shop",
+  "씨앗이 나올 때 12%로 별빛 꽃 씨앗": "12% of seeds found are starlight flower seeds",
+  "참나무 · 소나무 같은 큰 나무": "Large trees such as oaks and pines",
+  "따라가기": "Follow",
+  "그만 따라가기": "Stop following",
+  "찾으러": "To find",
+  "이름 · 설명으로 찾기 (예: 철, 발톱, 붉은 꽃)": "Search by name or description (e.g. iron, claw, red flower)",
+  "이름으로 찾기 (예: 철, 발톱, 장궁)": "Search by name (e.g. iron, claw, longbow)",
+  "이름으로 찾기 (Enter)": "Search by name (Enter)",
+  "이름으로 찾기": "Search by name",
+  "각인 이름 · 스킬 이름 · 몬스터 · 효과로 찾기": "Search by engraving, skill, monster or effect",
+  "스킬 찾기": "Find a skill",
+  "다른 빌드 코드 붙여 넣기": "Paste another build code",
+  "계정 이름": "Account name",
+  "2~16자 한글·영문·숫자": "2–16 letters or digits",
+  "4자 이상": "4 or more characters",
+  "길드 이름 (2~12글자)": "Guild name (2–12 characters)",
+  "나눌 스탯 포인트": "Stat points to assign",
+  "닫기 (Esc)": "Close (Esc)",
+  "메뉴": "Menu",
+  "다 한 일거리가 있다": "A finished job to report",
+  "보상을 받을 의뢰가 있다": "A quest reward is waiting",
+  "다루기 어려운 정도": "Difficulty",
+  "마을 일거리 (J)": "Village Jobs (J)",
+  "아직 만나지 못했다": "Not met yet",
+  "아직 찾지 못한 장소": "Undiscovered place",
+  "아직 만나지 못한 사람": "Someone you haven’t met",
+  "아직 잠들어 있다": "Still asleep",
+  "뒤 칸과 바꾸기": "Swap with next slot",
+  "앞 칸과 바꾸기": "Swap with previous slot",
+  "잠든 포탈 · 성지가 열리면 깨어난다": "Dormant portal · wakes when the sanctum opens",
+  "탑 문 앞으로 나를 보냈다": "You were sent back to the tower gate",
+  "구르다 벽에 부딪히면 잠깐 빈틈": "Open for a moment after rolling into a wall",
+  "내 집 앞 밭": "The field by your house",
+  "내 집 · 대장간의 작업대": "Workbench at home or the smithy",
+  "바다 · 호수 · 강의 물가": "Shores of seas, lakes and rivers",
+  "\"잔향이 필요하오? 값만 맞으면 드리지.\"": "\"Need something? For the right price, it’s yours.\"",
+  "몬스터가 드물게 떨군다 (보통 3% · 정예 10% · 보스 25%). 작업대에서 같은 핵 · 같은 별 둘을 합치면 별이 하나 는다 (최대 5).": "Rare monster drop (normal 3% · elite 10% · boss 25%). Merge two of the same core with the same stars at a workbench to gain one star (max 5).",
+  "Q · E · R · F 칸: 그 각인의 스킬과 패시브. 마지막 칸: 패시브만. 부하 한도는 25 (오크 성지에서 +5까지).": "Q · E · R · F slots: the engraving’s skill and passive. Last slot: passives only. Load limit 25 (up to +5 at the orc sanctum).",
+  "죽지 않는다": "You cannot die here",
+  "연습 실험장": "Practice Ground"
+ },
+ "tpl": [
+  [
+   "{0}층에서 떨어졌다",
+   "Fell from F{0}"
+  ],
+  [
+   "가져온 부산물 {0}개 · ◆ {1} · 다음 등반 {2}층부터",
+   "Loot kept {0} · ◆ {1} · Next climb from F{2}"
+  ],
+  [
+   "레벨 업! Lv {0}",
+   "Level up! Lv {0}"
+  ],
+  [
+   "「{0}의 물건이오. 이 땅에서만 구할 수 있지.」",
+   "「Goods of the {0}. You won’t find them anywhere else.」"
+  ],
+  [
+   "{0}의 무기",
+   "Weapons · {0}"
+  ],
+  [
+   "{0}종",
+   "{0} kinds"
+  ],
+  [
+   "핵 {0}종",
+   "{0} Cores"
+  ],
+  [
+   "내가 선 자리에 덫을 놓는다. 밟은 적은 공격력 {0}% 피해를 받고 {1}초 묶이며 독 {2}중첩. 최대 {3}개.",
+   "Set a trap where you stand. Enemies that step on it take {0}% attack damage, are rooted for {1}s and gain {2} poison stacks. Up to {3}."
+  ],
+  [
+   "앞의 적 하나를 세게 쳐서 공격력 {0}% 피해 · {1}초 기절.",
+   "Strike one enemy in front hard for {0}% attack damage · {1}s stun."
+  ],
+  [
+   "올가미를 던져 맞은 적에게 공격력 {0}% 피해 · {1}초 기절 · 냉기 {2}중첩(느려짐).",
+   "Throw a bolas: {0}% attack damage · {1}s stun · {2} chill stacks (slowed)."
+  ],
+  [
+   "땅을 굴러 둘레 {0} 안의 적에게 공격력 {1}% 피해 · {2}초 기절.",
+   "Stomp the ground: {1}% attack damage to enemies within {0} · {2}s stun."
+  ],
+  [
+   "둘레 {0} 안의 적이 {1}초 동안 겁에 질려 달아난다 (공격력 {2}% 피해).",
+   "Enemies within {0} flee in fear for {1}s ({2}% attack damage)."
+  ],
+  [
+   "쇠사슬로 적 하나를 내 바로 앞까지 끌어오고 {0}초 기절 (공격력 {1}% 피해 · 정예도 거의 끝까지).",
+   "Haul one enemy right up to you with a chain and stun it for {0}s ({1}% attack damage · even elites come almost all the way)."
+  ],
+  [
+   "산다 · ◆ {0}",
+   "Buy · ◆ {0}"
+  ],
+  [
+   "{0} 씨앗을 심고 물을 주면 자란다 · 탑 20층을 넘으면 열린다",
+   "Plant {0} seeds and water them · opens after floor 20"
+  ],
+  [
+   "{0}에 다가가 G로 딴다",
+   "Press G at {0} to pick"
+  ],
+  [
+   "{0}에 다가가 G · 곡괭이가 있어야 한다",
+   "Press G at {0} · needs a pickaxe"
+  ],
+  [
+   "{0}에 다가가 G · 곡괭이 {1}단계 이상이 있어야 한다",
+   "Press G at {0} · needs a tier {1}+ pickaxe"
+  ],
+  [
+   "용병은 핵 없이 온다. 「명부 → 선물」로 핵을 나눠 줘야 스킬을 쓴다. 함께 오르며 내 레벨까지 자란다. 오는 레벨은 길드 등급을 따른다 (Lv {0}~{1})",
+   "Mercenaries arrive without cores. Share cores through “Roster → Gift” so they can use skills. They grow up to your level by climbing with you. Their starting level follows your guild grade (Lv {0}–{1})"
+  ],
+  [
+   "{0}칸 → {1}칸",
+   "{0} → {1} slots"
+  ],
+  [
+   "처음 보는 몬스터 {0}종 쓰러뜨리기",
+   "Defeat new monster types: {0}"
+  ],
+  [
+   "최대 {0}단계 · 실패하면 단계는 그대로, 금화는 사라지고 광석 · 부산물은 절반(올림) 돌려받는다",
+   "Up to +{0} · on failure the level stays, the gold is lost and half the materials (rounded up) come back"
+  ],
+  [
+   "{0}일 · 오전 {1}",
+   "Day {0} · {1} AM"
+  ],
+  [
+   "{0}일 · 오후 {1}",
+   "Day {0} · {1} PM"
+  ],
+  [
+   "{0}층부터",
+   "Climb from F{0}"
+  ],
+  [
+   "{0}층부터 파티와 오르기",
+   "Climb from F{0} with your party"
+  ],
+  [
+   "{0}층부터 다시 오르기",
+   "Climb again from F{0}"
+  ]
+ ]
 }
