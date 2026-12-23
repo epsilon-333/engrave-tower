@@ -85,7 +85,7 @@ export const FactoryFxMethods = {
   drawFactoryFx(w, dt, ground) {
     const g = this.g;
     for (const o of this._one ? [] : w.k2Objs || []) {
-      if (o.kind === 'fmFist' && !ground) { const hx = o.src.x + o.src.dir * 13, hy = o.src.y - 21, oy = o.y - 7, c = Math.cos(o.a), s = Math.sin(o.a); // 손목에서 주먹 소매까지 맞물린 사슬 · 꽁무니 불 · 주먹
+      if (o.kind === 'fmFist' && !ground) { const hx = o.src.x + o.src.dir * 6, hy = o.src.y - 16, oy = o.y - 7, c = Math.cos(o.a), s = Math.sin(o.a); // 손목에서 주먹 소매까지 맞물린 사슬 · 꽁무니 불 · 주먹
         chain(g, hx, hy, o.x - c * 12, oy - s * 12); if (!o.back) for (let i = 0; i < 4; i++) px(g, o.x - c * (15 + i * 4) - 1 + (hs(i, R(w.t * 30)) - 0.5) * 4, oy - s * (15 + i * 4) - 1 + (hs(i, R(w.t * 30) + 1) - 0.5) * 4, i < 2 ? FIR[3] : FIR[2], 1 - i * 0.2, 4 - (i >> 1));
         mid(g, fistPic(((R(o.a / TAU * 32) % 32) + 32) % 32), o.x, oy); }
       else if (o.kind === 'fmLaser') { const k = o.el / o.max, fl = (R(w.t * 40) & 1) ? 1 : 0.7; // 레이저: 가운데 하얗게 · 붉은 테 · 주사선이 지나간다
