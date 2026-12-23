@@ -33,7 +33,7 @@ export const LodeMethods = {
   },
   lodePick(e, p, dist) {
     const K = e.lk, ph = Math.min(2, e.bphase || 0);
-    K.meleeT = dist < L.melee.r ? K.meleeT + DT : 0;
+    K.meleeT = dist < L.melee.r ? K.meleeT + DT * 2 : 0;
     if (e.windT > 0) return false;
     if (K.meleeT > L.melee.t && K.cd.push <= 0) { K.meleeT = 0; return this.lodeStart(e, p, 'push'); } // 붙어서 치면 척력
     if ((e.mvCd ??= 1.0) > 0) { e.mvCd -= DT; return false; }
@@ -42,9 +42,9 @@ export const LodeMethods = {
     const pool = [], add = (k, n = 1) => { if (K.cd[k] <= 0) for (let i = 0; i < n; i++) pool.push(k); };
     const rods = this.lodeObjs?.some((o) => o.k === 'rods'), see = this.rayLen(e.x, e.y, ang(e, p), dist) >= dist - 8;
     if (dist < L.near) { add('fist', 3); add('push'); add('scrap'); }
-    else if (dist < L.far) { if (dist < L.fist.len - 6) add('fist'); if (see) add('scrap', 3); add('bolts', 2); if (!rods) add('rods', 2); if (see) add('pull'); }
-    else { if (see) { add('rail', 3); if (dist < L.pull.range) add('pull', 2); } add('bolts', 2); if (!rods) add('rods'); }
-    if (ph >= 1 && dist < L.pole.range && see) add('pole', 3);
+    else if (dist < L.far) { if (dist < L.fist.len - 6) add('fist'); if (see && dist < 135) add('scrap', 3); add('bolts', 2); if (!rods) add('rods', 2); if (see && dist < 150) add('pull'); }
+    else { if (see) { add('rail', 3);  } add('bolts', 2); if (!rods) add('rods'); }
+    if (ph >= 1 && dist < 200 && see) add('pole', 3);
     if (!pool.length) return false;
     return this.lodeStart(e, p, pool[this.rng.int(0, pool.length - 1)]);
   },

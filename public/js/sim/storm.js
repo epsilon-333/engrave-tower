@@ -111,7 +111,7 @@ const SK = {
     start(w, e, p, mv) { mv.a = Math.atan2((e.y - p.y) / 0.7, e.x - p.x); mv.sp = w.rng.range(0, 1) < 0.5 ? -1 : 1; mv.fire = C.circle.wind; mv.t = C.circle.t; mv.i = 0; w.emit({ t: 'sbWing', id: e.id, dur: 0.3 }); return 0; },
     tick(w, e, p, mv) { const pl = w.player; mv.a += mv.sp * C.circle.spd * DT; const tx = pl.x + Math.cos(mv.a) * C.circle.rad, ty = pl.y + Math.sin(mv.a) * C.circle.rad * 0.7; // 나를 크게 돌며 깃털을 쏜다
       const dx = tx - e.x, dy = ty - e.y, d = Math.hypot(dx, dy), st = Math.min(d, 300 * DT); if (d > 1 && !w.k2Move(e, e.x + dx / d * st, e.y + dy / d * st)) mv.sp = -mv.sp;
-      e.dir = pl.x >= e.x ? 1 : -1; if ((mv.fire -= DT) <= 0) { mv.fire = C.circle.every; feather(w, e, k2ang(e, pl), 240, C.circle.k, mv.i++); }
+      if (Math.abs(dx) > 1) e.dir = dx > 0 ? 1 : -1; if ((mv.fire -= DT) <= 0) { mv.fire = C.circle.every; feather(w, e, k2ang(e, pl), 240, C.circle.k, mv.i++); }
       if ((mv.fx = (mv.fx || 0) - DT) <= 0) { mv.fx = 0.05; w.emit({ t: 'sbTrail', x: e.x, y: e.y, a: Math.atan2(dy, dx) }); } return; } },
   chain: { cd: 11, cd0: 4, when: () => 1.3,
     start(w, e, p, mv) { const src = e, a0 = w.rng.range(0, 6.28), pts = [0, 1, 2].map((i) => { const a = a0 + (i / 3) * 6.28, q = { x: p.x + Math.cos(a) * C.chain.len * 0.58, y: p.y + Math.sin(a) * C.chain.len * 0.58 * GROUND_RY }; return w.k2Spot(q.x, q.y, 3) || q; });

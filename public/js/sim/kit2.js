@@ -3,6 +3,7 @@
 // 기술 = { cd, cd0, when(w, e, p, dist, ph) → 무게(0이면 안 씀), start(w, e, p, mv, ph) → 준비 시간 | false, tick?(w, e, p, mv, el, ph) → false면 끝 }
 // 판정 · 남는 물건(k2Objs)만 여기 · 그림은 보스마다 따로 (render/<boss>fx.js · 같은 이펙트를 돌려쓰지 않는다)
 import { DT, GROUND_RY } from './world.js';
+import { NEAR_D, nearK, reachOk } from '../data/bossreach.js';
 
 export const k2ang = (a, b) => Math.atan2(b.y - a.y, b.x - a.x);
 const near = (q, x, y, r) => Math.hypot(q.x - x, (q.y - y) / GROUND_RY) < r + (q.r || 5);
@@ -20,11 +21,11 @@ export function makeKit(name, K) {
       if (K.idle?.(this, e, p)) return true; // 쓰러져 있다 · 숨었다 같은 때
       S.meleeT = dist < (K.melee?.r || 60) ? S.meleeT + DT : 0;
       if (e.windT > 0) return false;
-      if (K.melee && S.meleeT > K.melee.t) { const m = K.melee.use.find((k) => S.cd[k] <= 0 && (K.skills[k].ph || 0) <= ph && (K.skills[k].when?.(this, e, p, dist, ph) ?? 1) > 0); if (m) { S.meleeT = 0; return this.k2Start(e, p, name, m); } } // 붙어서 치면 밀어낸다
+      if (K.melee && S.meleeT > K.melee.t * 0.7) { const m = K.melee.use.find((k) => S.cd[k] <= 0 && reachOk(name, k, dist) && (K.skills[k].ph || 0) <= ph && (K.skills[k].when?.(this, e, p, dist, ph) ?? 1) > 0); if (m) { S.meleeT = 0; return this.k2Start(e, p, name, m); } } // 붙어서 치면 밀어낸다
       if ((e.mvCd ??= 1.0) > 0) { e.mvCd -= DT; return false; }
       if (dist > 360) return false;
       let sum = 0; const pool = [];
-      for (const [k, s] of Object.entries(K.skills)) { if (S.cd[k] > 0 || (s.ph || 0) > ph) continue; const wgt = s.when ? s.when(this, e, p, dist, ph) : 1; if (wgt > 0) { pool.push([k, wgt]); sum += wgt; } }
+      for (const [k, s] of Object.entries(K.skills)) { if (S.cd[k] > 0 || (s.ph || 0) > ph || !reachOk(name, k, dist)) continue; const w0 = s.when ? s.when(this, e, p, dist, ph) : 1, wgt = dist < NEAR_D && nearK(name, k, dist) > 1 && w0 > 0 ? Math.max(1.6, w0) * nearK(name, k, dist) : w0 * nearK(name, k, dist); /* 닿는 기술만 · 붙어 있으면 몸으로 치는 기술부터 (2026-12-23 사용자) */ if (wgt > 0) { pool.push([k, wgt]); sum += wgt; } }
       if (!pool.length) return false;
       let r = this.rng.range(0, sum), pick = pool[0][0];
       for (const [k, wgt] of pool) { if ((r -= wgt) <= 0) { pick = k; break; } }
@@ -47,7 +48,7 @@ export function joinKit(name, K, old, o) {
   const kit = makeKit(name, K), has = (k) => K.skills[k] || K.extra?.[k];
   return {
     [name + 'Timers'](e) { const r = old[name + 'Timers'].call(this, e); kit[name + 'Timers'].call(this, e); if (e.kGone && !o.hide?.includes(e.mv?.k)) { e.kGone = false; e.invulnT = 0; } if (!e.mv && e.takeK && e.takeK !== 1) e.takeK = 1; return r; },
-    [name + 'Pick'](e, p, dist) { const ready = !(e.windT > 0) && (e.mvCd ?? 1) <= 0 && dist <= 340 && !e.isHalf; if (ready && !o.first?.(this, e, p, dist) && this.rng.chance(o.share ?? 0.6) && kit[name + 'Pick'].call(this, e, p, dist)) return true; return old[name + 'Pick'].call(this, e, p, dist); },
+    [name + 'Pick'](e, p, dist) { const ready = !(e.windT > 0) && (e.mvCd ?? 1) <= 0 && dist <= 340 && !e.isHalf; if (ready && !o.first?.(this, e, p, dist) && this.rng.chance((o.share ?? 0.6) * (dist < NEAR_D ? 0.75 : 1)) && kit[name + 'Pick'].call(this, e, p, dist)) return true; return old[name + 'Pick'].call(this, e, p, dist); },
     [name + 'Start'](e, p, k, ...a) { if (!has(k)) return old[name + 'Start'].call(this, e, p, k, ...a); if (!e[name + 'K']) kit[name + 'Timers'].call(this, e); return kit[name + 'Start'].call(this, e, p, k); },
     [name + 'Tick'](e, p, mv, ...a) { return has(mv.k) ? kit[name + 'Tick'].call(this, e, p, mv) : old[name + 'Tick'].call(this, e, p, mv, ...a); },
   };

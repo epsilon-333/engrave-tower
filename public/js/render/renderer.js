@@ -192,6 +192,7 @@ import { TurtleFxMethods, lavaPool } from './turtlefx.js';
 import { FrostFxMethods } from './frostfx.js';
 import { LodeFxMethods } from './magnetfx.js';
 import { CorpseFxMethods } from './corpsefx.js';
+import { depthSort } from './fxdepth.js';
 import { kitFxReset, kitFxSort, kitFxDraw, kitShot } from './kitfx.js';
 import { FactoryFxMethods } from './factoryfx.js';
 import { WhipFxMethods } from './whipfx.js';
@@ -816,6 +817,7 @@ export class Renderer {
     if (w.map.plaza) for (const d of w.map.wallDeco) list.push({ wd: d, y: -1e9 + 1 });
     if (w.farmRect && w.life) for (const [key, pl] of Object.entries(w.life.farm)) if (pl.crop) { const [fx, fy] = key.split(',').map(Number); if (vis(fx * TILE + 8, fy * TILE + 8)) list.push({ crop: { x: fx, y: fy, pl }, y: fy * TILE + 13 }); }
     this.anims.px.update(dt); for (const pe of this.anims.px.list) list.push({ pxe: pe, y: (pe.sortY ?? pe.y) + 2 }); // 스킬 이펙트(pixelfx)도 같은 줄에: 앞에 선 건물이 가린다
+    depthSort(this, w, dt, list, GROUND_FX); // 맨 앞 층 이펙트도 발 자리로 앞뒤를 가린다 (render/fxdepth.js)
     kitFxSort(this, w, dt, list); // 새 보스가 부리는 큰 것들(거대 아귀 · 촉수 · 해일 …)은 사람과 앞뒤를 가린다
     list.sort((a, b) => a.y - b.y);
     for (const it of list) {
@@ -1211,6 +1213,7 @@ export class Renderer {
     { // 얼마나 걸었나 (그릴 때마다 · 순간이동은 걸음으로 치지 않는다)
       const d = Math.hypot(e.x - M.lx, e.y - M.ly), dtt = Math.max(0, w.t - M.lt);
       if (d < 48) M.dist += d;
+      if (dtt > 0 && d < 48) { M.vx = (M.vx || 0) * 0.5 + (e.x - M.lx) / dtt * 0.5; } else if (d >= 48) M.vx = 0;
       M.still = d > 0.15 ? 0 : M.still + dtt; M.lx = e.x; M.ly = e.y; M.lt = w.t;
     }
     { // 바라보는 쪽: 공격 · 기술 · 예고 중에는 돌지 않고, 평소에도 0.15초 넘게 반대쪽이어야 돈다 (몸 밑에 사람이 있어도 좌우로 떨지 않게)
@@ -1218,6 +1221,7 @@ export class Renderer {
       if (M.vd == null) M.vd = e.dir || 1;
       if ((e.mv?.own === 'turtle' || e.mv?.own === 'lode' || e.mv && art.beat) && M.mv0 !== e.mv) { M.mv0 = e.mv; M.vd = e.dir || 1; } // 용암 거북: 기술을 시작할 때 고른 쪽을 바로 본다 (브레스가 입에서 나오게)
       if (!busy && (e.dir || 1) !== M.vd) { M.flipT = (M.flipT || 0) + Math.max(0, w.t - (M.ft ?? w.t)); if (M.flipT > 0.15) { M.vd = e.dir || 1; M.flipT = 0; } } else M.flipT = 0;
+      if (e.mv && Math.abs(M.vx || 0) > 45 && !/^(back|backoff|hop|hopBack)$/i.test(e.mv.k)) M.vd = M.vx > 0 ? 1 : -1; // 기술로 움직이는 동안은 가는 쪽을 본다 (2026-12-23 사용자: 뒤로 움직인다 — 연속 돌진에서 처음 고른 쪽만 보고 있었다)
       M.ft = w.t;
     }
     if (art.digArt) { // 두더지 (사용자 시트 · 2026-12-13): 파고들기 · 솟기 그림을 차례로

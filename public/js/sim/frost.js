@@ -89,7 +89,7 @@ export const FrostMethods = {
   },
   snowPick(e, p, dist) {
     const K = e.sk, ph = Math.min(2, e.bphase || 0);
-    K.meleeT = dist < S.melee.r ? K.meleeT + DT : 0;
+    K.meleeT = dist < S.melee.r ? K.meleeT + DT * 2 : 0;
     if (e.windT > 0) return false;
     if (K.meleeT > S.melee.t && K.cd.breath <= 0) { K.meleeT = 0; return this.snowStart(e, p, 'breath'); } // 붙어서 치면 눈을 뿜어 밀어낸다
     if ((e.mvCd ??= 1.0) > 0) { e.mvCd -= DT; return false; }
@@ -99,7 +99,7 @@ export const FrostMethods = {
     if (mini < S.adds.max) add('adds', 2);
     if (ph >= 2) add('rain', 2);
     if (dist < S.near) { add('butt', 2); add('slam', 2); add('breath'); }
-    else if (dist < S.far) { add('throw', 2); add('roll', 2); if (dist < S.breath.len) add('breath'); add('slide'); }
+    else if (dist < S.far) { add('throw', 2); add('roll', 2); if (dist < S.breath.len) add('breath'); if (dist > 130) add('slide'); }
     else { add('fan', 2); add('slide', 2); add('roll'); add('throw'); }
     if (!pool.length) return false;
     return this.snowStart(e, p, pool[this.rng.int(0, pool.length - 1)]);
@@ -166,7 +166,7 @@ export const FrostMethods = {
             this.enemies.push(m); this.emit({ t: 'frostBoom', x: q.x, y: q.y, r: 14 }); } }
         break;
       case 'slide': { const D = S.slide;
-        if (fire && !mv.done) { const s = Math.min(1, (el - D.wind) / D.dur), ea = 1 - (1 - s) * (1 - s) * 0.4, onIce = this.frostIce?.some((o) => Math.hypot(e.x - o.x, e.y - o.y) < o.r), L = D.dist * (onIce ? 1.3 : 1);
+        if (fire && !mv.done) { const s = Math.min(1, (el - D.wind) / D.dur), ea = s * (1.4 - 0.4 * s), L = (mv.L ??= D.dist * (this.frostIce?.some((o) => Math.hypot(e.x - o.x, e.y - o.y) < o.r) ? 1.3 : 1)); // 길이는 떠날 때 한 번만 정한다 (도중에 바뀌면 자리가 튄다)
           const nx = mv.x0 + Math.cos(mv.ang) * L * ea, ny = mv.y0 + Math.sin(mv.ang) * L * ea;
           if (Math.random() < 0.6) this.emit({ t: 'frostTrail', x: e.x, y: e.y });
           if (!mv.hit && Math.hypot(p.x - e.x, p.y - e.y) < D.w + e.r * 0.5) { mv.hit = true; if (this.frostHit(e, (q) => q === p, D.k, e.x, e.y, null)) this.knockPlayer(e.x, e.y, D.push, { t: 0.3, ang: mv.ang + Math.PI / 2 * (Math.sin(mv.ang - ang(e, p)) > 0 ? -1 : 1) }); }
@@ -188,7 +188,7 @@ export const FrostMethods = {
   },
   queenPick(e, p, dist) {
     const K = e.qk;
-    K.meleeT = dist < Q.melee.r ? K.meleeT + DT : 0;
+    K.meleeT = dist < Q.melee.r ? K.meleeT + DT * 2 : 0;
     if (e.windT > 0) return false;
     if (dist < Q.near && K.cd.wall <= 0 && (K.meleeT > 0.6 || this.rng.chance(0.03))) { K.meleeT = 0; return this.queenStart(e, p, 'wall'); } // 가까이 오면 얼음벽으로 밀어낸다 (사용자)
     if ((e.mvCd ??= 1.0) > 0) { e.mvCd -= DT; return false; }

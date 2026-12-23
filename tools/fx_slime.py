@@ -17,17 +17,23 @@ def big(P):      # 거대 슬라임공: 속에 작은 슬라임 눈 셋이 비�
             X, Y = p[:, 0] - x, p[:, 1] - y; k = np.hypot(X, Y); t = np.where((k < r) & fr, 1, t); t = np.where((k < r - 1.1) & fr, 2, t); e = (np.abs(np.abs(X) - 1.5) < .8) & (np.abs(Y) < 1.3) & fr; t = np.where(e, 0, t); m = np.where(e, L.MATS.index('ey'), m)
         return t, m
     return L.down(*L.march([([(f, 'gr', mk)], O0, G0, 32)]))[0]
-def fst(P):      # 젤리 손: 손가락을 쫙 펴고 솟았다가 움켜쥔다 (u 솟은 몫 · g 움켜쥔 몫)
-    ST(72, 76, 36, 64, .18); u, g = P['u'], P['g']; h = 20 * u; arm = [lock([(0, -5, 0), (0, h * .5, 0), (0, h, 0)], 13, 8.5)]; TP = []
+def fst(P):      # 점액 손: 마디진 긴 손가락이 갈고리로 굽고 손목에서 점액이 흘러내린다 (u 솟은 몫 · g 움켜쥔 몫)
+    ST(72, 76, 36, 64, .18); u, g = P['u'], P['g']; h = 21 * u; arm = [lock([(1, -5, 0), (-1, h * .45, 0), (0, h, 0)], 12, 6.6)]; TP = []; LN = []
     if u > .3:
-        arm.append(ell((0, h + 4, 0), (12.5, 8, 6.5)))
-        for i, (a, l) in enumerate(((2.55, 15), (2.0, 20), (1.55, 22), (1.12, 20), (.50, 15))):
-            b = V(11 * cos(a), h + 6 + 5 * sin(a), 0); d = V(cos(a), sin(a), 0); k = l * min(1, u); m = b + d * k * .55; e = m + V(cos(a) * (1 - 1.9 * g), sin(a) * (1 - 1.5 * g), 1.1 * g + .25) * k * .55; arm.append(lock([b, m, e], 4.0, 2.7)); TP.append(e)
-    F = [(lambda p, c=V(15 * cos(i / 9 * TAU), 1, 12 * sin(i / 9 * TAU)), s=3.6 + sin(i * 2.6): (np.sqrt((((p - c) / np.array([1.35, .8, 1.1])) ** 2).sum(1)) - s) * .8) for i in range(9)]; al_ = arm + F
-    def f(p): d = np.stack([q(p) for q in al_], 1); m = d.min(1); return np.maximum(m - np.log(np.exp(np.clip(-(d - m[:, None]) * 2 / 1.7, -60, 0)).sum(1)) * .85, -p[:, 1] - 1)
+        arm.append(ell((0, h + 5, 0), (10.5, 9, 5.6)))
+        for i, (a, l, r) in enumerate(((2.42, 25, 3.5), (1.90, 31, 3.6), (1.52, 33, 3.7), (1.14, 30, 3.5), (.12, 22, 4.0))):
+            b = V(9.4 * cos(a), h + (8 + 4 * sin(a) if i < 4 else 1), 0); k = l * min(1, u); q = a + (.18 if i < 2 else -.16 if i < 4 else .55); d = V(cos(q), sin(q), .1); m = b + d * k * .46; e = m + V(cos(a) * .35 * (1 - 3.4 * g), .92 * (1 - 1.75 * g), .55 + 1.0 * g) * k * .34; c = e + V(-cos(a) * (.55 + g * .5), .35 - 1.35 * g, .75) * k * .24
+            arm += [cap(b, m, r, r * .86), sph(m, r * 1.08), cap(m, e, r * .86, r * .68), cap(e, c, r * .66, .7)]; TP.append(c); LN.append((b, m, e))
+    F = [(lambda p, c=V(15 * cos(i / 9 * TAU), 1, 12 * sin(i / 9 * TAU)), s=3.6 + sin(i * 2.6): (np.sqrt((((p - c) / np.array([1.35, .8, 1.1])) ** 2).sum(1)) - s) * .8) for i in range(9)]
+    if u > .5: F += [lock([(x, h * .75, 6), (x * 1.12, h * .75 - l, 8)], 2.4, 1.5) for x, l in ((-6, 9), (0, 13), (6, 7))]      # 흘러내리는 점액
+    al_ = arm + F
+    def f(p): d = np.stack([q(p) for q in al_], 1); m = d.min(1); return np.maximum(m - np.log(np.exp(np.clip(-(d - m[:, None]) * 2 / 1.0, -60, 0)).sum(1)) * .5, -p[:, 1] - 1)
     def mk(p, tn, mi):
-        x, y, z = p.T; t = np.where(y < 7 + 3 * np.sin(x * .8), 1, 2); t = np.where((np.sin(x * .42 + 1.2) > .55) & (y > 8), 3, t); t = np.where((y > h + 13 + 2 * np.sin(x)), 3, t)
-        if TP: d = np.min(np.stack([np.sqrt(((p - e) ** 2).sum(1)) for e in TP], 1), 1); t = np.where((d < 3.4) & (x < 40), 4, t); c = (np.hypot(x / 8, (y - h - 5) / 4.6) < 1) & (z > 0); t = np.where(c, 1, t)
+        x, y, z = p.T; t = np.where(y < 6 + 3 * np.sin(x * .8), 1, 2); t = np.where(x > 4 + 1.6 * np.sin(y * .5), 1, t); t = np.where((x < -5 + np.sin(y * .6)) & (y > 7) & (y < h + 9), 3, t)
+        if TP:
+            pal_ = (np.hypot(x / 7.4, (y - h - 5) / 6.6) < 1) & (z > 0); t = np.where(pal_, 1, t); t = np.where(pal_ & (near(y, h + 7 + x * .25, .7) | near(x, -3.4 + (y - h) * .18, .6)), 0, t)
+            for b, m, e in LN: t = np.where(np.sqrt(((p - m) ** 2).sum(1)) < 3.4, 3, t); t = np.where((np.sqrt(((p - m) ** 2).sum(1)) < 4.6) & (y < m[1] - 2.6), 0, t)
+            d = np.min(np.stack([np.sqrt(((p - e) ** 2).sum(1)) for e in TP], 1), 1); t = np.where(d < 3.6, 4, t)
         return t, np.full(len(p), L.MATS.index('gr'))
     return L.down(*L.march([([(f, 'gr', mk)], O0, G0, 80)]))[0]
 def krn(P):      # 날아가는 관: 눕혀 돈다

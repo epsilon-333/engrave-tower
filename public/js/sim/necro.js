@@ -94,7 +94,7 @@ const SK = {
       w.k2Later(e, C.hands.wind, () => { const pl = w.player; w.emit({ t: 'nmHands', x, y, r: C.hands.r });
         if (w.k2Circle(src, x, y, C.hands.r, C.hands.k)) { pl.ccT = Math.max(pl.ccT || 0, C.hands.bind); pl.bindT = Math.max(pl.bindT || 0, C.hands.bind); w.emit({ t: 'nmGrip', x: pl.x, y: pl.y, dur: C.hands.bind }); } });
       w.emit({ t: 'nmCast', id: e.id, dur: 0.5, col: 'grave' }); return 0.5; }, dur: 0.4 },
-  sac: { cd: 14, when: (w, e) => w.k2Minions(e).length && e.hp < e.maxHp * 0.85 ? 2.5 : 0,
+  sac: { cd: 14, when: (w, e) => w.k2Minions(e).length && e.hp < e.maxHp * 0.85 ? 5 : 0,
     start(w, e, p, mv) { const m = w.k2Minions(e).sort((a, b) => Math.hypot(a.x - e.x, a.y - e.y) - Math.hypot(b.x - e.x, b.y - e.y))[0]; if (!m || Math.hypot(m.x - e.x, m.y - e.y) > C.sac.reach) return false;
       mv.mid = m.id; mv.hp0 = e.hp; mv.t = C.sac.wind + C.sac.drag + 0.3; m.ccT = C.sac.wind + C.sac.drag; w.emit({ t: 'nmSacTele', id: e.id, mid: m.id, dur: C.sac.wind + C.sac.drag }); return C.sac.wind; },
     tick(w, e, p, mv, el) { const m = w.enemies.find((z) => z.id === mv.mid && !z.dead); if (!m) return mv.ate ? undefined : false; if (e.windT > 0 || mv.ate) return;

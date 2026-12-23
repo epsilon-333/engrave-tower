@@ -26,13 +26,16 @@ def ros(P):      # 얼음 장미: o 0 봉오리 → 1 활짝 · 겹겹의 꽃잎
             p.append(([(lambda q, f=f, c=cut: np.maximum(f(q), -c(q)), 'ro', ink((lambda x, y, z, s=sz: x > s * 1.02, '+1', None), (lambda x, y, z, s=sz: near(z, 0, .55) & (x < s * .9), '-1', None), (lambda x, y, z, s=sz: (x < s * .28), '-1', None)))], V(cos(a) * rr * .38, h * (.55 + .45 * (1 - k)) + (1 - o) * 4, sin(a) * rr * .38), Q, sz * 1.7))
     p.append(([(ell((0, 17 + (1 - o) * 6, 0), (4.4, 5, 4.4)), 'gl', ink((al, 1, None)))], O0, G0, 30))
     return shot(p)
-def swn(P):      # 얼음 백조: 오른쪽으로 미끄러진다 · 날개를 세운다
-    t = P['t'] * TAU; f = .5 + .5 * sin(t); S_(92, 76, 44, 62, yaw=.32, pitch=.1); p = []
-    p.append(([(loft([(-24, 15, 0, 1, 1), (-17, 11, 0, 5, 5), (-4, 8, 0, 8.4, 8), (9, 9, 0, 7, 7), (16, 13, 0, 3.4, 3.6)], 24), 'ic', ink((lambda x, y, z: np.sin(x * .9 + y) > .74, '-1', None)))], O0, G0, 50))
-    p.append(([(lock([(13, 12, 0), (21, 20, 0), (19, 31, 0), (22, 39, 0), (28, 41, 0)], 3.9, 2.6), 'ic'), (ell((28, 41, 0), (4, 3.2, 3)), 'ic'), (lock([(31, 40.4, 0), (37, 38.4, 0)], 1.7, .4), 'dp'), (gem((26, 46, 0), 1.5, 4.4), 'gl'), (gem((23, 45, 0), 1.2, 3.4), 'gl')], O0, G0, 60))
+def swn(P):      # 얼음 백조: 겹겹 깃을 부챗살로 세운 두 날개 · 활처럼 휜 목 · 짙은 부리와 가면 무늬
+    t = P['t'] * TAU; f = .5 + .5 * sin(t); S_(92, 76, 44, 62, yaw=.22, pitch=.1); p = []
+    p.append(([(loft([(-27, 17, 0, .6, 1), (-20, 13, 0, 4, 4), (-6, 8.6, 0, 8.2, 8.6), (8, 8.6, 0, 7.8, 7.6), (17, 13, 0, 4, 4)], 24), 'ic', ink((lambda x, y, z: y < 5, 1, None), (lambda x, y, z: near(np.sin(x * .55 + np.abs(y - 9) * .5), 1, .12) & (x < 8), 1, None)))], O0, G0, 50))
+    for i in range(4): p.append(([(lock([(-18, 13 + i, (i - 1.5) * 1.6), (-28, 18 + i * 2.4, (i - 1.5) * 3)], 2.6, .5), 'ic' if i % 2 else 'dp')], O0, G0, 50))
+    p.append(([(lock([(13, 13, 0), (20, 18, 0), (21, 26, 0), (17, 33, 0), (18, 41, 0), (24, 44.6, 0)], 4.6, 2.5), 'ic', ink((lambda x, y, z: (x < 18.6 - (y - 30) * .02) & (y < 38), 1, None))), (ell((26.4, 44.4, 0), (4.8, 3.3, 3)), 'ic', ink((lambda x, y, z: (x > 28) & (y < 45.6), 0, 'dp'))), (lock([(29.6, 43.8, 0), (36.4, 41.0, 0)], 1.9, .5), 'dp', ink((lambda x, y, z: x > 33.6, 4, None))), *[(gem((24.6 - i * 2.6, 48.8 - i * 1.0, 0), 1.3, 4.6 - i * .8), 'gl') for i in range(3)]], O0, G0, 60))
+    W = [(8, 10), (9, 20), (4, 33), (-5, 44), (-13, 51), (-14, 45), (-20, 49), (-20, 42), (-26, 45), (-25, 37), (-31, 38), (-28, 30), (-33, 30), (-28, 23), (-31, 21), (-22, 15), (-10, 9)]
     for s in (-1, 1):
-        for i in range(6): a = .5 + i * .23 + f * .28; l = 30 + 6 * sin(i * .62 + .5) - i; b = V(6 - i * 3, 12, s * 6); e = b + V(-cos(a) * l, sin(a) * l, s * (6 + i * 2)); p.append(([(lock([b, (b + e) / 2 + V(-2, 2, 0), e], 3.4, .5), 'ic' if s > 0 else 'dp', ink((lambda x, y, z: y > 34, '+1', None)))], O0, G0, 90))
-    return shot(p, [(V(29, 42, 3), [(0, 0, '#141c48')])])
+        g = lambda q, s=s: np.maximum(poly2(W, q), np.abs(q[:, 2]) - 1.5) * .85; an = lambda x, y: np.arctan2(y - 12, 9 - x); rd_ = lambda x, y: np.hypot(x - 8, y - 12)
+        p.append(([(g, 'ic' if s > 0 else 'dp', ink((lambda x, y, z: rd_(x, y) > 0, 3 if s > 0 else 2, None), (lambda x, y, z: (rd_(x, y) > 17 + 1.6 * np.sin(an(x, y) * 21)) , 2 if s > 0 else 1, None), (lambda x, y, z: (rd_(x, y) > 28 + 1.6 * np.sin(an(x, y) * 21)), 3 if s > 0 else 2, None), (lambda x, y, z: near(np.sin(an(x, y) * 10.5 + .5), 1, .035) & (rd_(x, y) > 17), 1 if s > 0 else 0, None), (lambda x, y, z: near(rd_(x, y), 17 + 1.6 * np.sin(an(x, y) * 21), .7), 0, None), (lambda x, y, z: near(rd_(x, y), 28 + 1.6 * np.sin(an(x, y) * 21), .6), 1, None), (lambda x, y, z: (x > 9 - (y - 14) * .42 + (y > 33) * 0 - 3) & (y > 18), 4 if s > 0 else 3, None)))], V(-1 + (s < 0) * 6, 1, s * 6.4), rx(s * .34) @ rz(-.30 + f * .42 - (s < 0) * .12), 66))
+    return shot(p, [(V(27.4, 45.4, 3), [(0, 0, '#ffffff'), (1, 0, '#5ad0ff')])])
 def chd(P):      # 샹들리에: 은 고리 두 겹 · 매달린 고드름 · 촛불처럼 푸른 빛
     S_(112, 100, 56, 48, pitch=.42); p = [([(cap((0, 42, 0), (0, 6, 0), 1.3, 1.3), 'sv', ink((lambda x, y, z: near(y % 5, 0, 1), 0, None))), (ell((0, 14, 0), (5, 5, 5)), 'sv'), (gem((0, -22, 0), 6, 22, 24), 'ic', FAC())], O0, G0, 60)]
     for r, y, n, h in ((38, 0, 14, 16), (22, 9, 9, 13)):

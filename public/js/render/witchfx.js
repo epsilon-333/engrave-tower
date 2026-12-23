@@ -126,7 +126,7 @@ export const WitchFxMethods = {
   drawWitchFx(w, dt, ground) {
     const L = this.wfx; if (!L?.length) return;
     const g = this.g;
-    for (const f of L) {
+    for (const f of this._one ? [this._one] : L) { if (!this._one && !ground && f.dz) continue;
       const gr = f.k === 'splat' || f.k === 'gripple' || f.k === 'boil' || f.k === 'wave';
       if (gr !== !!ground) continue;
       f.t -= dt; const k = Math.max(0, f.t / f.max), u = 1 - k;
@@ -201,6 +201,6 @@ export const WitchFxMethods = {
           if (s < 0.8 && Math.random() < 0.5) { const a = Math.random() * Math.PI * 2, x = f.x + Math.cos(a) * rr, y = f.y + Math.sin(a) * rr * 0.62; this.parts.push({ x, y: y - 4, vx: Math.cos(a) * 80, vy: -70, t: 0.45, max: 0.45, color: Math.random() < 0.5 ? V.hi : V.mid, g: 300, chunk: true, floor: y + 2 }); } }
       }
     }
-    this.wfx = L.filter((f) => f.t > 0);
+    if (!this._one) this.wfx = L.filter((f) => f.t > 0);
   },
 };

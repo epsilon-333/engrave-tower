@@ -104,7 +104,7 @@ export const FxMethods = {
   },
   drawFx(w, dt, ground = false, marks = null) {
     const g = this.g, p = w.player;
-    for (const f of this.fx) {
+    for (const f of this._one ? [this._one] : this.fx) { if (!this._one && !ground && f.dz) continue;
       if (GROUND_FX.has(f.k) !== ground) continue;
       if (marks !== null && GROUND_MARKS.has(f.k) !== marks) continue;
       f.t -= dt;
@@ -662,7 +662,7 @@ export const FxMethods = {
         }
       }
     }
-    if (!ground) this.fx = this.fx.filter((f) => f.t > 0);
+    if (!ground && !this._one) this.fx = this.fx.filter((f) => f.t > 0);
   },
 
 };

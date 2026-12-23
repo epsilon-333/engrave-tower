@@ -125,13 +125,13 @@ export const FrostFxMethods = {
     const g = this.g;
     if (ground) { // 얼음판 (시뮬레이션이 들고 있는 것) · 굴러가는 눈덩이의 그림자
       for (const o of w.frostIce || []) { const img = patchSprite(o.r, (o.x | 0) % 8), a = Math.min(1, o.t / 0.8); g.globalAlpha = a; g.drawImage(img, R(o.x - img.width / 2), R(o.y - img.height / 2)); g.globalAlpha = 1; }
-    } else for (const o of w.frostObjs || []) {
+    } else if (!this._one) for (const o of w.frostObjs || []) {
       if (o.k === 'roll') { const img = ballSprite(o.r, ((o.spin || 0) * 1.3 | 0) & 3); this.shadow?.(o.x, o.y + 2, o.r * 0.9); g.drawImage(img, R(o.x - img.width / 2), R(o.y - o.r * 2 + 2 - img.height / 2 + o.r)); if (Math.random() < 0.3) this.fPart(o.x, o.y + 2, 1, 20, 20); }
       else if (o.k === 'chunk') { this.shadow?.(o.x, o.y + 12, 7); g.save(); g.translate(R(o.x), R(o.y)); g.rotate(o.spin || 0);
         for (let i = 0; i < 5; i++) { g.save(); g.rotate((i / 5) * 6.28); drawCrystal(g, 0, 2, 3, 9 + (i % 2) * 3, i); g.restore(); } g.restore(); }
     }
     const L = this.frfx; if (!L?.length) return;
-    for (const f of L) {
+    for (const f of this._one ? [this._one] : L) { if (!this._one && !ground && f.dz) continue;
       const gr = f.k === 'patchIn' || f.k === 'ring' || f.k === 'wtele' || f.k === 'stele' || (f.k === 'fall' && true);
       if (f.k === 'fall') { // 그림자는 땅 · 떨어지는 것은 공중
         if (ground) { const u = 1 - f.t / f.max; this.shadow?.(f.x, f.y, 4 + u * (f.kind === 'comet' ? 16 : 8)); continue; }
@@ -175,6 +175,6 @@ export const FrostFxMethods = {
           break; }
       }
     }
-    this.frfx = L.filter((f) => f.t > 0 && !(f.k === 'p' && f.z <= 0 && f.vz < 0 && f.t < f.max * 0.3));
+    if (!this._one) this.frfx = L.filter((f) => f.t > 0 && !(f.k === 'p' && f.z <= 0 && f.vz < 0 && f.t < f.max * 0.3));
   },
 };

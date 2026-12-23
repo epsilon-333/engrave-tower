@@ -110,7 +110,7 @@ export const GolemFxMethods = {
   drawGolemFx(w, dt, ground) {
     const L = this.gfx; if (!L?.length) return;
     const g = this.g;
-    for (const f of L) {
+    for (const f of this._one ? [this._one] : L) { if (!this._one && !ground && f.dz) continue;
       const gr = f.k === 'crack' || f.k === 'crater' || f.k === 'ripple';
       if (gr !== !!ground) continue;
       f.t -= dt; const k = Math.max(0, f.t / f.max), u = 1 - k;
@@ -143,6 +143,6 @@ export const GolemFxMethods = {
         if (f.t <= 0) this.parts.push({ x: e.x + f.tx, y: e.y + f.ty, vx: (Math.random() - 0.5) * 20, vy: -20, t: 0.3, max: 0.3, color: '#a89880', g: 200 }); // 붙는 순간 부스러기
       }
     }
-    this.gfx = L.filter((f) => f.t > 0);
+    if (!this._one) this.gfx = L.filter((f) => f.t > 0);
   },
 };

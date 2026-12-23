@@ -81,7 +81,7 @@ export const FactoryFxMethods = {
 
   drawFactoryFx(w, dt, ground) {
     const g = this.g;
-    for (const o of w.k2Objs || []) {
+    for (const o of this._one ? [] : w.k2Objs || []) {
       if (o.kind === 'fmFist' && !ground) { const hx = o.src.x + o.src.dir * 13, hy = o.src.y - 21, oy = o.y - 7, n = R(Math.hypot(o.x - hx, oy - hy) / 4); // 사슬 · 주먹 · 꽁무니 불
         for (let i = 0; i < n; i++) { const v = i / n; px(g, hx + (o.x - hx) * v, hy + (oy - hy) * v + Math.sin(v * 9) * 1, i % 2 ? MET[1] : MET[2], 1, 2); }
         if (!o.back) for (let i = 1; i < 4; i++) px(g, o.x - Math.cos(o.a) * (7 + i * 3), oy - Math.sin(o.a) * (7 + i * 3), i < 2 ? FIR[3] : FIR[2], 1 - i * 0.25, 2);
@@ -109,13 +109,13 @@ export const FactoryFxMethods = {
       else if (o.kind === 'fmMagnet') { if (ground) { for (let i = 0; i < 20; i++) { const a = (i / 20) * TAU + w.t, t = (w.t * 1.5 + hs(i, 2)) % 1, d = 240 * (1 - t) * 0.5; px(g, o.x + Math.cos(a) * d, o.y + Math.sin(a) * d * 0.55, VLT[2], (1 - t) * 0.5); } continue; } // 자석 기둥 · 끌려오는 쇳가루
         bmp(g, PYLON, o.x, o.y - 8, PPY, 1, 2); if ((R(w.t * 6) % 3) === 0) circuit(g, o.x - 4, o.y - 22, o.x + 4 + Math.sin(w.t * 9) * 6, o.y - 30, R(w.t * 20), 0.9); }
     }
-    if (!ground) for (const e of w.enemies) if (e.fmHot && !e.dead) for (let i = 0; i < 3; i++) { const s0 = R(w.t * 18) + i * 7; circuit(g, e.x + (hs(i, s0) - 0.5) * 30, e.y - 36 + hs(i + 3, s0) * 10, e.x + (hs(i + 5, s0) - 0.5) * 34, e.y - 2, s0, 1); } // 과부하: 몸 위로 직각 전기가 계속 튄다
-    { const boss = w.enemies.find((e) => e.fmBeams && !e.dead); if (boss && !ground) for (const [x2, y2] of boss.fmBeams) { const x1 = boss.x, y1 = boss.y - 12, L = Math.hypot(x2 - x1, y2 - y1), nx = -(y2 - y1) / (L || 1), ny = (x2 - x1) / (L || 1); // 도는 레이저: 굵은 줄 · 끝에 불꽃
+    if (!ground && !this._one) for (const e of w.enemies) if (e.fmHot && !e.dead) for (let i = 0; i < 3; i++) { const s0 = R(w.t * 18) + i * 7; circuit(g, e.x + (hs(i, s0) - 0.5) * 30, e.y - 36 + hs(i + 3, s0) * 10, e.x + (hs(i + 5, s0) - 0.5) * 34, e.y - 2, s0, 1); } // 과부하: 몸 위로 직각 전기가 계속 튄다
+    { const boss = w.enemies.find((e) => e.fmBeams && !e.dead); if (boss && !ground && !this._one) for (const [x2, y2] of boss.fmBeams) { const x1 = boss.x, y1 = boss.y - 12, L = Math.hypot(x2 - x1, y2 - y1), nx = -(y2 - y1) / (L || 1), ny = (x2 - x1) / (L || 1); // 도는 레이저: 굵은 줄 · 끝에 불꽃
         for (let s = 0; s < L; s++) { const v = s / L, x = x1 + (x2 - x1) * v, y = y1 + (y2 - y1) * v; for (let d = -4; d <= 4; d++) { const ad = Math.abs(d); px(g, x + nx * d, y + ny * d, ad < 2 ? RED[3] : ad < 3 ? RED[2] : RED[1], ad < 3 ? 1 : 0.6); } }
         for (let i = 0; i < 5; i++) px(g, x2 + (Math.random() - 0.5) * 8, y2 + (Math.random() - 0.5) * 6, RED[3], 1, 2); } }
     const L = this.fmfx; if (!L?.length) return;
     const GR = new Set(['laserTele', 'spikeTele', 'gridTele', 'pressTele', 'missileTele', 'strikeTele', 'shutterTele', 'oilArcG', 'press', 'zapTele']);
-    for (const f of L) {
+    for (const f of this._one ? [this._one] : L) { if (!this._one && !ground && f.dz) continue;
       if (GR.has(f.k) !== !!ground) continue;
       f.t -= dt; const k = Math.max(0, f.t / f.max), u = 1 - k;
       switch (f.k) {

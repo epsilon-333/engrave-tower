@@ -30,7 +30,7 @@ ok(CORE_FROM.m_mirrorSelf === 'engraveKing', '「또 하나의 나」는 사령�
 for (const id of Object.keys(MONSTERS)) if (MONSTERS[id].boss && !(MONSTERS[id].r > 0 && MONSTERS[id].xp > 0 && MONSTERS[id].pres >= 0)) ok(false, `${id} 보스 정의가 비었다`);
 { const r = fight(45, 25, 0); ok(r.moves.fist && r.moves.push, `가까이 ${JSON.stringify(r.moves)}`); ok(r.hurt > 3, '맞는다'); }
 { const r = fight(120, 70, 0); ok(r.moves.scrap && r.moves.bolts && r.moves.rods && !r.moves.pole && !r.moves.storm, `가운데 1단계 ${JSON.stringify(r.moves)}`); }
-{ const r = fight(210, 100, 1); ok(r.moves.rail && r.moves.pole && r.moves.over && !r.moves.storm, `멀리 2단계 ${JSON.stringify(r.moves)}`); }
+{ const r = fight(210, 100, 1); ok(r.moves.rail && !r.moves.pull && r.moves.over && !r.moves.storm, `멀리 2단계 ${JSON.stringify(r.moves)}`); }
 { const r = fight(130, 30, 2); ok(r.moves.storm, `3단계 폭풍 ${JSON.stringify(r.moves)}`); }
 { // 극성: 빨강은 밀고 파랑은 끈다
   for (const pol of [1, -1]) { const { w, e } = mk(110, 1); e.mvCd = 99; w.lodeTimers(e).pol = -pol; w.lodeStart(e, w.player, 'pole'); e.mvCd = 99; const d0 = Math.hypot(w.player.x - e.x, w.player.y - e.y); const r = run(w, 1.35 + 0.42); const d1 = Math.hypot(w.player.x - e.x, w.player.y - e.y); ok(pol > 0 ? d1 > d0 + 50 : d1 < d0 - 50, `${pol > 0 ? '빨강 밀림' : '파랑 끌림'} ${R(d0)} → ${R(d1)}`); if (pol < 0) ok(run(w, 0.8).seen.lodeBlast, '끌려온 뒤 방전'); }

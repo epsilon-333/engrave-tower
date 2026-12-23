@@ -7,7 +7,7 @@
 import { DT, GROUND_RY } from './world.js';
 
 export const CHIEF = {
-  near: 75, far: 130, gap: [1.3, 2.1],                     // 가까움 · 멂의 경계 · 기술 사이 쉬는 시간
+  near: 75, far: 130, gap: [0.8, 1.35],                    // 가까움 · 멂의 경계 · 기술 사이 쉬는 시간
   swing: { r: 54, arc: 1.4, k: 1.3, wind: 0.45 },           // 앞 반원(반각 1.4) · 공격력 130%
   roar: { r: 85, k: 0.6, push: 60, stun: 2.5, wind: 0.5, cd: 9 },
   jumps: { cd: 11 }, charge: { cd: 8 },
@@ -99,7 +99,7 @@ export const ChiefMethods = {
   chiefPick(e, p, dist) {
     const K = e.ck, C = CHIEF;
     K.closeT = dist < C.near ? K.closeT + DT : 0;
-    K.meleeT = dist < C.melee.r ? K.meleeT + DT : 0;
+    K.meleeT = dist < C.melee.r ? K.meleeT + DT * 1.4 : 0;
     if (e.windT > 0) return false;
     if (!e.mv && p.x !== e.x) e.dir = p.x > e.x ? 1 : -1; // 기술은 언제나 내 쪽을 보고 시작한다
     if (K.meleeT > C.melee.t && !e.mv && (K.cd.ring <= 0 || K.cd.back <= 0)) { // 붙어서 치기만 하면: 불길 고리 · 뒤로 뛰며 불덩이
@@ -121,14 +121,14 @@ export const ChiefMethods = {
     const aim = Math.atan2(p.y - e.y, p.x - e.x);
     let pick = null;
     if (dist < C.near) pick = K.cd.roar <= 0 && (K.closeT > 1.5 || this.rng.chance(0.4)) ? 'roar' : 'swing';
-    else if (dist > C.far) {
+    else { // 가운데 · 멀리: 뛰기 · 돌진 · 저주 (2026-12-23: 가운데에서 불덩이만 쏘며 서성이지 않게)
       const can = [];
       if (K.cd.jumps <= 0) can.push('jumps');
-      if (K.cd.charge <= 0 && this.bodyRay(e, aim, Math.min(dist, 260)) >= Math.min(dist, 260) - 6) can.push('charge'); // 나까지 몸이 벽에 안 닿고 달려갈 수 있을 때만
+      if (K.cd.charge <= 0 && dist > 90 && this.bodyRay(e, aim, Math.min(dist, 260)) >= Math.min(dist, 260) - 6) can.push('charge'); // 나까지 몸이 벽에 안 닿고 달려갈 수 있을 때만
       if (K.cd.curse <= 0 && !(p.markT > 0)) can.push('curse');
       if (can.length) pick = can[this.rng.int(0, can.length - 1)];
     }
-    if (!pick) return false; // 가운데 거리: 걸어오며 불덩이만
+    if (!pick) return false; // 쓸 것이 없으면 걸어오며 불덩이만
     this.gap(e);
     if (pick === 'swing') {
       e.mv = { k: 'swing', own: 'chief', t: C.swing.wind + 0.3, ang: aim }; e.windT = C.swing.wind; e.windMax = C.swing.wind; this.emit({ t: 'windup', id: e.id });
@@ -241,6 +241,7 @@ export const ChiefMethods = {
         e.mv = null; return true;
       }
       case 'swing': {
+        if (!mv.done && Math.hypot(p.x - e.x, p.y - e.y) > 40) this.k2Move(e, e.x + Math.cos(mv.ang) * 95 * DT, e.y + Math.sin(mv.ang) * 95 * DT); // 휘두르기 전에 한 발 파고든다 (헛치지 않게)
         if (!mv.done && mv.t <= 0.3) { // 예고가 끝났다: 앞 반원을 휩쓴다
           mv.done = true;
           const f = (q) => { const dx = q.x - e.x, dy = q.y - e.y; let da = Math.atan2(dy, dx) - mv.ang; da = Math.atan2(Math.sin(da), Math.cos(da)); return Math.hypot(dx, dy) < C.swing.r + (q.r || 5) && Math.abs(da) < C.swing.arc; };

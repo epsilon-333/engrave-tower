@@ -33,7 +33,7 @@ const SK = {
     start(w, e, p, mv, ph) { mv.t = C.waltz.wind + C.waltz.t[ph] + 0.35; mv.sh = 0; mv.a = mv.ang; mv.hc = 0; mv.dir = w.rng.range(0, 1) < 0.5 ? 1 : -1; w.emit({ t: 'qnCurtsy', x: e.x, y: e.y, dur: C.waltz.wind }); return C.waltz.wind; },
     tick(w, e, p, mv, el, ph) { const K = C.waltz, T = K.t[ph], u = el - K.wind; if (u < 0) return; if (u > T) { if (!mv.off) { mv.off = true; show(w, mv, 'idle', 8); } return; }
       if (!mv.on) { mv.on = true; show(w, mv, 'waltz', 15, [2, 10]); w.k2Obj({ kind: 'qnWaltz', src: e, x: e.x, y: e.y, t: T, tick(_, o) { if (e.mv !== mv) return false; o.x = e.x; o.y = e.y; } }); }
-      const a = k2ang(e, w.player) + Math.sin(u * 3.2) * 0.75 * mv.dir, v = K.spd[ph] * DT * Math.min(1, u * 3); w.k2Move(e, e.x + Math.cos(a) * v, e.y + Math.sin(a) * v) || w.k2Move(e, e.x + Math.cos(a + 1.2) * v, e.y + Math.sin(a + 1.2) * v);
+      const a = k2ang(e, w.player) + Math.sin(u * 3.2) * 0.75 * mv.dir, v = K.spd[ph] * DT * Math.min(1, u * 3); if (Math.abs(Math.cos(a)) > 0.2) e.dir = Math.cos(a) > 0 ? 1 : -1; w.k2Move(e, e.x + Math.cos(a) * v, e.y + Math.sin(a) * v) || w.k2Move(e, e.x + Math.cos(a + 1.2) * v, e.y + Math.sin(a + 1.2) * v);
       mv.hc -= DT; if (mv.hc <= 0 && pd(w.player, e.x, e.y) < K.r) { mv.hc = 0.6; if (w.k2Circle(e, e.x, e.y, K.r, K.k, 'chill')) w.knockPlayer(e.x, e.y, 60); }
       if ((mv.sh -= DT) <= 0) { mv.sh = K.every; mv.a += 0.42 * mv.dir; for (let i = 0; i < K.arms[ph]; i++) { const b = mv.a + i * PI2 / K.arms[ph]; petal(w, e, e.x + Math.cos(b) * 16, e.y - 8 + Math.sin(b) * 11, b, K.pspd, K.pk); } } } },
   fan: { cd: 12, cd0: 4, when: (w, e, p, d) => d < 175 ? 2 : 0.3, // 눈보라에 떠밀린다: 거슬러 걷거나 옆으로 빠진다

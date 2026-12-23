@@ -41,7 +41,7 @@ export const HornFxMethods = {
   hFl(g, x, y, s, fr, heat) { s = Math.max(3, s); const im = flameSprite(s, fr, heat, '', 14); g.drawImage(im, R(x - im.width / 2), R(y - im.height + s)); },
   drawHornFx(w, dt, ground) {
     const g = this.g, T = now(), fr = (T * 12) | 0;
-    if (!ground) {
+    if (!ground && !this._one) {
       for (const e of w.enemies) { // 불꽃화: 온몸에서 불이 타오른다
         if (e.dead || !(e.fireT > 0) || e.def?.ownKit !== 'horn') continue;
         const d = e._bm?.vd ?? e.dir ?? 1, y0 = e.y - (e.jumpH || 0);
@@ -59,7 +59,7 @@ export const HornFxMethods = {
       this.hFl(g, e.x - d * 4, y0 - 24, 10, fr, 1); this.hFl(g, e.x + d * 10, y0 - 34, 7, fr + 1, 0);
     }
     const L = this.hfx; if (!L?.length) return;
-    for (const f of L) {
+    for (const f of this._one ? [this._one] : L) { if (!this._one && !ground && f.dz) continue;
       const sp = SPLIT.has(f.k) || f.split; // split: 착지 불꽃은 뒤쪽 반을 몸 뒤로 (2026-12-16 사용자: 몸 위에 그려졌다)
       if (!sp && GROUND.has(f.k) !== ground) continue;
       if (!sp || !ground) f.t -= dt;
@@ -110,7 +110,7 @@ export const HornFxMethods = {
       }
       if (sp) g.restore();
     }
-    this.hfx = L.filter((f) => f.t > 0);
+    if (!this._one) this.hfx = L.filter((f) => f.t > 0);
   },
   // 불꽃검기: 크게 휜 초승달 불 (날아가는 쪽이 볼록 · 가운데가 가장 크고 뜨겁다)
   drawHornSlash(pr) { this.hRot(this.g, fireArcSprite(26, 2.1, (now() * 12) | 0, 16, 9), pr.x - Math.cos(Math.atan2(pr.vy, pr.vx)) * 20, pr.y, Math.atan2(pr.vy, pr.vx), 0.85); }, // 크게 휜 초승달 불 한 장

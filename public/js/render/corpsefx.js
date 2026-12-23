@@ -110,7 +110,7 @@ export const CorpseFxMethods = {
   drawCorpseFx(w, dt, ground) {
     const g = this.g;
     // 시뮬레이션이 들고 있는 물건
-    for (const o of w.k2Objs || []) {
+    for (const o of this._one ? [] : w.k2Objs || []) {
       if (o.kind === 'cgWave') { const n = R(o.r * 1.6), inGap = (a) => o.gaps.some((q) => Math.abs(Math.atan2(Math.sin(a - q), Math.cos(a - q))) < o.gw / 2);
         if (ground) { for (let i = 0; i < n; i++) { const a = (i / n) * TAU; if (inGap(a)) continue; // 뒤로 찢긴 고랑 (지나간 자리)
             for (let d = 6; d < o.r - 4; d += 7) { if (hs(i, R(d)) < 0.55) continue; px(g, o.x + Math.cos(a) * d, o.y + Math.sin(a) * d * 0.6, '#0e0a06', 0.55 * (d / o.r), 1); } }
@@ -136,7 +136,7 @@ export const CorpseFxMethods = {
           const dx = Math.cos(a + Math.PI / 2) >= 0 ? 1 : -1; px(g, x, y, '#efe6c8', fade); px(g, x + dx, y - wig, '#d8cca8', fade); px(g, x + dx * 2, y, '#b0a284', fade); if (i % 5 === 0) px(g, x, y - 1, '#3a2a1a', fade); } }
     }
     // 뻗는 팔 (한 틱마다 새로 받는다)
-    if (!ground && this.cgArm) for (const id in this.cgArm) { const A = this.cgArm[id]; if ((A.t -= dt) < 0) { delete this.cgArm[id]; continue; }
+    if (!ground && !this._one && this.cgArm) for (const id in this.cgArm) { const A = this.cgArm[id]; if ((A.t -= dt) < 0) { delete this.cgArm[id]; continue; }
       const ca = Math.cos(A.ang), sa = Math.sin(A.ang), n = Math.max(2, R(A.len / 5)), pts = [];
       for (let i = 0; i <= n; i++) { const d = (i / n) * A.len, sw = Math.sin(i * 0.9 + w.t * 20) * Math.min(1, i / 3) * 1.5; pts.push([A.x + ca * d - sa * sw, A.y + sa * d + ca * sw]); }
       thick(g, pts, 6, 4, FL[0]); thick(g, pts, 4, 3, FL[1]); thick(g, pts.map(([x, y]) => [x, y - 1]), 1.5, 1, FL[2]);
@@ -144,7 +144,7 @@ export const CorpseFxMethods = {
       const [hx, hy] = pts[pts.length - 1]; bmp(g, HAND, hx + ca * 2, hy + sa * 2, A.ang + Math.PI / 2, { o: BON[2], m: FL[1] }, 1, 2); }
     const L = this.cgfx; if (!L?.length) return;
     const GR = new Set(['slamTele', 'crack', 'decal', 'boneTele', 'grave', 'annTele', 'annCrack', 'smear', 'gush', 'bind']);
-    for (const f of L) {
+    for (const f of this._one ? [this._one] : L) { if (!this._one && !ground && f.dz) continue;
       const isG = GR.has(f.k) || f.k === 'dust' && false; if (isG !== !!ground) continue;
       f.t -= dt; const k = Math.max(0, f.t / f.max), u = 1 - k;
       switch (f.k) {
@@ -240,6 +240,6 @@ export const CorpseFxMethods = {
           bmp(g, HEAD, x, y, u * 6, PFL, k, 3); if (u > 0.6 && !f.boomed) { f.boomed = true; this.cgBits(x, y + 14, 16, 70, 90, FL, 10, true); } break; }
       }
     }
-    this.cgfx = L.filter((f) => f.t > 0);
+    if (!this._one) this.cgfx = L.filter((f) => f.t > 0);
   },
 };

@@ -13,6 +13,7 @@ import { rollTowerGear } from '../data/towergear.js'; // 탑의 방어구 · 장
 import { ITEMS } from '../data/items.js';
 import { LIFESTEAL_PER } from '../data/stats.js';
 export const POTION_CD = 8; // 물약 · 회복 요리 대기시간 (함께 쓴다)
+import { BOSS_HP_K } from '../data/bosshp.js';
 import { climbMul, setZoneRef, floorFoes, rollDoors, actOf, REWARDS, BOSS_HEAL, BOSS_HP, BOSS_ATK, BOSS_STYLE, levelGap, rollFloorMod, BOSS_DMG, recLevel } from '../data/climb.js';
 import { BOSS_DMG_K } from '../data/bossdmg.js';
 import { RAID_BOSS } from '../data/raid.js';
@@ -370,7 +371,7 @@ export class World {
       if (C.mod === 'bloodmoon') e.atk *= 1.15;
       if (sp.boss) {
         const wr = C.oath.wrath || 0;
-        { const sty = BOSS_STYLE[e.defId] || [1, 1]; e.hp = e.maxHp = e.maxHp * (BOSS_HP[C.kind] || 1) * sty[0] * (1 + 0.25 * wr); e.atk *= sty[1] * BOSS_DMG * (BOSS_DMG_K[C.f] || 1); } /* 층마다 보스 피해 (tools/bossdmg.mjs) */ { const gp = Math.min(1, levelGap(C.f, this.b.level).gap / 2); e.atk *= 1 + ((BOSS_ATK[C.kind] || 1) - 1) * gp; e.hp = e.maxHp = e.maxHp * (1 + 0.15 * gp); } // 레벨이 모자랄수록 수호자가 벽이 된다
+        { const sty = BOSS_STYLE[e.defId] || [1, 1]; e.hp = e.maxHp = e.maxHp * (BOSS_HP[C.kind] || 1) * (BOSS_HP_K[C.f] ?? 0.4) * sty[0] * (1 + 0.25 * wr); e.atk *= sty[1] * BOSS_DMG * (BOSS_DMG_K[C.f] || 1); } /* 층마다 보스 피해 (tools/bossdmg.mjs) */ { const gp = Math.min(1, levelGap(C.f, this.b.level).gap / 2); e.atk *= 1 + ((BOSS_ATK[C.kind] || 1) - 1) * gp; e.hp = e.maxHp = e.maxHp * (1 + 0.15 * gp); } // 레벨이 모자랄수록 수호자가 벽이 된다
         if (wr >= 2) { e.enraged = true; e.speedMul *= 1.3; e.atkRate *= 1.35; }
         e.lair = true; this.tower.boss = e; C.boss = e; e.scale = C.kind === 'lord' ? 1.4 : 1.2; // 수호자 · 주인은 더 크게
         this.giveClimbSig(e, C.f);

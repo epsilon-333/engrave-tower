@@ -9,7 +9,7 @@ import { DT, GROUND_RY } from './world.js';
 
 export const GOLEM = {
   dmgK: 1.75,
-  near: 62, far: 150, gap: [1.2, 2.0], comboMul: 1.3, comboCd: 8,
+  near: 62, far: 150, gap: [0.75, 1.3], comboMul: 1.3, comboCd: 8,
   punch: { r: 50, arc: 1.2, k: 1.4, wind: 0.37, after: 0.2 },          // 때리기: 앞 반원 · 공격력 140% (준비 0.37초)
   throw: { wind: 0.65, fly: 0.75, r: 30, k: 1.3, cd: 5, side: 3, side3: 6, fast3: 0.7, sideR: 58, sideK: 0.8, sideGap: 0.12 }, // 3단계: 옆 작은 돌 여섯 · 더 빠르게 (2026-12-13 사용자) // 돌던지기: 내 자리에 큰 돌 (포물선) · 2단계부터 내 둘레에 셋 더
   meteor: { n: 5, wind: 0.8, fall: 1.0, gap: 0.22, r: 26, k: 1.1, cd: 9, big3: 1.5, fast3: 0.7 }, // 3단계는 더 빠르게 // 돌떨구기: 하늘에서 돌 다섯 (첫 돌은 내 자리) · 3단계 크기 1.5배
@@ -44,7 +44,7 @@ export const GolemMethods = {
   golemGap(e) { const [a, b] = G.gap; e.mvCd = this.rng.range(a, b) / (e.enraged ? 1.3 : 1); },
   golemPick(e, p, dist) {
     const K = e.gk;
-    K.meleeT = dist < G.melee.r ? K.meleeT + DT : 0;
+    K.meleeT = dist < G.melee.r ? K.meleeT + DT * 2 : 0;
     if (e.windT > 0) return false;
     if (K.meleeT > G.melee.t && !K.next && (K.cd.butt <= 0 || K.cd.shell <= 0)) { K.meleeT = 0; return this.golemStart(e, p, K.cd.butt <= 0 && (K.cd.shell > 0 || this.rng.chance(0.6)) ? 'butt' : 'shell'); } // 붙어서 치기만 하면 박치기 · 돌껍질
     if (K.next) { const nx = K.next; K.next = null; return this.golemStart(e, p, nx, true); } // 연계: 앞 기술이 끝나자마자 이어서
@@ -115,6 +115,7 @@ export const GolemMethods = {
     const dmg = (k) => e.atk * k * (mv.mul || 1);
     switch (mv.k) {
       case 'punch': {
+        if (!mv.done && Math.hypot(p.x - e.x, p.y - e.y) > 40) this.k2Move(e, e.x + Math.cos(mv.ang) * 80 * DT, e.y + Math.sin(mv.ang) * 80 * DT); // 한 발 파고들며 때린다
         if (!mv.done && mv.t <= G.punch.after) {
           mv.done = true; const fx = e.x + Math.cos(mv.ang) * 26, fy = e.y + Math.sin(mv.ang) * 18;
           hitAll((q) => { const dx = q.x - e.x, dy = q.y - e.y; let da = Math.atan2(dy, dx) - mv.ang; da = Math.atan2(Math.sin(da), Math.cos(da)); return Math.hypot(dx, dy) < G.punch.r + (q.r || 5) && Math.abs(da) < G.punch.arc; },

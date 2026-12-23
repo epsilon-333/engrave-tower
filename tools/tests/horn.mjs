@@ -33,7 +33,7 @@ ok(new World({ build: computeBuild({ race: c.race, cls: 'guardian', level: 1, al
 { // 연속 펀치: 뒤로 뺐다가 앞으로 · 네 번
   const { w, e } = mk(50); const D = () => Math.hypot(w.player.x - e.x, w.player.y - e.y), d0 = D(); w.hornStart(e, w.player, 'rush'); let far = d0, punches = 0;
   for (let f = 0; f < 90; f++) { w.player.hp = w.d.maxHp; w.step(idle(w)); far = Math.max(far, D()); punches += w.events.filter((v) => v.t === 'hornPunch').length; w.events.length = 0; }
-  ok(far > d0 + 20 && D() < 20, `뒤로 뺐다가 돌진 (${Math.round(d0)} → ${Math.round(far)} → ${Math.round(D())})`); ok(punches === HORN.rush.hits, `주먹 ${punches}번`); }
+  ok(far < d0 + 3 && D() < 20, `뒤로 빼지 않고 돌진 (${Math.round(d0)} → ${Math.round(far)} → ${Math.round(D())})`); ok(punches === HORN.rush.hits, `주먹 ${punches}번`); }
 { // 불꽃화: 70% 아래에서 한 번 · 20초 · 화상
   const { w, e } = mk(40); e.hp = e.maxHp * 0.65; let ign = 0, burned = false;
   for (let f = 0; f < 60 * 8; f++) { w.player.hp = w.d.maxHp; const b = e.mv; w.step(idle(w)); if (e.mv && e.mv !== b && e.mv.k === 'ignite') ign++; if (w.player.st?.burn) burned = true; w.events.length = 0; }

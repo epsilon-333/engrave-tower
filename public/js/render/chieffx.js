@@ -118,9 +118,9 @@ export const ChiefFxMethods = {
       g.fillStyle = `rgba(16,10,22,${0.45 * k})`; for (let dy = -ry; dy <= ry; dy++) { const hw = Math.round(rx * Math.sqrt(1 - (dy * dy) / (ry * ry + 0.5))); g.fillRect(Math.round(e.x) - hw, Math.round(e.y + 3) + dy, hw * 2 + 1, 1); }
     }
     const L = this.cfx; if (!L?.length && !(w.player.markT > 0)) return;
-    if (!ground && w.player.markT > 0 && Math.random() < 0.35) { const p = w.player; this.vflame(p.x + (Math.random() - 0.5) * 10, p.y - 4 - Math.random() * 12, 0, -24, 0.4, 1.1); } // 저주받은 동안: 몸에서 보라 불이 피어오른다
+    if (!ground && !this._one && w.player.markT > 0 && Math.random() < 0.35) { const p = w.player; this.vflame(p.x + (Math.random() - 0.5) * 10, p.y - 4 - Math.random() * 12, 0, -24, 0.4, 1.1); } // 저주받은 동안: 몸에서 보라 불이 피어오른다
     if (!L) return;
-    for (const f of L) {
+    for (const f of this._one ? [this._one] : L) { if (!this._one && !ground && f.dz) continue;
       if ((f.k === 'sigil' || f.k === 'ring') !== !!ground) continue;
       f.t -= dt; const k = Math.max(0, f.t / f.max), u = 1 - k;
       const en = f.id != null ? w.enemies.find((o) => o.id === f.id) : null;
@@ -194,6 +194,6 @@ export const ChiefFxMethods = {
         g.globalAlpha = 1;
       }
     }
-    this.cfx = L.filter((f) => f.t > 0);
+    if (!this._one) this.cfx = L.filter((f) => f.t > 0);
   },
 };

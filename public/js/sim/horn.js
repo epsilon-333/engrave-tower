@@ -12,7 +12,7 @@ import { DT, distToSeg, GROUND_RY } from './world.js';
 export const HORN = {
   near: 70, far: 170, gap: [0.45, 0.8], // 쉬지 않고 몰아친다 (2026-12-16 사용자 · 예전 1.0~1.7초)
   butt: { wind: 0.45, dist: 80, dur: 0.22, w: 16, k: 1.3, push: 420, fly: 0.7, stun: 0.8, cd: 4 }, // 뿔 박치기: 맞으면 벽 · 불벽에 부딪힐 때까지 날아간다 (부딪히면 기절)
-  rush: { back: 34, backT: 0.22, wind: 0.3, dist: 120, dur: 0.45, hits: 4, r: 28, k: 0.45, cd: 7 }, // 연속 펀치: 뒤로 뺐다가 돌진하며 네 번
+  rush: { back: 0, backT: 0.12, wind: 0.36, dist: 120, dur: 0.45, hits: 4, r: 28, k: 0.45, cd: 7 }, // 연속 펀치: 제자리에서 웅크렸다 돌진하며 네 번 (뒤로 빼지 않는다 · 2026-12-23 사용자)
   spin: { wind: 0.4, dur: 0.7, every: 0.23, r: 62, k: 0.5, cd: 6 },                       // 회전 베기: 둘레 62 · 세 번
   leap: { wind: 0.35, air: 0.6, r: 46, k: 1.5, h: 46, cd: 6 },                             // 도약 내려찍기: 내 자리에 예고 원 → 내리꽂는다
   dash: { wind: 0.5, dist: 170, dur: 0.6, w: 22, k: 0.6, every: 0.15, cd: 8 },              // 돌진 회전: 돌며 일직선으로
@@ -38,7 +38,7 @@ export const HornMethods = {
   },
   hornPick(e, p, dist) {
     const K = e.hk, hp = e.hp / e.maxHp;
-    K.meleeT = dist < H.melee.r ? K.meleeT + DT : 0;
+    K.meleeT = dist < H.melee.r ? K.meleeT + DT * 2 : 0;
     if (e.windT > 0) return false;
     if (!K.ignited && hp < H.ignite.hp) { K.ignited = true; return this.hornStart(e, p, 'ignite'); } // 체력 70% 아래: 불꽃화 한 번
     if (hp < H.cage.hp && K.cd.cage <= 0 && dist < 260) return this.hornStart(e, p, 'cage'); // 체력 40% 아래: 화염장막

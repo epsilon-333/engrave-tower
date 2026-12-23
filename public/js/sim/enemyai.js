@@ -7,17 +7,18 @@ import { BOSS_FX } from '../data/tower.js';
 import { bossCan, bossAlias, bossPickX, bossTickX } from './towerzone.js';
 import { SKILLS } from '../data/skills.js';
 import { BEAST, BEAST_CAN, BEAST_KIT, BEAST_NAMES } from './beastmoves.js';
+import { NEAR_D, NEAR_REST } from '../data/bossreach.js';
 import { TILE, T_WALL, T_LIQUID, T_CRACK, T_BUILD, T_GATE, T_DEEP } from './mapgen.js';
 import { ACTIVE_RANGE, AI_MOVES, DT, N8, STATUS_COLOR, distToSeg, GROUND_RY } from './world.js';
 
-const BACK_OFF = { t: 0.75, crouch: 0.3, dist: 130, h: 34, cd: 10 }; // 보스 물러서기: 웅크렸다 뒤로 130 뛰기 · 쿨 10초
+const BACK_OFF = { t: 0.75, crouch: 0.3, dist: 130, h: 34, cd: 20 }; // 보스 물러서기: 웅크렸다 뒤로 130 뛰기 · 쿨 20초 (기술을 쓰는 동안도 센다)
 export const SUMMON_MAX = 3, SUMMON_AREA_MAX = 6, BOSS_ADDS_MAX = 4; // 몬스터 소환체 최대 수
 export const EnemyAiMethods = {
   // 보스 물러서기 (2026-12-14 사용자): 붙어서 계속 치면 먼저 밀쳐내고(각 보스 기술) 그래도 붙어 있으면 뒤로 크게 뛰어 거리를 벌린다
   bossBackOff(e, p, dist) {
     if (e.def.ownKit === 'chief' || e.isHalf) return false; // 족장은 제 「뒤로 뛰며 불덩이」가 있다
-    e.boCd = (e.boCd ?? 4) - DT; e.boT = dist < 70 ? (e.boT || 0) + DT : 0;
-    if (e.boT < 4.5 || e.boCd > 0 || e.windT > 0) return false;
+    e.boCd = (e.boCd ?? 8) - DT; e.boT = dist < 70 ? (e.boT || 0) + DT : Math.max(0, (e.boT || 0) - DT * 2); // 기술을 쓰는 동안도 센다 (아래 mv 갈래)
+    if (e.boT < 7 || e.boCd > 0 || e.windT > 0) return false;
     const B = BACK_OFF, a0 = Math.atan2(e.y - p.y, e.x - p.x);
     let q = null;
     for (const da of [0, 0.6, -0.6, 1.2, -1.2]) { const a = a0 + da, L = this.bodyRay ? this.bodyRay(e, a, B.dist) : B.dist; if (L < B.dist * 0.6) continue; q = this.floorNear(e.x + Math.cos(a) * L * 0.95, e.y + Math.sin(a) * L * 0.95, e.r); if (q) break; }
@@ -609,7 +610,7 @@ export const EnemyAiMethods = {
       this.emit({ t: 'text', x: e.x, y: e.y - 30, text: '분노!', color: '#ff5a3a' }); this.emit({ t: 'shake', v: 3 });
     }
     const mv = e.mv;
-    if (def.ownKit) { this[def.ownKit + 'Timers'](e); if (!mv && this.bossBackOff(e, p, dist)) return true; if (!mv) return this[def.ownKit + 'Pick'](e, p, dist); } // 제 기술을 상황에 맞춰 고르는 보스: 가면 족장(sim/chief.js) · 이끼 골렘(sim/golem.js)
+    if (def.ownKit) { this[def.ownKit + 'Timers'](e); if (mv) { e.boCd = (e.boCd ?? 8) - DT; if (dist < 70) e.boT = (e.boT || 0) + DT; } if (!mv && dist < NEAR_D && e.mvCd > 0 && !(e.windT > 0)) e.mvCd -= DT * (NEAR_REST - 1); /* 붙어 있으면 쉬지 않고 친다 (2026-12-23 사용자) */ if (!mv && this.bossBackOff(e, p, dist)) return true; if (!mv) return this[def.ownKit + 'Pick'](e, p, dist); } // 제 기술을 상황에 맞춰 고르는 보스: 가면 족장(sim/chief.js) · 이끼 골렘(sim/golem.js)
     if (!mv && !def.ownKit && this.isBossFoe(e)) { // 모든 보스: 붙어 있으면 밀치고(2초) · 그래도 붙어 있으면 뒤로 뛴다 (2026-12-18 사용자: 보스마다 밀치기 · 거리 벌리기)
       e.shvCd = (e.shvCd ?? 3) - DT; e.shvT = dist < e.r + (p.r || 5) + 22 ? (e.shvT || 0) + DT : 0;
       if (e.shvT > 2 && e.shvCd <= 0 && e.windT <= 0) { e.shvCd = 6; e.shvT = 0; e.mv = { k: 'shove', t: 0.45 }; this.mobPose(e, 'coil', 0.45); e.windT = 0.45; e.windMax = 0.45; return true; }

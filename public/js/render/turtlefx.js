@@ -203,7 +203,7 @@ export const TurtleFxMethods = {
   drawTurtleFx(w, dt, ground) {
     const L = this.tfx; if (!L?.length) return;
     const g = this.g;
-    for (const f of L) {
+    for (const f of this._one ? [this._one] : L) { if (!this._one && !ground && f.dz) continue;
       const gr = f.k === 'crack' || f.k === 'tele' || f.k === 'pool' || f.k === 'glow' || f.k === 'path' || f.k === 'rtele';
       if (gr !== !!ground) continue;
       f.t -= dt; const k = Math.max(0, f.t / f.max), u = 1 - k;
@@ -266,6 +266,6 @@ export const TurtleFxMethods = {
         g.drawImage(img, R(f.x - img.width / 2), R(f.y - img.height + 3));
       }
     }
-    this.tfx = L.filter((f) => f.t > 0);
+    if (!this._one) this.tfx = L.filter((f) => f.t > 0);
   },
 };

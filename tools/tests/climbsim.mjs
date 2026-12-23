@@ -19,6 +19,7 @@ const { weaponStat } = await import(root + '/data/statscale.js');
 // WT=auto: 그 층보다 한 단계 아래 탑 무기를 든다 · WT=숫자: 그 단계 무기 고정 (클래스 시작 무기와 같은 계열 중 가장 좋은 것)
 const WT = process.env.WT;
 
+const { CLEAR_PLAN } = await import(root + '/data/clearplan.js'); if (process.env.HPK) Object.assign((await import(root + '/data/bosshp.js')).BOSS_HP_K, JSON.parse(process.env.HPK));
 const args = process.argv.slice(2);
 const clsArg = args[0] || 'greatsword', lvArg = args[1] && args[1] !== 'auto' ? +args[1] : null, RUNS = +(args[2] || 3), TOP = +(args[3] || 100), START_F = +(args[4] || 1);
 const QUIET = process.env.QUIET;
@@ -52,8 +53,13 @@ function loadout(cid, level, f = 1) {
   // 2026-12-14: 종족이면 여정으로 실제로 받는 각인만 (첫 핵 · 10/20/30층 주인 · 레벨 20 궁극) — 모든 각인을 끼우면 봇이 너무 세다
   let engs = sks.map(classEngravingFor).filter(Boolean).slice(0, 4);
   if (RACE_MODE && !process.env.ALL_ENG) { const fs = { race: R, classEng: {}, owned: {}, coreBag: {} }, got = [grantRaceMats(fs, 1)]; fs.raceMatsN = 0; if (f > 10) got.push(grantRaceMats(fs, 1)); if (f > 20) got.push(grantRaceMats(fs, 1)); if (level >= 20) got.push(grantRaceMats(fs, 'ult')); if (f > 30) got.push(grantRaceMats(fs, 1)); engs = got.filter(Boolean).slice(-4); }
+  const plan = process.env.PLAN && CLEAR_PLAN[f]; let coreLv = {}; // PLAN=1: 그 층을 깰 만한 차림 (data/clearplan.js) — 여정 핵에 떨어진 핵을 보태고 · 무기 희귀도 · 핵 단계를 맞춘다
+  if (plan) { const ld = (l) => l.reduce((a, e) => a + (ENGRAVINGS[e].load || 0), 0); for (const e of sks.map(classEngravingFor).filter(Boolean)) if (engs.length < plan.cores && !engs.includes(e) && ENGRAVINGS[e].grade <= plan.grade && ld([...engs, e]) <= 25) engs.push(e); while (ld(engs) > 25) engs.shift(); }
   const trait = pool.map(classEngravingFor).find((e) => ENGRAVINGS[e]?.effects?.some((x) => x.type === 'flag' && /갈래 특성/.test(x.text || '')));
-  const engravings = Object.fromEntries(engs.map((e, i) => [SLOTS[i], e])); if (trait && !engs.includes(trait)) engravings[SLOTS[4]] = trait;
+  const engravings = Object.fromEntries(engs.map((e, i) => [SLOTS[i], e])); if (trait && !engs.includes(trait) && (!plan || engs.reduce((a, e) => a + ENGRAVINGS[e].load, ENGRAVINGS[trait].load) <= 25)) engravings[SLOTS[4]] = trait;
+  if (plan) { for (const e of engs) coreLv[e] = plan.coreLv; const M = [1, 1.5, 2, 3][plan.rar], w0 = c.weapons[1] || c.weapons[0], same = (k, m) => k !== 'bloodEater' && ITEMS[k].weapon?.mul === m && ITEMS[k].weapon.cat === ITEMS[w0].weapon.cat && ITEMS[k].weapon.dmg === ITEMS[w0].weapon.dmg && ITEMS[k].weapon.kind === ITEMS[w0].weapon.kind,
+      id = c.weapons.find((x) => ITEMS[x].weapon.mul === M) || [3, 2, 1.5, 1].filter((m) => m <= M).map((m) => Object.keys(ITEMS).find((k) => same(k, m))).find(Boolean) /* 같은 갈래에서만 고른다 — 갈래가 다르면 스킬이 안 나간다 */; if (process.env.SHOW) console.error(f, R, id || w0 + '?', engs.map((e) => ENGRAVINGS[e].name + ENGRAVINGS[e].grade).join(' · '));
+    return { race: R, cls: cid, level, allSkills: false, alloc, engravings, coreLv, spirit: null, gear: { weapon: id || w0, off: c.off }, skills: null }; }
   return { race: R, cls: cid, level, allSkills: false, alloc, engravings, spirit: { id: 'fire2', star: 1 }, gear: { weapon: tw || c.weapons[1] || c.weapons[0], off: c.off }, skills: null };
 }
 
@@ -114,7 +120,7 @@ function simRun(cid, seed) {
   let w = null;
   while (run.f < TOP) {
     run.f++;
-    const lv = lvArg || C.recLevel(run.f);
+    const lv = lvArg || (process.env.PLAN && CLEAR_PLAN[run.f]?.lv) || C.recLevel(run.f);
     const lo = loadout(cid, lv, run.f);
     w = makeWorld(run, lo);
     const st = { danger: [], skillT: 0, si: 0, skill: 0.7 };
@@ -123,12 +129,14 @@ function simRun(cid, seed) {
     while (frames < 60 * 240 && w.state === 'play' && !next) {
       const inp = w.climb.phase === 'fight' ? botInput(w, st) : { moveX: 0, moveY: 0, aimX: w.player.x, aimY: w.player.y };
       w.events.length = 0;
+      if (process.env.GOD) { w.player.hp = w.d.maxHp; w.player.buffs.skyWalk = { t: 9, max: 9, mods: {} }; } // 죽지 않고 시간만 잰다 (tools/bossfight/hp.mjs)
       w.step(inp);
       frames++;
       for (const s of w.signals.splice(0)) {
         if (s.t === 'climbDoor') next = s.next;
         else if (s.t === 'climbTop') next = 'top';
       }
+      { const fk = w.objects.find((o) => o.cgFake && w.t - (o.born || 0) > 2); if (fk) w.interact(fk); } // 45층: 가짜 문을 열어야 다시 일어난다
       if (w.climb.phase !== 'fight' && w.climb.doorsOpen && !next) { const d = w.objects.find((o) => o.kind === 'climbDoor'); if (d) w.interact(d); }
     }
     const took = (w.t - T0), hurt = w.tower.hurt, maxHp = w.d.maxHp;

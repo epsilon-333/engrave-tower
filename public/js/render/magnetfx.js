@@ -87,7 +87,7 @@ export const LodeFxMethods = {
   drawLodeProj(pr) { const g = this.g, a = Math.atan2(pr.vy, pr.vx), s = (pr.x * 3 + pr.y | 0) >> 3; zigzag(g, pr.x - Math.cos(a) * 12, pr.y - 4 - Math.sin(a) * 12, pr.x, pr.y - 4, s, 0, 4, 0); g.fillStyle = C.e3; g.fillRect(R(pr.x) - 1, R(pr.y) - 5, 3, 3); },
   drawLodeFx(w, dt, ground) {
     const g = this.g, T = w.t, tick = Math.floor(T * 24), me = w.player.y;
-    for (const o of w.lodeObjs || []) {
+    for (const o of this._one ? [] : w.lodeObjs || []) {
       if (o.k === 'scrap') { if (ground) { for (const q of o.ps) this.shadow?.(q.x, q.y + 2, 4); continue; }
         const M = LODE.scrap, hang = o.el >= M.out && o.el < M.out + M.hang, back = o.el >= M.out + M.hang;
         for (const q of o.ps) { const sh = hang ? (hsh(tick, q.i) - 0.5) * 2 * (o.el - M.out) / M.hang : 0, img = scrapImg(q.i, hang ? q.i % 8 : (tick + q.i * 3) % 8);
@@ -103,7 +103,7 @@ export const LodeFxMethods = {
           if ((tick + s.i * 2) % 7 < 2) { const b = s.a - Math.sign(LODE.storm.rings[s.ring].v) * 0.35, rr = Math.hypot(s.x - o.x, (s.y - o.y) / RY); zigzag(g, s.x, s.y - 9, o.x + Math.cos(b) * rr, o.y + Math.sin(b) * rr * RY - 9, tick + s.i, 0, 4, 0); } g.globalAlpha = 1; } }
     }
     const F = this.lofx; if (!F?.length) return;
-    for (const f of F) {
+    for (const f of this._one ? [this._one] : F) { if (!this._one && !ground && f.dz) continue;
       const u = 1 - f.t / f.max, e = f.id != null ? w.enemies.find((x) => x.id === f.id && !x.dead) : null; if (f.id != null && !e) { f.t = 0; continue; }
       const low = f.k === 'fil' || f.k === 'scorch' || f.k === 'gather' || f.k === 'pole' || f.k === 'btele';
       if (f.k === 'burst') { // 몸을 두른 터짐: 뒤쪽 반은 바닥 층 · 앞쪽 반은 공중 층
@@ -138,6 +138,7 @@ export const LodeFxMethods = {
         case 'drop': { const z = Math.max(0, 9 * (1 - (u * 3) ** 2)); g.globalAlpha = Math.min(1, f.t / 0.3); if (f.rod) g.drawImage(ROD, R(f.x - 4.5), R(f.y - 18)); else mid(g, scrapImg(f.i, f.seed % 8), f.x, f.y - z); g.globalAlpha = 1; break; }
       }
     }
+    if (this._one) return;
     if (!ground) { for (const f of F) if (f.k === 'pole') { const p = w.player, u = 1 - f.t / f.max, bob = R(Math.sin(T * 6) * 1.5), img = MAG[f.pol]; mid(g, img, p.x + (u > 0.7 ? (tick & 1) * 2 - 1 : 0), p.y - 40 + bob); } } // 머리 위 말굽자석
     if (ground) return; // 시간은 공중 층에서 한 번만
     for (const f of F) f.t -= dt; this.lofx = F.filter((f) => f.t > 0);

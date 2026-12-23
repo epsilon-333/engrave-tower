@@ -51,7 +51,7 @@ export const WitchMethods = {
     if (dist < W.near) { pool.push('melee', 'melee'); if (can('bind')) pool.push('bind'); if (can('spray')) pool.push('spray', 'spray'); if (can('orbs')) pool.push('orbFan', 'orbs'); if (can('circle')) pool.push('circle', 'circle'); } // 가까이에서도 구슬 (2026-12-15 사용자)
     else if (dist < W.far) { if (can('roots')) pool.push('roots', 'roots'); if (can('circle') && dist < 110) pool.push('circle'); if (can('orbs')) pool.push('orbs', 'orbFan'); if (can('spray') && dist < 120) pool.push('spray', 'spray'); if (can('bind')) pool.push('bind'); if (can('wave') && dist < 100) pool.push('wave'); if (water) pool.push('swamp', this.player.onLiquid ? 'swamp' : 'roots'); }
     else { if (can('orbs')) pool.push('orbs', 'orbFan', 'orbs'); if (can('roots')) pool.push('roots'); if (can('bind')) pool.push('bind'); if (water) pool.push('swamp', 'swamp'); }
-    if (can('ring') && dist < 200) pool.push('ring', 'ring'); // 3단계: 구슬 고리
+    if (can('ring') && dist < 125) pool.push('ring', 'ring'); // 3단계: 구슬 고리
     const pick = pool.filter((k) => k === 'melee' || k === 'orbFan' ? true : can(k));
     if (!pick.length) return false; // 걸어서 다가온다
     return this.witchStart(e, p, pick[this.rng.int(0, pick.length - 1)]);
