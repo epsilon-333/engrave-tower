@@ -135,7 +135,9 @@ def _walk(s, im, part, legs, B):
     for back in (1, 0):
         for k, off, dx, up, knee, fr in legs:
             if bool(off) != bool(back): continue
-            c = s.leg[k]; ys = sorted({y for x, y in c}); y0, y1 = ys[0], ys[-1]; n = y1 - y0 + 1; top = y0 - by; bot = y1 - up; m = max(1, bot - top + 1); f = min(fr, m)
+            c = s.leg[k]; vs = [tuple(v) for v in c.values()]; mid = max(set(vs), key=vs.count)      # 안쪽 다리는 그늘이라 밝은 점이 없다
+            if back: c = {q: (mid if sum(v) > sum(mid) else v) for q, v in c.items()}
+            ys = sorted({y for x, y in c}); y0, y1 = ys[0], ys[-1]; n = y1 - y0 + 1; top = y0 - by; bot = y1 - up; m = max(1, bot - top + 1); f = min(fr, m)
             for r in range(m):
                 sr = y1 - (m - 1 - r) if r >= m - f else y0 + int(r * (n - f) / max(1, m - f)); t = 1 if r >= m - f else r / max(1, m - f); x_ = int(round(bx * (1 - t) + dx * t + knee * np.sin(np.pi * t))) + off
                 for (x, y), v in c.items():
