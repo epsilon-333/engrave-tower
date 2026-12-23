@@ -25,7 +25,7 @@ const CLOSE = {
   slime: ['slam', 'lash', 'puff', 'gulp', 'spin', 'bounce'], snow: ['saws', 'domino', 'hole'], queen: ['waltz', 'fan', 'rose', 'crush'],
   corpse: ['hook', 'upper', 'slam', 'breath', 'stomp', 'burst', 'eat'], necro: ['swipe', 'ring', 'hands', 'lance', 'sac', 'boom'], storm: ['gust', 'ring', 'screech', 'dash', 'fan', 'dive'],
   whale: ['tail', 'swallow', 'inhale', 'thunder', 'ram', 'song'], lode: ['gears', 'junk', 'poles'], factory: ['punch', 'combo', 'zap', 'spin', 'press'],
-  drg: ['bite', 'whip', 'roar', 'coil', 'tail'], sea: ['thrust', 'sweep', 'slam', 'geyser'], whp: ['lash', 'kick', 'crack', 'cross', 'fan', 'burrow'],
+  drg: ['bite', 'whip', 'roar', 'coil'], sea: ['thrust', 'sweep', 'slam', 'geyser'], whp: ['lash', 'kick', 'crack', 'cross', 'fan', 'burrow'],
   pha: ['wing', 'wraps', 'flail', 'hook', 'pyra'], moon: ['cleave', 'spin', 'shatter', 'chop', 'pull', 'stomp', 'wave'], ecl: ['slash', 'pulse', 'plunge', 'annular', 'dial', 'corona'],
 };
 export const reachOk = (kit, k, d) => { const r = REACH[kit]?.[k]; return !r || (d >= r[0] && d <= r[1]); };

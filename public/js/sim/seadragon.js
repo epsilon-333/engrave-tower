@@ -8,11 +8,11 @@ import { makeKit, k2ang } from './kit2.js';
 
 export const DRAGON = {
   bite: { wind: 0.5, arc: 1.0, len: 80, k: 1.2, again: 0.45 },
-  whip: { wind: 0.6, arc: 3.7, len: 96, k: 1.1, push: 210 },
+  whip: { wind: 0.6, sweep: 0.42, after: 0.4, lag: 0.07, arc: 3.7, len: 96, k: 1.1, push: 210 },
   dive: { wind: 0.4, sink: 0.5, spd: [92, 104, 112], turn: 2.6, chase: [1.7, 1.3, 1.1], tele: 0.7, r: 40, k: 1.6, n: [1, 2, 3], scrape: 0.45 },
   breath: { wind: 0.85, t: 2.6, turn: [0.5, 0.62, 0.75], w: 22, len: 330, k: 0.45, tick: 0.22, push: 70 },
   ring: { wind: 0.95, n: 13, gap: 2, r0: 104, r1: 44, t: 3.1, spin: [0.35, 0.5, 0.65], hr: 15, k: 0.8, crush: 1.6 },
-  tail: { wind: 0.55, n: [2, 2, 3], gap: 1.4, up: 0.8, stay: 0.45, len: 96, w: 24, k: 1.2, wave: 9, step: 20, wk: 0.7 },
+  tail: { wind: 0.55, n: [2, 2, 3], gap: 1.4, up: 0.85, stay: 0.5, off: 54, len: 96, w: 24, k: 1.2, wave: 9, step: 20, wk: 0.7 },
   pearl: { wind: 0.7, life: 10, every: 1.55, shots: [7, 9, 12], spd: 105, k: 0.6, flee: 30, daze: 2.6 },
   mist: { wind: 0.5, sink: 0.55, rounds: 3, look: 1.0, gap: 0.55, d: 104, w: 30, k: 1.3 },
   scales: { wind: 0.55, t: 2.3, arms: [3, 4, 5], every: 0.085, spd: 135, k: 0.5, spin: 1.9 },
@@ -28,6 +28,8 @@ const C = DRAGON;
 const dist = (a, x, y) => Math.hypot(a.x - x, (a.y - y) / GROUND_RY);
 const arena = (w) => { const c = w.climb?.center || w.map?.climb?.center || { x: w.tw / 2, y: w.th / 2 }, k = c.x < 200 && w.tw * TILE > 400 ? TILE : 1; return { x: c.x * k, y: c.y * k, rx: 20 * TILE, ry: 12 * TILE }; };
 const shove = (w, dx, dy) => { const pl = w.player; if (!w.blocked(pl.x + dx, pl.y, pl.r || 5)) pl.x += dx; if (!w.blocked(pl.x, pl.y + dy, pl.r || 5)) pl.y += dy; };
+/** 휩쓰는 꼬리의 각: u 0→1 (느리게 떠나 가운데서 가장 빠르다) */
+export const lashAt = (a, fl, u) => { const v = Math.max(0, Math.min(1, u)), s = v * v * (3 - 2 * v); return a + fl * C.whip.arc * (s - 0.5); };
 const ahead = (w, t) => { const pl = w.player; return { x: pl.x + (pl.walkVx || 0) * t, y: pl.y + (pl.walkVy || 0) * t }; };
 const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
 const hide = (w, e, on) => { e.kGone = on; if (on) e.invulnT = 0.3; };
@@ -43,8 +45,9 @@ const SK = {
     tick(w, e, p, mv, el) { if (!mv.n || el < mv.at) return; mv.n--; if (w.k2Fan(e, e.x, e.y, mv.ang, C.bite.arc, C.bite.len, C.bite.k, 'bleed')) w.knockPlayer(e.x, e.y, 70); w.emit({ t: 'sdBite', x: e.x + Math.cos(mv.ang) * 46, y: e.y + Math.sin(mv.ang) * 34, ang: mv.ang }); w.emit({ t: 'shake', v: 3 });
       if (mv.n) { mv.at = el + C.bite.again; mv.ang = k2ang(e, w.player); e.dir = Math.cos(mv.ang) >= 0 ? 1 : -1; show(w, mv, 'bite', 13); w.emit({ t: 'sdBiteTele', x: e.x, y: e.y, ang: mv.ang, arc: C.bite.arc, r: C.bite.len, dur: C.bite.again }); } } },
   whip: { cd: 5, when: (w, e, p, d) => d < 104 ? 2.1 : 0,
-    start(w, e, p, mv) { w.emit({ t: 'sdWhipTele', x: e.x, y: e.y, ang: mv.ang, arc: C.whip.arc, r: C.whip.len, dur: C.whip.wind }); return C.whip.wind; },
-    tick(w, e, p, mv) { if (e.windT > 0 || mv.done) return; mv.done = true; if (w.k2Fan(e, e.x, e.y, mv.ang, C.whip.arc, C.whip.len, C.whip.k)) w.knockPlayer(e.x, e.y, C.whip.push); w.emit({ t: 'sdWhip', x: e.x, y: e.y - 6, ang: mv.ang, arc: C.whip.arc, r: C.whip.len }); w.emit({ t: 'shake', v: 5 }); }, dur: 0.5 },
+    start(w, e, p, mv) { const T = C.whip; mv.t = T.wind + T.sweep + T.after; mv.fl = Math.cos(mv.ang) < 0 ? -1 : 1; w.k2Obj({ kind: 'sdLash', src: e, mv, x: e.x, y: e.y, a: mv.ang, fl: mv.fl, len: T.len, wind: T.wind, sweep: T.sweep, t: mv.t, tick: (z, o) => o.src.mv === o.mv && !o.src.kGone }); w.emit({ t: 'sdWhipTele', x: e.x, y: e.y, ang: mv.ang, arc: C.whip.arc, r: C.whip.len, dur: C.whip.wind }); return C.whip.wind; },
+    tick(w, e, p, mv, el) { const T = C.whip; if (el < T.wind) return; if (!mv.on) { mv.on = true; w.emit({ t: 'sdWhip', x: e.x, y: e.y }); w.emit({ t: 'shake', v: 4 }); }
+      const u = (el - T.wind - T.lag) / T.sweep; if (mv.hit || u < 0 || u > 1.05) return; const a = lashAt(mv.ang, mv.fl, u); if (w.k2Seg(e, e.x, e.y, e.x + Math.cos(a) * T.len, e.y + Math.sin(a) * T.len * GROUND_RY, 24, T.k)) { mv.hit = true; w.knockPlayer(e.x, e.y, T.push); } } }, // 물 위를 훑는 꼬리가 지나갈 때 맞는다
   dive: { cd: 9, cd0: 1, when: (w, e, p, d) => d > 90 ? 3 : 1.6, // 파고들기: 몸이 땅속으로 빨려 들고 → 흙 고랑이 쫓아와 → 발밑에서 솟는다 (단계마다 한 번 더)
     start(w, e, p, mv, ph) { mv.t = 14; mv.st = 'sink'; mv.left = C.dive.n[ph]; mv.ph = ph; w.emit({ t: 'sdDig', x: e.x + e.dir * 26, y: e.y, dur: C.dive.wind + C.dive.sink }); return C.dive.wind; },
     tick(w, e, p, mv, el) { const D = C.dive, pl = w.player, go = (s) => { mv.st = s; mv.at = el; }, u = el - (mv.at || 0);
@@ -70,11 +73,11 @@ const SK = {
           { const b = o.a + hd, x = o.x + Math.cos(b) * o.r, y = o.y + Math.sin(b) * o.r * GROUND_RY; if (!w.blocked(x, y, 6)) { src.x = x; src.y = y; } src.dir = pl.x >= src.x ? 1 : -1; hide(w, src, false); if (o.el > 0.45 && mv.show === 'rise') show(w, mv, 'ring', 8); } // 머리는 몸의 끝에 붙어 함께 돈다
           if (o.el > 0.25 && !inGap && Math.abs(d - o.r) < G.hr) { const b = k2ang(o, pl), s = d < o.r ? -1 : 1; shove(w, Math.cos(b) * s * 150 * DT, Math.sin(b) * s * 110 * DT); if (o.cd <= 0) { o.cd = 0.6; w.k2Hit(src, (z) => z === pl, G.k, o.x, o.y); } }
           if (o.t <= DT * 1.5 && !o.end) { o.end = true; w.k2Circle(src, o.x, o.y, G.r1 - 4, G.crush); w.emit({ t: 'sdCrush', x: o.x, y: o.y, r: G.r1 }); w.emit({ t: 'shake', v: 8 }); } } }); }); return G.wind; } },
-  tail: { cd: 9, cd0: 2, when: (w, e, p, d) => d > 55 ? 2 : 1, // 꼬리: 내 양옆에서 번갈아 솟아 내려치고 · 땅이 갈라지며 산호 가시가 앞으로 달려 나간다
+  tail: { cd: 9, cd0: 2, when: (w, e, p, d) => d > 66 ? 2.2 : 0, // 꼬리: 몸이 물 밑으로 나를 돌아가 건너편에서 꼬리만 솟아 · 뒤로 젖혔다가 용 쪽으로 내려치고 · 땅이 갈라지며 산호 가시가 앞으로 달려 나간다
     start(w, e, p, mv, ph) { const T = C.tail, src = e; mv.t = T.wind + T.n[ph] * T.gap;
-      for (let i = 0; i < T.n[ph]; i++) w.k2Later(e, T.wind + i * T.gap, () => { if (src.mv !== mv) return; if (i) show(w, mv, 'tail', 9); const side = i % 2 ? -1 : 1, q = ahead(w, 0.35), at = w.k2Spot(q.x - side * 54, q.y, 6) || { x: q.x - side * 40, y: q.y }, dir = q.x >= at.x ? 1 : -1; w.emit({ t: 'sdTailTele', x: at.x, y: at.y, dir, len: T.len, wave: T.wave * T.step, w: T.w, dur: T.up });
-        w.k2Obj({ kind: 'sdTail', src, x: at.x, y: at.y, dir, up: T.up, t: T.up + T.stay, tick(w, o) { if (src.mv !== mv && !o.done) return false; if (o.done || o.el < T.up) return; o.done = true; let hit = w.k2Seg(src, o.x, o.y, o.x + dir * T.len, o.y, T.w, T.k); if (hit) w.ccPlayer({ stun: 0.4 }); w.emit({ t: 'sdTailHit', x: o.x, y: o.y, dir, len: T.len }); w.emit({ t: 'shake', v: 6 });
-          for (let j = 1; j <= T.wave; j++) { const x = o.x + dir * (T.len + j * T.step); if (w.wallAt?.(x, o.y)) break; w.k2Later(src, j * 0.06, () => { if (!hit && w.k2Circle(src, x, o.y, 13, T.wk, 'bleed')) hit = true; w.emit({ t: 'sdSpike', x, y: o.y, j }); }); } } }); }); return T.wind; }, dur: 0.5 },
+      for (let i = 0; i < T.n[ph]; i++) w.k2Later(e, T.wind + i * T.gap, () => { if (src.mv !== mv) return; if (i) { show(w, mv, 'tail', 9); mv.showAt -= 2 / 9; } const q = ahead(w, 0.35), sd = Math.abs(src.x - q.x) > 40 ? Math.sign(src.x - q.x) : i % 2 ? -1 : 1, A0 = (sd > 0 ? 0 : Math.PI) + (i % 2 ? -0.38 : 0.38), at = w.k2Spot(q.x - Math.cos(A0) * T.off, q.y - Math.sin(A0) * T.off * GROUND_RY, 6) || { x: q.x - Math.cos(A0) * 40, y: q.y - Math.sin(A0) * 26 }, a = Math.atan2((q.y - at.y) / GROUND_RY, q.x - at.x), cx = Math.cos(a), cy = Math.sin(a) * GROUND_RY; let far = 0; while (far < T.wave && dist(src, at.x + cx * (T.len + (far + 1) * T.step), at.y + cy * (T.len + (far + 1) * T.step)) >= 34) far++; w.emit({ t: 'sdTailTele', x: at.x, y: at.y, a, len: T.len, n: far, wave: T.wave * T.step, w: T.w, dur: T.up });
+        w.k2Obj({ kind: 'sdTail', src, x: at.x, y: at.y, a, len: T.len, up: T.up, t: T.up + T.stay, tick(w, o) { if (src.mv !== mv && !o.done) return false; if (o.done || o.el < T.up) return; o.done = true; let hit = w.k2Seg(src, o.x, o.y, o.x + cx * T.len, o.y + cy * T.len, T.w, T.k); if (hit) w.ccPlayer({ stun: 0.4 }); w.emit({ t: 'sdTailHit', x: o.x, y: o.y, a, len: T.len }); w.emit({ t: 'shake', v: 6 });
+          for (let j = 1; j <= T.wave; j++) { const x = o.x + cx * (T.len + j * T.step), y = o.y + cy * (T.len + j * T.step); if (w.wallAt?.(x, y) || dist(src, x, y) < 34) break; w.k2Later(src, j * 0.06, () => { if (!hit && w.k2Circle(src, x, y, 13, T.wk, 'bleed')) hit = true; w.emit({ t: 'sdSpike', x, y, j }); }); } } }); }); return T.wind; }, dur: 0.5 },
   pearl: { cd: 20, cd0: 5, when: (w) => (w.k2Objs || []).some((o) => o.kind === 'sdPearl') ? 0 : 2, // 여의주: 떠다니며 물바늘을 쏟는다 · 내가 다가가 건드리면 깨지고 용이 비틀거린다
     start(w, e, p, mv, ph) { const P = C.pearl, src = e; w.emit({ t: 'sdGather', id: e.id, dur: P.wind });
       w.k2Later(e, P.wind, () => { const A = arena(w), m = mouth(src), a0 = k2ang(p, A), q = w.k2Spot(p.x + Math.cos(a0) * 96, p.y + Math.sin(a0) * 62, 8) || m; w.k2Obj({ kind: 'sdPearl', src, x: m.x, y: src.y, tx: q.x, ty: q.y, t: P.life, cd: 1.3, sp: 0,
