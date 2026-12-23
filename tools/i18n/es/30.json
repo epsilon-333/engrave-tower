@@ -1,4 +1,9 @@
 [
+"Elegir equipo",
+"Se puede equipar en Equipo",
+"Se puede cambiar en Equipo",
+"",
+"Lugares",
 "",
 "Accesorio",
 "Accesorio 1",
@@ -393,10 +398,5 @@
 "",
 "",
 "No te precipites. La torre no se va a ir a ninguna parte",
-"Joren",
-"",
-"",
-"",
-"",
-""
+"Joren"
 ]

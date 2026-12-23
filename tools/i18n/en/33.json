@@ -1,4 +1,9 @@
 [
+"Kills give for 3s move speed +20",
+"40% great fire burst on kill",
+"40% chance on kill: for 4s move +15% · physical attack +10",
+"40% chance on kill: phoenix flames",
+"40% chance on kill: dragon fire bursts",
 "45% plague cloud on kill",
 "Kills give for 4s attack speed +25",
 "Kills give for 4s damage taken -10",
@@ -393,10 +398,5 @@
 "Crits give for 6s Sense +2",
 "Crits give for 6s Sense +3",
 "Crits give for 6s Agility +2",
-"Void bursts on crit",
-"A rift bursts on crit",
-"3 chill stacks on crit",
-"Lightning falls on crit",
-"2 bleed stacks · heal 0.6% health on crit",
-"3 bleed stacks on crit"
+"Void bursts on crit"
 ]

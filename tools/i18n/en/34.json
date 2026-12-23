@@ -1,4 +1,9 @@
 [
+"A rift bursts on crit",
+"3 chill stacks on crit",
+"Lightning falls on crit",
+"2 bleed stacks · heal 0.6% health on crit",
+"3 bleed stacks on crit",
 "Heal",
 "Healing Boost",
 "Healing Bloom",
@@ -393,10 +398,5 @@
 "A place only those who fully conquer the tower reach",
 "A Guardian waits every 5 floors of the tower, and a Lord every 10",
 "Rules of the Tower",
-"Memory of the Tower",
-"The top of the tower. A king stands beneath the veiled sun",
-"The tower's summit. Revive the fading light",
-"Reached the summit of the tower",
-"Armor engraved at the tower's summit",
-"Rusty key of the tower"
+"Memory of the Tower"
 ]

@@ -50,7 +50,7 @@ const P = [
   ['venomSpitter', '독침 개구리 혀', '끈적한 혀', 'head', 2, ['poison'], { sen: 3, toxicity: 2 }, [on('crit', 0.3, st('poison', 2), '치명타면 30% 확률로 중독 2중첩')], 'harpoon'],
   // ── 화산 ──
   ['salamander', '불도롱뇽의 비늘', '도롱뇽의 불씨', 'heart', 2, ['fire'], { mag: 5, fireAff: 2 }, [on('hit', 0.15, st('burn'), '공격하면 15% 확률로 화상')], 'eFirePillar'],
-  ['magmaGolem', '용암 오우거의 굳은 용암', '흐르는 용암', 'leg', 3, ['fire', 'giant'], { vit: 5, pres: 3 }, [on('hurt', 0.2, st('burn', 2), '맞으면 20% 확률로 때린 적에게 화상 2중첩')], 'quake'],
+  ['magmaGolem', '용암 골렘의 굳은 용암', '흐르는 용암', 'leg', 3, ['fire', 'giant'], { vit: 5, pres: 3 }, [on('hurt', 0.2, st('burn', 2), '맞으면 20% 확률로 때린 적에게 화상 2중첩')], 'quake'],
   ['imp', '임프의 꼬리 불꽃', '임프의 장난', 'back', 1, ['fire', 'wind'], { agi: 2, fireAff: 1 }, [on('dodge', 1, st('burn'), '회피하면 가까운 적에게 화상')], 'blinkBlast'],
   ['riftGuard/climbRift', '균열 수호자의 핵 조각', '회전하는 균열', 'heart', 5, ['fire', 'curse'], { mag: 10, fireAff: 6 }, [mul('magAtk', 1.1, '마법 공격력 +10%'), on('crit', 0.3, strike(56, 1.6, 'fire', 'burst', { status: 'burn', stacks: 2 }), '치명타면 30% 확률로 균열이 터진다')], 'grandFireball'],
   ['pumpkinFiend', '호박귀의 불타는 속', '작열하는 불씨', 'back', 2, ['fire'], { mag: 2, fireAff: 3 }, [on('kill', 0.3, strike(40, 0.9, 'fire', 'burst', { status: 'burn' }), '처치하면 30% 확률로 불꽃이 터진다')], 'flameBurst'],

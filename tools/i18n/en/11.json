@@ -1,4 +1,7 @@
 [
+"",
+"Close (J",
+"Close",
 "Gain a shield as it closes (10% max health)",
 "Save failed on close",
 "Closing Sigil",
@@ -395,8 +398,5 @@
 "Poison Drop",
 "Dripping Venom",
 "Venom Drizzle",
-"Poison Imbue",
-"Poison Spout",
-"Venom Scatter",
-"Venom Downpour"
+"Poison Imbue"
 ]

@@ -1,4 +1,7 @@
 [
+"A doll is bound to a nearby enemy too · 40% attack · +2 curse stacks",
+"A second line links to a nearby foe · 15% attack every 0.4s · heals 30% of damage dealt",
+"Rank",
 "Rank up",
 "Stairs",
 "",
@@ -395,8 +398,5 @@
 "Trade cargo",
 "Crossfire",
 "Golden nails drive down into up to three enemies at the crossing · 60% attack · 0.8s stun",
-"A golden cross monument slams into the crossing and tolls three times · 80% attack each · Heal 3% max health per toll while beside it",
-"A blade of light plunges into the crossing · 90% attack",
-"Light ripples out from the crossing and strikes four nearby enemies · 120% attack · 60% per strike",
-"The crossing bursts once more · 40% attack"
+"A golden cross monument slams into the crossing and tolls three times · 80% attack each · Heal 3% max health per toll while beside it"
 ]

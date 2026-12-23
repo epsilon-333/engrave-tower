@@ -1,4 +1,7 @@
 [
+"The sunken ground stays heavy for 3s · Slows · 13% attack every 0.5s",
+"When it ends the lantern breaks, leaving three white fires for 2s · 20% attack every 0.5s",
+"Mandarin fish",
 "Twisting Force",
 "Sharp Turn",
 "Three shards fly from the enemy you twist · 30% attack each",
@@ -395,8 +398,5 @@
 "Angler's Instinct",
 "",
 "Fish",
-"Fishing rod",
-"",
-"You need a fishing rod",
-"An old letter is inside a glass bottle caught on the hook"
+"Fishing rod"
 ]

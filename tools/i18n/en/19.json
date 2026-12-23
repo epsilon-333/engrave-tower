@@ -1,4 +1,7 @@
 [
+"Bashes with the shield",
+"Gain a shield as you push forward (6% max health)",
+"Throw your shield to bounce between three enemies within 110 (80% each). The returning shield grants a shield of 4% max health per enemy hit (max 12",
 "Throws your shield to bounce between three nearby enemies · 70% attack each · 0.4s stun",
 "Raising the shield shoves enemies in front of you · 50% attack",
 "Hit shield-bearers from behind. Take out healers first, and make sure the ones playing dead stay down",
@@ -395,8 +398,5 @@
 "When the shield breaks or after 3s, it shatters outward · 220% attack",
 "Copy",
 "Pufferfish",
-"Seen price",
-"Seen",
-"",
-"Instinct"
+"Seen price"
 ]

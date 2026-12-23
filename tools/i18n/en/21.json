@@ -1,4 +1,7 @@
 [
+"Bria",
+"Black Hole",
+"Bluegill",
 "Rain",
 "Three acid puddles where the rain fell · 4s · 15% attack every 0.5s · +1 poison stack",
 "Foes caught in the rain have their armor melted · +35% damage taken for 5s",
@@ -395,8 +398,5 @@
 "Chain",
 "Chain Wrap",
 "Chain Prison",
-"Chain Mail",
-"Chain Pull",
-"Chain Drag",
-"Swings an iron ball on a chain all around. Grows stronger the longer it spins"
+"Chain Mail"
 ]

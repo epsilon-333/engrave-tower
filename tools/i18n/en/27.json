@@ -1,4 +1,7 @@
 [
+"Soul Earring",
+"Soul Brand",
+"Great Soul Harvest",
 "Soul Siphon",
 "Soul Lamp",
 "Soul Straw",
@@ -341,6 +344,8 @@
 "Lava Turtle",
 "Lava Turtle's Nest",
 "Lava Turtle's Shell",
+"Lava Golem",
+"Lava golem's hardened lava",
 "A lava pit opens; a ring of flame spreads, then tightens and drags foes in · 140% attack · Lava for 4s, 25% attack every 0.5s",
 "Lava Rift",
 "Magma Cracks",
@@ -362,8 +367,8 @@
 "Lava Scale Bloom",
 "Lava Tablet",
 "Lava Heart Hammer",
-"Lava Ogre",
-"Lava ogre's hardened lava",
+"",
+"",
 "Magma Pool",
 "Stepping in lava pools burns. Dodge beams beside the warning line",
 "Damage on lava -70% · no lava burns",
@@ -393,10 +398,5 @@
 "Dragon Word: Sky",
 "Dragon King Ignis",
 "They say the Dragon King's scales bounce off blades",
-"Dragon King's Scale Necklace",
-"Dragon King's carp",
-"Dragon Eye Ring",
-"Dragon Charge",
-"Dragon Charge",
-"Commands silence in the dragon tongue. All nearby enemies can't attack for 4s. Longer with more courage (max 8s"
+"Dragon King's Scale Necklace"
 ]

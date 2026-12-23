@@ -1,4 +1,7 @@
 [
+"Fires three homing arrows on use · 70% attack each",
+"Water wraps around you on use · Shield (10% max health)",
+"On use, four bolts and four fire pillars strike around you · 70% attack each",
 "Gain a shield on use (10% max health)",
 "Gain a shield on use (12% max health)",
 "Gain a shield on use (15% max health)",
@@ -395,8 +398,5 @@
 "Glittering soil found everywhere",
 "Defeat 50 monsters within 10s, anywhere",
 "Some Cores drop from only one monster. If you want one, go hunt that monster",
-"Give it to someone in need as a donation: fame rises",
-"Hand money to people in need and everyone notices",
-"Hard",
-"Hard (Lv"
+"Give it to someone in need as a donation: fame rises"
 ]

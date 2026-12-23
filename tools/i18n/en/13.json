@@ -1,4 +1,7 @@
 [
+"Two: damage +8",
+"Reap all burns from enemies within 100 and fire a fireball forward with +25% per stack reaped (max +280%) (80% · pierces three). With no burns to reap, sets the area on fire (40% · 2 burn",
+"Rip the souls from up to three enemies within 120 (40%). The orbs fly together toward your aim 1.2s later (60% each · pierces one",
 "Puts up to five enemies within 130 to sleep for 3s (45% · stun). The first hit on a sleeping enemy wakes it and deals an extra 280%",
 "Stops time for enemies within 130 for 2s (60%). Damage taken while stopped is recorded and returned all at once when time resumes (150% + 60% of the recorded damage · up to 400% attack). Cost: max health 6",
 "Snuff out the light within 140: enemies lose you for 2.5s (50% · 3 curse), then darkness closes in for 200% · +10% per curse stack on that enemy. Cost: curses you too",
@@ -395,8 +398,5 @@
 "Flame bursts in every direction where you drop it, burning for 3s · 140% attack",
 "Rake the dropped foe twice more · 40% attack each",
 "Shaking Legs",
-"Trembling Voice",
-"Ringing Bodies",
-"Where the prey drops burns for 3s · 20% attack every 0.5s",
-"The drop site splits five ways · 70% attack · 0.6s stun"
+"Trembling Voice"
 ]

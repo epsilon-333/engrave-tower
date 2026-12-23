@@ -1,4 +1,7 @@
 [
+"A blade of light plunges into the crossing · 90% attack",
+"Light ripples out from the crossing and strikes four nearby enemies · 120% attack · 60% per strike",
+"The crossing bursts once more · 40% attack",
 "Trade",
 "Trade request",
 "Trade failed",
@@ -395,8 +398,5 @@
 "Royal Guard Shield",
 "Royal Guard Dummy",
 "Royal Guard Medal",
-"Guard's Oath",
-"Melee",
-"Melee: damage taken -20% · hits interrupt enemy attacks",
-"Nearby"
+"Guard's Oath"
 ]

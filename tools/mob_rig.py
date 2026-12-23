@@ -102,14 +102,15 @@ class Mob:
         while s.args[3][l[-1]].get('up'): l.append(s.args[3][l[-1]]['up'])
         return l
     def render(s, k):
-        s.ready(); PP = s.PP; k = dict(k); eye = k.pop('eye', 1); sx, sy = k.pop('sq', (1, 1)); hide = k.pop('hide', ()); fx = k.pop('fx', None); fall = k.pop('fall', 0); gnd = k.pop('gnd', None); gone = k.pop('gone', 0)
+        s.ready(); PP = s.PP; k = dict(k); eye = k.pop('eye', 1); sx, sy = k.pop('sq', (1, 1)); hide = k.pop('hide', ()); fx = k.pop('fx', None); fall = k.pop('fall', 0); gnd = k.pop('gnd', None); gone = k.pop('gone', 0); legs = k.pop('legs', None)
         if gnd is not None: b = list(k.get('B', (0, 0))) + [0] * 6; k['B'] = (b[0], b[1] + 16, *b[2:6])      # 넉넉히 띄워 찍고 → 가장 낮은 칸을 땅에 맞춘다
         ps = PP.pose(**k); s.plant(ps, k, fall)
         p, J = PP.parts(ps); GONE = ([(lambda v: np.full(len(v), 9.), 'x0')], V(0, -500, 0), I3, 1); square = lambda Q: min(abs(np.arctan2(Q[1, 0], Q[0, 0]) - t * pi / 2) for t in (-2, -1, 0, 1, 2)) < .03
         def take(show):      # 무기(layer)는 몸과 따로 찍어 겹친다 — 몸과 주먹 사이가 메워져 없던 팔이 생기지 않게
             q = [v if (s.names[i] in s.layers) == show and s.names[i] not in hide else GONE for i, v in enumerate(p)]
             return tidy(*L.down(*L.march(ground(q))), s.thin + [i for i, q in enumerate(s.names) if square(J[q][1])], s.shine)
-        im, part = take(False); im, part = plug(im, part, s.T['B'].get('fill', 3))
+        im, part = take(False); im, part = plug(im, part, s.T['B'].get('fill', 3), s.T['B'].get('dark'))
+        if legs: im, part = s.walk(im, part, legs, k.get('B', (0, 0)))
         if (sx, sy) != (1, 1): im, part = squash(im, part, sx, sy)
         if fx: im, part = flow(im, part, fx)
         if s.eye and eye:
@@ -128,6 +129,25 @@ class Mob:
             if gnd is not None: w = np.roll(w, L.FOOT - 1 - np.nonzero((w[..., 3] > 0).any(1))[0].max(), 0)      # 놓친 물건도 땅에
             back = ps[s.layers[0]][5] < 0; on = w[..., 3] > 0; on = on & (im[..., 3] == 0) if back else on; im = np.where(on[..., None], w, im)
         return im
+def _walk(s, im, part, legs, B):
+    """다리: 엉덩이 · 어깨는 몸에 붙은 채 발만 내딛고 무릎이 굽는다 (조각째 밀면 몸에서 끊긴다). legs = [(부위, 뒤로 물린 칸(안쪽 다리), 발 x, 발 높이, 무릎, 발 줄 수)]"""
+    H, W = part.shape; on = part >= 0; far = np.zeros_like(on); near = np.zeros_like(on); col = np.zeros((H, W, 3), int); col[on] = im[on][:, :3]; bx, by = int(B[0]), int(B[1]); X0 = L.CX - s.AT[0]; Y0 = L.FOOT - s.AT[1]
+    for back in (1, 0):
+        for k, off, dx, up, knee, fr in legs:
+            if bool(off) != bool(back): continue
+            c = s.leg[k]; ys = sorted({y for x, y in c}); y0, y1 = ys[0], ys[-1]; n = y1 - y0 + 1; top = y0 - by; bot = y1 - up; m = max(1, bot - top + 1); f = min(fr, m)
+            for r in range(m):
+                sr = y1 - (m - 1 - r) if r >= m - f else y0 + int(r * (n - f) / max(1, m - f)); t = 1 if r >= m - f else r / max(1, m - f); x_ = int(round(bx * (1 - t) + dx * t + knee * np.sin(np.pi * t))) + off
+                for (x, y), v in c.items():
+                    if y != sr: continue
+                    u, w = int(Y0 + top + r), int(X0 + x + x_)
+                    if back:
+                        if on[u, w]: continue
+                        far[u, w] = True; col[u, w] = [int(q * .66) for q in v]
+                    else: near[u, w] = True; far[u, w] = False; col[u, w] = v
+    sh = lambda m, a, b: np.roll(np.roll(m, a, 0), b, 1); body = on | near; far &= ~body; edge = far & np.logical_or.reduce([sh(body, a, b) for a, b in N4]); allm = body | far
+    out = np.zeros_like(im); out[allm, :3] = col[allm]; out[allm, 3] = 255; out[edge] = (*INK_, 255); out[np.logical_or.reduce([sh(allm, a, b) for a, b in N4]) & ~allm] = (*INK_, 255); pt = np.where(on, part, np.where(allm, 0, -1)); return out, pt
+Mob.walk = _walk
 def _count(it):
     c = {}
     for v in it: c[v] = c.get(v, 0) + 1
@@ -156,7 +176,7 @@ def tidy(img, part, thin, shine):
 def squash(im, pt, sx, sy):      # 납작 · 길쭉 (물렁한 몸): 외곽선 안쪽만 늘이고 다시 두른다
     H, W = pt.shape; ys, xs = np.mgrid[0:H, 0:W]; F = L.FOOT; u = np.clip(np.floor((xs + .5 - L.CX) / sx + L.CX), 0, W - 1).astype(int); top = F - np.nonzero((pt >= 0).any(1))[0].min() if sy < 0 else 0; v = np.clip(np.floor(F - ((F - ys - .5) / sy + top)), 0, H - 1).astype(int); p = pt[v, u]; o = np.where((p >= 0)[..., None], im[v, u], 0).astype(np.uint8); on = p >= 0
     o[np.logical_or.reduce([np.roll(np.roll(on, a, 0), b, 1) for a, b in N4]) & ~on] = (*INK_, 255); return o, p
-def plug(im, pt, n):      # 부위가 벌어지며 뚫린 작은 구멍(배경이 비치는 곳)을 먹색으로 메운다
+def plug(im, pt, n, dark=None):      # 부위가 벌어지며 뚫린 작은 구멍(배경이 비치는 곳)을 먹색으로 메운다
     air = im[..., 3] == 0; H, W = air.shape; seen = ~air; im = im.copy()
     for y0, x0 in zip(*np.nonzero(air)):
         if seen[y0, x0]: continue
@@ -169,6 +189,8 @@ def plug(im, pt, n):      # 부위가 벌어지며 뚫린 작은 구멍(배경�
                 elif not seen[u]: seen[u] = True; st.append(u)
         if not edge and len(g) <= n:
             for u in g: im[u] = (*INK_, 255)
+    if dark:      # 고개를 떨구면 드러나는 몸 속은 새까만 구멍이 아니라 그늘진 바위로 (둘레 여덟 칸이 모두 먹색인 칸)
+        k = (im[..., :3] == INK_).all(2) & (im[..., 3] > 0); s8 = np.logical_and.reduce([np.roll(np.roll(k, a, 0), b, 1) for a in (-1, 0, 1) for b in (-1, 0, 1)]); q = np.logical_or.reduce([np.roll(np.roll(s8, a, 0), b, 1) for a, b in ((0, 0), *N4)]) & k; im[q] = (*dark, 255)
     return im, pt
 def fade(im, pt, t):      # 스러진다 (혼 · 불 · 바람): 덩이째 떨어져 나가 위로 흩어진다 (눌러 찌그러뜨리지 않는다)
     H, W = pt.shape; ys, xs = np.nonzero(pt >= 0); y0, y1, x0, x1 = ys.min(), ys.max(), xs.min(), xs.max(); g = np.random.RandomState(7).rand(H // 4 + 2, W // 4 + 2); o = np.zeros_like(im); cx = (x0 + x1) / 2

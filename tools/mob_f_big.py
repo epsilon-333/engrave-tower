@@ -12,11 +12,11 @@ def only(m, f=None):      # 이 색은 이 색으로 (나머지는 f)
     m = {rgb(k): rgb(v) for k, v in m.items()}; return lambda c: m.get(tuple(c)) or (f(c) if f else c)
 def slump(q, s=7, La=(-2, 3, -.5), Ra=(2, 4, .4), h=1):      # 큰 몸: 빛이 꺼지며 무릎이 꺾이고, 팔이 툭 떨어지고 고개가 떨궈진 채 굳는다
     return [q((-2, 0), (-1, 0), (0, 0, -.35), (0, 0, .35), eye=2), q((-1, 1), (-1, 1), (0, 0, -.55), (0, 0, .55), eye=2), q((0, -4), (1, 0), (-1, 1, -.25), (1, 1, .2), eye=2), q((0, -s), (h, -1, -.2), La, Ra, (-1, 0), (1, 0), eye=2), q((0, -s), (h * 2, -2, -.35), La, Ra, (-1, 0), (1, 0), eye=2)]
-def golem(name, img, L_, La, R_, Ra, H_, Ha, G_, J_, body, foot, eyes=None, recolor=None, art=None, edit=None, sink=7, fill=3, arm=None):
+def golem(name, img, L_, La, R_, Ra, H_, Ha, G_, J_, body, foot, eyes=None, recolor=None, art=None, edit=None, sink=7, fill=3, arm=None, dark=None):
     """큰 팔 둘: 두 팔을 들었다가 땅을 내려친다. 얼굴은 가리지 않는다"""
     lg = dict(thin=1, soft=0, plant=1, reach=3, th=3, r=.6)
     P_ = dict(L=P(L_, La, z=6, th=3.6, r=.6, soft=0, thin=1), R=P(R_, Ra, z=-3, th=3, r=.6, soft=0, thin=1), H=P(H_, Ha, z=3, th=4, r=2.2, soft=0), G=P(G_, (18, 17) if len(G_) == 1 else ((G_[0] + G_[2]) / 2, G_[1] - 1), z=2, **lg), J=P(J_, ((J_[0] + J_[2]) / 2, J_[1] - 1), z=-2, **lg))
-    m = Mob(img, dict(at=body, foot=foot, th=5, soft=0, fill=fill), P_, eyes=eyes and dict(p='H', box=eyes, sw=2), recolor=recolor, edit=edit, noink=[('H', 'B')] + [(k, 'B') for k in 'GJ'])
+    m = Mob(img, dict(at=body, foot=foot, th=5, soft=0, fill=fill, dark=dark and (rgb(recolor(dark)) if recolor else dark)), P_, eyes=eyes and dict(p='H', box=eyes, sw=2), recolor=recolor, edit=edit, noink=[('H', 'B')] + [(k, 'B') for k in 'GJ'])
     m.thin = [i for i in m.thin if m.names[i] not in 'LR']      # 돌린 팔 끝의 혹은 깎는다
     q = lambda B=(0, 0), H=(0, 0), L=(0, 0), R=(0, 0), G=(0, 0), J=(0, 0), **k: dict(B=B, H=H, L=L, R=R, G=G, J=J, **k)
     leg = lambda i, o: (r0(2.4 * sn(i, 8, o)), max(0, r0(2 * cos((i / 8 + o) * TAU))))
@@ -24,10 +24,25 @@ def golem(name, img, L_, La, R_, Ra, H_, Ha, G_, J_, body, foot, eyes=None, reco
         run=[q((0, UP[i]), (0, UP[i - 1] - UP[i]), (r0(2 * sn(i, 8, .5)), UP[i - 1] - UP[i]), (r0(2 * sn(i)), UP[i - 1] - UP[i]), leg(i, 0), leg(i, .5)) for i in range(8)],
         attack=[q((-1, 0), (-1, 0), (0, 1, -.5), (0, 1, .4)), q((-2, 1), (-1, 0), (1, 2, -1.3), (0, 2, 1.1), J=(-1, 1)), q((4, 0), (1, 0), (1, 0, .35), (0, 0, .3), J=(4, 1), G=(1, 0)), q((5, -2), (1, -1), (2, 0, .75), (1, -1, -.15), J=(5, 0), G=(2, 0)), q((4, -2), (1, 0), (1, 0, .6), (1, 0, -.1), J=(4, 0), G=(2, 0)), q((2, 0), (0, 0), (0, 0, .2), (0, 0), J=(2, 0), G=(1, 0))],
         hit=[q((-2, 0), (-1, 0), (0, 0, -.2), (0, 0, .2), eye=2), q((-1, 0), eye=2)], death=slump(q, sink, *(arm or ()))), **(art or {}))
-RG = dict(img='rockGolem', L_=[[(-1, 12), (12.6, 12), (12, 20), (11, 24), (9.9, 25.5), (9.9, 29), (-1, 29)]], La=(8, 13), R_=[[(28.5, 14), (30, 8.5), (99, 8), (99, 26), (28, 26)]], Ra=(31, 12), H_=[21, 5, 30, 13], Ha=(24, 12), G_=[9.9, 21, 18, 29], J_=[19, 21, 28, 29], body=(18, 14), foot=(19, 29), fill=34)
+RG = dict(img='rockGolem', L_=[[(-1, 12), (12.6, 12), (12, 20), (11, 24), (9.9, 25.5), (9.9, 29), (-1, 29)]], La=(8, 13), R_=[[(28.5, 14), (30, 8.5), (99, 8), (99, 26), (28, 26)]], Ra=(31, 12), H_=[21, 5, 30, 13], Ha=(24, 12), G_=[9.9, 21, 18, 29], J_=[19, 21, 28, 29], body=(18, 14), foot=(19, 29), fill=34, dark=(62, 60, 64))
 for n, f in dict(rockGolem='', swampTroll='hue-rotate(40deg) saturate(1.8) brightness(.9)', ruinSentinel='sepia(.4) saturate(.6) brightness(1.1)', gargoyle='hue-rotate(200deg) saturate(.8) brightness(1.1)').items(): golem(n, recolor=css(f) if f else None, **RG)
 golem('raidGolem', recolor=css('sepia(.7) brightness(1.05)'), art=dict(px=2), **RG)
 golem('steamGolem', recolor=css('sepia(.35) hue-rotate(95deg) saturate(1.3) brightness(1.12)'), **RG)      # 가라앉은 석상
+def lava(G):      # 용암 골렘: 검게 굳은 바위 + 갈라진 틈으로 흐르는 용암 (이끼 자리 = 녹은 바위 · 눈 = 노랗게)
+    lum = lambda c: .3 * c[0] + .59 * c[1] + .11 * c[2]; moss = lambda c: c[1] > c[0] + 4 and c[1] > c[2] + 20; Y, O, D = (255, 214, 92), (255, 128, 36), (190, 58, 24); H, W = len(G), len(G[0]); N = [r[:] for r in G]
+    for y in range(H):
+        for x in range(W):
+            c = G[y][x]
+            if not c or c == INK_: continue
+            l = lum(c)
+            if 22 < x < 29 and 8 < y < 12 and moss(c): N[y][x] = Y; continue
+            if moss(c): N[y][x] = O if y < 5 or (y == 5 and x > 13) else D; continue
+            N[y][x] = (112, 82, 80) if l > 125 else (78, 56, 60) if l > 78 else (52, 38, 44)
+    crack = lambda pts, a=O, b=D: [N[y].__setitem__(x, (a if k % 3 else Y) if k < len(pts) - 2 else b) for k, (x, y) in enumerate(pts) if 0 <= y < H and 0 <= x < W and N[y][x] and N[y][x] != INK_]
+    crack([(5, 14), (6, 15), (6, 16), (7, 17), (6, 18), (6, 19), (7, 20), (8, 21)]); crack([(7, 17), (8, 17), (9, 18), (10, 18)]); crack([(9, 8), (9, 9), (10, 10), (11, 10), (12, 11)])
+    crack([(18, 6), (18, 7), (17, 8), (18, 9), (18, 10), (19, 11), (19, 12), (20, 13), (20, 14)]); crack([(16, 15), (17, 16), (18, 17), (19, 17), (20, 18)]); crack([(35, 17), (35, 18), (36, 19), (35, 20), (35, 21), (34, 22)]); crack([(33, 11), (33, 12), (32, 13)]); crack([(13, 23), (13, 24), (12, 25)]); crack([(23, 24), (23, 25)])
+    return N
+golem('magmaGolem', edit=lava, **{**RG, 'dark': (52, 38, 44)})
 golem('lightWarden', recolor=lambda c: rgb('#ff7a9a') if c[1] > c[0] + 8 and c[1] > c[2] + 25 else css('hue-rotate(250deg) saturate(2.4) brightness(.8)')(c), **RG)      # 운석 골렘
 def chin(G):      # 턱 그림자가 짙은 입술처럼 튀어나와 보이던 것: 턱선 아래 목 그늘로
     for y in (11, 12):
@@ -37,7 +52,6 @@ def chin(G):      # 턱 그림자가 짙은 입술처럼 튀어나와 보이던 
 IG = dict(img='iceOgre', L_=[[(-1, 7.5), (4, 7.5), (4, 3), (16.4, 3), (16.4, 10), (14, 12), (11.6, 13), (11.6, 17), (10.9, 19), (9.9, 19), (9.9, 21), (-1, 21)]], La=(13, 8), R_=[[(28.6, 7), (99, 7), (99, 23), (30, 23), (28, 17), (28, 12)]], Ra=(29, 11), H_=[[(16.6, -1), (99, -1), (99, 7), (28.8, 8), (27.5, 15), (19, 15), (16.6, 10)]], Ha=(22, 13), G_=[[(10.9, 14.9), (18.4, 14.9), (18.4, 26), (6, 26), (6, 21), (9.9, 20.9), (10.9, 18)]], J_=[20, 21, 28, 26], body=(20, 16), foot=(18, 26), eyes=[(24, 7, 1, 2), (27, 7, 1, 2)], edit=chin, sink=5, arm=((0, 1, -.12), (0, 1, .1), -.5))
 golem('iceGolem', **IG); golem('yeti', recolor=css('saturate(.25) brightness(1.12)'), **IG); golem('dgFrostGiant', recolor=css('hue-rotate(-14deg) saturate(1.25) brightness(.92)'), art=dict(px=2), **IG)
 _ic = sorted({tuple(c) for r in src('iceOgre') for c in r if c and c != INK_}, key=sum); print(_ic) if '-v' in sys.argv else 0
-golem('magmaGolem', recolor=ramp((52, '#2c1a1c'), (72, '#38262a'), (90, '#ff8a28'), (128, '#4a2024'), (150, '#5e2a28'), (195, '#7c3a30'), (222, '#ffb648')), **IG)
 def wrap(G):      # 붕대: 감긴 결 · 두건 자리도 붕대로
     G = chin(G)
     lum = lambda c: .3 * c[0] + .59 * c[1] + .11 * c[2]
@@ -90,6 +104,7 @@ def again(new, old, recolor, mod=None, **art):      # 이미 만든 몬스터의
     for M_ in STORE:
         if old in M_: m, A, a = M_[old]
     n = Mob.__new__(Mob); n.__dict__.update(m.__dict__); mp = {}
+    if getattr(m, 'leg', None): n.leg = {k: {q: rgb(recolor(c)) for q, c in v.items()} for k, v in m.leg.items()}
     n.pal = [c if c == INK_ else rgb(recolor(c)) for c in m.pal]; n.PP = None
     if m.eye and mod: k0, bx, fr = m.eye; n.eye = (k0, [(a, b, {p: rgb(mod) for p in c}, {p: tuple(int(v * .55) for v in rgb(mod)) for p in d}) for a, b, c, d in bx], fr)
     mob(new, n, A, **{**a, **art})

@@ -8,25 +8,22 @@ def ink(*c):      # 눈이 흐린 그림: 그 칸을 먹색으로
         for x, y in c: G[y][x] = INK_
         return G
     return f
-def quad(name, img, body, head, neck, legs, eyes, low, tail=None, kind='bite', step=2.4, far=3, edit=None, recolor=None, extra=None, art=None, hz=3, lift=2, shut=None, dead=None):
+def quad(name, img, body, head, neck, legs, eyes, low, tail=None, kind='bite', step=2.4, fars=(2, -1), knee=(-.6, .6), feet=1, edit=None, recolor=None, extra=None, art=None, hz=3, lift=2, shut=None, dead=None):
     """네 발: legs = [뒤 (상자, 관절), 앞 (상자, 관절)] — 반대쪽 다리는 같은 다리를 어둡게 뒤에. low = 엎드리면 내려앉는 칸"""
     P_ = dict(extra or {}); L2 = dict(thin=1, soft=0, plant=1, reach=3, th=2, r=.6)
     P_['H'] = P(head, neck, z=hz, th=3.5, r=2, soft=0)
     if tail: P_['T'] = P(tail[0], tail[1], z=-1, th=1.8, r=1.2, soft=0)
-    for k, (w, at) in zip('GJ', legs):
-        P_[k] = P(w, at, z=2, **L2)
-        fx = far if k == 'G' else -far
-        if far: P_[k.lower()] = P(w, (at[0] + fx, at[1]), z=-5, src=(img, fx, 0), dark=.68, **L2)
-    m = Mob(img, dict(at=body, foot=(int(body[0]), len(src(img))), th=4, soft=0), P_, eyes=eyes and dict(p='H', box=eyes, **({'shut': shut} if shut else {})), edit=edit, recolor=recolor, noink=[('H', 'B')] + [(k, 'B') for k in P_ if k in 'GJ']); A = {}
+    for k, (w, at) in zip('GJ', legs): P_[k] = P(w, at, z=2, **L2)      # 몸에서 떼어 두고 walk가 그린다
+    m = Mob(img, dict(at=body, foot=(int(body[0]), len(src(img))), th=4, soft=0), P_, eyes=eyes and dict(p='H', box=eyes, **({'shut': shut} if shut else {})), edit=edit, recolor=recolor, noink=[('H', 'B'), *([('T', 'B')] if tail else [])]); A = {}; G_ = src(img)
+    m.leg = {k: {(x, y): (rgb(recolor(c)) if recolor else c) for y, l in enumerate(G_) for x, c in enumerate(l) if c and c != INK_ and inside(w, x, y)} for k, (w, at) in zip('GJ', legs)}
     leg = lambda i, o: (r0(step * sn(i, 8, o)), max(0, r0(lift * cos((i / 8 + o) * TAU))))
     def q(B=(0, 0), H=(0, 0), T=None, G=(0, 0), J=(0, 0), g=None, j=None, **k):
-        d = dict(B=B, H=H, G=G, **k)
-        if len(legs) > 1: d['J'] = J
-        if far: d['g'] = g or G; d['j'] = j or J
+        d = dict(B=B, H=H, hide=('G', 'J')[:len(legs)], **k); kn = lambda v, s: s * min(2, v[1])
+        d['legs'] = [('G', fars[0], *(g or G), kn(g or G, knee[0]), feet)] + ([('J', fars[1], *(j or J), kn(j or J, knee[1]), feet)] if len(legs) > 1 else []) + [('G', 0, *G, kn(G, knee[0]), feet)] + ([('J', 0, *J, kn(J, knee[1]), feet)] if len(legs) > 1 else [])
         if tail and T: d['T'] = T
         return d
     A['idle'] = [q(B=(0, BOB[i]), H=(0, BOB[i - 2] - BOB[i]), T=(0, 0, .12 * sn(i))) for i in range(8)]
-    A['run'] = [q(B=(0, UP[i]), H=(0, UP[i - 1] - UP[i]), T=(0, 0, .2 * sn(i, 8, .2)), G=leg(i, 0), J=leg(i, .5), g=leg(i, .5), j=leg(i, 0)) for i in range(8)]
+    A['run'] = [q(B=(0, UP[i]), H=(0, UP[i - 1] - UP[i]), T=(0, 0, .2 * sn(i, 8, .2)), G=leg(i, 0), J=leg(i, .12), g=leg(i, .5), j=leg(i, .62)) for i in range(8)]
     if kind == 'bite': A['attack'] = [q(B=(-1, -1), H=(-1, 0), T=(0, 0, .2)), q(B=(-3, -2), H=(-1, -1), T=(0, 0, .35)), q(B=(4, 2), H=(1, 1), T=(0, 0, -.3), G=(3, 1), J=(6, 3)), q(B=(6, 0), H=(1, -2), T=(0, 0, -.2), G=(3, 0), J=(7, 0)), q(B=(4, -1), H=(0, -1), G=(2, 0), J=(4, 0)), q(B=(1, 0), H=(0, 0), G=(1, 0), J=(1, 0))]
     if kind == 'ram': A['attack'] = [q(B=(-1, 0), H=(0, -1), G=(0, 0), J=(-1, 1)), q(B=(-3, -1), H=(0, -2), G=(-1, 0), J=(-3, 0)), q(B=(5, 1), H=(1, -2), G=(2, 1), J=(8, 2)), q(B=(8, 0), H=(1, 1), G=(6, 0), J=(9, 0)), q(B=(5, 0), H=(0, 1), G=(4, 0), J=(5, 0)), q(B=(2, 0), G=(1, 0), J=(2, 0))]
     A['hit'] = [q(B=(-2, 0), H=(-1, 0), T=(0, 0, .3), G=(-1, 0), J=(0, 0), eye=2), q(B=(-1, 0), eye=2)]
@@ -42,13 +39,9 @@ boar = dict(body=(11, 10), head=[18, 2, 99, 12], neck=(19, 8), legs=[([3, 12, 9,
 quad('boarRunner', 'boarRunner', **boar)
 quad('chargeBoar', 'boarRunner', recolor=css('grayscale(.55) brightness(.8)'), **boar)
 quad('cloudSheep', 'boarRunner', recolor=css('grayscale(1) brightness(1.75) contrast(.75)'), **boar)
-rap = lambda g: dict(body=(20, 13), head=[27, -1, 99, 10], neck=(29, 10), legs=[([17, 19 - g, 28, 27], (21, 18 - g))], eyes=[(34, 2 - g * 0, 2, 2)], low=6, tail=([-1, 5, 14, 15], (15, 11)), far=7, step=3.4, lift=3)
+rap = lambda g: dict(body=(20, 13), head=[27, -1, 99, 10], neck=(29, 10), legs=[([17, 19 - g, 28, 27], (21, 18 - g))], eyes=[(34, 2 - g * 0, 2, 2)], low=6, tail=([-1, 5, 14, 15], (15, 11)), fars=(4, 0), knee=(.8, 0), feet=3, step=4, lift=3)
 def raptor(name, img, g, **art):
-    d = rap(g); d['eyes'] = [(34, 2, 1, 2)]; d['far'] = 0
-    d['extra'] = dict(g=P([17, 19 - g, 28, 27], (28, 18 - g), z=-5, src=(img, 7, 0), dark=.8, thin=1, soft=0, plant=1, reach=5, th=2, r=.6)); quad(name, img, art=art, **d); A = MOBS[name][1]
-    leg = lambda i, o: (r0(3.4 * sn(i, 8, o)), max(0, r0(3 * cos((i / 8 + o) * TAU))))
-    for k, l in A.items():
-        for i, p in enumerate(l): p.pop('J', 0); p['g'] = leg(i, .5) if k == 'run' else {'attack': [(0, 0), (-1, 0), (6, 3), (7, 0), (4, 0), (1, 0)], 'death': [(0, 0), (-2, 3), (-1, 0), (-1, 0), (-1, 0)]}.get(k, [(0, 0)] * 8)[i]
+    d = rap(g); d['eyes'] = [(34, 2, 1, 2)]; quad(name, img, art=art, **d); A = MOBS[name][1]
 raptor('raptor', 'raptor', 0); raptor('raptorAlpha', 'raptorAlpha', 1)
 # ── 두꺼비 · 개구리: 움츠렸다 뛴다
 def frog(name, img, eyes, at, recolor=None, shut=None):
