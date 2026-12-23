@@ -14,7 +14,7 @@ import { ITEMS } from '../data/items.js';
 import { LIFESTEAL_PER } from '../data/stats.js';
 export const POTION_CD = 8; // 물약 · 회복 요리 대기시간 (함께 쓴다)
 import { BOSS_HP_K } from '../data/bosshp.js';
-import { climbMul, setZoneRef, floorFoes, rollDoors, actOf, REWARDS, BOSS_HEAL, BOSS_HP, BOSS_ATK, BOSS_STYLE, levelGap, rollFloorMod, BOSS_DMG, recLevel } from '../data/climb.js';
+import { climbMul, setZoneRef, floorFoes, rollDoors, actOf, REWARDS, BOSS_HEAL, BOSS_HP, BOSS_ATK, BOSS_STYLE, levelGap, rollFloorMod, BOSS_DMG, BOSS_CAP, recLevel } from '../data/climb.js';
 import { BOSS_DMG_K } from '../data/bossdmg.js';
 import { RAID_BOSS } from '../data/raid.js';
 import { initNpcLife, updateNpcLife, pokeNpcs, npcDown, isPerson } from './npclife.js';
@@ -2854,6 +2854,12 @@ export class World {
     }
   }
 
+  // 보스 층: 한 대(0.3초 안에 겹쳐 맞은 것까지)는 내 최대 체력의 1/6까지 (2026-12-23 사용자: 적어도 6대는 버티게) · 권장 레벨보다 낮으면 한 레벨마다 8%씩 더 아프다
+  bossCap(dmg) {
+    const p = this.player, lim = this.d.maxHp / BOSS_CAP.own * (1 + BOSS_CAP.under * Math.max(0, recLevel(this.climb.f) - (this.b.level || 1)));
+    if (!(this.t - (p.bossHitT ?? -9) < 0.3)) { p.bossHitT = this.t; p.bossHitN = 0; }
+    dmg = Math.max(0, Math.min(dmg, lim - p.bossHitN)); p.bossHitN += dmg; return dmg;
+  }
   hurtPlayer(amount, type, attacker, opt = {}) {
     const p = this.player, d = this.d, f = this.f;
     this.hurtLanded = false; // 이번 공격이 정말 맞았나 (회피 · 막기 · 무적이면 false) — 밀려남 같은 몸 효과는 맞았을 때만
@@ -2863,7 +2869,7 @@ export class World {
     if (this.coTgt) { this.coHurtMate(this.coTgt, amount, type, attacker, opt); return; } // 파티 탑 (방장): 이 적이 노린 건 동료
     if (this.state !== 'play' || this.mode === 'plaza' || this.practice || p.down) return;
     if ((p.airT > 0 || p.leap) && !opt.direct) return;
-    if (this.climb?.boss && !this.climb.boss.dead) amount = Math.min(amount, bossRefHp(recLevel(this.climb.f)) / 7); // 2026-12-22 사용자: 보스 한 방은 권장 레벨 기준 체력의 1/7까지 (스킬 6~8번은 맞아야 쓰러진다)
+    if (this.climb?.boss && !this.climb.boss.dead) amount = Math.min(amount, bossRefHp(recLevel(this.climb.f)) / BOSS_CAP.ref); // 2026-12-22 사용자: 보스 한 방은 권장 레벨 기준 체력의 1/7까지 (스킬 6~8번은 맞아야 쓰러진다)
     if (p.markT > 0 && !this.coTgt) amount *= 1.3; // 보스의 저주의 표식
     if (p.st.shock) amount *= 1.15; // 감전: 받는 피해 +15% (적과 같은 규칙)
     if (attacker?.st?.curse) amount *= Math.max(0.4, 1 - CURSE.deal * attacker.st.curse.n * (d.curseMul ?? 1)); // 저주: 중첩마다 그 적이 주는 피해 -3%
@@ -2930,6 +2936,7 @@ export class World {
     if (p.buffs.stoneSkin && type === 'phys') dmg *= 0.625; // 돌 피부: 물리 피해는 모두 합쳐 절반
     if (this.zones.some((z) => z.kind === 'sanctuary' && Math.hypot(p.x - z.x, p.y - z.y) < z.r)) dmg *= 0.6;
     dmg = Math.max(dmg, raw * 0.3); // 방어 · 감소를 아무리 쌓아도 받는 피해는 30% 밑으로 내려가지 않는다
+    if (this.climb?.boss && !opt.dot) dmg = this.bossCap(dmg); // 권장 레벨이면 적어도 여섯 대는 버틴다
     if (this.raceRes?.hurt) this.addRes((dmg / d.maxHp) * this.raceRes.hurt * (1 + d.hurtRes) * (p.buffs.ironWall || p.buffs.brace ? 2 : 1));
     if (p.buffs.steadfast) { p.stored += dmg; p.storedT = 6; }
     if (p.buffs.scales && attacker && !attacker.dead) this.applyStatus(attacker, 'burn', 2);

@@ -43,7 +43,7 @@ function loadout(cid, level, f = 1) {
   // 주력 스탯 둘에 반씩 (무기 계열에 맞춰)
   const wpn = ITEMS[tw || c.weapons[1] || c.weapons[0]];
   const main = wpn.weapon.dmg === 'mag' ? 'mag' : wpn.weapon.scale === 'agi' ? 'agi' : 'str';
-  const pts = level - 1;
+  const pts = (process.env.PLAN ? 2 : 1) * (level - 1); // PLAN: 실제로 받는 점수 그대로 (레벨마다 2점 · 예전엔 절반만 찍고 쟀다 2026-12-23)
   // 공격 스탯 60% · 체력 40% (무기가 따라가는 스탯이 공격 스탯과 다르면 공격 35% · 무기 스탯 25%)
   const ws = weaponStat(wpn), alloc = { vit: Math.floor(pts * 0.4) };
   if (ws === main || ws === 'vit') alloc[main] = Math.ceil(pts * 0.6); else { alloc[main] = Math.ceil(pts * 0.35); alloc[ws] = (alloc[ws] || 0) + Math.floor(pts * 0.25); }
@@ -57,7 +57,7 @@ function loadout(cid, level, f = 1) {
   if (plan) { const ld = (l) => l.reduce((a, e) => a + (ENGRAVINGS[e].load || 0), 0); for (const e of sks.map(classEngravingFor).filter(Boolean)) if (engs.length < plan.cores && !engs.includes(e) && ENGRAVINGS[e].grade <= plan.grade && ld([...engs, e]) <= 25) engs.push(e); while (ld(engs) > 25) engs.shift(); }
   const trait = pool.map(classEngravingFor).find((e) => ENGRAVINGS[e]?.effects?.some((x) => x.type === 'flag' && /갈래 특성/.test(x.text || '')));
   const engravings = Object.fromEntries(engs.map((e, i) => [SLOTS[i], e])); if (trait && !engs.includes(trait) && (!plan || engs.reduce((a, e) => a + ENGRAVINGS[e].load, ENGRAVINGS[trait].load) <= 25)) engravings[SLOTS[4]] = trait;
-  if (plan) { for (const e of engs) coreLv[e] = plan.coreLv; const M = [1, 1.5, 2, 3][plan.rar], w0 = c.weapons[1] || c.weapons[0], same = (k, m) => k !== 'bloodEater' && ITEMS[k].weapon?.mul === m && ITEMS[k].weapon.cat === ITEMS[w0].weapon.cat && ITEMS[k].weapon.dmg === ITEMS[w0].weapon.dmg && ITEMS[k].weapon.kind === ITEMS[w0].weapon.kind,
+  if (plan) { for (const e of engs) coreLv[e] = plan.coreLv; const M = [1, 1.5, 2, 3][plan.rar], w0 = c.weapons[1] || c.weapons[0], same = (k, m) => k !== 'bloodEater' && ITEMS[k].weapon?.mul === m && ITEMS[k].weapon.cat === ITEMS[w0].weapon.cat && ITEMS[k].weapon.dmg === ITEMS[w0].weapon.dmg && ITEMS[k].weapon.kind === ITEMS[w0].weapon.kind && (ITEMS[k].weapon.scale || '') === (ITEMS[w0].weapon.scale || ''),
       id = c.weapons.find((x) => ITEMS[x].weapon.mul === M) || [3, 2, 1.5, 1].filter((m) => m <= M).map((m) => Object.keys(ITEMS).find((k) => same(k, m))).find(Boolean) /* 같은 갈래에서만 고른다 — 갈래가 다르면 스킬이 안 나간다 */; if (process.env.SHOW) console.error(f, R, id || w0 + '?', engs.map((e) => ENGRAVINGS[e].name + ENGRAVINGS[e].grade).join(' · '));
     return { race: R, cls: cid, level, allSkills: false, alloc, engravings, coreLv, spirit: null, gear: { weapon: id || w0, off: c.off }, skills: null }; }
   return { race: R, cls: cid, level, allSkills: false, alloc, engravings, spirit: { id: 'fire2', star: 1 }, gear: { weapon: tw || c.weapons[1] || c.weapons[0], off: c.off }, skills: null };
@@ -114,6 +114,16 @@ function botInput(w, st) {
   return inp;
 }
 
+// HITS=1: 몇 대 때려야 이기나(보스 체력 ÷ 한 대 평균 · 지속 피해 빼고) · 몇 대 맞으면 쓰러지나 (HITS=basic: 스킬 없이 평타만) — tools/bosshp.mjs hits
+function hitWatch(w, inp) {
+  const BASIC = process.env.HITS === 'basic';
+  if (BASIC) for (const k of ['s1', 's2', 's3', 's4', 'h1', 'h2', 'h3', 'h4', 'wskill']) inp[k] = false;
+  if (!w._h) { w._h = { hit: [], cur: 0, got: [], max: 0 }; const o = w.damageEnemy.bind(w); w.damageEnemy = (e, am, ty, op = {}) => { const h0 = e.hp, r = o(e, am, ty, op), d = h0 - Math.max(0, e.hp); if ((e.def.boss || e.isHalf) && op.src !== 'dot' && !op.fromDot && !op.linked && (!BASIC || op.src === 'attack') && d > 0) w._h.cur += d; return r; }; }
+  const b = w.climb.boss, h0 = w.player.hp; if (b) w._h.max = Math.max(w._h.max, b.barMax || b.maxHp);
+  w._h.cur = 0; w.step(inp); if (w._h.cur > 0) w._h.hit.push(w._h.cur);
+  const l = (h0 - w.player.hp) / w.d.maxHp * 100; if (l >= 2) w._h.got.push(l);
+}
+
 function simRun(cid, seed) {
   const run = C.newRun({ seed, startF: START_F });
   const log = [];
@@ -130,7 +140,7 @@ function simRun(cid, seed) {
       const inp = w.climb.phase === 'fight' ? botInput(w, st) : { moveX: 0, moveY: 0, aimX: w.player.x, aimY: w.player.y };
       w.events.length = 0;
       if (process.env.GOD) { w.player.hp = w.d.maxHp; w.player.buffs.skyWalk = { t: 9, max: 9, mods: {} }; } // 죽지 않고 시간만 잰다 (tools/bossfight/hp.mjs)
-      w.step(inp);
+      if (process.env.HITS) hitWatch(w, inp, run.f, lo); else w.step(inp);
       frames++;
       for (const s of w.signals.splice(0)) {
         if (s.t === 'climbDoor') next = s.next;
@@ -139,6 +149,7 @@ function simRun(cid, seed) {
       { const fk = w.objects.find((o) => o.cgFake && w.t - (o.born || 0) > 2); if (fk) w.interact(fk); } // 45층: 가짜 문을 열어야 다시 일어난다
       if (w.climb.phase !== 'fight' && w.climb.doorsOpen && !next) { const d = w.objects.find((o) => o.kind === 'climbDoor'); if (d) w.interact(d); }
     }
+    if (process.env.HITS) { const h = w._h, m = (a) => (a.length ? a.reduce((x, y) => x + y, 0) / a.length : NaN); console.log('@' + JSON.stringify({ f: run.f, r: cid, win: h.max / m(h.hit), die: 100 / m(h.got), got: h.got.length, sec: w.t - T0 })); }
     const took = (w.t - T0), hurt = w.tower.hurt, maxHp = w.d.maxHp;
     log.push({ f: run.f, kind: w.climb.kind, took: Math.round(took), hurtPct: Math.round((hurt / maxHp) * 100), hpLeft: Math.round((w.player.hp / maxHp) * 100), dead: w.state !== 'play', lv, timeout: frames >= 60 * 240 });
     if (w.state !== 'play' || !next || frames >= 60 * 240) break;

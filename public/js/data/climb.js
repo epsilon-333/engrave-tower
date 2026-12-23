@@ -43,6 +43,7 @@ export const BOSS_STYLE = {
   shardQueen: [1, 1], starReader: [1, 1], lastKing: [1, 1], clockKeeper: [1, 1], // 균형
 };
 export const BOSS_DMG = 0.35; // 수호자 · 주인 기술 피해 배율: 보통 몬스터가 열 대에 쓰러뜨리게 세진 만큼(2026-11-16) 보스 큰 기술이 한두 방에 끝내지 않게
+export const BOSS_CAP = { ref: 7, own: 6, under: 0.08 }; // 보스 한 대의 상한: 권장 레벨 기준 체력 ÷ ref · 내 최대 체력 ÷ own (적어도 6대는 버틴다 · 2026-12-23 사용자) · 권장보다 한 레벨 낮을 때마다 +under
 export const BOSS_ATK = { guardian: 1.4, lord: 1.3 }; // 수호자 · 주인은 레벨이 모자라면 벽이 된다 (권장 레벨에서 두 레벨 이상 낮으면 공격 배율을 다 받는다)
 const ZONE_REF = {}; // zone id → { hp, atk } 그 구역 몬스터의 평균
 export function setZoneRef(zoneId, pool) {
