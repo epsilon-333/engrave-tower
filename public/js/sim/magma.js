@@ -15,7 +15,7 @@ const C = MAGMA, PI2 = Math.PI * 2;
 const ahead = (w, t) => { const pl = w.player; return { x: pl.x + (pl.walkVx || 0) * t, y: pl.y + (pl.walkVy || 0) * t }; };
 const show = (w, mv, k, fps, loop) => { mv.show = k; mv.showAt = w.t; mv.showFps = fps; mv.showLoop = loop; };
 // 기둥이 거북과 q 사이를 가려 주나
-export const heatSafe = (w, e, q) => (w.k2Objs || []).some((o) => { if (o.kind !== 'mtCover' || o.src !== e || o.gone) return false; const dx = q.x - e.x, dy = (q.y - e.y) / GROUND_RY, L = Math.hypot(dx, dy) || 1, ox = o.x - e.x, oy = (o.y - e.y) / GROUND_RY, u = (ox * dx + oy * dy) / L; return u > 8 && u < L + 4 && Math.abs(ox * dy - oy * dx) / L < o.r + 4; });
+export const heatSafe = (w, e, q) => (w.k2Objs || []).some((o) => { if (o.kind !== 'mtCover' || o.src !== e || o.gone) return false; const dx = q.x - e.x, dy = (q.y - e.y) / GROUND_RY, L = Math.hypot(dx, dy) || 1, ox = o.x - e.x; return [0, 11].some((up) => { const oy = (o.y - up - e.y) / GROUND_RY, u = (ox * dx + oy * dy) / L; return u > 8 && u < L + 4 && Math.abs(ox * dy - oy * dx) / L < o.r + 6; }); }); // 바위는 위로 솟은 그림이라 몸통 높이로도 본다 (가려 보이면 안전)
 
 const SK = {
   wyrm: { cd: 14, cd0: 3, when: () => 2,
