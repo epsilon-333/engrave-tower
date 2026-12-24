@@ -8,7 +8,7 @@ const STEP = { golem: { P: DUST, n: 7, r: 15, dx: 14, sh: 2.2, s: ['hitHeavy', 0
 const ICY = { dark: '#234a80', lit: '#ffffff', sh: '#4a80b8', deep: 0.22 }; // 언 바닥은 푸르게 갈라진다
 const GROUND_P = { snow: SNOW, queen: SNOW, factory: IRON, lode: IRON, witch: SLM };
 const NAP = { slime: [13, -7] }; // 입가에 거품이 부풀었다 터진다
-const BREATH = { golem: null, snow: SNOW, queen: SNOW, sea: WAT, drg: WAT, whale: WAT, ecl: EMB, horn: null, turtle: null, slime: null, corpse: ROT, witch: null, factory: ['#5a5660', '#7c7884', '#a09ca8', '#c4c0cc', '#e8e4f0'] };
+const BREATH = { golem: null, snow: SNOW, queen: null, sea: WAT, drg: WAT, whale: WAT, ecl: EMB, horn: null, turtle: null, slime: null, corpse: ROT, witch: null, factory: ['#5a5660', '#7c7884', '#a09ca8', '#c4c0cc', '#e8e4f0'] };
 
 const bubble = (q) => pixels('napb' + q, q * 2 + 1, q * 2 + 1, (x, y) => { const X = x - q, Y = y - q, d = Math.hypot(X, Y); if (d > q + 0.3) return null; if (d > q - 0.8) return ['#173a1a', 1]; if (d > q - 1.8) return ['#90dc58', 0.9]; return X < -q * 0.15 && Y < -q * 0.15 && d > q * 0.35 && d < q * 0.75 ? ['#ffffff', 0.95] : ['#d8f8a0', 0.45]; });
 export const STEP_FX = {

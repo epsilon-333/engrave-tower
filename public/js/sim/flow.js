@@ -44,6 +44,10 @@ export const FLOW = {
     chain: { slam: [['slide', [0.6, 0.75, 0.9], { wait: 0.05, when: (w, e, p) => D(e, p) > 62 }]], breath: [['throw', [0.7, 0.85, 1], { wait: 0, when: (w, e, p) => D(e, p) > 70 }]], butt: [['roll', [0.5, 0.65, 0.8], { wait: 0.05, when: (w, e, p, mv) => mv.won }]],
       roll: [['slide', [0, 0.5, 0.7], { wait: 0.2, free: true, when: (w, e, p) => D(e, p) > 80 }]], hole: [['fan', [0, 0.7, 0.9], { wait: 0 }]] },
     rest: { domino: [0.9, 0.8, 0.7], fort: [1.1, 1, 0.9] } },
+  // 40 얼음 여왕: 멀리서 손짓 하나로 부린다 — 밀쳐 낸 자리에 창 · 밀치지 못하면 꽃잎이 되어 물러나 곧바로 창 · 맞물리는 벽을 빠져나온 자리에도 창. 왈츠를 추고 나면 깊이 인사한다(sim/queen.js bow)
+  queen: { every: 2.4,
+    chain: { wall: [['lance', [0.5, 0.7, 0.9], { wait: 0.05, free: true, when: (w, e, p, mv) => mv.won }], ['blink', [0.7, 0.85, 1], { wait: 0, free: true, when: (w, e, p) => D(e, p) < 92 }]], blink: [['lance', [0.7, 0.85, 1], { wait: 0, free: true }]], crush: [['lance', [0.5, 0.65, 0.8], { wait: 0.05 }]], spikes: [['chunk', [0.3, 0.45, 0.6], { wait: 0.05, when: (w, e, p) => D(e, p) > 74 }]] },
+    rest: { ring: [0.95, 0.85, 0.75] }, row: { ring: ['rest', 7, null] } },
   // 65 공장관리자: 두 수를 이어 둔다 — 압착기로 벽에서 몰아내고 주먹 · 가시로 줄을 비우고 그 줄에 주먹 · 셔터를 내리고 문에 미사일 · 기름으로 밀어 넣고 레이저
   factory: { every: 2.4,
     chain: { press: [['rocket', 0.85, { wait: 0.25 }]], spikes: [['rocket', [0.8, 0.9, 1], { wait: 0 }]], shutter: [['missiles', 1, { wait: 0.1 }]],
@@ -52,7 +56,7 @@ export const FLOW = {
 };
 
 const REST = {
-  start(w, e, p, mv) { mv.t = e.kRest || 1; e.jumpH = 0; mv.row = e.kRestRow; if (mv.row) { mv.show = mv.row; mv.showAt = w.t; mv.showFps = 8; mv.showLoop = 'all'; } w.emit({ t: 'bossRest', own: e.def.ownKit, id: e.id, x: e.x, y: e.y, dur: mv.t }); return 0; },
+  start(w, e, p, mv) { mv.t = e.kRest || 1; e.jumpH = 0; mv.row = e.kRestRow; if (mv.row) { const [r, f, l] = [].concat(mv.row); mv.show = r; mv.showAt = w.t; mv.showFps = f || 8; mv.showLoop = l === undefined ? 'all' : l; } w.emit({ t: 'bossRest', own: e.def.ownKit, id: e.id, x: e.x, y: e.y, dur: mv.t }); return 0; },
   tick(w, e, p, mv) { const U = FLOW[e.def.ownKit]?.up; if (U && !mv.row && !mv.upd && mv.t < 0.28) { mv.upd = true; mv.show = U[0]; mv.showAt = w.t - U[1] / U[2]; mv.showFps = U[2]; mv.showLoop = null; } // up: [줄, 몇째 장면부터, 빠르기] = 쉬다가 몸을 일으키는 그림
     if (mv.t <= 0) e.mvCd = Math.min(e.mvCd ?? 0, 0.15); }, // 쉬고 나면 곧바로 다시 움직인다
 };

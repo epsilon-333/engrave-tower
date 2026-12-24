@@ -48,8 +48,7 @@ import { WitchMethods } from './witch.js';
 import { SlimeMethods, SLIME_KIT } from './slime.js';
 import { TurtleMethods } from './turtle.js';
 import { LodeMethods } from './magnet.js';
-import { FrostMethods } from './frost.js';
-import { QUEEN_KIT, joinQueen } from './queen.js';
+import { QUEEN_KIT, QueenMethods } from './queen.js';
 import { SNOW_KIT, SnowMethods } from './snowman.js';
 import { IceMethods } from './ice.js';
 import { LODE_KIT, joinLode } from './lode2.js';
@@ -822,7 +821,7 @@ export class World {
     if (this.happenT === undefined || (this.happenT -= DT) <= 0) { this.happenT = 0.25; this.updateHappenings(); }
     updateNpcLife(this, DT);
     if (this.pit?.e?.dead) { this.signals.push({ t: 'pitWon', bet: this.pit.bet, tier: this.pit.tier }); this.pit = null; }
-    this.updateZones(); this.updateOoze(); this.updateCorePerks(); this.updateBog(); this.updateHornCages(); this.updateHornObjs(); this.updateFrost(); this.updateQueenChunk(); this.updateLode(); this.updateRites(); this.updateKit2(); this.updateSlimeTrail(); this.updateRocks();
+    this.updateZones(); this.updateOoze(); this.updateCorePerks(); this.updateBog(); this.updateHornCages(); this.updateHornObjs(); this.updateFrost(); this.updateLode(); this.updateRites(); this.updateKit2(); this.updateSlimeTrail(); this.updateRocks();
     this.updateFlow();
     this.updateEnemies();
     if (this.climb) this.updateClimb();
@@ -3774,7 +3773,7 @@ export class World {
     for (const pr of this.projs) if (pr.life <= 0 && pr.burst && !pr.bursted) { // 터지는 탄: 끝난 자리에서 둘레를 친다
       pr.bursted = true; this.emit(pr.burstFx ? { t: pr.burstFx, x: pr.x, y: pr.y, r: pr.burst } : { t: 'skillAoe', x: pr.x, y: pr.y, r: pr.burst, elem: pr.status === 'poison' ? 'poison' : pr.status === 'burn' ? 'fire' : null, fx: 'burst' });
       this.enemyArea(pr.src || null, pr.x, pr.y, pr.burst, pr.dmg * 1.2, pr.type, pr.status);
-      if (pr.onBurst) pr.onBurst(pr); // 눈사람 2단계: 터지며 작은 눈덩이 넷 (sim/frost.js)
+      if (pr.onBurst) pr.onBurst(pr); // 터지며 할 일 (눈사람 2단계: 작은 눈덩이 넷)
     }
     for (const pr of this.projs) if (pr.life <= 0 && pr.owner === 'p' && !pr.burned && (pr.elem === 'fire' || pr.ench === 'fire') && this.map.outdoor) { // 날아가다 끝난 자리
       pr.burned = true;
@@ -3820,7 +3819,7 @@ export const CHEST_REFILL = 10 * 60 * 1000;
 export { ECHOES, T_FLOOR, T_WALL, T_LIQUID, T_CRACK, T_BUILD, T_GATE, T_DEEP };
 
 // 나눠 둔 메서드를 World 에 붙인다
-Object.assign(World.prototype, OrigMethods, EnemyAiMethods, SkillMethods, AllyMethods, TraitMethods, HiddenMethods, TeacherMethods, ResMethods, TeacherSkillMethods, MonCoreMethods, MercMethods, CorePerkMethods, SkillStageMethods, RAttackMethods, ChiefMethods, GolemMethods, WitchMethods, SlimeMethods, TurtleMethods, WhipMethods, HornMethods, FrostMethods, LodeMethods, Kit2Methods, CorpseMethods, NecroMethods, StormMethods, WhaleMethods, FactoryMethods, SeaMethods, SeaDragonMethods, MoonMethods, EclipseMethods, WhipperMethods, PharaohMethods, WetMethods);
-Object.assign(World.prototype, joinQueen(FrostMethods), SnowMethods, IceMethods, joinLode(LodeMethods), joinHag(WitchMethods), joinMoss(GolemMethods), joinMagma(TurtleMethods), joinMask(ChiefMethods), joinSteed(HornMethods));
+Object.assign(World.prototype, OrigMethods, EnemyAiMethods, SkillMethods, AllyMethods, TraitMethods, HiddenMethods, TeacherMethods, ResMethods, TeacherSkillMethods, MonCoreMethods, MercMethods, CorePerkMethods, SkillStageMethods, RAttackMethods, ChiefMethods, GolemMethods, WitchMethods, SlimeMethods, TurtleMethods, WhipMethods, HornMethods, LodeMethods, Kit2Methods, CorpseMethods, NecroMethods, StormMethods, WhaleMethods, FactoryMethods, SeaMethods, SeaDragonMethods, MoonMethods, EclipseMethods, WhipperMethods, PharaohMethods, WetMethods);
+Object.assign(World.prototype, QueenMethods, SnowMethods, IceMethods, joinLode(LodeMethods), joinHag(WitchMethods), joinMoss(GolemMethods), joinMagma(TurtleMethods), joinMask(ChiefMethods), joinSteed(HornMethods));
 World.prototype.k2Kits = { slime: SLIME_KIT, queen: QUEEN_KIT, snow: SNOW_KIT, lode: LODE_KIT, witch: HAG_KIT, golem: MOSS_KIT, turtle: MAGMA_KIT, chief: MASK_KIT, horn: STEED_KIT, corpse: CORPSE_KIT, necro: NECRO_KIT, storm: STORM_KIT, whale: WHALE_KIT, factory: FACTORY_KIT, sea: SEA_KIT, drg: DRG_KIT, moon: MOON_KIT, ecl: ECL_KIT, pha: PHA_KIT, whp: WHP_KIT };
 Object.assign(World.prototype, RiteMethods); installRites(World.prototype); installFlow(World.prototype); // 큰 기술 여섯 · 이어지는 기술과 빈틈 (2026-12-24)

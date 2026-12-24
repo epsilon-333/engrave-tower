@@ -93,7 +93,6 @@ export const EventMethods = {
       if (ev.t.startsWith?.('cg') && this.corpseEvent(w, ev)) continue;
       if (kitFxEvent(this, w, ev)) continue; // 70~100층 새 보스 (render/kitfx.js)
       if (ev.t.startsWith?.('fm') && this.factoryEvent(w, ev)) continue; // 시체골렘 (render/corpsefx.js)
-      if (ev.t.startsWith?.('frost') && this.frostEvent(w, ev)) continue; // 서리 회랑 보스 (render/frostfx.js) // 용암 거북 (render/turtlefx.js)
       if (this.golemEvent(w, ev)) continue; // 이끼 골렘 (render/golemfx.js)
       if (this.witchEvent(w, ev)) continue; // 늪 마녀 (render/witchfx.js)
       if (this.finEvent(w, ev)) continue; // 핵 5단계 마무리 (render/finalefx.js)

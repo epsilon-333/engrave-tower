@@ -74,7 +74,7 @@ function finish(M, zone, rng, f, kind, start, center, doors, extra = {}) {
   for (let i = spawns.length - 1; i > 0; i--) { const j = rng.int(0, i); [spawns[i], spawns[j]] = [spawns[j], spawns[i]]; }
   const deco = [];
   for (let i = 0; i < t.length; i++) {
-    if (t[i] !== T_FLOOR || !rng.chance(0.05)) continue;
+    if (extra.bare || t[i] !== T_FLOOR || !rng.chance(0.05)) continue;
     const x = i % tw, y = (i / tw) | 0;
     if (onBelt(x, y) || Math.hypot(x - start.x, y - start.y) < 3 || Math.hypot(x - center.x, y - center.y) < 3 || doors.some((d) => Math.abs(d.x - x) < 2 && Math.abs(d.y - y) < 2)) continue;
     if (zone.deco.length) deco.push({ x: x * TILE + rng.int(2, 13), y: y * TILE + rng.int(4, 14), kind: rng.pick(zone.deco), v: rng.int(0, 3) });
@@ -238,7 +238,7 @@ function bossRoom(zone, rng, f, kind) {
   for (let y = A.lair.y - 1; y <= A.lair.y + 1; y++) for (let x = A.lair.x - 1; x <= A.lair.x + 1; x++) t[idx(x, y)] = T_FLOOR;
   if (A.feats.shifts) for (const k of Object.keys(A.feats.shifts)) A.feats.shifts[k] = A.feats.shifts[k].filter((i) => { const x = i % tw, y = (i / tw) | 0; return !(Math.abs(x - ix) <= 2 && (y >= cy || y <= top + 5)) && Math.hypot(x - A.lair.x, y - A.lair.y) > 2; });
   const center = { x: ix, y: Math.floor(cy) };
-  return finish(M, zone, rng, f, kind, start, center, doors, { lair: A.lair, feats: A.feats, name: A.name, palace: A.palace, sky: A.sky });
+  return finish(M, zone, rng, f, kind, start, center, doors, { lair: A.lair, feats: A.feats, name: A.name, palace: A.palace, sky: A.sky, bare: A.bare });
 }
 
 // 기둥 넷이 있는 둥근 방 (예전 그대로 · 정해진 결투장이 없는 보스)
@@ -310,11 +310,10 @@ const ARENAS = {
     ringPillars(A, 8, 0.62, 1.3, 0.4);
     for (let i = 0; i < 5; i++) A.disc(A.cx + A.rng.range(-0.7, 0.7) * A.rx, A.cy + A.rng.range(-0.5, 0.6) * A.ry, A.rng.range(1.8, 2.8), T_LIQUID);
   },
-  climbWitch(A) { // 서리 궁전: 좌우 대칭 얼음 기둥 두 줄 · 가운데 눈길
-    A.name = '서리 궁전';
-    A.rect(5, 9, A.tw - 10, A.th - 13, T_FLOOR);
-    for (const sx of [-1, 1]) for (let k = 0; k < 3; k++) A.rect(Math.round(A.cx + sx * A.rx * 0.5) - 1, 12 + k * 7, 2, 2, T_WALL);
-    A.rect(A.ix - 4, 10, 9, A.th - 15, T_LIQUID); A.rect(A.ix - 2, 10, 5, A.th - 15, T_FLOOR);
+  climbWitch(A) { // 서리 궁전의 무도회장: 넓고 반들거리는 얼음 마루 — 가운데는 비고 얼음 기둥은 양옆으로 물러나 있다 (2026-12-24 · 예전 가운데 물길은 춤출 자리를 갈랐다)
+    A.name = '서리 궁전'; A.bare = true; // 반들거리는 마루에는 자갈 · 풀이 없다
+    A.rect(5, 9, A.tw - 10, A.th - 13, T_FLOOR); for (const sx of [0, 1]) for (const sy of [0, 1]) for (let i = 0; i < 4; i++) A.rect(sx ? A.tw - 9 + i : 5, sy ? A.th - 5 - i : 9 + i, 4 - i, 1, T_WALL); // 네 귀를 깎은 홀
+    for (const sx of [-1, 1]) for (let k = 0; k < 3; k++) A.rect(Math.round(A.cx + sx * A.rx * 0.67) - 1, 13 + k * 7, 2, 2, T_WALL);
   },
   // 41~50 그림자 묘지
   wraithLord(A) { // 기사단 묘역: 줄지어 선 무덤 (1×2 벽) · 안개 웅덩이

@@ -1,7 +1,7 @@
 """40층 얼음 여왕 동작 (climbWitch · u_iceQueen3 · 2026-12-22 사용자: 「딴 보스도 모션 입체로 하고 다시 하는 방식으로 다양하게」)
 생김새는 사용자 시트(art/source/sheet_ice_queen.webp) 그대로: 얼음 결정 왕관 · 긴 흰 머리 · 남색 드레스에 흰 자락 · 가슴 보석.
 뇌철 군주(tools/lodestorm.py)와 같은 방법: 조각마다 작은 3D 모양 → 재질마다 몇 색으로 끊어 1:1 도트.
-  python3 tools/ice_queen.py [보기.png]   → public/assets/custom/iceQueen3.png · tools/sprites/iceQueen3.json
+  python3 tools/ice_queen.py [보기.png 줄,줄 배]   → public/assets/custom/iceQueen3.png · tools/sprites/iceQueen3.json
 고친 그림 art/edit/u_iceQueen3.png 이 있으면 그것을 쓴다. 예전 그림(u_iceQueen)과 원본 시트는 건드리지 않는다."""
 import json, math, os, sys
 from multiprocessing import Pool
@@ -129,16 +129,15 @@ def frames():
     # 도도하게: 몸은 꼿꼿이 · 턱은 들고 · 손짓 하나로 부린다 (두 팔을 허둥대지 않는다)
     hip = dict(hl=(-4.6, 19.5, 3.4), el=(-9.0, 21.5, -0.6))                       # 한 손은 허리에
     A['idle'] = [pose(y=0.4 * s(i, n), ph=i / n * T, wind=0.22 + 0.05 * s(i, n), hr=(8.2, 25.5 + 0.4 * s(i, n), 6.5), er=(6.4, 20.4, 1.5), item=dict(k='star', at=(8.6, 30.5 + 0.8 * s(i, n, .2), 7), s=0.62), dz=-3, **hip) for i in range(n)]
-    A['run'] = [pose(y=1.8 + 0.6 * s(i, n), lean=0.05, ph=i / n * T, wind=0.72, dz=-7, hl=(-6.6, 14, -2), hr=(6.6, 14, -1), cape=0.3) for i in range(n)]   # 꼿꼿이 선 채 미끄러진다
+    A['run'] = [pose(y=1.6 + 0.6 * s(i, n), lean=0.10, roll=0.05 * s(i, n), ph=i / n * T, wind=0.8, dz=-7.5, dx=0.8 * s(i, n), hl=(-13.4, 20 + 1.2 * s(i, n, .1), -5), el=(-8.6, 21.4, -2.4), hr=(12.4, 18.4 - 1.2 * s(i, n, .1), 5), er=(8.2, 19.8, 1.6), cape=0.5, neck=rx(-0.06)) for i in range(n)]   # 스케이트 타듯 미끄러진다: 한 팔은 뒤로 흘리고 한 팔은 앞으로
     # 얼음벽 밀치기: 손등을 어깨까지 가져갔다가 → 귀찮다는 듯 바깥으로 뿌린다
     A['wall'] = [pose(twist=0.1, hr=(1.5, 25, 6), er=(6.5, 21.5, 4), ph=0.4, wind=0.25, **hip), pose(twist=0.22, lean=-0.06, hr=(-3.4, 28, 5.6), er=(4.5, 23, 6), ph=0.8, wind=0.2, flare=0.2, eye=2, **hip),
                  pose(twist=-0.12, lean=0.04, hr=(14.5, 26.5, 9), er=(9.5, 24, 5), ph=1.7, wind=0.85, dz=-6, flare=0.7, cape=1.2, eye=2, **hip), pose(twist=-0.1, hr=(15, 24.5, 7.5), er=(9.6, 23, 4), ph=2.6, wind=0.7, dz=-5, flare=0.4, cape=0.6, **hip), pose(hr=(11, 21, 7), ph=3.3, wind=0.4, **hip)]
     # 얼음 가시: 손바닥을 아래로 내렸다가 → 손끝으로 천천히 들어 올린다 (땅에서 가시가 솟는다)
     A['spikes'] = [pose(hr=(10, 19, 7), ph=0.3, **hip), pose(lean=0.07, hr=(10.5, 13, 9), er=(7, 18, 3), ph=1, flare=0.3, eye=2, neck=rx(0.12), **hip), pose(lean=0.08, hr=(10.5, 12, 9), er=(7, 17.6, 3), ph=1.5, flare=0.5, eye=2, neck=rx(0.14), **hip),
                    pose(y=1.2, lean=-0.08, hr=(13, 35, 6), er=(9.5, 28, 3), ph=2.4, lift=0.35, wind=0.4, flare=0.5, eye=2, cape=0.8, neck=rx(-0.08), **hip), pose(y=0.8, lean=-0.05, hr=(12.6, 33, 6), er=(9.4, 26.5, 3), ph=3.2, lift=0.18, wind=0.35, flare=0.3, **hip)]
-    # 얼음 창: 곁에 창 셋이 떠오르고 → 손가락으로 가리키면 날아간다
-    def spears(k): return [dict(k='lance', at=(-19 + abs(i - 1) * 3, 37 + (i - 1) * 8, 2), s=k * (0.85 if i != 1 else 1), rot=rx(1.5) @ rz(0)) for i in range(3)]
-    A['lance'] = [pose(hr=(4, 27, 7), er=(7.5, 22, 3), ph=0.4, item=spears(0.35), **hip), pose(hr=(3, 30, 7), er=(7.5, 25, 3), ph=1, item=spears(0.62), eye=2, **hip), pose(twist=0.08, lean=-0.05, hr=(2.4, 32, 7), er=(7.5, 27, 3), ph=1.5, eye=2, wind=0.2, item=spears(0.8), **hip),
+    # 얼음 창: 손을 입가로 거뒀다가 → 손가락으로 가리킨다 (곁에 뜬 창은 게임이 그린다 · render/queenfx.js qnSpear)
+    A['lance'] = [pose(hr=(4, 27, 7), er=(7.5, 22, 3), ph=0.4, **hip), pose(hr=(3, 30, 7), er=(7.5, 25, 3), ph=1, eye=2, **hip), pose(twist=0.10, lean=-0.06, hr=(1.8, 32, 7), er=(7.5, 27, 3), ph=1.5, eye=2, wind=0.2, **hip),
                   pose(twist=-0.15, lean=0.06, hr=(10, 26.5, 16), er=(8, 25, 8), ph=2.6, wind=0.8, dz=-5, cape=0.8, eye=2, **hip), pose(twist=-0.1, hr=(10, 24.5, 14.5), er=(8, 23, 7), ph=3.4, wind=0.6, dz=-4, **hip)]
     # 얼음 덩어리: 손바닥 위에서 얼음이 커진다 → 손목으로 톡 넘긴다
     A['chunk'] = [pose(hr=(10, 24, 6), er=(7, 20, 1), ph=0.3, item=dict(k='chunk', at=(10.5, 30, 6.5), s=0.35), **hip), pose(hr=(11.5, 27, 5), er=(8, 21.5, 1), ph=0.9, item=dict(k='chunk', at=(12, 36, 5), s=0.68), eye=2, **hip), pose(y=0.5, lean=-0.06, hr=(12, 29.5, 4), er=(9, 23, 1), ph=1.5, item=dict(k='chunk', at=(12.5, 41, 4), s=1.0), eye=2, flare=0.3, **hip),
@@ -159,24 +158,28 @@ def frames():
     A['bloom'] = [pose(hr=(5, 24, 8), er=(7.6, 20, 3), ph=0.3, item=dict(k='chunk', at=(5.6, 27.4, 9), s=0.22), **hip), pose(hr=(4.4, 28, 8.4), er=(7.6, 23, 3), ph=0.9, neck=rx(0.12), item=dict(k='chunk', at=(5, 32, 9.4), s=0.36), eye=2, **hip), pose(lean=0.05, hr=(4.4, 28.4, 9.4), er=(7.6, 23.4, 4), ph=1.5, neck=rx(0.1), item=dict(k='chunk', at=(5, 32.6, 10.4), s=0.44), eye=0, **hip), pose(lean=0.1, twist=-0.1, hr=(8, 27, 13.4), er=(8.4, 23.6, 6), ph=2.4, wind=0.8, dz=-5, cape=0.6, eye=2, **hip), pose(lean=0.04, hr=(8.4, 25, 12), er=(8.4, 22, 5), ph=3.2, wind=0.5, dz=-4, **hip)]
     # 순간이동: 등을 돌리며 망토로 몸을 감싼다 → 가늘어진다
     A['blink'] = [pose(twist=0.6, hl=(-2, 24, 5), hr=(6, 25, 5), ph=0.6, wind=0.2, eye=1), pose(twist=1.8, y=0.6, hl=(-2.4, 25, 4.5), hr=(2.4, 25, 4.5), ph=1.6, wind=0.15, dx=3, flare=0.4, cape=0.6, eye=None), pose(twist=3.3, y=1.4, hl=(-2, 26, 4), hr=(2, 26, 4), ph=2.8, wind=0.1, dx=3, flare=-0.8, cape=0.4, eye=None), pose(twist=5.0, y=2.6, hl=(-1.6, 27, 3), hr=(1.6, 27, 3), ph=4, wind=0.0, dx=1, flare=-2.4, lift=0.2, eye=None)]
+    # ── 2026-12-24 더한 셋 ──
+    # 창의 원무: 손가락 하나를 높이 들어 빙글 돌린다 → 주먹을 움켜쥐며 끌어내린다
+    st = lambda x, y, z, k: dict(k='star', at=(x, y, z), s=k)
+    A['ring'] = [pose(hr=(8, 30, 6), er=(8, 23.6, 2), ph=0.3, **hip), pose(y=0.6, hr=(12.4, 37, 2), er=(9.6, 28.6, 1), ph=0.8, eye=2, item=st(13, 42, 2, .6), wind=0.3, **hip), pose(y=1.0, twist=0.10, hr=(5.4, 38.6, 6), er=(8.6, 29.4, 2.6), ph=1.3, eye=2, item=st(5.6, 44, 6, .8), wind=0.35, lift=0.1, **hip),
+                 pose(y=1.2, twist=-0.06, hr=(9.4, 39.4, -1.4), er=(9.4, 30, -.4), ph=1.9, eye=2, item=st(9.8, 45, -1.4, 1.0), wind=0.4, lift=0.18, flare=0.3, **hip), pose(lean=0.09, twist=0.06, hr=(4.0, 25.6, 9.6), er=(8.6, 22, 4), ph=2.7, wind=0.7, dz=-4, cape=0.8, flare=0.5, eye=2, **hip), pose(lean=0.05, hr=(4.4, 24.6, 9), er=(8.6, 21, 3.6), ph=3.3, wind=0.5, dz=-3, **hip)]
+    # 숨 고르기: 귀찮다는 듯 머리를 쓸어 넘기고 턱을 치켜든다
+    A['rest'] = [pose(hr=(6.4, 30, 5), er=(9, 24.4, 2), neck=rz(0.06), ph=0.3, wind=0.2, **hip), pose(hr=(4.6, 33.4, 3.4), er=(9.6, 28, 1), neck=rz(0.16) @ rx(0.1), eye=0, ph=0.7, wind=0.15, **hip), pose(twist=-0.12, hr=(-1.5, 36.5, -2), er=(8.6, 31, 0), neck=ry(0.18) @ rz(-0.05), eye=0, ph=1.4, lift=0.16, wind=0.62, **hip),
+                 pose(twist=-0.18, lean=-0.06, hr=(12.8, 34, -4), er=(9.6, 28.6, -2), neck=ry(0.14) @ rx(-0.16), eye=0, ph=2.2, lift=0.24, wind=0.95, cape=0.4, **hip), pose(twist=-0.10, lean=-0.05, hr=(14.4, 27, 0), er=(9.8, 23.6, 0), neck=rx(-0.18), eye=0, ph=3.0, lift=0.12, wind=0.78, cape=0.2, **hip), pose(lean=-0.03, hr=(11.4, 22, 4.6), er=(8.4, 20.4, 1.4), neck=rx(-0.14), eye=1, ph=3.8, lift=0.04, wind=0.42, **hip)]
+    # 왈츠 끝의 인사: 두 손으로 치맛자락을 넓게 펼쳐 쥐고 깊이 무릎을 굽힌다 (가장 큰 빈틈)
+    sk = lambda y, w=14.2, z=3.4: dict(hl=(-w, y, z), hr=(w, y, z), el=(-8.6, y + 5.6, 0.4), er=(8.6, y + 5.6, 0.4))
+    A['bow'] = [pose(y=1.0, flare=1.5, cape=1.3, wind=0.5, lift=0.12, ph=0.4, dz=0, **sk(22)), pose(y=0.4, lean=0.05, flare=1.3, cape=0.8, wind=0.35, ph=1.1, dz=-1, **sk(17.6))] + \
+               [pose(low=l, y=0.3 * l, lean=le, neck=rx(nk), flare=1.3, wind=0.2, ph=1.6 + i * .5, dz=-1, eye=0, **sk(19.4 + l * .1, 14.8)) for i, (l, le, nk) in enumerate(((4, .16, .22), (7.2, .27, .42), (7.6, .29, .46), (7.2, .28, .43), (3.6, .12, .12)))] + [pose(lean=0.02, flare=0.5, wind=0.24, ph=4.4, eye=1, **sk(17, 12.4, 3.6))]
     A['hit'] = [pose(lean=-0.16, roll=0.08, hl=(-9, 23, 5), hr=(2, 31, 7), er=(7.5, 25, 4), ph=0.8, wind=0.15, lift=0.2, neck=ry(-0.35), eye=0, dz=1), pose(lean=-0.1, roll=0.05, hl=(-8.4, 20, 4), hr=(1.6, 30, 7), er=(7.4, 24, 4), ph=1.4, wind=0.2, lift=0.1, neck=ry(-0.25), eye=0)]
     A['death'] = [pose(lean=-0.18, y=0.6, hl=(-10, 24, 4), hr=(1.6, 23.5, 6.5), er=(7.5, 21, 3), ph=0.6, lift=0.25, wind=0.2, neck=rx(-0.15), eye=0, flare=0.3), pose(y=0.6, low=7, lean=0.12, hl=(-8, 17, 6), hr=(1.4, 23.5, 6.5), er=(7, 21, 4), ph=1.6, neck=rx(0.2), eye=0, flare=0.8, wind=0.2),
                   pose(y=2.4, low=13, lean=0.25, hl=(-8, 17, 7), hr=(3, 21, 7), ph=2.2, neck=rx(0.35), eye=0, flare=1.2, wind=0.2, crown=((15, 14, 8), -0.7)),
                   pose(y=3.4, low=16.6, lean=0.4, hl=(-8, 21, 8), hr=(8, 21, 9), head=(5, 9.4, 9), ph=2.8, neck=rx(0.1), eye=0, flare=1.4, wind=0.7, crown=((22, 8, 8), -1.7)), pose(y=3.2, low=17.2, lean=0.45, hl=(-9, 21, 7), hr=(9, 21, 9), head=(6, 8.8, 10), ph=3.2, neck=rx(0.05) @ rz(-0.3), eye=0, flare=1.6, wind=0.78, crown=((23, 7.4, 8), -1.9))]
     return A
 
+def tip(P):      # 번쩍이는 자리 · 쏘는 것이 나오는 자리: 손끝 (손 위에 띄운 것이 있으면 그것)
+    lw = P['low']; piv = np.array([0, 20.0 - lw, 0.0]); up = np.array([0, P['y'], 0.0]); B0 = ry(P['twist']) @ rz(P['roll'] * 0.3) @ rx(P['lean'] * 0.25); B = ry(P['twist']) @ rz(P['roll']) @ rx(P['lean']); bu = up + B0 @ piv - B @ piv
+    it = P['item'] if isinstance(P['item'], dict) else None; q = np.array(it['at'] if it else P['hr'] or P['hl'], float)
+    return B @ (q if it else q - [0, lw, 0]) + bu
 if __name__ == '__main__':
-    A = frames(); flat = [(k, i, P) for k, l in A.items() for i, P in enumerate(l)]
-    with Pool(4) as pool: ims = pool.map(render, [f[2] for f in flat], chunksize=1)
-    N = max(len(l) for l in A.values()); rows = {k: r for r, k in enumerate(A)}; sheet = Image.new('RGBA', (W * N, H * len(A)))
-    for (k, i, _), im in zip(flat, ims):
-        f = Image.fromarray(im); b = f.getbbox()
-        if b and (b[0] == 0 or b[1] == 0 or b[2] == W or b[3] == H): print('칸 끝에 닿음', k, i, b)
-        sheet.paste(f, (i * W, rows[k] * H))
-    if len(sys.argv) > 1:
-        bg = Image.new('RGBA', sheet.size, (104, 112, 132, 255)); bg.alpha_composite(sheet); bg.resize((sheet.width * 4, sheet.height * 4), 0).save(sys.argv[1]); sys.exit()
-    ed = os.path.join(HERE, '..', 'art', 'edit', 'u_iceQueen3.png')
-    if os.path.exists(ed): sheet = Image.open(ed).convert('RGBA')
-    sheet.save(os.path.join(HERE, '..', 'public', 'assets', 'custom', 'iceQueen3.png'))
-    json.dump({'u_iceQueen3': {'img': 'iceQueen3.png', 'w': W, 'h': H, 'anims': {k: {'row': rows[k], 'n': len(l)} for k, l in A.items()}}}, open(os.path.join(HERE, 'sprites', 'iceQueen3.json'), 'w'), ensure_ascii=False)
-    import sprites; sprites.build_manifest()
+    from boss3d import main
+    main(render, frames(), 'iceQueen3', 'u_iceQueen3', tip=tip)

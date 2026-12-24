@@ -12,7 +12,7 @@ export function depthOf(w, f, k = f.k) {
 // 옛 보스 이펙트 묶음: [그리는 메서드, 목록, 바닥에 그리는 것 · 몸 앞뒤로 나눠 그리는 것(여기서 안 다룬다)]
 const OLD = [
   ['drawGolemFx', 'gfx', ['crack', 'crater', 'ripple']], ['drawWitchFx', 'wfx', ['splat', 'gripple', 'boil', 'wave']], ['drawTurtleFx', 'tfx', ['crack', 'tele', 'pool', 'glow', 'path', 'rtele']],
-  ['drawHornFx', 'hfx', ['cage', 'blast', 'fan', 'scorch', 'charge', 'flare', 'gust']], ['drawChiefFx', 'cfx', ['sigil', 'ring']], ['drawFrostFx', 'frfx', ['ring', 'wtele', 'stele']],
+  ['drawHornFx', 'hfx', ['cage', 'blast', 'fan', 'scorch', 'charge', 'flare', 'gust']], ['drawChiefFx', 'cfx', ['sigil', 'ring']],
   ['drawLodeFx', 'lofx', ['fil', 'scorch', 'gather', 'pole', 'btele', 'burst', 'pull', 'charge', 'over']], ['drawCorpseFx', 'cgfx', ['slamTele', 'crack', 'decal', 'boneTele', 'grave', 'annTele', 'annCrack', 'smear', 'gush', 'bind']],
   ['drawFactoryFx', 'fmfx', ['laserTele', 'spikeTele', 'gridTele', 'pressTele', 'missileTele', 'strikeTele', 'shutTele', 'oilArcG', 'press', 'zapTele', 'wire', 'overTele']],
 ].map(([m, l, s]) => [m, l, new Set(s)]);

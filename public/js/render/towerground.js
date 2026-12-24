@@ -42,6 +42,10 @@ const THEMES = {
     face: { cols: ['#2a3442', '#4a5a6c', '#6a7c90', '#c8dcec'], kind: 'rock' }, mass: ['#141a22', '#1c2430', '#8aa6be'],
     rock: { cols: ['#a8cce0', '#c4e2f2', '#7aa0b8'], amt: 0.3, sc: 30 }, drip: 'ice', bits: [['sparkle', 0.2], ['iceShard', 0.08], ['crack', 0.1], ['pebble', 0.1]],
   },
+  ball: { // 얼음 여왕의 무도회장 (40층): 반들거리는 큰 마름모 얼음 마루 · 벽 가까이만 눈 (작은 마름모 타일은 render/queenfx.js 가 이 줄에 맞춰 켠다)
+    base: ['#50688e', '#5f799f', '#42587c'], ball: ['#465c82', '#6681a8', '#42587c', '#7693b8', '#c0d8ea', '#33476a', '#546c94'], patch: { cols: ['#d8e4ee', '#f2f7fb', '#b8c8d8'], cover: 0.02, wall: 0.62, sc: 22 },
+    face: { cols: ['#1c2844', '#40587e', '#6c8ab2', '#dcecf8'], kind: 'column' }, mass: ['#10182a', '#182238', '#8aa6be'], drip: 'ice', bits: [['sparkle', 0.05]],
+  },
   grave: { // 그림자 묘지: 검은 흙 · 마른 풀 · 무덤 돌바닥 · 뼈
     base: ['#2f2a33', '#3a3440', '#231f28'], patch: { cols: ['#47402f', '#59503b', '#352f24'], cover: 0.3, wall: 0.2, sc: 26 },
     face: { cols: ['#16131a', '#2e2a34', '#423c4a', '#5a5266'], kind: 'brick' }, mass: ['#0e0c12', '#16131a', '#4a3e5a'],
@@ -85,7 +89,7 @@ const THEMES = {
 };
 const GLY = [[30, 33, 45, 33, 30, 12], [12, 30, 12, 12, 12, 30], [63, 33, 63, 4, 4, 28], [2, 5, 10, 20, 40, 48], [18, 63, 18, 18, 63, 18], [28, 34, 28, 8, 28, 8], [48, 12, 3, 48, 12, 3], [8, 28, 62, 28, 20, 34]]; // 그림글자 (6×6 비트)
 export const isShoal = (w) => w.zone?.id === 'clock' && w.climb?.f === 75;
-const themeOf = (w) => THEMES[isShoal(w) ? 'shoal' : w.zone.id === 'mirror' && w.climb?.f === 65 ? 'factory' : w.zone.id];
+const themeOf = (w) => THEMES[isShoal(w) ? 'shoal' : w.zone.id === 'frost' && w.climb?.f === 40 ? 'ball' : w.zone.id === 'mirror' && w.climb?.f === 65 ? 'factory' : w.zone.id];
 export const hasGroundTheme = (world) => !!(world.zone && THEMES[world.zone.id] && !world.map.outdoor && !world.map.plaza && !world.map.ship && !world.map.underwater);
 
 // 땅 · 덮개 · 판석은 맵의 칸과 상관없는 고정 무늬라 한 번만 셈한다 (책장 · 무너지는 벽으로 다시 그릴 때는 벽만 다시)
@@ -99,13 +103,15 @@ function groundLayer(world, T, W, H) {
   const near = new Float32Array(tw * th);
   for (let y = 0; y < th; y++) for (let x = 0; x < tw; x++) { let n = 0; for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) { const xx = x + dx, yy = y + dy; if (xx < 0 || yy < 0 || xx >= tw || yy >= th || world.tiles[yy * tw + xx] === T_WALL) n++; } near[y * tw + x] = n / 25; }
   const nearAt = (x, y) => { const fx = Math.max(0, Math.min(tw - 1.001, x / TILE - 0.5)), fy = Math.max(0, Math.min(th - 1.001, y / TILE - 0.5)), x0 = fx | 0, y0 = fy | 0, u = fx - x0, v = fy - y0, x1 = Math.min(tw - 1, x0 + 1), y1 = Math.min(th - 1, y0 + 1); const a = near[y0 * tw + x0], b = near[y0 * tw + x1], c2 = near[y1 * tw + x0], d = near[y1 * tw + x1]; return a + (b - a) * u + (c2 - a) * v + (a - b - c2 + d) * u * v; };
-  const G = T.plate && T.plate.cols.map(hex), HZ = G && T.plate.hz.map(hex), R = T.rock && T.rock.cols.map(hex), V = T.veins && hex(T.veins.col), ALL = [...B, ...(P || []), ...(R || []), ...(V ? [V] : []), ...(G ? [...G, ...HZ] : [])], ix = new Uint8Array(W * H);
+  const L = T.ball && T.ball.map(hex), G = T.plate && T.plate.cols.map(hex), HZ = G && T.plate.hz.map(hex), R = T.rock && T.rock.cols.map(hex), V = T.veins && hex(T.veins.col), ALL = [...B, ...(P || []), ...(R || []), ...(V ? [V] : []), ...(G ? [...G, ...HZ] : []), ...(L || [])], ix = new Uint8Array(W * H);
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
     const dz = BAYER[(y & 3) * 4 + (x & 3)];
     let n = noise(x, y, 40, 11) * 0.7 + noise(x, y, 13, 12) * 0.3;
     if (T.grain) n = n * 0.55 + noise(x, y * 7, 18, 14) * 0.45; // 나뭇결 · 얼음결: 한쪽으로 길게 늘어난 무늬 (이음매 없이)
     let col = n < 0.4 ? B[2] : n < 0.62 ? B[0] : B[1];
     let hard = false;
+    if (L) { const a = (x + 6) / 48 + y / 32, b = (x + 6) / 48 - y / 32, i = Math.floor(a), j = Math.floor(b), u = a - i, v = b - j, dk = (i + j) & 1, e = Math.min(u, v, 1 - u, 1 - v), sh = noise(x * 1.6 + y * 0.5, y * 0.32, 15, 61); // 큰 마름모 바둑판 · 가는 틈 · 위쪽 두 모서리만 밝은 턱 · 비스듬히 비친 빛 · 한 칸 걸러 만나는 자리에 은빛 마름모
+      col = e < 0.03 ? L[5] : e < 0.064 && (e === u || e === 1 - v) ? (dk ? L[1] : L[3]) : sh > 0.66 ? L[dk ? 6 : 3] : L[dk ? 0 : 1]; hard = e < 0.03; const c4 = Math.abs(u - Math.round(u)) + Math.abs(v - Math.round(v)); if (c4 < 0.15 && ((Math.round(a) + Math.round(b)) & 1)) { col = c4 < 0.06 ? L[4] : c4 < 0.11 ? L[3] : L[5]; hard = true; } }
     if (G) { const gx = Math.floor(x / 32), gy = Math.floor(y / 32), lx = x % 32, ly = y % 32, v = rnd(gx, gy, 81); col = v < 0.2 ? B[2] : v > 0.78 ? B[1] : B[0]; // 철판: 이음새 · 윗단 빛 · 네 귀 못 · 가끔 창살 · 가끔 미끄럼 막이 무늬
       if (lx === 0 || ly === 0) { col = G[0]; hard = true; } else if (ly === 1 || lx === 1) { col = v < 0.2 ? B[0] : B[1]; hard = true; } else if ((lx === 4 || lx === 28) && (ly === 4 || ly === 28)) { col = G[1]; hard = true; } else if ((lx === 4 || lx === 28 || lx === 5 || lx === 29) && (ly === 5 || ly === 29)) { col = G[0]; hard = true; }
       else if (v > 0.93) { if (lx > 6 && lx < 27 && ly > 6 && ly < 27) { col = ly % 4 < 2 ? G[0] : lx === 7 || lx === 26 || lx === 16 ? G[2] : G[1]; if (ly % 4 === 3) col = G[2]; hard = true; } } else if (v > 0.6 && v < 0.78) { const q = (lx + (ly >> 3 & 1) * 4) % 8, p = ly % 8; if (lx > 6 && lx < 27 && ly > 6 && ly < 27 && ((ly >> 3 & 1) ? q === p % 4 + 2 && p < 4 : q === 5 - p % 4 && p < 4)) { col = B[1]; hard = true; } } }
@@ -130,7 +136,7 @@ function groundLayer(world, T, W, H) {
     ix[y * W + x] = ALL.indexOf(col);
   }
   // 외톨이 점을 둘레 색으로 메워 납작한 덩어리로 (2026-12-23 사용자: 전체적으로 너무 지지직하다)
-  const cnt = new Uint8Array(ALL.length), vi = V ? ALL.indexOf(V) : -1; for (let pass = 0; pass < 2; pass++) { const src = ix.slice(); for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) { const i = y * W + x, me = src[i]; if (me === vi || G) continue; cnt.fill(0); let top = me, n = 0; for (let dy = -W; dy <= W; dy += W) for (let dx = -1; dx <= 1; dx++) { const c = src[i + dy + dx]; if (c !== vi && ++cnt[c] > n) { n = cnt[c]; top = c; } } if (n >= 5) ix[i] = top; } }
+  const cnt = new Uint8Array(ALL.length), vi = V ? ALL.indexOf(V) : -1; for (let pass = 0; pass < 2; pass++) { const src = ix.slice(); for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) { const i = y * W + x, me = src[i]; if (me === vi || G || L) continue; cnt.fill(0); let top = me, n = 0; for (let dy = -W; dy <= W; dy += W) for (let dx = -1; dx <= 1; dx++) { const c = src[i + dy + dx]; if (c !== vi && ++cnt[c] > n) { n = cnt[c]; top = c; } } if (n >= 5) ix[i] = top; } }
   for (let i = 0; i < W * H; i++) { const c = ALL[ix[i]]; px[i * 3] = c[0]; px[i * 3 + 1] = c[1]; px[i * 3 + 2] = c[2]; }
   groundCache.set(key, { id: world.zone.id, px });
   return px;

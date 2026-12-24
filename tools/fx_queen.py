@@ -1,4 +1,4 @@
-"""얼음 여왕이 부리는 것들 (render/queenfx.js · 2026-12-22): 거울 mir(솟기 → 비친 여왕 → 깨짐) · 얼음 장미 ros(봉오리 → 활짝) · 얼음 백조 swn · 샹들리에 chd · 커다란 고드름 ici(매달림 · 박힘) · 밀려오는 얼음벽 wal · 꽃잎 pet(열여섯 쪽) · 서리 창 lan(열여섯 쪽)
+"""얼음 여왕이 부리는 것들 (render/queenfx.js · 2026-12-22): 거울 mir(솟기 → 비친 여왕 → 깨짐) · 얼음 장미 ros(봉오리 → 활짝) · 얼음 백조 swn · 샹들리에 chd · 커다란 고드름 ici(매달림 · 박힘) · 솟은 결정 spk · 던지는 얼음 덩어리 chk(여덟 쪽) · 밀려오는 얼음벽 wal · 꽃잎 pet(열여섯 쪽) · 서리 창 lan(열여섯 쪽)
 python3 tools/fx_queen.py [보기.png 이름,이름]"""
 from fx_sea import *
 IC = ['#2c4a8c', '#5a88cc', '#94c4f0', '#d4ecff', '#ffffff']; DP = ['#141c48', '#24387c', '#3c60b0', '#6c9cdc', '#a8d4f8']; SV = ['#4c5078', '#8088b4', '#b4bce0', '#e0e6fa', '#ffffff']; RO = ['#28388c', '#5078d0', '#8cb4f4', '#c8e4ff', '#ffffff']; GW = ['#1a1e48', '#22285a', '#2e3468', '#3c4076', '#5a5c98']; HR = ['#6a6eac', '#a0a4dc', '#c8ccf4', '#e0e4fd', '#f4f5ff']; GL = ['#5cc8ff', '#a4ecff', '#e8fcff', '#ffffff', '#ffffff']
@@ -55,6 +55,17 @@ def wal(P):      # 밀려오는 얼음벽 한 칸: 옆에서 본 두꺼운 결�
     return shot(p)
 def pet(P): S_(26, 26, 13, 13); return shot([([(puffy([(-9, 1.6), (-3, 3.6), (3, 3.0), (10, -1.6), (3, -2.2), (-3, -1.6)], 1.5, 1), 'ro', ink((lambda x, y, z: y < .3 - x * .10, '-1', None), (lambda x, y, z: near(y, .9 - x * .16, .5), 4, None)))], O0, rz(-P['a']), 20)])   # 날 선 꽃잎 조각
 def lan(P): S_(64, 64, 32, 32); return shot([([(lock([(-27, 0, 0), (4, 0, 0)], 1.4, 1.8), 'sv'), (puffy([(2, 0), (6, 5.4), (28, 0), (6, -5.4)], 2.4, 2), 'ic', ink((lambda x, y, z: y < -.4, '-1', None), (lambda x, y, z: near(y, 0, .6), 4, None))), (puffy([(3, 3), (-4, 9), (8, 4)], 1.4, 1), 'ic'), (puffy([(3, -3), (-4, -9), (8, -4)], 1.4, 1), 'dp'), (gem((-27, 0, 0), 2.2, 3), 'gl')], O0, rz(-P['a']), 50)])
+def cryd(d, r, h, m='ic', o=0):      # d 쪽으로 뻗은 결정
+    d = np.array(d, float); d = d / np.linalg.norm(d); u = np.cross(d, [0.3, 0.2, 1.0]); u = u / np.linalg.norm(u); w = np.cross(u, d); Q = np.stack([u, d, w], 1); g = gem((0, 0, 0), r, h, h * .35)
+    return (lambda p: g((p - d * o) @ Q), m, ink((lambda X, Y, Z: X * Q[0, 0] + Y * Q[1, 0] + Z * Q[2, 0] > .3, '-1', None), (lambda X, Y, Z: near(X * Q[0, 0] + Y * Q[1, 0] + Z * Q[2, 0], -.2, .5), 4, None)))
+SPK = [[(-1, 0, 7.6, 43, -.07, 'ic'), (10.4, 3, 5.4, 24, -.40, 'ic'), (-10.6, 4, 5.0, 19, .44, 'ic')],
+       [(1.5, 0, 7.0, 35, .12, 'ic'), (-9.6, 2, 5.6, 26, .34, 'ic'), (9.4, 5, 4.6, 14, -.46, 'ic')],
+       [(0, 0, 8.0, 48, -.02, 'ic'), (10.0, 4, 5.0, 17, -.48, 'ic'), (-9.4, 3, 5.4, 22, .36, 'ic')]]
+def spk(P):      # 땅에서 솟은 결정 한 무더기
+    S_(56, 66, 28, 55, pitch=.24); return shot([([cry(x, 0, z, r, h, a, m)], O0, G0, 80) for x, z, r, h, a, m in SPK[P['k']]])
+DIR = [((1, .15, .1), 4.4, 15), ((-1, -.1, .2), 4.2, 14), ((.1, 1, 0), 4.4, 16), ((-.15, -1, .1), 4.2, 14), ((.62, .7, .5), 3.6, 13), ((-.7, .62, .4), 3.6, 12), ((.66, -.66, .45), 3.6, 12), ((-.6, -.7, .5), 3.4, 12), ((0, .1, 1), 4.2, 12)]
+def chk(P):      # 던지는 얼음 덩어리: 결정이 사방으로 뻗친 덩이 · 구르며 난다
+    S_(48, 48, 24, 24); Q = rz(-P['t'] * TAU) @ rx(.35); return shot([([(ell((0, 0, 0), (6.4, 6.4, 6.4)), 'dp'), *[cryd(d, r, h, 'ic' if i % 3 else 'dp', 3) for i, (d, r, h) in enumerate(DIR)]], O0, Q, 40)])
 A16 = [dict(a=i / 16 * TAU) for i in range(16)]
-SETS = {'mir': (mir, [dict(v=0, b=0), dict(v=1, b=0), dict(v=0, b=1)]), 'ros': (ros, [dict(o=o) for o in (0, .3, .65, 1)]), 'swn': (swn, [dict(t=i / 5) for i in range(5)]), 'chd': (chd, [dict()]), 'ici': (ici, [dict(s=0, c=0), dict(s=1, c=0), dict(s=1, c=1)]), 'wal': (wal, [dict(k=0), dict(k=1), dict(k=2)]), 'pet': (pet, A16), 'lan': (lan, A16)}
+SETS = {'mir': (mir, [dict(v=0, b=0), dict(v=1, b=0), dict(v=0, b=1)]), 'ros': (ros, [dict(o=o) for o in (0, .3, .65, 1)]), 'swn': (swn, [dict(t=i / 5) for i in range(5)]), 'chd': (chd, [dict()]), 'ici': (ici, [dict(s=0, c=0), dict(s=1, c=0), dict(s=1, c=1)]), 'wal': (wal, [dict(k=0), dict(k=1), dict(k=2)]), 'pet': (pet, A16), 'lan': (lan, A16), 'spk': (spk, [dict(k=i) for i in range(3)]), 'chk': (chk, [dict(t=i / 8) for i in range(8)])}
 if __name__ == '__main__': run(SETS, 'fxqueen', 'qn')

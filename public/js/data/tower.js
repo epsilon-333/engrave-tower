@@ -70,9 +70,9 @@ export const CLIMB_SIGS = {
     passives: [], phase2: { text: '등딱지가 달아올랐다', atk: 1.2, speed: 1.1 }, phase3: { text: '용암이 끓어 넘친다', atk: 1.25, speed: 1.15 }, looks: [] },
   climbRift: { add: [[], [], []], names: {}, hint: '불 고리에 갇히면 고리가 꺼질 때까지 버텨라', // 뿔 기사: 기술은 sim/horn.js가 고른다 (add · 패시브 없음 · 그림 색은 그대로)
     passives: [], phase2: { text: '검기가 갈라진다', atk: 1.2, speed: 1.1 }, phase3: { text: '불꽃이 비처럼 쏟아진다', atk: 1.25, speed: 1.15 }, looks: [] },
-  frostOgre: { add: [[], [], []], names: {}, hint: '배로 미끄러져 오다 벽에 부딪히면 기절한다', // 서리 눈사람: 기술은 sim/frost.js
+  frostOgre: { add: [[], [], []], names: {}, hint: '배로 미끄러져 오다 벽에 부딪히면 기절한다', // 서리 눈사람: 기술은 sim/snowman.js
     passives: [], phase2: { text: '눈덩이가 단단해졌다', atk: 1.2, speed: 1.1 }, phase3: { text: '하늘에서 눈이 쏟아진다', atk: 1.25, speed: 1.15 }, looks: [] },
-  climbWitch: { add: [[], [], []], names: {}, hint: '얼음벽에 밀려나면 바로 굴러라', // 얼음 여왕: 기술은 sim/frost.js
+  climbWitch: { add: [[], [], []], names: {}, hint: '얼음벽에 밀려나면 바로 굴러라', // 얼음 여왕: 기술은 sim/queen.js
     passives: [], phase2: { text: '고드름이 매달린다', atk: 1.2, speed: 1.1 }, phase3: { text: '얼음이 두 번 깨진다', atk: 1.25, speed: 1.15 }, looks: [] },
   wraithLord: { add: [[], [], []], names: {}, hint: '쓰러져도 끝이 아니다', // 시체골렘: 기술은 sim/corpse.js
     passives: [], phase2: { text: '썩은 살이 부풀어 오른다', atk: 1.2, speed: 1.1 }, phase3: { text: '시체골렘이 다시 일어났다', atk: 1.3, speed: 1.15 }, looks: [] },

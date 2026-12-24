@@ -174,10 +174,10 @@ Object.assign(MONSTERS, {
     status: 'burn', r: 15, xp: 500, gold: 300, pres: 70, mres: 50, echo: { id: 'core', rate: 1 },
     phaseMoves: [['fan', 'quake', 'pool'], ['beam', 'rain', 'adds', 'leap'], ['nova', 'beam', 'rain', 'adds', 'mark']], adds: 'pumpkinFiend',
     skillNames: { beam: '균열 광선', nova: '마그마 분출', rain: '불비' } },
-  frostOgre: { name: '서리 눈사람', shape: 'golem', scale: 2, elite: true, boss: true, pal: { a: '#7ac8f0' }, hp: 3000, atk: 33, type: 'phys', speed: 34, ai: 'boss', ownKit: 'snow', status: 'chill', r: 14, xp: 420, gold: 240, pres: 70, mres: 90, echo: { id: 'icecore', rate: 1 }, // 기술은 sim/frost.js (2026-12-16 사용자 시트)
+  frostOgre: { name: '서리 눈사람', shape: 'golem', scale: 2, elite: true, boss: true, pal: { a: '#7ac8f0' }, hp: 3000, atk: 33, type: 'phys', speed: 34, ai: 'boss', ownKit: 'snow', status: 'chill', r: 14, xp: 420, gold: 240, pres: 70, mres: 90, echo: { id: 'icecore', rate: 1 }, // 기술은 sim/snowman.js
     phaseMoves: [['quake', 'leap', 'combo'], ['leap', 'quake', 'adds', 'shove'], ['charge', 'nova', 'adds', 'leap']], adds: 'frostWolf',
     skillNames: { quake: '빙판 내려찍기', nova: '서리 폭발', charge: '눈사태 돌진' } },
-  climbWitch: { name: '얼음 여왕', shape: 'humanoid', scale: 1.9, elite: true, boss: true, pal: { a: '#4a6ad0' }, hp: 5600, atk: 35, type: 'mag', speed: 42, ai: 'boss', ownKit: 'queen', status: 'chill', r: 11, xp: 700, gold: 420, pres: 40, mres: 80, echo: { id: 'witch', rate: 1 }, // 기술은 sim/frost.js (2026-12-16 사용자 시트)
+  climbWitch: { name: '얼음 여왕', shape: 'humanoid', scale: 1.9, elite: true, boss: true, pal: { a: '#4a6ad0' }, hp: 5600, atk: 35, type: 'mag', speed: 42, ai: 'boss', ownKit: 'queen', status: 'chill', r: 11, xp: 700, gold: 420, pres: 40, mres: 80, echo: { id: 'witch', rate: 1 }, // 기술은 sim/queen.js
     phaseMoves: [['fan', 'blink', 'spiral'], ['mark', 'rain', 'fan', 'adds', 'blink'], ['mark', 'nova', 'rain', 'spiral', 'adds', 'blink']], adds: 'iceArcher',
     skillNames: { mark: '얼음 표식', rain: '우박', nova: '절대 영도' } },
   wraithLord: { name: '시체골렘', shape: 'golem', scale: 2, elite: true, boss: true, pal: { a: '#8a9a6a' }, hp: 4100, atk: 42, type: 'phys', speed: 40, ai: 'boss', ownKit: 'corpse', status: 'poison', r: 16, xp: 600, gold: 360, pres: 110, mres: 50, echo: { id: 'soul', rate: 1 }, // 기술은 sim/corpse.js (2026-12-22 사용자) · id는 예전 망령 기사단장 그대로
