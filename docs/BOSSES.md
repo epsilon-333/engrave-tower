@@ -18,6 +18,9 @@
 | 던졌다 되돌아오기 | 70 뇌철 군주 · 95 달의 기사 |
 | 끌어당기기 | 45 시체골렘 · 70 뇌철 군주 |
 | 도는 탄막 | 25 용암 거북 |
+| 벽에 튕기며 구르기 | 25 용암 거북(등딱지) |
+| 부하를 먹고 회복 | 45 시체골렘 · 50 사령술사(바치기) |
+| 불 고리에 함께 갇히기 | 30 뿔 기사 |
 
 ## 한눈에
 
@@ -53,7 +56,7 @@
 - **15 늪 마녀** — 남김: melee · wave · swamp(땅까지 늪이 된다) · croc(물 · 늪 속으로만 헤엄쳐 와 물가에서 문다) · roots · bind(사방에서 휘감는 우리) · orbs · orbFan · ring(터진 자리가 늪이 된다) · broom(약병 자리도 늪) · trap(마른 땅에만) · spray. 뺌: circle · doll · cauldron · mush. 이음: swamp → croc / bind → roots · spray / wave → 밀려난 자리에 swamp. 빈틈: 빗자루에서 마른 땅에 내려 지팡이에 기댄 동안.
 - **20 슬라임 왕** — 남김: slam · lash · ball · big · rain(떨어진 공이 내 쪽으로 한 번 더 튄다) · sink · puff · bounce(마지막은 화면 위로 솟아 그림자가 나를 쫓다 덮친다) · pools(제 점액 길이 왕 쪽부터 차례로 솟는다) · pair(3단계: 갈라진 둘이 양쪽에서 뛰어들어 부딪힌다) · sig(삼키기: 누를수록 배가 부풀다 터진다). 뺌: wave · toss · spin · grab · call · roll · gulp. 이음: rain · ball → bounce / sink → lash. 빈틈: 크게 덮친 뒤 · 터진 뒤 납작하게 퍼진 동안. 예고: 그림자 = 위에서 덮친다 · 젖은 점액막 = 땅에서 솟는다.
 - **25 용암 거북** — 다 고침(2026-12-24). 남김: slam · bash · breath · orbs · charge · spikes · rocks · shell · inhale · erupt · heat · (bombs · crawl은 이음과 멀 때만). 뺌: wyrm · blade · spout. 이음: rocks → charge / bash → charge / slam → crawl / erupt → bombs. 검보라 돌 하나를 두 가지로 쓴다 — 거북이 처박히면 돌은 부서지고 뒤집힌다 · 열기를 뿜을 때는 그 뒤에 숨는다(돌은 남는다). 앞을 막아서면 몸으로 밀고 간다. 빈틈: 뒤집힘(1.5초 ×1.5) · 등딱지 날기 뒤 휘청 · 열기를 뿜고 난 뒤 엎드려 김을 뺀다.
-- **30 뿔 기사** — 남김: butt · punches · spin · leap · dash · slash · wave · rain · ignite · cage · flare · sig(투우). 뺌: gore · tornado · orb. 이음: butt 벽 → dash / leap → spin. 빈틈: 뿔이 박힌 동안.
+- **30 뿔 기사** — 다 고침(2026-12-24). 남김: butt · rush(연속 펀치를 되살렸다) · spin · leap · dash · slash · wave · rain · pillars · ignite · cage · flare · sig(투우). 뺌: gore · tornado · orb. 이음: rush → butt / butt 맞힘 → dash · slash / leap → spin · 불 고리 안이면 butt / cage → leap · butt. 빈틈: 박치기를 비키면 뿔이 땅에 박혀 버둥(1초) · 투우를 끝까지 비키면 3.2초 · 분출 뒤 무릎에 손을 짚고 헐떡. 방: 가운데가 트인 둥근 투우장.
 - **35 서리 눈사람** — 남김: butt · slam(얼음판) · breath · throw/fan · roll · adds · slide · domino · hole. 뺌: hat · gifts · saws · globe · rain. 이음: slam 얼음판 → slide / breath로 밀고 → throw. 빈틈: 벽에 처박혔을 때.
 - **40 얼음 여왕** — 남김: wall(+고드름) · spikes · lance · chunk · icicles · blink · ring · crush · waltz. 뺌: comet · chandelier · mirrors · rose · zero. 이음: blink → lance / crush → lance. 빈틈: waltz 끝의 인사.
 - **45 시체골렘** — 남김: hook · upper · slam · rush · toss · breath · spikes · grab · adds · eat · stomp · burst · sig(기어오는 팔) · 가짜 죽음. 뺌: drop · maggot. 이음: grab → upper → slam. 빈틈: rush가 벽에 부딪혔을 때.

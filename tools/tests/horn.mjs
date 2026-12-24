@@ -27,12 +27,12 @@ const fight = (dx, secs, setup) => {
   return { w, e, moves, seen };
 };
 ok(new World({ build: computeBuild({ race: c.race, cls: 'guardian', level: 1, alloc: {}, engravings: {}, gear: {} }), mode: 'field', zoneId: ZONES[0].id, seed: 1 }).makeEnemy('climbRift', 0, 0).def.name === '뿔 기사', '이름 뿔 기사');
-{ const { moves } = fight(40, 16); ok((moves.butt || 0) + (moves.rush || 0) >= 2 && !moves.rain, `가까우면 박치기 · 연속 펀치 (${JSON.stringify(moves)})`); ok(moves.spin, '붙어 있으면 회전 베기'); }
-{ const { moves, seen } = fight(120, 40); ok(moves.leap && moves.wave && moves.slash, `가운데 도약 · 화염 파동 · 검기 (${JSON.stringify(moves)})`); ok(seen.hornWave && seen.hornLand, '파동 · 착지가 그려진다'); }
-{ const { moves, seen } = fight(220, 22); ok(moves.rain && !moves.butt, `멀면 불꽃 세례 (${JSON.stringify(moves)})`); ok(seen.hornBlast?.length >= 6, '불덩이가 떨어져 터진다'); }
+{ const { moves } = fight(40, 40); ok((moves.butt || 0) + (moves.rush || 0) >= 2 && !moves.rain, `가까우면 박치기 · 연속 펀치 (${JSON.stringify(moves)})`); ok(moves.spin, '붙어 있으면 회전 베기'); }
+{ const { moves, seen } = fight(120, 40); ok(moves.leap && moves.wave && moves.slash, `가운데 도약 · 화염 파동 · 검기 (${JSON.stringify(moves)})`); ok(seen.hsWave && seen.hsLand, '파동 · 착지가 그려진다'); }
+{ const { moves, seen } = fight(220, 22); ok(moves.rain && !moves.butt, `멀면 불꽃 세례 (${JSON.stringify(moves)})`); ok(seen.hsBlast?.length >= 6, '불덩이가 떨어져 터진다'); }
 { // 연속 펀치: 뒤로 뺐다가 앞으로 · 네 번
   const { w, e } = mk(50); const D = () => Math.hypot(w.player.x - e.x, w.player.y - e.y), d0 = D(); w.hornStart(e, w.player, 'rush'); let far = d0, punches = 0;
-  for (let f = 0; f < 90; f++) { w.player.hp = w.d.maxHp; w.step(idle(w)); far = Math.max(far, D()); punches += w.events.filter((v) => v.t === 'hornPunch').length; w.events.length = 0; }
+  for (let f = 0; f < 90; f++) { w.player.hp = w.d.maxHp; w.step(idle(w)); far = Math.max(far, D()); punches += w.events.filter((v) => v.t === 'hsJab').length; w.events.length = 0; }
   ok(far < d0 + 3 && D() < 20, `뒤로 빼지 않고 돌진 (${Math.round(d0)} → ${Math.round(far)} → ${Math.round(D())})`); ok(punches === HORN.rush.hits, `주먹 ${punches}번`); }
 { // 불꽃화: 70% 아래에서 한 번 · 20초 · 화상
   const { w, e } = mk(40); e.hp = e.maxHp * 0.65; let ign = 0, burned = false;
@@ -49,7 +49,7 @@ ok(new World({ build: computeBuild({ race: c.race, cls: 'guardian', level: 1, al
   ok(!w.hornCages?.length, '5초 뒤 사라진다'); }
 { // 단계: 검기 1 → 3
   const { w, e } = mk(150); e.bphase = 2; w.hornStart(e, w.player, 'slash'); let n = 0;
-  for (let f = 0; f < 90; f++) { w.player.hp = w.d.maxHp; w.step(idle(w)); n += w.events.filter((v) => v.t === 'hornSwing').length; w.events.length = 0; }
+  for (let f = 0; f < 90; f++) { w.player.hp = w.d.maxHp; w.step(idle(w)); n += w.events.filter((v) => v.t === 'hsSwing').length; w.events.length = 0; }
   ok(n === 3, `3단계 검기 셋 (${n})`); }
 { // 새 기술: 불기둥 · 회오리 · 폭염구 · 화염 분출 (밀어낸다)
   for (const k of ['pillars', 'tornado', 'orb', 'flare']) { const { w, e } = mk(k === 'flare' ? 40 : 150); const d0 = Math.hypot(w.player.x - e.x, w.player.y - e.y); w.hornStart(e, w.player, k); let hurt = 0, ev = {};
@@ -61,11 +61,18 @@ ok(new World({ build: computeBuild({ race: c.race, cls: 'guardian', level: 1, al
   w.knockPlayer(e.x, e.y, 420, { t: 0.7, wallStun: 0.8 }); w.player.kb.horn = 0.8; let stop = 0;
   for (let f = 0; f < 60; f++) { w.step(idle(w)); if (!w.player.kb && !stop) stop = Math.hypot(w.player.x - e.x, w.player.y - e.y); w.events.length = 0; }
   ok(stop > 70 && stop < 100, `불벽에 부딪혀 멈춘다 (${Math.round(stop)})`); }
-{ // 새 기술 둘 (sim/steed.js): 맞히고 · 비켜서면 안 맞고 · 섞여 나온다
-  const go = (k, ph, secs, act) => { const { w, e } = mk(110); w.hornTimers(e); e.forms = null; const stop = () => { for (const q in e.hk.cd) e.hk.cd[q] = 99; for (const q in e.hornK.cd) e.hornK.cd[q] = 99; e.hk.meleeT = 0; e.mvCd = 9; e.atkCd = 9; e.bphase = ph; e.boCd = 9; }; stop(); w.hornStart(e, w.player, k); let hurt = 0; const ev = new Set();
-    for (let i = 0; i < secs * 60; i++) { stop(); w.projs = w.projs.filter((q) => q.owner === 'p'); w.player.ccT = 0; act?.(w, w.player); w.player.hp = w.d.maxHp; w.step(idle(w)); if (w.player.hp < w.d.maxHp) hurt++; for (const v of w.events) ev.add(v.t); w.events.length = 0; } return { hurt, ev, left: (w.k2Objs || []).filter((o) => o.kind.startsWith('hs')).length }; };
-  { const r2 = go('gore', 2, 6); ok(r2.hurt > 0 && r2.ev.has('hsClamp') && !r2.left, `거대한 뿔: 맞은 ${r2.hurt}`); }
-  { const r = go('gore', 0, 4, (w, p) => { const o = (w.k2Objs || []).filter((q) => q.kind === 'hsGore' && !q.hit); if (o.length) { p.x = o[o.length - 1].x + 60; } }); ok(!r.hurt, `뿔 밖으로 나가면 안 맞는다 (${r.hurt})`); }
-  { const { moves } = fight(130, 80); ok(moves.gore, `섞여 나온다 (${JSON.stringify(moves)})`); }
+{ // 헛친 뿔은 땅에 박힌다 (그때가 빈틈) · 맞히면 쫓아온다 (sim/flow.js)
+  const run = (dodge) => { const { w, e } = mk(70); w.hornTimers(e); w.k2Kits.horn.extra.woozy; e.mvCd = 9; w.hornStart(e, w.player, 'butt'); let rest = 0, stuck = 0, next = null, won = null; const m0 = e.mv;
+    for (let f = 0; f < 60 * 3; f++) { w.player.hp = w.d.maxHp; if (dodge && f === 20) w.player.y += 60; const before = e.mv; w.step(idle(w)); if (e.mv !== before && e.mv && e.mv !== m0) next ??= e.mv.k; if (e.mv?.k === 'rest') { rest += 1 / 60; if (e.mv.show === 'stuck') stuck++; } if (w.events.some((v) => v.t === 'hsStick')) won = false; if (w.events.some((v) => v.t === 'hsRam')) won = true; w.events.length = 0; }
+    return { rest, stuck, next, won }; };
+  const miss = run(true), hit = run(false); ok(miss.won === false && miss.rest > 0.9 && miss.stuck > 40, `비키면 뿔이 박혀 ${miss.rest.toFixed(2)}초 빈틈`); ok(hit.won === true && hit.next !== 'rest', `맞히면 쉬지 않는다 (다음 ${hit.next})`);
+}
+{ // 불 고리로 가두면 뛰어들거나 들이받는다 · 뺀 기술(거대한 뿔 · 회오리 · 폭염구)은 안 나온다
+  let good = 0, all = 0; for (let i = 0; i < 6; i++) { const { w, e } = mk(100 + i * 12); w.hornTimers(e); w.hornStart(e, w.player, 'cage'); let seq = [], last = null; for (let f = 0; f < 60 * 4; f++) { w.player.hp = w.d.maxHp; w.step(idle(w)); if (e.mv && e.mv !== last) { last = e.mv; seq.push(e.mv.k); } w.events.length = 0; } all++; if (['leap', 'butt'].includes(seq[1])) good++; } ok(good === all, `불 고리 다음은 도약 · 박치기 (${good}/${all})`);
+  const { moves } = fight(130, 80); ok(!moves.gore && !moves.tornado && !moves.orb, `뺀 기술은 안 나온다 (${JSON.stringify(moves)})`);
+}
+{ // 투우: 끝까지 비키면 뿔이 박혀 크게 비틀거린다 · 서 있으면 맞는다
+  const { w, e } = mk(130); w.hornTimers(e); w.hornStart(e, w.player, 'sig'); let hurt = 0, ev = new Set(); for (let f = 0; f < 60 * 9 && e.mv?.k === 'sig'; f++) { w.player.hp = w.d.maxHp; w.player.ccT = 0; w.step(idle(w)); if (w.player.hp < w.d.maxHp) hurt++; for (const v of w.events) ev.add(v.t); w.events.length = 0; } ok(hurt > 0 && ev.has('hsPaw') && ev.has('hsRam'), `투우: 서 있으면 받힌다 (${hurt})`);
+  { const { w, e } = mk(130); w.hornTimers(e); w.hornStart(e, w.player, 'sig'); let win = 0, stuck = 0, runs = 0, side = 1; for (let f = 0; f < 60 * 12; f++) { w.player.hp = w.d.maxHp; w.player.ccT = 0; const o = (w.k2Objs || []).find((q) => q.kind === 'rtBull'), i = idle(w); if (o?.st === 'run' && Math.hypot(w.player.x - e.x, w.player.y - e.y) < 96) { i.moveX = -Math.sin(o.a) * side; i.moveY = Math.cos(o.a) * side; i.dash = true; w.player.dashCd = 0; } w.step(i); if (e.mv?.k === 'woozy') { win++; if (e.mv.show === 'stuck') stuck++; } if (w.events.some((v) => v.t === 'hsCharge')) { runs++; side = -side; } w.events.length = 0; if (win > 60) break; } ok(win > 30 && stuck > 30, `투우: 끝까지 비키면 뿔이 박혀 비틀거린다 (돌진 ${runs}번 · ${win})`); }
 }
 console.log(fails ? `${fails} FAIL` : 'ALL OK'); process.exit(fails ? 1 : 0);

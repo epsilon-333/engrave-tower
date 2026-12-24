@@ -20,7 +20,7 @@ const REACH = {
   ecl: { slash: [0, 120], corona: [0, 235], thrust: [55, 235], dial: [0, 170], annular: [0, 220], pulse: [0, 66] },
 };
 const CLOSE = {
-  golem: ['clap', 'ripple'], witch: ['broom', 'croc'], horn: ['gore'], chief: ['stake', 'axe', 'maw'],
+  golem: ['clap', 'ripple'], witch: ['broom', 'croc'], horn: ['butt', 'rush', 'spin', 'leap'], chief: ['stake', 'axe', 'maw'],
   slime: ['slam', 'lash', 'puff', 'bounce'], snow: ['saws', 'domino', 'hole'], queen: ['waltz', 'fan', 'rose', 'crush'],
   corpse: ['hook', 'upper', 'slam', 'breath', 'stomp', 'burst', 'eat'], necro: ['swipe', 'ring', 'hands', 'lance', 'sac', 'boom'], storm: ['gust', 'ring', 'screech', 'dash', 'fan', 'dive'],
   whale: ['tail', 'swallow', 'inhale', 'thunder', 'ram', 'song'], lode: ['gears', 'junk', 'poles'], factory: ['punch', 'combo'],

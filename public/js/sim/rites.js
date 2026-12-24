@@ -11,7 +11,7 @@ export const CUT = {
   golem: ['spear', 'bloom', 'faces'],
   witch: ['cauldron', 'doll', 'mush'],
   turtle: ['wyrm', 'spout', 'blade'],
-  slime: ['gulp', 'toss', 'wave', 'grab', 'spin', 'call', 'roll'], horn: ['rush'], corpse: ['roll'], storm: ['bolt'], whale: ['song', 'shadow', 'twister'], lode: ['ground'], factory: ['magnet', 'zap', 'spin', 'grid'], drg: ['mist'], sea: ['eel'],
+  slime: ['gulp', 'toss', 'wave', 'grab', 'spin', 'call', 'roll'], horn: ['gore', 'tornado', 'orb'], corpse: ['roll'], storm: ['bolt'], whale: ['song', 'shadow', 'twister'], lode: ['ground'], factory: ['magnet', 'zap', 'spin', 'grid'], drg: ['mist'], sea: ['eel'],
   whp: ['veil', 'rain', 'pit'], pha: ['storm', 'trace'], ecl: ['annular', 'dial', 'eye'],
 };
 const OLD_CD = { horn: 'hk' }; // 제 손으로 고르던 옛 보스의 쿨타임 표
@@ -66,11 +66,15 @@ export const RITES = {
   // 30층: 투우 — 코앞까지 끌어들였다가 마지막에 비켜야 뿔이 헛친다 (일찍 비키면 따라 꺾는다)
   horn: rite(24, 'rtBull', (w, e, p) => ({ i: 0, g: 0, a: k2ang(e, p) }),
     (w, o, e, p, ph) => { const K = RITE.horn, n = K.n[ph], mv = o.mv;
-      if (o.st === 'in') { o.a = k2ang(e, p); mv.show = 'gore'; mv.showFps = 6; mv.showAt ??= w.t; if (o.q > K.aim + (o.i ? 0 : 0.5)) { go(o, 'run'); o.lk = false; o.go = 0; o.hit = false; o.near = 99; mv.show = 'rush'; mv.showAt = w.t; mv.showFps = 14; mv.showLoop = null; w.emit({ t: 'rtSnort', x: e.x, y: e.y, a: o.a }); } return; }
+      if (o.st === 'in') { o.a = k2ang(e, p); if (mv.show !== 'paw') { mv.show = 'paw'; mv.showFps = 9; mv.showAt = w.t; mv.showLoop = 'all'; o.pw = 0.12; } const T = K.aim + (o.i ? 0 : 0.5); // 발굽으로 땅을 긁다가 뿔이 번쩍하면 온다
+        if ((o.pw -= DT) <= 0) { o.pw = 6 / 9; w.emit({ t: 'hsPaw', x: e.x, y: e.y, dir: e.dir }); } if (!o.gl && o.q > T - 0.26) { o.gl = true; w.emit({ t: 'rtGlint', id: e.id, x: e.x, y: e.y, r: 18, col: '#ffd060' }); }
+        if (o.q > T) { go(o, 'run'); o.gl = o.lk = false; o.go = 0; o.hit = false; o.near = 99; mv.show = 'bull'; mv.showAt = w.t; mv.showFps = 16; mv.showLoop = 'all'; w.emit({ t: 'hsCharge', x: e.x, y: e.y, ang: o.a }); } return; }
+      if (o.st === 'skid') { const s = K.spd * 0.55 * Math.max(0, 1 - o.q / 0.3) * DT; w.k2Move(e, e.x + Math.cos(o.a) * s, e.y + Math.sin(o.a) * s); if ((o.pw -= DT) <= 0) { o.pw = 0.06; w.emit({ t: 'hsSkid', x: e.x, y: e.y, dir: e.dir }); } if (o.q > 0.34) { if (o.i < n) { go(o, 'in'); return; } if (o.g < n) return end(w, o, false); end(w, o, true, 3.2); e.dir = Math.cos(o.a) >= 0 ? 1 : -1; if (e.mv) { e.mv.show = 'stuck'; e.mv.showAt = w.t; e.mv.showFps = 8; e.mv.showLoop = 'all'; } w.emit({ t: 'hsStick', id: e.id, x: e.x + e.dir * 16, y: e.y + 3, ang: o.a }); } return; } // 미끄러지며 선다 · 다 헛치면 뿔이 땅에 박힌다
       if (o.st === 'run') { const d = H(e, p.x, p.y); if (!o.lk) { const q = wrap(k2ang(e, p) - o.a); o.a += Math.max(-5.5 * DT, Math.min(5.5 * DT, q)); if (d < K.lock) { o.lk = true; w.emit({ t: 'rtLock', x: p.x, y: p.y }); } }
         const s = K.spd * DT; e.dir = Math.cos(o.a) >= 0 ? 1 : -1; const mvd = w.k2Move(e, e.x + Math.cos(o.a) * s, e.y + Math.sin(o.a) * s); if (o.lk) { o.go += s; o.near = Math.min(o.near, d); }
-        if (!o.hit && d < K.hw + (p.r || 5)) { o.hit = true; hurt(w, e, K.k, e.x, e.y); w.knockPlayer(e.x, e.y, 80); }
-        if (!mvd || o.go > K.past + K.lock || o.q > 2.6) { o.i++; if (o.lk && !o.hit) { o.g++; w.emit({ t: 'rtOle', x: p.x, y: p.y }); } if (o.i >= n) { if (o.g >= n) { w.emit({ t: 'rtHornStuck', x: e.x + e.dir * 18, y: e.y }); return end(w, o, true, 3.2); } return end(w, o, false); } go(o, 'in'); mv.showAt = w.t; mv.showLoop = null; } } }, { own: true }),
+        if (!o.hit && d < K.hw + (p.r || 5)) { o.hit = true; hurt(w, e, K.k, e.x, e.y); w.knockPlayer(e.x, e.y, 80); w.emit({ t: 'hsRam', x: e.x + Math.cos(o.a) * 16, y: e.y + Math.sin(o.a) * 10, ang: o.a }); w.emit({ t: 'shake', v: 6 }); }
+        if ((o.pw -= DT) <= 0) { o.pw = 0.045; w.emit({ t: 'hsTrail', x: e.x, y: e.y, lit: e.fireT > 0 }); }
+        if (!mvd || o.go > K.past + K.lock || o.q > 2.6) { o.i++; if (o.lk && !o.hit) { o.g++; w.emit({ t: 'rtOle', x: p.x, y: p.y }); } go(o, 'skid'); o.pw = 0; mv.show = 'skid'; mv.showAt = w.t; mv.showFps = 9; mv.showLoop = null; } } }, { own: true }),
 
   // 45층: 떼어 던진 팔이 몸으로 기어 돌아간다 — 때릴 때마다 밀려난다 · 닿기 전에 부순다
   corpse: rite(28, 'rtArm', (w, e, p, mv, ph) => { const K = RITE.corpse, L = [], a = k2ang(e, p); for (let i = 0; i < K.n[ph]; i++) { const s = around(w, e.x, e.y, K.from, a + (K.n[ph] > 1 ? (i ? 0.8 : -0.8) : 0.35), 8); if (!s) return null; L.push({ x: s.x, y: s.y, x0: e.x, y0: e.y - 20, tx: s.x, ty: s.y, hp: K.hp[ph], hpM: K.hp[ph], kx: 0, ky: 0, r: 13, hitT: -9 }); } return { L, sh: 2 }; },

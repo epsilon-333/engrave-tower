@@ -3,6 +3,7 @@
 const P = 128, INK = '#0c1406', DEEP = '#18240a', BASE = '#22320e', MUD = '#2a3c11', LINE = '#40581a', WEED = '#5e8226', LIT = '#96cc3c', SHINE = '#e4ffa8';
 const hs = (a, b, k) => { const x = Math.sin(a * 127.1 + b * 311.7 + k * 74.7) * 43758.5453; return x - Math.floor(x); };
 const pn = (x, y, sx, sy, k) => { const nx = P / sx, ny = P / sy, X = x / sx, Y = y / sy, i = Math.floor(X), j = Math.floor(Y), f = X - i, h = Y - j, H = (a, b) => hs(((a % nx) + nx) % nx, ((b % ny) + ny) % ny, k), u = f * f * (3 - 2 * f), v = h * h * (3 - 2 * h); return (H(i, j) * (1 - u) + H(i + 1, j) * u) * (1 - v) + (H(i, j + 1) * (1 - u) + H(i + 1, j + 1) * u) * v; }; // 128칸마다 이어지는 잡음
+const BUB = [['.l.', 'dwd'], ['.lw.', 'lsww', 'dwwd', '.kk.'], ['..lww..', '.lsswd.', 'lswwwdk', 'dwwwwdk', '.kdddk.', '..kkk..'], ['s.....s', '..l.l..', 'l.....l', '.dkkkd.', '..ddd..']]; // 반쯤 물 위로 부푼 거품 → 톡
 const CELL = new Map(), hex = (c) => [parseInt(c.slice(1, 3), 16), parseInt(c.slice(3, 5), 16), parseInt(c.slice(5, 7), 16)];
 function cell(a, b, c, d, vx, vy) { // a b / c d = 모서리 짙기 0~3
   const key = (((((a * 4 + b) * 4 + c) * 4 + d) * 8 + vx) * 8) + vy; let im = CELL.get(key); if (im) return im;
@@ -22,5 +23,5 @@ export function drawBogTiles(g, w, cx, cy, VW, VH) {
   const px = (x, y, c, s = 1, h = s) => { g.fillStyle = c; g.fillRect(x, y, s, h); };
   for (const [i, o] of bog) { if (o.d > 0 || o.t < 0.7 || o.max - o.t < 0.4) continue; const tx = i % tw, ty = (i / tw) | 0, h = hs(tx, ty, 5); if (h > 0.5) continue; const X = tx * 16, Y = ty * 16; if (X < cx - 16 || X > cx + VW || Y < cy - 16 || Y > cy + VH) continue; // 독 거품: 부풀다 톡 터진다
     const T = 1.3 + h * 2.4, v = w.t / T + h * 9, n = Math.floor(v), u = v - n, x = X + 3 + ((hs(tx, ty, n) * 10) | 0), y = Y + 5 + ((hs(ty, tx, n) * 8) | 0);
-    if (u < 0.22) px(x, y, LIT); else if (u < 0.45) { px(x - 1, y - 1, INK, 4, 4); px(x, y - 1, WEED, 2, 3); px(x, y, LIT); } else if (u < 0.74) { px(x - 2, y - 2, INK, 6, 5); px(x - 1, y - 3, INK, 4, 7); px(x - 1, y - 2, WEED, 4, 5); px(x - 1, y - 2, LIT, 3, 3); px(x - 1, y - 2, SHINE); } else if (u < 0.84) { for (const [a, b] of [[-3, -1], [3, -1], [0, -4], [-2, 2], [2, 2]]) px(x + a, y + b, SHINE); } }
+    const B = u < 0.2 ? BUB[0] : u < 0.42 ? BUB[1] : u < 0.76 ? BUB[2] : u < 0.86 ? BUB[3] : null; if (!B) continue; const C = { k: DEEP, d: LINE, w: WEED, l: LIT, s: SHINE }; B.forEach((r, j) => { for (let q = 0; q < r.length; q++) if (r[q] !== '.') px(x + q - (r.length >> 1), y + j - B.length + 1, C[r[q]]); }); }
 }

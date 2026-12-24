@@ -2,6 +2,7 @@
 // 2026-12-14 사용자: 소심하게 그리지 말 것 · 노란 알갱이 대신 불 · 부채꼴은 예고도 부채꼴 · 근접은 바람으로 주먹이 보이게
 // Renderer.prototype 에 붙는다 — this 는 Renderer
 import { sfx } from '../audio.js';
+import { hornBlade, hornBack } from './steedfx.js';
 import { flameSprite, fireFieldSprite, pillarSprite, fireballSprite, tornadoSprite, fireRingSprite, fireArcSprite, flareSprite, cometSprite, BAYER4 } from './pxfx.js';
 
 const R = Math.round;
@@ -50,8 +51,7 @@ export const HornFxMethods = {
     if (ground) for (const o of w.hornObjs || []) if (o.k === 'tornado') { const im = fireFieldSprite(26, fr, 2, ''); g.drawImage(im, R(o.x - im.ox), R(o.y - im.oy)); } // 회오리 밑동의 불바닥
     if (ground) for (const e of w.enemies) { // 불꽃화의 큰 불은 몸 뒤에서
       if (e.dead || !(e.fireT > 0) || e.def?.ownKit !== 'horn') continue;
-      const d = e._bm?.vd ?? e.dir ?? 1, y0 = e.y - (e.jumpH || 0);
-      this.hFl(g, e.x - d * 6, y0 - 22, 15, fr, 1); this.hFl(g, e.x + d * 2, y0 - 26, 12, fr + 1, 0); // 등 뒤에서 솟는다 (작은 불덩이가 몸 앞에 따로 떠 보이지 않게)
+      hornBack(g, e, T); // 등 뒤에서 솟는다 (작은 불덩이가 몸 앞에 따로 떠 보이지 않게)
     }
     const L = this.hfx; if (!L?.length) return;
     for (const f of this._one ? [this._one] : L) { if (!this._one && !ground && f.dz) continue;
@@ -108,6 +108,6 @@ export const HornFxMethods = {
     if (!this._one) this.hfx = L.filter((f) => f.t > 0);
   },
   // 불꽃검기: 크게 휜 초승달 불 (날아가는 쪽이 볼록 · 가운데가 가장 크고 뜨겁다)
-  drawHornSlash(pr) { this.hRot(this.g, fireArcSprite(26, 2.1, (now() * 12) | 0, 16, 9), pr.x - Math.cos(Math.atan2(pr.vy, pr.vx)) * 20, pr.y, Math.atan2(pr.vy, pr.vx), 0.85); }, // 크게 휜 초승달 불 한 장
+  drawHornSlash(pr) { if (pr.src?.def?.ownKit === 'horn') return hornBlade(this.g, pr, now()); this.hRot(this.g, fireArcSprite(26, 2.1, (now() * 12) | 0, 16, 9), pr.x - Math.cos(Math.atan2(pr.vy, pr.vx)) * 20, pr.y, Math.atan2(pr.vy, pr.vx), 0.85); }, // 크게 휜 초승달 불 한 장
   drawHornSpark(pr) { const a = Math.atan2(pr.vy, pr.vx), fr = (now() * 12) | 0; this.hRot(this.g, cometSprite(18, 5, fr), pr.x, pr.y, a); const im = fireballSprite(6, fr); this.g.drawImage(im, R(pr.x - im.ox), R(pr.y - im.oy)); },
 };

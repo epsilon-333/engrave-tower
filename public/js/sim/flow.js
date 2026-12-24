@@ -2,7 +2,7 @@
 // FLOW[own] = {
 //   chain: { 앞 기술: [[뒤 기술, 확률 | [1·2·3단계 확률], { wait 초, when(w, e, p, mv, ph) }], …] },   위에서부터 하나만 · 한 번 이으면 every초 동안 다시 안 잇는다
 //   rest:  { 기술: 초 | [1·2·3단계 초] | (w, e, p, mv, ph) → 초 }, row: { 기술: 그림 줄 }              줄이 없으면 'rest'
-//   every: 이음 사이 (기본 5초) }
+//   every: 이음 사이 (기본 5초) · 이음에 free: true 를 두면 그 사이와 상관없이 잇는다 (세 수를 잇는 보스) }
 // 크게 비틀거리는 것(받는 피해 ×1.4)은 sim/rites.js woozy · 여기 rest 는 그냥 쉬는 것이다
 import { DT } from './world.js';
 import { reachOk } from '../data/bossreach.js';
@@ -10,6 +10,7 @@ import { reachOk } from '../data/bossreach.js';
 const at = (v, ph) => (Array.isArray(v) ? v[Math.min(v.length - 1, ph)] : v);
 const D = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 
+const caged = (w, e, p) => (w.hornCages || []).some((c) => c.t > 0.5 && [e, p].every((q) => Math.hypot(q.x - c.x, (q.y - c.y) / 0.75) < c.r));
 const objs = (w, k) => (w.k2Objs || []).filter((o) => o.kind === k && o.t > 0);
 
 export const FLOW = {
@@ -29,6 +30,14 @@ export const FLOW = {
   turtle: { every: 2.4,
     chain: { rocks: [['charge', [0.7, 0.85, 1], { wait: 0.12 }]], bash: [['charge', [0.5, 0.65, 0.8], { wait: 0.15, when: (w, e, p) => D(e, p) > 90 }]], slam: [['crawl', [0.45, 0.6, 0.75], { wait: 0, when: (w, e, p) => D(e, p) > 58 }]], erupt: [['bombs', [0.6, 0.75, 0.9], { wait: 0.05 }]] },
     rest: { shell: [1.2, 1.1, 1], heat: [1.4, 1.3, 1.2], breath: 0.6, charge: 0.45 }, row: { shell: 'dizzy', charge: 'dizzy' } },
+  // 30 뿔 기사: 쉬지 않고 들이받는 황소 — 불 고리로 가두고 뛰어들어 불벽에 처박는다 · 내리꽂자마자 둘레를 벤다 · 주먹 넷 뒤에 뿔 · 날려 보내면 돌며 쫓아가 검기. 헛친 뿔은 땅에 박혀 끙끙 뽑는다
+  horn: { every: 2,
+    chain: { cage: [['leap', 1, { wait: 0, when: (w, e, p) => D(e, p) > 74 }], ['butt', 1, { wait: 0.05 }]],
+      leap: [['butt', 1, { wait: 0.05, free: true, when: (w, e, p) => caged(w, e, p) && D(e, p) < 86 }], ['spin', [0.55, 0.7, 0.85], { wait: 0, when: (w, e, p) => D(e, p) < 70 }]],
+      rush: [['butt', [0.45, 0.6, 0.75], { wait: 0, when: (w, e, p) => D(e, p) < 86 }]],
+      butt: [['dash', [0.65, 0.8, 0.95], { wait: 0.1, free: true, when: (w, e, p, mv) => mv.won && D(e, p) < 172 }], ['slash', 0.8, { wait: 0.1, free: true, when: (w, e, p, mv) => mv.won }]],
+      dash: [['slash', [0.4, 0.55, 0.7], { wait: 0, free: true, when: (w, e, p) => D(e, p) > 66 }]] },
+    rest: { butt: (w, e, p, mv, ph) => (mv.stuck ? [1.15, 1.05, 0.95][ph] : 0), flare: [0.8, 0.7, 0.6], spin: (w, e, p, mv) => (mv.from ? 0 : 0.4) }, row: { butt: 'stuck', spin: 'dizzy' } },
   // 65 공장관리자: 두 수를 이어 둔다 — 압착기로 벽에서 몰아내고 주먹 · 가시로 줄을 비우고 그 줄에 주먹 · 셔터를 내리고 문에 미사일 · 기름으로 밀어 넣고 레이저
   factory: { every: 2.4,
     chain: { press: [['rocket', 0.85, { wait: 0.25 }]], spikes: [['rocket', [0.8, 0.9, 1], { wait: 0 }]], shutter: [['missiles', 1, { wait: 0.1 }]],
@@ -45,12 +54,12 @@ const REST = {
 // 기술이 제 손으로 끝났을 때만 (기절 · 빙결로 끊긴 것은 잇지 않는다)
 function flowEnd(w, e, p, mv, n, F) {
   const ph = Math.min(2, e.bphase || 0), k = mv.k, row = F.row?.[k]; if (k === 'rest' || k === 'woozy' || k === 'dazed' || F.busy?.(e)) return; // busy: 옛 코드가 제 손으로 이어 갈 때
-  if (w.t - (e.flowAt ?? -99) > (F.every ?? 5) && !p.down) for (const [to, q, o = {}] of F.chain?.[k] || []) {
-    if (o.when && !o.when(w, e, p, mv, ph)) continue; if (!w.rng.chance(at(q, ph))) continue;
+  const late = w.t - (e.flowAt ?? -99) > (F.every ?? 5); if (!p.down) for (const [to, q, o = {}] of F.chain?.[k] || []) {
+    if (!late && !o.free) continue; if (o.when && !o.when(w, e, p, mv, ph)) continue; if (!w.rng.chance(at(q, ph))) continue;
     e.flowAt = w.t; e.k2Next = { k: to, at: w.t + (o.wait ?? 0.1), till: w.t + (o.wait ?? 0.1) + 1.4, from: k }; return;
   }
   const r = F.rest?.[k], t = typeof r === 'function' ? r(w, e, p, mv, ph) : r != null ? at(r, ph) : 0;
-  if (t > 0) { e.kRest = t; e.kRestRow = (typeof row === 'function' ? row(mv) : row) || null; w.k2Start(e, p, n, 'rest'); }
+  if (t > 0) { e.kRest = t; e.kRestRow = (typeof row === 'function' ? row(mv) : row) || null; const dir = e.dir; w.k2Start(e, p, n, 'rest'); if (e.kRestRow === 'stuck') e.dir = dir; } // 박힌 채로는 돌아보지 못한다
 }
 
 export function installFlow(W) {

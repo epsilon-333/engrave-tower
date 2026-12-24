@@ -35,6 +35,9 @@ export const GAIT = {
   turtle: (w, e, p, ux, uy, l, K, ph) => { const T = [0.86, 0.76, 0.66][ph], u0 = K.u || 0, u = K.u = (u0 + DT / T) % 1; K.act = w.t; for (const q of [0.25, 0.75]) if (u0 < q && u >= q) w.emit({ t: 'bossStep', own: 'turtle', id: e.id, x: e.x + (q < 0.5 ? 9 : -9), y: e.y, dir: e.dir || 1 });
     if (l < e.r + (p.r || 5) + 2 && K.lx != null) { const mx = e.x - K.lx, my = e.y - K.ly, m = Math.hypot(mx, my); if (m > 0 && m < 4 && !p.down && !p.kb && !w.blocked(p.x + ux * m, p.y + uy * m, p.r || 5)) { p.x += ux * m; p.y += uy * m; } } K.lx = e.x; K.ly = e.y;
     const s = (l > 120 ? 1.7 : 1.25) * (0.72 + 0.56 * Math.sin(u * PI * 2) ** 2); return l < e.r - 4 ? [0, 0] : [ux * s, uy * s]; },
+  // 30 뿔 기사: 고개를 숙이고 곧장 · 멀면 황소처럼 내달린다(발굽마다 불티) · 코앞까지 밀고 들어온다
+  horn: (w, e, p, ux, uy, l, K) => { K.far = l > (K.far ? 82 : 116); const T = K.far ? 0.4 : 0.54, u0 = K.u || 0, u = K.u = (u0 + DT / T) % 1; K.act = w.t; for (const q of [0.12, 0.62]) if (u0 < q && u >= q) w.emit({ t: 'bossStep', own: 'horn', id: e.id, x: e.x, y: e.y, dir: e.dir || 1, half: !K.far });
+    const s = K.far ? 2 : 1.35; return l < e.r + 8 ? [0, 0] : ease(K, [ux * s, uy * s], 0.14); },
   // 35 서리 눈사람: 뒤뚱뒤뚱 좌우로 흔들며 · 얼음판 위에서는 쌩 미끄러진다
   snow: (w, e, p, ux, uy, l, K) => { K.t = (K.t || 0) + DT; flip(w, e, K, 1.6, 2.8); const ice = icy(w, e.x, e.y), sw = Math.sin(K.t * 5.2) * 0.75, f = l > 120 ? 1 : l < 78 ? -0.35 : 0.1, sd = l > 120 ? 0 : 0.8 * K.side, vx = ux * f - uy * (sd + sw), vy = uy * f + ux * (sd + sw), a = Math.atan2(vy, vx), k = Math.min(1.3, Math.hypot(vx, vy)); return ice ? ease(K, go(w, e, K, a, 2.6), 0.035) : ease(K, go(w, e, K, a, k), 0.3); },
   // 40 얼음 여왕: 멀리서 크게 원을 그리며 미끄러진다
@@ -79,7 +82,7 @@ export const GAIT = {
   ecl: (w, e, p, ux, uy, l, K, ph) => { const s = stride(w, e, K, [1.25, 0.95, 0.72][ph], 0.5, [1.7, 2.6, 3.4][ph], 0.3, 'ecl'); return l < 60 ? [0, 0] : [ux * s, uy * s]; },
 };
 
-export const STEPPER = new Set(['golem', 'turtle', 'slime', 'corpse', 'sea', 'moon', 'ecl']); // 길을 돌아갈 때도 같은 걸음
+export const STEPPER = new Set(['horn', 'golem', 'turtle', 'slime', 'corpse', 'sea', 'moon', 'ecl']); // 길을 돌아갈 때도 같은 걸음
 
 // 나까지 몸이 트여 있을 때 제 걸음 (막혔으면 null → 길찾기)
 export function gaitDir(w, e, p, l, ux, uy) {

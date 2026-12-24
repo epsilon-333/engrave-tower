@@ -295,13 +295,13 @@ const ARENAS = {
     for (const [ox, oy] of [[-0.45, -0.3], [0.45, -0.3], [-0.45, 0.35], [0.45, 0.35]]) A.rect(Math.round(A.cx + ox * A.rx) - 1, Math.round(A.cy + oy * A.ry) - 1, 2, 2, T_WALL);
     A.shift(2, tilesOf(A, (x, y) => { const e = Math.min(x - 4, A.tw - 5 - x, y - 9, A.th - 5 - y); return A.get(x, y) === T_FLOOR && e === 2; }));
   },
-  climbRift(A) { // 균열의 심장: 가운데에서 뻗은 용암 균열 여섯 — 단계마다 균열이 넓어진다
+  climbRift(A) { // 균열의 심장: 들이받기 좋은 둥근 투우장 — 가운데는 비고 둘레에 용암 웅덩이 여섯 · 단계마다 웅덩이가 번진다 (2026-12-24 · 예전 용암 균열 여섯은 가운데를 갈라 돌진이 막혔다)
     A.name = '균열의 심장';
     A.ell(A.cx, A.cy, A.rx, A.ry, T_FLOOR, 0.1);
-    const arms = []; for (let i = 0; i < 6; i++) arms.push((i / 6) * Math.PI * 2 + 0.26);
-    const crack = (w0, w1) => tilesOf(A, (x, y) => { const dx = x + 0.5 - A.cx, dy = (y + 0.5 - A.cy) * (A.rx / A.ry), d = Math.hypot(dx, dy); if (d < 4 || d > A.rx * 0.95) return false; return arms.some((a) => { const da = Math.abs(Math.atan2(Math.sin(Math.atan2(dy, dx) - a), Math.cos(Math.atan2(dy, dx) - a))); const off = d * Math.sin(da); return da < 1.2 && off >= w0 && off < w1; }) && A.get(x, y) === T_FLOOR; });
-    for (const i of crack(0, 0.7)) A.M.t[i] = T_LIQUID;
-    A.shift(1, crack(0.7, 1.4)); A.shift(2, crack(1.4, 2.1));
+    const pools = [0.35, 1.2, 2.05, 3.45, 4.15, 5.25].map((a, i) => [A.cx + Math.cos(a) * A.rx * 0.86, A.cy + Math.sin(a) * A.ry * 0.86, 1.7 + (i % 3) * 0.45]);
+    const lava = (g0, g1) => tilesOf(A, (x, y) => A.get(x, y) === T_FLOOR && pools.some(([px, py, r]) => { const d = Math.hypot(x + 0.5 - px, (y + 0.5 - py) * 1.15) - r; return d > g0 && d <= g1; }) && !pools.some(([px, py, r]) => Math.hypot(x + 0.5 - px, (y + 0.5 - py) * 1.15) - r <= g0));
+    for (const i of lava(-9, 0)) A.M.t[i] = T_LIQUID;
+    A.shift(1, lava(0, 0.9)); A.shift(2, lava(0.9, 1.8));
   },
   // 31~40 서리 회랑
   frostOgre(A) { // 빙하 동굴: 얼음 기둥 여덟 (손아귀 사슬을 끊을 엄폐) · 눈 쌓인 바닥

@@ -280,6 +280,7 @@ function plazaStatic(g, m) {
   }
 }
 
+const CRYST = [['....kk.....', '...kwck....', '...kwck.kk.', '..kwwcdkwck', '..kwccdkwck', 'k.kwccdkwcd', 'wkkwccdkccd', 'wckwccdkcdk', 'ccdkccdkcdk', '.kdkcddkdk.', '..kkkkkkk..'], ['.....kk.', '....kwck', '...kwwck', '...kwcdk', '..kwccdk', '..kwcdk.', '.kkwcdk.', 'kwkccdk.', 'kcdkddk.', '.kkkkk..'], ['..k....', '.kwk...', '.kwck.k', 'kwcdkwk', 'kwcdkck', '.kkkkk.']];
 export function drawDeco(g, d) {
   const { x, y, v } = d;
   const P = (c, dx, dy, w = 1, h = 1) => { g.fillStyle = c; g.fillRect(x + dx, y + dy, w, h); };
@@ -313,9 +314,7 @@ export function drawDeco(g, d) {
     case 'lily': P('#3a7a3a', -2, 0, 5, 2); P('#e88ab8', 0, -1, 1, 1); break;
     case 'ember': P('#ff7a2a', 0, 0, 2, 1); P('#ffd24a', 0, 0, 1, 1); break;
     case 'bone': case 'skullDeco': { const s = sprite('skull'); if (s && v % 2 === 0) g.drawImage(s, x - 8, y - 12); else { P('#d8d2bf', -3, 0, 6, 1); P('#d8d2bf', -4, -1, 1, 3); P('#d8d2bf', 2, -1, 1, 3); } break; }
-    case 'crystalR': P('#0d0b10', -2, -6, 5, 7); P('#ff5a2a', -1, -5, 3, 5); P('#ffb08a', -1, -5, 1, 2); break;
-    case 'crystalB': P('#0d0b10', -2, -7, 5, 8); P('#7ad8ff', -1, -6, 3, 6); P('#e8f8ff', -1, -6, 1, 3); break;
-    case 'icicle': P('#a8d8f0', -2, -2, 4, 1); P('#c8ecff', -1, -1, 2, 2); break;
+    case 'crystalR': case 'crystalB': case 'icicle': { const c = d.kind === 'crystalR' ? { k: '#1a0c10', w: '#ffd0a8', c: '#ff6e30', d: '#a82c18' } : d.kind === 'crystalB' ? { k: '#0e1824', w: '#f2fcff', c: '#86d8f8', d: '#3c88bc' } : { k: '#1c3448', w: '#ffffff', c: '#c4ecfc', d: '#7cb8d8' }, L = d.kind === 'icicle' ? CRYST[2] : CRYST[v & 1]; L.forEach((r, j) => { for (let i = 0; i < r.length; i++) if (r[i] !== '.') P(c[r[i]], i - (r.length >> 1), j - L.length + 1); }); break; } // 깨진 수정 무더기
     case 'tomb': P('#0d0b10', -4, -9, 9, 10); P('#6a6478', -3, -8, 7, 8); P('#8a849a', -3, -8, 7, 1); P('#4a4458', 0, -6, 1, 4); P('#4a4458', -1, -5, 3, 1); break;
     case 'candle': P('#e8e0c8', 0, -3, 2, 3); P('#ffd24a', 0, -5, 1, 2); break;
     case 'brazier': { // 결투장 화로: 돌 받침 · 쇠 그릇 · 숯불

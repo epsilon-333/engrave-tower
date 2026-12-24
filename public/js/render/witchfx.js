@@ -4,12 +4,18 @@ import { sfx } from '../audio.js';
 import { swampWaveSprite } from './pxfx.js';
 import { ditherShape } from './dither.js';
 import { drawBogTiles } from './bog.js';
+import { splash, SPLASH_N, pixels, noise, dith, onWater } from './fxkit.js';
 
 const V = { ink: '#12200a', dark: '#2c5418', mid: '#4f8a22', hi: '#8fd84a', glow: '#d4ff92', purple: '#6a3f78' }; // 독 (마녀의 초록 구슬 색)
 const BARK = { ink: '#1a120c', dark: '#3e2c1c', mid: '#5e4428', hi: '#86643e', moss: '#5f7f2a' };
 const R = Math.round;
 const hsh = (a, b, c = 0) => { let h = (Math.imul(a + 7, 374761393) + Math.imul(b + 3, 668265263) + Math.imul(c + 1, 1442695041)) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
 const cache = new Map();
+const VP = [V.ink, V.dark, '#3c701c', V.mid, '#6eb034', V.hi, V.glow]; // 독액 일곱 단
+// 땅에 퍼진 독액: 가장자리가 갈래져 번지고 아래쪽 안이 반짝인다 (f 0 → 3 마르며 줄어든다)
+const splatImg = (r, sd, f) => pixels(`wsplat${r}_${sd}_${f}`, r * 3 + 8, R(r * 1.9) + 8, (x, y) => { const X = x + 0.5 - (r * 3 + 8) / 2, Y = (y + 0.5 - (R(r * 1.9) + 8) / 2) / 0.6, a = Math.atan2(Y, X), d = Math.hypot(X, Y) / (r * (0.72 + 0.62 * noise(Math.cos(a) * 7 + 20 + sd * 9, Math.sin(a) * 7 + 20, 2.6, sd)) * (1 - f * 0.13)); if (d > 1 || (f && noise(x, y, 3, sd + 5) < f * 0.17)) return null; if (d > 0.86) return [V.ink, 0.9]; const l = Y / r + (noise(x, y, 3.4, sd + 2) - 0.5) * 0.9; return [d > 0.7 ? V.dark : l > 0.42 ? V.hi : l > 0.02 ? V.mid : V.dark, 1]; });
+// 물 위로 번지는 독 물결: 끊기고 굵기가 다른 테 한 겹 (f 0 → 5)
+const rippleImg = (r, f) => pixels(`wrip${r}_${f}`, r * 2 + 8, R((r * 2 + 8) * 0.55), (x, y) => { const X = x + 0.5 - r - 4, Y = (y + 0.5 - (r + 4) * 0.55) / 0.55, d = Math.hypot(X, Y), a = Math.atan2(Y, X), u = (f + 1) / 6, q = r * (0.3 + 0.7 * u) + (noise(Math.cos(a) * 9 + 30, Math.sin(a) * 9 + 30, 2.4, 3) - 0.5) * 5, th = 3.4 * (1 - u * 0.6) * (0.4 + noise(Math.cos(a) * 8 + 9, Math.sin(a) * 8 + 9 + f, 2.2, 7) * 1.3), e = (d - q) / th; if (Math.abs(e) > 1 || !dith(x, y, 1.5 - u)) return null; return [e > 0.35 ? V.dark : e > -0.3 ? V.hi : V.mid, 1]; });
 // 맹독 구슬 (도트): 짙은 테 · 안에서 소용돌이치는 독 · 왼쪽 위 빛 · f: 4장 (소용돌이가 돈다)
 function orbSprite(r, f, pv = false) { // pv: 3단계 보라초록 구슬 (보라 몸에 초록 소용돌이)
   const key = `o${r}|${f}|${pv ? 1 : 0}`; let c = cache.get(key); if (c) return c;
@@ -98,7 +104,7 @@ export const WitchFxMethods = {
       case 'witchOrbPop': { // 맹독 구슬이 터진다: 독액이 사방으로 · 독 연기 · 바닥에 독액 자국 (물이면 초록 물결)
         const wet = this.wWater(ev.x, ev.y + 6);
         this.wDrops(ev.x, ev.y, 18, 110, 120);
-        L.push({ k: 'pop', x: ev.x, y: ev.y, r: ev.r, t: 0.3, max: 0.3 });
+        L.push({ k: 'pop', x: ev.x, y: ev.y, r: ev.r, t: 0.42, max: 0.42, sd: (Math.random() * 4) | 0 });
         L.push(wet ? { k: 'gripple', x: ev.x, y: ev.y + 6, r: ev.r, t: 1, max: 1 } : { k: 'splat', x: ev.x, y: ev.y + 6, r: ev.r * 0.7, t: 2.5, max: 2.5, seed: Math.random() * 100 });
         sfx('hitHeavy', { vol: 0.6, rate: 1.3 }); sfx('reaction', { vol: 0.35, rate: 1.4 }); return true; }
       case 'witchSwampTele': L.push({ k: 'boil', x: ev.x, y: ev.y, r: ev.r, t: ev.dur, max: ev.dur }); return true;
@@ -177,18 +183,11 @@ export const WitchFxMethods = {
         if (Ls > 2) { if (sp > 0.6) for (const [px, py] of pts) { g.fillStyle = 'rgba(10,16,6,0.35)'; g.fillRect(R(px) - 1, R(py) + 2, 3, 1); } // 누운 줄기의 그림자
           tentacle(g, pts, 3.2, 1.3, f.seed); }
       } else if (f.k === 'pop') { // 터지는 순간: 짙은 테가 부풀다 찢어진다
-        const rr = f.r * (0.3 + u * 0.7); g.globalAlpha = k;
-        for (let i = 0; i < 22; i++) { const a = (i / 22) * Math.PI * 2, j = 0.85 + hsh(i, 3) * 0.3; g.fillStyle = i % 3 ? V.hi : V.glow; g.fillRect(R(f.x + Math.cos(a) * rr * j), R(f.y + Math.sin(a) * rr * j * 0.62), 2, 2); }
-        g.globalAlpha = 1;
+        const q = Math.min(SPLASH_N - 1, Math.floor(u * SPLASH_N)), z = Math.max(4, R(f.r * 0.24)), im = splash('wv', z, q, VP, f.sd | 0, { fan: 2.5, tall: 3 }); g.drawImage(im, R(f.x - im.width / 2), R(f.y + 7 - im.height + 9)); // 터지는 순간: 독액이 왈칵 솟는다
       } else if (f.k === 'splat') { // 바닥에 남은 독액 자국: 울퉁불퉁 · 옅어지며 마른다
-        const a = Math.min(1, k * 2); g.globalAlpha = a * 0.85;
-        for (let i = 0; i < 7; i++) { const an = (i / 7) * Math.PI * 2 + f.seed, d = f.r * 0.5 * hsh(i, 5, f.seed | 0); blob(g, f.x + Math.cos(an) * d, f.y + Math.sin(an) * d * 0.5, f.r * 0.35, f.r * 0.15, V.dark); }
-        blob(g, f.x, f.y, f.r * 0.45, f.r * 0.2, V.mid); g.fillStyle = V.hi; g.fillRect(R(f.x - f.r * 0.2), R(f.y - 1), 2, 1);
-        g.globalAlpha = 1;
+        const im = splatImg(Math.max(5, R(f.r * 0.62)), (f.seed | 0) % 5, u < 0.5 ? 0 : Math.min(3, 1 + Math.floor((u - 0.5) * 6))); g.globalAlpha = Math.min(1, k * 3); g.drawImage(im, R(f.x - im.width / 2), R(f.y - im.height / 2)); g.globalAlpha = 1;
       } else if (f.k === 'gripple') { // 물 위: 초록 독이 번지는 물결
-        for (const [kk, col] of [[1, V.hi], [0.6, '#9ccfe8']]) { const rr = f.r * (0.2 + u * 0.9) * kk, n = Math.max(8, R(rr * 2.2)); g.fillStyle = col; g.globalAlpha = k * 0.85;
-          for (let i = 0; i < n; i++) { if (i % 3 === 2) continue; const a = (i / n) * Math.PI * 2; g.fillRect(R(f.x + Math.cos(a) * rr), R(f.y + Math.sin(a) * rr * 0.42), 1, 1); } }
-        g.globalAlpha = 1;
+        const q = Math.min(5, Math.floor(u * 7)); if (u > 0.86) continue; f.im ||= []; if (f.im[q] === undefined) f.im[q] = onWater(w, rippleImg(R(f.r * 0.9), q), f.x, f.y); const im = f.im[q]; if (im) g.drawImage(im, R(f.x - im.width / 2), R(f.y - im.height / 2));
       } else if (f.k === 'boil') { // 물이 늪으로: 거품이 끓고 · 독 연기가 오른다
         const n = f.gas ? 4 : 2;
         for (let i = 0; i < n; i++) { if (Math.random() > 0.7) continue; const a = Math.random() * Math.PI * 2, d = Math.sqrt(Math.random()) * f.r, x = f.x + Math.cos(a) * d, y = f.y + Math.sin(a) * d * 0.7; if (!this.wWater(x, y)) continue;
