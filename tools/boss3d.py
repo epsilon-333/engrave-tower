@@ -116,7 +116,7 @@ def stamp(img, part, ids, q, dots, force=False):    # 눈처럼 작은 것은 �
 
 _R = None
 def _go(a): return _R(a)
-def main(render, A, file, base, extra=None, tip=None):
+def main(render, A, file, base, extra=None, tip=None, pts=None):
     """A: 줄 이름 → 자세 목록. 인자(보기.png)를 주면 4배 미리보기만 · 두 번째 인자로 줄 이름(쉼표)을 고른다"""
     global _R; _R = render; W, H = L.W, L.H; pv = sys.argv[1] if len(sys.argv) > 1 else None
     if len(sys.argv) > 2: A = {k: A[k] for k in sys.argv[2].split(',')}
@@ -135,5 +135,7 @@ def main(render, A, file, base, extra=None, tip=None):
     J = {k: {'row': rows[k], 'n': len(l)} for k, l in A.items()}
     if tip:      # 장면마다 지팡이 끝 · 입 · 손 자리 (오른쪽을 볼 때 · 몸 가운데와 칸 바닥에서 잰 칸) — 이펙트가 여기서 나온다 (renderer bossTip)
         for k, l in A.items(): J[k]['tip'] = [[int(round(a - W / 2)), int(round(b - H))] for a, b in (scr(tip(P)) for P in l)]
+    if pts:      # 그 밖의 자리 여럿 (pts(P) → 자리 목록 · renderer bossPt(e, i))
+        for k, l in A.items(): J[k]['pts'] = [[v for q in pts(P) for v in (int(round(scr(q)[0] - W / 2)), int(round(scr(q)[1] - H)))] for P in l]
     json.dump({base: {'img': f'{file}.png', 'w': W, 'h': H, 'anims': J}}, open(os.path.join(HERE, 'sprites', f'{file}.json'), 'w'), ensure_ascii=False)
     import sprites; sprites.build_manifest(); print(base, {k: len(v) for k, v in A.items()}, sheet.size)

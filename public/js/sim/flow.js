@@ -102,6 +102,12 @@ export const FLOW = {
       burrow: [['crack', [0.55, 0.7, 0.85], { wait: 0, free: true, when: (w, e, p, mv) => mv.won && GD(e, p) > 58 }], ['tail', [0.5, 0.65, 0.8], { wait: 0, when: (w, e, p, mv) => !mv.won && GD(e, p) > 46 }]], fan: [['swing', [0.5, 0.65, 0.8], { wait: 0, when: (w, e, p) => GD(e, p) > 58 }]],
       swing: [['kick', [0.6, 0.75, 0.9], { wait: 0, free: true, when: (w, e, p) => GD(e, p) < 50 }], ['lash', [0.4, 0.55, 0.7], { wait: 0, when: (w, e, p) => GD(e, p) < 138 }]], tail: [['hook', [0.45, 0.6, 0.75], { wait: 0, when: (w, e, p) => GD(e, p) > 76 && GD(e, p) < 198 }]] },
     rest: { swing: [0.8, 0.7, 0.6], whirl: 0.55, tail: 0.4, fan: 0.35, lash: 0.3, kick: (w, e, p, mv) => (mv.won ? 0 : 0.3) } },
+  // 90 파라오: 제 손은 까딱하지 않는다 — 날개로 밀어낸 자리에 도리깨 · 관에 가뒀다 뱉은 자리에 오벨리스크 · 미라를 부르고 저주를 건다(저주를 미라 곁에서 버리면 같이 터진다) · 피라미드로 흩어 놓고 글자를 쓴다
+  //    큰 부름(배 · 피라미드 · 오벨리스크) 뒤에는 왕좌에 앉아 턱을 괸다 — 느긋한 것이 이 왕의 빈틈이다 · 가면의 빛을 다 쏟으면 주저앉는다 (sim/pharaoh.js dazed)
+  pha: { every: 2.2,
+    chain: { wing: [['flail', [0.65, 0.8, 0.95], { wait: 0, free: true, when: (w, e, p, mv) => mv.won && GD(e, p) > 46 && GD(e, p) < 170 }], ['glyph', [0.4, 0.55, 0.7], { wait: 0, when: (w, e, p) => GD(e, p) > 90 }]], coffin: [['obel', [0.9, 1, 1], { wait: 0, free: true, when: (w, e, p, mv) => mv.won }], ['pyra', [0.4, 0.55, 0.7], { wait: 0, when: (w, e, p, mv) => !mv.won }]],
+      flail: [['wing', [0.55, 0.7, 0.85], { wait: 0, when: (w, e, p) => GD(e, p) < 66 }]], mummy: [['curse', [0.55, 0.75, 0.9], { wait: 0.05 }]], ray: [['glyph', [0.35, 0.5, 0.65], { wait: 0.05 }]], glyph: [['flail', [0.3, 0.45, 0.6], { wait: 0, when: (w, e, p) => GD(e, p) < 160 }]], curse: [['flail', [0.4, 0.55, 0.7], { wait: 0, when: (w, e, p) => GD(e, p) < 160 }], ['pyra', [0.3, 0.45, 0.6], { wait: 0 }]] },
+    rest: { boat: [2, 1.8, 1.6], obel: [1.15, 1, 0.9], pyra: [1, 0.9, 0.8], flail: 0.3 }, row: { boat: ['rest', 3], obel: ['rest', 3], pyra: ['rest', 3], flail: ['idle', 4] } },
 };
 
 const REST = {

@@ -2,6 +2,7 @@
 // 구역마다: 땅(노이즈 3색 · 디더링) → 덮개(이끼 · 물이끼 · 재 · 눈 · 풀) → 옛 돌바닥(불규칙한 판석, 구역마다 남은 정도가 다르다)
 // → 벽 가까이 그늘 → 작은 것(자갈 · 금 · 풀 · 버섯 · 뼈 · 불씨 금 …) · 벽면(바위 층 · 벽돌) · 벽 윗면(바위 덩어리)
 import { TILE, T_WALL, T_CRACK } from '../sim/mapgen.js';
+import { TOMB, tombAt } from './tomb.js';
 
 function hash(x, y, s = 0) {
   let h = (Math.imul(x, 374761393) + Math.imul(y, 668265263) + Math.imul(s, 1442695041)) | 0;
@@ -91,6 +92,11 @@ const THEMES = {
     face: { cols: ['#4a3018', '#a0743c', '#c49450', '#3c9c9c'], kind: 'glyph' }, mass: ['#2c1c10', '#3a2614', '#d8b068'],
     rock: { cols: ['#a07c4c', '#b8905a', '#745430'], amt: 0.2, sc: 30 }, drip: 'sand', bits: [['ribs', 0.012], ['skull', 0.008], ['pot', 0.012], ['tuftDead', 0.07], ['pebbleSand', 0.14], ['crack', 0.03]],
   },
+  tomb: { // 태양의 무덤 (90층 파라오): 어두운 사암 판돌 · 한가운데 해 모자이크와 글자 고리 (render/tomb.js) · 벽 밑에만 새어 든 모래
+    base: ['#6b513a', '#775b42', '#5f4733'], tomb: TOMB, patch: { cols: ['#a8824e', '#bc965e', '#8c6a40'], cover: 0.02, wall: 0.66, sc: 24 },
+    face: { cols: ['#2a1a12', '#7c5a34', '#9a7442', '#2f8a86'], kind: 'glyph' }, mass: ['#17100c', '#201711', '#a8844e'],
+    drip: null, bits: [['pebbleSand', 0.05]],
+  },
   summit: { // 별의 끝: 떠 있는 검보랏빛 바위 · 별빛이 도는 금 · 수정
     base: ['#5a5080', '#6a5f92', '#463e68'], patch: { cols: ['#7a6ea4', '#8c80b4', '#5c5288'], cover: 0.26, wall: 0.1, sc: 26 }, veins: { col: '#7cb8e8', sc: 52, w: 0.007 },
     face: { cols: ['#141030', '#3a3064', '#5a4c88', '#a898d8'], kind: 'rock' }, mass: ['#0a0818', '#120e28', '#7c6cb0'],
@@ -99,7 +105,7 @@ const THEMES = {
 };
 const GLY = [[30, 33, 45, 33, 30, 12], [12, 30, 12, 12, 12, 30], [63, 33, 63, 4, 4, 28], [2, 5, 10, 20, 40, 48], [18, 63, 18, 18, 63, 18], [28, 34, 28, 8, 28, 8], [48, 12, 3, 48, 12, 3], [8, 28, 62, 28, 20, 34]]; // 그림글자 (6×6 비트)
 export const isShoal = (w) => w.zone?.id === 'clock' && w.climb?.f === 75;
-const themeOf = (w) => THEMES[isShoal(w) ? 'shoal' : w.zone.id === 'frost' && w.climb?.f === 40 ? 'ball' : w.zone.id === 'mirror' && w.climb?.f === 65 ? 'factory' : w.zone.id === 'mirror' && w.climb?.f === 70 ? 'lode' : w.zone.id === 'sky' && w.climb?.f === 55 ? 'nest' : w.zone.id];
+const themeOf = (w) => THEMES[isShoal(w) ? 'shoal' : w.zone.id === 'frost' && w.climb?.f === 40 ? 'ball' : w.zone.id === 'mirror' && w.climb?.f === 65 ? 'factory' : w.zone.id === 'mirror' && w.climb?.f === 70 ? 'lode' : w.zone.id === 'sky' && w.climb?.f === 55 ? 'nest' : w.zone.id === 'library' && w.climb?.f === 90 ? 'tomb' : w.zone.id];
 export const hasGroundTheme = (world) => !!(world.zone && THEMES[world.zone.id] && !world.map.outdoor && !world.map.plaza && !world.map.ship && !world.map.underwater);
 
 // 땅 · 덮개 · 판석은 맵의 칸과 상관없는 고정 무늬라 한 번만 셈한다 (책장 · 무너지는 벽으로 다시 그릴 때는 벽만 다시)
@@ -113,7 +119,7 @@ function groundLayer(world, T, W, H) {
   const near = new Float32Array(tw * th);
   for (let y = 0; y < th; y++) for (let x = 0; x < tw; x++) { let n = 0; for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) { const xx = x + dx, yy = y + dy; if (xx < 0 || yy < 0 || xx >= tw || yy >= th || world.tiles[yy * tw + xx] === T_WALL) n++; } near[y * tw + x] = n / 25; }
   const nearAt = (x, y) => { const fx = Math.max(0, Math.min(tw - 1.001, x / TILE - 0.5)), fy = Math.max(0, Math.min(th - 1.001, y / TILE - 0.5)), x0 = fx | 0, y0 = fy | 0, u = fx - x0, v = fy - y0, x1 = Math.min(tw - 1, x0 + 1), y1 = Math.min(th - 1, y0 + 1); const a = near[y0 * tw + x0], b = near[y0 * tw + x1], c2 = near[y1 * tw + x0], d = near[y1 * tw + x1]; return a + (b - a) * u + (c2 - a) * v + (a - b - c2 + d) * u * v; };
-  const L = T.ball && T.ball.map(hex), G = T.plate && T.plate.cols.map(hex), HZ = G && T.plate.hz.map(hex), R = T.rock && T.rock.cols.map(hex), V = T.veins && hex(T.veins.col), ALL = [...B, ...(P || []), ...(R || []), ...(V ? [V] : []), ...(G ? [...G, ...HZ] : []), ...(L || []), ...(T.flux || []).map(hex)], F = T.flux && ALL.slice(-T.flux.length), fc = F && (world.climb?.center || { x: W / 2, y: H / 2 }), ix = new Uint8Array(W * H);
+  const L = T.ball && T.ball.map(hex), G = T.plate && T.plate.cols.map(hex), HZ = G && T.plate.hz.map(hex), R = T.rock && T.rock.cols.map(hex), V = T.veins && hex(T.veins.col), ALL = [...B, ...(P || []), ...(R || []), ...(V ? [V] : []), ...(G ? [...G, ...HZ] : []), ...(L || []), ...(T.tomb || []).map(hex), ...(T.flux || []).map(hex)], F = T.flux && ALL.slice(-T.flux.length), Q = T.tomb && ALL.slice(-T.tomb.length), fc = (F || Q) && (world.climb?.center || { x: W / 2, y: H / 2 }), ix = new Uint8Array(W * H);
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
     const dz = BAYER[(y & 3) * 4 + (x & 3)];
     let n = noise(x, y, 40, 11) * 0.7 + noise(x, y, 13, 12) * 0.3;
@@ -125,6 +131,7 @@ function groundLayer(world, T, W, H) {
     if (G) { const gx = Math.floor(x / 32), gy = Math.floor(y / 32), lx = x % 32, ly = y % 32, v = rnd(gx, gy, 81); col = v < 0.2 ? B[2] : v > 0.78 ? B[1] : B[0]; // 철판: 이음새 · 윗단 빛 · 네 귀 못 · 가끔 창살 · 가끔 미끄럼 막이 무늬
       if (lx === 0 || ly === 0) { col = G[0]; hard = true; } else if (ly === 1 || lx === 1) { col = v < 0.2 ? B[0] : B[1]; hard = true; } else if ((lx === 4 || lx === 28) && (ly === 4 || ly === 28)) { col = G[1]; hard = true; } else if ((lx === 4 || lx === 28 || lx === 5 || lx === 29) && (ly === 5 || ly === 29)) { col = G[0]; hard = true; }
       else if (v > 0.93) { if (lx > 6 && lx < 27 && ly > 6 && ly < 27) { col = ly % 4 < 2 ? G[0] : lx === 7 || lx === 26 || lx === 16 ? G[2] : G[1]; if (ly % 4 === 3) col = G[2]; hard = true; } } else if (v > 0.6 && v < 0.78) { const q = (lx + (ly >> 3 & 1) * 4) % 8, p = ly % 8; if (lx > 6 && lx < 27 && ly > 6 && ly < 27 && ((ly >> 3 & 1) ? q === p % 4 + 2 && p < 4 : q === 5 - p % 4 && p < 4)) { col = B[1]; hard = true; } } }
+    if (Q) { const q = tombAt(x + 0.5 - fc.x, y + 0.5 - fc.y); col = Q[q]; hard = q > 4 && q !== 0; }
     if (F) { const X = x + 0.5 - fc.x, Y = (y + 0.5 - fc.y) / 0.8, q = Math.hypot(X, Y), A = 236, r1 = Math.hypot(X + A, Y), r2 = Math.hypot(X - A, Y), an = Math.atan2(Y, X); // 자기력선: 두 극(좌우 벽 쪽)을 잇는 활 — 선까지의 거리를 셈해 어디서나 같은 굵기로
       if (q > 60) { const psi = (Math.atan2(Y, X + A) - Math.atan2(Y, X - A)) / (Math.PI / 9), k = Math.round(psi), d = (psi - k) * (Math.PI / 9) * r1 * r2 / (2 * A); if (r1 > 26 && r2 > 26 && Math.abs(d) < 2.1) { col = Math.abs(d) < 1.1 ? (noise(x, y, 14, 71) > 0.6 ? F[1] : F[0]) : F[2]; hard = true; } for (const rr of [r1, r2]) if (Math.abs(rr - 27) < 2.4) { col = Math.abs(rr - 27) < 1.3 ? F[1] : F[2]; hard = true; } else if (rr < 25) { col = rr < 9 ? (rr < 7 ? F[0] : F[2]) : B[2]; hard = rr < 9; } }
       else { const t = ((an / (Math.PI * 2) * 32 + 64) % 1 + 1) % 1, big = Math.abs(((an / (Math.PI * 2) * 8 + 16.5) % 1 + 1) % 1 - 0.5) * q * 0.785 < 1.1, s4 = Math.abs(Math.sin(an * 2)), lim = 40 / (1 + s4 * 4.4); // 가운데 나침반: 두 겹 고리 · 눈금 · 네 갈래 별
@@ -150,7 +157,7 @@ function groundLayer(world, T, W, H) {
     ix[y * W + x] = ALL.indexOf(col);
   }
   // 외톨이 점을 둘레 색으로 메워 납작한 덩어리로 (2026-12-23 사용자: 전체적으로 너무 지지직하다)
-  const cnt = new Uint8Array(ALL.length), vi = V ? ALL.indexOf(V) : -1; for (let pass = 0; pass < 2; pass++) { const src = ix.slice(); for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) { const i = y * W + x, me = src[i]; if (me === vi || G || L) continue; cnt.fill(0); let top = me, n = 0; for (let dy = -W; dy <= W; dy += W) for (let dx = -1; dx <= 1; dx++) { const c = src[i + dy + dx]; if (c !== vi && ++cnt[c] > n) { n = cnt[c]; top = c; } } if (n >= 5) ix[i] = top; } }
+  const cnt = new Uint8Array(ALL.length), vi = V ? ALL.indexOf(V) : -1; for (let pass = 0; pass < 2; pass++) { const src = ix.slice(); for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) { const i = y * W + x, me = src[i]; if (me === vi || G || L || Q) continue; cnt.fill(0); let top = me, n = 0; for (let dy = -W; dy <= W; dy += W) for (let dx = -1; dx <= 1; dx++) { const c = src[i + dy + dx]; if (c !== vi && ++cnt[c] > n) { n = cnt[c]; top = c; } } if (n >= 5) ix[i] = top; } }
   for (let i = 0; i < W * H; i++) { const c = ALL[ix[i]]; px[i * 3] = c[0]; px[i * 3 + 1] = c[1]; px[i * 3 + 2] = c[2]; }
   groundCache.set(key, { id: world.zone.id, px });
   return px;

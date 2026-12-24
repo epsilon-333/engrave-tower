@@ -370,10 +370,11 @@ const ARENAS = {
     A.name = '전갈 굴';
     A.ell(A.cx, A.cy, A.rx, A.ry, T_FLOOR, 0.06);
   },
-  starReader(A) { // 태양의 무덤 (90층 파라오 · sim/pharaoh.js): 넓은 네모난 뜰 · 두 줄로 선 기둥 (모래폭풍의 눈 · 자칼 · 태양의 배가 방을 다 쓴다)
-    A.name = '태양의 무덤';
-    A.ell(A.cx, A.cy, A.rx, A.ry, T_FLOOR, 0.02);
-    ringPillars(A, 10, 0.92, 0.7, Math.PI / 10);
+  starReader(A) { // 태양의 무덤 (90층 파라오 · sim/pharaoh.js): 네 귀를 깎은 돌홀 · 양옆으로 물러난 기둥 셋씩 · 한가운데 해 모자이크에서 왕의 관이 솟는다 (바닥은 render/tomb.js · 2026-12-24)
+    A.name = '태양의 무덤'; A.bare = true;
+    A.rect(5, 9, A.tw - 10, A.th - 13, T_FLOOR); for (const sx of [0, 1]) for (const sy of [0, 1]) for (let i = 0; i < 3; i++) A.rect(sx ? A.tw - 8 + i : 5, sy ? A.th - 5 - i : 9 + i, 3 - i, 1, T_WALL);
+    for (const sx of [-1, 1]) for (let k = 0; k < 3; k++) A.rect(Math.round(A.cx + sx * A.rx * 0.74) - 1, 13 + k * 7, 2, 2, T_WALL);
+    A.lair = { x: A.ix, y: Math.floor(A.cy) };
   },
   // 91~100 빛의 정상
   highPriest(A) { // 부서진 달 (95층 달의 기사 · sim/moon.js): 트인 넓은 둥근 판 · 가에만 깨진 기둥 (갈라진 땅 · 돌아오는 도끼 · 구르는 달 조각이 지나간다)

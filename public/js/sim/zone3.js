@@ -38,8 +38,8 @@ export function zone3Tick(w, Z, fight) {
     if (s.cd > 0) s.cd -= DT;
     if (fight) for (const e of w.enemies) if (!e.dead && !e.def.boss && !e.def.flying && !e.def.sandy && !(e.pushT > 0) && pull(e, 0.6) < 8 && !((e.sinkCd || 0) > w.t)) { e.sinkCd = w.t + 1.5; w.damageEnemy(e, e.maxHp * Z3.sink.foe, 'phys', { linked: true }); const a = w.rng.range(0, 6.28); e.pushT = 0.3; e.pvx = Math.cos(a) * (s.r + 14) / 0.3; e.pvy = Math.sin(a) * (s.r + 14) / 0.3; w.emit({ t: 'sinkGulp', x: s.x, y: s.y }); }
   }
-  if (fight && Z.g === 'sand') { // 모래폭풍
-    const S = Z3.storm; if (Z.stormTele || !w.k2Objs?.some((o) => o.kind === 'npStorm')) Z.stormT -= DT; // 파라오의 모래폭풍과는 겹치지 않는다
+  if (fight && Z.g === 'sand' && w.climb.f !== 90) { // 모래폭풍 (90층은 무덤 안이라 바람이 들지 않는다)
+    const S = Z3.storm; Z.stormT -= DT;
     if (Z.stormT <= S.tele && !Z.stormTele) { Z.stormTele = true; Z.stormA = w.rng.range(0, 1) < 0.5 ? 0 : Math.PI; Z.stormA += w.rng.range(-0.35, 0.35); w.emit({ t: 'stormTele', ang: Z.stormA, dur: S.tele }); }
     if (Z.stormT <= 0) { Z.stormOn = S.t; Z.stormT = S.every; Z.stormTele = false; w.emit({ t: 'stormOn', ang: Z.stormA, dur: S.t }); }
   }

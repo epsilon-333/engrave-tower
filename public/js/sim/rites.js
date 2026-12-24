@@ -12,7 +12,7 @@ export const CUT = {
   witch: ['cauldron', 'doll', 'mush'],
   turtle: ['wyrm', 'spout', 'blade'],
   slime: ['gulp', 'toss', 'wave', 'grab', 'spin', 'call', 'roll'], horn: ['gore', 'tornado', 'orb'], snow: ['hat', 'gifts', 'saws', 'globe'], queen: ['fan', 'mirrors', 'rose', 'chandelier', 'zero'], lode: ['ground'], factory: ['magnet', 'zap', 'spin', 'grid'],
-  pha: ['storm', 'trace'], ecl: ['annular', 'dial', 'eye'],
+  ecl: ['annular', 'dial', 'eye'],
 };
 const OLD_CD = { horn: 'hk' }; // 제 손으로 고르던 옛 보스의 쿨타임 표
 export const RITE = {

@@ -12,7 +12,7 @@ const C32 = {};
 export const ink = (h, a = 1) => (C32[h + a] ??= ((Math.round(a * 255) << 24) | (parseInt(h.slice(5, 7), 16) << 16) | (parseInt(h.slice(3, 5), 16) << 8) | parseInt(h.slice(1, 3), 16)) >>> 0);
 const PADS = new Map();
 function pad(key, w, h) {
-  let P = PADS.get(key); if (!P || P.im.width < w || P.im.height < h) { const im = document.createElement('canvas'); im.width = Math.max(8, w, P?.im.width || 0); im.height = Math.max(8, h, P?.im.height || 0); const g = im.getContext('2d', { willReadFrequently: true }), D = g.createImageData(im.width, im.height); P = { im, g, D, B: new Uint32Array(D.data.buffer) }; if (PADS.size > 28) PADS.delete(PADS.keys().next().value); PADS.set(key, P); }
+  let P = PADS.get(key); if (!P || P.im.width < w || P.im.height < h) { const im = document.createElement('canvas'); im.width = Math.max(8, w, P?.im.width || 0); im.height = Math.max(8, h, P?.im.height || 0); const g = im.getContext('2d', { willReadFrequently: true }), D = g.createImageData(im.width, im.height); P = { im, g, D, B: new Uint32Array(D.data.buffer) }; if (PADS.size > 72) PADS.delete(PADS.keys().next().value); PADS.set(key, P); }
   P.B.fill(0); return P;
 }
 // (0,0)에서 a 쪽으로 길이 L · 반너비 H 의 띠를 그린다 — f(앞으로 간 거리, 옆으로 벗어난 거리, x, y) → 색 · more 는 아래 · 오른쪽으로 더 비워 둘 자리(폭포)
@@ -22,7 +22,7 @@ export function strip(key, a, L, H, f, more = 0) {
     for (let x = Math.ceil(lo); x <= hi; x++) { const k = f(x * c + y * s, -x * s + y * c, x, y); if (k) B[j * WW + x - X0] = k; } }
   return { im: P.im, x: X0, y: Y0, P, w, h, put(x, y, k) { const i = Math.floor(x) - X0, j = Math.floor(y) - Y0; if (i >= 0 && j >= 0 && i < WW && j < P.im.height) B[j * WW + i] = k; }, done() { P.g.putImageData(P.D, 0, 0); return this; } };
 }
-export const lay = (g, S, x, y, al = 1) => { S.done(); g.globalAlpha = al; g.drawImage(S.im, 0, 0, S.w, S.h, R(x) + S.x, R(y) + S.y, S.w, S.h); g.globalAlpha = 1; };
+export const lay = (g, S, x, y, al = 1) => { if (!S.ok) { S.done(); S.ok = true; } g.globalAlpha = al; g.drawImage(S.im, 0, 0, S.w, S.h, R(x) + S.x, R(y) + S.y, S.w, S.h); g.globalAlpha = 1; };
 // 땅 칸 x0~x0+w · y0~y0+h 를 북쪽부터 훑는다: f(x, y, O) → 색 (높이는 O.z 에) · face(x, 꼭대기에서 내려온 칸, 낯의 높이) → 남쪽으로 뚝 떨어지는 낯의 색 · span(y) → [[왼, 오], …] 로 훑을 칸을 줄인다
 export function relief(key, x0, y0, w, h, top, f, face, span) {
   x0 = Math.floor(x0); y0 = Math.floor(y0); w = Math.ceil(w); h = Math.ceil(h); if (!(w > 0 && h > 0)) return null; const P = pad(key, w, h + top + 1), B = P.B, WW = P.im.width, last = new Int16Array(w).fill(-1), O = { z: 0 }, all = [[x0, x0 + w - 1]];

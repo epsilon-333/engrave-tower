@@ -1256,7 +1256,7 @@ export class Renderer {
     const gt = art.gait && !e.mv && !(e.windT > 0) && w.t - (e.gt?.act ?? -9) < 0.12 ? e.gt : null; // 제 걸음(sim/gait.js): 발이 닿는 때에 맞춰 장면을 고른다
     let kind;
     if (e.introT > 0) kind = 1 - e.introT / (e.introMax || 1) > 0.55 ? 'skill' : 'idle'; // 등장: 마지막에 포효 자세
-    else if (e.soaring || e.morphT > 0) kind = 'skill';
+    else if (e.soaring || e.morphT > 0) kind = !atlas[`${base}_skill_anim_f0`] && atlas[`${base}_roar_anim_f0`] ? 'roar' : 'skill';
     else if (charging && !art.hold?.charge) kind = atlas[`${base}_dash_anim_f0`] ? 'dash' : 'run'; // 달려드는 그림이 있으면 그것으로
     else if (e.mv?.k === 'rest') kind = atlas[`${base}_rest_anim_f0`] ? 'rest' : 'idle'; // 숨 고르기 (sim/flow.js)
     else if (e.mv && art.as?.[e.mv.k]) kind = art.as[e.mv.k]; // 기술마다 정해 둔 그림 줄 (이끼 골렘: 자가수복 = 서기)
@@ -1283,6 +1283,7 @@ export class Renderer {
     else if (kind === 'skill' || (art.as && e.mv && kind === art.as[e.mv.k] && kind !== 'idle' && kind !== 'run')) name = full ? fr[Math.min(fr.length - 1, Math.floor(since * 12))] : fr[Math.floor(since * 3) % fr.length]; // 기술: 차례로 넘기고 마지막 장면을 끝까지
     else if (kind === 'idle' && art.idleRun) { const rf = frames(base, 'run'); name = rf[Math.floor(since * 3.5) % rf.length] || fr[0]; } // 서기 그림 대신 걷기 그림을 제자리에서 (오우거 · 2026-12-13 사용자)
     else if (kind === 'idle' && art.noIdle) name = frames(base, 'run')[0] || fr[0]; // 서기 그림을 안 쓰는 몬스터: 걷기 첫 장면에 멈춰 선다
+    else if (kind === 'roar') name = fr[Math.min(fr.length - 1, Math.floor(since * 11))]; // 단계가 바뀔 때
     else name = fr[Math.floor(since * (fr.length >= 8 ? 4.8 : 2.8)) % fr.length]; // 서기 · 맞음: 자세가 바뀐 때부터 첫 장면
     const pg = e.mv && kind === art.as?.[e.mv.k] ? art.prog?.[e.mv.k] : null; M.tail = null;
     if (pg) { // 예고 시간이 따로 없는 기술(뛰기 · 소환 · 제물): 얼마나 지났나로 장면을 고른다 · at = 장면마다 시작하는 때(0~1) · loop = 끝까지 되풀이할 장면 · tail = 끝난 뒤 이어 보일 장면부터
@@ -1875,6 +1876,7 @@ export class Renderer {
     }
     if (!blink && admin) this.drawAdminFigure(bx, by + 2, p.dir, moving, p.walkT || w.t, p.swingT > 0, gs);
     else if (!blink && img) this.drawBody(img, bx, by, gs, pose, p.dir);
+    { const gk = this.goldT > 0 ? 1 : this.goldK || 0; if (gk > 0.04 && img && !blink) { const gi = sprite(name, 'grayscale(1) sepia(1) saturate(4.5) hue-rotate(-6deg) brightness(1.15)', false, p.dir < 0), top = by + 5 - Math.round(gk * 26); g.save(); g.beginPath(); g.rect(bx - 24, top, 48, 40); g.clip(); this.drawBody(gi, bx, by, gs, pose, p.dir); g.restore(); if (gk < 1) { g.fillStyle = '#fff0a0'; g.fillRect(Math.round(bx) - 5, Math.round(top), 10, 1); } } } // 파라오의 시선: 발끝부터 금으로 굳는다
     if (!blink && w.b.offItem && !hideW && (p.offShowT || 0) > w.t && OFF_LOOK[String(w.b.offId).split('#')[0]] === 'xbow') this.drawOffhand(w, p, pose, bx, by, gs, 'front'); // 손쇠뇌는 몸 앞에
     if (sink != null) g.restore();
     if (p.swim) this.drawSwimLine(w, p, bx, by, dt);
