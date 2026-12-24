@@ -250,9 +250,8 @@ export const EventMethods = {
         case 'deflect': sfx('hitArmor', { vol: 0.35, rate: 1.6 }); this.anims.px.add('impacts/hit-spark', ev.x, ev.y + 4, { scale: 0.7, max: 0.35, floor: 0, rot: Math.random() * 6.3 }); this.sparkBurst(ev.x, ev.y, ev.color || '#ffe8a0', 7); break; // 근접이 적 탄을 쳐냈다: 탄이 터지는 불똥만
         case 'bossHeal': { // 보스 회복: 몸이 초록빛으로 번쩍 · 초록 빛알이 솟는다 · 체력바에 되찾은 몫 (회복 의식은 크게)
           this.healFx.set(ev.id, { t: ev.big ? 1.2 : 0.6, max: ev.big ? 1.2 : 0.6, from: ev.from, to: ev.to });
-          const n = ev.big ? 34 : 5, rr = ev.big ? 44 : 22;
-          for (let i = 0; i < n; i++) { const a = Math.random() * Math.PI * 2, r = Math.random() * rr; this.parts.push({ x: ev.x + Math.cos(a) * r, y: ev.y - 6 - Math.random() * 40, vx: Math.cos(a) * 8, vy: -30 - Math.random() * 40, t: 0.9 + Math.random() * 0.5, max: 1.4, color: Math.random() < 0.5 ? '#7be38a' : '#d8ffc0', g: -10, size: ev.big && Math.random() < 0.4 ? 3 : 2 }); }
-          if (ev.big) { this.fx.push({ k: 'glow', x: ev.x, y: ev.y - 20, r: 60, color: '#7be38a', t: 0.6, max: 0.6 }); sfx('levelup', { vol: 0.4, rate: 1.6 }); }
+          kitFxEvent(this, w, { t: 'bossMend', id: ev.id, x: ev.x, y: ev.y, big: ev.big }); // 초록 십자 (render/stepfx.js)
+          if (ev.big) sfx('levelup', { vol: 0.4, rate: 1.6 });
           break;
         }
         case 'alert': this.alerts.set(ev.id, -0.7); break;

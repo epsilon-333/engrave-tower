@@ -28,7 +28,7 @@ const fight = (dx, secs, hold = true) => {
 };
 { const { moves } = fight(40, 15); ok(moves.punch && (moves.stomp || moves.butt) && !moves.throw && !moves.meteor && !moves.charge, `가까우면 때리기 · 발구르기 (${JSON.stringify(moves)})`); ok(moves.shell || moves.butt, '붙어 있으면 돌껍질 · 박치기'); }
 { const { moves } = fight(110, 20); ok(moves.jump && moves.throw && !moves.punch && !moves.stomp && (moves.scatter || 0) <= (moves.throw || 0) + (moves.meteor || 0), `가운데면 점프 · 돌던지기 · 돌떨구기 · 돌뿌리기(돌뿌리기가 너무 잦지 않게) (${JSON.stringify(moves)})`); }
-{ const { moves, seen } = fight(200, 25); ok(['throw', 'meteor', 'charge', 'jump'].filter((k) => moves[k]).length >= 3 && !moves.punch, `멀면 돌던지기 · 돌떨구기 · 돌진 · 점프 (${JSON.stringify(moves)})`); ok(seen.golemMeteorHit?.length >= 3, `돌이 떨어진다 (${seen.golemMeteorHit?.length})`); }
+{ const { moves } = fight(200, 25); ok(['throw', 'charge', 'jump'].filter((k) => moves[k]).length >= 3 && !moves.punch && !moves.meteor, `멀면 돌던지기 · 돌진 · 점프 (${JSON.stringify(moves)})`); }
 { // 돌진: 맞으면 벽까지 밀려나고 벽에 부딪히면 기절
   let found = false;
   for (let seed = 1; seed <= 10 && !found; seed++) {
@@ -72,12 +72,15 @@ const fight = (dx, secs, hold = true) => {
   { const { pr } = go(2, 'slab', 1.2, 120); ok(pr.some((q) => q.skind === 'stoneSlab'), '3단계 돌판'); }
   { const n = go(2, 'jump', 1.6).pr.filter((q) => q.shard).length, n0 = go(1, 'jump', 1.6).pr.filter((q) => q.shard).length; ok(n === 10 && !n0, `3단계 착지 파편 ${n} (2단계 ${n0})`); }
 }
-{ // 새 기술 다섯 (sim/moss.js): 맞히고 · 피할 길이 있다
+{ // 돌손 · 바위 물결 (sim/moss.js): 맞히고 · 피할 길이 있다
   const run = (k, ph, secs, dx, act) => { const { w, e } = mk(dx); e.forms = null; e.bphase = ph; w.golemTimers(e); e.golemK.cd = Object.fromEntries(Object.keys(e.golemK.cd).map((q) => [q, 99])); for (const q in e.gk.cd) e.gk.cd[q] = 99; e.mv = null; e.windT = 0; e.speedMul = 0.0001; w.golemStart(e, w.player, k); const ev = []; let hurt = 0, objs = new Set();
     const p = w.player, x0 = p.x, y0 = p.y; for (let f = 0; f < secs * 60; f++) { e.bphase = ph; p.ccT = 0; act?.(w, e, p, f, x0, y0); const h = p.hp = w.d.maxHp; w.step(idle(w)); if (p.hp < h) hurt++; for (const o of w.k2Objs || []) objs.add(o); ev.push(...w.events); w.events.length = 0; for (const q in e.gk.cd) e.gk.cd[q] = 99; for (const q in e.golemK.cd) e.golemK.cd[q] = 99; e.gk.next = null; } return { w, e, ev, hurt, objs: [...objs], left: (w.k2Objs || []).length }; };
-  for (const [k, dx, s, ev] of [['clap', 100, 5, 'mgClap'], ['spear', 130, 5, 'mgBurst'], ['ripple', 90, 5, 'mgRise'], ['bloom', 100, 7, 'mgPetals'], ['faces', 100, 9, 'mgSpit']]) { const r = run(k, 2, s, dx, k === 'bloom' ? (w, e, p) => { const o = (w.k2Objs || [])[0]; if (o) { p.x = o.x + 19; p.y = o.y; } } : null); ok(r.ev.some((v) => v.t === ev) && r.hurt > 0 && !r.left, `새 기술 ${k}: 맞은 ${r.hurt} · 남은 물건 ${r.left}`); }
+  for (const [k, dx, s, ev] of [['clap', 100, 5, 'mgClap'], ['ripple', 90, 5, 'mgRise']]) { const r = run(k, 2, s, dx); ok(r.ev.some((v) => v.t === ev) && r.hurt > 0 && !r.left, `새 기술 ${k}: 맞은 ${r.hurt} · 남은 물건 ${r.left}`); }
   { const r = run('clap', 0, 3, 100, (w, e, p, f, x0, y0) => { if (f > 60) p.y = y0 + 34; }); ok(!r.hurt, `돌손은 위아래로 빠지면 안 맞는다 (${r.hurt})`); }
-  { const r = run('bloom', 0, 6, 100, (w, e, p, f) => { const o = (w.k2Objs || []).find((q) => q.kind === 'mgBloom' && !q.dead && q.el > 0.4); if (o) { p.x = o.x; p.y = o.y; } }); ok(!r.ev.some((v) => v.t === 'mgPetals') && r.ev.filter((v) => v.t === 'mgTrample').length >= 4, '봉오리를 모두 밟으면 피지 않는다'); }
-  { const { w, e } = mk(100); e.hp = e.maxHp * 0.5; w.golemTimers(e); w.golemStart(e, w.player, 'bloom'); const h0 = e.hp; e.golemK.cd = {}; for (let f = 0; f < 330; f++) { w.player.hp = w.d.maxHp; for (const q in e.gk.cd) e.gk.cd[q] = 99; w.step(idle(w)); w.events.length = 0; } ok(e.hp > h0, `핀 꽃은 골렘을 살린다 (+${((e.hp - h0) / e.maxHp * 100).toFixed(1)}%)`); }
+}
+{ // 빈틈 (2026-12-24): 때린 주먹이 땅에 박힌다 · 벽을 들이받으면 천장에서 돌이 쏟아지고 한참 비틀거린다
+  { const { w, e } = mk(40); e.speedMul = 0.0001; e.mv = null; e.mvCd = 9; w.golemStart(e, w.player, 'punch'); let r = null; for (let f = 0; f < 60 && !r; f++) { w.player.hp = w.d.maxHp; w.step(idle(w)); if (e.mv?.k === 'rest') r = e.mv; } ok(r && r.row === 'stuck' && r.t > 0.5, `주먹이 박힌다 (${r?.row} · ${r?.t.toFixed(2)}초)`); }
+  let done = false; for (let seed = 1; seed <= 12 && !done; seed++) { const { w, e } = mk(100, seed), p = w.player; for (let k = 0; k < 300 && !done; k++) { const a = w.rng.range(0, 6.28), L = w.bodyRay(e, a, 260); if (L > 150 || L < 60) continue; done = true; p.x = e.x + Math.cos(a) * 40; p.y = e.y + Math.sin(a) * 40; e.speedMul = 0.0001; e.mv = null; w.golemStart(e, p, 'charge'); p.x = e.x - Math.cos(a) * 60; p.y = e.y - Math.sin(a) * 60; p.invuln = 1e9; const ev = []; let rest = null; for (let f = 0; f < 200; f++) { p.hp = w.d.maxHp; w.step(idle(w)); if (e.mv?.k === 'rest') rest ||= { row: e.mv.row, t: e.mv.t }; ev.push(...w.events); w.events.length = 0; } ok(rest?.row === 'dazed' && rest.t > 1.4 && ev.filter((v) => v.t === 'golemMeteorHit').length >= 2, `벽을 들이받으면 비틀 ${rest?.t.toFixed(1)}초 · 돌 ${ev.filter((v) => v.t === 'golemMeteorHit').length}`); } }
+  if (!done) ok(false, '벽에 박는 시험 자리를 못 찾음');
 }
 if (fails) { console.log(`${fails} FAIL`); process.exit(1); } else console.log('ALL OK');

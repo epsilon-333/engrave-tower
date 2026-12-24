@@ -3435,7 +3435,7 @@ export class World {
     if (this.voidZone && this.tileAt(p.x, p.y + 3) === T_LIQUID) { p.x = x0; p.y = y0; p.kb = null; return; } // 하늘 정원: 맞아서 밀려날 때는 가장자리에서 멈춘다 (떨어져 죽는 건 제 발로 걸어 나갔을 때만)
     const moved = Math.hypot(p.x - x0, p.y - y0), want = Math.hypot(dx, dy);
     if (want > 0.5 && moved < want * 0.3) {
-      if (k.wall > 0) { if (!this.f.has('immune_stun')) p.ccT = Math.max(p.ccT || 0, k.wall); this.emit({ t: 'collide', x: p.x, y: p.y, wall: true }); this.emit({ t: 'text', x: p.x, y: p.y - 26, text: '벽에 부딪혔다!', color: '#ffd060' }); this.hurtPlayer(this.d.maxHp * 0.04, 'phys', null, { direct: true }); }
+      if (k.wall > 0) { if (!this.f.has('immune_stun')) p.ccT = Math.max(p.ccT || 0, k.wall); this.emit({ t: 'collide', x: p.x, y: p.y, wall: true }); this.emit({ t: 'text', x: p.x, y: p.y - 24, text: '기절', color: '#ffd060' }); this.hurtPlayer(this.d.maxHp * 0.04, 'phys', null, { direct: true }); }
       p.kb = null; return;
     }
     if ((k.t -= DT) <= 0) p.kb = null;

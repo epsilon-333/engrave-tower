@@ -93,12 +93,15 @@ def frames():
     M.idle(); M.run(lean=.12, arm=.35)
     rk = lambda y, r=6.5, **k: dict(item=dict(at=(0, y, 3), r=r, **k))
     M.smash1('punch', 1); M.hurl('throw', w2=rk(30)); M.sky('meteor'); M.rush('charge'); M.leap('jump'); M.smash('scatter'); M.stomp('stomp'); M.sweep('slab', -1, y=.6)
+    for q in M.A['slab']: q['twist'] = max(-.55, min(.42, q['twist'])); q['head'] = (q['head'][0], max(-.5, min(.3, q['head'][1])), q['head'][2])      # 등이 보일 만큼 돌지 않는다 (얼굴이 사라지고 속이 비쳤다)
     M.go('butt', [M.p(lean=.4), M.p(pel=(0, -4, -4), lean=.15, head=(-.2, 0, 0), eye=2, L=(-1.4, .5, -.3), R=(1.4, .5, -.3))], [M.p(pel=(0, -3.5, 6), lean=.95, head=(-.1, 0, 0), eye=2, F=(-.65, .55, 1), L=(-1.5, .4, -.5), R=(1.5, .4, -.5)), M.p(pel=(0, -3.5, 5), lean=.85, head=(-.1, 0, 0), F=(-.65, .55, 1), L=(-1.5, .4, -.4), R=(1.5, .4, -.4))])
     M.curl('shell'); M.roar('roar'); M.kneel('repair', -1)
     # 새 기술 (2026-12-22): 두 팔을 활짝 벌렸다 맞부딪친다 · 등 뒤의 돌창을 팔을 휘둘러 하나씩 보낸다 · 두 팔을 땅에 박아 앞으로 밀어 올린다
     M.go('clap', [M.p(lean=.05, L=(-1.4, .7, .3), R=(1.4, .7, .3)), M.p(pel=(0, .5, -1), lean=-.25, head=(-.2, 0, 0), eye=2, L=(-1.95, .95, -.2), R=(1.95, .95, -.2))], [M.p(pel=(0, -3, 4), lean=.5, head=(-.3, 0, 0), eye=2, F=(-.35, .4, 1), L=(-.18, .8, 1.0), R=(.18, .8, 1.0)), M.p(pel=(0, -3, 4), lean=.55, head=(-.35, 0, 0), eye=2, F=(-.35, .4, 1), L=(-.14, .75, 1.0), R=(.14, .75, 1.0)), M.p(pel=(0, -2, 2), lean=.35, F=(-.35, .4, 1), L=(-.7, .6, .8), R=(.7, .6, .8))], beat=3)
     M.go('spear', [M.p(lean=0, R=(1.2, 1.2, .1)), M.p(pel=(0, .5, -2), twist=.6, lean=-.2, head=(-.15, -.5, 0), eye=2, F=(.1, -.3, 0), L=(-.7, .8, .6), R=(1.1, 1.9, -.4))], [M.p(pel=(0, -2, 4), twist=-.5, lean=.45, head=(-.25, .4, 0), eye=2, F=(-.5, .5, 0), L=(-1.3, .4, -.3), R=(.5, 1.05, 1.0)), M.p(pel=(0, -2, 4), twist=-.3, lean=.3, head=(-.2, .3, 0), eye=2, F=(-.5, .5, 0), L=(-1.2, .5, 0), R=(.9, 1.7, .3)), M.p(pel=(0, -2.4, 4), twist=-.6, lean=.5, head=(-.25, .5, 0), eye=2, F=(-.5, .5, 0), L=(-1.3, .4, -.3), R=(.4, .9, 1.0))], beat=3)
     M.go('heave', [M.p(pel=(0, -4, 0), lean=.6, L=(-.9, .1, .6), R=(.9, .1, .6)), M.p(pel=(0, -6.5, -2), lean=1.0, head=(-.5, 0, 0), eye=2, F=(.15, -.3, 1), L=(-.8, .05, .85), R=(.8, .05, .85))], [M.p(pel=(0, -2, 5), lean=.35, head=(-.35, 0, 0), eye=2, F=(-.6, .6, 1), L=(-.6, 1.3, .95), R=(.6, 1.3, .95)), M.p(pel=(0, -1, 4), lean=.1, head=(-.3, 0, 0), eye=2, F=(-.6, .6, 1), L=(-.8, 1.8, .4), R=(.8, 1.8, .4)), M.p(pel=(0, -2, 3), lean=.3, F=(-.5, .5, 1), L=(-1.1, .7, .5), R=(1.1, .7, .5))], beat=3)
+    M.rest(y=-3.4, lean=.55, L=(-1.05, -.1, .62), R=(1.05, -.1, .62)); M.daze(y=-5.2); M.stuck(side=1)
     M.hit(); M.death(pel=-5, lie=1.15); return M.A
 A = frames()
-if __name__ == '__main__': M.art(); main(render, A, 'mossGolem3', 'u_mossGolem3')
+def tip(P): R, J = joints(P); it = P.get('item'); return R.T(it['at']) if it else lead(R)
+if __name__ == '__main__': M.art(); main(render, A, 'mossGolem3', 'u_mossGolem3', tip=tip)

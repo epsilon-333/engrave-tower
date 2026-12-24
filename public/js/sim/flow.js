@@ -13,6 +13,10 @@ const D = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 const objs = (w, k) => (w.k2Objs || []).filter((o) => o.kind === k && o.t > 0);
 
 export const FLOW = {
+  // 10 이끼 골렘: 느리고 큰 한 방 — 주먹은 땅에 박히고 · 벽을 들이받으면 천장이 무너지고 저도 못 일어난다 · 돌손에서 빠져나온 자리로 뛰어내린다 · 바위 물결의 틈으로 돌진해 온다
+  golem: { every: 3.5, busy: (e) => !!e.gk?.next,
+    chain: { ripple: [['charge', [0.45, 0.65, 0.85], { wait: 0.1, when: (w, e, p) => D(e, p) > 80 && w.bodyRay(e, Math.atan2(p.y - e.y, p.x - e.x), 200) > 120 }]], clap: [['jump', [0.4, 0.6, 0.8], { wait: 0 }]], punch: [['butt', [0.2, 0.35, 0.5], { wait: 0.05, when: (w, e, p) => D(e, p) < 66 }]] },
+    rest: { punch: [0.75, 0.65, 0.55], jump: 0.75, charge: (w, e, p, mv) => (mv.crash ? 1.7 : mv.pushed ? 0 : 0.4), sig: 0.6 }, row: { punch: 'stuck', charge: (mv) => (mv.crash ? 'dazed' : null) } },
   // 65 공장관리자: 두 수를 이어 둔다 — 압착기로 벽에서 몰아내고 주먹 · 가시로 줄을 비우고 그 줄에 주먹 · 셔터를 내리고 문에 미사일 · 기름으로 밀어 넣고 레이저
   factory: { every: 2.4,
     chain: { press: [['rocket', 0.85, { wait: 0.25 }]], spikes: [['rocket', [0.8, 0.9, 1], { wait: 0 }]], shutter: [['missiles', 1, { wait: 0.1 }]],
@@ -27,13 +31,13 @@ const REST = {
 
 // 기술이 제 손으로 끝났을 때만 (기절 · 빙결로 끊긴 것은 잇지 않는다)
 function flowEnd(w, e, p, mv, n, F) {
-  const ph = Math.min(2, e.bphase || 0), k = mv.k; if (k === 'rest' || k === 'woozy' || k === 'dazed') return;
+  const ph = Math.min(2, e.bphase || 0), k = mv.k, row = F.row?.[k]; if (k === 'rest' || k === 'woozy' || k === 'dazed' || F.busy?.(e)) return; // busy: 옛 코드가 제 손으로 이어 갈 때
   if (w.t - (e.flowAt ?? -99) > (F.every ?? 5) && !p.down) for (const [to, q, o = {}] of F.chain?.[k] || []) {
     if (o.when && !o.when(w, e, p, mv, ph)) continue; if (!w.rng.chance(at(q, ph))) continue;
     e.flowAt = w.t; e.k2Next = { k: to, at: w.t + (o.wait ?? 0.1), till: w.t + (o.wait ?? 0.1) + 1.4, from: k }; return;
   }
   const r = F.rest?.[k], t = typeof r === 'function' ? r(w, e, p, mv, ph) : r != null ? at(r, ph) : 0;
-  if (t > 0) { e.kRest = t; e.kRestRow = F.row?.[k] || null; w.k2Start(e, p, n, 'rest'); }
+  if (t > 0) { e.kRest = t; e.kRestRow = (typeof row === 'function' ? row(mv) : row) || null; w.k2Start(e, p, n, 'rest'); }
 }
 
 export function installFlow(W) {

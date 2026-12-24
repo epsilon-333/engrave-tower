@@ -8,6 +8,7 @@ import { T_LIQUID } from './mapgen.js';
 const sky = (w, x, y) => w.voidZone && w.tileAt(x, y + 3) === T_LIQUID;
 
 export const CUT = {
+  golem: ['spear', 'bloom', 'faces'],
   slime: ['gulp'], horn: ['rush'], corpse: ['roll'], storm: ['bolt'], whale: ['song', 'shadow', 'twister'], lode: ['ground'], factory: ['magnet', 'zap', 'spin', 'grid'], drg: ['mist'], sea: ['eel'],
   whp: ['veil', 'rain', 'pit'], pha: ['storm', 'trace'], ecl: ['annular', 'dial', 'eye'],
 };

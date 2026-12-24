@@ -4,6 +4,7 @@
 const TOP = new Set(['dusk', 'moonBreak', 'eyes', 'stormTele', 'band', 'qnZero', 'smGlobe', 'sbChain', 'swCloud', 'swBand', 'skFlood', 'sdMist', 'sdCurrent', 'sdBeam', 'mkNight', 'mkPull', 'mkCut', 'mkMoon', 'ekRing', 'ekArch', 'ekDark', 'ekStar', 'ekDial', 'ekEye', 'npStorm', 'npCurse', 'npRay', 'npGaze', 'mtHeat', 'jkWire', 'jkLasso', 'nmRing', 'qnChand']);
 export function depthOf(w, f, k = f.k) {
   if (TOP.has(k)) return null; const x = f.x, y = f.y; if (!Number.isFinite(x) || !Number.isFinite(y)) return null;
+  if (f.nat) return y + 1; // 땅에서 솟은 것: 제 자리 그대로
   const p = w.player; if (Math.abs(x - p.x) < 10 && y > p.y - 18 && y <= p.y + 2) return p.y + 1;
   for (const e of w.enemies) if (e.def?.ownKit && !e.dead && Math.abs(x - e.x) < 36 && y > e.y - 76 - (e.jumpH || 0) && y <= e.y + 3) return e.y + 1;
   return y + 2;
