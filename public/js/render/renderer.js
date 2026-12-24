@@ -1227,6 +1227,7 @@ export class Renderer {
       if ((e.mv?.own === 'turtle' || e.mv?.own === 'lode' || e.mv && art.beat) && M.mv0 !== e.mv) { M.mv0 = e.mv; M.vd = e.dir || 1; } // 용암 거북: 기술을 시작할 때 고른 쪽을 바로 본다 (브레스가 입에서 나오게)
       if (!busy && (e.dir || 1) !== M.vd) { M.flipT = (M.flipT || 0) + Math.max(0, w.t - (M.ft ?? w.t)); if (M.flipT > 0.15) { M.vd = e.dir || 1; M.flipT = 0; } } else M.flipT = 0;
       if (e.mv && Math.abs(M.vx || 0) > 45 && !/^(back|backoff|hop|hopBack)$/i.test(e.mv.k)) M.vd = M.vx > 0 ? 1 : -1; // 기술로 움직이는 동안은 가는 쪽을 본다 (2026-12-23 사용자: 뒤로 움직인다 — 연속 돌진에서 처음 고른 쪽만 보고 있었다)
+      if (e.mv?.turn) M.vd = e.dir || 1; // 기술 도중에도 겨눈 쪽을 보게 (mv.turn · 공장관리자: 돌아서서 민다)
       M.ft = w.t;
     }
     if (art.digArt) { // 두더지 (사용자 시트 · 2026-12-13): 파고들기 · 솟기 그림을 차례로
@@ -1250,15 +1251,17 @@ export class Renderer {
     if (bg) { const [row, u] = bg.f(e.mv), q = frames(bg.base, row); if (q.length) { M.vd = e.dir || 1; M.kind = 'big'; M.kT = w.t; M.last = null; return q[Math.max(0, Math.min(q.length - 1, Math.floor(u * q.length)))]; } }
     if (e.mv?.show) { const q = frames(base, e.mv.show); if (q.length) { M.kind = 'show'; M.kT = w.t; M.last = null; const n = Math.max(0, Math.floor((w.t - e.mv.showAt) * (e.mv.showFps || 11))), Lp = e.mv.showLoop; return q[Lp === 'all' ? n % q.length : Lp ? Lp[0] + n % (Lp[1] - Lp[0]) : Math.min(q.length - 1, n)]; } } // 기술 도중에 다른 줄로 갈아탄다 (해룡: 파고든 뒤 솟기)
     const charging = e.mv?.k === 'charge' && e.mv.t <= e.mv.run; // 돌진: 달리는 그림을 빠르게
+    const gt = art.gait && !e.mv && !(e.windT > 0) && w.t - (e.gt?.act ?? -9) < 0.12 ? e.gt : null; // 제 걸음(sim/gait.js): 발이 닿는 때에 맞춰 장면을 고른다
     let kind;
     if (e.introT > 0) kind = 1 - e.introT / (e.introMax || 1) > 0.55 ? 'skill' : 'idle'; // 등장: 마지막에 포효 자세
     else if (e.soaring || e.morphT > 0) kind = 'skill';
     else if (charging && !art.hold?.charge) kind = atlas[`${base}_dash_anim_f0`] ? 'dash' : 'run'; // 달려드는 그림이 있으면 그것으로
+    else if (e.mv?.k === 'rest') kind = atlas[`${base}_rest_anim_f0`] ? 'rest' : 'idle'; // 숨 고르기 (sim/flow.js)
     else if (e.mv && art.as?.[e.mv.k]) kind = art.as[e.mv.k]; // 기술마다 정해 둔 그림 줄 (이끼 골렘: 자가수복 = 서기)
     else if (e.mv) kind = art.skl?.includes(e.mv.k) ? 'skill' : art.atk?.includes(e.mv.k) ? 'attack' : BOSS_MELEE.has(e.mv.k) ? 'attack' : 'skill'; // 보스마다 그림에 맞춘 줄
     else if (art.mirrorSkill && e.mirrorT > 0) kind = 'skill'; // 반사 방패: 방패가 빛나는 그림
     else if (e.windT > 0 || this.lunge.has(e.id)) kind = 'attack';
-    else kind = M.still < 0.15 ? 'run' : 'idle'; // 0.15초 넘게 멈춰야 선 자세
+    else kind = M.still < 0.15 || gt ? 'run' : 'idle'; // 0.15초 넘게 멈춰야 선 자세
     const full = !!(atlas[`${base}_hit_anim_f0`] || atlas[`${base}_death_anim_f0`]); // 보내 주신 동작 시트가 있는 보스 (맞음 · 쓰러짐까지)
     if (full && atlas[`${base}_hit_anim_f0`] && !e.mv && !(e.introT > 0) && (e.exposedT > 0 || e.st?.stun > 0)) kind = 'hit'; // 기절 · 빈틈: 맞은 자세
     if (art.shot && !e.mv && kind !== 'hit' && w.t - (M.shotT ?? -9) < 0.45) { const q = frames(base, art.shot); M.kind = 'shot'; M.last = null; return q[Math.min(q.length - 1, (art.shotAt || 0) + Math.floor((w.t - M.shotT) * 10))]; } // 걸으며 쏘는 평타 (가면 족장 보라 불덩이 · 2026-12-22)
@@ -1268,7 +1271,8 @@ export class Renderer {
     if (kind !== M.kind) { M.kind = kind; M.kT = w.t; M.endT = -1; if (kind === 'run') M.dist = 0; }
     const fr = frames(base, kind === 'run' && art.runIdle ? 'idle' : kind), since = w.t - M.kT; // runIdle: 걸을 때도 서기 넉 장 (가스 부풀이 · 2026-12-15 사용자)
     let name;
-    if (kind === 'run') { const stride = Math.max(8, (e.r || 10) * 0.9) * (charging ? 1.6 : 1) / 2; name = fr[Math.floor(M.dist / stride) % fr.length]; } // 한 장면 = 몇 px 걸음 (사이 그림이 들어가 장면이 두 배: tools/boss_tween.py)
+    if (kind === 'run' && gt) { const q = art.gait.row ? frames(base, art.gait.row) : fr; name = q[Math.max(0, Math.min(q.length - 1, art.gait.f(gt)))]; }
+    else if (kind === 'run') { const stride = Math.max(8, (e.r || 10) * 0.9) * (charging ? 1.6 : 1) / 2; name = fr[Math.floor(M.dist / stride) % fr.length]; } // 한 장면 = 몇 px 걸음 (사이 그림이 들어가 장면이 두 배: tools/boss_tween.py)
     // 넘기는 빠르기는 사이 그림을 넣은 뒤의 장수 기준 (원래 장면 하나 = 두 장)
     else if (kind === 'attack') name = full ? (e.windT > 0 || fr.length < 2 ? fr[0] : fr[Math.min(fr.length - 1, 1 + Math.floor((fr.length - 1) * Math.min(1, since / (art.atkT || 0.34)) ** 1.6))]) // 처음엔 무겁게 · 내려올수록 빨라진다 // 준비 자세는 예고 동안 그대로 → 내려치기 · 따라가기 한 번
       : fr.length >= 3 ? (e.windT > 0 ? fr[0] : fr[1 + (Math.floor(since * 12) % (fr.length - 1))]) : fr[Math.floor(since * 4) % fr.length];
@@ -1495,7 +1499,8 @@ export class Renderer {
     const wind = e.windT > 0;
     if (art.glint && wind && e.mv && e.windT < 0.24 && e._gl !== e.mv) { e._gl = e.mv; e._glT = w.t; kitFxEvent(this, w, { t: 'rtGlint', id: e.id, x: e.x, y: e.y, r: 15, col: art.glint }); } // 치기 직전 무기 끝이 한 번 번쩍 (2026-12-24 사용자: 눈으로 보이게)
     const fuse = e.fuse > 0 || e.blinkT > 0; // blinkT: 보스 기술 깜박임 신호 (슬라임 왕 부풀기)
-    const flash = e.hitFlash > 0 ? true : ((wind && !art.glint && (!e.pose || e.windT < 0.22)) || fuse) && Math.floor(w.t * (fuse ? 30 : 20)) % 2 ? (fuse ? '#ffffff' : 'rgba(255,64,64,0.5)') : false; // 몸 기술: 준비 동작이 보이게 마지막 순간에만 번쩍
+    if (art.sheet && def.boss && e.hitFlash > 0 && w.t - (e._hfAt ?? -9) > 0.32) e._hfAt = w.t; // 큰 보스: 하얀 번쩍임은 0.3초에 한 번 · 아주 짧게 (빠른 무기로 치면 준비 자세가 하얗게 묻히던 것)
+    const flash = (art.sheet && def.boss ? w.t - (e._hfAt ?? -9) < 0.05 : e.hitFlash > 0) ? true : ((wind && !art.glint && (!e.pose || e.windT < 0.22)) || fuse) && Math.floor(w.t * (fuse ? 30 : 20)) % 2 ? (fuse ? '#ffffff' : 'rgba(255,64,64,0.5)') : false; // 몸 기술: 준비 동작이 보이게 마지막 순간에만 번쩍
     // 그림이 없으면 투명해지지 않도록 고블린 그림으로 대체
     const pose = e.pose && art.beast ? e.pose.k : wind ? 'wind' : e.moving ? 'walk' : 'idle', bf = Math.floor((w.t + e.phase) * (e.pose?.k === 'crouch' ? 10 : e.moving || art.fly ? 9 : 3)) % 4; // 몸 기술 동작은 그 동작 그림으로
     let img = art.beast ? beastImg(art.beast, pose, bf, e.dir < 0, flash, e.tintX || art.tint || '')

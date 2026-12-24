@@ -32,9 +32,9 @@
   };
   // 사람처럼 싸우는 봇: 거리를 재며 돌고 · 예고가 깔리면 구르고 · 스킬을 아끼지 않는다
   window.__pilot = (o = {}) => {
-    let k = 0, dir = 1, turn = 0, dcd = 0, sk = 0; const range = o.range || 95;
+    let k = 0, dir = 1, turn = 0, dcd = 0, sk = 0;
     return (inp, w) => {
-      const p = w.player; k++; dcd--; for (const s of ['s1', 's2', 's3', 's4', 'dash', 'attack', 'wskill', 'wHeld']) inp[s] = false; inp.moveX = inp.moveY = 0;
+      const range = window.__rg ?? (o.range || 95), p = w.player; k++; dcd--; for (const s of ['s1', 's2', 's3', 's4', 'dash', 'attack', 'wskill', 'wHeld']) inp[s] = false; inp.moveX = inp.moveY = 0;
       const T = window.__cap.t() - (window.__recT || 0);
       if (o.path) { const s = o.path.find((x) => T < x[0]); if (s) { inp.moveX = s[1]; inp.moveY = s[2]; } inp.aimX = p.x + (inp.moveX || p.face || 1) * 60; inp.aimY = p.y + inp.moveY * 60; if (!o.fight) return; }
       let best = null, bd = 1e9; for (const e of w.enemies) { if (e.dead || e.gone || e.def?.npc) continue; const d = Math.hypot(e.x - p.x, e.y - p.y) - (e.def?.boss ? 60 : 0); if (d < bd) { bd = d; best = e; } }

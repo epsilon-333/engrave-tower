@@ -13,7 +13,7 @@ const OLD = [
   ['drawGolemFx', 'gfx', ['crack', 'crater', 'ripple']], ['drawWitchFx', 'wfx', ['splat', 'gripple', 'boil', 'wave']], ['drawTurtleFx', 'tfx', ['crack', 'tele', 'pool', 'glow', 'path', 'rtele']],
   ['drawHornFx', 'hfx', ['cage', 'blast', 'fan', 'scorch', 'charge', 'flare', 'gust']], ['drawChiefFx', 'cfx', ['sigil', 'ring']], ['drawFrostFx', 'frfx', ['patchIn', 'ring', 'wtele', 'stele']],
   ['drawLodeFx', 'lofx', ['fil', 'scorch', 'gather', 'pole', 'btele', 'burst', 'pull', 'charge', 'over']], ['drawCorpseFx', 'cgfx', ['slamTele', 'crack', 'decal', 'boneTele', 'grave', 'annTele', 'annCrack', 'smear', 'gush', 'bind']],
-  ['drawFactoryFx', 'fmfx', ['laserTele', 'spikeTele', 'gridTele', 'pressTele', 'missileTele', 'strikeTele', 'shutterTele', 'oilArcG', 'press', 'zapTele', 'shutterUp', 'overTele']],
+  ['drawFactoryFx', 'fmfx', ['laserTele', 'spikeTele', 'gridTele', 'pressTele', 'missileTele', 'strikeTele', 'shutTele', 'oilArcG', 'press', 'zapTele', 'wire', 'overTele']],
 ].map(([m, l, s]) => [m, l, new Set(s)]);
 export function depthSort(r, w, dt, list, groundFx) {
   const one = (m, f, y) => { f.dz = true; list.push({ y, kf: () => { r._one = f; r[m](w, dt, false); r._one = null; } }); };

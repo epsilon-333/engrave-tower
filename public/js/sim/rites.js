@@ -8,7 +8,7 @@ import { T_LIQUID } from './mapgen.js';
 const sky = (w, x, y) => w.voidZone && w.tileAt(x, y + 3) === T_LIQUID;
 
 export const CUT = {
-  slime: ['gulp'], horn: ['rush'], corpse: ['roll'], storm: ['bolt'], whale: ['song', 'shadow', 'twister'], lode: ['ground'], factory: ['magnet'], drg: ['mist'], sea: ['eel'],
+  slime: ['gulp'], horn: ['rush'], corpse: ['roll'], storm: ['bolt'], whale: ['song', 'shadow', 'twister'], lode: ['ground'], factory: ['magnet', 'zap', 'spin', 'grid'], drg: ['mist'], sea: ['eel'],
   whp: ['veil', 'rain', 'pit'], pha: ['storm', 'trace'], ecl: ['annular', 'dial', 'eye'],
 };
 const OLD_CD = { horn: 'hk' }; // 제 손으로 고르던 옛 보스의 쿨타임 표
@@ -99,7 +99,7 @@ export const RiteMethods = {
   riteDue(e, p, dist) { const n = e.def.ownKit, S = e[n + 'K']; if (!S || !RITES[n] || e.windT > 0 || (e.mvCd ?? 1) > 0 || e.isHalf || e.cgDown || e.kGone || e.sbGone || dist > 300 || !(S.cd.sig <= 0) || p.down || p.leap || this.k2Objs?.some((o) => o.src === e && o.t > 1)) return false; return this.k2Start(e, p, n, 'sig'); },
   // 근접으로 휘두르면 때릴 수 있는 물건 하나를 맞힌다 (조준한 쪽에 가장 가까운 것)
   riteStrike(R, ang) { const p = this.player; for (const o of this.k2Objs || []) { if (!o.hits?.length || !(o.t > 0)) continue; let b = null, bs = 9; const pa = Math.atan2(p.aimY, p.aimX); for (const m of o.hits) { const d = Math.hypot(m.x - p.x, m.y - p.y); if (d > Math.max(R, 26) + (m.r || 12)) continue; const a = Math.atan2(m.y - p.y, m.x - p.x), s = Math.min(Math.abs(wrap(a - pa)), Math.abs(wrap(a - ang)) + 0.25) + d * 0.002; if ((s < 1.15 || d < 16) && s < bs) { bs = s; b = m; } } if (b) this.riteHit(o, b); } },
-  riteHit(o, m) { if (this.t - (m.lastHit ?? -9) < 0.12) return; m.lastHit = this.t; RITES[o.src.def.ownKit].onHit?.(this, o, m); },
+  riteHit(o, m) { if (this.t - (m.lastHit ?? -9) < 0.12) return; m.lastHit = this.t; (o.onHit || RITES[o.src.def.ownKit]?.onHit)?.(this, o, m); },
   riteAt(x, y, r) { for (const o of this.k2Objs || []) if (o.hits && o.t > 0) for (const m of [...o.hits]) if (Math.hypot(m.x - x, m.y - y) < r + (m.r || 12)) { this.riteHit(o, m); break; } },
   updateRites() { for (const o of this.k2Objs || []) if (o.hits?.length && o.t > 0) for (const pr of this.projs) if (pr.owner === 'p' && pr.life > 0) { const m = o.hits.find((q) => Math.hypot(q.x - pr.x, q.y - pr.y) < (q.r || 12) + (pr.rad || 3)); if (m) { if (!pr.pierce) pr.life = 0; this.riteHit(o, m); if (!(o.t > 0)) break; } } },
 };

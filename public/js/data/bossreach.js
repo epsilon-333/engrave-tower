@@ -12,7 +12,7 @@ const REACH = {
   storm: { dash: [0, 200], dash3: [0, 190], fan: [0, 230], gust: [0, 116], ring: [0, 84], screech: [0, 76], eye: [0, 200] },
   whale: { ram: [0, 175], tail: [0, 66], spout: [0, 245], song: [0, 180], swallow: [0, 160], shadow: [0, 190], drops: [0, 185], inhale: [0, 185], thunder: [0, 125] },
   lode: { gears: [0, 125], coils: [0, 260] },
-  factory: { punch: [0, 62], combo: [0, 84], rocket: [0, 165], zap: [0, 74], spin: [0, 235], magnet: [0, 90] },
+  factory: { punch: [0, 66], combo: [0, 84], rocket: [0, 230] },
   drg: { bite: [0, 74], whip: [0, 90], coil: [0, 125], pearl: [0, 240] },
   sea: { thrust: [0, 116], sweep: [0, 78], slam: [0, 235], geyser: [0, 235] },
   whp: { lash: [0, 116], crack: [0, 175], hook: [30, 175], swing: [0, 120], kick: [0, 48], whirl: [30, 400] },
@@ -24,7 +24,7 @@ const CLOSE = {
   golem: ['clap', 'ripple'], witch: ['mush', 'broom'], turtle: ['spout', 'wyrm'], horn: ['gore'], chief: ['stake', 'axe', 'maw'],
   slime: ['slam', 'lash', 'puff', 'gulp', 'spin', 'bounce'], snow: ['saws', 'domino', 'hole'], queen: ['waltz', 'fan', 'rose', 'crush'],
   corpse: ['hook', 'upper', 'slam', 'breath', 'stomp', 'burst', 'eat'], necro: ['swipe', 'ring', 'hands', 'lance', 'sac', 'boom'], storm: ['gust', 'ring', 'screech', 'dash', 'fan', 'dive'],
-  whale: ['tail', 'swallow', 'inhale', 'thunder', 'ram', 'song'], lode: ['gears', 'junk', 'poles'], factory: ['punch', 'combo', 'zap', 'spin', 'press'],
+  whale: ['tail', 'swallow', 'inhale', 'thunder', 'ram', 'song'], lode: ['gears', 'junk', 'poles'], factory: ['punch', 'combo'],
   drg: ['bite', 'whip', 'roar', 'coil'], sea: ['thrust', 'sweep', 'slam', 'geyser'], whp: ['lash', 'kick', 'crack', 'cross', 'fan', 'burrow'],
   pha: ['wing', 'wraps', 'flail', 'hook', 'pyra'], moon: ['cleave', 'spin', 'shatter', 'chop', 'pull', 'stomp', 'wave'], ecl: ['slash', 'pulse', 'plunge', 'annular', 'dial', 'corona'],
 };

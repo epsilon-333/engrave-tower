@@ -68,6 +68,7 @@ import { SeaMethods, SEA_KIT } from './sea.js';
 import { SeaDragonMethods, DRG_KIT } from './seadragon.js';
 import { MoonMethods, MOON_KIT } from './moon.js';
 import { RiteMethods, installRites } from './rites.js';
+import { installFlow } from './flow.js';
 import { WhipperMethods, WHP_KIT } from './whipper.js';
 import { PharaohMethods, PHA_KIT } from './pharaoh.js';
 import { EclipseMethods, ECL_KIT } from './eclipse.js';
@@ -3821,4 +3822,4 @@ export { ECHOES, T_FLOOR, T_WALL, T_LIQUID, T_CRACK, T_BUILD, T_GATE, T_DEEP };
 Object.assign(World.prototype, OrigMethods, EnemyAiMethods, SkillMethods, AllyMethods, TraitMethods, HiddenMethods, TeacherMethods, ResMethods, TeacherSkillMethods, MonCoreMethods, MercMethods, CorePerkMethods, SkillStageMethods, RAttackMethods, ChiefMethods, GolemMethods, WitchMethods, SlimeMethods, TurtleMethods, WhipMethods, HornMethods, FrostMethods, LodeMethods, Kit2Methods, CorpseMethods, NecroMethods, StormMethods, WhaleMethods, FactoryMethods, SeaMethods, SeaDragonMethods, MoonMethods, EclipseMethods, WhipperMethods, PharaohMethods, WetMethods);
 Object.assign(World.prototype, joinQueen(FrostMethods), joinSnow(FrostMethods), joinLode(LodeMethods), joinHag(WitchMethods), joinMoss(GolemMethods), joinMagma(TurtleMethods), joinMask(ChiefMethods), joinSteed(HornMethods));
 World.prototype.k2Kits = { slime: SLIME_KIT, queen: QUEEN_KIT, snow: SNOW_KIT, lode: LODE_KIT, witch: HAG_KIT, golem: MOSS_KIT, turtle: MAGMA_KIT, chief: MASK_KIT, horn: STEED_KIT, corpse: CORPSE_KIT, necro: NECRO_KIT, storm: STORM_KIT, whale: WHALE_KIT, factory: FACTORY_KIT, sea: SEA_KIT, drg: DRG_KIT, moon: MOON_KIT, ecl: ECL_KIT, pha: PHA_KIT, whp: WHP_KIT };
-Object.assign(World.prototype, RiteMethods); installRites(World.prototype); // 보스마다 하나뿐인 대표 기술 (2026-12-24)
+Object.assign(World.prototype, RiteMethods); installRites(World.prototype); installFlow(World.prototype); // 큰 기술 여섯 · 이어지는 기술과 빈틈 (2026-12-24)

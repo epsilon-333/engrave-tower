@@ -57,6 +57,8 @@ const fuse = (lv, secs) => ({ secs, dom: true, warm: 0.4, arg: { lv, id: 'm_fore
   ready: () => { window.__quiet(); window.__lab.bench(); (window.__hideFz = () => { let k = document.querySelector('section.fz').parentElement; while (k && k !== document.body) { for (const s of k.parentElement.children) if (s !== k && s.tagName !== 'CANVAS' && !s.querySelector('canvas') && !/SCRIPT|STYLE|LINK/.test(s.tagName)) s.classList.add('fzhide'); k = k.parentElement; } })(); window.__an = new Map(); },
   go: (a) => { window.__acts = [[0.15, '.fz-cell'], [0.4, '.fz-cell'], [0.75, '[data-act=fuseGo]']]; },
   each: (t) => { const A = window.__acts; while (A?.length && A[0][0] <= t) document.querySelector(A.shift()[1])?.click(); window.__hideFz(); for (const x of document.getAnimations()) { if (!window.__an.has(x)) window.__an.set(x, t); x.pause(); x.currentTime = (t - window.__an.get(x)) * 1000; } } });
+// 보스 싸움 그대로: 정한 기술 없이 저 스스로 고른다 · 10초마다 다음 단계 · 나는 가까이 → 멀리 → 가운데를 오간다 (node tools/bossfight/watch.mjs 가 쓴다 · 2026-12-24)
+const eachFight = (t) => { const G = window.__game, w = G.world, e = w.climb?.boss, p = w.player; if (!e) return; p.hp = w.d.maxHp; e.hp = Math.max(e.hp, e.maxHp * 0.2); e.bphase = window.__ph0 ?? Math.min(2, Math.floor(t / 10)); window.__rg = [44, 44, 150, 95, 44, 190, 60][Math.floor(t / 2.4) % 7]; const tx = p.x + (e.x - p.x) * 0.5, ty = p.y + (e.y - 22 - p.y) * 0.5, f = (window.__fx ||= { x: tx, y: ty }); f.x += (tx - f.x) * 0.05; f.y += (ty - f.y) * 0.05; G.renderer.camFocus = { x: f.x, y: f.y, t: 1 }; };
 export const PRE = QUIET.toString();
 export const CLIPS = {
   // 보스
@@ -124,3 +126,4 @@ export const CLIPS = {
   climbB: floor(6, { f: 97, race: 'dragon', w: 'dragonSpearT', e: DRA, n: 14, ring: 1, hpK: 4, cast: [[0.3, 2], [2.6, 1]] }, { range: 50 }, { zoom: 6, warm: 0.8 }),
   sand: floor(7, { f: 82, race: 'wizard', w: 'starfallOrb', e: WIZ, mercs: 3, n: 14, hpK: 2, cast: [[0.5, 4], [2.5, 2], [5, 1]] }, { range: 90 }),
 };
+for (let f = 5; f <= 100; f += 5) CLIPS['fight' + f] = { ...boss(30, { f, race: f % 10 ? 'knight' : 'orc', w: 'longsword', e: [], ph: 0, hpK: 90, mv: [], dx: 90 }, { range: 46 }), zoom: 4, each: eachFight };

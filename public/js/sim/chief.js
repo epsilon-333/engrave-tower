@@ -5,6 +5,7 @@
 //   뛰기: 높이 솟았다가 빠르게 내리꽂는다 (chiefArc) · 1단계는 한 번 · 2단계부터 세 번 (2026-12-11 사용자)
 // World.prototype 에 붙는다 (sim/world.js 끝). 메서드 안의 this 는 World
 import { DT, GROUND_RY } from './world.js';
+import { gaitDir, STEPPER } from './gait.js';
 
 export const CHIEF = {
   near: 75, far: 130, gap: [0.8, 1.35],                    // 가까움 · 멂의 경계 · 기술 사이 쉬는 시간
@@ -48,8 +49,8 @@ export const ChiefMethods = {
   chiefWalk(e) { // PRESS: 거리를 재지 않고 몰아치는 보스 → 멀 때 걸음 배율
     const p = this.player, dx = p.x - e.x, dy = p.y - e.y, l = Math.hypot(dx, dy) || 1;
     if (PRESS[e.def.ownKit] && this.bodyRay(e, Math.atan2(dy, dx), l) >= l - 6) { e.path = null; e.speedBoost = l > 120 ? PRESS[e.def.ownKit] : 1; return l < e.r + 10 ? [0, 0] : [dx / l, dy / l]; } // 거북 · 뿔 기사는 물러서지 않고 곧장 밀고 들어온다 (2026-12-16 사용자: 몰아치게) · 멀면 더 빨리
-    if (this.bodyRay(e, Math.atan2(dy, dx), l) >= l - 6) { e.path = null; return this.chiefStrafe(e, dx / l, dy / l, l); } /* 모든 보스가 거리를 재며 옆으로 돌고 붙으면 물러선다 (2026-12-15 사용자) */
-    e.forcePath = 1; return this.pathDir(e, p.x, p.y);
+    if (this.bodyRay(e, Math.atan2(dy, dx), l) >= l - 6) { e.path = null; return gaitDir(this, e, p, l, dx / l, dy / l) || this.chiefStrafe(e, dx / l, dy / l, l); } // 보스마다 제 걸음 (sim/gait.js · 2026-12-24) · 없으면 족장처럼 거리를 재며 옆으로 돈다
+    e.forcePath = 1; e.speedBoost = 1; const d = this.pathDir(e, p.x, p.y), L = Math.hypot(d[0], d[1]); return L && STEPPER.has(e.def.ownKit) ? gaitDir(this, e, p, Math.max(l, 90), d[0] / L, d[1] / L) : d; // 돌아갈 때도 제 걸음으로
   },
   // 무빙 (2026-12-14 사용자: 근접에도 원거리에도 약했다): 곧장 걸어오지 않고 거리를 재며 옆으로 돈다
   //   가까우면 비스듬히 물러나고 · 멀면 비스듬히 다가오고 · 사이면 옆걸음 (1~2초마다 · 막히면 방향을 바꾼다)

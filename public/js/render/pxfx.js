@@ -225,8 +225,8 @@ export function tornadoSprite(h, frame, pal) { // 2026-12-22: 고른 줄무늬 �
   cache.set(key, c); return c;
 }
 // 부드러운 잡음 (가로 px마다 되풀이 · 0이면 안 되풀이)
-const nz = (x, y, s, k, px) => { const X = x / s, Y = y / s, i = Math.floor(X), j = Math.floor(Y), f = X - i, h = Y - j, u = f * f * (3 - 2 * f), v = h * h * (3 - 2 * h), m = px ? Math.round(px / s) : 0, w = (a) => (m ? ((a % m) + m) % m : a); return (H(w(i), j, k) * (1 - u) + H(w(i + 1), j, k) * u) * (1 - v) + (H(w(i), j + 1, k) * (1 - u) + H(w(i + 1), j + 1, k) * u) * v; };
-const hot = (q, x, y) => { const d = q + (((x + y) & 1) - 0.5) * 0.05; return d > 0.8 ? FLAME[0][0] : d > 0.62 ? FLAME[0][1] : d > 0.44 ? FLAME[0][2] : d > 0.28 ? FLAME[1][2] : d > 0.15 ? FLAME[1][3] : d > 0.06 ? FLAME[2][3] : null; };
+export const nz = (x, y, s, k, px) => { const X = x / s, Y = y / s, i = Math.floor(X), j = Math.floor(Y), f = X - i, h = Y - j, u = f * f * (3 - 2 * f), v = h * h * (3 - 2 * h), m = px ? Math.round(px / s) : 0, w = (a) => (m ? ((a % m) + m) % m : a); return (H(w(i), j, k) * (1 - u) + H(w(i + 1), j, k) * u) * (1 - v) + (H(w(i), j + 1, k) * (1 - u) + H(w(i + 1), j + 1, k) * u) * v; };
+export const hot = (q, x, y) => { const d = q + (((x + y) & 1) - 0.5) * 0.05; return d > 0.8 ? FLAME[0][0] : d > 0.62 ? FLAME[0][1] : d > 0.44 ? FLAME[0][2] : d > 0.28 ? FLAME[1][2] : d > 0.15 ? FLAME[1][3] : d > 0.06 ? FLAME[2][3] : null; };
 // 불숨 (용암 거북 브레스): 입(c.ox, c.oy)에서 +x로 뿜는 부채꼴 불길 한 장 · 여덟 장면이 이어진다 · 그릴 때 돌린다
 export function fireConeSprite(len, arc, frame) {
   len = Math.max(32, Math.round(len / 32) * 32); frame &= 7; const key = `cone${len}|${arc.toFixed(2)}|${frame}`; let c = cache.get(key); if (c) return c;

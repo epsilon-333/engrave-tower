@@ -26,7 +26,7 @@ export const EnemyAiMethods = {
     if (!q) return false;
     e.boCd = B.cd; e.boT = 0;
     e.mv = { k: 'backOff', t: B.t, max: B.t, x0: e.x, y0: e.y, tx: q.x, ty: q.y };
-    this.emit({ t: 'telegraphCircle', x: q.x, y: q.y, r: 26, dur: B.t }); this.mobPose(e, 'crouch', B.t * B.crouch);
+    this.emit({ t: 'bossHop', own: e.def.ownKit, id: e.id, x: q.x, y: q.y, dur: B.t }); this.mobPose(e, 'crouch', B.t * B.crouch);
     return true;
   },
   bossBackOffTick(e, p, mv) {
@@ -35,7 +35,7 @@ export const EnemyAiMethods = {
     e.jumpH = k < B.crouch ? 0 : B.h * Math.sin(a * Math.PI);
     if (mv.t > 0) return true;
     e.jumpH = 0; e.x = mv.tx; e.y = mv.ty; e.mv = null;
-    this.emit({ t: 'land', x: e.x, y: e.y, big: true }); this.emit({ t: 'shake', v: 3 });
+    this.emit({ t: 'bossLand', own: e.def.ownKit, id: e.id, x: e.x, y: e.y }); this.emit({ t: 'shake', v: 3 });
     return true;
   },
 
