@@ -5,7 +5,7 @@ const { chromium } = createRequire(import.meta.url)(execSync('npm root -g').toSt
 const [f, k, ts, out, D = 90, ph = 0] = process.argv.slice(2), T = ts.split(',').map(Number), b = await chromium.launch(), pg = await b.newPage({ viewport: { width: 960, height: 540 } });
 pg.on('pageerror', (e) => console.log('ERR', e.message)); pg.on('console', (m) => m.type() === 'error' && console.log('C', m.text().slice(0, 300)));
 await pg.goto(`http://localhost:${process.env.PORT || 5290}/lab.html?lab&debug`); await pg.waitForFunction(() => window.__lab && window.__game); await pg.waitForTimeout(500);
-await pg.evaluate((f) => { window.__lab.build({ race: 'orc', level: 90, weapon: 'spear', coreLv: 1, slots: {} }); document.getElementById('lab').style.display = 'none'; window.__lab.tower(+f); }, f); await pg.waitForFunction(() => window.__game.world?.climb?.boss, null, { timeout: 15000 }); await pg.waitForTimeout(300);
+await pg.evaluate((f) => { window.__lab.build({ race: 'orc', level: 90, weapon: 'spear', coreLv: 1, slots: {} }); document.getElementById('lab').style.display = 'none'; window.__lab.tower(+f); }, f); await pg.waitForFunction(() => window.__game.world?.climb?.boss, null, { timeout: 40000 }); await pg.waitForTimeout(300);
 const imgs = await pg.evaluate(async ({ k, T, D, ph, WALK }) => {
   const G = window.__game, w = G.world, e = w.climb.boss, n = e.def.ownKit, p = w.player; w[n + 'Pick'] = () => false; w.bossBackOff = () => false; w.chiefWalk = () => [0, 0];
   p.buffs.skyWalk = { t: 1e9, max: 1e9, mods: {} }; e.mv = null; e.windT = 0; e.state = 'chase'; e.hp = e.maxHp = 1e9; w.bossIntro = null;

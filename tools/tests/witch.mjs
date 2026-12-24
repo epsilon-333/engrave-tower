@@ -28,7 +28,7 @@ const fight = (dx, secs, ph = 0) => {
   }
   return { w, e, moves, seen };
 };
-{ const { moves } = fight(35, 15); ok(moves.melee && moves.wave && !moves.swamp, `가까우면 휘두르기 · 늪의 파동 · 구슬도 (${JSON.stringify(moves)})`); }
+{ const { moves } = fight(35, 15); ok(moves.melee && moves.wave, `가까우면 휘두르기 · 늪의 파동 · 구슬도 (${JSON.stringify(moves)})`); }
 { const { moves } = fight(200, 20); ok(!moves.roots, `1단계: 뿌리 조종 없음 (${JSON.stringify(moves)})`); }
 { const { moves, seen } = fight(200, 20, 1); ok((moves.orbs || 0) + (moves.orbFan || 0) >= 2 && moves.roots && !moves.melee && !moves.wave, `2단계 멀면 맹독 구슬 · 뿌리 (${JSON.stringify(moves)})`);
   ok(seen.witchOrbPop?.length >= 3, `맹독 구슬이 터진다 (${seen.witchOrbPop?.length})`); ok(seen.witchRootSlam?.length >= 3, `줄기가 내려친다 (${seen.witchRootSlam?.length})`); }
@@ -48,7 +48,7 @@ const fight = (dx, secs, ph = 0) => {
 { // 늪 바꾸기: 둘레 물이 늪이 되고 · 들어가면 느려지고 중독 · 12초 뒤 물로
   const { w, e } = mk(110); e.wk.cd = ALL(99); const p = w.player;
   const tx = Math.floor(p.x / 16), ty = Math.floor(p.y / 16); for (let y = ty - 4; y <= ty + 4; y++) for (let x = tx - 4; x <= tx + 4; x++) w.tiles[y * w.tw + x] = T_LIQUID;
-  w.witchStart(e, p, 'swamp'); run(w, e, 1.8);
+  e.witchK = { cd: { croc: 99, broom: 99, trap: 99 }, meleeT: 0 }; e.flowAt = 1e9; w.witchStart(e, p, 'swamp'); e.wk.cd.swamp = 99; run(w, e, 1.8);
   ok(w.bog?.size >= 6, `물이 늪으로 (${w.bog?.size}칸)`);
   ok(p.bogT > 0 && !!p.st.poison, '늪 위: 느려지고 중독');
   run(w, e, 13); ok(!w.bog.size, '12초 뒤 다시 물');
@@ -75,7 +75,7 @@ const fight = (dx, secs, ph = 0) => {
   const L = [...w.bog.entries()].map(([i, o]) => [Math.hypot((i % w.tw) * 16 + 8 - e.x, ((i / w.tw) | 0) * 16 + 8 - e.y), o.d]).sort((a, b) => a[0] - b[0]);
   ok(L.length > 20 && L[0][1] < L[L.length - 1][1] && L.every(([, d], j) => j === 0 || d >= L[j - 1][1] - 1e-9), `3단계: 가까운 물부터 독늪 (${L.length}칸 · ${L[0][1].toFixed(2)}초 → ${L[L.length - 1][1].toFixed(2)}초)`);
   e.mv = null; e.windT = 0; w.witchStart(e, p, 'ring'); run(w, e, 0.75); ok(w.projs.filter((q) => q.pv).length === 8, `3단계: 보라초록 구슬 여덟 (${w.projs.filter((q) => q.pv).length})`);
-  let n2 = 0, tries = 0; for (let k = 0; k < 20; k++) { e.mv = null; e.windT = 0; e.wk.cd = ALL(99); e.witchK = { cd: { cauldron: 99, croc: 99, doll: 99, broom: 99, mush: 99, trap: 99 }, meleeT: 0 }; w.witchStart(e, p, 'wave'); tries++; let waves = 0; for (let f = 0; f < 2.8 * 60; f++) { w.step(idle(w)); waves += w.events.filter((v) => v.t === 'witchWave').length; w.events.length = 0; } if (waves === 2) n2++; }
+  let n2 = 0, tries = 0; for (let k = 0; k < 20; k++) { e.mv = null; e.windT = 0; e.wk.cd = ALL(99); e.witchK = { cd: { croc: 99, broom: 99, trap: 99 }, meleeT: 0 }; e.flowAt = 1e9; w.witchStart(e, p, 'wave'); tries++; let waves = 0; for (let f = 0; f < 2.8 * 60; f++) { w.step(idle(w)); waves += w.events.filter((v) => v.t === 'witchWave').length; w.events.length = 0; } if (waves === 2) n2++; }
   ok(n2 > 3 && n2 < 17, `3단계 파동: 두 번 나간 판 ${n2}/${tries}`);
 }
 { const { w, e } = mk(30); w.damageEnemy(e, 10, 'phys', {}); ok(Number.isFinite(e.hp) && e.def.mres > 0, '피해 뒤 체력이 숫자'); }
@@ -86,8 +86,16 @@ const fight = (dx, secs, ph = 0) => {
   const r = mk(90); r.e.wk.cd = ALL(99); r.e.wk.cd.spray = 0; r.w.witchStart(r.e, r.w.player, 'spray'); for (let f = 0; f < 60; f++) { r.w.step({ moveX: 0, moveY: 0, aimX: 0, aimY: 0, attack: false }); } sprayed = r.w.projs.filter((q) => q.owner === 'e' && q.rad === 4).length;
   ok(sprayed >= 5, `독 뿜기 방울 (${sprayed})`);
 }
-{ // 2026-12-22 새 기술 여섯
-  const { HAG_KIT } = await import(root + '/sim/hag.js'), ks = Object.keys(HAG_KIT.skills).filter((k) => k !== 'sig'); ok(ks.length === 6, `새 기술 ${ks.length}`); const still = (w) => ({ moveX: 0, moveY: 0, aimX: w.player.x + 9, aimY: w.player.y, attack: false });
-  for (const k of ks) { const { w, e } = mk(90); e.bphase = 1; e.wk ||= w.witchTimers(e); const on = w.witchStart(e, w.player, k), mv = e.mv; let hurt = 0, end = 0; for (let f = 0; f < 800; f++) { w.player.hp = w.d.maxHp; e.mvCd = 9; e.wk.closeT = 0; e.wk.cd = ALL(99); w.step(still(w)); if (w.player.hp < w.d.maxHp) hurt++; if (!end && e.mv !== mv) end = f; w.events.length = 0; } ok(on && end > 0 && hurt > 0 && !(w.k2Objs || []).length, `${k}: 끝 ${(end / 60).toFixed(1)}초 · 맞은 ${hurt} · 남은 것 ${(w.k2Objs || []).length}`); }
+const pond = (w, x, y, r = 5) => { const tx = Math.floor(x / 16), ty = Math.floor(y / 16); for (let j = ty - 2; j <= ty + 2; j++) for (let i = tx - r; i <= tx + r; i++) w.tiles[j * w.tw + i] = T_LIQUID; };
+{ // 새 기술 셋 (가마솥 · 인형 · 버섯은 뺐다)
+  const { HAG_KIT } = await import(root + '/sim/hag.js'), ks = Object.keys(HAG_KIT.skills).filter((k) => k !== 'sig'); ok(ks.join() === 'croc,broom,trap', `새 기술 ${ks.join()}`); const still = (w) => ({ moveX: 0, moveY: 0, aimX: w.player.x + 9, aimY: w.player.y, attack: false });
+  for (const k of ks) { const { w, e } = mk(90); e.bphase = 1; if (k === 'croc') pond(w, w.player.x, w.player.y); e.wk ||= w.witchTimers(e); e.flowAt = 1e9; const on = w.witchStart(e, w.player, k), mv = e.mv; let hurt = 0, end = 0; for (let f = 0; f < 800; f++) { w.player.hp = w.d.maxHp; e.mvCd = 9; e.wk.closeT = 0; e.wk.cd = ALL(99); w.step(still(w)); if (w.player.hp < w.d.maxHp) hurt++; if (!end && e.mv !== mv) end = f; w.events.length = 0; } ok(on && end > 0 && hurt > 0 && !(w.k2Objs || []).length, `${k}: 끝 ${(end / 60).toFixed(1)}초 · 맞은 ${hurt} · 남은 것 ${(w.k2Objs || []).length}`); }
+  const { w, e } = mk(90); e.wk ||= w.witchTimers(e); ok(w.witchStart(e, w.player, 'croc') === false, '마른 땅 한가운데면 악어가 안 나온다');
+}
+{ // 땅을 빼앗는다: 구슬이 터진 자리가 늪 · 땅의 늪에서도 느려지고 중독 · 늪으로 바꾸면 악어가 이어진다 · 빗자루에서 내리면 쉰다
+  const { w, e } = mk(90); e.wk.cd = ALL(99); e.flowAt = 1e9; const p = w.player; w.witchStart(e, p, 'orbFan'); let land = 0, bog = 0; for (let f = 0; f < 60 * 3; f++) { p.hp = w.d.maxHp; w.step(idle(w)); for (const [i, o] of w.bog || []) if (o.d <= 0 && w.tiles[i] !== T_LIQUID) land++; if (p.bogT > 0) bog++; w.events.length = 0; } ok(land > 0 && bog > 0 && p.st.poison, `구슬이 터진 자리가 늪 (${land} · 밟은 ${bog})`);
+  let next = 0, rest = 0; for (let q = 0; q < 6; q++) { const r = mk(90, q + 3); pond(r.w, r.w.player.x, r.w.player.y); r.e.bphase = 2; r.e.forms = null; r.e.wk.cd = ALL(99); r.e.flowAt = undefined; r.w.witchStart(r.e, r.w.player, 'swamp'); let mv0 = r.e.mv; for (let f = 0; f < 60 * 3; f++) { r.w.player.hp = r.w.d.maxHp; r.w.step(idle(r.w)); r.w.events.length = 0; if (r.e.mv && r.e.mv !== mv0) { if (r.e.mv.k === 'croc') next++; break; } }
+    const z = mk(90, q + 3); z.e.wk.cd = ALL(99); z.w.witchStart(z.e, z.w.player, 'broom'); mv0 = z.e.mv; for (let f = 0; f < 60 * 9; f++) { z.w.player.hp = z.w.d.maxHp; z.w.step(idle(z.w)); z.w.events.length = 0; if (z.e.mv && z.e.mv !== mv0) { if (z.e.mv.k === 'rest') rest++; break; } } }
+  ok(next >= 5, `늪으로 바꾸고 악어 (${next}/6)`); ok(rest === 6, `빗자루에서 내리면 쉰다 (${rest}/6)`);
 }
 if (fails) { console.log(`${fails} FAIL`); process.exit(1); } else console.log('ALL OK');

@@ -3,10 +3,10 @@
 import { sfx } from '../audio.js';
 import { swampWaveSprite } from './pxfx.js';
 import { ditherShape } from './dither.js';
+import { drawBogTiles } from './bog.js';
 
 const V = { ink: '#12200a', dark: '#2c5418', mid: '#4f8a22', hi: '#8fd84a', glow: '#d4ff92', purple: '#6a3f78' }; // 독 (마녀의 초록 구슬 색)
 const BARK = { ink: '#1a120c', dark: '#3e2c1c', mid: '#5e4428', hi: '#86643e', moss: '#5f7f2a' };
-const BOG = [[44, 48, 22], [58, 64, 28], [34, 36, 18], [96, 110, 44]]; // 늪 바탕 · 밝은 얼룩 · 짙은 얼룩 · 이끼 거품
 const R = Math.round;
 const hsh = (a, b, c = 0) => { let h = (Math.imul(a + 7, 374761393) + Math.imul(b + 3, 668265263) + Math.imul(c + 1, 1442695041)) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
 const cache = new Map();
@@ -27,6 +27,11 @@ function orbSprite(r, f, pv = false) { // pv: 3단계 보라초록 구슬 (보�
   }
   g.putImageData(img, 0, 0); cache.set(key, c); return c;
 }
+// 날아가는 독 방울 (열여섯 방향): 둥근 머리 · 가늘어지는 꼬리
+function dropSprite(q, big) { const key = `d${q}|${big}`; let c = cache.get(key); if (c) return c; const S = 27, a = q * 0.3927, C = Math.cos(a), N = Math.sin(a), rr = big ? 4.4 : 3.6, L = big ? 13 : 10; c = document.createElement('canvas'); c.width = c.height = S; const g = c.getContext('2d');
+  const at = (x, y) => { const X = x + 0.5 - S / 2, Y = y + 0.5 - S / 2, u = X * C + Y * N, v = -X * N + Y * C, w = u > 0 ? Math.sqrt(Math.max(0, rr * rr - u * u)) : rr * Math.max(0, 1 + u / L) ** 1.3; return u < rr && u > -L && Math.abs(v) < w ? [u, v, w] : null; };
+  for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) { const p = at(x, y); if (!p) { if (at(x - 1, y) || at(x + 1, y) || at(x, y - 1) || at(x, y + 1)) { g.fillStyle = V.ink; g.fillRect(x, y, 1, 1); } continue; } const [u, v] = p, l = (-(u * C - v * N) * 0.5 - (u * N + v * C) * 0.85) / rr; g.fillStyle = u < -L * 0.45 ? V.dark : l > 0.45 ? V.glow : l > -0.1 ? V.hi : V.mid; g.fillRect(x, y, 1, 1); }
+  cache.set(key, c); return c; }
 // 도트 원 (가로줄로 채운다 · 납작하게)
 function blob(g, x, y, rx, ry, col) { g.fillStyle = col; const ri = Math.max(1, R(ry)); for (let dy = -ri; dy <= ri; dy++) { const w = R(rx * Math.sqrt(Math.max(0, 1 - (dy * dy) / ((ri + 0.5) * (ri + 0.5))))); g.fillRect(R(x) - w, R(y) + dy, w * 2 + 1, 1); } }
 // 덩굴 · 뿌리 한 가닥: 굵기가 줄어드는 곡선 (바탕 → 끝) · 짙은 테 → 몸 → 위쪽 밝은 면
@@ -78,7 +83,7 @@ export const WitchFxMethods = {
       case 'witchRootGone': { const f = L.find((o) => o.k === 'stalk' && o.id === ev.id); if (f) { f.goneAt = f.el; f.t = f.max = 0.4; } return true; } // 마녀가 쓰러졌다: 줄기가 땅속으로
       case 'witchRing': this.wDrops(ev.x, ev.y, 16, 90, 90); for (let i = 0; i < 14; i++) { const a = (i / 14) * Math.PI * 2; this.parts.push({ x: ev.x + Math.cos(a) * 8, y: ev.y + Math.sin(a) * 5, vx: Math.cos(a) * 70, vy: Math.sin(a) * 45, t: 0.45, max: 0.45, color: i % 2 ? '#b878e0' : V.hi, g: 0, glow: true }); } sfx('cast', { vol: 0.6, rate: 0.5 }); return true;
       case 'witchBind': L.push({ k: 'bind', t: ev.dur + 0.25, max: ev.dur + 0.25, seed: Math.random() * 100 }); { const p = w.player; this.wDrops(p.x, p.y, 6, 50, 60, V.mid); if (this.wWater(p.x, p.y)) this.gSplash(p.x, p.y, 8, 80); } sfx('hitHeavy', { vol: 0.6, rate: 1.2 }); sfx('reaction', { vol: 0.4, rate: 0.7 }); return true;
-      case 'witchBindMiss': for (const [q, n] of [[0.88, 13], [0.5, 7]]) L.push({ k: 'whip', x: ev.x, y: ev.y, n, rx: ev.r * q, H: q > 0.6 ? 26 : 20, t: 0.55, max: 0.55, seed: Math.random() * 100 }); return true; // 예고 원 가득 덩굴이 솟아 안으로 휘감는다
+      case 'witchBindMiss': L.push({ k: 'whip', x: ev.x, y: ev.y, n: ev.r > 50 ? 12 : 9, rx: ev.r * 0.92, H: 24, t: 0.7, max: 0.7, seed: Math.random() * 100 }); for (let i = 0; i < 6; i++) { const a = i / 6 * 6.28; if (this.wWater(ev.x + Math.cos(a) * ev.r * 0.9, ev.y + Math.sin(a) * ev.r * 0.56)) this.gSplash(ev.x + Math.cos(a) * ev.r * 0.9, ev.y + Math.sin(a) * ev.r * 0.56, 2, 60); } sfx('crack', { vol: 0.5, rate: 1.4 }); return true; // 예고 원 가득 덩굴이 솟아 안으로 휘감는다
       case 'witchRootRise': { // 내 자리에서 초록 줄기가 길게 솟는다
         L.push({ k: 'stalk', id: ev.id, x: ev.x, y: ev.y, el: 0, rise: ev.dur, len: 80, t: 9, max: 9, seed: Math.random() * 100 });
         if (this.wWater(ev.x, ev.y)) this.gSplash(ev.x, ev.y, 12, 120); else this.gChips(ev.x, ev.y, 8, 70);
@@ -105,24 +110,11 @@ export const WitchFxMethods = {
   drawVenomOrb(pr) { // 맹독 구슬: 통통 튀듯 출렁이며 날아간다 · 독 방울이 떨어진다 · 바닥에 그림자
     const g = this.g, f = ((this.world.t * 8 + (pr.seed || 0)) | 0) & 3, r = pr.rad || 8, bob = Math.sin(this.world.t * 9 + (pr.seed || 0)) * 1.5;
     g.fillStyle = 'rgba(12,20,8,0.35)'; blob(g, pr.x, pr.y + 9, r * 0.8, 2, 'rgba(12,20,8,0.35)');
+    if (r < 6) { const [ox, oy] = this.tipOff(pr), q = ((Math.round(Math.atan2(pr.vy, pr.vx) / 0.3927) % 16) + 16) % 16, im = dropSprite(q, (pr.seed | 0) % 2); g.drawImage(im, R(pr.x + ox - im.width / 2), R(pr.y + oy - im.height / 2)); return; } // 독 방울: 꼬리를 끈다
     const img = orbSprite(r, f, !!pr.pv), [ox, oy] = this.tipOff(pr); g.drawImage(img, R(pr.x + ox - img.width / 2), R(pr.y + oy - img.height / 2 + bob));
     if (Math.random() < 0.35) this.parts.push({ x: pr.x + (Math.random() - 0.5) * r, y: pr.y + r * 0.6, vx: 0, vy: 10, t: 0.5, max: 0.5, color: pr.pv ? (Math.random() < 0.5 ? '#b878e0' : V.hi) : Math.random() < 0.5 ? V.hi : V.mid, g: 200, chunk: true, floor: pr.y + 9 });
   },
-  // 늪이 된 물 칸: 탁한 올리브빛 · 얼룩 · 이끼 거품 · 보글보글 (퍼질 때는 가운데부터 · 끝날 때는 옅어진다)
-  drawBog(w, cx, cy) {
-    const bog = w.bog; if (!bog?.size) return;
-    const g = this.g, VW = this.VW, VH = this.VH, tw = w.tw, tt = w.t;
-    for (const [i, o] of bog) {
-      if (o.d > 0) continue;
-      const x = (i % tw) * 16, y = ((i / tw) | 0) * 16; if (x < cx - 16 || x > cx + VW || y < cy - 16 || y > cy + VH) continue;
-      const a = Math.min(1, (o.max - o.d - o.t) / 0.35 + 0.15, o.t / 1.5);
-      const tx = i % tw, ty = (i / tw) | 0;
-      g.fillStyle = `rgba(${BOG[0]},${0.82 * a})`; g.fillRect(x, y, 16, 16);
-      for (let q = 0; q < 14; q++) { const h = hsh(tx, ty, q), px = x + ((h * 16) | 0), py = y + ((hsh(ty, tx, q) * 16) | 0), c = q < 6 ? BOG[1] : q < 11 ? BOG[2] : BOG[3]; g.fillStyle = `rgba(${c},${a * 0.9})`; g.fillRect(px, py, q < 3 ? 2 : 1, 1); }
-      const ph = tt * 2 + hsh(tx, ty, 9) * 6; g.fillStyle = `rgba(150,170,70,${a * (0.2 + 0.15 * Math.sin(ph))})`; g.fillRect(x + ((hsh(tx, ty, 3) * 10) | 0), y + 4 + ((hsh(tx, ty, 4) * 9) | 0), 4, 1); // 흐릿한 윤
-      if (a > 0.6 && Math.random() < 0.012) this.parts.push({ x: x + 3 + Math.random() * 10, y: y + 4 + Math.random() * 9, vx: 0, vy: -4, t: 0.5, max: 0.5, color: Math.random() < 0.5 ? '#8a9a3a' : '#a8b850', g: 0 }); // 거품이 터진다
-    }
-  },
+  drawBog(w, cx, cy) { drawBogTiles(this.g, w, cx, cy, this.VW, this.VH); }, // 늪 (render/bog.js)
   drawWitchFx(w, dt, ground) {
     const L = this.wfx; if (!L?.length) return;
     const g = this.g;
@@ -142,11 +134,17 @@ export const WitchFxMethods = {
         const al = Math.min(1, k * 2.2); ditherShape(g, (s) => arc(s, 11, 0), V.dark, al, 1.35); ditherShape(g, (s) => arc(s, 7, 1), V.mid, al, 1.2); ditherShape(g, (s) => arc(s, 3.4, 2), V.hi, al, 1.2);
         for (let i = 0; i < 9; i++) { const q = tail + (head - tail) * hsh(i, 1, f.seed | 0), a = f.ang + up * (q * 2.4 - 1.2), rr = f.r * (0.7 + hsh(i, 2, f.seed | 0) * 0.22); g.fillStyle = i % 3 ? V.hi : V.glow; g.globalAlpha = al; g.fillRect(R(f.x + Math.cos(a) * rr), R(f.y + Math.sin(a) * rr * 0.62), i % 3 ? 1 : 2, 1); } // 거품
         g.globalAlpha = 1;
-      } else if (f.k === 'sprout' || f.k === 'whip') { // 속박 예고: 덩굴 끝이 땅에서 꿈틀대며 솟는다 / 빗나감: 허공을 휘감고 가라앉는다
-        const n = f.n || (f.sc > 1 ? 8 : 5), grow = f.k === 'sprout' ? Math.min(1, u * 1.3) : Math.sin(u * Math.PI);
-        for (let s = 0; s < n; s++) { const a = (s / n) * Math.PI * 2 + f.seed, bx = f.x + Math.cos(a) * (f.rx || 12 * (f.sc || 1)), by = f.y + Math.sin(a) * (f.rx * 0.6 || 7 * (f.sc || 1)), H = (f.k === 'sprout' ? 7 : f.H || 20) * grow * (0.7 + hsh(s, 1, f.seed | 0) * 0.5), pts = [];
-          for (let j = 0; j <= 24; j++) { const s2 = j / 24; pts.push([bx - Math.cos(a) * s2 * s2 * (f.k === 'whip' ? 16 : 2) + Math.sin(w.t * 10 + s * 2 + s2 * 4) * 1.5 * s2, by - H * s2]); }
-          if (H > 1) strand(g, pts, f.k === 'whip' ? 1.7 : 1.0, 0.5, VINE); }
+      } else if (f.k === 'sprout') { // 속박 예고: 덩굴 끝이 땅에서 꿈틀대며 솟는다
+        const n = f.sc > 1 ? 11 : 8, grow = Math.min(1, u * 1.3), rx = 36 * (f.sc || 1);
+        for (let s = 0; s < n; s++) { const a = (s / n) * Math.PI * 2 + f.seed, bx = f.x + Math.cos(a) * rx, by = f.y + Math.sin(a) * rx * 0.62, H = 9 * grow * (0.7 + hsh(s, 1, f.seed | 0) * 0.6), pts = [];
+          for (let j = 0; j <= 12; j++) { const q = j / 12; pts.push([bx - Math.cos(a) * q * q * 5 + Math.sin(w.t * 11 + s * 2 + q * 4) * 1.6 * q, by - H * q]); }
+          if (H > 1) strand(g, pts, 1.4, 0.5, VINE); }
+      } else if (f.k === 'whip') { // 사방에서 덩굴이 솟아 가운데로 휘감는다 (둥근 우리) → 풀려 가라앉는다
+        const grow = u < 0.28 ? 1 - Math.pow(1 - u / 0.28, 2) : u > 0.7 ? 1 - (u - 0.7) / 0.3 : 1, L = []; // 뒤쪽부터 그린다
+        for (let s = 0; s < f.n; s++) L.push((s / f.n) * Math.PI * 2 + f.seed); L.sort((p, q) => Math.sin(p) - Math.sin(q));
+        for (const a of L) { const s = R(a * 9), h1 = hsh(s, 1, f.seed | 0), bx = f.x + Math.cos(a) * f.rx, by = f.y + Math.sin(a) * f.rx * 0.62, tx = f.x - Math.cos(a) * 5 + (h1 - 0.5) * 8, ty = f.y - f.H * 0.55 + Math.sin(a) * 3, cx1 = f.x + Math.cos(a) * f.rx * (0.95 + h1 * 0.2), cy1 = by - f.H * (1.5 + h1 * 0.5), pts = [], N = 26;
+          for (let j = 0; j <= N * grow; j++) { const q = j / N, m = 1 - q, sw = Math.sin(w.t * 9 + s + q * 7) * 1.4 * q; pts.push([m * m * bx + 2 * m * q * cx1 + q * q * tx + sw, m * m * by + 2 * m * q * cy1 + q * q * ty]); }
+          if (pts.length > 2) { strand(g, pts, 2.3, 0.7, VINE); for (let j = 5; j < pts.length - 2; j += 5) { const [x, y] = pts[j], sd = j % 2 ? 1 : -1; g.fillStyle = V.ink; g.fillRect(R(x) + sd * 2 - 1, R(y) - 2, 3, 3); g.fillStyle = V.hi; g.fillRect(R(x) + sd * 2, R(y) - 2, 2, 1); } } } // 잎
       } else if (f.k === 'bind') { // 덩굴이 몸을 휘감았다: 발밑에서 감아 올라가며 조인다 · 잎
         const p = w.player, gr2 = Math.min(1, u * 6), fade = Math.min(1, f.t / 0.25);
         if (fade <= 0) continue; g.globalAlpha = fade;

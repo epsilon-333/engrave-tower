@@ -17,6 +17,10 @@ export const FLOW = {
   golem: { every: 3.5, busy: (e) => !!e.gk?.next,
     chain: { ripple: [['charge', [0.45, 0.65, 0.85], { wait: 0.1, when: (w, e, p) => D(e, p) > 80 && w.bodyRay(e, Math.atan2(p.y - e.y, p.x - e.x), 200) > 120 }]], clap: [['jump', [0.4, 0.6, 0.8], { wait: 0 }]], punch: [['butt', [0.2, 0.35, 0.5], { wait: 0.05, when: (w, e, p) => D(e, p) < 66 }]] },
     rest: { punch: [0.75, 0.65, 0.55], jump: 0.75, charge: (w, e, p, mv) => (mv.crash ? 1.7 : mv.pushed ? 0 : 0.4), sig: 0.6 }, row: { punch: 'stuck', charge: (mv) => (mv.crash ? 'dazed' : null) } },
+  // 15 늪 마녀: 땅을 빼앗는다 — 내 둘레를 늪으로 바꾸고 거기서 악어 · 덩굴로 묶고 줄기로 내려친다 · 물결로 떠밀어 낸 자리를 늪으로. 빗자루에서 마른 땅에 내리면 지팡이에 기대 숨을 고른다
+  witch: { every: 3.2,
+    chain: { swamp: [['croc', [0.7, 0.85, 1], { wait: 0.3 }]], bind: [['roots', [0, 0.7, 0.85], { wait: 0 }], ['spray', 0.7, { wait: 0, when: (w, e, p) => D(e, p) < 120 }]], wave: [['swamp', [0.6, 0.75, 0.9], { wait: 0.1, when: (w, e, p) => !w.bogUnder(p) }]] },
+    rest: { broom: 1.4, ring: 0.8 } },
   // 65 공장관리자: 두 수를 이어 둔다 — 압착기로 벽에서 몰아내고 주먹 · 가시로 줄을 비우고 그 줄에 주먹 · 셔터를 내리고 문에 미사일 · 기름으로 밀어 넣고 레이저
   factory: { every: 2.4,
     chain: { press: [['rocket', 0.85, { wait: 0.25 }]], spikes: [['rocket', [0.8, 0.9, 1], { wait: 0 }]], shutter: [['missiles', 1, { wait: 0.1 }]],
