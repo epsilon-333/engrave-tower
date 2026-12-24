@@ -1,21 +1,21 @@
-// 25층 용암 거북의 새 기술 다섯 (lavaTurtle.ownKit = 'turtle' · 2026-12-22 사용자: 스킬은 열다섯 개 이상 · 각기 다른 이펙트) — 먼저 있던 것은 sim/turtle.js
-//   용암 지렁이(땅에서 솟아 내 자리로 뛰어들었다 다시 파고든다) · 새끼 거북 행진(옆에서 줄지어 달려온다 · 빈 줄 사이로) · 열기 폭풍(흑요석 기둥 뒤에 숨어야 한다)
-//   용암 분수(거북에게서 나선으로 퍼지며 차례로 솟는다) · 흑요석 칼(등을 퉁겨 뿌리면 땅에 박히고 · 곧 등딱지로 되돌아온다)
+// 25층 용암 거북의 열기 폭풍 (lavaTurtle.ownKit = 'turtle') — 먼저 있던 것은 sim/turtle.js
+//   열기 폭풍: 검보라 돌을 세우고 등딱지를 달군다 → 땅이 온통 벌겋게 물들고 돌 뒤만 그늘이 진다 → 세 번 뿜는다. 돌은 남아 구르기에 처박게 하는 데 쓴다
+//   지렁이 · 분수 · 흑요석 칼은 뺐다 (sim/rites.js CUT · 코드는 남김)
 // 그림은 render/magmafx.js ('mt…' 사건 · k2Objs 의 mt 물건)
 import { DT, GROUND_RY } from './world.js';
 import { joinKit } from './kit2.js';
 
 export const MAGMA = {
   wyrm: { wind: 0.7, n: [2, 3, 4], leap: 1.05, rest: 0.3, r: 27, r0: 18, k: 1.89, k0: 1.08, h: 64, from: 92 },
-  heat: { wind: 1.7, pulses: 3, every: 0.5, cov: [3, 3, 2], d: 74, r: 14, range: 300, k: 1.08 },
+  heat: { wind: 1.8, pulses: 3, every: 0.5, cov: [3, 3, 2], d: 84, r: 16, range: 300, k: 1.08, rise: 0.45, cool: 1 },
   spout: { wind: 0.6, arms: [2, 3, 4], n: 9, step: 0.13, tele: 0.42, r: 25, k: 1.49, d0: 34, dd: 20, tw: 0.42 },
   blade: { wind: 0.6, n: [5, 7, 9], fly: 0.6, hold: 0.5, back: 330, r: 17, k: 1.22, bk: 1.35, rad: 9 },
 };
 const C = MAGMA, PI2 = Math.PI * 2;
 const ahead = (w, t) => { const pl = w.player; return { x: pl.x + (pl.walkVx || 0) * t, y: pl.y + (pl.walkVy || 0) * t }; };
 const show = (w, mv, k, fps, loop) => { mv.show = k; mv.showAt = w.t; mv.showFps = fps; mv.showLoop = loop; };
-// 기둥이 거북과 q 사이를 가려 주나
-export const heatSafe = (w, e, q) => (w.k2Objs || []).some((o) => { if (o.kind !== 'mtCover' || o.src !== e || o.gone) return false; const dx = q.x - e.x, dy = (q.y - e.y) / GROUND_RY, L = Math.hypot(dx, dy) || 1, ox = o.x - e.x; return [0, 11].some((up) => { const oy = (o.y - up - e.y) / GROUND_RY, u = (ox * dx + oy * dy) / L; return u > 8 && u < L + 4 && Math.abs(ox * dy - oy * dx) / L < o.r + 6; }); }); // 바위는 위로 솟은 그림이라 몸통 높이로도 본다 (가려 보이면 안전)
+// 돌이 거북과 q 사이를 가려 주나 (그림의 그늘과 같은 셈 — render/magmafx.js inShade)
+export const heatSafe = (w, e, q) => [...new Set(w.rocks?.values() || [])].some((o) => { if (!o.big || o.st === 'sink') return false; const ox = o.x - e.x, oy = (o.y - e.y) / GROUND_RY, D = Math.hypot(ox, oy) || 1, dx = q.x - e.x, dy = (q.y - e.y) / GROUND_RY, u = (dx * ox + dy * oy) / D; return u > D - 8 && Math.abs(dx * oy - dy * ox) / D < (C.heat.r + 6) * u / D + 3; });
 
 const SK = {
   wyrm: { cd: 14, cd0: 3, when: () => 2,
@@ -24,10 +24,11 @@ const SK = {
       const O = w.k2Obj({ kind: 'mtWyrm', src: e, x: s0.x, y: s0.y, st: 0, z: K.wind, i: 0, h: K.h, leap: K.leap, t: K.wind + n * (K.leap + K.rest) + 1.4, tick(_, o) { o.z -= DT;
         if (o.st === 0 && o.z <= 0) { if (o.i >= n) return false; o.i++; o.st = 1; o.u = 0; o.sx = o.x; o.sy = o.y; const q = ahead(w, K.leap * 0.55), s = w.k2Spot(q.x, q.y, 5) || { x: w.player.x, y: w.player.y }; let tx = s.x; if (Math.abs(tx - o.sx) < 34) tx = o.sx + (tx >= o.sx ? 34 : -34); o.tx = tx; o.ty = s.y; w.k2Circle(e, o.x, o.y, K.r0, K.k0, 'burn'); w.emit({ t: 'mtBreach', x: o.x, y: o.y, r: K.r0 }); w.emit({ t: 'telegraphCircle', x: o.tx, y: o.ty, r: K.r, dur: K.leap }); w.emit({ t: 'shake', v: 6 }); return; }
         if (o.st === 1) { o.u += DT / K.leap; if (!o.hit && o.u >= 1) { o.hit = true; w.k2Circle(e, o.tx, o.ty, K.r, K.k, 'burn'); w.emit({ t: 'mtDive', x: o.tx, y: o.ty, r: K.r }); w.emit({ t: 'shake', v: 8 }); } if (o.u >= 1.55) { o.hit = false; o.st = 0; o.z = K.rest; const a = w.rng.range(0, PI2), pl2 = w.player, s = w.k2Spot(pl2.x + Math.cos(a) * K.from, pl2.y + Math.sin(a) * K.from * 0.7, 8) || { x: o.tx, y: o.ty }; o.x = s.x; o.y = s.y; o.u = 0; if (o.i < n) w.emit({ t: 'mtRumble', x: o.x, y: o.y, dur: K.rest }); } } } }); O.t += n * K.leap * 0.55; return K.wind; } },
-  heat: { cd: 22, cd0: 6, when: (w, e, p, d) => d < 200 ? 1.9 : 0.8,
-    start(w, e, p, mv, ph) { const K = C.heat, n = K.cov[ph], b = Math.atan2(p.y - e.y, p.x - e.x); mv.t = K.wind + K.pulses * K.every + 0.4; show(w, mv, 'shellIn', 7); e.takeK = 0.7; let c = 0; for (let i = 0; i < 9 && c < n; i++) { const a = b + (i ? (i % 2 ? 1 : -1) * Math.ceil(i / 2) * 0.62 : 0.32), q = w.k2Spot(e.x + Math.cos(a) * K.d, e.y + Math.sin(a) * K.d * 0.8, 10); if (!q || (w.k2Objs || []).some((o) => o.kind === 'mtCover' && !o.gone && Math.hypot(o.x - q.x, o.y - q.y) < 34)) continue; c++; w.emit({ t: 'mtCrag', x: q.x, y: q.y }); w.k2Obj({ kind: 'mtCover', src: e, x: q.x, y: q.y, r: K.r, hot: K.wind, t: K.wind + K.pulses * K.every + 0.9, tick(_, o) { if (!o.gone && (e.mv !== mv || o.t < 0.8)) { o.gone = true; o.t = Math.min(o.t, 0.8); w.emit({ t: 'mtCrumble', x: o.x, y: o.y }); } } }); }
-      w.k2Obj({ kind: 'mtHeat', src: e, x: e.x, y: e.y, wind: K.wind, t: K.wind + K.pulses * K.every + 0.2, tick() { if (e.mv !== mv) return false; } });
-      for (let i = 0; i < K.pulses; i++) w.k2Later(e, K.wind + i * K.every, () => { if (e.mv !== mv) return; w.emit({ t: 'mtWave', x: e.x, y: e.y, r: K.range, cov: (w.k2Objs || []).filter((o) => o.kind === 'mtCover' && !o.gone).map((o) => [o.x, o.y]) }); w.emit({ t: 'shake', v: 7 }); w.k2Hit(e, (q) => Math.hypot(q.x - e.x, (q.y - e.y) / GROUND_RY) < K.range && !heatSafe(w, e, q), K.k, e.x, e.y, 'burn'); }); return K.wind; } },
+  heat: { cd: 20, cd0: 7, when: (w, e, p, d) => d < 200 ? 2 : 0.8,
+    start(w, e, p, mv, ph) { const K = C.heat, b = Math.atan2(p.y - e.y, p.x - e.x), S = []; for (let i = 0; i < 11 && S.length < K.cov[ph]; i++) { const a = b + (i ? (i % 2 ? 1 : -1) * Math.ceil(i / 2) * 0.6 : 0.3), q = w.rockSpot(e.x + Math.cos(a) * K.d, e.y + Math.sin(a) * K.d * 0.82, e); if (q && !S.some((o) => Math.hypot(o.cx - q.cx, o.cy - q.cy) < 46)) S.push(q); }
+      if (!S.length) return false; mv.t = K.wind + K.pulses * K.every + 0.3; e.takeK = 0.7; w.rocksSink(); for (const q of S) w.rockRaise(e, q, K.rise); w.emit({ t: 'mtStomp', x: e.x, y: e.y + 4 });
+      w.k2Obj({ kind: 'mtHeat', src: e, x: e.x, y: e.y, wind: K.wind, t: K.wind + K.pulses * K.every + 0.2, tick(_, o) { if (e.mv !== mv) return false; if (o.el > K.wind) for (const k of new Set(w.rocks?.values() || [])) if (k.big) k.hotT = 1.6; } });
+      for (let i = 0; i < K.pulses; i++) w.k2Later(e, K.wind + i * K.every, () => { if (e.mv !== mv) return; w.emit({ t: 'mtWave', x: e.x, y: e.y, r: K.range, cov: [...new Set(w.rocks?.values() || [])].filter((o) => o.big && o.st !== 'sink').map((o) => [o.x, o.y]) }); w.emit({ t: 'shake', v: 7 }); w.k2Hit(e, (q) => Math.hypot(q.x - e.x, (q.y - e.y) / GROUND_RY) < K.range && !heatSafe(w, e, q), K.k, e.x, e.y, 'burn'); }); return K.wind; } },
   spout: { cd: 12, cd0: 3, when: (w, e, p, d) => d < 210 ? 2 : 0.6,
     start(w, e, p, mv, ph) { const K = C.spout, A = K.arms[ph], a0 = Math.atan2((p.y - e.y) / 0.75, p.x - e.x) - 0.5, sg = w.rng.chance(0.5) ? 1 : -1; mv.t = K.wind + 0.9; for (let j = 0; j < K.n; j++) for (let k = 0; k < A; k++) w.k2Later(e, K.wind + j * K.step, () => { const a = k ? a0 + k / A * PI2 + sg * j * K.tw : Math.atan2((w.player.y - e.y) / 0.75, w.player.x - e.x), /* 한 갈래는 나를 쫓아온다 */ d = K.d0 + j * K.dd, x = e.x + Math.cos(a) * d, y = e.y + Math.sin(a) * d * 0.75; if (w.wallAt?.(x, y)) return; w.k2Obj({ kind: 'mtSpout', src: e, x, y, r: K.r, tele: K.tele, t: K.tele + 0.62, tick(_, o) { if (!o.up && o.el >= K.tele) { o.up = true; w.k2Circle(e, x, y, K.r, K.k, 'burn'); w.emit({ t: 'mtSpurt', x, y, r: K.r, q: j }); } } }); }); w.k2Later(e, K.wind, () => { w.emit({ t: 'mtBreach', x: e.x + e.dir * 18, y: e.y + 4, r: 16 }); w.emit({ t: 'shake', v: 5 }); }); return K.wind; } },
   blade: { cd: 11, cd0: 2, when: () => 2,

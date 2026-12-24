@@ -1432,7 +1432,7 @@ export class Renderer {
       if (e.bphase >= 1 && Math.random() < (e.bphase >= 2 ? 0.6 : 0.3)) this.parts.push(e.defId === 'mossLord' // 이끼 골렘: 불꽃 대신 이끼 부스러기가 떨어진다
         ? { x: e.x + (Math.random() - 0.5) * e.r * 2, y: e.y - e.r - Math.random() * e.r, vx: (Math.random() - 0.5) * 10, vy: 10, t: 0.7, max: 0.7, color: Math.random() < 0.5 ? '#63734a' : '#82994d', g: 120, chunk: true, floor: e.y + 3 }
         : e.defId === 'lavaTurtle' // 용암 거북: 불꽃 대신 등딱지 틈에서 작은 불티만 (불이 입 말고 딴 데서 뿜는 것처럼 보이지 않게)
-        ? { x: e.x + (Math.random() - 0.5) * e.r * 1.6, y: e.y - 14 - Math.random() * 10, vx: (Math.random() - 0.5) * 8, vy: -18 - Math.random() * 14, t: 0.7, max: 0.7, color: Math.random() < 0.5 ? '#ffb030' : '#ff5a14', g: -6, glow: true, size: 1 }
+        ? { x: e.x + (Math.random() - 0.5) * e.r * 1.6, y: e.y - 14 - Math.random() * 10, vx: (Math.random() - 0.5) * 8, vy: -18 - Math.random() * 14, t: 0.7, max: 0.7, color: Math.random() < 0.5 ? '#ffb030' : '#ff5a14', g: -6, size: 1 }
         : e.defId === 'stormHarpy' // 폭풍 새: 불꽃 대신 몸에서 작은 불꽃 번개가 튄다
         ? { x: e.x + (Math.random() - 0.5) * e.r * 2.4, y: e.y - Math.random() * e.r * 2.4, vx: (Math.random() - 0.5) * 30, vy: (Math.random() - 0.5) * 30, t: 0.18, max: 0.18, color: Math.random() < 0.5 ? '#ffe46a' : '#f0fbff', g: 0, size: 1 }
         : e.defId === 'skyWhale' // 하늘 고래: 불꽃 대신 몸에서 물방울이 떨어진다
@@ -1521,7 +1521,7 @@ export class Renderer {
       const tr = (e._trail ||= []);
       if (e.mv?.k === 'charge' && e.mv.t <= e.mv.run) {
         if (!tr.length || w.t - tr[tr.length - 1].t > 0.05) { tr.push({ x: e.x, y: e.y, t: w.t, img }); if (tr.length > 3) tr.shift(); }
-        if (dt > 0 && Math.random() < 0.7) this.parts.push({ x: e.x + (Math.random() - 0.5) * e.r * 1.4, y: e.y + 3, vx: -Math.cos(e.mv.ang) * (30 + Math.random() * 30), vy: -6 - Math.random() * 10, t: 0.45, max: 0.45, color: '#b8a888', g: -2, puff: true, size: 2 });
+        if (dt > 0 && e.mv.own !== 'turtle' && e.mv.own !== 'golem' && Math.random() < 0.7) this.parts.push({ x: e.x + (Math.random() - 0.5) * e.r * 1.4, y: e.y + 3, vx: -Math.cos(e.mv.ang) * (30 + Math.random() * 30), vy: -6 - Math.random() * 10, t: 0.45, max: 0.45, color: '#b8a888', g: -2, puff: true, size: 2 });
       }
       for (const q of tr) { const a = 0.3 * (1 - (w.t - q.t) / 0.25); if (a > 0) { g.globalAlpha = a; g.drawImage(q.img, Math.round(q.x - q.img.width / 2), Math.round(q.y + 4 + FY - q.img.height)); } }
       g.globalAlpha = 1; e._trail = tr.filter((q) => w.t - q.t < 0.25);

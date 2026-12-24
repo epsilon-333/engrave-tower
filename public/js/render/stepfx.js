@@ -4,10 +4,10 @@ import { T_LIQUID } from '../sim/mapgen.js';
 import { kitFxEvent } from './kitfx.js';
 import { sfx } from '../audio.js';
 const DUST = ['#4a4038', '#6a5c4c', '#8a7a64', '#a8967c', '#c4b498'], SLM = ['#1c4a1c', '#3a8a30', '#5cb440', '#90dc58', '#d8f8a0'], ROT = ['#1e2414', '#3e4a26', '#66743a', '#94a058', '#c8cc90'], EMB = ['#5a1a08', '#c04818', '#f08828', '#ffc858', '#fff0b0'], WAT = ['#0e2a44', '#2a6488', '#5aa0c0', '#a4d8e8', '#f0fcff'], IRON = ['#2a2c3a', '#5a6078', '#8c94ac', '#c4ccd8', '#ffffff'], SNOW = ['#7ca4c8', '#b4d4ec', '#d8ecf8', '#f0f8ff', '#ffffff'];
-const STEP = { golem: { P: DUST, n: 7, r: 15, dx: 14, sh: 2.2, s: ['hitHeavy', 0.42, 0.5], c: true }, moon: { P: DUST, n: 5, r: 11, dx: 10, sh: 1.2, s: ['hitArmor', 0.4, 0.6] }, ecl: { P: EMB, n: 5, r: 12, dx: 8, sh: 1.6, s: ['hitHeavy', 0.36, 0.42], c: true }, corpse: { P: ROT, n: 6, r: 13, dx: 12, sh: 1.6, s: ['death', 0.4, 0.6] }, slime: { P: SLM, n: 7, r: 20, dx: 0, sh: 1.4, s: ['gulp', 0.35, 0.8] } };
+const STEP = { golem: { P: DUST, n: 7, r: 15, dx: 14, sh: 2.2, s: ['hitHeavy', 0.42, 0.5], c: true }, moon: { P: DUST, n: 5, r: 11, dx: 10, sh: 1.2, s: ['hitArmor', 0.4, 0.6] }, ecl: { P: EMB, n: 5, r: 12, dx: 8, sh: 1.6, s: ['hitHeavy', 0.36, 0.42], c: true }, corpse: { P: ROT, n: 6, r: 13, dx: 12, sh: 1.6, s: ['death', 0.4, 0.6] }, turtle: { P: ['#1a1214', '#3a2c2e', '#584648', '#7a6664', '#a08e88'], n: 4, r: 9, dx: 0, sh: 0.7, s: ['hitHeavy', 0.22, 0.42] }, slime: { P: SLM, n: 7, r: 20, dx: 0, sh: 1.4, s: ['gulp', 0.35, 0.8] } };
 const GROUND_P = { snow: SNOW, queen: SNOW, factory: IRON, lode: IRON, witch: SLM };
 const NAP = { slime: [13, -7] }; // 입가에 거품이 부풀었다 터진다
-const BREATH = { golem: null, snow: SNOW, queen: SNOW, sea: WAT, drg: WAT, whale: WAT, ecl: EMB, horn: EMB, turtle: EMB, slime: null, corpse: ROT, witch: ROT, factory: ['#5a5660', '#7c7884', '#a09ca8', '#c4c0cc', '#e8e4f0'] };
+const BREATH = { golem: null, snow: SNOW, queen: SNOW, sea: WAT, drg: WAT, whale: WAT, ecl: EMB, horn: EMB, turtle: null, slime: null, corpse: ROT, witch: ROT, factory: ['#5a5660', '#7c7884', '#a09ca8', '#c4c0cc', '#e8e4f0'] };
 
 const bubble = (q) => pixels('napb' + q, q * 2 + 1, q * 2 + 1, (x, y) => { const X = x - q, Y = y - q, d = Math.hypot(X, Y); if (d > q + 0.3) return null; if (d > q - 0.8) return ['#173a1a', 1]; if (d > q - 1.8) return ['#90dc58', 0.9]; return X < -q * 0.15 && Y < -q * 0.15 && d > q * 0.35 && d < q * 0.75 ? ['#ffffff', 0.95] : ['#d8f8a0', 0.45]; });
 export const STEP_FX = {
@@ -26,7 +26,7 @@ export const STEP_FX = {
     if (ev.t === 'bossHop') { add('shade', { x: ev.x, y: ev.y, max: ev.dur }); return true; }
     if (ev.t === 'bossLand') { const S = STEP[ev.own], liq = w.tileAt(ev.x, ev.y) === T_LIQUID, P = liq ? WAT : S?.P || GROUND_P[ev.own] || DUST; add('dust', { x: ev.x, y: ev.y + 4, r: ev.big ? 46 : 26, n: 11, P, q: 'ld' + (liq ? 'wa' : ev.own), max: ev.big ? 0.7 : 0.5 }); if (!liq) add('foot', { x: ev.x, y: ev.y + 4, r: ev.big ? 30 : 12, max: ev.big ? 2 : 1 }); sfx(liq ? 'splash' : S?.s[0] || 'hitHeavy', { vol: 0.6, rate: S?.s[2] || 0.6 }); return true; }
     if (ev.t === 'bossMend') { add('mend', { ...ev, max: ev.big ? 1.3 : 0.8 }); return true; }
-    if (ev.t === 'bossRest') { if (NAP[ev.own]) add('nap', { ...ev, at: NAP[ev.own], max: ev.dur }); if (BREATH[ev.own] !== null) add('breath', { ...ev, P: BREATH[ev.own] || DUST, q: ev.own, max: ev.dur }); return true; }
+    if (ev.t === 'bossRest') { if (ev.own === 'turtle') return kitFxEvent(r, w, { ...ev, t: 'mtVent' }); if (NAP[ev.own]) add('nap', { ...ev, at: NAP[ev.own], max: ev.dur }); if (BREATH[ev.own] !== null) add('breath', { ...ev, P: BREATH[ev.own] || DUST, q: ev.own, max: ev.dur }); return true; }
     return false;
   },
 };

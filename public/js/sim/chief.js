@@ -25,7 +25,7 @@ export const CHIEF = {
   back: { cd: 8, dist: 120, n: 3, spread: 0.28 },            // 뒤로 뛰어 물러나며 불덩이 셋                                 // 뛰기: 72까지 솟고(60%) 남은 40%에 내리꽂는다
 };
 
-const PRESS = { turtle: 1.5, horn: 1.4 };
+const PRESS = { horn: 1.4 };
 export const ChiefMethods = {
   chiefTimers(e) {
     const K = (e.ck ||= { cd: { roar: 3, jumps: 1, charge: 0.5, curse: 2, ring: 4, back: 2 }, sumT: CHIEF.summon.first, sacT: null, closeT: 0, meleeT: 0 });

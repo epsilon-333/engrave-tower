@@ -1,4 +1,4 @@
-"""용암 거북이 부리는 것들 (render/magmafx.js · 2026-12-22): 용암 지렁이 머리 wyh(16방향 · 입 벌림) · 몸마디 wys(16방향) · 꼬리 끝 wyt(16방향) · 새끼 거북 bab(걷기 넷) · 흑요석 기둥 cov(멀쩡 · 금 감 · 부서짐) · 흑요석 칼 obs(16방향)
+"""용암 거북이 부리는 것들 (render/magmafx.js · 2026-12-22): 용암 지렁이 머리 wyh(16방향 · 입 벌림) · 몸마디 wys(16방향) · 꼬리 끝 wyt(16방향) · 새끼 거북 bab(걷기 넷) · 흑요석 기둥 cov(멀쩡 · 금 감 · 부서짐) · 흑요석 칼 obs(16방향) · 솟은 돌 stn(멀쩡 · 달아오름 · 밑동) · 용암 가시 spk(작은 것 둘 · 큰 것 둘)
 python3 tools/fx_turtle.py [보기.png 이름,이름]"""
 from fx_sea import *
 from fx_moss import nz3
@@ -36,8 +36,23 @@ def cov(P):      # 흑요석 기둥: 날 선 검보라 조각 다발 · k 1 이�
     for i, (x, z, h, r, tl) in enumerate(((0, 0, 58, 10, .05), (-11, 3, 42, 8, -.10), (11, 2, 48, 8, .13), (-5, 9, 27, 7.4, -.05), (6, 10, 21, 7, .10), (-18, 6, 19, 6, -.24), (18, 7, 24, 6, .24))): h = h * (.28 if k == 2 else 1); p.append(([(pr(h, r, (-1) ** i * .8, i), 'ob', m)], V(x, -2, z), euler((.05 * (z > 5), 0, -tl)), 100))
     for i in range(8): x, z = g.uniform(-24, 24), g.uniform(6, 16); p.append(([(rock((0, 1, 0), (g.uniform(3, 5), 3, 3.4), .7, i), 'ob' if i & 1 else 'rk')], V(x, 0, z), ry(i), 8))
     return shot(ground(p))
+def prism(h, r, cut, o, fz): return lambda q: np.maximum(np.max([q[:, 0] * cos(t + o) + q[:, 2] * sin(t + o) - r * u * np.clip(1.05 - .2 * q[:, 1] / h, .5, 1.1) for t, u in fz], 0), (q[:, 1] - h + (q[:, 0] * cut + q[:, 2] * .5)) * .72)
+FZ = [(t * TAU / 6 + (t * 37 % 5) * .08, .8 + (t * 53 % 7) * .04) for t in range(6)]
+def stn(P):      # 솟은 돌 (2×2칸을 막는다): 기둥과 같은 검보라 조각이 넓게 뭉친 바위 · k 1 달아올라 금이 감 · 2 부서진 밑동
+    k = P['k']; S_(64, 76, 32, 62, yaw=.4, pitch=.2, z=.7); g = np.random.RandomState(8); p = []
+    m = ink((lambda x, y, z: near(np.sin(x * .42 + y * .1), .1, .06), 1, None), *([(vein(4, .12, .05), 3, 'lv')] if k == 1 else []))
+    for i, (x, z, h, r, tl) in enumerate(((-3, -3, 52, 12, .03), (10, -1, 44, 11, .12), (-15, 1, 36, 10, -.12), (3, 8, 35, 10, .02), (-9, 11, 23, 8.6, -.10), (15, 9, 27, 8.6, .16), (21, 3, 19, 7, .28), (-23, 6, 16, 7, -.26))): h = h * (.24 if k == 2 else 1); p.append(([(prism(h, r, (-1) ** i * .55, i, FZ), 'ob', m)], V(x, -2, z), euler((.05 * (z > 5), 0, -tl)), 100))
+    for i in range(9): a = i / 9 * TAU + .3; x, z = 27 * cos(a) * g.uniform(.86, 1.05), 15 * sin(a) + 4; p.append(([(rock((0, 1, 0), (g.uniform(3.4, 6), g.uniform(2.6, 4), 3.8), .7, i), 'ob' if i & 1 else 'rk')], V(x, 0, z), ry(i), 8))
+    return shot(ground(p))
+def spk(P):      # 용암 가시: 식은 껍질이 갈라진 뾰족한 용암 다발 · k 1 이면 속이 하얗게 끓는다 (터지기 직전)
+    k, b = P['k'], P['b']; S_(76, 96, 38, 82, yaw=.4, pitch=.12, z=1.02 if b else .72); g = np.random.RandomState(3); p = []
+    th = lambda h, r, o: (lambda q: np.maximum(np.max([(q[:, 0] * cos(t + o) + q[:, 2] * sin(t + o)) - r * u * np.clip(1.06 - (np.maximum(q[:, 1], 0) / h) ** 1.25, .02, 1.2) for t, u in FZ], 0) * .86, (q[:, 1] - h) * .8))
+    for i, (x, z, h, r, tl) in enumerate(((0, 0, 60, 9, .03), (-12, 2, 39, 7, -.20), (13, 1, 43, 7.4, .22), (-6, 10, 27, 6, -.10), (8, 10, 30, 6, .13), (-21, 6, 22, 5, -.42), (22, 6, 25, 5.4, .44))):
+        m = ink((lambda x, y, z, h=h: y > h * (.78 if k == 0 else .45), 2 + k, 'lv'), (vein(i, .11, .07 if k == 0 else .16), 3 + k, 'lv'), (vein(i, .11, .03 if k == 0 else .08), 4 + k, 'lv'), (lambda x, y, z, h=h: y > h * (.9 if k == 0 else .74), 4 + k, 'lv'), (lambda x, y, z: y < 4 + 3 * k, 3 + k, 'lv')); p.append(([(th(h, r, i), 'rk', m)], V(x, -2, z), euler((.06 * (z > 5), 0, -tl)), 100))
+    for i in range(8): a = i / 8 * TAU; p.append(([(rock((0, 1, 0), (g.uniform(3, 5), 2.8, 3.4), .7, i), 'rk')], V(25 * cos(a), 0, 12 * sin(a) + 5), ry(i), 8))
+    return shot(ground(p))
 def obs(P):      # 흑요석 칼날: 납작하고 길게 쪼개진 조각
     S_(48, 48, 24, 24); Q = rz(P['a']); return shot([([(gem((0, 0, 0), 5.4, 18), 'ob', ink((lambda x, y, z: near(x, 0, .6), 4, None), (lambda x, y, z: x > 2.4, 2, None), (lambda x, y, z: y > 14, 4, None), (lambda x, y, z: y < -6, 3, 'lv')))], O0, Q @ rz(-pi / 2) @ ry(.5), 30)])
 D16 = [dict(a=-i / 16 * TAU) for i in range(16)]
-SETS = {'wyh': (wyh, D16), 'wys': (wys, D16), 'wyt': (wyt, D16), 'bab': (bab, [dict(u=i / 4) for i in range(4)]), 'cov': (cov, [dict(k=i) for i in range(3)]), 'obs': (obs, D16)}
+SETS = {'wyh': (wyh, D16), 'wys': (wys, D16), 'wyt': (wyt, D16), 'bab': (bab, [dict(u=i / 4) for i in range(4)]), 'cov': (cov, [dict(k=i) for i in range(3)]), 'obs': (obs, D16), 'stn': (stn, [dict(k=i) for i in range(3)]), 'spk': (spk, [dict(k=k, b=b) for b in (0, 1) for k in (0, 1)])}
 if __name__ == '__main__': run(SETS, 'fxmagma', 'mt')

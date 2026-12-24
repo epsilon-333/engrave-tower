@@ -10,6 +10,7 @@ const sky = (w, x, y) => w.voidZone && w.tileAt(x, y + 3) === T_LIQUID;
 export const CUT = {
   golem: ['spear', 'bloom', 'faces'],
   witch: ['cauldron', 'doll', 'mush'],
+  turtle: ['wyrm', 'spout', 'blade'],
   slime: ['gulp', 'toss', 'wave', 'grab', 'spin', 'call', 'roll'], horn: ['rush'], corpse: ['roll'], storm: ['bolt'], whale: ['song', 'shadow', 'twister'], lode: ['ground'], factory: ['magnet', 'zap', 'spin', 'grid'], drg: ['mist'], sea: ['eel'],
   whp: ['veil', 'rain', 'pit'], pha: ['storm', 'trace'], ecl: ['annular', 'dial', 'eye'],
 };

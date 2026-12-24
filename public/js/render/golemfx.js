@@ -22,6 +22,7 @@ function shadowAt(g, x, y, rx, a) { // 납작한 도트 그림자
   for (let dy = -ry; dy <= ry; dy++) { const hw = R(rx * Math.sqrt(Math.max(0, 1 - (dy * dy) / ((ry + 0.5) * (ry + 0.5))))); g.fillRect(R(x) - hw, R(y) + dy, hw * 2 + 1, 1); }
 }
 
+const ASH = ['#1a1214', '#3a2c2e', '#584648', '#7a6664', '#a08e88'], ashy = (w) => w?.zone?.id === 'rift'; // 화산 균열(21~30층)에서는 흙먼지도 재
 export const GolemFxMethods = {
   // 바닥에 따라: 물 위면 물보라 · 물방울 · 물결, 땅이면 흙먼지 · 돌 파편 · 갈라짐
   gWater(x, y) { const w = this.world; return !!w?.isWaterAt?.(x, y); },
@@ -33,7 +34,7 @@ export const GolemFxMethods = {
   gDust(x, y, n, sp = 60, up = 20) { // 흙먼지: 그려 둔 먼지구름 하나가 낮게 번진다 (n · sp 가 클수록 크다)
     if (this.gWater(x, y)) return this.gSplash(x, y, n); if (n < 3 && Math.random() > n * 0.34) return;
     const r = Math.max(6, Math.min(24, R((5 + n * 0.4 + sp * 0.03) / 2) * 2)); (this.gfx ||= []).push({ k: 'dust', x, y: y + 2, r, sd: (Math.random() * 3) | 0, t: 0.34 + r * 0.011, max: 0.34 + r * 0.011 }); },
-  gChips(x, y, n, sp = 90) { if (this.gWater(x, y)) return this.gSplash(x, y, Math.ceil(n / 2), 80); for (let i = 0; i < n; i++) { const a = Math.random() * Math.PI * 2; this.parts.push({ x, y: y - 4, vx: Math.cos(a) * sp * (0.4 + Math.random()), vy: -50 - Math.random() * 80, t: 0.7, max: 0.7, color: ['#c2ab91', '#9e8a78', '#63564f'][i % 3], g: 300, chunk: true, floor: y + 2 + Math.sin(a) * 6 }); } },
+  gChips(x, y, n, sp = 90) { if (this.gWater(x, y)) return this.gSplash(x, y, Math.ceil(n / 2), 80); for (let i = 0; i < n; i++) { const a = Math.random() * Math.PI * 2; this.parts.push({ x, y: y - 4, vx: Math.cos(a) * sp * (0.4 + Math.random()), vy: -50 - Math.random() * 80, t: 0.7, max: 0.7, color: (ashy(this.world) ? ['#94605a', '#6b413f', '#4c2f31'] : ['#c2ab91', '#9e8a78', '#63564f'])[i % 3], g: 300, chunk: true, floor: y + 2 + Math.sin(a) * 6 }); } },
   gCrack(x, y, n, len, life = 1.4) { // 깨진 땅: 판이 조각조각 갈라진 그림 한 장 (물 칸은 잘라 낸다 · 물 위면 물결)
     if (this.gWater(x, y)) { (this.gfx ||= []).push({ k: 'ripple', x, y, r: len, t: 1, max: 1 }, { k: 'ripple', x, y, r: len * 0.6, t: 0.8, max: 0.8 }); return; }
     const r = Math.max(10, Math.min(56, R(len / 4) * 4)), im = onLand(this.world, crater('soil', r, (Math.random() * 3) | 0), x, y); if (im) (this.gfx ||= []).push({ k: 'crater', x, y, im, t: life, max: life }); },
@@ -53,7 +54,7 @@ export const GolemFxMethods = {
         this.gDust(ev.x + (Math.random() - 0.5) * 8, ev.y, ev.roll ? 6 : 4, 40); this.gChips(ev.x, ev.y, 1, 50); if (Math.random() < 0.35) sfx('step', { vol: 0.5, rate: 0.5 }); return true; // 달린 자리마다 먼지구름이 남는다
       case 'golemImpact': this.gChips(ev.x, ev.y, 10, 100); this.gDust(ev.x, ev.y + 4, 6, 50); L.push({ k: 'bits', x: ev.x, y: ev.y, t: 0.4, max: 0.4, seed: Math.random() * 100 }); sfx('hitHeavy', { vol: 1, rate: 0.7 }); return true;
       case 'golemLand': // 착지 땅울림: 발밑이 깨지고 · 돌판이 안에서 바깥으로 차례로 튀어 오른다
-        this.gCrack(ev.x, ev.y, 9, Math.min(52, ev.r * 0.72), 2.4); this.gPop(ev.x, ev.y, ev.r); L.push({ k: 'dust', nat: true, x: ev.x, y: ev.y - 7, r: 22, sd: 1, t: 0.6, max: 0.6 }); for (const q of [-1, 1]) L.push({ k: 'dust', nat: true, x: ev.x + q * 26, y: ev.y + 5, r: 10, sd: q + 1, t: 0.5, max: 0.5 }); // 큰 먼지는 몸 뒤에서 if (this.gWater(ev.x, ev.y)) this.gSplash(ev.x, ev.y, 26, 150);
+        this.gCrack(ev.x, ev.y, 9, Math.min(52, ev.r * 0.72), 2.4); this.gPop(ev.x, ev.y, ev.r); L.push({ k: 'dust', nat: true, x: ev.x, y: ev.y - 7, r: 22, sd: 1, t: 0.6, max: 0.6 }); for (const q of [-1, 1]) L.push({ k: 'dust', nat: true, x: ev.x + q * 26, y: ev.y + 5, r: 10, sd: q + 1, t: 0.5, max: 0.5 }); if (this.gWater(ev.x, ev.y)) this.gSplash(ev.x, ev.y, 26, 150); // 큰 먼지는 몸 뒤에서
         this.gChips(ev.x, ev.y, 16, 130); sfx('hitHeavy', { vol: 1, rate: 0.4 }); sfx('crack', { vol: 0.8, rate: 0.7 }); return true;
       case 'golemSlam': this.gCrack(ev.x, ev.y, 6, ev.r, 1.8); this.gPop(ev.x, ev.y, ev.r * 0.8, 0.34); L.push({ k: 'dust', nat: true, x: ev.x, y: ev.y - 7, r: 20, sd: 2, t: 0.55, max: 0.55 }); for (const q of [-1, 1]) L.push({ k: 'dust', nat: true, x: ev.x + q * 24, y: ev.y + 5, r: 10, sd: q + 1, t: 0.45, max: 0.45 }); sfx('hitHeavy', { vol: 0.9, rate: 0.5 }); return true;
       case 'pebbleHit': this.gChips(ev.x, ev.y, 3, 50); return true;
@@ -89,7 +90,7 @@ export const GolemFxMethods = {
         for (const [kk, col] of [[1, '#e8f8ff'], [0.65, '#9ccfe8']]) { const rr = f.r * (0.25 + u * 0.9) * kk, n = Math.max(8, R(rr * 2.2));
           g.fillStyle = col; g.globalAlpha = k * 0.85; for (let i = 0; i < n; i++) { if (i % 3 === 2) continue; const a = (i / n) * Math.PI * 2; g.fillRect(R(f.x + Math.cos(a) * rr), R(f.y + Math.sin(a) * rr * 0.42), 1, 1); } }
         g.globalAlpha = 1;
-      } else if (f.k === 'dust') { const im = cloud('soil', f.r, Math.min(CLOUD_N - 1, Math.floor(u * CLOUD_N)), DU, f.sd); g.drawImage(im, R(f.x - im.width / 2), R(f.y - im.height + f.r * 0.5 + 4));
+      } else if (f.k === 'dust') { const im = cloud(ashy(w) ? 'ash' : 'soil', f.r, Math.min(CLOUD_N - 1, Math.floor(u * CLOUD_N)), ashy(w) ? ASH : DU, f.sd); g.drawImage(im, R(f.x - im.width / 2), R(f.y - im.height + f.r * 0.5 + 4));
       } else if (f.k === 'pop') { // 튀어 오른 돌판 (땅 아래 몫은 가린다)
         const q = f.max - f.t - f.dl, m = f.max - f.dl; if (q < 0) continue; const v = q / m, up = v < 0.22 ? v / 0.22 : v > 0.6 ? Math.max(0, 1 - (v - 0.6) / 0.4) : 1, im = shardPic(f.v, f.h), H = Math.max(1, R(im.height * up)); g.drawImage(im, 0, 0, im.width, H, R(f.x) - 8, R(f.y) + 3 - H, im.width, H);
       } else if (f.k === 'throw') { // 던진 바위: 손에 들었던 크기 그대로 포물선 · 구르며 난다 · 조각(small)은 바위가 깨진 자리에서 튄다

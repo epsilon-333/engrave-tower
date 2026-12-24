@@ -25,6 +25,10 @@ export const FLOW = {
   slime: { every: 2.8,
     chain: { rain: [['bounce', [0.45, 0.6, 0.6], { wait: 0.15 }]], sink: [['lash', [0.6, 0.75, 0.9], { wait: 0, when: (w, e, p) => D(e, p) < 112 && Math.atan2(Math.abs(p.y - e.y) / 0.62, Math.abs(p.x - e.x)) < 1.15 }]], ball: [['bounce', [0.3, 0.45, 0.5], { wait: 0.1, when: (w, e, p) => D(e, p) > 60 }]] },
     rest: { bounce: [1.45, 1.3, 1.2], puff: [1.1, 1, 0.9], big: 0.5 }, up: ['rise', 3, 8] },
+  // 25 용암 거북: 밀고 오는 벽 — 발밑에 돌을 세우고 굴러온다(돌에 처박으면 뒤집힌다) · 들이받아 쭉 밀어내고 그대로 굴러 쫓는다 · 헛디딘 발은 균열로 쫓는다 · 터뜨려 밀어낸 자리에 화산탄
+  turtle: { every: 2.4,
+    chain: { rocks: [['charge', [0.7, 0.85, 1], { wait: 0.12 }]], bash: [['charge', [0.5, 0.65, 0.8], { wait: 0.15, when: (w, e, p) => D(e, p) > 90 }]], slam: [['crawl', [0.45, 0.6, 0.75], { wait: 0, when: (w, e, p) => D(e, p) > 58 }]], erupt: [['bombs', [0.6, 0.75, 0.9], { wait: 0.05 }]] },
+    rest: { shell: [1.2, 1.1, 1], heat: [1.4, 1.3, 1.2], breath: 0.6, charge: 0.45 }, row: { shell: 'dizzy', charge: 'dizzy' } },
   // 65 공장관리자: 두 수를 이어 둔다 — 압착기로 벽에서 몰아내고 주먹 · 가시로 줄을 비우고 그 줄에 주먹 · 셔터를 내리고 문에 미사일 · 기름으로 밀어 넣고 레이저
   factory: { every: 2.4,
     chain: { press: [['rocket', 0.85, { wait: 0.25 }]], spikes: [['rocket', [0.8, 0.9, 1], { wait: 0 }]], shutter: [['missiles', 1, { wait: 0.1 }]],
