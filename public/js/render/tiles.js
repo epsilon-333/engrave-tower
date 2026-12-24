@@ -3,6 +3,7 @@ import { TILE, T_FLOOR, T_WALL, T_LIQUID, T_CRACK, T_BUILD } from '../sim/mapgen
 import { sprite } from './assets.js';
 import { ZONE_TINT } from '../data/art.js';
 import { hasGroundTheme, paintTowerGround } from './towerground.js';
+import { noise } from './fxkit.js';
 
 export function hash(x, y, s = 0) {
   let h = (Math.imul(x, 374761393) + Math.imul(y, 668265263) + Math.imul(s, 1442695041)) | 0;
@@ -95,6 +96,7 @@ export function renderMap(world) {
   // 물·용암은 색조 없이 원래 색으로
   for (let y = 0; y < th; y++) for (let x = 0; x < tw; x++) if (at(x, y) === T_LIQUID) liquid(og, x * TILE, y * TILE, x, y, z, at);
   if (world.map.palace) palaceStatic(og, world.map.palace);
+  if (world.map.crypt) cryptStatic(og, world.map.crypt, at);
   if (z.gimmick) towerStatic(og, world, at, z);
   if (world.map.ship) shipStatic(og, world, at);
   if (world.map.bridges) for (const b of world.map.bridges) { // 수로 위 돌다리
@@ -165,6 +167,40 @@ function shipStatic(g, world, at) {
     if (x % 4 === 1) { g.fillStyle = '#1a2a3a'; g.fillRect(px + 5, py + 3, 5, 4); g.fillStyle = '#c89a3a'; g.fillRect(px + 4, py + 2, 7, 1); }
     g.fillStyle = 'rgba(230,246,255,0.5)'; g.fillRect(px, py + 13, TILE, 1);
   }
+}
+
+// 망자의 예배당 (50층 사령술사): 닳은 돌길 · 양옆으로 줄지은 무덤 덮개(더러는 깨져 속이 보인다) · 앞쪽의 뼈 제단
+const SLAB = ['#0c090f', '#241f2a', '#332d3b', '#433c4d', '#5a5166', '#776c84'];
+const RELIEF = ['..kkkkk..', '.kwwwwwk.', 'kwwwwwwwk', 'kwddwddwk', 'kwddwddwk', '.kwwdwwk.', '..kwwwk..', '...kdk...', '....w....', '..wwwww..', '.w..w..w.', '....w....', '...www...', '....w....', '...www...', '....w....', '....w....', '..w...w..', '..w...w..', '..w...w..'];
+function cryptStatic(g, c, at) {
+  const H = (i, s) => hash(i, s) / 4294967296, dot = (x, y, col) => { g.fillStyle = col; g.fillRect(x, y, 1, 1); }, floor = (x, y) => at(Math.floor(x / TILE), Math.floor(y / TILE)) === T_FLOOR;
+  // 돌길: 고르지 않은 넓적돌 — 가장자리로 갈수록 빠져 흙이 드러난다
+  const mx = c.cx * TILE + 8, X0 = mx - 46, X1 = mx + 46, Y0 = c.y0 * TILE, Y1 = (c.y1 + 1) * TILE;
+  for (let y = Y0; y < Y1; y++) { const r = Math.floor(y / 15), fy = y - r * 15, off = H(r, 5) * 24; for (let x = X0; x < X1; x++) { const k = Math.floor((x + off) / 25), fx = x + off - k * 25, id = r * 71 + k, edge = Math.abs((k + 0.5) * 25 - off - mx) / 46, jx = (noise(x, y, 5, 3) - 0.5) * 3; if (H(id, 9) < (edge - 0.42) * 1.5 || !floor(x, y)) continue; const e = Math.min(fx + jx, 24 - fx - jx, fy + jx * 0.6, 14 - fy - jx * 0.6); if (e < 0.6) { dot(x, y, SLAB[0]); continue; } const n = noise(x, y, 4, 8) * 0.6 + noise(x, y, 11, 2) * 0.4, t = H(id, 4) * 0.5 + n * 0.55; dot(x, y, e < 1.7 && (fy < 4 || fx < 4) ? SLAB[4] : t > 0.66 ? SLAB[3] : t > 0.34 ? SLAB[2] : SLAB[1]); } }
+  // 무덤 덮개: 길 양옆에 두 줄씩
+  let n = 0; for (let y = Y0 + 58; y < Y1 - 40; y += 64) for (const sx of [-128, -78, 78, 128]) { const x0 = mx + sx - 15 + Math.floor(H(++n, 1) * 5) - 2, y0 = y + Math.floor(H(n, 2) * 9) - 4; let ok = true; for (const [a, b] of [[-3, -3], [32, -3], [-3, 48], [32, 48], [15, 22]]) if (!floor(x0 + a, y0 + b)) ok = false; if (ok) tombSlab(g, x0, y0, n, H, dot); }
+  // 뼈 제단: 낮은 돌상 위에 해골과 촛농 · 둘레에 흩어진 뼈
+  const ax = mx - 34, ay = Y0 + 12; g.fillStyle = 'rgba(0,0,0,0.4)'; g.fillRect(ax - 2, ay + 22, 74, 6);
+  for (let y = 0; y < 26; y++) for (let x = 0; x < 68; x++) { const e = Math.min(x, 67 - x, y, 25 - y), chip = noise(x + 50, y + 9, 3, 6) > 0.74 && e < 3; if (chip) continue; const topf = y < 13, q = noise(x, y, 4, 7); dot(ax + x, ay + y, e < 1 ? SLAB[0] : topf ? (y < 2 ? SLAB[5] : q > 0.62 ? SLAB[4] : SLAB[3]) : y === 13 ? SLAB[0] : q > 0.6 ? SLAB[2] : SLAB[1]); }
+  const sk = ['.kkkkk.', 'kwwwwwk', 'kwwwwwk', 'kddwddk', 'kwwdwwk', '.kwwwk.', '.kdwdk.'], P = { k: '#17110f', w: '#d8ccaa', d: '#3a2c28' };
+  const skull = (x, y, s = 1) => sk.forEach((row, j) => [...row].forEach((ch, i) => { if (P[ch]) dot(x + i * s, y + j, s < 0 ? P[ch] : P[ch]); }));
+  for (const [i, x] of [6, 15, 25, 36, 46, 55].entries()) skull(ax + x, ay + 14 + (i % 2)); skull(ax + 30, ay - 1); skull(ax + 24, ay + 3); skull(ax + 37, ay + 2);
+  for (const [i, x] of [4, 11, 53, 60].entries()) { const h = 6 + Math.floor(H(i, 13) * 5); g.fillStyle = '#17110f'; g.fillRect(ax + x - 1, ay + 6 - h, 5, h + 2); g.fillStyle = '#cfc4a4'; g.fillRect(ax + x, ay + 7 - h, 3, h); g.fillStyle = '#8a7e68'; g.fillRect(ax + x + 2, ay + 8 - h, 1, h - 1); g.fillStyle = '#1c7a72'; g.fillRect(ax + x, ay + 2 - h, 3, 4); g.fillStyle = '#8ff4da'; g.fillRect(ax + x + 1, ay + 1 - h, 1, 4); }
+  for (let i = 0; i < 26; i++) { const x = Math.floor(mx + (H(i, 21) - 0.5) * 300), y = Math.floor(Y0 + 30 + H(i, 22) * (Y1 - Y0 - 60)); if (Math.abs(x - mx) < 50 || !floor(x, y) || !floor(x + 6, y)) continue; const l = 3 + (i % 3); g.fillStyle = '#17110f'; g.fillRect(x - 1, y - 1, l + 4, 4); g.fillStyle = '#a89c80'; g.fillRect(x, y, l + 2, 1); dot(x - 1, y - 1, '#c8bc9a'); dot(x - 1, y + 1, '#c8bc9a'); dot(x + l + 2, y - 1, '#c8bc9a'); dot(x + l + 2, y + 1, '#8a7e68'); }
+}
+// 무덤 덮개 한 장: 두꺼운 돌 · 누운 해골을 새긴 판 · 셋에 하나는 비스듬히 깨져 속이 비었다
+function tombSlab(g, x0, y0, n, H, dot) {
+  const W = 30, L = 44, broke = H(n, 3) < 0.36, cut = 14 + H(n, 6) * 14, sl = (H(n, 7) - 0.5) * 0.9, worn = H(n, 8);
+  g.fillStyle = 'rgba(0,0,0,0.42)'; g.fillRect(x0 + 2, y0 + L + 3, W, 3); g.fillRect(x0 + W, y0 + 4, 3, L);
+  for (let y = 0; y < L + 4; y++) for (let x = 0; x < W; x++) {
+    const side = y >= L, e = Math.min(x, W - 1 - x, y, L + 3 - y), nz = noise(x + n * 31, y + n * 17, 3.4, 5); if (e < 2 && nz > 0.78) continue;
+    if (side) { dot(x0 + x, y0 + y, y === L ? SLAB[0] : e < 1 ? SLAB[0] : SLAB[1]); continue; }
+    const q = y - cut - (x - W / 2) * sl + (nz - 0.5) * 6;
+    if (broke && Math.abs(q) < 5.5) { dot(x0 + x, y0 + y, q < -3.6 ? SLAB[1] : q > 3.8 ? SLAB[5] : '#060408'); continue; }
+    const inn = Math.min(x - 4, W - 5 - x, y - 4, L - 5 - y); dot(x0 + x, y0 + y, e < 1 ? SLAB[0] : e < 2 ? (y < 3 || x < 3 ? SLAB[5] : SLAB[1]) : inn === 0 ? (y < 6 || x < 6 ? SLAB[1] : SLAB[4]) : nz > 0.7 ? SLAB[4] : nz > 0.3 ? SLAB[3] : SLAB[2]);
+  }
+  RELIEF.forEach((row, j) => [...row].forEach((ch, i) => { if (ch === '.') return; const x = 6 + i * 2, y = 9 + Math.round(j * 1.35), q = y - cut - (x - W / 2) * sl; if ((broke && Math.abs(q) < 9) || noise(x + n * 9, y, 3, 4) > 0.78 - worn * 0.2) return; g.fillStyle = ch === 'w' ? SLAB[5] : ch === 'k' ? SLAB[1] : SLAB[0]; g.fillRect(x0 + x, y0 + y, 2, 1); }));
+  if (broke) { const y = Math.round(y0 + cut); g.fillStyle = '#7c705c'; g.fillRect(x0 + 9, y, 9, 1); g.fillStyle = '#b4a888'; g.fillRect(x0 + 8, y - 1, 2, 1); g.fillRect(x0 + 17, y - 1, 2, 1); g.fillRect(x0 + 17, y + 1, 2, 1); }
 }
 
 // 용궁: 붉은 비단길(금빛 테 · 구름무늬)과 용왕의 옥좌

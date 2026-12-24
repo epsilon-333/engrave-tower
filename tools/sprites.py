@@ -58,7 +58,7 @@ def build_manifest(out=OUT):
             if pre not in px: add('bosses.png', pre, m, m['y0'])
     for pre, m in px.items(): add(m['img'], pre, m, m.get('y0', 0))
     for pre, m in (_load('iceQueen3') or {}).items(): add(m['img'], pre, m)  # 40층 얼음 여왕 새 동작 (tools/ice_queen.py)
-    for f in ('chief3', 'mossGolem3', 'witch3', 'slimeKing3', 'slimeHalf3', 'slimeLash', 'slimeLashHalf', 'seaLash', 'seaTail', 'whipLash', 'turtle3', 'hornKnight3', 'snowman3', 'corpseGolem3', 'necro3', 'stormBird3', 'skyWhale3', 'factory3', 'seaKing3', 'fxsea', 'fxnecro', 'fxqueen', 'fxsnow', 'fxcorpse', 'fxlode', 'fxhag', 'fxmoss', 'fxmagma', 'fxmask', 'fxhorn', 'seaDragon3', 'fxdrg', 'moonKnight3', 'fxmoon', 'eclipseKing3', 'fxecl', 'whipper3', 'fxwhip', 'pharaoh3', 'fxphar', 'fxwhale', 'fxbird', 'fxslime'):  # 보스 새 동작 (tools/boss3d.py 를 쓰는 tools/boss_*.py · 2026-12-22)
+    for f in ('chief3', 'mossGolem3', 'witch3', 'slimeKing3', 'slimeHalf3', 'slimeLash', 'slimeLashHalf', 'seaLash', 'seaTail', 'whipLash', 'turtle3', 'hornKnight3', 'snowman3', 'corpseGolem3', 'necro3', 'boneGiant', 'stormBird3', 'skyWhale3', 'factory3', 'seaKing3', 'fxsea', 'fxnecro', 'fxqueen', 'fxsnow', 'fxcorpse', 'fxlode', 'fxhag', 'fxmoss', 'fxmagma', 'fxmask', 'fxhorn', 'seaDragon3', 'fxdrg', 'moonKnight3', 'fxmoon', 'eclipseKing3', 'fxecl', 'whipper3', 'fxwhip', 'pharaoh3', 'fxphar', 'fxwhale', 'fxbird', 'fxslime'):  # 보스 새 동작 (tools/boss3d.py 를 쓰는 tools/boss_*.py · 2026-12-22)
         for pre, m in (_load(f) or {}).items(): add(m['img'], pre, m)
     for f in sorted(glob.glob(os.path.join(HERE, 'sprites', 'm3_*.json')) + glob.glob(os.path.join(HERE, 'sprites', 'f3_*.json'))):  # 새 구역 잡몹 (tools/mob3.py)
         for pre, m in (_load(os.path.basename(f)[:-5]) or {}).items(): add(m['img'], pre, m)

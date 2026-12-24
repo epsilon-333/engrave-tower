@@ -53,6 +53,12 @@ export const FLOW = {
   corpse: { every: 2.4, busy: (e) => !!e.cgDown,
     chain: { hook: [['upper', [0.45, 0.6, 0.75], { wait: 0, free: true, when: (w, e, p) => D(e, p) < 56 }]], upper: [['slam', [0.65, 0.8, 0.95], { wait: 0, free: true, when: (w, e, p, mv) => mv.won }]], toss: [['grab', [0.5, 0.65, 0.8], { wait: 0.05 }]], breath: [['grab', [0.6, 0.75, 0.9], { wait: 0.15 }]] },
     rest: { slam: [0.6, 0.5, 0.4], hold: 0.35 } },
+  // 50 사령술사: 부하 뒤에 숨어 부린다 — 해골 벽을 세우고 사슬로 잇는다 · 무덤 손에 붙잡히면 부하가 차례로 뛰어들고(부하가 없으면 뼈 창) · 밀쳐 낸 자리에도 손이 솟는다 · 망령을 풀고 그 사이로 뼈 창
+  //    부하를 다 잃으면 지팡이 불이 꺼지고 주저앉는다 (sim/necro.js broken)
+  necro: { every: 2, busy: (e) => !!e.nmBreak,
+    chain: { hands: [['order', 1, { wait: 0, free: true, when: (w, e, p, mv) => mv.won && w.k2Minions(e).length }], ['lance', 1, { wait: 0, free: true, when: (w, e, p, mv) => mv.won }]], raise: [['chain', [0, 0.85, 1], { wait: 0.15, free: true, when: (w, e) => !(e.nmChainT > 0) && w.k2Minions(e).length > 1 }]],
+      swipe: [['hands', [0.5, 0.65, 0.8], { wait: 0.1, when: (w, e, p, mv) => mv.won }]], wraith: [['lance', [0.45, 0.6, 0.75], { wait: 0.05 }]], boom: [['lance', [0, 0.35, 0.5], { wait: 0, when: (w, e, p) => D(e, p) > 74 }]] },
+    rest: { boom: [0.75, 0.6, 0.5], giant: 0.5 } },
   // 65 공장관리자: 두 수를 이어 둔다 — 압착기로 벽에서 몰아내고 주먹 · 가시로 줄을 비우고 그 줄에 주먹 · 셔터를 내리고 문에 미사일 · 기름으로 밀어 넣고 레이저
   factory: { every: 2.4,
     chain: { press: [['rocket', 0.85, { wait: 0.25 }]], spikes: [['rocket', [0.8, 0.9, 1], { wait: 0 }]], shutter: [['missiles', 1, { wait: 0.1 }]],

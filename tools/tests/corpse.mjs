@@ -1,4 +1,4 @@
-// 45층 시체골렘 (sim/corpse.js): 기술 열하나 · 붙잡기 · 가짜 문 장치 · 마지막 속박 박치기
+// 45층 시체골렘 (sim/corpse.js): 기술 열하나 · 붙잡기 · 가짜 문 장치(묶기 → 덮치기 → 풀림)
 const root = new URL('../../public/js', import.meta.url).href;
 const { World } = await import(root + '/sim/world.js');
 World.prototype.riteDue = () => null; // 대표 기술은 rites.mjs 가 따로 본다
@@ -37,16 +37,16 @@ const miss = SK.filter((k) => !all[k]); ok(!miss.length, `기술이 모두 나�
   // 앞에 무덤 벽이 있으면 팔이 박힌다
   const q = mk(110, 0); q.w.corpsePick = () => false; q.e.mv = null; q.e.windT = 0; q.w.rayLen = () => 60; q.w.k2Start(q.e, q.w.player, 'corpse', 'grab'); let stuck = 0; for (let f = 0; f < 200; f++) { q.w.step(idle(q.w)); if (q.e.mv?.st === 'stuck') { stuck++; ok(stuck > 1 || q.e.takeK > 1.2, '박힌 동안 받는 피해가 커진다'); } q.w.events.length = 0; } ok(stuck > 60, `헛친 팔은 벽에 박힌다 (${(stuck / 60).toFixed(1)}초)`);
 }
-{ // 가짜 문: 처음 쓰러지면 문이 열리고 G → 썩어 가라앉고 다시 일어나 3단계 · 진짜로 쓰러지면 묶고 박치기
-  const { w, e } = mk(80, 1); e.hp = e.maxHp = 1000;
-  w.climb = { f: 45, doorSpots: [{ x: e.x - 60, y: e.y - 80 }, { x: e.x, y: e.y - 80 }] };
-  e.hp = 1; w.killEnemy(e);
-  const door = w.objects.find((o) => o.cgFake); ok(!e.dead && e.cgDown && door, '처음엔 쓰러진 척 · 문이 열린다');
-  w.corpseDoorRot(door); for (let f = 0; f < 200; f++) { w.player.hp = w.d.maxHp; w.step(idle(w)); w.events.length = 0; }
-  ok(e.cgRisen && !e.cgDown && e.bphase === 2 && !w.objects.some((o) => o.cgFake), `문이 썩고 다시 일어나 3단계 (${e.bphase})`);
-  e.hp = 1; e.invulnT = 0; w.player.x = e.x - 50; w.player.y = e.y; const h0 = w.player.hp = w.d.maxHp; w.killEnemy(e);
-  ok(e.dead && w.player.bindT > 0, '진짜로 쓰러지면 묶인다'); let hit = false;
-  for (let f = 0; f < 110; f++) { const h = w.player.hp; w.step(idle(w)); if (w.player.hp < h) hit = true; w.events.length = 0; }
-  ok(hit, '가만있으면 마지막 박치기에 맞는다');
-}
+// 가짜 문 (2026-12-24 사용자): 처음 쓰러지면 문이 열리고 → G를 누르면 묶인다 → 골렘이 일어나 3단계 · 팔을 날린다 → 닿기 직전 풀린다 → 바로 구르면 피하고 · 서 있거나 걷기만 하면 잡힌다
+const doorRun = (act) => { const { w, e } = mk(80, 1); e.hp = e.maxHp = 1000; w.corpsePick = () => false; w.bossBackOff = () => false; w.climb = { f: 45, doorSpots: [{ x: e.x - 60, y: e.y - 80 }, { x: e.x, y: e.y - 130 }] };
+  e.hp = 1; w.killEnemy(e); const door = w.objects.find((o) => o.cgFake), first = !e.dead && e.cgDown && !!door; w.player.x = door.x; w.player.y = door.y + 6; w.corpseDoorRot(door);
+  let free = -1, hit = 0, moved = 0, stuck = 0, armAt = -1, held = 0; const x0 = w.player.x, y0 = w.player.y, la = Math.atan2(y0 - e.y, x0 - e.x); /* 팔이 날아오는 줄에서 옆으로 */
+  for (let f = 0; f < 330; f++) { const h = w.player.hp = w.d.maxHp; if (free < 0 && !(w.player.ccT > 0)) free = f; const side = { ...idle(w), moveX: -Math.sin(la), moveY: Math.cos(la) }; if (act === 'dash' && free === f) side.dash = true; if (act === 'mash') side.dash = f % 6 === 0; if (act === 'stand') side.moveX = side.moveY = 0;
+    w.step(side); if (free < 0) moved = Math.max(moved, Math.hypot(w.player.x - x0, w.player.y - y0)); if (armAt < 0 && e.mv?.st === 'go') armAt = f; if (w.player.held) held++; if (e.mv?.st === 'stuck') stuck++; if (w.player.hp < h) hit++; w.events.length = 0; }
+  return { first, e, w, free, hit, moved, stuck, armAt, held }; };
+{ const a = doorRun('stand'), b = doorRun('walk'), c = doorRun('dash'), d = doorRun('mash');
+  ok(a.first, '처음엔 쓰러진 척 · 문이 열린다'); ok(a.moved < 2 && a.free > 100, `묶인 동안 꼼짝 못 한다 (${(a.free / 60).toFixed(2)}초 · 움직인 거리 ${a.moved.toFixed(1)})`);
+  ok(a.armAt > 0 && a.free > a.armAt, `팔이 날아오는 중에 풀린다 (팔 ${(a.armAt / 60).toFixed(2)}초 · 풀림 ${(a.free / 60).toFixed(2)}초)`); ok(a.e.cgRisen && !a.e.cgDown && a.e.bphase === 2 && !a.w.objects.some((o) => o.cgFake), `다시 일어나 3단계 (${a.e.bphase})`);
+  ok(a.hit > 0 && a.held > 0, '가만있으면 붙잡혀 메쳐진다'); ok(b.hit > 0, '걸어서는 못 피한다'); ok(!c.hit && c.stuck > 40, `풀리자마자 구르면 피하고 골렘 팔이 박힌다 (${(c.stuck / 60).toFixed(1)}초)`); ok(!d.hit, '풀리기 바로 앞부터 눌러도 피한다');
+  a.e.hp = 1; a.e.invulnT = 0; a.w.killEnemy(a.e); ok(a.e.dead && !(a.w.player.bindT > 0), '두 번째에는 진짜로 쓰러진다 (더 묶지 않는다)'); }
 console.log(fails ? `${fails} FAIL` : 'ALL OK'); process.exit(fails ? 1 : 0);

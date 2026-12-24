@@ -792,7 +792,7 @@ export class World {
   step(input) {
     if (this.tower && this.state === 'play') this.tower.t += DT;
     this.tickTemp(); this.runChain(); this.tickKnock();
-    { const p = this.player, q = !!(input.attack || input.wskill || input.s1 || input.s2 || input.s3 || input.s4 || input.interact); if (q && !p.tapHeld) p.taps = (p.taps || 0) + 1; p.tapHeld = q; if (input.dash) p.dashTap = this.t; } // 누른 횟수 · 구르기를 누른 때 (보스 대표 기술 · sim/rites.js)
+    { const p = this.player, q = !!(input.attack || input.wskill || input.s1 || input.s2 || input.s3 || input.s4 || input.interact); if (q && !p.tapHeld) p.taps = (p.taps || 0) + 1; p.tapHeld = q; if (input.dash) p.dashTap = this.t; else if (p.dashBuf) input = { ...input, dash: true }; p.dashBuf = false; } // 누른 횟수 · 구르기를 누른 때 (보스 대표 기술 · sim/rites.js)
     if (this.player.ccT > 0 || this.player.down) { // 기절 (결투에서 상대의 CC를 맞았다) · 파티 탑에서 쓰러졌다: 아무것도 못 한다
       if (this.player.ccT > 0) this.player.ccT -= DT;
       input = { ...input, moveX: 0, moveY: 0, attack: false, dash: false, interact: false, skill: false, s1: false, s2: false, s3: false, s4: false, wskill: false };
@@ -3220,7 +3220,7 @@ export class World {
   killEnemy(e, selfDestruct = false) {
     if (e.dead) return;
     if (e.def.ownKit === 'slime' && this.slimeSplit(e)) return;
-    if (e.def.ownKit === 'corpse') { if (this.corpseDown(e)) return; this.corpseLast(e); } // 시체골렘: 처음엔 쓰러진 척 · 가짜 문 (sim/corpse.js) // 슬라임 왕: 처음 쓰러지면 둘로 갈라진다 (sim/slime.js)
+    if (e.def.ownKit === 'corpse') { if (this.corpseDown(e)) return; } // 시체골렘: 처음엔 쓰러진 척 · 가짜 문 (sim/corpse.js) // 슬라임 왕: 처음 쓰러지면 둘로 갈라진다 (sim/slime.js)
     if (e.trait && this.traitDeath(e)) return; // 죽은 척 · 분열 · 폭탄
     if (e.decoyOf && !e.shardFake) this.emit({ t: 'text', x: e.x, y: e.y - 20, text: '가짜!', color: '#c8a8ff' });
     if (e.shardFake) shardFakeDie(this, e);

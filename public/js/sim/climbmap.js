@@ -84,7 +84,8 @@ function finish(M, zone, rng, f, kind, start, center, doors, extra = {}) {
     tw, th, tiles: t, start, lair: extra.lair || center, stairs: null,
     camps: [], champions: [], chests: [], lores: [], secrets: [], deco, regions: null, regionInfo: [{ name, types: [] }],
     camp: [], merchant: [], shrines: [], goblins: [], objects: [], noPortal: true, nodes: [], digs: [], // 캐기 · 파기 자리는 없다
-    palace: extra.palace || null, // 왕좌 · 붉은 비단길 (각인의 왕 · 마지막 왕)
+    palace: extra.palace || null, // 왕좌 · 붉은 비단길 (마지막 왕)
+    crypt: extra.crypt || null, // 망자의 예배당: 바닥의 무덤 덮개 (50층 사령술사)
     climb: { kind, spawns, center, doors, dist, ...feats },
     journals, veil,
   };
@@ -238,7 +239,7 @@ function bossRoom(zone, rng, f, kind) {
   for (let y = A.lair.y - 1; y <= A.lair.y + 1; y++) for (let x = A.lair.x - 1; x <= A.lair.x + 1; x++) t[idx(x, y)] = T_FLOOR;
   if (A.feats.shifts) for (const k of Object.keys(A.feats.shifts)) A.feats.shifts[k] = A.feats.shifts[k].filter((i) => { const x = i % tw, y = (i / tw) | 0; return !(Math.abs(x - ix) <= 2 && (y >= cy || y <= top + 5)) && Math.hypot(x - A.lair.x, y - A.lair.y) > 2; });
   const center = { x: ix, y: Math.floor(cy) };
-  return finish(M, zone, rng, f, kind, start, center, doors, { lair: A.lair, feats: A.feats, name: A.name, palace: A.palace, sky: A.sky, bare: A.bare });
+  return finish(M, zone, rng, f, kind, start, center, doors, { lair: A.lair, feats: A.feats, name: A.name, palace: A.palace, crypt: A.crypt, sky: A.sky, bare: A.bare });
 }
 
 // 기둥 넷이 있는 둥근 방 (예전 그대로 · 정해진 결투장이 없는 보스)
@@ -321,12 +322,11 @@ const ARENAS = {
     A.rect(4, 9, A.tw - 8, A.th - 13, T_FLOOR);
     for (let y = 12; y < A.th - 7; y += 5) for (let x = 7; x < A.tw - 7; x += 6) { if (A.lane(x, y) || A.lane(x + 1, y)) continue; A.rect(x, y, 2, 1, T_WALL); }
   },
-  engraveKing(A) { // 왕좌의 방: 긴 홀 · 기둥 두 줄 · 왕좌로 이어진 붉은 비단길
-    A.name = '왕좌의 방';
-    A.rect(7, 9, A.tw - 14, A.th - 13, T_FLOOR);
-    for (const sx of [-1, 1]) for (let k = 0; k < 4; k++) A.rect(A.ix + sx * 8 - (sx < 0 ? 1 : 0), 12 + k * 6, 2, 2, T_WALL);
-    A.lair = { x: A.ix, y: 14 };
-    A.palace = { rugs: [[A.ix - 2, 14, A.ix + 2, A.th - 6]], throne: { x: A.ix, y: 12 } };
+  engraveKing(A) { // 망자의 예배당 (2026-12-24 · 예전 금빛 왕좌 · 붉은 비단길은 각인의 왕 것): 트인 돌바닥 · 양옆으로 물러난 기둥 · 바닥에 줄지은 무덤 덮개 (render/tiles.js cryptStatic)
+    A.name = '망자의 예배당'; A.bare = true;
+    A.rect(5, 9, A.tw - 10, A.th - 13, T_FLOOR);
+    for (const sx of [-1, 1]) for (let k = 0; k < 4; k++) A.rect(Math.round(A.cx + sx * A.rx * 0.66) - 1, 12 + k * 6, 2, 2, T_WALL);
+    A.lair = { x: A.ix, y: 14 }; A.crypt = { x0: 5, y0: 9, x1: A.tw - 6, y1: A.th - 5, cx: A.ix };
   },
   // 51~60 하늘 정원
   stormHarpy(A) { // 떠 있는 섬: 가운데 섬 · 작은 섬 넷 · 좁은 구름다리 — 돌풍에 떨어지지 않게

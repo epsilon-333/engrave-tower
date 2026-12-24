@@ -1194,6 +1194,7 @@ export class Renderer {
   // 새 구역 잡몹 (tools/mob3.py 시트 · art.mob): 예고 = 앞 두 장 · 치는 순간부터 넉 장 · 걷기는 걸은 거리만큼
   mobFrame(w, e, art) {
     const M = (e._mf ||= { x: e.x, y: e.y, d: 0, at: -9, wm: 0, bk: 0, run: 0 }), f = (k) => frames(art.base, k), d = Math.hypot(e.x - M.x, e.y - M.y); M.x = e.x; M.y = e.y; if (d < 30) M.d += d;
+    if (e.row) { const F = f(e.row[0]), k = Math.floor((w.t - e.row[1]) * e.row[2]); return F[e.row[3] ? k % F.length : Math.min(F.length - 1, k)]; } // 기술이 정한 줄 [이름, 시작, 빠르기, 되풀이] (뼈 거인: 맞춰지기 · 박힌 주먹)
     if (e.feignT > 0) { const D = f('death'); return D[e.feignT < 0.35 ? 2 : D.length - 1]; }
     if (e.st?.stun > 0 || e.st?.frozen > 0 || e.carried > 0) return f('hit')[e.st?.frozen > 0 ? 0 : Math.floor(w.t * 5) & 1];
     const A = f('attack'), body = e.pose ? e.pose.t / (e.pose.max || 1) : -1;
@@ -1407,6 +1408,7 @@ export class Renderer {
     if (!P.behind) this.drawWeapon(fw, fp, P, bx, by, gs);
   }
   drawEnemy(w, e, dt) { // 떠올라 날아가는 중이면 (도끼 우클릭 · e.flyT) 그만큼 위에 그린다
+    if (e.riseT > 0 && !e.row) { const g = this.g, h = (e._top != null && e._riseH) || 34, k = e.riseT / (e.riseMax || 1); g.save(); g.beginPath(); g.rect(e.x - 60, e.y - 120, 120, 124); g.clip(); const y = e.y; e.y += Math.round(h * k * k); try { this.drawEnemy0(w, e, 0); } finally { e.y = y; g.restore(); } return; } // 무덤에서 기어 나오는 몸: 땅 위로 나온 만큼만 (sim/necro.js)
     if (!(e.flyT > 0)) return this.drawEnemy0(w, e, dt);
     const h = Math.sin(Math.PI * (1 - e.flyT / e.flyMax)) * (e.flyH || 10);
     e.y -= h; try { return this.drawEnemy0(w, e, dt); } finally { e.y += h; }
@@ -1541,7 +1543,7 @@ export class Renderer {
     let w0 = img.width * sc * sx, h0 = img.height * sc * sy;
     // 그림 칸이 아니라 몸 크기로: 그림자 · 발밑 빛 · 체력바 · 얼음 (무기를 뻗을 자리 때문에 칸이 몸보다 크다)
     const still = (!art.sheet || art.mob) && !art.beast && !art.mimic ? sprite(frames(art.base, 'idle')[0]) : null, bb = still && bodyBox(still), bodyW = bb ? Math.min(bb.w, 22 + bb.w * 0.2) : 0, aw = bodyW ? bodyW * sc * 1.3 : w0;
-    if ((def.elite || e.champion) && !(art.sheet && def.boss)) { g.fillStyle = e.outline ? hexA(e.outline, 0.16 + 0.08 * Math.sin(w.t * 4)) : `rgba(255,60,40,${0.18 + 0.1 * Math.sin(w.t * 4)})`; ellipse(g, e.x, e.y + 3, aw * 0.55, aw * 0.2); } // 숨은 스승은 종족 색
+    if ((def.elite || e.champion) && !(art.sheet && def.boss) && !e.nm) { g.fillStyle = e.outline ? hexA(e.outline, 0.16 + 0.08 * Math.sin(w.t * 4)) : `rgba(255,60,40,${0.18 + 0.1 * Math.sin(w.t * 4)})`; ellipse(g, e.x, e.y + 3, aw * 0.55, aw * 0.2); } // 숨은 스승은 종족 색
     else if (e.affix) { g.fillStyle = hexA(AFFIXES[e.affix].color, 0.25 + 0.1 * Math.sin(w.t * 5)); ellipse(g, e.x, e.y + 3, aw * 0.5, aw * 0.18); }
     if (fuse) { const R = def.boom?.r || 30, fl = 0.5 + 0.5 * Math.sin(w.t * 30); this.dfill(e.x, e.y, R, R * 0.62, '#ff6a2a', 0.18 + 0.16 * fl); this.dline(e.x, e.y, R, R * 0.62, `rgba(255,${190 + 50 * fl | 0},140,0.95)`, w.t * 12, 3, 2); } // 폭탄의 터질 자리: 맨 원 대신 다른 예고처럼 점묘 + 도는 점선 테두리 (깜빡인다)
     const ip = e.introT > 0 ? introPose(this, w, e) : this.digPose(w, e, dt); // 보스 등장: 떨어져 내린다 · 솟는다 · 모인다 / 땅 파고들기 · 튀어나오기
@@ -1603,7 +1605,7 @@ export class Renderer {
     e._top = e.y + 4 + FY - h0 + (big ? big.top : art.topPad || 0); // topPad: 칸 위쪽의 빈 자리 (팔을 들 자리) — 이름표가 머리 바로 위에
     if (e.def?.boss && !big) e._vis = h0 * (1 - opaqueTop(img)); // 보스: 그림 속 몸의 실제 키 (광선이 가슴께에서 나가게)
     // 체력바: 맞은 뒤 3초 동안만 (무리일 때 막대가 화면을 덮지 않게)
-    if (e.hp < e.maxHp && !def.elite && !e.champion) { // 다친 몬스터는 체력바를 계속 (2026-12-15 사용자: 맞고 3초 뒤 사라져 피가 찬 것처럼 보였다)
+    if (e.hp < e.maxHp && (!def.elite || e.nm) && !e.champion) { // 다친 몬스터는 체력바를 계속 (2026-12-15 사용자: 맞고 3초 뒤 사라져 피가 찬 것처럼 보였다)
       const bw = Math.max(16, Math.round(w0 * 0.9));
       const bx = Math.round(e.x - bw / 2), by = Math.round(e._top - 5);
       g.fillStyle = '#0d0b10'; g.fillRect(bx - 1, by - 1, bw + 2, 4);

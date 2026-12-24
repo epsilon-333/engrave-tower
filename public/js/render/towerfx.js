@@ -51,6 +51,7 @@ export function towerEvent(R, w, ev) {
       sfx('hitHeavy', { vol: 0.7, rate: 0.8 }); return true;
     }
     case 'pillarLit': for (let i = 0; i < 22; i++) { const a = Math.random() * Math.PI * 2, sp = 30 + Math.random() * 60; R.parts.push({ x: ev.x, y: ev.y - 22, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 20, t: 0.7, max: 0.7, color: i % 2 ? '#fff0b0' : '#ffd84a', g: 20, size: 2 }); } sfx('levelup', { vol: 0.5, rate: 1.3 }); return true;
+    case 'camLook': R.camFocus = { x: ev.x, y: ev.y, t: ev.dur }; return true; // 카메라가 잠깐 그곳을 비춘다
     case 'bossIntro': {
       R.intro = { ...ev, t: ev.dur, max: ev.dur };
       R.camFocus = { x: ev.x, y: ev.y - 10, t: ev.dur };

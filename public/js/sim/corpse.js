@@ -20,7 +20,7 @@ export const CG = {
   eat: { wind: 0.34, reach: 190, drag: 0.42, chew: 0.62, heal: 0.06, cut: 0.04, lose: 0.95 },
   stomp: { wind: 0.42, rs: [46, 72, 100], gap: 0.4, k: 1.25 },
   burst: { wind: 0.7, r: 82, k: 1.6, n: 12, fly: 0.5, far: [70, 150], ck: 0.6, back: 2.05, crawl: 0.32, hollow: 2.2, takeK: 1.4 },
-  head: { bind: 1.0, wind: 0.45, k: 2.2 },
+  ambush: { stir: 0.35, rise: 1.15, wind: 0.5, T: 0.5, free: 0.2, w: 42, k: 0.6, past: 44, buf: 0.25 },
 };
 const C = CG, PI2 = Math.PI * 2;
 const pd = (a, x, y) => Math.hypot(a.x - x, (a.y - y) / GROUND_RY);
@@ -58,12 +58,12 @@ const SK = {
     tick(w, e, p, mv) { if (e.windT > 0 || mv.on) return; mv.on = true; const K = C.slam; w.k2Circle(e, mv.x, mv.y, K.r, K.k); w.emit({ t: 'cgSlam', x: mv.x, y: mv.y, r: K.r }); w.emit({ t: 'shake', v: 8 }); w.emit({ t: 'hitstop', v: 0.05, id: e.id }); } },
   grab: { cd: 6, cd0: 1, when: (w, e, p, d) => d > 58 && d < 235 ? 2.8 : 0, // 왼팔이 늘어난다: 잡히면 끌려가고 · 헛치면 벽에 박힌다
     start(w, e, p, mv, ph) { const K = C.grab; mv.t = 30; mv.L = K.len[ph]; mv.vein = w.k2Obj({ kind: 'cgVein', src: e, x: e.x, y: e.y, a: mv.ang, len: K.len[ph], wind: K.wind, t: 30, tick(_, o) { if (e.mv !== mv) return false; o.a = mv.ang; o.lock = e.windT <= K.lock; if (!mv.st) o.len = w.rayLen(e.x, e.y, o.a, K.len[ph]) + 4; /* 무덤 앞에서 끊긴다: 그 뒤에 서면 팔이 박힌다 */ if (mv.st && !o.done) { o.done = true; o.t = 0.4; } } }); return K.wind; },
-    tick(w, e, p, mv, el, ph) { const K = C.grab, pl = w.player;
+    tick(w, e, p, mv, el, ph) { const K = mv.K || C.grab, pl = w.player;
       if (e.windT > 0) { if (e.windT > K.lock) { mv.ang = Math.atan2(pl.y + (pl.walkVy || 0) * 0.12 - e.y, pl.x + (pl.walkVx || 0) * 0.12 - e.x); e.dir = Math.cos(mv.ang) >= 0 ? 1 : -1; } return true; }
-      if (!mv.st) { mv.L = w.rayLen(e.x, e.y, mv.ang, K.len[ph]); mv.wall = mv.L < K.len[ph] - 2; armOut(w, e, mv, mv.ang); }
+      if (!mv.st) { mv.L = w.rayLen(e.x, e.y, mv.ang, K.len[ph]); mv.wall = K.force || mv.L < K.len[ph] - 2; armOut(w, e, mv, mv.ang); }
       mv.q += DT;
       if (mv.st === 'go') { const d0 = mv.d; mv.d = Math.min(mv.L, mv.d + K.spd * DT); place(e, mv); const ca = Math.cos(mv.a), sa = Math.sin(mv.a), dx = pl.x - e.x, dy = pl.y - e.y, u = dx * ca + dy * sa;
-        if (!mv.tried && Math.abs(-dx * sa + dy * ca) < K.w / 2 + (pl.r || 5) && u > d0 - 26 && u < mv.d + 9) { mv.tried = true; if (w.k2Hit(e, only(w), K.k, e.x, e.y, null, { sure: true })) { mv.won = true; seize(pl); pl.held = { id: e.id, k: 'grab', o: mv.arm }; step(mv, 'pull'); show(w, mv, 'reach', 11, [2, 6]); w.emit({ t: 'cgCatch', x: mv.arm.x, y: mv.arm.y, a: mv.a }); w.emit({ t: 'shake', v: 4 }); return true; } }
+        if (!mv.tried && Math.abs(-dx * sa + dy * ca) < K.w / 2 + (pl.r || 5) && u > d0 - 26 && u < mv.d + 9) { mv.tried = true; if (w.k2Hit(e, only(w), K.k, e.x, e.y, null, { sure: true })) { mv.won = true; seize(pl); pl.held = { id: e.id, k: mv.k, o: mv.arm }; step(mv, 'pull'); show(w, mv, 'reach', 11, [2, 6]); w.emit({ t: 'cgCatch', x: mv.arm.x, y: mv.arm.y, a: mv.a }); w.emit({ t: 'shake', v: 4 }); return true; } }
         if (mv.d >= mv.L) { if (!mv.wall) { step(mv, 'back'); return true; } step(mv, 'stuck'); e.takeK = K.takeK; show(w, mv, 'reach', 9, [2, 6]); w.emit({ t: 'cgStuck', x: mv.arm.x, y: mv.arm.y, a: mv.a }); w.emit({ t: 'shake', v: 6 }); } place(e, mv); return true; }
       if (mv.st === 'pull') { const u = Math.min(1, mv.q / K.pull); mv.d = mv.d0 + (24 - mv.d0) * u * u; place(e, mv); pl.x = mv.arm.x; pl.y = mv.arm.y; pl.ccT = Math.max(pl.ccT || 0, 0.06); return u < 1 ? true : toHold(w, e); }
       if (mv.st === 'stuck') { mv.arm.jig = mv.q; if (mv.q < K.stuck[ph]) return true; step(mv, 'back'); e.takeK = 1; w.emit({ t: 'cgPop', x: mv.arm.x, y: mv.arm.y, a: mv.a }); return true; }
@@ -132,11 +132,22 @@ const EXTRA = {
       return (mv.q += DT) < 0.42; } },
   dazed: { tick(w, e) { if (Math.random() < 0.1) w.emit({ t: 'cgDaze', id: e.id, x: e.x, y: e.y - 40 }); } },
   down: { tick(w, e) { e.windT = 0; return true; } },
-  rise: { tick(w, e, p, mv) { if (mv.t <= 0) { e.cgDown = false; return false; } } },
+  // 다시 일어난다 → 3단계 → 묶여 있는 나에게 곧장 팔을 날린다
+  rise: { tick(w, e, p, mv) { if (mv.t > 0) return true; e.cgDown = false; w.bossTransform(e, 2); e.windT = 0; w.k2Start(e, w.player, 'corpse', 'ambush'); return true; } },
+  ambush: {
+    start(w, e, p, mv, ph) { const A = C.ambush, len = Math.hypot(p.x - e.x, p.y - e.y) + A.past; mv.t = 30; mv.turn = true; mv.K = { ...C.grab, lock: 0, w: A.w, k: A.k, len: [len, len, len], force: true };
+      mv.vein = w.k2Obj({ kind: 'cgVein', src: e, x: e.x, y: e.y, a: mv.ang, len, wind: A.wind, t: 30, tick(_, o) { if (e.mv !== mv) return false; o.a = mv.ang; o.lock = e.windT <= 0.15; if (mv.st && !o.done) { o.done = true; o.t = 0.4; } } }); return A.wind; },
+    tick(w, e, p, mv, el, ph) { const A = C.ambush, pl = w.player; if (e.windT > 0) { mv.ang = k2ang(e, pl); e.dir = Math.cos(mv.ang) >= 0 ? 1 : -1; return true; }
+      if (!mv.st) mv.K.spd = Math.max(60, Math.hypot(pl.x - e.x, pl.y - e.y) - 29) / A.T; /* 멀든 가깝든 같은 때에 닿는다 */
+      if (mv.st === 'go' && !mv.loose && mv.q >= A.T - A.free) { mv.loose = true; pl.ccT = 0; pl.bindT = 0; w.emit({ t: 'cgLoose', x: pl.x, y: pl.y }); if (w.t - (pl.dashTap ?? -9) < A.buf) pl.dashBuf = true; /* 풀리기 바로 앞에 누른 구르기도 받아 준다 */ }
+      return SK.grab.tick(w, e, p, mv, el, ph); } },
 };
 
 export const CORPSE_KIT = { gap: [0.4, 0.75], melee: { r: 62, t: 2, use: ['stomp', 'burst', 'upper'] }, skills: SK, extra: EXTRA, idle: (w, e) => e.cgDown };
 
+// 가짜 문이 열릴 자리: 진짜 문 자리 가운데 골렘과 사이가 훤히 트인 곳 · 없으면 골렘에게서 팔이 닿는 트인 땅
+const doorSpot = (w, e, L) => { const ok = (q) => { const d = Math.hypot(q.x - e.x, q.y - e.y), a = Math.atan2(q.y - e.y, q.x - e.x), room = [-1, 1].every((s) => [24, 48].every((r) => !w.blocked(q.x - Math.sin(a) * r * s, q.y + 6 + Math.cos(a) * r * s, 6))); /* 옆으로 구를 자리 */ return d > 95 && d < 280 && room && w.rayLen(e.x, e.y, a, d + 6) >= d - 2; }, S = [1, 0, 2].map((i) => L?.[i]).filter((q) => q && ok(q)); if (S[0]) return S[0];
+  for (const d of [165, 140, 120]) for (let i = 0; i < 16; i++) { const a = -Math.PI / 2 + (i & 1 ? 1 : -1) * Math.ceil(i / 2) * Math.PI / 8, q = w.k2Spot(e.x + Math.cos(a) * d, e.y + Math.sin(a) * d * 0.8, 14); if (q && ok(q)) return q; } return L?.[1] || { x: e.x, y: e.y - 80 }; };
 export const CorpseMethods = {
   ...makeKit('corpse', CORPSE_KIT),
   // 처음 쓰러질 때: 진짜로 죽지 않고 쓰러진 채 · 가짜 문이 열린다 (killEnemy 앞)
@@ -147,30 +158,21 @@ export const CorpseMethods = {
     if (this.k2Objs) this.k2Objs = this.k2Objs.filter((o) => o.src !== e);
     this.emit({ t: 'cgDown', id: e.id, x: e.x, y: e.y }); this.emit({ t: 'shake', v: 8 });
     this.emit({ t: 'banner', text: `${e.def.name} 처치!`, sub: '', color: '#ffcf5a' }); // 진짜처럼
-    const sp = Cl.doorSpots?.[1] || { x: e.x, y: e.y - 80 };
+    const sp = doorSpot(this, e, Cl.doorSpots);
     this.objects.push({ kind: 'climbDoor', next: 'fight', cgFake: true, x: sp.x, y: sp.y, label: `${Cl.f + 1}층`, reach: 22, reusable: true, born: this.t });
     this.emit({ t: 'doorsOpen', x: sp.x, y: sp.y });
     return true;
   },
-  // 가짜 문에서 G: 문이 썩어 가라앉고 골렘이 다시 일어난다 → 3단계
+  // 가짜 문에서 G (2026-12-24 사용자): 문이 썩으며 솟은 손들이 나를 붙든다 → 꼼짝 못 하는 동안 골렘이 일어나 3단계가 되고 → 왼팔을 날린다 → 닿기 직전 손들이 바스러진다 → 그때 바로 굴러야 산다
   corpseDoorRot(o) {
-    this.objects = this.objects.filter((z) => z !== o);
+    const p = this.player, A = C.ambush, T = A.stir + A.rise + A.wind + A.T - A.free; this.objects = this.objects.filter((z) => z !== o);
     this.emit({ t: 'cgDoorRot', x: o.x, y: o.y }); this.emit({ t: 'shake', v: 5 });
     const e = this.enemies.find((z) => z.cgDown && !z.dead); if (!e) return;
-    this.k2Later(e, 1.3, () => {
-      e.cgRisen = true; e.invulnT = 1.4; e.hp = e.maxHp * 0.34; e.mv = { k: 'rise', own: 'corpse', t: 1.4, el: 0 }; e.windT = 0; e.mvCd = 1.6;
+    seize(p); p.ccT = p.bindT = T + 0.4; this.emit({ t: 'cgBind', x: p.x, y: p.y, dur: T });
+    this.emit({ t: 'camLook', x: (e.x + p.x) / 2, y: (e.y + p.y) / 2 - 8, dur: A.stir + A.rise + A.wind });
+    this.k2Later(e, A.stir, () => {
+      e.cgRisen = true; e.invulnT = A.rise + A.wind + 0.1; e.hp = e.maxHp * 0.34; e.dir = p.x > e.x ? 1 : -1; e.mv = { k: 'rise', own: 'corpse', t: A.rise, el: 0 }; e.windT = 0;
       this.emit({ t: 'cgRiseBoss', id: e.id, x: e.x, y: e.y }); this.emit({ t: 'shake', v: 9 });
-      this.k2Later(e, 1.45, () => { e.cgDown = false; this.bossTransform(e, 2); });
-    }, true);
-  },
-  // 진짜로 쓰러질 때: 시체 손들이 솟아 나를 묶고 · 풀리자마자 머리가 등뼈를 끌고 들이받는다
-  corpseLast(e) {
-    if (!e.cgRisen) return; const p = this.player, x = e.x, y = e.y - 10, atk = e.atk; p.held = null;
-    p.ccT = Math.max(p.ccT || 0, C.head.bind); p.bindT = C.head.bind;
-    this.emit({ t: 'cgBind', x: p.x, y: p.y, dur: C.head.bind });
-    this.k2Later(null, C.head.bind, () => { const a = Math.atan2(p.y - y, p.x - x), L = Math.min(260, Math.hypot(p.x - x, p.y - y) + 40);
-      this.emit({ t: 'cgHeadWind', x, y, a, len: L, dur: C.head.wind });
-      this.k2Later(null, C.head.wind + 0.09, () => { /* 머리가 날아가 닿는 때 */ this.k2Seg(null, x, y, x + Math.cos(a) * L, y + Math.sin(a) * L, 22, C.head.k, null, { atk }); this.emit({ t: 'cgHead', x, y, a, len: L }); this.emit({ t: 'shake', v: 8 }); }, true);
     }, true);
   },
 };

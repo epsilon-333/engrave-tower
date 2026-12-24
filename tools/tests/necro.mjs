@@ -1,4 +1,4 @@
-// 50층 사령술사 (sim/necro.js): 기술 열다섯 · 부하 넷까지 · 영혼 사슬 · 시체 폭발
+// 50층 사령술사 (sim/necro.js): 기술 열하나 · 부하 넷까지 · 영혼 사슬 · 뼈 더미 · 부하를 모두 잃으면 주저앉는다
 const root = new URL('../../public/js', import.meta.url).href;
 const { World } = await import(root + '/sim/world.js');
 World.prototype.riteDue = () => null; // 대표 기술은 rites.mjs 가 따로 본다
@@ -27,15 +27,25 @@ const fight = (dx, secs, ph = 0, hpK = 1) => {
   return { w, e, moves, hurt, stuckMax };
 };
 const all = {};
-for (const [dx, ph] of [[40, 0], [40, 1], [40, 2], [120, 0], [120, 1], [120, 2], [200, 1], [200, 2], [90, 1]]) { const r = fight(dx, 30, ph, dx === 90 ? 0.5 : 1); Object.assign(all, r.moves); ok(r.stuckMax < 600, `기술 하나가 10초 넘게 붙잡지 않는다 (${(r.stuckMax / 60).toFixed(1)}초)`); ok(r.hurt > 0, `거리 ${dx} · ${ph + 1}단계 맞는다 (${Object.keys(r.moves).join(' ')})`); ok(r.w.enemies.filter((m) => m.summoner === r.e.id && !m.dead).length <= 4, '부하 넷까지'); }
-const SK = ['raise', 'archers', 'giant', 'wraith', 'swipe', 'wisp', 'lance', 'curse', 'boom', 'chain', 'ring', 'hands', 'sac', 'cage', 'march'];
+for (const [dx, ph] of [[40, 0], [40, 1], [40, 2], [120, 0], [120, 1], [120, 2], [200, 1], [200, 2], [90, 1], [140, 0]]) { const r = fight(dx, 30, ph, dx === 90 || dx === 140 ? 0.5 : 1); Object.assign(all, r.moves); ok(r.stuckMax < 600, `기술 하나가 10초 넘게 붙잡지 않는다 (${(r.stuckMax / 60).toFixed(1)}초)`); ok(r.hurt > 0, `거리 ${dx} · ${ph + 1}단계 맞는다 (${Object.keys(r.moves).join(' ')})`); ok(r.w.enemies.filter((m) => m.summoner === r.e.id && !m.dead).length <= 4, '부하 넷까지'); }
+const SK = ['raise', 'archers', 'order', 'lance', 'wraith', 'hands', 'swipe', 'boom', 'chain', 'sac', 'giant', 'broken'];
 const miss = SK.filter((k) => !all[k]); ok(!miss.length, `기술이 모두 나온다 (빠짐: ${miss.join(' ') || '없음'})`);
-{ // 영혼 사슬: 부하가 살아 있으면 받는 피해 -50% · 부하가 다 쓰러지면 풀린다
-  const { w, e } = mk(100, 1); w.necroStart(e, w.player, 'raise'); for (let f = 0; f < 120; f++) { w.player.hp = w.d.maxHp; w.step(idle(w)); w.events.length = 0; }
-  const mins = w.enemies.filter((m) => m.summoner === e.id && !m.dead); ok(mins.length >= 2, `해골이 일어난다 (${mins.length})`);
-  e.mv = null; w.necroStart(e, w.player, 'chain'); for (let f = 0; f < 50; f++) { w.player.hp = w.d.maxHp; w.step(idle(w)); w.events.length = 0; }
-  ok(e.takeK === 0.5, `사슬이면 받는 피해 절반 (${e.takeK})`);
-  for (const m of mins) { m.hp = 0; w.killEnemy(m); } w.step(idle(w)); w.step(idle(w));
-  ok(e.takeK === 1 && !(e.nmChainT > 0), '부하가 다 쓰러지면 사슬이 풀린다'); ok((e.nmBodies || []).length >= 2, `시체가 남는다 (${(e.nmBodies || []).length})`);
+const run = (w, n, f = () => {}) => { for (let i = 0; i < n; i++) { w.player.hp = w.d.maxHp; w.player.ccT = 0; w.player.bindT = 0; w.step(idle(w)); f(i); w.events.length = 0; } };
+const minions = (w, e) => w.enemies.filter((m) => m.summoner === e.id && !m.dead), piles = (w, e) => (w.k2Objs || []).filter((o) => o.kind === 'nmBody' && o.src === e && o.t > 0);
+{ // 영혼 사슬: 부하가 살아 있으면 받는 피해 -50% · 부하가 다 쓰러지면 풀리고 주저앉는다(받는 피해 ×1.4) · 뼈 더미가 남는다
+  const { w, e } = mk(100, 1); w.necroPick = () => false; w.bossBackOff = () => false; w.necroStart(e, w.player, 'raise'); run(w, 120);
+  const L = minions(w, e); ok(L.length >= 2, `해골이 일어난다 (${L.length})`);
+  e.mv = null; w.necroStart(e, w.player, 'chain'); run(w, 50); ok(e.takeK === 0.5, `사슬이면 받는 피해 절반 (${e.takeK})`);
+  for (const m of minions(w, e)) { m.invulnT = 0; m.hp = 0; w.killEnemy(m); } run(w, 6);
+  ok(e.mv?.k === 'broken' && e.takeK === 1.4 && !(e.nmChainT > 0), `부하를 모두 잃으면 사슬이 풀리고 주저앉는다 (${e.mv?.k} · ×${e.takeK})`); ok(piles(w, e).length >= 2, `뼈 더미가 남는다 (${piles(w, e).length})`);
+  run(w, 150); ok(e.takeK === 1 && e.mv?.k !== 'broken', '잠시 뒤 다시 일어선다'); const n0 = piles(w, e).length; e.mv = null; w.necroStart(e, w.player, 'raise'); run(w, 90); ok(piles(w, e).length < n0 && minions(w, e).length >= 2, '뼈 더미에서 도로 일어난다');
+}
+{ // 가라: 해골이 차례로 뛰어들고 · 헛디디면 엎드린다
+  const { w, e } = mk(110, 0); w.necroPick = () => false; w.bossBackOff = () => false; w.necroStart(e, w.player, 'raise'); run(w, 110); const L = minions(w, e), far = L.map((m) => Math.hypot(m.x - w.player.x, m.y - w.player.y));
+  e.mv = null; w.necroStart(e, w.player, 'order'); let leapt = 0; run(w, 90, () => { leapt = Math.max(leapt, L.filter((m) => m.nm?.leap?.st === 'go' || m.nm?.leap?.st === 'fly' || m.jumpH > 0).length); }); ok(leapt > 0, `해골이 뛰어든다 (${leapt} · 거리 ${far.map((v) => v | 0).join(' ')})`);
+}
+{ // 뼈 거인: 부하와 뼈 더미를 뭉친다 · 쓰러지면 술사도 주저앉는다
+  const { w, e } = mk(110, 2); w.necroPick = () => false; w.bossBackOff = () => false; w.necroStart(e, w.player, 'raise'); run(w, 110); e.mv = null; w.necroStart(e, w.player, 'giant'); run(w, 150); const G = minions(w, e).find((m) => m.nm?.giant); ok(!!G, '뼈 거인이 선다');
+  if (G) { for (const m of minions(w, e)) { m.invulnT = 0; m.hp = 0; w.killEnemy(m); } run(w, 6); ok(e.mv?.k === 'broken', '거인이 무너지면 술사도 주저앉는다'); }
 }
 console.log(fails ? `${fails} FAIL` : 'ALL OK'); process.exit(fails ? 1 : 0);

@@ -65,7 +65,7 @@ export const HudMethods = {
         if (done.some((r) => Math.abs(r[0] - x) < r[2] + hw && Math.abs(r[1] - y) < r[3] + hh)) return;
         done.push([x, y, hw, hh]); this.text(str, x, y, n, col, 'center', true, bold);
       };
-      for (const e of near) if ((e.def.elite || e.champion) && e !== this.hudBoss && !e.isHalf && Math.abs(e.x - P.x) < 260 && Math.abs(e.y - P.y) < 160) put(`${e.lv ? `Lv ${e.lv} ` : ''}${e.champion || e.def.name}`, this.sx(e.x), this.sy(e._top - 8), u, '#ff9a8a', true);
+      for (const e of near) if ((e.def.elite || e.champion) && e !== this.hudBoss && !e.isHalf && !e.nm && Math.abs(e.x - P.x) < 260 && Math.abs(e.y - P.y) < 160) put(`${e.lv ? `Lv ${e.lv} ` : ''}${e.champion || e.def.name}`, this.sx(e.x), this.sy(e._top - 8), u, '#ff9a8a', true);
       for (const e of near) if (e.affix && !e.champion && !e.def.elite && ((this.hpShow.get(e.id) ?? 0) > w.t || Math.hypot(e.x - P.x, e.y - P.y) < 60)) put(`${AFFIXES[e.affix].name} ${e.def.name}`, this.sx(e.x), this.sy(e._top - 8), s1, AFFIXES[e.affix].color, false); // 맞은 직후 · 가까이 왔을 때만
       for (const e of near) if (e.lv && Math.abs(e.lv - my) > 5 && !e.champion && !e.def.elite && !e.affix && Math.abs(e.x - P.x) < 150 && Math.abs(e.y - P.y) < 100) put(`Lv ${e.lv}`, this.sx(e.x), this.sy(e._top - 6), s1, e.lv > my + 5 ? '#ff6a5a' : '#9a96a4', false); // 내 레벨보다 5 넘게 높으면 빨강 · 낮으면 회색 · 비슷하면 숨긴다
     }

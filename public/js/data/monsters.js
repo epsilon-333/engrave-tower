@@ -46,6 +46,7 @@ registerHiddenEchoes(ECHOES); // 숨은 각인의 증표 (data/hidden.js)
 // ai: chase | erratic | ranged | charge | boss | kamikaze(다가와 자폭) | summoner(부하 소환) | burrow(땅속 잠복) | flee(도망)
 // shield: 정면 공격 피해 감소
 export const MONSTERS = {
+  boneGiant: { name: '뼈 거인', shape: 'humanoid', pal: { a: '#ece2d4' }, hp: 900, atk: 40, type: 'phys', speed: 42, ai: 'chase', elite: true, status: 'curse', r: 13, xp: 0, gold: 0, pres: 60, mres: 20, gone: true }, // 사령술사가 부하와 뼈 더미를 뭉쳐 세운다 (sim/necro.js nmGiant)
   miniSnowman: { name: '꼬마 눈골렘', shape: 'blob', pal: { a: '#eef4ff' }, hp: 40, atk: 8, type: 'phys', speed: 60, ai: 'chase', hop: true, status: 'chill', r: 6, xp: 0, gold: 0, pres: 0, mres: 20, gone: true }, // 서리 눈사람이 부른다 (근접만 · 통통 튄다 sim/frost.js)
   slime: { name: '이끼 늪괴', shape: 'blob', pal: { a: '#5fbf4a', b: '#3a7d2c', c: '#a6ef8a', e: '#102010' }, hp: 34, atk: 6, type: 'phys', speed: 38, ai: 'chase', bounce: true, r: 6, xp: 4, gold: 2, pres: 0, mres: 10, echo: { id: 'goo', rate: 0.45 } },
   bat: { name: '동굴 박쥐', shape: 'flyer', pal: { a: '#6a5aa8', b: '#40356e', c: '#9a8cff', e: '#ff4040' }, hp: 20, atk: 5, type: 'phys', speed: 82, ai: 'erratic', r: 5, xp: 4, gold: 2, pres: 0, mres: 0, echo: { id: 'wing', rate: 0.45 } },

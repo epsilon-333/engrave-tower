@@ -1,5 +1,5 @@
 """시체골렘이 부리는 것들 (render/corpsefx.js · 2026-12-24): 늘어난 왼팔의 손 hnd(16방향 × 편 손 · 쥔 손) · 던지는 시체 bod(빙글 여덟) · 터져 나온 살덩이 chk(셋 × 넷) · 기어 돌아오는 살덩이 crw(넷)
-  · 뒤집혀 솟는 무덤 흙과 뼈 erp(넷) · 떨어져 나온 머리 hed(기울기 다섯 × 벌린 입 · 다문 입) — 몸(tools/boss_corpse.py)과 같은 살 · 같은 실밥
+  · 뒤집혀 솟는 무덤 흙과 뼈 erp(넷) — 몸(tools/boss_corpse.py)과 같은 살 · 같은 실밥
 python3 tools/fx_corpse.py [보기.png 이름,이름]"""
 from fx_sea import *
 from boss_moves import flesh, loc
@@ -39,16 +39,6 @@ def erp(P):      # 뒤집혀 솟는 무덤 흙: 기울어 선 흙판 · 박힌 �
     if k in (1, 3):    # 흙 속에서 뻗은 해골 손
         o = V(-3 if k == 1 else 1, 14 if k == 1 else 12, 6); H = [(cap((0, -8, 0), (0, 2, 0), 1.5, 1.3), 'bn')] + [(lock([(0, 2, 0), ((i - 1.5) * 1.7, 5, .6), ((i - 1.5) * 2.4, 8.4, 1.4)], 1.0, .7), 'bn') for i in range(4)]; p.append((H, o, rz(.18 if k == 1 else -.2), 14))
     return shot(p)
-def hed(P):      # 등뼈를 끌고 날아오는 머리 (오른쪽을 본다): 벗겨진 두개골 · 덜렁이는 턱 · 노란 눈
-    a, jaw = P['a'], 2.8 * P['o']; k = 1.12; S_(60, 54, 34, 26, yaw=0); Q = rz(-a) @ ry(1.05); p = []
-    Hd = [(ell((0, 1.0 * k, -.6), (5.6 * k, 5.2 * k, 5.8 * k)), 'fl', 0), (ell((-2.9 * k, -.9 * k, 3.5 * k), (2.9 * k, 1.7 * k, 2.2 * k)), 'fl', 0), (ell((2.9 * k, -.9 * k, 3.5 * k), (2.9 * k, 1.7 * k, 2.2 * k)), 'ol', 1), (ell((0, -4.0 * k, 3.0 * k), (3.7 * k, 2.4 * k, 3.0 * k)), 'fl', 0), (ell((3.4 * k, -3.4 * k, 1.4), (2.4 * k, 2.6 * k, 3 * k)), 'ol', 1)]
-    sk = lambda x, y, z: (np.hypot(x + 2.2, y - 4.3) < 3.4 + np.sin(np.arctan2(y - 4.3, x + 2.2) * 5) * .6) & (y > .9)
-    p.append(([flesh(Hd, 1.4, ((sk, 3, 'bn'), (lambda x, y, z: (z > 2) & (np.hypot(np.abs(x) - 2.7, (y + 2.8) * 1.05) < 2.0), 0, 'th'), (lambda x, y, z: (z > 3) & (y < -6.0) & (np.abs(x) < 3.4), 3, 'bn'), (lambda x, y, z: (z > 3) & (y < -6.0) & (np.abs(x) < 3.4) & (np.sin(x * 2.9) > .5), 0, 'th')), wd=1.4, sm_=.4)], O0, Q, 18))
-    if jaw: p.append(([(ell((0, -6.5, 2.6), (3.2, 2.4 + jaw * .4, 3.0)), 'rw', ink((lambda x, y, z: x > -99, 0, None)))], O0, Q, 14))
-    p.append(([(box((0, -8.3 - jaw, 3.4), (4.3, 1.9, 3.5), 1.1, .2), 'fl', ink((lambda x, y, z: (y > -7.8 - jaw) & (z > 4.4), 3, 'bn'), (lambda x, y, z: (y > -7.8 - jaw) & (z > 4.4) & (np.sin(x * 2.9 + 1) > .5), 0, 'th')))], O0, Q, 18))
-    B = rz(-a)
-    for i in range(6): r = 2.5 - i * .27; p.append(([(ell((0, 0, 0), (r * .8, r, r)), 'bn', ink((lambda x, y, z: x < -.3, 1, None)))], B @ V(-7.5 - i * 3.3, -2.6 - 1.6 * sin(i * .9 + jaw), -1), B, 5))
-    im = shot(p, [(Q @ V(-2.9, -2.6, 6.4), [(0, 0, '#fff2a0'), (1, 0, '#ffb030'), (0, 1, '#ffb030')]), (Q @ V(3.0, -2.6, 6.4), [(0, 0, '#fff2a0'), (0, 1, '#ffb030')])]); return im
 D16 = [i / 16 * TAU for i in range(16)]
-SETS = {'hnd': (hnd, [dict(a=a, cu=c) for c in (0, 1) for a in D16]), 'bod': (bod, [dict(a=i / 8 * TAU, i=i) for i in range(8)]), 'chk': (chk, [dict(k=k, a=i / 4 * TAU) for k in range(3) for i in range(4)]), 'crw': (crw, [dict(t=i / 4 * TAU) for i in range(4)]), 'erp': (erp, [dict(k=k) for k in range(4)]), 'hed': (hed, [dict(a=a, o=o) for o in (1, 0) for a in (-1.1, -.55, 0, .55, 1.1)])}
+SETS = {'hnd': (hnd, [dict(a=a, cu=c) for c in (0, 1) for a in D16]), 'bod': (bod, [dict(a=i / 8 * TAU, i=i) for i in range(8)]), 'chk': (chk, [dict(k=k, a=i / 4 * TAU) for k in range(3) for i in range(4)]), 'crw': (crw, [dict(t=i / 4 * TAU) for i in range(4)]), 'erp': (erp, [dict(k=k) for k in range(4)])}
 if __name__ == '__main__': run(SETS, 'fxcorpse', 'cg')
