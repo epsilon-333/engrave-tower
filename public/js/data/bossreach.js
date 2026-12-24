@@ -3,7 +3,7 @@
 // CLOSE: 붙어 있을 때(NEAR_D 안) 먼저 고르는 기술 — 몸으로 치거나 둘레를 치는 것
 export const NEAR_D = 82, NEAR_REST = 2.6; // 붙어 있으면 기술 사이 쉬는 시간이 이 배로 빨리 준다
 const REACH = {
-  slime: { slam: [0, 56], lash: [0, 116], ball: [0, 230], puff: [0, 58], gulp: [0, 64], toss: [0, 185], spin: [0, 130] },
+  slime: { slam: [0, 56], lash: [0, 116], ball: [0, 230], puff: [0, 58] },
   snow: { saws: [0, 140], domino: [0, 135], fort: [50, 400] },
   queen: { fan: [0, 170], waltz: [0, 190] },
   corpse: { hook: [0, 58], upper: [0, 60], slam: [0, 110], breath: [0, 92], spikes: [0, 195], grab: [45, 128], stomp: [0, 84], burst: [0, 92] },
@@ -21,7 +21,7 @@ const REACH = {
 };
 const CLOSE = {
   golem: ['clap', 'ripple'], witch: ['broom', 'croc'], turtle: ['spout', 'wyrm'], horn: ['gore'], chief: ['stake', 'axe', 'maw'],
-  slime: ['slam', 'lash', 'puff', 'gulp', 'spin', 'bounce'], snow: ['saws', 'domino', 'hole'], queen: ['waltz', 'fan', 'rose', 'crush'],
+  slime: ['slam', 'lash', 'puff', 'bounce'], snow: ['saws', 'domino', 'hole'], queen: ['waltz', 'fan', 'rose', 'crush'],
   corpse: ['hook', 'upper', 'slam', 'breath', 'stomp', 'burst', 'eat'], necro: ['swipe', 'ring', 'hands', 'lance', 'sac', 'boom'], storm: ['gust', 'ring', 'screech', 'dash', 'fan', 'dive'],
   whale: ['tail', 'swallow', 'inhale', 'thunder', 'ram', 'song'], lode: ['gears', 'junk', 'poles'], factory: ['punch', 'combo'],
   drg: ['bite', 'whip', 'roar', 'coil'], sea: ['thrust', 'sweep', 'slam', 'geyser'], whp: ['lash', 'kick', 'crack', 'cross', 'fan', 'burrow'],

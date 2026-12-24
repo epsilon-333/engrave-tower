@@ -1495,7 +1495,7 @@ export class Renderer {
     let name = e._fr = hop ? hop.name : hasAtk ? frames(art.base, 'attack')[stage] : art.mob ? this.mobFrame(w, e, art) : art.sheet ? this.bossFrame(w, e, art) : this.animFrame(art.base, e.moving ? 'run' : 'idle', w.t + e.phase, e.moving ? (art.fpsRun || 10) : (art.fpsIdle || 6));
     if (e._whipT > w.t - 0.07) { const q = name.replace(/^(u_whipper3_[a-z]+)_anim/, '$10_anim'); if (atlas[q]) name = e._fr = q; } // 채찍이 손을 떠나 있는 동안은 같은 자세의 빈손 (채찍이 둘로 보이지 않게)
     const big = art.big && e.mv && art.big[e.mv.k] && name.startsWith(art.big[e.mv.k].base) ? art.big[e.mv.k] : null; if (big) FY = big.fy;
-    if (e._bm) { e._bm.tip = atlas[name]?.tip; e._bm.fy = FY; }
+    if (e._bm) { const bt = e.mv && art.big?.[e.mv.k]?.tip; e._bm.tip = atlas[name]?.tip || (bt ? [bt[0], bt[1] - 4 - FY] : null); e._bm.fy = FY; } // 큰 칸 그림은 무기 끝 자리를 정의에 적는다 (발에서 잰 칸)
     const wind = e.windT > 0;
     if (art.glint && wind && e.mv && e.windT < 0.24 && e._gl !== e.mv) { e._gl = e.mv; e._glT = w.t; kitFxEvent(this, w, { t: 'rtGlint', id: e.id, x: e.x, y: e.y, r: 15, col: art.glint }); } // 치기 직전 무기 끝이 한 번 번쩍 (2026-12-24 사용자: 눈으로 보이게)
     const fuse = e.fuse > 0 || e.blinkT > 0; // blinkT: 보스 기술 깜박임 신호 (슬라임 왕 부풀기)

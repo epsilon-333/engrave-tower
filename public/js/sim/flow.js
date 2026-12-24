@@ -21,6 +21,10 @@ export const FLOW = {
   witch: { every: 3.2,
     chain: { swamp: [['croc', [0.7, 0.85, 1], { wait: 0.3 }]], bind: [['roots', [0, 0.7, 0.85], { wait: 0 }], ['spray', 0.7, { wait: 0, when: (w, e, p) => D(e, p) < 120 }]], wave: [['swamp', [0.6, 0.75, 0.9], { wait: 0.1, when: (w, e, p) => !w.bogUnder(p) }]] },
     rest: { broom: 1.4, ring: 0.8 } },
+  // 20 슬라임 왕: 통통 튀며 덮친다 — 하늘 공이 튀는 사이 저도 뛰어들고 · 땅에서 솟자마자 곁을 휩쓴다 · 큰 뛰기와 터진 뒤에는 철퍼덕 퍼져 다시 뭉친다
+  slime: { every: 2.8,
+    chain: { rain: [['bounce', [0.45, 0.6, 0.6], { wait: 0.15 }]], sink: [['lash', [0.6, 0.75, 0.9], { wait: 0, when: (w, e, p) => D(e, p) < 112 && Math.atan2(Math.abs(p.y - e.y) / 0.62, Math.abs(p.x - e.x)) < 1.15 }]], ball: [['bounce', [0.3, 0.45, 0.5], { wait: 0.1, when: (w, e, p) => D(e, p) > 60 }]] },
+    rest: { bounce: [1.45, 1.3, 1.2], puff: [1.1, 1, 0.9], big: 0.5 }, up: ['rise', 3, 8] },
   // 65 공장관리자: 두 수를 이어 둔다 — 압착기로 벽에서 몰아내고 주먹 · 가시로 줄을 비우고 그 줄에 주먹 · 셔터를 내리고 문에 미사일 · 기름으로 밀어 넣고 레이저
   factory: { every: 2.4,
     chain: { press: [['rocket', 0.85, { wait: 0.25 }]], spikes: [['rocket', [0.8, 0.9, 1], { wait: 0 }]], shutter: [['missiles', 1, { wait: 0.1 }]],
@@ -30,7 +34,8 @@ export const FLOW = {
 
 const REST = {
   start(w, e, p, mv) { mv.t = e.kRest || 1; e.jumpH = 0; mv.row = e.kRestRow; if (mv.row) { mv.show = mv.row; mv.showAt = w.t; mv.showFps = 8; mv.showLoop = 'all'; } w.emit({ t: 'bossRest', own: e.def.ownKit, id: e.id, x: e.x, y: e.y, dur: mv.t }); return 0; },
-  tick(w, e, p, mv) { if (mv.t <= 0) e.mvCd = Math.min(e.mvCd ?? 0, 0.15); }, // 쉬고 나면 곧바로 다시 움직인다
+  tick(w, e, p, mv) { const U = FLOW[e.def.ownKit]?.up; if (U && !mv.row && !mv.upd && mv.t < 0.28) { mv.upd = true; mv.show = U[0]; mv.showAt = w.t - U[1] / U[2]; mv.showFps = U[2]; mv.showLoop = null; } // up: [줄, 몇째 장면부터, 빠르기] = 쉬다가 몸을 일으키는 그림
+    if (mv.t <= 0) e.mvCd = Math.min(e.mvCd ?? 0, 0.15); }, // 쉬고 나면 곧바로 다시 움직인다
 };
 
 // 기술이 제 손으로 끝났을 때만 (기절 · 빙결로 끊긴 것은 잇지 않는다)

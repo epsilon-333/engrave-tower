@@ -63,7 +63,9 @@ def build(P):
     for i in range(P['dr']): s = (-1) ** i; k = (P['t'] * .10 + i * .37) % 1; X = s * (P['w'] + 3 + 5 * g.uniform(0, 1)); y = 4 + 24 * k; r = 1.5 + 1.2 * g.uniform(0, 1); p.append(([(ell((0, 0, 0), (r, r * 1.1, r)), 'gr', ink((al, 2, None), (lambda x, y, z: (y > .3) & (x < .3), 3, None)))], V(P['x'] + X, y + P['up'] * .6, 4), G0, 6))
     return p
 def render(P): return L.down(*L.march(build(P)))[0]
-def tip(P): return V(P['x'] + P['w'] * .55 + P['ln'] * 6, P['h'] * .42 + P['up'], P['w'] * .7)
+def tip(P): # 관의 보석 (치기 직전 번쩍이는 자리)
+    if not P['cr']: return V(P['x'] + P['ln'] * 10, P['h'] + P['up'], 6)
+    return V(P['x'] + P['ln'] * 10, P['h'] + P['up'] + P['cu'] - 2, 0) + rz(P['ct'] - P['ln'] * .55) @ V(-3.4, 2.7, 11)
 def frames():
     A, beat = {}, {}; w = lambda i, n=8, o=0.: sin((i / n + o) * TAU); q = lambda **k: {**BASE, **k}
     def go(k, pre, act): A[k] = [{**f, 't': f['t'] or i * 1.1} for i, f in enumerate([*pre, *act])]; beat[k] = len(pre)
@@ -108,6 +110,7 @@ def frames():
     A['curl'] = [q(w=26, h=22, em=-1), q(w=22, h=30, em=0, ft=.3, ball=.6), q(w=19.5, h=38, em=0, ft=0, ball=1, cu=1, ro=-.3)]
     A['roll'] = [q(w=19.5, h=38, ft=0, ball=1, ro=-i / 8 * TAU, em=2, mo=.4, cu=2 + 1.4 * abs(w(i, 8)), ct=.1 * w(i, 8), dr=6, t=i) for i in range(8)]
     A['dazed'] = [q(w=33 + w(i, 4), h=13 - .8 * w(i, 4), em=0, mo=.35, ft=1.8, ct=.35, cu=0, t=i * 1.5, fx=2 * w(i, 4), wb=.8) for i in range(4)]
+    A['rest'] = [q(w=32 + 1.3 * w(i, 6), h=14.5 - 1.3 * w(i, 6), em=(0, 0, -1, -1, 0, 0)[i], mo=.18 + .16 * max(0, w(i, 6)), ft=1.9, ct=.16, cu=0, t=i * 1.05, wb=.7, dr=5) for i in range(6)]    # 철퍼덕 퍼져 숨을 고른다
     A['split'] = [q(w=25, h=25, em=0, wb=1.6), q(two=.25, em=-1, dr=0), q(two=.55, em=0, dr=0), q(two=.98, em=2, dr=0, mo=.4)]
     A['hit'] = [q(w=20, h=30, ln=-.7, em=0, cu=3, ct=.2, wb=1.4), q(w=25, h=24, ln=.2, em=-1)]
     # 쓰러짐: 부르르 → 녹아내려 → 웅덩이와 관만 남는다

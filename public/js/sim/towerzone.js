@@ -495,7 +495,7 @@ export function introTick(w) {
   const e = I.boss;
   if (I.t <= 0 || e.dead) {
     w.climb.intro = null; e.introT = 0; e.invulnT = 0;
-    if (e.introStyle === 'drop' || e.introStyle === 'rise') { w.emit({ t: 'shake', v: 7 }); w.emit({ t: 'skillAoe', x: e.x, y: e.y, r: 46, fx: 'quake' }); }
+    if (e.introStyle === 'drop' || e.introStyle === 'rise') { w.emit({ t: 'shake', v: 7 }); w.emit({ t: 'bossLand', own: e.def.ownKit, id: e.id, x: e.x, y: e.y, big: true }); } // 제 바닥 재질로 내려선다 (예전엔 플레이어 스킬의 돌 조각이 튀었다)
     w.emit({ t: 'hitstop', v: 0.06 });
     return false;
   }

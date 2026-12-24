@@ -50,8 +50,8 @@
 
 - **5 가면 족장** — 그대로(2026-12-24에 먼저 고침).
 - **10 이끼 골렘** — 남김: punch(주먹이 땅에 박힌다) · butt · stomp · scatter · charge · jump · throw · ripple · clap · shell · repair · sig(바위 받아치기). 뺌: spear · bloom · faces · meteor. 이음: charge 벽 → repair / jump → scatter / stomp 기절 → punch. 빈틈: punch 뒤 주먹을 뽑는 동안 · jump 착지 뒤 무릎.
-- **15 늪 마녀** — 남김: melee · wave · swamp · croc(늪에서만) · roots · bind · orbFan(터진 자리에 늪) · broom · trap · spray. 뺌: orbs · ring · circle · doll · cauldron · mush. 이음: swamp → croc / bind → roots / wave → 밀려난 자리에 swamp. 빈틈: 빗자루에서 마른 땅에 내린 뒤.
-- **20 슬라임 왕** — 남김: slam · lash · ball · big · sink · puff · bounce · pools(제 점액 길이 솟는다) · call · roll · sig(삼키기). 뺌: wave · toss · spin · rain · grab. 이음: bounce → slam / sink → lash. 빈틈: slam 뒤 납작하게 퍼진 동안.
+- **15 늪 마녀** — 남김: melee · wave · swamp(땅까지 늪이 된다) · croc(물 · 늪 속으로만 헤엄쳐 와 물가에서 문다) · roots · bind(사방에서 휘감는 우리) · orbs · orbFan · ring(터진 자리가 늪이 된다) · broom(약병 자리도 늪) · trap(마른 땅에만) · spray. 뺌: circle · doll · cauldron · mush. 이음: swamp → croc / bind → roots · spray / wave → 밀려난 자리에 swamp. 빈틈: 빗자루에서 마른 땅에 내려 지팡이에 기댄 동안.
+- **20 슬라임 왕** — 남김: slam · lash · ball · big · rain(떨어진 공이 내 쪽으로 한 번 더 튄다) · sink · puff · bounce(마지막은 화면 위로 솟아 그림자가 나를 쫓다 덮친다) · pools(제 점액 길이 왕 쪽부터 차례로 솟는다) · pair(3단계: 갈라진 둘이 양쪽에서 뛰어들어 부딪힌다) · sig(삼키기: 누를수록 배가 부풀다 터진다). 뺌: wave · toss · spin · grab · call · roll · gulp. 이음: rain · ball → bounce / sink → lash. 빈틈: 크게 덮친 뒤 · 터진 뒤 납작하게 퍼진 동안. 예고: 그림자 = 위에서 덮친다 · 젖은 점액막 = 땅에서 솟는다.
 - **25 용암 거북** — 남김: slam · bash · breath · orbs · charge · spikes · rocks · shell · erupt · heat. 뺌: wyrm · blade · spout (bombs · crawl · inhale은 사용자와 정한 것이라 읽고 정한다). 이음: rocks → charge / bash → breath. 빈틈: 뒤집힘.
 - **30 뿔 기사** — 남김: butt · punches · spin · leap · dash · slash · wave · rain · ignite · cage · flare · sig(투우). 뺌: gore · tornado · orb. 이음: butt 벽 → dash / leap → spin. 빈틈: 뿔이 박힌 동안.
 - **35 서리 눈사람** — 남김: butt · slam(얼음판) · breath · throw/fan · roll · adds · slide · domino · hole. 뺌: hat · gifts · saws · globe · rain. 이음: slam 얼음판 → slide / breath로 밀고 → throw. 빈틈: 벽에 처박혔을 때.

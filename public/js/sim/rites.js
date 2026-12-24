@@ -10,7 +10,7 @@ const sky = (w, x, y) => w.voidZone && w.tileAt(x, y + 3) === T_LIQUID;
 export const CUT = {
   golem: ['spear', 'bloom', 'faces'],
   witch: ['cauldron', 'doll', 'mush'],
-  slime: ['gulp'], horn: ['rush'], corpse: ['roll'], storm: ['bolt'], whale: ['song', 'shadow', 'twister'], lode: ['ground'], factory: ['magnet', 'zap', 'spin', 'grid'], drg: ['mist'], sea: ['eel'],
+  slime: ['gulp', 'toss', 'wave', 'grab', 'spin', 'call', 'roll'], horn: ['rush'], corpse: ['roll'], storm: ['bolt'], whale: ['song', 'shadow', 'twister'], lode: ['ground'], factory: ['magnet', 'zap', 'spin', 'grid'], drg: ['mist'], sea: ['eel'],
   whp: ['veil', 'rain', 'pit'], pha: ['storm', 'trace'], ecl: ['annular', 'dial', 'eye'],
 };
 const OLD_CD = { horn: 'hk' }; // 제 손으로 고르던 옛 보스의 쿨타임 표
@@ -55,7 +55,8 @@ export const RITES = {
       if (o.st === 'in') { if (o.q < K.wind) { const s = Math.min(1, DT * 7); o.x += (p.x - o.x) * s; o.y += (p.y - o.y) * s; o.x0 = e.x; o.y0 = e.y; return; } const u = Math.min(1, (o.q - K.wind) / K.lock); if (!w.blocked(o.x, o.y, e.r)) { e.x = o.x0 + (o.x - o.x0) * u; e.y = o.y0 + (o.y - o.y0) * u; } e.jumpH = Math.sin(u * Math.PI) * 34;
         if (u >= 1) { e.jumpH = 0; w.emit({ t: 'rtGulp', x: o.x, y: o.y }); w.emit({ t: 'shake', v: 6 }); if (pd(p, o.x, o.y) < K.r) { go(o, 'in2'); o.n0 = p.taps || 0; o.dk = K.tick; } else { go(o, 'miss'); } } return; }
       if (o.st === 'miss') { if (o.q > 0.5) return end(w, o, false); return; }
-      o.x = p.x = e.x; o.y = e.y; p.y = e.y + 1; p.ccT = Math.max(p.ccT || 0, 0.06); p.kb = null; o.n = (p.taps || 0) - o.n0; o.need = K.need[ph]; if (o.n > (o.ln || 0)) { o.ln = o.n; o.bump = w.t; w.emit({ t: 'rtPunch', x: e.x, y: e.y }); }
+      o.x = p.x = e.x; o.y = e.y; p.y = e.y + 1; p.ccT = Math.max(p.ccT || 0, 0.06); p.kb = null; o.n = (p.taps || 0) - o.n0; o.need = K.need[ph]; { const i = 2 + Math.min(3, Math.floor(o.n / o.need * 4)); o.mv.show = 'puff'; o.mv.showAt = 0; o.mv.showFps = 1; p.eatenAt = w.t; o.mv.showLoop = [i, i + 1]; } // 누를수록 배가 부풀어 오른다
+      if (o.n > (o.ln || 0)) { o.ln = o.n; o.bump = w.t; w.emit({ t: 'rtPunch', x: e.x, y: e.y }); }
       const out = () => { const s = around(w, e.x, e.y, e.r + 26, w.rng.range(0, PI2), 7); if (s) { p.x = s.x; p.y = s.y; } p.ccT = 0; };
       if (o.n >= o.need) { out(); w.emit({ t: 'rtSplit', x: e.x, y: e.y }); return end(w, o, true, 3); }
       if ((o.dk -= DT) <= 0) { o.dk = K.tick; hurt(w, e, K.dk, e.x, e.y); }
