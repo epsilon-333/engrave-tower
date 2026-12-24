@@ -1,6 +1,7 @@
 // 늪 마녀 수장 (sim/witch.js): 거리마다 고르는 기술 · 속박 경직 + 지속 피해 · 늪 바꾸기 · 맹독 구슬이 터진다 · 늪의 파동
 const root = new URL('../../public/js', import.meta.url).href;
 const { World, T_LIQUID } = await import(root + '/sim/world.js');
+World.prototype.riteDue = () => null; // 대표 기술은 rites.mjs 가 따로 본다
 const { computeBuild } = await import(root + '/sim/build.js');
 const { CLASSES } = await import(root + '/data/skills.js');
 const { ZONES } = await import(root + '/data/monsters.js');
@@ -86,7 +87,7 @@ const fight = (dx, secs, ph = 0) => {
   ok(sprayed >= 5, `독 뿜기 방울 (${sprayed})`);
 }
 { // 2026-12-22 새 기술 여섯
-  const { HAG_KIT } = await import(root + '/sim/hag.js'), ks = Object.keys(HAG_KIT.skills); ok(ks.length === 6, `새 기술 ${ks.length}`); const still = (w) => ({ moveX: 0, moveY: 0, aimX: w.player.x + 9, aimY: w.player.y, attack: false });
+  const { HAG_KIT } = await import(root + '/sim/hag.js'), ks = Object.keys(HAG_KIT.skills).filter((k) => k !== 'sig'); ok(ks.length === 6, `새 기술 ${ks.length}`); const still = (w) => ({ moveX: 0, moveY: 0, aimX: w.player.x + 9, aimY: w.player.y, attack: false });
   for (const k of ks) { const { w, e } = mk(90); e.bphase = 1; e.wk ||= w.witchTimers(e); const on = w.witchStart(e, w.player, k), mv = e.mv; let hurt = 0, end = 0; for (let f = 0; f < 800; f++) { w.player.hp = w.d.maxHp; e.mvCd = 9; e.wk.closeT = 0; e.wk.cd = ALL(99); w.step(still(w)); if (w.player.hp < w.d.maxHp) hurt++; if (!end && e.mv !== mv) end = f; w.events.length = 0; } ok(on && end > 0 && hurt > 0 && !(w.k2Objs || []).length, `${k}: 끝 ${(end / 60).toFixed(1)}초 · 맞은 ${hurt} · 남은 것 ${(w.k2Objs || []).length}`); }
 }
 if (fails) { console.log(`${fails} FAIL`); process.exit(1); } else console.log('ALL OK');

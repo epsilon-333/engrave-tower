@@ -1,4 +1,10 @@
 [
+"",
+"",
+"",
+"Cementerio",
+"Grieta de tumba",
+"En algún lugar del cementerio hay tres lámparas de almas apagadas. Encuéntralas y vuelve a encenderlas",
 "Llave del cementerio",
 "Limpiar el cementerio",
 "Vigilante del cementerio",
@@ -222,6 +228,7 @@
 "",
 "Una enorme aleta dorsal entre las olas",
 "",
+"Rueda cuando te alcance la onda",
 "Muerde y se retira dejando sangrado; sigue el olor de la sangre",
 "Peces",
 "Pesca 5 tipos de peces",
@@ -391,12 +398,5 @@
 "Disparo de vendaval",
 "",
 "",
-"",
-"Repeler",
-"Repulsión +60",
-"",
-"Flecha de empuje",
-"",
-"Abrirse paso (lucha · infamia +5",
 ""
 ]

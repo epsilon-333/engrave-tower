@@ -1,4 +1,5 @@
 [
+"Trader Mira",
 "Trader Brin",
 "Trading post",
 "Extra share at trading posts",
@@ -376,6 +377,7 @@
 "the side with the darker shadow",
 "Shadows need light to exist. Don't forget",
 "Assassin who walks in shadow",
+"Lead the shadow into the king",
 "Hand That Grasps Shadows",
 "Moves through shadows · Dodge +5",
 "Shadows and fakes",
@@ -396,7 +398,5 @@
 "In extreme state all damage +22",
 "",
 "STR",
-"Strength",
-"Strength +10",
-"Strength +10%, stronger knockback"
+"Strength"
 ]

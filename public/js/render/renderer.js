@@ -1248,7 +1248,7 @@ export class Renderer {
     }
     const bg = e.mv && art.big?.[e.mv.k]; // 몸에서 뻗은 촉수 · 꼬리 · 채찍까지 한 장으로 찍은 큰 칸 (2026-12-23): 기술이 흐른 시간으로 장면을 고른다
     if (bg) { const [row, u] = bg.f(e.mv), q = frames(bg.base, row); if (q.length) { M.vd = e.dir || 1; M.kind = 'big'; M.kT = w.t; M.last = null; return q[Math.max(0, Math.min(q.length - 1, Math.floor(u * q.length)))]; } }
-    if (e.mv?.show) { const q = frames(base, e.mv.show); if (q.length) { M.kind = 'show'; M.kT = w.t; M.last = null; const n = Math.max(0, Math.floor((w.t - e.mv.showAt) * (e.mv.showFps || 11))), Lp = e.mv.showLoop; return q[Lp ? Lp[0] + n % (Lp[1] - Lp[0]) : Math.min(q.length - 1, n)]; } } // 기술 도중에 다른 줄로 갈아탄다 (해룡: 파고든 뒤 솟기)
+    if (e.mv?.show) { const q = frames(base, e.mv.show); if (q.length) { M.kind = 'show'; M.kT = w.t; M.last = null; const n = Math.max(0, Math.floor((w.t - e.mv.showAt) * (e.mv.showFps || 11))), Lp = e.mv.showLoop; return q[Lp === 'all' ? n % q.length : Lp ? Lp[0] + n % (Lp[1] - Lp[0]) : Math.min(q.length - 1, n)]; } } // 기술 도중에 다른 줄로 갈아탄다 (해룡: 파고든 뒤 솟기)
     const charging = e.mv?.k === 'charge' && e.mv.t <= e.mv.run; // 돌진: 달리는 그림을 빠르게
     let kind;
     if (e.introT > 0) kind = 1 - e.introT / (e.introMax || 1) > 0.55 ? 'skill' : 'idle'; // 등장: 마지막에 포효 자세

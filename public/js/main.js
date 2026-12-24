@@ -2335,7 +2335,7 @@ function showSettings(back, openKeys = false) {
   $('npcAtkCk').onchange = (e) => { setNpcAttack(e.target.checked); if (world) world.npcAttack = e.target.checked; };
   $('optLang').onchange = (e) => { try { localStorage.setItem('lang', e.target.value); } catch { /* 저장소 막힘 */ } if (save) writeSave(save); showBusy(); location.reload(); }; // 글자를 처음부터 다시 그리도록 새로 연다
   $('guideCk').onchange = (e) => { if (save) { save.guideOff = !e.target.checked; writeSave(save); } };
-  $('guideReset').onclick = (e) => { if (save) { save.guides = {}; save.tips = {}; save.guideOff = false; $('guideCk').checked = true; writeSave(save); e.target.textContent = '다시 보인다 ✓'; } };
+  $('guideReset').onclick = (e) => { if (save) { save.guides = {}; save.tips = {}; save.hints = {}; save.guideOff = false; $('guideCk').checked = true; writeSave(save); e.target.textContent = '다시 보인다 ✓'; } };
   $('optShake').onchange = (e) => setOpt('shake', +e.target.value);
   $('optDmg').onchange = (e) => setOpt('dmgNum', e.target.value);
   $('optBig').onchange = (e) => { setOpt('bigText', e.target.checked); document.body.classList.toggle('big-text', e.target.checked); };
@@ -4215,6 +4215,7 @@ function tick(ts) {
       while (acc >= DT) {
         snapPrev(world);
         if (!paused && (input.s1 || input.s2 || input.s3 || input.s4)) skillPresses++; // 첫 각인 안내: 스킬 키를 눌러 봤나 (자원이 모자라도)
+        if (save && world.hints !== save.hints) world.hints = (save.hints ||= {}); // 처음 한 번만 보여 준 한마디 (World.hintOnce)
         world.step(paused ? IDLE_INPUT : input);
         input.dash = false; input.interact = false; input.skill = false; input.s1 = false; input.s2 = false; input.s3 = false; input.s4 = false; input.wskill = false; input.mount = false;
         acc -= DT;

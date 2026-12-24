@@ -1,4 +1,10 @@
 [
+"Tombstone",
+"Ring of Tombstones",
+"Six tombstones rise and topple outward · 80% attack · 0.6s stun",
+"Graveyard",
+"Grave Split",
+"Somewhere in the graveyard are three unlit soul lamps. Find them and light them again",
 "Cemetery Key",
 "Clean Up the Graveyard",
 "Cemetery Warden",
@@ -222,6 +228,7 @@
 "A cresting wave rolls forward, carrying foes with it · 200% attack · +1 status stacks",
 "A huge dorsal fin between the waves",
 "Spray bursts on every enemy the tide hits · 25% attack",
+"Dodge through each wave",
 "Bites and retreats leaving bleeds, follows the smell of blood",
 "Fish",
 "Catch 5 kinds of fish",
@@ -391,12 +398,5 @@
 "Driving Gale Shot",
 "Shove Off",
 "Repelling Bulwark",
-"Repelling Wall",
-"Push Back",
-"Push back +60",
-"",
-"Knockback Arrow",
-"An impact bursts on every enemy shoved · 35% attack",
-"Push through (fight · infamy +5",
-"Eight thorn pillars rise in an outer ring · 80% attack each · Poison bloom for 4s"
+"Repelling Wall"
 ]

@@ -1,4 +1,11 @@
 [
+"Push Back",
+"Push back +60",
+"",
+"Knockback Arrow",
+"An impact bursts on every enemy shoved · 35% attack",
+"Push through (fight · infamy +5",
+"Eight thorn pillars rise in an outer ring · 80% attack each · Poison bloom for 4s",
 "Outer Fracture",
 "Six blades of light plunge around the outer edge · 50% attack each",
 "Outer world",
@@ -158,6 +165,7 @@
 "Collapsed rocks block the way. From the other side you could push them",
 "The boulder shatters into five chunks · 30% attack each",
 "The boulder breaks and five clods fly off · 30% attack each",
+"Hit the boulder back",
 "Tear up a boulder and hurl it skyward. 0.7s later it lands at your aim (up to 140) (radius 40 · 110%) and splits into five pieces that roll 90 in every direction (50% per piece · knockback",
 "Pushing the rocks opened a shortcut down",
 "A hammer for splitting rock. The handle is black with wear",
@@ -343,6 +351,7 @@
 "Stomps to stun nearby enemies 1.5s. Instinct 25",
 "Feet barely touch the ground",
 "Footprints",
+"Memorize the steps",
 "Talon Rake",
 "Claw Furrows",
 "Claw Wind",
@@ -389,14 +398,5 @@
 "Stat for defense · setup · control skills",
 "Armor",
 "Twin Globs",
-"Rattle Echo",
-"Slime bursts on every enemy a drop hits · 20% attack",
-"Shake the rattle six times, 0.3s apart: a skull mark on a random enemy within 120 (35% · 1 curse). When the same enemy gets three, the skull bursts (radius 40 · 90",
-"Drops freeze into icicles as they land · 30% attack · +1 chill stack",
-"Slime marks stay where the drops turn back for 3s · Slows foes · 12% attack every 0.5s",
-"Spray bursts on every enemy a drop falls on · 25% attack",
-"Discharge",
-"Shield",
-"Shield · damage from the front -15% · full power for shield and parry skills",
-"Shield · damage from the front -20% · full power for shield and parry skills"
+"Rattle Echo"
 ]

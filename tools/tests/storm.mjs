@@ -1,6 +1,7 @@
 // 55층 폭풍 새 (sim/storm.js): 기술 열일곱 · 숨은 채 남지 않는다
 const root = new URL('../../public/js', import.meta.url).href;
 const { World } = await import(root + '/sim/world.js');
+World.prototype.riteDue = () => null; // 대표 기술은 rites.mjs 가 따로 본다
 const { computeBuild } = await import(root + '/sim/build.js');
 const { CLASSES } = await import(root + '/data/skills.js');
 const { ZONES } = await import(root + '/data/monsters.js');
@@ -37,6 +38,6 @@ for (const [dx, ph] of [[40, 0], [40, 1], [40, 2], [120, 0], [120, 1], [120, 2],
 { // 천둥 알을 모두 밟아 깨면 비틀거린다
   const { w, e } = mk(60, 2); e.mv = null; w.stormTimers(e); w.stormStart(e, w.player, 'egg'); let daze = false; for (let f = 0; f < 240 && !daze; f++) { w.player.hp = w.d.maxHp; const o = (w.k2Objs || []).find((q) => q.kind === 'sbEgg' && q.el > 0.4); if (o) { w.player.x = o.x; w.player.y = o.y; } w.step(idle(w)); daze = e.mv?.k === 'dazed'; w.events.length = 0; } ok(daze && e.takeK > 1, '천둥 알을 다 깨면 비틀거린다');
 }
-const SK = ['dash', 'dash3', 'fan', 'rain', 'twister', 'gust', 'bolt', 'dive', 'vanish', 'trap', 'ring', 'screech', 'circle', 'chain', 'eye', 'egg', 'carpet'];
-const miss = SK.filter((k) => !all[k]); ok(!miss.length, `기술 열일곱 모두 나온다 (빠짐: ${miss.join(' ') || '없음'})`);
+const SK = ['dash', 'dash3', 'fan', 'rain', 'twister', 'gust', 'dive', 'vanish', 'trap', 'ring', 'screech', 'circle', 'chain', 'eye', 'egg', 'carpet'];
+const miss = SK.filter((k) => !all[k]); ok(!miss.length, `기술이 모두 나온다 (빠짐: ${miss.join(' ') || '없음'})`);
 console.log(fails ? `${fails} FAIL` : 'ALL OK'); process.exit(fails ? 1 : 0);

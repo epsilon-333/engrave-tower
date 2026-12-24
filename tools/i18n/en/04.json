@@ -42,6 +42,7 @@
 "",
 "Every enhancement level raises all damage by 6%. Bring ore and gold. I'll hammer it for you",
 "Upgrades? I hammer it, it gets stronger. More hammering, more strength. Costs a lot. Done",
+"Stand on the matching glyph",
 "Same weapon",
 "Two of the same color · same stage → the left core goes up a stage. Insert just one for gold",
 "Two Cores of the same color and the same Stage can be merged at a Workbench. There's one in the back of Bron's forge. No hammers, don't worry",
@@ -397,6 +398,5 @@
 "Defeat five guards",
 "Guard Chain",
 "The guards are chasing you",
-"Hand it to a guard as a bribe: infamy goes down",
-"They say if you slip the guards some money, they look the other way"
+"Hand it to a guard as a bribe: infamy goes down"
 ]

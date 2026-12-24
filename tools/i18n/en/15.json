@@ -1,4 +1,10 @@
 [
+"Socket the race core you received at the village's Resonance Altar (G) into slot Q. With a core socketed, you use that engraving's skill",
+"Maira",
+"M.Res",
+"Last Engraving",
+"Hagen, the last royal guard",
+"One more volley after the last · 100% attack",
 "Final Shove",
 "Final Needle",
 "After the last turn a giant cleaver drops onto the toughest foe · 250% attack · +3 bleed stacks · 0.8s stun",
@@ -392,11 +398,5 @@
 "7% bone spear on hit",
 "8% thorns on hit",
 "8% splash on hit",
-"Damage rises with distance: up to +40% at 200 or more (drops off linearly the closer you are",
-"The boulder bounces off to the next foe · 80% attack",
-"Each shuriken that hits ricochets to the next enemy · 25% attack",
-"to enemies hit",
-"Breaks armor with every hit (defense -5% each, max 5 stacks",
-"Task",
-"Take on"
+"Damage rises with distance: up to +40% at 200 or more (drops off linearly the closer you are"
 ]

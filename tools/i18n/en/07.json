@@ -1,4 +1,6 @@
 [
+"Strength +10",
+"Strength +10%, stronger knockback",
 "Strength +{0}",
 "Per 10 Strength, Strength +1",
 "Per 3 Strength, health +1",
@@ -396,7 +398,5 @@
 "Two shards fly from each enemy hit as they break · 25% attack each",
 "Times cleared",
 "You're up. The tower rang last night. You heard it too, I'd wager",
-"Lightning coils around every arrow drawn",
-"Fading Light",
-"Circle of Fading Light"
+"Lightning coils around every arrow drawn"
 ]

@@ -1,6 +1,7 @@
 // 가면 족장 (sim/chief.js): 가까우면 휘두르기 · 포효, 멀면 세 번 뛰기 · 돌진 · 저주, 고블린 다섯 → 5초 뒤 남은 수만큼 제물 폭발, 평타는 보라 불덩이
 const root = new URL('../../public/js', import.meta.url).href;
 const { World } = await import(root + '/sim/world.js');
+World.prototype.riteDue = () => null; // 대표 기술은 rites.mjs 가 따로 본다
 const { computeBuild } = await import(root + '/sim/build.js');
 const { CLASSES } = await import(root + '/data/skills.js');
 const { ZONES } = await import(root + '/data/monsters.js');

@@ -44,7 +44,7 @@ export function zone3Tick(w, Z, fight) {
     if (Z.stormT <= 0) { Z.stormOn = S.t; Z.stormT = S.every; Z.stormTele = false; w.emit({ t: 'stormOn', ang: Z.stormA, dur: S.t }); }
   }
   if (Z.stormOn > 0) { Z.stormOn -= DT; const c = Math.cos(Z.stormA), s = Math.sin(Z.stormA), k = Z3.storm.push * DT * Math.min(1, Z.stormOn / 0.5); Z.lee = false; for (let d = 8; d <= 44 && !Z.lee; d += 8) if (w.wallAt?.(p.x - c * d, p.y - s * d)) Z.lee = true; if (!Z.lee && !(p.dashT > 0)) w.move(p, c * k, s * k); for (const e of w.enemies) if (!e.dead && !e.def.boss && !e.def.sandy) w.move(e, c * k * 0.5, s * k * 0.5); }
-  if (fight && Z.g === 'space' && !w.k2Objs?.some((o) => STILL.has(o.kind))) { // 한자리에 서 있어야 하는 기술 동안엔 별똥별 · 무중력이 오지 않는다
+  if (fight && Z.g === 'space' && !w.k2Objs?.some((o) => STILL.has(o.kind) || o.kind.startsWith('rt'))) { // 한자리에 서 있어야 하는 기술 동안엔 별똥별 · 무중력이 오지 않는다
     const S = Z3.star; if ((Z.starT -= DT) <= 0) { Z.starT = S.every; for (let i = 0; i < S.n; i++) { const a = w.rng.range(0, 6.28), d = i ? w.rng.range(40, 150) : 0, x = p.x + Math.cos(a) * d, y = p.y + Math.sin(a) * d * 0.8; if (w.tileAt(x, y) === T_WALL) continue; const o = { x, y, t: S.tele + i * 0.22 }; Z.falls.push(o); w.emit({ t: 'starTele', x, y, r: S.r, dur: o.t }); } }
     if (!(Z.zeroOn > 0) && (Z.zeroT -= DT) <= 0) { Z.zeroT = Z3.zero.every; Z.zeroOn = Z3.zero.t; w.emit({ t: 'zeroG', on: true, dur: Z3.zero.t }); }
   }

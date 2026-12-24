@@ -1,4 +1,7 @@
 [
+"Wide Bars",
+"Wide Gash",
+"Wide Nova",
 "Wide Roar",
 "Wide Burst",
 "Wide Storm",
@@ -176,6 +179,7 @@
 "The snowballs harden",
 "Snow bursts on every enemy the snowball hits · 30% attack",
 "Roll a snowball 160. Enemies it hits ride along with it and it bursts at the end (radius 40 · 130% + 20% per enemy carried · 2 chill). Hitting an elite or boss makes it burst there",
+"Roll the snowball to grow it",
 "Awakening",
 "Blind Cavefish",
 "Smoke from a snuffed wick hangs over blinded foes · 30% attack",
@@ -190,6 +194,7 @@
 "The blizzard blew away three pages of the star book. They'll be glowing blue somewhere in the snowfield",
 "Heart of the Blizzard",
 "Dazzling Shield",
+"Roll it into the snowman",
 "Snowman's Ice Core",
 "Snowman's Fist",
 "Avalanche",
@@ -393,10 +398,5 @@
 "Stage · on failure the stage stays, coins are lost, and half (rounded up) of ore and monster parts is returned",
 "stages higher",
 "Stage challenge",
-"Stage treasure",
-"stages easier difficulty, and the limit",
-"Stage grace",
-"",
-"-stage core created",
-"Different stages"
+"Stage treasure"
 ]

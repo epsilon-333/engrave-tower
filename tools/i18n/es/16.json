@@ -1,4 +1,10 @@
 [
+"",
+"",
+"a los enemigos golpeados",
+"Rompe la armadura con cada golpe (defensa -5% por acumulación, máx. 5",
+"Tarea",
+"Aceptar",
 "Misiones aceptadas",
 "",
 "",
@@ -392,11 +398,5 @@
 "El cuerpo congelado se mueve y ataca más despacio",
 "El cuerpo entumecido recibe un 15% más de daño",
 "",
-"Mira hacia otro lado",
-"",
-"",
-"",
-"Cementerio",
-"Grieta de tumba",
-"En algún lugar del cementerio hay tres lámparas de almas apagadas. Encuéntralas y vuelve a encenderlas"
+"Mira hacia otro lado"
 ]

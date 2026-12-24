@@ -1,4 +1,9 @@
 [
+"Ink bursts where you left · 50% attack",
+"A wind glyph stays where you left; 1s later six wind blades burst out · 35% attack each",
+"A shadow stays where you left and draws enemies in · It bursts into ink as it fades · 50% attack",
+"A gear trap is left at the departure point · It bursts when stepped on",
+"A blood pool where you left for 3s · 15% attack every 0.5s",
 "A whirlwind rises where you stood, drawing enemies in and bursting · 60% attack",
 "A whirlwind rises where you left and a gust bursts where you arrive, shoving enemies back · 100% attack each",
 "Shadow gates open at both ends; a blade flies between them four times, then the whole path is cut · 60% attack × 4 · Final: 120% · +2 bleed stacks",
@@ -241,6 +246,7 @@
 "MAG",
 "Deadline",
 "M.Atk",
+"Mash attack to break out",
 "Magris",
 "Magma Crab",
 "Magma Axe",
@@ -392,11 +398,5 @@
 "Plant seeds in the village field and water them",
 "Return to the village",
 "Get back up in the village",
-"The village is safe",
-"Socket the race core you received at the village's Resonance Altar (G) into slot Q. With a core socketed, you use that engraving's skill",
-"Maira",
-"M.Res",
-"Last Engraving",
-"Hagen, the last royal guard",
-"One more volley after the last · 100% attack"
+"The village is safe"
 ]

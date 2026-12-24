@@ -1,6 +1,7 @@
 // 렌더러 — 화면 위 HUD: 체력 · 스킬 칸 · 작은 지도 · 큰 지도 · 여정 · 글 로그 · 이름표
 // Renderer.prototype 에 그대로 붙는다 (render/renderer.js 끝). 메서드 안의 this 는 Renderer
 
+import { RITE_SAY } from '../sim/rites.js';
 import { R_ATK, rFam } from '../sim/rattack.js';
 import { keyFor, keyLabel } from '../settings.js';
 import { TILE } from '../sim/mapgen.js';
@@ -31,9 +32,11 @@ export const HudMethods = {
     // 이름표
     for (const o of w.objects) if (o.npc && o._top != null && Math.abs(o.x - w.player.x) < 220) this.text(o.npc.name, this.sx(o.x), this.sy(o._top - 5), u, '#ffe8a8', 'center');
     for (const o of w.objects) if (o.kind === 'waypoint' && o._top != null && Math.hypot(o.x - w.player.x, o.y - w.player.y) < 110) this.text(o.active ? `${o.name} 포탈` : '잠든 포탈', this.sx(o.x), this.sy(o._top - 5), u, o.active ? '#bfefff' : '#b0a8bc', 'center');
-    { const P = w.player, eye = w.k2Objs?.find((o) => o.kind === 'ekEye' && o.t > 0.1), say = (s, c, dy = 40, n = u + 1) => this.text(s, this.sx(P.x), this.sy(P.y - dy), n, c, 'center', true, true); // 규칙이 있는 순간은 머리 위 한마디로 (해의 눈 · 물속 숨)
-      if (eye) { if (eye.el < eye.wind) say('눈을 뜨면 멈춰!', '#ffe08a'); else if (eye.st === 'shut') say('지금 움직여!', '#9ff0b8'); else say('멈춰!', eye.st === 'open' ? '#ff7a5a' : '#ffd24a', 42, u + 2); }
-      else if (P.inWet && !P.buffs.waterBreath && P.breath != null && (w.seaFlood || P.breath < P.breathMax * 0.65)) { say('숨 쉴 곳으로!', P.breath < 1.5 ? '#ff9a7a' : '#a8f4ff', 46); if (P.breath > 0) say(`숨 ${Math.ceil(P.breath)}초`, P.breath < 1.5 ? '#ff9a7a' : '#ffffff', 34, u); } }
+    { const P = w.player, eye = w.k2Objs?.find((o) => o.kind === 'ekEye' && o.t > 0.1), say = (s, c, dy = 40, n = u + 1) => this.text(s, this.sx(P.x), Math.min(this.sy(P.y - dy), this.c.height - u * 92), n, c, 'center', true, true); // 규칙이 있는 순간은 머리 위 한마디로 (해의 눈 · 물속 숨)
+      const rt = w.k2Objs?.find((o) => RITE_SAY[o.kind] && o.t > 0); // 글은 처음 만났을 때 한 번만 (2026-12-24 사용자 · World.hintOnce)
+      if (eye) { if (w.hintOnce('eye')) { if (eye.el < eye.wind) say('눈을 뜨면 멈춰!', '#ffe08a'); else if (eye.st === 'shut') say('지금 움직여!', '#9ff0b8'); else say('멈춰!', eye.st === 'open' ? '#ff7a5a' : '#ffd24a', 42, u + 2); } }
+      else if (rt) { const s = RITE_SAY[rt.kind](rt); if (w.hintOnce(rt.kind) && s) say(s, '#ffe08a', rt.kind === 'rtGlyph' ? 74 : -27); }
+      else if (P.inWet && !P.buffs.waterBreath && P.breath != null && (w.seaFlood || P.breath < P.breathMax * 0.65) && w.hintOnce('breath')) { say('숨 쉴 곳으로!', P.breath < 1.5 ? '#ff9a7a' : '#a8f4ff', 46); if (P.breath > 0) say(`숨 ${Math.ceil(P.breath)}초`, P.breath < 1.5 ? '#ff9a7a' : '#ffffff', 34, u); } }
     if (w.mode === 'plaza' || w.practice) { // 허수아비 이름 · 초당 피해 (광장 · 연습 실험장)
       for (const e of w.enemies) if (e.tag && !e.dead && e._top != null) this.text(e.tag, this.sx(e.x), this.sy(e._top - 9), Math.max(1, u - 1), '#ffd8a0', 'center', true);
       if (w.title && w.mode === 'field' && !w.pvp) this.text(w.title.text, this.sx(w.player.x), this.sy(w.player.y - 34), Math.max(1, u - 1), w.title.color, 'center', true);

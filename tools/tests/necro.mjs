@@ -1,6 +1,7 @@
 // 50층 사령술사 (sim/necro.js): 기술 열다섯 · 부하 넷까지 · 영혼 사슬 · 시체 폭발
 const root = new URL('../../public/js', import.meta.url).href;
 const { World } = await import(root + '/sim/world.js');
+World.prototype.riteDue = () => null; // 대표 기술은 rites.mjs 가 따로 본다
 const { computeBuild } = await import(root + '/sim/build.js');
 const { CLASSES } = await import(root + '/data/skills.js');
 const { ZONES } = await import(root + '/data/monsters.js');
@@ -28,7 +29,7 @@ const fight = (dx, secs, ph = 0, hpK = 1) => {
 const all = {};
 for (const [dx, ph] of [[40, 0], [40, 1], [40, 2], [120, 0], [120, 1], [120, 2], [200, 1], [200, 2], [90, 1]]) { const r = fight(dx, 30, ph, dx === 90 ? 0.5 : 1); Object.assign(all, r.moves); ok(r.stuckMax < 600, `기술 하나가 10초 넘게 붙잡지 않는다 (${(r.stuckMax / 60).toFixed(1)}초)`); ok(r.hurt > 0, `거리 ${dx} · ${ph + 1}단계 맞는다 (${Object.keys(r.moves).join(' ')})`); ok(r.w.enemies.filter((m) => m.summoner === r.e.id && !m.dead).length <= 4, '부하 넷까지'); }
 const SK = ['raise', 'archers', 'giant', 'wraith', 'swipe', 'wisp', 'lance', 'curse', 'boom', 'chain', 'ring', 'hands', 'sac', 'cage', 'march'];
-const miss = SK.filter((k) => !all[k]); ok(!miss.length, `기술 열다섯 모두 나온다 (빠짐: ${miss.join(' ') || '없음'})`);
+const miss = SK.filter((k) => !all[k]); ok(!miss.length, `기술이 모두 나온다 (빠짐: ${miss.join(' ') || '없음'})`);
 { // 영혼 사슬: 부하가 살아 있으면 받는 피해 -50% · 부하가 다 쓰러지면 풀린다
   const { w, e } = mk(100, 1); w.necroStart(e, w.player, 'raise'); for (let f = 0; f < 120; f++) { w.player.hp = w.d.maxHp; w.step(idle(w)); w.events.length = 0; }
   const mins = w.enemies.filter((m) => m.summoner === e.id && !m.dead); ok(mins.length >= 2, `해골이 일어난다 (${mins.length})`);

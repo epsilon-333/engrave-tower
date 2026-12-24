@@ -1,4 +1,10 @@
 [
+"Inserta el núcleo de raza que recibiste en el Altar de Resonancia de la aldea (G) en la ranura Q. Con un núcleo insertado, usas la habilidad de ese grabado",
+"Maira",
+"Res. mág.",
+"Último Grabado",
+"Hagen, el último guardia real",
+"",
 "",
 "",
 "",
@@ -392,11 +398,5 @@
 "",
 "",
 "",
-"El daño sube con la distancia: hasta +40% a 200 o más (baja linealmente cuanto más cerca",
-"",
-"",
-"a los enemigos golpeados",
-"Rompe la armadura con cada golpe (defensa -5% por acumulación, máx. 5",
-"Tarea",
-"Aceptar"
+"El daño sube con la distancia: hasta +40% a 200 o más (baja linealmente cuanto más cerca"
 ]

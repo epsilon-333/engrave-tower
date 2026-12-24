@@ -1,4 +1,9 @@
 [
+"Doppelganger",
+"Lit Fuse",
+"Poison",
+"+2 poison stacks",
+"+2 poison stacks · 1.2x arrow size",
 "Hitting a foe with 6+ poison stacks makes the venom burst once every 3s · 15% attack per stack · Half the stacks spread nearby",
 "Immune to Poison, Curse and Bleed · Physical dodge +5",
 "Venom Geysers",
@@ -393,10 +398,5 @@
 "Toad Hammer",
 "Thick Plate",
 "Thick Mirror",
-"Thick Shell",
-"Thick Ward",
-"Thick Shield",
-"Thick Scales",
-"Thick Iron",
-"Thick Sac"
+"Thick Shell"
 ]

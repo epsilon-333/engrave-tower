@@ -5,6 +5,11 @@
 "",
 "",
 "",
+"",
+"",
+"",
+"",
+"",
 "Irse",
 "Libro prohibido flotante",
 "Errante",
@@ -241,6 +246,7 @@
 "MAG",
 "Plazo",
 "Atq. mág.",
+"Ataca sin parar para salir",
 "Magris",
 "Cangrejo de magma",
 "Hacha de magma",
@@ -392,11 +398,5 @@
 "Planta semillas en el campo de la aldea y riégalas",
 "Volver a la aldea",
 "Levantarte en la aldea",
-"La aldea está a salvo",
-"Inserta el núcleo de raza que recibiste en el Altar de Resonancia de la aldea (G) en la ranura Q. Con un núcleo insertado, usas la habilidad de ese grabado",
-"Maira",
-"Res. mág.",
-"Último Grabado",
-"Hagen, el último guardia real",
-""
+"La aldea está a salvo"
 ]

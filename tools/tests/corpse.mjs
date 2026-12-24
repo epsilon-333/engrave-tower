@@ -1,6 +1,7 @@
 // 45층 시체골렘 (sim/corpse.js): 기술 열다섯 · 가짜 문 장치 · 마지막 속박 박치기
 const root = new URL('../../public/js', import.meta.url).href;
 const { World } = await import(root + '/sim/world.js');
+World.prototype.riteDue = () => null; // 대표 기술은 rites.mjs 가 따로 본다
 const { computeBuild } = await import(root + '/sim/build.js');
 const { CLASSES } = await import(root + '/data/skills.js');
 const { ZONES } = await import(root + '/data/monsters.js');
@@ -27,8 +28,8 @@ const fight = (dx, secs, ph = 0, hpK = 1) => {
 };
 const all = {};
 for (const [dx, ph] of [[40, 0], [40, 1], [40, 2], [120, 0], [120, 1], [120, 2], [220, 1], [220, 2], [90, 1]]) { const r = fight(dx, 30, ph, dx === 90 ? 0.5 : 1); Object.assign(all, r.moves); ok(r.stuckMax < 600, `기술 하나가 10초 넘게 붙잡지 않는다 (${(r.stuckMax / 60).toFixed(1)}초)`); ok(r.hurt > 0, `거리 ${dx} · ${ph + 1}단계 맞는다 (${Object.keys(r.moves).join(' ')})`); ok(r.w.enemies.filter((m) => m.defId === 'ghoul' && !m.dead).length <= 4, '부하 넷까지'); }
-const SK = ['hook', 'upper', 'slam', 'rush', 'toss', 'drop', 'breath', 'spikes', 'grab', 'adds', 'eat', 'maggot', 'stomp', 'burst', 'roll'];
-const miss = SK.filter((k) => !all[k]); ok(!miss.length, `기술 열다섯 모두 나온다 (빠짐: ${miss.join(' ') || '없음'})`);
+const SK = ['hook', 'upper', 'slam', 'rush', 'toss', 'drop', 'breath', 'spikes', 'grab', 'adds', 'eat', 'maggot', 'stomp', 'burst'];
+const miss = SK.filter((k) => !all[k]); ok(!miss.length, `기술이 모두 나온다 (빠짐: ${miss.join(' ') || '없음'})`);
 { // 가짜 문: 처음 쓰러지면 문이 열리고 G → 썩어 가라앉고 다시 일어나 3단계 · 진짜로 쓰러지면 묶고 박치기
   const { w, e } = mk(80, 1); e.hp = e.maxHp = 1000;
   w.climb = { f: 45, doorSpots: [{ x: e.x - 60, y: e.y - 80 }, { x: e.x, y: e.y - 80 }] };

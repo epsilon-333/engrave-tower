@@ -1,4 +1,6 @@
 [
+"Brand",
+"Brand Runes",
 "A curse mist hangs around the brand for 3s · 15% attack every 0.5s",
 "Curse runes burst on the branded enemy · 40% attack",
 "If the branded enemy falls, the brand jumps to the nearest enemy · 80% attack · +2 curse stacks",
@@ -211,6 +213,7 @@
 "Will you ride on my back? It's deep, so it won't be easy",
 "My level",
 "My wooden sword is twenty years old. Bron carved it. Bron offers to carve a new one. No thanks. I'm attached",
+"Get back to your body",
 "Shake off every status effect on you and pass them to nearby enemies (3 stacks each), dealing 260% attack damage",
 "My weapon",
 "",
@@ -395,8 +398,5 @@
 "Wide Cataclysm",
 "Wide Curse",
 "Wide Tremor",
-"Wide Landing",
-"Wide Bars",
-"Wide Gash",
-"Wide Nova"
+"Wide Landing"
 ]

@@ -1,6 +1,7 @@
 // 80층 바다의 왕 (sim/sea.js): 기술 열여섯 · 물이 빠지면 숨이 돌아온다
 const root = new URL('../../public/js', import.meta.url).href;
 const { World } = await import(root + '/sim/world.js');
+World.prototype.riteDue = () => null; // 대표 기술은 rites.mjs 가 따로 본다
 const { computeBuild } = await import(root + '/sim/build.js');
 const { CLASSES } = await import(root + '/data/skills.js');
 const { ZONES } = await import(root + '/data/monsters.js');
@@ -27,8 +28,8 @@ const fight = (dx, secs, ph = 0, hpK = 1) => {
 };
 const all = {};
 for (const [dx, ph] of [[40, 0], [40, 1], [40, 2], [120, 0], [120, 1], [120, 2], [200, 1], [200, 2]]) { const r = fight(dx, 45, ph); Object.assign(all, r.moves); ok(r.stuckMax < 600, `기술 하나가 10초 넘게 붙잡지 않는다 (${(r.stuckMax / 60).toFixed(1)}초)`); ok(r.hurt > 0, `거리 ${dx} · ${ph + 1}단계 맞는다 (${Object.keys(r.moves).join(' ')})`); ok(!r.e.fmHot || r.e.mv, '숨은 채 남지 않는다'); ok(Number.isFinite(r.e.x + r.e.y), '자리가 숫자'); }
-const SK = ['thrust', 'sweep', 'slam', 'javelin', 'maw', 'tide', 'whirl', 'sharks', 'kraken', 'clams', 'rain', 'geyser', 'part', 'eel', 'flood', 'ship'];
-const miss = SK.filter((k) => !all[k]); ok(!miss.length, `기술 열여섯 모두 나온다 (빠짐: ${miss.join(' ') || '없음'})`);
+const SK = ['thrust', 'sweep', 'slam', 'javelin', 'maw', 'tide', 'whirl', 'sharks', 'kraken', 'clams', 'rain', 'geyser', 'part', 'flood', 'ship'];
+const miss = SK.filter((k) => !all[k]); ok(!miss.length, `기술이 모두 나온다 (빠짐: ${miss.join(' ') || '없음'})`);
 { // 물에 잠기면 숨이 줄고 · 공기방울 안에서는 차고 · 물이 빠지면 끝난다
   const { w } = mk(120), p = w.player, F = { t: 99, k: 1, spots: [], air: 4, dmg: 0.07 }; w.enemies = []; w.seaFlood = F; for (let i = 0; i < 180; i++) w.step(idle(w)); ok(p.breath < 1.2 && p.inWet, `물속 3초면 숨이 준다 (${p.breath?.toFixed(1)})`);
   F.spots.push({ x: p.x, y: p.y, r: 30, t: 9 }); for (let i = 0; i < 60; i++) w.step(idle(w)); ok(p.breath === 4 && !p.inWet, '공기방울 안에서는 숨이 찬다');

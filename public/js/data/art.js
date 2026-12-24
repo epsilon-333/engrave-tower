@@ -497,3 +497,8 @@ export const ZONE_TINT = {
   library: 'hue-rotate(215deg) saturate(0.55) brightness(0.8)', // 별의 서고: 남보랏빛 돌
   summit: 'sepia(0.7) saturate(1.2) brightness(1.4)', // 빛의 정상: 금빛 흰 돌
 };
+
+// 보스마다 하나뿐인 대표 기술(sig · sim/rites.js)과 비틀거림(woozy)에 쓸 그림 줄 (2026-12-24)
+for (const [id, row, pre] of [['climbChief', 'mawcall', 3], ['mossLord', 'throw', 4], ['bogHag', 'stir', 5], ['climbQueen', 'gulp', 2], ['climbRift', 'gore', 3], ['frostOgre', 'fort', 3], ['climbWitch', 'waltz', 2], ['wraithLord', 'toss', 4], ['engraveKing', 'hands', 4], ['stormHarpy', 'screech', 3], ['skyWhale', 'song', 2], ['lodestorm', 'pull'], ['shardQueen', 'lasers', 2], ['foreman', 'pearl', 3], ['archivist', 'hook', 1], ['starReader', 'glyph', 2], ['highPriest', 'guard', 2], ['lastKing', 'shades', 3]]) {
+  const A = MONSTER_ART[id]; (A.as ||= {}).sig = row; A.as.woozy = A.as.dazed || 'hit'; if (A.beat && pre) A.beat.sig = pre; A.loop = [...(A.loop || ['dazed']), 'woozy']; A.loopFps ||= 8;
+}

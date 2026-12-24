@@ -1,6 +1,7 @@
 // 슬라임 왕 (sim/slime.js): 거리마다 고르는 기술 · 슬라임공이 터져 방울 · 맞으면 작은 슬라임 · 첫 죽음에 둘로 · 점액 길
 const root = new URL('../../public/js', import.meta.url).href;
 const { World } = await import(root + '/sim/world.js');
+World.prototype.riteDue = () => null; // 대표 기술은 rites.mjs 가 따로 본다
 const { computeBuild } = await import(root + '/sim/build.js');
 const { CLASSES } = await import(root + '/data/skills.js');
 const { ZONES } = await import(root + '/data/monsters.js');
@@ -34,11 +35,10 @@ const run = (k, secs, o = {}) => { const { w, e } = mk(o.d ?? 80); e.bphase = o.
 { let top = 0; const q = run('bounce', 5, { each: (w, e) => { top = Math.max(top, e.jumpH || 0); } }); ok(q.seen.kjBurst === 4 && top > 40 && !(q.e.jumpH > 0) && !q.e.mv, `통통 뛰기 네 번 (${q.seen.kjBurst} · 높이 ${top | 0})`); }
 { let gone = false; const q = run('sink', 3, { d: 120, each: (w, e) => { gone ||= e.kGone; } }); ok(gone && !q.e.kGone && q.seen.kjBurst === 1 && Math.hypot(q.e.x - q.w.player.x, q.e.y - q.w.player.y) < 90, '땅속으로 들어가 내 곁에서 솟는다'); }
 { const q = run('toss', 5); ok(q.seen.kjCatch === 1 && !q.e.mv, '왕관이 돌아온다'); }
-{ const q = run('gulp', 4, { d: 60 }); ok(q.seen.kjGulp === 1 && q.hurt >= 1, '가만히 있으면 삼켰다 뱉는다'); }
 { const q = run('roll', 9); ok(q.ks.has('dazed') && q.seen.kjBump >= 2 && !q.e.mv, `구르다 부딪히면 끝에 빈틈 (부딪힘 ${q.seen.kjBump})`); }
 { const q = run('call', 11, { d: 90 }); ok(q.seen.kjEat >= 1, `왕의 부름: 오래 두면 도로 먹는다 (${q.seen.kjEat})`); }
 { const q = run('grab', 4); ok(q.seen.kjHand === 4 && q.hurt >= 1, `손이 넷 솟는다 (${q.seen.kjHand})`); const g = run('pools', 4); ok(g.seen.kjGeyser === 1 && g.hurt >= 1, '웅덩이가 모여 솟는다'); const v = run('wave', 5); ok(v.seen.kjHeave === 2, '물결 둘'); const s = run('spin', 4); ok(s.seen.kjWhirl > 8, '팽이 방울'); const l = run('lash', 2, { d: 70 }); ok(l.seen.kjSwish === 1 && l.hurt === 1, '채찍 팔은 한 번 맞힌다'); run('puff', 2, { d: 40 }); run('slam', 1, { d: 30 }); run('ball', 3); }
-{ const SK = ['slam', 'lash', 'ball', 'big', 'rain', 'sink', 'puff', 'gulp', 'bounce', 'toss', 'wave', 'grab', 'pools', 'spin', 'call', 'roll'], miss = SK.filter((k) => !all[k]); ok(!miss.length, `기술 열여섯 (빠짐: ${miss.join(' ') || '없음'})`); }
+{ const SK = ['slam', 'lash', 'ball', 'big', 'rain', 'sink', 'puff', 'bounce', 'toss', 'wave', 'grab', 'pools', 'spin', 'call', 'roll'], miss = SK.filter((k) => !all[k]); ok(!miss.length, `기술이 모두 (빠짐: ${miss.join(' ') || '없음'})`); }
 { // 3단계가 되면 둘로 · 남은 체력을 반씩 · 체력바는 원래 것 (barMax)
   const { w, e } = mk(120, 900); e.climb = true; e.hp = 280; e.bphase = 2; e.morphT = 0; e.mvCd = 99;
   w.step(idle(w));

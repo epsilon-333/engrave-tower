@@ -1,4 +1,6 @@
 [
+"Fuerza +10",
+"Fuerza +10%, empuje más fuerte",
 "",
 "Por cada 10 de Fuerza, Fuerza +1",
 "Por cada 3 de Fuerza, salud +1",
@@ -396,7 +398,5 @@
 "",
 "Veces superado",
 "",
-"Un rayo se enrosca en cada flecha que tensas",
-"Luz Menguante",
-"Círculo de Luz Menguante"
+"Un rayo se enrosca en cada flecha que tensas"
 ]

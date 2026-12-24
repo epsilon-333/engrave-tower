@@ -1,4 +1,6 @@
 [
+"Marca",
+"",
 "",
 "",
 "",
@@ -211,6 +213,7 @@
 "¿Subirás a mi lomo? Es profundo, no será fácil",
 "Mi nivel",
 "",
+"Vuelve a tu cuerpo",
 "Sacúdete todos los estados y pásalos a los enemigos cercanos (3 acumulaciones cada uno), infligiendo 260% del ataque",
 "Mi arma",
 "",
@@ -395,8 +398,5 @@
 "",
 "",
 "",
-"",
-"",
-"Herida ancha",
 ""
 ]

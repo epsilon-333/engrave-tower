@@ -1,4 +1,9 @@
 [
+"Thick Ward",
+"Thick Shield",
+"Thick Scales",
+"Thick Iron",
+"Thick Sac",
 "Thick Slab",
 "Thick Bubble",
 "Pounding Arm",
@@ -393,10 +398,5 @@
 "A gust bursts where you left · 40% attack · Knockback",
 "A gust where you left · 50% attack · Knockback",
 "A venom bomb left behind bursts 0.5s later · 90% attack",
-"Scatters caltrops where you leapt from · 4s · Slows · 15% attack every 0.5s · +1 bleed stack",
-"Ink bursts where you left · 50% attack",
-"A wind glyph stays where you left; 1s later six wind blades burst out · 35% attack each",
-"A shadow stays where you left and draws enemies in · It bursts into ink as it fades · 50% attack",
-"A gear trap is left at the departure point · It bursts when stepped on",
-"A blood pool where you left for 3s · 15% attack every 0.5s"
+"Scatters caltrops where you leapt from · 4s · Slows · 15% attack every 0.5s · +1 bleed stack"
 ]

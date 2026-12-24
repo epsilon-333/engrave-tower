@@ -42,6 +42,7 @@
 "",
 "Cada nivel de mejora aumenta todo el daño un 6%. Trae mineral y oro. Yo lo forjo",
 "",
+"Ponte sobre el mismo glifo",
 "Misma arma",
 "Dos del mismo color · misma etapa → el núcleo izquierdo sube una etapa. Inserta solo uno para obtener oro",
 "",
@@ -397,6 +398,5 @@
 "Derrota a cinco guardias",
 "Cadena de Guardia",
 "Los guardias te persiguen",
-"Entrégaselo a un guardia como soborno: la infamia baja",
-"Dicen que si les pasas algo de dinero a los guardias, miran hacia otro lado"
+"Entrégaselo a un guardia como soborno: la infamia baja"
 ]

@@ -1,5 +1,8 @@
 [
 "",
+"Herida ancha",
+"",
+"",
 "",
 "",
 "",
@@ -176,6 +179,7 @@
 "",
 "",
 "Haz rodar una bola de nieve 160. Los enemigos que golpea se van con ella y estalla al final (radio 40 · 130% + 20% por enemigo arrastrado · 2 de frío). Si choca con un élite o un jefe, estalla allí",
+"Haz rodar la bola para que crezca",
 "",
 "Pez ciego de cueva",
 "",
@@ -190,6 +194,7 @@
 "La ventisca se llevó tres páginas del libro estelar. Estarán brillando en azul en algún lugar del campo nevado",
 "Corazón de la Ventisca",
 "",
+"Hazla rodar hacia el muñeco",
 "Núcleo de Hielo del Muñeco de Nieve",
 "Puño del Muñeco de Nieve",
 "Avalancha",
@@ -393,10 +398,5 @@
 "etapa · si falla, la etapa se mantiene, se pierden las monedas y se devuelve la mitad (redondeando hacia arriba) del mineral y las partes de monstruo",
 "etapas más arriba",
 "Desafío de etapa",
-"Tesoro de etapa",
-"etapas menos de dificultad, y el límite",
-"Gracia de etapa",
-"",
-"ª etapa: núcleo creado",
-"Etapas distintas"
+"Tesoro de etapa"
 ]

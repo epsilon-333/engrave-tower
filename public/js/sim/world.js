@@ -67,6 +67,7 @@ import { WetMethods } from './wet.js';
 import { SeaMethods, SEA_KIT } from './sea.js';
 import { SeaDragonMethods, DRG_KIT } from './seadragon.js';
 import { MoonMethods, MOON_KIT } from './moon.js';
+import { RiteMethods, installRites } from './rites.js';
 import { WhipperMethods, WHP_KIT } from './whipper.js';
 import { PharaohMethods, PHA_KIT } from './pharaoh.js';
 import { EclipseMethods, ECL_KIT } from './eclipse.js';
@@ -790,6 +791,7 @@ export class World {
   step(input) {
     if (this.tower && this.state === 'play') this.tower.t += DT;
     this.tickTemp(); this.runChain(); this.tickKnock();
+    { const p = this.player, q = !!(input.attack || input.wskill || input.s1 || input.s2 || input.s3 || input.s4 || input.interact); if (q && !p.tapHeld) p.taps = (p.taps || 0) + 1; p.tapHeld = q; if (input.dash) p.dashTap = this.t; } // 누른 횟수 · 구르기를 누른 때 (보스 대표 기술 · sim/rites.js)
     if (this.player.ccT > 0 || this.player.down) { // 기절 (결투에서 상대의 CC를 맞았다) · 파티 탑에서 쓰러졌다: 아무것도 못 한다
       if (this.player.ccT > 0) this.player.ccT -= DT;
       input = { ...input, moveX: 0, moveY: 0, attack: false, dash: false, interact: false, skill: false, s1: false, s2: false, s3: false, s4: false, wskill: false };
@@ -818,7 +820,7 @@ export class World {
     if (this.happenT === undefined || (this.happenT -= DT) <= 0) { this.happenT = 0.25; this.updateHappenings(); }
     updateNpcLife(this, DT);
     if (this.pit?.e?.dead) { this.signals.push({ t: 'pitWon', bet: this.pit.bet, tier: this.pit.tier }); this.pit = null; }
-    this.updateZones(); this.updateOoze(); this.updateCorePerks(); this.updateBog(); this.updateHornCages(); this.updateHornObjs(); this.updateFrost(); this.updateLode(); this.updateKit2(); this.updateSlimeTrail(); this.updateRocks();
+    this.updateZones(); this.updateOoze(); this.updateCorePerks(); this.updateBog(); this.updateHornCages(); this.updateHornObjs(); this.updateFrost(); this.updateLode(); this.updateRites(); this.updateKit2(); this.updateSlimeTrail(); this.updateRocks();
     this.updateFlow();
     this.updateEnemies();
     if (this.climb) this.updateClimb();
@@ -1707,6 +1709,7 @@ export class World {
           if (FULL || Math.abs(da) <= Math.max(TH ? 0.5 : AR, 1.2) / 2 + 0.3 || dd < 14) { pr.life = 0; this.emit({ t: 'deflect', x: pr.x, y: pr.y, color: pr.color }); }
         }
       }
+      this.riteStrike(RG, ang); // 보스 대표 기술의 때릴 물건 (sim/rites.js)
       this.emit({ t: 'swing', x: p.x, y: p.y, ang, range: RG, arc: TH ? 0.3 : FULL ? 6.3 : AR, move: ov?.m, heavy: heavy || great, type, dir: great ? (slam ? -1 : 1) : p.swingDir, dur: great ? 0.28 : ov ? 0.22 : p.swingMax, thrust: TH, aura: p.auraT > 0, whip: w.shape === 'whip', fist: this.b.wcat === 'fist', box, enchant: p.buffs.enchant?.elem });
       let landed = 0;
       for (const e of this.enemies) {
@@ -1758,7 +1761,7 @@ export class World {
       p.atkCd = Math.max(p.atkCd, TOME_CD);
       const nm = this.b.weaponItem?.name || '', sty = p.buffs.enchant?.elem || (/불꽃|용암|유황|화염|용언/.test(nm) ? 'fire' : /서리|얼음|겨울/.test(nm) ? 'ice' : /포자|독|늪/.test(nm) ? 'poison' : /파멸|저주|마녀|주술|사령/.test(nm) ? 'curse' : /별|빛/.test(nm) ? 'star' : 'arcane'); // 무기 컨셉대로 떨어지는 것
       this.emit({ t: 'tomeMark', x: cx, y: cy, r, dur: TOME_FALL, sty });
-      this.delayed.push({ t: TOME_FALL, run: () => { this.emit({ t: 'tomeHit', x: cx, y: cy, r, sty }); let n = 0; for (const e of this.enemiesNear(cx, cy, r)) { n++; this.hitEnemy(e, base, type, true, false, { weapon: true }); } if (!n) this.relentMiss(); } });
+      this.delayed.push({ t: TOME_FALL, run: () => { this.riteAt(cx, cy, r); this.emit({ t: 'tomeHit', x: cx, y: cy, r, sty }); let n = 0; for (const e of this.enemiesNear(cx, cy, r)) { n++; this.hitEnemy(e, base, type, true, false, { weapon: true }); } if (!n) this.relentMiss(); } });
       p.swingT = 0.4; p.swingMax = 0.4; p.swingAng = ang; p.readT = 0.9; // 펼쳐 읽는 동작을 길게 · 놓아도 조금 더 읽는다
       this.emit({ t: 'shoot', type, x: p.x, y: p.y });
     } else {
@@ -3818,3 +3821,4 @@ export { ECHOES, T_FLOOR, T_WALL, T_LIQUID, T_CRACK, T_BUILD, T_GATE, T_DEEP };
 Object.assign(World.prototype, OrigMethods, EnemyAiMethods, SkillMethods, AllyMethods, TraitMethods, HiddenMethods, TeacherMethods, ResMethods, TeacherSkillMethods, MonCoreMethods, MercMethods, CorePerkMethods, SkillStageMethods, RAttackMethods, ChiefMethods, GolemMethods, WitchMethods, SlimeMethods, TurtleMethods, WhipMethods, HornMethods, FrostMethods, LodeMethods, Kit2Methods, CorpseMethods, NecroMethods, StormMethods, WhaleMethods, FactoryMethods, SeaMethods, SeaDragonMethods, MoonMethods, EclipseMethods, WhipperMethods, PharaohMethods, WetMethods);
 Object.assign(World.prototype, joinQueen(FrostMethods), joinSnow(FrostMethods), joinLode(LodeMethods), joinHag(WitchMethods), joinMoss(GolemMethods), joinMagma(TurtleMethods), joinMask(ChiefMethods), joinSteed(HornMethods));
 World.prototype.k2Kits = { slime: SLIME_KIT, queen: QUEEN_KIT, snow: SNOW_KIT, lode: LODE_KIT, witch: HAG_KIT, golem: MOSS_KIT, turtle: MAGMA_KIT, chief: MASK_KIT, horn: STEED_KIT, corpse: CORPSE_KIT, necro: NECRO_KIT, storm: STORM_KIT, whale: WHALE_KIT, factory: FACTORY_KIT, sea: SEA_KIT, drg: DRG_KIT, moon: MOON_KIT, ecl: ECL_KIT, pha: PHA_KIT, whp: WHP_KIT };
+Object.assign(World.prototype, RiteMethods); installRites(World.prototype); // 보스마다 하나뿐인 대표 기술 (2026-12-24)

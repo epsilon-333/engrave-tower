@@ -1,4 +1,10 @@
 [
+"The boulder bounces off to the next foe · 80% attack",
+"Each shuriken that hits ricochets to the next enemy · 25% attack",
+"to enemies hit",
+"Breaks armor with every hit (defense -5% each, max 5 stacks",
+"Task",
+"Take on",
 "Accepted quests",
 "No jobs taken · Talk to a villager and pick 「Job」",
 "Available",
@@ -392,11 +398,5 @@
 "Frozen body moves and attacks slower",
 "Numb body takes 15% more damage",
 "Body Slam",
-"Looks the other way",
-"Tombstone",
-"Ring of Tombstones",
-"Six tombstones rise and topple outward · 80% attack · 0.6s stun",
-"Graveyard",
-"Grave Split",
-"Somewhere in the graveyard are three unlit soul lamps. Find them and light them again"
+"Looks the other way"
 ]
