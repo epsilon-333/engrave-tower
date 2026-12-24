@@ -1,4 +1,5 @@
 [
+"Thick Slab",
 "Thick Bubble",
 "Pounding Arm",
 "Each blow kicks two rocks forward · 25% attack each",
@@ -397,6 +398,5 @@
 "A wind glyph stays where you left; 1s later six wind blades burst out · 35% attack each",
 "A shadow stays where you left and draws enemies in · It bursts into ink as it fades · 50% attack",
 "A gear trap is left at the departure point · It bursts when stepped on",
-"A blood pool where you left for 3s · 15% attack every 0.5s",
-"A whirlwind rises where you stood, drawing enemies in and bursting · 60% attack"
+"A blood pool where you left for 3s · 15% attack every 0.5s"
 ]

@@ -4,8 +4,16 @@ import { TILE } from './mapgen.js';
 const DT = 1 / 60;
 export const WET = { breath: 9, fill: 5, dmg: 0.05, slow: 0.86 }; // 숨 9초 · 뭍에서는 다섯 배로 찬다 · 다하면 1초마다 최대 체력 5%
 export function wetAt(w, x, y) {
-  const F = w.seaFlood; if (F && !F.spots.some((s) => s.t > 0 && Math.hypot(x - s.x, y - s.y) < s.r)) return true;
+  const F = w.seaFlood; if (F && !F.spots.some((s) => s.t > 0 && Math.hypot(x - s.x, (y - s.y + 12) / 0.86) < s.r) /* 그린 방울과 같은 넓이 */) return true;
   const Z = w.climb?.gz, m = w.map.climb?.wet; if (!m || Z?.tide == null || Z.airs.some((a) => Math.hypot(x - a.x, (y - a.y + 8) * 1.2) < 25)) return false; return m.lv[Math.floor(y / TILE) * w.tw + Math.floor(x / TILE)] > 1 - Z.tide;
+}
+// 가장 가까운 숨 쉴 곳: 공기방울 · 공기 구멍 · 물 밖 땅 (화살표가 가리킨다 · render/zonefx.js)
+export function airAt(w, p) {
+  let best = null, bd = 1e9; const add = (x, y, k = 1) => { const d = Math.hypot(x - p.x, y - p.y) * k; if (d < bd) { bd = d; best = { x, y }; } }, F = w.seaFlood;
+  if (F) { for (const s of F.spots) if (s.t > 0.5) add(s.x, s.y - 6, s.t < 1.4 ? 1.6 : 1); return best; }
+  const Z = w.climb?.gz, m = w.map.climb?.wet; if (!m || Z?.tide == null) return null; for (const a of Z.airs) add(a.x, a.y - 4);
+  const cx = Math.floor(p.x / TILE), cy = Math.floor(p.y / TILE); for (let y = -12; y <= 12; y++) for (let x = -12; x <= 12; x++) { const X = (cx + x) * TILE + 8, Y = (cy + y) * TILE + 8; if (cx + x < 1 || cy + y < 1 || cx + x >= w.tw - 1 || m.lv[(cy + y) * w.tw + cx + x] > 1 - Z.tide - 0.03 || w.blocked(X, Y, 6)) continue; add(X, Y); }
+  return best;
 }
 export const WetMethods = {
   wetTick(p) {

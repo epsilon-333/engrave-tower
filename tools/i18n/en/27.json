@@ -1,4 +1,7 @@
 [
+"Chain Pendulum",
+"Chain Throw",
+"Rapid Slash",
 "Chain ×",
 "",
 "Chain Headbutt",
@@ -395,8 +398,5 @@
 "Lava Golem",
 "Lava golem's hardened lava",
 "A lava pit opens; a ring of flame spreads, then tightens and drags foes in · 140% attack · Lava for 4s, 25% attack every 0.5s",
-"Lava Rift",
-"Magma Cracks",
-"Lava Path",
-"Magma Shell"
+"Lava Rift"
 ]

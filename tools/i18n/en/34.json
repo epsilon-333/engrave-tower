@@ -1,4 +1,8 @@
 [
+"Crit damage +15",
+"Crit damage +20",
+"Crit damage +30",
+"Crit damage +40",
 "Crit damage +50",
 "Crit damage +8",
 "Crit chance",
@@ -394,9 +398,5 @@
 "Opens past Tower Floor 30",
 "Opens past tower floor 30. Sailing · mounts · raids open then too",
 "Tower Floor 34 · beyond the cracked wall",
-"Opens past Tower Floor 40",
-"Opens after tower floor 40. The Frost Queen raid opens then too",
-"Tower Floor 47 · beyond the cracked wall",
-"Tower Floor 53 · beyond the cracked wall",
-"Fishing opens after tower floor 5. Cast with G at the water and reel in on the beat when you get a bite"
+"Opens past Tower Floor 40"
 ]

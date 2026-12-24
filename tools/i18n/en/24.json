@@ -1,4 +1,6 @@
 [
+"You beat the Guardian! I can raise the rate on your jobs. Your rate, not mine",
+"You beat the Guardian? Buy ingredients for a celebration meal. Today only, a discount! It's the regular price",
 "Guardians and Lords",
 "Guardian's Chamber",
 "Guardian's Wrath",
@@ -33,6 +35,7 @@
 "Breath · water breathing",
 "King Catching His Breath",
 "Three drops of venom fall and pool for 2.5s · 15% attack every 0.5s · +1 poison stack",
+"Get to air",
 "Hidden path · cult's trust",
 "Hidden treasure chest",
 "Found a hidden chest",
@@ -395,8 +398,5 @@
 "An engraving is carved for every enemy felled",
 "Three wasps from each fallen enemy chase the next · 40% attack each",
 "Three embers from each fallen enemy chase the next · 40% attack each",
-"Three blood drops from each fallen enemy chase the next · 40% attack each",
-"Three blood blades fly from enemies slain, seeking others · 50% attack each",
-"Two wisps from each fallen enemy chase the next · 50% attack",
-"Two wisps from each fallen enemy chase the next · 50% attack each"
+"Three blood drops from each fallen enemy chase the next · 40% attack each"
 ]

@@ -1,4 +1,6 @@
 [
+"Shield · damage from the front -25% · full power for shield and parry skills",
+"The shield edge scrapes the ground in sparks · Shoved enemies gain +1 bleed stack every 0.2s",
 "Shield Bash",
 "Four shields circle you, pushing back enemies that come close · 30% attack · When it ends, they fly out and strike · 120% attack each · 0.6s stun",
 "Shield Charge",
@@ -396,7 +398,5 @@
 "Stronger foes have wider areas and shorter wind-ups. When you see a new move, dodge first",
 "Owned",
 "Owned ◆",
-"Gold",
-"Visible Chains",
-"Boiler Burst"
+"Gold"
 ]

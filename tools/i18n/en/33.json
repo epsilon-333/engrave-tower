@@ -1,4 +1,8 @@
 [
+"40% on kill: 3 soul bullets",
+"50% on kill: poison cloud",
+"50% on kill: 2 soul bullets",
+"50% chance on kill to heal 1.2% HP",
 "Heal 1.6% HP on kill",
 "Chill wave on kill",
 "Fire explosion in a 50 radius on kill (magic attack 80",
@@ -394,9 +398,5 @@
 "Heal 0.8% HP on crit",
 "Explosion on crit",
 "Crit damage +10",
-"Crit damage +12",
-"Crit damage +15",
-"Crit damage +20",
-"Crit damage +30",
-"Crit damage +40"
+"Crit damage +12"
 ]

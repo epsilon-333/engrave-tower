@@ -1,4 +1,5 @@
 [
+"Accepted quests",
 "No jobs taken · Talk to a villager and pick 「Job」",
 "Available",
 "Hawk Rider",
@@ -169,6 +170,7 @@
 "Four ice shards fly from a frozen enemy · 30% attack each",
 "Frozen Hand",
 "Stopped",
+"Freeze",
 "Stands still to cast spells. Slow, but every hit lands hard",
 "Stops to focus and pierces from afar",
 "Catfish",
@@ -396,7 +398,5 @@
 "Six tombstones rise and topple outward · 80% attack · 0.6s stun",
 "Graveyard",
 "Grave Split",
-"Somewhere in the graveyard are three unlit soul lamps. Find them and light them again",
-"Cemetery Key",
-"Clean Up the Graveyard"
+"Somewhere in the graveyard are three unlit soul lamps. Find them and light them again"
 ]

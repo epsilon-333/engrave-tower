@@ -198,6 +198,7 @@
 "Avalanche Leap",
 "Snowflake Bow",
 "An unseen single cut. A slash extends forward, dealing 600% attack damage to every enemy in a line",
+"Freeze when it opens",
 "An eye opens and fires at branded enemies every second for 4s · 35% attack · +1 curse stack",
 "Blinded",
 "Keen-eyed",
@@ -397,6 +398,5 @@
 "Stage grace",
 "",
 "-stage core created",
-"Different stages",
-"Each new Stage adds power to that skill or ability. You won't know what the next Stage brings until you reach it"
+"Different stages"
 ]

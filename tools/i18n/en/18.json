@@ -1,4 +1,6 @@
 [
+"Outer Fracture",
+"Six blades of light plunge around the outer edge · 50% attack each",
 "Outer world",
 "Not in the outer world",
 "",
@@ -396,7 +398,5 @@
 "Discharge",
 "Shield",
 "Shield · damage from the front -15% · full power for shield and parry skills",
-"Shield · damage from the front -20% · full power for shield and parry skills",
-"Shield · damage from the front -25% · full power for shield and parry skills",
-"The shield edge scrapes the ground in sparks · Shoved enemies gain +1 bleed stack every 0.2s"
+"Shield · damage from the front -20% · full power for shield and parry skills"
 ]

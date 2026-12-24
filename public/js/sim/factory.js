@@ -13,14 +13,15 @@ export const FM = {
   zap: { wind: 0.6, r: 88, k: 1.2 },
   lasers: { wind: 0.65, n: [2, 3, 3], on: 0.45, w: 19, k: 1.1, sets: [1, 1, 2] },
   spikes: { wind: 0.75, up: 0.5, stripe: 2, k: 0.9 },
-  spin: { wind: 0.7, t: 3.0, arms: [2, 3, 4], len: 230, w: 8, turn: 1.1, tick: 0.3, k: 0.5 },
+  spin: { wind: 0.7, t: 3.0, arms: [2, 3, 3], len: 230, w: 8, turn: 0.85, tick: 0.3, k: 0.5 },
   drones: { wind: 0.5, n: [3, 3, 4], t: 6.5, r: 92, every: 1.4, spd: 170, k: 0.45 },
   oil: { wind: 0.5, n: [3, 4, 5], r: 36, ign: 1.1, burn: 3.2, tick: 0.4, k: 0.4, slow: 0.6 },
   grid: { wind: 0.7, on: 0.6, cell: 3, rounds: [2, 3, 3], k: 1.0 },
-  press: { n: [3, 4, 5], gap: 0.45, tele: 0.7, r: 24, k: 1.5, stun: 0.4 },
+  press: { n: [3, 4, 5], gap: 0.45, tele: 0.7, r: 24, k: 1.5, stun: 0.2 },
   missiles: { wind: 0.6, n: [6, 8, 10], gap: 0.16, tele: 0.55, r: 36, k: 0.9 },
-  magnet: { wind: 0.5, t: 3.6, pull: 70, reach: 240, every: 0.8, r: 58, k: 0.6 },
-  shutter: { wind: 1.0, t: 7, gap: 2 },
+  magnet: { wind: 0.5, t: 3.0, pull: 30, // 걸음(약 82)의 셋에 하나쯤 — 느려지지만 걸어서 빠져나온다 (2026-12-24 사용자: 움직임을 너무 막는다)
+     reach: 240, every: 0.8, r: 58, k: 0.6 },
+  shutter: { wind: 1.0, t: 4.5, gap: 5, wall: 5 }, // 토막 셔터: 다섯 칸 철판 · 다섯 칸 문이 번갈아
   overload: { wind: 1.0, t: 6, every: 0.32, tele: 0.48, r: 32, k: 0.8, endR: 120, endK: 1.4, takeK: 1.3 },
 };
 const C = FM;
@@ -88,7 +89,8 @@ const SK = {
       w.emit({ t: 'fmPanel', id: e.id, dur: 0.6 }); return C.drones.wind; }, dur: 0.6 },
   oil: { cd: 12, when: () => 1.3,
     start(w, e, p, mv, ph) { const src = e, n = C.oil.n[ph], O = C.oil, h = hand(e);
-      for (let i = 0; i < n; i++) { const a = (i / n) * 6.28 + w.rng.range(0, 1), d = i ? w.rng.range(30, 70) : 0, q = w.k2Spot(p.x + Math.cos(a) * d, p.y + Math.sin(a) * d * GROUND_RY, 6); if (!q) continue;
+      for (let i = 0; i < n; i++) { const a = (i / n) * 6.28 + w.rng.range(0, 1), d = i ? w.rng.range(78, 118) : 0, q = w.k2Spot(p.x + Math.cos(a) * d, p.y + Math.sin(a) * d * GROUND_RY, 6); if (!q) continue; // 웅덩이 사이로 나갈 길이 남는다
+       
         w.emit({ t: 'fmOilThrow', x1: h.x, y1: h.y, x2: q.x, y2: q.y, dur: O.wind });
         w.k2Later(e, O.wind, () => w.k2Obj({ kind: 'fmOil', src, x: q.x, y: q.y, r: O.r, t: O.ign + O.burn, cd: 0, lit: false, seed: i,
           tick(w, o) { const pl = w.player, inn = dist(pl, o.x, o.y) < o.r; // 기름: 밟으면 미끄덩 느려지고 · 불꽃이 튀면 불바다
@@ -119,16 +121,15 @@ const SK = {
     start(w, e, p, mv) { const src = e, A = arena(w), G = C.magnet, a = k2ang(e, p) + Math.PI + w.rng.range(-0.8, 0.8), q = w.k2Spot(A.x + Math.cos(a) * A.rx * 0.6, A.y + Math.sin(a) * A.ry * 0.6, 8) || { x: A.x, y: A.y }; // 자석 기둥: 나를 끌어당기며 맥동마다 방전
       w.emit({ t: 'fmMagnetDrop', x: q.x, y: q.y, dur: G.wind });
       w.k2Later(e, G.wind, () => w.k2Obj({ kind: 'fmMagnet', src, x: q.x, y: q.y, t: G.t, cd: G.every,
-        tick(w, o) { const pl = w.player, d = dist(pl, o.x, o.y); if (d < G.reach && d > 14) { const b = k2ang(pl, o), st = G.pull * DT; if (!w.blocked(pl.x + Math.cos(b) * st, pl.y + Math.sin(b) * st, pl.r || 5)) { pl.x += Math.cos(b) * st; pl.y += Math.sin(b) * st; } }
+        tick(w, o) { const pl = w.player, d = dist(pl, o.x, o.y); if (d < G.reach && d > 14 && !(pl.dashT > 0)) { const b = k2ang(pl, o), st = G.pull * DT; if (!w.blocked(pl.x + Math.cos(b) * st, pl.y + Math.sin(b) * st, pl.r || 5)) { pl.x += Math.cos(b) * st; pl.y += Math.sin(b) * st; } }
           if ((o.cd -= DT) <= 0) { o.cd = G.every; w.k2Circle(src, o.x, o.y, G.r, G.k, 'shock'); w.emit({ t: 'fmMagnetPulse', x: o.x, y: o.y, r: G.r }); } } }));
       w.emit({ t: 'fmPanel', id: e.id, dur: 0.6 }); return G.wind; }, dur: 0.4 },
   shutter: { cd: 24, cd0: 8, ph: 1, when: () => 1.3,
-    start(w, e, p) { const A = arena(w), cx = Math.floor(A.x / TILE), list = [], horiz = w.rng.range(0, 1) < 0.5, cy = Math.floor(A.y / TILE), gapAt = w.rng.range(-0.6, 0.6); // 셔터가 내려와 방을 둘로 나눈다 (문 하나)
-      if (!horiz) { const gy = cy + Math.round(gapAt * 6); for (let y = 0; y < w.th; y++) { const i = y * w.tw + cx; if (w.tiles[i] === T_FLOOR && Math.abs(y - gy) > C.shutter.gap / 2) list.push(i); } }
-      else { const gx = cx + Math.round(gapAt * 10); for (let x = 0; x < w.tw; x++) { const i = cy * w.tw + x; if (w.tiles[i] === T_FLOOR && Math.abs(x - gx) > C.shutter.gap / 2) list.push(i); } }
+    start(w, e, p) { const A = arena(w), cx = Math.floor(A.x / TILE), cy = Math.floor(A.y / TILE), list = [], horiz = w.rng.range(0, 1) < 0.5, S = C.shutter, P = S.gap + S.wall, off = w.rng.int(0, P - 1); // 셔터가 토막토막 내려온다 (사이사이 다섯 칸 문 — 길을 막는 게 아니라 돌아가게 한다)
+      const n = horiz ? w.tw : w.th; for (let v = 0; v < n; v++) { const i = horiz ? cy * w.tw + v : v * w.tw + cx; if (w.tiles[i] === T_FLOOR && (v + off) % P < S.wall) list.push(i); }
       if (list.length < 6) return false;
       w.emit({ t: 'fmShutterTele', tiles: list, tw: w.tw, dur: C.shutter.wind });
-      w.k2Later(e, C.shutter.wind, () => { for (const i of list) if (w.tiles[i] === T_FLOOR) w.tiles[i] = T_WALL; w.emit({ t: 'mapChanged' }); w.emit({ t: 'fmShutter', tiles: list, tw: w.tw }); w.emit({ t: 'shake', v: 4 });
+      w.fmShutT = w.t + C.shutter.wind + C.shutter.t; w.k2Later(e, C.shutter.wind, () => { for (const i of list) if (w.tiles[i] === T_FLOOR) w.tiles[i] = T_WALL; w.emit({ t: 'mapChanged' }); w.emit({ t: 'fmShutter', tiles: list, tw: w.tw }); w.emit({ t: 'shake', v: 4 });
         const pl = w.player; for (let k = 0; k < 4 && w.blocked(pl.x, pl.y, pl.r || 5); k++) { pl.x += horiz ? 0 : (pl.x < A.x ? -TILE : TILE); pl.y += horiz ? (pl.y < A.y ? -TILE : TILE) : 0; } // 셔터 밑에 서 있었으면 가까운 쪽으로 밀려난다
         for (const m of w.enemies) if (!m.dead && w.blocked(m.x, m.y, 2)) { m.x += horiz ? 0 : (m.x < A.x ? -TILE : TILE); m.y += horiz ? (m.y < A.y ? -TILE : TILE) : 0; } }, true);
       w.k2Later(e, C.shutter.wind + C.shutter.t, () => { for (const i of list) if (w.tiles[i] === T_WALL) w.tiles[i] = T_FLOOR; w.emit({ t: 'mapChanged' }); w.emit({ t: 'fmShutterUp', tiles: list, tw: w.tw }); }, true);
@@ -141,6 +142,9 @@ const SK = {
       if (!mv.fin) { mv.fin = true; e.takeK = 1; e.fmHot = false; w.k2Circle(e, e.x, e.y, O.endR, O.endK, 'shock'); w.emit({ t: 'fmBlast', x: e.x, y: e.y, r: O.endR }); w.emit({ t: 'shake', v: 9 }); } } },
 };
 
+// 움직임을 묶는 기술(셔터 · 자석 · 기름 · 도는 레이저 · 전기 바닥 · 가시 바닥)은 한 번에 하나만: 앞의 것이 남아 있으면 고르지 않는다
+const HOLD = ['shutter', 'magnet', 'oil', 'spin', 'grid', 'spikes', 'lasers'], HELD = new Set(['fmMagnet', 'fmOil', 'fmGrid', 'fmSpikes', 'fmLaser']);
+for (const k of HOLD) { const f = SK[k].when; SK[k].when = (w, e, p, d, ...a) => (w.fmShutT || 0) > w.t || (w.k2Objs || []).some((o) => HELD.has(o.kind)) ? 0 : f(w, e, p, d, ...a); }
 export const FACTORY_KIT = { gap: [0.45, 0.8], melee: { r: 64, t: 1.8, use: ['zap', 'punch', 'combo'] }, skills: SK, extra: {} };
 const kit = makeKit('factory', FACTORY_KIT), baseTimers = kit.factoryTimers;
 export const FactoryMethods = {

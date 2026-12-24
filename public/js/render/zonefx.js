@@ -1,7 +1,8 @@
 // 탑 71~100층 구역 그리기 (sim/zone3.js · 2026-12-22): 바다 신전의 잠긴 물 · 사막의 모래 구덩이 · 모래폭풍 · 우주의 별하늘 · 별똥별 · 무중력
-import { R, TAU, hs, px, pixels, dith, ditherShape, blob, hexA, memo } from './fxkit.js';
+import { R, TAU, hs, px, pixels, dith, ditherShape, blob, hexA, memo, guideArrow } from './fxkit.js';
 import { TILE, T_WALL, T_CRACK, T_LIQUID } from '../sim/mapgen.js';
 import { sfx } from '../audio.js';
+import { airAt } from '../sim/wet.js';
 const canvas = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
 const h2 = (x, y, s) => { let h = (Math.imul(x, 374761393) + Math.imul(y, 668265263) + Math.imul(s, 1442695041)) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
 const sm = (t) => t * t * (3 - 2 * t);
@@ -78,7 +79,7 @@ export function drawZone3(r, w, g, cx, cy, over, dt) {
       if (f.k === 'rip') for (let i = 0; i < 26; i++) { const a = (i / 26) * TAU; if (i % 5 === 0) continue; px(g, f.x + Math.cos(a) * (5 + u * 13), f.y + Math.sin(a) * (3 + u * 7), '#d8fffa', 1 - u, u < 0.4 ? 2 : 1); } }
     return;
   }
-  if (Z.tide != null && w.map.climb?.wet) drawWet(r, w, g, cx, cy);
+  if (Z.tide != null && w.map.climb?.wet) { drawWet(r, w, g, cx, cy); const p = w.player; if (p.inWet && !w.seaFlood && !p.buffs.waterBreath && p.breath < p.breathMax * 0.65) { if (!(r.airT > w.t && r.airT < w.t + 0.4)) { r.airT = w.t + 0.3; r.airP = airAt(w, p); } if (r.airP) guideArrow(g, w, r.airP.x, r.airP.y, '#6cf0ff', '#ffffff'); } } // 숨이 줄면 가까운 숨 쉴 곳을 가리킨다
   for (const f of L) { const u = 1 - f.t / f.max;
     if (f.k === 'star') { const v = Math.max(0, (u - 0.45) / 0.55), x = f.x + (1 - v) * 130, y = f.y - (1 - v) * 210; if (v > 0) { for (let i = 0; i < 34; i++) { const k = i / 34, o = (hs(i, f.sd) - 0.5) * 7 * k; px(g, x + i * 1.6 + o, y - i * 2.6 + o, STC[k < 0.2 ? 3 : k < 0.5 ? 2 : 1], 1 - k, k < 0.4 ? 3 : 2); } ditherShape(g, (s) => { const o = []; for (let i = 0; i < 10; i++) { const a = (i / 10) * TAU + w.t * 9, q = (i & 1 ? 4 : 10) * s; o.push([x + Math.cos(a) * q, y + Math.sin(a) * q]); } return o; }, STC[2], 1, 1.25); px(g, x - 2, y - 2, '#ffffff', 1, 4); } }
     if (f.k === 'boom') { for (let i = 0; i < 22; i++) { const a = (i / 22) * TAU + hs(i, f.sd), d = f.r * (0.2 + u * (0.7 + hs(i, 2) * 0.6)), z = Math.sin(u * 3.1) * (6 + hs(i, 4) * 20); for (let j = 0; j < 4; j++) px(g, f.x + Math.cos(a) * (d - j * 2), f.y + Math.sin(a) * (d - j * 2) * 0.62 - z, STC[3 - j], 1 - u, j < 1 ? 3 : 2); } }

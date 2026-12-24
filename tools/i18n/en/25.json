@@ -1,4 +1,7 @@
 [
+"Three blood blades fly from enemies slain, seeking others · 50% attack each",
+"Two wisps from each fallen enemy chase the next · 50% attack",
+"Two wisps from each fallen enemy chase the next · 50% attack each",
 "Each kill grants +5% damage for 5s (max 10 stacks · +50",
 "Defeated",
 "Falling is not the end",
@@ -395,8 +398,5 @@
 "Both hands",
 "Two-handed weapon: damage +12",
 "Stats only with a two-handed weapon",
-"Two-handed twin swords: attack speed +15",
-"Two-handed ranged weapon: damage +8",
-"Two-Handed Battleaxe",
-"Two-handed fists: attack speed +8% · damage +5"
+"Two-handed twin swords: attack speed +15"
 ]

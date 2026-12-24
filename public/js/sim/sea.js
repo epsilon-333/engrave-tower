@@ -21,7 +21,7 @@ export const SEA = {
   geyser: { wind: 0.55, lines: [1, 3, 3], spread: 0.55, n: 9, step: 25, gap: 0.09, r: 19, k: 0.9 },
   part: { wind: 1.0, n: [1, 1, 2], len: 300, w: 20, hold: [1.15, 1.0, 0.9], cutK: 1.3, k: 1.5, out: 15, cross: 1.25 },
   eel: { wind: 0.5, n: [1, 2, 3], spd: 205, amp: 1.15, freq: 5.2, life: 2.6, r: 11, k: 0.8 },
-  flood: { wind: 1.2, t: 9, air: 4.2, pockets: [0, 3, 2], r: 34, dmg: 0.07 },
+  flood: { wind: 1.2, t: 9, air: 4.2, pockets: [0, 3, 2], r: 40, dmg: 0.07 },
   ship: { wind: 1, spd: 240, w: 74, k: 1.9, push: 230, wake: 46 },
 };
 const C = SEA;

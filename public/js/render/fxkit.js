@@ -3,7 +3,8 @@
 //  objs = { k2Objs 종류: { g(…) 바닥, s(…) 줄 세움, a(…) 맨 앞, slices(o) → y 여럿 } }
 import { sprite, frames } from './assets.js';
 import { hexA } from './color.js';
-export { ditherShape } from './dither.js';
+import { ditherShape } from './dither.js';
+export { ditherShape };
 export { hexA };
 export const R = Math.round, TAU = Math.PI * 2;
 export const hs = (i, s = 0) => { const x = Math.sin(i * 127.1 + s * 311.7) * 43758.5453; return x - Math.floor(x); };
@@ -36,3 +37,8 @@ export const lump = (key, r, P, seed = 0, amp = 0.16) => pixels(`lump_${key}_${r
   if (q > 1) return null; if (q > 1 - 1.3 / r) return [P[0], 1];
   const l = (-X * 0.5 - Y * 0.8) / r + Math.sin(X * 0.9 + seed) * Math.sin(Y * 0.8 + seed * 2) * 0.22; return [l > 0.5 ? P[4] : l > 0.12 ? P[3] : l > -0.35 ? P[2] : P[1], 1];
 });
+// 안전한 자리를 가리키는 화살표 셋 (내 발치에서 그쪽으로 · 깜박이며 흐른다)
+export function guideArrow(g, w, tx, ty, c1, c2) {
+  const p = w.player, b = Math.atan2(ty - p.y, tx - p.x), c = Math.cos(b), s = Math.sin(b);
+  for (let j = 0; j < 3; j++) { const d = 15 + j * 9 + 3 * Math.sin(w.t * 9), x = p.x + c * d, y = p.y - 4 + s * d * 0.85, sh = (k) => () => [[x + c * (5 + k), y + s * (5 + k)], [x - c * (3 + k) - s * (6 + k), y - s * (3 + k) + c * (6 + k)], [x - c * (0.5 - k), y - s * (0.5 - k)], [x - c * (3 + k) + s * (6 + k), y - s * (3 + k) - c * (6 + k)]]; ditherShape(g, sh(1.6), '#1c1418', 1, 1); ditherShape(g, sh(0), (Math.floor(w.t * 9) + 3 - j) % 3 ? c1 : c2, 1, 1); }
+}
