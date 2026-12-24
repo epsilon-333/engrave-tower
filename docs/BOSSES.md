@@ -1,0 +1,70 @@
+# 탑 보스 스무 마리 설계 (2026-12-24)
+
+사용자: 「걍 싸우는 게 기본 틀」 · 「부차적인 설명 없이 눈으로」 · 「이펙트만 다르고 내용은 똑같은 게 너무 많다 · 몇 개는 겹쳐도 되지만 개성이 없어지면 안 된다」 · 「공장관리자는 천재라 지형지물을 적재적소에」 · 「다 설계하고 다 고쳐」
+
+## 모든 보스가 지키는 것
+1. **몸짓 → 번쩍 → 공격 → 빈틈.** 기술마다 준비 자세가 다르고, 치기 직전 무기 끝이 한 번 번쩍이고, 큰 공격 뒤에는 눈에 보이는 빈틈이 있다. 안내 글은 없다.
+2. **걸음이 다르다.** 예전엔 거의 모두 족장처럼 옆걸음을 쳤다. 보스마다 제 걸음(`sim/gait.js`)이 있다.
+3. **기술은 열 개 남짓 · 서로 이어진다.** 앞 기술이 나를 몰아넣은 자리에 뒤 기술이 온다(`sim/gait.js` `CHAIN`).
+4. **같은 내용은 한두 보스만 갖는다.**
+
+| 같은 내용 | 갖는 보스 |
+|---|---|
+| 빈 틈으로 지나는 물결 | 10 이끼 골렘 · 80 바다의 왕(해일) |
+| 나를 가두기 | 5 족장(말뚝) · 90 파라오(관) |
+| 내 자리에 떨구기 | 30 뿔 기사 · 65 공장관리자 · 나머지는 많아야 하나 |
+| 땅속에서 쫓아와 솟기 | 75 해룡 · 85 채찍꾼 |
+| 졸졸 쫓아오는 것 | 50 사령술사(혼불) · 55 폭풍 새(회오리) |
+| 던졌다 되돌아오기 | 70 뇌철 군주 · 95 달의 기사 |
+| 끌어당기기 | 45 시체골렘 · 70 뇌철 군주 |
+| 도는 탄막 | 25 용암 거북 |
+
+## 한눈에
+
+| 층 | 보스 | 한마디 | 걸음 | 나에게 시키는 것 | 빈틈 |
+|---|---|---|---|---|---|
+| 5 | 가면 족장 | 사냥꾼 | 옆걸음 · 물러섬 | 몰아넣기 뒤의 덮치기를 읽는다 | 세 번 뛴 뒤 · 벽에 박은 뒤 |
+| 10 | 이끼 골렘 | 느리고 큰 한 방 | 쿵 · 쿵 곧장 | 크게 드는 것을 보고 한 번에 비킨다 | 주먹이 땅에 박힌 동안 |
+| 15 | 늪 마녀 | 땅을 빼앗는다 | 멀찍이 · 늪 위로 | 마른 땅을 골라 딛는다 | 마른 땅에 내려앉았을 때 |
+| 20 | 슬라임 왕 | 통통 튀며 덮친다 | 뛰어서만 움직인다 | 그림자를 보고 비킨다 | 철퍼덕 퍼졌을 때 |
+| 25 | 용암 거북 | 밀고 오는 벽 | 곧장 · 멈추지 않는다 | 돌에 처박게 만든다 | 뒤집혔을 때 |
+| 30 | 뿔 기사 | 쉬지 않는 돌진 | 빠르게 곧장 | 끌어들였다 비킨다 | 뿔이 박혔을 때 |
+| 35 | 서리 눈사람 | 던지고 미끄러진다 | 뒤뚱뒤뚱 · 얼음 위에선 쌩 | 얼음판을 읽고 선다 | 벽에 처박혔을 때 |
+| 40 | 얼음 여왕 | 멀리서 부린다 | 멀리 미끄러지듯 돈다 | 탄 사이로 파고든다 | 왈츠 끝의 인사 |
+| 45 | 시체골렘 | 붙잡고 끈다 | 질질 끌다 와락 | 손이 닿지 않게 재고 · 웅덩이를 피한다 | 벽에 부딪혔을 때 |
+| 50 | 사령술사 | 부하 뒤에 숨는다 | 부하 뒤로 숨는다 | 부하부터 벤다 | 부하가 다 쓰러졌을 때 |
+| 55 | 폭풍 새 | 스치고 간다 | 쉬지 않고 돈다 | 지나간 자리를 쫓아가 친다 | 내려앉았을 때 |
+| 60 | 하늘 고래 | 밀어낸다 | 가운데를 지킨다 | 떨어지지 않게 자리를 잡는다 | 배로 떨어졌을 때 |
+| 65 | 공장관리자 | 천재 | 기계를 사이에 두고 선다 | 내 자리를 읽히지 않고 · 제 기계에 당하게 한다 | 제 기계에 당했을 때 |
+| 70 | 뇌철 군주 | 밀고 당긴다 | 둥실 떠서 천천히 | 힘을 거슬러 걷는다 | 과열 |
+| 75 | 해룡 | 사라졌다 솟는다 | 구불구불 | 물결을 보고 자리를 읽는다 | 숨을 고르러 올라왔을 때 |
+| 80 | 바다의 왕 | 삼지창과 물 | 천천히 곧장 | 숨 쉴 땅을 지키며 싸운다 | 삼지창을 던졌을 때 |
+| 85 | 전갈 채찍꾼 | 채찍 끝이 아프다 | 채찍 끝 거리를 지킨다 | 안으로 파고든다 | 채찍이 땅에 박혔을 때 |
+| 90 | 파라오 | 그림글자가 켜진 차례로 | 거의 움직이지 않는다 | 켜진 차례를 읽는다 | 큰 부름 뒤 |
+| 95 | 부서진 달의 기사 | 들고 · 멈추고 · 벤다 | 한 걸음씩 곧장 | 서두르지 않는다 · 벤 자국에서 나온다 | 도끼를 뽑는 동안 |
+| 100 | 일식의 왕 | 마지막 | 1단계는 거의 안 걷는다 | 앞에서 배운 것을 섞어 쓴다 | 해를 잃었을 때 |
+
+## 보스마다 (남기는 기술 · 이어지는 순서 · 빈틈)
+
+코드의 기술 이름으로 적는다. 「뺌」은 다른 보스와 내용이 겹치거나 그 보스답지 않은 것 — 코드는 남기고 고르지만 않는다(`CUT`, sim/rites.js).
+
+- **5 가면 족장** — 그대로(2026-12-24에 먼저 고침).
+- **10 이끼 골렘** — 남김: punch(주먹이 땅에 박힌다) · butt · stomp · scatter · charge · jump · throw · ripple · clap · shell · repair · sig(바위 받아치기). 뺌: spear · bloom · faces · meteor. 이음: charge 벽 → repair / jump → scatter / stomp 기절 → punch. 빈틈: punch 뒤 주먹을 뽑는 동안 · jump 착지 뒤 무릎.
+- **15 늪 마녀** — 남김: melee · wave · swamp · croc(늪에서만) · roots · bind · orbFan(터진 자리에 늪) · broom · trap · spray. 뺌: orbs · ring · circle · doll · cauldron · mush. 이음: swamp → croc / bind → roots / wave → 밀려난 자리에 swamp. 빈틈: 빗자루에서 마른 땅에 내린 뒤.
+- **20 슬라임 왕** — 남김: slam · lash · ball · big · sink · puff · bounce · pools(제 점액 길이 솟는다) · call · roll · sig(삼키기). 뺌: wave · toss · spin · rain · grab. 이음: bounce → slam / sink → lash. 빈틈: slam 뒤 납작하게 퍼진 동안.
+- **25 용암 거북** — 남김: slam · bash · breath · orbs · charge · spikes · rocks · shell · erupt · heat. 뺌: wyrm · blade · spout (bombs · crawl · inhale은 사용자와 정한 것이라 읽고 정한다). 이음: rocks → charge / bash → breath. 빈틈: 뒤집힘.
+- **30 뿔 기사** — 남김: butt · punches · spin · leap · dash · slash · wave · rain · ignite · cage · flare · sig(투우). 뺌: gore · tornado · orb. 이음: butt 벽 → dash / leap → spin. 빈틈: 뿔이 박힌 동안.
+- **35 서리 눈사람** — 남김: butt · slam(얼음판) · breath · throw/fan · roll · adds · slide · domino · hole. 뺌: hat · gifts · saws · globe · rain. 이음: slam 얼음판 → slide / breath로 밀고 → throw. 빈틈: 벽에 처박혔을 때.
+- **40 얼음 여왕** — 남김: wall(+고드름) · spikes · lance · chunk · icicles · blink · ring · crush · waltz. 뺌: comet · chandelier · mirrors · rose · zero. 이음: blink → lance / crush → lance. 빈틈: waltz 끝의 인사.
+- **45 시체골렘** — 남김: hook · upper · slam · rush · toss · breath · spikes · grab · adds · eat · stomp · burst · sig(기어오는 팔) · 가짜 죽음. 뺌: drop · maggot. 이음: grab → upper → slam. 빈틈: rush가 벽에 부딪혔을 때.
+- **50 사령술사** — 남김: raise · archers · giant · wraith · swipe · wisp · lance · boom · chain · hands · sac. 뺌: ring · cage · curse. 이음: raise → chain / 부하 시체 → boom. 빈틈: 부하가 다 쓰러졌을 때.
+- **55 폭풍 새** — 남김: dash · dash3 · dive · fan · gust · vanish · carpet · twister · circle · screech · eye. 뺌: rain · trap · ring · egg · chain. 이음: gust → dash. 빈틈: 내려앉았을 때.
+- **60 하늘 고래** — 남김: ram · tail · spout · breach · band · tide · collapse · calves · thunder · sig(물결). 뺌: swallow · inhale · drops · bubble · cloud. 이음: collapse → 구멍 쪽으로 spout · band. 빈틈: breach 뒤 배로 떨어졌을 때.
+- **65 공장관리자** — 남김: punch · combo · rocket · press · spikes · oil · lasers · missiles · drones · shutter · overload. 뺌: spin · grid · zap · magnet. 내 자리를 보고 기계를 고른다: 벽 쪽 = 압착기로 벽 앞을 차례로 / 가운데 = 가시 바닥 + 비는 줄에 로켓 주먹 / 멀리 = 셔터 + 열린 문에 미사일 / 기름 위 = 레이저로 불 / 붙음 = 기름 · 가시 쪽으로 렌치. 약점: 제 압착기 밑 · 불붙은 기름에 서 있으면 크게 비틀. 켜지는 기계까지 바닥의 전선 불빛이 달려간다.
+- **70 뇌철 군주** — 남김: 척력 · 인력 → 방전 · shards(되돌아온다) · fist · 극성 · 피뢰침 · 전자기포 → 과열 · sling · 자기 폭풍 · poles. 뺌: junk · gears · coils · train · 낙뢰.
+- **75 해룡** — 남김: bite · whip · dive · breath · tail · pearl · coil · sky · current · heads. 뺌: ring · scales · roar · bolts · balls. 이음: dive → bite → dive. 빈틈: 숨을 고르러 올라왔을 때.
+- **80 바다의 왕** — 남김: thrust · sweep · slam · javelin(맨손) · maw · tide · part · flood · kraken · ship · geyser. 뺌: sharks · clams · rain · whirl. 이음: part → thrust / tide → thrust. 빈틈: 던진 삼지창을 걸어가 뽑을 때까지.
+- **85 전갈 채찍꾼** — 남김: lash · crack · hook → kick → crack · whirl · burrow → tail · fan · swing · cross · giant · crabs. 뺌: lasso · wire · snake. 빈틈: 채찍이 땅에 박혔을 때.
+- **90 파라오** — 남김: flail · mummy · curse · ray · pyra · obel · coffin · glyph · wing · boat · gaze. 뺌: hook · scarab · cobra · wraps. 이음: coffin → obel. 빈틈: 큰 부름 뒤.
+- **95 부서진 달의 기사** — 남김: cleave · chop · leap · wave · judge · guard · throw · shatter · fall · night · stomp · sig(칼 마주치기). 뺌: pull · orbit · sigil · call · spin. 빈틈: 박힌 칼 · 도끼를 뽑는 동안.
+- **100 일식의 왕** — 남김: slash · plunge · thrust · step · pulse · arch · crown · shades · stars · dawn · eclipse · fall · twins. 뺌: corona. 빈틈: 해를 잃었을 때.
