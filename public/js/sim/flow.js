@@ -81,6 +81,13 @@ export const FLOW = {
     chain: { push: [['sling', [0.65, 0.8, 0.95], { wait: 0.1, free: true, when: (w, e, p, mv) => mv.won && D(e, p) > 60 }]], pull: [['push', [0.55, 0.7, 0.85], { wait: 0, free: true, when: (w, e, p, mv) => mv.won }]], clap: [['pull', [0.5, 0.65, 0.8], { wait: 0, when: (w, e, p, mv) => mv.won && D(e, p) > 60 }]],
       shards: [['push', [0.6, 0.75, 0.9], { wait: 0, when: (w, e, p) => D(e, p) < 90 }], ['sling', [0, 0.35, 0.5], { wait: 0.05 }]], rods: [['pull', [0.35, 0.5, 0.65], { wait: 0.5, when: (w, e, p) => D(e, p) > 60 }], ['push', 0.7, { wait: 0.4 }]], poles: [['rail', [0.5, 0.65, 0.8], { wait: 0.25 }], ['clap', 0.6, { wait: 0.2 }]] },
     rest: { palm: (w, e, p, mv, ph) => (mv.won ? 0 : [0.6, 0.5, 0.42][ph]), push: (w, e, p, mv, ph) => (mv.won ? 0 : [0.55, 0.48, 0.4][ph]), pull: (w, e, p, mv, ph) => (mv.won ? 0 : [0.7, 0.6, 0.5][ph]), clap: 0.35 } },
+  // 75 해룡: 물 밑의 긴 몸 — 내 발밑에서 솟자마자 덥석 문다 · 물면 꼬리로 훑고 · 헛치면 도로 물속으로 · 꼬리로 쳐낸 쪽으로 물살을 가르며 쫓는다 · 지나간 자리에서 돌아 꼬리로 훑는다 · 물줄기를 피해 파고들면 문다
+  //    솟은 뒤에는 물 위에 떠서 숨을 고르고 · 여의주가 깨지면 비틀거리고 · 하늘에서 처박히면 한참 어질어질하다 (sim/seadragon.js stagger)
+  drg: { every: 2.2,
+    chain: { dive: [['bite', [0.55, 0.7, 0.85], { wait: 0, free: true, when: (w, e, p) => D(e, p) < 92 }]], bite: [['whip', [0.5, 0.65, 0.8], { wait: 0, when: (w, e, p, mv) => mv.won && D(e, p) < 84 }], ['dive', [0.35, 0.5, 0.65], { wait: 0, when: (w, e, p, mv) => !mv.won && D(e, p) > 92 }]],
+      whip: [['surge', [0.6, 0.75, 0.9], { wait: 0, free: true, when: (w, e, p, mv) => mv.won && D(e, p) > 66 }]], tail: [['surge', [0.5, 0.65, 0.8], { wait: 0.05, when: (w, e, p) => D(e, p) > 66 }]], surge: [['whip', 0.6, { wait: 0, when: (w, e, p) => D(e, p) < 78 }], ['tail', [0.35, 0.5, 0.65], { wait: 0, when: (w, e, p) => D(e, p) > 90 }]],
+      breath: [['bite', [0.5, 0.65, 0.8], { wait: 0, when: (w, e, p) => D(e, p) < 84 }]], whirl: [['bite', 1, { wait: 0, free: true, when: (w, e, p, mv) => mv.won && D(e, p) < 92 }]] },
+    rest: { dive: [1.3, 1.15, 1], bite: (w, e, p, mv) => (mv.won ? 0 : 0.45), surge: 0.5, breath: 0.4, pearl: 0.6, whirl: 1.4 } },
 };
 
 const REST = {
