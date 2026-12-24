@@ -66,6 +66,11 @@ const THEMES = {
     face: { cols: ['#2a3040', '#58627a', '#8a96ae', '#d8e4f4'], kind: 'brick' }, mass: ['#141824', '#1c2230', '#aab8d0'],
     drip: null, bits: [['sparkle', 0.18], ['shard', 0.06], ['crack', 0.06]],
   },
+  lode: { // 자기장의 방 (70층 뇌철 군주): 검푸른 자철석 바닥에 구리로 새긴 자기력선 (두 극 사이를 활처럼 잇는다) · 가운데 나침반 · 벽은 구리 코일
+    base: ['#3a4155', '#434b61', '#31374a'], flux: ['#a4683a', '#c98a50', '#20242f', '#6e4a30'], patch: { cols: ['#30364a', '#353c50', '#2a3040'], cover: 0.2, wall: 0.2, sc: 34 },
+    face: { cols: ['#151926', '#3a4054', '#535c76', '#b87a40'], kind: 'coil' }, mass: ['#0d1019', '#141824', '#6e7a98'],
+    drip: null, bits: [['bolt', 0.04], ['filing', 0.12]],
+  },
   factory: { // 공장 홀 (65층 공장관리자): 못 박은 철판 · 배수 창살 · 기름 얼룩 (격자 32칸)
     base: ['#4e5363', '#5a6072', '#434856'], plate: { cols: ['#2a2d38', '#6e7588', '#363a47'], hz: ['#b08a34', '#26262c'] }, patch: { cols: ['#3a3a44', '#40404b', '#343540'], cover: 0.13, wall: 0.1, sc: 26 },
     face: { cols: ['#1c1e28', '#3e4252', '#585e72', '#b08a34'], kind: 'brick' }, mass: ['#101218', '#181a22', '#6e7588'],
@@ -94,7 +99,7 @@ const THEMES = {
 };
 const GLY = [[30, 33, 45, 33, 30, 12], [12, 30, 12, 12, 12, 30], [63, 33, 63, 4, 4, 28], [2, 5, 10, 20, 40, 48], [18, 63, 18, 18, 63, 18], [28, 34, 28, 8, 28, 8], [48, 12, 3, 48, 12, 3], [8, 28, 62, 28, 20, 34]]; // 그림글자 (6×6 비트)
 export const isShoal = (w) => w.zone?.id === 'clock' && w.climb?.f === 75;
-const themeOf = (w) => THEMES[isShoal(w) ? 'shoal' : w.zone.id === 'frost' && w.climb?.f === 40 ? 'ball' : w.zone.id === 'mirror' && w.climb?.f === 65 ? 'factory' : w.zone.id === 'sky' && w.climb?.f === 55 ? 'nest' : w.zone.id];
+const themeOf = (w) => THEMES[isShoal(w) ? 'shoal' : w.zone.id === 'frost' && w.climb?.f === 40 ? 'ball' : w.zone.id === 'mirror' && w.climb?.f === 65 ? 'factory' : w.zone.id === 'mirror' && w.climb?.f === 70 ? 'lode' : w.zone.id === 'sky' && w.climb?.f === 55 ? 'nest' : w.zone.id];
 export const hasGroundTheme = (world) => !!(world.zone && THEMES[world.zone.id] && !world.map.outdoor && !world.map.plaza && !world.map.ship && !world.map.underwater);
 
 // 땅 · 덮개 · 판석은 맵의 칸과 상관없는 고정 무늬라 한 번만 셈한다 (책장 · 무너지는 벽으로 다시 그릴 때는 벽만 다시)
@@ -108,7 +113,7 @@ function groundLayer(world, T, W, H) {
   const near = new Float32Array(tw * th);
   for (let y = 0; y < th; y++) for (let x = 0; x < tw; x++) { let n = 0; for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) { const xx = x + dx, yy = y + dy; if (xx < 0 || yy < 0 || xx >= tw || yy >= th || world.tiles[yy * tw + xx] === T_WALL) n++; } near[y * tw + x] = n / 25; }
   const nearAt = (x, y) => { const fx = Math.max(0, Math.min(tw - 1.001, x / TILE - 0.5)), fy = Math.max(0, Math.min(th - 1.001, y / TILE - 0.5)), x0 = fx | 0, y0 = fy | 0, u = fx - x0, v = fy - y0, x1 = Math.min(tw - 1, x0 + 1), y1 = Math.min(th - 1, y0 + 1); const a = near[y0 * tw + x0], b = near[y0 * tw + x1], c2 = near[y1 * tw + x0], d = near[y1 * tw + x1]; return a + (b - a) * u + (c2 - a) * v + (a - b - c2 + d) * u * v; };
-  const L = T.ball && T.ball.map(hex), G = T.plate && T.plate.cols.map(hex), HZ = G && T.plate.hz.map(hex), R = T.rock && T.rock.cols.map(hex), V = T.veins && hex(T.veins.col), ALL = [...B, ...(P || []), ...(R || []), ...(V ? [V] : []), ...(G ? [...G, ...HZ] : []), ...(L || [])], ix = new Uint8Array(W * H);
+  const L = T.ball && T.ball.map(hex), G = T.plate && T.plate.cols.map(hex), HZ = G && T.plate.hz.map(hex), R = T.rock && T.rock.cols.map(hex), V = T.veins && hex(T.veins.col), ALL = [...B, ...(P || []), ...(R || []), ...(V ? [V] : []), ...(G ? [...G, ...HZ] : []), ...(L || []), ...(T.flux || []).map(hex)], F = T.flux && ALL.slice(-T.flux.length), fc = F && (world.climb?.center || { x: W / 2, y: H / 2 }), ix = new Uint8Array(W * H);
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
     const dz = BAYER[(y & 3) * 4 + (x & 3)];
     let n = noise(x, y, 40, 11) * 0.7 + noise(x, y, 13, 12) * 0.3;
@@ -120,6 +125,10 @@ function groundLayer(world, T, W, H) {
     if (G) { const gx = Math.floor(x / 32), gy = Math.floor(y / 32), lx = x % 32, ly = y % 32, v = rnd(gx, gy, 81); col = v < 0.2 ? B[2] : v > 0.78 ? B[1] : B[0]; // 철판: 이음새 · 윗단 빛 · 네 귀 못 · 가끔 창살 · 가끔 미끄럼 막이 무늬
       if (lx === 0 || ly === 0) { col = G[0]; hard = true; } else if (ly === 1 || lx === 1) { col = v < 0.2 ? B[0] : B[1]; hard = true; } else if ((lx === 4 || lx === 28) && (ly === 4 || ly === 28)) { col = G[1]; hard = true; } else if ((lx === 4 || lx === 28 || lx === 5 || lx === 29) && (ly === 5 || ly === 29)) { col = G[0]; hard = true; }
       else if (v > 0.93) { if (lx > 6 && lx < 27 && ly > 6 && ly < 27) { col = ly % 4 < 2 ? G[0] : lx === 7 || lx === 26 || lx === 16 ? G[2] : G[1]; if (ly % 4 === 3) col = G[2]; hard = true; } } else if (v > 0.6 && v < 0.78) { const q = (lx + (ly >> 3 & 1) * 4) % 8, p = ly % 8; if (lx > 6 && lx < 27 && ly > 6 && ly < 27 && ((ly >> 3 & 1) ? q === p % 4 + 2 && p < 4 : q === 5 - p % 4 && p < 4)) { col = B[1]; hard = true; } } }
+    if (F) { const X = x + 0.5 - fc.x, Y = (y + 0.5 - fc.y) / 0.8, q = Math.hypot(X, Y), A = 236, r1 = Math.hypot(X + A, Y), r2 = Math.hypot(X - A, Y), an = Math.atan2(Y, X); // 자기력선: 두 극(좌우 벽 쪽)을 잇는 활 — 선까지의 거리를 셈해 어디서나 같은 굵기로
+      if (q > 60) { const psi = (Math.atan2(Y, X + A) - Math.atan2(Y, X - A)) / (Math.PI / 9), k = Math.round(psi), d = (psi - k) * (Math.PI / 9) * r1 * r2 / (2 * A); if (r1 > 26 && r2 > 26 && Math.abs(d) < 2.1) { col = Math.abs(d) < 1.1 ? (noise(x, y, 14, 71) > 0.6 ? F[1] : F[0]) : F[2]; hard = true; } for (const rr of [r1, r2]) if (Math.abs(rr - 27) < 2.4) { col = Math.abs(rr - 27) < 1.3 ? F[1] : F[2]; hard = true; } else if (rr < 25) { col = rr < 9 ? (rr < 7 ? F[0] : F[2]) : B[2]; hard = rr < 9; } }
+      else { const t = ((an / (Math.PI * 2) * 32 + 64) % 1 + 1) % 1, big = Math.abs(((an / (Math.PI * 2) * 8 + 16.5) % 1 + 1) % 1 - 0.5) * q * 0.785 < 1.1, s4 = Math.abs(Math.sin(an * 2)), lim = 40 / (1 + s4 * 4.4); // 가운데 나침반: 두 겹 고리 · 눈금 · 네 갈래 별
+        if (q > 57.8) { col = F[2]; hard = true; } else if (q > 55.4) { col = F[1]; hard = true; } else if (q > 54) { col = F[2]; hard = true; } else if (q > 46 && q < 53 && (big || (q > 50 && Math.abs(t - 0.5) * q * 0.196 < 0.7))) { col = F[0]; hard = true; } else if (Math.abs(q - 44) < 0.9) { col = F[3]; hard = true; } else if (q < lim) { const side = Math.sin(an * 4) > 0; col = q > lim - 1.6 ? F[2] : side ? F[1] : F[3]; hard = true; } } }
     // 드러난 바위 · 얼음판: 땅에서 자연스럽게 솟은 덩어리 (모서리는 디더링, 아래쪽 가장자리만 살짝 그늘)
     if (R) {
       const r = noise(x, y, T.rock.sc, 21) * 0.86 + noise(x, y, 8, 22) * 0.14, th0 = 1 - T.rock.amt;
@@ -149,7 +158,8 @@ function groundLayer(world, T, W, H) {
 
 export function paintTowerGround(world, g) {
   const T = themeOf(world), { tw, th, tiles } = world, W = tw * TILE, H = th * TILE;
-  const at = (x, y) => (x < 0 || y < 0 || x >= tw || y >= th ? T_WALL : tiles[y * tw + x]);
+  const post = new Set(); for (const c of world.map.coils || []) for (const [i, j] of [[-1, -1], [0, -1], [-1, 0], [0, 0]]) post.add((c.y / TILE + j) * tw + c.x / TILE + i); // 전자석 기둥 밑은 바닥으로 그린다 (기둥은 따로 세운다 · render/magnetfx.js)
+  const at = (x, y) => (x < 0 || y < 0 || x >= tw || y >= th ? T_WALL : post.has(y * tw + x) ? 0 : tiles[y * tw + x]);
   const solid = (t) => t === T_WALL || t === T_CRACK, open = (x, y) => !solid(at(x, y)), face = (x, y) => solid(at(x, y)) && open(x, y + 1);
   const ground = groundLayer(world, T, W, H);
   const img = g.createImageData(W, H), d = img.data;
@@ -198,6 +208,8 @@ export function paintTowerGround(world, g) {
         c = inY === 3 || inX === 0 ? F[0] : inY === 0 ? F[2] : v < 0.35 ? F[0].map((q, i) => (q + F[1][i]) >> 1) : v > 0.8 ? F[2] : F[1];
       } else if (T.face.kind === 'column') { // 홈이 파인 기둥이 늘어선 벽 · 위는 금띠 물결무늬
         const cxx = (px0 + lx) % 12; c = ly < 4 ? (ly === 2 ? (((x >> 1) + (ly & 1)) % 3 ? F[3] : F[0]) : F[2]) : ly > 12 ? (ly === 13 ? F[2] : F[1]) : cxx < 2 ? F[0] : cxx === 2 || cxx === 5 || cxx === 8 ? F[2] : cxx === 11 ? F[0] : F[1]; if (dz + rnd(x >> 1, y >> 1, 57) * 0.5 > 0.47) c = F[0].map((q, i) => (q + F[1][i]) >> 1);
+      } else if (T.face.kind === 'coil') { // 쇠기둥 사이마다 구리 줄을 촘촘히 감은 벽
+        const q = x % 32; c = q < 7 ? (q === 0 || q === 6 ? F[0] : q === 1 || (ly === 8 && q === 3) ? F[2] : F[1]) : ly < 3 || ly > 12 ? F[1] : hex((ly - 3) % 3 === 0 ? '#c98a50' : (ly - 3) % 3 === 1 ? '#8e5630' : '#3a2418'); if (q === 7 && ly > 1) c = F[0];
       } else if (T.face.kind === 'glyph') { // 사암 벽: 새긴 그림글자가 한 줄 · 청록 칠이 남아 있다
         const gx = Math.floor(x / 8), ix = x % 8, iy = ly - 5, h = hash(gx, ty, 58), on = iy >= 0 && iy < 6 && ix > 0 && ix < 7 && ((GLY[h % GLY.length][iy] >> (6 - ix)) & 1); c = ly === 3 || ly === 12 ? F[0] : ly === 2 ? F[3] : on ? (h % 5 === 0 ? F[3] : F[0]) : rnd(x >> 1, y >> 1, 59) + dz > 0.75 ? F[2] : F[1]; if (ly > 12 && (x + (ty & 1) * 6) % 13 === 0) c = F[0];
       } else { // 바위 층: 비스듬한 결 · 어두운 틈
@@ -255,6 +267,7 @@ export function paintTowerGround(world, g) {
       case 'flower': { const c = ['#ff9ad8', '#fff0a0', '#a8d8ff', '#ffffff'][v]; C('#2a5a2a', 0, -2, 1, 2); C(c, -1, -4, 3, 1); C(c, 0, -5, 1, 3); C('#ffe060', 0, -4, 1, 1); break; }
       case 'shard': C('#1a2030', -1, -2, 3, 3); C('#d8ecff', 0, -2, 1, 2); C('#ffffff', 0, -2, 1, 1); break;
       case 'gear': C('#1a140e', -2, -2, 5, 5); C('#a88040', -1, -1, 3, 3); C('#d8b060', -1, -1, 3, 1); C('#1a140e', 0, 0, 1, 1); C('#a88040', -3, 0, 1, 1); C('#a88040', 3, 0, 1, 1); C('#a88040', 0, -3, 1, 1); C('#a88040', 0, 3, 1, 1); break;
+      case 'filing': for (let i = 0; i < 4; i++) { const a = rnd(x, i, 5) * 6.3, X = Math.round((rnd(y, i, 6) - 0.5) * 9), Y = Math.round((rnd(x + y, i, 7) - 0.5) * 6); C('#171b26', X, Y, 2, 1); C('#171b26', X + Math.round(Math.cos(a)), Y - 1, 1, 1); C('#7a86a4', X, Y - 1, 1, 1, 0.7); } break;
       case 'bolt': C('#1a140e', 0, 0, 2, 2); C('#c8b8a0', 0, 0, 1, 1); break;
       case 'paper': C('#1a1410', -2, -1, 5, 3, 0.5); C('#e8dcc0', -2, -1, 4, 2); C('#a89a80', -1, 0, 3, 1); break;
       case 'inkDot': C('#0a0818', -1, 0, 3, 2, 0.8); C('#0a0818', 2, 1, 1, 1, 0.6); break;

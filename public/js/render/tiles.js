@@ -128,7 +128,7 @@ function towerStatic(g, world, at, z) {
       }
     }
   }
-  if (z.gimmick === 'mirror') for (let y = 1; y < world.th - 1; y++) for (let x = 0; x < world.tw; x++) { // 벽면마다 비스듬한 빛줄기 (거울)
+  if (z.gimmick === 'mirror' && !world.map.coils && world.climb?.f !== 65) for (let y = 1; y < world.th - 1; y++) for (let x = 0; x < world.tw; x++) { // 벽면마다 비스듬한 빛줄기 (거울)
     const t = at(x, y); if (t !== T_WALL || at(x, y + 1) === T_WALL) continue;
     const px = x * TILE, py = y * TILE, h = hash(x, y, 9);
     g.fillStyle = 'rgba(200,225,255,0.22)'; g.fillRect(px, py + 2, TILE, TILE - 4);

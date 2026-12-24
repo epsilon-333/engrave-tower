@@ -1,146 +1,171 @@
-// 70층 뇌철 군주 이펙트 (sim/magnet.js): 도트 번개 · 쇳조각 · 피뢰침 · 떨어져 날아가는 주먹 · 말굽자석 표식 · 쇳가루 자기장 무늬
-// 번개는 금빛 테 + 흰 심 지그재그 · 자기장은 고리나 원이 아니라 쇳가루가 결을 따라 늘어선 무늬(그려 둔 한 장)
-// Renderer.prototype 에 붙는다 — this 는 Renderer
+// 70층 뇌철 군주 이펙트 (sim/magnet.js 의 'ld…' 사건 · k2Objs 의 ld 물건) · 2026-12-24 다시 그림
+//   힘의 쪽은 쇳가루가 보여 준다: 바닥의 쇳가루가 가시처럼 곤두서 미는 힘이면 바깥으로(끝이 빨강) · 당기는 힘이면 안으로(끝이 파랑) 눕고 · 번개가 모이면 곧게 서서 끝이 금빛이 된다
+//   번개는 금빛 활 — 두 극 사이에 휘어 걸린다 (폭풍 새의 갈래 번개 · 공장의 꺾인 전기와 다르게) · 타 버린 자리에는 나뭇가지 무늬가 남는다
+//   두 손 · 고철 · 말굽자석 · 피뢰침 · 전자석 기둥은 tools/fx_lode.py 로 찍은 도트
 import { sfx } from '../audio.js';
 import { stormPieces, LODE } from '../sim/magnet.js';
-import { sprite, frames } from './assets.js';
+import { R, TAU, hs, px, spr, memo, pixels, mid, cloud, CLOUD_N, crater, onLand, noise, hexA } from './fxkit.js';
+import { strip, lay, ink, N } from './water.js';
 
-const R = Math.round, TAU = Math.PI * 2, RY = 0.7;
-const C = { ink: '#181422', dark: '#3f4560', mid: '#66708e', lite: '#9ba8c2', white: '#e0eaf4', cop: '#c87e40', copL: '#f2bc70', copD: '#8e4a2c', red: '#dc4a3c', redD: '#a0242f', redL: '#ff8a68', blue: '#3f86e4', blueD: '#2648a4', blueL: '#80c4ff', e0: '#e89a20', e1: '#ffd040', e2: '#ffee90', e3: '#fffbd8' };
-const hsh = (a, b) => { let h = (Math.imul(a + 11, 374761393) + Math.imul(b + 5, 668265263)) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
-const cv = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return [c, c.getContext('2d')]; };
-const pix = (rows, pal) => { const [c, g] = cv(rows[0].length, rows.length); rows.forEach((r, y) => [...r].forEach((ch, x) => { if (pal[ch]) { g.fillStyle = pal[ch]; g.fillRect(x, y, 1, 1); } })); return c; };
-const P = { k: C.ink, d: C.dark, m: C.mid, l: C.lite, w: C.white, c: C.cop, C: C.copL, r: C.red, R: C.redD, b: C.blue, B: C.blueD };
+const GY = 0.62, clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+const FE = ['#0c0f16', '#262c3a', '#525d78', '#98a5c2'];           // 쇳가루
+const RP = ['#6a1218', '#dc3a3c', '#ff8a74'], BP = ['#143a72', '#2f7fe4', '#86c6ff'], AU = ['#7a3a08', '#f0a020', '#ffe680', '#fffbe6'];
+const TIP = [[FE[2], FE[3]], [RP[1], RP[2]], [BP[1], BP[2]], [AU[1], AU[3]]]; // 쇠 · 빨강(밈) · 파랑(당김) · 금(번개)
+const DST = ['#1c202c', '#363c4c', '#565e72', '#7a849a', '#a4aec2'];
+const boss = (w, id) => w.enemies.find((e) => e.id === id && !e.dead);
+const at = (r, e, i) => r.bossPt(e, i);
 
-// 도트 번개: 마디마다 꺾이고 · 금빛 테 안에 흰 심 · 가지 몇 (굵기 w)
-export function zigzag(g, x1, y1, x2, y2, seed, w = 1, wob = 6, forks = 1) {
-  const L = Math.hypot(x2 - x1, y2 - y1) || 1, n = Math.max(2, R(L / 11)), nx = -(y2 - y1) / L, ny = (x2 - x1) / L, pts = [];
-  for (let i = 0; i <= n; i++) { const o = i === 0 || i === n ? 0 : (hsh(i, seed) - 0.5) * 2 * wob; pts.push([x1 + (x2 - x1) * i / n + nx * o, y1 + (y2 - y1) * i / n + ny * o]); }
-  const cells = []; const walk = (a, b, k) => { const m = Math.max(1, Math.ceil(Math.max(Math.abs(b[0] - a[0]), Math.abs(b[1] - a[1])))); for (let i = 0; i < m; i++) cells.push([R(a[0] + (b[0] - a[0]) * i / m), R(a[1] + (b[1] - a[1]) * i / m), k]); };
-  for (let i = 0; i < n; i++) walk(pts[i], pts[i + 1], w);
-  if (forks) for (let i = 1; i < n; i++) if (hsh(i, seed + 40) < 0.4 * forks) { const a = Math.atan2(y2 - y1, x2 - x1) + (hsh(i, seed + 3) < 0.5 ? 1 : -1) * (0.6 + hsh(i, seed + 5) * 0.5), l = 6 + hsh(i, seed + 7) * 9, m = [pts[i][0] + Math.cos(a) * l, pts[i][1] + Math.sin(a) * l]; walk(pts[i], m, 0); walk(m, [m[0] + Math.cos(a - 0.7) * l * 0.6, m[1] + Math.sin(a - 0.7) * l * 0.6], 0); }
-  g.fillStyle = C.e0; for (const [x, y, k] of cells) g.fillRect(x - k - 1, y - k, k * 2 + 3, k * 2 + 1);
-  g.fillStyle = C.e1; for (const [x, y, k] of cells) g.fillRect(x - k, y - k - (k ? 0 : 0), k * 2 + 1, k * 2 + 1);
-  g.fillStyle = C.e3; for (const [x, y, k] of cells) g.fillRect(x - (k >> 1), y - (k >> 1), k + (k ? 0 : 1), k + (k ? 0 : 1));
+// ── 쇳가루 가시 하나 (h 길이 · d 눕는 쪽 16방향, 16 = 곧게 · t 끝 색) ──
+const ND = new Map();
+function needle(h, d, t) {
+  const k = h * 1000 + d * 10 + t; let q = ND.get(k); if (q) return q;
+  const W = Math.ceil(h * 0.7) * 2 + 6, H = Math.ceil(h * 1.25) + 6, c = document.createElement('canvas'), g = c.getContext('2d'); c.width = W; c.height = H; const ax = W >> 1, ay = H - 3, co = d === 16 ? 0 : Math.cos(d / 16 * TAU), si = d === 16 ? 0 : Math.sin(d / 16 * TAU), n = Math.ceil(h * 1.3);
+  for (const pass of [0, 1]) for (let i = 0; i <= n; i++) { const u = i / n, b = u ** 1.25, x = ax + R(co * h * 0.62 * b), y = ay - R(h * (d === 16 ? 1 : 0.8) * u - si * h * 0.42 * b), wd = h > 5 && u < 0.3 ? 3 : u < 0.62 ? 2 : 1; if (!pass) { g.fillStyle = FE[0]; g.fillRect(x - (wd >> 1), y, wd + (u < 0.8 ? 1 : 0), 1); } else { g.fillStyle = u > 0.9 ? TIP[t][1] : u > 0.62 ? TIP[t][0] : u > 0.3 ? FE[2] : FE[1]; g.fillRect(x - (wd >> 1), y, Math.max(1, wd - 1), 1); } }
+  q = { c, ax, ay }; ND.set(k, q); return q;
 }
-// 쇳조각 네 가지(부러진 칼날 · 톱니바퀴 · 찌그러진 판 · 너트 박힌 쇠막대) · 여덟 방향 (미리 그려 둔다)
-const SCRAP = [['......kk......', '.....kwlk.....', '.....kwlk.....', '....kwlmk.....', '....kwlmk.....', '....kwlmdk....', '....kwlmdk....', '....kwlmdk....', '...kwllmdk....', '...kwllmmdk...', '...kwllmmdk...', '...klkllmdk...', '....k.klkk....', '.......k......'],
-  ['....kkkkk.....', '.kk.klwlk.kk..', 'klwkkllmkklmk.', 'kllllllmmmmdk.', '.klllkkkmmdk..', 'kkllk...kmdkk.', 'klllk...kmmdk.', 'klmlk...kmmdk.', 'kkmmk...kmdkk.', '.kmmmkkkmddk..', 'kmmmmmmmddddk.', 'kmdkkmmdkkddk.', '.kk.kmddk.kk..', '....kkkkk.....'],
-  ['..kkkkk.......', '.kwwllmkkk....', 'kwlllllmmmkk..', 'klCllllmmmmdk.', 'kllllkkmmmmmdk', '.klllkkmmmmmdk', '.kllllmmmmCddk', '..klmmmmmmdddk', '..kmmmmmdddkk.', '...kmmdddkk...', '....kkkkk.....'],
-  ['.kkkk.........', 'kwlmdk........', 'klkkmk........', 'klkkmkk.......', 'kmmmdlmk......', '.kkkklmmk.....', '....kwlmmk....', '.....kwlmmk...', '......kwlmkkk.', '.......kcCcdk.', '........kCcddk', '.........kddk.', '..........kk..']];
-const SC = new Map();
-function scrapImg(kind, rot) { const k = kind % SCRAP.length * 8 + rot; if (SC.has(k)) return SC.get(k);
-  const b = pix(SCRAP[kind % SCRAP.length], P), [c, g] = cv(18, 18), src = b.getContext('2d').getImageData(0, 0, b.width, b.height).data, a = -rot * TAU / 8, ca = Math.cos(a), sa = Math.sin(a);
-  for (let y = 0; y < 18; y++) for (let x = 0; x < 18; x++) { const dx = x - 8.5, dy = y - 8.5, u = Math.floor(dx * ca - dy * sa + b.width / 2), v = Math.floor(dx * sa + dy * ca + b.height / 2); if (u < 0 || v < 0 || u >= b.width || v >= b.height) continue; const i = (v * b.width + u) * 4; if (src[i + 3]) { g.fillStyle = `rgb(${src[i]},${src[i + 1]},${src[i + 2]})`; g.fillRect(x, y, 1, 1); } }
-  SC.set(k, c); return c; }
-// 피뢰침: 구리 코일을 감은 쇠막대 · 꼭대기 구슬
-const ROD = pix(['...kkk...', '..kCwCk..', '..kcCck..', '...kck...', '...klk...', '..kcCck..', '...kmk...', '..kcCck..', '...kmk...', '..kcCck..', '...kmk...', '..kcCck..', '...kmk...', '...klk...', '...kmk...', '...kmk...', '...klk...', '...kmk...', '..klmdk..', '.klmmddk.', '.kkkkkkk.'], P);
-// 말굽자석 표식 (빨강 = 밀림 · 파랑 = 끌림)
-const magnet = (a, b) => pix(['.kkkkkk.....kkkkkk.', 'kwwwwlk.....kwwwwlk', 'kwlllmk.....kwlllmk', 'kwlllmk.....kwlllmk', 'kkkkkkk.....kkkkkkk', 'kaabbbk.....kaabbbk', 'kaabbbk.....kaabbbk', 'kaabbbk.....kaabbbk', 'kaabbbbk...kabbbbbk', 'kaaabbbbkkkabbbbbbk', '.kaabbbbbbbbbbbbbk.', '.kaaabbbbbbbbbbbbk.', '..kkaabbbbbbbbbkk..', '....kkbbbbbbbkk....', '......kkkkkkk......'], { ...P, a, b });
-const MAG = { 1: magnet(C.redL, C.red), [-1]: magnet(C.blueL, C.blue) };
-// 쇳가루 무늬: 자석의 두 극에서 휘어 나오는 결을 따라 짧은 쇳가루가 늘어선다 (둥근 고리가 아니다)
-const FIL = new Map();
-function filings(r, pol) { const k = r * 4 + pol; if (FIL.has(k)) return FIL.get(k); const W = r * 2 + 4, H = R(W * RY), [c, g] = cv(W, H), cols = pol > 0 ? [C.redL, C.red, C.redD] : pol < 0 ? [C.blueL, C.blue, C.blueD] : [C.white, C.lite, C.mid];
-  const dn = r < 45 ? 2 : 3; for (let y = 1; y < H; y += dn) for (let x = 1 + (y % 2); x < W; x += dn + 1) { const u = (x - W / 2) / r + (hsh(x, y) - 0.5) * 0.06, v = (y - H / 2) / r / RY, d = Math.hypot(u, v); if (d > 0.97 || d < 0.16 || hsh(x + 5, y) < 0.18 + Math.max(0, d - 0.7) * 1.8) continue;
-    const p = 0.34, a1 = Math.hypot(u + p, v) ** 3 + 0.02, a2 = Math.hypot(u - p, v) ** 3 + 0.02, fx = (u + p) / a1 - (u - p) / a2, fy = (v / a1 - v / a2) * RY, l = Math.hypot(fx, fy) || 1, n = 2 + (hsh(x, y + 9) < 0.5 ? 1 : 0);
-    g.fillStyle = cols[d < 0.45 ? 0 : d < 0.75 ? 1 : 2]; for (let i = -n / 2; i < n / 2; i++) g.fillRect(R(x + fx / l * i), R(y + fy / l * i), 1, 1); }
-  FIL.set(k, c); return c; }
-// 방전 · 척력 파문: 끊어진 번개 마디들이 바깥으로 (그려 둔 네 장)
-const BUR = new Map();
-function burst(r, f, pol) { const k = r * 32 + f * 4 + pol; if (BUR.has(k)) return BUR.get(k); const W = r * 2 + 16, H = R(W * RY) + 8, [c, g] = cv(W, H), cx = W / 2, cy = H / 2, n = Math.max(9, R(r / 5)), a0 = 0.15 + f * 0.62 / 3, a1 = Math.min(1, a0 + 0.42);
-  for (let i = 0; i < n; i++) { const a = (i / n) * TAU + hsh(i, 3) * 0.3, s = 0.8 + hsh(i, 8) * 0.2, ca = Math.cos(a), sa = Math.sin(a) * RY;
-    if (pol) { // 척력: 쐐기꼴 쇳가루 결이 바깥으로 밀려난다
-      const cols = pol > 0 ? [C.redD, C.red, C.redL] : [C.blueD, C.blue, C.blueL]; for (let j = 0; j < 3; j++) { const q = a + (j - 1) * 0.1, L0 = r * a0 * s, L1 = r * a1 * s * (j === 1 ? 1 : 0.9); g.fillStyle = cols[j]; for (let d = L0; d < L1; d += 1) if (hsh(d | 0, i * 3 + j) > 0.12 + f * 0.12) { const w = 1 + (d - L0) / (L1 - L0) * 2; g.fillRect(R(cx + Math.cos(q) * d - w / 2), R(cy + Math.sin(q) * RY * d), R(w), 1 + (d > (L0 + L1) / 2 ? 1 : 0)); } }
-    } else zigzag(g, cx + ca * r * a0 * s, cy + sa * r * a0 * s, cx + ca * r * a1 * s, cy + sa * r * a1 * s, i * 7 + f, f < 2 ? 1 : 0, 5, f < 3 ? 1 : 0); }
-  BUR.set(k, c); return c; }
-// 그을린 자리: 갈래진 번개 자국
-const SCORCH = []; const scorch = (v) => SCORCH[v] ||= (() => { const [c, g] = cv(52, 38); for (let i = 0; i < 9; i++) { let a = i / 9 * TAU + hsh(i, v) * 0.5, x = 26, y = 19; const n = 8 + hsh(i, v + 4) * 15; for (let j = 0; j < n; j++) { a += (hsh(j, i + v * 9) - 0.5) * 1.1; x += Math.cos(a); y += Math.sin(a) * RY; g.fillStyle = j < 6 ? 'rgba(20,14,24,0.75)' : 'rgba(40,28,34,0.55)'; g.fillRect(R(x), R(y), j < 5 ? 2 : 1, 1); } } return c; })();
-const mid = (g, img, x, y) => g.drawImage(img, R(x - img.width / 2), R(y - img.height / 2));
+const prick = (g, x, y, h, d, t) => { const q = needle(h, d, t); g.drawImage(q.c, R(x) - q.ax, R(y) - q.ay); };
+const d16 = (a) => ((R(a / TAU * 16) % 16) + 16) % 16;
+const PT = {};
+const pts = (r, s = 9) => (PT[r + '_' + s] ||= (() => { const L = [], v = s * 0.72, J = Math.ceil(r * GY / v), I = Math.ceil(r / s) + 1; for (let j = -J; j <= J; j++) for (let i = -I; i <= I; i++) { const n = i * 57 + j * 131, x = (i + (j & 1) * 0.5) * s + (hs(n, 1) - 0.5) * s * 0.7, y = j * v + (hs(n, 2) - 0.5) * v * 0.8, d = Math.hypot(x, y / GY); if (d <= r) L.push([x, y, d, Math.atan2(y / GY, x), hs(n, 3)]); } return L.sort((a, b) => a[1] - b[1]); })());
+// 둘레의 쇳가루: grow(d, q, a) 0~1 자란 몫 · pol 1 바깥 · -1 안 · 0 곧게
+function field(g, cx, cy, r, h, pol, tip, grow, s) { for (const [x, y, d, a, q] of pts(r, s)) { const v = grow(d, q, a); if (v <= 0.06) continue; prick(g, cx + x, cy + y, Math.max(2, R(h * (0.55 + 0.45 * q) * Math.min(1, v))), pol ? d16(pol > 0 ? a : a + Math.PI) : 16, tip); } }
+// 한 줄로 늘어선 쇳가루 (o.edge 이면 두 줄 레일)
+function row(g, x, y, a, L, wd, h, tip, u, o = {}) { const c = Math.cos(a), s = Math.sin(a), A = [], st = o.step || 6; for (let i = 0; i * st < L * Math.min(1, u * 1.15); i++) for (let j = 0; j < (o.n || 3); j++) { const q = hs(i, j + 11), e = o.edge ? (j & 1 ? 1 : -1) * (wd / 2 + (q - 0.5) * 3) : ((j + 0.5) / (o.n || 3) * 2 - 1) * wd / 2 + (q - 0.5) * 6, d = i * st + hs(i, j + 3) * st, v = clamp((u * 1.15 * L - d) / 40); if (d > L || v < 0.08) continue; A.push([x + c * d - s * e, y + s * d + c * e, Math.max(2, R(h * (0.55 + 0.45 * q) * v))]); } A.sort((p, q) => p[1] - q[1]); const dd = o.up ? 16 : d16(a); for (const [X, Y, H] of A) prick(g, X, Y, H, dd, tip); }
 
-export const LodeFxMethods = {
-  loSpark(x, y, n, sp = 90, z = 0) { for (let i = 0; i < n; i++) { const a = Math.random() * TAU, v = sp * (0.4 + Math.random() * 0.8), t = 0.2 + Math.random() * 0.25; this.parts.push({ x, y: y - z, vx: Math.cos(a) * v, vy: Math.sin(a) * v * 0.7 - 20, t, max: t, color: Math.random() < 0.4 ? C.e3 : C.e1, g: 160, glow: true, size: 1 }); } },
-  loFiling(x, y, n, tx, ty, T, col) { for (let i = 0; i < n; i++) { const jx = x + (Math.random() - 0.5) * 16, jy = y + (Math.random() - 0.5) * 12; this.parts.push({ x: jx, y: jy, vx: (tx - jx) / T, vy: (ty - jy) / T, t: T, max: T, color: col, g: 0, size: Math.random() < 0.4 ? 2 : 1 }); } },
-  lodeEvent(w, ev) {
-    const F = (this.lofx ||= []), add = (k, t, o = {}) => F.push({ seed: (Math.random() * 999) | 0, ...ev, ...o, k, t, max: t });
+// ── 금빛 번개: 두 끝 사이에 휘어 걸린다 (bow 위로 휜 만큼) ──
+const bowPath = (x0, y0, x1, y1, sd, bow = 0, amp = 3) => { const L = Math.hypot(x1 - x0, y1 - y0), n = Math.max(2, R(L / 8)), nx = -(y1 - y0) / (L || 1), ny = (x1 - x0) / (L || 1), O = []; let a = [x0, y0]; for (let i = 1; i <= n; i++) { const u = i / n, k = i < n ? (hs(i, sd) - 0.5) * 2 * amp : 0, b = [x0 + (x1 - x0) * u + nx * k, y0 + (y1 - y0) * u + ny * k - bow * 4 * u * (1 - u)], m = Math.max(1, R(Math.max(Math.abs(b[0] - a[0]), Math.abs(b[1] - a[1])))); for (let j = 0; j < m; j++) O.push([R(a[0] + (b[0] - a[0]) * j / m), R(a[1] + (b[1] - a[1]) * j / m)]); a = b; } return O; };
+function gold(g, L, w0, w1 = w0, al = 1, n = L.length) { const m = Math.max(1, L.length - 1); for (const [c, d, b] of [[AU[1], 2, 0.4], [AU[1], 0.4, 1], [AU[2], -0.6, 1], [AU[3], -1.6, 1]]) { g.globalAlpha = al * b; g.fillStyle = c; for (let i = 0; i < n; i++) { const q = R(w0 + (w1 - w0) * i / m) + d; if (q > 0) g.fillRect(L[i][0] - (q >> 1), L[i][1] - (q >> 1), q, q); } } g.globalAlpha = 1; }
+const wisp = (g, x0, y0, x1, y1, sd, bow = 0, al = 1) => { g.globalAlpha = al; const L = bowPath(x0, y0, x1, y1, sd, bow, 2.4); g.fillStyle = AU[1]; for (const [x, y] of L) g.fillRect(x, y, 2, 1); g.fillStyle = AU[3]; for (let i = 0; i < L.length; i += 2) g.fillRect(L[i][0], L[i][1], 1, 1); g.globalAlpha = 1; };
+// 땅으로 뻗는 가지 번개 (자란 몫 u)
+const boughs = (x, y, r, n, sd) => { const O = []; for (let i = 0; i < n; i++) { const a = (i + 0.5 * hs(i, sd)) / n * TAU + sd, L = r * (0.82 + 0.22 * hs(i, sd + 1)), M = bowPath(x, y, x + Math.cos(a) * L, y + Math.sin(a) * L * GY, sd + i * 7, 0, 6); O.push(M); for (let j = 0; j < 2; j++) { const [X, Y] = M[Math.floor(M.length * (0.4 + 0.3 * j))], b = a + (j ? -0.75 : 0.75), q = r * 0.26; O.push(Object.assign(bowPath(X, Y, X + Math.cos(b) * q, Y + Math.sin(b) * q * GY, sd + i * 5 + j, 0, 2), { sub: 0.4 + 0.3 * j })); } } return O; };
+// 타 버린 나뭇가지 무늬 (hot 이면 달아오른 금)
+const fern = (r, sd, hot) => memo(`ldfern${r}_${sd}_${hot}`, R(r * 2.4), R(r * 1.6), (g, W, H) => { const go = (x, y, a, L, wd, n) => { let X = x, Y = y, b = a; for (let d = 0; d < L; d++) { if (d % 4 === 0) b += (hs(d + n * 31, sd) - 0.5) * 0.7; X += Math.cos(b); Y += Math.sin(b) * GY; const q = Math.max(1, R(wd * (1 - d / L))); g.fillStyle = hot ? (d < L * 0.4 ? AU[2] : AU[1]) : FE[0]; if (!hot || q > 0) g.fillRect(R(X), R(Y), hot ? Math.max(1, q - 1) : q, hot ? 1 : Math.max(1, q - 1)); if (wd > 0.9 && d % 6 === 5 && L - d > 5) go(X, Y, b + (hs(d, sd + n) > 0.5 ? 1 : -1) * (0.55 + 0.4 * hs(d, n + 2)), (L - d) * 0.55, wd * 0.6, n + d); } }; for (let i = 0; i < 8; i++) go(W / 2, H / 2, i / 8 * TAU + hs(i, sd) * 0.5, r * (0.75 + 0.3 * hs(i, sd + 4)), 3, i * 7 + 1); });
+// 지지는 하얀 별 모양 한복판
+const core = (g, x, y, q, sd) => { for (const [c, k] of [[AU[1], 1], [AU[2], 0.74], [AU[3], 0.46]]) { g.fillStyle = c; const r = q * k; for (let y1 = -Math.ceil(r); y1 <= r; y1++) { const v = Math.abs(y1) / r, wd = R(r * (1 - v) ** 1.8 * (1 + 0.3 * hs(y1, sd))); g.fillRect(R(x) - wd, R(y) + y1, wd * 2 + 1, 1); } } };
+const hand = (g, red, v, i, x, y, flip) => spr(g, red ? 'ld_hr' : 'ld_hb', v * 2 + i, x, y, 26, 28, { flip });
+const junk = (g, i, n, x, y, o) => spr(g, 'ld_sc' + (i & 3), n, x, y, 15, 15, o);
+// 튀는 것
+const sparks = (add, x, y, n, sp, up = 60, a = null, arc = TAU) => { for (let i = 0; i < n; i++) { const b = a == null ? Math.random() * TAU : a + (Math.random() - 0.5) * arc, v = sp * (0.35 + Math.random() * 0.8); add('spark', { x, y, vx: Math.cos(b) * v, vy: Math.sin(b) * v * 0.7 - up * Math.random(), max: 0.25 + Math.random() * 0.4 }); } };
+const bits = (add, x, y, n, sp, up, a = null, arc = TAU) => { for (let i = 0; i < n; i++) { const b = a == null ? Math.random() * TAU : a + (Math.random() - 0.5) * arc, v = sp * (0.3 + Math.random() * 0.8); add('bit', { x, y, z: 2, vx: Math.cos(b) * v, vy: Math.sin(b) * v * GY, vz: up * (0.5 + Math.random() * 0.7), q: Math.random() < 0.35 ? 2 : 1, max: 0.6 + Math.random() * 0.5 }); } };
+const puffs = (add, x, y, n, d, r, sp = 26) => { for (let i = 0; i < n; i++) { const a = (i + Math.random() * 0.6) / n * TAU, c = Math.cos(a), s = Math.sin(a) * GY; add('puff', { x: x + c * d, y: y + s * d, r: r + (i % 3) * 2, ax: c * sp, ay: s * sp, max: 0.45 + Math.random() * 0.25 }); } };
+const scar = (add, w, x, y, r, max = 2.6) => add('fern', { x, y, r, v: (Math.random() * 3) | 0, max });
+const beam = (key, a, L, H, u, t) => strip('ld' + key, a, L, H + 4, (d, o) => { const q = Math.min(1, d / 14 + 0.3), k = 1 - u, n = N(d * 0.55 - t * 420, o * 1.6 + 9), wd = H * q * (0.35 + 0.65 * k) * (0.62 + n * 0.62), v = Math.abs(o) / wd; if (v > 1) return 0; const z = 1 - v + (n - 0.5) * 0.35 - u * 0.5; return z > 0.52 ? ink(AU[3]) : z > 0.26 ? ink(AU[2]) : z > 0.04 ? ink(AU[1]) : ink('#c0560e'); });
+
+const FX = {
+  spark: { d(r, g, w, f, k, u, dt) { f.vx *= 1 - 2.2 * dt; f.vy += 160 * dt; f.x += f.vx * dt; f.y += f.vy * dt; const a = Math.min(1, k * 3); px(g, f.x, f.y, AU[k > 0.5 ? 3 : 2], a, 1); px(g, f.x - f.vx * 0.012, f.y - f.vy * 0.012, AU[1], a, 1); if (k > 0.6) px(g, f.x + 1, f.y, AU[2], a); } },
+  bit: { d(r, g, w, f, k, u, dt) { f.x += f.vx * dt; f.y += f.vy * dt; f.z += f.vz * dt; f.vz -= 420 * dt; if (f.z < 0) { f.z = 0; f.vz *= -0.3; f.vx *= 0.4; f.vy *= 0.4; } const a = Math.min(1, k * 4), q = f.q; px(g, f.x - q, f.y - f.z - q, FE[0], a, q * 2 + 1); px(g, f.x - q + 1, f.y - f.z - q, FE[2], a, q * 2 - 1 || 1); if (q > 1) px(g, f.x - 1, f.y - f.z - 2, FE[3], a); } },
+  puff: { s: true, d(r, g, w, f, k, u) { const v = 1 - (1 - u) ** 2; mid(g, cloud('ld', f.r, Math.min(CLOUD_N - 1, Math.floor(u * CLOUD_N)), DST, f.seed % 3), f.x + (f.ax || 0) * v, f.y - f.r * 0.3 + (f.ay || 0) * v); } },
+  steam: { d(r, g, w, f, k, u) { mid(g, cloud('lds', f.r, Math.min(CLOUD_N - 1, Math.floor(u * CLOUD_N)), ['#8a8e9c', '#aeb2c0', '#ccd0da', '#e4e8ee', '#ffffff'], f.seed % 3, 0.7), f.x + f.ax * u, f.y - 34 * u, 0.75); } },
+  crat: { g: true, d(r, g, w, f, k) { if (f.im) mid(g, f.im, f.x, f.y, Math.min(1, k * 2.4)); } },
+  fern: { g: true, d(r, g, w, f, k, u) { mid(g, fern(f.r, f.v, false), f.x, f.y, Math.min(1, k * 2) * 0.85); const h = 1 - u * 3.2; if (h > 0) mid(g, fern(f.r, f.v, true), f.x, f.y, Math.min(1, h * 1.6)); } },
+  // 앞쪽 부채꼴의 쇳가루가 바깥으로 눕는다
+  fan: { g: true, d(r, g, w, f, k, u) { const e = boss(w, f.id), x = e?.x ?? f.x, y = e?.y ?? f.y; field(g, x, y, f.r, 11, 1, 1, (d, q, a) => { const da = Math.abs(Math.atan2(Math.sin(a - f.a), Math.cos(a - f.a))); return d < 12 || da > f.arc / 2 ? 0 : clamp(u * 2.4 - d / f.r); }, 8); } },
+  // 손바닥이 민 자리: 쇳가루 물결이 부채꼴로 달려 나간다
+  shove: { g: true, d(r, g, w, f, k, u) { const b = f.r * (0.25 + 1.05 * (1 - (1 - u) ** 2)); field(g, f.x, f.y, R(f.r * 1.3), 15, 1, 1, (d, q, a) => { const da = Math.abs(Math.atan2(Math.sin(a - f.a), Math.cos(a - f.a))); return da > f.arc / 2 + 0.1 ? 0 : clamp(1 - Math.abs(d - b) / 13) * Math.min(1, k * 2.4); }, 8); } },
+  rise: { g: true, d(r, g, w, f, k, u) { const e = boss(w, f.id), x = e?.x ?? f.x, y = e?.y ?? f.y, tr = u > 0.7 ? Math.sin(w.t * 70) * 0.09 : 0; field(g, x, y, f.r, f.pol ? 13 : 11, f.pol, f.pol > 0 ? 1 : f.pol < 0 ? 2 : 3, (d, q) => (f.pol > 0 ? clamp(u * 1.9 - d / f.r * 0.85) : clamp(u * 1.9 - (1 - d / f.r) * 0.85)) + tr * q); } },
+  // 번개가 모인다: 쇳가루가 곧게 서고 끝이 금빛 · 사이로 작은 활이 튄다
+  charge: { g: true, d(r, g, w, f, k, u) { const e = f.id != null ? boss(w, f.id) : null, x = e?.x ?? f.x, y = e?.y ?? f.y, L = pts(f.r); field(g, x, y, f.r, 12, 0, 3, (d, q) => clamp(u * 2.6 - (1 - d / f.r) * 0.7) + Math.sin(w.t * 60 + q * 9) * 0.1); for (let i = 0; i < 5; i++) { const j = Math.floor(w.t * 24) * 5 + i, A = L[Math.floor(hs(j, 4) * L.length)], B = L[Math.floor(hs(j, 5) * L.length)]; if (Math.hypot(A[0] - B[0], A[1] - B[1]) < 56) wisp(g, x + A[0], y + A[1] - 9, x + B[0], y + B[1] - 9, j, 9); } } },
+  // 척력이 터진다: 쇳가루 물결이 사방으로 · 땅이 갈려 결이 남는다
+  wave: { g: true, d(r, g, w, f, k, u) { const b = f.r * (0.18 + 1.14 * (1 - (1 - u) ** 2)); field(g, f.x, f.y, R(f.r * 1.32), 17, 1, 1, (d) => clamp(1 - Math.abs(d - b) / 16) * Math.min(1, k * 2.2)); } },
+  grind: { g: true, d(r, g, w, f, k, u) { const im = memo(`ldgr${f.r}`, f.r * 2 + 8, R(f.r * GY * 2) + 8, (q, W, H) => { for (let i = 0; i < 90; i++) { const a = hs(i, 1) * TAU, d0 = f.r * (0.2 + 0.5 * hs(i, 2)), L = f.r * (0.1 + 0.28 * hs(i, 3)); for (let d = d0; d < Math.min(f.r, d0 + L); d++) { const X = W / 2 + Math.cos(a) * d, Y = H / 2 + Math.sin(a) * d * GY; q.fillStyle = hexA(FE[0], 0.55); q.fillRect(R(X), R(Y), 1, 1); q.fillStyle = hexA('#8a95b0', 0.35); q.fillRect(R(X), R(Y) + 1, 1, 1); } } }); mid(g, im, f.x, f.y, Math.min(1, k * 2)); } },
+  // 끌려간다: 쇳가루가 바닥을 미끄러져 안으로 흐른다
+  draw: { g: true, d(r, g, w, f, k, u, dt) { const e = boss(w, f.id); if (!e) return; const T = f.max * u, a1 = Math.min(1, u * 8, k * 5); for (let i = 0; i < 120; i++) { const a = hs(i, 1) * TAU, v = (T * (1.5 + hs(i, 2) * 0.7) + hs(i, 3)) % 1, d = 200 * (1 - v * v) + 14, x = e.x + Math.cos(a) * d, y = e.y + Math.sin(a) * d * GY, q = 10 + 26 * v; if (a1 < 0.9 && hs(i, 7) > a1) continue; for (let j = 3; j < q; j += 2) px(g, x + Math.cos(a) * j, y + Math.sin(a) * j * GY, j < q * 0.3 ? BP[2] : BP[1], 0.95 * (1 - j / q), j < q * 0.35 ? 2 : 1); prick(g, x, y, 6 + (i & 3), d16(a + Math.PI), 2); } const p = w.player; for (let i = 0; i < 6; i++) { const b = Math.atan2(e.y - p.y, e.x - p.x), o = (i - 2.5) * 3; prick(g, p.x - Math.sin(b) * o + Math.cos(b) * (6 + 5 * hs(i, 1)), p.y + 2 + Math.cos(b) * o * GY + Math.sin(b) * 5, 6 + (i & 1) * 2, d16(b), 2); } } },
+  // 방전: 가지 번개가 땅으로 쫙 뻗고 · 한복판이 하얗게 튄다
+  blast: { d(r, g, w, f, k, u) { const B = (f.B ||= [boughs(f.x, f.y - 3, f.r * 1.05, 8, f.seed), boughs(f.x, f.y - 3, f.r * 1.02, 8, f.seed + 40)]), S = B[Math.floor(u * 6) & 1], z = clamp(u * 5), al = k > 0.35 ? 1 : k / 0.35, wd = u < 0.4 ? 4 : 3; for (const L of S) { const n = Math.floor(L.length * clamp(L.sub ? (z - L.sub) * 3 : z)); if (n > 1) gold(g, L, L.sub ? 2 : wd, 1, al, n); } if (u < 0.45) core(g, f.x, f.y - 12, f.r * 0.42 * (1 - u * 1.6), f.seed); } },
+  // 두 손 사이 · 뿔 사이에 걸리는 번개
+  arcs: { d(r, g, w, f, k, u) { const e = boss(w, f.id); if (!e) return; const A = at(r, e, 0), B = at(r, e, 1), C = at(r, e, 3), j = Math.floor(w.t * 20); wisp(g, A.x, A.y, B.x, B.y, j, 5 + 8 * hs(j, 1)); wisp(g, A.x, A.y, C.x, C.y, j + 9, 3); wisp(g, B.x, B.y, C.x, C.y, j + 5, 3); if (hs(j, 3) > 0.5) wisp(g, A.x, A.y, B.x, B.y, j + 31, -8); } },
+  gripfx: { d(r, g, w, f, k, u) { const p = w.player; for (let i = 0; i < 9; i++) { const a = i / 9 * TAU, d = 24 * k + 6; prick(g, p.x + Math.cos(a) * d, p.y - 5 + Math.sin(a) * d * 0.7, 6, d16(a + Math.PI), 2); } } },
+  link: { d(r, g, w, f, k, u) { const wd = u < 0.45 ? 5 : u < 0.75 ? 3 : 1, al = Math.min(1, k * 3); gold(g, bowPath(f.x1, f.y1 - 44, f.x2, f.y2 - 44, f.seed + (u < 0.4 ? 0 : 7), -14, 5), wd, wd, al); gold(g, bowPath(f.x1, f.y1 - 14, f.x2, f.y2 - 14, f.seed + 3 + (u < 0.4 ? 0 : 7), 0, 6), Math.max(1, wd - 1), Math.max(1, wd - 1), al); if (u < 0.5) for (let i = 1; i < 6; i++) { const q = i / 6 + (hs(i, f.seed) - 0.5) * 0.1, x = f.x1 + (f.x2 - f.x1) * q, y = f.y1 + (f.y2 - f.y1) * q; wisp(g, x, y - 20, x + (hs(i, 2) - 0.5) * 22, y + 2, f.seed + i, 0); } } },
+  burn: { g: true, d(r, g, w, f, k, u) { const L = Math.hypot(f.x2 - f.x1, f.y2 - f.y1), c = (f.x2 - f.x1) / (L || 1), s = (f.y2 - f.y1) / (L || 1), al = Math.min(1, k * 1.8), W = (f.w || 4) / 2; for (let d = 0; d < L; d++) { const q = noise(d, f.seed, 9, 1), e = Math.min(1, d / 18, (L - d) / 18), x = f.x1 + c * d, y = f.y1 + s * d; if (d % 2 === 0 && q > 0.24) px(g, x - s * W * e, y + c * W * e, FE[0], 0.62 * al, 2); if (d % 2 === 0 && noise(d, f.seed, 8, 2) > 0.3) px(g, x + s * W * e, y - c * W * e, FE[0], 0.5 * al, 2); if (d % 2 === 0 && W > 3 && noise(d, f.seed, 5, 3) > 0.62) px(g, x + s * W * (q * 2 - 1) * 0.8, y - c * W * (q * 2 - 1) * 0.8, '#161a26', 0.45 * al, 2); if (u < 0.4 && q > u * 1.9) px(g, x, y, u < 0.12 ? AU[3] : u < 0.24 ? AU[2] : AU[1], 1, W > 3 ? 2 : 1); } } },
+  zap: { d(r, g, w, f, k, u) { gold(g, bowPath(f.x, f.y - 30, f.x2, f.y2 - 9, f.seed + (u > 0.5 ? 5 : 0), 10, 4), u < 0.5 ? 3 : 1, 1, Math.min(1, k * 3)); } },
+  // 하늘로 부르는 번개
+  call: { d(r, g, w, f, k, u) { const e = boss(w, f.id); if (!e) return; const A = at(r, e, 1), j = Math.floor(w.t * 18); gold(g, bowPath(A.x, A.y - 4, A.x + (hs(j, 1) - 0.5) * 40, A.y - 30 - 90 * clamp(u * 2), j, 0, 5), 2, 1, 0.9); if (u > 0.3) wisp(g, A.x, A.y - 4, A.x + (hs(j, 2) - 0.5) * 70, A.y - 60, j + 3); } },
+  // 두 손으로 모이는 쇳가루 · 고철
+  lift: { d(r, g, w, f, k, u) { const e = boss(w, f.id); if (!e) return; const A = at(r, e, 0), B = at(r, e, 1); for (let i = 0; i < 6; i++) { const T = i & 1 ? A : B, a = hs(i, 2) * TAU, d = (52 + 22 * hs(i, 3)) * (1 - u) ** 1.4 + 9, x = T.x + Math.cos(a + u * 3) * d, y = e.y + (T.y - e.y) * clamp(u * 1.5) + Math.sin(a + u * 3) * d * 0.5; junk(g, i, w.t * 14 + i * 3, x, y); } } },
+  load: { d(r, g, w, f, k, u) { const e = boss(w, f.id); if (!e) return; const T = r.bossTip(e) || e; for (let i = 0; i < 14; i++) { const v = (u * 2.4 + hs(i, 1)) % 1, a = hs(i, 2) * TAU, d = 44 * (1 - v); px(g, T.x + Math.cos(a) * d, T.y + Math.sin(a) * d * 0.8, v > 0.6 ? AU[3] : AU[2], Math.min(1, v * 2), v > 0.7 ? 2 : 1); } const j = Math.floor(w.t * 22); if (u > 0.35) wisp(g, T.x, T.y, T.x + (hs(j, 1) - 0.5) * 46 * u, T.y + (hs(j, 2) - 0.5) * 36 * u, j); } },
+  ray: { d(r, g, w, f, k, u) { const x = f.sx, y = f.sy, a = Math.atan2(f.y2 - 14 - y, f.x2 - x), L = Math.hypot(f.y2 - 14 - y, f.x2 - x); lay(g, beam('ray', a, L, 15 * (1 - u * 0.75), u, w.t), x, y, Math.min(1, k * 3)); if (u < 0.6) { const j = Math.floor(w.t * 26), c = Math.cos(a), s = Math.sin(a); for (let i = 0; i < 4; i++) { const d0 = L * hs(j, i), d1 = Math.min(L, d0 + 50), o = (hs(j, i + 5) - 0.5) * 30; wisp(g, x + c * d0, y + s * d0, x + c * d1 - s * o, y + s * d1 + c * o, j + i, 6); } core(g, f.x2, f.y2 - 14, 20 * (1 - u), j); } } },
+  // 떨어져 나간 자리의 잔상
+  ghost: { d(r, g, w, f, k) { if (f.im) { g.globalAlpha = 0.4 * k; g.drawImage(f.im, f.x, f.y); g.globalAlpha = 1; } } },
+  rush: { d(r, g, w, f, k, u, dt) { const e = boss(w, f.id); if (!e || e.mv?.k !== 'sling' || e.mv.st !== 'fly') { f.t = 0; return; } const c = Math.cos(f.a), s = Math.sin(f.a); for (let i = 0; i < 9; i++) { const o = (hs(i, Math.floor(w.t * 30)) - 0.5) * 46, d = 14 + 40 * hs(i, 3 + Math.floor(w.t * 30)), L = 12 + 22 * hs(i, 5), x = e.x - c * d - s * o * 0.6, y = e.y - 26 - s * d + c * o * 0.8; for (let j = 0; j < L; j++) px(g, x - c * j, y - s * j, j < 5 ? BP[2] : BP[1], (1 - j / L) * 0.9); } } },
+  // 벽에 들러붙은 자국
+  dent: { s: true, sy: 2, d(r, g, w, f, k, u) { mid(g, crater('ldw', 24, 1, { dark: FE[0], lit: '#c0cade', sh: '#141824', deep: 0.4, wide: 1.3 }), f.x, f.y - 26, Math.min(1, k * 3)); } },
+  stuck: { d(r, g, w, f, k, u) { const e = boss(w, f.id); if (!e || e.mv?.k !== 'sling') { f.t = 0; return; } const j = Math.floor(w.t * 14), C = at(r, e, 3), A = at(r, e, 0), B = at(r, e, 1); if (hs(j, 1) > 0.35) wisp(g, A.x, A.y, A.x + (hs(j, 2) - 0.5) * 26, A.y - 14 * hs(j, 3), j, 3); if (hs(j, 4) > 0.35) wisp(g, B.x, B.y, B.x + (hs(j, 5) - 0.5) * 26, B.y - 14 * hs(j, 6), j + 3, 3); if (hs(j, 7) > 0.6) wisp(g, C.x, C.y, C.x + (hs(j, 8) - 0.5) * 30, C.y + 16, j + 7); } },
+  over: { d(r, g, w, f, k, u, dt) { const e = boss(w, f.id); if (!e || e.mv?.k !== 'over') { f.t = 0; return; } const C = at(r, e, 3); if ((f.n = (f.n || 0) - dt) <= 0) { f.n = 0.07; (r.kfx.lode).push({ k: 'steam', x: C.x + (Math.random() - 0.5) * 26, y: C.y + (Math.random() - 0.5) * 20, r: 6 + (Math.random() * 4 | 0), ax: (Math.random() - 0.5) * 24, seed: (Math.random() * 9) | 0, max: 0.7, t: 0.7 }); } const j = Math.floor(w.t * 12); if (hs(j, 1) > 0.5) wisp(g, C.x, C.y, C.x + (hs(j, 2) - 0.5) * 40, C.y + 24 * hs(j, 3), j); } },
+  // 말굽자석이 솟을 자리: 땅이 들썩이고 쇳가루가 몰린다
+  poleT: { g: true, d(r, g, w, f, k, u) { mid(g, crater('ldp', 20, 2, { dark: FE[0], lit: '#98a5c2', sh: '#141824', deep: 0.2 }), f.x, f.y, clamp(u * 2)); field(g, f.x, f.y, 30, 10, f.n ? 1 : -1, f.n ? 1 : 2, (d) => clamp(u * 2.2 - d / 40)); } },
+  flip: { d(r, g, w, f, k, u) { const j = Math.floor(u * 7); gold(g, bowPath(f.x1, f.y1 - 34, f.x2, f.y2 - 34, f.seed + j, 26, 5), u < 0.5 ? 3 : 1, u < 0.5 ? 3 : 1, Math.min(1, k * 3)); } },
+  evolve: { d(r, g, w, f, k, u) { const e = boss(w, f.id); if (!e) return; const j = Math.floor(w.t * 20); for (let i = 0; i < 4; i++) { const a = hs(j, i) * TAU, d = 50 + 60 * hs(j, i + 4); gold(g, bowPath(e.x, e.y - 34, e.x + Math.cos(a) * d, e.y + Math.sin(a) * d * GY, j + i, 24, 5), 3, 1, Math.min(1, k * 3)); } } },
+};
+// 떨어져 나온 두 손의 자리 [빨강, 파랑] (o.v 1 이면 위 · 아래 · u 가 0 보다 작으면 다시 벌어지는 중)
+const handsAt = (o) => { const { st, u, x, y } = o, M = o.m || 1, G = [o.v ? 0 : o.gap * M, o.v ? o.gap * GY : 0], E = [o.v ? 0 : 9 * M, o.v ? 7 : 0], k = st === 'close' ? u * u : st === 'hang' && u < 0 ? clamp(-u * LODE.clap.hang / LODE.clap.again) ** 2 : st === 'home' ? 1 : 0, P = (s) => [x - (G[0] + (E[0] - G[0]) * k) * s, y - (G[1] + (E[1] - G[1]) * k) * s], A = P(1), B = P(-1); if (st !== 'out' && st !== 'home') return [A, B];
+  const q = st === 'out' ? (1 - u) ** 2 : u * u, m = (z, s) => [z[0] + (o.sx - 14 * s * M - z[0]) * q, z[1] + (o.sy + 15 - z[1]) * q]; return [m(A, 1), m(B, -1)]; };
+// 고철 하나: 그림자 · 잔상 · 조각
+const scrapAt = (r, g, w, s, z, spin, trail) => { r.shadow?.(s.x, s.y + 2, 6); if (trail) for (const q of [2, 1]) junk(g, s.i, spin - q, s.x - trail[0] * q * 9, s.y - z - trail[1] * q * 9, { a: 0.22 * (3 - q) }); junk(g, s.i, spin, s.x, s.y - z); };
+const OBJS = {
+  // 쇳가루 줄: 파란 손에서 내 몸까지
+  ldTether: { slices: (o, w) => [Math.max(o.src.y, w.player.y) + 1.5], s(r, g, w, o) { const e = o.src, p = w.player, A = at(r, e, 1), u = o.u || 0, X = A.x + (p.x - A.x) * u, Y = A.y + (p.y - 9 - A.y) * u, L = Math.hypot(X - A.x, Y - A.y), n = Math.max(1, R(L / 4)), nx = -(Y - A.y) / (L || 1), ny = (X - A.x) / (L || 1); for (const q of [0, 1]) for (let i = 0; i <= n; i++) { const v = i / n, o2 = Math.sin(v * 15 - w.t * 34) * 2.4 * Math.sin(v * Math.PI), x = A.x + (X - A.x) * v + nx * o2, y = A.y + (Y - A.y) * v + ny * o2, z = 3 + (i % 3 === 0 ? 1 : 0); if (!q) px(g, x - 2, y - 2, FE[0], 1, z + 1); else { px(g, x - 1, y - 1, i % 3 ? FE[2] : BP[1], 1, z - 1); if (i % 4 === 0) px(g, x - 1, y - 1, BP[2], 1); } } if (u >= 1) for (let i = 0; i < 7; i++) { const a = i / 7 * TAU + 0.3; prick(g, p.x + Math.cos(a) * 7, p.y - 6 + Math.sin(a) * 4, 5, d16(a + Math.PI), 2); } } },
+  // 떨어져 나온 두 손 (o.v 1 이면 위아래)
+  ldHands: {
+    g(r, g, w, o) { const [A, B] = handsAt(o); for (const q of [A, B]) r.shadow?.(q[0], q[1] + 3, 10); if (o.st !== 'hang' && o.st !== 'close') return; const u = o.st === 'close' ? 1 : clamp(o.u * 1.4), L = o.gap, wd = 17; if (o.v) { row(g, o.x, o.y - L * GY, Math.PI / 2, L * GY, wd * 1.6, 11, 2, u, { step: 7, n: 4 }); row(g, o.x, o.y + L * GY, -Math.PI / 2, L * GY, wd * 1.6, 11, 2, u, { step: 7, n: 4 }); } else { row(g, o.x - L, o.y, 0, L, wd * 1.25, 11, 2, u, { step: 7 }); row(g, o.x + L, o.y, Math.PI, L, wd * 1.25, 11, 2, u, { step: 7 }); } field(g, o.x, o.y, 32, 10, 0, 3, (d) => clamp(u * 1.6 - 0.6 - (1 - d / 32) * 0.3), 9); },
+    slices(o) { const [A, B] = handsAt(o); return [A[1] + 0.2, B[1] + 0.3]; },
+    s(r, g, w, o, y) { const [A, B] = handsAt(o), z = 15, a = Math.abs(y - A[1] - 0.2) < 0.06, q = a ? A : B, sh = o.st === 'hang' && (o.lock || o.u > 0.4) ? Math.sin(w.t * 80 + (a ? 0 : 2)) : 0; hand(g, a, o.st === 'home' || o.st === 'out' ? 0 : o.v, o.st === 'hang' && o.u < 0.5 ? 1 : 0, q[0] + (o.v ? sh : 0), q[1] - z + (o.v ? 0 : sh), o.m < 0 && !o.v ? -1 : 1); if (!a && (o.st === 'hang' || o.st === 'close')) { const j = Math.floor(w.t * 20); if (hs(j, 1) < 0.35 + o.u * 0.5) wisp(g, A[0], A[1] - z, B[0], B[1] - z, j, 10 * hs(j, 2) - 2); } } },
+  ldScrap: { slices: (o) => o.ps.map((s, i) => s.y + i * 0.004), g(r, g, w, o) { if (o.st !== 'hang' || o.u < 0.35) return; const e = o.src, u = clamp((o.u - 0.35) / 0.5); for (const s of o.ps) { const a = Math.atan2(e.y - s.y, e.x - s.x), L = Math.hypot(e.y - s.y, e.x - s.x) - 14; row(g, s.x, s.y + 2, a, L, 8, 7, 2, u, { step: 11, n: 1 }); } },
+    s(r, g, w, o, y) { const i = o.ps.findIndex((s, j) => Math.abs(s.y + j * 0.004 - y) < 0.0015), s = o.ps[i]; if (!s) return; if (o.st === 'hang') { const u = o.u, z = 13 + 4 * Math.sin(u * 3), j = u > 0.55 ? Math.sin(w.t * 90 + i) * 1.2 : 0; scrapAt(r, g, w, { x: s.x + j, y: s.y, i }, z, w.t * (u > 0.55 ? 3 : 6) + i * 2); return; } const e = o.src, a = o.st === 'out' ? Math.atan2(s.ty - o.y0, s.tx - o.x0) : Math.atan2(e.y - s.ty, e.x - s.tx); scrapAt(r, g, w, s, 14, w.t * 26 + i * 2, [Math.cos(a), Math.sin(a)]); } },
+  ldPoles: { slices: (o) => [o.A.y, o.B.y + 0.01], g(r, g, w, o) { const u = clamp((o.el || 0) / 0.5) * clamp(o.t * 3); for (const m of [o.A, o.B]) { r.shadow?.(m.x, m.y + 2, 11); const tr = o.warn ? Math.sin(w.t * 80) * 0.3 : 0; field(g, m.x, m.y, 52, 11, m.n ? 1 : -1, m.n ? 1 : 2, (d, q) => (d < 9 ? 0 : clamp(1.15 - d / 60) * u + tr * q * u), 10); } },
+    s(r, g, w, o, y) { const m = Math.abs(o.A.y - y) < 0.005 ? o.A : o.B, u = clamp((o.el || 0) / 0.22), dn = clamp(o.t / 0.3), h = R(52 * Math.min(u, dn)); if (h < 2) return; const sh = o.warn ? Math.sin(w.t * 80) : 0; spr(g, 'ld_pol', (m.n ? 0 : 1) + (o.warn && Math.floor(w.t * 12) & 1 ? 2 : 0), m.x + sh, m.y + (52 - h) * 0, 20, 45, { h: h < 52 ? h : null }); const j = Math.floor(w.t * 16); if (u >= 1 && hs(j, m.n + 1) > 0.45) wisp(g, m.x - 8, m.y - 43, m.x + 8, m.y - 43, j + m.n, 5); } },
+  ldRods: { slices: (o) => o.ps.map((s, i) => s.y + i * 0.004), g(r, g, w, o) { if (!o.down) { const u = clamp(1 + o.q / LODE.rods.fall); for (const s of o.ps) { const q = 5 + 9 * u; for (let y = -R(q * GY); y <= q * GY; y++) { const wd = R(Math.sqrt(Math.max(0, 1 - (y / (q * GY)) ** 2)) * q); g.fillStyle = hexA(FE[0], 0.25 + 0.4 * u); g.fillRect(R(s.x) - wd, R(s.y) + y, wd * 2, 1); } field(g, s.x, s.y, 18, 8, 0, 3, (d) => clamp(u * 1.8 - 0.5 - (1 - d / 18) * 0.3), 8); } return; } const v = o.L.length ? clamp((w.t - o.lt) / LODE.rods.tele) : 0; for (const s of o.ps) r.shadow?.(s.x, s.y + 1, 7); for (const [i, j] of o.L) { const A = o.ps[i], B = o.ps[j], a = Math.atan2(B.y - A.y, B.x - A.x), L = Math.hypot(B.x - A.x, B.y - A.y); row(g, A.x, A.y, a, L, LODE.rods.w, 10, 3, clamp(v * 2.4), { up: true, step: 7, n: 2 }); } },
+    s(r, g, w, o, y) { const i = o.ps.findIndex((s, j) => Math.abs(s.y + j * 0.004 - y) < 0.0015), s = o.ps[i]; if (!s) return; if (!o.down) { const u = clamp((o.q + 0.24) / 0.24); if (u > 0) spr(g, 'ld_rod', 1, s.x, s.y - 210 * (1 - u), 12, 55); return; } const on = o.L.some((q) => q[0] === i || q[1] === i), out = clamp(o.t / 0.4); spr(g, 'ld_rod', on ? 1 : 0, s.x, s.y, 12, 55, out < 1 ? { h: Math.max(1, R(62 * out)) } : {}); const v = on ? (w.t - o.lt) / LODE.rods.tele : 0; if (on) for (const [a, b] of o.L) { if (a !== i) continue; const B = o.ps[b], j = Math.floor(w.t * 20) + b; if (hs(j, 3) < 0.35 + v * 0.65) wisp(g, s.x, s.y - 48, B.x, B.y - 48, j, -12); } } },
+  ldRails: { g(r, g, w, o) { const u = clamp((o.u || 0) * 1.7); row(g, o.x, o.y, o.a, o.L, LODE.rail.w + 6, o.lock ? 12 : 9, 3, u, { edge: true, step: 6, n: 2, up: o.lock }); if (o.lock) { const c = Math.cos(o.a), s = Math.sin(o.a), j = Math.floor(w.t * 26); for (let i = 0; i < R(o.L / 46); i++) { const d = 20 + i * 46 + 20 * hs(j, i), q = LODE.rail.w / 2 + 2; if (d < o.L) wisp(g, o.x + c * d - s * q, o.y + s * d + c * q - 6, o.x + c * (d + 9) + s * q, o.y + s * (d + 9) - c * q - 6, j + i, 5); } } } },
+  // 몸을 끌어당길 벽: 그 자리가 파랗게 달아오르고 쇳가루가 그리로 눕는다
+  ldAnchor: { g(r, g, w, o) { const e = o.src, u = o.u || 0, L = Math.hypot(o.x - e.x, o.y - e.y); row(g, e.x, e.y, o.a, L - 6, LODE.sling.w * 2 + 4, 11, 2, clamp(u * 1.9), { step: 8, n: 4 }); }, sy: 3, s(r, g, w, o) { const u = o.u || 0, x = o.x, y = o.y; for (let i = 0; i < 16; i++) { const a = i / 16 * TAU + 0.2, q = 11 + 5 * hs(i, 2) + (o.lock ? 1.5 * Math.sin(w.t * 60 + i) : 0); prick(g, x + Math.cos(a) * q * 1.1, y - 15 + Math.sin(a) * q * 0.9, R(5 + 6 * u * hs(i, 4)), d16(a + Math.PI), 2); } const z = 5 + 5 * u; for (const [c, k] of [[BP[0], 1], [BP[1], 0.74], [BP[2], 0.42]]) { g.fillStyle = hexA(c, 0.9); for (let j = -R(z * k); j <= z * k; j++) { const wd = R(Math.sqrt(Math.max(0, 1 - (j / (z * k)) ** 2)) * z * k * (0.85 + 0.3 * hs(j, 3))); g.fillRect(R(x) - wd, R(y) - 15 + j, wd * 2 + 1, 1); } } const j = Math.floor(w.t * 18); if (hs(j, 1) < u) wisp(g, x, y - 15, x + (hs(j, 2) - 0.5) * 40, y - 15 + (hs(j, 3) - 0.5) * 34, j); } },
+  ldStorm: { slices: (o) => stormPieces(o).map((s, i) => s.y + i * 0.004), g(r, g, w, o) { if (!o.warn || o.fl) return; field(g, o.x, o.y, 118, 12, 1, 1, (d) => clamp(o.warn * 1.8 - d / 130)); },
+    s(r, g, w, o, y) { const P = (o.P?.t === w.t ? o.P : (o.P = { t: w.t, L: stormPieces(o) })).L, i = P.findIndex((s, j) => Math.abs(s.y + j * 0.004 - y) < 0.0015), s = P[i]; if (!s) return; const v = LODE.storm.rings[s.ring].v > 0 ? 1 : -1, T = o.fl ? [Math.cos(s.a), Math.sin(s.a) * GY] : o.warn ? null : [-Math.sin(s.a) * v * 0.7, Math.cos(s.a) * v * 0.45], j = o.warn && !o.fl ? Math.sin(w.t * 85 + i) * 1.5 : 0; scrapAt(r, g, w, { x: s.x + j, y: s.y, i }, 15, w.t * (o.fl ? 26 : 13) + i * 3, T); } },
+};
+export const LODE_FX = {
+  name: 'lode', pre: 'ld', fx: FX, objs: OBJS, evolve: 'ldEvolve',
+  // 싸움터 네 구석의 전자석 기둥 (군주가 제 몸을 끌어당길 때 파랗게 달아오른다)
+  stand(r, w, list) { for (const c of w.map?.coils || []) { const on = (w.k2Objs || []).some((o) => o.kind === 'ldAnchor' && Math.hypot(o.x - c.x, o.y - c.y) < 34); list.push({ y: c.y + 12, kf: () => { r.shadow?.(c.x, c.y + 12, 22); spr(r.g, 'ld_pil', on ? 1 : 0, c.x, c.y + 10, 26, 70); } }); } },
+  event(r, w, ev, add) {
+    const { x, y } = ev, T = { ...ev, max: ev.dur ?? 0.5 }, ground = (q, sd = 1, deep = 0.3) => add('crat', { x, y, im: onLand(w, crater('ld', q, sd, { dark: FE[0], lit: '#b0bcd6', sh: '#141824', deep }), x, y), max: 3 });
     switch (ev.t) {
-      case 'lodeGather': add('gather', ev.dur); sfx('magnet', { vol: 0.4, rate: 0.9 }); return true;
-      case 'lodeCharge': add('charge', ev.dur); sfx('magnet', { vol: 0.7, rate: 1.3 }); return true;
-      case 'lodeFist': add('fist', ev.out + ev.back); sfx('dash', { vol: 0.8, rate: 0.8 }); return true;
-      case 'lodePush': add('burst', 0.34, { pol: ev.soft ? 0 : 1 }); if (!ev.soft) add('fil', 0.5, { pol: 1 }); this.loSpark(ev.x, ev.y, 14, 160); sfx('hitHeavy', { vol: 1, rate: 0.6 }); return true;
-      case 'lodeBlast': add('burst', 0.34, { pol: 0 }); add('scorch', 2.5); this.loSpark(ev.x, ev.y, 22, 170); sfx('zap', { vol: 0.8, rate: 1.3 }); return true;
-      case 'lodeSpark': this.loSpark(ev.x, ev.y, ev.n); sfx('hitHeavy', { vol: 0.5, rate: 1.5 }); return true;
-      case 'lodeThrow': this.loSpark(ev.x, ev.y - 24, 8); sfx('dash', { vol: 0.7, rate: 1.3 }); return true;
-      case 'lodeYank': sfx('dash', { vol: 0.8, rate: 0.6 }); return true;
-      case 'lodePole': add('pole', ev.dur); sfx('magnet', { vol: 0.6, rate: ev.pol > 0 ? 1.5 : 0.8 }); return true;
-      case 'lodeSnap': add('snap', 0.25); add('fil', 0.45, { r: 34 }); sfx('hitHeavy', { vol: 0.9, rate: 0.8 }); return true;
-      case 'lodePull': add('pull', ev.dur); sfx('magnet', { vol: 0.7, rate: 0.6 }); return true;
-      case 'lodeRodHit': add('fil', 0.4, { r: 26, pol: 0 }); this.loSpark(ev.x, ev.y, 9); sfx('hitHeavy', { vol: 0.5, rate: 1.2 }); return true;
-      case 'lodeLink': add('link', 0.32); this.loSpark(ev.x1, ev.y1 - 18, 4); sfx('zap', { vol: 0.35, rate: 1.6 }); return true;
-      case 'lodeBoltTele': add('btele', ev.dur); return true;
-      case 'lodeBolt': add('bolt', 0.3); add('scorch', 2.2); this.loSpark(ev.x, ev.y, 12, 130); sfx('zap', { vol: 0.5, rate: 1.2 }); return true;
-      case 'lodeRail': add('rail', 0.45); this.loSpark(ev.x2, ev.y2 - 14, 24, 190); this.loSpark(ev.x1, ev.y1 - 20, 12, 150); sfx('zap', { vol: 1, rate: 0.8 }); return true;
-      case 'lodeOver': add('over', ev.dur); sfx('steam', { vol: 0.6 }); return true;
-      case 'lodeDrop': { const ps = ev.o.k === 'storm' ? stormPieces(ev.o) : ev.o.ps || []; for (const q of ps) add('drop', 0.9, { x: q.x, y: q.y, rod: ev.o.k === 'rods', i: q.i || 0 }); return true; } // 군주가 쓰러지면 떠 있던 쇠가 떨어진다
+      case 'ldFan': add('fan', T); sfx('magnet', { vol: 0.5, rate: 1.5 }); return true;
+      case 'ldPalm': add('shove', { ...ev, max: 0.3 }); bits(add, x + Math.cos(ev.a) * 30, y + Math.sin(ev.a) * 30 * GY, 14, 170, 90, ev.a, 1.5); puffs(add, x + Math.cos(ev.a) * 34, y + Math.sin(ev.a) * 34 * GY, 4, 8, 7); sfx(ev.won ? 'hitHeavy' : 'heavySwing', { vol: 1.1, rate: ev.won ? 0.6 : 0.8 }); return true;
+      case 'ldGrip': add('gripfx', { max: 0.2 }); sfx('magnet', { vol: 0.9, rate: 0.7 }); return true;
+      case 'ldSnap': bits(add, x, y - 6, 16, 130, 80); bits(add, (x + ev.x2) / 2, (y + ev.y2) / 2 - 10, 12, 110, 60); sparks(add, x, y - 8, 10, 120); sfx('crack', { vol: 1, rate: 1.4 }); return true;
+      case 'ldSpark': add('arcs', T); sfx('zap', { vol: 0.35, rate: 1.7 }); return true;
+      case 'ldCharge': add('charge', T); sfx('zap', { vol: 0.5, rate: 1.4 }); return true;
+      case 'ldBlast': add('blast', { ...ev, max: 0.4 }); scar(add, w, x, y, R(ev.r * 0.95)); sparks(add, x, y - 8, 24, 190, 90); bits(add, x, y, 12, 140, 120); sfx('zap', { vol: 1, rate: 0.75 }); sfx('hitHeavy', { vol: 0.9, rate: 0.7 }); return true;
+      case 'ldThrow': sparks(add, x, y, 10, 130); sfx('dash', { vol: 0.9, rate: 0.9 }); sfx('magnet', { vol: 0.5, rate: 1.3 }); return true;
+      case 'ldClose': sfx('magnet', { vol: 1, rate: 1.7 }); return true;
+      case 'ldClap': add('blast', { x, y: y - 6, r: ev.r * 1.25, max: 0.42 }); ground(26, 2); scar(add, w, x, y, R(ev.r * 1.1)); bits(add, x, y, 20, 190, 130); sparks(add, x, y - 14, 26, 230, 120); puffs(add, x, y, 8, 18, 9, 34); sfx('hitHeavy', { vol: 1.4, rate: 0.5 }); sfx('zap', { vol: 0.9, rate: 0.9 }); return true;
+      case 'ldRise': add('rise', T); sfx('magnet', { vol: 0.8, rate: ev.pol > 0 ? 1.1 : 0.7 }); return true;
+      case 'ldPush': add('wave', { ...ev, max: 0.42 }); if (!ev.soft) { add('grind', { x, y, r: R(ev.r), max: 2.6 }); ground(30, 3); } bits(add, x, y, ev.soft ? 12 : 26, 260, 90); puffs(add, x, y, 12, ev.r * 0.4, 10, 60); sfx('hitHeavy', { vol: 1.2, rate: 0.5 }); sfx('magnet', { vol: 1, rate: 1.6 }); return true;
+      case 'ldPull': add('draw', T); sfx('magnet', { vol: 1, rate: 0.55 }); return true;
+      case 'ldLift': add('lift', T); sfx('magnet', { vol: 0.6, rate: 0.9 }); return true;
+      case 'ldHang': for (const q of ev.ps) add('spark', { x: q.x, y: q.y - 14, vx: 0, vy: -20, max: 0.2 }); return true;
+      case 'ldYank': sfx('magnet', { vol: 0.9, rate: 0.6 }); sfx('dash', { vol: 0.8, rate: 0.6 }); return true;
+      case 'ldCatch': sparks(add, x, y, 12, 120); bits(add, x, y + 14, 8, 90, 60); sfx('hitArmor', { vol: 0.9, rate: 0.7 }); return true;
+      case 'ldCut': sparks(add, x, y, 9, 130); bits(add, x, y, 5, 90, 60); sfx('hitArmor', { vol: 0.8, rate: 1.1 }); return true;
+      case 'ldPoleTele': add('poleT', { ...T, max: ev.dur + 0.1 }); sfx('groan', { vol: 0.5, rate: 0.9 }); return true;
+      case 'ldPoleUp': ground(24, 2); puffs(add, x, y, 8, 12, 9, 26); bits(add, x, y, 14, 110, 180); sfx('crack', { vol: 0.9, rate: 0.7 }); return true;
+      case 'ldFlip': add('flip', { x: (ev.A.x + ev.B.x) / 2, y: Math.max(ev.A.y, ev.B.y), x1: ev.A.x, y1: ev.A.y, x2: ev.B.x, y2: ev.B.y, max: 0.3 }); sfx('zap', { vol: 0.7, rate: 1.2 }); sfx('magnet', { vol: 0.8, rate: 1 }); return true;
+      case 'ldZap': add('zap', { ...ev, max: 0.26 }); sparks(add, ev.x2, ev.y2 - 8, 8, 110); sfx('zap', { vol: 0.6, rate: 1.5 }); return true;
+      case 'ldCall': add('call', T); sfx('zap', { vol: 0.6, rate: 0.8 }); return true;
+      case 'ldRodHit': ground(18, 1); puffs(add, x, y, 6, 8, 7); bits(add, x, y, 9, 120, 150); sfx('hitHeavy', { vol: 0.7, rate: 0.9 }); return true;
+      case 'ldLinkTele': sfx('zap', { vol: 0.3, rate: 2 }); return true;
+      case 'ldLink': add('link', { ...ev, x: (ev.x1 + ev.x2) / 2, y: Math.max(ev.y1, ev.y2), max: 0.32 }); add('burn', { ...ev, x: 0, y: 0, w: 5, max: 1.4 }); for (const q of [0.25, 0.5, 0.75]) sparks(add, ev.x1 + (ev.x2 - ev.x1) * q, ev.y1 + (ev.y2 - ev.y1) * q - 10, 5, 130); sfx('zap', { vol: 0.8, rate: 1.05 }); return true;
+      case 'ldLoad': add('load', T); sfx('magnet', { vol: 0.9, rate: 1.2 }); sfx('windup', { vol: 0.8, rate: 0.8 }); return true;
+      case 'ldRail': { const e = boss(w, ev.id), P = (e && r.bossTip(e)) || { x, y: y - 24 }; add('ray', { ...ev, sx: P.x, sy: P.y, max: 0.44 }); add('burn', { x1: x, y1: y, x2: ev.x2, y2: ev.y2, x: 0, y: 0, w: 9, max: 3 }); sparks(add, ev.x2, ev.y2 - 14, 26, 230, 110); bits(add, ev.x2, ev.y2, 18, 170, 160); puffs(add, ev.x2, ev.y2, 7, 10, 10, 30); r.flash = { color: '255,236,170', t: 0.08, max: 0.2 }; sfx('zap', { vol: 1.3, rate: 0.55 }); sfx('hitHeavy', { vol: 1.2, rate: 0.5 }); return true; }
+      case 'ldOver': add('over', { ...T, x: 0, y: 0 }); sfx('steam', { vol: 1, rate: 0.7 }); return true;
+      case 'ldAnchorOn': sfx('magnet', { vol: 1, rate: 0.85 }); return true;
+      case 'ldLeap': add('rush', { ...ev, max: 2 }); puffs(add, x, y, 8, 12, 9, 34); bits(add, x, y, 12, 140, 110, ev.a + Math.PI, 1.6); sfx('dash', { vol: 1.2, rate: 0.6 }); return true;
+      case 'ldSplat': add('dent', { x, y: y + 2, max: 4 }); bits(add, x, y - 16, 22, 170, 120, ev.a + Math.PI, 2.4); puffs(add, x, y, 7, 14, 10, 24); sparks(add, x, y - 18, 14, 150); sfx('hitHeavy', { vol: 1.4, rate: 0.45 }); sfx('crack', { vol: 1, rate: 0.6 }); return true;
+      case 'ldStuck': add('stuck', { ...T, x: 0, y: 0 }); sfx('groan', { vol: 0.7, rate: 1.2 }); return true;
+      case 'ldPop': puffs(add, x, y, 6, 10, 8); bits(add, x, y - 14, 10, 110, 80); sfx('hitArmor', { vol: 0.8, rate: 0.6 }); return true;
+      case 'ldStormOn': bits(add, x, y, 18, 160, 160); sfx('magnet', { vol: 1.1, rate: 0.5 }); return true;
+      case 'ldStormWarn': sfx('magnet', { vol: 1, rate: 1.5 }); return true;
+      case 'ldEvolve': add('evolve', { ...ev, max: 1.2 }); add('wave', { x, y, r: 110, max: 0.6 }); puffs(add, x, y, 14, 40, 12, 50); bits(add, x, y, 30, 220, 220); r.flash = { color: '255,226,150', t: 0.12, max: 0.28 }; sfx('zap', { vol: 1.2, rate: 0.5 }); sfx('magnet', { vol: 1.2, rate: 0.6 }); return true;
     }
     return false;
-  },
-  drawLodeProj(pr) { const g = this.g, a = Math.atan2(pr.vy, pr.vx), s = (pr.x * 3 + pr.y | 0) >> 3; zigzag(g, pr.x - Math.cos(a) * 12, pr.y - 4 - Math.sin(a) * 12, pr.x, pr.y - 4, s, 0, 4, 0); g.fillStyle = C.e3; g.fillRect(R(pr.x) - 1, R(pr.y) - 5, 3, 3); },
-  drawLodeFx(w, dt, ground) {
-    const g = this.g, T = w.t, tick = Math.floor(T * 24), me = w.player.y;
-    for (const o of this._one ? [] : w.lodeObjs || []) {
-      if (o.k === 'scrap') { if (ground) { for (const q of o.ps) this.shadow?.(q.x, q.y + 2, 4); continue; }
-        const M = LODE.scrap, hang = o.el >= M.out && o.el < M.out + M.hang, back = o.el >= M.out + M.hang;
-        for (const q of o.ps) { const sh = hang ? (hsh(tick, q.i) - 0.5) * 2 * (o.el - M.out) / M.hang : 0, img = scrapImg(q.i, hang ? q.i % 8 : (tick + q.i * 3) % 8);
-          if (hang && o.el > M.out + M.hang * 0.45 && (tick + q.i) % 3 === 0) { const a = Math.atan2(o.src.y - q.y, o.src.x - q.x); zigzag(g, q.x, q.y - 10, q.x + Math.cos(a) * 20, q.y - 10 + Math.sin(a) * 20, tick + q.i, 0, 4, 0); } // 되당기기 전: 군주 쪽으로 전기가 튄다
-          mid(g, img, q.x + sh, q.y - 10); if (dt > 0 && back && Math.random() < 0.5) this.loSpark(q.x, q.y - 10, 1, 30); }
-      } else if (o.k === 'rods') { const M = LODE.rods;
-        for (const q of o.ps) { const front = q.y > me; if (ground) this.shadow?.(q.x, q.y + 1, o.down ? 5 : 2 + 4 * Math.min(1, o.el / M.fall)); if (front === ground) continue; // 나보다 앞에 있으면 내 위로
-          const u = Math.max(0, (M.fall - o.el) / 0.22), sink = o.t < 0.3 ? (0.3 - o.t) / 0.3 : 0; if (u > 1) continue; const h = R(ROD.height * (1 - sink)); if (h < 1) continue;
-          g.drawImage(ROD, 0, 0, ROD.width, h, R(q.x - 4.5), R(q.y + 3 - h - u * 150), ROD.width, h); if (o.down && !sink && (tick + (q.x | 0)) % 5 < 2) zigzag(g, q.x - 5, q.y - 20, q.x + 5, q.y - 12, tick, 0, 4, 0); }
-      } else if (o.k === 'storm') { const fade = Math.min(1, o.t / 0.5);
-        for (const s of stormPieces(o)) { const behind = s.y < o.y; if (ground) this.shadow?.(s.x, s.y + 2, 4); if (behind !== ground) continue; // 뒤쪽 반은 몸 뒤 · 앞쪽 반은 몸 앞
-          g.globalAlpha = fade; mid(g, scrapImg(s.i, (tick >> 1) + s.i & 7), s.x, s.y - 9 + Math.sin(T * 5 + s.i) * 2);
-          if ((tick + s.i * 2) % 7 < 2) { const b = s.a - Math.sign(LODE.storm.rings[s.ring].v) * 0.35, rr = Math.hypot(s.x - o.x, (s.y - o.y) / RY); zigzag(g, s.x, s.y - 9, o.x + Math.cos(b) * rr, o.y + Math.sin(b) * rr * RY - 9, tick + s.i, 0, 4, 0); } g.globalAlpha = 1; } }
-    }
-    const F = this.lofx; if (!F?.length) return;
-    for (const f of this._one ? [this._one] : F) { if (!this._one && !ground && f.dz) continue;
-      const u = 1 - f.t / f.max, e = f.id != null ? w.enemies.find((x) => x.id === f.id && !x.dead) : null; if (f.id != null && !e) { f.t = 0; continue; }
-      const low = f.k === 'fil' || f.k === 'scorch' || f.k === 'gather' || f.k === 'pole' || f.k === 'btele';
-      if (f.k === 'burst') { // 몸을 두른 터짐: 뒤쪽 반은 바닥 층 · 앞쪽 반은 공중 층
-        const img = burst(R(f.r), Math.min(3, Math.floor(u * 4)), f.pol), h = img.height >> 1, x = R(f.x - img.width / 2), y = R(f.y) - h; if (ground) g.drawImage(img, 0, 0, img.width, h, x, y, img.width, h); else g.drawImage(img, 0, h, img.width, img.height - h, x, y + h, img.width, img.height - h);
-      } else if (f.k === 'pull') { // 인력: 파란 쇳가루 결이 바깥에서 군주 쪽으로 거듭 조여 든다 (뒤 반은 몸 뒤)
-        const c = (T * 2.4) % 1, img = burst(96, 3 - Math.floor(c * 4), -1), h = img.height >> 1, x = R(e.x - img.width / 2), y = R(e.y) - h; g.globalAlpha = Math.min(0.85, u * 6, f.t * 6); if (ground) { g.drawImage(img, 0, 0, img.width, h, x, y, img.width, h); g.globalAlpha = 1; continue; } g.drawImage(img, 0, h, img.width, img.height - h, x, y + h, img.width, img.height - h); g.globalAlpha = 1;
-      } else if (f.k === 'charge' || f.k === 'over') { /* 아래에서 */ }
-      else if (low !== ground) continue;
-      switch (f.k) {
-        case 'fil': g.globalAlpha = 1 - u * u; mid(g, filings(R(f.r), f.pol), f.x, f.y); g.globalAlpha = 1; break;
-        case 'scorch': g.globalAlpha = Math.min(1, f.t / 0.8); mid(g, scorch(f.seed % 4), f.x, f.y); g.globalAlpha = 1; break;
-        case 'gather': { g.globalAlpha = 0.25 + 0.65 * u; mid(g, filings(R(Math.min(70, f.r)), f.pol), e ? e.x : f.x, e ? e.y : f.y); g.globalAlpha = 1; // 쇳가루가 몸 둘레 땅에 결을 이룬다 · 모이거나(당김) 튄다(밀침)
-          if (dt > 0 && Math.random() < 0.7) { const a = Math.random() * TAU, r = f.r * (0.6 + Math.random() * 0.4); this.loFiling(f.x + Math.cos(a) * r, f.y + Math.sin(a) * r * RY, 1, f.x, f.y - 20, 0.3, f.pol > 0 ? C.redL : f.pol < 0 ? C.blueL : C.lite); } break; }
-        case 'pole': { const p = w.player, late = u > 0.7; f.x = p.x; f.y = p.y; g.globalAlpha = 0.5 + 0.4 * u; mid(g, filings(26, f.pol), p.x, p.y + 1); g.globalAlpha = 1; f.top = true; if (late && dt > 0 && Math.random() < 0.5) this.loSpark(p.x, p.y, 1, 60); break; }
-        case 'btele': if (u > 0.35 && tick % 3 === 0) for (let i = 0; i < 2; i++) { const a = hsh(tick, f.seed + i) * TAU; zigzag(g, f.x, f.y, f.x + Math.cos(a) * 14 * u, f.y + Math.sin(a) * 10 * u, tick + i, 0, 3, 0); } break;
-        case 'bolt': { const v = Math.floor(f.t * 30), wd = u < 0.35 ? 2 : u < 0.7 ? 1 : 0; zigzag(g, f.x + (hsh(f.seed, 1) - 0.5) * 50, f.y - 190, f.x, f.y, f.seed + v, wd, 11, 1); for (let i = 0; i < 5; i++) { const a = i / 5 * TAU + f.seed; zigzag(g, f.x, f.y, f.x + Math.cos(a) * f.r * (0.6 + u * 0.4), f.y + Math.sin(a) * f.r * RY * (0.6 + u * 0.4), f.seed + v + i, 0, 4, 0); } break; }
-        case 'link': { const v = Math.floor(f.t * 30); zigzag(g, f.x1, f.y1 - 16, f.x2, f.y2 - 16, f.seed + v, u < 0.5 ? 2 : u < 0.8 ? 1 : 0, 7, 1); break; }
-        case 'rail': { const a = Math.atan2(f.y2 - f.y1, f.x2 - f.x1), nx = -Math.sin(a), ny = Math.cos(a), L = Math.hypot(f.x2 - f.x1, f.y2 - f.y1), v = Math.floor(f.t * 30), dn = Math.min(L, 44), hz = (d) => d >= dn ? -8 : -20 + 12 * d / dn; // 손에서 나와 사람 가슴 높이로 내려와 예고선 위를 곧게 지난다 · 굵은 번개 한 줄기 + 꼬며 감는 두 줄
-          if (u < 0.75) { for (const s of [-1, 1]) { let px = f.x1, py = f.y1 + hz(0); for (let d = 14; d <= L; d += 14) { const o = Math.sin(d * 0.11 + f.t * 40) * s * 9 * (1 - u), x = f.x1 + Math.cos(a) * d + nx * o, y = f.y1 + hz(d) + Math.sin(a) * d + ny * o; zigzag(g, px, py, x, y, v + d, 0, 3, 0); px = x; py = y; } }
-            const wd = u < 0.3 ? 4 : u < 0.5 ? 3 : 1, mx = f.x1 + Math.cos(a) * dn, my = f.y1 + Math.sin(a) * dn - 8; zigzag(g, f.x1, f.y1 - 20, mx, my, f.seed + v, wd, 2, 0); zigzag(g, mx, my, f.x2, f.y2 - 8, f.seed + v, wd, 4, 1); }
-          else if (dt > 0) for (let i = 0; i < 6; i++) { const d = Math.random() * L; this.loSpark(f.x1 + Math.cos(a) * d, f.y1 - 8 + Math.sin(a) * d, 1, 25); } break; }
-        case 'snap': zigzag(g, f.x, f.y - 8, f.x2, f.y2 - 28, f.seed + tick, u < 0.5 ? 1 : 0, 8, 1); break;
-        case 'pull': { const p = w.player; if (dt > 0) for (let i = 0; i < 5; i++) { const a = Math.random() * TAU, r = 60 + Math.random() * 120; this.loFiling(e.x + Math.cos(a) * r, e.y + Math.sin(a) * r * RY, 1, e.x, e.y - 24, 0.4, i ? C.blueL : C.white); } // 내 발에서 군주까지 쇳가루가 줄지어 끌려간다
-          if (dt > 0) this.loFiling(p.x, p.y, 4, e.x, e.y - 24, 0.35, C.blueL); if (tick % 4 < 2) zigzag(g, e.x, e.y - 28, e.x + (p.x - e.x) * 0.35, e.y - 28 + (p.y + 20 - e.y) * 0.35, tick, 0, 7, 1); break; }
-        case 'fist': { const M = LODE.fist, el = f.max - f.t, k = el < f.out ? 1 - (1 - el / f.out) ** 2 : Math.max(0, 1 - ((el - f.out) / f.back) ** 2), hx = e.x + (e._bm?.vd || e.dir) * 14, hy = e.y - 26, x = hx + (e.x + Math.cos(f.ang) * f.len - hx) * k, y = hy + (e.y - 8 + Math.sin(f.ang) * f.len - hy) * k;
-          const img = sprite(frames('u_lodeFist', 'idle')[((R(f.ang / TAU * 16) % 16) + 16) % 16]); if (k > 0.12) zigzag(g, hx, hy, x - Math.cos(f.ang) * 9, y - Math.sin(f.ang) * 9, f.seed + tick, 0, 5, 0); // 주먹과 몸을 잇는 전기
-          this.shadow?.(x, y + 14, 6); if (img) mid(g, img, x, y); break; }
-        case 'charge': case 'over': if (ground) break;
-          if (f.k === 'over') { if (dt > 0 && Math.random() < 0.6) this.parts.push({ x: e.x + (Math.random() - 0.5) * 26, y: e.y - 18 - Math.random() * 26, vx: (Math.random() - 0.5) * 10, vy: -26, t: 0.8, max: 0.8, color: Math.random() < 0.3 ? '#ffb040' : '#8a8898', g: -8, puff: true, size: 2 }); break; }
-          if (dt > 0) for (let i = 0; i < 2; i++) { const a = Math.random() * TAU; this.loFiling(e.x + Math.cos(a) * 46, e.y - 26 + Math.sin(a) * 40, 1, e.x + (e._bm?.vd || 1) * 22, e.y - 24, 0.22, i ? C.e1 : C.e3); }
-          if (e.railAim && w.t - e.railAim.t < 0.05) { const A = e.railAim, off = tick % 8; g.fillStyle = 'rgba(255,90,70,0.75)'; for (let d = 26 + off; d < A.len; d += 8) g.fillRect(R(e.x + Math.cos(A.a) * d), R(e.y + Math.sin(A.a) * d), 2, 1); } break; // 겨누는 점선
-        case 'drop': { const z = Math.max(0, 9 * (1 - (u * 3) ** 2)); g.globalAlpha = Math.min(1, f.t / 0.3); if (f.rod) g.drawImage(ROD, R(f.x - 4.5), R(f.y - 18)); else mid(g, scrapImg(f.i, f.seed % 8), f.x, f.y - z); g.globalAlpha = 1; break; }
-      }
-    }
-    if (this._one) return;
-    if (!ground) { for (const f of F) if (f.k === 'pole') { const p = w.player, u = 1 - f.t / f.max, bob = R(Math.sin(T * 6) * 1.5), img = MAG[f.pol]; mid(g, img, p.x + (u > 0.7 ? (tick & 1) * 2 - 1 : 0), p.y - 40 + bob); } } // 머리 위 말굽자석
-    if (ground) return; // 시간은 공중 층에서 한 번만
-    for (const f of F) f.t -= dt; this.lofx = F.filter((f) => f.t > 0);
   },
 };

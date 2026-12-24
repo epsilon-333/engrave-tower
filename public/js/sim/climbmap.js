@@ -85,6 +85,7 @@ function finish(M, zone, rng, f, kind, start, center, doors, extra = {}) {
     camps: [], champions: [], chests: [], lores: [], secrets: [], deco, regions: null, regionInfo: [{ name, types: [] }],
     camp: [], merchant: [], shrines: [], goblins: [], objects: [], noPortal: true, nodes: [], digs: [], // 캐기 · 파기 자리는 없다
     palace: extra.palace || null, // 왕좌 · 붉은 비단길 (마지막 왕)
+    coils: extra.coils || null, // 자기장의 방: 전자석 기둥 넷 (70층 뇌철 군주 · render/magnetfx.js)
     crypt: extra.crypt || null, // 망자의 예배당: 바닥의 무덤 덮개 (50층 사령술사)
     nest: extra.nest || null, // 폭풍의 둥지: 굵은 나뭇가지를 엮은 큰 둥지 (55층 폭풍 새)
     climb: { kind, spawns, center, doors, dist, ...feats },
@@ -240,7 +241,7 @@ function bossRoom(zone, rng, f, kind) {
   for (let y = A.lair.y - 1; y <= A.lair.y + 1; y++) for (let x = A.lair.x - 1; x <= A.lair.x + 1; x++) t[idx(x, y)] = T_FLOOR;
   if (A.feats.shifts) for (const k of Object.keys(A.feats.shifts)) A.feats.shifts[k] = A.feats.shifts[k].filter((i) => { const x = i % tw, y = (i / tw) | 0; return !(Math.abs(x - ix) <= 2 && (y >= cy || y <= top + 5)) && Math.hypot(x - A.lair.x, y - A.lair.y) > 2; });
   const center = { x: ix, y: Math.floor(cy) };
-  return finish(M, zone, rng, f, kind, start, center, doors, { lair: A.lair, feats: A.feats, name: A.name, palace: A.palace, crypt: A.crypt, nest: A.nest, sky: A.sky, bare: A.bare });
+  return finish(M, zone, rng, f, kind, start, center, doors, { lair: A.lair, feats: A.feats, name: A.name, palace: A.palace, crypt: A.crypt, nest: A.nest, coils: A.coils, sky: A.sky, bare: A.bare });
 }
 
 // 기둥 넷이 있는 둥근 방 (예전 그대로 · 정해진 결투장이 없는 보스)
@@ -344,10 +345,10 @@ const ARENAS = {
     A.sky = true;
   },
   // 61~70 거울 미궁
-  lodestorm(A) { // 자기장의 방: 네 모서리를 깎은 넓은 방 · 쇠기둥 넷 (전자기포를 막아 준다)
+  lodestorm(A) { // 자기장의 방: 네 모서리를 깎은 넓은 방 · 코일 감은 전자석 기둥 넷 (전자기포를 막아 준다 · 군주가 제 몸을 끌어당기는 자석도 된다)
     A.name = '자기장의 방';
     for (let y = 9; y < A.th - 4; y++) for (let x = 4; x < A.tw - 4; x++) { const dx = Math.abs(x + 0.5 - A.cx) / A.rx, dy = Math.abs(y + 0.5 - A.cy) / A.ry; if (dx <= 1 && dy <= 1 && dx + dy <= 1.55) A.set(x, y, T_FLOOR); }
-    ringPillars(A, 4, 0.66, 1.0, Math.PI / 4);
+    A.bare = true; A.coils = []; for (const [sx, sy] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { const x = Math.round(A.cx + sx * A.rx * 0.5) - (sx > 0 ? 0 : 1), y = Math.round(A.cy + sy * A.ry * 0.5) - (sy > 0 ? 0 : 1); A.rect(x, y, 2, 2, T_WALL); A.coils.push({ x: (x + 1) * 16, y: (y + 1) * 16 }); }
   },
   shardQueen(A) { // 공장 홀 (65층 공장관리자 · sim/factory.js): 네모난 쇠 바닥 · 레이저 · 가시 줄무늬 · 셔터가 이 네모 안에서 움직인다
     A.name = '공장 홀';

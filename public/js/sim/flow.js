@@ -75,6 +75,12 @@ export const FLOW = {
     chain: { press: [['rocket', 0.85, { wait: 0.25 }]], spikes: [['rocket', [0.8, 0.9, 1], { wait: 0 }]], shutter: [['missiles', 1, { wait: 0.1 }]],
       punch: [['lasers', 1, { wait: 0.05, when: (w, e, p) => objs(w, 'fmOil').some((o) => !o.lit && D(o, p) < o.r + 14) }]], oil: [['lasers', [0.55, 0.75, 0.9], { wait: 0.35, when: (w, e, p) => objs(w, 'fmOil').some((o) => !o.lit && D(o, p) < o.r) }]] },
     rest: { overload: 2.4, rocket: (w, e, p, mv) => (mv.from ? 0.85 : 0), missiles: (w, e, p, mv) => (mv.from ? 0.7 : 0) } },
+  // 70 뇌철 군주: 밀고 당긴다 — 척력으로 벽에 처박고 그 벽으로 제 몸을 날린다 · 끌어당겨 지지고 다시 밀어낸다 · 떠 있는 고철 쪽으로 밀어 넣는다 · 피뢰침 밖으로 나가면 도로 끌어오고 · 두 자석 사이에 묶어 둔 채 전자기포
+  //    손바닥 · 척력 · 인력이 빗나가면 숨을 고르고 · 전자기포 뒤엔 축 늘어지고 · 벽에 들러붙으면 한참 못 떨어진다 (sim/magnet.js over · sling)
+  lode: { every: 2.4,
+    chain: { push: [['sling', [0.65, 0.8, 0.95], { wait: 0.1, free: true, when: (w, e, p, mv) => mv.won && D(e, p) > 60 }]], pull: [['push', [0.55, 0.7, 0.85], { wait: 0, free: true, when: (w, e, p, mv) => mv.won }]], clap: [['pull', [0.5, 0.65, 0.8], { wait: 0, when: (w, e, p, mv) => mv.won && D(e, p) > 60 }]],
+      shards: [['push', [0.6, 0.75, 0.9], { wait: 0, when: (w, e, p) => D(e, p) < 90 }], ['sling', [0, 0.35, 0.5], { wait: 0.05 }]], rods: [['pull', [0.35, 0.5, 0.65], { wait: 0.5, when: (w, e, p) => D(e, p) > 60 }], ['push', 0.7, { wait: 0.4 }]], poles: [['rail', [0.5, 0.65, 0.8], { wait: 0.25 }], ['clap', 0.6, { wait: 0.2 }]] },
+    rest: { palm: (w, e, p, mv, ph) => (mv.won ? 0 : [0.6, 0.5, 0.42][ph]), push: (w, e, p, mv, ph) => (mv.won ? 0 : [0.55, 0.48, 0.4][ph]), pull: (w, e, p, mv, ph) => (mv.won ? 0 : [0.7, 0.6, 0.5][ph]), clap: 0.35 } },
 };
 
 const REST = {

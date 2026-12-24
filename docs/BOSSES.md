@@ -40,7 +40,7 @@
 | 55 | 폭풍 새 | 스치고 간다 | 나를 크게 감아 돈다 | 스치고 내려앉는 자리로 쫓아가 친다 | 내려앉아 숨을 고를 때 · 부리째 박혔을 때 |
 | 60 | 하늘 고래 | 밀어낸다 | 가운데를 지킨다 | 떨어지지 않게 자리를 잡는다 | 배로 떨어졌을 때 |
 | 65 | 공장관리자 | 천재 | 기계를 사이에 두고 선다 | 내 자리를 읽히지 않고 · 제 기계에 당하게 한다 | 제 기계에 당했을 때 |
-| 70 | 뇌철 군주 | 밀고 당긴다 | 둥실 떠서 천천히 | 힘을 거슬러 걷는다 | 과열 |
+| 70 | 뇌철 군주 | 밀고 당긴다 | 둥실 떠서 천천히 | 힘을 거슬러 움직인다 · 끌려가다 구른다 | 과열 · 벽에 들러붙었을 때 |
 | 75 | 해룡 | 사라졌다 솟는다 | 구불구불 | 물결을 보고 자리를 읽는다 | 숨을 고르러 올라왔을 때 |
 | 80 | 바다의 왕 | 삼지창과 물 | 천천히 곧장 | 숨 쉴 땅을 지키며 싸운다 | 삼지창을 던졌을 때 |
 | 85 | 전갈 채찍꾼 | 채찍 끝이 아프다 | 채찍 끝 거리를 지킨다 | 안으로 파고든다 | 채찍이 땅에 박혔을 때 |
@@ -65,7 +65,7 @@
 - **55 폭풍 새** — 다 고침(2026-12-24). 남김: dash(스치기 · 단계마다 한 번 더 · 길에 바람이 남는다) · carpet(깃을 꽂으며 높이 · 차례로 벼락) · vanish(구름 위에서 넓게 가로지르기) · dive(커지는 그림자 → 맞으면 낚아채 떨어뜨리고 · 헛치면 부리째 박힌다) · fan · gust · twister · circle · screech(벼락을 제 몸에 맞고 땅으로) · eye(둥지 안만 잔잔 → 지쳐 쓰러짐). 뺌: dash3(dash에 합침) · rain · trap · ring · egg · chain · bolt. 이음: gust 맞힘 → dash · screech 맞힘 → dive · twister → circle → dash · vanish → dive · snatch → carpet. 싸움터: 떠 있는 섬 한가운데 큰 둥지(`render/skyisle.js`) · 구역 돌풍은 안 분다.
 - **60 하늘 고래** — 다 고침(2026-12-24 · 기술 열 · 이펙트를 모두 새로). 남김: push(예전 ram · 이마로 밀고 간다 → 옆으로 구르면 빠져나온다 · 끝까지 실려 가면 머리로 쳐올려 가장자리에 떨군다) · tail(등을 돌려 내려친다 · 3단계 두 번) · spout · fount(예전 thunder 자리 · 숨구멍의 물이 고래 곁에서 바깥으로 한 줄씩 → 파고들면 산다) · breach(섬 밖으로 몸을 던졌다가 가까운 가장자리를 뚫고 솟는다) · collapse(2단계~ · 가운데는 남는다) · calves(통통 뛰는 새끼) · band(구름 강 · 바깥으로 흐른다) · tide(3단계 · 물마루 넷 · 틈은 언제나 땅 위에) · sig(노래 물결). 뺌: swallow · inhale · drops · bubble · cloud · shadow · twister · song. 이음: push 맞힘 → spout · tail 맞힘 → fount · band → push · collapse → spout · tide → tail · calves → band. 빈틈: breach 뒤 배로 떨어져 파닥(1.55초 · ×1.4) · push를 헛쳤을 때. 걸음: 가운데로 돌아가 버틴다. 물은 `render/water.js`(높이를 셈해 북쪽부터 밀어 올려 그린다).
 - **65 공장관리자** — 남김: punch · combo · rocket · press · spikes · oil · lasers · missiles · drones · shutter · overload. 뺌: spin · grid · zap · magnet. 내 자리를 보고 기계를 고른다: 벽 쪽 = 압착기로 벽 앞을 차례로 / 가운데 = 가시 바닥 + 비는 줄에 로켓 주먹 / 멀리 = 셔터 + 열린 문에 미사일 / 기름 위 = 레이저로 불 / 붙음 = 기름 · 가시 쪽으로 렌치. 약점: 제 압착기 밑 · 불붙은 기름에 서 있으면 크게 비틀. 켜지는 기계까지 바닥의 전선 불빛이 달려간다.
-- **70 뇌철 군주** — 남김: 척력 · 인력 → 방전 · shards(되돌아온다) · fist · 극성 · 피뢰침 · 전자기포 → 과열 · sling · 자기 폭풍 · poles. 뺌: junk · gears · coils · train · 낙뢰.
+- **70 뇌철 군주** — 다 고침(2026-12-24 · 기술 열 · 이펙트와 싸움터를 모두 새로). 남김: palm(예전 fist · 밀쳐 날리고 → 쇳가루 줄로 되당겨 → 두 손을 맞부딪친다) · clap(두 손이 떨어져 날아와 양옆에서 짝) · push · pull(→ 방전) · shards(떠 있다가 되돌아온다) · poles(2단계~ 빨강 파랑이 뒤바뀐다) · rods · rail(→ over 과열) · sling(내 뒤의 벽으로 제 몸을 날린다) · storm(3단계). 뺌: junk · gears · coils · train · 낙뢰 · 극성(poles가 대신). 이음: push 맞힘 → sling · pull 맞힘 → push · shards → push(떠 있는 고철 쪽으로) · rods → pull/push · poles → rail/clap · clap 맞힘 → pull. 빈틈: rail 뒤 과열(1.7초 ×1.4) · sling 끝에 벽에 들러붙음(1.45초 ×1.25) · 끌려오다 구르면 휘청(0.9초 ×1.4). 걸음: 둘레 112를 둥실 떠서 무겁게 돈다. 힘의 쪽은 쇳가루가 눕는 쪽 · 끝 색(빨강은 민다 · 파랑은 당긴다 · 금빛은 번개)으로만 보여 준다.
 - **75 해룡** — 남김: bite · whip · dive · breath · tail · pearl · coil · sky · current · heads. 뺌: ring · scales · roar · bolts · balls. 이음: dive → bite → dive. 빈틈: 숨을 고르러 올라왔을 때.
 - **80 바다의 왕** — 남김: thrust · sweep · slam · javelin(맨손) · maw · tide · part · flood · kraken · ship · geyser. 뺌: sharks · clams · rain · whirl. 이음: part → thrust / tide → thrust. 빈틈: 던진 삼지창을 걸어가 뽑을 때까지.
 - **85 전갈 채찍꾼** — 남김: lash · crack · hook → kick → crack · whirl · burrow → tail · fan · swing · cross · giant · crabs. 뺌: lasso · wire · snake. 빈틈: 채찍이 땅에 박혔을 때.

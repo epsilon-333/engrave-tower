@@ -1,4 +1,4 @@
-"""65층 수호자 뇌철 지배자 (lodestorm · 2026-12-22 사용자: 「전기력과 자기력을 자유자재로 다루는 보스」 · 외형은 맡김)
+"""70층 주인 뇌철 군주 (lodestorm · 2026-12-22 사용자: 「전기력과 자기력을 자유자재로 다루는 보스」 · 외형은 맡김)
 자력으로 떠 있는 갑옷: 말굽자석 뿔(빨강 N · 파랑 S) · 가슴의 번개 핵 · 구리 코일 허리 · 몸과 떨어진 두 손(왼손 빨강 · 오른손 파랑). 다리는 없다.
 조각마다 작은 3D 모양(SDF)을 만들어 빛을 셈하고, 재질마다 네댓 색으로 끊어 게임 크기 1:1 도트로 찍는다 → 장면이 바뀌어도 모양이 흔들리지 않는다.
   python3 tools/lodestorm.py        → public/assets/custom/lodestorm.png · tools/sprites/lodestorm.json · 목록 다시 만들기
@@ -218,7 +218,7 @@ def pose(**k):
     """조각의 자리 · 각 (몸 좌표: x 왼(-) 오른(+) · y 위 · z 앞)"""
     P = dict(y=0.0, lean=0.0, roll=0.0, helm=(0, 47, 1), helmR=I3, chest=(0, 32.5, 0), coil=(0, 20, 0), coilR=I3,
              pl=(-15.5, 37.5, 0), pr=(15.5, 37.5, 0), plR=rz(0.22), prR=rz(-0.22), spread=0.0,
-             hl=(-20, 21, 7), hr=(20, 21, 7), hlR=rx(0.5) @ rz(2.9), hrR=rx(0.5) @ rz(-2.9), cl=0.55, cr=0.55, tass=0.0, drop=0.0, noR=False, sway=0.0, o={}, arcs=2, seed=1, horn=False, rail=0.0)
+             hl=(-20, 21, 7), hr=(20, 21, 7), hlR=rx(0.5) @ rz(2.9), hrR=rx(0.5) @ rz(-2.9), cl=0.55, cr=0.55, tass=0.0, drop=0.0, noR=False, noL=False, sway=0.0, o={}, arcs=2, seed=1, horn=False, rail=0.0, tip='C', pz=0.0)
     P.update(k); return P
 def render(P):
     o = P['o']; LEAN = rz(P['roll']) @ rx(P['lean']); base = np.array([0, 20, 0.0]); up = np.array([0, P['y'], 0.0])
@@ -230,59 +230,78 @@ def render(P):
     for i, a in enumerate((-0.95, 0.0, 0.95)):  # 허리 둘레의 판 셋
         if P['drop'] and i != 1: k = P['drop']; parts.append((plate(o), np.array([(i - 1) * 15 * k, 18.5 * (1 - k) + 2.5, 8 + 8 * k]), rz((i - 1) * 0.5 * k) @ rx(-1.45 * k), 9)); continue
         R = ry(a) @ rx(-0.28 - P['tass'] - 0.05 * math.sin(P['sway'] + i * 2)); parts.append((plate(o), T(ry(a) @ np.array([0, 18.5 - s, 8.2 + s * 2 + P['tass'] * 6]), 0.7), LEAN @ R, 9))
-    if P['noR']: parts = [q for j, q in enumerate(parts) if j != 6]
+    if P['noR'] or P['noL']: parts = [q for j, q in enumerate(parts) if not (j == 6 and P['noR']) and not (j == 5 and P['noL'])]
     img, part = down(*march(parts))
     # 눈: 게임의 다른 그림처럼 또렷하게 — 투구 눈구멍의 가장 밝은 칸
     if P['arcs']:  # 어깨 → 손
         for sd, a, b in ((1, P['pl'], P['hl']), (2, P['pr'], P['hr'])):
-            if not (sd == 2 and P['noR']):
+            if not (sd == 2 and P['noR']) and not (sd == 1 and P['noL']):
                 A, B = scr(T(np.array(a) + [0, -2, 0], 1.3)), scr(np.array(b, float) + up * 0.6); v = np.array(B) - A; L = np.linalg.norm(v)
                 if L > 13: v = v / L; zig(img, np.array(A) + v * 6, np.array(B) - v * 7, P['seed'] * 7 + sd)
     if P['horn']:  # 뿔 끝에서 끝으로
         R = LEAN @ P['helmR']; c = T(np.array(P['helm']) + [0, s * 3, 0], 1.15); zig(img, scr(R @ np.array([-8.4, 21, 0]) + c), scr(R @ np.array([8.4, 21, 0]) + c), P['seed'] * 3, 3.2)
     return img
 
+def anchors(P):
+    """장면마다 손 · 뿔 · 가슴의 자리 (화면 칸): L 빨간 손 · R 파란 손 · H 두 뿔 사이 · C 가슴 핵 — 이펙트가 여기서 난다"""
+    LEAN = rz(P['roll']) @ rx(P['lean']); base = np.array([0, 20, 0.0]); up = np.array([0, P['y'], 0.0]); T = lambda q, h=1.0: LEAN @ (np.array(q, float) - base) + base + up * h
+    A = {'L': scr(np.array(P['hl'], float) + up * .6), 'R': scr(np.array(P['hr'], float) + up * .6), 'H': scr(LEAN @ P['helmR'] @ np.array([0, 20.0, 0]) + T(np.array(P['helm']) + [0, P['spread'] * 3, 0], 1.15)), 'C': scr(T(np.array(P['chest']) + [0, .6, 7]))}
+    A['B'] = tuple((np.array(A['L']) + A['R']) / 2); return A
+
 def frames():
-    sn = lambda i, n, ph=0: math.sin((i / n + ph) * math.tau); A = {}
-    n = 6
+    sn = lambda i, n, ph=0: math.sin((i / n + ph) * math.tau); A = {}; pF = lambda sd: ry(0.1 * sd) @ rx(-0.25)   # pF: 손바닥을 앞으로
+    L_, R_ = pF(-1), pF(1); fist = lambda a: rx(a); n = 6
     A['idle'] = [pose(y=1.6 * sn(i, n), sway=i / n * math.tau, hl=(-21, 20 + 1.6 * sn(i, n, -.2), 7), hr=(21, 20 + 1.6 * sn(i, n, -.3), 7), arcs=2 if i % 3 != 2 else 0, seed=i + 1, horn=i == 1) for i in range(n)]
     A['run'] = [pose(y=1.4 * sn(i, n), lean=0.24, tass=-0.25, sway=i / n * math.tau, hl=(-20, 21 + 1.8 * sn(i, n, -.2), -1), hr=(20, 21 + 1.8 * sn(i, n, .3), -1), coilR=rx(0.35), arcs=2 if i % 3 != 1 else 0, seed=i + 11) for i in range(n)]
-    # 공격: 파란 주먹(먼 손 · 화면 오른쪽)을 뒤로 당겼다가 앞으로 내지른다
-    fist = lambda a: rx(a)
-    A['attack'] = [pose(lean=-0.12, hr=(20, 34, -7), hrR=fist(1.2), cr=1, hl=(-19, 24, 10), horn=True, seed=21),
-                   pose(y=-1, lean=0.28, noR=True, hl=(-22, 23, -6), seed=23, horn=True),   # 주먹은 떨어져 날아간다 (render/magnetfx.js가 u_lodeFist로 그린다)
-                   pose(y=-0.5, lean=0.2, noR=True, hl=(-22, 23, -5), seed=24),
-                   pose(lean=-0.02, hr=(20, 25, 6), hrR=fist(1.2), cr=1, seed=25)]
-    palmF = lambda sd: ry(0.1 * sd) @ rx(-0.25)   # 손바닥을 앞으로
-    # 기술(밀기 · 부르기): 두 손을 치켜들며 조각이 벌어진다
-    A['skill'] = [pose(y=-1.5, lean=0.08, hl=(-18, 20, 9), hr=(18, 20, 9), cl=0.9, cr=0.9, seed=31),
-                  pose(y=1, spread=0.5, hl=(-22, 38, 7), hr=(22, 38, 7), hlR=palmF(-1), hrR=palmF(1), cl=0.3, cr=0.3, seed=32),
-                  pose(y=3, lean=-0.1, spread=1.0, hl=(-25, 47, 6), hr=(25, 47, 6), hlR=rz(0.25) @ palmF(-1), hrR=rz(-0.25) @ palmF(1), cl=0, cr=0, horn=True, seed=33),
-                  pose(y=3.6, lean=-0.1, spread=1.2, hl=(-26, 48, 6), hr=(26, 48, 6), hlR=rz(0.3) @ palmF(-1), hrR=rz(-0.3) @ palmF(1), cl=0, cr=0, horn=True, seed=34)]
-    # 당기기: 두 손을 앞으로 뻗어 움켜쥐며 끌어온다
-    A['pull'] = [pose(lean=0.14, hl=(-14, 31, 22), hr=(14, 31, 22), hlR=palmF(-1), hrR=palmF(1), cl=0, cr=0, seed=41),
-                 pose(lean=0.18, hl=(-13, 31, 26), hr=(13, 31, 26), hlR=palmF(-1), hrR=palmF(1), cl=0.25, cr=0.25, seed=42, horn=True),
-                 pose(lean=0.02, hl=(-16, 29, 17), hr=(16, 29, 17), hlR=palmF(-1), hrR=palmF(1), cl=0.7, cr=0.7, seed=43),
-                 pose(lean=-0.14, hl=(-19, 27, 8), hr=(19, 27, 8), hlR=palmF(-1), hrR=palmF(1), cl=1, cr=1, seed=44, horn=True)]
+    # 손바닥 밀기 → 되당기기 → 방전: 빨간 손을 뒤로 당겼다가 내지르고 · 파란 손을 뻗어 움켜쥐고 끌어와 · 두 손을 맞부딪친다
+    A['palm'] = [pose(lean=-0.06, roll=0.05, hl=(-23, 37, -6), hlR=L_, cl=0.35, hr=(17, 22, 12), cr=1, tip='L', seed=201), pose(lean=-0.18, roll=0.1, y=-1, hl=(-26, 43, -14), hlR=L_, cl=0.15, hr=(15, 23, 14), cr=1, tip='L', seed=202, horn=True),
+                 pose(lean=0.4, y=-1, roll=-0.08, hl=(-6, 33, 50), hlR=ry(0.5) @ L_, cl=0, hr=(19, 30, -16), cr=1, tip='L', seed=203, horn=True), pose(lean=0.3, y=-0.6, roll=-0.05, hl=(-6, 32, 45), hlR=ry(0.5) @ L_, cl=0.05, hr=(20, 28, -12), cr=1, tip='L', seed=204),
+                 pose(lean=0.26, hl=(-21, 26, 0), cl=0.6, hr=(5, 35, 46), hrR=ry(0.4) @ R_, cr=0, tip='R', seed=205, horn=True), pose(lean=0.12, hl=(-21, 28, -3), cl=0.7, hr=(9, 33, 32), hrR=ry(0.3) @ R_, cr=0.6, tip='R', seed=206), pose(lean=-0.2, hl=(-23, 34, -4), cl=0.8, hr=(17, 32, 0), hrR=R_, cr=1, tip='R', seed=207, horn=True),
+                 pose(lean=0.3, y=-1.5, hl=(-6, 27, 23), hr=(6, 27, 23), hlR=ry(1.2), hrR=ry(-1.2), cl=0.1, cr=0.1, tip='B', seed=208, horn=True), pose(lean=0.12, spread=0.4, hl=(-17, 29, 16), hr=(17, 29, 16), hlR=L_, hrR=R_, cl=0.2, cr=0.2, tip='B', seed=209)]
+    # 손뼉: 가슴 앞에 모은 두 손을 양옆으로 날려 보낸다 → 손 없이 버틴다 → 짝 → 손이 돌아온다
+    A['clap'] = [pose(lean=0.06, hl=(-10, 30, 19), hr=(10, 30, 19), hlR=ry(1.2), hrR=ry(-1.2), cl=0.2, cr=0.2, tip='B', seed=211), pose(lean=0.16, y=-1.6, hl=(-5.5, 29, 20), hr=(5.5, 29, 20), hlR=ry(1.2), hrR=ry(-1.2), cl=0.1, cr=0.1, tip='B', seed=212, horn=True),
+                 pose(lean=-0.12, y=1.5, spread=0.9, hl=(-33, 36, 5), hr=(33, 36, 5), hlR=rz(0.7) @ L_, hrR=rz(-0.7) @ R_, cl=0, cr=0, tip='C', seed=213, horn=True),
+                 pose(lean=0.1, y=1.2, spread=0.55, noL=True, noR=True, tip='H', seed=214, horn=True), pose(lean=0.13, y=0.4, spread=0.45, noL=True, noR=True, tip='H', seed=217, horn=True),
+                 pose(lean=0.34, y=-2.5, spread=-0.1, noL=True, noR=True, tip='H', seed=215, horn=True), pose(lean=0.02, spread=0.3, hl=(-29, 28, 5), hr=(29, 28, 5), cl=0.2, cr=0.2, tip='C', seed=216)]
+    # 척력: 온몸의 조각을 바짝 움츠렸다가 → 한꺼번에 튕겨 벌린다
+    A['push'] = [pose(lean=0.16, y=-1.5, hl=(-7, 30, 16), hr=(8, 26, 17), hlR=rz(-0.8) @ fist(1.2), hrR=rz(0.8) @ fist(1.2), cl=1, cr=1, tip='C', seed=221), pose(lean=0.3, y=-3.4, spread=-0.25, helm=(0, 45.5, 2), hl=(3, 30, 18), hr=(-3, 25.5, 19), hlR=rz(-1.0) @ fist(1.2), hrR=rz(1.0) @ fist(1.2), cl=1, cr=1, tip='C', seed=222, horn=True),
+                 pose(lean=-0.14, y=3.4, spread=2.3, hl=(-35, 41, 3), hr=(35, 41, 3), hlR=rz(0.8) @ L_, hrR=rz(-0.8) @ R_, cl=0, cr=0, tip='C', seed=223, horn=True), pose(lean=-0.1, y=3, spread=1.9, hl=(-34, 40, 3), hr=(34, 40, 3), hlR=rz(0.75) @ L_, hrR=rz(-0.75) @ R_, cl=0, cr=0, tip='C', seed=224, horn=True),
+                 pose(lean=-0.02, y=1.6, spread=0.7, hl=(-27, 30, 5), hr=(27, 30, 5), hlR=rz(0.4) @ L_, hrR=rz(-0.4) @ R_, cl=0.2, cr=0.2, seed=225)]
+    # 인력: 두 손을 앞으로 뻗어 줄을 감듯 번갈아 끌어온다 → 두 주먹을 가슴에 모아 → 터뜨린다
+    A['pull'] = [pose(lean=0.12, hl=(-14, 30, 22), hr=(14, 31, 22), hlR=L_, hrR=R_, cl=0, cr=0, tip='R', seed=41), pose(lean=0.24, hl=(-13, 31, 27), hr=(13, 32, 28), hlR=L_, hrR=R_, cl=0, cr=0, tip='R', seed=42, horn=True),
+                 pose(lean=0.08, hl=(-14, 31, 25), hr=(17, 29, 9), hlR=L_, hrR=R_, cl=0.1, cr=1, tip='R', seed=43), pose(lean=-0.04, hl=(-15, 30, 19), hr=(18, 29, 5), hlR=L_, hrR=R_, cl=0.5, cr=1, tip='R', seed=44, horn=True), pose(lean=0.08, hl=(-17, 29, 9), hr=(14, 31, 25), hlR=L_, hrR=R_, cl=1, cr=0.1, tip='R', seed=45), pose(lean=-0.04, hl=(-18, 29, 5), hr=(15, 30, 19), hlR=L_, hrR=R_, cl=1, cr=0.5, tip='R', seed=46, horn=True),
+                 pose(lean=0.2, y=-2.4, spread=-0.2, hl=(-8, 29, 17), hr=(8, 29, 17), hlR=fist(1.2), hrR=fist(1.2), cl=1, cr=1, tip='C', seed=47, horn=True), pose(lean=-0.2, y=2.6, spread=1.2, hl=(-29, 46, 2), hr=(29, 46, 2), hlR=rz(0.5) @ L_, hrR=rz(-0.5) @ R_, cl=0, cr=0, tip='C', seed=48, horn=True), pose(lean=-0.06, y=1.2, spread=0.6, hl=(-26, 34, 4), hr=(26, 34, 4), hlR=rz(0.3) @ L_, hrR=rz(-0.3) @ R_, cl=0.2, cr=0.2, seed=49)]
+    # 쇳조각: 바닥의 고철을 두 손으로 훑어 올려 → 어깨 너머로 젖혔다 → 내던지고 → 파란 손으로 줄을 잡듯 버티다 → 홱 잡아챈다
+    A['scrap'] = [pose(y=-2, lean=0.24, hl=(-18, 9, 15), hr=(18, 9, 15), hlR=rx(-0.9), hrR=rx(-0.9), cl=0.35, cr=0.35, tip='B', seed=231), pose(lean=0.02, hl=(-21, 27, 11), hr=(21, 27, 11), hlR=rx(-0.9), hrR=rx(-0.9), cl=0.4, cr=0.4, spread=0.2, tip='B', seed=232), pose(y=1.5, lean=-0.22, hl=(-21, 45, -9), hr=(21, 45, -9), hlR=L_, hrR=R_, cl=0.35, cr=0.35, spread=0.4, tip='R', seed=233, horn=True),
+                  pose(y=-1, lean=0.34, hl=(-12, 33, 29), hr=(12, 33, 29), hlR=L_, hrR=R_, cl=0, cr=0, tip='B', seed=234, horn=True), pose(lean=0.1, hl=(-22, 24, 2), cl=0.7, hr=(15, 38, 21), hrR=R_, cr=0.3, tip='R', seed=235), pose(lean=0.12, y=0.5, hl=(-22, 24, 2), cl=0.7, hr=(15, 39, 20), hrR=R_, cr=0.42, tip='R', seed=236, horn=True),
+                  pose(lean=-0.26, roll=0.06, hl=(-20, 26, 10), cl=0.8, hr=(22, 38, -11), hrR=R_, cr=1, tip='R', seed=237, horn=True), pose(lean=-0.1, hl=(-21, 23, 7), cl=0.7, hr=(22, 32, -4), hrR=R_, cr=0.9, tip='R', seed=238)]
+    # 두 자석: 두 손을 땅까지 내렸다가 → 무거운 것을 끌어 올리듯 머리 위로 → 내리꽂는다
+    A['poles'] = [pose(y=-2, lean=0.2, hl=(-17, 8, 14), hr=(17, 8, 14), hlR=rx(-0.6), hrR=rx(-0.6), cl=0.4, cr=0.4, tip='B', seed=101), pose(y=0, lean=0.04, hl=(-19, 28, 12), hr=(19, 28, 12), hlR=rx(-0.9), hrR=rx(-0.9), cl=0.5, cr=0.5, spread=0.4, tip='B', seed=102),
+                  pose(y=3, lean=-0.14, hl=(-15, 56, 5), hr=(15, 56, 5), hlR=L_, hrR=R_, cl=0.2, cr=0.2, spread=0.9, horn=True, tip='R', seed=103), pose(y=3.4, lean=-0.16, hl=(-14, 58, 4), hr=(14, 58, 4), hlR=L_, hrR=R_, cl=0.2, cr=0.2, spread=1.1, horn=True, tip='R', seed=104),
+                  pose(y=-2.6, lean=0.3, hl=(-19, 11, 17), hr=(19, 11, 17), cl=1, cr=1, seed=105, horn=True), pose(y=-1.6, lean=0.18, hl=(-20, 14, 14), hr=(20, 14, 14), cl=1, cr=1, seed=106)]
+    # 피뢰침: 한 손을 허리에 대고 다른 손을 하늘로 치켜든다 → 아래로 내리긋는다 → 지휘하듯 이쪽저쪽 가리킨다
+    pt = lambda a: rz(a) @ L_
+    A['rods'] = [pose(roll=0.03, lean=-0.02, hl=(-14, 21, 10), cl=1, hr=(15, 44, 6), hrR=R_, cr=0.6, tip='R', seed=241), pose(roll=0.07, lean=-0.14, y=1.5, hl=(-15, 21, 9), cl=1, hr=(11, 61, 3), hrR=R_, cr=0.1, spread=0.5, tip='R', seed=242, horn=True), pose(roll=0.07, lean=-0.16, y=2.2, hl=(-15, 21, 9), cl=1, hr=(11, 63, 3), hrR=R_, cr=0.1, spread=0.6, tip='R', seed=243, horn=True),
+                 pose(lean=0.32, y=-2, hl=(-17, 23, 4), cl=1, hr=(17, 12, 22), hrR=rx(1.1), cr=0.1, tip='R', seed=244, horn=True), pose(lean=0.12, hl=(-17, 23, 5), cl=1, hr=(28, 32, 9), hrR=rz(-1.3), cr=0, tip='R', seed=245, horn=True), pose(lean=0.06, hl=(-17, 23, 5), cl=1, hr=(2, 33, 25), hrR=rz(1.2) @ R_, cr=0, tip='R', seed=246, horn=True)]
     # 전자기포: 두 손을 위아래 나란히 앞으로 (레일) · 손 사이에 번개가 모인다
-    railL, railR = rx(math.pi / 2) @ ry(0.0), rx(math.pi / 2)
-    A['rail'] = [pose(lean=-0.04, hl=(-11, 34, 17), hr=(11, 24, 20), hlR=railL, hrR=railR, cl=0.1, cr=0.1, arcs=0, seed=51, rail=0.3),
-                 pose(lean=-0.08, hl=(-8, 34, 20), hr=(8, 24, 23), hlR=railL, hrR=railR, cl=0, cr=0, arcs=0, seed=52, rail=0.7, horn=True),
-                 pose(lean=-0.08, hl=(-8, 34, 20), hr=(8, 24, 23), hlR=railL, hrR=railR, cl=0, cr=0, arcs=0, seed=53, rail=1, horn=True),
-                 pose(lean=-0.3, y=-1, hl=(-11, 37, 11), hr=(11, 25, 13), hlR=rx(1.2), hrR=rx(1.2), cl=0.3, cr=0.3, arcs=0, seed=54)]
-    # 과열: 자력이 풀려 조각이 축 늘어진다 (빈틈)
-    lo = {'core': 'hot', 'hot': True, 'eye': 'dead'}
-    A['over'] = [pose(y=-2, lean=0.16, o=lo, hl=(-20, 13, 9), hr=(20, 13, 9), cl=0.4, cr=0.4, arcs=0, seed=61),
-                 pose(y=-4, lean=0.32, o=lo, helm=(0, 45, 3), helmR=rx(0.25), pl=(-15, 34, 1), pr=(15, 34, 1), hl=(-20, 7.5, 10), hr=(20, 7.5, 10), hlR=rx(1.2) @ rz(2.9), hrR=rx(1.2) @ rz(-2.9), cl=0.3, cr=0.3, arcs=0, seed=62)]
-    # ── 2026-12-22 더한 셋 ── 떠 있는 손이라 몸에서 멀리 떨어져 움직인다
-    # 들어 올리기: 두 손을 땅까지 내렸다가 → 무거운 것을 끌어 올리듯 머리 위로 → 내리꽂는다
-    A['lift'] = [pose(y=-2, lean=0.2, hl=(-17, 8, 14), hr=(17, 8, 14), hlR=rx(-0.6), hrR=rx(-0.6), cl=0.4, cr=0.4, seed=101), pose(y=0, lean=0.04, hl=(-19, 28, 12), hr=(19, 28, 12), hlR=rx(-0.9), hrR=rx(-0.9), cl=0.5, cr=0.5, spread=0.4, seed=102),
-                 pose(y=3, lean=-0.14, hl=(-15, 56, 5), hr=(15, 56, 5), hlR=palmF(-1), hrR=palmF(1), cl=0.2, cr=0.2, spread=0.9, horn=True, seed=103), pose(y=3.4, lean=-0.16, hl=(-14, 58, 4), hr=(14, 58, 4), hlR=palmF(-1), hrR=palmF(1), cl=0.2, cr=0.2, spread=1.1, horn=True, seed=104),
-                 pose(y=-2.6, lean=0.3, hl=(-19, 11, 17), hr=(19, 11, 17), cl=1, cr=1, seed=105, horn=True), pose(y=-1.6, lean=0.18, hl=(-20, 14, 14), hr=(20, 14, 14), cl=1, cr=1, seed=106)]
-    # 휘젓기: 두 손이 서로 반대편에서 몸 둘레를 돈다
-    A['orbit'] = [pose(y=0.6 * sn(i, 8), spread=0.5, hl=(-25 * math.cos(i / 8 * math.tau), 33 + 5 * sn(i, 8), 4 + 17 * math.sin(i / 8 * math.tau)), hr=(25 * math.cos(i / 8 * math.tau), 33 - 5 * sn(i, 8), 4 - 17 * math.sin(i / 8 * math.tau)), hlR=palmF(-1), hrR=palmF(1), cl=0.1, cr=0.1, horn=i % 3 == 0, sway=i / 8 * math.tau, seed=110 + i) for i in range(8)]
-    # 부름: 한 손은 가슴에 · 한 손을 옆으로 뻗어 가리킨다 (열차)
-    A['call'] = [pose(lean=0.05, hl=(-9, 29, 13), hr=(12, 30, 13), hlR=palmF(-1), hrR=palmF(1), cl=1, cr=1, seed=121), pose(roll=0.06, lean=-0.06, hl=(-12, 28, 12), hr=(16, 47, 3), hrR=palmF(1), cl=1, cr=0.2, horn=True, seed=122), pose(roll=-0.08, lean=0.1, hl=(-13, 27, 10), hr=(29, 33, 6), hrR=rz(-1.4), cl=1, cr=0, spread=0.4, horn=True, seed=123), pose(roll=-0.05, lean=0.06, hl=(-14, 26, 10), hr=(28, 32, 6), hrR=rz(-1.4), cl=1, cr=0, spread=0.3, seed=124)]
+    rl = rx(math.pi / 2)
+    A['rail'] = [pose(lean=-0.02, hl=(-13, 32, 13), hr=(13, 25, 15), hlR=rl, hrR=rl, cl=0.3, cr=0.3, arcs=0, seed=50, rail=0.05, tip='B'), pose(lean=-0.04, hl=(-11, 34, 17), hr=(11, 24, 20), hlR=rl, hrR=rl, cl=0.1, cr=0.1, arcs=0, seed=51, rail=0.35, tip='B'), pose(lean=-0.08, hl=(-8, 34, 20), hr=(8, 24, 23), hlR=rl, hrR=rl, cl=0, cr=0, arcs=0, seed=52, rail=0.7, horn=True, tip='B'), pose(lean=-0.1, y=-1, hl=(-8, 34, 20), hr=(8, 24, 23), hlR=rl, hrR=rl, cl=0, cr=0, arcs=0, seed=53, rail=1, horn=True, tip='B'),
+                 pose(lean=-0.36, y=-1, spread=0.3, hl=(-12, 38, 8), hr=(12, 26, 10), hlR=rx(1.1), hrR=rx(1.1), cl=0.2, cr=0.2, arcs=0, seed=54, tip='B', horn=True), pose(lean=-0.22, y=-1, hl=(-13, 35, 11), hr=(13, 25, 13), hlR=rx(1.2), hrR=rx(1.2), cl=0.3, cr=0.3, arcs=0, seed=55, tip='B')]
+    # 제 몸 튕기기: 줄을 당기듯 몸을 뒤로 젖힌다 → 두 주먹을 앞세워 길게 누워 난다 → 벽에 철썩 들러붙어 → 손으로 밀며 떼어 낸다
+    fly = dict(helm=(0, 47, 0), helmR=rx(-0.42), tass=-0.7, hlR=fist(1.35), hrR=fist(1.35), cl=1, cr=1)
+    A['sling'] = [pose(lean=-0.2, hl=(-12, 33, 22), hr=(12, 33, 22), hlR=L_, hrR=R_, cl=0.7, cr=0.7, tip='B', seed=251), pose(lean=-0.42, y=-1, hl=(-11, 34, 24), hr=(11, 34, 24), hlR=L_, hrR=R_, cl=0.9, cr=0.9, coilR=rx(-0.3), tip='B', seed=252, horn=True),
+                  pose(lean=0.62, y=1, hl=(-10, 34, 44), hr=(10, 34, 44), coilR=rx(0.75), arcs=2, seed=253, horn=True, tip='B', **fly), pose(lean=0.68, y=1.6, hl=(-9, 35, 45), hr=(11, 33, 43), coilR=rx(0.95), arcs=2, seed=254, tip='B', **fly),
+                  pose(lean=0.3, y=1, spread=-0.35, helm=(0, 45, 5), helmR=rx(0.2), hl=(-19, 48, 17), hr=(19, 46, 17), hlR=L_, hrR=R_, cl=0, cr=0, seed=255, horn=True, tip='C'), pose(lean=0.22, y=0.4, spread=-0.2, helm=(0, 46, 3), hl=(-19, 44, 18), hr=(19, 43, 18), hlR=L_, hrR=R_, cl=0, cr=0, coilR=rx(0.3) @ rz(0.15), seed=256, tip='C'), pose(lean=0.1, y=0, helm=(0, 46.5, 1), roll=0.05, hl=(-19, 43, 18), hr=(19, 43, 18), hlR=L_, hrR=R_, cl=0.1, cr=0.1, coilR=rx(0.1) @ rz(-0.15), seed=257, tip='C'),
+                  pose(lean=-0.34, y=1, spread=0.6, hl=(-24, 34, 3), hr=(24, 34, 3), cl=0.3, cr=0.3, coilR=rx(0.5), seed=258, tip='C')]
+    # 고철 폭풍: 두 손이 서로 반대편에서 몸 둘레를 돈다
+    A['storm'] = [pose(y=0.6 * sn(i, 8), spread=0.5, hl=(-25 * math.cos(i / 8 * math.tau), 33 + 5 * sn(i, 8), 4 + 17 * math.sin(i / 8 * math.tau)), hr=(25 * math.cos(i / 8 * math.tau), 33 - 5 * sn(i, 8), 4 - 17 * math.sin(i / 8 * math.tau)), hlR=L_, hrR=R_, cl=0.1, cr=0.1, horn=i % 3 == 0, sway=i / 8 * math.tau, seed=110 + i, tip='H') for i in range(8)]
+    # 과열: 자력이 풀려 조각이 축 늘어진다 (빈틈) → 부르르 떨다가 → 조각이 도로 들러붙는다
+    lo = {'core': 'hot', 'hot': True, 'eye': 'dead'}; sag = lambda j=0.0, **k: pose(**{**dict(y=-4, lean=0.32, roll=j * .05, o=lo, helm=(0, 45, 3), helmR=rx(0.25 + j * .06), pl=(-15, 34 + j * .5, 1), pr=(15, 34 - j * .5, 1), hl=(-20, 7.5, 10), hr=(20, 7.5, 10), hlR=rx(1.2) @ rz(2.9), hrR=rx(1.2) @ rz(-2.9), cl=0.3, cr=0.3, arcs=0, seed=62), **k})
+    A['over'] = [pose(y=-2, lean=0.16, o=lo, hl=(-20, 13, 9), hr=(20, 13, 9), cl=0.4, cr=0.4, arcs=0, seed=61), sag(), sag(1), sag(-1, y=-4.4), pose(y=-2.6, lean=0.18, o={'core': 'hot', 'eye': 'glow'}, hl=(-20, 13, 9), hr=(20, 13, 9), cl=0.5, cr=0.5, arcs=2, seed=63), pose(y=0, lean=0.02, spread=0.3, hl=(-22, 19, 7), hr=(22, 19, 7), cl=0.8, cr=0.8, arcs=2, horn=True, seed=64)]
+    # 숨 고르기: 낮게 가라앉아 두 손을 늘어뜨리고 천천히 오르내린다
+    A['rest'] = [pose(y=-3 + 1.0 * sn(i, 4), lean=0.16 + 0.02 * sn(i, 4), helmR=rx(0.12), hl=(-19, 14 + sn(i, 4, -.15), 10), hr=(19, 14 + sn(i, 4, -.25), 10), cl=0.45, cr=0.45, arcs=0 if i % 2 else 2, sway=i / 4 * math.tau, seed=261 + i) for i in range(4)]
+    # 비틀: 조각이 따로 논다 — 투구가 기울고 두 손이 허우적댄다
+    A['dazed'] = [pose(y=-2 + sn(i, 4, .25), lean=0.1, roll=0.12 * sn(i, 4), o={'eye': 'dead', 'core': 'hot'}, helm=(1.5 * sn(i, 4), 46, 1), helmR=rz(-0.25 * sn(i, 4)) @ rx(0.1), coilR=rz(0.2 * sn(i, 4, .1)), hl=(-23, 17 + 5 * sn(i, 4, .1), 8), hr=(23, 17 - 5 * sn(i, 4, .1), 8), cl=0.3, cr=0.3, arcs=0, seed=271 + i) for i in range(4)]
     A['hit'] = [pose(y=0.5, lean=-0.26, roll=0.08, spread=0.6, helmR=rx(-0.15), hl=(-24, 27, -3), hr=(24, 30, -5), cl=0.2, cr=0.2, arcs=0, seed=71)]
     # 쓰러짐: 번개 핵이 꺼지고 자력이 풀려 조각이 와르르 떨어진다
     off = {'core': 'dead', 'eye': 'dead'}
@@ -301,18 +320,14 @@ def railfx(img, P):
                 if d <= r + 0.6: img[y, x] = (*PAL['glow'][3 if d < r * 0.5 else 2 if d < r * 0.85 else 1], 255)
         zig(img, a, m, P['seed'], 1.6); zig(img, m, b, P['seed'] + 9, 1.6)
     return img
-def one(P):
-    if 'fist' not in P: return railfx(render(P), P)
-    a = P['fist']; return down(*march([(hand(1, 1, {}), VIEW.T @ np.array([0, FOOT - H / 2, 0.0]), VIEW.T @ rx(0.35) @ rz(math.atan2(-math.cos(a), -math.sin(a))) @ ry(0.5), 15)]))[0]
+def one(P): return railfx(render(P), P)
 
+rel = lambda q: [int(round(q[0] - W / 2)), int(round(q[1] - H))]
 if __name__ == '__main__':
     A = frames(); pv = sys.argv[1] if len(sys.argv) > 1 else None
     if pv: A = {k: A[k] for k in sys.argv[2].split(',')}
-    A['fist'] = [{'fist': i / 16 * math.tau} for i in range(16)]; flat = [(k, i, P) for k, L in A.items() for i, P in enumerate(L)]
+    flat = [(k, i, P) for k, L in A.items() for i, P in enumerate(L)]
     with Pool(4) as pool: ims = pool.map(one, [f[2] for f in flat], chunksize=1)
-    F = A.pop('fist'); fim = ims[-16:]; ims = ims[:-16]; flat = flat[:-16]; B = 34; fs = Image.new('RGBA', (B * 16, B))
-    for i, im in enumerate(fim): fs.paste(Image.fromarray(im).crop((CX - B // 2, H // 2 - B // 2, CX + B // 2, H // 2 + B // 2)), (i * B, 0))
-    if not pv: fs.save(os.path.join(HERE, '..', 'public', 'assets', 'custom', 'lodeFist.png'))
     N = max(len(L) for L in A.values()); rows = {k: r for r, k in enumerate(A)}
     sheet = Image.new('RGBA', (W * N, H * len(A)))
     for (k, i, _), im in zip(flat, ims): sheet.paste(Image.fromarray(im), (i * W, rows[k] * H))
@@ -321,5 +336,5 @@ if __name__ == '__main__':
     if os.path.exists(ed): sheet = Image.open(ed).convert('RGBA')
     bot = sheet.getbbox(); print('여백', bot, '색', len(set(c for c in sheet.get_flattened_data() if c[3])))
     out = os.path.join(HERE, '..', 'public', 'assets', 'custom', 'lodestorm.png'); sheet.save(out)
-    json.dump({'u_lodestorm': {'img': 'lodestorm.png', 'w': W, 'h': H, 'anims': {k: {'row': rows[k], 'n': len(L)} for k, L in A.items()}}, 'u_lodeFist': {'img': 'lodeFist.png', 'w': B, 'h': B, 'anims': {'idle': {'row': 0, 'n': 16}}}}, open(os.path.join(HERE, 'sprites', 'lodestorm.json'), 'w'), ensure_ascii=False)
+    json.dump({'u_lodestorm': {'img': 'lodestorm.png', 'w': W, 'h': H, 'anims': {k: {'row': rows[k], 'n': len(L), 'tip': [rel(anchors(P)[P['tip']]) for P in L], 'pts': [rel(anchors(P)['L']) + rel(anchors(P)['R']) + rel(anchors(P)['H']) + rel(anchors(P)['C']) for P in L]} for k, L in A.items()}}}, open(os.path.join(HERE, 'sprites', 'lodestorm.json'), 'w'), ensure_ascii=False)
     import sprites; sprites.build_manifest()

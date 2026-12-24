@@ -10,7 +10,7 @@ const REACH = {
   necro: { swipe: [0, 60] },
   storm: { dash: [0, 215], carpet: [0, 250], fan: [0, 235], gust: [0, 118], screech: [0, 84], circle: [0, 215] },
   whale: { push: [0, 235], tail: [0, 84], spout: [0, 240], fount: [0, 215] },
-  lode: { gears: [0, 125], coils: [0, 260] },
+  lode: { palm: [0, 58], push: [0, 92], pull: [44, 240], shards: [0, 210], clap: [0, 260], sling: [54, 330], rail: [0, 400] },
   factory: { punch: [0, 66], combo: [0, 84], rocket: [0, 230] },
   drg: { bite: [0, 74], whip: [0, 90], coil: [0, 125], pearl: [0, 240] },
   sea: { thrust: [0, 116], sweep: [0, 78], slam: [0, 235], geyser: [0, 235] },
@@ -23,7 +23,7 @@ const CLOSE = {
   golem: ['clap', 'ripple'], witch: ['broom', 'croc'], horn: ['butt', 'rush', 'spin', 'leap'], chief: ['stake', 'axe', 'maw'],
   slime: ['slam', 'lash', 'puff', 'bounce'], snow: ['butt', 'slam', 'breath'], queen: ['wall', 'spikes', 'blink', 'waltz'],
   corpse: ['hook', 'upper', 'slam', 'breath', 'stomp', 'burst', 'eat'], necro: ['swipe', 'hands', 'order', 'boom', 'raise', 'giant'], storm: ['gust', 'screech', 'dash', 'dive', 'fan'],
-  whale: ['tail', 'fount', 'push'], lode: ['gears', 'junk', 'poles'], factory: ['punch', 'combo'],
+  whale: ['tail', 'fount', 'push'], lode: ['palm', 'push', 'clap', 'rods', 'shards'], factory: ['punch', 'combo'],
   drg: ['bite', 'whip', 'roar', 'coil'], sea: ['thrust', 'sweep', 'slam', 'geyser'], whp: ['lash', 'kick', 'crack', 'cross', 'fan', 'burrow'],
   pha: ['wing', 'wraps', 'flail', 'hook', 'pyra'], moon: ['cleave', 'spin', 'shatter', 'chop', 'pull', 'stomp', 'wave'], ecl: ['slash', 'pulse', 'plunge', 'annular', 'dial', 'corona'],
 };

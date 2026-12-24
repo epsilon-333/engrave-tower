@@ -89,7 +89,6 @@ export const EventMethods = {
       if (this.lifeEvent(w, ev)) continue;
       if (this.chiefEvent(w, ev)) continue; // 가면 족장 (render/chieffx.js)
       if (this.turtleEvent(w, ev)) continue;
-      if (ev.t.startsWith?.('lode') && this.lodeEvent(w, ev)) continue; // 70층 뇌철 군주 (render/magnetfx.js)
       if (kitFxEvent(this, w, ev)) continue; // 70~100층 새 보스 (render/kitfx.js)
       if (ev.t.startsWith?.('fm') && this.factoryEvent(w, ev)) continue; // 공장관리자 (render/factoryfx.js)
       if (this.golemEvent(w, ev)) continue; // 이끼 골렘 (render/golemfx.js)

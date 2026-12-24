@@ -191,7 +191,6 @@ import { WitchFxMethods } from './witchfx.js';
 import { puddle } from './slimefx.js';
 import { TurtleFxMethods, lavaPool } from './turtlefx.js';
 import { drawIce } from './ice.js';
-import { LodeFxMethods } from './magnetfx.js';
 import { depthSort } from './fxdepth.js';
 import { drawShoal, waterline } from './shoal.js';
 import { isShoal } from './towerground.js';
@@ -803,7 +802,7 @@ export class Renderer {
     // 바닥 이펙트는 지형을 따른다: 땅에 새기는 것(갈라짐 · 그을음 · 먹물 · 긁힌 자국)은 걸을 수 있는 땅에만, 예고 원 · 마법진은 벽 위로만 안 보이게
     this.shoal = isShoal(w); // 얕은 물이 찬 보스 방 (render/shoal.js)
     this.clipTiles(w, cx, cy, true); if (this.shoal) drawShoal(this, g, w, cx, cy, VW, VH); else this.drawDecals(g, dt); this.anims.drawGround(g, dt); this.drawShadowWalk(w, dt); this.drawOoze(w); this.drawFx(w, dt, true, true); g.restore();
-    this.clipTiles(w, cx, cy, false); drawIce(g, w, cx, cy, VW, VH); this.drawBog(w, cx, cy); this.drawFx(w, dt, true, false); this.drawChiefFx(w, dt, true); this.drawGolemFx(w, dt, true); this.drawTurtleFx(w, dt, true); this.drawLodeFx(w, dt, true); this.drawFactoryFx(w, dt, true); kitFxDraw(this, w, dt, true); this.drawHornFx(w, dt, true); this.drawFinFx(w, dt, true); this.drawWitchFx(w, dt, true); g.restore();
+    this.clipTiles(w, cx, cy, false); drawIce(g, w, cx, cy, VW, VH); this.drawBog(w, cx, cy); this.drawFx(w, dt, true, false); this.drawChiefFx(w, dt, true); this.drawGolemFx(w, dt, true); this.drawTurtleFx(w, dt, true); this.drawFactoryFx(w, dt, true); kitFxDraw(this, w, dt, true); this.drawHornFx(w, dt, true); this.drawFinFx(w, dt, true); this.drawWitchFx(w, dt, true); g.restore();
     if (w.veil?.size) { // 금 간 벽 너머 숨은 방: 깨기 전에는 벽 속 어둠처럼 덮어 둔다 (세린의 일지)
       for (const k of w.veil) { if (w.veilTile?.has(k)) continue; const x = (k % w.tw) * 16, y = ((k / w.tw) | 0) * 16; if (x < cx - 16 || x > cx + VW || y < cy - 16 || y > cy + VH) continue; g.fillStyle = '#000'; g.fillRect(x, y, 16, 16); } // 새까맣게 (2026-12-14)
     }
@@ -871,7 +870,7 @@ export class Renderer {
     this.drawChiefFx(w, dt, false);
     this.drawGolemFx(w, dt, false);
     this.drawTurtleFx(w, dt, false);
-    this.drawLodeFx(w, dt, false); this.drawFactoryFx(w, dt, false); kitFxDraw(this, w, dt, false);
+    this.drawFactoryFx(w, dt, false); kitFxDraw(this, w, dt, false);
     this.drawWitchFx(w, dt, false);
     this.drawWhipFx(w, dt); this.drawHornFx(w, dt, false); this.drawFinFx(w, dt, false); // 불채찍 (render/whipfx.js) · 뿔 기사 (render/hornfx.js)
     this.anims.draw(this.g, dt);
@@ -1192,6 +1191,7 @@ export class Renderer {
   // 보스 그림의 지팡이 끝 · 입 · 손 자리 (tools/boss3d.py main의 tip) — 지금 보이는 장면 기준 · 없으면 null
   bossTip(e) { const q = e?._bm?.tip; return q ? { x: e.x + (e._bm.vd || e.dir || 1) * q[0], y: e.y + 4 + (e._bm.fy || 0) + q[1] - (e.jumpH || 0) } : null; }
   // 보스가 쏜 것은 그 끝에서 나와 0.3초에 제 길로 들어온다 (그림만 · 맞는 자리는 그대로)
+  bossPt(e, i) { const q = e?._bm?.pts; return q ? { x: e.x + (e._bm.vd || e.dir || 1) * q[i * 2], y: e.y + 4 + (e._bm.fy || 0) + q[i * 2 + 1] - (e.jumpH || 0) } : { x: e.x, y: e.y - 24 }; } // 몸의 여러 자리 (뇌철 군주: 0 빨간 손 · 1 파란 손 · 2 두 뿔 사이 · 3 가슴)
   tipOff(pr) { if (pr._tip === undefined) { const q = pr.src && !pr.src.dead ? this.bossTip(pr.src) : null; pr._tip = q ? { x: q.x - pr.x, y: q.y - pr.y, t: this.world.t } : null; } const q = pr._tip, k = q ? 1 - (this.world.t - q.t) / 0.3 : 0; return k > 0 ? [q.x * k * k, q.y * k * k] : [0, 0]; }
   // 새 구역 잡몹 (tools/mob3.py 시트 · art.mob): 예고 = 앞 두 장 · 치는 순간부터 넉 장 · 걷기는 걸은 거리만큼
   mobFrame(w, e, art) {
@@ -1226,7 +1226,7 @@ export class Renderer {
     { // 바라보는 쪽: 공격 · 기술 · 예고 중에는 돌지 않고, 평소에도 0.15초 넘게 반대쪽이어야 돈다 (몸 밑에 사람이 있어도 좌우로 떨지 않게)
       const busy = e.mv || e.windT > 0 || w.t - M.kT < 0.25 && (M.kind === 'attack' || M.kind === 'skill');
       if (M.vd == null) M.vd = e.dir || 1;
-      if ((e.mv?.own === 'turtle' || e.mv?.own === 'lode' || e.mv && art.beat) && M.mv0 !== e.mv) { M.mv0 = e.mv; M.vd = e.dir || 1; } // 용암 거북: 기술을 시작할 때 고른 쪽을 바로 본다 (브레스가 입에서 나오게)
+      if ((e.mv?.own === 'turtle' || e.mv && art.beat) && M.mv0 !== e.mv) { M.mv0 = e.mv; M.vd = e.dir || 1; } // 용암 거북: 기술을 시작할 때 고른 쪽을 바로 본다 (브레스가 입에서 나오게)
       if (!busy && (e.dir || 1) !== M.vd) { M.flipT = (M.flipT || 0) + Math.max(0, w.t - (M.ft ?? w.t)); if (M.flipT > 0.15) { M.vd = e.dir || 1; M.flipT = 0; } } else M.flipT = 0;
       if (e.mv && Math.abs(M.vx || 0) > 45 && !/^(back|backoff|hop|hopBack)$/i.test(e.mv.k)) M.vd = M.vx > 0 ? 1 : -1; // 기술로 움직이는 동안은 가는 쪽을 본다 (2026-12-23 사용자: 뒤로 움직인다 — 연속 돌진에서 처음 고른 쪽만 보고 있었다)
       if (e.mv?.turn) M.vd = e.dir || 1; // 기술 도중에도 겨눈 쪽을 보게 (mv.turn · 공장관리자: 돌아서서 민다)
@@ -1294,8 +1294,7 @@ export class Renderer {
       else { M.fireT ??= w.t; const fps = art.beatFps?.[e.mv.k] || art.beatFps?.all || 9, j = Math.floor((w.t - M.fireT) * fps), hd = art.hold?.[e.mv.k]; name = pre >= n ? fr[Math.max(0, n - 1 - Math.floor((w.t - M.fireT) * 11))] : fr[Math.min(n - 1, pre + j)];
         if (hd && pre + j > hd[1]) { const left = Math.floor(Math.max(0, e.mv.t) * fps), tail = n - 1 - hd[1]; name = fr[left < tail ? n - 1 - left : hd[0] + (pre + j - hd[0]) % (hd[1] - hd[0] + 1)]; } } // hold: 길게 이어지는 기술(숨결 · 돌진)은 [처음, 끝] 장면을 되풀이하다 기술이 끝날 때 마무리 장면으로 // 준비만 있는 줄(순간이동)은 거꾸로 되감는다
     }
-    if (e.mv?.own === 'lode' && e.mv.pose != null) name = fr[Math.min(fr.length - 1, e.mv.pose)]; // 뇌철 군주: 기술이 장면을 정한다 (예고 동안 모으는 자세 → 쏘는 순간)
-    if (kind === 'attack' && full && fr.length > 2 && e.mv?.own !== 'lode' && !art.beat && name === fr[fr.length - 1] && M.hitAt !== M.kT) { M.hitAt = M.kT; // 내려친 순간: 앞쪽 땅에 흙먼지 · 화면이 한 번 흔들린다
+    if (kind === 'attack' && full && fr.length > 2 && !art.beat && name === fr[fr.length - 1] && M.hitAt !== M.kT) { M.hitAt = M.kT; // 내려친 순간: 앞쪽 땅에 흙먼지 · 화면이 한 번 흔들린다
       const fx0 = e.x + (M.vd || 1) * (e.r || 12) * 1.3;
       for (let i = 0; i < 12; i++) { const a = Math.PI + Math.random() * Math.PI; this.parts.push({ x: fx0 + (Math.random() - 0.5) * 14, y: e.y + 3, vx: Math.cos(a) * (30 + Math.random() * 50), vy: Math.sin(a) * 30, t: 0.45, max: 0.45, color: i % 3 ? '#a89880' : '#7a6a58', g: 60, puff: i % 2 === 0, size: 2 + (i % 2), floor: e.y + 5 }); }
       this.shake = Math.max(this.shake, 2.5);
@@ -1498,7 +1497,7 @@ export class Renderer {
     let name = e._fr = hop ? hop.name : hasAtk ? frames(art.base, 'attack')[stage] : art.mob ? this.mobFrame(w, e, art) : art.sheet ? this.bossFrame(w, e, art) : this.animFrame(art.base, e.moving ? 'run' : 'idle', w.t + e.phase, e.moving ? (art.fpsRun || 10) : (art.fpsIdle || 6));
     if (e._whipT > w.t - 0.07) { const q = name.replace(/^(u_whipper3_[a-z]+)_anim/, '$10_anim'); if (atlas[q]) name = e._fr = q; } // 채찍이 손을 떠나 있는 동안은 같은 자세의 빈손 (채찍이 둘로 보이지 않게)
     const big = art.big && e.mv && art.big[e.mv.k] && name.startsWith(art.big[e.mv.k].base) ? art.big[e.mv.k] : null; if (big) FY = big.fy;
-    if (e._bm) { const bt = e.mv && art.big?.[e.mv.k]?.tip; e._bm.tip = atlas[name]?.tip || (bt ? [bt[0], bt[1] - 4 - FY] : null); e._bm.fy = FY; } // 큰 칸 그림은 무기 끝 자리를 정의에 적는다 (발에서 잰 칸)
+    if (e._bm) { const bt = e.mv && art.big?.[e.mv.k]?.tip; e._bm.tip = atlas[name]?.tip || (bt ? [bt[0], bt[1] - 4 - FY] : null); e._bm.fy = FY; e._bm.pts = atlas[name]?.pts; } // 큰 칸 그림은 무기 끝 자리를 정의에 적는다 (발에서 잰 칸)
     const wind = e.windT > 0;
     if (art.glint && wind && e.mv && e.windT < 0.24 && e._gl !== e.mv) { e._gl = e.mv; e._glT = w.t; kitFxEvent(this, w, { t: 'rtGlint', id: e.id, x: e.x, y: e.y, r: 15, col: art.glint }); } // 치기 직전 무기 끝이 한 번 번쩍 (2026-12-24 사용자: 눈으로 보이게)
     const fuse = e.fuse > 0 || e.blinkT > 0; // blinkT: 보스 기술 깜박임 신호 (슬라임 왕 부풀기)
@@ -3041,7 +3040,6 @@ export class Renderer {
     if (pr.skind === 'voidfire') return this.drawVoidFire(pr); // 가면 족장의 보라 불덩이 (render/chieffx.js)
     if (pr.skind === 'venomOrb') return this.drawVenomOrb(pr); // 늪 마녀의 맹독 구슬 (render/witchfx.js)
     if (pr.skind === 'lavaOrb' || pr.skind === 'lavaDrop' || pr.skind === 'lavaBall') return this.drawLavaProj(pr); // 용암 거북 (render/turtlefx.js)
-    if (pr.skind === 'lodeSpark') return this.drawLodeProj(pr); // 뇌철 군주의 불똥 (render/magnetfx.js)
     if (pr.skind === 'stoneSlab') return this.drawSlab(pr); // 이끼 골렘 3단계 돌판 (render/golemfx.js)
     if (pr.skind === 'hornSlash') return this.drawHornSlash(pr);
     if (pr.skind === 'hornSpark') return this.drawHornSpark(pr); // 뿔 기사 불꽃검기 (render/hornfx.js)
@@ -4183,4 +4181,4 @@ function drawWeb(g, x, y, t, a) {
 }
 
 // 나눠 둔 메서드를 Renderer 에 붙인다
-Object.assign(Renderer.prototype, HudMethods, FxMethods, EventMethods, DecalMethods, AtmosMethods, OrigFxMethods, ChiefFxMethods, GolemFxMethods, WitchFxMethods, TurtleFxMethods, LodeFxMethods, FactoryFxMethods, WhipFxMethods, HornFxMethods, FinaleFxMethods);
+Object.assign(Renderer.prototype, HudMethods, FxMethods, EventMethods, DecalMethods, AtmosMethods, OrigFxMethods, ChiefFxMethods, GolemFxMethods, WitchFxMethods, TurtleFxMethods, FactoryFxMethods, WhipFxMethods, HornFxMethods, FinaleFxMethods);

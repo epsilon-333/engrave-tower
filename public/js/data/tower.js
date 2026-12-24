@@ -83,7 +83,7 @@ const NO_ADD = [[], [], []];
 Object.assign(CLIMB_SIGS, {
   stormHarpy: { fresh: true, add: [[], [], []], names: {}, hint: '돌진 예고선에서 옆으로 · 폭풍의 눈은 가운데가 잔잔하다', passives: [], phase2: { text: '폭풍이 거세진다', atk: 1.2, speed: 1.15 }, phase3: { text: '폭풍의 눈이 열렸다', atk: 1.25, speed: 1.2 }, looks: [] },
   skyWhale: { fresh: true, add: [[], [], []], names: {}, hint: '밀려나면 하늘이다 · 노래 물결은 빈 틈으로', passives: [], phase2: { text: '구름이 갈라진다', atk: 1.2, speed: 1.1 }, phase3: { text: '사방에서 폭풍 파도가 인다', atk: 1.25, speed: 1.15 }, looks: [] },
-  lodestorm: { fresh: true, add: NO_ADD, names: {}, hint: '머리 위 자석이 빨강이면 밀려나고 파랑이면 끌려간다', // 기술은 sim/magnet.js가 고른다 (add · 패시브 없음 · 그림 색은 그대로)
+  lodestorm: { fresh: true, add: NO_ADD, names: {}, hint: '빨간 손은 밀고 파란 손은 당긴다 · 끌려갈 때는 굴러서 줄을 끊어라', // 기술은 sim/magnet.js가 고른다 (add · 패시브 없음 · 그림 색은 그대로)
     passives: [], phase2: { text: '두 극이 갈라진다', atk: 1.2, speed: 1.1 }, phase3: { text: '쇳조각이 폭풍이 되어 돈다', atk: 1.25, speed: 1.15 }, looks: [] },
   shardQueen: { fresh: true, add: [[], [], []], names: {}, hint: '레이저 예고선 밖으로 · 바닥 무늬를 보고 칸을 옮겨라', passives: [], phase2: { text: '공장이 깨어난다', atk: 1.2, speed: 1.1 }, phase3: { text: '과부하!', atk: 1.25, speed: 1.15 }, looks: [] },
   foreman: { fresh: true, add: NO_ADD, names: {}, hint: '흙 고랑이 쫓아오면 한자리에 서지 마라 · 몸이 둘러싸면 빈 틈으로 · 여의주는 직접 건드려 깨라', passives: [], phase2: { text: '안개가 짙어진다', atk: 1.2, speed: 1.1 }, phase3: { text: '용이 하늘로 솟구친다', atk: 1.25, speed: 1.15 }, looks: [] },
