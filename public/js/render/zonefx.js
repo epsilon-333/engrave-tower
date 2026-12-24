@@ -65,7 +65,7 @@ export function zone3Event(r, w, ev) {
     case 'stormOn': r.gustTele = null; r.sandS = { ang: ev.ang, t: ev.dur, max: ev.dur }; sfx('steam', { vol: 0.9, rate: 0.35 }); setTimeout(() => sfx('steam', { vol: 0.7, rate: 0.3 }), 1200); return true;
     case 'starTele': (r.zfx ||= []).push({ k: 'star', x: ev.x, y: ev.y, r: ev.r, t: ev.dur, max: ev.dur, sd: (Math.random() * 99) | 0 }); return true;
     case 'starHit': (r.zfx ||= []).push({ k: 'boom', x: ev.x, y: ev.y, r: ev.r, t: 0.5, max: 0.5, sd: (Math.random() * 99) | 0 }); r.shake = Math.max(r.shake || 0, 3); sfx('hitHeavy', { vol: 0.7, rate: 0.9 }); return true;
-    case 'zeroG': if (ev.on) r.zeroS = { t: ev.dur, max: ev.dur }; r.note?.(ev.on ? '무중력' : '몸이 다시 무거워진다', '#c8b8ff'); sfx('magnet', { vol: 0.7, rate: ev.on ? 1.4 : 0.7 }); return true;
+    case 'zeroG': if (ev.on) r.zeroS = { t: ev.dur, max: ev.dur }; sfx('magnet', { vol: 0.7, rate: ev.on ? 1.4 : 0.7 }); return true;
   }
   return false;
 }

@@ -9,12 +9,14 @@ import { DT, GROUND_RY } from './world.js';
 export const CHIEF = {
   near: 75, far: 130, gap: [0.8, 1.35],                    // 가까움 · 멂의 경계 · 기술 사이 쉬는 시간
   swing: { r: 54, arc: 1.4, k: 1.3, wind: 0.45 },           // 앞 반원(반각 1.4) · 공격력 130%
-  roar: { r: 85, k: 0.6, push: 60, stun: 2.5, wind: 0.5, cd: 9 },
+  roar: { r: 85, k: 0.6, push: 60, stun: 1.2, wind: 0.6, cd: 9 },
   jumps: { cd: 11 }, charge: { cd: 8 },
   curse: { r: 44, wind: 0.6, t: 6, k: 0.5, cd: 13 },       // 저주 = 받는 피해 +30% (p.markT · 보스 저주의 표식과 같은 규칙)
   summon: { n: 5, n3: 10, first: 7, every: 22, wind: 0.9, ring: 64 },        // 고블린 다섯 · 3단계 열 (사용자 확정 예외)
   sac: { after: 5, mark: 0.6, fly: 0.4, charge: 1.0, k: 0.9, r0: 70, rPer: 18, rPer3: 24, rMax: 280, empty: 2.5, heal: 0.02 }, // 제물 하나마다 족장 체력 2% 회복 // 「제물 선택」 2초 뒤 폭발 · 제물 하나마다 공격력 90% · 둘레 +18 (3단계 +24)
   jump: { h: 72, top: 0.6 },
+  rest: { jumps: [0.7, 1.0, 1.0], wall: 1.7 }, // 큰 공격 뒤 빈틈: 마지막 착지 뒤 지팡이에 기대 숨을 고른다 · 돌진하다 벽에 박으면 비틀 (2026-12-24)
+  hunt: { stake: 1.15, ambush: 1.5, curse: 0.25 }, // 사냥 연계 (이 보스만의 박자): 말뚝에 가두고 뛰어든다 · 매복이 쏘는 사이 돌진 · 저주에 걸리면 곧장 덮친다
   // 근접 대비 (2026-12-13 사용자): 내가 60 안에 3초 넘게 붙어 있으면 이것부터
   melee: { r: 60, t: 2 },
   ring: { cd: 10, wind: 0.6, sweep: 1.1, burn: 3, r1: 76, r2: 92, hit: 8, k: 0.7, flare: 0.9, burnK: 0.15, every: 0.5 }, // 불길 시계바늘 (2026-12-14 사용자): 내 자리를 가운데로 불막대가 시계처럼 한 바퀴 → 원 전체가 확 타오르고 3초 불장판(화상)
@@ -94,7 +96,9 @@ export const ChiefMethods = {
     this.emit({ t: 'telegraphCircle', x: q.x, y: q.y, r: 30, dur: 0.8 }); this.mobPose(e, 'crouch', 0.2);
     return true;
   },
-  chiefSay(e, text, color = '#d8b0ff') { this.emit({ t: 'text', x: e.x, y: e.y - 34, text, color }); },
+  chiefRest(e, t) { e.mv = { k: 'rest', own: 'chief', t }; e.windT = 0; e.jumpH = 0; return true; },
+  // 사냥 연계: 앞 기술이 나를 몰아넣은 때에 맞춰 바로 덮친다 (쉬는 시간을 기다리지 않는다)
+  chiefHunt(e, k, after) { e.ck.next = { k, at: this.t + after }; },
   // 다음 기술 고르기 (기술 중이 아닐 때만 · true면 이번 틱은 기술)
   chiefPick(e, p, dist) {
     const K = e.ck, C = CHIEF;
@@ -111,16 +115,18 @@ export const ChiefMethods = {
       K.sacT = null;
       const n = this.enemies.filter((o) => o.sacOf === e.id && !o.dead).length, R = this.chiefSacR(e, n);
       if (!n || dist < R - 20) return this.chiefSacrifice(e);
-      this.emit({ t: 'banner', text: '제물 선택', color: '#c27cff' }); return this.chiefHop(e, 'sac');
+      return this.chiefHop(e, 'sac');
     }
     if ((e.bphase || 0) >= 2 && !K.p3) { K.p3 = true; K.sumT = 0; e.mvCd = 0; this.gap(e); return this.chiefBack(e, p); } // 3단계가 되면: 뒤로 뛰어 거리를 벌리고 곧바로 대소환
     if (K.stuckT > 1.2) { K.stuckT = 0; return this.chiefHop(e, null); } // 벽에 끼여 못 오면 뛰어넘는다
-    if ((e.mvCd ??= 1.5) > 0) { e.mvCd -= DT; return false; }
-    if (K.sumT <= 0) { K.sumT = C.summon.every; return this.gap(e), this.chiefSummon(e); }
+    let pick = null;
+    if (K.next && this.t >= K.next.at) { const n = K.next; K.next = null; if (this.t < n.at + 0.6) pick = n.k === 'charge' && this.bodyRay(e, Math.atan2(p.y - e.y, p.x - e.x), Math.min(dist, 260)) < Math.min(dist, 260) - 6 ? 'jumps' : n.k; if (pick && dist < 30) pick = 'swing'; if (dist > 300) pick = null; }
+    if (!pick && (e.mvCd ??= 1.5) > 0) { e.mvCd -= DT; return false; }
+    if (!pick && K.sumT <= 0) { K.sumT = C.summon.every; return this.gap(e), this.chiefSummon(e); }
     if (dist > 300) return false;
     const aim = Math.atan2(p.y - e.y, p.x - e.x);
-    let pick = null;
-    if (dist < C.near) pick = K.cd.roar <= 0 && (K.closeT > 1.5 || this.rng.chance(0.4)) ? 'roar' : 'swing';
+    if (pick) { /* 연계로 정해졌다 */ }
+    else if (dist < C.near) pick = K.cd.roar <= 0 && (K.closeT > 1.5 || this.rng.chance(0.4)) ? 'roar' : 'swing';
     else { // 가운데 · 멀리: 뛰기 · 돌진 · 저주 (2026-12-23: 가운데에서 불덩이만 쏘며 서성이지 않게)
       const can = [];
       if (K.cd.jumps <= 0) can.push('jumps');
@@ -140,7 +146,7 @@ export const ChiefMethods = {
       const q = this.chiefLanding(e); e.mv = { k: 'jumps3', boss: true, t: 0.7, max: 0.7, n: 0, jn, x0: e.x, y0: e.y, tx: q.x, ty: q.y }; this.emit({ t: 'telegraphCircle', x: q.x, y: q.y, r: 40, dur: 0.7 });
     } else if (pick === 'charge') { // 돌진: 예고선 0.8초 → 벽 앞까지 (벽에 부딪히면 기절 · enemyai 'charge')
       K.cd.charge = C.charge.cd;
-      const run = Math.max(40, this.bodyRay(e, aim, 260)); e.mv = { k: 'charge', t: 1.5, ang: aim, run: 0.7, dist: run }; this.mobPose(e, 'crouch', 0.8);
+      const run = Math.max(40, this.bodyRay(e, aim, 260)); e.mv = { k: 'charge', t: 1.5, ang: aim, run: 0.7, dist: run, wall: run < 250 }; this.mobPose(e, 'crouch', 0.8);
       this.emit({ t: 'lineTele', x1: e.x, y1: e.y, x2: e.x + Math.cos(aim) * (run + e.r), y2: e.y + Math.sin(aim) * (run + e.r), dur: 0.8, color: '#ff3a3a', w: e.r * 2 }); e.windT = 0.8; e.windMax = 0.8;
     } else if (pick === 'curse') { // 저주: 지금 내 자리에 마법진 → 다 그려질 때 안에 있으면 저주
       K.cd.curse = C.curse.cd;
@@ -196,8 +202,7 @@ export const ChiefMethods = {
   },
   chiefSacrifice(e) {
     const alive = this.enemies.filter((o) => o.sacOf === e.id && !o.dead);
-    if (!alive.length) { this.chiefSay(e, '제물이 없다!', '#ffe066'); this.exposeBoss(e, CHIEF.sac.empty, 1.5); return false; } // 고블린을 다 잡았으면 족장이 빈틈을 보인다
-    if (!e.ck?.sacSaid) this.emit({ t: 'banner', text: '제물 선택', color: '#c27cff' });
+    if (!alive.length) { this.exposeBoss(e, CHIEF.sac.empty, 1.5); return false; } // 고블린을 다 잡았으면 족장이 빈틈을 보인다
     for (const m of alive) { m.st.stun = Math.max(m.st.stun || 0, CHIEF.sac.mark + 0.2); m.sacMarked = true; this.emit({ t: 'chiefSacMark', id: m.id, from: e.id, dur: CHIEF.sac.mark }); }
     e.mv = { k: 'sacrifice', own: 'chief', t: CHIEF.sac.mark + CHIEF.sac.fly + CHIEF.sac.charge, stage: 0, ids: alive.map((m) => m.id) };
     return true;
@@ -208,6 +213,7 @@ export const ChiefMethods = {
     if (e.windT > 0) e.windT = Math.max(0, e.windT - DT); // 기술 중엔 몬스터 걷기 코드가 쉬어서 예고 시간을 여기서 줄인다 (끝난 뒤 몸통 박치기가 따라 나오지 않게)
     const hitAll = (fn) => { const prev = this.coTgt; for (const q of this.coTargets()) if (fn(q)) { this.coTgt = q === this.player ? null : q; fn.hit(q); } this.coTgt = prev; };
     switch (mv.k) {
+      case 'rest': if (mv.t > 0) return true; e.mv = null; return true;
       case 'hop': { // 웅크렸다(25%) 포물선으로 날아 내려앉는다 · 공중에서는 벽 위도 지난다
         const k = 1 - Math.max(0, mv.t) / mv.max, a = Math.max(0, (k - 0.25) / 0.75), arc = this.chiefArc(a);
         if (k >= 0.25) { e.x = mv.x0 + (mv.tx - mv.x0) * arc.pos; e.y = mv.y0 + (mv.ty - mv.y0) * arc.pos; e.moving = true; }
@@ -217,7 +223,7 @@ export const ChiefMethods = {
         this.enemyArea(e, e.x, e.y, 30, e.atk * 0.8, def.type, null); this.emit({ t: 'land', x: e.x, y: e.y, big: true }); this.emit({ t: 'chiefLand', x: e.x, y: e.y, r: 30 }); this.emit({ t: 'shake', v: 6 });
         e.mv = null;
         if (mv.then === 'volley' && e.def.proj) { const B = CHIEF.back; this.enemyShot(e, Math.atan2(p.y - e.y, p.x - e.x), B.n, B.spread); this.emit({ t: 'voidCast', id: e.id, x: e.x, y: e.y, ang: Math.atan2(p.y - e.y, p.x - e.x) }); }
-        if (mv.then === 'sac') { e.ck.sacSaid = true; const r = this.chiefSacrifice(e); e.ck.sacSaid = false; return r; }
+        if (mv.then === 'sac') return this.chiefSacrifice(e);
         return true;
       }
       case 'ring': { // 불길 시계바늘: 예고 → 막대가 한 바퀴(닿으면 피해 · 화상) → 원 전체가 확 타오름 → 불장판(안에 있으면 0.5초마다 화상)
@@ -267,7 +273,7 @@ export const ChiefMethods = {
           mv.done = true;
           if (Math.hypot(p.x - mv.x, (p.y - mv.y) / GROUND_RY) < C.curse.r + (p.r || 5) && !(p.invuln > 0)) {
             this.hurtPlayer(e.atk * C.curse.k, 'mag', e, { fromX: mv.x, fromY: mv.y });
-            if (this.hurtLanded) { p.markT = C.curse.t; this.emit({ t: 'chiefCursed', x: p.x, y: p.y }); this.emit({ t: 'text', x: p.x, y: p.y - 30, text: '저주 · 받는 피해 +30%', color: '#d070ff' }); }
+            if (this.hurtLanded) { p.markT = C.curse.t; this.emit({ t: 'chiefCursed', x: p.x, y: p.y }); this.chiefHunt(e, 'charge', C.hunt.curse); }
           }
           this.emit({ t: 'chiefSigilFire', x: mv.x, y: mv.y, r: C.curse.r });
         }
@@ -289,10 +295,9 @@ export const ChiefMethods = {
         if (mv.stage === 0 && age >= S.mark) { // 표식이 다 찼다: 아직 살아 있는 제물은 보라 불에 타 죽고 넋이 족장에게
           mv.stage = 1; mv.n = 0;
           for (const id of mv.ids) { const m = this.enemies.find((o) => o.id === id && !o.dead); if (!m) continue; mv.n++; m.dead = true; m.hp = 0; this.emit({ t: 'chiefSacBurn', x: m.x, y: m.y, tx: e.x, ty: e.y, from: e.id, fly: S.fly }); }
-          if (!mv.n) { this.chiefSay(e, '제물이 없다!', '#ffe066'); this.exposeBoss(e, S.empty, 1.5); return false; } // 표식 동안 다 잡았다
+          if (!mv.n) { this.exposeBoss(e, S.empty, 1.5); return false; } // 표식 동안 다 잡았다
           mv.r = this.chiefSacR(e, mv.n); mv.cx = e.x; mv.cy = e.y; // 예고를 그린 자리에서 터진다
           this.emit({ t: 'telegraphCircle', x: e.x, y: e.y, r: mv.r, dur: S.fly + S.charge }); this.emit({ t: 'chiefSacCharge', id: e.id, x: e.x, y: e.y, r: mv.r, dur: S.fly + S.charge, n: mv.n });
-          this.emit({ t: 'text', x: e.x, y: e.y - 44, text: `제물 ${mv.n}`, color: '#e2a8ff' });
           const hv = Math.round(e.maxHp * S.heal * mv.n); e.hp = Math.min(e.maxHp, e.hp + hv); this.emit({ t: 'text', x: e.x, y: e.y - 56, text: `+${hv}`, color: '#7ee08a' }); // 넋을 빨아들여 체력 회복
         }
         if (mv.t > 0) return true;

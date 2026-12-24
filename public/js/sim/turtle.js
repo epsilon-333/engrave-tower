@@ -264,7 +264,7 @@ export const TurtleMethods = {
   turtleFlip(e) {
     const F = T.flip; e.mv = { k: 'flip', own: 'turtle', t: F.t + F.up, up: F.up }; e.windT = 0; e.takeK = 0;
     e.exposedT = F.t; e.exposeMul = F.mul;
-    this.emit({ t: 'text', x: e.x, y: e.y - 34, text: '약점!', color: '#ffe066' }); this.emit({ t: 'turtleFlip', id: e.id, x: e.x, y: e.y }); this.emit({ t: 'shake', v: 6 });
+    this.emit({ t: 'turtleFlip', id: e.id, x: e.x, y: e.y }); this.emit({ t: 'shake', v: 6 });
   },
   // 등딱지 날기: 벽 · 기둥 · 솟은 돌 · 용암 가장자리에 부딪히면 튕긴다 (슈퍼마리오 등딱지처럼 곧게)
   turtleShell(e, p, mv) {

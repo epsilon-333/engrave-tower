@@ -253,9 +253,9 @@ Object.assign(MONSTERS, {
     phaseMoves: [['combo'], ['combo'], ['combo']], adds: 'windSpirit', skillNames: {} },
   skyWhale: { name: '하늘 고래', shape: 'blob', scale: 2.6, elite: true, boss: true, pal: { a: '#8ab8e8' }, hp: 13500, atk: 105, type: 'mag', speed: 34, ai: 'boss', ownKit: 'whale', status: 'chill', r: 17, xp: 1900, gold: 1100, pres: 80, mres: 70, echo: { id: 'storm', rate: 1 }, // 기술은 sim/whale.js (2026-12-22 사용자) · id는 예전 하늘 고래 아에로 그대로
     phaseMoves: [['combo'], ['combo'], ['combo']], adds: 'windSpirit', skillNames: {} },
-  lodestorm: { name: '뇌철 군주', shape: 'golem', scale: 2, elite: true, boss: true, pal: { a: '#66708e' }, hp: 4200, atk: 44, type: 'mag', speed: 54, ai: 'boss', ownKit: 'lode', r: 13, xp: 720, gold: 440, pres: 60, mres: 60, echo: { id: 'shard', rate: 1 }, // 기술은 sim/magnet.js (2026-12-22 · 거울 기사를 바꿈)
+  lodestorm: { name: '뇌철 군주', shape: 'golem', scale: 2, elite: true, boss: true, pal: { a: '#66708e' }, hp: 14500, atk: 100, type: 'mag', speed: 54, ai: 'boss', ownKit: 'lode', r: 13, xp: 2100, gold: 1200, pres: 85, mres: 75, echo: { id: 'shard', rate: 1 }, // 기술은 sim/magnet.js (2026-12-22 · 거울 기사를 바꿈)
     phaseMoves: [['shove'], ['shove'], ['shove']], skillNames: {} },
-  shardQueen: { name: '공장관리자', shape: 'humanoid', scale: 2.0, elite: true, boss: true, pal: { a: '#9a7ac8' }, hp: 14500, atk: 100, type: 'phys', speed: 44, ai: 'boss', ownKit: 'factory', status: 'shock', r: 12, xp: 2100, gold: 1200, pres: 85, mres: 75, echo: { id: 'storm', rate: 1 }, // 기술은 sim/factory.js (2026-12-22 사용자) · id는 예전 깨진 거울의 여왕 그대로
+  shardQueen: { name: '공장관리자', shape: 'humanoid', scale: 2.0, elite: true, boss: true, pal: { a: '#9a7ac8' }, hp: 4200, atk: 80, type: 'phys', speed: 44, ai: 'boss', ownKit: 'factory', status: 'shock', r: 12, xp: 720, gold: 440, pres: 60, mres: 60, echo: { id: 'storm', rate: 1 }, // 기술은 sim/factory.js (2026-12-22 사용자) · id는 예전 깨진 거울의 여왕 그대로
     phaseMoves: [['combo'], ['combo'], ['combo']], skillNames: {} },
   foreman: { name: '해룡', shape: 'beast', scale: 2.0, elite: true, boss: true, pal: { a: '#1f6068' }, hp: 5200, atk: 90, type: 'phys', speed: 50, ai: 'boss', ownKit: 'drg', status: 'bleed', r: 14, xp: 760, gold: 460, pres: 80, mres: 70, echo: { id: 'time', rate: 1 }, // 기술은 sim/seadragon.js (2026-12-22 사용자) · id는 예전 증기 거신 그대로
     phaseMoves: [['combo'], ['combo'], ['combo']], skillNames: {} },

@@ -54,7 +54,7 @@ export function unlockAudio() {
 
 // 합성 효과음: 시전(차오르는 소리) · 스킬(휘익) — 예전엔 창 열기 · 닫기 소리를 썼다
 const SYNTH = {
-  // 전기 · 자기 (65층 뇌철 군주 · 2026-12-22)
+  // 전기 · 자기 (70층 뇌철 군주 · 2026-12-22)
   zap: (t, v, rate) => { whoosh(t, 0.28, 0.5 * v, 5200 * rate, 300 * rate); for (const [d, f] of [[0, 190], [0.03, 97]]) { const o = ctx.createOscillator(), g = ctx.createGain(); o.type = 'sawtooth'; o.frequency.setValueAtTime(f * 5 * rate, t + d); o.frequency.exponentialRampToValueAtTime(f * rate, t + d + 0.12); g.gain.setValueAtTime(0.16 * v, t + d); g.gain.exponentialRampToValueAtTime(0.0001, t + d + 0.24); o.connect(g); g.connect(sfxGain); o.start(t + d); o.stop(t + d + 0.26); } },
   magnet: (t, v, rate) => hum(t, 70 * rate, 150 * rate, 0.55, 1.4 * v),
   // 바다 (80층 바다의 왕): 물결 · 첨벙 · 꾸르륵 · 꿀꺽 · 말발굽 · 안개 고동

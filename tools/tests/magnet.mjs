@@ -1,4 +1,4 @@
-// 65층 뇌철 군주 (sim/magnet.js): 거리마다 기술 · 극성 · 되당기는 쇳조각 · 피뢰침 · 과열 · 폭풍
+// 70층 뇌철 군주 (sim/magnet.js): 거리마다 기술 · 극성 · 되당기는 쇳조각 · 피뢰침 · 과열 · 폭풍
 const root = new URL('../../public/js', import.meta.url).href;
 const { World } = await import(root + '/sim/world.js');
 World.prototype.riteDue = () => null; // 대표 기술은 rites.mjs 가 따로 본다
@@ -16,7 +16,7 @@ const c = CLASSES.guardian, z = ALL_ZONES.find((x) => x.id === actOf(65).zone);
 const go = (w, o = {}) => ({ moveX: 0, moveY: 0, aimX: w.player.x + 10, aimY: w.player.y, attack: false, ...o });
 const mk = (dx, ph = 0) => {
   const b = computeBuild({ race: c.race, cls: 'guardian', level: 50, alloc: { vit: 40 }, engravings: {}, gear: { weapon: c.weapons[0], off: c.off } });
-  const w = new World({ build: b, mode: 'field', zone: z, zoneId: z.id, seed: 7, map: buildClimbFloor(z, 7, 65, floorKind(65)) });
+  const w = new World({ build: b, mode: 'field', zone: z, zoneId: z.id, seed: 7, map: buildClimbFloor(z, 7, 70, floorKind(70)) });
   w.enemies = []; const cx = w.map.tw ? w.map.tw * 8 : w.player.x, cy = w.map.th ? w.map.th * 8 + 48 : w.player.y;
   w.player.x = cx + dx / 2; w.player.y = cy;
   const e = w.makeEnemy('lodestorm', cx - dx / 2, cy, { noAffix: true }); e.state = 'chase'; e.hp = e.maxHp = 1e9; e.speedMul = 0.0001; e.bphase = ph; w.enemies.push(e);
@@ -26,7 +26,7 @@ const run = (w, secs, inp = () => ({})) => { const seen = {}; let hits = 0, kick
 const fight = (dx, secs, ph) => { const { w, e } = mk(dx, ph), X0 = e.x, Y0 = e.y, moves = {}; let last = null, hurt = 0;
   for (let f = 0; f < secs * 60; f++) { const h = w.player.hp = w.d.maxHp; w.player.ccT = 0; if (!e.mv) { e.x = X0; e.y = Y0; w.player.x = e.x + dx; w.player.y = e.y; w.player.kb = null; } w.step(go(w)); if (w.player.hp < h) hurt++; if (e.mv && e.mv !== last) moves[e.mv.k] = (moves[e.mv.k] || 0) + 1; last = e.mv; w.events.length = 0; }
   return { moves, hurt }; };
-ok(MONSTERS.lodestorm.r > 0 && !MONSTERS.mirrorSelf, '새 보스가 거울 기사 자리에'); ok(actOf(65).guardian === 'lodestorm', '65층 수호자');
+ok(MONSTERS.lodestorm.r > 0 && !MONSTERS.mirrorSelf, '새 보스가 거울 기사 자리에'); ok(actOf(70).lord === 'lodestorm', '70층 주인');
 ok(CORE_FROM.m_mirrorSelf === 'engraveKing', '「또 하나의 나」는 사령술사가 떨군다'); ok(Object.values(CORE_FROM).includes('lodestorm'), '제 핵이 있다');
 for (const id of Object.keys(MONSTERS)) if (MONSTERS[id].boss && !(MONSTERS[id].r > 0 && MONSTERS[id].xp > 0 && MONSTERS[id].pres >= 0)) ok(false, `${id} 보스 정의가 비었다`);
 { const r = fight(45, 25, 0); ok(r.moves.fist && r.moves.push, `가까이 ${JSON.stringify(r.moves)}`); ok(r.hurt > 3, '맞는다'); }

@@ -195,7 +195,7 @@ import { CorpseFxMethods } from './corpsefx.js';
 import { depthSort } from './fxdepth.js';
 import { drawShoal, waterline } from './shoal.js';
 import { isShoal } from './towerground.js';
-import { kitFxReset, kitFxSort, kitFxDraw, kitShot } from './kitfx.js';
+import { kitFxEvent, kitFxReset, kitFxSort, kitFxDraw, kitShot } from './kitfx.js';
 import { FactoryFxMethods } from './factoryfx.js';
 import { WhipFxMethods } from './whipfx.js';
 import { HornFxMethods } from './hornfx.js';
@@ -1493,8 +1493,9 @@ export class Renderer {
     const big = art.big && e.mv && art.big[e.mv.k] && name.startsWith(art.big[e.mv.k].base) ? art.big[e.mv.k] : null; if (big) FY = big.fy;
     if (e._bm) { e._bm.tip = atlas[name]?.tip; e._bm.fy = FY; }
     const wind = e.windT > 0;
+    if (art.glint && wind && e.mv && e.windT < 0.24 && e._gl !== e.mv) { e._gl = e.mv; e._glT = w.t; kitFxEvent(this, w, { t: 'rtGlint', id: e.id, x: e.x, y: e.y, r: 15, col: art.glint }); } // 치기 직전 무기 끝이 한 번 번쩍 (2026-12-24 사용자: 눈으로 보이게)
     const fuse = e.fuse > 0 || e.blinkT > 0; // blinkT: 보스 기술 깜박임 신호 (슬라임 왕 부풀기)
-    const flash = e.hitFlash > 0 ? true : ((wind && (!e.pose || e.windT < 0.22)) || fuse) && Math.floor(w.t * (fuse ? 30 : 20)) % 2 ? (fuse ? '#ffffff' : 'rgba(255,64,64,0.5)') : false; // 몸 기술: 준비 동작이 보이게 마지막 순간에만 번쩍
+    const flash = e.hitFlash > 0 ? true : ((wind && !art.glint && (!e.pose || e.windT < 0.22)) || fuse) && Math.floor(w.t * (fuse ? 30 : 20)) % 2 ? (fuse ? '#ffffff' : 'rgba(255,64,64,0.5)') : false; // 몸 기술: 준비 동작이 보이게 마지막 순간에만 번쩍
     // 그림이 없으면 투명해지지 않도록 고블린 그림으로 대체
     const pose = e.pose && art.beast ? e.pose.k : wind ? 'wind' : e.moving ? 'walk' : 'idle', bf = Math.floor((w.t + e.phase) * (e.pose?.k === 'crouch' ? 10 : e.moving || art.fly ? 9 : 3)) % 4; // 몸 기술 동작은 그 동작 그림으로
     let img = art.beast ? beastImg(art.beast, pose, bf, e.dir < 0, flash, e.tintX || art.tint || '')

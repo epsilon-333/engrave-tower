@@ -170,7 +170,7 @@ export const FrostMethods = {
           const nx = mv.x0 + Math.cos(mv.ang) * L * ea, ny = mv.y0 + Math.sin(mv.ang) * L * ea;
           if (Math.random() < 0.6) this.emit({ t: 'frostTrail', x: e.x, y: e.y });
           if (!mv.hit && Math.hypot(p.x - e.x, p.y - e.y) < D.w + e.r * 0.5) { mv.hit = true; if (this.frostHit(e, (q) => q === p, D.k, e.x, e.y, null)) this.knockPlayer(e.x, e.y, D.push, { t: 0.3, ang: mv.ang + Math.PI / 2 * (Math.sin(mv.ang - ang(e, p)) > 0 ? -1 : 1) }); }
-          if (!this.frostMove(e, nx, ny)) { mv.done = true; e.mv = { k: 'dazed', own: 'snow', t: D.stun }; e.takeK = D.takeK; this.emit({ t: 'frostBoom', x: e.x + Math.cos(mv.ang) * e.r, y: e.y - 4, r: 22, big: true }); this.emit({ t: 'shake', v: 8 }); this.emit({ t: 'text', x: e.x, y: e.y - 40, text: '기절', color: '#ffd060' }); return true; } // 벽에 처박혔다
+          if (!this.frostMove(e, nx, ny)) { mv.done = true; e.mv = { k: 'dazed', own: 'snow', t: D.stun }; e.takeK = D.takeK; this.emit({ t: 'frostBoom', x: e.x + Math.cos(mv.ang) * e.r, y: e.y - 4, r: 22, big: true }); this.emit({ t: 'shake', v: 8 }); return true; } // 벽에 처박혔다
           if (s >= 1) mv.done = true; }
         break; }
       case 'dazed': if (mv.t <= 0) e.takeK = 1; break;

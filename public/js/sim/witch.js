@@ -28,7 +28,7 @@ export const WitchMethods = {
     if ((e.bphase || 0) >= 2 && !K.bog3 && !(e.morphT > 0)) { // 3단계가 되는 순간: 마녀에게 가까운 물부터 차례로 독늪
       K.bog3 = true; const B = W.bog3, bog = (this.bog ||= new Map()); this.bogAtk = e.atk; this.bogOwner = e;
       for (const [i, d] of this.witchWater(e.x, e.y, B.r)) { const dl = d / B.speed; bog.set(i, { t: B.t + dl, max: B.t + dl, d: dl }); }
-      this.emit({ t: 'witchSwamp', x: e.x, y: e.y, r: 90 }); this.emit({ t: 'shake', v: 4 }); this.emit({ t: 'text', x: e.x, y: e.y - 44, text: '늪이 썩어 간다', color: '#9be15d' });
+      this.emit({ t: 'witchSwamp', x: e.x, y: e.y, r: 90 }); this.emit({ t: 'shake', v: 4 });
     }
     return K;
   },
@@ -104,7 +104,7 @@ export const WitchMethods = {
             this.hurtPlayer(e.atk * W.bind.k, def.type, e, { fromX: mv.x, fromY: mv.y });
             if (q !== this.player || !this.hurtLanded) return;
             caught = true; const res = 1 - (this.d.statusRes || 0) * 0.5, T = W.bind.stiff * res; q.ccT = Math.max(q.ccT || 0, T); q.bindT = T;
-            this.emit({ t: 'text', x: q.x, y: q.y - 24, text: '묶였다', color: '#9be15d' }); this.emit({ t: 'witchBind', dur: T });
+            this.emit({ t: 'witchBind', dur: T });
             for (let i = 1; i <= W.bind.ticks; i++) this.delayed.push({ t: (T / W.bind.ticks) * i, run: () => { if (e.dead || !(q.bindT > 0) || q.ccT <= 0) return; this.hurtPlayer(e.atk * W.bind.k, def.type, e, { direct: true }); } });
           });
           this.emit({ t: 'witchBindMiss', x: mv.x, y: mv.y, r: mv.r || W.bind.r }); }

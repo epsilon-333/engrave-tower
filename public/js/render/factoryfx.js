@@ -1,4 +1,4 @@
-// 70층 공장관리자 이펙트 (sim/factory.js 의 'fm…' 사건 · w.k2Objs 의 fm 물건) — 다른 보스 그림을 돌려쓰지 않는다 (2026-12-22 사용자)
+// 65층 공장관리자 이펙트 (sim/factory.js 의 'fm…' 사건 · w.k2Objs 의 fm 물건) — 다른 보스 그림을 돌려쓰지 않는다 (2026-12-22 사용자)
 // 재료: 꺾인 회로 전기(직각으로 꺾이는 보라 번개) · 주사선 레이저 · 쇠 가시 · 무지갯빛 기름 · 불혀 · 드론 · 로켓 주먹 · 미사일 · 압착기 · 셔터 철판
 import { hexA } from './color.js';
 import { ditherShape } from './dither.js';

@@ -1,4 +1,4 @@
-// 65층 뇌철 군주의 새 기술 이펙트 (sim/lode2.js 의 'ld…' 사건 · k2Objs 의 ld 물건) · 2026-12-22
+// 70층 뇌철 군주의 새 기술 이펙트 (sim/lode2.js 의 'ld…' 사건 · k2Objs 의 ld 물건) · 2026-12-22
 // 고철 뭉치 · 테슬라 코일 · 자기부상 열차 · 말굽자석 말뚝 · 접지봉 · 톱니는 tools/fx_lode.py 로 찍은 도트 · 번개 지그재그는 magnetfx.js 의 것 (같은 군주)
 import { R, TAU, hs, px, blob, spr, ditherShape } from './fxkit.js';
 import { GROUND_RY as GY } from '../sim/world.js';

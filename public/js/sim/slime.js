@@ -165,7 +165,6 @@ export const SlimeMethods = {
     if (this.tower?.boss === e) this.tower.boss = halves[0];
     this.emit({ t: 'kjSplit', x: e.x, y: e.y, ids: halves.map((h) => h.id) }); this.emit({ t: 'shake', v: 6 });
     e.dead = true; e.mv = null;
-    this.emit({ t: 'text', x: e.x, y: e.y - 34, text: '둘로 갈라졌다!', color: '#9be15d' });
     return true;
   },
   // 지나간 길의 점액: 3초 · 밟으면 느려진다 (독액 웅덩이와 같은 끈적임 p.oozeT)

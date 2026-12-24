@@ -57,7 +57,7 @@ const THEMES = {
     face: { cols: ['#2a3040', '#58627a', '#8a96ae', '#d8e4f4'], kind: 'brick' }, mass: ['#141824', '#1c2230', '#aab8d0'],
     drip: null, bits: [['sparkle', 0.18], ['shard', 0.06], ['crack', 0.06]],
   },
-  factory: { // 공장 홀 (70층 공장관리자): 못 박은 철판 · 배수 창살 · 기름 얼룩 (격자 32칸)
+  factory: { // 공장 홀 (65층 공장관리자): 못 박은 철판 · 배수 창살 · 기름 얼룩 (격자 32칸)
     base: ['#4e5363', '#5a6072', '#434856'], plate: { cols: ['#2a2d38', '#6e7588', '#363a47'], hz: ['#b08a34', '#26262c'] }, patch: { cols: ['#3a3a44', '#40404b', '#343540'], cover: 0.13, wall: 0.1, sc: 26 },
     face: { cols: ['#1c1e28', '#3e4252', '#585e72', '#b08a34'], kind: 'brick' }, mass: ['#101218', '#181a22', '#6e7588'],
     drip: null, bits: [['bolt', 0.06], ['gear', 0.02]],
@@ -85,7 +85,7 @@ const THEMES = {
 };
 const GLY = [[30, 33, 45, 33, 30, 12], [12, 30, 12, 12, 12, 30], [63, 33, 63, 4, 4, 28], [2, 5, 10, 20, 40, 48], [18, 63, 18, 18, 63, 18], [28, 34, 28, 8, 28, 8], [48, 12, 3, 48, 12, 3], [8, 28, 62, 28, 20, 34]]; // 그림글자 (6×6 비트)
 export const isShoal = (w) => w.zone?.id === 'clock' && w.climb?.f === 75;
-const themeOf = (w) => THEMES[isShoal(w) ? 'shoal' : w.zone.id === 'mirror' && w.climb?.f === 70 ? 'factory' : w.zone.id];
+const themeOf = (w) => THEMES[isShoal(w) ? 'shoal' : w.zone.id === 'mirror' && w.climb?.f === 65 ? 'factory' : w.zone.id];
 export const hasGroundTheme = (world) => !!(world.zone && THEMES[world.zone.id] && !world.map.outdoor && !world.map.plaza && !world.map.ship && !world.map.underwater);
 
 // 땅 · 덮개 · 판석은 맵의 칸과 상관없는 고정 무늬라 한 번만 셈한다 (책장 · 무너지는 벽으로 다시 그릴 때는 벽만 다시)

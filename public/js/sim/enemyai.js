@@ -7,6 +7,7 @@ import { BOSS_FX } from '../data/tower.js';
 import { bossCan, bossAlias, bossPickX, bossTickX } from './towerzone.js';
 import { SKILLS } from '../data/skills.js';
 import { BEAST, BEAST_CAN, BEAST_KIT, BEAST_NAMES } from './beastmoves.js';
+import { CHIEF } from './chief.js';
 import { NEAR_D, NEAR_REST } from '../data/bossreach.js';
 import { TILE, T_WALL, T_LIQUID, T_CRACK, T_BUILD, T_GATE, T_DEEP } from './mapgen.js';
 import { ACTIVE_RANGE, AI_MOVES, DT, N8, STATUS_COLOR, distToSeg, GROUND_RY } from './world.js';
@@ -376,7 +377,7 @@ export const EnemyAiMethods = {
 
   exposeBoss(e, t, mul, text) { // 빈틈: 잠깐 멈추고 더 아프게 맞는다
     e.st.stun = Math.max(e.st.stun || 0, t); e.exposedT = t; e.exposeMul = mul; e.mv = null; e.windT = 0;
-    this.emit({ t: 'text', x: e.x, y: e.y - 34, text: '약점!', color: '#ffe066' }); // 설명 문장 대신 한마디 (text는 예전 호출 그대로 받기만 한다)
+    // 글은 띄우지 않는다: 비틀거리는 자세가 빈틈을 알린다 (2026-12-24 사용자 · text는 예전 호출 그대로 받기만 한다)
     this.emit({ t: 'shake', v: 5 }); if (!this.bossThemed(e)) this.emit({ t: 'ring', x: e.x, y: e.y, r: e.r + 20, color: '#ffe066' }); // 그림 보스는 맞은 자세 그림이 빈틈을 알린다
   },
   bossPick(e, p, pick) {
@@ -526,7 +527,7 @@ export const EnemyAiMethods = {
         e.jumpH = 0;
         this.enemyArea(e, e.x, e.y, 40, e.atk * 1.7, def.type, def.status); if (!this.bfx(e, 'slam', e.x, e.y, 40)) this.emit({ t: 'skillAoe', x: e.x, y: e.y, r: 40, fx: 'quake' });
         if (e.def.ownKit === 'chief') { this.emit({ t: 'chiefLand', x: e.x, y: e.y, r: 40 }); this.emit({ t: 'shake', v: 8 }); this.emit({ t: 'hitstop', v: 0.05, id: e.id }); } // 쾅
-        if (++mv.n >= (mv.jn || 3)) { e.mv = null; return true; }
+        if (++mv.n >= (mv.jn || 3)) { if (e.def.ownKit === 'chief') return this.chiefRest(e, CHIEF.rest.jumps[Math.min(2, e.bphase || 0)]); e.mv = null; return true; }
         { const q = e.def.ownKit ? this.chiefLanding(e) : p; mv.t = mv.max = 0.62; mv.x0 = e.x; mv.y0 = e.y; mv.tx = q.x; mv.ty = q.y; this.emit({ t: 'telegraphCircle', x: q.x, y: q.y, r: 40, dur: 0.62 }); } return true;
       }
       case 'donut': {
@@ -780,7 +781,7 @@ export const EnemyAiMethods = {
         if (this.blocked(nx, ny, e.r)) { mv.t = 0; if (e.kit?.wallStun) { e.mv = null; this.exposeBoss(e, 2.6, 1.6, '벽에 부딪혀 기절!'); return false; } } else { e.x = nx; e.y = ny; e.moving = true; }
         for (const q of this.coTargets()) if (!mv.hit?.has(q) && Math.hypot(q.x - e.x, q.y - e.y) < e.r + (q.r || 5)) { /* 예고선 굵기(몸 지름)와 같게 */ (mv.hit ||= new Set()).add(q); this.enemyArea(e, q.x, q.y, 2, e.atk * 1.6, def.type, def.status); }
         if (mv.t > 0) return true;
-        this.emit({ t: 'shake', v: 3 }); e.mv = null; return true;
+        this.emit({ t: 'shake', v: 3 }); e.mv = null; if (mv.wall && e.def.ownKit === 'chief') { this.emit({ t: 'land', x: e.x + Math.cos(mv.ang) * e.r, y: e.y, big: true }); this.emit({ t: 'shake', v: 6 }); this.exposeBoss(e, CHIEF.rest.wall, 1.4); } /* 벽에 들이받았다 */ return true;
       }
       case 'mark':
         if (mv.t > 0) return false; // 표식 동안 보스는 움직인다

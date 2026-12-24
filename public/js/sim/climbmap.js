@@ -350,7 +350,7 @@ const ARENAS = {
     for (let y = 9; y < A.th - 4; y++) for (let x = 4; x < A.tw - 4; x++) { const dx = Math.abs(x + 0.5 - A.cx) / A.rx, dy = Math.abs(y + 0.5 - A.cy) / A.ry; if (dx <= 1 && dy <= 1 && dx + dy <= 1.55) A.set(x, y, T_FLOOR); }
     ringPillars(A, 4, 0.66, 1.0, Math.PI / 4);
   },
-  shardQueen(A) { // 공장 홀 (70층 공장관리자 · sim/factory.js): 네모난 쇠 바닥 · 레이저 · 가시 줄무늬 · 셔터가 이 네모 안에서 움직인다
+  shardQueen(A) { // 공장 홀 (65층 공장관리자 · sim/factory.js): 네모난 쇠 바닥 · 레이저 · 가시 줄무늬 · 셔터가 이 네모 안에서 움직인다
     A.name = '공장 홀';
     A.rect(Math.round(A.cx - 15), Math.round(A.cy - 9), 30, 18, T_FLOOR);
   },

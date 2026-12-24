@@ -179,7 +179,7 @@ export const CorpseMethods = {
   corpseLast(e) {
     if (!e.cgRisen) return; const p = this.player, x = e.x, y = e.y - 10, atk = e.atk;
     p.ccT = Math.max(p.ccT || 0, C.head.bind); p.bindT = C.head.bind;
-    this.emit({ t: 'cgBind', x: p.x, y: p.y, dur: C.head.bind }); this.emit({ t: 'text', x: p.x, y: p.y - 24, text: '묶였다', color: '#c8a070' });
+    this.emit({ t: 'cgBind', x: p.x, y: p.y, dur: C.head.bind });
     this.k2Later(null, C.head.bind, () => { const tx = p.x, ty = p.y, a = Math.atan2(ty - y, tx - x), L = Math.min(260, Math.hypot(tx - x, ty - y) + 40);
       this.emit({ t: 'lineTele', x1: x, y1: y, x2: x + Math.cos(a) * L, y2: y + Math.sin(a) * L, dur: C.head.wind, color: '#ff3a3a', w: 22 });
       this.emit({ t: 'cgHeadWind', x, y, ang: a, dur: C.head.wind });

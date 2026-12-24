@@ -28,6 +28,9 @@ const fight = (dx, secs, ph = 0, hpK = 1) => {
 };
 const all = {};
 for (const [dx, ph] of [[40, 0], [40, 1], [40, 2], [120, 0], [120, 1], [120, 2], [200, 1], [200, 2]]) { const r = fight(dx, 45, ph); Object.assign(all, r.moves); ok(r.stuckMax < 600, `기술 하나가 10초 넘게 붙잡지 않는다 (${(r.stuckMax / 60).toFixed(1)}초)`); ok(r.hurt > 0, `거리 ${dx} · ${ph + 1}단계 맞는다 (${Object.keys(r.moves).join(' ')})`); ok(!r.e.kGone || r.e.mv, '숨은 채 남지 않는다'); ok(Number.isFinite(r.e.x + r.e.y), '자리가 숫자'); }
-const SK = ['bite', 'whip', 'dive', 'breath', 'ring', 'tail', 'scales', 'roar', 'bolts', 'balls', 'coil', 'sky', 'heads', 'current'];
+const SK = ['bite', 'whip', 'dive', 'breath', 'ring', 'tail', 'pearl', 'scales', 'roar', 'bolts', 'balls', 'coil', 'sky', 'heads', 'current'];
 const miss = SK.filter((k) => !all[k]); ok(!miss.length, `기술이 모두 나온다 (빠짐: ${miss.join(' ') || '없음'})`);
+{ // 여의주를 건드리면 깨지고 용이 비틀거린다
+  const { w, e } = mk(120), p = w.player; w.k2Start(e, p, 'drg', 'pearl'); for (let i = 0; i < 100; i++) { p.hp = w.d.maxHp; e.mvCd = 9; w.step(idle(w)); } const o = (w.k2Objs || []).find((q) => q.kind === 'sdPearl'); ok(o, '여의주가 뜬다');
+  p.x = o.x; p.y = o.y; w.step(idle(w)); w.step(idle(w)); ok(e.mv?.k === 'dazed' && e.takeK > 1 && !w.k2Objs.some((q) => q.kind === 'sdPearl'), '건드리면 깨지고 비틀거린다'); for (let i = 0; i < 200; i++) { p.hp = w.d.maxHp; e.mvCd = 9; w.step(idle(w)); } ok(e.takeK === 1, '빈틈이 끝난다'); }
 console.log(fails ? `${fails} FAIL` : 'ALL OK'); process.exit(fails ? 1 : 0);
