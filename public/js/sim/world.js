@@ -2872,7 +2872,7 @@ export class World {
     if (this.coTgt) { this.coHurtMate(this.coTgt, amount, type, attacker, opt); return; } // 파티 탑 (방장): 이 적이 노린 건 동료
     if (this.state !== 'play' || this.mode === 'plaza' || this.practice || p.down) return;
     if ((p.airT > 0 || p.leap) && !opt.direct) return;
-    if (this.climb?.boss && !this.climb.boss.dead) amount = Math.min(amount, bossRefHp(recLevel(this.climb.f)) / BOSS_CAP.ref); // 2026-12-22 사용자: 보스 한 방은 권장 레벨 기준 체력의 1/7까지 (스킬 6~8번은 맞아야 쓰러진다)
+    if (this.climb?.boss && !this.climb.boss.dead) amount = Math.min(amount, bossRefHp(recLevel(this.climb.f)) / BOSS_CAP.ref * (opt.capK ?? 1)); /* capK: 스치는 것은 그만큼 덜 (85층 채찍 몸통 0.5 · 끝 1) */ // 2026-12-22 사용자: 보스 한 방은 권장 레벨 기준 체력의 1/7까지 (스킬 6~8번은 맞아야 쓰러진다)
     if (p.markT > 0 && !this.coTgt) amount *= 1.3; // 보스의 저주의 표식
     if (p.st.shock) amount *= 1.15; // 감전: 받는 피해 +15% (적과 같은 규칙)
     if (attacker?.st?.curse) amount *= Math.max(0.4, 1 - CURSE.deal * attacker.st.curse.n * (d.curseMul ?? 1)); // 저주: 중첩마다 그 적이 주는 피해 -3%
@@ -3761,7 +3761,7 @@ export class World {
         else if (hit) {
           pr.life = 0;
           this.coTgt = hit === p ? null : hit;
-          this.hurtPlayer(pr.dmg, pr.type, pr.src && !pr.src.dead ? pr.src : null, { status: pr.status, fromX: pr.x - pr.vx * 0.2, fromY: pr.y - pr.vy * 0.2 });
+          this.hurtPlayer(pr.dmg, pr.type, pr.src && !pr.src.dead ? pr.src : null, { status: pr.status, capK: pr.capK, fromX: pr.x - pr.vx * 0.2, fromY: pr.y - pr.vy * 0.2 });
           if (pr.hitFx) this.emit({ t: pr.hitFx, x: pr.x, y: pr.y });
           if (pr.cc && hit === p && this.hurtLanded) this.ccPlayer(pr.cc); // 거미줄 같은 몸 효과
           this.coTgt = null;

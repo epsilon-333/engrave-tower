@@ -8,7 +8,7 @@ import { DT } from './world.js';
 import { reachOk } from '../data/bossreach.js';
 
 const at = (v, ph) => (Array.isArray(v) ? v[Math.min(v.length - 1, ph)] : v);
-const D = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+const D = (a, b) => Math.hypot(a.x - b.x, a.y - b.y), GD = (a, b) => Math.hypot(a.x - b.x, (a.y - b.y) / 0.62); // GD: 땅에서 잰 거리
 
 const caged = (w, e, p) => (w.hornCages || []).some((c) => c.t > 0.5 && [e, p].every((q) => Math.hypot(q.x - c.x, (q.y - c.y) / 0.75) < c.r));
 const objs = (w, k) => (w.k2Objs || []).filter((o) => o.kind === k && o.t > 0);
@@ -94,6 +94,14 @@ export const FLOW = {
       geyser: [['slam', [0.6, 0.75, 0.9], { wait: 0, free: true, when: (w, e, p, mv) => mv.won }], ['thrust', [0.35, 0.5, 0.6], { wait: 0, when: (w, e, p) => D(e, p) < 118 }]], slam: [['geyser', [0.3, 0.45, 0.6], { wait: 0, when: (w, e, p) => D(e, p) > 70 }]],
       tide: [['sweep', [0.7, 0.8, 0.9], { wait: 0, free: true, when: (w, e, p) => D(e, p) < 88 }], ['thrust', [0.6, 0.75, 0.9], { wait: 0, free: true, when: (w, e, p) => D(e, p) < 126 }]], part: [['thrust', [0.4, 0.55, 0.7], { wait: 0, when: (w, e, p) => D(e, p) < 126 }]], fetch: [['thrust', [0.4, 0.55, 0.7], { wait: 0, when: (w, e, p) => D(e, p) < 126 }], ['geyser', [0.3, 0.45, 0.6], { wait: 0, when: (w, e, p) => D(e, p) >= 126 }]] },
     rest: { thrust: 0.4, sweep: (w, e, p, mv) => (mv.won ? 0 : 0.45), part: 0.5, tide: 0.5, geyser: 0.4, ship: 1.3, flood: 0.8 } },
+  // 85 전갈 채찍꾼: 채찍 끝 거리에 세워 두고 때린다 — 감아 끌어와 차서 도로 끝 거리로 날리고 거기에 내려친다 · 회오리가 풀리면 곁의 나는 차고 밖의 나는 후려친다 · 솟구쳐 띄운 자리에 내려치고 헛치면 땅속으로 꼬리 · 침을 털어 세워 두고 그 옆으로 날아 돈다
+  //    내려친 채찍이 박히면 두 손으로 당기고(sim/whipper.js stuck) · 헛던진 채찍은 되감고 · 돌고 나면 숨을 고른다
+  whp: { every: 2.2,
+    chain: { hook: [['kick', 1, { wait: 0, free: true, when: (w, e, p, mv) => mv.won }]], kick: [['crack', [0.75, 0.9, 1], { wait: 0, free: true, when: (w, e, p, mv) => mv.won }], ['lash', [0.45, 0.6, 0.75], { wait: 0, when: (w, e, p) => GD(e, p) > 48 && GD(e, p) < 138 }]],
+      whirl: [['kick', [0.6, 0.75, 0.9], { wait: 0, free: true, when: (w, e, p) => GD(e, p) < 50 }], ['lash', [0.65, 0.8, 0.95], { wait: 0, free: true, when: (w, e, p) => GD(e, p) >= 50 && GD(e, p) < 138 }]], lash: [['crack', [0.35, 0.5, 0.65], { wait: 0, when: (w, e, p) => GD(e, p) > 104 }], ['hook', [0.25, 0.4, 0.5], { wait: 0, when: (w, e, p) => GD(e, p) > 128 }]],
+      burrow: [['crack', [0.55, 0.7, 0.85], { wait: 0, free: true, when: (w, e, p, mv) => mv.won && GD(e, p) > 58 }], ['tail', [0.5, 0.65, 0.8], { wait: 0, when: (w, e, p, mv) => !mv.won && GD(e, p) > 46 }]], fan: [['swing', [0.5, 0.65, 0.8], { wait: 0, when: (w, e, p) => GD(e, p) > 58 }]],
+      swing: [['kick', [0.6, 0.75, 0.9], { wait: 0, free: true, when: (w, e, p) => GD(e, p) < 50 }], ['lash', [0.4, 0.55, 0.7], { wait: 0, when: (w, e, p) => GD(e, p) < 138 }]], tail: [['hook', [0.45, 0.6, 0.75], { wait: 0, when: (w, e, p) => GD(e, p) > 76 && GD(e, p) < 198 }]] },
+    rest: { swing: [0.8, 0.7, 0.6], whirl: 0.55, tail: 0.4, fan: 0.35, lash: 0.3, kick: (w, e, p, mv) => (mv.won ? 0 : 0.3) } },
 };
 
 const REST = {

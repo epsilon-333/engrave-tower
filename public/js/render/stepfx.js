@@ -9,7 +9,7 @@ const ICY = { dark: '#234a80', lit: '#ffffff', sh: '#4a80b8', deep: 0.22 }; // �
 const GROUND_P = { snow: SNOW, queen: SNOW, factory: IRON, lode: IRON, witch: SLM };
 const NAP = { slime: [13, -7] }; // 입가에 거품이 부풀었다 터진다
 const SOUL = ['#0e3a3a', '#1c6a66', '#36a89c', '#7ce8d4', '#d8fff4']; // 사령술사: 혼불이 새는 숨
-const BREATH = { golem: null, snow: SNOW, queen: null, sea: WAT, drg: WAT, whale: WAT, ecl: EMB, horn: null, turtle: null, slime: null, corpse: ROT, necro: SOUL, witch: null, factory: ['#5a5660', '#7c7884', '#a09ca8', '#c4c0cc', '#e8e4f0'] };
+const BREATH = { golem: null, snow: SNOW, queen: null, sea: WAT, drg: WAT, whale: WAT, ecl: EMB, horn: null, turtle: null, slime: null, corpse: ROT, necro: SOUL, whp: ['#7c5030', '#b07c44', '#d8a860', '#f4d890', '#fff4d0'], witch: null, factory: ['#5a5660', '#7c7884', '#a09ca8', '#c4c0cc', '#e8e4f0'] };
 
 const bubble = (q) => pixels('napb' + q, q * 2 + 1, q * 2 + 1, (x, y) => { const X = x - q, Y = y - q, d = Math.hypot(X, Y); if (d > q + 0.3) return null; if (d > q - 0.8) return ['#173a1a', 1]; if (d > q - 1.8) return ['#90dc58', 0.9]; return X < -q * 0.15 && Y < -q * 0.15 && d > q * 0.35 && d < q * 0.75 ? ['#ffffff', 0.95] : ['#d8f8a0', 0.45]; });
 export const STEP_FX = {
@@ -26,6 +26,7 @@ export const STEP_FX = {
     if (ev.own === 'slime' && (ev.t === 'bossStep' || ev.t === 'bossLand')) { if (Math.hypot(w.player.x - ev.x, w.player.y - ev.y) < 260) r.shake = Math.max(r.shake || 0, ev.big ? 5 : ev.half ? 0.8 : 1.4); return kitFxEvent(r, w, ev.t === 'bossStep' ? { t: 'kjPlop', x: ev.x, y: ev.y + 3, half: ev.half } : { t: 'kjBurst', x: ev.x, y: ev.y + 2, r: ev.big ? 44 : 28, flat: true }); } // 슬라임은 먼지 대신 제 물보라
     if (ev.own === 'sea' && ev.t === 'bossLand') return kitFxEvent(r, w, { t: ev.big ? 'skBurst' : 'skPound', x: ev.x, y: ev.y, r: 44 }); // 바다의 왕은 물결을 타고 내려선다
     if (ev.own === 'drg' && ev.t === 'bossLand') return kitFxEvent(r, w, { t: ev.big ? 'sdBurst' : 'sdSplash', x: ev.x, y: ev.y, r: ev.big ? 40 : 18, soft: true }); // 해룡은 물을 튀기며 내려선다
+    if (ev.own === 'whp' && ev.t === 'bossLand') return kitFxEvent(r, w, { t: 'jkThud', x: ev.x, y: ev.y }); // 전갈 채찍꾼은 모래를 뒤집어쓰고 솟는다
     if (ev.t === 'bossStep') { const S = STEP[ev.own]; if (!S) return true; const x = ev.x + (ev.dir || 0) * S.dx, y = ev.y + 4, liq = r.shoal || w.tileAt(x, y) === T_LIQUID, k = ev.half ? 0.7 : 1; add('dust', { x, y, r: S.r * k, n: S.n, P: liq ? WAT : S.P, q: liq ? 'wa' : ev.own, max: 0.42 }); if (S.c && !liq) add('foot', { x, y, max: 1.3 }); if (S.ember && !ev.half) kitFxEvent(r, w, { t: 'hsTrail', x, y }); if (Math.hypot(w.player.x - ev.x, w.player.y - ev.y) < 260) r.shake = Math.max(r.shake || 0, S.sh * k); sfx(liq ? 'splash' : S.s[0], { vol: S.s[1] * k, rate: S.s[2] }); return true; }
     if (ev.t === 'bossHop') { add('shade', { x: ev.x, y: ev.y, max: ev.dur }); return true; }
     if (ev.t === 'bossLand') { const S = STEP[ev.own], liq = r.shoal || w.tileAt(ev.x, ev.y) === T_LIQUID, P = liq ? WAT : S?.P || GROUND_P[ev.own] || DUST; add('dust', { x: ev.x, y: ev.y + 4, r: ev.big ? 46 : 26, n: 11, P, q: 'ld' + (liq ? 'wa' : ev.own), max: ev.big ? 0.7 : 0.5 }); if (!liq) add('foot', { x: ev.x, y: ev.y + 4, r: ev.big ? 30 : 12, max: ev.big ? 2 : 1, ice: ev.own === 'snow' || ev.own === 'queen' }); sfx(liq ? 'splash' : S?.s[0] || 'hitHeavy', { vol: 0.6, rate: S?.s[2] || 0.6 }); return true; }

@@ -366,10 +366,9 @@ const ARENAS = {
     ringPillars(A, 10, 0.93, 0.7, Math.PI / 10);
   },
   // 81~90 별의 서고
-  archivist(A) { // 전갈 굴 (85층 전갈 채찍꾼 · sim/whipper.js): 트인 모래판 · 가에만 바위 기둥 (채찍 · 모래 뱀 · 줄 타기가 지나간다)
+  archivist(A) { // 전갈 굴 (85층 전갈 채찍꾼 · sim/whipper.js): 아무것도 서 있지 않은 모래판 (채찍 · 흙무덤 · 날아 도는 길이 다 쓴다 · 2026-12-24 벽에 붙은 네모 기둥 조각을 뺐다)
     A.name = '전갈 굴';
     A.ell(A.cx, A.cy, A.rx, A.ry, T_FLOOR, 0.06);
-    ringPillars(A, 7, 0.9, 0.8, 0.3);
   },
   starReader(A) { // 태양의 무덤 (90층 파라오 · sim/pharaoh.js): 넓은 네모난 뜰 · 두 줄로 선 기둥 (모래폭풍의 눈 · 자칼 · 태양의 배가 방을 다 쓴다)
     A.name = '태양의 무덤';
