@@ -1479,7 +1479,7 @@ export class Renderer {
       if (dt > 0 && Math.random() < 0.35) this.parts.push({ x: e.x, y: e.y + 2, vx: 0, vy: -6, t: 0.6, max: 0.6, color: '#a89880', g: 0, puff: true, size: 3 }); // 흙먼지
       e._top = null; return;
     }
-    if (e.swGone || e.kGone) return; // 폭풍 새가 하늘로 사라졌다 (sim/storm.js vanish)
+    if (e.kGone) return; // 폭풍 새가 하늘로 사라졌다 (sim/storm.js vanish)
     if (e.hidden) {
       // 땅속 잠복: 흙더미만 보인다
       const bump = Math.sin(w.t * 3 + e.phase) * 0.6;

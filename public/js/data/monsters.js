@@ -252,7 +252,7 @@ Object.assign(MONSTERS, {
 Object.assign(MONSTERS, {
   stormHarpy: { name: '폭풍 새', shape: 'flyer', scale: 2, elite: true, boss: true, pal: { a: '#7ac8ff' }, hp: 12500, atk: 65, type: 'phys', speed: 70, ai: 'boss', ownKit: 'storm', status: 'shock', r: 13, xp: 1700, gold: 1000, pres: 55, mres: 60, echo: { id: 'storm', rate: 1 }, // 기술은 sim/storm.js (2026-12-22 사용자) · id는 예전 폭풍 하피 여왕 그대로
     phaseMoves: [['combo'], ['combo'], ['combo']], adds: 'windSpirit', skillNames: {} },
-  skyWhale: { name: '하늘 고래', shape: 'blob', scale: 2.6, elite: true, boss: true, pal: { a: '#8ab8e8' }, hp: 13500, atk: 105, type: 'mag', speed: 34, ai: 'boss', ownKit: 'whale', status: 'chill', r: 17, xp: 1900, gold: 1100, pres: 80, mres: 70, echo: { id: 'storm', rate: 1 }, // 기술은 sim/whale.js (2026-12-22 사용자) · id는 예전 하늘 고래 아에로 그대로
+  skyWhale: { name: '하늘 고래', shape: 'blob', scale: 2.6, elite: true, boss: true, pal: { a: '#8ab8e8' }, hp: 13500, atk: 105, type: 'mag', speed: 34, ai: 'boss', ownKit: 'whale', status: 'chill', r: 21, xp: 1900, gold: 1100, pres: 80, mres: 70, echo: { id: 'storm', rate: 1 }, // 기술은 sim/whale.js (2026-12-22 사용자) · id는 예전 하늘 고래 아에로 그대로
     phaseMoves: [['combo'], ['combo'], ['combo']], adds: 'windSpirit', skillNames: {} },
   lodestorm: { name: '뇌철 군주', shape: 'golem', scale: 2, elite: true, boss: true, pal: { a: '#66708e' }, hp: 14500, atk: 100, type: 'mag', speed: 54, ai: 'boss', ownKit: 'lode', r: 13, xp: 2100, gold: 1200, pres: 85, mres: 75, echo: { id: 'shard', rate: 1 }, // 기술은 sim/magnet.js (2026-12-22 · 거울 기사를 바꿈)
     phaseMoves: [['shove'], ['shove'], ['shove']], skillNames: {} },

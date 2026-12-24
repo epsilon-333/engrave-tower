@@ -64,6 +64,12 @@ export const FLOW = {
     chain: { gust: [['dash', [0.7, 0.85, 1], { wait: 0, free: true, when: (w, e, p, mv) => mv.won }]], screech: [['dive', 1, { wait: 0, free: true, when: (w, e, p, mv) => mv.won }]], twister: [['circle', [0.5, 0.7, 0.85], { wait: 0 }]], circle: [['dash', [0.5, 0.7, 0.85], { wait: 0 }]],
       vanish: [['dive', [0, 0.45, 0.65], { wait: 0.05 }]], snatch: [['carpet', [0.4, 0.6, 0.8], { wait: 0 }]] },
     rest: { dash: [0.95, 1.1, 1.25], eye: 2 }, row: { dash: ['rest', 11, [3, 7], true], eye: ['dazed', 7] } },
+  // 60 하늘 고래: 가운데를 차지하고 밖으로 밀어낸다 — 이마로 밀어 가장자리에 떨구고 그 끝에서 물줄기 · 꼬리로 쳐낸 자리까지 물기둥이 줄지어 쫓는다 · 강물에 실려 가는 나를 밀고 온다 · 무너진 구멍 쪽으로 물줄기 · 물마루로 쓸어 모아 꼬리로 쳐낸다
+  //    밀고 가다 헛치면 숨을 고르고 · 배로 떨어지면 한참 파닥인다 (sim/whale.js belly)
+  whale: { every: 2.4,
+    chain: { push: [['spout', [0.6, 0.8, 1], { wait: 0, free: true, when: (w, e, p, mv) => mv.won }]], tail: [['fount', [0.5, 0.65, 0.8], { wait: 0, free: true, when: (w, e, p, mv) => mv.won }]], band: [['push', [0.55, 0.7, 0.85], { wait: 0.1 }]],
+      collapse: [['spout', [0, 0.75, 0.9], { wait: 0.05 }]], calves: [['band', [0.35, 0.5, 0.65], { wait: 0.1 }]], tide: [['tail', 1, { wait: 0, free: true, when: (w, e, p) => D(e, p) < 78 }]], belly: [['tail', [0.4, 0.55, 0.7], { wait: 0, when: (w, e, p) => D(e, p) < 78 }]] },
+    rest: { push: (w, e, p, mv, ph) => (mv.won ? 0 : [1, 0.9, 0.8][ph]), spout: 0.4, tide: 0.7 } },
   // 65 공장관리자: 두 수를 이어 둔다 — 압착기로 벽에서 몰아내고 주먹 · 가시로 줄을 비우고 그 줄에 주먹 · 셔터를 내리고 문에 미사일 · 기름으로 밀어 넣고 레이저
   factory: { every: 2.4,
     chain: { press: [['rocket', 0.85, { wait: 0.25 }]], spikes: [['rocket', [0.8, 0.9, 1], { wait: 0 }]], shutter: [['missiles', 1, { wait: 0.1 }]],

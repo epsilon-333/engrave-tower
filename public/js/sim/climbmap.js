@@ -337,10 +337,10 @@ const ARENAS = {
     for (const [ox, oy] of isl) { const x = A.cx + ox * A.rx, y = A.cy + oy * A.ry; A.ell(x, y, 3.6, 3, T_FLOOR, 0.15); for (let k = 0.2; k <= 0.85; k += 0.05) A.set(A.cx + ox * A.rx * k, A.cy + oy * A.ry * k, T_FLOOR); }
     A.sky = true;
   },
-  skyWhale(A) { // 구름 위 큰 섬: 넓은 바닥 · 하늘로 뚫린 구멍 셋 (3단계엔 바닥 절반이 꺼진다 · 기술)
+  skyWhale(A) { // 구름 위 큰 섬: 넓은 바닥 · 하늘로 뚫린 구멍 둘 (2단계부터 고래가 바닥을 무너뜨린다 · 가운데는 남는다)
     A.name = '구름 바다';
     A.ell(A.cx, A.cy, A.rx * 0.86, A.ry * 0.86, T_FLOOR, 0.1);
-    for (const [ox, oy] of [[-0.45, -0.1], [0.45, -0.1], [0, 0.5]]) A.ell(A.cx + ox * A.rx, A.cy + oy * A.ry, 2.4, 1.8, T_LIQUID, 0.2);
+    for (const [ox, oy] of [[-0.5, -0.12], [0.5, -0.12]]) A.ell(A.cx + ox * A.rx, A.cy + oy * A.ry, 2.4, 1.8, T_LIQUID, 0.2); // 하늘로 뚫린 구멍 둘 (고래가 여기로도 드나든다)
     A.sky = true;
   },
   // 61~70 거울 미궁
