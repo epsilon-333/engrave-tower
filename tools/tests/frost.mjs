@@ -29,8 +29,15 @@ const fight = (id, dx, secs, ph = 0) => {
 };
 { const r = fight('frostOgre', 40, 16); ok(r.moves.butt || r.moves.slam, `눈사람 가까이 (${JSON.stringify(r.moves)})`); ok(r.hurt > 0, '맞는다'); }
 { const r = fight('frostOgre', 110, 30); ok(r.moves.throw && r.moves.roll && r.moves.adds, `눈사람 가운데 (${JSON.stringify(r.moves)})`); ok(r.w.enemies.some((m) => m.defId === 'miniSnowman'), '미니 눈골렘'); ok(r.w.enemies.filter((m) => m.defId === 'miniSnowman' && !m.dead).length <= 4, '미니 넷까지'); }
-{ const r = fight('frostOgre', 220, 110, 2); ok(r.moves.fan || r.moves.slide, `눈사람 멀리 (${JSON.stringify(r.moves)})`); ok(r.moves.rain, '3단계 눈덩이 비'); }
-{ const { w, e } = mk('frostOgre', 40); w.snowStart(e, w.player, 'slam'); for (let f = 0; f < 60; f++) w.step(idle(w)); ok(w.frostIce?.length, '내려찍으면 얼음판'); }
+{ const r = fight('frostOgre', 220, 40, 2); ok(r.moves.fan && r.moves.slide, `눈사람 멀리 (${JSON.stringify(r.moves)})`); ok(!['hat', 'gifts', 'saws', 'globe', 'rain'].some((k) => r.moves[k]), '뺀 기술은 안 쓴다'); }
+{ const { w, e } = mk('frostOgre', 40); w.snowStart(e, w.player, 'slam'); for (let f = 0; f < 60; f++) w.step(idle(w)); ok(w.frostIce?.length && w.onIce(e.x, e.y), '엉덩방아 자리가 얼음판'); }
+{ // 배 미끄러지기: 눈 위에서는 멈춰 일어나고 · 얼음 위에서는 훨씬 멀리 간다 · 벽에 처박히면 무너진다(받는 피해 ×1.4)
+  const run = (ice, wall) => { const { w, e } = mk('frostOgre', 0); const p = w.player; w.blocked = (x, y, r) => wall && x > e.x0t + 150; w.bodyRay = (q, a, L) => (wall ? Math.min(L, e.x0t + 150 - q.x) : L); e.x0t = e.x; p.x = e.x + 130; p.y = e.y - 40; e.mvCd = 9;
+    if (ice) for (let i = 0; i < 40; i++) w.frostIce = [...(w.frostIce || []), { x: e.x + i * 30, y: e.y - i * 9, r: 40, t: 9, max: 9 }]; const on = w.snowStart(e, p, 'slide'); let kinds = new Set(), dz = 0, v = 0; for (let f = 0; f < 60 * 8; f++) { w.player.hp = w.d.maxHp; e.mvCd = 9; e.boCd = 9; p.x = e.x0t + 130; p.y = e.y + 90; w.step(idle(w)); if (e.mv) kinds.add(e.mv.k); if (f === 80) v = e.mv?.v || 0; if (e.mv?.k === 'crumble') dz = Math.max(dz, e.takeK); if (!e.mv && f > 30) break; w.events.length = 0; }
+    return { on, v, d: Math.hypot(e.x - e.x0t, 0), kinds, dz, after: e.takeK }; };
+  const a = run(false, false), b = run(true, false), c = run(false, true);
+  ok(a.on && a.d > 180 && a.d < 340 && !a.kinds.has('crumble'), `눈 위: ${Math.round(a.d)}만큼 미끄러지고 일어난다`); ok(b.v > a.v + 100, `얼음 위에서는 거의 느려지지 않는다 (0.8초 뒤 속도 ${Math.round(a.v)} → ${Math.round(b.v)})`); ok(c.kinds.has('crumble') && c.dz > 1.3 && !(c.after > 1), '벽에 처박히면 무너졌다가 다시 뭉친다');
+}
 { const r = fight('climbWitch', 40, 12); ok(r.moves.wall && r.moves.spikes, `여왕 가까이 얼음벽 · 가시 (${JSON.stringify(r.moves)})`); }
 { const r = fight('climbWitch', 130, 70); ok(['lance', 'chunk', 'comet'].filter((k) => r.moves[k]).length >= 2 && Object.keys(r.moves).length >= 9, `여왕 가운데 (${JSON.stringify(r.moves)})`); }
 { // 2단계 얼음벽: 밀려나고 0.5초 뒤 고드름 · 대시하면 피한다
@@ -53,11 +60,11 @@ const fight = (id, dx, secs, ph = 0) => {
   { const { w, e } = mk('climbWitch', 80, 0); w.queenStart(e, w.player, 'mirrors'); let dazed = false; for (let f = 0; f < 300 && !dazed; f++) { w.player.hp = w.d.maxHp; const o = (w.k2Objs || []).find((z) => z.kind === 'qnMirror' && z.on); if (o && f > 80) { w.player.x = o.x; w.player.y = o.y; } w.step(idle(w)); dazed = e.mv?.k === 'dazed'; w.events.length = 0; } ok(dazed && !e.kGone && e.takeK > 1, '비친 거울을 들이받으면 여왕이 비틀거린다'); }
   { const run = (walk) => { const { w, e } = mk('climbWitch', 80, 1); w.queenStart(e, w.player, 'zero'); let fz = 0; for (let f = 0; f < 330; f++) { w.player.hp = w.d.maxHp; e.mvCd = 9; const i = idle(w); if (walk) i.moveX = f % 80 < 40 ? 1 : -1; w.step(i); fz += w.events.filter((v) => v.t === 'qnFrozen').length; w.events.length = 0; } return fz; }; const a = run(false), b = run(true); ok(a >= 1 && b === 0, `숨 멎는 추위: 서 있으면 ${a} · 걸으면 ${b}`); }
 }
-{ // 눈사람 새 기술 일곱
-  const { SNOW_KIT } = await import(root + '/sim/snowman.js'), ks = Object.keys(SNOW_KIT.skills).filter((k) => k !== 'sig'); ok(ks.length === 7, `눈사람 새 기술 ${ks.length}`);
-  for (const k of ks) { const { w, e } = mk('frostOgre', 80, 2); const on = w.snowStart(e, w.player, k); let hurt = 0, end = 0; const mv = e.mv;
-    for (let f = 0; f < 60 * 9; f++) { w.player.hp = w.d.maxHp; e.mvCd = 9; e.boCd = 9; e.sk.meleeT = 0; w.step(idle(w)); if (w.player.hp < w.d.maxHp) hurt++; if (!end && e.mv !== mv) end = f; w.events.length = 0; }
+{ // 눈사람 기술 모두: 시작되고 끝난다 · 가만히 있으면 맞는다
+  const { SNOW_KIT } = await import(root + '/sim/snowman.js'), ks = Object.keys(SNOW_KIT.skills).filter((k) => k !== 'sig'); ok(ks.length === 11, `눈사람 기술 ${ks.length}`);
+  for (const k of ks) { const { w, e } = mk('frostOgre', ['butt', 'slam', 'breath'].includes(k) ? 46 : 80, 2); e.atk = 40; const on = w.snowStart(e, w.player, k); let hurt = 0, end = 0; const mv = e.mv;
+    for (let f = 0; f < 60 * 9; f++) { w.player.hp = w.d.maxHp; e.mvCd = 9; e.boCd = 9; e.snowK.meleeT = 0; e.k2Next = null; w.step(idle(w)); if (w.player.hp < w.d.maxHp) hurt++; if (!end && e.mv !== mv) end = f; w.events.length = 0; }
     ok(on && end > 0 && hurt > 0, `${k}: 끝 ${(end / 60).toFixed(1)}초 · 맞은 ${hurt}`); }
-  for (const [k, kind] of [['fort', 'smFort'], ['gifts', 'smGift']]) { const { w, e } = mk('frostOgre', 110, 0); w.snowStart(e, w.player, k); let got = false; for (let f = 0; f < 260 && !got; f++) { w.player.hp = w.d.maxHp; const o = (w.k2Objs || []).find((z) => z.kind === kind && (k === 'fort' || (z.go && z.dn))); if (o) { w.player.x = k === 'fort' ? e.x + (e.mv?.ang > 1.57 || e.mv?.ang < -1.57 ? -36 : 36) : o.x; w.player.y = k === 'fort' ? e.y : o.y; } w.step(idle(w)); got = e.mv?.k === 'buried'; w.events.length = 0; } ok(got, `${k}: 되받아치면 눈사람이 묻힌다`); }
+  { const { w, e } = mk('frostOgre', 110, 0); w.snowStart(e, w.player, 'fort'); let got = false; for (let f = 0; f < 260 && !got; f++) { w.player.hp = w.d.maxHp; const o = (w.k2Objs || []).find((z) => z.kind === 'smFort'); if (o) { w.player.x = e.x + (e.mv?.ang > 1.57 || e.mv?.ang < -1.57 ? -36 : 36); w.player.y = e.y; } w.step(idle(w)); got = e.mv?.k === 'crumble'; w.events.length = 0; } ok(got, '눈 요새를 들이받으면 눈사람이 무너진다'); }
 }
 console.log(fails ? `${fails} FAIL` : 'ALL OK'); process.exit(fails ? 1 : 0);

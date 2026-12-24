@@ -38,6 +38,12 @@ export const FLOW = {
       butt: [['dash', [0.65, 0.8, 0.95], { wait: 0.1, free: true, when: (w, e, p, mv) => mv.won && D(e, p) < 172 }], ['slash', 0.8, { wait: 0.1, free: true, when: (w, e, p, mv) => mv.won }]],
       dash: [['slash', [0.4, 0.55, 0.7], { wait: 0, free: true, when: (w, e, p) => D(e, p) > 66 }]] },
     rest: { butt: (w, e, p, mv, ph) => (mv.stuck ? [1.15, 1.05, 0.95][ph] : 0), flare: [0.8, 0.7, 0.6], spin: (w, e, p, mv) => (mv.from ? 0 : 0.4) }, row: { butt: 'stuck', spin: 'dizzy' } },
+  // 35 서리 눈사람: 던지고 미끄러진다 — 엉덩방아로 바닥을 얼리고 그 위를 쌩 미끄러져 온다 · 눈보라로 밀어낸 자리에 눈덩이 · 배로 튕겨 낸 뒤 눈덩이를 굴리고 저도 뒤따라 미끄러진다
+  //    벽 · 기둥에 처박히면 와르르 무너진다(sim/snowman.js crumble) — 이 보스에게서 가장 큰 빈틈은 얼음 위에서 스스로 만든다
+  snow: { every: 2.2,
+    chain: { slam: [['slide', [0.6, 0.75, 0.9], { wait: 0.05, when: (w, e, p) => D(e, p) > 62 }]], breath: [['throw', [0.7, 0.85, 1], { wait: 0, when: (w, e, p) => D(e, p) > 70 }]], butt: [['roll', [0.5, 0.65, 0.8], { wait: 0.05, when: (w, e, p, mv) => mv.won }]],
+      roll: [['slide', [0, 0.5, 0.7], { wait: 0.2, free: true, when: (w, e, p) => D(e, p) > 80 }]], hole: [['fan', [0, 0.7, 0.9], { wait: 0 }]] },
+    rest: { domino: [0.9, 0.8, 0.7], fort: [1.1, 1, 0.9] } },
   // 65 공장관리자: 두 수를 이어 둔다 — 압착기로 벽에서 몰아내고 주먹 · 가시로 줄을 비우고 그 줄에 주먹 · 셔터를 내리고 문에 미사일 · 기름으로 밀어 넣고 레이저
   factory: { every: 2.4,
     chain: { press: [['rocket', 0.85, { wait: 0.25 }]], spikes: [['rocket', [0.8, 0.9, 1], { wait: 0 }]], shutter: [['missiles', 1, { wait: 0.1 }]],

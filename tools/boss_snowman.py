@@ -16,9 +16,10 @@ def many(S): return lambda p: np.min(np.stack([s(p) for s in S], 1), 1)
 def build(P):
     q = P['sq']; w = P['w'] / math.sqrt(max(q, .5)); hs = P['hsq']; R = euler(P['rot']); up = V(*P['p']); piv = V(0, 9, 0); T = lambda v: R @ (V(*v) - piv) + piv + up; parts = []
     h1, h2, h3 = 11.6 * q, 8.8 * (0.35 * hs + 0.65 * q), 7.8 * hs; y1 = h1 - .4; y2 = y1 + h1 * .72 + h2 * .62; y3 = y2 + h2 * .66 + h3 * .72; hd = V(*P['hd'])
-    parts.append(([(ell((0, 0, 0), (14.4 * w, h1, 13 * w)), 'snow', sn(14.4, h1))], T((0, y1, 0)), R, 26))
-    c2 = V(.8, y2, .8) + hd * .4; parts.append(([(ell((0, 0, 0), (10.6 * w, h2, 9.8 * w)), 'snow', sn(10.6, h2))], T(c2), R, 20))
-    HR = R @ ry(-.16) @ euler(P['hr']); HP = T(V(1.6, y3, 2.6) + hd)
+    f1, f2 = P.get('s1', (1, 1, 1)), P.get('s2', (1, 1, 1)); c1 = V(*P['c1']) if P.get('c1') is not None else V(0, y1, 0)     # c1 · c2 · c3 = 흩어진 덩이 셋의 가운데 (무너진 눈사람)
+    parts.append(([(ell((0, 0, 0), (14.4 * w * f1[0], h1 * f1[1], 13 * w * f1[2])), 'snow', sn(14.4 * f1[0], h1 * f1[1]))], T(c1), R, 34))
+    c2 = V(*P['c2']) if P.get('c2') is not None else V(.8, y2, .8) + hd * .4; parts.append(([(ell((0, 0, 0), (10.6 * w * f2[0], h2 * f2[1], 9.8 * w * f2[2])), 'snow', sn(10.6 * f2[0], h2 * f2[1]))], T(c2), R, 26))
+    HR = R @ ry(-.16) @ euler(P['hr']); HP = T(V(*P['c3']) if P.get('c3') is not None else V(1.6, y3, 2.6) + hd)
     parts.append(([(ell((0, 0, 0), (8.6, h3, 8.4)), 'snow', sn(8.6, h3, -.05, (lambda x, y, z: (y > -2.4 * hs) & (y < (2.6 if P.get('bald') or P.get('hat') else 99)) & (z > .5), 0, 'dark')))], HP, HR, 16))   # 챙 그늘에 묻힌 얼굴
     M = HR @ rx(.10 + P['tip'] * .10) @ rz(.12 + P['tip'] * .16); B = HP + HR @ V(0, 4.6 * hs + max(0, abs(P['tip']) - .5) * 1.6, -.6)
     if P.get('hat') is not None: B, M = V(*P['hat'][0]), euler(P['hat'][1])     # 모자를 벗어 손에 들었다
@@ -26,7 +27,7 @@ def build(P):
         parts.append(([(lambda p: np.maximum(np.hypot(p[:, 0], p[:, 2]) - 12.4, np.abs(p[:, 1]) - .9), 'dark', ink((lambda x, y, z: x > -999, 2, None), (lambda x, y, z: y > .5, 3, None))),
             (lambda p: np.maximum(np.hypot(p[:, 0], p[:, 2]) - (7 + p[:, 1] * .10), np.abs(p[:, 1] - 6) - 6.4), 'dark', ink((lambda x, y, z: x > -999, 2, None), (lambda x, y, z: x > 2.4, 1, None), (lambda x, y, z: near(x, -4, .9), 3, None), (lambda x, y, z: (y > .6) & (y < 3.6), 2, 'navy'), (lambda x, y, z: (y > .6) & (y < 3.6) & (x > 2.4), 1, 'navy'), (lambda x, y, z: (y > 12) & (np.hypot(x, z) < 6.6), 1, None)))], B, M, 24))
     # 목도리: 두른 띠 · 바람에 날리는 자락 둘
-    ys = y2 + h2 * .74; SC = T(V(1.2, ys, 1.6) + hd * .7)
+    ys = y2 + h2 * .74; SC = T(c2 + V(.4, h2 * f2[1] * .74, .8) if P.get('c2') is not None else V(1.2, ys, 1.6) + hd * .7)
     parts.append(([(tor((0, 0, 0), 7.6, 3.1), 'navy', ink((lambda x, y, z: x > -999, 2, None), (lambda x, y, z: y < -.8, 1, None), (lambda x, y, z: near(np.sin(np.arctan2(x, z) * 5 + y * .5), .95, .06), 1, None)))], SC, R @ euler([a * .4 for a in P['hr']]), 14))
     a = P['tail']; RT = R if P['rot'][0] < 1 else R @ rx(-.9); lie = max(.35, min(1, q * 1.3))
     for (y0, L_, dy, wd, ph) in ((0, 26, 5, 2.9, .4), (-2, 18, -3, 2.3, 2.0)):
@@ -38,7 +39,7 @@ def build(P):
     # 나뭇가지 팔: 어깨 → 꺾인 마디 → 손가락 셋 + 잔가지
     for sx, h in ((-1, P['L']), (1, P['R'])):
         if h[1] > 32 and P['rot'][0] < .8 and abs(h[0]) < 24: h = (sx * max(23, abs(h[0]) * 1.5), h[1] + 2, h[2] + 3)   # 치켜든 팔은 모자 옆으로 벌린다
-        s0 = V(sx * 9.6 * w + .8, y2 + h2 * .2, 1.5); e, h = ik(s0, V(*h), 14.5, 15, V(sx * 1.0, -.7, -.3)); u = (h - e) / np.linalg.norm(h - e); fr = frame((0, 0, 0), u)
+        s0 = (c2 + V(sx * 9.2 * w * f2[0], h2 * f2[1] * .2, .7)) if P.get('c2') is not None else V(sx * 9.6 * w + .8, y2 + h2 * .2, 1.5); e, h = ik(s0, V(*h), 14.5, 15, V(sx * 1.0, -.7, -.3)); u = (h - e) / np.linalg.norm(h - e); fr = frame((0, 0, 0), u)
         F = [lock([h, h + fr @ V(x * .5, 2.6, z), h + fr @ V(x, 5.6 - abs(x) * .35, z + 1.6)], 1.15, .4) for x, z in ((-3.4, .3), (.3, 1.0), (3.6, .3))]
         parts.append(([(many([cap(s0, e, 1.9, 1.6), cap(e, h, 1.6, 1.25), lock([s0 + (e - s0) * .75, s0 + (e - s0) * .75 + V(sx * 1.5, 3.8, -.6)], .8, .35)] + F), 'wood', BARK)], T((0, 0, 0)), R, 66))
     it = P['item']
@@ -104,9 +105,33 @@ def frames():
                      pose(rot=(0, 0, -0.2), L=(-5, 31, 13), R=(15, 27, 13), item=dict(at=(6, 31, 15), r=5.5, world=1), tip=-0.6, tail=3, mouth=1), pose(sq=0.96, L=(-10, 24, 15), R=(10, 24, 15), item=dict(at=(0, 26, 17), r=5.5, world=1), tail=4))
     # 얼음 도려내기: 팔을 뻗어 손가락으로 땅에 동그라미를 그린다
     A['carve'] = seq(pose(R=(20, 34, 8), L=(-14, 12, 8)), (pose(rot=(0.1, 0.2, 0), R=(20, 24, 18), L=(-15, 12, 2)), 1), pose(rot=(0.16, 0.35, 0.06), R=(12, 14, 26), L=(-17, 15, -4), tail=1), pose(rot=(0.18, -0.1, -0.04), R=(22, 11, 22), L=(-17, 16, -4), tail=2, tip=0.3), pose(rot=(0.1, -0.2, -0.08), R=(27, 19, 16), L=(-17, 15, -2), tail=3, tip=-0.3), pose(rot=(0.12, 0.1, 0.02), R=(20, 25, 21), L=(-16, 14, 0), tail=4))
+    # ── 2026-12-24: 쉬는 · 일어나는 · 무너지는 · 미끄러지는 · 튕기는 ──
+    # 숨 고르기: 모자를 벗어 부채질한다 (더운 눈사람)
+    A['rest'] = [pose(sq=0.88 + 0.025 * s(i, 6), rot=(-0.12, 0, 0.03 * s(i, 6, .2)), hr=(-0.16, -0.2, 0.08 * s(i, 6, .1)), eye=0, mouth=i % 3 == 0, L=(-18, 9, 9), R=(17, 24 + 2.4 * s(i, 3), 17), hat=((18, 30 + 2.4 * s(i, 3), 21), (1.25, 0, -0.5 + 0.34 * s(i, 3, .1))), tail=i / 6 * TAU) for i in range(6)]
+    # 배로 미끄러지다 멈춰 두 팔로 짚고 일어나 모자를 고쳐 쓴다
+    A['rise'] = seq(dv(0, tail=2, eye=0), pose(p=(0, -1, 3), rot=(1.38, 0, 0.03), sq=0.94, L=(-17, 22, 10), R=(17, 24, 10), fl=(-6, 8, -16), fr=(6, 8, -16), hr=(-0.95, 0, 0.1), hd=(0, 0, 4), tip=-0.6, eye=0, tail=2.6), (pose(p=(0, 0, 1), rot=(0.72, 0, 0), sq=0.84, L=(-16, 10, 16), R=(16, 10, 16), hr=(-0.5, 0, 0), tip=0.4, tail=3.4), 1),
+                    pose(sq=1.06, rot=(-0.1, 0, 0.04), L=(-18, 15, 7), R=(8, 41, 11), hr=(-0.05, 0, 0.08), tip=0.9, tail=4.2), pose(sq=0.98, L=(-17, 12, 8), R=(8, 42, 11), hr=(0.12, 0, -0.06), tip=0.1, tail=5))
+    # 벽에 처박혀 와르르 무너졌다가 (3~6 되풀이) 다시 뭉친다
+    pl = lambda a, **z: pose(c1=(-5, 6.6, 0), s1=(1.28, 0.58, 1.2), c2=(9, 7.4, 8), s2=(1.06, 0.84, 1.04), c3=(-3 + a * .7, 17.6 + abs(a) * .3, 6), hr=(0.12, 0.15 * a, 0.30 * a - .12), eye=2, tip=0.7 + 0.5 * a, L=(-26, 9, 12), R=(29, 6 + a, 14), tail=1.6 + a * .5, **z)
+    A['crumble'] = seq(pose(p=(0, 0, 6), rot=(0.42, 0, 0), sq=0.70, w=1.18, hsq=0.7, L=(-20, 27, 8), R=(20, 29, 8), hr=(-0.3, 0, 0), eye=2, tip=-1.2),
+                    pose(c1=(-3, 9, 0), s1=(1.1, 0.9, 1.05), c2=(6, 23, 4), s2=(1.05, 0.95, 1), c3=(-4, 38, 5), hr=(-0.2, 0.3, 0.5), eye=2, L=(-19, 31, 8), R=(27, 32, 8), hat=((-9, 53, 2), (0.2, 0, 0.6)), tail=1),
+                    pose(c1=(-4, 7.4, 0), s1=(1.2, 0.7, 1.12), c2=(8, 12, 7), s2=(1.06, 0.9, 1), c3=(-4, 25, 6), hr=(0.2, 0.2, 0.25), eye=2, L=(-24, 20, 10), R=(29, 18, 12), hat=((-6, 38, 4), (0.1, 0, 0.35)), tail=2),
+                    pl(0), pl(1), pl(0.1), pl(-1),
+                    pose(c1=(-3, 7.6, 0), s1=(1.2, 0.68, 1.12), c2=(6, 9.4, 7), s2=(1.04, 0.92, 1), c3=(-2, 21, 6), hr=(-0.1, 0, 0), eye=1, tip=0.2, L=(-20, 15, 12), R=(24, 14, 13), tail=3),
+                    pose(c1=(0, 9.6, 0), s1=(1.08, 0.86, 1.06), c2=(2, 21, 3), s2=(1, 1.05, 1), c3=(1, 36, 3), hr=(-0.15, 0, 0), eye=1, tip=-0.6, L=(-21, 27, 6), R=(23, 29, 7), tail=3.6),
+                    pose(sq=0.80, w=1.08, L=(-18, 10, 9), R=(20, 13, 10), tip=0.7, eye=1, tail=4.2), pose(sq=1.08, L=(-18, 17, 8), R=(24, 33, 9), tip=-0.2, mouth=1, tail=5), (b, 0))
+    # 얼음 위: 두 팔 벌리고 몸을 기울여 미끄러진다
+    A['skate'] = [pose(p=(0, 0.6, 0), rot=(0.30, 0.10 * s(i, 6), -0.15 * s(i, 6)), sq=0.97, L=(-24, 24 + 5 * s(i, 6), -5), R=(24, 26 - 5 * s(i, 6), -3), hr=(-0.24, 0, 0.12 * s(i, 6)), tip=-0.5, tail=i / 6 * TAU * 2) for i in range(6)]
+    # 도미노: 두 팔로 눈기둥을 일으켜 세우고 → 맨 앞 것을 손가락으로 톡
+    A['lift'] = seq(pose(sq=0.72, rot=(0.3, 0, 0), L=(-13, 4, 15), R=(13, 4, 15), hr=(0.2, 0, 0)), (pose(sq=1.12, rot=(-0.16, 0, 0), L=(-19, 38, 9), R=(19, 38, 9), mouth=1, tip=-0.3, tail=1.6), 2), pose(sq=1.02, rot=(-0.08, 0, 0), L=(-20, 35, 9), R=(20, 35, 9), tip=0.2, tail=2.4))
+    A['poke'] = seq(pose(rot=(-0.06, -0.35, 0), L=(-17, 10, 8), R=(10, 27, 13), hr=(0.05, 0.3, 0), tail=1), pose(rot=(-0.16, -0.5, 0), sq=0.94, L=(-17, 10, 8), R=(5, 28, 12), hr=(0.05, 0.4, 0), tail=1.6), pose(p=(0, 0, 4), rot=(0.26, 0.45, 0), L=(-17, 12, 6), R=(14, 24, 30), hr=(-0.15, -0.3, 0), tip=0.4, mouth=1, tail=2.4), pose(p=(0, 0, 4), rot=(0.22, 0.4, 0), L=(-17, 12, 6), R=(13, 24, 29), hr=(-0.12, -0.3, 0), mouth=1, tail=3), pose(sq=1.03, rot=(-0.14, 0, 0), L=(-17, 11, 8), R=(17, 11, 8), hr=(-0.2, 0, 0.06), mouth=1, tip=-0.3, tail=3.8), pose(sq=0.97, rot=(-0.1, 0, 0), L=(-17, 11, 8), R=(17, 11, 8), hr=(-0.14, 0, -0.06), mouth=1, tip=0.2, tail=4.6))
     A['hit'] = [pose(p=(0, 0, -2), rot=(-0.26, 0.1, 0.1), L=(-19, 22, 6), R=(18, 26, 4), hr=(-0.2, 0, 0.15), eye=2, tip=0.7), pose(p=(0.6, 0, -2), rot=(-0.2, 0.1, -0.06), L=(-19, 19, 6), R=(18, 22, 4), hr=(-0.1, 0, -0.18), eye=2, tip=-0.6, tail=1), pose(p=(0, 0, -1), rot=(-0.16, 0, 0.08), L=(-18, 15, 6), R=(18, 17, 5), hr=(0, 0, 0.2), eye=2, tip=0.6, tail=2), pose(p=(-0.6, 0, -1), rot=(-0.2, 0, -0.08), L=(-19, 18, 6), R=(18, 20, 4), hr=(-0.1, 0, -0.16), eye=2, tip=-0.5, tail=3)]
     # 쓰러짐: 비틀 → 주저앉아 → 녹아내린다 (목도리와 장갑이 남는다)
     A['death'] = seq(pose(p=(0, 0, -2), rot=(-0.3, 0, 0.14), L=(-19, 26, 5), R=(18, 30, 3), eye=2, mouth=1, tip=0.8), pose(rot=(0.1, 0, -0.1), sq=0.86, L=(-17, 10, 8), R=(17, 9, 8), eye=2, hr=(0.25, 0, -0.15), tip=-0.6, tail=1), pose(p=(0, -1, 0), sq=0.62, w=1.12, L=(-20, 6, 8), R=(20, 5, 8), eye=0, hr=(0.3, 0, 0.25), hsq=0.86, tip=0.9, tail=2, fl=(-10, 0, 7), fr=(11, 0, 6)),
                      pose(p=(0, -2, 0), sq=0.42, w=1.0, L=(-21, 4, 7), R=(21, 3, 8), eye=0, hr=(0.4, 0, 0.4), hsq=0.66, tip=1.3, tail=2.4, fl=(-13, 0, 8), fr=(14, 0, 6)), pose(p=(0, -2.5, 0), sq=0.28, w=0.9, L=(-22, 3, 7), R=(22, 2, 8), eye=0, hr=(0.4, 0, 0.5), hsq=0.42, tip=1.6, tail=2.6, fl=(-14, 0, 9), fr=(15, 0, 6)), pose(p=(0, -3, 0), sq=0.2, w=0.78, L=(-22, 2, 7), R=(22, 1.6, 8), eye=None, hr=(0.4, 0, 0.5), hsq=0.26, tip=1.8, tail=2.7, fl=(-14, -0.4, 9), fr=(15, -0.4, 6)))
     return A
-if __name__ == '__main__': main(render, frames(), 'snowman3', 'u_snowman3')
+def tip(P):     # 번쩍이는 자리: 든 눈덩이 · 뻗은 손가락 · 아니면 챙 밑의 눈
+    it = P.get('item'); it = it[len(it) // 2] if isinstance(it, list) else it
+    if it and not it.get('world'): a = it['at']; return (math.copysign(25, a[0]) if a[0] else 0, 47 if a[0] else 66, a[2] + 3) if a[1] > 40 else a
+    _, HP, HR, hs = build(P); return P['R'] if P['R'][2] > 25 else tuple(HP + HR @ V(0, .3 * hs, 8.2))
+if __name__ == '__main__': main(render, frames(), 'snowman3', 'u_snowman3', tip=tip)

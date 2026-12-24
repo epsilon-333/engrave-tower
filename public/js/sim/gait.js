@@ -15,7 +15,6 @@ const flip = (w, e, K, lo, hi) => { K.sideT = (K.sideT ?? 0) - DT; if (K.sideT <
 // 한 걸음씩: 내딛고(on) 멈춘다 · 발이 닿는 순간 bossStep
 const stride = (w, e, K, T, on, peak, rest, own) => { const u0 = K.u || 0, u = K.u = (u0 + DT / T) % 1; K.act = w.t; if (u < u0) K.n = (K.n || 0) + 1; if (u0 < on && u >= on) w.emit({ t: 'bossStep', own, id: e.id, x: e.x, y: e.y, dir: e.dir || 1 }); return u < on ? rest + (peak - rest) * Math.sin(u / on * PI) : rest; };
 const wet = (w, x, y) => w.tileAt(x, y) === T_LIQUID || w.bog?.has(Math.floor(y / TILE) * w.tw + Math.floor(x / TILE)); // 물 · 늪
-const icy = (w, x, y) => w.frostIce?.some((o) => Math.hypot(x - o.x, (y - o.y) * 1.3) < o.r); // 얼음판
 const center = (w) => w.climb?.center || w.map?.climb?.center || { x: w.tw * TILE / 2, y: w.th * TILE / 2 };
 // 둘레 R 을 돈다 (안쪽이면 밀려나고 밖이면 다가온다)
 const orbit = (w, e, K, ux, uy, l, R, q, k) => { const c = Math.max(-1, Math.min(1, (l - R) / 55)), tx = -uy * K.side * (1 - Math.abs(c) * 0.6) + ux * c, ty = ux * K.side * (1 - Math.abs(c) * 0.6) + uy * c, a = Math.atan2(ty, tx); if (!clear(w, e, a, 26)) { K.side = -K.side; K.sideT = 2; } return ease(K, go(w, e, K, a, k), q); };
@@ -38,8 +37,8 @@ export const GAIT = {
   // 30 뿔 기사: 고개를 숙이고 곧장 · 멀면 황소처럼 내달린다(발굽마다 불티) · 코앞까지 밀고 들어온다
   horn: (w, e, p, ux, uy, l, K) => { K.far = l > (K.far ? 82 : 116); const T = K.far ? 0.4 : 0.54, u0 = K.u || 0, u = K.u = (u0 + DT / T) % 1; K.act = w.t; for (const q of [0.12, 0.62]) if (u0 < q && u >= q) w.emit({ t: 'bossStep', own: 'horn', id: e.id, x: e.x, y: e.y, dir: e.dir || 1, half: !K.far });
     const s = K.far ? 2 : 1.35; return l < e.r + 8 ? [0, 0] : ease(K, [ux * s, uy * s], 0.14); },
-  // 35 서리 눈사람: 뒤뚱뒤뚱 좌우로 흔들며 · 얼음판 위에서는 쌩 미끄러진다
-  snow: (w, e, p, ux, uy, l, K) => { K.t = (K.t || 0) + DT; flip(w, e, K, 1.6, 2.8); const ice = icy(w, e.x, e.y), sw = Math.sin(K.t * 5.2) * 0.75, f = l > 120 ? 1 : l < 78 ? -0.35 : 0.1, sd = l > 120 ? 0 : 0.8 * K.side, vx = ux * f - uy * (sd + sw), vy = uy * f + ux * (sd + sw), a = Math.atan2(vy, vx), k = Math.min(1.3, Math.hypot(vx, vy)); return ice ? ease(K, go(w, e, K, a, 2.6), 0.035) : ease(K, go(w, e, K, a, k), 0.3); },
+  // 35 서리 눈사람: 뒤뚱뒤뚱 눈을 다지며 온다 · 얼음판에 오르면 두 팔을 벌리고 쌩 미끄러진다
+  snow: (w, e, p, ux, uy, l, K) => { K.t = (K.t || 0) + DT; K.act = w.t; flip(w, e, K, 1.6, 2.8); const ice = K.ice = w.onIce(e.x, e.y), u0 = K.u || 0, u = K.u = (u0 + DT / 1.2) % 1; if (!ice && (u < u0 || (u0 < 0.5 && u >= 0.5))) w.emit({ t: 'bossStep', own: 'snow', id: e.id, x: e.x, y: e.y, dir: u < 0.5 ? 1 : -1 }); const sw = Math.sin(K.t * 5.2) * 0.75, f = l > 120 ? 1 : l < 78 ? -0.35 : 0.1, sd = l > 120 ? 0 : 0.8 * K.side, vx = ux * f - uy * (sd + sw), vy = uy * f + ux * (sd + sw), a = Math.atan2(vy, vx), k = Math.min(1.3, Math.hypot(vx, vy)); return ice ? ease(K, go(w, e, K, a, 2.6), 0.035) : ease(K, go(w, e, K, a, k), 0.3); },
   // 40 얼음 여왕: 멀리서 크게 원을 그리며 미끄러진다
   queen: (w, e, p, ux, uy, l, K) => { flip(w, e, K, 4, 6.5); return orbit(w, e, K, ux, uy, l, 160, 0.05, l < 95 ? 1.75 : 1.25); },
   // 45 시체골렘: 한쪽 다리를 질질 끌다가 와락 다가온다

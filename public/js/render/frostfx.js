@@ -35,27 +35,6 @@ function drawCrystal(g, x, y, w, h, seed, lean = 0) {
   }
   g.fillStyle = ICE.white; g.fillRect(x + R(lean), y - h, 1, 1);
 }
-// 얼음판: 고르지 않은 테두리 · 반투명 얼음 · 금 · 반짝이 (반지름마다 한 번 그려 둔다)
-const PATCH = new Map();
-function patchSprite(r, seed) {
-  r = R(r); const key = r * 8 + (seed % 8); if (PATCH.has(key)) return PATCH.get(key);
-  const W = r * 2 + 4, H = R(r * 1.5) + 4, [c, g] = cv(W, H), cx = W / 2, cy = H / 2, ry = r * 0.72;
-  const rad = (a) => 0.82 + 0.1 * Math.sin(a * 3 + seed) + 0.08 * hsh(R(a * 5) & 31, seed);
-  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
-    const dx = (x - cx) / r, dy = (y - cy) / ry, d = Math.hypot(dx, dy), lim = rad(Math.atan2(dy, dx));
-    if (d > lim) continue;
-    const rim = lim - d, glint = hsh(x * 7 + seed, y) < 0.025 && d < lim * 0.75;
-    if (rim < 0.14 && ((x + y) & 1) && hsh(x, y + seed) < 0.6) continue; // 가장자리는 점이 성겨지며 녹는다 (테두리 선 없음)
-    g.fillStyle = glint ? 'rgba(255,255,255,0.6)' : rim < 0.25 ? 'rgba(190,222,252,0.32)' : 'rgba(160,204,244,0.38)';
-    g.fillRect(x, y, 1, 1);
-  }
-  g.fillStyle = 'rgba(52,84,142,0.6)'; // 금
-  for (let i = 0; i < 4; i++) { let x = cx + (hsh(i, seed) - 0.5) * r, y = cy + (hsh(i, seed + 1) - 0.5) * ry, a = hsh(i, seed + 2) * 6.28;
-    for (let s = 0; s < r * 0.6; s++) { a += (hsh(s, i + seed) - 0.5) * 0.7; x += Math.cos(a); y += Math.sin(a) * 0.7; const dx = (x - cx) / r, dy = (y - cy) / ry; if (Math.hypot(dx, dy) > rad(Math.atan2(dy, dx)) - 0.1) break; g.fillRect(R(x), R(y), 1, 1); } }
-  for (let i = 0; i < 5; i++) { const x = R(cx + (hsh(i, seed + 5) - 0.5) * r * 1.2), y = R(cy + (hsh(i, seed + 6) - 0.5) * ry * 1.1); g.fillStyle = '#ffffff'; g.fillRect(x, y, 1, 1); g.fillRect(x - 1, y, 3, 1); g.fillRect(x, y - 1, 1, 3); }
-  PATCH.set(key, c); return c;
-}
-
 // 눈 뿜기: 입에서 부채꼴로 굴러 나가는 눈보라 한 덩이 (장면마다 그림판 하나에 찍는다 · 뭉게뭉게한 앞머리 · 결 · 가장자리는 성겨진다)
 const vn = (x, y) => { const i = Math.floor(x), j = Math.floor(y), u = x - i, v = y - j, a = u * u * (3 - 2 * u), b = v * v * (3 - 2 * v); return (hsh(i, j) * (1 - a) + hsh(i + 1, j) * a) * (1 - b) + (hsh(i, j + 1) * (1 - a) + hsh(i + 1, j + 1) * a) * b; };
 const BAY = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5], RGB = ['#8e9cc8', '#b7c3e2', '#e3eaf8', '#ffffff'].map((c) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16)));
@@ -82,14 +61,11 @@ export const FrostFxMethods = {
   frostEvent(w, ev) {
     const L = (this.frfx ||= []);
     switch (ev.t) {
-      case 'frostIce': L.push({ k: 'patchIn', x: ev.x, y: ev.y, r: ev.r, t: 0.25, max: 0.25 }); this.fPart(ev.x, ev.y, 10, 60, 30); sfx('crack', { vol: 0.4, rate: 1.4 }); return true;
       case 'frostPop': this.fPart(ev.x, ev.y, 7, 50, 40); this.fChunks(ev.x, ev.y, 3, 50); return true;
       case 'frostBoom': { const big = ev.big ? 1.5 : 1;
         L.push({ k: 'ring', x: ev.x, y: ev.y, r: ev.r, t: 0.3, max: 0.3 });
         this.fPart(ev.x, ev.y, R(14 * big), ev.r * 2.2, 70); this.fChunks(ev.x, ev.y, R(6 * big), ev.r * 2);
         sfx('hitHeavy', { vol: 0.6 * big, rate: 1.1 }); sfx('crack', { vol: 0.35, rate: 1.5 }); return true; }
-      case 'frostHop': this.fPart(ev.x, ev.y + 2, 3, 25, 15); return true;
-      case 'frostTrail': this.fPart(ev.x + (Math.random() - 0.5) * 10, ev.y + 2, 2, 30, 25); return true;
       case 'frostGather': L.push({ k: 'gather', x: ev.x, y: ev.y, t: ev.dur, max: ev.dur, big: ev.big, ice: ev.ice, seed: (Math.random() * 99) | 0 }); return true;
       case 'frostSlam': L.push({ k: 'ring', x: ev.x, y: ev.y, r: ev.r, t: 0.35, max: 0.35 }); this.fPart(ev.x, ev.y, 30, ev.r * 2.6, 90); this.fChunks(ev.x, ev.y, 10, ev.r * 2.4);
         for (let i = 0; i < 7; i++) { const a = (i / 7) * 6.28 + Math.random() * 0.5, d = ev.r * (0.5 + Math.random() * 0.4); L.push({ k: 'spike', x: ev.x + Math.cos(a) * d, y: ev.y + Math.sin(a) * d * 0.7, h: 8 + Math.random() * 6, w: 2, t: 0.7, max: 0.7, seed: (Math.random() * 99) | 0, lean: Math.cos(a) * 3 }); }
@@ -123,16 +99,13 @@ export const FrostFxMethods = {
   },
   drawFrostFx(w, dt, ground) {
     const g = this.g;
-    if (ground) { // 얼음판 (시뮬레이션이 들고 있는 것) · 굴러가는 눈덩이의 그림자
-      for (const o of w.frostIce || []) { const img = patchSprite(o.r, (o.x | 0) % 8), a = Math.min(1, o.t / 0.8); g.globalAlpha = a; g.drawImage(img, R(o.x - img.width / 2), R(o.y - img.height / 2)); g.globalAlpha = 1; }
-    } else if (!this._one) for (const o of w.frostObjs || []) {
-      if (o.k === 'roll') { const img = ballSprite(o.r, ((o.spin || 0) * 1.3 | 0) & 3); this.shadow?.(o.x, o.y + 2, o.r * 0.9); g.drawImage(img, R(o.x - img.width / 2), R(o.y - o.r * 2 + 2 - img.height / 2 + o.r)); if (Math.random() < 0.3) this.fPart(o.x, o.y + 2, 1, 20, 20); }
-      else if (o.k === 'chunk') { this.shadow?.(o.x, o.y + 12, 7); g.save(); g.translate(R(o.x), R(o.y)); g.rotate(o.spin || 0);
+    if (!ground && !this._one) for (const o of w.frostObjs || []) {
+      if (o.k === 'chunk') { this.shadow?.(o.x, o.y + 12, 7); g.save(); g.translate(R(o.x), R(o.y)); g.rotate(o.spin || 0);
         for (let i = 0; i < 5; i++) { g.save(); g.rotate((i / 5) * 6.28); drawCrystal(g, 0, 2, 3, 9 + (i % 2) * 3, i); g.restore(); } g.restore(); }
     }
     const L = this.frfx; if (!L?.length) return;
     for (const f of this._one ? [this._one] : L) { if (!this._one && !ground && f.dz) continue;
-      const gr = f.k === 'patchIn' || f.k === 'ring' || f.k === 'wtele' || f.k === 'stele' || (f.k === 'fall' && true);
+      const gr = f.k === 'ring' || f.k === 'wtele' || f.k === 'stele' || (f.k === 'fall' && true);
       if (f.k === 'fall') { // 그림자는 땅 · 떨어지는 것은 공중
         if (ground) { const u = 1 - f.t / f.max; this.shadow?.(f.x, f.y, 4 + u * (f.kind === 'comet' ? 16 : 8)); continue; }
       } else if (gr !== !!ground) continue;
@@ -151,7 +124,6 @@ export const FrostFxMethods = {
         case 'ring': { const r = f.r * (0.5 + u * 0.7); // 눈가루 고리 (흩어진 점 · 맨 원 아님)
           for (let i = 0; i < 28; i++) { const a = (i / 28) * 6.28 + hsh(i, 3), rr = r * (0.85 + hsh(i, 5) * 0.3); if (hsh(i, R(u * 6)) < u * 0.8) continue; g.fillStyle = i % 3 ? SNOW.lite : SNOW.white; g.fillRect(R(f.x + Math.cos(a) * rr), R(f.y + Math.sin(a) * rr * 0.7), 2, 1); }
           break; }
-        case 'patchIn': { const img = patchSprite(f.r, (f.x | 0) % 8), s = Math.min(1, u * 1.2); g.globalAlpha = 0.5 * k; g.drawImage(img, R(f.x - img.width * s / 2), R(f.y - img.height * s / 2), R(img.width * s), R(img.height * s)); g.globalAlpha = 1; break; }
         case 'spike': { const rise = f.rise ? Math.min(1, (f.max - f.t) / f.rise) : 1, sink = f.t < 0.2 ? f.t / 0.2 : 1, h = f.h * rise * sink;
           if (h >= 2) drawCrystal(g, f.x, f.y, f.w, h, f.seed, f.lean * rise);
           if (f.t < 0.2 && Math.random() < 0.3) this.fPart(f.x, f.y, 1, 30, 40, 'ice');
