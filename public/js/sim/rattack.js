@@ -140,7 +140,7 @@ export const RAttackMethods = {
       else { p.rBlock = { t0: this.t }; p.motion = null; p.rMove = null; p.swingT = 0; }
       return;
     }
-    if (p.castT > 0 || p.channel || p.charging || p.rush || p.leap || p.windupT > 0 || p.combo || p.fallInto || p.drop || p.hop || p.swim) return;
+    if (p.castT > 0 || p.channel || p.charging || p.rush || p.leap || p.windupT > 0 || p.combo || p.fallInto || p.drop || p.hop || p.held || p.flung || p.swim) return;
     if (F === 'crossbow' && !(p.ammo > 0)) { this.emit({ t: 'text', x: p.x, y: p.y - 22, text: '장전 중', color: '#c8b8a0' }); p.skillCd = 0.2; return; }
     const chained = this.t - (p.lastL || -9) < CHAIN_T; // L 바로 뒤: 끊김 없이 이어진다
     this.breakStealth();

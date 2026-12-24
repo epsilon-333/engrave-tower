@@ -1053,7 +1053,7 @@ export class World {
     }
     if (p.pendingDouble >= 0) { p.pendingDouble -= DT; if (p.pendingDouble < 0) this.attack(0.12); }
     if (inp.attack && p.riding) { this.dismount(); p.atkCd = Math.max(p.atkCd, 0.25); }
-    if (atkWant && p.atkCd <= 0 && p.castT <= 0 && !p.channel && !p.charging && !p.rush && !p.leap && !(p.windupT > 0) && !p.swim && !p.combo && !p.fallInto && !p.drop && !p.hop) {
+    if (atkWant && p.atkCd <= 0 && p.castT <= 0 && !p.channel && !p.charging && !p.rush && !p.leap && !(p.windupT > 0) && !p.swim && !p.combo && !p.fallInto && !p.drop && !p.hop && !p.held && !p.flung) {
       const mom = this.mod('atkSpeed');
       p.atkCd = 1 / (this.b.weapon.speed * d.atkSpeed * mom * (this.b.race === 'knight' ? RACE_FX.knightAtkSpd : 1));
       if (this.b.weapon.kind === 'proj' && this.b.wcat !== 'tome') { p.atkCd = Math.max(RANGED_CD_MIN, p.atkCd / RANGED_SLOW); if (this.b.wcat === 'staff') p.atkCd *= 1.5; } // 원거리 · 투척은 느리게 쏜다 (2026-12-08 · 한 발은 wpnbal 이 그만큼 세게)
@@ -3418,7 +3418,7 @@ export class World {
   }
   // 몬스터의 몸 기술에 맞은 나: 밀려난다 (벽에 부딪히면 잠깐 기절) · 묶임 · 느려짐 · 기절
   knockPlayer(fx, fy, dist, opt = {}) {
-    const p = this.player; if (p.down || p.leap || p.airT > 0) return;
+    const p = this.player; if (p.down || p.leap || p.airT > 0 || p.held || p.flung) return;
     const a = opt.ang ?? Math.atan2(p.y - fy, p.x - fx), res = 1 - (this.d.statusRes || 0) * 0.5, T = opt.t || 0.24, v = opt.t ? 2 : 1; // opt.t: 길게 미끄러지며 점점 느려진다 (같은 거리)
     p.kb = { vx: Math.cos(a) * dist * res * v / T, vy: Math.sin(a) * dist * res * v / T, t: T, T, ease: !!opt.t, wall: opt.wallStun || 0 };
   }

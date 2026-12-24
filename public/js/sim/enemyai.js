@@ -612,7 +612,7 @@ export const EnemyAiMethods = {
     // 정예 · 우두머리: 체력 절반 아래에서 분노 (빨라지고 자주 쓴다)
     if ((def.elite || e.champion) && !e.enraged && e.hp < e.maxHp * 0.5) {
       e.enraged = true; e.speedMul *= 1.3; e.atkRate *= 1.35;
-      this.emit({ t: 'text', x: e.x, y: e.y - 30, text: '분노!', color: '#ff5a3a' }); this.emit({ t: 'shake', v: 3 });
+      if (!def.ownKit) this.emit({ t: 'text', x: e.x, y: e.y - 30, text: '분노!', color: '#ff5a3a' }); this.emit({ t: 'shake', v: 3 }); // 탑 보스는 단계가 바뀌는 장면이 따로 있다 (글 없이)
     }
     const mv = e.mv;
     if (def.ownKit) { this[def.ownKit + 'Timers'](e); if (mv) { e.boCd = (e.boCd ?? 8) - DT; if (dist < 70) e.boT = (e.boT || 0) + DT; } if (!mv && dist < NEAR_D && e.mvCd > 0 && !(e.windT > 0)) e.mvCd -= DT * (NEAR_REST - 1); /* 붙어 있으면 쉬지 않고 친다 (2026-12-23 사용자) */ if (!mv && this.bossBackOff(e, p, dist)) return true; if (!mv) return this[def.ownKit + 'Pick'](e, p, dist); } // 제 기술을 상황에 맞춰 고르는 보스: 가면 족장(sim/chief.js) · 이끼 골렘(sim/golem.js)

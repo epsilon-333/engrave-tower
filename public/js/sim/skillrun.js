@@ -718,7 +718,7 @@ export const SkillMethods = {
     // 비상 중에 다시 누르면 바로 내리꽂는다
     const bid = skillBase(id); // def.base가 있으면 그 뼈대의 규칙을 따른다
     if (bid === 'soar' && p.airT > 0) { this.landSoar(); return; }
-    if (p.castT > 0 || p.channel || p.charging || p.rush || p.leap || p.windupT > 0 || p.combo || p.fallInto || p.drop || p.hop) return;
+    if (p.castT > 0 || p.channel || p.charging || p.rush || p.leap || p.windupT > 0 || p.combo || p.fallInto || p.drop || p.hop || p.held || p.flung) return;
     if (id === 'weapon') { if (p.skillCd <= 0) { this.breakStealth(); this.useSkill(); } return; }
     const def = SKILLS[id];
     if (!def || p.cds[id] > 0) return;
@@ -930,6 +930,18 @@ export const SkillMethods = {
 
   updateSpecialMove(inp, mx, my, ml) {
     const p = this.player, d = this.d;
+    if (p.held) { // 보스에게 붙잡혔다: 자리는 보스가 옮긴다 (sim/corpse.js) · 그 보스가 하던 것을 그만두면 풀린다
+      const H = p.held, e = this.enemies.find((z) => z.id === H.id && !z.dead);
+      if (e && e.mv?.k === H.k && !p.dead) { p.moving = false; p.kb = null; p.ccT = Math.max(p.ccT || 0, 0.06); return true; }
+      p.held = null; p.air = 0;
+    }
+    if (p.flung) { // 공중에 떴다 · 던져졌다: 정해진 길로 날아가 떨어진다 (z0 = 처음 높이)
+      const F = p.flung; F.t += DT; const k = Math.min(1, F.t / F.T);
+      p.x = F.x1 + (F.x2 - F.x1) * k; p.y = F.y1 + (F.y2 - F.y1) * k; p.air = (F.z0 || 0) * (1 - k * k) + Math.sin(k * Math.PI) * F.h;
+      p.invuln = Math.max(p.invuln, 0.08); p.moving = false; p.kb = null; p.ccT = Math.max(p.ccT || 0, 0.04);
+      if (k >= 1) { p.flung = null; p.air = 0; p.landT = 0.32; if (F.land) F.land(); else this.emit({ t: 'thud', x: p.x, y: p.y, big: true }); }
+      return true;
+    }
     if (p.dance) { // 그림자 춤: 적을 스치며 지나간다 (지나가는 순간 벤다)
       const D = p.dance; D.t += DT;
       const k = Math.min(1, D.t / D.dur);

@@ -191,7 +191,6 @@ import { puddle } from './slimefx.js';
 import { TurtleFxMethods, lavaPool } from './turtlefx.js';
 import { drawIce } from './ice.js';
 import { LodeFxMethods } from './magnetfx.js';
-import { CorpseFxMethods } from './corpsefx.js';
 import { depthSort } from './fxdepth.js';
 import { drawShoal, waterline } from './shoal.js';
 import { isShoal } from './towerground.js';
@@ -337,7 +336,7 @@ export class Renderer {
       for (let cy = Math.floor((w.player.y - hh) / S); cy <= Math.floor((w.player.y + hh) / S); cy++) for (let cx = Math.floor((w.player.x - hw) / S); cx <= Math.floor((w.player.x + hw) / S); cx++) this.chunkAt(w, cx, cy, true);
     } else { this.mapCanvas = w.map.indoor ? renderInterior(w) : renderMap(w); this.mapCanvasNight = w.map.indoor ? renderInterior(w, true) : null; }
     this.fx = []; this.texts = []; this.parts = []; this.corpses = []; this.ambient = []; this.alerts.clear(); this.hpShow.clear(); this.healFx.clear(); this.squash.clear(); this.chestOpen.clear();
-    this.fxRocks = []; this.decals = []; this.cfx = []; this.gfx = []; this.hfx = []; this.ffx = []; this.lofx = []; this.tfx = []; this.wfx = []; this.cgfx = []; this.swfx = []; this.fmfx = []; kitFxReset(this); this.cgArm = null; this.trail = []; this.rib = []; this.rhythmFx = []; // 층이 바뀌면 바닥 자국 · 보스 이펙트도 비운다 (2026-12-15)
+    this.fxRocks = []; this.decals = []; this.cfx = []; this.gfx = []; this.hfx = []; this.ffx = []; this.lofx = []; this.tfx = []; this.wfx = []; this.swfx = []; this.fmfx = []; kitFxReset(this); this.trail = []; this.rib = []; this.rhythmFx = []; // 층이 바뀌면 바닥 자국 · 보스 이펙트도 비운다 (2026-12-15)
     this.banner = null; this.fade = 1;
     this.cam.x = w.player.x - this.VW / 2; this.cam.y = w.player.y - this.VH / 2;
     this.fog = document.createElement('canvas'); this.fog.width = w.tw; this.fog.height = w.th;
@@ -600,7 +599,7 @@ export class Renderer {
   }
   draw(w, dt) { // 멈춘 동안(창 · 표지판을 열었을 때 dt=0): 그리면서 생긴 불티 · 연기 · 빛 알갱이는 나이를 먹지 않아 겹겹이 쌓인다 → 그 프레임에 생긴 것은 버린다
     if (dt > 0) try { return this.drawFrame(w, dt); } catch (err) { // 이펙트 하나가 잘못돼도 화면이 멈춘 채로 남지 않게: 떠 있던 이펙트를 비우고 다음 장면부터 이어 그린다
-      for (let i = 0; i < 40; i++) this.g?.restore?.(); for (const k of ['fx', 'fxRocks', 'decals', 'cfx', 'gfx', 'hfx', 'ffx', 'lofx', 'tfx', 'wfx', 'cgfx', 'swfx', 'fmfx', 'sfx2', 'finfx']) if (Array.isArray(this[k])) this[k] = []; kitFxReset(this); throw err;
+      for (let i = 0; i < 40; i++) this.g?.restore?.(); for (const k of ['fx', 'fxRocks', 'decals', 'cfx', 'gfx', 'hfx', 'ffx', 'lofx', 'tfx', 'wfx', 'swfx', 'fmfx', 'sfx2', 'finfx']) if (Array.isArray(this[k])) this[k] = []; kitFxReset(this); throw err;
     }
     const np = this.parts.length, nf = this.fx.length;
     try { return this.drawFrame(w, dt); } finally { if (this.parts.length > np) this.parts.length = np; if (this.fx.length > nf) this.fx.length = nf; }
@@ -802,7 +801,7 @@ export class Renderer {
     // 바닥 이펙트는 지형을 따른다: 땅에 새기는 것(갈라짐 · 그을음 · 먹물 · 긁힌 자국)은 걸을 수 있는 땅에만, 예고 원 · 마법진은 벽 위로만 안 보이게
     this.shoal = isShoal(w); // 얕은 물이 찬 보스 방 (render/shoal.js)
     this.clipTiles(w, cx, cy, true); if (this.shoal) drawShoal(this, g, w, cx, cy, VW, VH); else this.drawDecals(g, dt); this.anims.drawGround(g, dt); this.drawShadowWalk(w, dt); this.drawOoze(w); this.drawFx(w, dt, true, true); g.restore();
-    this.clipTiles(w, cx, cy, false); drawIce(g, w, cx, cy, VW, VH); this.drawBog(w, cx, cy); this.drawFx(w, dt, true, false); this.drawChiefFx(w, dt, true); this.drawGolemFx(w, dt, true); this.drawTurtleFx(w, dt, true); this.drawLodeFx(w, dt, true); this.drawCorpseFx(w, dt, true); this.drawFactoryFx(w, dt, true); kitFxDraw(this, w, dt, true); this.drawHornFx(w, dt, true); this.drawFinFx(w, dt, true); this.drawWitchFx(w, dt, true); g.restore();
+    this.clipTiles(w, cx, cy, false); drawIce(g, w, cx, cy, VW, VH); this.drawBog(w, cx, cy); this.drawFx(w, dt, true, false); this.drawChiefFx(w, dt, true); this.drawGolemFx(w, dt, true); this.drawTurtleFx(w, dt, true); this.drawLodeFx(w, dt, true); this.drawFactoryFx(w, dt, true); kitFxDraw(this, w, dt, true); this.drawHornFx(w, dt, true); this.drawFinFx(w, dt, true); this.drawWitchFx(w, dt, true); g.restore();
     if (w.veil?.size) { // 금 간 벽 너머 숨은 방: 깨기 전에는 벽 속 어둠처럼 덮어 둔다 (세린의 일지)
       for (const k of w.veil) { if (w.veilTile?.has(k)) continue; const x = (k % w.tw) * 16, y = ((k / w.tw) | 0) * 16; if (x < cx - 16 || x > cx + VW || y < cy - 16 || y > cy + VH) continue; g.fillStyle = '#000'; g.fillRect(x, y, 16, 16); } // 새까맣게 (2026-12-14)
     }
@@ -870,7 +869,7 @@ export class Renderer {
     this.drawChiefFx(w, dt, false);
     this.drawGolemFx(w, dt, false);
     this.drawTurtleFx(w, dt, false);
-    this.drawLodeFx(w, dt, false); this.drawCorpseFx(w, dt, false); this.drawFactoryFx(w, dt, false); kitFxDraw(this, w, dt, false);
+    this.drawLodeFx(w, dt, false); this.drawFactoryFx(w, dt, false); kitFxDraw(this, w, dt, false);
     this.drawWitchFx(w, dt, false);
     this.drawWhipFx(w, dt); this.drawHornFx(w, dt, false); this.drawFinFx(w, dt, false); // 불채찍 (render/whipfx.js) · 뿔 기사 (render/hornfx.js)
     this.anims.draw(this.g, dt);
@@ -1825,6 +1824,15 @@ export class Renderer {
       if (L) { g.translate(Math.round(p.x), Math.round(p.y + 4 - bump)); g.rotate(-p.dir * k * Math.PI / 2); g.drawImage(img, Math.round(-img.width / 2), Math.round(-img.height + 1 + k * img.height * 0.3)); }
       else { g.translate(Math.round(p.x), Math.round(p.y - p.air - img.height / 2)); g.rotate(Math.round(w.t * 14 * 8 / Math.PI) * Math.PI / 8); g.drawImage(img, Math.round(-img.width / 2), Math.round(-img.height / 2)); }
       g.restore(); g.globalAlpha = 1; return;
+    }
+    if ((p.held || p.flung) && img) { // 붙잡혔다 · 던져졌다 (sim/corpse.js): 치켜든 두 손 위에 눕혀 들린다 · 큰 손에 젖혀진 채 끌려간다 · 빙글 돌며 날아간다
+      const H = p.held, e = H && w.enemies.find((z) => z.id === H.id), q = H?.k === 'hold' && e ? this.bossTip(e) : null, im = sprite(this.animFrame(art.base, 'run', w.t, H ? 15 : 9), art.tint || '', p.hitFlash > 0 ? '#ff6060' : false, (q ? e.dir : p.dir) < 0) || img;
+      if (!H) this.shadow(p.x, p.y + 4, 3 + 4 * Math.max(0, 1 - p.air / 80)); else if (!q) this.shadow(p.x, p.y + 4, 7);
+      g.save();
+      if (q) { g.translate(Math.round(q.x), Math.round(q.y)); g.rotate(-e.dir * Math.PI / 2); }
+      else if (H) { g.translate(Math.round(p.x), Math.round(p.y - 7)); g.rotate((e && e.x < p.x ? 1 : -1) * Math.PI / 4); }
+      else { const F = p.flung; g.translate(Math.round(p.x), Math.round(p.y + 4 - p.air - im.height / 2)); g.rotate((F.x2 >= F.x1 ? 1 : -1) * Math.round(F.t * 13 * 4 / Math.PI) * Math.PI / 4 + (F.z0 ? -p.dir * Math.PI / 2 : 0)); }
+      g.drawImage(im, Math.round(-im.width / 2), Math.round(-im.height / 2)); g.restore(); g.globalAlpha = 1; return;
     }
     this.deadT = 0;
     this.weaponTrail(w, p, pose, bx, by, gs);
@@ -4171,4 +4179,4 @@ function drawWeb(g, x, y, t, a) {
 }
 
 // 나눠 둔 메서드를 Renderer 에 붙인다
-Object.assign(Renderer.prototype, HudMethods, FxMethods, EventMethods, DecalMethods, AtmosMethods, OrigFxMethods, ChiefFxMethods, GolemFxMethods, WitchFxMethods, TurtleFxMethods, LodeFxMethods, CorpseFxMethods, FactoryFxMethods, WhipFxMethods, HornFxMethods, FinaleFxMethods);
+Object.assign(Renderer.prototype, HudMethods, FxMethods, EventMethods, DecalMethods, AtmosMethods, OrigFxMethods, ChiefFxMethods, GolemFxMethods, WitchFxMethods, TurtleFxMethods, LodeFxMethods, FactoryFxMethods, WhipFxMethods, HornFxMethods, FinaleFxMethods);

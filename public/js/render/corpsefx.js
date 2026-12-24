@@ -1,247 +1,165 @@
-// 45층 시체골렘 이펙트 (sim/corpse.js 의 'cg…' 사건 · w.k2Objs 의 cg 물건) — 다른 보스 그림을 돌려쓰지 않는다 (2026-12-22 사용자)
-// 재료: 썩은 살 · 고름 · 피 · 뼈 · 묘지 흙 · 파리 · 구더기. 모양은 도트(디더 덩이 · 굵은 도트 줄 · 작은 비트맵)로만
-import { hexA } from './color.js';
-import { ditherShape } from './dither.js';
+// 45층 시체골렘 이펙트 (sim/corpse.js 의 'cg…' 사건 · k2Objs 의 cg 물건) · 2026-12-24 다시 그림
+// 땅이 썩어 들어가는 자리 = 맞는 자리 · 기어 오는 핏줄 = 팔이 뻗을 쪽 · 커지는 그림자 = 던진 시체
+// 손 · 시체 · 살덩이 · 뒤집힌 무덤 흙 · 머리는 tools/fx_corpse.py 로 찍은 도트 · 늘어난 팔은 손까지 살 줄로 잇는다(limb)
+import { R, TAU, hs, px, spr, pixels, dith, ditherShape, blob, bmp, mid, crater, cloud, CLOUD_N, splash, SPLASH_N, onLand, noise, hexA } from './fxkit.js';
+import { GROUND_RY as GY } from '../sim/world.js';
 import { sfx } from '../audio.js';
 
-const R = Math.round, TAU = Math.PI * 2;
-const FL = ['#24100c', '#6e342a', '#a8604e', '#d49a84']; // 썩은 살
-const ROT = ['#1e2a10', '#4e6a22', '#86a83c', '#c4dc78']; // 고름 · 독
-const BLD = ['#3a0606', '#7a1010', '#b42020'];            // 피
-const BON = ['#3a3426', '#b8ac8c', '#ece2c6'];            // 뼈
-const DRT = ['#22180e', '#4e3a22', '#7e6440', '#a88e64']; // 묘지 흙
-const hs = (i, s = 0) => { const x = Math.sin(i * 127.1 + s * 311.7) * 43758.5453; return x - Math.floor(x); };
-const px = (g, x, y, c, a = 1, s = 1) => { g.fillStyle = a >= 1 ? c : hexA(c, a); g.fillRect(R(x), R(y), s, s); };
-// 울퉁불퉁한 덩이 (sy: 납작하게)
-const blob = (x, y, r, sd, sy = 0.6, n = 12) => (k) => { const o = []; for (let i = 0; i < n; i++) { const a = (i / n) * TAU, rr = r * k * (0.72 + hs(i, sd) * 0.5); o.push([x + Math.cos(a) * rr, y + Math.sin(a) * rr * sy]); } return o; };
-// 굵은 도트 줄 (끝으로 가늘게: w0 → w1)
-function thick(g, pts, w0, w1, col, a = 1) {
-  for (let i = 0; i < pts.length - 1; i++) { const [x1, y1] = pts[i], [x2, y2] = pts[i + 1], m = Math.max(1, Math.ceil(Math.hypot(x2 - x1, y2 - y1)));
-    for (let j = 0; j < m; j++) { const u = (i + j / m) / Math.max(1, pts.length - 1), wd = Math.max(1, R(w0 + (w1 - w0) * u)); g.fillStyle = hexA(col, a); g.fillRect(R(x1 + (x2 - x1) * j / m - wd / 2), R(y1 + (y2 - y1) * j / m - wd / 2), wd, wd); } }
-}
-// 작은 비트맵 (돌려 찍기: 칸마다 자리만 돌린다 · 도트 그대로)
-function bmp(g, rows, x, y, rot, P, a = 1, s = 1) {
-  const W = rows[0].length, H = rows.length, c = Math.cos(rot), sn = Math.sin(rot);
-  for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) { const ch = rows[j][i]; if (ch === '.') continue; const u = (i - W / 2 + 0.5) * s, v = (j - H / 2 + 0.5) * s;
-    g.fillStyle = hexA(P[ch] || '#ff00ff', a); g.fillRect(R(x + u * c - v * sn - s / 2), R(y + u * sn + v * c - s / 2), s, s); }
-}
-const CORPSE = ['..oo......', '.ohho.oo..', '.ohhoommo.', '..oommmmmo', '.oommmmmo.', 'oomo.omo..', 'o.o..o.o..']; // 던지는 시체 (머리 · 몸 · 팔다리)
-const MEAT = ['..ooo...', '.ommmo..', 'ommlmmo.', 'ommmmmbb', '.ommmob.', '..ooo...'];
-const CHUNK = ['..ooo..', '.ommlo.', 'ommhlmo', 'ommmlmo', 'obmmmo.', '.obbo..', '..oo...']; // 살점 덩이 (뼈 조각이 박힌)
-const HEAD = ['..oooo..', '.ommmmo.', 'omemmemo', 'ommmmmmo', '.omttmo.', '..oooo..'];
-const HAND = ['o.o.o', 'mmmmm', '.mmm.'];
-const PFL = { o: FL[0], m: FL[1], l: FL[2], h: FL[3], b: BON[2], e: '#e8f060', t: BON[1] };
+const FL = ['#38283f', '#66496a', '#957690', '#bf9fae', '#e0c8ca'], OL = ['#2c2f34', '#50565a', '#7c8478', '#a8ab96', '#cfccb4'], RW = ['#3c1420', '#6c2430', '#9c3f42', '#c46a5c', '#e29a80'], BN = ['#40343c', '#85746e', '#c2b09c', '#e8dcc2', '#fffaea'];
+const ROT = ['#1a120c', '#353016', '#64681c', '#a2ac30', '#e6ea7c'], GAS = ['#201c0c', '#3a3616', '#5a5820', '#86842e', '#bcb84e'], DRT = ['#120c10', '#241a20', '#3c2e32', '#5a4842', '#80705c', '#a8927a', '#ccb898'], DUST = ['#1a151b', '#372d33', '#564a4e', '#776966', '#9a8b82'];
+const BLD = ['#1c060c', '#3c0e18', '#681a26', '#963038', '#c04c48', '#e0806a', '#ffd0b0'], MIST = ['#2c0a14', '#541420', '#7c2830', '#a84844', '#d07c68'], PUS = ['#1a120c', '#36300f', '#645f18', '#9a9826', '#c8c640', '#ecea82', '#fffcd4'], OUT = '#120b14', TH = '#1c1018';
+const boss = (w, id) => w.enemies.find((e) => e.id === id && !e.dead), turn = (a) => Math.atan2(Math.sin(a), Math.cos(a)), cl = (v) => Math.max(0, Math.min(1, v));
+const tipOf = (r, e) => r.bossTip?.(e) || { x: e.x + e.dir * 18, y: e.y - 34 };
 
-export const CorpseFxMethods = {
-  cgP(o) { (this.cgfx ||= []).push({ ...o, t: o.max ?? 0.5, max: o.max ?? 0.5 }); },
-  // 튀는 조각 (살 · 피 · 흙 · 뼈) — 땅에 떨어지면 피는 작은 자국을 남긴다
-  cgBits(x, y, n, sp, up, P, z = 4, drop = false) {
-    for (let i = 0; i < n; i++) { const a = Math.random() * TAU, v = sp * (0.3 + Math.random() * 0.7);
-      this.cgP({ k: 'bit', x, y, z: z + Math.random() * 4, vx: Math.cos(a) * v, vy: Math.sin(a) * v * 0.6, vz: up * (0.5 + Math.random() * 0.8), max: 0.6 + Math.random() * 0.5, col: P[1 + (Math.random() * (P.length - 1) | 0)], dk: P[0], s: Math.random() < 0.35 ? 2 : 1, drop }); }
-  },
-  cgDust(x, y, n, r, P = DRT) { for (let i = 0; i < n; i++) { const a = Math.random() * TAU, d = Math.random() * r; this.cgP({ k: 'dust', x: x + Math.cos(a) * d, y: y + Math.sin(a) * d * 0.6, vx: Math.cos(a) * 14, vy: -6 - Math.random() * 10, r: 3 + Math.random() * 4, max: 0.5 + Math.random() * 0.4, col: P[2], seed: (Math.random() * 99) | 0 }); } },
-  cgDecal(x, y, r, P, life = 2.5, sy = 0.55) { this.cgP({ k: 'decal', x, y, r, P, max: life, seed: (Math.random() * 99) | 0, sy }); },
-  cgCracks(x, y, n, len, life = 1.2, a0 = 0, span = TAU) {
-    for (let i = 0; i < n; i++) { const a = a0 + (span < TAU ? (i / Math.max(1, n - 1) - 0.5) * span : (i / n) * TAU + Math.random() * 0.5), pts = [[x, y]]; let X = x, Y = y;
-      for (let d = 4; d <= len * (0.6 + Math.random() * 0.5); d += 4) { const b = a + (Math.random() - 0.5) * 0.9; X += Math.cos(b) * 4; Y += Math.sin(b) * 4 * 0.6; pts.push([X, Y]); }
-      this.cgP({ k: 'crack', pts, max: life }); }
-  },
-  corpseEvent(w, ev) {
+// ── 땅이 썩어 들어간다: 칸마다 썩는 때를 적어 두고 그때그때 찍는다 (갓 썩은 칸은 고름빛 → 곧 검녹색) ──
+function rotMap(f) {
+  const q = f.r, sd = f.seed, L = []; let B, at;
+  if (f.kind === 'lane') { const c = Math.cos(f.a), s = Math.sin(f.a), m = f.w; B = [Math.min(0, c * q) - m - 5, Math.min(0, s * q) - m - 5, Math.max(0, c * q) + m + 5, Math.max(0, s * q) + m + 5];
+    at = (X, Y, n) => { const u = X * c + Y * s, v = Math.abs(-X * s + Y * c) / m, e = Math.max(v, u / q, -u / 6) + (n - 0.5) * 0.16; return e > 1 ? null : [u / q, e, m]; }; }
+  else { B = [-q - 3, -q * GY - 3, q + 3, q * GY + 3]; const r0 = f.r0 || 0, h = (f.arc || 0) / 2;
+    at = (X, Y, n) => { const d = Math.hypot(X, Y / GY); let e = d / q + (n - 0.5) * 0.09; if (f.kind === 'fan') e = Math.max(e, d < 5 ? 0 : (Math.abs(turn(Math.atan2(Y / GY, X) - f.a)) - 4 / d) / h + (n - 0.5) * 0.1); if (r0 && d < r0 + (n - 0.5) * 7) return null; return e > 1 ? null : [(d - r0) / (q - r0), e, f.kind === 'fan' ? Math.max(8, Math.min(q, d * h)) : q]; }; }
+  const bx = f.bx = Math.floor(f.x + B[0]), by = f.by = Math.floor(f.y + B[1]), W = f.W = Math.ceil(B[2] - B[0]) + 2, H = f.H = Math.ceil(B[3] - B[1]) + 2;
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const X = bx + x - f.x, Y = by + y - f.y, n = noise(x + 7, y + 3, 7, sd), t = at(X, Y, n); if (!t) continue; const edge = (1 - t[1]) * t[2] < 2.6, v = Math.abs(noise(x, y, 10, sd + 3) - 0.5), m = noise(x, y, 5, sd + 2);
+    if (!edge && m > 0.66 && dith(x, y, 0.55)) continue; L.push([x, y, cl(t[0] * 0.72 + n * 0.28), edge ? (m > 0.3 ? 3 : 2) : v < 0.016 ? 3 : v < 0.042 ? 2 : m > 0.5 ? 1 : 0]); }
+  L.sort((a, b) => a[2] - b[2]); return L;
+}
+function rotCanvas(f) { f.L = rotMap(f); f.i = 0; f.cv = document.createElement('canvas'); f.cv.width = f.W; f.cv.height = f.H; f.cg = f.cv.getContext('2d'); }
+const rotTo = (f, t) => { const L = f.L; for (; f.i < L.length && L[f.i][2] <= t; f.i++) { const [x, y, , c] = L[f.i]; f.cg.fillStyle = ROT[c]; f.cg.globalAlpha = c > 1 ? 1 : 0.88; f.cg.fillRect(x, y, 1, 1); } };
+const BUB = [['a'], ['ab', 'bc'], ['.a.', 'a.c', '.cc'], ['.aa.', 'a..c', 'a..c', '.cc.'], ['.aaa.', 'a.w.c', 'a...c', 'c...c', '.ccc.'], ['a.a.a', '.....', 'a...c', '.....', 'c.c.c']], BP = { a: ROT[4], b: ROT[3], c: ROT[2], w: '#ffffff' };
+const bubbles = (g, w, n, sd, at) => { for (let i = 0; i < n; i++) { const T = 0.5 + hs(i, sd) * 0.3, v = w.t / T + hs(i, sd + 1), c = Math.floor(v), q = at(i * 7 + c * 13); if (q) bmp(g, BUB[Math.min(5, Math.floor((v - c) * 6))], q[0], q[1], BP); } };
+
+// ── 늘어난 팔: 손 쪽에서부터 이어 붙인 살 토막들 (토막마다 임자가 다르다 · 이음매에 실밥 · 비스듬한 힘줄 결) ──
+const SEG = [FL, OL, RW, FL, RW, OL, FL, OL, RW];
+function limb(g, x0, y0, x1, y1, bend, keep) {
+  const dx = x1 - x0, dy = y1 - y0, L = Math.hypot(dx, dy); if (L < 4) return; const flat = Math.abs(dx) >= Math.abs(dy), n = Math.ceil(flat ? Math.abs(dx) : Math.abs(dy)), k = flat ? Math.abs(dx) / L : Math.abs(dy) / L, nx = -dy / L, ny = dx / L, thin = Math.min(1, L / 200), B = {}, put = (x, y, c) => (B[c] ||= []).push(x, y);
+  for (let i = 0; i <= n; i++) { const u = i / n; if (!keep(u)) continue; const al = u * L, th = L - al, r = 5.4 - Math.sin(Math.min(1, u * 1.15) * Math.PI) * 1.7 * thin, cx = x0 + dx * u + (flat ? 0 : bend(u)), cy = y0 + dy * u + (flat ? bend(u) : 0), h = Math.ceil((r + 1.2) / k), m = (th + 9) % 27, C = SEG[Math.floor((th + 9) / 27) % SEG.length];
+    for (let j = -h; j <= h; j++) { const X = flat ? R(cx) : R(cx) + j, Y = flat ? R(cy) + j : R(cy), v = ((X - cx) * nx + (Y - cy) * ny) / r; if (Math.abs(v) > 1 + 1.15 / r) continue; if (Math.abs(v) > 1) { put(X, Y, OUT); continue; }
+      if (Math.min(m, 27 - m) < 0.8) { put(X, Y, TH); continue; } if (Math.min(m, 27 - m) < 3.4 && (Math.abs(v + 0.5) < 0.15 || Math.abs(v - 0.05) < 0.14 || Math.abs(v - 0.6) < 0.15)) { put(X, Y, '#cdb894'); continue; }
+      const l = -v * (nx * 0.42 + ny * 0.9), groove = Math.abs(Math.sin(v * 2.6 + al * 0.13)) < 0.15; let c = l > 0.72 ? 4 : l > 0.34 ? 3 : l < -0.66 ? 0 : l < -0.22 ? 1 : 2; if (groove && c > 0) c--; put(X, Y, C[c]); } }
+  for (const c in B) { g.fillStyle = c; const q = B[c]; for (let i = 0; i < q.length; i += 2) g.fillRect(q[i], q[i + 1], 1, 1); }
+}
+// 핏줄: 한 번 정한 갈래를 겨눈 쪽으로 돌려 그린다 [앞으로, 옆으로, 닿는 때, 굵기]
+const VEIN = (() => { const L = []; for (let u = 6, v = 0; u < 240; u += 1) { v = Math.sin(u * 0.045) * 5 + Math.sin(u * 0.13 + 1) * 2.4; L.push([u, v, u, u % 47 < 5 ? 3 : 2]); if (u % 13 === 6) { const z = (u / 13 | 0) & 1 ? 1 : -1, n = 8 + hs(u, 3) * 9, b = 0.55 + hs(u, 4) * 0.5; let p = u, q = v; for (let i = 0; i < n; i++) { p += Math.cos(b + Math.sin(i * 0.7 + u) * 0.4); q += z * Math.sin(b + Math.sin(i * 0.7 + u) * 0.4) * 0.8; L.push([p, q, u + i * 1.6, 1]); if (i === R(n / 2)) for (let j = 0; j < 5; j++) L.push([p + j, q - z * j * 0.7, u + i * 1.6 + j, 1]); } } } return L; })();
+// 바닥에 터진 핏자국: 고인 덩이 여럿이 이어지고 · 바깥으로 길쭉한 방울이 튀었다
+const gore = (r, sd, C = BLD) => { const W = r * 2 + 22, H = R(r * 2 * GY) + 16, L = [[0, 0, r * 0.27]], D = [], m = r > 30 ? 13 : 7; for (let i = 0; i < m; i++) { const a = i / m * TAU + hs(i, sd) * 0.9, d = r * (0.22 + 0.5 * hs(i, sd + 1)); L.push([Math.cos(a) * d, Math.sin(a) * d, r * (0.07 + 0.13 * hs(i, sd + 2))]); } for (let i = 0; i < 9 + r / 4; i++) { const a = hs(i, sd + 3) * TAU, d = r * (0.66 + 0.34 * hs(i, sd + 4)); D.push([Math.cos(a), Math.sin(a), d, 0.9 + 1.5 * hs(i, sd + 5)]); }
+  const at = (X, Y) => { let f = 0; for (const [x, y, q] of L) f += q * q / ((X - x) ** 2 + (Y - y) ** 2 + 0.5); if (f > 1 + (noise(X + 99, Y + 99, Math.max(3, r / 7), sd) - 0.5) * 1.7) return f; for (const [c, s, d, q] of D) { const u = X * c + Y * s - d, v = -X * s + Y * c; if ((u / 2.1) ** 2 + v * v < q * q) return 1.1; } return 0; };
+  return pixels(`cggore${r}_${sd}_${C[3]}`, W, H, (x, y) => { const X = x + 0.5 - W / 2, Y = (y + 0.5 - H / 2) / GY, f = at(X, Y); if (!f) return null; if (!at(X, Y + 1.7)) return [C[1], 0.9]; if (!at(X - 1.2, Y - 1.7)) return [C[4], 0.9]; return [noise(x, y, 5, sd) > 0.6 ? C[2] : C[3], 0.9]; }); };
+// 독 웅덩이 (장면 넷 · 크기는 네 단): 짙은 테 · 흐르는 결 · 떠다니는 뼛조각
+const poolIm = (r, f, sd) => { const W = r * 2 + 10, H = R(r * 2 * GY) + 8; return pixels(`cgpool${r}_${f}_${sd}`, W, H, (x, y) => { const X = x + 0.5 - W / 2, Y = (y + 0.5 - H / 2) / GY, a = Math.atan2(Y, X), d = Math.hypot(X, Y) / (r * (0.94 + 0.05 * Math.sin(a * 5 + sd) + 0.05 * Math.sin(a * 8 + sd * 2))); if (d > 1) return null; if ((1 - d) * r < 1.4) return [ROT[0], 1]; if ((1 - d) * r < 3.2) return [Y < 0 ? ROT[1] : ROT[3], 1];
+  const n = noise(X + 60 + f * 2.4, Y * 1.5 + 60 - f * 1.7, 8, sd), m = Math.abs(n - 0.5); return [m < 0.03 ? ROT[4] : m < 0.085 ? ROT[3] : n > 0.62 ? ROT[2] : n < 0.34 ? ROT[1] : '#4e4c18', 1]; }); };
+const puff = (r, w, x, y, q, im, a = 1) => { r.g.globalAlpha = a; r.g.drawImage(im, R(x - im.width / 2), R(y - im.height + q * 0.5 + 4)); r.g.globalAlpha = 1; };
+const fling = (add, x, y, n, sp, up, o = {}) => { for (let i = 0; i < n; i++) { const a = o.a != null ? o.a + (Math.random() - 0.5) * (o.arc ?? 1) : Math.random() * TAU, v = sp * (0.35 + Math.random() * 0.75); add('bit', { x, y, z: o.z ?? 6, vx: Math.cos(a) * v, vy: Math.sin(a) * v * GY, vz: up * (0.45 + Math.random() * 0.7), C: o.C || BLD, im: o.im && i % o.im === 0 ? (i / o.im % 3) * 4 : -1, max: 0.75 + Math.random() * 0.4 }); } };
+
+const FX = {
+  seep: { g: true, d(r, g, w, f, k, u) { if (!f.L) rotCanvas(f); const el = u * f.max, v = cl(el / f.dur), t = 1 - (1 - v) ** 1.7, L = f.L; rotTo(f, t); g.globalAlpha = el > f.dur ? cl(1 - (el - f.dur) / (f.max - f.dur)) : 1; g.drawImage(f.cv, f.bx, f.by); g.globalAlpha = 1; if (el > f.dur) return;
+    g.fillStyle = ROT[4]; for (let i = f.i - 1; i > 0 && L[i][2] > t - 0.07; i--) if ((i & 1) || v > 0.9) g.fillRect(f.bx + L[i][0], f.by + L[i][1], 1, 1); bubbles(g, w, Math.min(9, 3 + L.length / 900), f.seed, (s) => { const q = L[Math.floor(hs(s, f.seed) * f.i)]; return q && [f.bx + q[0], f.by + q[1]]; }); } },
+  bit: { d(r, g, w, f, k, u, dt) { f.x += f.vx * dt; f.y += f.vy * dt; f.z += f.vz * dt; f.vz -= 420 * dt; if (f.z <= 0) { f.z = 0; f.vx = f.vy = 0; if (!f.dn) { f.dn = true; f.t = Math.min(f.t, 0.4); } } const a = f.dn ? Math.min(1, f.t * 5) : 1; if (f.im >= 0) { spr(g, 'cg_chk', f.im + (f.dn ? f.seed & 3 : R(u * f.max * 16) & 3), f.x, f.y - f.z - 3, 14, 14, { a }); return; }
+    if (f.dn) { px(g, f.x - 1, f.y, f.C[1], a, 3); px(g, f.x - 1, f.y, f.C[3], a, 2); } else { const s = 1 + (f.seed & 1); px(g, f.x - f.vx * 0.018, f.y - f.z + f.vz * 0.018, f.C[2], 1, s); px(g, f.x - 1, f.y - f.z - 1, f.C[1], 1, s + 2); px(g, f.x, f.y - f.z, f.C[f.seed % 3 ? 4 : 5], 1, s); } } },
+  gore: { g: true, d(r, g, w, f, k) { if (f.im === undefined) f.im = onLand(w, gore(f.r, f.seed % 5, f.C), f.x, f.y); if (f.im) mid(g, f.im, f.x, f.y, Math.min(1, k * 2.5)); } },
+  crack: { g: true, d(r, g, w, f, k) { if (f.im === undefined) f.im = onLand(w, crater(f.pus ? 'cgp' : 'cgc', f.r, f.seed % 3, f.pus ? { dark: ROT[0], lit: '#a89a9c', sh: '#1a1218', deep: 0.5, hot: [ROT[1], ROT[2], ROT[3]] } : { dark: '#0e080c', lit: '#a89a9c', sh: '#1a1218', deep: 0.44 }), f.x, f.y); if (f.im) mid(g, f.im, f.x, f.y, Math.min(1, k * 2)); } },
+  cloud: { s: true, d(r, g, w, f, k, u, dt) { const el = u * f.max - (f.dl || 0); if (el < 0) return; const v = el / (f.max - (f.dl || 0)); f.x += (f.vx || 0) * (1 - v) * dt; f.y += (f.vy || 0) * (1 - v) * dt; puff(r, w, f.x, f.y - (f.z || 0) * (1 - v), f.r, cloud(f.key, f.r, Math.min(CLOUD_N - 1, Math.floor(v * CLOUD_N)), f.P, f.seed % 4, 0.5), f.a ?? 1); } },
+  pop: { s: true, d(r, g, w, f, k, u) { const el = u * f.max - (f.dl || 0); if (el < 0) return; const im = splash(f.key || 'cgd', f.w, Math.min(SPLASH_N - 1, Math.floor(el / (f.max - (f.dl || 0)) * SPLASH_N)), f.P || DRT, f.seed % 3, { tall: f.tall || 4, ...(f.fan ? { fan: f.fan } : {}) }); g.drawImage(im, R(f.x - im.width / 2), R(f.y - (f.z || 0) - im.height + 9)); } },
+  erupt: { s: true, d(r, g, w, f, k, u) { const el = u * f.max, h = el < 0.09 ? R(46 * el / 0.09) : k < 0.3 ? R(46 * k / 0.3) : 46; if (h > 1) spr(g, 'cg_erp', f.i, f.x, f.y + 2, 26, 46, { h, flip: f.seed & 1 ? 1 : -1 }); } }, // 뒤집혀 솟은 무덤 흙과 뼈
+  // 무덤이 부풀며 갈라진다
+  grave: { s: true, sy: -1, d(r, g, w, f, k, u) { const q = Math.min(1, u * 1.25), jig = u > 0.55 ? (R(w.t * 30) & 1) : 0, h = R(10 + q * 25); if (f.im === undefined) f.im = crater('cgg', 17, f.seed % 3, { dark: '#0e080c', lit: '#a89a9c', sh: '#1a1218', deep: 0.6 }); mid(g, f.im, f.x, f.y, q); spr(g, 'cg_erp', f.i, f.x + jig, f.y + 3, 26, 46, { h, flip: f.seed & 1 ? 1 : -1 }); if (Math.random() < 0.35 * q) (r.kfx.corpse || []).push({ k: 'bit', x: f.x + (Math.random() - 0.5) * 22, y: f.y, z: 5, vx: (Math.random() - 0.5) * 50, vy: 0, vz: 70, C: DRT, im: -1, max: 0.5, t: 0.5, seed: R(Math.random() * 9) }); } },
+  // 후려친 자국: 찢긴 살과 피가 휩쓸려 날아가는 초승달 (끝이 해지고 결이 갈라진다)
+  sweep: { s: true, sy: 2, d(r, g, w, f, k, u) { const v = 1 - (1 - Math.min(1, u * 1.9)) ** 2, a0 = f.a - f.arc / 2 * f.dir, th = f.arc * f.dir, N = R(f.r * f.arc), al = Math.min(1, k * 2.6); for (let i = 0; i < N; i++) { const q = i / N; if (q > v || q < v - 0.75) continue; const b = a0 + th * q, age = v - q, wd = (18 * Math.sin(Math.min(1, q * 1.3 + 0.12) * Math.PI * 0.62) + 3) * (1 - age * 1.1); for (let j = 0; j < wd; j++) { const e = j / wd; if (hs(R(i / 5) + j * 31, f.seed) < e * 0.5 + age * 0.7) continue; const d = f.r * (0.98 - j / f.r * 0.9) + (hs(i, f.seed) - 0.5) * 2, z = 15 * (1 - q * 0.6); px(g, f.x + Math.cos(b) * d, f.y - z + Math.sin(b) * d * GY, e < 0.14 ? RW[4] : e < 0.4 ? RW[3] : e < 0.74 ? RW[2] : RW[1], al, 2); } } } },
+  scuff: { g: true, d(r, g, w, f, k) { const n = R(f.r * f.arc / 3); for (let i = 0; i < n; i++) { const q = i / n, b = f.a + (q - 0.5) * f.arc; if (hs(i, f.seed) < 0.36) continue; const d = f.r * (0.72 + 0.24 * hs(i >> 2, f.seed + 1)), x = f.x + Math.cos(b) * d, y = f.y + Math.sin(b) * d * GY; px(g, x, y, '#0e080c', Math.min(1, k * 2) * 0.8, 2); px(g, x + 1, y + 2, '#8a7c80', Math.min(1, k * 2) * 0.5); } } },
+  // 올려친 자국: 땅에서 하늘로 휘어 오르는 살 줄기
+  rise: { s: true, sy: 3, d(r, g, w, f, k, u) { const v = 1 - (1 - Math.min(1, u * 2)) ** 2, al = Math.min(1, k * 2.4); for (let i = 0; i < 46; i++) { const q = i / 46; if (q > v || q < v - 0.7) continue; const wd = (1 - q) * 17 * (0.5 + q) + 4, cx = f.x + f.dir * (Math.sin(q * 2.5) * 20 - 10), cy = f.y - q * 66; for (let j = -wd / 2; j < wd / 2; j++) { const e = Math.abs(j) / wd * 2; if (hs(R(i / 3) * 7 + R(j), f.seed) < e * 0.55 + (v - q) * 0.6) continue; px(g, cx + j, cy, e < 0.3 ? RW[4] : e < 0.65 ? RW[3] : RW[1], al, 2); } } } },
+  spit: { d(r, g, w, f, k, u, dt) { const e = boss(w, f.id); if (!e) { f.t = 0; return; } const q = tipOf(r, e); for (let i = 0; i < 3; i++) if (Math.random() < f.n * dt) (r.kfx.corpse || []).push({ k: 'bit', x: q.x + (Math.random() - 0.5) * 8, y: e.y + 2, z: Math.max(2, e.y + 2 - q.y), vx: e.dir * (30 + Math.random() * 60), vy: (Math.random() - 0.3) * 30, vz: 20 + Math.random() * 40, C: PUS, im: -1, max: 0.7, t: 0.7, seed: R(Math.random() * 9) }); if (Math.random() < dt * f.n * 0.5) (r.kfx.corpse || []).push({ k: 'cloud', key: 'cgg', P: GAS, r: 7, a: 0.85, x: q.x + e.dir * 6, y: e.y + 2, z: e.y - q.y + 2, vx: e.dir * 50, vy: 0, max: 0.5, t: 0.5, seed: R(Math.random() * 9) }); } }, // 입에서 튀는 침과 김
+  drip: { d(r, g, w, f, k, u, dt) { const e = boss(w, f.id); if (!e) { f.t = 0; return; } const h = R(f.max * 22 * dt * 3); for (let i = 0; i <= h; i++) if (Math.random() < dt * 34) (r.kfx.corpse || []).push({ k: 'bit', x: e.x + (Math.random() - 0.5) * 38, y: e.y + 3, z: 14 + Math.random() * 40, vx: (Math.random() - 0.5) * 20, vy: 0, vz: 10, C: Math.random() < 0.5 ? BLD : PUS, im: -1, max: 0.8, t: 0.8, seed: R(Math.random() * 9) }); } },
+  swell: { d(r, g, w, f, k, u) { const e = boss(w, f.id); if (!e || e.mv?.k !== 'burst') { f.t = 0; return; } const n = R(4 + u * 12); for (let i = 0; i < n; i++) { const x = e.x + (hs(i, f.seed) - 0.5) * 42, y = e.y - 9 - hs(i, f.seed + 1) * 42, s = Math.min(4, Math.floor(u * 5 * (0.5 + hs(i, 4)) + (R(w.t * (10 + u * 20)) + i & 1))); bmp(g, BUB[s], x, y, { a: ROT[4], b: ROT[3], c: RW[1], w: '#ffffff' }); if (s > 2) px(g, x - 1, y - 1, u > 0.7 ? '#fbffd0' : ROT[3], 1, 2); } } }, // 온몸의 고름 주머니가 부푼다
+  suck: { d(r, g, w, f, k, u) { const e = boss(w, f.id); if (!e) { f.t = 0; return; } for (let i = 0; i < 9; i++) { const v = cl(u * 1.5 - i * 0.05), q = v * v, x = f.x + (e.x + (hs(i, f.seed) - 0.5) * 16 - f.x) * q, y = f.y - 2 + (e.y - 24 - hs(i, 3) * 14 - f.y) * q; px(g, x, y, i % 3 ? FL[2] : RW[3], k * 2, i < 4 ? 3 : 2); } } }, // 살이 몸으로 빨려 붙는다
+  heal: { d(r, g, w, f, k, u) { const e = boss(w, f.id); if (!e) { f.t = 0; return; } for (let i = 0; i < 10; i++) { const v = (u * 1.5 + hs(i, f.seed)) % 1, x = e.x + (hs(i, f.seed + 1) - 0.5) * 38 + Math.sin(v * 9 + i) * 2, y = e.y - 4 - v * 46; for (let j = 0; j < 5; j++) px(g, x + Math.sin(v * 9 + i - j * 0.5) * 1.5, y + j * 2, j < 1 ? ROT[4] : j < 3 ? ROT[3] : ROT[2], Math.min(1, (1 - v) * 2 * k * 3), j < 2 ? 2 : 1); } } },
+  fly: { d(r, g, w, f, k) { const e = f.id != null && boss(w, f.id), X = e ? e.x : f.x, Y = e ? e.y - 44 : f.y - 10; for (let i = 0; i < (f.n || 4); i++) { const a = w.t * (5 + i) + i * 2.1 + f.seed, x = X + Math.cos(a) * (9 + i * 2) + Math.sin(w.t * 23 + i) * 2, y = Y + Math.sin(a * 1.3) * 5; px(g, x, y, '#120c10', Math.min(1, k * 4), 2); px(g, x - 1 + (R(w.t * 40 + i) & 1) * 2, y - 1, '#b8bcc8', Math.min(1, k * 4) * 0.8); } } }, // 파리
+  // 무덤에서 손들이 솟아 붙잡는다
+  bind: { s: true, sy: 1, d(r, g, w, f, k, u) { const p = w.player, el = u * f.max, up = Math.min(1, el * 6) * Math.min(1, f.t * 7); if (up <= 0) return; for (const [a, z] of f.L.filter(([, z]) => z === f.fr)) { const x = p.x + Math.cos(a) * 14, y = p.y + 5 + Math.sin(a) * 7, i = 16 + ((12 + R((p.x - x) / 7)) & 15), h = R(23 * up); g.save(); g.beginPath(); g.rect(R(x) - 26, R(y) - 60, 52, 60); g.clip(); spr(g, 'cg_hnd', i, x, y + 8 - h + (R(w.t * 14 + a * 3) & 1), 26, 26); g.restore(); void z; } } },
+  // 머리가 뽑혀 올라 등뼈를 휘감고 겨눈다 → 날아와 들이받는다
+  head: { s: true, sy: 30, d(r, g, w, f, k, u) { const el = u * f.max, W = f.dur, c = Math.cos(f.a), s = Math.sin(f.a); let x, y, o = 0; if (el < W) { const v = el / W, b = v > 0.6 ? (v - 0.6) / 0.4 : 0; x = f.x - c * b * 16; y = f.y - 6 - Math.min(1, v * 2) * 22 - b * 3 + (v > 0.6 ? (R(w.t * 34) & 1) : 0); o = v > 0.35 ? 0 : 5; } else { const v = Math.min(1, (el - W) / 0.13), q = v * v; x = f.x - c * 16 + (c * f.len + c * 16) * q; y = f.y - 31 + (s * f.len + 21) * q; if (v < 1) for (let i = 1; i < 5; i++) spr(g, 'cg_hed', 0 + f.i, x - c * i * 12, y - s * i * 12, 34, 26, { flip: f.fl, a: 0.4 - i * 0.08, tint: 'brightness(0.6)' }); }
+    spr(g, 'cg_hed', o + f.i, x, y, 34, 26, { flip: f.fl, a: Math.min(1, f.t * 5) }); } },
+  aim: { g: true, d(r, g, w, f, k, u) { veins(g, w, f.x, f.y, f.a, f.len, Math.min(1, u * 1.5) * f.len, u > 0.55, Math.min(1, k * 5)); } },
+  // 문이 썩어 가라앉는다
+  doorRot: { s: true, d(r, g, w, f, k, u) { const q = Math.min(1, u * 1.15), x = R(f.x), y = R(f.y), top = y - 32 + R(q * q * 42), rt = Math.min(1, u * 2.2); g.save(); g.beginPath(); g.rect(x - 30, y - 60, 60, 66); g.clip(); for (const [c, a, b, W, H] of [['#0d0b10', -16, 0, 32, 40], ['#5a5464', -15, 1, 30, 39], ['#100c18', -10, 7, 20, 33]]) { g.fillStyle = c; g.fillRect(x + a, top + b, W, H); }
+      for (let i = 0; i < 260 * rt; i++) { const X = R(hs(i, f.seed) * 29), Y = R(hs(i, f.seed + 1) * 38), n = noise(X, Y, 5, f.seed); px(g, x - 15 + X, top + 1 + Y, n > 0.6 ? ROT[3] : n > 0.4 ? ROT[1] : RW[1], 1, n > 0.5 ? 2 : 1); } for (let i = 0; i < 6; i++) { const X = x - 14 + i * 5, d = R(hs(i, f.seed) * 14 * rt); g.fillStyle = ROT[2]; g.fillRect(X, top + 9 + i % 3 * 6, 2, d); g.fillStyle = ROT[4]; g.fillRect(X, top + 8 + i % 3 * 6 + d, 2, 2); } g.restore(); } },
+};
+function veins(g, w, x, y, a, len, to, hot, al = 1) {
+  const c = Math.cos(a), s = Math.sin(a), beat = hot ? R(w.t * 22) & 1 : 0, L = VEIN, C = hot ? [RW[1], beat ? '#ffc8a8' : RW[4], RW[3]] : ['#2a0c18', RW[2], RW[1]];
+  for (let q = 0; q < 2; q++) for (const [u, v, t, b] of L) { if (t > to || u > len) continue; const X = x + c * u - s * v, Y = y + s * u + c * v; if (!q) { g.globalAlpha = al * 0.85; g.fillStyle = C[0]; const z = b + (hot ? 2 : 1); g.fillRect(R(X) - (hot ? 1 : 0), R(Y) - (hot ? 0 : 0) + 1 - (hot ? 1 : 0), z, z); } else { g.globalAlpha = al; g.fillStyle = to - t < 14 && !hot ? '#e6f27a' : b > 1 ? C[1] : C[2]; g.fillRect(R(X), R(Y), b > 1 ? 2 : 1, b > 1 ? 2 : 1); } } g.globalAlpha = 1;
+}
+
+// 안개: 엇갈려 흐르는 두 겹의 결을 밀도로 합쳐 도트로 칠한다 (외곽선 없음 · 가장자리로 갈수록 성겨진다) · 내 몸은 그 속에 잠긴다
+const NT = 128; let NF = null;
+const field = () => { if (NF) return NF; NF = new Float32Array(NT * NT); for (let y = 0; y < NT; y++) for (let x = 0; x < NT; x++) { let v = 0; for (const [q, a, k] of [[16, 0.58, 1], [8, 0.28, 2], [4, 0.14, 3]]) { const X = x / q, Y = y / q, i = Math.floor(X), j = Math.floor(Y), f = X - i, h = Y - j, u = f * f * (3 - 2 * f), z = h * h * (3 - 2 * h), n = NT / q, H = (b, c) => hs((b % n) * 3.1 + (c % n) * 17.3, k); v += a * ((H(i, j) * (1 - u) + H(i + 1, j) * u) * (1 - z) + (H(i, j + 1) * (1 - u) + H(i + 1, j + 1) * u) * z); } NF[y * NT + x] = v; } return NF; };
+const GRGB = GAS.map((c) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16)));
+function fogPaint(w, o) {
+  if (!o.fc) { let x0 = -10, x1 = 10, y0 = -20, y1 = 6; for (let i = 0; i <= 8; i++) { const b = o.a + (i / 8 - 0.5) * (o.arc + 0.2), X = Math.cos(b) * (o.len + 6), Y = Math.sin(b) * (o.len + 6) * GY; x0 = Math.min(x0, X); x1 = Math.max(x1, X); y0 = Math.min(y0, Y - 18); y1 = Math.max(y1, Y); }
+    const W = o.fw = Math.ceil(x1 - x0), H = o.fh = Math.ceil(y1 - y0); o.fx = Math.floor(o.x + x0); o.fy = Math.floor(o.y + y0); o.fc = document.createElement('canvas'); o.fc.width = W; o.fc.height = H; o.fg = o.fc.getContext('2d'); o.fi = o.fg.createImageData(W, H); o.fm = new Float32Array(W * H); o.fd = new Float32Array(W * H); o.fr = new Float32Array(W * H);
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const X = x + x0, Y = (y + y0 + 8) / GY, d = Math.hypot(X, Y), b = Math.abs(turn(Math.atan2(Y, X) - o.a)); o.fm[y * W + x] = cl(Math.min((o.len + 4 - d) / 22, (o.arc / 2 - b) * d / 16 + 0.3, d / 14)); o.fr[y * W + x] = d / o.len; } }
+  const k = Math.floor(w.t * 12); if (o.fk === k) return; o.fk = k; const N = field(), W = o.fw, H = o.fh, D = o.fi.data, M = o.fm, F = o.fd, t = k / 12, a1 = R(t * 9), a2 = R(t * 13), a3 = R(t * 4), g = o.el / 0.22, bst = Math.max(0, 0.34 - o.el * 0.5), out = cl(o.t * 2.2); // 처음엔 짙게 훅
+  for (let i = 0, y = 0; y < H; y++) for (let x = 0; x < W; x++, i++) { const m = M[i]; F[i] = m <= 0 ? 0 : (m * 1.05 + (N[(((y * 1.7 | 0) + a3) & 127) * NT + ((x + a1) & 127)] * 0.62 + N[(((y * 2.1 | 0) + 40) & 127) * NT + ((x * 1.3 | 0) + 128 * 9 - a2 & 127)] * 0.38 - 0.52) * 2.1 + bst - Math.max(0, o.fr[i] - g) * 3) * out; }
+  for (let i = 0, y = 0; y < H; y++) for (let x = 0; x < W; x++, i++) { const v = F[i], q = i * 4; if (v < 0.2 || (v < 0.5 && !dith(x, y, (v - 0.16) * 2.6))) { D[q + 3] = 0; continue; } const up = y > 2 ? v - F[i - 3 * W] : 0.5, dn = y < H - 4 ? v - F[i + 3 * W] : 0.5, c = GRGB[up > 0.2 && v > 0.55 ? 4 : up > 0.06 ? 3 : dn > 0.14 ? 1 : 2]; D[q] = c[0]; D[q + 1] = c[1]; D[q + 2] = c[2]; D[q + 3] = v < 0.5 ? 150 : 190; }
+  o.fg.putImageData(o.fi, 0, 0);
+}
+const armBend = (w, o) => { const t = w.t; return o.st === 'go' ? (u) => Math.sin(u * 10 - t * 44) * 3.4 * Math.sin(u * Math.PI) : o.st === 'stuck' ? (u) => Math.sin(t * 40) * 2.4 * Math.sin(u * Math.PI) * (Math.sin(t * 7) > -0.2 ? 1 : 0.2) : o.st === 'back' ? (u) => Math.sin(u * 8 + t * 34) * 5 * Math.sin(u * Math.PI) : (u) => Math.sin(u * Math.PI) * 1.4; };
+const armPart = (r, g, w, o, part) => { // part 0: 내 뒤로 지나가는 몫 · 1: 내 앞 + 손
+  const e = o.src, E = tipOf(r, e), hx = o.x + (o.st === 'stuck' ? Math.sin(w.t * 40) * 0.8 : 0), hy = o.y - o.z, a = Math.atan2(hy - E.y, hx - E.x), py = w.player.y, D = Math.hypot(hx - E.x, hy - E.y), i = R(a / TAU * 16) & 15;
+  limb(g, E.x, E.y, hx - Math.cos(a) * 11, hy - Math.sin(a) * 11, armBend(w, o), (u) => (e.y + (o.y - e.y) * u > py) === !!part); if (part === (o.y > py - 1.5 ? 1 : 0) && D > 8) spr(g, 'cg_hnd', i + (o.st === 'go' ? 0 : 16), hx, hy, 26, 26);
+};
+const OBJS = {
+  cgVein: { g(r, g, w, o) { veins(g, w, o.x, o.y, o.a, o.len, o.done ? o.len : cl(o.el / (o.wind * 0.72)) * o.len, o.lock, o.done ? cl(o.t * 3) : 1); } },
+  cgArm: { slices: (o, w) => { const e = o.src, up = o.y < e.y, py = w.player.y; const k = o.st === 'stuck' && !up ? 19 : 0; return [up ? Math.min(e.y - 0.6, py - 0.4) : Math.max(e.y + 0.4, Math.min(o.y + k, py - 0.4)), up ? Math.max(py + 0.6, Math.min(e.y - 0.5, o.y + 1)) : Math.max(e.y + 0.5, py + 0.6, o.y + k)]; }, // 벽에 박히면 벽 앞에 보인다
+    s(r, g, w, o, y) { armPart(r, g, w, o, Math.abs(y - OBJS.cgArm.slices(o, w)[1]) < 0.05 ? 1 : 0); },
+    g(r, g, w, o) { const e = o.src, n = R(Math.hypot(o.x - e.x, o.y - e.y) / 3); g.globalAlpha = 0.34; g.fillStyle = '#0c060c'; for (let i = 4; i < n; i++) { const u = i / n; g.fillRect(R(e.x + (o.x - e.x) * u) - 3, R(e.y + (o.y - e.y) * u) + 1, 6, 3); } g.globalAlpha = 1; r.shadow?.(o.x, o.y + 2, 10); } },
+  cgPool: { g(r, g, w, o) { const q = Math.min(4, 1 + Math.floor(o.el * 22), 1 + Math.floor(o.t * 5)), im = poolIm(R(o.r * q / 4), R(w.t * 5) & 3, R(o.x) % 4); mid(g, im, o.x, o.y); if (q < 4) return; for (let i = 0; i < 3; i++) { const a = i * 2.2 + R(o.x) + w.t * 0.12, d = o.r * (0.3 + 0.16 * i), x = o.x + Math.cos(a) * d, y = o.y + Math.sin(a) * d * GY + Math.sin(w.t * 2 + i) * 0.8; bmp(g, i ? ['.ab', 'ab.', 'b..'] : ['aaa.', 'abab', 'aaab', '.bb.'], x, y, { a: BN[2], b: BN[0] }); } bubbles(g, w, 5, R(o.x) % 9, (s) => { const a = hs(s, 1) * TAU, d = Math.sqrt(hs(s, 2)) * o.r * 0.8; return [o.x + Math.cos(a) * d, o.y + Math.sin(a) * d * GY]; }); } },
+  cgCorpse: { g(r, g, w, o) { const u = 1 - o.t / o.max; ditherShape(g, blob(o.x, o.y, o.r * (0.34 + 0.66 * u), 3, GY, 16, 0.2), '#0c060c', 0.4 + 0.45 * u, 1.25); }, a(r, g, w, o) { const u = 1 - o.t / o.max, x = o.x0 + (o.x - o.x0) * u, y = o.y0 + (o.y - o.y0) * u - 56 * (1 - u * u) - Math.sin(u * Math.PI) * 34, i = R(o.el * 17 * o.dir) & 7; spr(g, 'cg_bod', i, x, y - 6, 28, 28); if (Math.random() < 0.5) (r.kfx?.corpse || []).push({ k: 'bit', x, y: o.y, z: Math.max(4, o.y - y), vx: 0, vy: 0, vz: 0, C: BLD, im: -1, max: 0.6, t: 0.6, seed: R(Math.random() * 9) }); } },
+  cgFog: { g(r, g, w, o) { if (!o.rot) { o.rot = { kind: 'fan', x: o.x, y: o.y, a: o.a, arc: o.arc, r: o.len, seed: 5 }; rotCanvas(o.rot); rotTo(o.rot, 1); } g.globalAlpha = 0.8 * cl(o.t * 1.6); g.drawImage(o.rot.cv, o.rot.bx, o.rot.by); g.globalAlpha = 1; }, slices: (o, w) => [w.player.y - 0.45, w.player.y + 0.55], s(r, g, w, o, y) { fogPaint(w, o); const c = Math.max(0, Math.min(o.fh, R(w.player.y - 7) - o.fy)); if (y < w.player.y) { if (c > 0) g.drawImage(o.fc, 0, 0, o.fw, c, o.fx, o.fy, o.fw, c); } else if (c < o.fh) g.drawImage(o.fc, 0, c, o.fw, o.fh - c, o.fx, o.fy + c, o.fw, o.fh - c); } },
+  cgChunk: { sy: 1, s(r, g, w, o) { r.shadow?.(o.x, o.y + 2, 6); if (!o.down) { spr(g, 'cg_chk', (o.i % 3) * 4 + (R(o.el * 18) & 3), o.x, o.y - o.z - 4, 14, 14); if (Math.random() < 0.4) (r.kfx?.corpse || []).push({ k: 'bit', x: o.x, y: o.y, z: o.z, vx: 0, vy: 0, vz: 0, C: BLD, im: -1, max: 0.5, t: 0.5, seed: R(Math.random() * 9) }); return; } spr(g, 'cg_crw', o.cr ? R(o.el * 9 + o.i) & 3 : 0, o.x, o.y + 3, 20, 23, { flip: o.dir }); }, g(r, g, w, o) { if (!o.cr) return; const c = o.tr ||= []; if (!c.length || Math.hypot(o.x - c[c.length - 1][0], o.y - c[c.length - 1][1]) > 3) c.push([o.x, o.y]); for (const q of [0, 1]) for (let i = Math.max(1, c.length - 26); i < c.length; i++) { const [x0, y0] = c[i - 1], [x1, y1] = c[i], n = Math.ceil(Math.hypot(x1 - x0, y1 - y0)); for (let j = 0; j < n; j++) { const z = hs(R(x0 + j), R(y0)); px(g, x0 + (x1 - x0) * j / n - (q ? 0 : 1), y0 + (y1 - y0) * j / n + 1 - (q ? 0 : z > 0.6 ? 1 : 0), q ? BLD[z > 0.7 ? 4 : 3] : BLD[1], 0.85, q ? (z > 0.35 ? 2 : 1) : z > 0.6 ? 4 : 3); } } } },
+};
+const ring = (add, x, y, r, w, o = {}) => { const n = Math.max(6, R(r * TAU * 0.82 / (w * 4.4))); for (let i = 0; i < n; i++) { const a = (i + hs(i, r) * 0.5) / n * TAU; add('pop', { x: x + Math.cos(a) * r, y: y + Math.sin(a) * r * GY + 2, w: w + (i % 3 ? 0 : 1), dl: hs(i, 3) * 0.05, max: 0.52 + hs(i, 4) * 0.12, ...o }); } return n; };
+const dust = (add, x, y, r, n, q = 9, o = {}) => { for (let i = 0; i < n; i++) { const a = i / n * TAU + hs(i, R(x)); add('cloud', { key: 'cgdu', P: DUST, r: q, x: x + Math.cos(a) * r * 0.5, y: y + Math.sin(a) * r * 0.5 * GY + 2, vx: Math.cos(a) * r * 1.9, vy: Math.sin(a) * r * 1.9 * GY, max: 0.55 + hs(i, 5) * 0.2, ...o }); } };
+export const CORPSE_FX = {
+  name: 'corpse', pre: 'cg', evolve: 'cgEvolve', fx: FX, objs: OBJS,
+  event(r, w, ev, add) {
+    const { x, y } = ev;
     switch (ev.t) {
-      case 'cgHook': this.cgP({ k: 'hook', x: ev.x, y: ev.y, ang: ev.ang, r: ev.r, max: 0.24, dir: ev.dir });
-        for (let i = 0; i < 7; i++) { const a = ev.ang + (Math.random() - 0.5) * 1.4; this.cgP({ k: 'bit', x: ev.x + Math.cos(a) * ev.r * 0.7, y: ev.y + Math.sin(a) * ev.r * 0.4, z: 10, vx: Math.cos(a + ev.dir * 1.2) * 70, vy: Math.sin(a) * 30, vz: 40, max: 0.6, col: i % 2 ? BLD[2] : FL[2], dk: BLD[0], s: 1, drop: true }); }
-        sfx('heavySwing', { vol: 0.8, rate: 0.7 }); return true;
-      case 'cgUpper': this.cgP({ k: 'upper', x: ev.x, y: ev.y, max: 0.35, seed: (Math.random() * 99) | 0 }); this.cgBits(ev.x, ev.y, 14, 40, 150, DRT, 0); this.cgCracks(ev.x, ev.y, 4, 16, 0.9, ev.ang, 1.4);
-        sfx('hitHeavy', { vol: 0.9, rate: 0.8 }); return true;
-      case 'cgSlamTele': this.cgP({ k: 'slamTele', x: ev.x, y: ev.y, r: ev.r, gaps: ev.gaps, gw: ev.gw, max: ev.dur }); return true;
-      case 'cgSlam': this.cgCracks(ev.x, ev.y, 9, 34, 1.6); this.cgBits(ev.x, ev.y, 22, 80, 110, DRT, 0); this.cgDust(ev.x, ev.y, 10, 26); this.cgDecal(ev.x, ev.y, 22, ['#1a120a', '#2a1e12'], 2.2);
-        sfx('hitHeavy', { vol: 1, rate: 0.55 }); sfx('crack', { vol: 0.6, rate: 0.8 }); return true;
-      case 'cgTrail': this.cgDust(ev.x, ev.y + 2, 1, 6); if (Math.random() < 0.3) this.cgDecal(ev.x + (Math.random() - 0.5) * 8, ev.y + 3, 3 + Math.random() * 2, ['#3a0808', BLD[1]], 2); return true;
-      case 'cgWall': this.cgBits(ev.x, ev.y, ev.small ? 8 : 18, 70, 90, FL, 8, true); this.cgBits(ev.x, ev.y, ev.small ? 6 : 14, 60, 80, DRT, 8); this.cgCracks(ev.x, ev.y + 6, ev.small ? 3 : 6, 22, 1.4, ev.ang, 2.2);
-        this.cgP({ k: 'splat', x: ev.x, y: ev.y, ang: ev.ang, max: 0.5, seed: (Math.random() * 99) | 0 }); sfx('hitHeavy', { vol: 1, rate: 0.6 }); sfx('crack', { vol: 0.7 }); return true;
-      case 'cgSplat': this.cgBits(ev.x, ev.y, 18, 90, 90, ROT, 2, true); this.cgBits(ev.x, ev.y, 5, 60, 110, BON, 2); this.cgP({ k: 'gush', x: ev.x, y: ev.y, r: ev.r, max: 0.4, seed: (Math.random() * 99) | 0 });
-        sfx('hitHeavy', { vol: 0.8, rate: 0.7 }); sfx('reaction', { vol: 0.4, rate: 0.6 }); return true;
-      case 'cgMeatHit': this.cgDecal(ev.x, ev.y, ev.r * 0.85, BLD, 2.8); this.cgBits(ev.x, ev.y, 14, 70, 100, BLD, 2, true); this.cgBits(ev.x, ev.y, 6, 50, 80, FL, 2);
-        sfx('hitHeavy', { vol: 0.7, rate: 0.9 }); return true;
-      case 'cgHeave': { const e = w.enemies.find((z) => z.id === ev.id); if (!e) return true; this.cgP({ k: 'drool', id: ev.id, max: ev.dur, belly: ev.belly }); sfx('reaction', { vol: 0.4, rate: 0.5 }); return true; }
-      case 'cgGas': for (let i = 0; i < 2; i++) { const a = ev.ang + (Math.random() - 0.5) * ev.arc * 0.9, L = ev.len * (0.45 + Math.random() * 0.55), z = (ev.gy - ev.y) / 0.4, tx = Math.cos(a) * L, ty = Math.sin(a) * L * 0.8; // 입에서 나와 땅의 부채꼴로 내려앉는다 (z: 입 높이)
-          this.cgP({ k: 'gas', x: ev.x, y: ev.gy, z, vx: tx / 0.33, vy: ty / 0.33, r: 3, grow: 20 + Math.random() * 10, max: 0.75, drag: 2.6, seed: (Math.random() * 99) | 0 }); }
-        if (Math.random() < 0.35) this.cgP({ k: 'fly', x: ev.x, y: ev.y, vx: Math.cos(ev.ang) * 60, vy: Math.sin(ev.ang) * 30, max: 0.9, seed: (Math.random() * 99) | 0 });
-        if (Math.random() < 0.1) sfx('dash', { vol: 0.3, rate: 0.45 }); return true;
-      case 'cgBoneTele': this.cgP({ k: 'boneTele', x: ev.x, y: ev.y, r: ev.r, max: ev.dur, seed: (Math.random() * 99) | 0 }); return true;
-      case 'cgBone': this.cgP({ k: 'bone', x: ev.x, y: ev.y, a: ev.a, max: 0.85, seed: (Math.random() * 99) | 0, h: 18 + Math.random() * 8 }); this.cgBits(ev.x, ev.y, 5, 40, 70, DRT, 0);
-        if (ev.i % 2 === 0) sfx('crack', { vol: 0.5, rate: 1.2 + Math.random() * 0.4 }); return true;
-      case 'cgFist': this.cgDust(ev.x, ev.y, 6, 10); this.cgCracks(ev.x, ev.y, 4, 12, 0.8); sfx('hitHeavy', { vol: 0.6, rate: 0.9 }); return true;
-      case 'cgArm': (this.cgArm ||= {})[ev.id] = { ...ev, t: 0.05 }; return true;
-      case 'cgGrave': this.cgP({ k: 'grave', x: ev.x, y: ev.y, max: ev.dur, seed: (Math.random() * 99) | 0 }); sfx('crack', { vol: 0.35, rate: 0.6 }); return true;
-      case 'cgRise': this.cgBits(ev.x, ev.y, 16, 50, 110, DRT, 0); this.cgDust(ev.x, ev.y, 6, 12); sfx('hitHeavy', { vol: 0.6, rate: 0.7 }); return true;
-      case 'cgReach': this.cgP({ k: 'rope', id: ev.id, mid: ev.mid, max: ev.dur + 0.15 }); return true;
-      case 'cgEat': this.cgBits(ev.x, ev.y, 22, 70, 100, BLD, 6, true); this.cgBits(ev.x, ev.y, 8, 50, 90, BON, 6); this.cgP({ k: 'heal', id: ev.id, max: 1.2, seed: (Math.random() * 99) | 0 });
-        sfx('hitHeavy', { vol: 0.8, rate: 1.1 }); sfx('hitArmor', { vol: 0.7, rate: 0.5 }); return true;
-      case 'cgEatCut': this.cgP({ k: 'snap', x: ev.x, y: ev.y - 20, max: 0.4 }); this.cgBits(ev.x, ev.y - 20, 8, 50, 50, FL, 4, true); for (const f of this.cgfx || []) if (f.k === 'rope') f.t = 0; return true;
-      case 'cgStompTele': this.cgP({ k: 'annTele', x: ev.x, y: ev.y, r0: ev.r0, r: ev.r, max: ev.dur }); return true;
-      case 'cgStomp': { const n = R(10 + ev.i * 6); for (let i = 0; i < n; i++) { const a = (i / n) * TAU + Math.random() * 0.3, d = ev.r0 + (ev.r - ev.r0) * (0.3 + Math.random() * 0.6);
-          this.cgP({ k: 'dust', x: ev.x + Math.cos(a) * d, y: ev.y + Math.sin(a) * d * 0.6, vx: Math.cos(a) * 26, vy: Math.sin(a) * 10 - 8, r: 4 + Math.random() * 3, max: 0.6, col: DRT[2], seed: i });
-          if (i % 2 === 0) this.cgP({ k: 'bit', x: ev.x + Math.cos(a) * d, y: ev.y + Math.sin(a) * d * 0.6, z: 0, vx: Math.cos(a) * 20, vy: 0, vz: 70 + Math.random() * 50, max: 0.6, col: DRT[3], dk: DRT[0], s: 2 }); }
-        this.cgP({ k: 'annWall', x: ev.x, y: ev.y, r: ev.r, max: 0.5, seed: (Math.random() * 99) | 0 }); this.cgP({ k: 'annCrack', x: ev.x, y: ev.y, r0: ev.r0, r: ev.r, max: 1.3, seed: (Math.random() * 99) | 0 }); sfx('hitHeavy', { vol: 0.7 + ev.i * 0.15, rate: 0.75 - ev.i * 0.1 }); return true; }
-      case 'cgFoot': return true;
-      case 'cgSwell': this.cgP({ k: 'swell', id: ev.id, max: ev.dur, seed: (Math.random() * 99) | 0 }); sfx('reaction', { vol: 0.5, rate: 0.4 }); return true;
-      case 'cgBurst': this.cgBits(ev.x, ev.y, 46, 150, 140, BLD, 14, true); this.cgBits(ev.x, ev.y, 22, 120, 120, FL, 14, true); this.cgBits(ev.x, ev.y, 10, 100, 130, BON, 14);
-        this.cgP({ k: 'mist', x: ev.x, y: ev.y, r: ev.r, max: 0.6, seed: (Math.random() * 99) | 0 }); this.cgDecal(ev.x, ev.y + 18, ev.r * 0.8, BLD, 3.5);
-        sfx('hitHeavy', { vol: 1, rate: 0.5 }); sfx('reaction', { vol: 0.8, rate: 0.5 }); return true;
-      case 'cgEvolve': this.cgBits(ev.x, ev.y - 14, 30, 110, 120, FL, 18, true); this.cgBits(ev.x, ev.y - 14, 26, 120, 130, BLD, 18, true); this.cgBits(ev.x, ev.y - 10, 8, 80, 140, BON, 14); // 단계: 썩은 살이 찢어지며 피 · 살점 · 뼈가 튄다 (불 없이)
-        this.cgP({ k: 'mist', x: ev.x, y: ev.y, r: 46, max: 0.5, seed: (Math.random() * 99) | 0 }); this.cgDecal(ev.x, ev.y + 4, 26, ROT, 9, 0.5); this.cgCracks(ev.x, ev.y, 8, 30, 1.4);
-        sfx('hitHeavy', { vol: 0.9, rate: 0.55 }); sfx('crack', { vol: 0.7, rate: 0.6 }); return true;
-      case 'cgCurl': this.cgP({ k: 'curl', id: ev.id, max: ev.dur }); return true;
-      case 'cgSmear': this.cgP({ k: 'smear', x: ev.x, y: ev.y, ang: ev.ang, max: 2.4, seed: (Math.random() * 99) | 0 }); return true;
-      case 'cgDaze': this.cgP({ k: 'fly', x: ev.x, y: ev.y, vx: 0, vy: 0, orbit: true, max: 1.2, seed: (Math.random() * 99) | 0 }); return true;
-      case 'cgDown': this.cgBits(ev.x, ev.y - 10, 20, 90, 90, FL, 10, true); this.cgDust(ev.x, ev.y, 14, 30); this.cgDecal(ev.x, ev.y + 4, 30, ROT, 60, 0.45); sfx('hitHeavy', { vol: 1, rate: 0.45 }); return true;
-      case 'cgDoorRot': this.cgP({ k: 'doorRot', x: ev.x, y: ev.y, max: 1.8, seed: (Math.random() * 99) | 0 }); sfx('crack', { vol: 0.6, rate: 0.5 }); sfx('reaction', { vol: 0.5, rate: 0.4 }); return true;
-      case 'cgRiseBoss': this.cgBits(ev.x, ev.y, 30, 90, 140, DRT, 0); this.cgBits(ev.x, ev.y, 12, 70, 120, BON, 0); this.cgCracks(ev.x, ev.y, 10, 40, 2); this.cgDust(ev.x, ev.y, 16, 34); sfx('hitHeavy', { vol: 1, rate: 0.4 }); return true;
-      case 'cgBind': this.cgP({ k: 'bind', x: ev.x, y: ev.y, max: ev.dur + 0.2, seed: (Math.random() * 99) | 0 }); this.cgBits(ev.x, ev.y, 12, 40, 70, DRT, 0); sfx('crack', { vol: 0.6, rate: 0.7 }); return true;
-      case 'cgHeadWind': this.cgP({ k: 'headWind', x: ev.x, y: ev.y, ang: ev.ang, max: ev.dur }); return true;
-      case 'cgHead': this.cgP({ k: 'head', x: ev.x, y: ev.y, ang: ev.ang, len: ev.len, max: 0.32 }); sfx('heavySwing', { vol: 1, rate: 0.6 }); return true;
+      case 'cgSeep': { const { t: _, ...o } = ev; add('seep', { ...o, max: ev.dur + 0.24 }); sfx('gurgle', { vol: 0.5, rate: 0.8 }); return true; }
+      case 'cgHook': add('sweep', { x, y, a: ev.a, arc: ev.arc, r: ev.r, dir: ev.dir, max: 0.34 }); add('scuff', { x, y, a: ev.a, arc: ev.arc, r: ev.r, max: 1.4 }); { const c = Math.cos(ev.a), s = Math.sin(ev.a) * GY; fling(add, x + c * ev.r * 0.8, y + s * ev.r * 0.8, 9, 90, 70, { a: ev.a + ev.dir * 0.9, z: 10 }); dust(add, x + c * ev.r * 0.7, y + s * ev.r * 0.7, 14, 3, 7); } sfx('heavySwing', { vol: 0.8, rate: 0.75 }); return true;
+      case 'cgUpper': add('rise', { x, y, dir: ev.dir, max: 0.36 }); add('crack', { x, y, r: 17, max: 1.6 }); add('pop', { x, y: y + 2, w: 8, tall: 5, max: 0.62 }); fling(add, x, y, 9, 60, 190, { C: DRT }); sfx('heavySwing', { vol: 0.9, rate: 0.95 }); sfx('crack', { vol: 0.5, rate: 1.1 }); return true;
+      case 'cgSlam': add('crack', { x, y, r: R(ev.r * 0.92), pus: true, max: 2.6 }); ring(add, x, y, ev.r * 0.66, 6); add('pop', { x, y: y + 3, w: 9, key: 'cgv', P: PUS, tall: 3.6, max: 0.6 }); dust(add, x, y, ev.r * 0.9, 9, 11); fling(add, x, y, 14, 130, 170, { C: DRT }); sfx('hitHeavy', { vol: 1, rate: 0.55 }); sfx('crack', { vol: 0.8, rate: 0.7 }); return true;
+      case 'cgShoot': { const e = boss(w, ev.id), q = e ? tipOf(r, e) : { x, y: y - 30 }; fling(add, q.x, y, 10, 120, 40, { a: ev.a, arc: 0.9, z: Math.max(4, y - q.y) }); sfx('heavySwing', { vol: 0.9, rate: 1.25 }); sfx('splash', { vol: 0.7, rate: 0.7 }); return true; }
+      case 'cgCatch': fling(add, x, y, 10, 90, 90, { a: ev.a + Math.PI, arc: 2.2, z: 12 }); add('gore', { x, y, r: 11, max: 1.4 }); sfx('hit', { vol: 0.9, rate: 0.6 }); return true;
+      case 'cgStuck': add('crack', { x, y, r: 20, max: 2.4 }); add('pop', { x, y: y + 2, w: 7, max: 0.55 }); dust(add, x, y, 20, 5, 9); fling(add, x, y, 11, 110, 130, { C: DRT, a: ev.a + Math.PI, arc: 2.4, z: 14 }); sfx('crack', { vol: 1, rate: 0.6 }); sfx('hitHeavy', { vol: 0.7, rate: 0.7 }); return true;
+      case 'cgPop': add('pop', { x, y: y + 2, w: 8, max: 0.6 }); fling(add, x, y, 14, 120, 150, { C: DRT, a: ev.a + Math.PI, arc: 1.8, z: 12 }); sfx('crack', { vol: 0.8, rate: 1.1 }); return true;
+      case 'cgRoar': add('spit', { id: ev.id, n: 26, max: ev.dur }); if (ev.call) dust(add, x, y, 34, 7, 8, { dl: 0.12 }); sfx('groan', { vol: 1, rate: 0.9 }); return true;
+      case 'cgFlop': add('crack', { x, y, r: 24, max: 2.2 }); dust(add, x, y, 32, 9, 11); fling(add, x, y, 9, 100, 110, { C: DRT }); add('gore', { x: x + ev.dir * 10, y: y + 2, r: 16, max: 2.6 }); sfx('hitHeavy', { vol: 1, rate: 0.5 }); return true;
+      case 'cgWall': add('crack', { x, y, r: 26, max: 2.6 }); dust(add, x, y, 26, 8, 12); fling(add, x, y, 20, 150, 190, { C: DRT, a: ev.a + Math.PI, arc: 2.6, z: 22 }); sfx('crack', { vol: 1, rate: 0.5 }); sfx('hitHeavy', { vol: 1, rate: 0.55 }); return true;
+      case 'cgTrail': add('cloud', { key: 'cgdu', P: DUST, r: 7, x, y: y + 2, vx: -ev.dir * 26, vy: 0, max: 0.45 }); fling(add, x, y, 2, 40, 60, { C: DRT }); sfx('step', { vol: 0.5, rate: 0.5 }); return true;
+      case 'cgHurl': { const e = boss(w, ev.id), q = e ? tipOf(r, e) : { x, y: y - 50 }; fling(add, q.x, y, 8, 80, 30, { z: Math.max(6, y - q.y) }); sfx('heavySwing', { vol: 0.9, rate: 0.85 }); return true; }
+      case 'cgSplat': add('pop', { x, y: y + 3, w: ev.mini ? 8 : 10, key: 'cgv', P: PUS, tall: 3.4, max: 0.62 }); if (!ev.mini) { add('pop', { x: x - 5, y: y + 2, w: 7, key: 'cgb', P: BLD, max: 0.55 }); ring(add, x, y, ev.r * 0.7, 4, { key: 'cgb', P: BLD, tall: 3 }); } fling(add, x, y, ev.mini ? 9 : 16, 120, 150, { im: ev.mini ? 0 : 4, C: BLD }); sfx('splash', { vol: 1, rate: 0.6 }); sfx('hitHeavy', { vol: 0.6, rate: 0.8 }); return true;
+      case 'cgGrave': add('grave', { x, y, i: R(Math.random() * 3), max: ev.dur }); sfx('crack', { vol: 0.3, rate: 0.8 }); return true;
+      case 'cgRise': if (!ev.wet) add('erupt', { x, y, i: R(Math.random() * 3), max: 0.7 }); add('pop', { x, y: y + 3, w: 7, ...(ev.wet ? { key: 'cgv', P: PUS } : {}), max: 0.55 }); fling(add, x, y, 9, 80, 130, { C: ev.wet ? PUS : DRT }); sfx('groan', { vol: 0.5, rate: 1.7 }); return true;
+      case 'cgBelch': { const e = boss(w, ev.id), q = e ? tipOf(r, e) : { x, y: y - 30 }, h = Math.max(6, y - q.y); for (let i = 0; i < 9; i++) { const b = ev.a + (hs(i, 3) - 0.5) * ev.arc * 0.7; add('cloud', { key: 'cgg', P: GAS, r: 5 + (i % 3) * 2, a: 0.8, x: q.x, y: y + 3 + Math.sin(b) * 4, z: h, vx: Math.cos(b) * ev.len * 2.6, vy: Math.sin(b) * ev.len * GY * 2.6, dl: i * 0.022, max: 0.34 + i * 0.022 }); } fling(add, q.x, y, 16, 190, 40, { a: Math.atan2(Math.sin(ev.a) * GY, Math.cos(ev.a)), arc: ev.arc * 0.9, z: h, C: PUS }); sfx('groan', { vol: 0.9, rate: 1 }); sfx('splash', { vol: 0.7, rate: 0.5 }); return true; }
+      case 'cgEat': add('spit', { id: ev.id, n: 40, max: 0.5 }); add('gore', { x, y: y + 3, r: 14, max: 2 }); { const e = boss(w, ev.id), q = e ? tipOf(r, e) : { x, y: y - 40 }; fling(add, q.x, y + 2, 14, 70, 60, { z: Math.max(6, y - q.y), im: 5 }); } sfx('death', { vol: 0.9, rate: 0.6 }); return true;
+      case 'cgGulp': add('heal', { id: ev.id, x, y, max: 0.9 }); sfx('gulp', { vol: 0.9, rate: 0.8 }); return true;
+      case 'cgEatCut': fling(add, x, y, 12, 90, 100, { z: 12 }); add('gore', { x, y, r: 12, max: 1.6 }); sfx('hit', { vol: 0.9, rate: 0.8 }); return true;
+      case 'cgStomp': if (!ev.i) add('crack', { x, y, r: 34, max: 2.4 }); ring(add, x, y, (ev.r0 + ev.r) / 2 + 4, 5 + ev.i); { const m = 5 + ev.i * 2; for (let i = 0; i < m; i++) { const a = i / m * TAU + ev.i, d = (ev.r0 + ev.r) / 2; add('erupt', { x: x + Math.cos(a) * d, y: y + Math.sin(a) * d * GY, i, max: 0.46 }); } } dust(add, x, y, ev.r * 0.8, 6, 9); fling(add, x, y, 8, ev.r * 1.8, 150, { C: DRT }); sfx('hitHeavy', { vol: 0.95, rate: 0.6 - ev.i * 0.07 }); sfx('crack', { vol: 0.5, rate: 0.9 }); return true;
+      case 'cgSwell': add('swell', { id: ev.id, x, y, max: ev.dur }); add('drip', { id: ev.id, x, y, max: ev.dur }); sfx('gurgle', { vol: 0.9, rate: 0.6 }); sfx('groan', { vol: 0.8, rate: 0.8 }); return true;
+      case 'cgBurst': add('gore', { x, y, r: R(ev.r * 0.98), max: 3.4 }); add('pop', { x, y: y + 5, w: 15, key: 'cgb', P: BLD, tall: 4, fan: 2.4, max: 0.75 }); ring(add, x, y, ev.r * 0.55, 7, { key: 'cgb', P: BLD, tall: 3.4 }); ring(add, x, y, ev.r * 0.88, 4, { key: 'cgv', P: PUS, tall: 3 }); for (let i = 0; i < 9; i++) { const a = i / 9 * TAU; add('cloud', { key: 'cgm', P: MIST, r: 13, a: 0.9, x: x + Math.cos(a) * 14, y: y + Math.sin(a) * 9 + 2, z: 12, vx: Math.cos(a) * 150, vy: Math.sin(a) * 150 * GY, max: 0.7 }); } fling(add, x, y, 26, 210, 190, { z: 20 }); r.flash = { color: '255,190,160', t: 0.16, max: 0.16 }; sfx('hitHeavy', { vol: 1, rate: 0.42 }); sfx('splash', { vol: 1, rate: 0.5 }); sfx('death', { vol: 1, rate: 0.5 }); return true;
+      case 'cgPlop': add('gore', { x, y, r: 9, max: 2.2 }); fling(add, x, y, 4, 50, 60); if (ev.i % 3 === 0) sfx('splash', { vol: 0.4, rate: 0.9 }); return true;
+      case 'cgSuck': add('suck', { id: ev.id, x, y, max: 0.3 }); sfx('splash', { vol: 0.35, rate: 1.2 }); return true;
+      case 'cgFill': add('drip', { id: ev.id, x, y, max: 0.3 }); dust(add, x, y, 22, 5, 8); sfx('splash', { vol: 0.8, rate: 0.7 }); return true;
+      case 'cgLift': add('drip', { id: ev.id, x, y, max: 0.5 }); sfx('groan', { vol: 0.9, rate: 1.15 }); return true;
+      case 'cgSmash': add('crack', { x, y, r: 28, max: 2.6 }); add('pop', { x, y: y + 3, w: 10, max: 0.62 }); ring(add, x, y, 22, 5); dust(add, x, y, 34, 9, 11); fling(add, x, y, 14, 130, 170, { C: DRT }); sfx('hitHeavy', { vol: 1, rate: 0.5 }); sfx('crack', { vol: 0.9, rate: 0.65 }); return true;
+      case 'cgDaze': add('fly', { id: ev.id, x, y, n: 2, max: 0.7 }); return true;
+      case 'cgDown': dust(add, x, y, 40, 11, 12); add('gore', { x, y: y + 4, r: 40, max: 9 }); add('fly', { x, y: y - 6, n: 6, max: 14 }); sfx('hitHeavy', { vol: 1, rate: 0.45 }); return true;
+      case 'cgDoorRot': add('doorRot', { x, y, max: 1.35 }); add('fly', { x, y: y - 12, n: 5, max: 1.6 }); add('gore', { x, y: y + 4, r: 22, C: PUS, max: 2.6 }); fling(add, x, y, 12, 40, 80, { C: PUS, z: 20 }); sfx('splash', { vol: 0.9, rate: 0.45 }); sfx('crack', { vol: 0.6, rate: 0.6 }); return true;
+      case 'cgRiseBoss': add('crack', { x, y, r: 40, pus: true, max: 3 }); ring(add, x, y, 34, 6); dust(add, x, y, 40, 9, 11); add('spit', { id: ev.id, n: 34, max: 1.2 }); sfx('groan', { vol: 1, rate: 0.75 }); return true;
+      case 'cgEvolve': { add('crack', { x, y, r: 46, pus: true, max: 3 }); ring(add, x, y, 30, 6, { key: 'cgv', P: PUS }); ring(add, x, y, 52, 5, { dl: 0.12 }); for (let i = 0; i < 8; i++) { const a = i / 8 * TAU; add('erupt', { x: x + Math.cos(a) * 50, y: y + Math.sin(a) * 50 * GY, i, max: 0.9 }); } fling(add, x, y, 22, 170, 200, { im: 4, z: 26 }); add('spit', { id: ev.id, n: 36, max: 1.1 }); sfx('groan', { vol: 1, rate: 0.7 }); sfx('splash', { vol: 1, rate: 0.5 }); return true; }
+      case 'cgBind': { const L = [0, 1, 2, 3, 4].map((i) => { const a = i / 5 * TAU + 0.5; return [a, Math.sin(a) > 0 ? 1 : 0]; }); add('bind', { x, y, L, fr: 0, sy: -9, max: ev.dur }); add('bind', { x, y, L, fr: 1, sy: 5, max: ev.dur }); add('crack', { x, y, r: 22, max: 2 }); ring(add, x, y, 14, 4); sfx('crack', { vol: 0.8, rate: 0.8 }); return true; }
+      case 'cgHeadWind': { const c = Math.cos(ev.a), i = Math.max(0, Math.min(4, R(Math.atan2(Math.sin(ev.a), Math.abs(c)) / 0.55) + 2)); add('head', { x, y, a: ev.a, len: ev.len, dur: ev.dur, i, fl: c >= 0 ? 1 : -1, max: ev.dur + 0.5 }); add('aim', { x, y: y + 10, a: ev.a, len: ev.len, max: ev.dur }); fling(add, x, y + 10, 10, 60, 90, { z: 14 }); sfx('groan', { vol: 0.9, rate: 1.5 }); return true; }
+      case 'cgHead': { const X = x + Math.cos(ev.a) * ev.len, Y = y + 10 + Math.sin(ev.a) * ev.len; add('pop', { x: X, y: Y + 2, w: 8, key: 'cgb', P: BLD, max: 0.6 }); add('crack', { x: X, y: Y, r: 20, max: 2 }); fling(add, X, Y, 12, 120, 130, { C: BLD, im: 4 }); sfx('hitHeavy', { vol: 1, rate: 0.7 }); return true; }
     }
     return false;
-  },
-  hp_cgChunk(pr) { const g = this.g, a = Math.atan2(pr.vy, pr.vx); bmp(g, CHUNK, pr.x, pr.y, (pr.spin = (pr.spin || pr.seed || 0) + 0.3), PFL, 1, 1);
-    if (Math.random() < 0.5) this.cgP({ k: 'bit', x: pr.x, y: pr.y + 12, z: 12, vx: -Math.cos(a) * 10, vy: 0, vz: 0, max: 0.4, col: BLD[1], dk: BLD[0], s: 1, drop: true }); },
-
-  drawCorpseFx(w, dt, ground) {
-    const g = this.g;
-    // 시뮬레이션이 들고 있는 물건
-    for (const o of this._one ? [] : w.k2Objs || []) {
-      if (o.kind === 'cgWave') { const n = R(o.r * 1.6), inGap = (a) => o.gaps.some((q) => Math.abs(Math.atan2(Math.sin(a - q), Math.cos(a - q))) < o.gw / 2);
-        if (ground) { for (let i = 0; i < n; i++) { const a = (i / n) * TAU; if (inGap(a)) continue; // 뒤로 찢긴 고랑 (지나간 자리)
-            for (let d = 6; d < o.r - 4; d += 7) { if (hs(i, R(d)) < 0.55) continue; px(g, o.x + Math.cos(a) * d, o.y + Math.sin(a) * d * 0.6, '#0e0a06', 0.55 * (d / o.r), 1); } }
-          continue; }
-        for (let i = 0; i < n; i++) { const a = (i / n) * TAU; if (inGap(a)) continue; // 솟구친 흙 벽: 두 겹 덩이 · 앞은 밝고 아래는 그늘
-          for (let row = 0; row < 2; row++) { const rr = o.r - row * 5 + (hs(i, row + 7) - 0.5) * 4, x = o.x + Math.cos(a) * rr, y = o.y + Math.sin(a) * rr * 0.6, h = R((3 + hs(i, row) * 5) * (row ? 0.6 : 1)), s2 = 2 + R(hs(i, row + 3) * 2);
-            px(g, x - 1, y - h, DRT[0], 1, s2 + 1); px(g, x, y - h, row ? DRT[1] : DRT[2], 1, s2); px(g, x, y - h - 1, DRT[3], 1, Math.max(1, s2 - 1)); for (let z = 1; z < h; z += 2) px(g, x, y - z, DRT[1], 0.9, 2); } }
-        for (let i = 0; i < 3; i++) { const a = Math.random() * TAU; if (inGap(a)) continue; const x = o.x + Math.cos(a) * o.r, y = o.y + Math.sin(a) * o.r * 0.6; this.cgP({ k: 'bit', x, y, z: 4, vx: Math.cos(a) * 40, vy: Math.sin(a) * 14, vz: 70 + Math.random() * 50, max: 0.45, col: DRT[3], dk: DRT[0], s: 2 }); if (i === 0) this.cgP({ k: 'dust', x, y: y - 2, vx: Math.cos(a) * 20, vy: -8, r: 4, max: 0.5, col: DRT[2], seed: (Math.random() * 99) | 0 }); } }
-      else if (o.kind === 'cgPool' && ground) { const fade = Math.min(1, o.t / 0.8, o.el / 0.3);
-        ditherShape(g, blob(o.x, o.y, o.r * 0.95, o.seed, 0.55, 14), ROT[1], 0.75 * fade, 1.25);
-        ditherShape(g, blob(o.x - 3, o.y - 1, o.r * 0.55, o.seed + 5, 0.5, 10), ROT[2], 0.7 * fade, 1.3);
-        for (let i = 0; i < 4; i++) { const ph = (w.t * 0.9 + hs(i, o.seed)) % 1, a = hs(i, o.seed + 1) * TAU, d = hs(i, o.seed + 2) * o.r * 0.7, x = o.x + Math.cos(a) * d, y = o.y + Math.sin(a) * d * 0.5; // 거품이 부풀었다 터진다
-          if (ph < 0.75) { const s = ph < 0.5 ? 1 : 2; px(g, x, y - s, ROT[3], fade, s); px(g, x + s, y - s, ROT[0], fade * 0.6); } else px(g, x - 1, y - 2, ROT[3], fade * (1 - ph) * 3); } }
-      else if (o.kind === 'cgCorpse' && !ground) { this.shadow?.(o.x, o.y + 2, 6 + (1 - o.z / 70) * 4); bmp(g, CORPSE, o.x, o.y - o.z, o.spin, PFL, 1, 1);
-        if (Math.random() < 0.4) this.cgP({ k: 'bit', x: o.x, y: o.y, z: o.z, vx: 0, vy: 0, vz: 0, max: 0.5, col: ROT[2], dk: ROT[0], s: 1, drop: true }); }
-      else if (o.kind === 'cgCorpse' && ground) { /* 그림자는 위에서 */ }
-      else if (o.kind === 'cgMeat') { const u = 1 - o.t / o.max, z = (1 - u * u) * 150;
-        if (ground) { this.shadow?.(o.x, o.y, 3 + u * 9); continue; }
-        bmp(g, MEAT, o.x, o.y - z, u * 5 + o.seed, PFL, 1, 2); px(g, o.x + 2, o.y - z - 14, BLD[1], 0.8, 1); }
-      else if (o.kind === 'cgMaggot' && ground) { const fade = Math.min(1, o.t / 0.6, o.el / 0.4);
-        ditherShape(g, blob(o.x, o.y, 19, o.seed, 0.5, 10), '#1a120c', 0.45 * fade, 1.3);
-        for (let i = 0; i < 40; i++) { const a = hs(i, o.seed) * TAU + w.t * (0.6 + hs(i, 4)), d = 3 + hs(i, o.seed + 1) * 17, x = o.x + Math.cos(a) * d, y = o.y + Math.sin(a) * d * 0.5, wig = (R(w.t * 14 + i) & 1);
-          const dx = Math.cos(a + Math.PI / 2) >= 0 ? 1 : -1; px(g, x, y, '#efe6c8', fade); px(g, x + dx, y - wig, '#d8cca8', fade); px(g, x + dx * 2, y, '#b0a284', fade); if (i % 5 === 0) px(g, x, y - 1, '#3a2a1a', fade); } }
-    }
-    // 뻗는 팔 (한 틱마다 새로 받는다)
-    if (!ground && !this._one && this.cgArm) for (const id in this.cgArm) { const A = this.cgArm[id]; if ((A.t -= dt) < 0) { delete this.cgArm[id]; continue; }
-      const ca = Math.cos(A.ang), sa = Math.sin(A.ang), n = Math.max(2, R(A.len / 5)), pts = [];
-      for (let i = 0; i <= n; i++) { const d = (i / n) * A.len, sw = Math.sin(i * 0.9 + w.t * 20) * Math.min(1, i / 3) * 1.5; pts.push([A.x + ca * d - sa * sw, A.y + sa * d + ca * sw]); }
-      thick(g, pts, 6, 4, FL[0]); thick(g, pts, 4, 3, FL[1]); thick(g, pts.map(([x, y]) => [x, y - 1]), 1.5, 1, FL[2]);
-      for (let i = 2; i < pts.length - 1; i += 3) { const [x, y] = pts[i]; px(g, x - 1, y - 1, FL[0]); px(g, x + 1, y + 1, FL[0]); px(g, x, y, BON[2]); } // 꿰맨 자국
-      const [hx, hy] = pts[pts.length - 1]; bmp(g, HAND, hx + ca * 2, hy + sa * 2, A.ang + Math.PI / 2, { o: BON[2], m: FL[1] }, 1, 2); }
-    const L = this.cgfx; if (!L?.length) return;
-    const GR = new Set(['slamTele', 'crack', 'decal', 'boneTele', 'grave', 'annTele', 'annCrack', 'smear', 'gush', 'bind']);
-    for (const f of this._one ? [this._one] : L) { if (!this._one && !ground && f.dz) continue;
-      const isG = GR.has(f.k) || f.k === 'dust' && false; if (isG !== !!ground) continue;
-      f.t -= dt; const k = Math.max(0, f.t / f.max), u = 1 - k;
-      switch (f.k) {
-        case 'bit': { f.x += f.vx * dt; f.y += f.vy * dt; f.z += f.vz * dt; f.vz -= 260 * dt;
-          if (f.z <= 0) { f.z = 0; f.vx *= 0.5; f.vy *= 0.5; f.vz = 0; if (f.drop && !f.landed) { f.landed = true; if (Math.random() < 0.6) this.cgDecal(f.x, f.y, 1.5 + Math.random() * 1.5, [f.dk, f.col], 2, 0.6); } }
-          const x = f.x, y = f.y - f.z; px(g, x, y + 1, f.dk, Math.min(1, k * 3), f.s); px(g, x, y, f.col, Math.min(1, k * 3), f.s); break; }
-        case 'dust': { f.x += f.vx * dt; f.y += f.vy * dt; f.vx *= 0.94; const r = f.r * (0.6 + u * 0.8); ditherShape(g, blob(f.x, f.y, r, f.seed, 0.7, 8), f.col, 0.5 * k, 1.5); break; }
-        case 'decal': { const a = Math.min(1, k * 4, u * 12), gr = Math.min(1, u * 8), r = f.r * gr; // 튄 자국: 가운데 덩이 + 사방으로 뻗은 줄기 + 떨어진 방울
-          ditherShape(g, blob(f.x, f.y, r * 0.7, f.seed, f.sy, 9), f.P[0], 0.9 * a, 1.2);
-          if (f.r > 4) { const n = 5 + (f.seed % 4); for (let i = 0; i < n; i++) { const an = hs(i, f.seed) * TAU, L = r * (0.8 + hs(i, f.seed + 1) * 0.7), w0 = Math.max(1, r * 0.22);
-              thick(g, [[f.x, f.y], [f.x + Math.cos(an) * L * 0.6, f.y + Math.sin(an) * L * 0.6 * f.sy], [f.x + Math.cos(an) * L, f.y + Math.sin(an) * L * f.sy]], w0, 1, f.P[0], 0.9 * a);
-              px(g, f.x + Math.cos(an) * (L + 3), f.y + Math.sin(an) * (L + 3) * f.sy, f.P[0], 0.9 * a, 2); }
-            ditherShape(g, blob(f.x - 1, f.y - 1, r * 0.4, f.seed + 3, f.sy, 8), f.P[1], 0.85 * a, 1.2); px(g, f.x - r * 0.2, f.y - r * 0.15, f.P[2] || f.P[1], 0.7 * a, 1); }
-          break; }
-        case 'crack': { const n = Math.max(2, R(f.pts.length * Math.min(1, u * 6))), a = Math.min(1, k * 2.5);
-          for (let i = 0; i < n - 1; i++) { const [x1, y1] = f.pts[i], wd = i < 2 ? 2 : 1; g.fillStyle = hexA('#0c0806', a); g.fillRect(R(x1), R(y1), wd, wd); const [x2, y2] = f.pts[i + 1]; g.fillRect(R((x1 + x2) / 2), R((y1 + y2) / 2), 1, 1); if (i % 2) px(g, x1 + 1, y1 + 1, DRT[2], a * 0.6); } break; }
-        case 'hook': { const sw = Math.min(1, u * 2.2), a0 = f.ang - 0.8 * f.dir, a1 = a0 + 1.6 * f.dir * sw, cr = (a, rr) => [f.x + Math.cos(a) * f.r * rr, f.y + 6 + Math.sin(a) * f.r * 0.62 * rr]; // 썩은 팔이 쓸고 간 자리: 두꺼운 살빛 초승달 (끝이 짙고 꼬리는 녹는다) + 피 줄
-          const arcPts = (s, rin) => { const o = []; for (let i = 0; i <= 12; i++) { const v = i / 12, a = a0 + (a1 - a0) * v; o.push(cr(a, 1 + (s - 1) * 0.15)); } for (let i = 12; i >= 0; i--) { const v = i / 12, a = a0 + (a1 - a0) * v; o.push(cr(a, rin + (1 - rin) * (1 - v) * 0.7)); } return o; };
-          ditherShape(g, (s) => arcPts(s, 0.42), FL[1], 0.95 * k, 1.35); ditherShape(g, (s) => arcPts(s, 0.7), FL[3], 0.85 * k, 1.15);
-          for (let i = 0; i <= 12; i++) { const a = a0 + (a1 - a0) * i / 12, [x, y] = cr(a, 1.02); px(g, x, y, i > 8 ? FL[0] : BLD[1], k, i > 8 ? 2 : 1); }
-          for (let i = 1; i <= 12; i += 3) { const a = a0 + (a1 - a0) * i / 12, [x, y] = cr(a, 0.62); px(g, x, y, BLD[2], k, 2); } break; }
-        case 'upper': { const sw = Math.min(1, u * 2.5), H = 46, cx = f.x, by = f.y; // 땅을 긁고 하늘로 솟는 초승달 (아래에서 위로 그려진다)
-          const pts = (s, th) => { const o = []; for (let i = 0; i <= 10; i++) { const v = i / 10 * sw; o.push([cx + Math.sin(v * Math.PI) * 14 * (1 + (s - 1) * 0.3), by - v * H]); } for (let i = 10; i >= 0; i--) { const v = i / 10 * sw; o.push([cx + Math.sin(v * Math.PI) * 14 * th, by - v * H]); } return o; };
-          ditherShape(g, (s) => pts(s, 0.15), FL[1], 0.9 * k, 1.4); ditherShape(g, (s) => pts(s, 0.6), FL[3], 0.8 * k, 1.15);
-          for (let i = 0; i < 5; i++) { const x = cx + (hs(i, f.seed) - 0.5) * 16, h = 6 + u * 30 * hs(i, 2); for (let y = 0; y < h; y += 2) px(g, x, by - y, DRT[3], k * (1 - y / h) * 0.9, 1); } break; }
-        case 'slamTele': { const inGap = (a) => f.gaps.some((q) => Math.abs(Math.atan2(Math.sin(a - q), Math.cos(a - q))) < f.gw / 2), fl = R(u * 24); // 원 안 땅이 붉게 떨린다 · 빈 틈 쐐기는 초록 테
-          for (let i = 0; i < 260; i++) { const a = hs(i, 1) * TAU, d = Math.sqrt(hs(i, 2)) * f.r; if (inGap(a)) continue; if ((i + fl) % 3 === 0) continue; const x = f.x + Math.cos(a) * d, y = f.y + Math.sin(a) * d * 0.6;
-            px(g, x, y + ((i + fl) & 1), i % 5 ? '#c8281c' : '#ff6a3a', (0.4 + 0.5 * Math.min(1, u * 2)) * (0.6 + 0.4 * d / f.r), i % 7 ? 1 : 2); }
-          const n = R(f.r * 1.4); for (let i = 0; i < n; i++) { const a = (i / n) * TAU; if (inGap(a)) continue; px(g, f.x + Math.cos(a) * f.r, f.y + Math.sin(a) * f.r * 0.6, '#ff3a2a', 0.85, (i % 3) ? 1 : 2); }
-          for (const q of f.gaps) for (const sd of [-1, 1]) { const a = q + sd * f.gw / 2; for (let d = 10; d <= f.r; d += 3) px(g, f.x + Math.cos(a) * d, f.y + Math.sin(a) * d * 0.6, '#9cff6a', 0.9, d % 6 < 3 ? 2 : 1); }
-          break; }
-        case 'gush': { const r = f.r * (0.4 + u * 0.9); for (let i = 0; i < 16; i++) { const a = (i / 16) * TAU + hs(i, f.seed), d = r * (0.8 + hs(i, 2) * 0.4); thick(g, [[f.x + Math.cos(a) * d * 0.5, f.y + Math.sin(a) * d * 0.3], [f.x + Math.cos(a) * d, f.y + Math.sin(a) * d * 0.6]], 2, 1, i % 3 ? ROT[2] : ROT[3], k); } break; }
-        case 'splat': { for (let i = 0; i < 10; i++) { const a = f.ang + Math.PI + (hs(i, f.seed) - 0.5) * 2.4, d = 6 + u * 22 * hs(i, 3); px(g, f.x + Math.cos(a) * d, f.y + Math.sin(a) * d * 0.7 - 4, i % 2 ? BLD[2] : FL[2], k, 2); } break; }
-        case 'drool': { const e = w.enemies.find((z) => z.id === f.id); if (!e) { f.t = 0; break; } if (Math.random() < 0.5) this.cgP({ k: 'bit', x: e.x + e.dir * (f.belly ? 2 : 9) + (Math.random() - 0.5) * 8, y: e.y, z: f.belly ? 14 : 24, vx: 0, vy: 0, vz: -10, max: 0.6, col: f.belly ? '#efe6c8' : ROT[2], dk: ROT[0], s: 1, drop: true }); break; }
-        case 'gas': { f.vx *= 1 - Math.min(1, f.drag * dt); f.vy *= 1 - Math.min(1, f.drag * dt); f.x += f.vx * dt; f.y += f.vy * dt; f.z = Math.max(4, f.z * (1 - Math.min(1, dt * 7))); const r = f.r + f.grow * u;
-          ditherShape(g, blob(f.x, f.y - f.z * 0.4, r, f.seed, 0.7, 9), u < 0.4 ? ROT[2] : '#6a6a3a', 0.45 * k, 1.5); ditherShape(g, blob(f.x - r * 0.2, f.y - f.z * 0.4 - r * 0.2, r * 0.45, f.seed + 2, 0.7, 7), ROT[3], 0.35 * k, 1.3); break; }
-        case 'fly': { if (f.orbit) { const e = w.enemies.find((z) => Math.hypot(z.x - f.x, z.y - f.y + 40) < 30); for (let i = 0; i < 3; i++) { const a = w.t * 7 + i * 2.1 + f.seed; px(g, f.x + Math.cos(a) * 9, f.y + Math.sin(a) * 3, '#0e0c0a', k); } if (e) { f.x = e.x; f.y = e.y - 40; } break; }
-          f.x += f.vx * dt + Math.sin(w.t * 40 + f.seed) * 0.8; f.y += f.vy * dt + Math.cos(w.t * 33 + f.seed) * 0.8; px(g, f.x, f.y - 14, '#0e0c0a', k); if ((R(w.t * 30) & 1)) px(g, f.x - 1, f.y - 15, '#8a8a90', k * 0.7); break; }
-        case 'boneTele': { const pulse = (R(u * 12) & 1); for (let i = 0; i < 6; i++) { const a = hs(i, f.seed) * TAU, d = f.r * (0.4 + hs(i, 2) * 0.6); px(g, f.x + Math.cos(a) * d, f.y + Math.sin(a) * d * 0.6, '#ff4a2a', 0.5 + pulse * 0.3); }
-          px(g, f.x - 1, f.y - 1, '#120a06', 0.9, 3); if (u > 0.6) px(g, f.x, f.y - 2, BON[2], 1, 1); break; }
-        case 'bone': { const rise = Math.min(1, (f.max - f.t) / 0.08), sink = f.t < 0.2 ? f.t / 0.2 : 1, h = f.h * rise * sink, side = f.seed % 2 ? 1 : -1; if (h < 2) break; // 땅을 깨고 나온 굵은 휜 뼈 · 마디 · 곁가지 · 흙더미
-          ditherShape(g, blob(f.x, f.y + 1, 7, f.seed, 0.45, 9), DRT[1], 0.95, 1.2); px(g, f.x - 4, f.y - 1, DRT[3], 1, 2); px(g, f.x + 3, f.y, DRT[2], 1, 2);
-          const pts = []; for (let i = 0; i <= 6; i++) { const v = i / 6; pts.push([f.x + side * Math.sin(v * 1.8) * 5 * v, f.y - h * v]); }
-          thick(g, pts, 7, 4, BON[0]); thick(g, pts, 5, 2.5, BON[1]); thick(g, pts.map(([x, y]) => [x - side, y]), 2, 1, BON[2]);
-          const [mx, my] = pts[3]; thick(g, [[mx, my], [mx - side * 5, my - 4], [mx - side * 6, my - 7]], 3, 1, BON[1]); px(g, mx - side * 6, my - 8, BON[2], 1, 1); // 곁가지
-          const [tx, ty] = pts[6]; px(g, tx - 3, ty - 3, BON[0], 1, 6); px(g, tx - 2, ty - 3, BON[1], 1, 4); px(g, tx - 2, ty - 3, BON[2], 1, 2); px(g, tx + side * 2, ty - 1, BON[0], 1, 2); // 끝 마디
-          break; }
-        case 'grave': { const s = Math.min(1, u * 1.3), hh = R(s * 5); // 흙 무덤이 부풀고 갈라지며 손이 나온다
-          ditherShape(g, blob(f.x, f.y, 6 + s * 6, f.seed, 0.45, 10), DRT[1], 0.95, 1.3); ditherShape(g, blob(f.x, f.y - hh * 0.5, 4 + s * 4, f.seed + 1, 0.45, 9), DRT[2], 0.9, 1.2);
-          for (let i = 0; i < 3; i++) { const a = hs(i, f.seed) * TAU; thick(g, [[f.x, f.y - hh * 0.4], [f.x + Math.cos(a) * 8 * s, f.y + Math.sin(a) * 4 * s]], 1, 1, '#0c0806', s); }
-          if (u > 0.6) { const ux = (u - 0.6) / 0.4; bmp(g, HAND, f.x + 2, f.y - 3 - ux * 6, -0.3, { o: BON[2], m: '#6a7a58' }, 1, 1); px(g, f.x + 2, f.y - 2 - ux * 3, '#6a7a58', 1, 2); }
-          if (Math.random() < 0.2) this.cgP({ k: 'bit', x: f.x, y: f.y, z: hh, vx: (Math.random() - 0.5) * 30, vy: 0, vz: 50, max: 0.4, col: DRT[3], dk: DRT[0], s: 1 }); break; }
-        case 'rope': { const e = w.enemies.find((z) => z.id === f.id), m = w.enemies.find((z) => z.id === f.mid); if (!e || !m || m.dead) { f.t = Math.min(f.t, 0); break; }
-          const x1 = e.x + e.dir * 8, y1 = e.y - 24, x2 = m.x, y2 = m.y - 8, pts = []; for (let i = 0; i <= 10; i++) { const v = i / 10; pts.push([x1 + (x2 - x1) * v, y1 + (y2 - y1) * v + Math.sin(v * Math.PI) * 10 + Math.sin(v * 9 + w.t * 18) * 1.5]); }
-          thick(g, pts, 4, 3, FL[0]); thick(g, pts, 2.5, 2, FL[2]); for (let i = 1; i < 10; i += 3) px(g, pts[i][0], pts[i][1] - 1, FL[3]); break; }
-        case 'snap': { for (let i = 0; i < 6; i++) { const a = (i / 6) * TAU; thick(g, [[f.x + Math.cos(a) * 3, f.y + Math.sin(a) * 2], [f.x + Math.cos(a) * (6 + u * 14), f.y + Math.sin(a) * (4 + u * 8)]], 2, 1, FL[2], k); } break; }
-        case 'heal': { const e = w.enemies.find((z) => z.id === f.id); if (!e) { f.t = 0; break; } for (let i = 0; i < 8; i++) { const ph = (u * 1.4 + hs(i, f.seed)) % 1, x = e.x + (hs(i, f.seed + 1) - 0.5) * 34, y = e.y - 6 - ph * 40; // 살이 다시 붙는다: 고름빛 실이 위로
-          px(g, x, y, ROT[3], k * (1 - ph)); px(g, x, y + 1, ROT[2], k * (1 - ph)); px(g, x, y + 2, ROT[1], k * (1 - ph) * 0.6); } break; }
-        case 'annTele': { const n = R(f.r * TAU / 9), al = Math.min(1, u * 4), hot = u > 0.7; // 들썩이는 땅: 붉게 달아오른 흙 이빨이 바깥 둘레를 따라 선다
-          ditherShape(g, blob(f.x, f.y, f.r * 0.84, 3, 0.6, 22), '#8a1c14', al * (0.22 + u * 0.3), 1.04);
-          for (let i = 0; i < n; i++) { const a = (i / n) * TAU, x = f.x + Math.cos(a) * f.r, y = f.y + Math.sin(a) * f.r * 0.6, h = 3 + (i % 3) + (hot ? R(w.t * 30 + i) & 1 : 0); g.fillStyle = hexA('#1c0a08', al); g.fillRect(R(x) - 3, R(y) - h, 6, h + 1); g.fillStyle = hexA(hot ? '#ffb08a' : '#ff4a30', al); g.fillRect(R(x) - 2, R(y) - h + 1, 4, h - 1); } break; }
-        case 'annWall': { const n = R(f.r * TAU / 11), h0 = Math.sin(Math.PI * Math.min(1, u * 1.15 + 0.12)); // 발 구른 자리 둘레로 흙이 이빨처럼 솟았다 꺼진다 (뒤엣것부터)
-          for (const i of Array.from({ length: n }, (_, q) => q).sort((p, q) => Math.sin(p / n * TAU) - Math.sin(q / n * TAU))) { const a = i / n * TAU, x = f.x + Math.cos(a) * (f.r - 5), y = f.y + Math.sin(a) * (f.r - 5) * 0.6, h = (12 + hs(i, f.seed) * 12) * h0, wd = 6 + hs(i, f.seed + 1) * 3, lx = Math.cos(a) * 5; for (const [q, c] of [[1, DRT[0]], [0.72, DRT[2]], [0.4, DRT[3]]]) ditherShape(g, () => [[x - wd * q, y + 2 * q], [x - wd * 0.6 * q + lx * 0.4, y - h * 0.6 * q], [x + lx, y - h * q], [x + wd * 0.7 * q + lx * 0.4, y - h * 0.45 * q], [x + wd * q, y + 2 * q]], c, Math.min(1, k * 4), 1); } break; }
-        case 'annCrack': { const a = Math.min(1, k * 2.5), n = R(f.r * 0.9); // 원 둘레를 따라 갈라진 가는 틈 (군데군데 끊기고 흙이 들린다)
-          for (let i = 0; i < n; i++) { if (hs(R(i / 4), f.seed) < 0.3) continue; const an = (i / n) * TAU, jr = f.r - 2 + (hs(i, f.seed) - 0.5) * 3, x = f.x + Math.cos(an) * jr, y = f.y + Math.sin(an) * jr * 0.6;
-            px(g, x, y, '#0e0a06', a * 0.9); if (i % 3 === 0) px(g, x, y - 1, DRT[3], a * 0.6); }
-          for (let i = 0; i < 6; i++) { const an = hs(i, f.seed + 2) * TAU, pts = []; for (let j = 0; j <= 3; j++) { const d = f.r - 2 - j * 3, b = an + (hs(i * 4 + j, f.seed) - 0.5) * 0.12; pts.push([f.x + Math.cos(b) * d, f.y + Math.sin(b) * d * 0.6]); } thick(g, pts, 1, 1, '#0e0a06', a * 0.8); }
-          break; }
-        case 'swell': { const e = w.enemies.find((z) => z.id === f.id); if (!e) { f.t = 0; break; } const n = R(3 + u * 9); // 고름 주머니가 부풀며 깜박인다
-          for (let i = 0; i < n; i++) { const x = e.x + (hs(i, f.seed) - 0.5) * 34, y = e.y - 8 - hs(i, f.seed + 1) * 30, s = 1 + R(u * 2 * hs(i, 3)), on = (R(w.t * (8 + u * 14)) + i) & 1;
-            px(g, x - 1, y - 1, ROT[0], 1, s + 2); px(g, x, y, on ? ROT[3] : ROT[2], 1, s); } break; }
-        case 'mist': { const n = 14, r = f.r * (0.3 + u * 1.0); // 터진 피 줄기: 가운데서 사방으로 찢어져 뻗는 굵은 방울 줄 (끝으로 갈수록 가늘고 끊긴다)
-          for (let i = 0; i < n; i++) { const an = (i / n) * TAU + hs(i, f.seed) * 0.4, L = r * (0.7 + hs(i, f.seed + 1) * 0.6);
-            for (let d = L * 0.25; d < L; d += 2) { const v = d / L, x = f.x + Math.cos(an) * d, y = f.y - 10 + Math.sin(an) * d * 0.6 - Math.sin(v * Math.PI) * 6 * (1 - u);
-              if (hs(i * 31 + R(d), f.seed) < v * 0.55) continue; px(g, x, y, v < 0.5 ? BLD[2] : BLD[1], k, v < 0.4 ? 3 : v < 0.75 ? 2 : 1); } }
-          break; }
-        case 'curl': { const e = w.enemies.find((z) => z.id === f.id); if (!e) { f.t = 0; break; } if (Math.random() < 0.6) { const a = Math.random() * TAU; this.cgP({ k: 'dust', x: e.x + Math.cos(a) * 22, y: e.y + Math.sin(a) * 10, vx: -Math.cos(a) * 30, vy: -Math.sin(a) * 12, r: 3, max: 0.35, col: DRT[2], seed: (Math.random() * 99) | 0 }); } break; }
-        case 'smear': { const a = Math.min(1, k * 2), ca = Math.cos(f.ang), sa = Math.sin(f.ang); for (let i = -5; i <= 5; i++) { if (hs(i + 9, f.seed) < 0.3) continue; px(g, f.x + ca * i - sa * 4, f.y + sa * i * 0.6 + ca * 2, i % 3 ? '#3a1a10' : ROT[1], a * 0.8, 1); px(g, f.x + ca * i + sa * 4, f.y + sa * i * 0.6 - ca * 2, '#3a1a10', a * 0.7, 1); } break; }
-        case 'doorRot': { const s = Math.min(1, u * 1.15), x = R(f.x), y = R(f.y), sink = R(s * s * 40), rot = Math.min(1, u * 2); // 문이 썩어 땅속으로
-          g.save(); g.beginPath(); g.rect(x - 30, y - 60, 60, 66); g.clip();
-          const top = y - 32 + sink; g.fillStyle = '#0d0b10'; g.fillRect(x - 16, top, 32, 38); g.fillStyle = '#5a5464'; g.fillRect(x - 15, top + 1, 30, 37); g.fillStyle = '#100c18'; g.fillRect(x - 10, top + 7, 20, 31);
-          for (let i = 0; i < 70 * rot; i++) { const qx = x - 15 + hs(i, f.seed) * 30, qy = top + 1 + hs(i, f.seed + 1) * 37; px(g, qx, qy, i % 4 ? ROT[1] : FL[1], 0.9, i % 3 ? 1 : 2); }
-          for (let i = 0; i < 5; i++) { const qx = x - 13 + i * 6, dl = R(hs(i, f.seed) * 10 * rot); for (let j = 0; j < dl; j++) px(g, qx, top + 38 + j - sink * 0, ROT[2], 0.8); }
-          g.restore(); ditherShape(g, blob(x, y + 4, 22, f.seed, 0.35, 14), '#120a06', 0.8 * Math.min(1, u * 3), 1.3);
-          if (Math.random() < 0.6) this.cgP({ k: 'bit', x: x + (Math.random() - 0.5) * 30, y: y + 4, z: 0, vx: (Math.random() - 0.5) * 40, vy: 0, vz: 60, max: 0.5, col: ROT[2], dk: ROT[0], s: 1 });
-          if (Math.random() < 0.25) this.cgP({ k: 'fly', x: x + (Math.random() - 0.5) * 24, y: y - 10, vx: (Math.random() - 0.5) * 30, vy: -10, max: 1, seed: (Math.random() * 99) | 0 }); break; }
-        case 'bind': { const p = w.player, s = Math.min(1, u * 4), loose = f.t < 0.25 ? f.t / 0.25 : 1; // 썩은 살 덩굴이 땅에서 감아 올라온다
-          for (let i = 0; i < 5; i++) { const a = (i / 5) * TAU + hs(i, f.seed), x0 = p.x + Math.cos(a) * 16, y0 = p.y + Math.sin(a) * 8, pts = [];
-            for (let j = 0; j <= 7; j++) { const v = j / 7 * s * loose, an = a + Math.PI + v * 2.2; pts.push([x0 + (p.x - x0) * v + Math.cos(an) * 5 * v, y0 + (p.y - 8 - y0) * v - Math.sin(v * 3) * 6]); }
-            thick(g, pts, 4, 2, FL[0]); thick(g, pts, 2.5, 1, i % 2 ? FL[2] : ROT[2]); }
-          break; }
-        case 'headWind': { const x = f.x - Math.cos(f.ang) * u * 10, y = f.y - 14 - u * 8; bmp(g, HEAD, x, y, Math.sin(w.t * 30) * 0.08, PFL, 1, 3); break; }
-        case 'head': { const s = Math.min(1, u * 1.6), x = f.x + Math.cos(f.ang) * f.len * s, y = f.y + Math.sin(f.ang) * f.len * s - 14;
-          for (let i = 1; i < 6; i++) { const v = s - i * 0.05; if (v < 0) break; px(g, f.x + Math.cos(f.ang) * f.len * v, f.y + Math.sin(f.ang) * f.len * v - 14, i % 2 ? ROT[2] : FL[2], k * (1 - i / 6), 2); }
-          bmp(g, HEAD, x, y, u * 6, PFL, k, 3); if (u > 0.6 && !f.boomed) { f.boomed = true; this.cgBits(x, y + 14, 16, 70, 90, FL, 10, true); } break; }
-      }
-    }
-    if (!this._one) this.cgfx = L.filter((f) => f.t > 0);
   },
 };

@@ -6,7 +6,7 @@ const REACH = {
   slime: { slam: [0, 56], lash: [0, 116], ball: [0, 230], puff: [0, 58] },
   snow: { butt: [0, 80], slam: [0, 88], breath: [0, 118], slide: [58, 400], domino: [0, 230], fort: [58, 400] },
   queen: { wall: [0, 78], waltz: [0, 210], spikes: [0, 230] },
-  corpse: { hook: [0, 58], upper: [0, 60], slam: [0, 110], breath: [0, 92], spikes: [0, 195], grab: [45, 128], stomp: [0, 84], burst: [0, 92] },
+  corpse: { hook: [0, 60], upper: [0, 54], slam: [0, 90], breath: [0, 106], grab: [56, 235], stomp: [0, 96], burst: [0, 130] },
   necro: { swipe: [0, 54], ring: [0, 84], march: [0, 150] },
   storm: { dash: [0, 200], dash3: [0, 190], fan: [0, 230], gust: [0, 116], ring: [0, 84], screech: [0, 76], eye: [0, 200] },
   whale: { ram: [0, 175], tail: [0, 66], spout: [0, 245], song: [0, 180], swallow: [0, 160], shadow: [0, 190], drops: [0, 185], inhale: [0, 185], thunder: [0, 125] },

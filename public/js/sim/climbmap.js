@@ -316,11 +316,10 @@ const ARENAS = {
     for (const sx of [-1, 1]) for (let k = 0; k < 3; k++) A.rect(Math.round(A.cx + sx * A.rx * 0.67) - 1, 13 + k * 7, 2, 2, T_WALL);
   },
   // 41~50 그림자 묘지
-  wraithLord(A) { // 기사단 묘역: 줄지어 선 무덤 (1×2 벽) · 안개 웅덩이
+  wraithLord(A) { // 기사단 묘역: 줄지어 선 무덤 (2×1 벽) — 시체골렘의 늘어난 팔이 헛치면 여기에 박힌다 (2026-12-24 · 안개 웅덩이는 독 웅덩이와 헷갈려 뺐다)
     A.name = '기사단 묘역';
     A.rect(4, 9, A.tw - 8, A.th - 13, T_FLOOR);
     for (let y = 12; y < A.th - 7; y += 5) for (let x = 7; x < A.tw - 7; x += 6) { if (A.lane(x, y) || A.lane(x + 1, y)) continue; A.rect(x, y, 2, 1, T_WALL); }
-    for (let i = 0; i < 4; i++) A.disc(A.cx + A.rng.range(-0.75, 0.75) * A.rx, A.cy + A.rng.range(-0.4, 0.6) * A.ry, 2, T_LIQUID);
   },
   engraveKing(A) { // 왕좌의 방: 긴 홀 · 기둥 두 줄 · 왕좌로 이어진 붉은 비단길
     A.name = '왕좌의 방';

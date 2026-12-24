@@ -48,6 +48,11 @@ export const FLOW = {
   queen: { every: 2.4,
     chain: { wall: [['lance', [0.5, 0.7, 0.9], { wait: 0.05, free: true, when: (w, e, p, mv) => mv.won }], ['blink', [0.7, 0.85, 1], { wait: 0, free: true, when: (w, e, p) => D(e, p) < 92 }]], blink: [['lance', [0.7, 0.85, 1], { wait: 0, free: true }]], crush: [['lance', [0.5, 0.65, 0.8], { wait: 0.05 }]], spikes: [['chunk', [0.3, 0.45, 0.6], { wait: 0.05, when: (w, e, p) => D(e, p) > 74 }]] },
     rest: { ring: [0.95, 0.85, 0.75] }, row: { ring: ['rest', 7, null] } },
+  // 45 시체골렘: 붙잡고 끈다 — 후려쳐 밀고 올려쳐 띄운 뒤 떨어질 자리를 내리찍는다 · 던진 시체와 독안개에 정신이 팔린 사이 그 속에서 팔이 튀어나온다
+  //    잡히면 치켜들려 곁의 독 웅덩이에 던져진다 · 헛친 팔은 벽에 박히고 · 헛디디면 엎어지고 · 몸을 터뜨리면 살이 기어 돌아올 때까지 텅 비어 있다 (sim/corpse.js 가 제 손으로 만드는 빈틈)
+  corpse: { every: 2.4, busy: (e) => !!e.cgDown,
+    chain: { hook: [['upper', [0.45, 0.6, 0.75], { wait: 0, free: true, when: (w, e, p) => D(e, p) < 56 }]], upper: [['slam', [0.65, 0.8, 0.95], { wait: 0, free: true, when: (w, e, p, mv) => mv.won }]], toss: [['grab', [0.5, 0.65, 0.8], { wait: 0.05 }]], breath: [['grab', [0.6, 0.75, 0.9], { wait: 0.15 }]] },
+    rest: { slam: [0.6, 0.5, 0.4], hold: 0.35 } },
   // 65 공장관리자: 두 수를 이어 둔다 — 압착기로 벽에서 몰아내고 주먹 · 가시로 줄을 비우고 그 줄에 주먹 · 셔터를 내리고 문에 미사일 · 기름으로 밀어 넣고 레이저
   factory: { every: 2.4,
     chain: { press: [['rocket', 0.85, { wait: 0.25 }]], spikes: [['rocket', [0.8, 0.9, 1], { wait: 0 }]], shutter: [['missiles', 1, { wait: 0.1 }]],
