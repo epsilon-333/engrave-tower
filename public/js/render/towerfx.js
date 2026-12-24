@@ -217,11 +217,12 @@ export function drawTowerScreen(R, w, g, W, H, u, dt) {
 }
 
 // 보스 등장 동안 몸을 어떻게 보여 줄까: 떨어져 내린다(drop) · 땅에서 솟는다(rise) · 빛 조각이 모인다(form) · 걸어 나온다(walk)
+const SPLASHY = new Set(['sea', 'drg', 'slime']); // 물에서 솟는 보스는 흙 대신 물방울
 export function introPose(R, w, e) {
   if (!(e.introT > 0) || !e.introMax) return null;
   const k = 1 - e.introT / e.introMax;
   if (e.introStyle === 'drop') { const q = Math.min(1, k / 0.45); if (q < 1 && Math.random() < 0.3) R.parts.push({ x: e.x + (Math.random() - 0.5) * 30, y: e.y - 200 * (1 - q) ** 2, vx: 0, vy: 40, t: 0.4, max: 0.4, color: '#e8f0ff', g: 0, line: true }); return { lift: 220 * (1 - q) ** 2, alpha: 1, shadow: 0.3 + 0.7 * q }; }
-  if (e.introStyle === 'rise') { const q = Math.min(1, k / 0.5); if (q < 1 && Math.random() < 0.6) R.parts.push({ x: e.x + (Math.random() - 0.5) * e.r * 3, y: e.y + 2, vx: (Math.random() - 0.5) * 50, vy: -40 - Math.random() * 40, t: 0.6, max: 0.6, color: '#6a5a44', g: 160, size: 2 }); if (q < 1 && Math.random() < 0.2) R.shake = Math.max(R.shake, 2); return { sink: 1 - q, alpha: 1, shadow: q }; }
+  if (e.introStyle === 'rise') { const q = Math.min(1, k / 0.5); if (q < 1 && Math.random() < 0.6) R.parts.push({ x: e.x + (Math.random() - 0.5) * e.r * 3, y: e.y + 2, vx: (Math.random() - 0.5) * 50, vy: -40 - Math.random() * 40, t: 0.6, max: 0.6, color: SPLASHY.has(e.def.ownKit) ? '#9fe0f4' : '#6a5a44', g: 160, size: 2 }); if (q < 1 && Math.random() < 0.2) R.shake = Math.max(R.shake, 2); return { sink: 1 - q, alpha: 1, shadow: q }; }
   if (e.introStyle === 'form') { const q = Math.min(1, k / 0.55); if (q < 1) for (let i = 0; i < 2; i++) { const a = Math.random() * Math.PI * 2, r = 50 + Math.random() * 40; R.parts.push({ x: e.x + Math.cos(a) * r, y: e.y - 16 + Math.sin(a) * r * 0.6, vx: -Math.cos(a) * r * 2, vy: -Math.sin(a) * r * 1.2, t: 0.45, max: 0.45, color: e.def.proj?.color || (e.defId === 'bogHag' ? '#8fd84a' : '#e8dcff'), g: 0, size: 1 }); } return { lift: 0, alpha: q * q, shadow: q }; }
   return { lift: 0, alpha: 1, shadow: 1, walk: k < 0.6 };
 }

@@ -360,7 +360,7 @@ const ARENAS = {
     A.ell(A.cx, A.cy, A.rx, A.ry, T_FLOOR, 0.02);
     ringPillars(A, 6, 0.9, 0.7, Math.PI / 6);
   },
-  clockKeeper(A) { // 가라앉은 왕좌 (80층 바다의 왕 · sim/sea.js): 트인 둥근 홀 · 벽 쪽에만 무너진 기둥 (해일 · 유령선 · 말 떼가 가로지른다)
+  clockKeeper(A) { // 가라앉은 왕좌 (80층 바다의 왕 · sim/sea.js): 트인 둥근 홀 · 벽 쪽에만 무너진 기둥 (해일 · 유령선이 가로지른다)
     A.name = '가라앉은 왕좌';
     A.ell(A.cx, A.cy, A.rx, A.ry, T_FLOOR, 0.03);
     ringPillars(A, 10, 0.93, 0.7, Math.PI / 10);

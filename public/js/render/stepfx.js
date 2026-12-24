@@ -24,6 +24,7 @@ export const STEP_FX = {
   },
   event(r, w, ev, add) {
     if (ev.own === 'slime' && (ev.t === 'bossStep' || ev.t === 'bossLand')) { if (Math.hypot(w.player.x - ev.x, w.player.y - ev.y) < 260) r.shake = Math.max(r.shake || 0, ev.big ? 5 : ev.half ? 0.8 : 1.4); return kitFxEvent(r, w, ev.t === 'bossStep' ? { t: 'kjPlop', x: ev.x, y: ev.y + 3, half: ev.half } : { t: 'kjBurst', x: ev.x, y: ev.y + 2, r: ev.big ? 44 : 28, flat: true }); } // 슬라임은 먼지 대신 제 물보라
+    if (ev.own === 'sea' && ev.t === 'bossLand') return kitFxEvent(r, w, { t: ev.big ? 'skBurst' : 'skPound', x: ev.x, y: ev.y, r: 44 }); // 바다의 왕은 물결을 타고 내려선다
     if (ev.own === 'drg' && ev.t === 'bossLand') return kitFxEvent(r, w, { t: ev.big ? 'sdBurst' : 'sdSplash', x: ev.x, y: ev.y, r: ev.big ? 40 : 18, soft: true }); // 해룡은 물을 튀기며 내려선다
     if (ev.t === 'bossStep') { const S = STEP[ev.own]; if (!S) return true; const x = ev.x + (ev.dir || 0) * S.dx, y = ev.y + 4, liq = r.shoal || w.tileAt(x, y) === T_LIQUID, k = ev.half ? 0.7 : 1; add('dust', { x, y, r: S.r * k, n: S.n, P: liq ? WAT : S.P, q: liq ? 'wa' : ev.own, max: 0.42 }); if (S.c && !liq) add('foot', { x, y, max: 1.3 }); if (S.ember && !ev.half) kitFxEvent(r, w, { t: 'hsTrail', x, y }); if (Math.hypot(w.player.x - ev.x, w.player.y - ev.y) < 260) r.shake = Math.max(r.shake || 0, S.sh * k); sfx(liq ? 'splash' : S.s[0], { vol: S.s[1] * k, rate: S.s[2] }); return true; }
     if (ev.t === 'bossHop') { add('shade', { x: ev.x, y: ev.y, max: ev.dur }); return true; }

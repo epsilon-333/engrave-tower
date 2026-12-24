@@ -65,8 +65,8 @@ export const GAIT = {
   lode: (w, e, p, ux, uy, l, K) => { flip(w, e, K, 2.6, 4.4); return orbit(w, e, K, ux, uy, l, 112, 0.025, 1.05); },
   // 75 해룡: 구불구불 헤엄쳐 와 나를 스쳐 지나갔다가 다시 돌아온다
   drg: (w, e, p, ux, uy, l, K, ph) => { K.t = (K.t || 0) + DT; if (K.past > 0) K.past -= DT; else { const want = Math.atan2(uy, ux), d = wrap(want - (K.h ?? want)); K.h = (K.h ?? want) + Math.max(-3.4 * DT, Math.min(3.4 * DT, d)); if (l < 58) K.past = 0.9; } const a = K.h + Math.sin(K.t * 4.4) * 0.75; if (!clear(w, e, a, 26)) { K.past = 0; K.h = Math.atan2(uy, ux); return go(w, e, K, K.h, 1); } return [Math.cos(a) * (ph >= 2 ? 1.6 : 1.4), Math.sin(a) * (ph >= 2 ? 1.6 : 1.4)]; },
-  // 80 바다의 왕: 서두르지 않고 곧장 걸어온다
-  sea: (w, e, p, ux, uy, l, K) => { K.side ||= 1; return ease(K, l < 74 ? [0, 0] : [ux * 0.95, uy * 0.95], 0.08); },
+  // 80 바다의 왕: 서두르지 않고 곧장 밀고 온다 · 물이 찬 방에서는 물살을 타고 미끄러지듯 빨라진다
+  sea: (w, e, p, ux, uy, l, K) => { K.side ||= 1; const v = w.seaFlood ? 1.5 : 1.05; return ease(K, l < 62 ? [0, 0] : [ux * v, uy * v], w.seaFlood ? 0.04 : 0.08); },
   // 85 전갈 채찍꾼: 채찍 끝이 닿는 거리를 지킨다 · 파고들면 재빨리 빠진다
   whp: (w, e, p, ux, uy, l, K) => {
     flip(w, e, K, 0.7, 1.4); const back = Math.atan2(-uy, -ux);

@@ -13,7 +13,7 @@ const REACH = {
   lode: { palm: [0, 58], push: [0, 92], pull: [44, 240], shards: [0, 210], clap: [0, 260], sling: [54, 330], rail: [0, 400] },
   factory: { punch: [0, 66], combo: [0, 84], rocket: [0, 230] },
   drg: { bite: [0, 104], whip: [0, 96], surge: [60, 280], tail: [60, 270], pearl: [54, 230], breath: [54, 250] },
-  sea: { thrust: [0, 116], sweep: [0, 78], slam: [0, 235], geyser: [0, 235] },
+  sea: { thrust: [0, 128], sweep: [0, 92], slam: [0, 190], javelin: [60, 250], geyser: [0, 236], part: [0, 260] },
   whp: { lash: [0, 116], crack: [0, 175], hook: [30, 175], swing: [0, 120], kick: [0, 48], whirl: [30, 400] },
   pha: { hook: [34, 118], flail: [0, 175], obel: [40, 210], wraps: [0, 122], wing: [0, 116], gaze: [0, 200], scarab: [60, 400] },
   moon: { cleave: [0, 116], chop: [0, 125], wave: [0, 125], judge: [0, 225], pull: [0, 150], guard: [0, 90], spin: [0, 82], orbit: [0, 240], shatter: [0, 90], throw: [105, 330], stomp: [0, 150] },
@@ -24,7 +24,7 @@ const CLOSE = {
   slime: ['slam', 'lash', 'puff', 'bounce'], snow: ['butt', 'slam', 'breath'], queen: ['wall', 'spikes', 'blink', 'waltz'],
   corpse: ['hook', 'upper', 'slam', 'breath', 'stomp', 'burst', 'eat'], necro: ['swipe', 'hands', 'order', 'boom', 'raise', 'giant'], storm: ['gust', 'screech', 'dash', 'dive', 'fan'],
   whale: ['tail', 'fount', 'push'], lode: ['palm', 'push', 'clap', 'rods', 'shards'], factory: ['punch', 'combo'],
-  drg: ['bite', 'whip', 'dive'], sea: ['thrust', 'sweep', 'slam', 'geyser'], whp: ['lash', 'kick', 'crack', 'cross', 'fan', 'burrow'],
+  drg: ['bite', 'whip', 'dive'], sea: ['thrust', 'sweep', 'slam', 'geyser', 'part'], whp: ['lash', 'kick', 'crack', 'cross', 'fan', 'burrow'],
   pha: ['wing', 'wraps', 'flail', 'hook', 'pyra'], moon: ['cleave', 'spin', 'shatter', 'chop', 'pull', 'stomp', 'wave'], ecl: ['slash', 'pulse', 'plunge', 'annular', 'dial', 'corona'],
 };
 export const reachOk = (kit, k, d) => { const r = REACH[kit]?.[k]; return !r || (d >= r[0] && d <= r[1]); };

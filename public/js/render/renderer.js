@@ -1496,6 +1496,7 @@ export class Renderer {
     const stage = hop || art.sheet || art.mimic || e.held || def.boss || (e.pose && !atlas[`${art.base}_attack_anim_f0`]) || e.feignT > 0 || e.hidden ? -1 : mobStage(w, e), hasAtk = stage >= 0 && !art.beast && atlas[`${art.base}_attack_anim_f0`];
     let name = e._fr = hop ? hop.name : hasAtk ? frames(art.base, 'attack')[stage] : art.mob ? this.mobFrame(w, e, art) : art.sheet ? this.bossFrame(w, e, art) : this.animFrame(art.base, e.moving ? 'run' : 'idle', w.t + e.phase, e.moving ? (art.fpsRun || 10) : (art.fpsIdle || 6));
     if (e._whipT > w.t - 0.07) { const q = name.replace(/^(u_whipper3_[a-z]+)_anim/, '$10_anim'); if (atlas[q]) name = e._fr = q; } // 채찍이 손을 떠나 있는 동안은 같은 자세의 빈손 (채찍이 둘로 보이지 않게)
+    if (e.bare && def.ownKit === 'sea') { const q = name.replace(/^(u_seaKing3_[a-z]+)_anim/, '$10_anim'); if (atlas[q]) name = e._fr = q; } // 바다의 왕: 삼지창을 던진 동안은 맨손
     const big = art.big && e.mv && art.big[e.mv.k] && name.startsWith(art.big[e.mv.k].base) ? art.big[e.mv.k] : null; if (big) FY = big.fy;
     if (e._bm) { const bt = e.mv && art.big?.[e.mv.k]?.tip; e._bm.tip = atlas[name]?.tip || (bt ? [bt[0], bt[1] - 4 - FY] : null); e._bm.fy = FY; e._bm.pts = atlas[name]?.pts; } // 큰 칸 그림은 무기 끝 자리를 정의에 적는다 (발에서 잰 칸)
     const wind = e.windT > 0;

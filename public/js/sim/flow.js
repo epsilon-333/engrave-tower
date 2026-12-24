@@ -88,6 +88,12 @@ export const FLOW = {
       whip: [['surge', [0.6, 0.75, 0.9], { wait: 0, free: true, when: (w, e, p, mv) => mv.won && D(e, p) > 66 }]], tail: [['surge', [0.5, 0.65, 0.8], { wait: 0.05, when: (w, e, p) => D(e, p) > 66 }]], surge: [['whip', 0.6, { wait: 0, when: (w, e, p) => D(e, p) < 78 }], ['tail', [0.35, 0.5, 0.65], { wait: 0, when: (w, e, p) => D(e, p) > 90 }]],
       breath: [['bite', [0.5, 0.65, 0.8], { wait: 0, when: (w, e, p) => D(e, p) < 84 }]], whirl: [['bite', 1, { wait: 0, free: true, when: (w, e, p, mv) => mv.won && D(e, p) < 92 }]] },
     rest: { dive: [1.3, 1.15, 1], bite: (w, e, p, mv) => (mv.won ? 0 : 0.45), surge: 0.5, breath: 0.4, pearl: 0.6, whirl: 1.4 } },
+  // 80 바다의 왕: 쓸어 날려 보내고 창을 던진다 → 맨손으로 창을 찾으러 온다 · 물로 묶고 솟아 내려찍는다
+  sea: { every: 2.2, busy: (e) => !!e.bare,
+    chain: { sweep: [['javelin', [0.55, 0.7, 0.85], { wait: 0, free: true, when: (w, e, p, mv) => mv.won && D(e, p) > 84 }], ['thrust', [0.3, 0.45, 0.6], { wait: 0, when: (w, e, p, mv) => !mv.won && D(e, p) < 124 }]], thrust: [['sweep', [0.4, 0.55, 0.7], { wait: 0, when: (w, e, p) => D(e, p) < 74 }]],
+      geyser: [['slam', [0.6, 0.75, 0.9], { wait: 0, free: true, when: (w, e, p, mv) => mv.won }], ['thrust', [0.35, 0.5, 0.6], { wait: 0, when: (w, e, p) => D(e, p) < 118 }]], slam: [['geyser', [0.3, 0.45, 0.6], { wait: 0, when: (w, e, p) => D(e, p) > 70 }]],
+      tide: [['sweep', [0.7, 0.8, 0.9], { wait: 0, free: true, when: (w, e, p) => D(e, p) < 88 }], ['thrust', [0.6, 0.75, 0.9], { wait: 0, free: true, when: (w, e, p) => D(e, p) < 126 }]], part: [['thrust', [0.4, 0.55, 0.7], { wait: 0, when: (w, e, p) => D(e, p) < 126 }]], fetch: [['thrust', [0.4, 0.55, 0.7], { wait: 0, when: (w, e, p) => D(e, p) < 126 }], ['geyser', [0.3, 0.45, 0.6], { wait: 0, when: (w, e, p) => D(e, p) >= 126 }]] },
+    rest: { thrust: 0.4, sweep: (w, e, p, mv) => (mv.won ? 0 : 0.45), part: 0.5, tide: 0.5, geyser: 0.4, ship: 1.3, flood: 0.8 } },
 };
 
 const REST = {
