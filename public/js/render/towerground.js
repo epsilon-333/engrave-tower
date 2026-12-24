@@ -62,12 +62,12 @@ const THEMES = {
     face: { cols: ['#1c1e28', '#3e4252', '#585e72', '#b08a34'], kind: 'brick' }, mass: ['#101218', '#181a22', '#6e7588'],
     drip: null, bits: [['bolt', 0.06], ['gear', 0.02]],
   },
-  clock: { // 바다 신전: 물때 낀 청록 돌바닥 · 하얀 대리석 판이 드러나 있다 · 바다풀 · 조개 · 산호
-    base: ['#3c6468', '#4a7676', '#2c5058'], patch: { cols: ['#2a6a54', '#3c8462', '#1e4c44'], cover: 0.24, wall: 0.3, sc: 24 },
+  clock: { // 바다 신전: 물이 빠지면 드러나는 밝은 모래 바닥 · 하얀 대리석 판 · 산호 · 조개 (2026-12-24 사용자: 물이 찬 곳과 딱 달라 보이게 — 마른 곳은 모래빛 · 잠긴 곳만 푸르다)
+    base: ['#a8987a', '#b8a888', '#94866a'], patch: { cols: ['#c4b492', '#d0c29e', '#ac9c7c'], cover: 0.24, wall: 0.1, sc: 28 },
     face: { cols: ['#0e2430', '#28525e', '#3c7078', '#c8a868'], kind: 'column' }, mass: ['#08141c', '#0e1e28', '#5c9490'],
-    rock: { cols: ['#8cb0a8', '#a8c8bc', '#587c7c'], amt: 0.3, sc: 28 }, drip: 'kelp', bits: [['shell', 0.08], ['coral', 0.07], ['starfish', 0.04], ['pebble', 0.12], ['crack', 0.1], ['kelp', 0.08]],
+    rock: { cols: ['#c8c4b0', '#dcd8c4', '#98927e'], amt: 0.24, sc: 30 }, drip: 'kelp', bits: [['shell', 0.08], ['coral', 0.07], ['starfish', 0.04], ['pebble', 0.1], ['crack', 0.06], ['kelp', 0.05]],
   },
-  shoal: { // 바다 신전의 보스 방 (75 · 80층): 바닥이 얕은 물에 잠겨 있다 — 물 밑으로 대리석 판이 비친다 (움직이는 물빛은 render/shoal.js)
+  shoal: { // 바다 신전의 보스 방 (75층): 바닥이 얕은 물에 잠겨 있다 — 물 밑으로 대리석 판이 비친다 (움직이는 물빛은 render/shoal.js)
     base: ['#276070', '#2f7080', '#1f5062'], patch: { cols: ['#1d4c5c', '#235666', '#183f50'], cover: 0.22, wall: 0.25, sc: 34 },
     face: { cols: ['#0e2430', '#28525e', '#3c7078', '#c8a868'], kind: 'column' }, mass: ['#08141c', '#0e1e28', '#5c9490'],
     rock: { cols: ['#4a8a90', '#589a9c', '#33707c'], amt: 0.26, sc: 34 }, drip: 'kelp', bits: [['kelp', 0.03]],
@@ -84,7 +84,7 @@ const THEMES = {
   },
 };
 const GLY = [[30, 33, 45, 33, 30, 12], [12, 30, 12, 12, 12, 30], [63, 33, 63, 4, 4, 28], [2, 5, 10, 20, 40, 48], [18, 63, 18, 18, 63, 18], [28, 34, 28, 8, 28, 8], [48, 12, 3, 48, 12, 3], [8, 28, 62, 28, 20, 34]]; // 그림글자 (6×6 비트)
-export const isShoal = (w) => w.zone?.id === 'clock' && (w.climb?.f === 75 || w.climb?.f === 80);
+export const isShoal = (w) => w.zone?.id === 'clock' && w.climb?.f === 75;
 const themeOf = (w) => THEMES[isShoal(w) ? 'shoal' : w.zone.id === 'mirror' && w.climb?.f === 70 ? 'factory' : w.zone.id];
 export const hasGroundTheme = (world) => !!(world.zone && THEMES[world.zone.id] && !world.map.outdoor && !world.map.plaza && !world.map.ship && !world.map.underwater);
 

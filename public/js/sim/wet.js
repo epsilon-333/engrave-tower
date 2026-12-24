@@ -4,7 +4,7 @@ import { TILE } from './mapgen.js';
 const DT = 1 / 60;
 export const WET = { breath: 9, fill: 5, dmg: 0.05, slow: 0.86 }; // 숨 9초 · 뭍에서는 다섯 배로 찬다 · 다하면 1초마다 최대 체력 5%
 export function wetAt(w, x, y) {
-  const F = w.seaFlood; if (F && !F.spots.some((s) => s.t > 0 && Math.hypot(x - s.x, (y - s.y + 12) / 0.86) < s.r) /* 그린 방울과 같은 넓이 */) return true;
+  const F = w.seaFlood; if (F && !F.dry && !F.spots.some((s) => s.t > 0 && Math.hypot(x - s.x, (y - s.y + 12) / 0.86) < s.r) /* 그린 방울과 같은 넓이 */) return true;
   const Z = w.climb?.gz, m = w.map.climb?.wet; if (!m || Z?.tide == null || Z.airs.some((a) => Math.hypot(x - a.x, (y - a.y + 8) * 1.2) < 25)) return false; return m.lv[Math.floor(y / TILE) * w.tw + Math.floor(x / TILE)] > 1 - Z.tide;
 }
 // 가장 가까운 숨 쉴 곳: 공기방울 · 공기 구멍 · 물 밖 땅 (화살표가 가리킨다 · render/zonefx.js)
@@ -24,7 +24,7 @@ export const WetMethods = {
     const was = p.inWet, inf = !!p.buffs.waterBreath || this.f?.has('deepBreath'); p.inWet = wetAt(this, p.x, p.y);
     if (p.inWet !== was) this.emit({ t: p.inWet ? 'wetIn' : 'wetOut', x: p.x, y: p.y });
     if (inf) p.breath = max; else if (p.inWet) p.breath = Math.max(0, p.breath - DT); else p.breath = Math.min(max, p.breath + DT * WET.fill);
-    if (p.breath <= 0 && !this.over) { p.drownT = (p.drownT ?? 0) - DT; if (p.drownT <= 0) { p.drownT = 1; this.hurtPlayer(this.d.maxHp * (F ? F.dmg : WET.dmg), 'phys', null, { direct: true }); this.emit({ t: 'text', x: p.x, y: p.y - 26, text: '숨이 막힌다!', color: '#9fd8ff' }); } } else p.drownT = 0;
+    if (p.breath <= 0 && !this.over) { p.drownT = (p.drownT ?? 0) - DT; if (p.drownT <= 0) { p.drownT = 1; this.hurtPlayer(this.d.maxHp * (F ? F.dmg : WET.dmg), 'phys', null, { direct: true }); } } else p.drownT = 0;
     return true;
   },
 };

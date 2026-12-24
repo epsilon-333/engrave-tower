@@ -3,6 +3,7 @@ import { R, TAU, hs, px, pixels, dith, ditherShape, blob, hexA, memo, guideArrow
 import { TILE, T_WALL, T_CRACK, T_LIQUID } from '../sim/mapgen.js';
 import { sfx } from '../audio.js';
 import { airAt } from '../sim/wet.js';
+import { life, pocket, lungs } from './deep.js';
 const canvas = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
 const h2 = (x, y, s) => { let h = (Math.imul(x, 374761393) + Math.imul(y, 668265263) + Math.imul(s, 1442695041)) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
 const sm = (t) => t * t * (3 - 2 * t);
@@ -15,19 +16,20 @@ function wetPic(w, tide) {
   if (!C) { const F = new Float32Array(W * H).fill(-9); for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const t = w.tiles[((y / TILE) | 0) * w.tw + ((x / TILE) | 0)]; if (t === T_WALL || t === T_CRACK) continue; const fx = Math.max(0, x / TILE - 0.5), fy = Math.max(0, y / TILE - 0.5), x0 = fx | 0, y0 = fy | 0, u = fx - x0, v = fy - y0, x1 = Math.min(w.tw - 1, x0 + 1), y1 = Math.min(w.th - 1, y0 + 1); const a = lv[y0 * w.tw + x0], b = lv[y0 * w.tw + x1], c = lv[y1 * w.tw + x0], d = lv[y1 * w.tw + x1]; F[y * W + x] = a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v + (noise(x, y, 11, 3) - 0.5) * 0.05; } C = { F, P: new Map() }; wetC.set(w.map, C); }
   const q = Math.round(tide * 60); let P = C.P.get(q);
   if (!P) { P = canvas(W, H); const g = P.getContext('2d'), im = g.createImageData(W, H), D = im.data, th = 1 - q / 60;
-    for (let i = 0; i < C.F.length; i++) { const d = C.F[i] - th; if (d < 0) continue; const x = i % W, y = (i / W) | 0, k = i * 4, foam = d < 0.012, f2 = d > 0.03 && d < 0.04; const lit = foam || (f2 && noise(x, y, 6, 9) > 0.45); if (lit) { D[k] = 210; D[k + 1] = 244; D[k + 2] = 240; D[k + 3] = foam ? 235 : 130; continue; } const deep = d > 0.3 ? 2 : d > 0.12 ? (dith(x, y, (d - 0.12) / 0.18) ? 2 : 1) : d > 0.05 ? 1 : 0; const c = [[52, 150, 170, 105], [22, 98, 142, 128], [10, 62, 112, 150]][deep]; D[k] = c[0]; D[k + 1] = c[1]; D[k + 2] = c[2]; D[k + 3] = c[3]; }
+    for (let i = 0; i < C.F.length; i++) { const d = C.F[i] - th; if (d < 0) continue; const x = i % W, y = (i / W) | 0, k = i * 4, foam = d < 0.02, f2 = d > 0.034 && d < 0.046; const lit = foam || (f2 && noise(x, y, 6, 9) > 0.45); if (lit) { D[k] = 210; D[k + 1] = 244; D[k + 2] = 240; D[k + 3] = foam ? 255 : 150; continue; } const deep = d > 0.3 ? 2 : d > 0.12 ? (dith(x, y, (d - 0.12) / 0.18) ? 2 : 1) : d > 0.05 ? 1 : 0; const c = [[40, 162, 220, 142], [6, 98, 196, 154], [0, 58, 162, 162]][deep]; D[k] = c[0]; D[k + 1] = c[1]; D[k + 2] = c[2]; D[k + 3] = c[3]; }
     g.putImageData(im, 0, 0); C.P.set(q, P); if (C.P.size > 12) C.P.delete(C.P.keys().next().value); }
   return P;
 }
 // 물빛 그물(되풀이되는 128칸 무늬 여덟 장)
-const caustic = (f) => pixels('caustic' + f, 128, 128, (x, y) => { const p = (f / 8) * TAU, a = Math.sin((x / 128) * TAU * 3 + Math.sin((y / 128) * TAU * 2 + p) * 1.6 + Math.cos(p) * 0.6), b = Math.sin((y / 128) * TAU * 4 + Math.sin((x / 128) * TAU * 3 - p) * 1.5 + Math.sin(p) * 0.6), v = Math.abs(a + b); return v < 0.09 ? ['#c8fff4', 0.75] : v < 0.2 ? ['#7ce0dc', 0.38] : null; });
+const caustic = (f) => pixels('caustic' + f, 128, 128, (x, y) => { const p = (f / 8) * TAU, a = Math.sin((x / 128) * TAU * 3 + Math.sin((y / 128) * TAU * 2 + p) * 1.6 + Math.cos(p) * 0.6), b = Math.sin((y / 128) * TAU * 4 + Math.sin((x / 128) * TAU * 3 - p) * 1.5 + Math.sin(p) * 0.6), v = Math.abs(a + b), m = Math.sin((x / 128) * TAU * 2 - (y / 128) * TAU + p) + Math.sin((y / 128) * TAU * 3 + (x / 128) * TAU); return m < 0.35 ? null : v < 0.1 ? ['#b8f0ff', 0.6] : v < 0.2 ? ['#6cc4e8', 0.32] : null; });
 let tmp = null;
 function drawWet(r, w, g, cx, cy) {
   const Z = w.climb.gz, P = wetPic(w, Z.tide), X = Math.floor(cx) - 1, Y = Math.floor(cy) - 1, VW = r.VW + 3, VH = r.VH + 3; if (!tmp || tmp.width !== VW || tmp.height !== VH) tmp = canvas(VW, VH);
-  const t = tmp.getContext('2d'); t.globalCompositeOperation = 'copy'; t.drawImage(P, -X, -Y); t.globalCompositeOperation = 'source-atop'; const C = caustic(Math.floor(w.t * 5) % 8), ox = -(((X - R(w.t * 5)) % 128) + 128) % 128, oy = -((Y % 128) + 128) % 128; for (let y = oy; y < VH; y += 128) for (let x = ox; x < VW; x += 128) t.drawImage(C, x, y); g.drawImage(tmp, X, Y);
+  const t = tmp.getContext('2d'); t.globalCompositeOperation = 'copy'; t.drawImage(P, -X, -Y); t.globalCompositeOperation = 'source-atop'; const C = caustic(Math.floor(w.t * 5) % 8), ox = -(((X - R(w.t * 5)) % 128) + 128) % 128, oy = -((Y % 128) + 128) % 128; for (let y = oy; y < VH; y += 128) for (let x = ox; x < VW; x += 128) t.drawImage(C, x, y);
+  t.globalCompositeOperation = 'destination-out'; for (const a of Z.airs) { t.beginPath(); t.ellipse(a.x - X, a.y - 8 - Y, 25, 20.8, 0, 0, TAU); t.fill(); } g.drawImage(tmp, X, Y); // 방울 안은 마른 땅 그대로
   const lv = w.map.climb.wet.lv, wet = (x, y) => { const i = Math.floor(y / TILE) * w.tw + Math.floor(x / TILE); return lv[i] > 1 - Z.tide + 0.06 && w.tiles[i] !== T_WALL; };
-  for (let i = 0; i < 46; i++) { const T = 2.4 + hs(i, 1) * 2, n = Math.floor(w.t / T + hs(i, 2)), u = w.t / T + hs(i, 2) - n, x = X + hs(i, n + 3) * VW + Math.sin(u * 9 + i) * 2, y = Y + hs(i, n + 7) * VH - u * 26; if (!wet(x, y)) continue; const s = 1 + R(hs(i, 8) * 2); px(g, x, y, '#d8fffa', 0.8 * Math.min(1, (1 - u) * 4), s); if (s > 2) px(g, x + 1, y + 1, '#2c88a8', 0.8, 1); } // 떠오르는 물방울
-  for (const a of Z.airs) { if (!wet(a.x, a.y)) continue; const q = 25 + Math.sin(w.t * 3) * 1; for (let i = 0; i < 120; i++) { const an = (i / 120) * TAU, wb = 1 + 0.015 * Math.sin(an * 5 + w.t * 5); px(g, a.x + Math.cos(an) * q * wb, a.y - 8 + Math.sin(an) * q * 0.82 * wb, an > 3.4 && an < 5.3 ? '#ffffff' : an > 0.4 && an < 2.7 ? '#6cbccc' : '#c8f4f0', 1, an > 3.7 && an < 4.7 ? 2 : 1); } for (let i = 0; i < 9; i++) px(g, a.x + Math.cos(3.75 + i * 0.07) * q * 0.76, a.y - 8 + Math.sin(3.75 + i * 0.07) * q * 0.62, '#ffffff', 0.9, 2); }
+  life(g, w, X, Y, VW, VH, 1, (x, y) => wet(x, y) && !Z.airs.some((a) => Math.hypot(x - a.x, (y - a.y + 8) * 1.2) < 25));
+  for (const a of Z.airs) if (wet(a.x, a.y)) pocket(g, a.x, a.y - 8, 25 + Math.sin(w.t * 3), 0.83, w.t);
 }
 // 공기방울이 새는 바닥 틈 (물이 빠져도 보인다)
 function drawVents(r, w, g) { for (const a of w.climb.gz.airs) { for (let i = 0; i < 9; i++) { const an = (i / 9) * TAU + 0.3; px(g, a.x + Math.cos(an) * 8 - 2, a.y + Math.sin(an) * 5 - 2, '#0a2028', 1, 6); px(g, a.x + Math.cos(an) * 8 - 1, a.y + Math.sin(an) * 5 - 2, i % 2 ? '#d88c78' : '#b86a68', 1, 4); px(g, a.x + Math.cos(an) * 8 - 1, a.y + Math.sin(an) * 5 - 2, '#f4bca0', 1, 2); } for (let i = 0; i < 9; i++) { const u = (w.t * 0.9 + i / 9) % 1; px(g, a.x + Math.sin(i * 2.3 + u * 5) * 4, a.y - u * 34, '#e8fffc', 1 - u, 1 + (i % 3)); } } }
@@ -57,7 +59,7 @@ export function drawSpace(r, w, g, cx, cy, voids) {
 export function zone3Event(r, w, ev) {
   switch (ev.t) {
     case 'wetIn': case 'wetOut': r.zfx ||= []; r.zfx.push({ k: 'rip', x: ev.x, y: ev.y, t: 0.5, max: 0.5 }); sfx('splash', { vol: ev.t === 'wetIn' ? 0.5 : 0.3, rate: 1.2 }); return true;
-    case 'tideTurn': sfx('wave', { vol: 0.8, rate: ev.up ? 0.6 : 0.9 }); r.note?.(ev.up ? '물이 차오른다' : '물이 빠진다', '#9fe8ff'); return true;
+    case 'tideTurn': sfx('wave', { vol: 0.8, rate: ev.up ? 0.6 : 0.9 }); return true;
     case 'sinkGulp': (r.zfx ||= []).push({ k: 'sand', x: ev.x, y: ev.y, t: 0.6, max: 0.6, sd: (Math.random() * 99) | 0 }); sfx('steam', { vol: 0.6, rate: 0.5 }); return true;
     case 'stormTele': r.gustTele = { ang: ev.ang, t: ev.dur, max: ev.dur, col: '#f4d48c' }; sfx('wave', { vol: 0.6, rate: 1.5 }); return true;
     case 'stormOn': r.gustTele = null; r.sandS = { ang: ev.ang, t: ev.dur, max: ev.dur }; sfx('steam', { vol: 0.9, rate: 0.35 }); setTimeout(() => sfx('steam', { vol: 0.7, rate: 0.3 }), 1200); return true;
@@ -79,7 +81,7 @@ export function drawZone3(r, w, g, cx, cy, over, dt) {
       if (f.k === 'rip') for (let i = 0; i < 26; i++) { const a = (i / 26) * TAU; if (i % 5 === 0) continue; px(g, f.x + Math.cos(a) * (5 + u * 13), f.y + Math.sin(a) * (3 + u * 7), '#d8fffa', 1 - u, u < 0.4 ? 2 : 1); } }
     return;
   }
-  if (Z.tide != null && w.map.climb?.wet) { drawWet(r, w, g, cx, cy); const p = w.player; if (p.inWet && !w.seaFlood && !p.buffs.waterBreath && p.breath < p.breathMax * 0.65) { if (!(r.airT > w.t && r.airT < w.t + 0.4)) { r.airT = w.t + 0.3; r.airP = airAt(w, p); } if (r.airP) guideArrow(g, w, r.airP.x, r.airP.y, '#6cf0ff', '#ffffff'); } } // 숨이 줄면 가까운 숨 쉴 곳을 가리킨다
+  if (Z.tide != null && w.map.climb?.wet) { drawWet(r, w, g, cx, cy); const p = w.player; if (!w.seaFlood) lungs(g, w); if (p.inWet && !w.seaFlood && !p.buffs.waterBreath && p.breath < p.breathMax * 0.65) { if (!(r.airT > w.t && r.airT < w.t + 0.4)) { r.airT = w.t + 0.3; r.airP = airAt(w, p); } if (r.airP) guideArrow(g, w, r.airP.x, r.airP.y, '#6cf0ff', '#ffffff'); } } // 숨이 줄면 가까운 숨 쉴 곳을 가리킨다
   for (const f of L) { const u = 1 - f.t / f.max;
     if (f.k === 'star') { const v = Math.max(0, (u - 0.45) / 0.55), x = f.x + (1 - v) * 130, y = f.y - (1 - v) * 210; if (v > 0) { for (let i = 0; i < 34; i++) { const k = i / 34, o = (hs(i, f.sd) - 0.5) * 7 * k; px(g, x + i * 1.6 + o, y - i * 2.6 + o, STC[k < 0.2 ? 3 : k < 0.5 ? 2 : 1], 1 - k, k < 0.4 ? 3 : 2); } ditherShape(g, (s) => { const o = []; for (let i = 0; i < 10; i++) { const a = (i / 10) * TAU + w.t * 9, q = (i & 1 ? 4 : 10) * s; o.push([x + Math.cos(a) * q, y + Math.sin(a) * q]); } return o; }, STC[2], 1, 1.25); px(g, x - 2, y - 2, '#ffffff', 1, 4); } }
     if (f.k === 'boom') { for (let i = 0; i < 22; i++) { const a = (i / 22) * TAU + hs(i, f.sd), d = f.r * (0.2 + u * (0.7 + hs(i, 2) * 0.6)), z = Math.sin(u * 3.1) * (6 + hs(i, 4) * 20); for (let j = 0; j < 4; j++) px(g, f.x + Math.cos(a) * (d - j * 2), f.y + Math.sin(a) * (d - j * 2) * 0.62 - z, STC[3 - j], 1 - u, j < 1 ? 3 : 2); } }
