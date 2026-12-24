@@ -45,6 +45,7 @@ import { STORY_ITEMS } from '../data/story.js';
 import { sfx } from '../audio.js';
 import { drawClimbObject } from './climbfx.js';
 import { drawTowerFloor, drawTowerOver, drawLightPillar, introPose } from './towerfx.js';
+import { drawVoid } from './skyisle.js';
 
 export const FONT = 'Galmuri11, "Malgun Gothic", "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", sans-serif';
 export const GLOW = { mirrorShard: [16, '#e8f4ff'], lightShard: [18, '#ffe8a0'], starDust: [14, '#c8d8ff'], glowshroom: [26, '#5affd0'], candle: [30, '#ffb04a'], brazier: [46, '#ffa040'], ember: [18, '#ff7a2a'], crystalB: [22, '#7ad8ff'], crystalR: [22, '#ff5a2a'], glowPlant: [24, '#7af0ff'] };
@@ -669,6 +670,7 @@ export class Renderer {
     g.imageSmoothingEnabled = false;
     if (w.map.outdoor) { this.drawChunks(w, cx, cy); this.drawOutdoorLife(w, cx, cy); if (w.farmRect && w.life) for (const [key, pl] of Object.entries(w.life.farm)) { const [fx, fy] = key.split(',').map(Number); drawSoil(g, fx, fy, !!pl.wateredAt, w.t); } }
     else { // 보이는 곳만 잘라 그린다 (큰 맵 그림 전체를 매 장면 넘기지 않게)
+      if (w.voidZone) drawVoid(this, w, g, cx, cy); // 떠 있는 섬: 지도의 빈 곳으로 하늘이 비친다
       const mc = this.mapCanvasNight && (this.nightK || 0) > 0.42 ? this.mapCanvasNight : this.mapCanvas;
       const sx = Math.max(0, cx - 2), sy = Math.max(0, cy - 2), sw = Math.min(mc.width - sx, VW + 4), sh = Math.min(mc.height - sy, VH + 4);
       if (sw > 0 && sh > 0) g.drawImage(mc, sx, sy, sw, sh, sx, sy, sw, sh);
@@ -1249,7 +1251,7 @@ export class Renderer {
     }
     const bg = e.mv && art.big?.[e.mv.k]; // 몸에서 뻗은 촉수 · 꼬리 · 채찍까지 한 장으로 찍은 큰 칸 (2026-12-23): 기술이 흐른 시간으로 장면을 고른다
     if (bg) { const [row, u] = bg.f(e.mv), q = frames(bg.base, row); if (q.length) { M.vd = e.dir || 1; M.kind = 'big'; M.kT = w.t; M.last = null; return q[Math.max(0, Math.min(q.length - 1, Math.floor(u * q.length)))]; } }
-    if (e.mv?.show) { const q = frames(base, e.mv.show); if (q.length) { M.kind = 'show'; M.kT = w.t; M.last = null; const n = Math.max(0, Math.floor((w.t - e.mv.showAt) * (e.mv.showFps || 11))), Lp = e.mv.showLoop; return q[Lp === 'all' ? n % q.length : Lp ? Lp[0] + n % (Lp[1] - Lp[0]) : Math.min(q.length - 1, n)]; } } // 기술 도중에 다른 줄로 갈아탄다 (해룡: 파고든 뒤 솟기)
+    if (e.mv?.show) { const q = frames(base, e.mv.show); if (q.length) { M.kind = 'show'; M.kT = w.t; M.last = null; const n = Math.max(0, Math.floor((w.t - e.mv.showAt) * (e.mv.showFps || 11))), Lp = e.mv.showLoop; return q[Lp === 'all' ? n % q.length : Lp ? (e.mv.showIn ? (n < Lp[0] ? n : Lp[0] + (n - Lp[0]) % (Lp[1] - Lp[0])) : Lp[0] + n % (Lp[1] - Lp[0])) : Math.min(q.length - 1, n)]; } } // 기술 도중에 다른 줄로 갈아탄다 (해룡: 파고든 뒤 솟기)
     const charging = e.mv?.k === 'charge' && e.mv.t <= e.mv.run; // 돌진: 달리는 그림을 빠르게
     const gt = art.gait && !e.mv && !(e.windT > 0) && w.t - (e.gt?.act ?? -9) < 0.12 ? e.gt : null; // 제 걸음(sim/gait.js): 발이 닿는 때에 맞춰 장면을 고른다
     let kind;
@@ -1477,7 +1479,7 @@ export class Renderer {
       if (dt > 0 && Math.random() < 0.35) this.parts.push({ x: e.x, y: e.y + 2, vx: 0, vy: -6, t: 0.6, max: 0.6, color: '#a89880', g: 0, puff: true, size: 3 }); // 흙먼지
       e._top = null; return;
     }
-    if (e.sbGone || e.swGone || e.kGone) return; // 폭풍 새가 하늘로 사라졌다 (sim/storm.js vanish)
+    if (e.swGone || e.kGone) return; // 폭풍 새가 하늘로 사라졌다 (sim/storm.js vanish)
     if (e.hidden) {
       // 땅속 잠복: 흙더미만 보인다
       const bump = Math.sin(w.t * 3 + e.phase) * 0.6;
@@ -1828,10 +1830,10 @@ export class Renderer {
       g.restore(); g.globalAlpha = 1; return;
     }
     if ((p.held || p.flung) && img) { // 붙잡혔다 · 던져졌다 (sim/corpse.js): 치켜든 두 손 위에 눕혀 들린다 · 큰 손에 젖혀진 채 끌려간다 · 빙글 돌며 날아간다
-      const H = p.held, e = H && w.enemies.find((z) => z.id === H.id), q = H?.k === 'hold' && e ? this.bossTip(e) : null, im = sprite(this.animFrame(art.base, 'run', w.t, H ? 15 : 9), art.tint || '', p.hitFlash > 0 ? '#ff6060' : false, (q ? e.dir : p.dir) < 0) || img;
-      if (!H) this.shadow(p.x, p.y + 4, 3 + 4 * Math.max(0, 1 - p.air / 80)); else if (!q) this.shadow(p.x, p.y + 4, 7);
+      const H = p.held, e = H && w.enemies.find((z) => z.id === H.id), sn = H?.k === 'snatch' && e, q = H?.k === 'hold' && e ? this.bossTip(e) : sn ? { x: e.x + Math.sin(w.t * 9) * 2, y: e.y + 4 - (e.jumpH || 0) - 20 } : null, im = sprite(this.animFrame(art.base, 'run', w.t, H ? 15 : 9), art.tint || '', p.hitFlash > 0 ? '#ff6060' : false, (q ? e.dir : p.dir) < 0) || img;
+      if (!H) this.shadow(p.x, p.y + 4, 3 + 4 * Math.max(0, 1 - p.air / 80)); else if (!q || sn) this.shadow(p.x, p.y + 4, 7);
       g.save();
-      if (q) { g.translate(Math.round(q.x), Math.round(q.y)); g.rotate(-e.dir * Math.PI / 2); }
+      if (q) { g.translate(Math.round(q.x), Math.round(q.y)); g.rotate(sn ? Math.sin(w.t * 9 + 1) * 0.35 : -e.dir * Math.PI / 2); }
       else if (H) { g.translate(Math.round(p.x), Math.round(p.y - 7)); g.rotate((e && e.x < p.x ? 1 : -1) * Math.PI / 4); }
       else { const F = p.flung; g.translate(Math.round(p.x), Math.round(p.y + 4 - p.air - im.height / 2)); g.rotate((F.x2 >= F.x1 ? 1 : -1) * Math.round(F.t * 13 * 4 / Math.PI) * Math.PI / 4 + (F.z0 ? -p.dir * Math.PI / 2 : 0)); }
       g.drawImage(im, Math.round(-im.width / 2), Math.round(-im.height / 2)); g.restore(); g.globalAlpha = 1; return;

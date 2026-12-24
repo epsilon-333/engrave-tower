@@ -8,7 +8,7 @@ const REACH = {
   queen: { wall: [0, 78], waltz: [0, 210], spikes: [0, 230] },
   corpse: { hook: [0, 60], upper: [0, 54], slam: [0, 90], breath: [0, 106], grab: [56, 235], stomp: [0, 96], burst: [0, 130] },
   necro: { swipe: [0, 60] },
-  storm: { dash: [0, 200], dash3: [0, 190], fan: [0, 230], gust: [0, 116], ring: [0, 84], screech: [0, 76], eye: [0, 200] },
+  storm: { dash: [0, 215], carpet: [0, 250], fan: [0, 235], gust: [0, 118], screech: [0, 84], circle: [0, 215] },
   whale: { ram: [0, 175], tail: [0, 66], spout: [0, 245], song: [0, 180], swallow: [0, 160], shadow: [0, 190], drops: [0, 185], inhale: [0, 185], thunder: [0, 125] },
   lode: { gears: [0, 125], coils: [0, 260] },
   factory: { punch: [0, 66], combo: [0, 84], rocket: [0, 230] },
@@ -22,7 +22,7 @@ const REACH = {
 const CLOSE = {
   golem: ['clap', 'ripple'], witch: ['broom', 'croc'], horn: ['butt', 'rush', 'spin', 'leap'], chief: ['stake', 'axe', 'maw'],
   slime: ['slam', 'lash', 'puff', 'bounce'], snow: ['butt', 'slam', 'breath'], queen: ['wall', 'spikes', 'blink', 'waltz'],
-  corpse: ['hook', 'upper', 'slam', 'breath', 'stomp', 'burst', 'eat'], necro: ['swipe', 'hands', 'order', 'boom', 'raise', 'giant'], storm: ['gust', 'ring', 'screech', 'dash', 'fan', 'dive'],
+  corpse: ['hook', 'upper', 'slam', 'breath', 'stomp', 'burst', 'eat'], necro: ['swipe', 'hands', 'order', 'boom', 'raise', 'giant'], storm: ['gust', 'screech', 'dash', 'dive', 'fan'],
   whale: ['tail', 'swallow', 'inhale', 'thunder', 'ram', 'song'], lode: ['gears', 'junk', 'poles'], factory: ['punch', 'combo'],
   drg: ['bite', 'whip', 'roar', 'coil'], sea: ['thrust', 'sweep', 'slam', 'geyser'], whp: ['lash', 'kick', 'crack', 'cross', 'fan', 'burrow'],
   pha: ['wing', 'wraps', 'flail', 'hook', 'pyra'], moon: ['cleave', 'spin', 'shatter', 'chop', 'pull', 'stomp', 'wave'], ecl: ['slash', 'pulse', 'plunge', 'annular', 'dial', 'corona'],

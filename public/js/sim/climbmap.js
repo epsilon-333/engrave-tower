@@ -86,6 +86,7 @@ function finish(M, zone, rng, f, kind, start, center, doors, extra = {}) {
     camp: [], merchant: [], shrines: [], goblins: [], objects: [], noPortal: true, nodes: [], digs: [], // 캐기 · 파기 자리는 없다
     palace: extra.palace || null, // 왕좌 · 붉은 비단길 (마지막 왕)
     crypt: extra.crypt || null, // 망자의 예배당: 바닥의 무덤 덮개 (50층 사령술사)
+    nest: extra.nest || null, // 폭풍의 둥지: 굵은 나뭇가지를 엮은 큰 둥지 (55층 폭풍 새)
     climb: { kind, spawns, center, doors, dist, ...feats },
     journals, veil,
   };
@@ -239,7 +240,7 @@ function bossRoom(zone, rng, f, kind) {
   for (let y = A.lair.y - 1; y <= A.lair.y + 1; y++) for (let x = A.lair.x - 1; x <= A.lair.x + 1; x++) t[idx(x, y)] = T_FLOOR;
   if (A.feats.shifts) for (const k of Object.keys(A.feats.shifts)) A.feats.shifts[k] = A.feats.shifts[k].filter((i) => { const x = i % tw, y = (i / tw) | 0; return !(Math.abs(x - ix) <= 2 && (y >= cy || y <= top + 5)) && Math.hypot(x - A.lair.x, y - A.lair.y) > 2; });
   const center = { x: ix, y: Math.floor(cy) };
-  return finish(M, zone, rng, f, kind, start, center, doors, { lair: A.lair, feats: A.feats, name: A.name, palace: A.palace, crypt: A.crypt, sky: A.sky, bare: A.bare });
+  return finish(M, zone, rng, f, kind, start, center, doors, { lair: A.lair, feats: A.feats, name: A.name, palace: A.palace, crypt: A.crypt, nest: A.nest, sky: A.sky, bare: A.bare });
 }
 
 // 기둥 넷이 있는 둥근 방 (예전 그대로 · 정해진 결투장이 없는 보스)
@@ -331,7 +332,7 @@ const ARENAS = {
   // 51~60 하늘 정원
   stormHarpy(A) { // 떠 있는 섬: 가운데 섬 · 작은 섬 넷 · 좁은 구름다리 — 돌풍에 떨어지지 않게
     A.name = '폭풍의 둥지';
-    A.ell(A.cx, A.cy, A.rx * 0.52, A.ry * 0.55, T_FLOOR, 0.12);
+    A.ell(A.cx, A.cy, A.rx * 0.56, A.ry * 0.6, T_FLOOR, 0.1); A.nest = { x: A.ix, y: Math.floor(A.cy), r: 4.2 }; A.lair = { x: A.ix, y: Math.floor(A.cy) };
     const isl = [[-0.72, -0.3], [0.72, -0.3], [-0.68, 0.48], [0.68, 0.48]];
     for (const [ox, oy] of isl) { const x = A.cx + ox * A.rx, y = A.cy + oy * A.ry; A.ell(x, y, 3.6, 3, T_FLOOR, 0.15); for (let k = 0.2; k <= 0.85; k += 0.05) A.set(A.cx + ox * A.rx * k, A.cy + oy * A.ry * k, T_FLOOR); }
     A.sky = true;

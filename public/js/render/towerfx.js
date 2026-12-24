@@ -2,7 +2,7 @@
 // 모두 칸에 맞춘 도트로 그린다 (몸 둘레 고리 · 빛나는 막대 없이)
 import { hexA } from './color.js';
 import { TILE, T_LIQUID } from '../sim/mapgen.js';
-import { drawSpace, zone3Event, drawZone3 } from './zonefx.js';
+import { zone3Event, drawZone3 } from './zonefx.js';
 import { renderMap } from './tiles.js';
 import { sprite, frames } from './assets.js';
 import { RACE_ART } from '../data/art.js';
@@ -67,7 +67,6 @@ export function towerEvent(R, w, ev) {
 export function drawTowerFloor(R, w, g, cx, cy) {
   const C = w.climb; if (!C) return;
   const t = w.t, inView = (x, y, m = 40) => x > cx - m && x < cx + R.VW + m && y > cy - m && y < cy + R.VH + m;
-  if (w.voidZone) drawSky(R, w, g, cx, cy);
   drawZone3(R, w, g, cx, cy, false, 0);
   // 시계 문자판: 바닥에 새긴 큰 원 · 눈금 열둘 · 도는 두 바늘 (시간이 멈추면 바늘도 멈춘다)
   const cf = w.map.climb?.clockFace;
@@ -125,60 +124,6 @@ export function drawTowerFloor(R, w, g, cx, cy) {
 
 // 하늘 정원: 발밑이 하늘인 칸 — 물이 아니라 아득한 아래 하늘: 위(화면 위)는 짙은 파랑 → 아래로 갈수록 밝아지고,
 // 멀리 구름 바다가 천천히(시차) 흐르고, 가까운 구름 자락이 더 빨리 스쳐 간다 · 섬 가장자리에는 흙 · 바위 밑동과 늘어진 뿌리
-const SKY = ['#3f78c8', '#4c88d4', '#5b98de', '#6ea8e6', '#86baee', '#a2ccf4'];
-function cloud(g, x, y, s, lit, mid, dark) { // 뭉게구름 하나 (도트 덩어리 셋)
-  px(g, dark, x - s * 2, y + 1, s * 4, Math.max(2, s >> 1) + 1);
-  px(g, mid, x - s * 2, y - s + 1, s * 4, s); px(g, mid, x - s, y - s * 2 + 2, s * 2, s);
-  px(g, lit, x - s * 2 + 1, y - s + 1, s * 2, 1); px(g, lit, x - s + 1, y - s * 2 + 2, s + 1, 1);
-}
-let skyCache = null;
-function drawSky(R, w, g, cx, cy) {
-  const t = w.t, x0 = Math.max(0, Math.floor(cx / TILE) - 1), y0 = Math.max(0, Math.floor(cy / TILE) - 1);
-  const x1 = Math.min(w.tw - 1, x0 + Math.ceil(R.VW / TILE) + 2), y1 = Math.min(w.th - 1, y0 + Math.ceil(R.VH / TILE) + 2);
-  const voids = [];
-  for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) if (w.tiles[y * w.tw + x] === T_LIQUID) voids.push(x, y);
-  if (!voids.length) return;
-  if (w.zone.gimmick === 'space') return drawSpace(R, w, g, cx, cy, voids);
-  g.save(); g.beginPath();
-  for (let i = 0; i < voids.length; i += 2) g.rect(voids[i] * TILE, voids[i + 1] * TILE, TILE, TILE);
-  g.clip();
-  // 하늘 띠 (화면에 붙어 있다 = 아주 멀다) · 띠 사이는 점묘로 섞는다
-  const VX = Math.floor(cx), VY = Math.floor(cy), bh = Math.ceil(R.VH / SKY.length) + 1;
-  // 렉 줄이기 (2026-12-09): 띠 · 점묘는 화면 크기가 같으면 한 번 그려 둔 그림을 다시 쓴다 (예전엔 장면마다 점 수천 개)
-  const key = `${R.VW}x${R.VH}`;
-  if (!skyCache || skyCache.key !== key) {
-    const c = document.createElement('canvas'); c.width = R.VW + 4; c.height = bh * SKY.length + 3; const q = c.getContext('2d');
-    for (let b = 0; b < SKY.length; b++) {
-      q.fillStyle = SKY[b]; q.fillRect(0, b * bh, c.width, bh + 1);
-      if (b) { q.fillStyle = SKY[b - 1]; for (let xx = 0; xx < c.width; xx += 2) { q.fillRect(xx, b * bh, 1, 1); q.fillRect(xx + 1, b * bh + 2, 1, 1); } }
-    }
-    skyCache = { key, c };
-  }
-  g.drawImage(skyCache.c, VX - 2, VY);
-  // 먼 구름 바다 (시차 0.35)
-  const far = (lx, ly, sc, sp, cols, n, seed) => {
-    const ox = cx * sc - t * sp, oy = cy * sc, span = R.VW + 120, vspan = R.VH + 80;
-    for (let i = 0; i < n; i++) {
-      const hx = ((i * 97 + seed) * 7919) % span, hy = ((i * 61 + seed) * 4513) % vspan;
-      const X = VX + ((((hx - ox) % span) + span) % span) - 60, Y = VY + ((((hy - oy) % vspan) + vspan) % vspan) - 40;
-      cloud(g, Math.round(X), Math.round(Y), lx + (i % 3), ...cols);
-    }
-  };
-  far(3, 0, 0.35, 3, ['#f4faff', '#d6e8f8', '#a8c4e2'], 14, 11);
-  far(2, 0, 0.75, 9, ['#ffffff', '#e8f2fc', '#bcd4ec'], 8, 53); // 가까운 구름 자락
-  g.restore();
-  // 섬 밑동: 위 칸이 땅이면 흙 · 바위가 아래로 내려오고 끝이 들쭉날쭉 · 뿌리가 늘어진다 · 밑동 아래 옅은 안개
-  for (let i = 0; i < voids.length; i += 2) {
-    const x = voids[i], y = voids[i + 1];
-    if (y === 0 || w.tiles[(y - 1) * w.tw + x] === T_LIQUID) continue;
-    const X = x * TILE, Y = y * TILE, h = (x * 13 + y * 7) % 5;
-    px(g, '#6a5236', X, Y, TILE, 3); px(g, '#4e3c2a', X, Y + 3, TILE, 4); px(g, '#3a2e22', X, Y + 7, TILE, 2);
-    for (let k = 0; k < TILE; k += 4) { const d = (k * 3 + h * 5) % 5; px(g, '#3a2e22', X + k, Y + 9, 4 - (d & 1), d); px(g, '#2a2018', X + k + 1, Y + 9 + d, 2, 1); }
-    px(g, '#7c6446', X, Y, TILE, 1); px(g, '#8a8a80', X + h * 2, Y + 4, 3, 2); px(g, '#6a6a62', X + h * 2, Y + 5, 3, 1);
-    if (h < 2) { px(g, '#5a4228', X + 4 + h * 5, Y + 9, 1, 6); px(g, '#5a4228', X + 5 + h * 5, Y + 14, 1, 3); }
-  }
-}
-
 // ───── 위 (사람과 몬스터 위) ─────
 export function drawTowerOver(R, w, g, cx, cy) {
   const C = w.climb; if (!C) return;

@@ -50,7 +50,7 @@ export const GAIT = {
     return ease(K, l < 120 ? go(w, e, K, Math.atan2(-uy, -ux), 1.05) : l > 175 ? [ux * 0.7, uy * 0.7] : go(w, e, K, Math.atan2(ux * K.side, -uy * K.side), 0.5), 0.1);
   },
   // 55 폭풍 새: 한시도 멈추지 않고 나를 돈다 (가까워졌다 멀어졌다)
-  storm: (w, e, p, ux, uy, l, K, ph) => { K.t = (K.t || 0) + DT; flip(w, e, K, 3.2, 5.5); return orbit(w, e, K, ux, uy, l, 128 + Math.sin(K.t * 1.1) * 34, 0.07, ph >= 2 ? 2.1 : 1.8); },
+  storm: (w, e, p, ux, uy, l, K, ph) => { K.t = (K.t || 0) + DT; K.act = w.t; flip(w, e, K, 3.2, 5.5); return orbit(w, e, K, ux, uy, l, 128 + Math.sin(K.t * 1.1) * 34, 0.07, ph >= 2 ? 2.1 : 1.8); },
   // 60 하늘 고래: 땅 한가운데를 차지하고 나를 가장자리에 둔다
   whale: (w, e, p, ux, uy, l, K) => { const c = center(w), d = Math.hypot(c.x - e.x, c.y - e.y); K.side ||= 1; return ease(K, d > 26 ? go(w, e, K, Math.atan2(c.y - e.y, c.x - e.x), 1.25) : l > 130 ? [ux * 0.35, uy * 0.35] : [0, 0], 0.05); },
   // 65 공장관리자: 제 기계 · 기름을 나와 저 사이에 둔다 · 서두르지 않는다

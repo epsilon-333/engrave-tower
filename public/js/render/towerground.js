@@ -56,6 +56,11 @@ const THEMES = {
     face: { cols: ['#5a5e68', '#9aa0aa', '#c4c8d0', '#e8ecf2'], kind: 'brick' }, mass: ['#3a3e48', '#4a4e58', '#dce2ea'],
     rock: { cols: ['#a8a090', '#bab2a2', '#7e7868'], amt: 0.1, sc: 28 }, drip: 'vine', bits: [['flower', 0.16], ['tuft', 0.3], ['pebble', 0.06]],
   },
+  nest: { // 폭풍의 둥지 (55층): 바람에 눕고 바랜 풀 · 드러난 푸른 바위 · 마른풀
+    base: ['#46664e', '#527458', '#385444'], patch: { cols: ['#64845e', '#789868', '#4c6c50'], cover: 0.3, wall: 0, sc: 24 },
+    face: { cols: ['#3a4050', '#6a7488', '#949eb2', '#c4ccd8'], kind: 'brick' }, mass: ['#242834', '#30343f', '#aab4c4'],
+    rock: { cols: ['#5e6a80', '#74829a', '#3e4860'], amt: 0.24, sc: 26 }, drip: 'vine', bits: [['tuftDead', 0.12], ['tuft', 0.14], ['pebble', 0.14], ['crack', 0.06]],
+  },
   mirror: { // 거울 미궁: 은빛 수정 바위 · 빛나는 결 · 반짝이는 조각
     base: ['#7a8598', '#8a96a8', '#667086'], patch: null, rock: { cols: ['#a4b4cc', '#c8d6ea', '#7a88a0'], amt: 0.26, sc: 26 }, veins: { col: '#c8dcf4', sc: 48, w: 0.006 },
     face: { cols: ['#2a3040', '#58627a', '#8a96ae', '#d8e4f4'], kind: 'brick' }, mass: ['#141824', '#1c2230', '#aab8d0'],
@@ -89,7 +94,7 @@ const THEMES = {
 };
 const GLY = [[30, 33, 45, 33, 30, 12], [12, 30, 12, 12, 12, 30], [63, 33, 63, 4, 4, 28], [2, 5, 10, 20, 40, 48], [18, 63, 18, 18, 63, 18], [28, 34, 28, 8, 28, 8], [48, 12, 3, 48, 12, 3], [8, 28, 62, 28, 20, 34]]; // 그림글자 (6×6 비트)
 export const isShoal = (w) => w.zone?.id === 'clock' && w.climb?.f === 75;
-const themeOf = (w) => THEMES[isShoal(w) ? 'shoal' : w.zone.id === 'frost' && w.climb?.f === 40 ? 'ball' : w.zone.id === 'mirror' && w.climb?.f === 65 ? 'factory' : w.zone.id];
+const themeOf = (w) => THEMES[isShoal(w) ? 'shoal' : w.zone.id === 'frost' && w.climb?.f === 40 ? 'ball' : w.zone.id === 'mirror' && w.climb?.f === 65 ? 'factory' : w.zone.id === 'sky' && w.climb?.f === 55 ? 'nest' : w.zone.id];
 export const hasGroundTheme = (world) => !!(world.zone && THEMES[world.zone.id] && !world.map.outdoor && !world.map.plaza && !world.map.ship && !world.map.underwater);
 
 // 땅 · 덮개 · 판석은 맵의 칸과 상관없는 고정 무늬라 한 번만 셈한다 (책장 · 무너지는 벽으로 다시 그릴 때는 벽만 다시)

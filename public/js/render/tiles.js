@@ -4,6 +4,7 @@ import { sprite } from './assets.js';
 import { ZONE_TINT } from '../data/art.js';
 import { hasGroundTheme, paintTowerGround } from './towerground.js';
 import { noise } from './fxkit.js';
+import { carveIsles, nestStatic } from './skyisle.js';
 
 export function hash(x, y, s = 0) {
   let h = (Math.imul(x, 374761393) + Math.imul(y, 668265263) + Math.imul(s, 1442695041)) | 0;
@@ -94,9 +95,11 @@ export function renderMap(world) {
   og.drawImage(raw, 0, 0);
   og.filter = 'none';
   // 물·용암은 색조 없이 원래 색으로
-  for (let y = 0; y < th; y++) for (let x = 0; x < tw; x++) if (at(x, y) === T_LIQUID) liquid(og, x * TILE, y * TILE, x, y, z, at);
+  if (z.liquid === 'void') carveIsles(og, world); // 떠 있는 섬: 허공은 비워 두고(하늘은 지도 밑에 그린다) 둘레와 밑동을 깎는다
+  else for (let y = 0; y < th; y++) for (let x = 0; x < tw; x++) if (at(x, y) === T_LIQUID) liquid(og, x * TILE, y * TILE, x, y, z, at);
   if (world.map.palace) palaceStatic(og, world.map.palace);
   if (world.map.crypt) cryptStatic(og, world.map.crypt, at);
+  if (world.map.nest) nestStatic(og, world.map.nest);
   if (z.gimmick) towerStatic(og, world, at, z);
   if (world.map.ship) shipStatic(og, world, at);
   if (world.map.bridges) for (const b of world.map.bridges) { // 수로 위 돌다리
@@ -280,11 +283,6 @@ function liquid(g, px, py, x, y, z, at) {
     g.fillStyle = c1; g.fillRect(px + (hh % 10), py + 2 + ((hh >> 4) % 12), 3 + (hh >> 9) % 4, 1);
   }
   const edge = (t) => t === T_FLOOR || t === T_BUILD;
-  if (z?.liquid === 'void') { // 하늘: 아래로 갈수록 짙은 하늘빛 · 섬 가장자리에 흰 테 (절벽은 렌더러가 그린다)
-    g.fillStyle = 'rgba(70,130,210,0.35)'; g.fillRect(px, py + 8, TILE, 8);
-    g.fillStyle = 'rgba(255,255,255,0.5)'; if (edge(at(x, y + 1))) g.fillRect(px, py + TILE - 1, TILE, 1); if (edge(at(x - 1, y))) g.fillRect(px, py, 1, TILE); if (edge(at(x + 1, y))) g.fillRect(px + TILE - 1, py, 1, TILE);
-    return;
-  }
   g.fillStyle = 'rgba(0,0,0,0.3)';
   if (edge(at(x, y - 1))) g.fillRect(px, py, TILE, 2);
   g.fillStyle = 'rgba(255,255,255,0.18)';

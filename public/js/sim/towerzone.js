@@ -48,7 +48,7 @@ export function zoneTick(w) {
     for (const al of w.allies) if (al.kind === 'merc' && al.hp > 0 && !p.buffs.skyWalk && !(al.dashT > 0) && isVoid(w, al.x, al.y + 3) && isVoid(w, al.x, al.y)) { // 용병도 허공에 나가면 떨어진다 · 이번 등반에서 빠진다
       w.emit({ t: 'skyFall', x: al.x, y: al.y, enemy: true }); w.emit({ t: 'text', x: al.x, y: al.y - 20, text: '추락!', color: '#bfe8ff' }); al.hp = 0; al.t = 0; al.fell = true; }
     for (const e of w.enemies) if (!e.dead && !e.def.boss && !flyer(e) && !e.summonedBoss && !zeroG(w) && isVoid(w, e.x, e.y + 3) && !(e.mv?.k === 'leap')) enemyFall(w, e);
-    if (fight && Z.g === 'gust') {
+    if (fight && Z.g === 'gust' && !C.boss) { // 보스 층은 보스가 부는 바람만
       Z.gustT -= DT;
       if (Z.gustT <= GUST_TELE && !Z.gustTele) { Z.gustTele = true; Z.gustAng = Math.floor(w.rng.range(0, 8)) * Math.PI / 4; w.emit({ t: 'gustTele', ang: Z.gustAng, dur: GUST_TELE }); }
       if (Z.gustT <= 0) { Z.gustT = GUST_EVERY; Z.gustTele = false; gustPush(w, Z.gustAng); }

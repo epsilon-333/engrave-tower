@@ -11,7 +11,7 @@ export const CUT = {
   golem: ['spear', 'bloom', 'faces'],
   witch: ['cauldron', 'doll', 'mush'],
   turtle: ['wyrm', 'spout', 'blade'],
-  slime: ['gulp', 'toss', 'wave', 'grab', 'spin', 'call', 'roll'], horn: ['gore', 'tornado', 'orb'], snow: ['hat', 'gifts', 'saws', 'globe'], queen: ['fan', 'mirrors', 'rose', 'chandelier', 'zero'], storm: ['bolt'], whale: ['song', 'shadow', 'twister'], lode: ['ground'], factory: ['magnet', 'zap', 'spin', 'grid'], drg: ['mist'], sea: ['eel'],
+  slime: ['gulp', 'toss', 'wave', 'grab', 'spin', 'call', 'roll'], horn: ['gore', 'tornado', 'orb'], snow: ['hat', 'gifts', 'saws', 'globe'], queen: ['fan', 'mirrors', 'rose', 'chandelier', 'zero'], whale: ['song', 'shadow', 'twister'], lode: ['ground'], factory: ['magnet', 'zap', 'spin', 'grid'], drg: ['mist'], sea: ['eel'],
   whp: ['veil', 'rain', 'pit'], pha: ['storm', 'trace'], ecl: ['annular', 'dial', 'eye'],
 };
 const OLD_CD = { horn: 'hk' }; // 제 손으로 고르던 옛 보스의 쿨타임 표
@@ -104,7 +104,7 @@ const woozy = { start(w, e, p, mv) { mv.t = e.kDaze || 3; e.takeK = 1.4; e.jumpH
 
 export const RiteMethods = {
   // 대표 기술을 쓸 때가 되었나 (모든 보스 · Pick 앞에서)
-  riteDue(e, p, dist) { const n = e.def.ownKit, S = e[n + 'K']; if (!S || !RITES[n] || e.windT > 0 || (e.mvCd ?? 1) > 0 || e.isHalf || e.cgDown || e.kGone || e.sbGone || dist > 300 || !(S.cd.sig <= 0) || p.down || p.leap || this.k2Objs?.some((o) => o.src === e && o.t > 1)) return false; return this.k2Start(e, p, n, 'sig'); },
+  riteDue(e, p, dist) { const n = e.def.ownKit, S = e[n + 'K']; if (!S || !RITES[n] || e.windT > 0 || (e.mvCd ?? 1) > 0 || e.isHalf || e.cgDown || e.kGone || dist > 300 || !(S.cd.sig <= 0) || p.down || p.leap || this.k2Objs?.some((o) => o.src === e && o.t > 1)) return false; return this.k2Start(e, p, n, 'sig'); },
   // 근접으로 휘두르면 때릴 수 있는 물건 하나를 맞힌다 (조준한 쪽에 가장 가까운 것)
   riteStrike(R, ang) { const p = this.player; for (const o of this.k2Objs || []) { if (!o.hits?.length || !(o.t > 0)) continue; let b = null, bs = 9; const pa = Math.atan2(p.aimY, p.aimX); for (const m of o.hits) { const d = Math.hypot(m.x - p.x, m.y - p.y); if (d > Math.max(R, 26) + (m.r || 12)) continue; const a = Math.atan2(m.y - p.y, m.x - p.x), s = Math.min(Math.abs(wrap(a - pa)), Math.abs(wrap(a - ang)) + 0.25) + d * 0.002; if ((s < 1.15 || d < 16) && s < bs) { bs = s; b = m; } } if (b) this.riteHit(o, b); } },
   riteHit(o, m) { if (this.t - (m.lastHit ?? -9) < 0.12) return; m.lastHit = this.t; (o.onHit || RITES[o.src.def.ownKit]?.onHit)?.(this, o, m); },

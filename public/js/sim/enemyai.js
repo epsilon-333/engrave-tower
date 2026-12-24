@@ -212,7 +212,7 @@ export const EnemyAiMethods = {
       if (e.state === 'chase') {
         const fromHome = Math.hypot(e.x - e.home.x, e.y - e.home.y);
         e.leashT = dist > 260 ? e.leashT + DT : 0;
-        if (!this.climb && (fromHome > 420 || e.leashT > 3)) { e.state = 'return'; e.mv = null; }
+        if (!this.climb && (fromHome > 420 || e.leashT > 3)) { e.state = 'return'; e.mv = null; if (e.kGone) { e.kGone = false; e.invulnT = 0; } }
       }
       if (e.holdT > 0) { e.holdT -= DT; e.moving = false; continue; } // 레이저를 겨누는 중: 멈춰 선다
       if (e.nm && !e.nm.boss.dead && this.nmTick(e, p, dist, frozen)) { e.kbx *= 0.85; e.kby *= 0.85; continue; } // 사령술사의 부하: 기어오르기 · 벽으로 서기 · 뛰어들기 · 뼈 거인 (sim/necro.js)
@@ -326,7 +326,7 @@ export const EnemyAiMethods = {
       }
       if (e.moving) e.walkT += DT;
       if (Math.abs(vx) > 0.1 && !e.backT) e.dir = vx > 0 ? 1 : -1;
-      if (def.ownKit && e.state === 'chase' && Math.abs(this.player.x - e.x) > 6) e.dir = this.player.x > e.x ? 1 : -1; // 보스는 옆걸음 · 뒷걸음 중에도 나를 본다 (2026-12-22)
+      if (def.ownKit && e.state === 'chase' && Math.abs(this.player.x - e.x) > 6 && !(def.ownKit === 'storm' && Math.abs(vx) > 0.5)) e.dir = this.player.x > e.x ? 1 : -1; // 보스는 옆걸음 · 뒷걸음 중에도 나를 본다 (2026-12-22) · 폭풍 새는 날아가는 쪽
       if (e.faceLock) e.dir = Math.cos(e.face) >= 0 ? 1 : -1; // 방패병: 몸은 방패 쪽을 본다
       if (e.trait === 'shield' && e.shieldHp > 0) spd *= 0.8;
       const ex0 = e.x, ey0 = e.y, kbSpd = Math.hypot(e.kbx, e.kby);

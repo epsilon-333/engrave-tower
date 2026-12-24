@@ -1,4 +1,4 @@
-"""폭풍 새가 부리는 것들 (render/stormfx.js · 2026-12-22): 칼깃 fth(16방향) · 땅에 꽂힌 칼깃 stk · 천둥 알 egg · 깃이 감도는 먹구름 회오리 twi · 폭풍 띠의 먹구름 cld
+"""폭풍 새가 부리는 것들 (render/stormfx.js · 2026-12-22): 칼깃 fth(16방향) · 땅에 꽂힌 칼깃 stk · 깃이 감도는 먹구름 회오리 twi · 폭풍 띠의 먹구름 cld
 보스와 같은 방법(모형 → 1:1 도트) · python3 tools/fx_bird.py [보기.png 이름]"""
 from boss_bird import *
 from boss_sky import L2_, puffy
@@ -14,11 +14,7 @@ def fth(P): setup(44, 44, 22, 22, PAL, outline=OUT, yaw=0, pitch=0, rim=(), z=1.
 def stk(P):      # 땅에 꽂혀 떠는 칼깃 (n = 불꽃이 튀는 장면)
     setup(36, 48, 18, 40, {**PAL, 'ye': YE}, outline=OUT, yaw=0, pitch=0, rim=(), z=1.0); a = pi / 2 + .22 + P['a']
     F = quill((cos(a) * 27, sin(a) * 27, 0), (-cos(a), -sin(a), 0), 34, 3.6); p = [([(lambda q, f=f[0]: np.maximum(f(q), -q[:, 1] - .2), *f[1:]) for f in F], O0, G0, 40)]
-    p.append(([(cone((x, -1, 1), (x * 1.7, h, 1), 2.4, .3), 'st', ink((al, 1, None), (lambda q, y, z: y > 2, 2, None))) for x, h in ((-4, 5), (4, 4), (0, 3))], O0, G0, 14)); return L.down(*L.march(p))[0]
-def egg(P):      # 천둥 알: 금이 가며 속이 빛난다 (c 금 · o 터진 껍질)
-    setup(52, 52, 26, 44, {**PAL, 'ye': YE}, outline=OUT, yaw=.2, pitch=.12, rim=(), z=1.25); c = P['c']; ck = lambda x, y, z: np.sin(np.arctan2(x, z) * 3 + np.sin(y * .9) * 1.7) + .5 * np.sin(y * 1.3 + x)
-    p = [([(lambda q: ell((0, 11, 0), (8.6, 10.6, 8.6))(q * np.array([1, 1, 1]) + np.array([0, 0, 0])) - .0, 'st', ink((al, 2, None), (lambda x, y, z: (np.sin(x * 1.3 + z * .8) * np.sin(y * 1.2 + 1) > .45), 1, None), (lambda x, y, z: y > 17, 3, None), (lambda x, y, z: near(ck(x, y, z), .55, .10 + .20 * c), 1 + (c > .5), 'ye'), (lambda x, y, z: near(ck(x, y, z), .55, .02 + .10 * c), 2 + (c > .5), 'ye')))], O0, G0, 26)]
-    p.append(([feather((cos(a) * 9, 1.4, sin(a) * 6), (cos(a) * .8, .45, sin(a) * .3), 9, 1.8, 'fe', 1 + i % 2, None, z=.8) for i, a in enumerate(np.linspace(0, TAU, 9)[:-1])], O0, G0, 24)); return L.down(*L.march(p))[0]
+    return L.down(*L.march(p))[0]      # 밑동의 흙덩이는 게임이 땅 색으로 그린다
 def twi(P):      # 먹구름 회오리: 비틀려 감기는 검은 바람 · 번개 줄 · 깃이 감아 돈다
     setup(100, 128, 50, 118, {**PAL, 'cl': CL, 'ye': YE}, outline=OUT, yaw=0, pitch=.12, rim=(), z=1.0); t = P['t']; rr = lambda y: 4.5 + 25 * (np.clip(y, 0, 104) / 100.) ** 1.5 + 4 * np.exp(-np.clip(y, 0, 99) / 5.); cx = lambda y: 6 * np.sin(y * .05 + t) * np.clip(y / 40., 0, 1)
     def f(q): y = q[:, 1]; a = np.arctan2(q[:, 2], q[:, 0] - cx(y)); d = np.hypot(q[:, 0] - cx(y), q[:, 2]); return np.maximum(d - rr(y) - 2.2 * np.sin(a * 3 + y * .16 - t), np.maximum(-y, y - 98 - 4 * np.sin(a * 2 + t))) * .5
@@ -34,5 +30,5 @@ def cld(P):      # 폭풍 띠: 옆으로 찢기는 먹구름 한 덩이
     def mk(q, tn, mi): d = np.stack([L2_((q - V(*c)) / np.array([1.35, .8, .8])) - r for c, r in C], 1); k = d.argmin(1); y = (q[:, 1] - np.array([c[1] for c, _ in C])[k]) / np.array([r for _, r in C])[k]; return np.where(y > .4, 3, np.where(y > -.1, 2, 1)), mi
     p = [([(f, 'cl', mk)], O0, G0, 40)]; p.append(([(lock([(s * 14, 3, 0), (s * 22, 5 + sin(t), 0), (s * 31, 2 + 2 * sin(t + 1), 0)], 3.4, .3), 'cl', ink((al, 2, None))) for s in (-1, 1)], O0, G0, 40)); return L.down(*L.march(p))[0]
 T_ = lambda n: [dict(t=i / n * TAU) for i in range(n)]
-SETS = {'fth': (fth, [dict(a=-i / 16 * TAU) for i in range(16)]), 'stk': (stk, [dict(a=a) for a in (0, .10, -.08, .04)]), 'egg': (egg, [dict(c=c) for c in (.12, .35, .6, 1.)]), 'twi': (twi, T_(6)), 'cld': (cld, T_(3))}
+SETS = {'fth': (fth, [dict(a=-i / 16 * TAU) for i in range(16)]), 'stk': (stk, [dict(a=a) for a in (0, .10, -.08, .04)]), 'twi': (twi, T_(6)), 'cld': (cld, T_(3))}
 if __name__ == '__main__': run(SETS, 'fxbird', 'sb')

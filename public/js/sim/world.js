@@ -2577,7 +2577,7 @@ export class World {
     if (e.def.trial) return this.trialHit(e, amount, type, opt); // 숨은 스승의 시련: 피해 대신 「맞는 공격」만 센다 (sim/teacher.js)
     if ((e.mv?.k === 'channel' || e.mv?.k === 'repair' || e.mv?.k === 'shell') && !opt.fromDot) e.mv.taken = (e.mv.taken || 0) + amount; // 늪의 마녀: 의식 중 받은 피해 (대략)
     if (e.cgDown) return 0; // 쓰러진 척하는 시체골렘 (sim/corpse.js)
-    if (e.invulnT > 0) { if (!opt.fromDot && !(this.t - (e.invTxt ?? -9) < 0.6) && ((e.invTxt = this.t), true)) this.emit({ t: 'text', x: e.x, y: e.y - 18, text: '무적', color: '#c8a8ff' }); return 0; } // 망령: 순간이동 뒤 잠깐 무적
+    if (e.invulnT > 0) { if (!e.kGone && !opt.fromDot && !(this.t - (e.invTxt ?? -9) < 0.6) && ((e.invTxt = this.t), true)) this.emit({ t: 'text', x: e.x, y: e.y - 18, text: '무적', color: '#c8a8ff' }); return 0; } // 망령: 순간이동 뒤 잠깐 무적
     if (e.dormant) { e.dormant = false; e.state = 'chase'; this.aggro(e); this.emit({ t: 'text', x: e.x, y: e.y - 20, text: '미믹!', color: '#ff5a3a' }); }
     const d = this.d, p = this.player;
     if (opt.linked) { // 사슬로 나눠 받는 피해: 이미 셈한 피해를 그대로 (배율 · 흡혈 없음)

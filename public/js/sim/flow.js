@@ -59,6 +59,11 @@ export const FLOW = {
     chain: { hands: [['order', 1, { wait: 0, free: true, when: (w, e, p, mv) => mv.won && w.k2Minions(e).length }], ['lance', 1, { wait: 0, free: true, when: (w, e, p, mv) => mv.won }]], raise: [['chain', [0, 0.85, 1], { wait: 0.15, free: true, when: (w, e) => !(e.nmChainT > 0) && w.k2Minions(e).length > 1 }]],
       swipe: [['hands', [0.5, 0.65, 0.8], { wait: 0.1, when: (w, e, p, mv) => mv.won }]], wraith: [['lance', [0.45, 0.6, 0.75], { wait: 0.05 }]], boom: [['lance', [0, 0.35, 0.5], { wait: 0, when: (w, e, p) => D(e, p) > 74 }]] },
     rest: { boom: [0.75, 0.6, 0.5], giant: 0.5 } },
+  // 55 폭풍 새: 스치고 간다 — 돌풍으로 날려 보낸 쪽으로 쏜살같이 쫓아가 스치고 · 벼락에 굳은 나를 하늘에서 덮친다 · 회오리를 풀고 그 둘레를 감아 돌며 깃을 쏘다 스쳐 지나간다. 스친 끝에는 발톱으로 미끄러져 내려앉아 숨을 고른다
+  storm: { every: 2.2,
+    chain: { gust: [['dash', [0.7, 0.85, 1], { wait: 0, free: true, when: (w, e, p, mv) => mv.won }]], screech: [['dive', 1, { wait: 0, free: true, when: (w, e, p, mv) => mv.won }]], twister: [['circle', [0.5, 0.7, 0.85], { wait: 0 }]], circle: [['dash', [0.5, 0.7, 0.85], { wait: 0 }]],
+      vanish: [['dive', [0, 0.45, 0.65], { wait: 0.05 }]], snatch: [['carpet', [0.4, 0.6, 0.8], { wait: 0 }]] },
+    rest: { dash: [0.95, 1.1, 1.25], eye: 2 }, row: { dash: ['rest', 11, [3, 7], true], eye: ['dazed', 7] } },
   // 65 공장관리자: 두 수를 이어 둔다 — 압착기로 벽에서 몰아내고 주먹 · 가시로 줄을 비우고 그 줄에 주먹 · 셔터를 내리고 문에 미사일 · 기름으로 밀어 넣고 레이저
   factory: { every: 2.4,
     chain: { press: [['rocket', 0.85, { wait: 0.25 }]], spikes: [['rocket', [0.8, 0.9, 1], { wait: 0 }]], shutter: [['missiles', 1, { wait: 0.1 }]],
@@ -67,7 +72,7 @@ export const FLOW = {
 };
 
 const REST = {
-  start(w, e, p, mv) { mv.t = e.kRest || 1; e.jumpH = 0; mv.row = e.kRestRow; if (mv.row) { const [r, f, l] = [].concat(mv.row); mv.show = r; mv.showAt = w.t; mv.showFps = f || 8; mv.showLoop = l === undefined ? 'all' : l; } w.emit({ t: 'bossRest', own: e.def.ownKit, id: e.id, x: e.x, y: e.y, dur: mv.t }); return 0; },
+  start(w, e, p, mv) { mv.t = e.kRest || 1; e.jumpH = 0; mv.row = e.kRestRow; if (mv.row) { const [r, f, l, inn] = [].concat(mv.row); mv.show = r; mv.showAt = w.t; mv.showFps = f || 8; mv.showLoop = l === undefined ? 'all' : l; mv.showIn = inn; /* inn: 되풀이 앞의 장면을 먼저 보여 준다 */ } w.emit({ t: 'bossRest', own: e.def.ownKit, id: e.id, x: e.x, y: e.y, dur: mv.t }); return 0; },
   tick(w, e, p, mv) { const U = FLOW[e.def.ownKit]?.up; if (U && !mv.row && !mv.upd && mv.t < 0.28) { mv.upd = true; mv.show = U[0]; mv.showAt = w.t - U[1] / U[2]; mv.showFps = U[2]; mv.showLoop = null; } // up: [줄, 몇째 장면부터, 빠르기] = 쉬다가 몸을 일으키는 그림
     if (mv.t <= 0) e.mvCd = Math.min(e.mvCd ?? 0, 0.15); }, // 쉬고 나면 곧바로 다시 움직인다
 };
