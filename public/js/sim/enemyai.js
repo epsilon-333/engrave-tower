@@ -18,6 +18,7 @@ export const EnemyAiMethods = {
   // 보스 물러서기 (2026-12-14 사용자): 붙어서 계속 치면 먼저 밀쳐내고(각 보스 기술) 그래도 붙어 있으면 뒤로 크게 뛰어 거리를 벌린다
   bossBackOff(e, p, dist) {
     if (e.def.ownKit === 'chief' || e.isHalf) return false; // 족장은 제 「뒤로 뛰며 불덩이」가 있다
+    if (e.def.ownKit === 'ecl') return this.eclBackOff(e, p, dist); // 일식의 왕은 뛰지 않는다: 해가 삼켜 저만치에서 뱉는다
     e.boCd = (e.boCd ?? 8) - DT; e.boT = dist < 70 ? (e.boT || 0) + DT : Math.max(0, (e.boT || 0) - DT * 2); // 기술을 쓰는 동안도 센다 (아래 mv 갈래)
     if (e.boT < 7 || e.boCd > 0 || e.windT > 0) return false;
     const B = BACK_OFF, a0 = Math.atan2(e.y - p.y, e.x - p.x);

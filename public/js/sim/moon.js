@@ -6,7 +6,7 @@
 //   반달 심판(방의 절반씩 꺼진다) · 받아치기 자세(앞에서 치면 되받는다 · 등 뒤에서 치면 무너진다) · 그믐(2단계~ · 어둠 속 두 눈이 멈추면 벤다) · 달 떨어뜨리기(3단계 · 끝나면 무릎을 꿇는다)
 // 그림 · 이펙트는 render/moonfx.js ('mk…' 사건 · k2Objs 의 mk 물건) · 싸움터는 render/moonground.js
 import { DT, GROUND_RY } from './world.js';
-import { makeKit, k2ang } from './kit2.js';
+import { makeKit, k2ang, kPose as pose, kSwing as swing } from './kit2.js';
 
 export const MOON = {
   up: 0.34, hold: [[0.14, 0.42], [0.08, 0.32, 0.62], [0.05, 0.26, 0.56, 0.84]], scar: 0.72,
@@ -31,15 +31,6 @@ const hold = (w, ph) => pickOf(w, C.hold[ph]);
 const hide = (e, on) => { e.kGone = on; e.invulnT = on ? 0.3 : 0; };
 const did = (e, k) => { (e.moonDid ||= {})[k] = true; };
 const face = (w, e, mv) => { mv.ang = k2ang(e, w.player); mv.ga = ga(e, w.player); e.dir = Math.cos(mv.ang) >= 0 ? 1 : -1; };
-// 몸 장면: from 번째부터 fps 로 넘기다 to 번째에서 멈춘다
-const pose = (w, mv, k, from = 0, fps = 11, to = 99, loop = null) => { mv.show = k; mv.showAt = w.t - from / fps; mv.showFps = fps; mv.showLoop = loop; mv.showTo = to; };
-// 준비 장면 pre장을 up초에 넘기고 굳었다가 → 맞는 순간에 맞춰 사이 장면 n장으로 휘두르고 → 끝 자세에서 stay초 멈춰 선다
-const swing = (w, e, mv, row, pre, wind, { up = C.up, n = 2, stay = 0.36, from = 0, end = 9 } = {}) => {
-  const id = mv.sw = (mv.sw || 0) + 1, ok = () => e.mv === mv && mv.sw === id; mv.turn = true;
-  pose(w, mv, row, from, (pre - from) / Math.min(up, wind - 0.06), pre - 1);
-  w.k2Later(e, Math.max(0, wind - n / 36), () => { if (ok()) pose(w, mv, row, pre, 36, pre + n); });
-  w.k2Later(e, wind + stay, () => { if (ok()) pose(w, mv, row, pre + n, end); });
-};
 // 벤 자리의 반너비: 가운데가 두껍고 끝으로 가늘어지는 초승달 (바깥 날 = r × 1.08 · 그림도 이것을 쓴다)
 export const moonScar = (da, arc, r) => { const v = Math.abs(da) / arc; return v >= 0.5 ? 0 : r * 0.23 * Math.cos(Math.PI * v) ** 0.55; };
 const inScar = (q, x, y, a, arc, r) => { const h = moonScar(wrap(ga({ x, y }, q) - a), arc, r), d = pd(q, x, y); return h > 1 && d < r * 1.08 + 4 && d > r * 1.08 - h * 2 - 4; };

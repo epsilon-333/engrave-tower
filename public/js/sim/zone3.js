@@ -26,7 +26,7 @@ export function zone3Init(w, Z) {
   Z.sinks = (m.sinks || []).map((s) => ({ x: s.x * TILE + 8, y: s.y * TILE + 8, r: s.r * TILE })); Z.stormT = 11; Z.starT = 5; Z.zeroT = 13; Z.falls = [];
 }
 export const zeroG = (w) => (w.climb?.gz?.zeroOn || 0) > 0;
-const STILL = new Set(['ekEye', 'ekDark', 'ekAnnular', 'mkHalf']);
+const STILL = new Set(['ekDark', 'ekShadow', 'mkHalf']);
 export function zone3Tick(w, Z, fight) {
   const p = w.player;
   if (Z.tide != null) { // 밀물 · 썰물

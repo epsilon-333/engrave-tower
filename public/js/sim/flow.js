@@ -113,7 +113,13 @@ export const FLOW = {
   moon: { every: 2.4,
     chain: { haft: [['cleave', [0.8, 0.9, 1], { wait: 0, free: true, when: (w, e, p, mv) => mv.won }], ['chop', [0.4, 0.5, 0.6], { wait: 0.05 }]], cleave: [['cut', [0.3, 0.4, 0.5], { wait: 0, when: (w, e, p) => GD(e, p) > 96 }], ['haft', [0.6, 0.75, 0.9], { wait: 0, when: (w, e, p) => GD(e, p) < 50 }]], cut: [['leap', [0.45, 0.6, 0.75], { wait: 0, when: (w, e, p) => GD(e, p) > 70 }], ['cleave', [0.45, 0.55, 0.65], { wait: 0, when: (w, e, p) => GD(e, p) <= 104 }]],
       throw: [['chop', [0.5, 0.65, 0.8], { wait: 0, when: (w, e, p) => GD(e, p) < 180 }]], judge: [['leap', [0.5, 0.65, 0.8], { wait: 0 }]], guard: [['cut', [0.4, 0.5, 0.6], { wait: 0, when: (w, e, p, mv) => mv.ct == null }]] },
-    rest: { night: [1.2, 1.1, 1], judge: 0.5, cleave: 0.25, cut: 0.3 }, row: { night: ['rest', 7], judge: ['rest', 7] } },
+    rest: { night: [1.2, 1.1, 1], judge: 0.5, cleave: 0.25, cut: 0.3 }, row: { night: ['rest', 7], judge: ['rest', 7] } },  // 100 일식의 왕: 서두르지 않는다 — 밀쳐 낸 자리를 벤다 · 불길을 남긴 뒤 칼을 꽂아 함께 터뜨린다 · 다리가 무너지는 사이 해를 타고 곁에 와 있다 · 꿰뚫고 지나가면 돌아서며 벤다
+  //     해를 부린 뒤에는 칼에 기대 숨을 고른다 · 검은 해를 떨구면 해를 잃고 무릎을 꿇는다 (sim/eclipse.js dazed)
+  ecl: { every: 2.2,
+    chain: { pulse: [['slash', [0.8, 0.9, 1], { wait: 0, free: true, when: (w, e, p, mv) => mv.won }], ['plunge', [0.4, 0.5, 0.6], { wait: 0 }]], slash: [['plunge', [0.35, 0.45, 0.3], { wait: 0, when: (w, e, p, mv) => mv.i < 3 && GD(e, p) < 130 }]],
+      arch: [['step', [0.4, 0.5, 0.6], { wait: 0, when: (w, e, p) => GD(e, p) > 105 }], ['slash', 0.6, { wait: 0, when: (w, e, p) => GD(e, p) < 112 }]], twins: [['thrust', [0, 0.65, 0.8], { wait: 0, when: (w, e, p) => GD(e, p) > 60 && GD(e, p) < 200 }], ['step', 0.4, { wait: 0, when: (w, e, p) => GD(e, p) > 120 }]],
+      thrust: [['slash', [0.5, 0.65, 0.8], { wait: 0, when: (w, e, p) => GD(e, p) < 116 }]], crown: [['step', [0.4, 0.5, 0.6], { wait: 0, when: (w, e, p) => GD(e, p) > 116 }]], shades: [['slash', 1, { wait: 0.1, when: (w, e, p) => GD(e, p) < 120 }], ['thrust', 1, { wait: 0.1, when: (w, e, p) => GD(e, p) < 210 }]], dawn: [['thrust', 0.7, { wait: 0, when: (w, e, p) => GD(e, p) > 60 }]] },
+    rest: { plunge: [0.95, 0.8, 0.65], flare: [1.3, 1.2, 1.1], eclipse: [1.35, 1.2, 1.1], crown: 0.45, slash: 0.2 } },
 };
 
 const REST = {

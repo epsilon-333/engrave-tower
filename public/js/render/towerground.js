@@ -2,6 +2,7 @@
 // 구역마다: 땅(노이즈 3색 · 디더링) → 덮개(이끼 · 물이끼 · 재 · 눈 · 풀) → 옛 돌바닥(불규칙한 판석, 구역마다 남은 정도가 다르다)
 // → 벽 가까이 그늘 → 작은 것(자갈 · 금 · 풀 · 버섯 · 뼈 · 불씨 금 …) · 벽면(바위 층 · 벽돌) · 벽 윗면(바위 덩어리)
 import { moonGround } from './moonground.js';
+import { sunGround } from './sunground.js';
 import { TILE, T_WALL, T_CRACK } from '../sim/mapgen.js';
 import { TOMB, tombAt } from './tomb.js';
 
@@ -101,6 +102,9 @@ const THEMES = {
   moon: { // 부서진 달 (95층 달의 기사): 바닥은 높이를 셈해 그린 분화구들 (render/moonground.js) · 둘레는 carveMoon 이 깎는다
     moon: true, base: ['#30355a', '#3d436b', '#232746'], patch: null, face: { cols: ['#171a33', '#30355a', '#4d547f', '#66709a'], kind: 'rock' }, mass: ['#171a33', '#171a33', '#30355a'], drip: null, bits: [],
   },
+  sun: { // 별의 끝의 천문반 (100층 일식의 왕): 바닥 · 둘레 모두 render/sunground.js
+    sun: true, base: ['#403b4a', '#4e4859', '#322e3b'], patch: null, face: { cols: ['#17151e', '#322e3b', '#4e4859', '#8a672e'], kind: 'brick' }, mass: ['#17151e', '#17151e', '#322e3b'], drip: null, bits: [],
+  },
   summit: { // 별의 끝: 떠 있는 검보랏빛 바위 · 별빛이 도는 금 · 수정
     base: ['#5a5080', '#6a5f92', '#463e68'], patch: { cols: ['#7a6ea4', '#8c80b4', '#5c5288'], cover: 0.26, wall: 0.1, sc: 26 }, veins: { col: '#7cb8e8', sc: 52, w: 0.007 },
     face: { cols: ['#141030', '#3a3064', '#5a4c88', '#a898d8'], kind: 'rock' }, mass: ['#0a0818', '#120e28', '#7c6cb0'],
@@ -109,7 +113,7 @@ const THEMES = {
 };
 const GLY = [[30, 33, 45, 33, 30, 12], [12, 30, 12, 12, 12, 30], [63, 33, 63, 4, 4, 28], [2, 5, 10, 20, 40, 48], [18, 63, 18, 18, 63, 18], [28, 34, 28, 8, 28, 8], [48, 12, 3, 48, 12, 3], [8, 28, 62, 28, 20, 34]]; // 그림글자 (6×6 비트)
 export const isShoal = (w) => w.zone?.id === 'clock' && w.climb?.f === 75;
-const themeOf = (w) => THEMES[isShoal(w) ? 'shoal' : w.zone.id === 'frost' && w.climb?.f === 40 ? 'ball' : w.zone.id === 'mirror' && w.climb?.f === 65 ? 'factory' : w.zone.id === 'mirror' && w.climb?.f === 70 ? 'lode' : w.zone.id === 'sky' && w.climb?.f === 55 ? 'nest' : w.zone.id === 'library' && w.climb?.f === 90 ? 'tomb' : w.map?.moon ? 'moon' : w.zone.id];
+const themeOf = (w) => THEMES[isShoal(w) ? 'shoal' : w.zone.id === 'frost' && w.climb?.f === 40 ? 'ball' : w.zone.id === 'mirror' && w.climb?.f === 65 ? 'factory' : w.zone.id === 'mirror' && w.climb?.f === 70 ? 'lode' : w.zone.id === 'sky' && w.climb?.f === 55 ? 'nest' : w.zone.id === 'library' && w.climb?.f === 90 ? 'tomb' : w.map?.moon ? 'moon' : w.map?.sun ? 'sun' : w.zone.id];
 export const hasGroundTheme = (world) => !!(world.zone && THEMES[world.zone.id] && !world.map.outdoor && !world.map.plaza && !world.map.ship && !world.map.underwater);
 
 // 땅 · 덮개 · 판석은 맵의 칸과 상관없는 고정 무늬라 한 번만 셈한다 (책장 · 무너지는 벽으로 다시 그릴 때는 벽만 다시)
@@ -118,6 +122,7 @@ function groundLayer(world, T, W, H) {
   const key = world.map, c = groundCache.get(key);
   if (c && c.id === world.zone.id) return c.px;
   if (T.moon) { const px = moonGround(world, W, H); groundCache.set(key, { id: world.zone.id, px }); return px; }
+  if (T.sun) { const px = sunGround(world, W, H); groundCache.set(key, { id: world.zone.id, px }); return px; }
   const px = new Uint8ClampedArray(W * H * 3), B = T.base.map(hex), P = T.patch && T.patch.cols.map(hex), S = T.slab && T.slab.cols.map(hex);
   const { tw, th } = world;
   // 벽 가까움 (칸마다 5×5 둘레의 벽 비율 → 픽셀에서 부드럽게 보간: 칸 경계가 드러나지 않게)

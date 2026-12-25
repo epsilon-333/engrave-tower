@@ -89,6 +89,7 @@ function finish(M, zone, rng, f, kind, start, center, doors, extra = {}) {
     crypt: extra.crypt || null, // 망자의 예배당: 바닥의 무덤 덮개 (50층 사령술사)
     nest: extra.nest || null, // 폭풍의 둥지: 굵은 나뭇가지를 엮은 큰 둥지 (55층 폭풍 새)
     moon: extra.moon || null, // 부서진 달: 우주에 떠 있는 깨진 달 위 (95층 달의 기사 · render/moonground.js)
+    sun: extra.sun || null, // 별의 끝의 천문반: 이지러지는 거대한 해 앞에 떠 있는 돌판 (100층 일식의 왕 · render/sunground.js)
     climb: { kind, spawns, center, doors, dist, ...feats },
     journals, veil,
   };
@@ -242,7 +243,7 @@ function bossRoom(zone, rng, f, kind) {
   for (let y = A.lair.y - 1; y <= A.lair.y + 1; y++) for (let x = A.lair.x - 1; x <= A.lair.x + 1; x++) t[idx(x, y)] = T_FLOOR;
   if (A.feats.shifts) for (const k of Object.keys(A.feats.shifts)) A.feats.shifts[k] = A.feats.shifts[k].filter((i) => { const x = i % tw, y = (i / tw) | 0; return !(Math.abs(x - ix) <= 2 && (y >= cy || y <= top + 5)) && Math.hypot(x - A.lair.x, y - A.lair.y) > 2; });
   const center = { x: ix, y: Math.floor(A.cy) };
-  return finish(M, zone, rng, f, kind, start, center, doors, { lair: A.lair, feats: A.feats, name: A.name, palace: A.palace, crypt: A.crypt, nest: A.nest, coils: A.coils, moon: A.moon, sky: A.sky, bare: A.bare });
+  return finish(M, zone, rng, f, kind, start, center, doors, { lair: A.lair, feats: A.feats, name: A.name, palace: A.palace, crypt: A.crypt, nest: A.nest, coils: A.coils, moon: A.moon, sun: A.sun, sky: A.sky, bare: A.bare });
 }
 
 // 기둥 넷이 있는 둥근 방 (예전 그대로 · 정해진 결투장이 없는 보스)
@@ -382,12 +383,9 @@ const ARENAS = {
     A.name = '부서진 달'; A.moon = true; A.yard = 3; A.cy -= 2; A.south = 7; A.lair = { x: A.ix, y: Math.floor(A.cy - A.ry * 0.3) }; // 남쪽엔 부서진 밑동이 보이게 자리를 남긴다
     A.ell(A.cx, A.cy, A.rx, A.ry * 0.96, T_FLOOR, 0.03);
   },
-  lastKing(A) { // 일식의 왕좌 (100층 일식의 왕 · sim/eclipse.js): 가장 넓은 둥근 판 · 가에만 기둥 · 왕좌 (해시계 · 금환 · 불벽이 방을 다 쓴다)
-    A.name = '일식의 왕좌';
-    A.ell(A.cx, A.cy, A.rx, A.ry, T_FLOOR, 0.02);
-    ringPillars(A, 8, 0.93, 0.8, Math.PI / 8);
-    A.lair = { x: A.ix, y: Math.floor(A.cy - A.ry * 0.4) };
-    A.palace = { rugs: [[A.ix - 2, A.lair.y + 2, A.ix + 2, A.th - 6]], throne: { x: A.ix, y: Math.floor(A.cy - A.ry * 0.72) } };
+  lastKing(A) { // 별의 끝의 천문반 (100층 일식의 왕 · sim/eclipse.js): 거대한 해 앞에 떠 있는 둥근 돌판 · 아무것도 서 있지 않다 (둘레 밖은 허공이지만 벽처럼 막힌다 · 그림은 render/sunground.js)
+    A.name = '일식의 왕좌'; A.sun = true; A.bare = true; A.yard = 3; A.cy -= 2; A.south = 7; A.lair = { x: A.ix, y: Math.floor(A.cy - 5) }; // 남쪽엔 부서진 밑동이 보이게 자리를 남긴다
+    A.ell(A.ix + 0.5, Math.floor(A.cy) + 0.5, 19.6, 12.1, T_FLOOR);
   },
 };
 

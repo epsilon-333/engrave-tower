@@ -1,5 +1,6 @@
 // 탑 71~100층 구역 그리기 (sim/zone3.js · 2026-12-22): 바다 신전의 잠긴 물 · 사막의 모래 구덩이 · 모래폭풍 · 우주의 별하늘 · 별똥별 · 무중력
 import { brokenMoon } from './moonground.js';
+import { greatSun } from './sunground.js';
 import { R, TAU, hs, px, pixels, dith, ditherShape, blob, hexA, memo, guideArrow } from './fxkit.js';
 import { TILE, T_WALL, T_CRACK, T_LIQUID } from '../sim/mapgen.js';
 import { sfx } from '../audio.js';
@@ -54,6 +55,7 @@ export function drawSpace(r, w, g, cx, cy) {
   const sx = Math.max(1, (r.VW + 40) / W), sy = Math.max(1, (r.VH + 40) / H), q = Math.ceil(Math.max(sx, sy)); g.drawImage(N, X - R((cx * 0.06) % 20) - 10, Y - R((cy * 0.06) % 20) - 10, W * q, H * q);
   for (const [n, sc, sd] of [[90, 0.12, 1], [46, 0.3, 5], [20, 0.55, 9]]) for (let i = 0; i < n; i++) { const span = r.VW + 20, vs = r.VH + 20, x = X - 10 + ((((hs(i, sd) * 4000 - cx * sc) % span) + span) % span), y = Y - 10 + ((((hs(i, sd + 1) * 4000 - cy * sc) % vs) + vs) % vs), tw = Math.sin(w.t * (1 + hs(i, 3) * 3) + i), c = ['#ffffff', '#c8d8ff', '#ffe0b8', '#e0b8ff'][i & 3]; if (sd === 1) px(g, x, y, c, tw > 0 ? 0.9 : 0.5); else { px(g, x, y, c, 1, sd === 9 ? 2 : 1); if (tw > 0.4) { const z = sd === 9 ? 3 : 2; for (let j = 1; j <= z; j++) for (const [a, b] of [[j, 0], [-j, 0], [0, j], [0, -j]]) px(g, x + a, y + b, c, 0.7 - j * 0.18); } } }
   if (w.map.moon) { if (!(r._moonUp > w.t)) g.drawImage(brokenMoon(), X + R(-34 - (cx * 0.12) % 200 + Math.sin(w.t * 0.13) * 4), Y + R(-46 - (cy * 0.12) % 60 + Math.sin(w.t * 0.21) * 3)); return; } // 부서진 달 위: 뒤에 달의 나머지 반쪽이 떠 있다 (달이 떨어지는 동안엔 자리를 비운다)
+  if (w.map.sun) return greatSun(r, w, g, cx, cy); // 별의 끝의 천문반: 뒤에 거대한 해 (100층)
   const PL = planet(), pxx = X + r.VW * 0.72 - (cx * 0.1) % 200, py = Y + 40 - (cy * 0.1) % 60; g.drawImage(PL, R(pxx), R(py));
 }
 // ── 사건 · 두 층 ─────

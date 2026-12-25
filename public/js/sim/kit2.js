@@ -54,6 +54,16 @@ export function joinKit(name, K, old, o) {
   };
 }
 
+// 몸 장면: from 번째부터 fps 로 넘기다 to 번째에서 멈춘다 (loop = 되풀이할 범위)
+export const kPose = (w, mv, k, from = 0, fps = 11, to = 99, loop = null) => { mv.show = k; mv.showAt = w.t - from / fps; mv.showFps = fps; mv.showLoop = loop; mv.showTo = to; };
+// 준비 장면 pre장을 up초에 넘기고 굳었다가 → 맞는 순간에 맞춰 사이 장면 n장으로 휘두르고 → 끝 자세에서 stay초 멈춰 선다
+export const kSwing = (w, e, mv, row, pre, wind, { up = 0.34, n = 2, stay = 0.36, from = 0, end = 9 } = {}) => {
+  const id = mv.sw = (mv.sw || 0) + 1, ok = () => e.mv === mv && mv.sw === id; mv.turn = true;
+  kPose(w, mv, row, from, (pre - from) / Math.min(up, wind - 0.06), pre - 1);
+  w.k2Later(e, Math.max(0, wind - n / 36), () => { if (ok()) kPose(w, mv, row, pre, 36, pre + n); });
+  w.k2Later(e, wind + stay, () => { if (ok()) kPose(w, mv, row, pre + n, end); });
+};
+
 export const Kit2Methods = {
   k2Kits: {},
   k2Start(e, p, name, k) {

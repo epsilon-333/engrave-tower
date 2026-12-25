@@ -6,6 +6,7 @@ import { hasGroundTheme, paintTowerGround } from './towerground.js';
 import { noise } from './fxkit.js';
 import { carveIsles, nestStatic } from './skyisle.js';
 import { carveMoon } from './moonground.js';
+import { carveSun } from './sunground.js';
 
 export function hash(x, y, s = 0) {
   let h = (Math.imul(x, 374761393) + Math.imul(y, 668265263) + Math.imul(s, 1442695041)) | 0;
@@ -97,6 +98,7 @@ export function renderMap(world) {
   og.filter = 'none';
   // 물·용암은 색조 없이 원래 색으로
   if (world.map.moon) carveMoon(og, world); // 부서진 달 (95층)
+  else if (world.map.sun) carveSun(og, world); // 별의 끝의 천문반 (100층)
   else if (z.liquid === 'void') carveIsles(og, world); // 떠 있는 섬: 허공은 비워 두고(하늘은 지도 밑에 그린다) 둘레와 밑동을 깎는다
   else for (let y = 0; y < th; y++) for (let x = 0; x < tw; x++) if (at(x, y) === T_LIQUID) liquid(og, x * TILE, y * TILE, x, y, z, at);
   if (world.map.palace) palaceStatic(og, world.map.palace);
