@@ -272,6 +272,8 @@ function headRows(img) {
 }
 // 땅을 파는 몬스터의 흙색 [구덩이, 안쪽 벽, 어두운 흙, 흙, 밝은 흙]
 const HOLES = new Map(), SOIL = { def: ['#1e1510', '#3c2c20', '#5a4632', '#7a6448', '#a08a66'], snowLurker: ['#182440', '#34507c', '#7c9cc0', '#bcd4e8', '#f4fcff'], sandWorm: ['#38241a', '#6c4a2c', '#a07840', '#d0a860', '#f0d898'], seaSerpent: ['#0c2844', '#1c5078', '#3c88b0', '#80c4dc', '#e0f8ff'] };
+// 주민의 혼잣말: 하는 일 → [나올 확률, 색, 시간, 말]
+const MUTTER = { talk: [0.006, '#f4ecd8', 1.4, ['…', '그래서?', '하하', '정말?', '흠']], demand: [0.012, '#ffb0a0', 1.6, ['세금 내놔!', '왕명이다!', '이것뿐이야?']], cower: [0.01, '#d8d0e8', 1.6, ['제발…', '돈이 없어요', '내일 드릴게요']], eat: [0.006, '#ffe0a0', 1, ['냠']], play: [0.004, '#ffe8a8', 1.4, ['♪', '하하', '…', '오!', '♫']] };
 export class Renderer {
   constructor(canvas) {
     this.c = canvas;
@@ -3723,11 +3725,8 @@ export class Renderer {
     if (img) g.drawImage(img, Math.round(o.x - img.width / 2 + lunge), Math.round(o.y + 5 - img.height - bob));
     o._top = o.y + 5 - (img ? img.height : 24);
     if (act === 'watch' && o.night && w.night) this.glow?.(o.x + (face ? -5 : 5), o.y - 14, 10, '#ffb050', 0.55); // 밤 근무조의 횃불
-    if (act === 'talk' && Math.random() < 0.006) this.texts.push({ x: o.x, y: o._top - 2, text: ['…', '그래서?', '하하', '정말?', '흠'][Math.floor(Math.random() * 5)], color: '#f4ecd8', t: 1.4, vy: -8, vx: 0 });
-    if (act === 'demand' && Math.random() < 0.012) this.texts.push({ x: o.x, y: o._top - 2, text: ['세금 내놔!', '왕명이다!', '이것뿐이야?'][Math.floor(Math.random() * 3)], color: '#ffb0a0', t: 1.6, vy: -8, vx: 0 });
-    if (act === 'cower' && Math.random() < 0.01) this.texts.push({ x: o.x, y: o._top - 2, text: ['제발…', '돈이 없어요', '내일 드릴게요'][Math.floor(Math.random() * 3)], color: '#d8d0e8', t: 1.6, vy: -8, vx: 0 });
-    if (act === 'eat' && Math.random() < 0.006) this.texts.push({ x: o.x, y: o._top - 2, text: '냠', color: '#ffe0a0', t: 1, vy: -8, vx: 0 });
-    if (act === 'play' && Math.random() < 0.004) this.texts.push({ x: o.x, y: o._top - 2, text: ['♪', '하하', '…', '오!', '♫'][Math.floor(Math.random() * 5)], color: '#ffe8a8', t: 1.4, vy: -8, vx: 0 });
+    const mu = MUTTER[act]; // 혼잣말은 이름표 · 옆 사람 말과 겹치면 하지 않는다
+    if (mu && Math.random() < mu[0] && !(w.near && Math.abs(w.near.x - o.x) < 80 && Math.abs(w.near.y - o.y) < 44) && !this.texts.some((q) => q.mut && Math.abs(q.x - o.x) < 56 && Math.abs(q.y - o._top) < 18)) this.texts.push({ mut: 1, x: o.x, y: o._top - 2, text: mu[3][Math.floor(Math.random() * mu[3].length)], color: mu[1], t: mu[2], vy: -8, vx: 0 });
     if (act === 'spar' && Math.random() < 0.05) { this.parts.push({ x: o.x + (face ? -7 : 7), y: o.y - 10, vx: (Math.random() - 0.5) * 60, vy: -30, t: 0.25, max: 0.25, color: '#fff0b0', g: 120, glow: true }); if (Math.random() < 0.2) sfx('hit', { vol: 0.12, rate: 1.4 }); }
     // 사람 체력바는 그리지 않는다 (2026-12-13 사용자)
     if (o.hostile && o.hostile.hp < o.hostile.maxHp) { const bw = 16, by = Math.round(o._top - 5); g.fillStyle = '#0d0b10'; g.fillRect(o.x - bw / 2 - 1, by - 1, bw + 2, 4); g.fillStyle = '#e8484a'; g.fillRect(o.x - bw / 2, by, Math.max(0, bw * o.hostile.hp / o.hostile.maxHp), 2); }

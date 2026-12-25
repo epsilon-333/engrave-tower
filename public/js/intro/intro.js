@@ -39,7 +39,7 @@ export function makeStage(scenes = SCENES) {
   const draw = (t) => {
     const i = sceneAt(t), s = scenes[i], lt = t - STARTS[i];
     g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
-    raw.fillStyle = '#000'; raw.fillRect(0, 0, IW, IH);
+    raw.fillStyle = '#000'; raw.fillRect(0, 0, IW, IH); g.fresh(); // 색을 안쪽 판에 직접 정했으니 기억한 색은 잊는다
     s.draw(g, lt, raw);
     g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
     const fi = s.fi ?? 0.45, fo = s.fo ?? 0.45; // 장면 사이는 점묘로 어두워졌다 밝아진다

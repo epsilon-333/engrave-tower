@@ -425,7 +425,7 @@ const RU = { dur: RD, text: '죽음을 거절한 망자', textAt: 0.5, draw(g, t
     rimmed(g, '#7ae8ff', '#03080a', -1, 1, (c) => big(g, OX, OY, S, () => undeadFig(g, 160, fy, t, arms, c)));
     g.save(); g.translate(-1, 1); big(g, OX, OY, S, () => undeadBones(g, 160, fy, t, arms)); g.restore();
     for (const m of [1, -1]) { const [ex, ey] = bp(OX, OY, S, [160 + m * 1.5, fy - 51]); glow(g, ex - 1, ey + 1, 6, '#7ae8ff', 0.85); px(g, ex - 1, ey + 1, '#e8ffff'); }
-    raw.restore();
+    raw.restore(); g.fresh();
   }
   big(g, OX, OY, S, () => {
     poly(g, [[124, 150], [196, 150], [200, 170], [120, 170]], '#0c1a20'); line(g, 124, 150, 196, 150, '#4a8a9a', 1); line(g, 196, 150, 200, 170, '#2a5a68', 1);
