@@ -77,7 +77,7 @@ export const RACE_SHOP = {
 };
 export const AFF_LV = [0, 40, 110, 220, 380]; // 친구가 되기는 쉽지 않다 (예전 0 · 20 · 50 · 90 · 150)
 export const AFF_NAME = ['낯선 이', '아는 사이', '친구', '동료', '가족'];
-export const AFF_REWARD = [null, '환영 선물 (그 땅의 물건 · 골드 150)', '수련 한도 5 → 10단계', '우두머리가 하루 한 번 성물 조각을 준다', '종족의 증표 (장신구)'];
+export const AFF_REWARD = [null, '환영 선물 (그 땅의 물건 · 골드 150)', '종족 상점에서 무기도 살 수 있다', '', '종족의 증표 (장신구)']; // 수련 · 성물은 없앴다 (2026-12-15) → 2단계는 다른 종족에게 무기를 파는 때
 export const affLevel = (pts) => { let l = 0; for (let i = 0; i < AFF_LV.length; i++) if ((pts || 0) >= AFF_LV[i]) l = i; return l; };
 // 수련 한도: 친밀도 「친구」부터 10단계. 내 종족의 성지는 5단계 더 (같은 핏줄이라 더 깊이 배운다)
 export const OWN_TRAIN_CAP = 5, OWN_TRAIN_EASE = 1;

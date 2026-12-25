@@ -782,7 +782,7 @@ export const HudMethods = {
     this.text(goldS, sx0 + sw - 5 * u, sy0 + r1, tu2, '#e9b85c', 'right', false, true); // 가진 골드 (+ 주웠지만 아직 맡기지 않은 골드)
     this.text(zoneS, sx0 + 5 * u, sy0 + r1 + lh, tu2, '#c9beb2', 'left', false);
     let y = sy0 + stripH + 10 * u;
-    if (w.loot.banked) { this.text('야영지에 잔향을 맡김', mx + mw, y, tu2, '#ffd88a', 'right'); y += 12 * u; }
+    if (w.loot.banked?.gold) { this.text(`야영지에 맡긴 골드 ◆ ${w.loot.banked.gold}`, mx + mw, y, tu2, '#ffd88a', 'right'); y += 12 * u; }
     for (const [id, n] of Object.entries(w.loot.echoes)) {
       this.text(`◇ ${ECHOES[id].name} ${n}`, mx + mw, y, tu2, ECHOES[id].color, 'right');
       y += 12 * u;

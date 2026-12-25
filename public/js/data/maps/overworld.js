@@ -13,6 +13,7 @@ import { buildCapital, capInside } from './capital.js';
 import { createRng } from '../../sim/rng.js';
 import { HOUSES } from './houses.js';
 import { BIOME_NODES } from '../goods.js';
+import { SHELVED } from '../unlocks.js';
 const ro = (w) => { const c = (w.charCodeAt(w.length - 1) - 0xac00) % 28; return w + (c && c !== 8 ? '으로' : '로'); }; // 「사원으로」 · 「굴로」
 
 export const G = {
@@ -684,6 +685,12 @@ export function buildOverworld(zone) {
 
   // ───── 13) 종족 성지 마을: 커다란 상징물 · 주민 · 우두머리 · 수련장 (맨 끝에 놓는다) ─────
   const villages = buildSanctumVillages({ t, gr, G, occupied, props, chests, camps, nodes, digs, objects, waypoints, inb, I, removeTree, trees, prop, at, onPath, sanctums });
+
+  if (SHELVED.has('politics')) { // 왕성 지하 감옥은 정치와 함께 닫았다: 입구와 계단을 치운다 (다른 것의 자리가 밀리지 않게 다 놓은 뒤에)
+    const c = entrances.castleCrypt, oi = objects.findIndex((o) => o.kind === 'entrance' && o.id === 'castleCrypt'), pi = props.findIndex((p) => p.kind === 'cryptStairs' && p.x === c.x - 1 && p.y === c.y - 2);
+    if (oi >= 0) objects.splice(oi, 1);
+    if (pi >= 0) { const P = props.splice(pi, 1)[0]; for (let yy = P.y; yy < P.y + P.h; yy++) for (let xx = P.x; xx < P.x + P.w; xx++) t[I(xx, yy)] = T_FLOOR; }
+  }
 
   return {
     tw: TW, th: TH, tiles: t, ground: gr, outdoor: true, designed: 'overworld', level: LV, biome: BI, waypoints, villages,

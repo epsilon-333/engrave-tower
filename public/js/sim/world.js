@@ -1,5 +1,6 @@
 // 전투·탐험 시뮬레이션. 고정 틱(60Hz) + 시드 난수 + 입력만으로 진행 → 서버 권한 방식으로 옮기기 쉽다.
 // 렌더러는 world 상태와 world.events 만 읽고, main 은 world.signals 로 화면 전환을 한다.
+import { SHELVED } from '../data/unlocks.js';
 import { needOf, STAGE2_REACH } from '../data/skillaim.js';
 import { WCOMBO, comboFam } from '../data/wcombo.js';
 import { MONSTERS, ALL_ZONES, DUMMIES, ECHOES, LORES, AFFIXES } from '../data/monsters.js';
@@ -238,7 +239,7 @@ export class World {
       if (!m.outdoor && !m.ship && !m.nokt && !m.noPortal) this.objects.push({ kind: 'portal', x: sx, y: sy - 14, label: '귀환 포탈', color: this.zone.portal });
       for (const o of m.objects || []) this.objects.push({ ...o });
       for (const c of m.chests) this.objects.push({ kind: 'chest', x: c.x * TILE + 8, y: c.y * TILE + 8, rich: c.rich, trap: c.trap, hidden: !!(c.rich && m.outdoor), veiled: !!this.veil?.has(c.y * this.tw + c.x), label: c.rich ? '숨겨진 보물 상자' : '보물 상자' });
-      for (const c of m.camp || []) this.objects.push({ kind: 'camp', x: c.x * TILE + 8, y: c.y * TILE + 8, label: '야영지 · 잔향 맡기고 쉬기', reusable: true });
+      for (const c of m.camp || []) this.objects.push({ kind: 'camp', x: c.x * TILE + 8, y: c.y * TILE + 8, label: '야영지 · 쉬기', reusable: true });
       for (const c of m.merchant || []) this.objects.push({ kind: 'merchant', x: c.x * TILE + 8, y: c.y * TILE + 8, label: '떠돌이 상인', reusable: true, npc: { name: '떠돌이 상인 오반' } });
       for (const c of m.shrines || []) this.objects.push({ kind: 'shrine', x: c.x * TILE + 8, y: c.y * TILE + 8, label: '낡은 제단 · 축복 받기' });
       if (m.stairs && this.tower) { const dp = this.towerDoorSpot(m); m.stairs = dp; } // 탑: 문은 걸어서 닿는 넓은 바닥 가운데에
@@ -272,7 +273,7 @@ export class World {
       if (!this.coop && !this.pvp && !this.tower && !this.raid) initNpcLife(this); // NPC 하루 일과
       this.syncQuestThings();
       initLife(this, practice ? null : life); // 캐기 · 나무 · 땅 파기 · 낚시 · 밭
-      for (const dk of m.docks || []) this.objects.push({ kind: 'boat', x: dk.bx * TILE + 8, y: dk.by * TILE + 8, label: '배 타기', reusable: true });
+      if (!SHELVED.has('sailing')) for (const dk of m.docks || []) this.objects.push({ kind: 'boat', x: dk.bx * TILE + 8, y: dk.by * TILE + 8, label: '배 타기', reusable: true });
       this.reveal(true);
     } else {
       for (const o of m.objects) this.objects.push({ ...o });
@@ -1113,7 +1114,7 @@ export class World {
       const rd = L.residents[r.i];
       this.objects.push({ kind: 'resident', race, idx: r.i, x: r.x, y: r.y, hx: r.x, hy: r.y, pat: r.pat, rd, face: rd.face || 1, phase: this.rng.range(0, 6), label: `${rd.name}에게 말 걸기`, reusable: true, npc: { name: rd.name } });
     }
-    if (v.board) this.objects.push({ kind: 'trainBoard', race, x: v.board.x, y: v.board.y, label: `수련장 · ${L.train.name}`, reusable: true });
+    // 수련 과녁판은 세우지 않는다 (수련은 2026-12-15에 없앴다 · 눌러도 의뢰 창만 열렸다)
   }
   // 주민: 돌아다니는 사람은 집 둘레를 천천히 거닌다 (말할 때는 멈춘다). 가까이 있을 때만
   updateVillages() {
@@ -1444,12 +1445,12 @@ export class World {
     if (o.kind === 'station' && o.station === 'bed') { this.signals.push({ t: 'sleep' }); return; }
     if (o.kind === 'station') { this.signals.push({ t: 'openPanel', panel: o.panel, station: o.station }); return; }
     if (o.kind === 'camp') {
-      // 야영지: 지금까지 모은 잔향과 골드를 맡긴다 (죽어도 잃지 않음) + 처음 한 번 체력 회복
+      // 야영지: 지금까지 모은 골드를 맡긴다 (죽어도 잃지 않음) + 처음 한 번 체력 회복
       this.loot.banked = { echoes: { ...this.loot.echoes }, gold: this.loot.gold };
       if (!o.rested) { o.rested = true; this.player.hp = this.d.maxHp; }
       this.reviveMercs();
       this.emit({ t: 'camp', x: o.x, y: o.y });
-      this.emit({ t: 'text', x: o.x, y: o.y - 20, text: '잔향을 맡겼다', color: '#ffd88a' });
+      this.emit({ t: 'text', x: o.x, y: o.y - 20, text: this.loot.gold ? '골드를 맡겼다' : '쉬었다', color: '#ffd88a' });
       return;
     }
     if (o.kind === 'merchant') { this.signals.push({ t: 'merchant', zone: this.zone.id, depth: this.depth }); return; }

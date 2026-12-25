@@ -1864,9 +1864,9 @@ function addAff(race, n) {
   st.aff = (st.aff || 0) + n;
   const after = affLevel(st.aff);
   for (let l = before + 1; l <= after; l++) {
-    let sub = AFF_REWARD[l];
+    let sub = l === 2 && race === save.race ? '' : AFF_REWARD[l]; // 내 종족의 무기는 처음부터 산다
     if (l === 1 && !st.welcome) { st.welcome = true; save.gold += 150; for (const id of L.likes.slice(0, 2)) save.bag[id] = (save.bag[id] || 0) + 2; }
-    if (l === 4 && !st.token) { st.token = true; if (!save.items.includes(L.token)) save.items.push(L.token); sub = `종족의 증표 「${ITEMS[L.token].name}」 (대장간에서 장착)`; }
+    if (l === 4 && !st.token) { st.token = true; if (!save.items.includes(L.token)) save.items.push(L.token); sub = `종족의 증표 「${ITEMS[L.token].name}」`; }
     renderer.banner = { text: `${S.name} · 친밀도가 올랐다`, sub, t: 4, color: S.color };
     sfx('levelup', { vol: 0.7 });
   }
@@ -3276,7 +3276,7 @@ function enterIsland(id, carry = null) {
 // 세계에 들어갈 때마다 붙이는 것: 이름 위 지위 · 아기 용 · 연대기 비석 · 고위 관계자 · 성지의 새 시설
 function worldExtras(w) {
   if (save.migrateNote) { const t = save.migrateNote; delete save.migrateNote; setTimeout(() => renderer.note(t, '#f0b848'), 1200); } // 예전 저장을 바꾼 것 한 줄 알림
-  w.title = titleOf(save); lastTitle = w.title.text;
+  w.title = isOpen(save, 'systems', 'politics') ? titleOf(save) : null; lastTitle = w.title?.text; // 머리 위 지위 글(여행자 · 방랑가 …)은 정치의 것이라 정치를 닫은 동안 없다
   if (save.whelp && !w.allies.some((a) => a.whelp)) w.allies.push({ id: w.nextId++, kind: 'spirit', elem: 'fire', whelp: true, x: w.player.x + 12, y: w.player.y - 10, t: 1e9, max: 1e9, atk: w.skillAtk('best') * 0.35, cd: 1, phase: 0, dir: 1 });
   if (w.zoneId === 'world' && !w.objects.some((o) => o.kind === 'npc' && o.id === 'chief')) { // 촌장: 내 집 문 앞 (여정을 맡긴다 · data/journey.js GIVERS)
     const hd = w.objects.find((o) => o.kind === 'door' && o.house === 'home');
@@ -3909,7 +3909,7 @@ const BARK_TIPS = [
 const BARK_GAME = [ // 정치를 뺀 뒤의 말풍선 — 짧은 게임 팁 (2026-12-08)
   '정예 몬스터는 핵을 잘 떨군다더군.', '바닥에 빨간 표시가 깔리면 구르는 게 상책이야.', '등급 · 단계가 같은 핵 둘을 작업대에 올리면 하나가 더 세진대.',
   '탑에 오르기 전에 요리를 챙겨 가. 탑 안엔 쉴 곳이 없으니까.', '탑은 열 층마다 주인이 지킨다지.', '역마차 타면 왕도 남문까지 금방이야. 삯은 ◆ 20.',
-  '왕도 길드 회관에서 용병을 쓸 수 있대.', '종족 성지에서 날마다 의뢰를 준다더군.', '숲속 나무를 베면 가끔 묘한 게 나온대.',
+  '종족 성지에서 날마다 의뢰를 준다더군.',
 ];
 function barkTick(dt) {
   const w = world, p = w.player; barkClock -= dt; if (barkClock > 0) return; barkClock = 1;
@@ -3922,13 +3922,13 @@ function barkTick(dt) {
   const vac = POL && ['taxChief', 'treasurer', 'knightCommander', 'royalMage'].find((id) => !officialNow(save, id));
   if (h && Math.random() < 0.6) line = { caravan: `${h.where} 쪽으로 상단이 간다더군. 짐이 꽤 많던데…`, taxWagon: `${h.where}에 세금 마차가 지나가. 저걸 누가 털면 속이 시원할 텐데.`, patrol: `${h.where}에서 순찰대가 또 농부를 괴롭힌대.`, cult: `${h.where}에 검은 옷 사람들이 모였대. 소름 돋아.` }[h.type];
   else if (vac && Math.random() < 0.4) line = `${OFFICIALS[vac].title} 자리가 비었다더군. 누가 해치웠대.`;
-  else { const mg = marketGossip(save), en = econOf(save).news[0]; line = mg.length && Math.random() < 0.4 ? mg[Math.floor(Math.random() * mg.length)] : en && Date.now() - en.t < 20 * 60e3 && Math.random() < 0.4 ? `들었어? ${en.text}.` : (POL ? BARK_TIPS : BARK_GAME)[Math.floor(Math.random() * (POL ? BARK_TIPS : BARK_GAME).length)]; }
+  else { const SAIL = isOpen(save, 'systems', 'sailing') /* 교역을 닫은 동안 시세 소문은 없다 */, mg = SAIL ? marketGossip(save) : [], en = SAIL && econOf(save).news[0]; line = mg.length && Math.random() < 0.4 ? mg[Math.floor(Math.random() * mg.length)] : en && Date.now() - en.t < 20 * 60e3 && Math.random() < 0.4 ? `들었어? ${en.text}.` : (POL ? BARK_TIPS : BARK_GAME)[Math.floor(Math.random() * (POL ? BARK_TIPS : BARK_GAME).length)]; }
   renderer.texts.push({ x: o.x, y: (o._top ?? o.y - 24) - 4, text: line, color: '#f4ecd8', t: 4.5, vy: -3, vx: 0, label: true });
 }
 function politicsTick(dt) {
   if (!world || !save || gameEl.hidden || paused) return;
   const w = world;
-  if (save.time) econTick(save, absMin(save.time)); // 마을마다 만들고 쓴다
+  if (save.time && isOpen(save, 'systems', 'sailing')) econTick(save, absMin(save.time)); // 마을마다 만들고 쓴다 (교역을 닫은 동안은 셈하지 않는다)
   if (w.map.outdoor || w.objects.some((q) => q.kind === 'npc')) barkTick(dt);
   // 「사람들은 내가 한 일을 기억한다」 안내는 없앴다 (2026-12-13 · 사용자)
   if (false && !save.flags?.deedTip && w.state === 'play' && w.zone?.id === 'world' && save.tutorial?.done && save.journey?.f1) { (save.flags ||= {}).deedTip = true; renderer.banner = { text: '사람들은 내가 한 일을 기억한다', sub: '때리면 싸움 · 돈은 뇌물 · 기부', t: 7, color: '#f6dfae' }; }
@@ -3961,7 +3961,7 @@ function politicsTick(dt) {
   if (C && !C.done && C.zone === w.zoneId && w.enemies.some((e) => e.contract && e.dead)) { C.done = true; save.contract = null; w.track = null; polGain({ gold: C.reward, infamy: 2 }); addChronicle(`${C.where}에 숨어 있던 ${C.name}이(가) 누군가에게 쓰러졌다`); renderer.banner = { text: '비밀 의뢰 완료', sub: `◆ ${C.reward} · 악명 +2`, t: 3, color: '#b89aff' }; }
   // 지위가 바뀌면 크게 알린다
   titleClock -= dt;
-  if (titleClock <= 0) {
+  if (titleClock <= 0 && isOpen(save, 'systems', 'politics')) {
     titleClock = 1;
     const T = titleOf(save); w.title = T;
     if (lastTitle && T.text !== lastTitle) { renderer.banner = { text: T.text, sub: '지위가 바뀌었다', t: 4, color: T.color }; sfx('levelup', { vol: 0.6 }); addChronicle(`${heroName()}의 지위: ${T.text}`); writeSave(save); }
@@ -4036,8 +4036,8 @@ const CAP_LINES = {
 };
 function capitalTalk(id) {
   if (!isOpen(save, 'systems', 'politics')) { // 정치를 뺐다: 왕도 사람은 평범한 이야기만
-    const POLW = /녹타리스|반란|하수구|수배|현상|처형|밀수|세리|세금|간수|감옥|죄수|별을 읽은|또 하나의 도시|작위|공훈|화약|금고/;
-    const pool = id === 'cap_gate' ? ['"왕도 아우렐리온이오. 길드 회관과 용병소는 광장 양쪽이오."', '"서문 밖으로 가면 각인의 탑이오."'] : (CAP_LINES[id] || []).filter((l) => !POLW.test(l));
+    const POLW = /녹타리스|반란|하수구|수배|현상|처형|밀수|세리|세금|간수|감옥|죄수|별을 읽은|또 하나의 도시|작위|공훈|화약|금고|포도주|비단/; // 정치 · 교역 이야기는 뺀다
+    const pool = id === 'cap_gate' ? ['"왕도 아우렐리온이오. 시장은 남동쪽이오."', '"서문 밖으로 가면 각인의 탑이오."'] : (CAP_LINES[id] || []).filter((l) => !POLW.test(l));
     const nm = world.objects.find((o) => o.id === id)?.label?.replace(/[와과] 이야기.*/, '').replace(/ · .*/, '') || '왕도 사람';
     showModal(`<h2>${esc(nm)}</h2><p>${pool.length ? pool[Math.floor(Math.random() * pool.length)] : '"좋은 하루요. 탑에 오른다니, 몸조심하시오."'}</p><div class="actions"><button data-close>고맙다</button></div>`);
     return true;
