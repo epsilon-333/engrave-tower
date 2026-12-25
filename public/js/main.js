@@ -1613,11 +1613,11 @@ function raiseLoad() {
 function scrollShopHtml() {
   const cards = SCROLL_SHOP.map((id) => {
     const g = GOODS[id], price = buyPrice(id), have = save.bag?.[id] || 0;
-    return `<div class="skc"><div class="c-head"><b>${g.name}</b><span class="role">${have}장 있음</span></div><div class="c-sum">${esc(g.desc)}</div>
-      <div class="c-act"><button class="sm" data-scroll="${id}" data-n="1" ${save.gold >= price ? '' : 'disabled'}>1장 ◆ ${price}</button><button class="sm" data-scroll="${id}" data-n="5" ${save.gold >= price * 5 ? '' : 'disabled'}>5장 ◆ ${price * 5}</button></div></div>`;
+    return `<div class="skc"><div class="c-head"><b>${g.name}</b><span class="role">가진 것 ${have}</span></div><div class="c-sum">${esc(g.desc)}</div>
+      <div class="c-act"><button class="sm" data-scroll="${id}" data-n="1" ${save.gold >= price ? '' : 'disabled'}>1개 ◆ ${price}</button><button class="sm" data-scroll="${id}" data-n="5" ${save.gold >= price * 5 ? '' : 'disabled'}>5개 ◆ ${price * 5}</button></div></div>`;
   }).join('');
   return `<div class="talk"><p>「마법사가 아니어도 좋네. 종이에 담긴 별빛은 읽는 자를 가리지 않으니.」</p>
-    <p class="muted">가방(B)에서 읽는다. 한 번 쓰면 사라진다.</p></div><div class="skill-row">${cards}</div>`;
+    <p class="muted">가방(B)에서 쓴다. 한 번 쓰면 사라진다.</p></div><div class="skill-row">${cards}</div>`;
 }
 function buyScroll(id, n) {
   const price = buyPrice(id) * n;

@@ -26,7 +26,7 @@ P('# 아르케 · NPC 대사 · 튜토리얼 모음');
 P();
 P(`게임 데이터에서 그대로 뽑았다 (\`node tools/talkdoc.mjs\` · ${new Date().toISOString().slice(0, 10)}). 손으로 고치지 말고 게임 쪽을 고친 뒤 다시 돌린다.`);
 P();
-P('차례: 0. 맥락 (먼저 읽기) · 1. 첫걸음 · 튜토리얼 · 2. 여정 대사 · 3. 마을 사람 여덟 · 4. 종족 성지 · 5. 마을 말풍선 · 왕도 사람 · 6. 모험 안내서');
+P('차례: 0. 맥락 (먼저 읽기) · 1. 첫걸음 · 튜토리얼 · 2. 여정 대사 · 3. 마을 사람 여덟 · 4. 종족 성지 · 5. 마을 말풍선 · 6. 모험 안내서');
 P();
 
 // ───── 0. 맥락: 다른 사람(다른 AI)이 이 문서만 읽고도 대사를 고칠 수 있게 ─────
@@ -162,22 +162,12 @@ for (const [race, L] of Object.entries(SANCT_LIFE || {})) {
 }
 
 // ───── 5. 말풍선 · 왕도 ─────
-P('## 5. 마을 말풍선 · 왕도 사람');
+P('## 5. 마을 말풍선');
 P();
 const main = readFileSync(join(root, 'public/js/main.js'), 'utf8');
 const lit = (name, open, close) => { const a = main.indexOf(`const ${name} = ${open}`); if (a < 0) return null; let d = 0, i = main.indexOf(open, a); for (let j = i; j < main.length; j++) { if (main[j] === open) d++; else if (main[j] === close && --d === 0) return Function(`return ${main.slice(i, j + 1)}`)(); } return null; };
 const BARK = lit('BARK_GAME', '[', ']');
 if (BARK) { P('### 지나갈 때 머리 위 말풍선'); quote(BARK); P(); }
-const CAP = lit('CAP_LINES', '{', '}');
-if (CAP) {
-  const POLW = /녹타리스|반란|하수구|수배|현상|처형|밀수|세리|세금|간수|감옥|죄수|별을 읽은|또 하나의 도시|작위|공훈|화약|금고/; // 정치를 뺀 지금 게임에서 나오는 말만 (capitalTalk)
-  P('### 왕도 사람 (정치를 뺀 지금 나오는 말만)');
-  li('(성문 대장) "왕도 아우렐리온이오. 길드 회관과 용병소는 광장 양쪽이오."');
-  li('(성문 대장) "서문 밖으로 가면 각인의 탑이오."');
-  for (const [id, arr] of Object.entries(CAP)) for (const s of arr) if (!POLW.test(s)) li(`(${id.replace(/^cap_/, '')}) ${s}`);
-  P();
-}
-
 // ───── 6. 모험 안내서 ─────
 P('## 6. 모험 안내서');
 P();

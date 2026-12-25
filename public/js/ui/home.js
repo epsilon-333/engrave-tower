@@ -79,7 +79,7 @@ export function cookTab(s, ui) {
       <div class="pot">${slots}</div>${result}
       </section>
     <section class="panel"><h3>재료</h3>${ingHtml}</section>
-    <section class="panel"><h3>요리책 <small>${known}/${RECIPES.length - 1} · 새 요리를 만들 때마다 도감 +1</small></h3><div class="chips">${book}</div></section>`;
+    <section class="panel"><h3>요리책 <small>${known}/${RECIPES.length - 1}</small></h3><div class="chips">${book}</div></section>`;
 }
 
 // ───── 무기 만들기 (집 작업대: 나무 · 돌 · 뼈 / 대장간: 모든 재료) ─────
@@ -208,7 +208,7 @@ export function homeClick(hub, act, t) {
       (s.dishLog ||= {})[pv.recipe] = (s.dishLog[pv.recipe] || 0) + 1;
       hub.pot = [];
       hub.did?.('cook');
-      hub.toast(`${GOODS[pv.key].name} 완성!${toBag ? '' : ' · 보관함에 넣었다'}${first ? ' · 새 요리 · 도감 +1' : ''}`);
+      hub.toast(`${GOODS[pv.key].name} 완성!${toBag ? '' : ' · 보관함에 넣었다'}${first ? ' · 새 요리' : ''}`);
       if (first) hub.onCodex?.();
       return true;
     }

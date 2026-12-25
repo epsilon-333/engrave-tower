@@ -671,10 +671,31 @@ export function buildOverworld(zone) {
     const nearWp = (x, y) => waypoints.some((w) => Math.hypot(x - w.tx, y - w.ty) < 16);
     for (let i = camps.length - 1; i >= 0; i--) if (nearWp(camps[i].x, camps[i].y)) camps.splice(i, 1);
     for (let i = champions.length - 1; i >= 0; i--) if (nearWp(champions[i].x, champions[i].y)) champions.splice(i, 1);
+    // 넓은 땅이 무리를 다 가져가 좁은 지역(들판 · 묘지 · 설원 …)이 비던 것 (2026-12-25): 넓은 땅은 솎고 · 좁은 지역은 종류 수 + 3 무리까지 채우고 · 그 지역의 모든 몬스터가 고루 나오게 한다
+    const r2 = createRng(4099), home = Object.values(sanctums), MOST = { [B.mistcoast]: 36, [B.canyon]: 24 };
+    for (let r = 0; r < BIOMES.length; r++) {
+      if (r === B.tower) continue;
+      const pool = BIOMES[r].pool, mine = camps.filter((c) => c.region === r), want = pool.length + 3;
+      for (const c of mine.splice(MOST[r] ?? 1e9)) camps.splice(camps.indexOf(c), 1);
+      if (mine.length < want) {
+        const cand = []; for (let k = 0; k < TW * TH; k++) if (regions[k] === r && t[k] === T_FLOOR && seen[k] && !occupied[k] && !onPath[k]) cand.push(k);
+        for (const gap of [13, 10, 8]) for (let a = 0; a < 3000 && mine.length < want && cand.length; a++) {
+          const k = cand[r2.int(0, cand.length - 1)], x = k % TW, y = (k / TW) | 0;
+          if (nearSafe(x, y, 5) || nearWp(x, y) || near(camps, x, y, gap) || near(objTiles, x, y, 9) || near(home, x, y, 28) || Math.hypot(x - V.x, y - V.y) < 34) continue;
+          const c = { x, y, type: null, n: r2.int(2, 3), region: r }; camps.push(c); mine.push(c);
+        }
+      }
+    }
   }
 
   // ───── 13) 종족 성지 마을: 커다란 상징물 · 주민 · 우두머리 · 수련장 (맨 끝에 놓는다) ─────
   const villages = buildSanctumVillages({ t, gr, G, occupied, props, chests, camps, nodes, objects, waypoints, inb, I, removeTree, trees, prop, at, onPath, sanctums });
+  for (let r = 0; r < BIOMES.length; r++) { // 지역마다 모든 몬스터가 고루: 아직 없는 종류부터 채우고 · 넘치는 종류에서 옮긴다 (성지 마을이 무리를 치운 뒤에)
+    const pool = BIOMES[r].pool, mine = camps.filter((c) => c.region === r), cnt = Object.fromEntries(pool.map((m) => [m, 0])); for (const c of mine) if (c.type) cnt[c.type]++;
+    const least = () => pool.reduce((a, m) => (cnt[m] < cnt[a] ? m : a), pool[0]);
+    for (const c of mine) if (!c.type) { c.type = least(); cnt[c.type]++; }
+    for (const c of mine) { const m = least(); if (cnt[c.type] - cnt[m] > 1) { cnt[c.type]--; c.type = m; cnt[m]++; } }
+  }
 
   if (SHELVED.has('politics')) { // 왕성 지하 감옥은 정치와 함께 닫았다: 입구와 계단을 치운다 (다른 것의 자리가 밀리지 않게 다 놓은 뒤에)
     const c = entrances.castleCrypt, oi = objects.findIndex((o) => o.kind === 'entrance' && o.id === 'castleCrypt'), pi = props.findIndex((p) => p.kind === 'cryptStairs' && p.x === c.x - 1 && p.y === c.y - 2);

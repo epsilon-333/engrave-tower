@@ -1,6 +1,7 @@
 // 렌더러 — 세계가 낸 사건(world.events)을 이펙트 · 소리 · 글로 바꾼다
 // Renderer.prototype 에 그대로 붙는다 (render/renderer.js 끝). 메서드 안의 this 는 Renderer
 
+import { PLACE_POINTS } from '../data/codex.js';
 import { riftPal } from './rift.js';
 import { kitFxEvent, kitEvolve } from './kitfx.js';
 import { opts } from '../settings.js';
@@ -295,7 +296,7 @@ export const EventMethods = {
         case 'region':
           if (ev.vista && ev.first) break; // 전망대는 따로 연출
           if (this.world?.player?.drop?.sky || this.world?.player?.lie) break; // 하늘에서 떨어지는 중: 지역 이름이 떨어지는 몸을 가린다
-          this.banner = { text: ev.name, sub: [ev.lv ? `권장 Lv ${ev.lv[0]}~${ev.lv[1]}` : '', ev.first ? '새 장소 발견 · 도감 +2' : ''].filter(Boolean).join(' · '), t: ev.first ? 3 : 2.2, color: '#e8dcc0', region: true };
+          this.banner = { text: ev.name, sub: [ev.lv ? `권장 Lv ${ev.lv[0]}~${ev.lv[1]}` : '', ev.first ? `새 장소 발견 · 도감 +${PLACE_POINTS}` : ''].filter(Boolean).join(' · '), t: ev.first ? 3 : 2.2, color: '#e8dcc0', region: true };
           if (ev.first) sfx('levelup', { vol: 0.4, rate: 1.2 });
           break;
         case 'vista': this.vista = { t: 0, name: ev.name }; sfx('levelup', { vol: 0.5, rate: 0.6 }); break;

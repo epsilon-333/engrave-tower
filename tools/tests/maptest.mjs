@@ -22,4 +22,8 @@ console.log('rooms reachable on foot:', m.regionInfo.map((r) => `${r.name}:${rea
 const bad = [];
 for (const [k, list] of Object.entries({ chests: m.chests,  camps: m.camps, camp: m.camp, merchant: m.merchant, goblins: m.goblins, champions: m.champions, stairs: [m.stairs], lair: [m.lair] })) for (const o of list) { const v = tiles[o.y * tw + o.x]; if (v !== 0 && v !== 2) bad.push(`${k}@${o.x},${o.y}=${v}`); }
 console.log('objects on walls:', bad.join(' ') || 'none');
-
+{ // 바깥 세계: 지역마다 그곳에 산다고 적힌 몬스터가 모두 나온다 (2026-12-25 · 좁은 지역이 비어 있었다)
+  const { buildOverworld, WORLD_ZONE, BIOMES } = await import(root + '/data/maps/overworld.js'), w = buildOverworld(WORLD_ZONE), miss = [];
+  BIOMES.forEach((b, r) => { if (b.id !== 'tower') for (const id of b.pool) if (!w.camps.some((c) => c.region === r && c.type === id)) miss.push(`${b.name} ${id}`); });
+  console.log(`들판의 무리 ${w.camps.length} · 빠진 몬스터 ${miss.join(' · ') || '없음'}`); if (miss.length) process.exitCode = 1;
+}
