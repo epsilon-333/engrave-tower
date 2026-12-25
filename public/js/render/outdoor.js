@@ -353,7 +353,7 @@ export function paintTile(g, w, x, y, ox = 0, oy = 0) {
       if (gr === G.SNOW && h % 2 === 0) { const r = hash(x, y, 59); P('#ffffff', r % 12, 3 + (r >>> 4) % 8, 3, 1); }
       else if (h % 5 === 0 && c === CLIFF.default) { const r = hash(x, y, 59); P('#5c8a3a', r % 13, 4 + (r >>> 4) % 8, 2, 1); }
       if (T(x, y - 1) !== T_WALL) {
-        const top = Gd(x, y - 1), lip = GROUND_PAL[top] || PAL.grass;
+        const top = Gd(x, y - 1), lip = GROUND_PAL[top] || (top === G.LAVA ? PAL.ash : top === G.BOG ? PAL.mud : PAL.grass);
         P(OL, 0, 0, 16, 1); P(lip[0], 0, 1, 16, 2);
         for (let i = 0; i < 16; i++) { const r = hash(x, y, 100 + i); if (r % 3) P(lip[3], i, 3, 1, 1 + (r % 2)); }
       }
@@ -361,7 +361,7 @@ export function paintTile(g, w, x, y, ox = 0, oy = 0) {
       if (open(x - 1, y)) { P(c[3], 0, 0, 2, 16); P(OL, 0, 2, 1, 14); }
       if (open(x + 1, y)) { P(c[3], 14, 0, 2, 16); P(OL, 15, 2, 1, 14); }
     } else {
-      const lip = GROUND_PAL[gr] || PAL.grass;
+      const lip = GROUND_PAL[gr] || (gr === G.LAVA ? PAL.ash : gr === G.BOG ? PAL.mud : PAL.grass);
       P(lip[0], 0, 0, 16, 16); speck([lip[2], lip[3]], 5, 20);
       if (open(x - 1, y)) { P(c[2], 0, 0, 2, 16); P(OL, 0, 0, 1, 16); }
       if (open(x + 1, y)) { P(c[2], 14, 0, 2, 16); P(OL, 15, 0, 1, 16); }
