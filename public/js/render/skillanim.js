@@ -9,6 +9,7 @@ import { PxFx, preload } from './pxbridge.js';
 import { sprite } from './assets.js';
 import { BIG_DRAW, BIG_DUR } from './bigfx.js';
 import { CLASS_DRAW, CLASS_DUR } from './classfx.js';
+import { blast, BLAST_N } from './blast.js';
 // pixelfx로 바꿀 수 있는 것은 pixelfx로 (도트 단위 색 단계 · 빛 · 연기가 게임 그림과 맞는다). 없는 것만 아래의 직접 그린 애니메이션
 const GROUND = 0.55; // 옆에서 본 둥근 폭발을 바닥에 눕힌다 (위에서 내려다보는 게임이라 세로로 눌러야 땅에 깔린 원으로 보인다)
 export const PAL = {
@@ -190,27 +191,9 @@ const DRAW = {
     g.strokeStyle = a.ice ? '#ffffff' : '#ffc040'; g.lineWidth = 1; g.beginPath(); g.moveTo(x - sz * 0.4, y - sz * 0.2); g.lineTo(x + sz * 0.1, y + sz * 0.1); g.lineTo(x + sz * 0.3, y - sz * 0.4); g.stroke();
     if (Math.random() < 0.6) R.parts.push({ x, y, vx: (Math.random() - 0.5) * 30, vy: -20 - Math.random() * 20, t: 0.4, max: 0.4, color: a.ice ? '#e8f8ff' : '#ff9a3a', g: 0, glow: true, size: 1.5 });
   },
-  // 폭발: 하얀 핵 → 부풀어 오르는 불덩이(덩어리 여럿이 색을 바꾸며) → 위로 피어오르는 연기
+  // 폭발: 하얗게 번쩍 → 부풀어 오르는 덩이 → 그을린 연기 (한 번 그려 둔 열네 장 · render/blast.js)
   explosion(R, g, a, k, dt) {
-    const rr = rnd(a.seed), n = a.big ? 18 : 12, Rr = a.r * (a.big ? 1.05 : 0.85), fire = a.fire || !a.col;
-    if (k < 0.1) { g.save(); g.globalCompositeOperation = 'lighter'; const rad = Rr * (0.35 + k * 5); const gr = g.createRadialGradient(a.x, a.y - 6, 0, a.x, a.y - 6, rad); gr.addColorStop(0, 'rgba(255,255,255,0.9)'); gr.addColorStop(0.4, hexA(fire ? '#fff2a0' : a.col, 0.5)); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.beginPath(); g.arc(a.x, a.y - 6, rad, 0, Math.PI * 2); g.fill(); g.restore(); }
-    // 덩어리: 터지며 바깥으로 · 위로 솟고, 하양 → 노랑 → 주황 → 빨강 → 검은 연기로 식는다 (가운데가 밝고 가장자리는 투명)
-    const blobs = [];
-    for (let i = 0; i < n; i++) {
-      const an = rr() * Math.PI * 2, dist = Rr * (0.1 + rr() * 0.55), delay = rr() * 0.1, kk = Math.max(0, (k - delay) / (1 - delay)), rise = 0.4 + rr() * 0.8, sz = 0.16 + rr() * 0.14;
-      if (kk <= 0) continue;
-      const push = ease.out(Math.min(1, kk * 2.2));
-      blobs.push({ x: a.x + Math.cos(an) * dist * push, y: a.y - 6 + Math.sin(an) * dist * 0.55 * push - kk * kk * Rr * rise, r: Rr * sz * (0.6 + push * 0.8 + kk * 0.9), kk });
-    }
-    blobs.sort((p, q) => q.kk - p.kk); // 식은(연기) 덩어리를 먼저 · 뜨거운 덩어리를 위에
-    for (const b of blobs) {
-      const kk = b.kk, smoke = kk > 0.45;
-      if (smoke) { const al = 0.55 * (1 - (kk - 0.45) / 0.55); const gr = g.createRadialGradient(b.x, b.y, 0, b.x, b.y, b.r); gr.addColorStop(0, hexA('#4a4048', al)); gr.addColorStop(0.7, hexA('#2e2830', al * 0.8)); gr.addColorStop(1, hexA('#2e2830', 0)); g.fillStyle = gr; g.beginPath(); g.arc(b.x, b.y, b.r, 0, Math.PI * 2); g.fill(); continue; }
-      const heat = kk / 0.45, c0 = fire ? (heat < 0.3 ? '#ffffff' : heat < 0.6 ? '#fff2a0' : '#ffc040') : heat < 0.4 ? '#ffffff' : a.col, c1 = fire ? (heat < 0.5 ? '#ff9a3a' : '#e0481a') : a.col;
-      const gr = g.createRadialGradient(b.x - b.r * 0.2, b.y - b.r * 0.25, 0, b.x, b.y, b.r);
-      gr.addColorStop(0, hexA(c0, 0.95)); gr.addColorStop(0.55, hexA(c1, 0.85)); gr.addColorStop(0.85, hexA(fire ? '#8a2410' : '#3a3050', 0.5)); gr.addColorStop(1, hexA('#2a1a14', 0));
-      g.fillStyle = gr; g.beginPath(); g.arc(b.x, b.y, b.r, 0, Math.PI * 2); g.fill();
-    }
+    const Rr = a.r * (a.big ? 1.05 : 0.85), im = blast(Rr, Math.min(BLAST_N - 1, Math.floor(k * BLAST_N)), a.fire || !a.col ? '' : a.col, a.seed % 3, !!a.big); g.drawImage(im, Math.round(a.x - im.width / 2), Math.round(a.y - im.oy));
     if (a.t < dt * 1.5) { for (let i = 0; i < (a.big ? 26 : 14); i++) { const an = Math.random() * Math.PI * 2, sp = 60 + Math.random() * 160; R.parts.push({ x: a.x, y: a.y - 4, vx: Math.cos(an) * sp, vy: -60 - Math.random() * 140, t: 0.6 + Math.random() * 0.5, max: 1.1, color: i % 3 ? '#5a4a3a' : '#ffb040', g: 420, chunk: true, floor: a.y + (Math.random() - 0.3) * 14 }); } }
     if (k > 0.2 && Math.random() < 0.5) R.parts.push({ x: a.x + (Math.random() - 0.5) * Rr, y: a.y - Math.random() * Rr * 0.6, vx: (Math.random() - 0.5) * 20, vy: -30 - Math.random() * 30, t: 0.7, max: 0.7, color: '#ff9a3a', g: -10, glow: true, size: 1.5 });
   },

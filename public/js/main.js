@@ -1,4 +1,5 @@
 // 진입점: 화면 전환(광장 ↔ 필드), 입력, 고정 틱 게임 루프
+import './softcanvas.js'; // 맨 먼저: 안 보이는 그림판은 메모리에 (렉)
 import './fastmath.js';
 import { ceremony } from './ui/ceremony.js';
 import { WELEM, WELEM_IDS, ELEM_COST, rollElem, elemText } from './data/welem.js';

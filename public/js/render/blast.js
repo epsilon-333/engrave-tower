@@ -1,0 +1,18 @@
+// 터지는 덩이 열네 장 (2026-12-25 · 불 · 독 · 그 밖의 성질 색): 하얗게 번쩍 → 덩이덩이 부풀며 솟고 → 식어 그을린 연기로 흩어진다
+//   예전엔 덩이마다 빛 번짐을 장면마다 셈해 폭발 하나에 6~12ms가 들었다 → 크기 · 색마다 한 번만 그려 두고 넘긴다 (한 장 1ms 안팎)
+import { R, hs, memo, tileField } from './fxkit.js';
+import { shadePal } from './skillanim.js';
+export const BLAST_N = 14;
+const FIRE = ['#fffbe8', '#ffe88a', '#ffb83a', '#ff7a22', '#cf3a16', '#6e1a12'], SOOT = ['#75655e', '#4e4346', '#2e282e'];
+const u32 = (h) => { const n = parseInt(h.slice(1, 7), 16); return ((255 << 24) | ((n & 255) << 16) | (n & 0xff00) | (n >> 16)) >>> 0; }, mix = (a, b, t) => { const p = parseInt(a.slice(1, 7), 16), q = parseInt(b.slice(1, 7), 16), c = (s) => R(((p >> s) & 255) * (1 - t) + ((q >> s) & 255) * t); return '#' + [c(16), c(8), c(0)].map((v) => v.toString(16).padStart(2, '0')).join(''); };
+const RAMP = {}, ramp = (col) => (RAMP[col || 'fire'] ||= (() => { if (!col) return [...FIRE, ...SOOT].map(u32); const p = shadePal(col); return ['#ffffff', p[4], mix(p[3], p[4], 0.35), p[3], p[2], p[1], mix(p[2], '#6a6266', 0.62), mix(p[1], '#443e44', 0.6), mix(p[0], '#28242a', 0.6)].map(u32); })());
+const NF = {}, field = (s) => { const q = s < 5.6 ? 4 : s < 11.5 ? 8 : 16; return (NF[q] ||= Float32Array.from(tileField(128, q, q, (a, b) => hs(a * 3.1 + b * 17.3, 20 + q)))); }; // 이어지는 잡음 한 판 (결 크기 셋)
+const quant = (r) => (r < 24 ? R(r / 2) * 2 : r < 60 ? R(r / 4) * 4 : R(r / 8) * 8);
+// r 넓이 · f 0~13 · col 성질 색(없으면 불) · sd 모양 셋 · big 덩이가 더 많다. 터진 자리 = (im.width / 2, im.oy)
+export const blast = (r, f, col = '', sd = 0, big = false) => { r = Math.max(10, quant(r)); sd %= 3; const W = R(r * 2.7) + 8, up = R(r * 1.75) + 6, H = up + R(r * 0.8) + 6, im = memo(`blast${r}_${f}_${col}_${sd}_${big ? 1 : 0}`, W, H, (g) => {
+  const t = ((f + 0.6) / BLAST_N) ** 1.4, n = big ? 19 : 13, V = new Float32Array(W * H).fill(-9), K = new Float32Array(W * H), L = new Float32Array(W * H), D = g.createImageData(W, H), U = new Uint32Array(D.data.buffer), C = ramp(col);
+  for (let i = 0; i < n; i++) { const an = hs(i, sd + 1) * Math.PI * 2, far = r * (0.08 + hs(i, sd + 2) * 0.6), late = hs(i, sd + 3) * 0.1, k = (t - late) / (1 - late); if (k <= 0) continue; const e = 1 - (1 - Math.min(1, k * 2.2)) ** 2, rad = Math.max(2, r * (0.17 + 0.16 * hs(i, sd + 4)) * (0.75 + e * 0.75 + k * 0.7)), bx = W / 2 + Math.cos(an) * far * e, by = up - 5 + Math.sin(an) * far * 0.55 * e - k * k * r * (0.35 + hs(i, sd + 5) * 0.8);
+    const nf = field(rad * 0.42), nx = i * 13, ny = f * 2 + i * 7; const x0 = Math.max(0, Math.floor(bx - rad * 1.3)), x1 = Math.min(W - 1, Math.ceil(bx + rad * 1.3)), y0 = Math.max(0, Math.floor(by - rad * 1.3)), y1 = Math.min(H - 1, Math.ceil(by + rad * 1.3)), heat = 1 - k / 0.52;
+    for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) { const dx = (x + 0.5 - bx) / rad, dy = (y + 0.5 - by) / rad, q = 1 - Math.sqrt(dx * dx + dy * dy) + (nf[(((y + ny) & 127) << 7) | ((x + nx) & 127)] - 0.5) * 0.62; if (q <= 0) continue; const z = Math.max(heat, -0.2) * 1.6 + q, j = y * W + x; if (z > V[j]) { V[j] = z; K[j] = k; L[j] = q; U[j] = heat * 1.02 + q * 0.62 - 0.34 > 0.04 || heat > 0.3 ? C[Math.max(0, 5 - Math.floor(Math.max(0, heat * 1.02 + q * 0.62 - 0.34) * 6.2))] : C[-dx * 0.5 - dy * 0.75 + q * 0.5 > 0.52 ? 6 : -dx * 0.5 - dy * 0.75 + q * 0.5 > 0.02 ? 7 : 8]; } } }
+  const nd = field(r / 9), dy = R(f * 1.5); for (let y = 0, j = 0; y < H; y++) for (let x = 0; x < W; x++, j++) if (U[j] && K[j] > 0.46) { const s = (K[j] - 0.46) / 0.54; if (nd[(((y + dy) & 127) << 7) | ((x + 31) & 127)] * 0.78 + L[j] * 0.34 < s * 1.02) U[j] = 0; } // 식은 데부터 구멍이 나며 흩어진다
+  g.putImageData(D, 0, 0); }); im.oy = up; return im; };
