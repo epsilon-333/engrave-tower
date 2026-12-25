@@ -3726,7 +3726,7 @@ export class Renderer {
     o._top = o.y + 5 - (img ? img.height : 24);
     if (act === 'watch' && o.night && w.night) this.glow?.(o.x + (face ? -5 : 5), o.y - 14, 10, '#ffb050', 0.55); // 밤 근무조의 횃불
     const mu = MUTTER[act]; // 혼잣말은 이름표 · 옆 사람 말과 겹치면 하지 않는다
-    if (mu && Math.random() < mu[0] && !(w.near && Math.abs(w.near.x - o.x) < 80 && Math.abs(w.near.y - o.y) < 44) && !this.texts.some((q) => q.mut && Math.abs(q.x - o.x) < 56 && Math.abs(q.y - o._top) < 18)) this.texts.push({ mut: 1, x: o.x, y: o._top - 2, text: mu[3][Math.floor(Math.random() * mu[3].length)], color: mu[1], t: mu[2], vy: -8, vx: 0 });
+    if (mu && Math.random() < mu[0] && !w.objects.some((q) => (q.npc || q === w.near) && Math.abs(q.x - o.x) < 110 && Math.abs((q._top ?? q.y - 24) - o._top) < 30) && !this.texts.some((q) => q.mut && Math.abs(q.x - o.x) < 56 && Math.abs(q.y - o._top) < 18)) this.texts.push({ mut: 1, x: o.x, y: o._top - 2, text: mu[3][Math.floor(Math.random() * mu[3].length)], color: mu[1], t: mu[2], vy: -8, vx: 0 });
     if (act === 'spar' && Math.random() < 0.05) { this.parts.push({ x: o.x + (face ? -7 : 7), y: o.y - 10, vx: (Math.random() - 0.5) * 60, vy: -30, t: 0.25, max: 0.25, color: '#fff0b0', g: 120, glow: true }); if (Math.random() < 0.2) sfx('hit', { vol: 0.12, rate: 1.4 }); }
     // 사람 체력바는 그리지 않는다 (2026-12-13 사용자)
     if (o.hostile && o.hostile.hp < o.hostile.maxHp) { const bw = 16, by = Math.round(o._top - 5); g.fillStyle = '#0d0b10'; g.fillRect(o.x - bw / 2 - 1, by - 1, bw + 2, 4); g.fillStyle = '#e8484a'; g.fillRect(o.x - bw / 2, by, Math.max(0, bw * o.hostile.hp / o.hostile.maxHp), 2); }
