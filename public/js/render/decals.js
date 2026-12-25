@@ -3,6 +3,7 @@
 // · 독 = 삭은 얼룩 · 어둠 = 검댕 · 피 = 튄 핏자국 · 빛 = 바랜 자국 · 물 = 젖은 땅 · 무거운 타격 = 움푹 팬 자리와 금.
 // 자국은 한 번만 도트로 그려 둔 작은 그림판(밑 그림 + 빛 그림)을 얹는다 · 걸을 수 있는 땅에만(renderer 의 clipTiles 안에서 그린다) · 기본 도형 없이 점 · 디더로.
 // this 는 Renderer
+import { late } from './late.js';
 const CAP = 44;
 const rnd = (seed) => { let s = seed >>> 0 || 1; return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296); };
 const hex = (h) => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
@@ -25,18 +26,21 @@ const KIND = {
 };
 
 // 한 번 그리기: 가로 2r · 세로 r(위에서 비스듬히 본 땅) · 가장자리는 들쭉날쭉 + 디더
+//   같은 종류 · 크기(3칸씩) · 방향(열여섯)이면 다섯 가지 무늬를 나눠 쓴다 (2026-12-25 렉: 맞을 때마다 새로 그리던 것)
+const SPR = new Map();
 function paint(kind, r, seed, ang) {
-  const K = KIND[kind], rr = rnd(seed), W = Math.ceil(r * 2.6) + 4, H = Math.ceil(r * 1.5) + 4, cx = W / 2, cy = H / 2;
-  const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
-  const g = cv.getContext('2d'), img = g.createImageData(W, H), D = img.data;
-  const gl = K.glow ? document.createElement('canvas') : null; let G = null, gimg = null;
-  if (gl) { gl.width = W; gl.height = H; G = gl.getContext('2d'); gimg = G.createImageData(W, H); }
+  const K = KIND[kind]; r = Math.max(4, Math.round(r / 3) * 3); seed %= 5; if (K.dir && ang != null) ang = Math.round(ang / Math.PI * 8) * Math.PI / 8; else ang = null;
+  const key = `${kind}|${r}|${seed}|${ang ?? ''}`; let S = SPR.get(key); if (S) return S; const W = Math.ceil(r * 2.6) + 4, H = Math.ceil(r * 1.5) + 4, cv = document.createElement('canvas'), gl = K.glow ? document.createElement('canvas') : null; cv.width = W; cv.height = H; if (gl) { gl.width = W; gl.height = H; }
+  const g = cv.getContext('2d'), G = gl && gl.getContext('2d'); S = { cv, gl, W, H }; SPR.set(key, S); if (SPR.size > 140) SPR.delete(SPR.keys().next().value); late(cv, () => dab(K, r, seed * 104729 + 11, ang, g, G, W, H)); return S;
+}
+function* dab(K, r, seed, ang, g, G, W, H) {
+  const rr = rnd(seed), cx = W / 2, cy = H / 2, img = g.createImageData(W, H), D = img.data, gimg = G && G.createImageData(W, H);
   const base = K.base.map(hex);
   const lobes = []; for (let i = 0; i < 9; i++) lobes.push(0.72 + rr() * 0.5); // 외곽의 혹 (원이 아니게)
   const edge = (a) => { const u = ((a / (Math.PI * 2)) % 1 + 1) % 1 * 9, i = Math.floor(u), f = u - i, s = f * f * (3 - 2 * f); return lobes[i % 9] * (1 - s) + lobes[(i + 1) % 9] * s; };
   const put = (A, x, y, c, al) => { if (x < 0 || y < 0 || x >= W || y >= H) return; const o = (y * W + x) * 4; if (A[o + 3] / 255 >= al) return; A[o] = c[0]; A[o + 1] = c[1]; A[o + 2] = c[2]; A[o + 3] = Math.round(al * 255); };
-  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
-    const dx = (x - cx) / r, dy = (y - cy) / (r * 0.55), d = Math.hypot(dx, dy), e = edge(Math.atan2(dy, dx));
+  for (let y = 0; y < H; y++) { if ((y & 15) === 15) yield; for (let x = 0; x < W; x++) {
+    const dx = (x - cx) / r, dy = (y - cy) / (r * 0.55), d = Math.hypot(dx, dy); if (d > 1.29) continue; const e = edge(Math.atan2(dy, dx));
     if (d > e * 1.05) continue;
     const u = d / e; // 0 가운데 → 1 가장자리
     const th = (B4[y & 3][x & 3] + 0.5) / 16;
@@ -45,7 +49,7 @@ function paint(kind, r, seed, ang) {
     const ci = u < 0.35 ? (n < 0.7 ? 0 : 1) : u < 0.75 ? (n < 0.55 ? 1 : n < 0.85 ? 0 : 2) : (n < 0.6 ? 1 : 2);
     put(D, x, y, base[Math.min(base.length - 1, ci)], K.a * (1 - u * 0.35));
     if (gimg && K.glowN && rr() < K.glowN * (1 - u)) put(gimg.data, x, y, hex(K.glow[(rr() * K.glow.length) | 0]), 0.9); // 식어 가는 불씨 · 반짝이는 서리 · 빛 알갱이
-  }
+  } }
   if (K.rim) { const c = hex(K.rim); for (let i = 0; i < 20 + r; i++) { const a = rr() * Math.PI * 2, e = edge(a) * (0.85 + rr() * 0.2); put(D, Math.round(cx + Math.cos(a) * r * e), Math.round(cy + Math.sin(a) * r * 0.55 * e), c, 0.55); } } // 가장자리에 밀려난 흙 · 서리 테
   if (K.rays) { // 갈래 금 · 그을린 줄 · 탄 자국: 가운데서 바깥으로 지그재그
     const c = hex(K.rayCol), cg = K.rayGlow ? hex(K.rayGlow) : null;
@@ -69,7 +73,6 @@ function paint(kind, r, seed, ang) {
     }
   }
   g.putImageData(img, 0, 0); if (G) G.putImageData(gimg, 0, 0);
-  return { cv, gl, W, H };
 }
 
 // 성질 · 갈래 · 기술 모양 → 자국 종류

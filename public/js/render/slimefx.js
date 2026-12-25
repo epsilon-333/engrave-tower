@@ -1,6 +1,6 @@
 // 20층 슬라임 왕 이펙트 (sim/slime.js 의 'kj…' 사건 · k2Objs 의 kj 물건) — 2026-12-22 새 몸(u_slimeKing3)에 맞춰 다시 그림
 // 재료: 끈적한 젤리 자락(왕관처럼 벌어진 물보라) · 늘어지는 실 · 젤리 손 · 말린 물결 · 분수 · 도는 금관 · 점액 웅덩이 (도트는 tools/fx_slime.py). 연기 구름은 쓰지 않는다
-import { R, TAU, hs, px, spr, ditherShape, blob, pixels, mid, noise } from './fxkit.js';
+import { R, TAU, hs, px, spr, ditherShape, blob, pixels, plate, ink32, mid, noise } from './fxkit.js';
 import { GROUND_RY as GY } from '../sim/world.js';
 import { sfx } from '../audio.js';
 const G = { ink: '#102014', dark: '#2c6a3a', mid: '#54a03c', hi: '#86cc4c', shine: '#d0f088' }, GO = ['#6a3c1c', '#e0a84c', '#f8d888', '#fff6d0'];
@@ -33,8 +33,10 @@ const smear = (r, sd, l) => pixels(`slsm${r}_${sd}_${l}`, R(r * 2.8) + 10, R(r *
 function trail(g, L) { for (let l = 0; l < 3; l++) for (const o of L) { const a = Math.min(1, o.t / 0.7, (o.max - o.t) / 0.12 + 0.1); if (a > 0) mid(g, smear(Math.max(4, R(o.r * (0.7 + 0.3 * a))), (o.s | 0) % 7, l), o.x, o.y + (l === 2 ? -0.6 : 0), a * 0.9); } }
 // 젖은 자리 = 땅에서 솟는다: 얇은 점액막이 배어 나와 속부터 차오른다 (넓이 = 맞는 넓이 · q 0~7 차오른 몫)
 const rim = (a, sd) => 1 + 0.045 * Math.sin(a * 3 + sd * 1.7) + 0.035 * Math.sin(a * 5 + sd * 2.3) + 0.022 * Math.sin(a * 11 + sd);
-const film = (r, sd, q) => pixels(`slfm${r}_${sd}_${q}`, r * 2 + 12, R(r * GY * 2) + 12, (x, y) => { const X = x - r - 6, Y = (y - r * GY - 6) / GY, a = Math.atan2(Y, X), R0 = r * rim(a, sd), d = Math.hypot(X, Y) / R0, e = (1 - d) * R0; if (d > 1) return null;
-  if (e < 1.5) return [G.hi, 1]; if (e < 2.8) return [G.ink, 0.75]; const f = q / 7 * 0.94, n = noise(x, y * 1.6, 5, sd), v = d + (n - 0.5) * 0.16; if (Math.abs(v - f) < 1.3 / r) return [G.shine, 0.9]; if (v < f) return [n > 0.68 ? G.hi : G.mid, n > 0.68 ? 0.75 : 0.6]; return [n > 0.72 ? G.mid : G.dark, 0.45]; });
+//   여덟 장이 같은 막이라 칸마다의 셈(테까지 거리 · 결)은 한 번만 하고 장마다 차오른 데만 다시 칠한다
+const FILM = new Map(), filmBase = function* (r, sd, W, H) { const key = r + '_' + sd; let F = FILM.get(key); if (F) return F; const E = new Float32Array(W * H).fill(-1), V = new Float32Array(W * H), N = new Float32Array(W * H); for (let y = 0; y < H; y++) { if ((y & 7) === 7) yield; const Y = (y - r * GY - 6) / GY; for (let x = 0; x < W; x++) { const X = x - r - 6, h = Math.sqrt(X * X + Y * Y); if (h > r * 1.103) continue; const a = Math.atan2(Y, X), R0 = r * rim(a, sd), d = h / R0; if (d > 1) continue; const i = y * W + x, n = noise(x, y * 1.6, 5, sd); E[i] = (1 - d) * R0; V[i] = d + (n - 0.5) * 0.16; N[i] = n; } } F = { E, V, N }; if (FILM.size > 14) FILM.delete(FILM.keys().next().value); FILM.set(key, F); return F; };
+const film = (r, sd, q) => plate(`slfm${r}_${sd}_${q}`, r * 2 + 12, R(r * GY * 2) + 12, function* (B, W, H) { const { E, V, N } = yield* filmBase(r, sd, W, H), f = q / 7 * 0.94, th = 1.3 / r, K = [ink32(G.hi), ink32(G.ink, 0.75), ink32(G.shine, 0.9), ink32(G.hi, 0.75), ink32(G.mid, 0.6), ink32(G.mid, 0.45), ink32(G.dark, 0.45)];
+  for (let i = 0; i < B.length; i++) { const e = E[i]; if (e < 0) continue; if (e < 1.5) { B[i] = K[0]; continue; } if (e < 2.8) { B[i] = K[1]; continue; } const v = V[i], n = N[i]; B[i] = Math.abs(v - f) < th ? K[2] : v < f ? (n > 0.68 ? K[3] : K[4]) : n > 0.72 ? K[5] : K[6]; } });
 // 떨어지는 그림자 = 위에서 덮친다: 점점 커지고 짙어진다 · 왕의 그림자에는 관이 비친다 (바깥 테 = 맞는 넓이)
 const shade = (r, sd, q, king) => pixels(`slsh${r}_${sd}_${q}_${king ? 1 : 0}`, r * 2 + 12, R(r * GY * 2) + 12 + R(king ? r * 0.3 : 0), (x, y) => { const up = king ? r * 0.3 : 0, X = x - r - 6, Y = (y - r * GY - 6 - up) / GY, a = Math.atan2(Y, X), R0 = r * rim(a, sd), d = Math.hypot(X, Y) / R0, e = Math.abs(1 - d) * R0, z = 0.4 + 0.58 * q / 7;
   if (d <= 1 && e < 1.5) return noise(Math.cos(a) * 9 + 20, Math.sin(a) * 9 + 20, 1.6, sd) > 0.42 ? [G.mid, 0.95] : null; const al = 0.42 + 0.05 * q; if (d < z + (noise(x, y, 4, sd) - 0.5) * 0.06) return [G.ink, al];

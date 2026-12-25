@@ -4,6 +4,7 @@
 import { OPAL } from './origfx.js';
 import { FX } from './finalefx.js';
 import { hexA } from './color.js';
+import { late } from './late.js';
 import { ditherShape } from './dither.js';
 
 const TAU = Math.PI * 2, R = Math.round, cl = (v) => Math.max(0, Math.min(1, v)), ease = (u) => 1 - (1 - u) ** 3;
@@ -84,6 +85,7 @@ const mix = (a, b, k) => '#' + [1, 3, 5].map((i) => Math.round(parseInt(a.slice(
 const BM = { a: '#6a4428', b: '#a8743c', m: '#5c6674', n: '#c8d2de' };
 // 크게 쓸 때 도트가 뭉툭하지 않게: 계단을 다듬으며 두 배씩 세 번 키워 두고(Scale2x) 거기서 뽑는다
 const HI = new Map();
+const hiSize = (what) => { if (/^rock\d$/.test(what)) return [8, 8]; if (what === 'flower') return [12, 12]; if (what === 'hand') return [11, 13]; const rows = (PAT[what] || PAT.spark).split('/'); return [Math.max(...rows.map((r) => r.length)), rows.length]; }; // hiGrid 의 w · h
 // 돌은 크게 키우면 감자처럼 둥글어져서 따로 깎는다: 모난 외곽 · 면마다 한 색 · 갈라진 금 (네 가지)
 function rockGrid(v) {
   const n = 7, pt = []; for (let i = 0; i < n; i++) { const a = i * TAU / n + rnd(v * 13 + i) * 0.55, r = 25 + rnd(v * 7 + i * 3) * 8; pt.push([32 + Math.cos(a) * r, 32 + Math.sin(a) * r * 0.86]); }
@@ -114,12 +116,12 @@ const CACHE = new Map();
 export function seeSprite(what, pal, dir = 0, z = 1) {
   z = Math.min(z, /arrow|sword|spear/.test(what) ? 7 : 5); // 너무 크게는 안 쓴다
   if (what === 'rock') { what = 'rock' + (dir * 5 + z) % 4; dir = (dir >> 2) * 4; } const key = what + pal + dir + '|' + z; let c = CACHE.get(key); if (c) return c;
-  const { rows, w: W, h: H } = hiGrid(what), P = OPAL[pal] || OPAL.holy, col = { d: mix(P[0], P[1], 0.42), 1: P[1], 2: P[2], 3: P[0], 4: '#ffffff', ...BM };
-  const N = (Math.ceil(Math.hypot(W, H)) + 4) * z; c = document.createElement('canvas'); c.width = c.height = N; const g = c.getContext('2d'), a = -dir * TAU / 16, cs = Math.cos(a), sn = Math.sin(a), G = [];
+  const [W, H] = hiSize(what), N = (Math.ceil(Math.hypot(W, H)) + 4) * z; c = document.createElement('canvas'); c.width = c.height = N; const g = c.getContext('2d'); CACHE.set(key, c);
+  return late(c, function* () { const { rows } = hiGrid(what), P = OPAL[pal] || OPAL.holy, col = { d: mix(P[0], P[1], 0.42), 1: P[1], 2: P[2], 3: P[0], 4: '#ffffff', ...BM }, a = -dir * TAU / 16, cs = Math.cos(a), sn = Math.sin(a), G = [], MX = new Map(), tone = (q, to, k) => { const s = q + k; let v = MX.get(s); if (!v) MX.set(s, (v = mix(q, to, k))); return v; }; yield;
   for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const dx = x + 0.5 - N / 2, dy = y + 0.5 - N / 2, u = Math.floor(((dx * cs - dy * sn) / z + W / 2) * 8), v = Math.floor(((dx * sn + dy * cs) / z + H / 2) * 8), q = rows[v]?.[u]; if (q && q !== '.') G[y * N + x] = col[q]; }
+  yield;
   const e = z < 2 || /^rock|^hand|^flower/.test(what) ? 0 : Math.ceil(z * 0.55), has = (x, y) => x >= 0 && y >= 0 && x < N && y < N && G[y * N + x]; // 큰 그림: 위 왼쪽 가장자리는 밝게 · 아래 오른쪽은 어둡게 한 단
-  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const i = y * N + x; if (G[i]) g.fillStyle = !e ? G[i] : !has(x + e, y + e) ? mix(G[i], P[0], 0.42) : !has(x - e, y - e) ? mix(G[i], '#ffffff', 0.45) : G[i]; else if ((x > 0 && G[i - 1]) || (x < N - 1 && G[i + 1]) || G[i - N] || G[i + N]) g.fillStyle = P[0]; else continue; g.fillRect(x, y, 1, 1); }
-  CACHE.set(key, c); return c;
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const i = y * N + x; if (G[i]) g.fillStyle = !e ? G[i] : !has(x + e, y + e) ? tone(G[i], P[0], 0.42) : !has(x - e, y - e) ? tone(G[i], '#ffffff', 0.45) : G[i]; else if ((x > 0 && G[i - 1]) || (x < N - 1 && G[i + 1]) || G[i - N] || G[i + N]) g.fillStyle = P[0]; else continue; g.fillRect(x, y, 1, 1); } });
 }
 const D16 = (an) => ((R((an + Math.PI / 2) / TAU * 16) % 16) + 16) % 16; // 위를 보는 그림을 an 쪽으로
 function put(g, what, pal, x, y, an = -Math.PI / 2, z = 1, a = 1) { const c = seeSprite(what, pal, D16(an), z), ga = g.globalAlpha; if (a <= 0.02) return; g.globalAlpha = ga * cl(a); g.drawImage(c, R(x - c.width / 2), R(y - c.height / 2)); g.globalAlpha = ga; }

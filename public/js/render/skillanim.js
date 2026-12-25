@@ -5,6 +5,7 @@
 import { hexA } from './color.js';
 import { ditherShape, ditherPattern } from './dither.js';
 import { PixelCtx } from './pixelctx.js';
+import { late } from './late.js';
 import { PxFx, preload } from './pxbridge.js';
 import { sprite } from './assets.js';
 import { BIG_DRAW, BIG_DUR } from './bigfx.js';
@@ -360,19 +361,19 @@ const DRAW = {
   // 땅울림: 한가운데서 금이 사방으로 번지고, 금 사이로 빛이 새고, 돌판이 들썩인다
   cracks(R, g, a, k) { // 렉 줄이기: 금 그림은 작은 그림판에 몇 장만 그려 두고 다시 쓴다 (번지는 동안 8장 · 다 번진 뒤 1장 · 옅어짐은 투명도로)
     const step = k < 0.3 ? Math.floor((k / 0.3) * 8) : 8, kq = step < 8 ? ((step + 0.5) / 8) * 0.3 : 0.3, fade = k > 0.6 ? 1 - (k - 0.6) / 0.4 : 1;
-    const m = g.m, intT = g.isInt?.();
+    const intT = g.isInt?.();
     if (!intT || fade <= 0) { if (fade > 0) DRAW.crackPaint(R, g, a, k, 0); return; }
-    const C = (a._cc ||= {}), pad = 10, x0 = Math.floor(a.x - a.r - pad), y0 = Math.floor(a.y - a.r * 0.6 - pad - 8), W = Math.ceil(a.r * 2 + pad * 2), H = Math.ceil(a.r * 1.2 + pad * 2 + 8);
-    let e = C[step];
+    // 금 무늬는 다섯 가지 · 크기는 4칸씩 묶어 모두가 나눠 쓴다 (2026-12-25 렉: 터질 때마다 새로 여덟 장씩 그려서 처음 순간이 끊겼다)
+    const q = ((a.seed | 0) >>> 0) % 5, rq = Math.max(4, Math.round(a.r / 4) * 4), key = `${q}|${rq}|${a.col}|${step}`, pad = 10, ax = Math.ceil(rq) + pad, ay = Math.ceil(rq * 0.6) + pad + 8, x0 = Math.round(a.x) - ax, y0 = Math.round(a.y) - ay, W = ax * 2, H = Math.ceil(rq * 1.2 + pad * 2 + 8);
+    let e = CRACK.get(key);
     if (!e) {
-      const mk = () => { const c = document.createElement('canvas'); c.width = W; c.height = H; const pg = new PixelCtx(c.getContext('2d')); pg.translate(-x0, -y0); return [c, pg]; };
-      const [cd, gd] = mk(); DRAW.crackPaint(R, gd, a, kq, 1);
-      let cl = null; if (glows(a.col)) { const [c2, g2] = mk(); DRAW.crackPaint(R, g2, a, kq, 2); cl = c2; }
-      e = C[step] = [cd, cl]; if (step === 8) for (let i = 0; i < 8; i++) delete C[i];
+      const b = { seed: q * 7919 + 3, r: rq, col: a.col, x: ax, y: ay }, mk = () => { const c = document.createElement('canvas'); c.width = W; c.height = H; return [c, new PixelCtx(c.getContext('2d'))]; };
+      const [cd, gd] = mk(), lit = glows(a.col), [cl, g2] = lit ? mk() : [null, null]; late(cd, function* () { DRAW.crackPaint(R, gd, b, kq, 1); }); if (cd._late) cd._like = CRACK.get(`${q}|${rq}|${a.col}|${step - 1}`)?.[0]; if (lit) late(cl, function* () { DRAW.crackPaint(R, g2, b, kq, 2); });
+      CRACK.set(key, (e = [cd, cl])); if (CRACK.size > 160) CRACK.delete(CRACK.keys().next().value);
     }
     const ga = g.globalAlpha; g.globalAlpha = ga * fade; g.drawImage(e[0], x0, y0);
     if (e[1] && k < 0.5) { g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = ga * (1 - k / 0.5) ** 1.5; g.drawImage(e[1], x0, y0); g.restore(); } // 금 사이 빛은 금방 식는다 (2026-12-09 · 끝까지 밝아 주황 머리카락처럼 보였다)
-    g.globalAlpha = ga; void m;
+    g.globalAlpha = ga;
   },
   // layer: 0 = 바로 (옅어짐 포함) · 1 = 어두운 금 · 돌판만 (옅어짐 없이) · 2 = 금 사이 빛만
   crackPaint(R, g, a, k, layer) { // 땅 갈라짐: 가운데가 굵고 끝으로 가늘어지는 들쭉날쭉한 금 (같은 굵기 줄이 거미 다리처럼 보이지 않게) · 가운데에 깨진 돌판
@@ -530,6 +531,7 @@ function col32(c) { // '#rrggbb' · '#rgb' → 그림판 한 점 (불투명)
   const n = parseInt(h.slice(0, 6), 16) || 0, r = (n >> 16) & 255, gg = (n >> 8) & 255, b = n & 255;
   v = ((255 << 24) | (b << 16) | (gg << 8) | r) >>> 0; C32.set(c, v); return v;
 }
+const CRACK = new Map(); // 땅 금 그림 (DRAW.cracks)
 const GROUND_DRAW = {
   cracks: (R, g, a, k) => DRAW.cracks(R, g, a, k), fissure: (R, g, a, k) => DRAW.fissure(R, g, a, k),
   skid(R, g, a, k) { // 미끄러진 자국: 두 줄의 패인 흙 자국 → 시작점부터 끝 쪽으로 메워진다 (도트 · 반투명 없음)

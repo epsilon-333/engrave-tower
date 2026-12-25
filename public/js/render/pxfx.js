@@ -1,15 +1,18 @@
 // 도트 입자: 불꽃 혀 · 연기 · 먼지 덩이 · 반짝이 빛을 손으로 찍은 듯한 작은 도트 그림으로 만든다.
 // 크기 · 색 · 모양마다 한 번만 그려 두고 다시 쓴다 (네모 · 동그라미 입자 대신).
+import { late } from './late.js';
 const cache = new Map();
 const canvasOf = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
 const rgbOf = (hex) => { const n = parseInt(String(hex || '#ffffff').slice(1, 7), 16); return [n >> 16, (n >> 8) & 255, n & 255]; };
 const shade = ([r, g, b], k) => [Math.max(0, Math.min(255, r + k)), Math.max(0, Math.min(255, g + k)), Math.max(0, Math.min(255, b + k))];
 const H = (a, b, c = 0) => { let h = (Math.imul(a + 7, 374761393) + Math.imul(b + 3, 668265263) + Math.imul(c + 1, 1442695041)) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
 function paint(w, h, fn) { // fn(x, y) → [r,g,b,a] 또는 null
-  const c = canvasOf(w, h), g = c.getContext('2d'), img = g.createImageData(w, h), d = img.data;
-  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const p = fn(x, y); if (!p) continue; const i = (y * w + x) * 4; d[i] = p[0]; d[i + 1] = p[1]; d[i + 2] = p[2]; d[i + 3] = p[3] ?? 255; }
-  g.putImageData(img, 0, 0);
-  return c;
+  const c = canvasOf(w, h), g = c.getContext('2d');
+  return late(c, function* () { // 한 장면에 몰아 굽지 않는다 (late.js)
+    const img = g.createImageData(w, h), d = img.data;
+    for (let y = 0; y < h; y++) { for (let x = 0; x < w; x++) { const p = fn(x, y); if (!p) continue; const i = (y * w + x) * 4; d[i] = p[0]; d[i + 1] = p[1]; d[i + 2] = p[2]; d[i + 3] = p[3] ?? 255; } if ((y & 7) === 7) yield; }
+    g.putImageData(img, 0, 0);
+  });
 }
 
 // 불꽃 혀: 둥근 밑동 · 위로 갈라지는 끝 · 가운데가 가장 밝다. heat 0(희게 뜨거움) ~ 3(식어서 연기)
@@ -143,19 +146,16 @@ export function swampWaveSprite(rr, thick, cols) {
   let c = cache.get(key);
   if (c) return c;
   const [ink, dark, mid, hi, glow] = cols.map(rgbOf), ry = 0.62, w = rr * 2 + 5, h = Math.ceil(rr * 2 * ry) + 9, cx = rr + 2, cy = Math.ceil(rr * ry) + 6;
-  c = paint(w, h, (x, y) => {
-    const dx = x - cx, dy = (y - cy) / ry, d = Math.hypot(dx, dy), a = Math.atan2(dy, dx);
-    const crest = rr * (1 + 0.05 * Math.sin(a * 7 + rr * 0.3) + 0.03 * (H(Math.round(a * 30), rr, 3) - 0.5)); // 물결치는 마루
-    const lift = d > crest - 3 && dy < 0 ? 2 : 0; // 마루는 조금 솟아 보인다 (위쪽 반)
-    const t = (crest + lift - d) / thick; // 0 = 마루 끝 · 1 = 뒤쪽 끝
-    if (t < -0.02 || t > 1) return null;
-    const n = H(x, y, rr), b = BAYER4[y & 3][x & 3];
-    if (t < 0.08) return n > 0.35 ? [...(n > 0.75 ? glow : hi), 255] : [...mid, 255]; // 부서지는 거품
-    if (t < 0.2) return [...(b < 0.3 ? hi : mid), 255];
-    if (t < 0.45) return [...(b < 0.25 ? mid : dark), 255];
-    if (t < 0.75) return b < 0.75 - t * 0.6 ? [...dark, 255] : [...ink, 230];
-    return b < (1 - t) * 1.6 ? [...ink, 200] : null; // 뒤로 갈수록 성겨진다
-  });
+  const I = ([r, g, b], a = 255) => ((a << 24) | (b << 16) | (g << 8) | r) >>> 0, GL = I(glow), HI = I(hi), MI = I(mid), DK = I(dark), I2 = I(ink, 230), I1 = I(ink, 200), far = rr * 1.066 + 2.1 + thick * 0.02, near = Math.max(0, rr * 0.934 - thick);
+  c = canvasOf(w, h); const g = c.getContext('2d');
+  late(c, function* () { const im = g.createImageData(w, h), B = new Uint32Array(im.data.buffer), J = []; for (let i = -95; i <= 95; i++) J.push(0.03 * (H(i, rr, 3) - 0.5));
+    for (let y = 0; y < h; y++) { if ((y & 15) === 15) yield; const dy = (y - cy) / ry; for (let x = 0; x < w; x++) { const dx = x - cx, d = Math.sqrt(dx * dx + dy * dy); if (d > far || d < near) continue; const a = Math.atan2(dy, dx);
+      const crest = rr * (1 + 0.05 * Math.sin(a * 7 + rr * 0.3) + J[Math.round(a * 30) + 95]); // 물결치는 마루
+      const lift = d > crest - 3 && dy < 0 ? 2 : 0, t = (crest + lift - d) / thick; // 마루는 조금 솟아 보인다 (위쪽 반) · 0 = 마루 끝 · 1 = 뒤쪽 끝
+      if (t < -0.02 || t > 1) continue; const b = BAYER4[y & 3][x & 3], o = y * w + x;
+      if (t < 0.08) { const n = H(x, y, rr); B[o] = n > 0.75 ? GL : n > 0.35 ? HI : MI; } // 부서지는 거품
+      else if (t < 0.2) B[o] = b < 0.3 ? HI : MI; else if (t < 0.45) B[o] = b < 0.25 ? MI : DK; else if (t < 0.75) B[o] = b < 0.75 - t * 0.6 ? DK : I2; else if (b < (1 - t) * 1.6) B[o] = I1; } } // 뒤로 갈수록 성겨진다
+    g.putImageData(im, 0, 0); });
   c.ox = cx; c.oy = cy; cache.set(key, c);
   return c;
 }

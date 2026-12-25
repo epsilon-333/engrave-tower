@@ -26,6 +26,7 @@ import { getSprite, drawEchoGem } from './sprites.js';
 import { sprite, frames, atlas, warmArt, warmLook, warmStep } from './assets.js';
 import { waterTick } from './water.js';
 import { fxTick } from './fxkit.js';
+import { late, soon, warmCode } from './late.js';
 import { teleCircle, TELE_N } from './telefx.js';
 import { mapNow, mapStep, hash } from './tiles.js';
 import { ECHOES, AFFIXES } from '../data/monsters.js';
@@ -277,9 +278,9 @@ export class Renderer {
     this.g = this.mainG = canvas.getContext('2d');
     // 세계는 1배(도트) 해상도 판에 그린 뒤 화면 배율로 키운다: 원 · 선 · 빛도 스프라이트와 같은 크기의 도트가 된다
     this.lo = document.createElement('canvas');
-    this.wg = new PixelCtx(this.lo.getContext('2d'));
+    this.wg = new PixelCtx(this.lo.getContext('2d')); this.wg.live = true; // 장면마다 새로 그리는 판: 아직 굽는 중인 그림은 건너뛴다 (late.js)
     this.light = document.createElement('canvas');
-    this.lg = new PixelCtx(this.light.getContext('2d')); // 빛 · 어둠도 계단식 띠 + 바둑판 점묘 (흐릿한 그라데이션 대신)
+    this.lg = new PixelCtx(this.light.getContext('2d')); this.lg.live = true; // 빛 · 어둠도 계단식 띠 + 바둑판 점묘 (흐릿한 그라데이션 대신)
     this.mouse = null; this.tipRects = []; // 왼쪽 위 효과 목록에 마우스를 올리면 설명
     canvas.addEventListener('mousemove', (e) => { const r = canvas.getBoundingClientRect(); this.mouse = { x: ((e.clientX - r.left) / r.width) * canvas.width, y: ((e.clientY - r.top) / r.height) * canvas.height }; });
     canvas.addEventListener('mouseleave', () => { this.mouse = null; });
@@ -324,7 +325,7 @@ export class Renderer {
   }
 
   setWorld(w) {
-    this.world = w;
+    this.world = w; if (!this.warmed) { this.warmed = true; soon(() => warmCode([w, this])); }
     if (w.climb) this.fade = 0.5; // 탑의 층: 문을 지나면 어둠에서 밝아진다
     { const ids = new Set(), bs = []; for (const L of w.climb?.waves || []) for (const s of L) ids.add(s.id); if (ids.has('climbQueen')) ids.add('slimeHalf'); for (const id of ids) { const a = MONSTER_ART[id]; if (!a?.sheet) continue; bs.push([a.base, a.tint]); for (const b of Object.values(a.big || {})) bs.push([b.base, a.tint]); } warmArt(bs); } // 이 층에 나올 것들의 그림을 뒤에서 미리 풀어 둔다
     this.applyZoom(w);
@@ -3302,7 +3303,8 @@ export class Renderer {
       if (!spr) {
         const C = Rq + 6, cv = document.createElement('canvas'); cv.width = cv.height = C * 2; const pg = new PixelCtx(cv.getContext('2d'));
         pg.globalCompositeOperation = 'lighter';
-        for (const [kr, d] of [[1, 0.05], [0.62, 0.09], [0.3, 0.16]]) pg.ditherEllipse(C, C, Rq * kr, Rq * kr * 0.9, color, Math.min(0.35, d * aq / 8));
+        late(cv, function* () { for (const [kr, d] of [[1, 0.05], [0.62, 0.09], [0.3, 0.16]]) { pg.ditherEllipse(C, C, Rq * kr, Rq * kr * 0.9, color, Math.min(0.35, d * aq / 8)); yield; } });
+        if (cv._late) for (const q of [aq + 1, aq - 1, aq + 2, aq - 2]) { const o = GLOW_SPR.get(`${Rq}|${color}|${q}`); if (o && !o.cv._late) { cv._like = o.cv; break; } } // 굽는 동안은 밝기가 비슷한 것을
         spr = { cv, C }; GLOW_SPR.set(key, spr); if (GLOW_SPR.size > 500) GLOW_SPR.delete(GLOW_SPR.keys().next().value);
       }
       g.drawImage(spr.cv, X - spr.C, Y - spr.C);

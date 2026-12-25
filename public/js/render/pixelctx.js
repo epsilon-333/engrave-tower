@@ -293,7 +293,7 @@ export class PixelCtx {
   }
 
   // ───── 그대로 넘기는 것 ─────
-  drawImage(im, a, b, c, d, e, f, g, h) { const n = arguments.length; if (n === 3) this.c.drawImage(im, a, b); else if (n === 5) this.c.drawImage(im, a, b, c, d); else this.c.drawImage(im, a, b, c, d, e, f, g, h); }
+  drawImage(im, a, b, c, d, e, f, g, h) { if (im._late && this.live) { do im = im._like; while (im && im._late); if (!im) return; } /* 아직 굽는 중이면 바로 앞 장면을 (late.js) */ const n = arguments.length; if (n === 3) this.c.drawImage(im, a, b); else if (n === 5) this.c.drawImage(im, a, b, c, d); else this.c.drawImage(im, a, b, c, d, e, f, g, h); }
   fillText(...a) { this.c.fillText(...a); }
   strokeText(...a) { this.c.strokeText(...a); }
   measureText(t) { return this.c.measureText(t); }

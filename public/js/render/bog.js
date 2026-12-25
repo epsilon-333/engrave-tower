@@ -19,12 +19,17 @@ function cell(a, b, c, d, vx, vy) { // a b / c d = 모서리 짙기 0~3
     const o = (y * 16 + x) * 4, [r, gg, bb] = hex(col); D[o] = r; D[o + 1] = gg; D[o + 2] = bb; D[o + 3] = 255; }
   g.putImageData(I, 0, 0); if (CELL.size > 4000) CELL.clear(); CELL.set(key, im); return im;
 }
+// 늪 판 한 장: 짙기가 바뀐 칸만 다시 찍어 두고 보이는 만큼 한 번에 얹는다 (장면마다 수백 칸을 하나하나 얹던 것 · 2026-12-25 렉)
+const LAY = new WeakMap(), layer = (w) => { let L = LAY.get(w); if (!L || L.tw !== w.tw || L.th !== w.th) { const cv = document.createElement('canvas'); cv.width = w.tw * 16 + 16; cv.height = w.th * 16 + 16; L = { cv, g: cv.getContext('2d'), K: new Int32Array(w.tw * w.th), tw: w.tw, th: w.th }; LAY.set(w, L); } return L; };
 export function drawBogTiles(g, w, cx, cy, VW, VH) {
-  const bog = w.bog; if (!bog?.size) return; const tw = w.tw;
-  const den = (tx, ty) => { const o = bog.get(ty * tw + tx); if (!o || o.d > 0) return 0; const up = (o.max - o.t - (o.dl || 0)) / 0.4, dn = o.t / 0.9; return Math.max(0, Math.min(3, Math.ceil(Math.min(up, dn, 1) * 3))); };
-  const x0 = Math.floor((cx - 8) / 16), x1 = Math.floor((cx + VW + 8) / 16), y0 = Math.floor((cy - 8) / 16), y1 = Math.floor((cy + VH + 8) / 16);
-  g.fillStyle = INK; for (let ty = y0; ty <= y1 + 1; ty++) for (let tx = x0; tx <= x1 + 1; tx++) if (den(tx, ty) === 3 && !(den(tx - 1, ty) && den(tx + 1, ty) && den(tx, ty - 1) && den(tx, ty + 1) && den(tx - 1, ty - 1) && den(tx + 1, ty - 1) && den(tx - 1, ty + 1) && den(tx + 1, ty + 1))) g.fillRect(tx * 16, ty * 16, 16, 16); // 물가 모서리에 푸른 물이 네모나게 비치지 않게
-  for (let ty = y0; ty <= y1; ty++) { let b = den(x0, ty), d = den(x0, ty + 1); for (let tx = x0; tx <= x1; tx++) { const a = b, c = d; b = den(tx + 1, ty); d = den(tx + 1, ty + 1); if (a + b + c + d) g.drawImage(cell(a, b, c, d, tx & 7, ty & 7), tx * 16 + 8, ty * 16 + 8); } }
+  const bog = w.bog; if (!bog?.size) return; const tw = w.tw, th = w.th;
+  const x0 = Math.floor((cx - 8) / 16), x1 = Math.floor((cx + VW + 8) / 16), y0 = Math.floor((cy - 8) / 16), y1 = Math.floor((cy + VH + 8) / 16), W = x1 - x0 + 4, H = y1 - y0 + 4, D = new Uint8Array(W * H), F = new Uint8Array(W * H);
+  for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) { const o = bog.get((y0 - 1 + j) * tw + x0 - 1 + i); if (!o || o.d > 0) continue; const up = (o.max - o.t - (o.dl || 0)) / 0.4, dn = o.t / 0.9; D[j * W + i] = Math.max(0, Math.min(3, Math.ceil(Math.min(up, dn, 1) * 3))); }
+  for (let j = 1; j < H - 1; j++) for (let i = 1; i < W - 1; i++) { const k = j * W + i; if (D[k] === 3 && !(D[k - 1] && D[k + 1] && D[k - W] && D[k + W] && D[k - W - 1] && D[k - W + 1] && D[k + W - 1] && D[k + W + 1])) F[k] = 1; } // 물가 모서리에 푸른 물이 네모나게 비치지 않게 먹빛으로 채울 칸
+  const L = layer(w), lg = L.g; let any = false;
+  for (let ty = Math.max(0, y0); ty <= Math.min(th - 1, y1); ty++) for (let tx = Math.max(0, x0); tx <= Math.min(tw - 1, x1); tx++) { const k = (ty - y0 + 1) * W + tx - x0 + 1, a = D[k], b = D[k + 1], c = D[k + W], d = D[k + W + 1], key = a | (b << 2) | (c << 4) | (d << 6) | (F[k] << 8) | (F[k + 1] << 9) | (F[k + W] << 10) | (F[k + W + 1] << 11); if (key) any = true; const q = ty * tw + tx; if (L.K[q] === key) continue; L.K[q] = key;
+    const X = tx * 16 + 8, Y = ty * 16 + 8; lg.clearRect(X, Y, 16, 16); lg.fillStyle = INK; if (F[k]) lg.fillRect(X, Y, 8, 8); if (F[k + 1]) lg.fillRect(X + 8, Y, 8, 8); if (F[k + W]) lg.fillRect(X, Y + 8, 8, 8); if (F[k + W + 1]) lg.fillRect(X + 8, Y + 8, 8, 8); if (a + b + c + d) lg.drawImage(cell(a, b, c, d, tx & 7, ty & 7), X, Y); }
+  if (any) { const X = Math.max(0, cx | 0), Y = Math.max(0, cy | 0), WW = Math.min(L.cv.width - X, VW + 2), HH = Math.min(L.cv.height - Y, VH + 2); if (WW > 0 && HH > 0) g.drawImage(L.cv, X, Y, WW, HH, X, Y, WW, HH); }
   for (const [i, o] of bog) { if (o.d > 0 || o.t < 0.7 || o.max - o.t < 0.4) continue; const tx = i % tw, ty = (i / tw) | 0, h = hs(tx, ty, 5); if (h > 0.5) continue; const X = tx * 16, Y = ty * 16; if (X < cx - 16 || X > cx + VW || Y < cy - 16 || Y > cy + VH) continue; // 독 거품: 부풀다 톡 터진다
     const T = 1.3 + h * 2.4, v = w.t / T + h * 9, n = Math.floor(v), u = v - n, x = X + 3 + ((hs(tx, ty, n) * 10) | 0), y = Y + 5 + ((hs(ty, tx, n) * 8) | 0);
     const b = u < 0.2 ? 0 : u < 0.42 ? 1 : u < 0.76 ? 2 : u < 0.86 ? 3 : -1; if (b >= 0) g.drawImage(bub(b), x - (BUB[b][0].length >> 1), y - BUB[b].length + 1); }

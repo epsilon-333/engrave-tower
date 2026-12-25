@@ -1,6 +1,6 @@
 // 5층 가면 족장의 새 기술 이펙트 (sim/mask.js 의 'cm…' 사건 · k2Objs 의 cm 물건) · 2026-12-22
 // 해골 가면 · 토템 · 매달린 뼈도끼 · 말뚝 · 덤불 고블린 · 모닥불은 tools/fx_mask.py 로 찍은 도트 · 보라 불은 여기서 칸마다 셈한다
-import { R, TAU, hs, px, blob, spr, dith, pixels, lump, ditherShape, noise } from './fxkit.js';
+import { R, TAU, hs, px, blob, spr, dith, pixels, plate, ink32, lump, ditherShape, noise } from './fxkit.js';
 import { GROUND_RY as GY } from '../sim/world.js';
 import { sfx } from '../audio.js';
 const V = ['#1e0a3a', '#4a1890', '#7c34d8', '#b464ff', '#e0a8ff', '#fff0ff'], WD = ['#2c1c1c', '#4c3433', '#6e4c40', '#93684e', '#bc9068'], BN = ['#6a4a48', '#b47870', '#dcbfae', '#efdecd', '#fff8ec'], GR = ['#1c3018', '#33541f', '#4f7a2a', '#76a03a', '#a8cc58'];
@@ -9,7 +9,8 @@ const heat = (q) => q > 0.8 ? V[5] : q > 0.58 ? V[4] : q > 0.36 ? V[3] : q > 0.1
 // 보라 불꽃 (선 불 · 여덟 장 되풀이)
 const flame = (w, h, f) => pixels(`cmfl${w}_${h}_${f}`, w * 2 + 6, h + 6, (x, y) => { const X = x - w - 3, v = (h + 2 - y) / h; if (v < 0 || v > 1) return null; const sw = Math.sin(v * 5 - f * TAU / 8) * w * 0.22 * v, wd = w * Math.sin(Math.min(1, v * 1.15 + 0.22) * Math.PI * 0.86) * (1 - v * 0.42); const q = 1 - Math.abs(X - sw) / Math.max(0.5, wd) + (nz(x, y + f * h / 8 * 1.6, 4, 3) - 0.5) * (0.4 + v) - v * 0.28; return q < 0.04 ? null : [heat(Math.min(1, q * 1.2)), 1]; });
 // 뿜어 나가는 불 (가로로 len · 여덟 방향으로 돌려 쓴다 → 각마다 한 장씩)
-const jet = (len, w, a16, f) => { const W = len * 2 + 24; return pixels(`cmjt${len}_${a16}_${f}`, W, W, (x, y) => { const a = a16 / 8 * Math.PI, X = x - W / 2, Y = (y - W / 2) / 0.8, u = (X * Math.cos(a) + Y * Math.sin(a)), s = -X * Math.sin(a) + Y * Math.cos(a), v = u / len; if (v < 0.04 || v > 1.06) return null; const wd = w * (0.35 + v * 0.75) * (v > 0.8 ? 1 - (v - 0.8) * 2.4 : 1); let q = 1 - Math.abs(s + Math.sin(v * 9 - f * 2) * 2 * v) / wd + (nz(u - f * 11 + 200, s + 50, 5, 7) - 0.5) * 0.95 - v * 0.25 - f * 0.1; return q < 0.06 ? null : [heat(q), 1]; }); };
+const JH = V.map((c) => ink32(c)), jet = (len, w, a16, f) => { const W = len * 2 + 24; return plate(`cmjt${len}_${a16}_${f}`, W, W, function* (B) { const a = a16 / 8 * Math.PI, ca = Math.cos(a), sa = Math.sin(a), wx = w * 1.4 + 6; // 불줄기 둘레만 훑는다
+  for (let y = 0; y < W; y++) { if ((y & 15) === 15) yield; const Y = (y - W / 2) / 0.8; for (let x = 0; x < W; x++) { const X = x - W / 2, s = -X * sa + Y * ca; if (s > wx || s < -wx) continue; const u = X * ca + Y * sa, v = u / len; if (v < 0.04 || v > 1.06) continue; const wd = w * (0.35 + v * 0.75) * (v > 0.8 ? 1 - (v - 0.8) * 2.4 : 1), q0 = 1 - Math.abs(s + Math.sin(v * 9 - f * 2) * 2 * v) / wd - v * 0.25 - f * 0.1; if (q0 < -0.42) continue; const q = q0 + (nz(u - f * 11 + 200, s + 50, 5, 7) - 0.5) * 0.95; if (q < 0.06) continue; B[y * W + x] = JH[q > 0.8 ? 5 : q > 0.58 ? 4 : q > 0.36 ? 3 : q > 0.16 ? 2 : 1]; } } }); };
 const mid = (g, im, x, y, a = 1) => { g.globalAlpha = a; g.drawImage(im, R(x - im.width / 2), R(y - im.height / 2)); g.globalAlpha = 1; };
 const gobs = (add, x, y, n, sp, up, P, z = 4) => { for (let i = 0; i < n; i++) { const a = Math.random() * TAU, v = sp * (0.25 + Math.random() * 0.75); add('gob', { x, y, z, vx: Math.cos(a) * v, vy: Math.sin(a) * v * 0.6, vz: up * (0.4 + Math.random() * 0.8), P, q: i, max: 0.45 + Math.random() * 0.6 }); } };
 const VP = [V[0], V[1], V[2], V[3], V[4]];

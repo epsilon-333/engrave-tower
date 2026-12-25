@@ -3,13 +3,14 @@
 // 필름 (2026-12-25 · 렉): 같은 이펙트는 한 번만 그린다. 종류 · 색마다 필름 몇 벌을 두고 장면을 차례로 찍어 두면, 뒤에 나온 같은 이펙트는 찍어 둔 장면을 넘기기만 한다
 //   (예전엔 폭발 · 마법탄 하나하나가 제 불꽃을 처음부터 셈해, 여럿이 겹치면 화면이 끊겼다)
 import { createFrame, clearFrame, createFx, composite } from '../vendor/pixelfx/core/index.js';
+import { soon } from './late.js';
 
 const mods = {}; // 'explosions/small-explosion' → 모듈 (처음 쓸 때 불러 둔다)
 const loading = {};
 export function preload(ids) { for (const id of ids) load(id); }
 function load(id) {
   if (mods[id] || loading[id]) return mods[id];
-  loading[id] = import(`../vendor/pixelfx/fx/${id}.js`).then((m) => { mods[id] = m; }).catch(() => { mods[id] = null; });
+  loading[id] = import(`../vendor/pixelfx/fx/${id}.js`).then((m) => { mods[id] = m; warm(id, m); }).catch(() => { mods[id] = null; });
   return null;
 }
 
@@ -42,8 +43,11 @@ class Reel {
   shot(i) { const S = this.shots; if (this.loop) i = this.full ? i % this.n : Math.min(i, S.length - 1); else i = Math.min(i, S.length - 1); while (i >= 0 && !S[i]) i--; return i < 0 ? null : S[i]; }
   need(i) { return !this.full && (this.half || (this.loop ? this.shots.length <= Math.min(i + 1, this.n - 1) : this.at < i + 1)); }
 }
-function reel(id, mod, opts, floor) {
-  const n = opts.seed != null || mod.meta.loop ? 1 : TAKES[id] || 2, take = (Math.random() * n) | 0, key = `${id}|${floor}|${take}|${JSON.stringify(opts)}`; let R = REELS.get(key);
+// 늘 나오는 것은 싸우기 전에 한가할 때 찍어 둔다 (처음 때리는 순간 끊기지 않게)
+const WARM = { 'impacts/hit-spark': [{}, 0], 'explosions/small-explosion': [{ stone: '#4a4038' }, 46] };
+function warm(id, mod) { const q = WARM[id]; if (q) for (let i = 0; i < (TAKES[id] || 2); i++) soon(function* () { for (let n = 0; n < 500; n++) { const R = reel(id, mod, q[0], q[1], i); if (R.full) return; R.used = clock; R.roll(R.at + 1); yield; } }); }
+function reel(id, mod, opts, floor, i) {
+  const n = opts.seed != null || mod.meta.loop ? 1 : TAKES[id] || 2, take = i ?? (Math.random() * n) | 0, key = `${id}|${floor}|${take}|${JSON.stringify(opts)}`; let R = REELS.get(key);
   if (!R) { REELS.set(key, (R = new Reel(id, mod, opts, floor, take))); if (stock > ROOM) for (const [k, q] of [...REELS].sort((a, b) => a[1].used - b[1].used)) { if (stock <= ROOM * 0.7) break; if (q !== R && clock - q.used > 600) { REELS.delete(k); stock -= q.px; } } }
   return R; }
 

@@ -230,7 +230,7 @@ function build() {
     const inPool = (k) => POOL[th].includes(k) || k === traitK;
     pairs = pairs.filter(([k]) => inPool(k) || hasSkill);
     const score = (pr) => (inPool(pr[0]) ? 0 : 2) + (pr[0] === traitK ? -3 : 0) + (kindUse[th + pr[0]] || 0) * 0.7 + ((hash(id + pr[0] + pr[1]) % 100) / 100) * 1.5 + (pr[1] === 'tick' && !hasSkill ? 0.8 : 0);
-    pairs.sort((a, b) => score(a) - score(b));
+    pairs = pairs.map((p) => [score(p), p]).sort((a, b) => a[0] - b[0]).map((q) => q[1]); // 점수는 한 번만 셈한다 (견줄 때마다 셈하면 50ms 넘게 멈칫한다)
     const mk = (k, on, lv) => { const K = KINDS[k]; const P = { k, on, lv, pal: TH.pal, skin: TH.skin, st: TH.st, type: TH.type, th: TH, thId: th, cd: K.cd, n: K.n, r: K.r, dur: K.dur, len: K.len };
       if (k === 'bolt' && shot) P.pat = shot;
       if (hasSkill && /도끼/.test(SKILLS[sk].name)) P.skin = 'axe'; // 도끼 스킬의 능력은 진짜 도끼가 날고 돈다 (2026-12-15 사용자)

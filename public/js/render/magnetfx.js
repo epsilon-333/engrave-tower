@@ -56,7 +56,7 @@ const FX = {
   bit: { d(r, g, w, f, k, u, dt) { f.x += f.vx * dt; f.y += f.vy * dt; f.z += f.vz * dt; f.vz -= 420 * dt; if (f.z < 0) { f.z = 0; f.vz *= -0.3; f.vx *= 0.4; f.vy *= 0.4; } const a = Math.min(1, k * 4), q = f.q; px(g, f.x - q, f.y - f.z - q, FE[0], a, q * 2 + 1); px(g, f.x - q + 1, f.y - f.z - q, FE[2], a, q * 2 - 1 || 1); if (q > 1) px(g, f.x - 1, f.y - f.z - 2, FE[3], a); } },
   puff: { s: true, d(r, g, w, f, k, u) { const v = 1 - (1 - u) ** 2; mid(g, cloud('ld', f.r, Math.min(CLOUD_N - 1, Math.floor(u * CLOUD_N)), DST, f.seed % 3), f.x + (f.ax || 0) * v, f.y - f.r * 0.3 + (f.ay || 0) * v); } },
   steam: { d(r, g, w, f, k, u) { mid(g, cloud('lds', f.r, Math.min(CLOUD_N - 1, Math.floor(u * CLOUD_N)), ['#8a8e9c', '#aeb2c0', '#ccd0da', '#e4e8ee', '#ffffff'], f.seed % 3, 0.7), f.x + f.ax * u, f.y - 34 * u, 0.75); } },
-  crat: { g: true, d(r, g, w, f, k) { if (f.im) mid(g, f.im, f.x, f.y, Math.min(1, k * 2.4)); } },
+  crat: { g: true, d(r, g, w, f, k) { if (f.im === undefined) f.im = onLand(w, crater(...f.mk), f.x, f.y); if (f.im) mid(g, f.im, f.x, f.y, Math.min(1, k * 2.4)); } },
   fern: { g: true, d(r, g, w, f, k, u) { mid(g, fern(f.r, f.v, false), f.x, f.y, Math.min(1, k * 2) * 0.85); const h = 1 - u * 3.2; if (h > 0) mid(g, fern(f.r, f.v, true), f.x, f.y, Math.min(1, h * 1.6)); } },
   // 앞쪽 부채꼴의 쇳가루가 바깥으로 눕는다
   fan: { g: true, d(r, g, w, f, k, u) { const e = boss(w, f.id), x = e?.x ?? f.x, y = e?.y ?? f.y; field(g, x, y, f.r, 11, 1, 1, (d, q, a) => { const da = Math.abs(a - f.a - 6.283185307179586 * Math.round((a - f.a) / 6.283185307179586)); return d < 12 || da > f.arc / 2 ? 0 : clamp(u * 2.4 - d / f.r); }, 8); } },
@@ -126,7 +126,7 @@ export const LODE_FX = {
   // 싸움터 네 구석의 전자석 기둥 (군주가 제 몸을 끌어당길 때 파랗게 달아오른다)
   stand(r, w, list) { for (const c of w.map?.coils || []) { const on = (w.k2Objs || []).some((o) => o.kind === 'ldAnchor' && Math.hypot(o.x - c.x, o.y - c.y) < 34); list.push({ y: c.y + 12, kf: () => { r.shadow?.(c.x, c.y + 12, 22); spr(r.g, 'ld_pil', on ? 1 : 0, c.x, c.y + 10, 26, 70); } }); } },
   event(r, w, ev, add) {
-    const { x, y } = ev, T = { ...ev, max: ev.dur ?? 0.5 }, ground = (q, sd = 1, deep = 0.3) => add('crat', { x, y, im: onLand(w, crater('ld', q, sd, { dark: FE[0], lit: '#b0bcd6', sh: '#141824', deep }), x, y), max: 3 });
+    const { x, y } = ev, T = { ...ev, max: ev.dur ?? 0.5 }, ground = (q, sd = 1, deep = 0.3) => add('crat', { x, y, mk: ['ld', q, sd, { dark: FE[0], lit: '#b0bcd6', sh: '#141824', deep }], max: 3 });
     switch (ev.t) {
       case 'ldFan': add('fan', T); sfx('magnet', { vol: 0.5, rate: 1.5 }); return true;
       case 'ldPalm': add('shove', { ...ev, max: 0.3 }); bits(add, x + Math.cos(ev.a) * 30, y + Math.sin(ev.a) * 30 * GY, 14, 170, 90, ev.a, 1.5); puffs(add, x + Math.cos(ev.a) * 34, y + Math.sin(ev.a) * 34 * GY, 4, 8, 7); sfx(ev.won ? 'hitHeavy' : 'heavySwing', { vol: 1.1, rate: ev.won ? 0.6 : 0.8 }); return true;
