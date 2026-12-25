@@ -28,6 +28,7 @@ export function refundRemoved(sv) { // → 돌려준 금화
   for (const [id, J] of Object.entries(sv.jobs || {})) if (J?.dg === 'palace') delete sv.jobs[id]; // 맡아 둔 용궁 정복은 끝낼 수 없다
   if (sv.story) { delete sv.story.items; delete f['open:ironGate']; delete f['open:rubble']; }
   for (const k of Object.keys(sv.nodes || {})) if (k[0] === 'd') delete sv.nodes[k];
+  if (sv.quickFood) sv.bagOrder ||= [sv.quickFood]; delete sv.quickFood; // 빠른 칸 → 가방 맨 왼쪽
   if (gold) sv.gold = (sv.gold || 0) + gold;
   return gold;
 }

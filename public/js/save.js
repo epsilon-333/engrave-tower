@@ -23,7 +23,7 @@ export function newSave(race) {
     codex: { kills: {}, echoes: {}, reactions: {}, condSeen: {}, places: {} },
     story: newStory(),
     runs: 0, seed: (Date.now() % 1e9) | 0,
-    time: newClock(), effects: [], learned: [], crafted: {}, chest: {}, bagCap: 30, dishLog: {}, quickFood: null,
+    time: newClock(), effects: [], learned: [], crafted: {}, chest: {}, bagCap: 30, dishLog: {}, bagOrder: [],
     ...newLife(),
   };
 }

@@ -1,6 +1,7 @@
 // 진입점: 화면 전환(광장 ↔ 필드), 입력, 고정 틱 게임 루프
 import './softcanvas.js'; // 맨 먼저: 안 보이는 그림판은 메모리에 (렉)
 import './fastmath.js';
+import { foodLine } from './data/bagorder.js';
 import { ceremony } from './ui/ceremony.js';
 import { WELEM, WELEM_IDS, ELEM_COST, rollElem, elemText } from './data/welem.js';
 import { rAtkOf } from './sim/rattack.js';
@@ -1313,7 +1314,7 @@ function migrateSave(sv) {
 
 const buildNow = () => (world?.climb && save?.run ? climbUi.buildFor(save.run) : computeBuild(toLoadout(save))); // 등반 중이면 탑의 가호 · 서약까지
 // 생활 데이터: 저장의 같은 객체를 세계에 넘긴다 (캐고 · 베고 · 낚고 · 키운 것이 곧바로 저장에 남는다)
-const lifeOf = () => ({ get knack() { return (save.knack ||= { n: {} }); }, bag: save.bag, tools: save.tools, nodes: save.nodes, chopped: save.chopped, farm: save.farm, fishLog: save.fishLog, farmOpts: save.farmOpts, chest: save.chest, get cap() { return save.bagCap || 30; }, get quickFood() { return save.quickFood; } });
+const lifeOf = () => ({ get knack() { return (save.knack ||= { n: {} }); }, bag: save.bag, tools: save.tools, nodes: save.nodes, chopped: save.chopped, farm: save.farm, fishLog: save.fishLog, farmOpts: save.farmOpts, chest: save.chest, get cap() { return save.bagCap || 30; }, get bagOrder() { return save.bagOrder; } });
 // 세계마다 함께 넘기는 저장 객체: 생활 · 하루의 시간 · 오래가는 효과(음식 · 잠)
 const shared = () => ({ life: lifeOf(), clock: save.time, persist: save.effects, minions: (save.minions ||= []), npcMem: (save.npcMem ||= {}) });
 
@@ -1902,12 +1903,9 @@ function doSleep() {
 }
 // 아래 칸 흔들기: 없는 것을 눌렀을 때
 function slotShake(id) { (renderer.slotShake ||= {})[id] = performance.now(); sfx('error', { vol: 0.35 }); }
-// 빠른 칸 음식 (H)
+// 음식 먹기 (H)
 function eatQuick() {
-  let id = save.quickFood;
-  if (!id || !(save.bag[id] > 0)) { // 빠른 칸이 비었으면 가방에서 가장 많이 회복하는 음식을 먹는다
-    id = Object.keys(save.bag || {}).filter((k) => save.bag[k] > 0 && eatInfo(k)).sort((a, b) => (eatInfo(b).heal || 0) - (eatInfo(a).heal || 0))[0];
-  }
+  const id = foodLine(save.bag, save.bagOrder)[0]; // 가방에서 맨 왼쪽 음식
   if (!id) { slotShake('food'); return; } // 먹을 것이 없다: 음식 칸이 흔들린다
   world.eat(id);
 }

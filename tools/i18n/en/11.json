@@ -1,4 +1,5 @@
 [
+"Forge",
 "Clue",
 "A place to measure single-target damage over time",
 "Weaknesses:",
@@ -397,6 +398,5 @@
 "Poison Dagger Shower",
 "Scatters nine poison daggers forward",
 "Venom Vines",
-"Poison Cloak",
-"Poison Immunity"
+"Poison Cloak"
 ]

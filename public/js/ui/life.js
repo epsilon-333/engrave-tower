@@ -2,12 +2,14 @@
 import { ceremony } from './ceremony.js';
 import { rAtkOf } from '../sim/rattack.js';
 import { esc, josa } from '../text.js';
+import { keyFor, keyLabel } from '../settings.js';
 import { GOODS, GOOD_CATS, TOOLS, FORGE, REINFORCE, REINFORCE_MAX, rfKey, REINFORCE_STEP, REINFORCE_ARMOR, REINFORCE_GEAR, SHOP_STOCK, buyPrice, sellPrice, market, toolUpgradeCost, FISH } from '../data/goods.js';
 import { ITEMS, WEAPON_SKILLS } from '../data/items.js';
 import { ECHOES } from '../data/monsters.js';
 import { STAT_INFO, SPECIAL_INFO } from '../data/stats.js';
 import { iconURL, toolKey, toolName } from '../render/icons.js';
-import { registerDish } from '../data/cooking.js';
+import { registerDish, eatInfo } from '../data/cooking.js';
+import { inOrder, foodLine, potionLine, isPotion } from '../data/bagorder.js';
 import { bagLine, foodButtons, goodTitle, bagUpgradeHtml } from './home.js';
 
 const ico = (key, cls = '') => `<img class="gi ${cls}" src="${iconURL(key)}" alt="">`;
@@ -40,12 +42,14 @@ export function bagTab(s) {
     return `<div class="tool ${t ? '' : 'off'}">${t ? ico(toolKey(k, t)) : '<span class="gi"></span>'}<div><b>${t ? toolName(k, t) : TOOLS[k].name + ' 없음'}</b><small>${t ? TOOLS[k].what[t - 1] : ''}</small></div></div>`;
   }).join('');
   const groups = {};
-  for (const [id, n] of Object.entries(s.bag || {})) { if (!(n > 0)) continue; const g = GOODS[id] || registerDish(id); if (g) (groups[g.cat] ||= []).push([id, n]); }
-  const body = Object.keys(GOOD_CATS).filter((c) => groups[c]).map((c) => `<h4>${GOOD_CATS[c]}</h4><div class="goods" data-guide="bag-goods">${groups[c].map(([id, n]) =>
-    `<div class="good ${s.quickFood === id ? 'quick' : ''}" title="${esc(goodTitle(id))}">${ico(id)}<b>${n}</b><span>${GOODS[id].name}</span>${foodButtons(s, id)}</div>`).join('')}</div>`).join('')
+  for (const [id, n] of Object.entries(s.bag || {})) { if (!(n > 0)) continue; const g = GOODS[id] || registerDish(id); if (g) (groups[eatInfo(id) ? 'food' : g.cat] ||= []).push(id); }
+  if (groups.food) groups.food = foodLine(s.bag, s.bagOrder); if (groups.potion) groups.potion = potionLine(s.bag, s.bagOrder);
+  const next = { food: groups.food?.[0], potion: groups.potion?.find(isPotion) }, KEY = { food: 'KeyH', potion: 'KeyZ' }; // 다음에 먹을 것 (맨 왼쪽)
+  const body = Object.keys(GOOD_CATS).filter((c) => groups[c]).map((c) => `<h4>${c === 'food' ? '음식' : GOOD_CATS[c]}${KEY[c] ? ` <kbd>${esc(String(keyLabel(keyFor(KEY[c]))))}</kbd> <small>왼쪽부터 먹는다</small>` : ''}</h4><div class="goods sort" data-guide="bag-goods">${(KEY[c] ? groups[c] : inOrder(groups[c], s.bagOrder)).map((id) =>
+    `<div class="good ${next[c] === id ? 'quick' : ''}" data-id="${id}" title="${esc(goodTitle(id))}">${ico(id)}<b>${s.bag[id]}</b><span>${GOODS[id].name}</span>${foodButtons(s, id)}</div>`).join('')}</div>`).join('')
     || '<p class="muted">비어 있음</p>';
   return `<section class="panel" data-guide="bag-tools"><h3>도구<span class="help" data-tip="대장간에서 더 좋은 도구로 바꾼다. 물건 가까이에서 G: 캐기 · 베기 · 낚시 · 밭일. G를 누르고 있으면 계속 한다.">?</span></h3><div class="tools">${tools}</div></section>
-    <section class="panel"><h3>가방 <small>${bagLine(s).replace('가방 ', '')}</small><span class="help" data-tip="종류마다 한 칸. 먹을 것은 「먹기」, 빠른 칸(H)에 두면 싸우는 중에도 먹는다.">?</span></h3>${body}</section>`;
+    <section class="panel"><h3>가방 <small>${bagLine(s).replace('가방 ', '')}</small><span class="help" data-tip="종류마다 한 칸. 끌어서 자리를 바꾼다.">?</span></h3>${body}</section>`;
 }
 
 // ───── 잡화점 ─────

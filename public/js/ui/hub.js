@@ -50,6 +50,8 @@ function gearIco(id) {
 import { costTxt, usesCost, gradeCost, engravingSkillFor, KIND_NAME, SKILLS, ROLE_COLOR, ENGRAVING_SKILLS, CLASSES, RACE_CLASSES, CLASS_TAGS } from '../data/skills.js';
 import { getAutoAim, setAutoAim } from '../settings.js';
 import { skillScale, weaponStat, SKILL_PERKS, WEAPON_PERKS, CLASS_STATS } from '../data/statscale.js';
+import { bagDrag } from './bagdrag.js';
+import { saveOrder } from '../data/bagorder.js';
 import { bagTab, tradeTab, forgeTab, lifeClick, fishCodex } from './life.js';
 import { whereTab } from './where.js';
 import { mountGearPreview } from './gearpreview.js';
@@ -88,6 +90,7 @@ export class Hub {
     try { this.tab = localStorage.getItem('et-tab') || 'char'; } catch { /* 무시 */ }
     this.toastT = null;
     root.addEventListener('click', (e) => this.onClick(e));
+    bagDrag(root, (ids) => { saveOrder(this.s, ids); this.save(); this.render(); });
     root.addEventListener('input', (e) => { if (e.target.id === 'engSearch') { this.altarQ = e.target.value; this.applyEngSearch(); } }); // 각인 찾기
     root.addEventListener('toggle', (e) => { if (e.target.classList?.contains('more-filters')) this.altarMore = e.target.open; }, true);
     root.addEventListener('change', (e) => { if (e.target.dataset?.act === 'autoAim') { setAutoAim(e.target.checked); this.toast(e.target.checked ? '자동 조준 켜짐' : '자동 조준 꺼짐'); } }); // autoAimChange

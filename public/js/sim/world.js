@@ -1,5 +1,6 @@
 // 전투·탐험 시뮬레이션. 고정 틱(60Hz) + 시드 난수 + 입력만으로 진행 → 서버 권한 방식으로 옮기기 쉽다.
 // 렌더러는 world 상태와 world.events 만 읽고, main 은 world.signals 로 화면 전환을 한다.
+import { potionLine, isPotion } from '../data/bagorder.js';
 import { SHELVED } from '../data/unlocks.js';
 import { needOf, STAGE2_REACH } from '../data/skillaim.js';
 import { WCOMBO, comboFam } from '../data/wcombo.js';
@@ -2364,12 +2365,11 @@ export class World {
     this.signals.push({ t: 'save' });
     return true;
   }
-  // Z: 지금 잃은 체력에 맞는 가장 작은 물약 (모자라면 가장 큰 것)
+  // Z: 가방에서 맨 왼쪽 물약 (2026-12-25 사용자)
   quickPotion() {
-    const bag = this.life?.bag || {}, lost = 1 - this.player.hp / this.d.maxHp;
-    const have = ['potion1', 'potion2', 'potion3'].filter((id) => bag[id] > 0);
+    const have = potionLine(this.life?.bag, this.life?.bagOrder).filter(isPotion);
     if (!have.length) { this.emit({ t: 'text', x: this.player.x, y: this.player.y - 26, text: '물약이 없다', color: '#c8b8a0' }); return false; }
-    return this.useItem(have.find((id) => GOODS[id].use.heal >= lost - 0.05) || have[have.length - 1]);
+    return this.useItem(have[0]);
   }
 
   // 여정이 세는 것 (낚시 · 요리 · 수확) — 숙련은 없앴다 (2026-12-25 사용자)

@@ -52,6 +52,7 @@
 "Added to bag · can be swapped in Gear",
 "No food in your bag. Inside the tower you only heal from food (H) and potions (Z), besides defeating guardians and lords (40% health)",
 "Drink it from your bag",
+"Items on the left of your bag are used first. Drag them around to change the order",
 "Display from bag",
 "Bag",
 "",
@@ -397,6 +398,5 @@
 "Accretion Disk",
 "Steel",
 "Steel Greatsword",
-"Steel Rapier",
-"Steel Longsword"
+"Steel Rapier"
 ]

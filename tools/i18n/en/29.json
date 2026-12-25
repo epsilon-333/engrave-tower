@@ -1,4 +1,6 @@
 [
+"Ritual scroll: One who would go beyond the fog must have seen the unlit lamp three times. Then the sea opens the way",
+"Ritual failed! The guardian collapses",
 "Ritual complete",
 "The ritual was broken",
 "Defeat all the offerings before the ritual ends",
@@ -396,7 +398,5 @@
 "Afterimage Stab",
 "Afterimage Knives",
 "The afterimage blast is 1.3x wider · A small arcane burst at the arrival point too · 50% attack",
-"Afterimage Shot",
-"Afterimage Spin",
-"An afterimage runs back along the path, cutting again · 120% attack"
+"Afterimage Shot"
 ]

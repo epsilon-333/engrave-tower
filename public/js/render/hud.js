@@ -1,6 +1,7 @@
 // 렌더러 — 화면 위 HUD: 체력 · 스킬 칸 · 작은 지도 · 큰 지도 · 여정 · 글 로그 · 이름표
 // Renderer.prototype 에 그대로 붙는다 (render/renderer.js 끝). 메서드 안의 this 는 Renderer
 
+import { foodLine, potionLine, isPotion } from '../data/bagorder.js';
 import { R_ATK, rFam } from '../sim/rattack.js';
 import { keyFor, keyLabel } from '../settings.js';
 import { TILE } from '../sim/mapgen.js';
@@ -668,8 +669,7 @@ export const HudMethods = {
     };
     const keyTag = (code, x) => this.text(String(keyLabel(keyFor(code))).slice(0, 2), x + 4 * v, y0 + 5 * v, Math.max(1, u - 1), '#f6dfae', 'left', true, true);
     {
-      const foods = Object.keys(bag).filter((k) => bag[k] > 0 && eatInfo(k));
-      const qf = w.life?.quickFood && bag[w.life.quickFood] > 0 ? w.life.quickFood : foods.sort((a, b) => (eatInfo(b).heal || 0) - (eatInfo(a).heal || 0))[0];
+      const qf = foodLine(bag, w.life?.bagOrder)[0]; // 가방 맨 왼쪽 것
       const n = qf ? bag[qf] : 0, qx = Math.round(x0 - box - gap + shakeX('food'));
       piece('food', qx, `${qf}|${n}|${n ? cdK : 1}|${potS}|${keyLabel(keyFor('KeyH'))}`, () => {
       this.cooldownBox(qx, y0, box, n ? cdK : 1, '', '', null, n ? p.potionCd : 0);
@@ -677,7 +677,7 @@ export const HudMethods = {
       this.text('음식', qx + box / 2, y0 + box + 7 * v, Math.max(1, u - 1), '#dcd2c6', 'center'); });
     }
     {
-      const pots = ['potion1', 'potion2', 'potion3'].filter((id) => bag[id] > 0), cnt = pots.reduce((a, id) => a + bag[id], 0);
+      const pots = potionLine(bag, w.life?.bagOrder).filter(isPotion), cnt = pots.reduce((a, id) => a + bag[id], 0);
       const px2 = Math.round(x0 + n * (box + gap) + shakeX('potion'));
       piece('pot', px2, `${pots[0]}|${cnt ? 1 : 0}|${cnt ? cdK : 1}|${potS}|${keyLabel(keyFor('KeyZ'))}`, () => {
       this.cooldownBox(px2, y0, box, cnt ? cdK : 1, '', '', null, cnt ? p.potionCd : 0);

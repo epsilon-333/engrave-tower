@@ -1,4 +1,5 @@
 [
+"Poison Immunity",
 "Poisoned Bait",
 "Venom Barbs",
 "Poison Drop",
@@ -397,6 +398,5 @@
 "Gain a shield when forming (10% max health)",
 "Gain a shield when you raise them (8% max health)",
 "Four shards fly out as you raise it · 30% attack each",
-"Blunt",
-"Slow"
+"Blunt"
 ]

@@ -1,4 +1,5 @@
 [
+"Shield Charge",
 "Shield Rush",
 "Twin Shields",
 "Don't hit shield-bearers head-on. Circle around and hit their backs. Shields can't turn fast",
@@ -397,6 +398,5 @@
 "No effect in boss fights",
 "Owned",
 "Owned ◆",
-"Gold",
-"Visible Chains"
+"Gold"
 ]

@@ -1,4 +1,6 @@
 [
+"A rift opens, pulls foes in, and slashes as it closes · 240% attack",
+"Wave Scale",
 "Red coral washed up by the waves. Turns up now and then while gathering conch shells on the beach",
 "Wave",
 "Five boulders rise in turn along the wave · 90% attack each",
@@ -396,7 +398,5 @@
 "An attack with greatly increased damage (chance rises with Sense · gear",
 "Dodged",
 "Required → no effect",
-"Sure Shot",
-"Drop of Blood",
-"Two drops of blood circle you for 6s, cutting enemies"
+"Sure Shot"
 ]

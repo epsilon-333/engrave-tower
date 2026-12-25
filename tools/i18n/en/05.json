@@ -1,4 +1,5 @@
 [
+"Pact Sigil",
 "End Contract",
 "Call out your bonded spirit from your contracted spirits (30s). While out, its buff applies and it attacks nearby enemies with its element. Using again resets the timer",
 "Call out your bonded spirit from your contracted spirits (30s). While out, its buff applies and it attacks nearby enemies with its element. Using again resets the timer. Spirit power 15",
@@ -397,6 +398,5 @@
 "Traded",
 "Talk to old spectator Has",
 "Talk to spectator Lis",
-"The crowd stomps · fame +1",
-"Crater"
+"The crowd stomps · fame +1"
 ]
