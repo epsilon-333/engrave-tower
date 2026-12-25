@@ -621,33 +621,27 @@ export function buildOverworld(zone) {
   const champions = [[B.forest, 'goblin', 80, 250], [B.swamp, 'bogWitch', 70, 300], [B.wasteland, 'orcRaider', 430, 160], [B.jungle, 'raptor', 430, 280], [B.ruins, 'bandit', 176, 124], [B.mountains, 'frostWolf', 284, 70], [B.volcano, 'magmaGolem', 420, 52], [B.snow, 'iceShaman', 150, 56]]
     .map(([region, type, x0, y0]) => { const c = biomeTiles(region, (x, y) => Math.hypot(x - x0, y - y0) < 16 && !nearSafe(x, y, 4))[0]; return c ? { x: c.x, y: c.y, type, region } : null; }).filter(Boolean);
   const pick = (n, cond) => { const out = []; for (let a = 0; a < 6000 && out.length < n; a++) { const x = rng.int(6, TW - 7), y = rng.int(6, TH - 7), k = I(x, y); if (t[k] === T_FLOOR && seen[k] && !occupied[k] && !nearSafe(x, y, 4) && cond(x, y, k) && !out.some((o) => Math.hypot(o.x - x, o.y - y) < 30)) out.push({ x, y, region: regions[k] }); } return out; };
-  const lores = pick(12, () => true);
+  pick(12, () => true); // (없앤 석판 자리 · 난수 순서를 지켜 뒤의 자리들이 옮겨 가지 않게)
   const camp = pick(5, (x, y) => Math.hypot(x - V.x, y - V.y) > 80);
-  const shrines = pick(5, (x, y, k) => BI[k] === B.mountains || BI[k] === B.forest || BI[k] === B.ruins || BI[k] === B.jungle);
+  pick(5, (x, y, k) => BI[k] === B.mountains || BI[k] === B.forest || BI[k] === B.ruins || BI[k] === B.jungle);
   const goblins = pick(2, (x, y, k) => BI[k] === B.plains || BI[k] === B.meadow);
   const lair = { x: 70, y: 236 }; // 숲 깊은 곳 고블린 족장
   for (let y = lair.y - 5; y <= lair.y + 5; y++) for (let x = lair.x - 5; x <= lair.x + 5; x++) if (inb(x, y) && trees.has(I(x, y)) && Math.hypot(x - lair.x, y - lair.y) < 5) removeTree(x, y);
   clear(lair.x, lair.y, 4, G.DIRT);
   ensure(lair.x, lair.y);
 
-  // ───── 11) 캐는 것(바위 · 광맥 · 덤불 · 꽃) · 반짝이는 흙: 지역마다 나는 것이 다르다 ─────
-  const nodes = [], digs = [], seen2 = reach();
+  // ───── 11) 캐는 것(바위 · 광맥 · 덤불 · 꽃): 지역마다 나는 것이 다르다 ─────
+  const nodes = [], seen2 = reach();
   const pickW = (list) => { const tot = list.reduce((a, [, x]) => a + x, 0); let r = rng.next() * tot; for (const [id, x] of list) { r -= x; if (r <= 0) return id; } return list[0][0]; };
   const open8 = (x, y) => { for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const xx = x + dx, yy = y + dy; if (!inb(xx, yy) || t[I(xx, yy)] !== T_FLOOR || occupied[I(xx, yy)]) return false; } return true; };
   const bkey = (k) => (regions[k] === R_COAST ? 'coast' : BIOMES[BI[k]]?.id);
-  const taken = (x, y, d) => nodes.some((n) => Math.abs(n.x - x) + Math.abs(n.y - y) < d) || digs.some((n) => Math.abs(n.x - x) + Math.abs(n.y - y) < d) || chests.some((c) => Math.abs(c.x - x) + Math.abs(c.y - y) < 2);
+  const taken = (x, y, d) => nodes.some((n) => Math.abs(n.x - x) + Math.abs(n.y - y) < d) || chests.some((c) => Math.abs(c.x - x) + Math.abs(c.y - y) < 2);
   for (let a = 0; a < 90000 && nodes.length < 680; a++) {
     const x = rng.int(4, TW - 5), y = rng.int(4, TH - 5), k = I(x, y);
     if (!seen2[k] || onPath[k] || !open8(x, y) || nearSafe(x, y, 3)) continue;
     const table = BIOME_NODES[bkey(k)];
     if (!table || taken(x, y, 6)) continue;
     nodes.push({ id: nodes.length, type: pickW(table), x, y });
-  }
-  for (let a = 0; a < 50000 && digs.length < 210; a++) {
-    const x = rng.int(4, TW - 5), y = rng.int(4, TH - 5), k = I(x, y), g = gr[k];
-    if (!seen2[k] || onPath[k] || !open8(x, y) || nearSafe(x, y, 3) || g === G.STONE || g === G.COBBLE || g === G.BRIDGE || g === G.STAIRS || g === G.ICE || g === G.BLACKROCK) continue;
-    if (!bkey(k) || bkey(k) === 'tower' && rng.chance(0.7) || taken(x, y, 9)) continue;
-    digs.push({ id: digs.length, x, y });
   }
 
   // ───── 12) 이동 포탈: 지역마다 하나 (그 지역 가운데에 가까운 길가). 처음 만지면 깨어나고, 깨어난 포탈끼리 오갈 수 있다 ─────
@@ -657,7 +651,7 @@ export function buildOverworld(zone) {
     const objTiles = objects.map((o) => ({ x: Math.floor(o.x / TILE), y: Math.floor(o.y / TILE) }));
     const roadNear = (x, y) => { for (let dy = -3; dy <= 3; dy++) for (let dx = -3; dx <= 3; dx++) if (inb(x + dx, y + dy) && onPath[I(x + dx, y + dy)]) return true; return false; };
     const flat = (x, y) => { for (let dy = -3; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) { const xx = x + dx, yy = y + dy; if (!inb(xx, yy)) return false; const k = I(xx, yy); if (t[k] !== T_FLOOR || occupied[k] || !seen2[k] || onPath[k] && Math.abs(dx) === 1 && dy === 0) return false; } return true; };
-    const free = (x, y) => !near(objTiles, x, y, 5) && !near(chests, x, y, 4) && !near(camps, x, y, 10) && !near(nodes, x, y, 3) && !near(digs, x, y, 3) && !near(lores, x, y, 4) && !near(camp, x, y, 4) && !near(shrines, x, y, 4) && !near(waypoints, x, y, 24);
+    const free = (x, y) => !near(objTiles, x, y, 5) && !near(chests, x, y, 4) && !near(camps, x, y, 10) && !near(nodes, x, y, 3) && !near(camp, x, y, 4) && !near(waypoints, x, y, 24);
     // 탑 지역: 탑 앞(남쪽)에 둔다 — 탑 뒤는 높은 탑 그림에 가려 안 보인다
     const behindTower = (x, y) => Math.abs(x - OW.TOWER.x) <= 6 && y <= OW.TOWER.y + 3 && y >= OW.TOWER.y - 17;
     const SPOTS = [['village', '바람결 마을', V.x + 12, V.y + 8, -1], ...Object.values(ports).map((P) => [P.id, P.id === 'portS' ? '바람결 항구' : '안개 부두', P.center.x, P.center.y - 4, -1]), ...BIOMES.map((b) => [b.id, b.name, b.id === 'tower' ? b.x + 8 : b.x, b.id === 'tower' ? b.y + 9 : b.y, B[b.id]])];
@@ -684,7 +678,7 @@ export function buildOverworld(zone) {
   }
 
   // ───── 13) 종족 성지 마을: 커다란 상징물 · 주민 · 우두머리 · 수련장 (맨 끝에 놓는다) ─────
-  const villages = buildSanctumVillages({ t, gr, G, occupied, props, chests, camps, nodes, digs, objects, waypoints, inb, I, removeTree, trees, prop, at, onPath, sanctums });
+  const villages = buildSanctumVillages({ t, gr, G, occupied, props, chests, camps, nodes, objects, waypoints, inb, I, removeTree, trees, prop, at, onPath, sanctums });
 
   if (SHELVED.has('politics')) { // 왕성 지하 감옥은 정치와 함께 닫았다: 입구와 계단을 치운다 (다른 것의 자리가 밀리지 않게 다 놓은 뒤에)
     const c = entrances.castleCrypt, oi = objects.findIndex((o) => o.kind === 'entrance' && o.id === 'castleCrypt'), pi = props.findIndex((p) => p.kind === 'cryptStairs' && p.x === c.x - 1 && p.y === c.y - 2);
@@ -694,8 +688,8 @@ export function buildOverworld(zone) {
 
   return {
     tw: TW, th: TH, tiles: t, ground: gr, outdoor: true, designed: 'overworld', level: LV, biome: BI, waypoints, villages,
-    start: { x: V.x, y: V.y + 4 }, lair, stairs: null, camps, champions, chests, lores, secrets, deco, regions, regionInfo,
-    camp, merchant: [{ x: V.x - 5, y: V.y - 2 }], shrines, goblins, props, objects, onPath, sanctums, entrances, farm: FARM, nodes, digs, docks, ports, hidden, capital,
+    start: { x: V.x, y: V.y + 4 }, lair, stairs: null, camps, champions, chests, secrets, deco, regions, regionInfo,
+    camp, merchant: [{ x: V.x - 5, y: V.y - 2 }], goblins, props, objects, onPath, sanctums, entrances, farm: FARM, nodes, docks, ports, hidden, capital,
   };
 }
 

@@ -1,6 +1,6 @@
-// 어디서 얻나: 모든 물건 · 장비가 어디서 나오는지 (몬스터 · 캐기 · 땅 파기 · 낚시 · 가게 · 성지 · 대장간)
+// 어디서 얻나: 모든 물건 · 장비가 어디서 나오는지 (몬스터 · 캐기 · 낚시 · 가게 · 성지 · 대장간)
 import { esc } from '../text.js';
-import { GOODS, MONSTER_DROPS, NODES, BIOME_NODES, DIG_BASE, DIG_BIOME, SHOP_STOCK, SCROLL_SHOP, FISH, FISH_JUNK } from '../data/goods.js';
+import { GOODS, MONSTER_DROPS, NODES, BIOME_NODES, SHOP_STOCK, SCROLL_SHOP, FISH, FISH_JUNK } from '../data/goods.js';
 import { ITEMS } from '../data/items.js';
 import { MONSTERS, ZONES, ALL_ZONES } from '../data/monsters.js';
 import { ENTRANCES, BIOME_LIST } from '../data/maps/overworld.js';
@@ -46,10 +46,6 @@ export function sourcesOf(id) {
       return bs.length ? bs.map((b) => ({ t: `${n.name} · ${b.name}${LV(b)}`, how, to: { region: b.name } })) : [{ t: n.name, how }];
     });
     if (nodes.length) out.push(['캐기 · 채집', nodes]);
-    const digs = [];
-    if (DIG_BASE.some(([k]) => k === id) || (g.cat === 'seed' && DIG_BASE.some(([k]) => k === 'seed'))) digs.push({ t: '바깥 어디서나 반짝이는 흙', how: '삽을 들고 반짝이는 흙 위에서 G' + (id === 'starflowerSeed' ? ' · 씨앗이 나올 때 12%로 별빛 꽃 씨앗' : '') });
-    for (const [b, l] of Object.entries(DIG_BIOME)) if (l.some(([k]) => k === id)) for (const r of regionsOf(b)) digs.push({ t: `${r.name}${LV(r)}의 반짝이는 흙`, how: '삽을 들고 반짝이는 흙 위에서 G', to: { region: r.name } });
-    if (digs.length) out.push(['땅 파기', digs]);
     if (g.cat === 'wood') out.push(['나무 베기', [{ t: id === 'hardwood' ? '참나무 · 소나무 같은 큰 나무' : '바깥의 나무 (선인장 · 마른 나무도)', how: id === 'hardwood' ? '도끼 2단계 이상으로 나무를 끝까지 베면 1~2개' : '도끼를 들고 나무 앞에서 G를 눌러 벤다' }]]);
     if (FISH[id]) {
       const bs = (FISH[id].biome || []).flatMap((b) => regionsOf(b));

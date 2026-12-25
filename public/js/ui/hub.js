@@ -1,13 +1,10 @@
 // 마을 화면 (DOM). 캐릭터 / 공명 제단 / 상점 / 사냥터 / 도감
 import { R_ATK, rFam, rAtkOf, lAtkOf } from '../sim/rattack.js';
 import { esc } from '../text.js';
-import { KNACKS } from '../data/knacks.js';
 import { BASE_STATS, STAT_INFO, SPECIAL_INFO, GRADES, TIERS } from '../data/stats.js';
 import { RACES } from '../data/races.js';
-import { WORLD_HISTORY } from '../data/lore.js';
 import { SANCTUMS as SANCT_ALL } from '../data/sanctums.js';
 import { codexPoints, levelFor, codexTotals, monsterStage, STAGE_KILLS, STAGE_MAX, zonePlaces, placeKey, PLACE_ZONES } from '../data/codex.js';
-import { JOURNALS, PEOPLE, STORY_ITEMS, SERIN_ON } from '../data/story.js';
 import { ENGRAVINGS, TAGS, REACTIONS } from '../data/engravings.js';
 import { HIDDEN, hiddenEngId, hiddenEcho } from '../data/hidden.js';
 import { engravingWeapons, CATS as ENG_CATS } from '../data/engweapons.js';
@@ -53,7 +50,7 @@ function gearIco(id) {
 import { costTxt, usesCost, gradeCost, engravingSkillFor, KIND_NAME, SKILLS, ROLE_COLOR, ENGRAVING_SKILLS, CLASSES, RACE_CLASSES, CLASS_TAGS } from '../data/skills.js';
 import { getAutoAim, setAutoAim } from '../settings.js';
 import { skillScale, weaponStat, SKILL_PERKS, WEAPON_PERKS, CLASS_STATS } from '../data/statscale.js';
-import { bagTab, tradeTab, forgeTab, lifeClick, fishCodex, artifactCodex } from './life.js';
+import { bagTab, tradeTab, forgeTab, lifeClick, fishCodex } from './life.js';
 import { whereTab } from './where.js';
 import { mountGearPreview } from './gearpreview.js';
 import { storageTab, cookTab, craftTab, fuseTab, learnTab, homeClick } from './home.js';
@@ -181,8 +178,6 @@ export class Hub {
         
         <div data-guide="char-stats">${BASE_STATS.map(statRow).join('')}</div>
         <h4>특수 스탯</h4><div class="chips">${specials}</div>
-        <h4>숙련</h4>
-        <div class="chips">${Object.keys(s.knack?.got || {}).filter((id) => KNACKS[id]).map((id) => KNACKS[id].kind === 'life' ? `<span class="chip" title="${esc(KNACKS[id].desc)}">${KNACKS[id].name}</span>` : `<span class="chip" title="${esc(KNACKS[id].hint)}">${SKILLS[KNACKS[id].skill]?.name || id}</span>`).join('') || '<span class="muted">아직 없음</span>'}</div>
       </section>
       <section class="panel">
         <h3>전투 수치</h3>
@@ -547,17 +542,16 @@ export class Hub {
 
   // ───── 도감 ─────
   tab_codex(s) {
-    const c = s.codex, f = s.story?.flags || {}, items = s.story?.items || {};
+    const c = s.codex;
     const pts = codexPoints(s), lv = levelFor(pts), tot = codexTotals(s);
     const sec = this.codexSec ||= 'monsters';
     const head = `<div class="codex-head" data-guide="codex-score">
       <div><b>도감 점수 ${pts}</b> · 다음 레벨까지 ${lv.need - lv.into}점 <span class="bar"><i style="width:${(lv.into / lv.need) * 100}%"></i></span></div>
       
-      <nav class="codex-nav">${[['monsters', `몬스터 ${tot.monsters.done}/${tot.monsters.all}`], ['places', `장소 ${tot.places.done}/${tot.places.all}`], ['records', `기록 ${tot.records.done}/${tot.records.all}`], ['people', `사람 ${tot.people.done}/${tot.people.all}`], ['fish', `물고기 ${tot.fish.done}/${tot.fish.all}`], ['artifacts', `유물 ${tot.artifacts.done}/${tot.artifacts.all}`], ['mats', '핵'], ['etc', '원소 반응 · 태그']]
+      <nav class="codex-nav">${[['monsters', `몬스터 ${tot.monsters.done}/${tot.monsters.all}`], ['places', `장소 ${tot.places.done}/${tot.places.all}`], ['fish', `물고기 ${tot.fish.done}/${tot.fish.all}`], ['mats', '핵'], ['etc', '원소 반응 · 태그']]
         .map(([k, n]) => `<button class="sm ${sec === k ? 'on' : 'ghost'}" data-act="codexSec" data-id="${k}">${n}</button>`).join('')}</nav></div>`;
     let body = '';
     if (sec === 'monsters') {
-      const dropsOf = (id) => Object.values(STORY_ITEMS).filter((it) => it.from[id]).map((it) => it.name);
       body = codexGroups().map(({ name, ids }) => {
         return `<h4>${name}</h4><div class="list">${ids.map((id) => {
           const m = MONSTERS[id], n = c.kills?.[id] || 0, st = monsterStage(id, n);
@@ -565,7 +559,7 @@ export class Hub {
           const stars = '★'.repeat(st) + '☆'.repeat(Math.max(0, STAGE_MAX - st));
           const next = st < STAGE_MAX ? ` · 다음 단계까지 ${STAGE_KILLS[st] - n}마리` : ` · <b>완성</b> · 다음 1점까지 ${Math.max(200, (Math.floor(n / 100) + 1) * 100) - n}마리`;
           const info = [`HP ${m.hp} · ${m.type === 'mag' ? '마법' : '물리'} 공격 ${m.atk}`];
-          if (st >= 2) info.push(`물리 저항 ${m.pres} / 마법 저항 ${m.mres}${m.status ? ` · ${({ burn: '화상', poison: '중독', bleed: '출혈', chill: '냉기' })[m.status]}을 건다` : ''}`, `떨어뜨림: ${[(MONSTER_CORES[coreOwner(id)] || []).length ? `핵 ${(MONSTER_CORES[coreOwner(id)] || []).length}종` : '', ...dropsOf(id)].filter(Boolean).join(', ')}`);
+          if (st >= 2) info.push(`물리 저항 ${m.pres} / 마법 저항 ${m.mres}${m.status ? ` · ${({ burn: '화상', poison: '중독', bleed: '출혈', chill: '냉기' })[m.status]}을 건다` : ''}`, `떨어뜨림: ${[(MONSTER_CORES[coreOwner(id)] || []).length ? `핵 ${(MONSTER_CORES[coreOwner(id)] || []).length}종` : '없음'].join('')}`);
           else info.push('<span class="muted">5마리를 잡으면 약점과 떨어뜨리는 것이 기록된다</span>');
           info.push(`사는 곳: ${whereText(id, 5)}${towerOnly(id) ? ' <b style="color:#f0c878">(탑 전용)</b>' : ''}`);
           { const cs = MONSTER_CORES[coreOwner(id)] || []; if (cs.length) info.push(`핵: ${cs.map((eid) => (s.owned?.[eid] > 0 ? `「${ENGRAVINGS[eid].name}」` : '???')).join(' ')}`); }
@@ -574,11 +568,6 @@ export class Hub {
       }).join('');
     } else if (sec === 'places') {
       body = PLACE_ZONES.map((z) => `<h4>${z.id === 'world' ? '' : `${z.floor}층 · `}${z.name}</h4><div class="list">${zonePlaces(z).map((n) => c.places?.[placeKey(z.id, n)] ? `<div class="li on"><b>${n}</b></div>` : '<div class="li off mini" title="아직 찾지 못한 장소">???</div>').join('')}</div>`).join('');
-    } else if (sec === 'records') {
-      const story = `<h4>바람결의 섬 이야기</h4><div class="list">${WORLD_HISTORY.map((h) => `<details class="li on"><summary><b>${h.title}</b></summary><p>${esc(h.text)}</p></details>`).join('')}</div>`;
-      body = story + `${SERIN_ON ? '<h4>낡은 일지</h4>' : ''}<div class="list"${SERIN_ON ? '' : ' hidden'}>${Object.entries(JOURNALS).map(([id, j]) => c.journals?.[id] ? `<details class="li on"><summary><b>${j.title}</b> <small>${j.where}</small></summary><p class="journal">${esc(j.text).replace(/\n/g, '<br>')}</p></details>` : '<div class="li off">??? <small>찢겨 나간 일지 한 장</small></div>').join('')}</div>
-        <h4>고대 석판</h4><div class="list">${(c.lore || []).map((t) => `<div class="li lore">${esc(t)}</div>`).join('') || '<div class="li off">아직 읽은 석판이 없다</div>'}</div>
-        <h4>가지고 있는 이야기 물건</h4><div class="list">${Object.entries(items).filter(([, n]) => n > 0).map(([id, n]) => `<div class="li"><b style="color:${STORY_ITEMS[id].color}">${STORY_ITEMS[id].name}</b>${n > 1 ? ` ×${n}` : ''} <small>${STORY_ITEMS[id].desc}</small></div>`).join('') || '<div class="li off">없음</div>'}</div>`;
     } else if (sec === 'mats') {
       // 핵 (2026-12-03): 만난 몬스터마다 떨구는 핵 · 가진 것은 이름과 단계 (모르는 것은 ???)
       const seenM = (id) => (c.kills?.[id] || 0) > 0;
@@ -594,14 +583,6 @@ export class Hub {
         <h4>종족의 핵 <small>여정 · 종족 성지 일일 의뢰</small></h4><div class="list">${race.map((id) => (s.owned?.[id] > 0 ? `<div class="li on"><b>${ENGRAVINGS[id].name}</b> <small>${lvStars(s.coreLv?.[id] || 1)}</small></div>` : '<div class="li off mini">???</div>')).join('') || '<div class="li off">없음</div>'}</div>`;
     } else if (sec === 'fish') {
       body = fishCodex(s);
-    } else if (sec === 'artifacts') {
-      body = artifactCodex(s);
-    } else if (sec === 'people') {
-      body = `<div class="list">${Object.values(PEOPLE).map((p) => {
-        const done = p.steps.filter((st) => f[st]).length;
-        if (!done) return '<div class="li off mini" title="아직 만나지 못한 사람">???</div>';
-        return `<div class="li ${done === p.steps.length ? 'on' : ''}"><b>${p.name}</b> <small>${p.title} · 사연 ${done}/${p.steps.length}</small><br><small>${p.summary.slice(0, done).join('<br>')}</small></div>`;
-      }).join('')}</div>`;
     } else {
       const reactions = Object.entries(REACTIONS).map(([id, r]) => s.codex.reactions?.[id]
         ? `<div class="li on"><b>${r.name}</b> (${r.recipe}) ${r.desc}</div>`

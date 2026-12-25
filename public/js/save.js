@@ -20,16 +20,16 @@ export function newSave(race) {
   return {
     v: 1, ...FIXED, gated: 1, race, level: 1, xp: 0, points: 0, alloc: {}, gold: 30, // gated: 탑을 올라 지역 · 체계를 해방한다 (data/unlocks.js)
     echoes: {}, owned: {}, coreLv: {}, cores: 1, slots: {}, items: ['rustySword', 'bareHands'], gear: { weapon: 'rustySword' },
-    codex: { kills: {}, echoes: {}, reactions: {}, condSeen: {}, places: {}, journals: {}, lore: [] },
+    codex: { kills: {}, echoes: {}, reactions: {}, condSeen: {}, places: {} },
     story: newStory(),
     runs: 0, seed: (Date.now() % 1e9) | 0,
     time: newClock(), effects: [], learned: [], abilities: {}, crafted: {}, chest: {}, bagCap: 30, dishLog: {}, quickFood: null,
     ...newLife(),
   };
 }
-// 생활: 가방 · 도구(처음엔 낡은 도구 한 벌) · 캔 자리 · 벤 나무 · 밭 · 물고기 기록 · 유물
+// 생활: 가방 · 도구(처음엔 낡은 도구 한 벌) · 캔 자리 · 벤 나무 · 밭 · 물고기 기록
 export function newLife() {
-  return { bag: {}, tools: { pickaxe: 1, axe: 1, shovel: 1, hoe: 1, can: 1, rod: 1 }, nodes: {}, chopped: {}, farm: {}, fishLog: {}, artifacts: {}, farmOpts: {} };
+  return { bag: {}, tools: { pickaxe: 1, axe: 1, hoe: 1, can: 1, rod: 1 }, nodes: {}, chopped: {}, farm: {}, fishLog: {}, farmOpts: {} };
 }
 
 // 저장 백업: 10분마다 이전 저장을 두 칸(b1 → b2)에 돌려 둔다. 본 저장이 깨지면 백업에서 되살린다

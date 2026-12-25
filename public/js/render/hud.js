@@ -14,7 +14,6 @@ import { WEAPON_SKILLS, WCAT_NAME } from '../data/items.js';
 import { SKILLS, ELEM, ROLE_COLOR, gradeCost, handFit } from '../data/skills.js';
 import { RACES } from '../data/races.js';
 import { RACE_ART } from '../data/art.js';
-import { storyObjective } from '../data/story.js';
 import { drawClimbHud } from './climbfx.js';
 import { drawTowerScreen } from './towerfx.js';
 import { REWARDS as CLIMB_REWARDS } from '../data/climb.js';
@@ -793,14 +792,10 @@ export const HudMethods = {
       if (!seen(o.x, o.y)) continue;
       if (o.kind === 'portal') dot(o.x, o.y, o.color, 2);
       else if (o.kind === 'chest' && !o.opened && o.spotted) dot(o.x, o.y, o.rich ? '#d8a8ff' : '#e9b85c'); // 상자는 내 눈으로 본 것만 지도에
-      else if (o.kind === 'lore' && !o.opened) dot(o.x, o.y, '#8ad8ff');
       else if (o.kind === 'camp') dot(o.x, o.y, '#ffa040', 2);
       else if (o.kind === 'merchant') dot(o.x, o.y, '#8fcf7a', 2);
-      else if (o.kind === 'shrine' && !o.opened) dot(o.x, o.y, '#c9a8ff');
       else if (o.kind === 'stairs') dot(o.x, o.y, '#ff6040', 2);
-      else if (o.kind === 'journal' && !o.read) dot(o.x, o.y, '#f0e0b0', 2);
       else if (o.kind === 'npc') dot(o.x, o.y, '#8fcf7a', 2);
-      else if (o.kind === 'barrier' && !o.opened) dot(o.x, o.y, '#d07a4a', 1.5);
       else if (o.kind === 'sanctum') dot(o.x, o.y, SANCTUMS[o.race]?.color || '#fff', 2.2);
       else if (o.kind === 'waypoint') dot(o.x, o.y, o.active ? '#8ad8ff' : '#6a6478', o.active ? 2 : 1.4);
       else if (o.kind === 'entrance') dot(o.x, o.y, '#e8dcc0', 1.8);
@@ -838,12 +833,6 @@ export const HudMethods = {
         const got = Math.min(gn.need, gn.have + (w.loot.echoes[gn.id] || 0));
         this.text(`${ECHOES[gn.id].name} ${got}/${gn.need}`, mx + mw, y, Math.max(1, u - 1), got >= gn.need ? '#93d47f' : ECHOES[gn.id].color, 'right');
       }
-    }
-    const obj = w.zone.id === 'cave' && !w.depth ? storyObjective(w.story) : null;
-    if (obj) {
-      y += 20 * u;
-      this.text('★ 이야기', mx + mw, y, u, '#f0e0b0', 'right');
-      for (const line of obj) { y += 14 * u; this.text(line, mx + mw, y, Math.max(1, u - 1), '#e8dcc0', 'right'); }
     }
     this.hudRightBottom = y + 8 * u;
     this.miniStripBottom = Math.max(this.miniStripBottom, y - 4 * u);

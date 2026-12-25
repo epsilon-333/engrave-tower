@@ -1,5 +1,5 @@
 // 물건 · 도구 · 유물 아이콘 (16×16 도트). 평평한 모양을 그린 뒤 가장자리에 빛·그늘을 넣고 검은 외곽선을 두른다.
-import { GOODS, TOOLS, TOOL_COLOR, ARTIFACTS } from '../data/goods.js';
+import { GOODS, TOOLS, TOOL_COLOR } from '../data/goods.js';
 import { registerDish } from '../data/cooking.js';
 
 const OL = '#1a1410';
@@ -341,7 +341,6 @@ function drawToolIcon(P, kind, tier) {
   const hc = wood && kind !== 'rod' ? '#9a9a94' : head;
   if (kind === 'pickaxe') { P.line(4, 14, 11, 4, handle, 2); P.poly([[2, 6], [6, 2], [12, 1], [15, 4], [13, 5], [11, 3.5], [7, 4]], hc); }
   else if (kind === 'axe') { P.line(4, 14, 10, 3, handle, 2); P.poly([[9, 2], [14, 1], [15, 6], [12, 8], [9, 6]], hc); }
-  else if (kind === 'shovel') { P.line(10, 2, 6, 10, handle, 2); P.rect(9, 1, 3, 2, handle); P.poly([[3, 10], [8, 8], [9, 12], [5, 15], [2, 13]], hc); }
   else if (kind === 'hoe') { P.line(3, 14, 11, 3, handle, 2); P.poly([[9, 2], [14, 2], [14, 6], [12, 6], [12, 4], [9, 4]], hc); }
   else if (kind === 'can') { P.ellipse(7, 10, 5, 4, hc); P.rect(2, 7, 10, 6, hc); P.line(11, 9, 15, 5, hc, 2); P.line(4, 5, 9, 5, darker(hc, 0.25)); P.rect(3, 4, 1, 3, darker(hc, 0.25)); P.rect(9, 4, 1, 3, darker(hc, 0.25)); }
   else if (kind === 'rod') { P.line(2, 15, 14, 1, tier >= 4 ? '#3a2a2a' : tier >= 2 ? head : '#c8b070', 1); P.line(3, 14, 6, 11, '#5a3a22', 2); P.circle(5, 12, 1.6, tier >= 4 ? '#ff7a2a' : '#9a9aa4'); for (let y = 2; y < 9; y++) P.set(14, y, '#e8e8e8'); P.set(14, 9, '#d83a3a'); }
@@ -356,7 +355,6 @@ export function iconCanvas(key) {
   try {
     if (key.startsWith('gear:')) (DRAW[key.slice(5)] || DRAW.lump)(P, []); // 장비 칸 그림 (방어구 helm · 장신구 ring · 왼손 doll/mirror)
     else if (key.startsWith('tool:')) { const [, kind, tier] = key.split(':'); drawToolIcon(P, kind, +tier); }
-    else if (key.startsWith('art:')) { const a = ARTIFACTS[key.slice(4)]; DRAW[a?.icon || 'pot'](P); }
     else if (key.startsWith('shard:')) DRAW.shard(P, [key.slice(6), lighter(key.slice(6), 0.5), darker(key.slice(6), 0.4)]);
     else {
       const g = GOODS[key] || (key.startsWith('dish:') ? registerDish(key) : null), ic = g?.icon;

@@ -1,10 +1,8 @@
-// 생활 시뮬레이션: 캐기(바위 · 광맥 · 덤불) · 나무 베기 · 땅 파기 · 낚시 · 농사.
-// world.life = 저장 데이터의 같은 객체들 { bag, tools, nodes, chopped, farm, fishLog, artifacts, farmOpts } — 바꾸면 곧 저장된다.
+// 생활 시뮬레이션: 캐기(바위 · 광맥 · 덤불) · 나무 베기 · 낚시 · 농사.
+// world.life = 저장 데이터의 같은 객체들 { bag, tools, nodes, chopped, farm, fishLog, farmOpts } — 바꾸면 곧 저장된다.
 import { TILE, T_FLOOR, T_WALL, T_BUILD, T_DEEP, T_LIQUID } from './mapgen.js';
-import { GOODS, NODES, THEME_NODES, DIG_BASE, DIG_BIOME, ARTIFACTS, CROPS, FISH, FISH_JUNK, TOOLS, bagAdd } from '../data/goods.js';
+import { GOODS, NODES, THEME_NODES, CROPS, FISH, FISH_JUNK, TOOLS, bagAdd } from '../data/goods.js';
 import { G, BIOME_LIST, OW } from '../data/maps/overworld.js';
-import { LORES } from '../data/monsters.js';
-import { JOURNALS, SERIN_TREE, SERIN_SAND, SERIN_ON } from '../data/story.js';
 
 const now = () => Date.now();
 export const toolTier = (w, kind) => w.life?.tools?.[kind] || 0;
@@ -12,7 +10,7 @@ const toolName = (kind, tier) => TOOLS[kind].tiers[Math.max(0, tier - 1)];
 const HARD_TREES = new Set(['oak', 'jungle', 'willow', 'pine', 'snowpine', 'birch']);
 function weighted(rng, list) { const tot = list.reduce((a, [, x]) => a + x, 0); let r = rng.next() * tot; for (const [id, x] of list) { r -= x; if (r <= 0) return id; } return list[0][0]; }
 
-// ───── 시작: 캐는 것 · 반짝이는 흙 · 나무 목록 · 밭 ─────
+// ───── 시작: 캐는 것 · 나무 목록 · 밭 ─────
 export function initLife(w, life) {
   w.life = life || null;
   const m = w.map;
@@ -27,12 +25,6 @@ export function initLife(w, life) {
     if (o.block && !o.depleted) w.tiles[k] = T_BUILD;
     w.objects.push(o);
   }
-  for (const dg of m.digs || []) {
-    const key = persist ? `d${dg.id}` : null;
-    const o = { kind: 'dig', key, tx: dg.x, ty: dg.y, x: dg.x * TILE + 8, y: dg.y * TILE + 9, label: '반짝이는 흙 파기', reusable: true };
-    if (key && life.nodes[key] > t) { o.depleted = true; o.respawnAt = life.nodes[key]; }
-    w.objects.push(o);
-  }
   // 나무: 칸 → 나무 (벤 나무는 그루터기, 시간이 지나면 다시 자란다)
   if (m.outdoor) {
     w.treeAt = new Map();
@@ -41,16 +33,6 @@ export function initLife(w, life) {
       const until = life.chopped[`${pr.x},${pr.y}`];
       if (until > t) { pr.chopped = until; w.tiles[pr.y * w.tw + pr.x] = T_FLOOR; }
       else if (until) { delete life.chopped[`${pr.x},${pr.y}`]; delete pr.chopped; w.tiles[pr.y * w.tw + pr.x] = T_BUILD; }
-    }
-    // 세린의 일지 (탑 밖 두 장): 이끼 숲 한가운데에서 가장 가까운 큰 나무 속 · 물안개 해안에서 가장 가까운 모래밭의 반짝이는 흙 (data/story.js)
-    if (SERIN_ON && m.designed === 'overworld') { // 2026-12-09: 세린 이야기는 뺐다
-      const forest = BIOME_LIST.find((b) => b.id === 'forest'), coast = BIOME_LIST.find((b) => b.id === 'mistcoast');
-      let best = null, bd = 1e9;
-      for (const pr of m.props) if (pr.kind === 'tree' && !['dead', 'cactus', 'charred'].includes(pr.tree)) { const d = Math.hypot(pr.x - forest.x, pr.y - forest.y); if (d < bd) { bd = d; best = pr; } }
-      if (best) w.serinTree = `${best.x},${best.y}`;
-      let sd = null; bd = 1e9;
-      for (let y = 2; y < w.th - 2; y++) for (let x = 2; x < w.tw - 2; x++) { const k = y * w.tw + x; if (m.ground[k] !== G.SAND || w.tiles[k] !== T_FLOOR) continue; const d = Math.hypot(x - coast.x, y - coast.y); if (d < bd) { bd = d; sd = { x, y }; } }
-      if (sd) { const o = { kind: 'dig', key: 'dSerin', serin: SERIN_SAND, tx: sd.x, ty: sd.y, x: sd.x * TILE + 8, y: sd.y * TILE + 9, label: '반짝이는 흙 파기', reusable: true }; if (life.nodes.dSerin > t) { o.depleted = true; o.respawnAt = life.nodes.dSerin; } w.objects.push(o); }
     }
     // 밭
     if (m.farm) {
@@ -61,10 +43,10 @@ export function initLife(w, life) {
   w.lifeT = 0;
 }
 
-// 동굴 · 던전 안: 벽에 붙은 광맥 몇 개와 반짝이는 흙
+// 동굴 · 던전 안: 벽에 붙은 광맥 몇 개
 function placeInterior(w) {
   const m = w.map, rng = w.rng, table = THEME_NODES[w.zone?.id] || THEME_NODES.cave;
-  const nodes = [], digs = [], area = w.tw * w.th, want = Math.round(area / 700), wantD = Math.max(2, Math.round(area / 3500));
+  const nodes = [], area = w.tw * w.th, want = Math.round(area / 700);
   const sx = m.start.x, sy = m.start.y;
   const T = (x, y) => (x < 0 || y < 0 || x >= w.tw || y >= w.th ? T_WALL : w.tiles[y * w.tw + x]);
   for (let a = 0; a < 8000 && nodes.length < want; a++) {
@@ -73,13 +55,7 @@ function placeInterior(w) {
     if (nodes.some((n) => Math.abs(n.x - x) + Math.abs(n.y - y) < 7)) continue;
     nodes.push({ id: nodes.length, type: weighted(rng, table), x, y });
   }
-  for (let a = 0; a < 6000 && digs.length < wantD; a++) {
-    const x = rng.int(2, w.tw - 3), y = rng.int(2, w.th - 3);
-    if (T(x, y) !== T_FLOOR || Math.hypot(x - sx, y - sy) < 8 || [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => T(x + dx, y + dy) !== T_FLOOR)) continue;
-    if ([...digs, ...nodes].some((n) => Math.abs(n.x - x) + Math.abs(n.y - y) < 10)) continue;
-    digs.push({ id: digs.length, x, y });
-  }
-  m.nodes = nodes; m.digs = digs;
+  m.nodes = nodes;
 }
 
 // ───── 지금 할 수 있는 생활 동작 (가까운 물건이 없을 때) ─────
@@ -121,17 +97,12 @@ export function startAction(w, act) {
     if (def.tool) {
       const tier = toolTier(w, def.tool);
       if (tier < def.tier) { w.emit({ t: 'text', x: act.x, y: act.y - 22, text: `${toolName(def.tool, def.tier)} 이상이 필요하다`, color: '#ffb08a' }); w.emit({ t: 'locked', x: act.x, y: act.y }); return; }
-      p.gather = { kind: 'pickaxe', target: act, t: 0, dur: (0.5 - 0.04 * (tier - 1)) * (w.hasKnack('miner') ? 0.75 : 1), power: tier };
+      p.gather = { kind: 'pickaxe', target: act, t: 0, dur: 0.5 - 0.04 * (tier - 1), power: tier };
     } else p.gather = { kind: 'hand', target: act, t: 0, dur: 0.32, power: 1 };
-  } else if (act.kind === 'dig') {
-    if (act.depleted) return;
-    const tier = toolTier(w, 'shovel');
-    if (!tier) { w.emit({ t: 'text', x: act.x, y: act.y - 18, text: '삽이 필요하다', color: '#ffb08a' }); return; }
-    p.gather = { kind: 'shovel', target: act, t: 0, dur: 0.6, power: tier };
   } else if (act.kind === 'chop') {
     const tier = toolTier(w, 'axe');
     if (!tier) { w.emit({ t: 'text', x: act.x, y: act.y - 30, text: '도끼가 필요하다', color: '#ffb08a' }); return; }
-    p.gather = { kind: 'axe', target: act, t: 0, dur: 0.5 - 0.04 * (tier - 1), power: [1, 1, 1.5, 3][tier - 1] + (w.hasKnack('lumber') ? 1 : 0) };
+    p.gather = { kind: 'axe', target: act, t: 0, dur: 0.5 - 0.04 * (tier - 1), power: [1, 1, 1.5, 3][tier - 1] };
   } else if (act.kind === 'fish') { startFishing(w, act); return; }
   else if (act.kind === 'till' || act.kind === 'plant' || act.kind === 'water' || act.kind === 'harvest') { farmDo(w, act); return; }
   if (p.gather) { p.dir = (p.gather.target.x ?? act.x) >= p.x ? 1 : -1; w.emit({ t: 'toolSwing', kind: p.gather.kind }); }
@@ -158,7 +129,7 @@ export function updateLife(w, inp) {
   if (w.lifeT >= 1) {
     w.lifeT = 0;
     const t = now();
-    for (const o of w.objects) if ((o.kind === 'node' || o.kind === 'dig') && o.depleted && o.respawnAt && t >= o.respawnAt) {
+    for (const o of w.objects) if (o.kind === 'node' && o.depleted && o.respawnAt && t >= o.respawnAt) {
       const k = o.ty * w.tw + o.tx;
       if (o.block && Math.hypot(p.x - o.x, p.y - o.y) < 14) continue; // 그 자리에 서 있으면 조금 뒤에
       o.depleted = false; o.respawnAt = 0; o.hp = NODES[o.type]?.hp || 1;
@@ -193,9 +164,6 @@ function landHit(w, gth) {
     if (tg.block) w.tiles[tg.ty * w.tw + tg.tx] = T_FLOOR;
     for (const [id, a, b] of def.drops) addGood(w, id, rng.int(a, b) + (gth.kind === 'pickaxe' && gth.power >= 4 ? 1 : 0), tg.x, tg.y - 4);
     for (const [id, ch] of def.extra || []) if (rng.chance(ch)) addGood(w, id, 1, tg.x, tg.y - 4);
-    const first = def.drops[0]?.[0], hand = gth.kind === 'hand'; // 숙련 「광부의 눈」 · 「채집가」: 덤
-    if (first && w.hasKnack(hand ? 'forager' : 'miner') && rng.chance(hand ? 0.3 : 0.2)) addGood(w, first, 1, tg.x, tg.y - 4);
-    w.knack(hand ? 'forage' : 'mine');
     w.emit({ t: 'nodeBreak', x: tg.x, y: tg.y - 4, type: tg.type });
     w.signals.push({ t: 'save' });
   } else if (gth.kind === 'axe') {
@@ -213,52 +181,21 @@ function landHit(w, gth) {
     if (burnt) { addGood(w, 'coal', rng.int(1, 2), x, y); addGood(w, 'wood', 1, x, y); }
     else if (pr.tree === 'cactus' || pr.tree === 'dead') addGood(w, 'wood', rng.int(1, 2), x, y);
     else {
-      addGood(w, 'wood', rng.int(2, 3) + (tier >= 3 ? 1 : 0) + (w.hasKnack('lumber') && rng.chance(0.3) ? 1 : 0), x, y);
+      addGood(w, 'wood', rng.int(2, 3) + (tier >= 3 ? 1 : 0), x, y);
       if (tier >= 2 && HARD_TREES.has(pr.tree)) addGood(w, 'hardwood', rng.int(1, 2), x, y);
       if (pr.tree === 'oak' && pr.v === 3) addGood(w, 'berry', 2, x, y); // 열매가 달린 나무
     }
     w.emit({ t: 'treeFall', x, y: y - 20, kind: pr.tree, burnt });
-    if (w.serinTree === `${pr.x},${pr.y}`) serinFound(w, SERIN_TREE, x, y + 6, '줄기 속에 끼워 둔 낡은 일지가 떨어졌다');
-    w.knack('chop');
-    w.signals.push({ t: 'save' });
-  } else if (gth.kind === 'shovel') {
-    gth.done = true;
-    tg.depleted = true; tg.respawnAt = now() + 480000;
-    if (tg.key) w.life.nodes[tg.key] = tg.respawnAt;
-    const found = digLoot(w, tg, gth.power);
-    if (w.hasKnack('digger') && rng.chance(0.25)) found.push(...digLoot(w, tg, gth.power)); // 숙련 「발굴가」
-    for (const [id, n] of found) addGood(w, id, n, tg.x, tg.y - 2);
-    if (tg.serin) serinFound(w, tg.serin, tg.x, tg.y, '모래 속에서 기름종이에 싼 일지가 나왔다');
-    w.knack('dig');
-    w.emit({ t: 'digDone', x: tg.x, y: tg.y });
     w.signals.push({ t: 'save' });
   }
 }
 
-// 땅 파기: 지역에 따라 나오는 것이 다르다 (삽이 좋을수록 귀한 것이 자주, 두 가지씩)
 function biomeAt(w, x, y) {
   const m = w.map;
   if (!m.outdoor) return w.zone?.id || 'cave';
   const k = Math.floor(y / TILE) * w.tw + Math.floor(x / TILE), r = m.regions?.[k];
   if (r === BIOME_LIST.length + 1) return 'coast';
   return BIOME_LIST[m.biome?.[k]]?.id || 'plains';
-}
-function digLoot(w, tg, tier) {
-  const rng = w.rng, bk = biomeAt(w, tg.x, tg.y), rare = tier >= 4 ? 2 : tier >= 2 ? 1.3 : 1;
-  const table = [...DIG_BASE.map(([id, x]) => [id, ['oldCoin', 'gem', 'artifact', 'seed'].includes(id) ? x * rare : x]), ...(DIG_BIOME[bk] || [])];
-  const out = [];
-  for (let roll = 0; roll < (tier >= 3 ? 2 : 1); roll++) {
-    let id = weighted(rng, table);
-    if (id === 'artifact') {
-      const art = Object.keys(ARTIFACTS).find((a) => ARTIFACTS[a].biome === bk && !w.life.artifacts[a]);
-      if (art) { w.life.artifacts[art] = true; w.emit({ t: 'artifact', id: art, x: tg.x, y: tg.y }); w.signals.push({ t: 'codex' }); continue; }
-      id = 'oldCoin';
-    }
-    if (id === 'seed') id = rng.chance(0.12) ? 'starflowerSeed' : rng.pick(['turnipSeed', 'wheatSeed', 'carrotSeed', 'potatoSeed', 'strawberrySeed', 'pumpkinSeed']);
-    if (id === 'gem') id = rng.pick(['ruby', 'sapphire', 'emerald']);
-    out.push([id, id === 'worm' ? rng.int(1, 3) : id === 'clay' || id === 'stone' || id === 'bone' ? rng.int(1, 2) : 1]);
-  }
-  return out;
 }
 
 // ───── 낚시 ─────
@@ -308,7 +245,7 @@ function startFishing(w, act) {
   if (bait) w.life.bag.worm--;
   p.dir = act.x >= p.x ? 1 : -1;
   const deep = act.water === 'sea' ? Math.max(0, Math.min(1, (seaDepth(w, Math.floor(act.y / TILE) * w.tw + Math.floor(act.x / TILE)) - 3) / 4)) : 0; // 0 바닷가 ~ 1 먼바다
-  p.fish = { phase: 'cast', t: 0, sx: p.x, sy: p.y, bx: act.x, by: act.y, water: act.water, bait, tier, deep, wait: w.rng.range(1.6, 5.5) * (bait ? 0.55 : 1) * (1 - 0.45 * deep) * (w.hasKnack('angler') ? 0.75 : 1), nibble: 0 };
+  p.fish = { phase: 'cast', t: 0, sx: p.x, sy: p.y, bx: act.x, by: act.y, water: act.water, bait, tier, deep, wait: w.rng.range(1.6, 5.5) * (bait ? 0.55 : 1) * (1 - 0.45 * deep), nibble: 0 };
   w.emit({ t: 'fishCast', x: act.x, y: act.y });
   if (deep >= 0.5 && !w.deepTold) { w.deepTold = true; w.emit({ t: 'text', x: p.x, y: p.y - 26, text: '먼바다: 큰 물고기가 잘 문다', color: '#9fd8ff' }); }
 }
@@ -401,14 +338,7 @@ function updateFishing(w, inp) {
 function finishCatch(w, f) {
   const p = w.player, id = f.catch, d = FISH[id];
   p.fish = null;
-  w.knack('fish');
-  if (id === 'bottleLetter') { // 유리병 편지: 오래된 기록 한 장
-    const text = LORES[w.rng.int(0, LORES.length - 1)];
-    w.signals.push({ t: 'lore', text, bottle: true });
-    if (w.codex && !(w.codex.lore || []).includes(text)) { (w.codex.lore ||= []).push(text); w.signals.push({ t: 'codex' }); }
-    w.emit({ t: 'fishEnd', ok: true, id, x: p.x, y: p.y });
-    return;
-  }
+  w.did('fish');
   let size = 0;
   if (d) {
     // 박자를 잘 맞출수록 큰 물고기 (모두 '완벽'이면 크게)
@@ -503,8 +433,8 @@ function farmDo(w, act) {
     p.gather = { kind: 'can', target: act, t: 0, dur: 0.55, done: true, hit: true };
     w.signals.push({ t: 'save' });
   } else if (act.kind === 'harvest') {
-    const pl = farm[act.key], c = CROPS[pl.crop], n = w.rng.int(c.yield[0], c.yield[1]) + (w.hasKnack('farmer') && w.rng.chance(0.3) ? 1 : 0);
-    w.knack('harvest');
+    const pl = farm[act.key], c = CROPS[pl.crop], n = w.rng.int(c.yield[0], c.yield[1]);
+    w.did('harvest');
     addGood(w, pl.crop, n, act.x, act.y - 4);
     if (w.rng.chance(0.08)) addGood(w, pl.crop + 'Seed', 1, act.x, act.y - 4); // 가끔 씨앗도 남는다
     w.emit({ t: 'farmHarvest', x: act.x, y: act.y, crop: pl.crop });
@@ -515,9 +445,3 @@ function farmDo(w, act) {
   }
 }
 
-// 세린의 일지가 나왔다: 그 자리에 일지 (이미 읽은 장이면 다시 놓지 않는다)
-function serinFound(w, id, x, y, text) {
-  if (w.codex?.journals?.[id] || w.objects.some((o) => o.kind === 'journal' && o.id === id)) return;
-  w.objects.push({ kind: 'journal', id, look: 'book', x, y, label: `${JOURNALS[id].title} 읽기`, reusable: true });
-  w.emit({ t: 'text', x, y: y - 20, text, color: '#ffe8a8' });
-}

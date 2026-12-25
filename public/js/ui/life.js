@@ -2,7 +2,7 @@
 import { ceremony } from './ceremony.js';
 import { rAtkOf } from '../sim/rattack.js';
 import { esc, josa } from '../text.js';
-import { GOODS, GOOD_CATS, TOOLS, FORGE, REINFORCE, REINFORCE_MAX, rfKey, REINFORCE_STEP, REINFORCE_ARMOR, REINFORCE_GEAR, SHOP_STOCK, buyPrice, sellPrice, market, toolUpgradeCost, FISH, ARTIFACTS } from '../data/goods.js';
+import { GOODS, GOOD_CATS, TOOLS, FORGE, REINFORCE, REINFORCE_MAX, rfKey, REINFORCE_STEP, REINFORCE_ARMOR, REINFORCE_GEAR, SHOP_STOCK, buyPrice, sellPrice, market, toolUpgradeCost, FISH } from '../data/goods.js';
 import { ITEMS, WEAPON_SKILLS } from '../data/items.js';
 import { ECHOES } from '../data/monsters.js';
 import { STAT_INFO, SPECIAL_INFO } from '../data/stats.js';
@@ -11,7 +11,7 @@ import { registerDish } from '../data/cooking.js';
 import { bagLine, foodButtons, goodTitle, bagUpgradeHtml } from './home.js';
 
 const ico = (key, cls = '') => `<img class="gi ${cls}" src="${iconURL(key)}" alt="">`;
-const TOOL_ORDER = ['pickaxe', 'axe', 'shovel', 'hoe', 'can', 'rod'];
+const TOOL_ORDER = ['pickaxe', 'axe', 'hoe', 'can', 'rod'];
 const statText = (st) => Object.entries(st || {}).map(([k, v]) => `${(STAT_INFO[k] || SPECIAL_INFO[k])?.name || k} ${v > 0 ? '+' : ''}${v}`).join(', ');
 function weaponText(w) {
   if (!w) return '';
@@ -44,7 +44,7 @@ export function bagTab(s) {
   const body = Object.keys(GOOD_CATS).filter((c) => groups[c]).map((c) => `<h4>${GOOD_CATS[c]}</h4><div class="goods" data-guide="bag-goods">${groups[c].map(([id, n]) =>
     `<div class="good ${s.quickFood === id ? 'quick' : ''}" title="${esc(goodTitle(id))}">${ico(id)}<b>${n}</b><span>${GOODS[id].name}</span>${foodButtons(s, id)}</div>`).join('')}</div>`).join('')
     || '<p class="muted">비어 있음</p>';
-  return `<section class="panel" data-guide="bag-tools"><h3>도구<span class="help" data-tip="대장간에서 더 좋은 도구로 바꾼다. 물건 가까이에서 G: 캐기 · 베기 · 파기 · 낚시 · 밭일. G를 누르고 있으면 계속 한다.">?</span></h3><div class="tools">${tools}</div></section>
+  return `<section class="panel" data-guide="bag-tools"><h3>도구<span class="help" data-tip="대장간에서 더 좋은 도구로 바꾼다. 물건 가까이에서 G: 캐기 · 베기 · 낚시 · 밭일. G를 누르고 있으면 계속 한다.">?</span></h3><div class="tools">${tools}</div></section>
     <section class="panel"><h3>가방 <small>${bagLine(s).replace('가방 ', '')}</small><span class="help" data-tip="종류마다 한 칸. 먹을 것은 「먹기」, 빠른 칸(H)에 두면 싸우는 중에도 먹는다.">?</span></h3>${body}</section>`;
 }
 
@@ -108,13 +108,13 @@ export function lifeClick(hub, act, t) {
     }
     case 'tsell': {
       const k = Math.min(n, s.bag[id] || 0), p = sellPrice(id);
-      if (k > 0) { s.bag[id] -= k; s.gold += p * k; hub.toast(`${GOODS[id].name} ${k}개를 팔았다 (+◆ ${p * k})`); hub.onKnack?.('sell', k); }
+      if (k > 0) { s.bag[id] -= k; s.gold += p * k; hub.toast(`${GOODS[id].name} ${k}개를 팔았다 (+◆ ${p * k})`); }
       return true;
     }
     case 'tsellQuick': {
       const mk = market(); let total = 0, cnt = 0;
       for (const [gid, k] of Object.entries(s.bag)) if (k > 0 && GOODS[gid] && ['fish', 'crop', 'junk'].includes(GOODS[gid].cat)) { total += sellPrice(gid, mk) * k; cnt += k; s.bag[gid] = 0; }
-      s.gold += total; hub.toast(`${cnt}개를 팔았다 (+◆ ${total})`); if (cnt) hub.onKnack?.('sell', cnt);
+      s.gold += total; hub.toast(`${cnt}개를 팔았다 (+◆ ${total})`);
       return true;
     }
     case 'toolUp': {
@@ -146,7 +146,7 @@ export function lifeClick(hub, act, t) {
   return false;
 }
 
-// ───── 도감: 물고기 · 유물 ─────
+// ───── 도감: 물고기 ─────
 const WATER_NAME = { fresh: '호수 · 연못', river: '강', sea: '바다', bog: '늪', lava: '용암 (화염 낚싯대)', cave: '동굴 물', palace: '용궁' };
 const BIOME_NAME = { plains: '시작 평원', meadow: '꽃바람 들판', forest: '이끼 숲', swamp: '독늪', ruins: '폐허 도시', graveyard: '그림자 묘지', snow: '서리 설원', mountains: '북쪽 바위산', volcano: '화산 지대', wasteland: '메마른 황야', jungle: '원시림', lake: '거울 호수', tower: '각인의 탑 둘레', coast: '바닷가' };
 export function fishCodex(s) {
@@ -156,10 +156,4 @@ export function fishCodex(s) {
     return `<div class="li on fishrow">${ico(id)}<span><b>${f.name}</b>${f.legend ? ' <em class="up">전설</em>' : ''} <small>박자 ${'★'.repeat(f.beat)}${'☆'.repeat(5 - f.beat)} · 잡은 수 ${log.n} · 최대 ${log.best}cm (${f.size[0]}~${f.size[1]}cm) · ${where} · ◆ ${f.price}</small></span></div>`;
   }).join('');
   return `<h4>물고기 </h4><div class="list">${rows}</div>`;
-}
-export function artifactCodex(s) {
-  const rows = Object.entries(ARTIFACTS).map(([id, a]) => s.artifacts?.[id]
-    ? `<div class="li on fishrow">${ico('art:' + id)}<span><b>${a.name}</b> <small>${BIOME_NAME[a.biome]}</small><br><small>${esc(a.text)}</small></span></div>`
-    : `<div class="li off fishrow"><span class="gi"></span><span>??? <small>단서: ${BIOME_NAME[a.biome]}의 반짝이는 흙 속</small></span></div>`).join('');
-  return `<h4>유물 <small>찾을 때마다 도감 +2</small></h4><div class="list">${rows}</div>`;
 }

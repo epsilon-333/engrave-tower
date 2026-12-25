@@ -22,7 +22,7 @@ export function buildRaidArena() {
   for (let i = 0; i < 10; i++) { const a = (i / 10) * Math.PI * 2; deco.push({ x: Math.round((cx + Math.cos(a) * (rx - 1.2)) * 16), y: Math.round((cy + Math.sin(a) * (ry - 1.2)) * 16), kind: 'brazier', v: i % 2 }); }
   return {
     tw, th, tiles: t, start: { x: cx, y: th - 5 }, lair: { x: cx, y: cy - 2 }, stairs: null,
-    camps: [], champions: [], chests: [], lores: [], secrets: [], deco, regions: null, regionInfo: [{ name: '보스방', types: [] }],
-    camp: [], merchant: [], shrines: [], goblins: [], objects: [], arena: true,
+    camps: [], champions: [], chests: [], secrets: [], deco, regions: null, regionInfo: [{ name: '보스방', types: [] }],
+    camp: [], merchant: [], goblins: [], objects: [], arena: true,
   };
 }

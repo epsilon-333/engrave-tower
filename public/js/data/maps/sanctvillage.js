@@ -20,7 +20,7 @@ const LOOK = {
 };
 
 export function buildSanctumVillages(c) {
-  const { t, gr, G, occupied, props, chests, camps, nodes, digs, objects, waypoints, inb, I, removeTree, trees, prop, at, onPath } = c;
+  const { t, gr, G, occupied, props, chests, camps, nodes, objects, waypoints, inb, I, removeTree, trees, prop, at, onPath } = c;
   const villages = {};
   const objTiles = [...objects.map((o) => ({ x: Math.floor(o.x / TILE), y: Math.floor(o.y / TILE) })), ...chests, ...(waypoints || []).map((w) => ({ x: w.tx, y: w.ty }))];
   const taken = (x, y) => objTiles.some((o) => Math.abs(o.x - x) <= 1 && Math.abs(o.y - y) <= 1);
@@ -30,12 +30,12 @@ export function buildSanctumVillages(c) {
     const L = SANCT_LIFE[race], pr = props.find((p) => p.race === race && BIG[p.kind]);
     if (!L || !pr) continue;
     const O = { x: door.x, y: door.y }, look = LOOK[race];
-    // 1) 마을 터: 나무를 베고, 둘레의 몬스터 무리 · 캐는 것 · 반짝이는 흙은 치운다
+    // 1) 마을 터: 나무를 베고, 둘레의 몬스터 무리 · 캐는 것은 치운다
     const inVillage = (x, y) => x >= O.x - 22 && x <= O.x + 22 && y >= O.y - 3 && y <= O.y + 15;
     const nearTrunk = (x, y) => Math.abs(x - O.x) <= 9 && y >= pr.y - 3 && y < O.y;
     for (let y = O.y - 16; y <= O.y + 16; y++) for (let x = O.x - 24; x <= O.x + 24; x++) if (inb(x, y) && trees.has(I(x, y)) && (inVillage(x, y) || nearTrunk(x, y))) removeTree(x, y);
     for (let i = camps.length - 1; i >= 0; i--) if (Math.hypot(camps[i].x - O.x, camps[i].y - O.y) < 26) camps.splice(i, 1);
-    for (const list of [nodes, digs]) for (let i = list.length - 1; i >= 0; i--) if (inVillage(list[i].x, list[i].y)) list.splice(i, 1);
+    for (const list of [nodes]) for (let i = list.length - 1; i >= 0; i--) if (inVillage(list[i].x, list[i].y)) list.splice(i, 1);
     // 2) 상징물을 키운다 (가운데 아래를 맞추고, 비어 있는 만큼만 넓힌다)
     const [bw, bh] = BIG[pr.kind], bx = pr.x + (pr.w >> 1), by = pr.y + pr.h;
     for (let w = bw; w >= pr.w; w -= 2) {

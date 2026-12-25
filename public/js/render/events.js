@@ -8,14 +8,13 @@ import { TILE } from '../sim/mapgen.js';
 import { ENGRAVINGS } from '../data/engravings.js';
 import { CORE_COL } from './renderer.js';
 import { coreName } from '../data/cores.js';
-import { GOODS, FISH, ARTIFACTS } from '../data/goods.js';
+import { GOODS, FISH } from '../data/goods.js';
 import { SANCTUMS } from '../data/sanctums.js';
 import { G } from '../data/maps/overworld.js';
 import { mapNow } from './tiles.js';
 import { ECHOES } from '../data/monsters.js';
 import { ELEM } from '../data/skills.js';
 import { PAL, shadePal } from './skillanim.js';
-import { STORY_ITEMS } from '../data/story.js';
 import { sfx, tone } from '../audio.js';
 import { towerEvent } from './towerfx.js';
 import { SK_FX } from './skfx.js';
@@ -312,15 +311,6 @@ export const EventMethods = {
           sfx('echo', { vol: 0.5, rate: 1.3 });
           break;
         }
-        case 'storyItem': {
-          const it = STORY_ITEMS[ev.id];
-          this.note(`${it.name}${it.max > 1 ? ` ${Math.min(ev.n, it.max)}/${it.max}` : ''}`, it.color);
-          this.burst(ev.x, ev.y, it.color, 14, 60); // 이름은 왼쪽 알림에
-          if (ev.n === 1 && !this.seenItem?.[ev.id]) { (this.seenItem ||= {})[ev.id] = 1; this.calmBanner({ text: it.name, sub: it.desc, t: 3.5, color: it.color }); }
-          sfx('lore', { vol: 0.5 });
-          break;
-        }
-        case 'barrierOpen': this.burst(ev.x, ev.y, ev.look === 'thorn' ? '#6a9a3a' : ev.look === 'bars' ? '#a8885a' : '#8a7a6a', 40, 120); this.shake = 4; sfx('crack', { vol: 0.9, rate: 0.8 }); break;
         case 'locked': sfx('error', { vol: 0.3 }); break;
         case 'aura': this.rimFlash = { color: '#ffd84a', t: 0.6, max: 0.6 }; this.shockwave(ev.x, ev.y, 46, '#ffd84a', 26); this.burst(ev.x, ev.y - 6, '#ffd84a', 30, 120); sfx('reaction', { vol: 0.6, rate: 1.3 }); this.shake = 3; break;
         case 'rage': this.rimFlash = { color: '#ff4030', t: 0.6, max: 0.6 }; this.shockwave(ev.x, ev.y, 46, '#ff4030', 26); this.burst(ev.x, ev.y - 6, '#ff4030', 30, 120); sfx('hitHeavy', { vol: 0.7, rate: 0.7 }); this.shake = 4; break;
@@ -721,7 +711,6 @@ export const EventMethods = {
       case 'treeGrow': this.sparkBurst(ev.x, ev.y - 10, '#9be15d', 6); return true;
       case 'digDone': for (let i = 0; i < 16; i++) { const an = -Math.PI * rnd(); P({ x: ev.x, y: ev.y, vx: Math.cos(an) * (30 + rnd() * 60), vy: Math.sin(an) * (40 + rnd() * 60), t: 0.55, max: 0.55, color: rnd() < 0.5 ? '#7a5a38' : '#5a3e24', g: 240, big: rnd() < 0.3 }); } sfx('step', { vol: 0.7, rate: 0.7 }); sfx('drop', { vol: 0.4 }); return true;
       case 'goodGet': this.goodNote(ev.id, ev.n); sfx('echo', { vol: 0.25, rate: 1.5 + rnd() * 0.3 }); return true;
-      case 'artifact': { const a = ARTIFACTS[ev.id]; this.banner = { text: `유물 발견 · ${a.name}`, sub: a.text, t: 4.5, color: '#ffd88a' }; this.burst(ev.x, ev.y, '#ffd88a', 24, 80); this.note(`유물 도감 · ${a.name}`, '#ffd88a'); sfx('lore', { vol: 0.6 }); sfx('levelup', { vol: 0.4 }); return true; }
       case 'fishCast': sfx('swing', { vol: 0.5, rate: 0.8 }); return true;
       case 'fishSplash': for (let i = 0; i < 8; i++) P({ x: ev.x, y: ev.y, vx: (rnd() - 0.5) * 40, vy: -30 - rnd() * 30, t: 0.4, max: 0.4, color: '#bfe8ff', g: 200 }); sfx('drop', { vol: 0.35, rate: 1.4 }); return true;
       case 'fishNibble': for (let i = 0; i < 3; i++) P({ x: ev.x, y: ev.y, vx: (rnd() - 0.5) * 20, vy: -15, t: 0.3, max: 0.3, color: '#e8f8ff', g: 120 }); return true;
@@ -739,7 +728,7 @@ export const EventMethods = {
       case 'beatMiss': tone(140, { dur: 0.18, type: 'square', vol: 0.06 }); (this.rhythmFx ||= []).push({ text: '놓침', color: '#a8a8b8', t: 0.6 }); this.missShake = 0.3; this.shake = Math.max(this.shake, 1.2); return true;
       case 'fishEnd': {
         if (!ev.ok || !ev.id) return true;
-        const f = FISH[ev.id], name = GOODS[ev.id]?.name || (ev.id === 'bottleLetter' ? '유리병 편지' : ev.id);
+        const f = FISH[ev.id], name = GOODS[ev.id]?.name || ev.id;
         this.caught = { id: ev.id, t: 2.2 };
         this.texts.push({ x: ev.x, y: ev.y - 40, text: f ? `${name} ${ev.size}cm!` : `${name}!`, color: f?.legend ? '#ffd040' : '#e8f8ff', t: 2, vy: -8, vx: 0, label: true });
         if (ev.first) { this.banner = { text: `새 물고기 · ${name}`, sub: `${ev.size}cm · 물고기 도감에 남겼다${f.legend ? ' · 전설의 물고기!' : ''}${ev.allPerfect ? ' · 완벽한 박자!' : ''}`, t: 3.4, color: f.legend ? '#ffd040' : '#9ad8ff' }; sfx('levelup', { vol: 0.5 }); }

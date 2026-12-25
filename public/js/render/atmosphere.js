@@ -114,8 +114,6 @@ export const AtmosMethods = {
         else if (o.kind === 'waypoint' && o.active) light(o.x, o.y - 10, 60, '#8ad8ff', 0.6 * L);
         else if (o.kind === 'relic' && !o.opened) light(o.x, o.y - 14, 40, SANCTUMS[o.race]?.color || '#ffffff', 0.7 * L);
         else if (o.kind === 'merchant' || o.kind === 'npc' || o.kind === 'turtle') light(o.x, o.y - 10, 46, '#ffd890', 0.5 * L);
-        else if (o.kind === 'shrine' && !o.opened) light(o.x, o.y - 24, 46, '#c9a8ff', 0.6 * L);
-        else if (o.kind === 'lore' && !o.opened) light(o.x, o.y - 6, 26, '#8ad8ff', 0.5 * L);
         else if (o.kind === 'entrance') light(o.x, o.y - 10, 34, '#e8dcc0', 0.3 * L);
         else if (o.kind === 'node' && !o.depleted && (o.type === 'crystal' || o.type === 'obsidian')) light(o.x, o.y - 6, 28, o.type === 'crystal' ? '#c0a0ff' : '#ff8a5a', 0.45 * L);
         else if (o.kind === 'station') light(o.x, o.y - 8, 34, '#ffd890', 0.35 * L);
@@ -201,10 +199,8 @@ export const AtmosMethods = {
       else if (o.kind === 'lightPillar') { if (o.litT > 0) { hole(o.x, o.y - 16, 120 * flick); colored.push([o.x, o.y - 16, 96, '#ffe8a0']); } else hole(o.x, o.y - 30, 26, 0.6); }
       else if (o.kind === 'climbDoor') { hole(o.x, o.y - 16, 60); colored.push([o.x, o.y - 16, 46, CLIMB_REWARDS[o.next]?.color || '#ffffff']); }
       else if (o.kind === 'camp') { hole(o.x + 11, o.y - 2, 80); colored.push([o.x + 11, o.y - 2, 60, '#ffa040']); }
-      else if (o.kind === 'shrine' && !o.opened) { hole(o.x, o.y - 28, 40, 0.8); colored.push([o.x, o.y - 28, 30, '#c9a8ff']); }
       else if (o.kind === 'stairs' || o.kind === 'merchant' || o.kind === 'npc') { hole(o.x, o.y - 6, 40, 0.7); }
-      else if (o.kind === 'barrier') { if (!o.opened && o.look === 'thorn') hole(o.x, o.y - 4, 26, 0.5); }
-      else if (!o.opened) { hole(o.x, o.y - 6, 30, 0.7); colored.push([o.x, o.y - 6, 22, o.kind === 'lore' ? '#8ad8ff' : '#ffd88a']); }
+      else if (!o.opened) { hole(o.x, o.y - 6, 30, 0.7); colored.push([o.x, o.y - 6, 22, '#ffd88a']); }
     }
     for (const pr of w.projs) if (inView(pr.x, pr.y)) { hole(pr.x, pr.y, 24, 0.8); if (pr.color || !pr.hand) colored.push([pr.x, pr.y, 14, pr.color]); }
     for (const e of w.enemies) {

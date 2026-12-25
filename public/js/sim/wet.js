@@ -19,7 +19,7 @@ export const WetMethods = {
   wetTick(p) {
     if (this.seaFlood && (this.seaFlood.t -= DT) <= 0) this.seaFlood = null;
     const on = !!(this.seaFlood || this.map.climb?.wet); if (!on) { if (p.wetOn) { p.breath = null; p.wetOn = p.inWet = false; } return false; }
-    const F = this.seaFlood, max = (F ? F.air : WET.breath) * (this.f?.has('gills') ? 1.6 : 1) + (this.hasKnack?.('swimmer') ? 3 : 0);
+    const F = this.seaFlood, max = (F ? F.air : WET.breath) * (this.f?.has('gills') ? 1.6 : 1);
     if (!p.wetOn || p.breath == null) { p.wetOn = true; p.breath = max; } p.breathMax = max; p.breath = Math.min(max, p.breath);
     const was = p.inWet, inf = !!p.buffs.waterBreath || this.f?.has('deepBreath'); p.inWet = wetAt(this, p.x, p.y);
     if (p.inWet !== was) this.emit({ t: p.inWet ? 'wetIn' : 'wetOut', x: p.x, y: p.y });

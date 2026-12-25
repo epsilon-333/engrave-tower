@@ -126,7 +126,7 @@ export const GUIDEBOOK = [
     '[KeyM]으로 섬 지도를 열어요.',
     '지역 이름 아래에 권장 레벨이 있어요. 탑을 오를수록 갈 수 있는 지역이 늘어나요.'] },
   { id: 'gather', cat: 'island', title: '채집', open: (s) => lv(s) >= 3, body: [
-    '바위 · 나무 · 반짝이는 흙 앞에서 [KeyG]를 누르고 있으면 캐고, 베고, 파요.',
+    '바위 · 나무 앞에서 [KeyG]를 누르고 있으면 캐고 베요.',
     '모은 재료는 장비 강화와 요리에 써요.'] },
   { id: 'fish', cat: 'island', title: '낚시', open: (s) => best(s) >= 5 || Object.keys(s.fishLog || {}).length > 0, body: [
     '물가에서 [KeyG]로 낚싯대를 던지세요. 「!」가 뜨면 바로 [Mouse1]이에요.',

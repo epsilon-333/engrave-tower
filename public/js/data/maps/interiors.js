@@ -58,8 +58,8 @@ export function buildLabyrinth(zone, seed) {
   const lair = { x: ccx * C + 2, y: ccy * C + 2 };
   const start = { x: sx * C + 2, y: sy * C + 2 };
   const regions = new Int8Array(tw * th).fill(0);
-  return { ...m, start, lair, stairs: null, camps, champions: [], chests, lores: [{ x: start.x + 4, y: start.y - 4, region: 0 }].filter((l) => t[I(l.x, l.y)] === T_FLOOR), secrets, deco, regions,
-    regionInfo: [{ name: '잊힌 미궁', x: lair.x, y: lair.y, types: zone.pool, place: true }], camp: [], merchant: [], shrines: [], goblins: [] };
+  return { ...m, start, lair, stairs: null, camps, champions: [], chests, secrets, deco, regions,
+    regionInfo: [{ name: '잊힌 미궁', x: lair.x, y: lair.y, types: zone.pool, place: true }], camp: [], merchant: [], goblins: [] };
 }
 
 // 용궁: 바닷속 궁전. 입구 홀 → 산호 기둥과 연못의 안뜰 → 양 날개의 보물방 → 북쪽 옥좌의 방(수문장)
@@ -91,7 +91,7 @@ export function buildPalace(zone, seed) {
     .map(([x, y, type]) => ({ x, y, type, n: rng.int(2, 3), region: 0 }));
   return { ...m, start: { x: cx, y: 67 }, lair: { x: cx, y: 7 }, stairs: null, camps, champions: [],
     chests: [{ x: cx - 32, y: 25, rich: true }, { x: cx + 32, y: 25, rich: true }, { x: cx + 42, y: 27, rich: true }, { x: cx - 36, y: 44, rich: false }, { x: cx + 36, y: 44, rich: false }],
-    lores: [{ x: cx + 4, y: 62, region: 0 }], secrets: [{ x: cx + 42, y: 27 }], deco, regions: new Int8Array(tw * th).fill(0),
-    regionInfo: [{ name: '용궁', x: cx, y: 40, types: zone.pool, place: true }], camp: [{ x: cx - 5, y: 64 }], merchant: [], shrines: [{ x: cx, y: 33 }], goblins: [],
+    secrets: [{ x: cx + 42, y: 27 }], deco, regions: new Int8Array(tw * th).fill(0),
+    regionInfo: [{ name: '용궁', x: cx, y: 40, types: zone.pool, place: true }], camp: [{ x: cx - 5, y: 64 }], merchant: [], goblins: [],
     palace: { rugs: [[cx - 2, 51, cx + 2, 66], [cx - 2, 17, cx + 2, 29], [cx - 4, 8, cx + 4, 15]], throne: { x: cx, y: 4 } } };
 }

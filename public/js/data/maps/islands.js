@@ -159,11 +159,9 @@ export function buildIsland(id) {
     for (let k = 0; k <= n; k++) { const u = k / n, px = a.x + (b.x - a.x) * u + (N2(k * 0.05, r) - 0.5) * 6 * Math.sin(u * Math.PI), py = a.y + (b.y - a.y) * u; for (let y = Math.floor(py - 1); y <= py + 1; y++) for (let x = Math.floor(px - 1); x <= px + 1; x++) if (Math.hypot(x - px, y - py) <= 1.3) carve(x, y); }
   }
   // 8) 섬의 볼거리: 피라미드 유적 · 유적 문 · 난파선 · 제단
-  const lores = [];
-  if (D.pyramid) { const p = seeds[2]; prop('templeRuin', p.x - 2, p.y - 3, 5, 3); lores.push({ x: p.x, y: p.y + 2, text: D.lore[0] }); }
-  if (D.ruins) { const p = seeds[2]; prop('labyrinthGate', p.x - 2, p.y - 3, 5, 3); const q = seeds[3]; prop('cryptStairs', q.x - 1, q.y - 2, 3, 2); D.lore.forEach((txt, i) => lores.push({ x: (i ? q : p).x + 3, y: (i ? q : p).y + 2, text: txt })); }
+  if (D.pyramid) { const p = seeds[2]; prop('templeRuin', p.x - 2, p.y - 3, 5, 3); }
+  if (D.ruins) { const p = seeds[2]; prop('labyrinthGate', p.x - 2, p.y - 3, 5, 3); const q = seeds[3]; prop('cryptStairs', q.x - 1, q.y - 2, 3, 2); }
   if (D.archipelago) { const p = seeds[2]; for (let y = p.y; y <= p.y + 10; y++) for (let x = p.x - 8; x <= p.x + 8; x++) if (land(x, y) && Math.hypot((x - p.x) / 8, (y - p.y - 5) / 5) < 1) gr[I(x, y)] = G.SAND; prop('wreck', p.x - 4, p.y + 4, 8, 3); } // 뭍에 얹힌 해적선 잔해
-  if (!D.pyramid && !D.ruins) lores.push({ x: seeds[1].x + 3, y: seeds[1].y, text: D.lore[0] });
   // 9) 나무 · 장식
   const trees = new Set();
   const nearTown = (x, y) => Math.hypot((x - town.x) / 28, (y - town.y) / 20) < 1;
@@ -179,8 +177,8 @@ export function buildIsland(id) {
   // 10) 걸어서 닿는 곳 (막힌 사냥터는 길을 더 낸다)
   const reach = () => { const s = new Uint8Array(TW * TH), q = [I(town.x, town.y + 2)]; s[q[0]] = 1; for (let h = 0; h < q.length; h++) { const i = q[h], x = i % TW, y = (i / TW) | 0; for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const nx = x + dx, ny = y + dy; if (!inb(nx, ny)) continue; const j = I(nx, ny); if (!s[j] && (t[j] === T_FLOOR || t[j] === T_LIQUID)) { s[j] = 1; q.push(j); } } } return s; };
   const seen = reach();
-  // 11) 몬스터 무리 · 상자 · 캐는 것 · 반짝이는 흙
-  const camps = [], chests = [], nodes = [], digs = [];
+  // 11) 몬스터 무리 · 상자 · 캐는 것
+  const camps = [], chests = [], nodes = [];
   for (let a = 0; a < 20000 && camps.length < Math.round(TW * TH / 450); a++) {
     const x = rng.int(6, TW - 7), y = rng.int(6, TH - 7), k = I(x, y), r = regions[k];
     if (r <= 0 || !seen[k] || occupied[k] || t[k] !== T_FLOOR || nearTown(x, y) || camps.some((c) => Math.hypot(c.x - x, c.y - y) < 11)) continue;
@@ -198,11 +196,6 @@ export function buildIsland(id) {
     if (!seen[k] || occupied[k] || onPath[k] || t[k] !== T_FLOOR || nearTown(x, y) || nodes.some((n) => Math.abs(n.x - x) + Math.abs(n.y - y) < 6)) continue;
     nodes.push({ id: `${id}${nodes.length}`, type: pickW(table), x, y });
   }
-  for (let a = 0; a < 20000 && digs.length < Math.round(TW * TH / 600); a++) {
-    const x = rng.int(4, TW - 5), y = rng.int(4, TH - 5), k = I(x, y);
-    if (!seen[k] || occupied[k] || onPath[k] || t[k] !== T_FLOOR || nearTown(x, y) || gr[k] === G.STONE) continue;
-    digs.push({ id: `${id}${digs.length}`, x, y });
-  }
   for (const n of nodes) occupied[I(n.x, n.y)] = 1;
   const regionInfo = D.regions.map((name, r) => {
     const span = D.lv[1] - D.lv[0], lo = r ? Math.round(D.lv[0] + span * (r - 1) / 3) : D.lv[0], hi = r ? Math.round(D.lv[0] + span * r / 3) : D.lv[0];
@@ -212,7 +205,7 @@ export function buildIsland(id) {
   const lair = { x: seeds[3].x, y: seeds[3].y };
   return {
     tw: TW, th: TH, tiles: t, ground: gr, outdoor: true, designed: 'island', island: id, level: LV, biome: BIO, waypoints: [], villages: {},
-    start: { x: town.x, y: town.y + 3 }, lair, stairs: null, camps, champions: [{ x: seeds[2].x + 4, y: seeds[2].y + 4, type: D.pools[2][0], region: 2 }], chests, lores, secrets: [], deco, regions, regionInfo,
-    camp: [], merchant: [], shrines: [], goblins: [], props, objects, onPath, sanctums: {}, entrances: {}, farm: null, nodes, digs, docks: [], arrive, town,
+    start: { x: town.x, y: town.y + 3 }, lair, stairs: null, camps, champions: [{ x: seeds[2].x + 4, y: seeds[2].y + 4, type: D.pools[2][0], region: 2 }], chests, secrets: [], deco, regions, regionInfo,
+    camp: [], merchant: [], goblins: [], props, objects, onPath, sanctums: {}, entrances: {}, farm: null, nodes, docks: [], arrive, town,
   };
 }

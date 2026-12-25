@@ -16,7 +16,7 @@ import { Hub, renderRaceSelect } from './ui/hub.js';
 import { createIntro } from './intro/intro.js';
 import { padState, applyPad, padMenu } from './gamepad.js';
 import { grantDailyRaceCore, LAB, newSave, newLife, loadSave, writeSave, clearSave, toLoadout, applyRun, refreshQuests, setSaveHook, syncLevel, grantClassEngravings, grantRaceSkills, grantRaceMats, raceSkills, classEngravingFor, setStaleHook, onLocalSave, isStale, FIXED } from './save.js';
-import { JOURNALS, newStory } from './data/story.js';
+import { newStory } from './data/story.js';
 import { codexPoints } from './data/codex.js';
 import { TILE, generateField } from './sim/mapgen.js';
 import { ENTRANCES, BIOME_LIST, OW } from './data/maps/overworld.js';
@@ -28,8 +28,7 @@ import { registerCrafted, craftItem, LOOT_RARITY, WTYPES } from './data/crafting
 import { registerAllDishes, eatInfo } from './data/cooking.js';
 import { LEARN, ABILITIES } from './data/learn.js';
 import { CROPS } from './data/goods.js';
-import { GOODS, SELL_BONUS, GOOD_CATS } from './data/goods.js';
-import { KNACKS, knackTick, hasKnack, newKnack } from './data/knacks.js';
+import { GOODS, GOOD_CATS } from './data/goods.js';
 import { net, onNet, netSend, netConnect, netMap, netPos, netLerp } from './net.js';
 import { RAIDS, raidWeek, buildRaidArena } from './data/raid.js';
 import { SANCTUMS, SANCTUM_MAX, TIER_COST, PERK_TIER, TREASURE_TIER, SHARDS_PER_RELIC, sanctumBonusText, SANCT_LIFE, sanctState, trainCap, trainSpec, OWN_TRAIN_CAP, OWN_TRAIN_EASE, TRAINS_PER_DAY, sanctQuestDef, FIND_NAME, RACE_SHOP } from './data/sanctums.js';
@@ -767,16 +766,8 @@ const guide = createGuide({ save: () => save, writeSave: () => writeSave(save), 
 // ───── 각인의 탑 100층 ─────
 function showTower() { climbUi.showTowerMenu(); }
 
-// 숙련: 깨달은 순간 (전투 · 생활은 세계가, 요리 · 팔기는 창에서 알린다)
-function onKnackLearned(id) {
-  const k = KNACKS[id]; if (!k) return;
-  if (k.kind === 'skill') learnSkill(k.skill, k.hint);
-  else { renderer.calmBanner({ text: `생활 기술 「${k.name}」을(를) 깨달았다`, sub: k.desc, t: 4.5, color: '#c8e8a0' }); sfx('levelup', { vol: 0.6 }); }
-  SELL_BONUS.v = hasKnack(save.knack, 'haggler') ? 1.1 : 1;
-  writeSave(save);
-}
 hub.onQuest = () => checkCcMissions();
-hub.onKnack = (act, n = 1) => { for (const id of knackTick((save.knack ||= newKnack()), act, Math.random, n)) onKnackLearned(id); };
+hub.did = (act) => { const n = (save.knack ||= { n: {} }).n; n[act] = (n[act] || 0) + 1; }; // 여정이 세는 것 (요리)
 hub.onCodex = () => { const ups = syncLevel(save); if (ups && world) { world.setBuild(buildNow()); renderer.levelUp(world, save.level, pointsAt(save.level) - pointsAt(save.level - ups)); } };
 
 let skillPresses = 0;
@@ -1255,9 +1246,7 @@ function migrateSave(sv) {
     for (const x of Object.values(S2)) if (x) x.train = 0;
     if (total) sanctState(sv.story, sv.race).train = total;
   }
-  sv.knack ||= newKnack(); // 숙련 (같은 행동을 세어 두었다가 우연히 깨닫는다)
   sv.uid ||= Array.from(crypto.getRandomValues(new Uint8Array(10)), (b) => b.toString(16).padStart(2, '0')).join(''); // 온라인: 길드가 나를 알아보는 번호
-  SELL_BONUS.v = hasKnack(sv.knack, 'haggler') ? 1.1 : 1;
   if (sv.slots?.extra) delete sv.slots.extra;
   for (const [old, nw] of [['spiritBranch', 'spiritBow'], ['worldTreeStaff', 'worldTreeBow']]) { // 정령사는 이제 활을 쓴다
     if (sv.items?.includes(old)) sv.items = sv.items.map((id) => (id === old ? nw : id));
@@ -1278,8 +1267,8 @@ function migrateSave(sv) {
   // 예전 「검과 방패」(한 쌍)는 한손 검이 되었다: 방패를 왼손 장비로 하나 준다 (한 번만)
   if (!sv.splitShield) { sv.splitShield = true; if (sv.items.some((id) => id === 'guardSword' || id === 'bastionBlade') && !sv.items.includes('buckler')) { sv.items.push('buckler'); if (!sv.gear.off && ['guardSword', 'bastionBlade'].includes(sv.gear.weapon)) sv.gear.off = 'buckler'; } }
   if (sv.cls === 'greatsword' && sv.skills) sv.skills = sv.skills.map((id) => (id === 'sweep' && !(sv.learned || []).includes('sweep') ? 'comboSlash' : id)); // 횡베기 → 연속베기
-  sv.story ||= newStory(); sv.story.items ||= {}; sv.story.flags ||= {};
-  sv.codex ||= {}; sv.codex.kills ||= {}; sv.codex.places ||= {}; sv.codex.journals ||= {}; sv.codex.lore ||= [];
+  sv.story ||= newStory(); sv.story.flags ||= {};
+  sv.codex ||= {}; sv.codex.kills ||= {}; sv.codex.places ||= {};
   sv.sanctum ||= {}; sv.relics ||= {}; sv.relicSrc ||= {}; sv.shards ||= {}; sv.reinforce ||= {};
   if (sv.guild && !Array.isArray(sv.guild.members)) { if (sv.guild.id) sv.netGuild = sv.guild; sv.guild = null; } // 예전 온라인 길드 { id, name, rank }가 용병 길드 자리에 있었다
   renameOldMercs(sv.guild); // 용병 이름: 판타지 이름 하나 (2026-12-09)
@@ -1328,7 +1317,7 @@ function migrateSave(sv) {
 
 const buildNow = () => (world?.climb && save?.run ? climbUi.buildFor(save.run) : computeBuild(toLoadout(save))); // 등반 중이면 탑의 가호 · 서약까지
 // 생활 데이터: 저장의 같은 객체를 세계에 넘긴다 (캐고 · 베고 · 낚고 · 키운 것이 곧바로 저장에 남는다)
-const lifeOf = () => ({ get knack() { return (save.knack ||= newKnack()); }, bag: save.bag, tools: save.tools, nodes: save.nodes, chopped: save.chopped, farm: save.farm, fishLog: save.fishLog, artifacts: save.artifacts, farmOpts: save.farmOpts, chest: save.chest, get cap() { return save.bagCap || 30; }, get quickFood() { return save.quickFood; } });
+const lifeOf = () => ({ get knack() { return (save.knack ||= { n: {} }); }, bag: save.bag, tools: save.tools, nodes: save.nodes, chopped: save.chopped, farm: save.farm, fishLog: save.fishLog, farmOpts: save.farmOpts, chest: save.chest, get cap() { return save.bagCap || 30; }, get quickFood() { return save.quickFood; } });
 // 세계마다 함께 넘기는 저장 객체: 생활 · 하루의 시간 · 오래가는 효과(음식 · 잠)
 const shared = () => ({ life: lifeOf(), clock: save.time, persist: save.effects, minions: (save.minions ||= []), npcMem: (save.npcMem ||= {}) });
 
@@ -1486,7 +1475,7 @@ function showLifeIntro() {
   showModal(`<h2>바람결 마을의 새 소식</h2>
     <div class="tut">
       <p><b>집</b>에 들어갈 수 있다 · 마을 왼쪽 아래에 <b>잡화점</b></p>
-      <p><b>캐기 · 베기 · 파기</b>: 바위 · 나무 · 반짝이는 흙 앞에서 G (누르고 있으면 계속)</p>
+      <p><b>캐기 · 베기</b>: 바위 · 나무 앞에서 G (누르고 있으면 계속)</p>
       <p><b>낚시</b>: 물가에서 G → 찌가 가라앉으면 G → 박이 원에 닿을 때 G</p>
       <p><b>농사</b>: 마을 동쪽 텃밭 · 갈고 → 심고 → 물 주기 (X: 씨앗 바꾸기)</p>
     </div>
@@ -1873,8 +1862,7 @@ function gainRelic(race, rid) {
 function bankWorld(ow) {
   const res = applyRun(save, ow.loot, 1, ow.discovered);
   save.zoneMemory.world = ow.exportMemory();
-  save.codex.lore = [...new Set([...(save.codex.lore || []), ...ow.loot.lores])];
-  ow.loot = { echoes: {}, gold: 0, xp: 0, kills: {}, chests: 0, lores: [], banked: null };
+  ow.loot = { echoes: {}, gold: 0, xp: 0, kills: {}, chests: 0, banked: null };
   ow.questReady = jobsReady().length > 0;
   return res;
 }
@@ -2175,7 +2163,6 @@ function endRun(kind) {
   const res = applyRun(save, loot, 1, world.discovered);
   const memKey = world.zone.key ? memKeyOf(world.zone.key) : world.zone.id;
   if (!world.tower && !world.raid) (save.zoneMemory ||= {})[memKey] = world.depth ? world.rootMemory || save.zoneMemory[memKey] : world.exportMemory(); // 탑의 층은 기억하지 않는다
-  save.codex.lore = [...new Set([...(save.codex.lore || []), ...world.loot.lores])];
   writeSave(save);
   cloudSaveNow(save);
   const done = (save.quests || []).filter((q) => q.done).length;
@@ -2671,7 +2658,6 @@ function handleSignals() {
     else if (s.t === 'rebuild') { world.setBuild(buildNow()); writeSave(save); }
     else if (s.t === 'scroll') { useScroll(s.kind, s.id); world.signals.length = 0; return; } // 귀환 · 이동 주문서
     else if (s.t === 'sleep') { showSleep(); return; }
-    else if (s.t === 'knack') { onKnackLearned(s.id); }
     else if (s.t === 'spiritXp') { // 함께 싸운 시간만큼 정령이 자란다
       const o = save.spirits?.owned?.[s.id];
       const lv0 = spiritLevel(o?.xp); if (o) o.xp = (o.xp || 0) + s.v;
@@ -2767,11 +2753,6 @@ function handleSignals() {
         if (!world.climb) world.player.hp = world.d.maxHp; // 탑 안에서는 레벨 업으로 체력이 차지 않는다 (2026-12-13 사용자: 보스를 잡으면 40%만인데 레벨 업이 겹쳐 풀피가 됐다)
         renderer.levelUp(world, save.level, pointsAt(save.level) - pointsAt(save.level - ups));
       }
-    } else if (s.t === 'journal') {
-      const j = JOURNALS[s.id];
-      sfx('lore');
-      showModal(`<h2>${j.title}</h2><p class="muted">${j.where}</p><div class="journal">${esc(j.text).replace(/\n/g, '<br>')}</div><button data-close>덮는다</button>`);
-      return;
     } else if (s.t === 'officialAttack') { // 고위 관계자를 그냥 때렸다
       const P = polOf(), now = officialNow(save, s.id); if (now && P.faction === now.side) { P.faction = null; P.rank = 0; P.traitor = Date.now(); addChronicle(`${heroName()}이(가) 자기 세력의 ${now.title}에게 칼을 겨눴다`); }
       startOfficialFight(s.id, { x: s.x, y: s.y });
@@ -2810,9 +2791,6 @@ function handleSignals() {
       world.signals.length = 0;
       arriveVoyage();
       return;
-    } else if (s.t === 'lore') {
-      sfx('lore');
-      showModal(`<h2>${s.bottle ? '유리병 편지' : '고대 석판'}</h2>${s.bottle ? '<p class="muted">낚싯바늘에 걸린 유리병 안에 오래된 편지가 들어 있다.</p>' : ''}<p class="lore">${s.text}</p><p class="muted">(서고에 기록됨)</p><button data-close>닫기</button>`);
     }
   }
   world.signals.length = 0;

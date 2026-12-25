@@ -98,8 +98,8 @@ export function buildSeabed(ow) {
   const regionInfo = REGIONS.map((name) => ({ name, x: 0, y: 0, place: true, types: SEABED_ZONE.pool }));
   CACHE = {
     tw: TW, th: TH, tiles: t, ground: gr, outdoor: true, underwater: true, designed: 'seabed', level: new Int8Array(n), biome: new Int8Array(n).fill(-1), depth,
-    start: { x: 10, y: 10 }, lair, stairs: null, camps, champions: [], chests, lores: [], secrets: [], deco, regions, regionInfo,
-    camp: [], merchant: [], shrines: [], goblins: [], props: [], objects, onPath: new Uint8Array(n), sanctums: {}, entrances: {}, farm: null, nodes, digs: [],
+    start: { x: 10, y: 10 }, lair, stairs: null, camps, champions: [], chests, secrets: [], deco, regions, regionInfo,
+    camp: [], merchant: [], goblins: [], props: [], objects, onPath: new Uint8Array(n), sanctums: {}, entrances: {}, farm: null, nodes,
   };
   return CACHE;
 }

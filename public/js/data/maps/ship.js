@@ -34,7 +34,7 @@ export function buildShipDeck() {
   for (let x = 14; x <= 38; x += 4) board.push(at(x, 8), at(x, 17));
   return {
     tw, th, tiles: t, start: { x: 22, y: 14 }, lair: { x: 40, y: 12 }, stairs: null, props,
-    camps: [], champions: [], chests: [], lores: [], secrets: [], deco: [], regions: null, regionInfo: [{ name: '갑판', types: ['bandit'], lv: [8, 12] }],
-    camp: [], merchant: [], shrines: [], goblins: [], objects, arena: true, ship: true, board,
+    camps: [], champions: [], chests: [], secrets: [], deco: [], regions: null, regionInfo: [{ name: '갑판', types: ['bandit'], lv: [8, 12] }],
+    camp: [], merchant: [], goblins: [], objects, arena: true, ship: true, board,
   };
 }

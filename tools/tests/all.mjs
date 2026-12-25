@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 
 const dir = path.dirname(fileURLToPath(import.meta.url));
-const SKIP = new Set(['all.mjs', 'climbsim.mjs', 'knack.mjs']); // climbsim: 밸런스 측정(오래 걸림) · knack: 통계 출력
+const SKIP = new Set(['all.mjs', 'climbsim.mjs']); // climbsim: 밸런스 측정(오래 걸림)
 const only = process.argv.slice(2);
 const files = readdirSync(dir).filter((f) => f.endsWith('.mjs') && !SKIP.has(f) && (!only.length || only.includes(f.replace('.mjs', ''))));
 let bad = 0;

@@ -31,8 +31,8 @@ export function buildArena() {
   for (let i = 0; i < 60; i++) deco.push({ x: (3 + ((i * 37) % (tw - 6))) * 16 + 8, y: (3 + ((i * 53) % (th - 6))) * 16 + 8, kind: 'pebble', v: i % 3 });
   return {
     tw, th, tiles: t, start: { x: tw / 2 - 2, y: th / 2 }, lair: { x: tw - 4, y: th - 4 }, stairs: null,
-    camps: [], champions: [], chests: [], lores: [], secrets: [], deco, regions: null, regionInfo: [{ name: '실험장', types: ['slime'] }],
-    camp: [], merchant: [], shrines: [], goblins: [], objects: [], arena: true,
+    camps: [], champions: [], chests: [], secrets: [], deco, regions: null, regionInfo: [{ name: '실험장', types: ['slime'] }],
+    camp: [], merchant: [], goblins: [], objects: [], arena: true,
   };
 }
 
@@ -59,8 +59,8 @@ export function buildDuelArena() {
   }
   return {
     tw, th, tiles: t, start: { x: cx, y: cy }, lair: { x: cx, y: cy }, stairs: null,
-    camps: [], champions: [], chests: [], lores: [], secrets: [], deco, regions: null, regionInfo: [{ name: '결투장', types: [] }],
-    camp: [], merchant: [], shrines: [], goblins: [], objects: [], arena: true,
+    camps: [], champions: [], chests: [], secrets: [], deco, regions: null, regionInfo: [{ name: '결투장', types: [] }],
+    camp: [], merchant: [], goblins: [], objects: [], arena: true,
   };
 }
 

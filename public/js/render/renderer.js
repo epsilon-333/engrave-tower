@@ -11,7 +11,7 @@ import { opts } from '../settings.js';
 import { TILE, T_LIQUID, T_WALL, T_CRACK, T_BUILD, T_DEEP } from '../sim/mapgen.js';
 import { paintTile, drawOutdoorProp, renderChunk, chunkJob, CHUNK, drawRelic, drawSign, drawTurtle } from './outdoor.js';
 import { renderInterior, drawInteriorProp } from './interior.js';
-import { drawNode, drawDig, drawToolAt, swingAngle, drawFishing, drawSoil, drawCrop } from './lifefx.js';
+import { drawNode, drawToolAt, swingAngle, drawFishing, drawSoil, drawCrop } from './lifefx.js';
 import { iconCanvas } from './icons.js';
 import { GOODS, FISH } from '../data/goods.js';
 import { SANCTUMS } from '../data/sanctums.js';
@@ -37,7 +37,7 @@ import { RACE_ART, MONSTER_ART, NPC_ART, weaponArt, RACE_LOOK } from '../data/ar
 import { BOSS_PASSIVES } from '../data/tower.js';
 import { SkillAnims, drawMiasma, RARITY_ANIM, PAL, shadePal } from './skillanim.js';
 // 바닥에 납작하게 깔린 것: 사람 · 몬스터 아래에 그린다 (아래 끝 기준으로 줄 세우면 위쪽에 선 사람의 몸을 덮었다)
-export const FLAT_PROP = new Set(['hole', 'whirlpool']), FLAT_OBJ = new Set(['dig', 'trap']);
+export const FLAT_PROP = new Set(['hole', 'whirlpool']), FLAT_OBJ = new Set(['trap']);
 const GLOW_SPR = new Map(); // glow 빛 그림 모음 (렉)
 export const PART_CAP = 200; // 한 화면 알갱이 상한 (렉)
 export const GROUND_MARKS = new Set(['rift', 'ink', 'cracks', 'scorch', 'scrape', 'rageCracks', 'ofxG']); // 그 가운데 땅에 새겨지는 것 (벽 · 물 · 허공에는 안 생긴다)
@@ -45,7 +45,6 @@ export const GROUND_FX = new Set(['rift', 'ink', 'tcircle', 'tdonut', 'lineTele'
 const BOSS_MELEE = new Set(['combo', 'cleave', 'whirl', 'shove', 'charge', 'leap', 'jumps3', 'quake', 'grab', 'retreat']);
 const SHEET_LOOKS = ['saturate(1.25) contrast(1.1) brightness(1.08)', 'saturate(1.5) contrast(1.3) brightness(0.92)']; // 보스 시트 2 · 3단계: 색을 돌리지 않고 진하게만
 export const PASSIVE_NAME = Object.fromEntries(Object.entries(BOSS_PASSIVES).map(([k, v]) => [k, v.name]));
-import { STORY_ITEMS } from '../data/story.js';
 import { sfx } from '../audio.js';
 import { drawClimbObject } from './climbfx.js';
 import { drawTowerFloor, drawTowerOver, drawLightPillar, introPose } from './towerfx.js';
@@ -1962,7 +1961,7 @@ export class Renderer {
     if (p.moving && dt > 0 && Math.random() < 0.6) this.parts.push({ x: bx - p.dir * 7 + (Math.random() - 0.5) * 4, y: y + 1, vx: -p.dir * 14, vy: (Math.random() - 0.5) * 6, t: 0.5, max: 0.5, color: '#e8f8ff', g: 0 });
   }
 
-  // 생활 도구: 휘두르는 곡괭이 · 도끼 · 삽 · 괭이, 기울이는 물뿌리개, 낚싯대(찌 · 줄 · 줄다리기 막대)
+  // 생활 도구: 휘두르는 곡괭이 · 도끼 · 괭이, 기울이는 물뿌리개, 낚싯대(찌 · 줄 · 줄다리기 막대)
   drawLifeTool(w, p, bx, by) {
     const g = this.g, dir = p.dir;
     const scr = (a) => (dir > 0 ? a : Math.PI - a);
@@ -3354,11 +3353,6 @@ export class Renderer {
       g.fillStyle = col; g.beginPath(); g.moveTo(x, y - 4); g.lineTo(x + 2, y - 1); g.lineTo(x + 1, y + 3); g.lineTo(x - 2, y + 1); g.closePath(); g.fill();
       g.fillStyle = '#ffffff'; g.fillRect(x - 1, y - 2, 1, 2);
       if (Math.random() < 0.1) this.parts.push({ x: x + (Math.random() - 0.5) * 6, y: y - 2, vx: 0, vy: -12, t: 0.6, max: 0.6, color: col, g: -6, glow: true, size: 1 });
-    } else if (dr.kind === 'story') {
-      const it = STORY_ITEMS[dr.id], x = Math.round(dr.x), y = Math.round(dr.y - 4 + bob);
-      g.fillStyle = hexA(it.color, 0.3 + 0.2 * Math.sin(w.t * 6)); disc(g, x, y, 8);
-      drawStoryItem(g, dr.id, x, y);
-      if (Math.random() < 0.15) this.parts.push({ x: x + (Math.random() - 0.5) * 8, y: y - 2, vx: 0, vy: -14, t: 0.6, max: 0.6, color: it.color, g: -6 });
     } else {
       if (!ECHOES[dr.id]) return;
       g.fillStyle = hexA(ECHOES[dr.id].color, 0.25 + 0.15 * Math.sin(w.t * 6)); disc(g, dr.x, dr.y - 3 + bob, 6);
@@ -3504,7 +3498,6 @@ export class Renderer {
     }
     if (o.kind === 'exit') { o._top = o.y - 10; return; }
     if (o.kind === 'node') { drawNode(g, o, t); o._top = o.y - (o.depleted ? 6 : 22); return; }
-    if (o.kind === 'dig') { drawDig(g, o, t); o._top = o.y - 8; return; }
     if (o.kind === 'sanctum') { this.drawNpc(w, o); return; }
     if (o.kind === 'npc') {
       if (o.away) { o._top = null; return; }
@@ -3514,26 +3507,7 @@ export class Renderer {
       this.questMark(w, o, w.questMarks?.[o.id]); // 맡길 일이 있으면 「!」 · 끝낸 일을 들으려면 「?」
       return;
     }
-    if (o.kind === 'barrier') { if (!o.opened) this.drawBarrier(w, o); return; }
     if (o.kind === 'bossSeal') { this.drawBossSeal(w, o); return; }
-    if (o.kind === 'journal') {
-      const x = Math.round(o.x), y = Math.round(o.y);
-      if (o.look === 'campfire') {
-        // 꺼진 모닥불 · 그 옆에 펼쳐진 일지
-        g.fillStyle = 'rgba(0,0,0,0.3)'; ellipse(g, x, y + 3, 11, 4);
-        g.fillStyle = '#2a2018'; g.fillRect(x - 7, y, 14, 3);
-        g.fillStyle = '#4a3828'; g.fillRect(x - 6, y - 1, 5, 2); g.fillRect(x + 1, y - 2, 5, 2);
-        g.fillStyle = '#5a5a5a'; for (let i = 0; i < 5; i++) g.fillRect(x - 6 + i * 3, y + 2, 2, 2);
-        if (Math.random() < 0.06) this.parts.push({ x: x + (Math.random() - 0.5) * 4, y: y - 2, vx: 2, vy: -8, t: 1.4, max: 1.4, color: '#8a8478', g: -2 });
-        drawBook(g, x + 11, y + 1, o.read);
-      } else {
-        g.fillStyle = 'rgba(0,0,0,0.3)'; ellipse(g, x, y + 3, 7, 3);
-        drawBook(g, x, y, o.read);
-      }
-      if (!o.read && Math.sin(t * 3 + o.x) > 0.6) { g.fillStyle = '#fff4d8'; g.fillRect(x + (o.look === 'campfire' ? 9 : -2) + ((t * 6) | 0) % 5, y - 5, 1, 1); }
-      o._top = y - 10;
-      return;
-    }
     if (o.kind === 'raidAltar') { // 레이드 제단: 검은 돌 제단 위에 붉은 결정이 떠 있다
       const x = Math.round(o.x), y = Math.round(o.y), b = Math.sin(t * 2.2) * 1.5;
       g.fillStyle = 'rgba(0,0,0,0.35)'; ellipse(g, x, y + 5, 15, 5);
@@ -3583,17 +3557,6 @@ export class Renderer {
       o._top = y - 18;
       return;
     }
-    if (o.kind === 'shrine') {
-      const x = Math.round(o.x), y = Math.round(o.y);
-      const img = sprite('column');
-      this.shadow(x, y + 4, 8);
-      if (img) g.drawImage(img, x - 8, y + 4 - 34, 16, 34);
-      const glow = o.opened ? 0.15 : 0.5 + 0.3 * Math.sin(t * 3);
-      g.fillStyle = `rgba(200,160,255,${glow})`; disc(g, x, y - 30, 4);
-      if (!o.opened && Math.random() < 0.1) this.parts.push({ x: x + (Math.random() - 0.5) * 10, y: y - 28, vx: 0, vy: -15, t: 0.8, max: 0.8, color: '#c9a8ff', g: -8 });
-      o._top = y - 36;
-      return;
-    }
     if (o.kind === 'portal') {
       // 귀환 포탈: 바닥에 둘러친 돌 고리 (돌 틈 · 빛나는 글자 돌 셋) + 안에서 도는 도트 소용돌이. 색 · 장면마다 한 번 그려 다시 쓴다
       const img = portalSprite(o.color || '#7ac4ff', Math.floor(t * 10) % 12);
@@ -3623,17 +3586,6 @@ export class Renderer {
       if (img) g.drawImage(img, Math.round(o.x - 8), Math.round(o.y - 9));
       if (!o.opened && Math.sin(t * 3 + o.x) > 0.7) { g.fillStyle = '#ffffff'; g.fillRect(Math.round(o.x - 5 + ((t * 9) | 0) % 10), Math.round(o.y - 10), 1, 1); }
       return;
-    }
-    if (o.kind === 'lore') {
-      const x = Math.round(o.x - 6), y = Math.round(o.y - 18);
-      this.shadow(o.x, o.y + 4, 7);
-      g.fillStyle = '#0d0b10'; g.fillRect(x - 1, y - 1, 14, 22);
-      g.fillStyle = '#5e5664'; g.fillRect(x, y, 12, 21);
-      g.fillStyle = '#7e7686'; g.fillRect(x, y, 12, 2); g.fillRect(x, y, 2, 21);
-      g.fillStyle = '#3e3844'; g.fillRect(x + 10, y + 2, 2, 19);
-      const glow = o.opened ? '#4a4458' : `rgba(140,220,255,${0.6 + 0.4 * Math.sin(t * 3)})`;
-      g.fillStyle = glow;
-      g.fillRect(x + 3, y + 4, 6, 1); g.fillRect(x + 5, y + 4, 1, 9); g.fillRect(x + 3, y + 9, 2, 1); g.fillRect(x + 7, y + 11, 2, 1); g.fillRect(x + 3, y + 15, 6, 1);
     }
   }
 
@@ -3715,7 +3667,6 @@ export class Renderer {
     if (o.station === 'board' && w.questReady) this.bang(o.x, o._top - 12 + Math.sin(w.t * 5) * 1.5, '#ffd040');
   }
 
-  // 길을 막는 것: 가시덩굴 · 녹슨 철창 · 무너진 바위 (막힌 칸마다)
   // 던전 마지막 층: 우두머리의 방을 막은 봉인 문 (돌기둥 둘 · 철창 · 가운데 열쇠 구멍에 붉은 봉인 글자가 숨 쉬듯)
   drawBossSeal(w, o) {
     const g = this.g, x = Math.round(o.x), y = Math.round(o.y), t = w.t, pulse = 0.5 + 0.5 * Math.sin(t * 2.4);
@@ -3740,33 +3691,6 @@ export class Renderer {
     for (const [dx, dy] of rune) { g.fillStyle = `rgba(255,90,60,${a})`; g.fillRect(x + dx, y + dy, 2, 1); g.fillRect(x + dx + (dx < 0 ? 1 : 0), y + dy + 1, 1, 1); }
     o._top = o.y - 40;
   }
-  drawBarrier(w, o) {
-    const g = this.g, t = w.t;
-    for (const i of o.tiles) {
-      const tx = (i % w.tw) * TILE, ty = Math.floor(i / w.tw) * TILE, h = (i * 2654435761) >>> 0;
-      if (o.look === 'thorn') {
-        g.fillStyle = 'rgba(0,0,0,0.3)'; g.fillRect(tx, ty + 12, TILE, 4);
-        for (let k = 0; k < 4; k++) {
-          const sw = Math.sin(t * 1.6 + k + i) * 1.2, bx = tx + 2 + k * 4 + sw;
-          g.fillStyle = k % 2 ? '#2e4a1e' : '#3e6226';
-          g.fillRect(Math.round(bx), ty - 6 + ((h >> k) & 3), 2, 22);
-          g.fillStyle = '#c8b878'; g.fillRect(Math.round(bx) + (k % 2 ? -1 : 2), ty - 2 + k * 4, 1, 1); g.fillRect(Math.round(bx) + (k % 2 ? 2 : -1), ty + 6 + k * 2, 1, 1);
-        }
-        g.fillStyle = '#5a8a32'; g.fillRect(tx + 1, ty + 2, 14, 2); g.fillRect(tx + 3, ty + 9, 12, 2);
-      } else if (o.look === 'bars') {
-        // 세로 철창: 너머가 보인다
-        g.fillStyle = '#2a2018'; g.fillRect(tx + 6, ty - 14, 4, 30);
-        for (let k = 0; k < 3; k++) { g.fillStyle = '#0d0b10'; g.fillRect(tx + 2 + k * 5, ty - 12, 2, 28); g.fillStyle = k === 1 ? '#a8885a' : '#7a5a3a'; g.fillRect(tx + 2 + k * 5, ty - 12, 1, 28); }
-        g.fillStyle = '#5a4028'; g.fillRect(tx, ty - 12, TILE, 2); g.fillRect(tx, ty + 12, TILE, 2);
-      } else {
-        // 무너진 바위 더미
-        const rock = (x, y, s, c) => { g.fillStyle = '#0d0b10'; g.fillRect(x - 1, y - 1, s + 2, s + 2); g.fillStyle = c; g.fillRect(x, y, s, s); g.fillStyle = 'rgba(255,255,255,0.18)'; g.fillRect(x, y, s, 1); };
-        rock(tx + 1, ty + 4, 7, '#6a5e52'); rock(tx + 8, ty + 6, 6, '#5a5048'); rock(tx + 4, ty - 2, 8, '#7a6e60'); rock(tx + 10, ty - 1, 4, '#5a5048');
-      }
-    }
-    o._top = o.y - 18;
-  }
-
   // 전망대: 탑 밖의 하늘을 처음 보는 장면 (천천히 밝아졌다가 사라진다)
   drawVista(w, dt) {
     const v = this.vista, g = this.g, W = this.c.width, H = this.c.height, u = this.u;
@@ -4048,21 +3972,6 @@ export class Renderer {
 }
 
 export function fmt(v) { return v >= 1 ? String(Math.round(v)) : v.toFixed(1); }
-// 펼친 일지 (읽은 것은 어둡게)
-function drawBook(g, x, y, read) {
-  g.fillStyle = '#0d0b10'; g.fillRect(x - 6, y - 5, 12, 7);
-  g.fillStyle = read ? '#b8a888' : '#efe2c0'; g.fillRect(x - 5, y - 4, 5, 5); g.fillRect(x + 1, y - 4, 4, 5);
-  g.fillStyle = '#6a4a2a'; g.fillRect(x, y - 4, 1, 6);
-  g.fillStyle = '#8a7a5a'; g.fillRect(x - 4, y - 3, 3, 1); g.fillRect(x - 4, y - 1, 3, 1); g.fillRect(x + 2, y - 3, 2, 1); g.fillRect(x + 2, y - 1, 2, 1);
-}
-// 이야기 물건 아이콘
-function drawStoryItem(g, id, x, y) {
-  const P = (c, dx, dy, w = 1, h = 1) => { g.fillStyle = c; g.fillRect(x + dx, y + dy, w, h); };
-  if (id === 'mapScrap') { P('#0d0b10', -4, -4, 8, 8); P('#e8d8a8', -3, -3, 6, 6); P('#a89060', -2, -1, 3, 1); P('#c06040', 1, 0, 1, 1); P('#a89060', -1, 1, 2, 1); }
-  else if (id === 'glowMoss') { P('#0d0b10', -3, -3, 7, 6); P('#3a9a6a', -2, -2, 5, 4); P('#7affc8', -1, -2, 2, 2); P('#e8fff4', 1, 0, 1, 1); }
-  else if (id === 'rustyKey') { P('#0d0b10', -4, -3, 9, 6); P('#d0a868', -3, -2, 3, 3); P('#d0a868', 0, -1, 4, 1); P('#d0a868', 3, 0, 1, 1); P('#3a2a18', -2, -1, 1, 1); }
-  else { P('#0d0b10', -3, -4, 6, 8); P('#9affd8', -2, -3, 4, 6); P('#ffffff', -1, -2, 1, 2); }
-}
 // 포탈 그림: 돌 고리 + 소용돌이 (32×18 · 12장면 · 색마다)
 const PORTAL_SPR = new Map();
 function portalSprite(col, f) {

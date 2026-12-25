@@ -746,7 +746,6 @@ export const SkillMethods = {
     p.cds[id] = cd; p.cdMax ||= {}; p.cdMax[id] = cd;
     p.lastFight = this.t;
     if (this.pvp) this.pvp.out.push({ t: 'dskill', id });
-    if (def.kind === 'spell') this.knack('castSpell');
     if (bid !== 'stealth') this.breakStealth();
     // 차지: 누르고 있는 동안 힘을 모은다 (떼면 발동)
     if (def.charge) {

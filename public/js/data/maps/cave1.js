@@ -1,14 +1,14 @@
 // 이끼 동굴(탑 밖 던전 · 이끼 숲 아래, 우두머리 「이끼 가면 족장」 · data/dungeons.js): 직접 설계한 맵. 방(이름 있는 장소) · 통로 · 길을 막는 것 · 숨은 방 · 오브젝트 자리를 적어 두고,
 // 가장자리만 고정 시드로 울퉁불퉁하게 깎아 동굴처럼 만든다. 언제 들어와도 같은 모양이라 길을 기억할 수 있다.
 //
-//            J 무너진 전망대 ─(지름길, 전망대 쪽에서만 열림)─ B 첫 야영지
+//            J 무너진 전망대 ─────────(지름길)──────────────── B 첫 야영지
 //                 │                                          │
 //            I 어두운 굴                                      A 입구 ── C 이끼 굴 ── D 고블린 야영지 ── E 족장의 천막
 //                 │                                                      │              │
 //                 └──────────────── C ──────────────────────────── F 버섯 숲 ─────────┘
 //                                   │                                  │
-//            H 숨은 방 ─(녹슨 철창: 족장의 열쇠)─ G 물웅덩이 동굴 ────────┘
-import { TILE, T_FLOOR, T_WALL, T_LIQUID, T_CRACK, T_GATE } from '../../sim/mapgen.js';
+//            H 숨은 방 ───────────────────────── G 물웅덩이 동굴 ────────┘
+import { TILE, T_FLOOR, T_WALL, T_LIQUID, T_CRACK } from '../../sim/mapgen.js';
 import { createRng } from '../../sim/rng.js';
 
 const TW = 128, TH = 96;
@@ -38,16 +38,10 @@ const PATHS = [
   { p: [[76, 37], [78, 47], [79, 58]], r: 1.8 },          // D-F
   { p: [[43, 57], [44, 64], [44, 72]], r: 1.8 },          // C-G
   { p: [[54, 78], [62, 75], [70, 72]], r: 1.8 },          // G-F
-  { p: [[34, 79], [29, 80], [24, 80]], r: 1.3 },          // G-H (철창)
+  { p: [[34, 79], [29, 80], [24, 80]], r: 1.3 },          // G-H
   { p: [[42, 42], [43, 33], [44, 25]], r: 1.5 },          // C-I
   { p: [[42, 16], [38, 12], [36, 9]], r: 1.5 },           // I-J
-  { p: [[28, 8], [24, 15], [21, 26]], r: 1.5 },           // J-B 지름길 (무너진 바위)
-];
-
-// 길을 막는 것: 통로를 가로지르는 줄 (from: 열 수 있는 쪽)
-const BARRIERS = [
-  { id: 'ironGate', x: 30, y: 80, axis: 'v' },
-  { id: 'rubble', x: 23, y: 18, axis: 'h', from: 'north' },
+  { p: [[28, 8], [24, 15], [21, 26]], r: 1.5 },           // J-B 지름길
 ];
 
 // 숨은 방: 균열 벽 뒤 (방에서 이 방향으로 판 좁은 굴)
@@ -139,16 +133,6 @@ export function buildCave1(zone) {
     disc(S.x, S.y, S.r);
     secrets.push({ x: S.x, y: S.y });
   }
-  // 7) 길을 막는 것: 통로를 가로지르는 줄의 바닥 칸
-  const barriers = BARRIERS.map((B) => {
-    const tiles = [];
-    for (let k = -4; k <= 4; k++) {
-      const x = B.axis === 'h' ? B.x + k : B.x, y = B.axis === 'h' ? B.y : B.y + k;
-      if (get(x, y) !== T_WALL) { set(x, y, T_GATE); tiles.push(idx(x, y)); }
-    }
-    return { id: B.id, x: B.x, y: B.y, axis: B.axis, from: B.from || null, tiles };
-  });
-
   // 8) 구역: 방 가운데에서 퍼져 나가 가장 가까운 방에 붙인다
   const regions = new Int8Array(TW * TH).fill(-1);
   const q = [];
@@ -159,7 +143,7 @@ export function buildCave1(zone) {
       const j = idx(x + dx, y + dy);
       if (x + dx < 0 || y + dy < 0 || x + dx >= TW || y + dy >= TH || regions[j] >= 0) continue;
       const v = t[j];
-      if (v === T_WALL || v === T_GATE) continue;   // 문 너머 장소는 문을 지나야 발견된다
+      if (v === T_WALL) continue;
       regions[j] = regions[i]; q.push(j);
     }
   }
@@ -187,8 +171,7 @@ export function buildCave1(zone) {
       { x: 104, y: 23, rich: false }, { x: 49, y: 22, rich: false },
       { x: 18, y: 82, rich: true }, ...secrets.map((s) => ({ ...s, rich: true })),
     ],
-    lores: [P(35, 46), P(61, 36)], secrets, deco, regions, regionInfo,
-    camp: [P(87, 66), P(94, 25)], merchant: [P(78, 47)], shrines: [P(48, 84)], goblins: [P(53, 76)],
-    barriers,
+    secrets, deco, regions, regionInfo,
+    camp: [P(87, 66), P(94, 25)], merchant: [P(78, 47)], goblins: [P(53, 76)],
   };
 }

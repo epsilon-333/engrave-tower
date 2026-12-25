@@ -1,43 +1,37 @@
-// 이야기: 촌장 · 여정을 맡기는 사람(말 걸기 → 하기 → 알리기) · 세린의 일지(탑 금 간 벽 너머 열 장 · 바깥 나무 · 모래) · 이끼 동굴(피노 없음)
+// 이야기: 여정을 맡기는 사람(말 걸기 → 하기 → 알리기) · 없앤 부차 기능이 남지 않았는지 · 예전 저장 돌려주기
 const root = process.argv[2] || new URL('../../public/js', import.meta.url).href;
 const { World } = await import(root + '/sim/world.js');
 const { computeBuild } = await import(root + '/sim/build.js');
-const { TILE, T_CRACK, T_FLOOR } = await import(root + '/sim/mapgen.js');
-const { buildClimbFloor } = await import(root + '/sim/climbmap.js');
-const { ALL_ZONES } = await import(root + '/data/monsters.js');
-const { JOURNALS, SERIN_FLOORS, SERIN_TREE, SERIN_SAND, PEOPLE, newStory } = await import(root + '/data/story.js');
+const { T_FLOOR } = await import(root + '/sim/mapgen.js');
+const { newStory } = await import(root + '/data/story.js');
 const { journeyNow, JOURNEY, GIVERS } = await import(root + '/data/journey.js');
-const C = await import(root + '/data/climb.js');
 let bad = 0;
 const ok = (c, t) => { if (!c) { bad++; console.log('FAIL', t); } };
 const b = computeBuild({ race: 'knight', level: 30, alloc: { str: 30 }, engravings: {}, gear: { weapon: 'rustySword' } });
 
-// 1) 데이터: 일지 열두 장 · 탑 열 층 · 바깥 둘 · 피노 없음
-ok(Object.keys(JOURNALS).length === 12, '세린의 일지 열두 장');
-ok(Object.keys(SERIN_FLOORS).length === 10 && new Set(Object.keys(SERIN_FLOORS).map((f) => C.actOf(+f).n)).size === 10, '탑 안 열 장 · 구역마다 하나');
-ok(Object.values(SERIN_FLOORS).every((id) => JOURNALS[id]) && JOURNALS[SERIN_TREE] && JOURNALS[SERIN_SAND], '모든 자리에 일지가 있다');
-ok(!PEOPLE.pino && PEOPLE.chief, '피노는 없고 촌장이 있다');
-ok(Object.values(SERIN_FLOORS).every((_, i, a) => true) && Object.keys(SERIN_FLOORS).every((f) => C.floorKind(+f) === 'fight'), '일지 층은 모두 싸움터 층');
-
-// 2) 이끼 동굴: 피노 · 세린 흔적이 빠졌다 (철창 · 무너진 바위는 그대로)
+// 1) 없앤 것 (2026-12-25): 이끼 동굴에 사람 · 막힌 길 · 석판 · 제단이 없고 숨은 방까지 걸어간다 · 바깥에 파는 흙이 없다
 {
-  const st = newStory(), w = new World({ build: b, mode: 'field', zoneId: 'cave', seed: 1, story: st, codex: { journals: {} } });
-  ok(!w.objects.some((o) => o.kind === 'npc'), '이끼 동굴: 사람 없음');
-  ok(!w.objects.some((o) => o.kind === 'journal'), '이끼 동굴: 일지 없음');
-  ok(w.objects.filter((o) => o.kind === 'barrier').map((o) => o.id).sort().join() === 'ironGate,rubble', '이끼 동굴: 철창 · 무너진 바위');
-}
-
-// 3) 세린 이야기는 뺐다 (2026-12-09): 탑에 금 간 벽 방 · 일지가 없고, 바깥에도 세린의 나무 · 모래가 없다
-for (const f of Object.keys(SERIN_FLOORS).map(Number)) {
-  const act = C.actOf(f), z = ALL_ZONES.find((x) => x.id === act.zone);
-  const map = buildClimbFloor(z, 3, f, 'fight');
-  ok(!(map.journals || []).length, `${f}층: 일지 없음`);
+  const w = new World({ build: b, mode: 'field', zoneId: 'cave', seed: 1, story: newStory(), codex: {} });
+  ok(!w.objects.some((o) => ['npc', 'barrier', 'lore', 'shrine', 'journal', 'dig'].includes(o.kind)), '이끼 동굴: 없앤 것이 남지 않았다');
+  const m = w.map, seen = new Uint8Array(w.tw * w.th), q = [m.start.y * w.tw + m.start.x]; seen[q[0]] = 1;
+  for (let h = 0; h < q.length; h++) for (const d of [1, -1, w.tw, -w.tw]) { const j = q[h] + d; if (!seen[j] && w.tiles[j] === T_FLOOR) { seen[j] = 1; q.push(j); } }
+  for (const r of m.regionInfo) ok(seen[r.y * w.tw + r.x] || w.tiles[r.y * w.tw + r.x] !== T_FLOOR, `이끼 동굴: ${r.name}까지 걸어간다`);
 }
 {
   const { buildOverworld, WORLD_ZONE } = await import(root + '/data/maps/overworld.js');
-  const life = { bag: {}, tools: { axe: 1, shovel: 1 }, nodes: {}, chopped: {}, farm: {}, fishLog: {}, artifacts: {} };
-  const w = new World({ build: b, mode: 'field', zone: WORLD_ZONE, zoneId: 'world', seed: 7, map: buildOverworld(WORLD_ZONE), life, codex: { journals: {} } });
-  ok(!w.serinTree && !w.objects.some((o) => o.serin), '바깥: 세린의 일지 자리 없음');
+  const life = { bag: {}, tools: { axe: 1 }, nodes: {}, chopped: {}, farm: {}, fishLog: {} };
+  const w = new World({ build: b, mode: 'field', zone: WORLD_ZONE, zoneId: 'world', seed: 7, map: buildOverworld(WORLD_ZONE), life, codex: {} });
+  ok(!w.objects.some((o) => ['lore', 'shrine', 'dig', 'journal'].includes(o.kind)), '바깥: 석판 · 제단 · 파는 흙 없음');
+}
+// 2) 예전 저장: 없앤 것은 금화로 · 도감 점수는 그대로
+{
+  const { refundRemoved } = await import(root + '/data/removed.js'), { codexPoints } = await import(root + '/data/codex.js');
+  const s = { gold: 10, bag: { clay: 4, scroll_fly: 2, wood: 3 }, chest: { scroll_light: 1 }, tools: { axe: 2, shovel: 3 }, artifacts: { oldPot: true, starStone: true }, knack: { n: { fish: 7 }, got: { cook: true, haggler: true } }, nodes: { d3: 1, n4: 2 }, codex: { kills: {}, lore: ['a', 'b', 'c'], journals: {} }, story: { items: { rustyKey: 1 }, flags: { chiefMet: true, chiefTower: true, 'open:ironGate': true } } };
+  const g = refundRemoved(s);
+  ok(g === 4 * 5 + 75 + 310 + 200 + 600 && s.gold === 10 + g, `돌려준 금화 ${g}`);
+  ok(s.bag.floatPotion === 2 && s.bag.wood === 3 && !s.tools.shovel && s.tools.axe === 2 && !s.artifacts && s.knack.n.fish === 7 && !s.knack.got && !s.nodes.d3 && s.nodes.n4, '없앤 것만 치웠다');
+  ok(codexPoints(s) === 3 + 4 + 3, `도감 점수는 그대로 ${codexPoints(s)}`);
+  ok(refundRemoved(s) === 0 && codexPoints(s) === 10, '두 번 돌려주지 않는다');
 }
 
 // 5) 여정을 맡기는 사람: 말 걸기 → 하기 → 알리기 (새 저장만)

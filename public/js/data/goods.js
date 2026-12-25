@@ -41,7 +41,6 @@ export const GOODS = {
   shell: { name: '소라 껍데기', cat: 'forage', price: 6, desc: '바닷가 모래에서 줍는다.', icon: { t: 'shell', c: ['#f0d8c0', '#ffffff', '#c89a7a'] } },
   // ── 땅에서 나온 것 · 미끼 ──
   worm: { name: '지렁이', cat: 'bait', price: 2, desc: '낚시 미끼. 물고기가 더 빨리 물고, 귀한 물고기가 낚일 확률도 오른다.', icon: { t: 'worm', c: ['#e88a8a', '#ffb8b0', '#a85a5a'] } },
-  clay: { name: '점토', cat: 'dig', price: 5, desc: '땅을 파면 나온다.', icon: { t: 'lump', c: ['#b07a5a', '#d4a07a', '#7a5038'] } },
   oldCoin: { name: '옛 동전', cat: 'dig', price: 30, desc: '오래전 왕국의 동전.', icon: { t: 'coin', c: ['#d8a840', '#fff0a0', '#8a6a20'] } },
   bone: { name: '오래된 뼈', cat: 'dig', price: 4, desc: '묘지의 땅에서 나온다.', icon: { t: 'bone', c: ['#e8e0cc', '#ffffff', '#a8a090'] } },
   // ── 고기 (몬스터가 떨어뜨린다 · 요리 재료) ──
@@ -137,7 +136,7 @@ export const FISH = {
   flameCarp: F('불꽃 잉어', ['lava'], 6, [30, 65], 260, 5, 'erratic', ['#ff8a1a', '#d83a1a', '#ffe08a'], { legend: true }),
 };
 // 낚싯바늘에 걸리는 다른 것 (물고기 대신)
-export const FISH_JUNK = [['oldBoot', 5], ['seaweed', 7], ['bottleLetter', 2], ['pearl', 0.6]];
+export const FISH_JUNK = [['oldBoot', 5], ['seaweed', 7], ['pearl', 0.6]];
 
 // ── 작물: 씨앗 → 단계마다 물을 주면 stageSec초 뒤 다음 단계 → 수확 (regrow: 수확 뒤 그 단계로 돌아가 다시 열린다) ──
 export const CROPS = {
@@ -227,7 +226,6 @@ export const MONSTER_DROPS = {
 export const TOOLS = {
   pickaxe: { name: '곡괭이', tiers: ['낡은 곡괭이', '구리 곡괭이', '철 곡괭이', '수정 곡괭이'], what: ['돌 · 석탄 · 구리', '철광석까지', '은 · 금 · 마력 수정까지', '흑요석까지 · 더 빨리'] },
   axe: { name: '도끼', tiers: ['낡은 도끼', '구리 도끼', '철 도끼', '수정 도끼'], what: ['나무 (세 번)', '단단한 나무도 나온다', '두 번에 쓰러뜨린다', '한 번에 쓰러뜨린다'] },
-  shovel: { name: '삽', tiers: ['낡은 삽', '구리 삽', '철 삽', '수정 삽'], what: ['땅 파기', '귀한 것이 조금 더', '한 번에 두 가지', '보석 · 유물이 훨씬 자주'] },
   hoe: { name: '괭이', tiers: ['낡은 괭이', '구리 괭이', '철 괭이', '수정 괭이'], what: ['한 칸씩', '가로 3칸', '3×3칸', '3×3칸'] },
   can: { name: '물뿌리개', tiers: ['낡은 물뿌리개', '구리 물뿌리개', '철 물뿌리개', '수정 물뿌리개'], what: ['한 칸씩', '가로 3칸', '3×3칸', '3×3칸'] },
   rod: { name: '낚싯대', tiers: ['대나무 낚싯대', '구리 낚싯대', '철 낚싯대', '화염 낚싯대'], what: ['낚싯줄 3개', '판정이 조금 넉넉해지고 귀한 물고기가 조금 더 문다', '귀한 물고기가 더 자주 문다 · 낚싯줄 4개', '귀한 물고기가 훨씬 자주 문다 · 낚싯줄 5개 · 용암에서도 낚는다'] },
@@ -290,32 +288,11 @@ export const THEME_NODES = {
   palace: [['crystal', 2], ['silver', 2], ['shell', 3]],
 };
 
-// ── 땅 파기: 반짝이는 흙을 삽으로 판다 ──
-export const ARTIFACTS = {
-  brokenCrown: { name: '깨진 왕관', biome: 'meadow', icon: 'crown', text: '보석 자리가 텅 빈 왕관 조각. 무너진 왕성에서 흘러나왔을까.' },
-  rustHelm: { name: '녹슨 투구', biome: 'plains', icon: 'helm', text: '옛 전쟁의 흔적. 안쪽에 누군가의 이름이 새겨져 있지만 읽을 수 없다.' },
-  oldPot: { name: '고대 토기', biome: 'ruins', icon: 'pot', text: '폐허 도시가 번성하던 때의 그릇. 바닥에 탑 문양이 찍혀 있다.' },
-  dragonFossil: { name: '용 비늘 화석', biome: 'volcano', icon: 'fossil', text: '돌이 된 용의 비늘. 아직도 손끝이 따뜻하다.' },
-  frozenQuill: { name: '얼어붙은 깃펜', biome: 'snow', icon: 'quill', text: '마탑의 마법사가 떨어뜨린 깃펜. 잉크가 얼어 있다.' },
-  pirateCompass: { name: '해적의 나침반', biome: 'coast', icon: 'compass', text: '바늘이 북쪽이 아니라 바다 한가운데를 가리킨다. 용궁 쪽이다.' },
-  starStone: { name: '별 모양 돌', biome: 'mountains', icon: 'star', text: '하늘에서 떨어진 돌. 밤이 되면 희미하게 빛난다.' },
-  raptorClaw: { name: '랩터 발톱 화석', biome: 'jungle', icon: 'claw', text: '지금의 랩터보다 훨씬 큰 발톱. 태고의 둥지에 사는 이들의 조상일지도.' },
-  boneFlute: { name: '뼈 피리', biome: 'graveyard', icon: 'flute', text: '불면 묘지의 안개가 잠시 걷힌다고 한다.' },
-  mossDoll: { name: '이끼 낀 인형', biome: 'forest', icon: 'doll', text: '엘프 아이의 장난감. 세계수의 잎으로 만든 옷을 입고 있다.' },
-  witchRing: { name: '늪 마녀의 반지', biome: 'swamp', icon: 'ring', text: '끼면 개구리 울음소리가 들린다. 빼는 게 좋겠다.' },
-  sandIdol: { name: '모래 우상', biome: 'wasteland', icon: 'idol', text: '투기장의 오크들이 섬기던 작은 우상. 이빨 자국이 나 있다.' },
-  lakeMirror: { name: '거울 호수의 조각', biome: 'lake', icon: 'mirror', text: '물처럼 일렁이는 거울 조각. 비춰 보면 하늘이 거꾸로 보인다.' },
-  towerKey: { name: '탑의 녹슨 열쇠', biome: 'tower', icon: 'key', text: '각인의 탑 문양이 새겨진 열쇠. 어느 문에 맞는지는 아직 모른다.' },
-};
-// 땅 파기 결과 [물건, 가중치] — 지역에 따라 몇 가지가 더 붙는다
-export const DIG_BASE = [['worm', 30], ['clay', 16], ['stone', 14], ['oldCoin', 6], ['seed', 5], ['gem', 1.5], ['artifact', 4]];
-export const DIG_BIOME = { forest: [['truffle', 6]], graveyard: [['bone', 18]], coast: [['shell', 14], ['pearl', 0.6]], volcano: [['obsidian', 4]], snow: [['frostLily', 3]], swamp: [['worm', 15]] };
-
 // ── 대장간: 만들 수 있는 장비 (장비 정보는 items.js 의 forged) ──
 export const FORGE = [
   { id: 'copperDagger', mats: { copperOre: 4, wood: 2 }, gold: 30 },
   { id: 'copperSword', mats: { copperOre: 6, wood: 2 }, gold: 40 },
-  { id: 'copperMail', mats: { copperOre: 8, clay: 2 }, gold: 45 },
+  { id: 'copperMail', mats: { copperOre: 8, stone: 2 }, gold: 45 },
   { id: 'huntersBow', mats: { hardwood: 4, wood: 4 }, gold: 60 },
   { id: 'ironSword', mats: { ironOre: 6, hardwood: 1, coal: 2 }, gold: 90 },
   { id: 'ironWaraxe', mats: { ironOre: 8, hardwood: 2, coal: 2 }, gold: 110 },
@@ -353,7 +330,7 @@ export const rfKey = (gear, slot) => gear?.[slot];
 export const REINFORCE_STEP = 0.06, REINFORCE_ARMOR = 0.02, REINFORCE_GEAR = 0.1; // 무기 피해 · 갑옷 받는 피해 · 왼손 · 장신구 능력치 (단계마다)
 
 // ── 잡화점: 파는 것 · 시세 (1시간마다 종류별로 값이 오르내리고, 두 가지는 인기 상품 ×1.8) ──
-export const SHOP_STOCK = ['potion1', 'potion2', 'potion3', 'turnipSeed', 'wheatSeed', 'carrotSeed', 'potatoSeed', 'strawberrySeed', 'pumpkinSeed', 'worm'];
+export const SHOP_STOCK = ['potion1', 'potion2', 'potion3', 'turnipSeed', 'wheatSeed', 'carrotSeed', 'potatoSeed', 'strawberrySeed', 'pumpkinSeed', 'starflowerSeed', 'worm'];
 export const SCROLL_SHOP = ['scroll_return', 'scroll_teleport', 'floatPotion']; // 마탑에서 판다
 // 사는 값: buy가 있으면 그대로 (포션 50 · 500 · 1000, 2026-12-04 사용자) · 씨앗 · 그 밖은 원래 값 ×3
 export const buyPrice = (id) => (GOODS[id].buy ? GOODS[id].buy : GOODS[id].cat === 'seed' ? Math.round(CROPS[GOODS[id].crop].seedPrice * 1.5) : Math.max(3, GOODS[id].price * 3));
@@ -369,9 +346,8 @@ export function market(now = Date.now()) {
   while (hot.length < 2) { const id = pool[Math.floor(rnd() * pool.length)]; if (!hot.includes(id)) hot.push(id); }
   return { win, mul, hot, nextIn: (win + 1) * 3600000 - now };
 }
-export const SELL_BONUS = { v: 1 }; // 숙련 「흥정」이면 1.1
 export function sellPrice(id, mk = market()) {
   const g = GOODS[id];
   if (!g || !g.price) return 0;
-  return Math.max(0, Math.min(Math.max(1, Math.round(g.price * 0.6 * SELL_BONUS.v * (mk.mul[g.cat] || 1) * (mk.hot.includes(id) ? 1.8 : 1))), buyPrice(id) - 1)); // 파는 값은 원래의 60% · 어떤 경우에도 사는 값보다 싸다 (2026-12-15 사용자)
+  return Math.max(0, Math.min(Math.max(1, Math.round(g.price * 0.6 * (mk.mul[g.cat] || 1) * (mk.hot.includes(id) ? 1.8 : 1))), buyPrice(id) - 1)); // 파는 값은 원래의 60% · 어떤 경우에도 사는 값보다 싸다 (2026-12-15 사용자)
 }

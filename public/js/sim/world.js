@@ -3,10 +3,9 @@
 import { SHELVED } from '../data/unlocks.js';
 import { needOf, STAGE2_REACH } from '../data/skillaim.js';
 import { WCOMBO, comboFam } from '../data/wcombo.js';
-import { MONSTERS, ALL_ZONES, DUMMIES, ECHOES, LORES, AFFIXES } from '../data/monsters.js';
+import { MONSTERS, ALL_ZONES, DUMMIES, ECHOES, AFFIXES } from '../data/monsters.js';
 import { zoneInit, zoneTick, zoneTakeMul, zoneHitMul, mirrorBounce, lightPillar, shiftShelves, arenaShift, shardHit, shardFakeDie, startIntro, introTick } from './towerzone.js';
 import { REACTIONS } from '../data/engravings.js';
-import { knackTick, hasKnack, BEASTS } from '../data/knacks.js';
 import { towerMul, isBossFloor, bossKit, CLIMB_SIGS } from '../data/tower.js';
 import { LOOT_RARITY } from '../data/crafting.js';
 import { rollTowerWeapon, W_RARITY } from '../data/weapons.js';
@@ -77,14 +76,12 @@ import { HornMethods } from './horn.js';
 import { TILE, T_FLOOR, T_WALL, T_LIQUID, T_CRACK, T_BUILD, T_GATE, T_DEEP, generateField } from './mapgen.js';
 import { buildOverworld, G, WORLD_ZONE, BIOME_LIST, ENTRANCES } from '../data/maps/overworld.js';
 import { BIOME_SANCTUM, SANCTUMS, SANCT_LIFE, sanctQuestDef, FIND_NAME, trainSpec } from '../data/sanctums.js';
-import { RACE_STORY } from '../data/lore.js';
 import { GOODS, MONSTER_DROPS, bagFits, bagAdd } from '../data/goods.js';
 import { eatInfo, mealEffect, registerDish } from '../data/cooking.js';
 import { initLife, lifeAction, startAction, updateLife } from './life.js';
 import { MIN_PER_SEC, absMin, isNight } from './time.js';
 import { BREATH } from '../data/learn.js';
 import { buildCave1 } from '../data/maps/cave1.js';
-import { STORY_ITEMS, BARRIERS, JOURNALS } from '../data/story.js';
 import { monsterStage, placeKey, STAGE_KILLS } from '../data/codex.js';
 
 export { TILE };
@@ -194,7 +191,7 @@ export class World {
     this.zElem = this.zone ? ZONE_ELEM[this.zone.id] : null;
     this.delayed = [];
     this.state = 'play'; // play | dead | done
-    this.loot = { echoes: {}, gold: 0, xp: 0, kills: {}, chests: 0, lores: [], banked: null };
+    this.loot = { echoes: {}, gold: 0, xp: 0, kills: {}, chests: 0, banked: null };
     this.regionSeen = new Set(); this.milestones = new Set(); this.regionCur = -1; this.regionT = 0; this.mileT = 0;
     this.discovered = new Set();
     this.burning = new Map(); this.frozen = new Map(); this.burntTrees = new Set(); this.burntSoil = new Map(); this.burnOrig = new Map(); this.envT = 0;
@@ -241,25 +238,14 @@ export class World {
       for (const c of m.chests) this.objects.push({ kind: 'chest', x: c.x * TILE + 8, y: c.y * TILE + 8, rich: c.rich, trap: c.trap, hidden: !!(c.rich && m.outdoor), veiled: !!this.veil?.has(c.y * this.tw + c.x), label: c.rich ? '숨겨진 보물 상자' : '보물 상자' });
       for (const c of m.camp || []) this.objects.push({ kind: 'camp', x: c.x * TILE + 8, y: c.y * TILE + 8, label: '야영지 · 쉬기', reusable: true });
       for (const c of m.merchant || []) this.objects.push({ kind: 'merchant', x: c.x * TILE + 8, y: c.y * TILE + 8, label: '떠돌이 상인', reusable: true, npc: { name: '떠돌이 상인 오반' } });
-      for (const c of m.shrines || []) this.objects.push({ kind: 'shrine', x: c.x * TILE + 8, y: c.y * TILE + 8, label: '낡은 제단 · 축복 받기' });
       if (m.stairs && this.tower) { const dp = this.towerDoorSpot(m); m.stairs = dp; } // 탑: 문은 걸어서 닿는 넓은 바닥 가운데에
       if (m.stairs && !this.dg?.final) this.objects.push({ kind: 'stairs', door: !!this.tower, reach: this.tower ? 30 : undefined, x: m.stairs.x * TILE + 8, y: m.stairs.y * TILE + 8, label: this.tower ? `계단 · ${this.tower.f}층 클리어` : this.dg ? `아래층으로 (지하 ${depth + 2}/${this.dg.floors}층)` : `아래층으로 (지하 ${depth + 2}층)`, reusable: true });
       if (this.dg?.final && m.lair) this.objects.push({ kind: 'bossSeal', x: m.lair.x * TILE + 8, y: m.lair.y * TILE + 22, label: '봉인된 문 · 우두머리의 방', reusable: true });
-      for (const l of m.lores) this.objects.push({ kind: 'lore', x: l.x * TILE + 8, y: l.y * TILE + 8, label: l.text ? '찢어진 기록 읽기' : '고대 석판 읽기', text: l.text });
-      for (const b of m.barriers || []) {
-        const def = BARRIERS[b.id], o = { kind: 'barrier', id: b.id, look: def.look, axis: b.axis, from: b.from, tiles: b.tiles, x: b.x * TILE + 8, y: b.y * TILE + 8, label: def.name, reusable: true };
-        this.objects.push(o);
-        if (this.story?.flags[`open:${b.id}`]) this.openBarrier(o, true);
-      }
       if (m.veil?.length) this.veil = new Set(m.veil); // 금 간 벽 너머 숨은 방 (깨면 걷힌다)
       this.secretVeil = new Map(); // 던전 비밀방: 금 간 벽 칸 → 덮인 칸 (그 벽을 깨면 그 방만 걷힌다)
       this.veilTile = new Map(); // 덮인 칸은 깨기 전까지 벽 칸으로 둔다 (2026-12-14 사용자: 까만 칸이 티 났다)
       for (const sc of m.secrets || []) if (sc.veil) { this.secretVeil.set(sc.crack, sc.veil); this.veil ||= new Set(); for (const i of sc.veil) { this.veil.add(i); if (!this.veilTile.has(i)) { this.veilTile.set(i, this.tiles[i]); this.tiles[i] = T_WALL; } } }
       if (this.secretVeil.size) for (const o of this.objects) if (o.kind === 'chest' && this.veil.has(Math.floor(o.y / TILE) * this.tw + Math.floor(o.x / TILE))) o.veiled = true;
-      for (const j of m.journals || []) {
-        const def = JOURNALS[j.id];
-        this.objects.push({ kind: 'journal', id: j.id, veiled: !!j.veiled, look: def.look, x: j.x * TILE + 8, y: j.y * TILE + 8, label: def.look === 'campfire' ? '꺼진 모닥불 · 일지 읽기' : `${def.title} 읽기`, reusable: true, read: !!this.codex?.journals?.[j.id] });
-      }
       for (const n of m.npcs || []) this.objects.push({ kind: 'npc', id: n.id, art: n.id, x: n.x * TILE + 8, y: n.y * TILE + 8, label: n.label || '이야기', reusable: true });
       this.memObjCount = this.objects.length; // 기억(열어 본 것)은 이 순번까지의 오브젝트에만
       if (memory) this.applyMemory(memory);
@@ -272,7 +258,7 @@ export class World {
       for (const [race, v] of Object.entries(m.villages || {})) this.addVillage(race, v);
       if (!this.coop && !this.pvp && !this.tower && !this.raid) initNpcLife(this); // NPC 하루 일과
       this.syncQuestThings();
-      initLife(this, practice ? null : life); // 캐기 · 나무 · 땅 파기 · 낚시 · 밭
+      initLife(this, practice ? null : life); // 캐기 · 나무 · 낚시 · 밭
       if (!SHELVED.has('sailing')) for (const dk of m.docks || []) this.objects.push({ kind: 'boat', x: dk.bx * TILE + 8, y: dk.by * TILE + 8, label: '배 타기', reusable: true });
       this.reveal(true);
     } else {
@@ -715,11 +701,10 @@ export class World {
     else p.swim = surface && this.tileAt(p.x, p.y) === T_DEEP && this.groundAt(p.x, p.y) !== G.LAVA;
     if (p.swim && !this.canSwim) this.toShore('헤엄칠 수 없어 물가로 나왔다'); // 수중 호흡이 끝나면
     if (p.swim && !p.wasSwim) this.emit({ t: 'splash', x: p.x, y: p.y });
-    if (p.swim) { p.swimAcc = (p.swimAcc || 0) + DT; if (p.swimAcc >= 1) { p.swimAcc = 0; this.knack('swim'); } }
     p.wasSwim = p.swim;
     if (this.wetTick(p)) return; // 탑의 물에 잠긴 곳 · 바다의 왕이 채운 물 (sim/wet.js)
     if (!this.map.underwater) { p.breath = null; return; }
-    const inf = !!p.buffs.waterBreath || this.f.has('deepBreath'), max = ((this.b.abilities?.waterBlessing ? BREATH.blessing : this.b.available?.includes('dive') ? BREATH.dive : BREATH.free) + (this.hasKnack('swimmer') ? 6 : 0)) * this.mod('breath') * (this.f.has('gills') ? PASSIVE_FX.gillsBreath : 1); // 아가미: 숨 최대 +100% // 아무것도 없으면 숨이 짧다
+    const inf = !!p.buffs.waterBreath || this.f.has('deepBreath'), max = ((this.b.abilities?.waterBlessing ? BREATH.blessing : this.b.available?.includes('dive') ? BREATH.dive : BREATH.free)) * this.mod('breath') * (this.f.has('gills') ? PASSIVE_FX.gillsBreath : 1); // 아가미: 숨 최대 +100% // 아무것도 없으면 숨이 짧다
     p.breathMax = max; if (p.breath == null) p.breath = max;
     const vent = this.objects.some((o) => o.kind === 'vent' && Math.hypot(o.x - p.x, o.y - p.y) < 24);
     if (inf) p.breath = max;
@@ -993,7 +978,7 @@ export class World {
       this.move(p, p.dvx * DT, p.dvy * DT);
     } else {
       const aiming = this.f.has('aimSlow') && (inp.attack || p.atkCd > 0.05);
-      const water = p.boat ? 150 / Math.max(1, d.moveSpeed) : p.swim ? (this.b.abilities?.waterBlessing ? 0.8 : 0.55) * (this.hasKnack('swimmer') ? 1.3 : 1) : this.map.underwater ? 0.8 : p.inWet ? 0.86 : 1;
+      const water = p.boat ? 150 / Math.max(1, d.moveSpeed) : p.swim ? (this.b.abilities?.waterBlessing ? 0.8 : 0.55) : this.map.underwater ? 0.8 : p.inWet ? 0.86 : 1;
       const spd = p.castT > 0 ? 0 : d.moveSpeed * this.mod('moveSpeed') * (p.boat ? 1 : 1 - slow) * (aiming ? d.aimSlow : 1) * (p.channel ? p.channel.spd ?? 0.5 : 1) * (p.charging ? 0.4 : 1) * (p.eating ? 0.35 : 1) * this.predatorSpeed(mx, my, ml) * water;
       if (p.slipT > 0) { p.slipT -= DT; const k = Math.min(1, DT * 2.4); p.slipVx = (p.slipVx ?? mx * spd) + (mx * spd - (p.slipVx ?? 0)) * k; p.slipVy = (p.slipVy ?? my * spd) + (my * spd - (p.slipVy ?? 0)) * k; this.move(p, p.slipVx * DT, p.slipVy * DT); } // 얼음판: 미끄러진다 (sim/frost.js)
       else { this.move(p, mx * spd * DT, my * spd * DT); p.slipVx = mx * spd; p.slipVy = my * spd; }
@@ -1008,7 +993,6 @@ export class World {
         else { p.dashAt = this.t; p.dashT = 0.16; p.dvx = dx * 400; p.dvy = dy * 400; }
         if (blink) p.invuln = Math.max(p.invuln, BLINK_T.lock + 0.08); // 대시는 무적이 아니다 (2026-12-16 사용자 · 그림자로 가라앉는 암살자 순간이동만 그동안)
         p.dashCharges--; if (p.dashRecharge <= 0) p.dashRecharge = d.dashCd * (1 - d.cdr);
-        this.knack('dash');
         if (p.castT > 0) { p.castT = 0; p.castSkill = null; this.emit({ t: 'text', x: p.x, y: p.y - 20, text: '시전 취소', color: '#a8b0c0' }); }
         if (this.raceRes?.dash) this.addRes(this.raceRes.dash);
         p.dashCd = 0.25;
@@ -1092,7 +1076,7 @@ export class World {
       if (o.hidden && !o.found) { if (dd < (this.d.senseR || 30)) { o.found = true; this.emit({ t: 'text', x: o.x, y: o.y - 18, text: '숨겨진 상자를 찾았다!', color: '#ffe8a0' }); this.emit({ t: 'ring', x: o.x, y: o.y, r: 22, color: '#ffe8a0' }); } else continue; }
       if (dd < (o.reach || 26) && dd < bd) { bd = dd; this.near = o; } // 계산대 너머의 주인처럼 멀리서도 닿는 것은 reach
     }
-    if (this.near && (this.near.kind === 'node' || this.near.kind === 'dig') && this.near.depleted) this.near = null;
+    if (this.near && this.near.kind === 'node' && this.near.depleted) this.near = null;
     this.act = this.near || p.swim ? null : lifeAction(this); // 나무 · 밭 · 물가
     if (!this.near && !this.act) this.waterAct = p.boat ? (this.canLand() ? '배에서 내리기' : null) : p.swim && this.canDive ? '잠수하기' : this.map.underwater ? '물 위로 떠오르기' : null;
     else this.waterAct = p.boat && this.canLand() ? '배에서 내리기' : null;
@@ -1440,7 +1424,7 @@ export class World {
     if (o.kind === 'portal') { this.state = 'done'; return; }
     if (o.kind === 'boat') { const p = this.player; p.boat = o; o.riding = true; p.x = o.x; p.y = o.y; p.swim = false; this.emit({ t: 'boatOn', x: o.x, y: o.y }); return; }
     if (o.kind === 'palaceGate') { this.signals.push({ t: 'enterZone', entrance: 'palace', x: o.x, y: o.y }); return; }
-    if (o.kind === 'node' || o.kind === 'dig') { startAction(this, o); return; }
+    if (o.kind === 'node') { startAction(this, o); return; }
     if (o.kind === 'gate') { this.signals.push({ t: 'enterZone', zone: o.zone }); return; }
     if (o.kind === 'station' && o.station === 'bed') { this.signals.push({ t: 'sleep' }); return; }
     if (o.kind === 'station') { this.signals.push({ t: 'openPanel', panel: o.panel, station: o.station }); return; }
@@ -1494,22 +1478,6 @@ export class World {
     if (o.kind === 'caveDoor') { this.signals.push({ t: 'enterZone', zone: o.zone, from: 'cave' }); return; }
     if (o.kind === 'towerDoor') { this.signals.push({ t: 'tower' }); return; }
     if (o.kind === 'raidAltar') { this.signals.push({ t: 'raid' }); return; } // 레이드 제단 // 각인의 탑 100층 (예전 층 고르기는 보류)
-    if (o.kind === 'journal') {
-      if (this.codex && !this.codex.journals?.[o.id]) { (this.codex.journals ||= {})[o.id] = true; this.signals.push({ t: 'codex' }); this.emit({ t: 'text', x: o.x, y: o.y - 18, text: '기록 도감에 남겼다', color: '#e8d8a8' }); }
-      o.read = true;
-      this.signals.push({ t: 'journal', id: o.id });
-      return;
-    }
-    if (o.kind === 'barrier') {
-      const def = BARRIERS[o.id], p = this.player, st = this.story;
-      let ok = false;
-      if (def.oneway) ok = o.from === 'north' ? p.y < o.y : o.from === 'south' ? p.y > o.y : o.from === 'west' ? p.x < o.x : p.x > o.x;
-      else if (def.need && st && (st.items[def.need] || 0) > 0) { ok = true; if (!def.keep) st.items[def.need]--; }
-      if (!ok) { this.emit({ t: 'text', x: o.x, y: o.y - 22, text: def.locked, color: '#d8c8a8' }); this.emit({ t: 'locked', x: o.x, y: o.y }); return; }
-      this.openBarrier(o);
-      this.emit({ t: 'banner', text: def.name, sub: def.open, color: '#e8dcc0' });
-      return;
-    }
     if (o.kind === 'stairs') {
       if (this.tower) { // 탑: 수호자를 쓰러뜨려야 계단이 열린다
         if (this.tower.boss && !this.tower.boss.dead) { this.emit({ t: 'text', x: o.x, y: o.y - 22, text: '층 수호자를 쓰러뜨려야 계단이 열린다', color: '#ff9a7a' }); return; }
@@ -1525,24 +1493,6 @@ export class World {
       if (!this.dg?.key) { this.emit({ t: 'text', x: o.x, y: o.y - 22, text: '잠겨 있다 · 열쇠지기가 열쇠를 지니고 있다', color: '#d8c8a8' }); this.emit({ t: 'locked', x: o.x, y: o.y }); return; }
       o.opened = true; this.objects = this.objects.filter((q) => q !== o);
       this.wakeDungeonBoss();
-      return;
-    }
-    if (o.kind === 'shrine') {
-      o.opened = true;
-      const opts = [
-        { name: '힘의 축복', good: '모든 피해 +25%', apply: (d) => { d.dmgMul *= 1.25; } },
-        { name: '강철의 축복', good: '받는 피해 -25%', apply: (d) => { d.dmgTakenMul *= 0.75; } },
-        { name: '바람의 축복', good: '이동·공격 속도 +20%', apply: (d) => { d.moveSpeed *= 1.2; d.atkSpeed *= 1.2; } },
-        { name: '피의 축복', good: '흡혈 +8%', apply: (d, s) => { s.lifesteal = (s.lifesteal || 0) + 8; } },
-        { name: '지혜의 축복', good: '스킬 쿨타임 -30%, 얻는 종족 자원 +30%', apply: (d) => { d.skillCdMul *= 0.7; d.resGain *= 1.3; } },
-        { name: '생명의 축복', good: '최대 체력 +20%, 체력 모두 회복', apply: (d) => { d.maxHp = Math.round(d.maxHp * 1.2); } },
-      ];
-      const pick = opts[this.rng.int(0, opts.length - 1)];
-      pick.apply(this.d, this.s);
-      this.player.hp = pick.name === '생명의 축복' ? this.d.maxHp : Math.min(this.player.hp, this.d.maxHp);
-      this.blessing = pick;
-      this.emit({ t: 'banner', text: pick.name, sub: `${pick.good} · 이 지역을 떠날 때까지`, color: '#c9a8ff' });
-      this.emit({ t: 'ring', x: o.x, y: o.y, r: 40, color: '#c9a8ff' });
       return;
     }
     if (o.kind === 'chest') {
@@ -1575,23 +1525,6 @@ export class World {
       }
       return;
     }
-    if (o.kind === 'lore') {
-      o.opened = true;
-      const text = o.text || LORES[this.rng.int(0, LORES.length - 1)];
-      this.loot.lores.push(text);
-      if (this.codex && !(this.codex.lore || []).includes(text)) { (this.codex.lore ||= []).push(text); this.signals.push({ t: 'codex' }); this.emit({ t: 'text', x: o.x, y: o.y - 16, text: '새 기록 · 도감 +1', color: '#8fd0ff' }); }
-      this.signals.push({ t: 'lore', text });
-    }
-  }
-
-  // 길을 막는 것을 연다: 칸을 바닥으로 되돌리고 저장에 남긴다
-  openBarrier(o, silent = false) {
-    o.opened = true; o.reusable = false;
-    for (const i of o.tiles) if (this.tiles[i] === T_GATE) this.tiles[i] = T_FLOOR;
-    if (silent || !this.story) return;
-    this.story.flags[`open:${o.id}`] = true;
-    this.emit({ t: 'barrierOpen', x: o.x, y: o.y, look: o.look });
-    this.signals.push({ t: 'save' });
   }
 
   // 피의 마법: 모자란 종족 자원 1당 최대 HP 0.5%를 대신 낸다 (HP 20%는 남긴다)
@@ -2433,7 +2366,7 @@ export class World {
     if (!this._consumeNow && this.state === 'play') return this.startConsume('eat', EAT_T.food, () => this.eat(id));
     life.bag[id]--;
     if (info.heal > 0) p.potionCd = POTION_CD;
-    p.hp = Math.min(this.d.maxHp, p.hp + this.d.maxHp * info.heal * (this.hasKnack('cook') ? 1.2 : 1)); // 숙련 「손맛」
+    p.hp = Math.min(this.d.maxHp, p.hp + this.d.maxHp * info.heal);
     const eff = this.clock && mealEffect(info, absMin(this.clock));
     if (eff && this.persist) { const i = this.persist.findIndex((x) => x.id === 'meal'); if (i >= 0) this.persist.splice(i, 1); this.persist.push(eff); this.applyPersist(); }
     this.emit({ t: 'eat', x: p.x, y: p.y, id, heal: Math.round(this.d.maxHp * info.heal), eff: eff?.name, color: eff?.color });
@@ -2487,9 +2420,8 @@ export class World {
     return this.useItem(have.find((id) => GOODS[id].use.heal >= lost - 0.05) || have[have.length - 1]);
   }
 
-  // 숙련: 행동을 세고, 깨달으면 바깥(main)에 알린다
-  knack(act, n = 1) { const k = this.life?.knack; if (!k || this.practice || this.training) return; for (const id of knackTick(k, act, () => this.rng.next(), n)) this.signals.push({ t: 'knack', id }); }
-  hasKnack(id) { return hasKnack(this.life?.knack, id); }
+  // 여정이 세는 것 (낚시 · 요리 · 수확) — 숙련은 없앴다 (2026-12-25 사용자)
+  did(act) { const k = this.life?.knack; if (k && !this.practice && !this.training) k.n[act] = (k.n[act] || 0) + 1; }
 
   // CC 정리: 같은 적에게 6초 안에 기절 · 빙결 · 공포를 거듭 걸면 0.5배 → 0.25배, 세 번째 뒤엔 3초 동안 내성 (0.35초 미만의 짧은 경직은 세지 않는다)
   ccTime(e, dur) {
@@ -2597,10 +2529,6 @@ export class World {
     if (e.def.shield && (opt.src === 'attack') && Math.sign(p.x - e.x) === e.dir && !(e.st.frozen > 0)) {
       mult *= 1 - e.def.shield;
       if (this.rng.chance(0.3)) this.emit({ t: 'text', x: e.x, y: e.y - 18, text: '막힘', color: '#a8b0c0' });
-    }
-    if (opt.src === 'attack' && !opt.fromDot) { // 숙련: 등 뒤 치기 · 원거리 명중
-      if (this.b.weapon?.kind === 'proj') this.knack('rangedHit');
-      else if (e.dir && Math.sign(p.x - e.x) === -e.dir && e.def.ai !== 'dummy') this.knack('backstab');
     }
     if (e.st.mark > 0) mult *= 1.2;
     if (e.guardT > 0) mult *= 0.6; // 몬스터 회복 · 보호: 잠깐 받는 피해 -40%
@@ -2881,7 +2809,7 @@ export class World {
       const pr = p.parry; p.parryT = 0;
       this.emit({ t: 'parry', x: p.x, y: p.y });
       this.emit({ t: 'hitstop', v: 0.12 });
-      this.knack('block');
+     
       if (pr.gain) this.addRes(pr.gain);
       for (const e of this.enemiesNear(p.x, p.y, pr.r)) { this.hitEnemy(e, this.skillAtk('phys') * pr.mul, 'phys', true); if (pr.stun && !e.dead) this.stunE(e, e.def.elite ? pr.stun * 0.35 : pr.stun); }
       this.motion('bash', 0.35);
@@ -2895,7 +2823,6 @@ export class World {
         if (this.raceRes?.dodge) this.addRes(this.raceRes.dodge);
         this.emit({ t: 'dodgeFx', x: p.x, y: p.y, fx: fx ?? attacker?.x ?? p.x - p.dir }); // 회피: 크게 보이게 (글씨 · 비켜서는 잔영)
         p.invuln = 0.15;
-        if (attacker) this.knack('dodge');
         for (const tr of this.b.triggers.dodge) if (this.trig(tr)) this.doAction(tr.action, attacker, p);
         if (f.has('dodgeCounter')) p.counterCritT = this.t + PASSIVE_FX.dodgeCounterT;
         return;
@@ -2912,7 +2839,7 @@ export class World {
     if (p.stillT >= 1 && this.f.has('stillGuard')) dmg *= 0.5; // 각인 「바위의 인내」: 1초 동안 가만히 있으면 다시 움직일 때까지 받는 피해 -50%
     if (this.f.has('resGuard') && p.res >= 50) dmg *= 0.9;
     if (f.has('heavyBody') && (p.slowT > 0 || p.st.chill || p.rootT > 0)) dmg *= PASSIVE_FX.heavyBody; // 무거운 몸: 느려져 있으면 -25%
-    if (front) { dmg *= 0.75; this.knack('block'); if (attacker && !attacker.dead) this.damageEnemy(attacker, raw * 0.25, 'phys', { src: 'reflect', color: '#a8c8ff' }); /* 수호기사: 정면으로 막으면 25%를 되갚는다 */ this.emit({ t: 'block', x: p.x + p.aimX * 8, y: p.y - 6 + p.aimY * 8, small: true }); }
+    if (front) { dmg *= 0.75; if (attacker && !attacker.dead) this.damageEnemy(attacker, raw * 0.25, 'phys', { src: 'reflect', color: '#a8c8ff' }); /* 수호기사: 정면으로 막으면 25%를 되갚는다 */ this.emit({ t: 'block', x: p.x + p.aimX * 8, y: p.y - 6 + p.aimY * 8, small: true }); }
     else if ((this.b.weapon.guard || this.b.offItem?.guard) && fx != null && !opt.direct) { // 방패(무기 · 왼손): 앞에서 오는 피해를 줄인다
       const vx = fx - p.x, vy = fy - p.y, l = Math.hypot(vx, vy) || 1;
       if ((vx * p.aimX + vy * p.aimY) / l > 0.25) { if (this.b.offItem?.guard) p.offShowT = this.t + 0.6; dmg *= 1 - Math.min(0.9, Math.max(this.b.weapon.guard || 0, this.b.offItem?.guard || 0) * (f.has('shieldX2') ? 2 : 1)); shieldBlock = true; this.emit({ t: 'block', x: p.x + p.aimX * 8, y: p.y - 6 + p.aimY * 8, small: true }); } // 철벽(숨은 각인): 방패가 줄이는 피해 2배
@@ -3226,15 +3153,6 @@ export class World {
       return;
     }
     this.hidKill(e); // 숨은 각인: 학살자 · 쉰 개의 무덤 · 검귀
-    if (!e.summoned && e.def.ai !== 'dummy' && !selfDestruct) { // 숙련: 어떤 상태의 적을 어떻게 쓰러뜨렸나
-      const st = e.st;
-      if (st.burn) this.knack('killBurning');
-      if (st.chill || st.frozen > 0) this.knack('killChilled');
-      if (st.poison) this.knack('killPoisoned');
-      if (st.shock) this.knack('killShocked');
-      if (this.b.weapon?.kind === 'proj') this.knack('rangedKill');
-      if (BEASTS.test(e.defId)) this.knack('hunt');
-    }
     if (e.doom) {
       this.emit({ t: 'skillAoe', x: e.x, y: e.y, r: 90, elem: 'dark', fx: 'doom', ult: true });
       for (const o of this.enemiesNear(e.x, e.y, 90)) { this.applyStatus(o, 'curse', 6); this.damageEnemy(o, e.doom.atk * 1.8, 'mag', { src: 'aoe', elem: 'dark' }); }
@@ -3250,15 +3168,6 @@ export class World {
       k[e.defId] = (k[e.defId] || 0) + 1;
       const after = monsterStage(e.defId, k[e.defId]);
       if (after > before) { this.emit({ t: 'codexStage', name: def.name, stage: after, x: e.x, y: e.y, next: STAGE_KILLS[after] }); this.signals.push({ t: 'codex' }); }
-    }
-    if (this.story) {
-      for (const [id, it] of Object.entries(STORY_ITEMS)) {
-        const ch = it.from[e.defId];
-        if (!ch || (it.done && this.story.flags[it.done])) continue;
-        const onGround = this.drops.filter((d) => d.kind === 'story' && d.id === id).length;
-        if ((this.story.items[id] || 0) + onGround >= it.max) continue;
-        if (this.rng.chance(ch)) this.spawnDrop(e.x, e.y, 'story', id);
-      }
     }
     this.emit({ t: 'death', x: e.x, y: e.y, color: def.pal.a, big: def.elite, defId: e.defId, dir: e.dir, half: e.isHalf || undefined }); // half: 갈라진 슬라임 왕의 작은 몸 (녹아 사라진다)
     if (def.elite || e.champion) { this.emit({ t: 'hitstop', v: 0.25 }); this.emit({ t: 'banner', text: `${e.champion || def.name} 처치!`, color: '#ffcf5a' }); }
@@ -3619,11 +3528,7 @@ export class World {
           const L = LOOT_RARITY[dr.id.loot.r]; this.signals.push({ t: 'lootWeapon', rec: dr.id });
           this.emit({ t: 'text', x: p.x, y: p.y - 28, text: `${L.name} 무기!`, color: L.color }); if (dr.id.loot.r >= 3) { this.emit({ t: 'shake', v: 3 }); this.emit({ t: 'ring', x: p.x, y: p.y, r: 40, color: L.color }); }
         } else if (dr.kind === 'shard') { this.signals.push({ t: 'shard', race: dr.id }); this.emit({ t: 'shardGet', race: dr.id, x: p.x, y: p.y }); }
-        else if (dr.kind === 'story') {
-          const n = this.story.items[dr.id] = (this.story.items[dr.id] || 0) + 1;
-          this.emit({ t: 'storyItem', id: dr.id, n, max: STORY_ITEMS[dr.id].max, x: p.x, y: p.y });
-          this.signals.push({ t: 'save' });
-        } else if (dr.kind === 'core') { // 핵은 줍는 순간 내 것 (죽어도 잃지 않는다)
+        else if (dr.kind === 'core') { // 핵은 줍는 순간 내 것 (죽어도 잃지 않는다)
           this.signals.push({ t: 'core', eid: dr.id });
           this.emit({ t: 'coreGet', eid: dr.id, x: p.x, y: p.y });
         } else {

@@ -192,11 +192,9 @@ export function generateField(zone, seed, depth = 0, size = null) {
     }
     return list;
   };
-  const lores = place(Math.max(1, Math.round(5 * AF)), 20, 7);
   const camp = place(2, Math.floor(far * 0.35), 10);
   for (const c of camp) carve(c.x, c.y, 2);
   const merchant = place(1, 25, 8);
-  const shrines = place(Math.max(1, Math.round(2 * AF)), 18, 8);
   const goblins = place(2, 25, 8);
   const stairs = { x: lair.x + 3, y: lair.y };
   if (get(stairs.x, stairs.y) !== T_FLOOR) { // 벽 속 · 맵 밖이면 둥지 둘레에서 걸어서 닿는 가장 가까운 바닥 (2026-12-14 · 계단이 벽에 박혀 막히던 것)
@@ -216,7 +214,7 @@ export function generateField(zone, seed, depth = 0, size = null) {
     deco.push({ x: x * TILE + rng.int(2, 13), y: y * TILE + rng.int(4, 14), kind: rng.pick(zone.deco), v: rng.int(0, 3) });
   }
 
-  return { tw, th, tiles: t, start, lair, camps, champions, chests, lores, secrets, deco, regions, regionInfo, camp, merchant, shrines, goblins, stairs };
+  return { tw, th, tiles: t, start, lair, camps, champions, chests, secrets, deco, regions, regionInfo, camp, merchant, goblins, stairs };
 
   function carve(cx, cy, r) {
     for (let y = cy - r; y <= cy + r; y++) for (let x = cx - r; x <= cx + r; x++) {

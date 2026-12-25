@@ -1,4 +1,4 @@
-// 생활 그림: 바위 · 광맥 · 덤불 · 꽃 · 반짝이는 흙 · 그루터기 · 손에 든 도구 · 찌와 낚싯줄 · 밭과 작물
+// 생활 그림: 바위 · 광맥 · 덤불 · 꽃 · 그루터기 · 손에 든 도구 · 찌와 낚싯줄 · 밭과 작물
 import { TILE } from '../sim/mapgen.js';
 import { CROPS } from '../data/goods.js';
 import { iconCanvas, toolKey } from './icons.js';
@@ -129,17 +129,6 @@ export function drawNode(g, o, t) {
       g.fillStyle = OL; g.beginPath(); g.moveTo(x - 6, y - 1); g.lineTo(x, y - 9); g.lineTo(x + 6, y - 1); g.fill(); g.fillStyle = '#f4e0c8'; g.beginPath(); g.moveTo(x - 4, y - 2); g.lineTo(x, y - 8); g.lineTo(x + 4, y - 2); g.fill();
       return;
     }
-  }
-}
-// 반짝이는 흙: 봉긋한 흙 더미와 반짝임 (판 자리는 구멍)
-export function drawDig(g, o, t) {
-  const x = Math.round(o.x), y = Math.round(o.y);
-  if (o.depleted) { ell(g, x, y, 6, 3, '#3a2818'); ell(g, x, y - 1, 4, 2, '#24180e'); R(g, '#6a4a2e', x - 7, y - 1, 2, 1); R(g, '#6a4a2e', x + 5, y + 1, 2, 1); return; }
-  ell(g, x, y, 7, 3.5, OL); ell(g, x, y - 1, 6, 3, '#7a5a38'); ell(g, x - 1, y - 2, 4, 1.8, '#9a7a50');
-  for (const [dx, dy] of [[-3, 0], [2, -1], [4, 1]]) R(g, '#5a3e24', x + dx, y + dy, 1, 1);
-  for (let i = 0; i < 3; i++) {
-    const ph = (t * 0.9 + i * 0.37 + o.x * 0.01) % 1;
-    if (ph < 0.35) { const k = Math.sin(ph / 0.35 * Math.PI), sx = x - 4 + i * 4, sy = y - 4 - i % 2 * 2; g.fillStyle = `rgba(255,248,210,${k})`; g.fillRect(sx, sy - 1, 1, 3); g.fillRect(sx - 1, sy, 3, 1); }
   }
 }
 // 그루터기 (다시 자라는 중)
