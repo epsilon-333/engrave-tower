@@ -3,7 +3,7 @@
 import { hexA } from './color.js';
 import { TILE, T_LIQUID } from '../sim/mapgen.js';
 import { zone3Event, drawZone3 } from './zonefx.js';
-import { renderMap } from './tiles.js';
+import { mapSoon, mapNow } from './tiles.js';
 import { sprite, frames } from './assets.js';
 import { RACE_ART } from '../data/art.js';
 import { sfx } from '../audio.js';
@@ -25,7 +25,8 @@ export function towerEvent(R, w, ev) {
   if (zone3Event(R, w, ev)) return true;
   switch (ev.t) {
     case 'note': R.note(ev.text, ev.color); return true;
-    case 'mapChanged': R.mapCanvas = renderMap(w); return true;
+    case 'mapSoon': mapSoon(R, w, ev); return true;
+    case 'mapChanged': R.mapCanvas = mapNow(R, w); return true;
     case 'tileWarn': (R.tileWarns ||= []).push({ tiles: ev.tiles, t: ev.dur, max: ev.dur, color: ev.color }); sfx('windup', { vol: 0.5, rate: 0.7 }); return true;
     case 'gustTele': R.gustTele = { ang: ev.ang, t: ev.dur, max: ev.dur }; sfx('dash', { vol: 0.4, rate: 0.6 }); return true;
     case 'gust': { // 바람줄기가 화면을 가로지른다 · 꽃잎이 흩날린다

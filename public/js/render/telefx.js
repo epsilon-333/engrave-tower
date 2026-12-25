@@ -1,0 +1,23 @@
+// 맞을 자리의 예고 (모든 몬스터 · 보스가 함께 쓴다): 그 땅이 갈라지고 금이 가운데부터 바깥으로 달아오른다 → 테까지 다 달아오르는 순간 맞는다 (2026-12-25 · 점을 뿌린 원과 점선 고리 대신)
+//   갈라진 결(128칸마다 이어지는 한 장)을 한 번 만들어 두고 넓이 · 단계마다 한 장씩 그려 붙인다 → 장면마다 점 몇천 개를 찍던 것보다 가볍다
+import { R, hs, noise, pixels, tileField } from './fxkit.js';
+const T = 128, GY = 0.62, HOT = ['#2a0608', '#6e1414', '#b82a18', '#ee5a20', '#ff9c34', '#ffd878', '#fff6d8'], CF = {};
+// 조각 사이 틈까지의 거리: 128 / n 칸마다 씨앗 하나 (둘레까지 이어 붙는다)
+const cracks = (n) => { if (CF[n]) return CF[n]; const m = T / n, F = (CF[n] = new Float32Array(T * T)), P = []; for (let j = 0; j < m; j++) for (let i = 0; i < m; i++) P.push([(i + 0.5 + (hs(i * 3 + n, j * 7) - 0.5) * 0.95) * n, (j + 0.5 + (hs(i * 5, j * 11 + n) - 0.5) * 0.95) * n]);
+  for (let y = 0; y < T; y++) for (let x = 0; x < T; x++) { const X = x + 0.5 + (noise(x, y, 4, 3) - 0.5) * 3, Y = y + 0.5 + (noise(x, y, 4, 4) - 0.5) * 3, ci = Math.floor(X / n), cj = Math.floor(Y / n); let a = 1e9, b = 1e9; for (let j = cj - 2; j <= cj + 2; j++) for (let i = ci - 2; i <= ci + 2; i++) { const q = P[((j % m) + m) % m * m + ((i % m) + m) % m], dx = X - q[0] - Math.floor(i / m) * T, dy = Y - q[1] - Math.floor(j / m) * T, d = dx * dx + dy * dy; if (d < a) { b = a; a = d; } else if (d < b) b = d; } F[y * T + x] = Math.sqrt(b) - Math.sqrt(a); }
+  return F; };
+let N4 = null, N8 = null; const nz = () => { N4 ||= tileField(T, 4, 4, (a, b) => hs(a * 3.1 + b * 17.3, 6)); N8 ||= tileField(T, 8, 8, (a, b) => hs(a * 3.1 + b * 17.3, 11)); };
+const lit = (h) => HOT[h > 0.86 ? 6 : h > 0.68 ? 5 : h > 0.48 ? 4 : h > 0.28 ? 3 : h > 0.08 ? 2 : 1];
+export const TELE_N = 12;
+// 원 하나 (r 맞는 넓이 · s 0~11): 바깥 테는 처음부터 또렷하고 · 달아오른 데가 s 만큼 번져 있다 · inn 이 있으면 그 안은 멀쩡한 땅
+export const teleCircle = (r, s, sd = 0, inn = 0) => { const q = R(r), W = q * 2 + 8, H = R(q * 2 * GY) + 8, C = cracks(q < 34 ? 8 : 16), p = (s + 1) / TELE_N, front = inn + (q - inn) * (0.12 + 0.92 * p), soft = Math.max(8, (q - inn) * 0.72), ox = sd * 37 + 9, oy = sd * 53 + 5; nz();
+  return pixels(`tele${q}_${s}_${sd}_${R(inn)}`, W, H, (x, y) => { const X = x + 0.5 - W / 2, Y = (y + 0.5 - H / 2) / GY, d = Math.sqrt(X * X + Y * Y); if (d > q + 2) return null; const k = ((y + oy) & 127) * T + ((x + ox) & 127), e = Math.min(q - d, inn ? d - inn : 1e9) + (N4[k] - 0.5) * 3.4; if (e < 0) return null;
+    if (e < 1.5) return N4[(k + 64) & 16383] < 0.2 ? [HOT[2], 0.9] : [p < 0.4 ? HOT[4] : p < 0.75 ? HOT[5] : HOT[6], 1]; if (e < 2.9) return [HOT[0], 0.75];
+    const h = (front - d + (N8[k] - 0.5) * 9) / soft, w = C[k]; if (h < 0) return w < 1.5 ? [HOT[1], 0.62] : [HOT[1], 0.17];
+    if (w < 1.3 + 0.45 * p) return [lit(Math.min(q > 90 ? 0.85 : 1, h * (0.55 + 0.45 * p) + 0.12)), 1]; /* 아주 넓은 것은 하얗게까지는 안 간다 */ if (w < 3.2) return [HOT[2], 0.42]; return [HOT[1], 0.3 + 0.08 * p]; }); };
+// 길 하나: 시작한 자리부터 끝으로 달아오른다 · 한 물건에 그림판 하나 (차오른 만큼 바뀔 때만 다시 칠한다)
+export function teleLane(f, key) { const L = Math.hypot(f.x2 - f.x1, f.y2 - f.y1) || 1, ux = (f.x2 - f.x1) / L, uy = (f.y2 - f.y1) / L, hw = Math.max(2, R((f.w || 6) / 2)), x0 = Math.floor(Math.min(f.x1, f.x2) - hw - 2), y0 = Math.floor(Math.min(f.y1, f.y2) - hw - 2), W = Math.ceil(Math.max(f.x1, f.x2) + hw + 2) - x0, H = Math.ceil(Math.max(f.y1, f.y2) + hw + 2) - y0, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+  const g = cv.getContext('2d'), im = g.createImageData(W, H), C = cracks(8), P = [], sd = (R(f.x1) * 7 + R(f.y1) * 13) & 63; for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const X = x0 + x + 0.5 - f.x1, Y = y0 + y + 0.5 - f.y1, d = X * ux + Y * uy, v = Math.abs(-X * uy + Y * ux); if (d < -1 || d > L + 1 || v > hw) continue; const e = Math.min(hw - v, d + 1, L + 1 - d) + (hw > 4 ? (noise(x + sd, y, 5, 6) - 0.5) * 1.6 : 0); if (e < 0) continue; P.push(y * W + x, d, e < 1.25 ? 1 : e < 2.3 && hw > 4 ? 2 : 0, C[((y0 + y) & 127) * T + ((x0 + x) & 127)]); }
+  return { key, L, x0, y0, cv, g, B: new Uint32Array(im.data.buffer), im, P, step: -1 }; }
+const RGB = HOT.map((c) => (parseInt(c.slice(5, 7), 16) << 16) | (parseInt(c.slice(3, 5), 16) << 8) | parseInt(c.slice(1, 3), 16)), A = (i, a) => ((R(a * 255) << 24) | RGB[i]) >>> 0;
+export function paintLane(c, fill, p) { const { B, P } = c; B.fill(0); const edge = p < 0.4 ? 4 : p < 0.75 ? 5 : 6; for (let i = 0; i < P.length; i += 4) { const h = (fill - P[i + 1]) / 60, k = P[i + 2], w = P[i + 3]; let v; if (k === 1) v = A(h > 0 ? edge : 3, h > 0 ? 1 : 0.85); else if (k === 2) v = A(0, 0.6); else if (h < 0) v = w < 1.4 ? A(1, 0.6) : A(1, 0.18); else if (w < 1.35) { const z = Math.min(1, h * (0.55 + 0.45 * p)); v = A(z > 0.97 ? 5 : z > 0.45 ? 4 : z > 0.14 ? 3 : 2, 1); } else v = w < 3.2 ? A(2, 0.45) : A(1, 0.36); B[P[i]] = v; } c.g.putImageData(c.im, 0, 0); }

@@ -24,6 +24,9 @@ const questMarkOf = (w, o) => { const q = w.questMarks; if (!q) return null; ret
 const gKeyCap = () => String(keyLabel(keyFor('KeyG'))).slice(0, 2); // 상호작용 키 (바꾼 키)
 import { PASSIVE_NAME, FONT, ROLE_GLYPH, modLines } from './renderer.js';
 
+// 버프 이름을 붙여 준 스킬 (장면마다 스킬 340개를 뒤지지 않게 한 번 찾아 둔다)
+const BUFF_SK = new Map(), buffSkill = (id) => { if (!BUFF_SK.has(id)) BUFF_SK.set(id, Object.values(SKILLS).find((k) => k.do.some((o) => o.op === 'buff' && o.id === id)) || null); return BUFF_SK.get(id); };
+
 export const HudMethods = {
   drawTexts(w, dt) {
     const g = this.g, u = this.u;
@@ -123,9 +126,27 @@ export const HudMethods = {
 
   // 판 (2026-12-05 · 「나무 판 · 놋쇠 모서리」 · 시안 ui-proposal-pixel.html 2번): 밤색 선 · 나무 테 · 어두운 가죽 안쪽
   // 큰 판은 네 모서리에 놋쇠 쇠붙이 + 못, 얇은 판(이름표 · 줄 · 칸)은 놋쇠 꺾쇠. 테는 판 바깥으로 둘러 안쪽 자리는 그대로
+  // 같은 크기의 판은 한 번 그려 두고 다시 붙인다 (판 하나에 네모를 쉰 번 넘게 칠하던 것 · 렉 줄이기 2026-12-25)
   panel(x, y, w, h) {
+    x = Math.round(x); y = Math.round(y); w = Math.round(w); h = Math.round(h); if (!(w > 0 && h > 0)) return;
+    const b = this.u, t = w >= 40 * b && h >= 30 * b ? 3 * b : 2 * b, C = (this._pnl ||= new Map()), key = `${w}|${h}|${b}`; let c = C.get(key);
+    if (c === undefined) { C.set(key, null); if (C.size > 90) C.delete(C.keys().next().value); return this.panelDraw(x, y, w, h); } // 처음 보는 크기는 그냥 그린다 (한 번만 쓰고 마는 크기가 많다)
+    if (!c) { c = document.createElement('canvas'); c.width = w + 2 * t; c.height = h + 2 * t; const g0 = this.g; this.g = c.getContext('2d'); try { this.panelDraw(t, t, w, h); } finally { this.g = g0; } C.set(key, c); }
+    this.g.drawImage(c, x - t, y - t);
+  },
+  // 잘 안 바뀌는 조각(스킬 칸 · 체력 막대 · 작은 지도): 모양(sig)이 바뀔 때만 다시 그리고 장면마다 한 장으로 붙인다. draw 는 화면 좌표 그대로 그린다
+  hudPiece(id, sig, x, y, w, h, draw) {
+    x = Math.floor(x); y = Math.floor(y); w = Math.ceil(w); h = Math.ceil(h); if (!(w > 0 && h > 0)) return;
+    const C = (this._pcs ||= new Map()); let c = C.get(id);
+    if (!c || c.cv.width !== w || c.cv.height !== h) { const cv = document.createElement('canvas'); cv.width = w; cv.height = h; c = { cv, g: cv.getContext('2d'), sig: null }; C.set(id, c); }
+    if (c.sig !== sig) {
+      c.sig = sig; const g0 = this.g, g = (this.g = c.g); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, w, h); g.setTransform(1, 0, 0, 1, -x, -y); g.imageSmoothingEnabled = false; g.globalAlpha = 1;
+      try { draw(); } finally { this.g = g0; }
+    }
+    this.g.drawImage(c.cv, x, y);
+  },
+  panelDraw(x, y, w, h) {
     const g = this.g, b = this.u;
-    x = Math.round(x); y = Math.round(y); w = Math.round(w); h = Math.round(h);
     const big = w >= 40 * b && h >= 30 * b, t = big ? 3 * b : 2 * b; // 테 두께
     const X = x - t, Y = y - t, W = w + 2 * t, H = h + 2 * t;
     g.fillStyle = '#1a110a'; g.fillRect(X, Y, W, H);
@@ -195,20 +216,20 @@ export const HudMethods = {
     const GR = this.guideRects = {};
     GR.hp = { x: fx, y: fy, w: pw + 6 * u + bw, h: frameH };
     // 초상화 + 체력
-    this.panel(fx, fy, pw, pw);
     const art = RACE_ART[w.b.race];
     // 초상화: 얼굴만 자르지 않고 온몸을 (숨쉬는 동작 그대로 · 빈 칸은 잘라 내고 칸에 맞는 정수 배율)
-    const fl = frames(art.base, 'idle'), face = sprite(fl[Math.floor(w.t * 6) % fl.length], art.tint || '');
+    const fl = frames(art.base, 'idle'), fi = Math.floor(w.t * 6) % fl.length, face = sprite(fl[fi], art.tint || '');
+    this.hudPiece('face', `${art.base}|${art.tint || ''}|${fi}|${u}|${face ? 1 : 0}`, fx - 4 * u, fy - 4 * u, pw + 8 * u, pw + 8 * u, () => { const g = this.g;
+    this.panelDraw(fx, fy, pw, pw);
     g.fillStyle = '#6e5a40'; g.fillRect(fx, fy, pw, pw); g.fillStyle = '#7e6848'; g.fillRect(fx, fy, pw, Math.round(pw * 0.55)); // 밝은 나무 바탕 (짙은 외곽선 다리가 묻히지 않게)
     if (face) {
       const bb = this.spriteBox(fl[0], art.tint || '', sprite(fl[0], art.tint || ''));
       const fs = Math.max(1, Math.floor(Math.min((pw - 2 * u) / bb.w, (pw - 4 * u) / bb.h)));
       g.imageSmoothingEnabled = false;
       g.drawImage(face, bb.x, 0, bb.w, face.height, Math.round(fx + (pw - bb.w * fs) / 2), Math.round(fy + pw - 3 * u - (bb.y + bb.h) * fs), bb.w * fs, face.height * fs);
-    }
+    } });
     const bx = fx + pw + 6 * u, m0 = fy;
     // 체력 막대 (시안 2번): 놋쇠 테 · 어두운 홈 · 두 겹 빨강 + 위 밝은 줄 · 10% 눈금 · 깎인 몫은 종이색으로 잠깐 남는다
-    this.brassBar(bx, m0, bw, bh);
     const hpK = Math.max(0, Math.min(1, p.hp / d.maxHp));
     // 깎일 때: 빨강은 바로 줄고 깎인 몫(종이색)은 0.4초 멈췄다가 부드럽게 빠진다 · 회복: 초록 몫이 먼저 보이고 빨강이 차오른다
     const ft = dt || 0.016, prev = this.hpPrev ?? hpK;
@@ -221,30 +242,35 @@ export const HudMethods = {
     let show = Math.min(hpK, this.hpFill ?? hpK);
     if (show < hpK) show = Math.min(hpK, show + Math.max(0.05, (hpK - show) * 1.4) * ft);
     this.hpFill = show;
+    const blink = hpK < 0.3 && Math.floor(w.t * 3) % 2, resK = R ? Math.max(0, Math.min(1, p.res / 100)) : 0, full = R && resK >= 1 && Math.floor(w.t * 4) % 2 ? 1 : 0, shK = p.shield > 0 ? Math.min(1, p.shield / d.maxHp) : 0, hpS = `${Math.ceil(p.hp)} / ${d.maxHp}`;
+    let ry = m0 + bh + 3 * u; const ryR = ry + u, resS = R ? `${R.name} ${Math.floor(p.res)}` : '', hpW = Math.ceil((bw + 12 * u + (R ? this.textW(resS, Math.max(1, u - 1), R.color) : 0)) / (16 * u)) * 16 * u;
+    this.hudPiece('hp', `${u}|${Math.round(bw * lag)}|${Math.round(bw * show)}|${hpK > show ? Math.round(bw * hpK) : ''}|${blink}|${this.hpFlash > 0 ? 1 : 0}|${Math.round(bw * shK)}|${hpS}|${w.b.race}|${Math.round(bw * resK)}|${Math.floor(p.res)}|${full}`, bx - 3 * u, m0 - 3 * u, hpW, bh + 6 * u + (R ? gh + 6 * u : 0), () => { const g = this.g; // 막대 길이 · 글이 바뀔 때만 다시 그린다
+    this.brassBar(bx, m0, bw, bh);
     g.fillStyle = '#1c0c0c'; g.fillRect(bx, m0, bw, bh);
-    g.fillStyle = '#e8d6b0'; g.fillRect(bx, m0, bw * lag, bh);
-    if (hpK > show) { g.fillStyle = '#7ee08a'; g.fillRect(bx, m0, bw * hpK, bh); }
-    const blink = hpK < 0.3 && Math.floor(w.t * 3) % 2;
-    g.fillStyle = blink ? '#e8504c' : '#c83c38'; g.fillRect(bx, m0, bw * show, bh);
-    g.fillStyle = blink ? '#c83c38' : '#9c2a2a'; g.fillRect(bx, m0 + Math.ceil(bh / 2), bw * show, Math.floor(bh / 2));
-    if (this.hpFlash > 0) { g.fillStyle = '#ffffff'; g.fillRect(bx + bw * show - 2 * u, m0, 2 * u, bh); }
-    g.fillStyle = '#ff8a70'; g.fillRect(bx, m0, bw * show, u);
+    g.fillStyle = '#e8d6b0'; g.fillRect(bx, m0, Math.round(bw * lag), bh);
+    if (hpK > show) { g.fillStyle = '#7ee08a'; g.fillRect(bx, m0, Math.round(bw * hpK), bh); }
+    const sw = Math.round(bw * show);
+    g.fillStyle = blink ? '#e8504c' : '#c83c38'; g.fillRect(bx, m0, sw, bh);
+    g.fillStyle = blink ? '#c83c38' : '#9c2a2a'; g.fillRect(bx, m0 + Math.ceil(bh / 2), sw, Math.floor(bh / 2));
+    if (this.hpFlash > 0) { g.fillStyle = '#ffffff'; g.fillRect(bx + sw - 2 * u, m0, 2 * u, bh); }
+    g.fillStyle = '#ff8a70'; g.fillRect(bx, m0, sw, u);
     g.fillStyle = 'rgba(0,0,0,0.35)'; for (let i = 1; i < 10; i++) g.fillRect(Math.round(bx + bw * i / 10), m0 + Math.ceil(bh / 2), u, Math.floor(bh / 2));
-    if (p.shield > 0) { g.fillStyle = '#a8d8ff'; g.fillRect(bx + u, m0 + bh - 3 * u, (bw - 2 * u) * Math.min(1, p.shield / d.maxHp), 2 * u); }
-    this.text(`${Math.ceil(p.hp)} / ${d.maxHp}`, bx + bw - 4 * u, m0 + bh / 2, Math.max(1, u - 1), '#ffffff', 'right');
+    if (p.shield > 0) { g.fillStyle = '#a8d8ff'; g.fillRect(bx + u, m0 + bh - 3 * u, (bw - 2 * u) * shK, 2 * u); }
+    this.text(hpS, bx + bw - 4 * u, m0 + bh / 2, Math.max(1, u - 1), '#ffffff', 'right');
     // 종족 자원 게이지
-    let ry = m0 + bh + 3 * u;
-    if (R) {
-      ry += u; this.brassBar(bx, ry, bw, gh);
+    if (R) { const ry = ryR;
+      this.brassBar(bx, ry, bw, gh);
       g.fillStyle = '#101418'; g.fillRect(bx + u, ry + u, bw - 2 * u, gh - 2 * u);
       g.globalAlpha = 0.22; g.fillStyle = R.color; g.fillRect(bx + u, ry + u, bw - 2 * u, gh - 2 * u); g.globalAlpha = 1; // 비어 있어도 막대가 보이게 (자원이 있다는 것을 알 수 있게)
-      const k = Math.max(0, Math.min(1, p.res / 100));
+      const k = resK;
       g.fillStyle = R.color; g.fillRect(bx + u, ry + u, (bw - 2 * u) * k, gh - 2 * u);
       g.fillStyle = 'rgba(255,255,255,0.3)'; g.fillRect(bx + u, ry + u, (bw - 2 * u) * k, u);
       for (const t of [0.25, 0.5, 0.75]) { g.fillStyle = 'rgba(0,0,0,0.45)'; g.fillRect(bx + u + (bw - 2 * u) * t, ry + u, u, gh - 2 * u); }
-      if (k >= 1 && Math.floor(w.t * 4) % 2) { g.fillStyle = 'rgba(255,255,255,0.25)'; g.fillRect(bx + u, ry + u, bw - 2 * u, gh - 2 * u); }
-      this.text(`${R.name} ${Math.floor(p.res)}`, bx + bw + 4 * u, ry + gh / 2, Math.max(1, u - 1), R.color, 'left'); // 얇은 막대: 이름 · 수치는 막대 오른쪽에 (모바일도 · 막대 안에 쓰면 글씨가 삐져나왔다)
-      ry += gh + 2 * u;
+      if (full) { g.fillStyle = 'rgba(255,255,255,0.25)'; g.fillRect(bx + u, ry + u, bw - 2 * u, gh - 2 * u); }
+      this.text(resS, bx + bw + 4 * u, ry + gh / 2, Math.max(1, u - 1), R.color, 'left'); // 얇은 막대: 이름 · 수치는 막대 오른쪽에 (모바일도 · 막대 안에 쓰면 글씨가 삐져나왔다)
+    } });
+    if (R) {
+      ry = ryR + gh + 2 * u;
       if (w.b.race === 'undead') { this.text(`거둔 영혼 ${p.souls.length} / 10`, bx, ry + 5 * u, Math.max(1, u - 1), '#7ae8ff'); ry += 10 * u; }
       if (w.b.race === 'wizard') { const el = ELEM[p.elem]; this.text(`속성: ${el.name}${w.zElem?.weak === p.elem ? ' (약점!)' : w.zElem?.resist === p.elem ? ' (내성)' : ''}`, bx, ry + 5 * u, Math.max(1, u - 1), el.color); ry += 10 * u; }
     }
@@ -252,24 +278,25 @@ export const HudMethods = {
     // 버프 (마우스를 올리면 설명)
     const tips = this.tipRects = [], tu = Math.max(1, u - 1);
     let bxx = bx;
-    for (const [id, bf] of Object.entries(p.buffs)) {
+    for (const id in p.buffs) { const bf = p.buffs[id];
       if (id === 'nextCrit') { this.text('다음 치명타', bxx, ry + 5 * u, tu, '#ffe040'); tips.push({ x: bxx, y: ry, w: 46 * u, h: 10 * u, title: '다음 치명타', color: '#ffe040', lines: ['다음 공격이 반드시 치명타가 된다.'], left: bf.t }); bxx += 50 * u; continue; }
-      const sk = Object.values(SKILLS).find((k) => k.do.some((o) => o.op === 'buff' && o.id === id));
+      const sk = buffSkill(id);
       const nm = bf.name || sk?.name || id;
       const left = bf.t >= 60 ? `${Math.ceil(bf.t / 60)}분` : bf.t.toFixed(bf.persist ? 0 : 1), label = `${nm} ${left}`;
-      this.g.font = `${11 * tu}px ${FONT}`;
-      const lw = this.g.measureText(label).width;
+      const lw = this.textW(label, tu, bf.color || '#ffffff');
       if (bxx > bx && bxx + lw > bx + 250 * u) { bxx = bx; ry += 10 * u; } // 길면 다음 줄로
       this.text(label, bxx, ry + 5 * u, tu, bf.color || '#ffffff');
-      const lines = modLines(bf.mods);
-      if (!lines.length && sk?.desc) lines.push(sk.desc.replace(/\s*(마력|기력|분노|마나|기운|영혼)\s*\d+\.?$/, ''));
-      if (bf.persist) lines.push(id === 'meal' ? '음식 효과 · 새 음식을 먹으면 바뀐다' : id === 'rested' ? '잘 자고 일어난 효과 · 저녁 6시까지' : '오래가는 효과', '게임 시간으로 끝난다 (집을 드나들어도 이어진다)');
-      tips.push({ x: bxx, y: ry, w: lw + 3 * u, h: 10 * u, title: nm, color: bf.color || '#ffffff', lines, left: bf.t });
+      tips.push({ x: bxx, y: ry, w: lw + 3 * u, h: 10 * u, title: nm, color: bf.color || '#ffffff', left: bf.t, get lines() { // 설명은 마우스를 올렸을 때만 만든다
+        const lines = modLines(bf.mods);
+        if (!lines.length && sk?.desc) lines.push(sk.desc.replace(/\s*(마력|기력|분노|마나|기운|영혼)\s*\d+\.?$/, ''));
+        if (bf.persist) lines.push(id === 'meal' ? '음식 효과 · 새 음식을 먹으면 바뀐다' : id === 'rested' ? '잘 자고 일어난 효과 · 저녁 6시까지' : '오래가는 효과', '게임 시간으로 끝난다 (집을 드나들어도 이어진다)');
+        return lines;
+      } });
       bxx += lw + 8 * u;
     }
     if (Object.keys(p.buffs).length) ry += 10 * u;
     // 상태이상
-    const names = { burn: ['화상', '#ff7a2a', '불에 데어 잠깐 동안 계속 피해를 받는다. 물에 들어가면 꺼진다.'], poison: ['중독', '#9be15d', '독이 퍼져 잠깐 동안 계속 피해를 받는다.'], bleed: ['출혈', '#e0445a', '피를 흘려 잠깐 동안 계속 피해를 받는다. 겹칠수록 세다.'], chill: ['냉기', '#9fe3ff', '몸이 얼어 이동 · 공격이 느려진다.'], curse: ['저주', '#b7a4ff', '저주가 몸을 갉아 잠깐 동안 계속 피해를 받는다.'], shock: ['감전', '#ffe14a', '몸이 저려 받는 피해가 15% 늘어난다.'] };
+    const names = this._stNames ||= { burn: ['화상', '#ff7a2a', '불에 데어 잠깐 동안 계속 피해를 받는다. 물에 들어가면 꺼진다.'], poison: ['중독', '#9be15d', '독이 퍼져 잠깐 동안 계속 피해를 받는다.'], bleed: ['출혈', '#e0445a', '피를 흘려 잠깐 동안 계속 피해를 받는다. 겹칠수록 세다.'], chill: ['냉기', '#9fe3ff', '몸이 얼어 이동 · 공격이 느려진다.'], curse: ['저주', '#b7a4ff', '저주가 몸을 갉아 잠깐 동안 계속 피해를 받는다.'], shock: ['감전', '#ffe14a', '몸이 저려 받는 피해가 15% 늘어난다.'] };
     let sxx = bx;
     for (const k of Object.keys(p.st)) { const nm = names[k] || ['상태이상', '#ffffff', '']; this.text(nm[0], sxx, ry + 5 * u, u, nm[1]); g.font = `${11 * u}px ${FONT}`; const nw = Math.max(26 * u, g.measureText(window.__tr ? window.__tr(nm[0]) : nm[0]).width + 6 * u); tips.push({ x: sxx, y: ry, w: nw, h: 10 * u, title: nm[0], color: nm[1], lines: [nm[2]].filter(Boolean), left: p.st[k]?.t }); sxx += nw; }
     // 용병 이름표 (2026-12-08): 체력 막대 아래 한 줄씩 · 역할 색 · 쓰러지면 회색 「쓰러짐」(층을 깨면 일어난다)
@@ -629,17 +656,20 @@ export const HudMethods = {
     const total = n * box + (n - 1) * gap;
     // 데스크톱: 체력 · 자원 글자(왼쪽 아래 약 210) 오른쪽에. 좁은 창이라 거기에 다 들어가지 않으면 가운데 · 체력 덩어리 위로 올린다
     const leftMin = 8 * u + box + gap, narrow = leftMin + total > W - 8 * u;
-    const x0 = narrow ? Math.max(8 * u + box + gap, (W - total) / 2) : Math.max((W - total) / 2, leftMin);
+    const x0 = Math.round(narrow ? Math.max(8 * u + box + gap, (W - total) / 2) : Math.max((W - total) / 2, leftMin));
     const y0 = narrow ? Math.round((this.hudFrameTop ?? H) - box - 16 * v) : H - box - 20 * v; // (이름 두 줄 자리) 모바일: 오른쪽 작은 지도 아래 (체력 · 저장 안내와 겹치지 않게)
     // 모바일: 이름 · 비용은 터치 버튼에 있으니 여기 작은 칸은 재사용 시간만 (작은 칸 아래 이름이 잘리고 비용이 그림을 덮던 것)
     if (this.guideRects) this.guideRects.skills = { x: x0, y: y0, w: total, h: box + 12 * v };
+    // 칸 하나 = 그려 둔 조각 하나: 재사용 시계 · 글 · 색이 바뀔 때만 다시 그린다
+    const kq = (k) => (k >= 1 ? 1 : Math.floor(k * 80) / 80), remS = (r) => (r > 0.05 ? (r >= 3 ? String(Math.ceil(r)) : r.toFixed(1)) : ''), pad = 8 * v;
+    const piece = (id, x, sig, draw) => this.hudPiece('sk' + id, `${u}|${box}|${sig}`, x - pad, y0 - 4 * v, box + pad * 2, box + 24 * v, draw);
     // 대시
-    const dashMax = d.dashCd * (1 - d.cdr), dashK = p.dashCharges > 0 ? 1 : Math.min(1, 1 - p.dashRecharge / dashMax);
-    this.cooldownBox(x0, y0, box, dashK, keyLabel(keyFor('Space')), '', null, p.dashCharges > 0 ? 0 : p.dashRecharge);
+    const dashMax = d.dashCd * (1 - d.cdr), dashK = kq(p.dashCharges > 0 ? 1 : Math.min(1, 1 - p.dashRecharge / dashMax)), dashR = p.dashCharges > 0 ? 0 : p.dashRecharge, dashL = keyLabel(keyFor('Space'));
+    piece('dash', x0, `${dashK}|${remS(dashR)}|${dashL}`, () => this.cooldownBox(x0, y0, box, dashK, dashL, '', null, dashR));
     // 음식 (H) · 물약 (Z): 없어도 칸은 늘 보인다 (흐린 그림) · 없는데 누르면 칸이 흔들린다 (2026-12-12 사용자) · 둘은 회복 대기시간을 함께 쓴다
-    const bag = w.life?.bag || {}, cdK = p.potionCd > 0 ? 1 - p.potionCd / 8 /* POTION_CD */ : 1;
+    const bag = w.life?.bag || {}, cdK = kq(p.potionCd > 0 ? 1 - p.potionCd / 8 /* POTION_CD */ : 1), potS = p.potionCd > 0 ? remS(p.potionCd) || '-' : '';
     const shakeX = (id) => { const t0 = this.slotShake?.[id]; if (t0 == null) return 0; const a = (performance.now() - t0) / 1000; return a < 0.4 ? Math.sin(a * 55) * 3 * u * (1 - a / 0.4) : 0; };
-    const ico = (id, x, n, dy = 0, noN = false) => {
+    const ico = (id, x, n, dy = 0, noN = false) => { const g = this.g;
       g.imageSmoothingEnabled = false; const ic = iconCanvas(id), s2 = Math.max(1, Math.floor((box - 8 * u) / 16));
       if (!n) g.globalAlpha = 0.35; else if (p.potionCd > 0) g.globalAlpha = 0.3; // 대기 중: 남은 초가 보이게
       g.drawImage(ic, Math.round(x + (box - 16 * s2) / 2), Math.round(y0 + (box - 16 * s2) / 2 + dy), 16 * s2, 16 * s2);
@@ -650,43 +680,48 @@ export const HudMethods = {
     {
       const foods = Object.keys(bag).filter((k) => bag[k] > 0 && eatInfo(k));
       const qf = w.life?.quickFood && bag[w.life.quickFood] > 0 ? w.life.quickFood : foods.sort((a, b) => (eatInfo(b).heal || 0) - (eatInfo(a).heal || 0))[0];
-      const n = qf ? bag[qf] : 0, qx = x0 - box - gap + shakeX('food');
+      const n = qf ? bag[qf] : 0, qx = Math.round(x0 - box - gap + shakeX('food'));
+      piece('food', qx, `${qf}|${n}|${n ? cdK : 1}|${potS}|${keyLabel(keyFor('KeyH'))}`, () => {
       this.cooldownBox(qx, y0, box, n ? cdK : 1, '', '', null, n ? p.potionCd : 0);
       ico(qf || 'berry', qx, n); keyTag('KeyH', qx);
-      this.text('음식', qx + box / 2, y0 + box + 7 * v, Math.max(1, u - 1), '#dcd2c6', 'center');
+      this.text('음식', qx + box / 2, y0 + box + 7 * v, Math.max(1, u - 1), '#dcd2c6', 'center'); });
     }
     {
       const pots = ['potion1', 'potion2', 'potion3'].filter((id) => bag[id] > 0), cnt = pots.reduce((a, id) => a + bag[id], 0);
-      const px2 = x0 + n * (box + gap) + shakeX('potion');
+      const px2 = Math.round(x0 + n * (box + gap) + shakeX('potion'));
+      piece('pot', px2, `${pots[0]}|${cnt ? 1 : 0}|${cnt ? cdK : 1}|${potS}|${keyLabel(keyFor('KeyZ'))}`, () => {
       this.cooldownBox(px2, y0, box, cnt ? cdK : 1, '', '', null, cnt ? p.potionCd : 0);
       ico(pots[0] || 'potion1', px2, cnt, 0, true); /* 남은 개수는 안 쓴다: 시계와 겹친다 (2026-12-13 사용자) */ keyTag('KeyZ', px2);
-      this.text('물약', px2 + box / 2, y0 + box + 7 * v, Math.max(1, u - 1), '#dcd2c6', 'center');
+      this.text('물약', px2 + box / 2, y0 + box + 7 * v, Math.max(1, u - 1), '#dcd2c6', 'center'); });
     }
     slots.forEach((id, i) => {
       const x = x0 + (i + 1) * (box + gap);
       if (id === 'weapon') {
-        const RA = R_ATK[rFam(w.b)], k = RA && p.skillCd > 0 ? 1 - p.skillCd / p.skillMax : 1;
+        const RA = R_ATK[rFam(w.b)], k = kq(RA && p.skillCd > 0 ? 1 - p.skillCd / p.skillMax : 1), nm = RA?.name || WCAT_NAME[w.b.wcat] || '무기';
+        piece(i, x, `w|${k}|${RA ? remS(p.skillCd) : ''}|${keys[i]}|${nm}|${RA ? 1 : 0}`, () => { const g = this.g;
         this.cooldownBox(x, y0, box, k, keys[i], '', null, RA ? p.skillCd : 0);
         if (!RA) { g.fillStyle = 'rgba(8,6,10,0.62)'; g.fillRect(x + u, y0 + u, box - 2 * u, box - 2 * u); } // 우클릭이 없는 무기: 빈 칸
-        this.fitLines(RA?.name || WCAT_NAME[w.b.wcat] || '무기', box * 1.3, Math.max(1, u - 1)).forEach((ln, li) => this.text(ln, x + box / 2, y0 + box + 7 * v + li * 8 * v, Math.max(1, u - 1), '#dcd2c6', 'center'));
+        this.fitLines(nm, box * 1.3, Math.max(1, u - 1)).forEach((ln, li) => this.text(ln, x + box / 2, y0 + box + 7 * v + li * 8 * v, Math.max(1, u - 1), '#dcd2c6', 'center')); });
         return;
       }
       if (!id) { // 빈 칸: 각인이 없으면 스킬도 없다 (아무것도 채우지 않는다)
+        piece(i, x, `-|${keys[i]}`, () => { const g = this.g;
         this.cooldownBox(x, y0, box, 1, keys[i], '', null, 0);
-        g.fillStyle = 'rgba(8,6,10,0.62)'; g.fillRect(x + u, y0 + u, box - 2 * u, box - 2 * u);
+        g.fillStyle = 'rgba(8,6,10,0.62)'; g.fillRect(x + u, y0 + u, box - 2 * u, box - 2 * u); });
         return;
       }
       const sk = SKILLS[id];
       const cd = p.cds[id] || 0, max = p.cdMax?.[id] || sk.cd;
-      const k = cd > 0 ? 1 - cd / max : 1;
+      const k = kq(cd > 0 ? 1 - cd / max : 1);
       const need = sk.costAll ? sk.costAll.min : gradeCost(sk, w.skillTier(id)) * (w.d.costMul || 1);
       const lack = need > p.res;
-      this.cooldownBox(x, y0, box, k, keys[i], '', ROLE_COLOR[sk.role], cd, sk);
       const noFit = handFit(sk, w.b).fit <= 0; // 든 무기(보조무기 포함)로는 할 수 없는 동작
+      piece(i, x, `${id}|${k}|${remS(cd)}|${keys[i]}|${need}|${lack ? 1 : 0}|${noFit ? 1 : 0}|${sk.name}`, () => { const g = this.g;
+      this.cooldownBox(x, y0, box, k, keys[i], '', ROLE_COLOR[sk.role], cd, sk);
       if (noFit) { g.fillStyle = 'rgba(10,8,8,0.72)'; g.fillRect(x + u, y0 + u, box - 2 * u, box - 2 * u); }
       else if (lack && k >= 1) { g.fillStyle = 'rgba(40,0,0,0.4)'; g.fillRect(x + u, y0 + u, box - 2 * u, box - 2 * u); }
       this.fitLines(sk.name, box * 1.3, Math.max(1, u - 1)).forEach((ln, li) => this.text(ln, x + box / 2, y0 + box + 7 * v + li * 8 * v, Math.max(1, u - 1), noFit ? '#6a625a' : lack ? '#e88a78' : '#dcd2c6', 'center')); // 한 줄 · 작은 글씨 (이웃 칸과 겹치지 않게)
-      if (need && !(cd > 0.05)) this.text(String(need), x + box - 2 * v, y0 + box - 5 * v, Math.max(1, u - 1), lack ? '#e88a78' : RACES[w.b.race].res.color, 'right'); // 자원 비용은 오른쪽 아래 (왼쪽 위 키 글자와 붙어 「Q15」로 읽히던 것) · 재사용 중엔 그 자리에 남은 초
+      if (need && !(cd > 0.05)) this.text(String(need), x + box - 2 * v, y0 + box - 5 * v, Math.max(1, u - 1), lack ? '#e88a78' : RACES[w.b.race].res.color, 'right'); }); // 자원 비용은 오른쪽 아래 (왼쪽 위 키 글자와 붙어 「Q15」로 읽히던 것) · 재사용 중엔 그 자리에 남은 초
     });
     // 시전바
     if (p.castT > 0) {
@@ -748,7 +783,9 @@ export const HudMethods = {
     if (w.locks?.regions.size && w.map.regions) g.drawImage(this.sealCanvas(w), ox, oy, mw / s, mh / s, mx, my, mw, mh); // 해방되지 않은 지역
     const dot = (x, y, c, r = 1.5) => { const tx = x / TILE - ox, ty = y / TILE - oy; if (tx < 0 || ty < 0 || tx * s > mw || ty * s > mh) return; g.fillStyle = c; g.fillRect(Math.round(mx + tx * s - r * u), Math.round(my + ty * s - r * u), r * 2 * u, r * 2 * u); };
     const seen = (x, y) => w.explored[Math.floor(y / TILE) * w.tw + Math.floor(x / TILE)];
-    for (const o of w.objects) {
+    let NO = w.objects; // 넓은 세계: 작은 지도 둘레의 물건만 (0.4초마다 다시 고른다 · 장면마다 천 개를 훑지 않게)
+    if (w.map.outdoor && NO.length > 160) { const M = this._mmo; if (M && M.w === w && w.t >= M.t && w.t < M.t + 0.4) NO = M.L; else { const vw = mw / s, vh = mh / s; NO = NO.filter((o) => { const tx = o.x / TILE - ox, ty = o.y / TILE - oy; return tx > -14 && ty > -14 && tx < vw + 14 && ty < vh + 14; }); this._mmo = { w, t: w.t, L: NO }; } }
+    for (const o of NO) {
       { const tx = o.x / TILE - ox, ty = o.y / TILE - oy; if (tx < 0 || ty < 0 || tx * s > mw || ty * s > mh) continue; } // 작은 지도 밖은 바로 넘긴다
       if (o.kind === 'questThing') { if (Math.floor(w.t * 3) % 2 === 0) dot(o.x, o.y, '#ffe040', 2.2); continue; }
       if (questMarkOf(w, o)) { dot(o.x, o.y, '#ffd040', 2); continue; } // 「!」 「?」가 있는 사람 (가 보지 않은 곳이어도)

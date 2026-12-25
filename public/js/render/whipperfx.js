@@ -7,7 +7,7 @@ import { GROUND_RY as GY } from '../sim/world.js';
 import { fling, drag, taut, trail, line, ss, mix } from './rope3.js';
 import { sfx } from '../audio.js';
 const S = ['#4a2c20', '#7c5030', '#b07c44', '#d8a860', '#f4d890'], S7 = ['#3a2018', '#5a3624', '#7c5030', '#a87440', '#cc9850', '#e8c078', '#fbe6ac'], HOT = ['#6a2c1c', '#8c3a20', '#c85c30', '#ff9a2c', '#ffdc74'], VEN = ['#3c6420', '#74a828', '#b8e048', '#f0ffa0'], DUST = ['#8a5c34', '#a87844', '#c09054', '#d0a464', '#e2bc80'];
-const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a)), step8 = (u, n = 8) => clamp(Math.floor(u * n), 0, n - 1);
+const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), wrap = (a) => a - 6.283185307179586 * Math.round(a / 6.283185307179586), step8 = (u, n = 8) => clamp(Math.floor(u * n), 0, n - 1);
 const boss = (w, id) => w.enemies.find((e) => e.id === id && !e.dead);
 // 손 자리 [x, 땅 y, 높이] — 부르면 보스는 빈손 그림이 된다
 const lip = (g, im, x, y, a = 1) => { const h = im.height >> 1; g.globalAlpha = a; g.drawImage(im, 0, h, im.width, im.height - h, R(x - im.width / 2), R(y - im.height / 2) + h, im.width, im.height - h); g.globalAlpha = 1; }; // 구덩이의 앞쪽 반만

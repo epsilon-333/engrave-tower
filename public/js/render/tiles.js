@@ -2,9 +2,9 @@
 import { TILE, T_FLOOR, T_WALL, T_LIQUID, T_CRACK, T_BUILD } from '../sim/mapgen.js';
 import { sprite } from './assets.js';
 import { ZONE_TINT } from '../data/art.js';
-import { hasGroundTheme, paintTowerGround } from './towerground.js';
+import { hasGroundTheme, groundSteps } from './towerground.js';
 import { noise } from './fxkit.js';
-import { carveIsles, nestStatic } from './skyisle.js';
+import { isleSteps, nestStatic } from './skyisle.js';
 import { carveMoon } from './moonground.js';
 import { carveSun } from './sunground.js';
 
@@ -17,7 +17,15 @@ export function hash(x, y, s = 0) {
 const FLOORS = [...Array(20).fill('floor_1'), ...Array(8).fill('floor_5'), 'floor_2', 'floor_3', 'floor_3', 'floor_4', 'floor_6', 'floor_7', 'floor_8'];
 const VOID = '#1c1720';
 
-export function renderMap(world) {
+// 한 번에 다 그리기 · mapSteps 는 쉬어 가며 그린다 (바닥이 무너지거나 셔터가 내릴 때 예고하는 동안 미리 그려 둔다 → 바뀌는 순간 끊기지 않게)
+export function renderMap(world) { const it = mapSteps(world); for (;;) { const q = it.next(); if (q.done) return q.value; } }
+const same = (a, b) => { if (a.length !== b.length) return false; for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return false; return true; };
+// 곧 바뀔 지도를 미리 (tiles 의 칸이 from 이면 to 로) → 바뀌는 순간 mapNow 가 꺼낸다 · 되돌아올 때는 먼저 그려 둔 것을 다시 쓴다
+export function mapSoon(R, w, ev) { const T = w.tiles.slice(); for (const i of ev.tiles) if (ev.from == null || T[i] === ev.from) T[i] = ev.to; if ((R.mapOld || []).some((q) => q.w === w && same(q.T, T))) return; R.mapJob = { w, T, it: mapSteps(Object.assign(Object.create(w), { tiles: T })), c: null }; }
+export function mapStep(R, ms = 1.8) { const J = R.mapJob; if (!J || J.c) return; if (J.w !== R.world) { R.mapJob = null; return; } const t0 = performance.now(); do { const q = J.it.next(); if (q.done) { J.c = q.value; break; } } while (performance.now() - t0 < ms); }
+export function mapNow(R, w) { const J = R.mapJob, O = (R.mapOld ||= []).filter((q) => q.w === w), hit = O.find((q) => same(q.T, w.tiles)); let c = hit?.c; if (!c && J && J.w === w && same(J.T, w.tiles)) { mapStep(R, 1e9); c = J.c; } if (!hit) O.push({ w, T: w.tiles.slice(), c: (c ||= renderMap(w)) }); if (J && same(J.T, w.tiles)) R.mapJob = null; R.mapOld = O.slice(-3); return c; }
+
+function* mapSteps(world) {
   const { tw, th, tiles } = world;
   const z = world.zone;
   const raw = document.createElement('canvas');
@@ -33,7 +41,7 @@ export function renderMap(world) {
   g.fillStyle = VOID; g.fillRect(0, 0, raw.width, raw.height);
   const themed = hasGroundTheme(world); // 탑 · 굴: 땅 · 이끼 · 옛 돌바닥 · 벽을 픽셀로 직접 (render/towerground.js)
   if (themed) {
-    paintTowerGround(world, g);
+    yield* groundSteps(world, g);
     for (let y = 0; y < th; y++) for (let x = 0; x < tw; x++) if (at(x, y) === T_CRACK) crackLines(g, x * TILE, y * TILE);
   } else {
   for (let y = 0; y < th; y++) for (let x = 0; x < tw; x++) {
@@ -88,6 +96,7 @@ export function renderMap(world) {
 
   if (world.map.plaza) plazaStatic(g, world.map);
   for (const d of world.map.deco) drawDeco(g, d);
+  yield;
 
   if (!z) return raw;
   const out = document.createElement('canvas');
@@ -99,7 +108,7 @@ export function renderMap(world) {
   // 물·용암은 색조 없이 원래 색으로
   if (world.map.moon) carveMoon(og, world); // 부서진 달 (95층)
   else if (world.map.sun) carveSun(og, world); // 별의 끝의 천문반 (100층)
-  else if (z.liquid === 'void') carveIsles(og, world); // 떠 있는 섬: 허공은 비워 두고(하늘은 지도 밑에 그린다) 둘레와 밑동을 깎는다
+  else if (z.liquid === 'void') yield* isleSteps(og, world); // 떠 있는 섬: 허공은 비워 두고(하늘은 지도 밑에 그린다) 둘레와 밑동을 깎는다
   else for (let y = 0; y < th; y++) for (let x = 0; x < tw; x++) if (at(x, y) === T_LIQUID) liquid(og, x * TILE, y * TILE, x, y, z, at);
   if (world.map.palace) palaceStatic(og, world.map.palace);
   if (world.map.crypt) cryptStatic(og, world.map.crypt, at);

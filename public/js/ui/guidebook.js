@@ -42,11 +42,12 @@ export function createGuidebook(ctx) {
   }
 
   // 새 글 알림: 처음 부를 때 이미 열린 글은 알리지 않는다 (처음부터 열린 기본 글)
-  let last = 0;
+  let last = 0, next = 0;
   function tick(_, quiet) {
     const now = performance.now(), dt = Math.min(0.1, last ? (now - last) / 1000 : 0); last = now;
     const s = ctx.save(); if (!s) return;
     if (toastEl && !toastEl.hidden && (quiet || (toastT -= dt) <= 0)) hideToast(); /* 창이 뜨면 알림은 접는다 */
+    if (known && now < next) return; next = now + 500; // 새 글이 열렸는지는 0.5초에 한 번만 살핀다
     const ids = gbOpen(s).map((e) => e.id);
     if (!known) { known = new Set(ids); return; }
     const fresh = ids.filter((id) => !known.has(id));

@@ -51,7 +51,7 @@ const FX = {
   plume: { d(r, g, w, f, k, u, dt) { f.vx *= 1 - 2.4 * dt; f.vy += (26 - f.vy) * 2.2 * dt; f.x += (f.vx + 14 * Math.sin(f.t * 6 + f.seed)) * dt; f.y += f.vy * dt; const a = f.a0 + f.sp * u, al = Math.min(1, k * 3); if (!f.sm) return fthr(g, f.x, f.y, a, al); const c = Math.cos(a), s = Math.sin(a) * 0.8; for (let i = -4; i <= 4; i++) { px(g, f.x + c * i, f.y + s * i, i > 2 ? '#8fe0ff' : N[3], al); if (Math.abs(i) < 3) px(g, f.x + c * i - s, f.y + s * i + c, N[2], al); } } },
   clod: { d(r, g, w, f, k, u, dt) { f.x += f.vx * dt; f.y += f.vy * dt; f.z += f.vz * dt; f.vz -= 420 * dt; if (f.z < 0) { f.z = 0; f.vz *= -0.3; f.vx *= 0.45; f.vy *= 0.45; } const a = Math.min(1, k * 4), q = f.r; if (f.z > 3) px(g, f.x, f.y + 1, NIGHT, 0.3 * a, 2); px(g, f.x - q, f.y - f.z - q, CLOD[0], a, q * 2 + 1); px(g, f.x - q + 1, f.y - f.z - q, CLOD[1], a, q * 2 - 1 || 1); px(g, f.x - q + 1, f.y - f.z - q, CLOD[2], a); } },
   puff: { s: true, d(r, g, w, f, k, u) { const im = cloud('sb', f.r, Math.min(CLOUD_N - 1, Math.floor(u * CLOUD_N)), DUST, f.seed % 3), v = 1 - (1 - u) ** 2; mid(g, im, f.x + (f.ax || 0) * v, f.y - f.r * 0.3 + (f.ay || 0) * v); } },
-  crat: { g: true, d(r, g, w, f, k) { if (f.im) mid(g, f.im, f.x, f.y, Math.min(1, k * 2.4)); } },
+  crat: { g: true, d(r, g, w, f, k) { if (f.im === undefined) f.im = onLand(w, crater(...f.mk), f.x, f.y); if (f.im) mid(g, f.im, f.x, f.y, Math.min(1, k * 2.4)); } },
   // 곧 지나갈 길: 풀이 새 쪽에서부터 차례로 눕는다
   path: { g: true, d(r, g, w, f, k, u) { combed(g, f, f.w + 3, Math.min(1, u * 2.1 + 0.08), Math.min(1, u * 8, k * 9 + 0.35), w.t, 190 + 260 * u, 1.25, 0.34); } },
   sweep: { g: true, d(r, g, w, f, k, u) { combed(g, f, f.w, Math.min(1, u * 1.9 + 0.08), Math.min(1, u * 7), w.t, 260 + 300 * u, 1, 0.36); const d = f.len * (0.02 + 0.36 * u * u); shade(g, f.x + Math.cos(f.a) * d, f.y + Math.sin(f.a) * d, 1.2, 0.55 * Math.min(1, u * 3), Math.cos(f.a) >= 0 ? 1 : -1, Math.sin(w.t * 9)); } },
@@ -109,7 +109,7 @@ const SHOTS = { sbFeather(r, g, w, pr) { const a = Math.atan2(pr.vy, pr.vx), y =
 export const STORM_FX = {
   name: 'storm', pre: 'sb', evolve: 'sbEvolve', fx: FX, objs: OBJS, shots: SHOTS,
   event(r, w, ev, add) {
-    const T = { ...ev, max: ev.dur }, e = ev.id != null ? boss(w, ev.id) : null, ground = (key, rad, max = 1.8) => { const sd = (Math.random() * 3) | 0, im = onLand(w, crater(`sb${key}`, rad, sd, { dark: '#121a18', lit: '#a8c49c', sh: '#18221e' }), ev.x, ev.y); if (im) add('crat', { x: ev.x, y: ev.y, im, max }); };
+    const T = { ...ev, max: ev.dur }, e = ev.id != null ? boss(w, ev.id) : null, ground = (key, rad, max = 1.8) => add('crat', { x: ev.x, y: ev.y, mk: [`sb${key}`, rad, (Math.random() * 3) | 0, { dark: '#121a18', lit: '#a8c49c', sh: '#18221e' }], max });
     switch (ev.t) {
       case 'sbPath': add('path', T); sfx('heavySwing', { vol: 0.35, rate: 0.6 }); return true;
       case 'sbSweepTele': add('sweep', T); sfx('steam', { vol: 0.8, rate: 0.5 }); return true;

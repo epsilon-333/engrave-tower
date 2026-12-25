@@ -13,7 +13,7 @@ import { sprite, frames } from './assets.js';
 import { RACE_ART } from '../data/art.js';
 import { sfx } from '../audio.js';
 
-const ss = (u) => { u = clamp(u); return u * u * (3 - 2 * u); }, out2 = (u) => 1 - (1 - clamp(u)) ** 2, out3 = (u) => 1 - (1 - clamp(u)) ** 3, wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a)), TX = 8;
+const ss = (u) => { u = clamp(u); return u * u * (3 - 2 * u); }, out2 = (u) => 1 - (1 - clamp(u)) ** 2, out3 = (u) => 1 - (1 - clamp(u)) ** 3, wrap = (a) => a - 6.283185307179586 * Math.round(a / 6.283185307179586), TX = 8;
 const boss = (w, id) => w.enemies.find((e) => e.id === id && !e.dead), at = (g, im, x, y, a = 1) => im && mid(g, im, x, y, a), sunOf = (r, e) => r.bossPt?.(e, 0) || { x: e.x, y: e.y - 48 }, handOf = (r, e) => r.bossPt?.(e, 2) || { x: e.x, y: e.y - 30 }, tipOf = (r, e) => r.bossTip?.(e) || { x: e.x + e.dir * 16, y: e.y - 40 };
 // 넓은 것은 몇 장면에 한 번만 셈한다 (판은 돌려쓴다)
 let SLOT = 0; const half = (own, k, rate, fn) => { const C = (own._hc ||= {}), q = (C[k] ||= { key: 'ekz' + (SLOT++ % 34), n: SLOT % rate }); if (!q.S || q.n++ % rate === 0) q.S = fn(q.key); return q.S; };

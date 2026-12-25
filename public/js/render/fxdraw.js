@@ -1,6 +1,7 @@
 import { mobHit } from './mobhit.js';
 import { flameSprite } from './pxfx.js';
 import { TOME_COL } from './events.js';
+import { teleCircle, teleLane, paintLane, TELE_N } from './telefx.js';
 // 렌더러 — 이펙트 그리기 (this.fx 목록 · 바닥 층과 공중 층)
 // Renderer.prototype 에 그대로 붙는다 (render/renderer.js 끝). 메서드 안의 this 는 Renderer
 
@@ -10,31 +11,6 @@ import { GROUND_FX, GROUND_MARKS, easeOut, WORD_COLOR, hexA, disc, ellipse, smea
 import { drawRift } from './rift.js';
 import { sfx } from '../audio.js';
 
-// 예고선(lineTele) 그림판: 칸 [x, y, d, 가장자리]을 한 번 모아 두고, 차오른 길이(fill)가 바뀔 때만 ImageData로 다시 칠한다
-function teleCache(f, key) {
-  const L = Math.hypot(f.x2 - f.x1, f.y2 - f.y1) || 1, ux = (f.x2 - f.x1) / L, uy = (f.y2 - f.y1) / L, hw = Math.max(1, Math.round((f.w || 6) / 2));
-  const pts = []; let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
-  for (let d = 0; d < L; d += 1) for (let h = -hw; h <= hw; h++) {
-    const x = Math.round(f.x1 + ux * d - uy * h), y = Math.round(f.y1 + uy * d + ux * h);
-    pts.push(x, y, d, Math.abs(h) === hw ? 1 : 0);
-    if (x < x0) x0 = x; if (y < y0) y0 = y; if (x > x1) x1 = x; if (y > y1) y1 = y;
-  }
-  const W = x1 - x0 + 1, H = y1 - y0 + 1, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
-  const ctx = cv.getContext('2d'), img = ctx.createImageData(W, H), n = parseInt(String(f.color || '#ff5a3a').slice(1, 7), 16);
-  return { key, L, x0, y0, W, cv, ctx, img, pts, rgb: [n >> 16, (n >> 8) & 255, n & 255], step: -1 };
-}
-function paintTele(c, fill) {
-  const D = c.img.data, P = c.pts, [r, g, b] = c.rgb; D.fill(0);
-  for (let i = 0; i < P.length; i += 4) {
-    const x = P[i], y = P[i + 1], on = P[i + 2] < fill;
-    let a = 0;
-    if (P[i + 3]) a = 255; else if (on ? (x + y) % 2 === 0 : (x + y) % 4 === 0) a = on ? 255 : 153;
-    if (!a) continue;
-    const j = ((y - c.y0) * c.W + (x - c.x0)) * 4; if (D[j + 3] >= a) continue;
-    D[j] = r; D[j + 1] = g; D[j + 2] = b; D[j + 3] = a;
-  }
-  c.ctx.putImageData(c.img, 0, 0);
-}
 
 export const FxMethods = {
   // 먹물 얼룩 하나: 가운데 울퉁불퉁한 웅덩이 + 사방으로 튄 줄기(점점 가늘어지다 끝에 방울) + 흩뿌린 작은 방울 (small = 발밑 웅덩이만)
@@ -451,9 +427,9 @@ export const FxMethods = {
       } else if (f.k === 'lineTele') { // 예고선: 땅 위 점묘 띠 · 가장자리 실선, 시작점부터 끝까지 진하게 차오르면 그때 맞는다
         // 도트를 하나씩 fillRect로 찍으면 예고선 하나가 프레임마다 수천 번 그려 렉이 났다 → 칸 목록을 한 번만 만들어 두고, 차오른 만큼 바뀔 때만 작은 그림판에 다시 찍어 한 번에 얹는다
         const key = `${f.x1},${f.y1},${f.x2},${f.y2},${f.w},${f.color}`;
-        if (f.tc?.key !== key) f.tc = teleCache(f, key);
-        const c = f.tc, step = Math.floor((1 - k) * c.L / 2);
-        if (step !== c.step) { c.step = step; paintTele(c, step * 2); }
+        if (f.tc?.key !== key) f.tc = teleLane(f, key);
+        const c = f.tc, step = Math.floor((1 - k) * (c.L + 8) / 4);
+        if (step !== c.step) { c.step = step; paintLane(c, step * 4, 1 - k); }
         g.drawImage(c.cv, c.x0, c.y0);
       } else if (f.k === 'line') {
         if (f.fx === 'spikes') {
@@ -541,19 +517,11 @@ export const FxMethods = {
         g.restore();
       } else if (f.k === 'after') { // 여진: 잠깐 뒤 한 번 더 울린다
         if (!f.done && k < 0.05) { f.done = true; this.shockwave(f.x, f.y, f.r * 0.8, f.color, 24); this.shake = Math.max(this.shake, 5); this.fx.push({ k: 'bloom', x: f.x, y: f.y - 4, r: f.r * 1.2, color: f.color, t: 0.3, max: 0.3 }); }
-      } else if (f.k === 'tdonut') { // 고리 폭발: 바깥 고리가 위험 · 안쪽 원은 안전 (초록)
-        const ry = 0.62, a = 0.12 + 0.3 * (1 - k);
-        g.save(); g.beginPath(); g.ellipse(f.x, f.y, f.r, f.r * ry, 0, 0, Math.PI * 2); g.ellipse(f.x, f.y, f.inner, f.inner * ry, 0, 0, Math.PI * 2);
-        g.fillStyle = `rgba(150,215,255,${a})`; g.fill('evenodd'); g.restore();
-        this.dline(f.x, f.y, f.r, f.r * ry, 'rgba(225,245,255,0.95)', this.world.t * 6, 3, 2);
-        this.dline(f.x, f.y, f.inner + (f.r - f.inner) * (1 - k), (f.inner + (f.r - f.inner) * (1 - k)) * ry, 'rgba(255,255,255,0.9)', -this.world.t * 9, 2, 1);
-        this.dline(f.x, f.y, f.inner, f.inner * ry, 'rgba(140,255,170,0.95)', -this.world.t * 5, 3, 2);
+      } else if (f.k === 'tdonut') { // 고리 폭발: 바깥 고리가 위험 · 안쪽 땅은 멀쩡하다
+        const im = teleCircle(f.r, Math.max(0, Math.min(TELE_N - 1, Math.floor((1 - k) * TELE_N))), (f.sd ??= (Math.random() * 3) | 0), f.inner); g.drawImage(im, Math.round(f.x - im.width / 2), Math.round(f.y - im.height / 2));
       } else if (f.k === 'tcircle') {
         if (f.follow) { f.x = this.world.player.x; f.y = this.world.player.y; }
-        this.dfill(f.x, f.y, f.r, f.r * 0.62, '#ff5a3a', 0.1 + 0.22 * (1 - k)); // 떨어질 자리: 점묘가 점점 짙어진다
-        this.dline(f.x, f.y, f.r, f.r * 0.62, 'rgba(255,214,180,0.95)', this.world.t * 8, 3, 2);
-        if (k < 0.97) this.dline(f.x, f.y, f.r * (1 - k), f.r * 0.62 * (1 - k), 'rgba(255,255,255,0.95)', -this.world.t * 10, 2, 1);
-        g.fillStyle = 'rgba(255,240,255,0.9)'; for (const [dx, dy] of [[-3, 0], [3, 0], [0, -2], [0, 2]]) g.fillRect(Math.round(f.x + dx), Math.round(f.y + dy), 1, 1);
+        const im = teleCircle(f.r, Math.max(0, Math.min(TELE_N - 1, Math.floor((1 - k) * TELE_N))), (f.sd ??= (Math.random() * 3) | 0)); g.drawImage(im, Math.round(f.x - im.width / 2), Math.round(f.y - im.height / 2)); // 맞을 땅이 갈라지며 달아오른다
       } else if (f.k === 'spin') {
         // 칼을 든 내 회전은 칼 잔상(bladeTrail)이 칼끝을 따라 그린다. 칼이 없는 회전(꼬리 · 몸통)만 짧은 초승달 하나 (몸을 감싸는 고리는 그리지 않는다)
         const bladeOn = f.own && this.trailDrawnT != null && w.t - this.trailDrawnT < 0.06;

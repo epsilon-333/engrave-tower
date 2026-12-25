@@ -167,6 +167,7 @@ export function arenaShift(w, n) {
   const list = w.map.climb?.shifts?.[n]; if (!list?.length) return;
   const liquid = w.zone.liquid;
   w.emit({ t: 'tileWarn', tiles: list, dur: 1.5, color: liquid === 'lava' ? '#ff6a2a' : liquid === 'snow' ? '#e8f4ff' : '#7ac8ff' });
+  w.emit({ t: 'mapSoon', tiles: list, from: T_FLOOR, to: T_LIQUID });
   w.delayed.push({ t: 1.5, run: () => { for (const i of list) if (w.tiles[i] === T_FLOOR) w.tiles[i] = T_LIQUID; w.emit({ t: 'mapChanged' }); w.emit({ t: 'shake', v: 4 }); } });
 }
 
@@ -287,6 +288,7 @@ export function bossPickX(w, e, p, pick) {
       const left = p.x < w.tw * TILE / 2, cx = w.map.climb.center.x, list = [];
       for (let y = 9; y < w.th - 3; y++) for (let x = 2; x < w.tw - 2; x++) { const i = y * w.tw + x; if (w.tiles[i] !== T_FLOOR || Math.abs(x - cx) <= 2) continue; if (left ? x < cx - 2 : x > cx + 2) list.push(i); }
       w.emit({ t: 'tileWarn', tiles: list, dur: 2, color: '#cfefff' });
+      w.emit({ t: 'mapSoon', tiles: list, to: T_LIQUID });
       w.delayed.push({ t: 2, run: () => { for (const i of list) w.tiles[i] = T_LIQUID; w.emit({ t: 'mapChanged' }); w.emit({ t: 'shake', v: 6 }); } });
       w.delayed.push({ t: 12, run: () => { for (const i of list) if (w.tiles[i] === T_LIQUID) w.tiles[i] = T_FLOOR; w.emit({ t: 'mapChanged' }); if (Z) Z.collapsed = false; } });
       return false;

@@ -225,7 +225,11 @@ export function tornadoSprite(h, frame, pal) { // 2026-12-22: 고른 줄무늬 �
   cache.set(key, c); return c;
 }
 // 부드러운 잡음 (가로 px마다 되풀이 · 0이면 안 되풀이)
-export const nz = (x, y, s, k, px) => { const X = x / s, Y = y / s, i = Math.floor(X), j = Math.floor(Y), f = X - i, h = Y - j, u = f * f * (3 - 2 * f), v = h * h * (3 - 2 * h), m = px ? Math.round(px / s) : 0, w = (a) => (m ? ((a % m) + m) % m : a); return (H(w(i), j, k) * (1 - u) + H(w(i + 1), j, k) * u) * (1 - v) + (H(w(i), j + 1, k) * (1 - u) + H(w(i + 1), j + 1, k) * u) * v; };
+//   칸 하나의 네 모서리를 기억해 둔다 (값은 그대로 · 굽는 시간만 준다)
+const NA = new Float64Array(2048).fill(NaN), NB = new Float64Array(2048), NC = new Float64Array(2048), NM = new Float64Array(2048), NV = new Float64Array(8192);
+export const nz = (x, y, s, k, px) => { const X = x / s, Y = y / s, i = Math.floor(X), j = Math.floor(Y), f = X - i, h = Y - j, u = f * f * (3 - 2 * f), v = h * h * (3 - 2 * h), m = px ? Math.round(px / s) : 0, q = Math.imul(i, 73856093) ^ Math.imul(j, 19349663) ^ Math.imul(k * 97 + m, 83492791), c = (q ^ (q >>> 13)) & 2047, o = c << 2;
+  if (NA[c] !== i || NB[c] !== j || NC[c] !== k || NM[c] !== m) { const a = m ? ((i % m) + m) % m : i, b = m ? (((i + 1) % m) + m) % m : i + 1; NV[o] = H(a, j, k); NV[o + 1] = H(b, j, k); NV[o + 2] = H(a, j + 1, k); NV[o + 3] = H(b, j + 1, k); NA[c] = i; NB[c] = j; NC[c] = k; NM[c] = m; }
+  return (NV[o] * (1 - u) + NV[o + 1] * u) * (1 - v) + (NV[o + 2] * (1 - u) + NV[o + 3] * u) * v; };
 export const hot = (q, x, y) => { const d = q + (((x + y) & 1) - 0.5) * 0.05; return d > 0.8 ? FLAME[0][0] : d > 0.62 ? FLAME[0][1] : d > 0.44 ? FLAME[0][2] : d > 0.28 ? FLAME[1][2] : d > 0.15 ? FLAME[1][3] : d > 0.06 ? FLAME[2][3] : null; };
 // 불숨 (용암 거북 브레스): 입(c.ox, c.oy)에서 +x로 뿜는 부채꼴 불길 한 장 · 여덟 장면이 이어진다 · 그릴 때 돌린다
 export function fireConeSprite(len, arc, frame) {

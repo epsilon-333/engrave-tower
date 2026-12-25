@@ -11,7 +11,7 @@ import { coreName } from '../data/cores.js';
 import { GOODS, FISH, ARTIFACTS } from '../data/goods.js';
 import { SANCTUMS } from '../data/sanctums.js';
 import { G } from '../data/maps/overworld.js';
-import { renderMap } from './tiles.js';
+import { mapNow } from './tiles.js';
 import { ECHOES } from '../data/monsters.js';
 import { ELEM } from '../data/skills.js';
 import { PAL, shadePal } from './skillanim.js';
@@ -523,7 +523,7 @@ export const EventMethods = {
           sfx('reaction', { vol: 0.8, rate: 0.5 });
           break;
         }
-        case 'crackBreak': this.burst(ev.x, ev.y, '#a89880', 30, 130); this.shake = 5; if (w.map.outdoor) this.repaint(w, ev.tile); else this.mapCanvas = renderMap(w); sfx('crack', { vol: 1, rate: 0.7 }); break;
+        case 'crackBreak': this.burst(ev.x, ev.y, '#a89880', 30, 130); this.shake = 5; if (w.map.outdoor) this.repaint(w, ev.tile); else this.mapCanvas = mapNow(this, w); sfx('crack', { vol: 1, rate: 0.7 }); break;
         case 'groundChange': this.repaint(w, ev.k); if (w.map.ground[ev.k] === G.ICE) { const x = (ev.k % w.tw) * TILE + 8, y = Math.floor(ev.k / w.tw) * TILE + 8; this.burst(x, y, '#d8f4ff', 3, 30); } break;
         case 'treeBurn': this.burst(ev.x, ev.y - 20, '#ff9a3a', 24, 90); sfx('reaction', { vol: 0.3, rate: 0.8 }); break;
       }

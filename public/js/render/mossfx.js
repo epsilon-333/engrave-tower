@@ -1,12 +1,12 @@
 // 10층 이끼 골렘의 새 기술 이펙트 (sim/moss.js 의 'mg…' 사건 · k2Objs 의 mg 물건) · 2026-12-22
 // 돌손 · 돌창 · 솟는 바위 · 꽃 · 돌얼굴은 tools/fx_moss.py 로 찍은 도트
-import { R, TAU, hs, px, blob, spr, dith, pixels, lump, mid, cloud, CLOUD_N, crater, onLand, tumble, ditherShape } from './fxkit.js';
+import { R, TAU, hs, px, blob, spr, dith, pixels, lump, mid, cloud, CLOUD_N, crater, onLand, tumble, ditherShape, noise } from './fxkit.js';
 import { GROUND_RY as GY } from '../sim/world.js';
 import { sfx } from '../audio.js';
 const ST = ['#2f2c2e', '#4c4440', '#6c5e54', '#8e7c6c', '#b8a48e'], MO = ['#2c3826', '#46562e', '#637343', '#82994d', '#a8c064'], PK = ['#7c3c50', '#b8586c', '#df828c', '#f4b0b4', '#ffe0dc'];
 const DU = ['#4a4038', '#6a5c4c', '#8a7a64', '#a8967c', '#c4b498'];
 const bits = (add, x, y, n, sp, up, P, k = 'bit') => { for (let i = 0; i < n; i++) { const a = Math.random() * TAU, v = sp * (0.25 + Math.random() * 0.75); add(k, { x, y, z: 3, vx: Math.cos(a) * v, vy: Math.sin(a) * v * 0.6, vz: up * (0.4 + Math.random() * 0.8), P, q: i, max: 0.5 + Math.random() * 0.6 }); } };
-const nz = (x, y, s, k) => { const X = x / s, Y = y / s, i = Math.floor(X), j = Math.floor(Y), f = X - i, h = Y - j, H = (a, b) => hs(a * 3.1 + b * 17.3, k), u = f * f * (3 - 2 * f), v = h * h * (3 - 2 * h); return (H(i, j) * (1 - u) + H(i + 1, j) * u) * (1 - v) + (H(i, j + 1) * (1 - u) + H(i + 1, j + 1) * u) * v; };
+const nz = noise;
 // 꽃잎 터짐: 꽃잎이 겹겹이 벌어지며 흩어진다
 const petals = (r, f) => { const W = r * 2 + 14; return pixels(`mgpe${r}_${f}`, W, W, (x, y) => { const X = x - W / 2, Y = (y - W / 2) / 0.8, d = Math.hypot(X, Y), a = Math.atan2(Y, X), g = 0.45 + f * 0.13; for (const [n, o, R1] of [[5, 0.6, 0.55], [7, 0, 1]]) { const w = ((a + o) / TAU * n % 1 + 1) % 1 - 0.5, L = r * g * R1, u = d / L, wd = Math.sin(Math.min(1, u) * Math.PI) ** 0.7 * 0.46; if (u < 1 && u > f * 0.16 && Math.abs(w) < wd) { if (f > 2 && nz(x, y, 3, 5) < (f - 2) * 0.24) continue; return [Math.abs(w) > wd - 0.07 ? PK[1] : u > 0.8 ? PK[4] : Math.abs(w) < 0.03 ? PK[2] : R1 < 1 ? PK[4] : PK[3], 1]; } } return null; }); };
 const put = (g, im, x, y, a = 1) => { g.globalAlpha = a; g.drawImage(im, R(x - im.width / 2), R(y)); g.globalAlpha = 1; };

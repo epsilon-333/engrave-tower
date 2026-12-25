@@ -1,7 +1,7 @@
 // 25층 용암 거북의 이펙트 (sim/turtle.js 의 'turtle…' → 'mt…' 사건 · sim/magma.js 의 'mt…' 사건 · k2Objs 의 mt 물건) · 2026-12-24 다시 씀
 // 눈으로 읽는 법: 땅이 속부터 달아오르며 갈라진다 = 거기서 용암이 솟는다(넓이 = 갈라진 자리) · 차갑게 갈라지며 자갈이 뛴다 = 검보라 돌이 솟는다 · 그림자가 커진다 = 위에서 떨어진다
 //   검보라 돌은 언제나 같은 돌이다: 거북이 구르다 처박히는 것도 · 열기를 피해 숨는 것도. 도트는 tools/fx_turtle.py · 용암은 여기서 칸마다 셈한다
-import { R, TAU, hs, px, blob, spr, dith, pixels, lump, ditherShape, noise, cloud, CLOUD_N, crater, onLand, tumble, disc, splash, SPLASH_N } from './fxkit.js';
+import { near2, R, TAU, hs, px, blob, spr, dith, pixels, lump, ditherShape, noise, cloud, CLOUD_N, crater, onLand, tumble, disc, splash, SPLASH_N } from './fxkit.js';
 import { GROUND_RY as GY } from '../sim/world.js';
 import { MAGMA } from '../sim/magma.js';
 import { fireConeSprite } from './pxfx.js';
@@ -15,7 +15,7 @@ const wave = (r) => { const W = r * 2 + 24, H = R(W * GY) + 20; return pixels(`m
 // 달아오르는 땅: 굳은 껍질이 조각조각 갈라지고 · 틈이 가운데부터 바깥으로 붉게 → 하얗게 달아오른다 (s 0~7 · 바깥 테 = 맞는 넓이)
 const CB = new Map();
 const crustBase = (r, sd) => { const key = r * 100 + sd; let B = CB.get(key); if (B) return B; const W = r * 2 + 10, H = R(r * 2 * GY) + 10, n = Math.max(8, R(r * 0.6)), S = []; for (let i = 0; i < n; i++) { const a = i * 2.39996 + hs(i, sd) * 0.8, d = Math.sqrt((i + 0.4) / n) * r * (0.92 + hs(i, sd + 3) * 0.16); S.push([Math.cos(a) * d, Math.sin(a) * d, hs(i, sd + 5)]); }
-  const E = new Float32Array(W * H), C = new Float32Array(W * H), D = new Float32Array(W * H).fill(9); for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const X = x + 0.5 - W / 2, Y = (y + 0.5 - H / 2) / GY, q = Math.hypot(X, Y) / (r * rim(Math.atan2(Y, X), sd)); if (q > 1) continue; const i = y * W + x, jx = X + (nz(x, y, 4, sd) - 0.5) * 5, jy = Y + (nz(x, y, 4, sd + 1) - 0.5) * 5; let a = 1e9, b = 1e9; for (const z of S) { const v = (jx - z[0]) ** 2 + (jy - z[1]) ** 2; if (v < a) { b = a; a = v; C[i] = z[2]; } else if (v < b) b = v; } D[i] = q; E[i] = Math.sqrt(b) - Math.sqrt(a); }
+  const E = new Float32Array(W * H), C = new Float32Array(W * H), D = new Float32Array(W * H).fill(9), near = near2(S, (tx, ty) => [tx * 8 + 4 - W / 2, (ty * 8 + 4 - H / 2) / GY, 10.2]); for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const X = x + 0.5 - W / 2, Y = (y + 0.5 - H / 2) / GY, q = Math.hypot(X, Y) / (r * rim(Math.atan2(Y, X), sd)); if (q > 1) continue; const i = y * W + x, jx = X + (nz(x, y, 4, sd) - 0.5) * 5, jy = Y + (nz(x, y, 4, sd + 1) - 0.5) * 5; const L = near(x >> 3, y >> 3); let a = 1e9, b = 1e9; for (let m = 0; m < L.length; m++) { const z = L[m], v = (jx - z[0]) * (jx - z[0]) + (jy - z[1]) * (jy - z[1]); if (v < a) { b = a; a = v; C[i] = z[2]; } else if (v < b) b = v; } D[i] = q; E[i] = Math.sqrt(b) - Math.sqrt(a); }
   B = { W, H, E, C, D }; CB.set(key, B); return B; };
 export const crust = (r, sd, s) => { const B = crustBase(r, sd), p = s / 7; return pixels(`mtcr${r}_${sd}_${s}`, B.W, B.H, (x, y) => { const i = y * B.W + x, d = B.D[i]; if (d > 1) return null; const h = Math.max(0, Math.min(1, p * 1.55 - d * 0.62)), w = B.E[i];
   if ((1 - d) * r < 1.7) return nz(x, y, 5, sd + 7) < 0.2 ? null : [p < 0.3 ? L[1] : p < 0.65 ? L[2] : p < 0.9 ? L[3] : L[5], 1];

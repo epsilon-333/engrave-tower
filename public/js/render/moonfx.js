@@ -12,7 +12,7 @@ import { atlas, sprite } from './assets.js';
 import { sfx } from '../audio.js';
 const ST = MOONC.st, RO = ['#2c2c48', '#545878', '#8c94ac', '#c4ccd4', '#fbfbf0'], GL = ['#1e3f86', '#3f7fd4', '#8fd0ff', '#e6fbff', '#ffffff'], NI = ['#04040c', '#0b0c22', '#171644', '#2e1d66', '#5e2f96'], DU = ['#2a2e4e', '#454b72', '#626a92', '#858eb2', '#b0b8d0'];
 const HOLE = { dark: NI[1], lit: ST[6], sh: ST[0], deep: 0.34 };
-const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), step = (u, n = 8) => clamp(Math.floor(u * n), 0, n - 1), out2 = (u) => 1 - (1 - clamp(u)) ** 2, out3 = (u) => 1 - (1 - clamp(u)) ** 3, ss = (u) => { u = clamp(u); return u * u * (3 - 2 * u); }, wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
+const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), step = (u, n = 8) => clamp(Math.floor(u * n), 0, n - 1), out2 = (u) => 1 - (1 - clamp(u)) ** 2, out3 = (u) => 1 - (1 - clamp(u)) ** 3, ss = (u) => { u = clamp(u); return u * u * (3 - 2 * u); }, wrap = (a) => a - 6.283185307179586 * Math.round(a / 6.283185307179586);
 const boss = (w, id) => w.enemies.find((e) => e.id === id && !e.dead), at = (g, im, x, y, a = 1) => mid(g, im, x, y, a), tipOf = (r, e) => r.bossTip?.(e) || { x: e.x + e.dir * 16, y: e.y - 44 };
 // 넓은 것은 몇 장면에 한 번만 셈한다 (판은 돌려쓴다)
 let SLOT = 0; const half = (own, k, rate, fn) => { const C = (own._hc ||= {}), q = (C[k] ||= { key: 'mkz' + (SLOT++ % 40), n: SLOT % rate }); if (!q.S || q.n++ % rate === 0) q.S = fn(q.key); return q.S; };

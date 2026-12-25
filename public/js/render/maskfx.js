@@ -1,10 +1,10 @@
 // 5층 가면 족장의 새 기술 이펙트 (sim/mask.js 의 'cm…' 사건 · k2Objs 의 cm 물건) · 2026-12-22
 // 해골 가면 · 토템 · 매달린 뼈도끼 · 말뚝 · 덤불 고블린 · 모닥불은 tools/fx_mask.py 로 찍은 도트 · 보라 불은 여기서 칸마다 셈한다
-import { R, TAU, hs, px, blob, spr, dith, pixels, lump, ditherShape } from './fxkit.js';
+import { R, TAU, hs, px, blob, spr, dith, pixels, lump, ditherShape, noise } from './fxkit.js';
 import { GROUND_RY as GY } from '../sim/world.js';
 import { sfx } from '../audio.js';
 const V = ['#1e0a3a', '#4a1890', '#7c34d8', '#b464ff', '#e0a8ff', '#fff0ff'], WD = ['#2c1c1c', '#4c3433', '#6e4c40', '#93684e', '#bc9068'], BN = ['#6a4a48', '#b47870', '#dcbfae', '#efdecd', '#fff8ec'], GR = ['#1c3018', '#33541f', '#4f7a2a', '#76a03a', '#a8cc58'];
-const nz = (x, y, s, k) => { const X = x / s, Y = y / s, i = Math.floor(X), j = Math.floor(Y), f = X - i, h = Y - j, H = (a, b) => hs(a * 3.1 + b * 17.3, k), u = f * f * (3 - 2 * f), v = h * h * (3 - 2 * h); return (H(i, j) * (1 - u) + H(i + 1, j) * u) * (1 - v) + (H(i, j + 1) * (1 - u) + H(i + 1, j + 1) * u) * v; };
+const nz = noise;
 const heat = (q) => q > 0.8 ? V[5] : q > 0.58 ? V[4] : q > 0.36 ? V[3] : q > 0.16 ? V[2] : q > 0.04 ? V[1] : V[0];
 // 보라 불꽃 (선 불 · 여덟 장 되풀이)
 const flame = (w, h, f) => pixels(`cmfl${w}_${h}_${f}`, w * 2 + 6, h + 6, (x, y) => { const X = x - w - 3, v = (h + 2 - y) / h; if (v < 0 || v > 1) return null; const sw = Math.sin(v * 5 - f * TAU / 8) * w * 0.22 * v, wd = w * Math.sin(Math.min(1, v * 1.15 + 0.22) * Math.PI * 0.86) * (1 - v * 0.42); const q = 1 - Math.abs(X - sw) / Math.max(0.5, wd) + (nz(x, y + f * h / 8 * 1.6, 4, 3) - 0.5) * (0.4 + v) - v * 0.28; return q < 0.04 ? null : [heat(Math.min(1, q * 1.2)), 1]; });

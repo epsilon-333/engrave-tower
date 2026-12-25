@@ -1,4 +1,5 @@
 // 진입점: 화면 전환(광장 ↔ 필드), 입력, 고정 틱 게임 루프
+import './fastmath.js';
 import { ceremony } from './ui/ceremony.js';
 import { WELEM, WELEM_IDS, ELEM_COST, rollElem, elemText } from './data/welem.js';
 import { rAtkOf } from './sim/rattack.js';

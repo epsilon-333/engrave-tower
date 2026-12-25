@@ -144,7 +144,7 @@ const SK = {
     start(w, e, p) { const A = arena(w), S = C.shutter, P = S.gap + S.wall, x0 = (A.x - A.rx) / TILE, y0 = (A.y - A.ry) / TILE, horiz = Math.abs(p.y - e.y) * 1.5 > Math.abs(p.x - e.x), mid = (a, b, lo, n) => Math.max(lo + 3, Math.min(lo + n - 4, Math.floor((a + b) / 2 / TILE))), cx = mid(p.x, e.x, x0, 30), cy = mid(p.y, e.y, y0, 18), n = horiz ? 30 : 18, off = w.rng.int(0, P - 1), list = [], gates = [];
       for (let v = 0; v < n; v++) { const i = horiz ? cy * w.tw + x0 + v : (y0 + v) * w.tw + cx, u = (v + off) % P; if (w.tiles[i] === T_FLOOR && u < S.wall) list.push(i); else if (u === S.wall + 2) gates.push(horiz ? { x: (x0 + v) * TILE + 8, y: cy * TILE + 8 } : { x: cx * TILE + 8, y: (y0 + v) * TILE + 8 }); }
       if (list.length < 6 || !gates.length) return false;
-      w.emit({ t: 'fmShutterTele', tiles: list, tw: w.tw, dur: S.wind }); const mids = []; let run = []; for (const i of [...list, -1]) { if (run.length && i !== run[run.length - 1] + (horiz ? 1 : w.tw)) { const m = run[run.length >> 1]; mids.push([(m % w.tw) * TILE + 8, Math.floor(m / w.tw) * TILE + 8]); run = []; } run.push(i); } wire(w, e, mids.slice(0, 3), S.wind * 0.7);
+      w.emit({ t: 'mapSoon', tiles: list, from: T_FLOOR, to: T_WALL }); w.emit({ t: 'fmShutterTele', tiles: list, tw: w.tw, dur: S.wind }); const mids = []; let run = []; for (const i of [...list, -1]) { if (run.length && i !== run[run.length - 1] + (horiz ? 1 : w.tw)) { const m = run[run.length >> 1]; mids.push([(m % w.tw) * TILE + 8, Math.floor(m / w.tw) * TILE + 8]); run = []; } run.push(i); } wire(w, e, mids.slice(0, 3), S.wind * 0.7);
       w.fmShutT = w.t + S.wind + S.t; w.fmGates = { list: gates, till: w.fmShutT }; const lx = cx * TILE + 8, ly = cy * TILE + 8;
       w.k2Later(e, S.wind, () => { for (const i of list) if (w.tiles[i] === T_FLOOR) w.tiles[i] = T_WALL; w.emit({ t: 'mapChanged' }); w.emit({ t: 'fmShutter', tiles: list, tw: w.tw, dur: S.t }); w.emit({ t: 'shake', v: 4 });
         const pl = w.player; for (let k = 0; k < 4 && w.blocked(pl.x, pl.y, pl.r || 5); k++) { pl.x += horiz ? 0 : (pl.x < lx ? -TILE : TILE); pl.y += horiz ? (pl.y < ly ? -TILE : TILE) : 0; } // 셔터 밑에 서 있었으면 가까운 쪽으로 밀려난다
@@ -188,9 +188,10 @@ const SK = {
 };
 
 // 싸움이 시작되면 홀의 두 문을 셔터로 막는다 (기계가 닿지 않는 바깥 방으로 끌고 나갈 수 없게) · 쓰러지거나 내가 밖에 있으면 열린다
-const sealDoors = (w, e) => { if (w.fmSeal || !w.climb || e.state !== 'chase') return; const A = arena(w), p = w.player; if (Math.abs(p.x - A.x) > A.rx - 24 || Math.abs(p.y - A.y) > A.ry - 20 || Math.abs(e.x - A.x) > A.rx || Math.abs(e.y - A.y) > A.ry) return;
+const sealDoors = (w, e) => { if (w.fmSeal || !w.climb || (e.state !== 'chase' && w._fmSoon)) return; const A = arena(w), p = w.player; if (w._fmSoon && (Math.abs(p.x - A.x) > A.rx - 24 || Math.abs(p.y - A.y) > A.ry - 20 || Math.abs(e.x - A.x) > A.rx || Math.abs(e.y - A.y) > A.ry)) return;
   const x0 = (A.x - A.rx) / TILE, y0 = (A.y - A.ry) / TILE, list = []; for (const y of [y0 - 1, y0 + 18]) for (let x = x0; x < x0 + 30; x++) if (w.tiles[y * w.tw + x] === T_FLOOR) list.push(y * w.tw + x); for (const x of [x0 - 1, x0 + 30]) for (let y = y0; y < y0 + 18; y++) if (w.tiles[y * w.tw + x] === T_FLOOR) list.push(y * w.tw + x);
-  if (!list.length) return; for (const i of list) w.tiles[i] = T_WALL; w.emit({ t: 'mapChanged' }); w.emit({ t: 'fmShutter', tiles: list, tw: w.tw, dur: 1e6 });
+  if (!list.length) return; if (!w._fmSoon) { w._fmSoon = 1; w.emit({ t: 'mapSoon', tiles: list, from: T_FLOOR, to: T_WALL }); return; } // 닫힌 홀은 미리 그려 둔다
+  for (const i of list) w.tiles[i] = T_WALL; w.emit({ t: 'mapChanged' }); w.emit({ t: 'fmShutter', tiles: list, tw: w.tw, dur: 1e6 });
   w.fmSeal = w.k2Obj({ kind: 'fmSeal', src: e, keep: true, t: 1e9, tick(w, o) { const q = w.player, out = Math.abs(q.x - A.x) > A.rx + 4 || Math.abs(q.y - A.y) > A.ry + 4; if (!o.src.dead && !out && w.enemies.includes(o.src)) return; for (const i of list) if (w.tiles[i] === T_WALL) w.tiles[i] = T_FLOOR; w.emit({ t: 'mapChanged' }); w.emit({ t: 'fmShutterUp', tiles: list, tw: w.tw }); w.fmSeal = null; return false; } }); };
 
 // 움직임을 묶는 기계는 한 번에 하나만 (2026-12-24 사용자): 앞의 것이 남아 있으면 고르지 않는다 · 레이저는 기름 위에서만 예외(불을 붙인다)

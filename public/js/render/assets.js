@@ -26,6 +26,7 @@ export async function loadAssets() {
   // 시트마다 { img, prefix, w, h, y0, anims: { 동작: { row, n } } } → 프레임 이름 {prefix}_{동작}_anim_f{i}, 자리 (i*w, y0 + row*h)
   const man = await fetch('assets/custom/sprites.json').then((r) => r.json()).catch(() => null);
   if (!man) return;
+  man.sheets = man.sheets.filter((sh) => !/^b_/.test(sh.prefix)); // 옛 보스 시트(b_…)는 이제 게임에서 쓰지 않는다 — 7MB 를 받아 두지 않는다 (도트 편집기는 따로 읽는다)
   const imgs = {};
   await Promise.all([...new Set(man.sheets.map((sh) => sh.img))].map((src) => new Promise((res) => { const i = new Image(); i.onload = () => { imgs[src] = i; res(); }; i.onerror = () => res(); i.src = 'assets/custom/' + src; })));
   // 도트 편집기(pixel.html)로 고쳐 이 브라우저에 둔 그림: 원래 시트 위에 그 몬스터 칸만 덮어 쓴다
@@ -44,6 +45,22 @@ export async function loadAssets() {
   }
   if (man.meta.true_dragon) atlas.true_dragon_meta = man.meta.true_dragon; // 용 · 정령왕: 크기 · 보폭 같은 그리기 정보
   if (man.meta.king) atlas.king_meta = man.meta.king;
+}
+
+// ── 큰 시트 미리 풀기 (2026-12-25 렉): 시트는 처음 그리는 순간 통째로 풀려서(보스 시트 10~50ms) 싸우다 뚝 끊겼다
+//    층에 들어오면 뒤에서 풀어 둔 그림으로 바꿔 끼우고 · 장면마다 조금씩 칸 그림을 미리 만든다 · 다른 층으로 가면 돌려놓고 놓아준다
+let WARM = [], warmN = 0;
+export function warmArt(list) { // list: [[그림 이름 앞부분, 색], …]
+  const id = ++warmN; for (const q of WARM) q.drop(); WARM = []; for (const [k, c] of cache) if (c.width * c.height > 5000) cache.delete(k); // 앞 층 보스의 큰 칸 그림은 놓아준다
+  const by = new Map(); if (!list.length) return;
+  for (const k in atlas) { const a = atlas[k], img = a?.img0 || a?.src; if (!(img instanceof HTMLImageElement)) continue; const b = list.find((q) => k.startsWith(q[0] + '_')); if (!b) continue; if (!by.has(img)) by.set(img, { keys: [], tint: b[1] || '' }); by.get(img).keys.push(k); }
+  for (const [img, { keys, tint }] of by) { const big = img.naturalWidth * img.naturalHeight > 250000; const q = { keys, i: 0, tint, ready: !big, bm: null, drop() { for (const k of keys) if (atlas[k].img0) { atlas[k].src = atlas[k].img0; } this.bm?.close?.(); this.bm = null; } }; WARM.push(q);
+    if (big && window.createImageBitmap) fetch(img.src).then((r) => r.blob()).then((b) => createImageBitmap(b)).then((bm) => { if (id !== warmN) { bm.close(); return; } q.bm = bm; for (const k of keys) { atlas[k].img0 = img; atlas[k].src = bm; } q.ready = true; }).catch(() => { /* 못 풀면 예전처럼 쓸 때 풀린다 */ }); }
+}
+export function warmLook(base, tint) { const keys = Object.keys(atlas).filter((k) => k.startsWith(base + '_')); WARM.push({ keys, i: 0, tint, ready: true, drop() {} }); } // 단계가 바뀌어 색이 짙어지면 그 색으로도
+export function warmStep(ms = 1) { // 장면마다 조금씩
+  if (!WARM.length) return; const t0 = performance.now();
+  for (const q of WARM) { if (!q.ready) continue; while (q.i < q.keys.length * 2) { const k = q.keys[q.i >> 1]; sprite(k, q.tint, false, !!(q.i & 1)); q.i++; if (performance.now() - t0 > ms) return; } }
 }
 
 // 애니메이션 프레임 이름 목록: base_idle_anim_f0.. / base_run_anim_f0.. / base_anim_f0..

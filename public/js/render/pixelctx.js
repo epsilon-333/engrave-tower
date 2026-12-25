@@ -13,23 +13,28 @@ let XS = new Float64Array(256), WS = new Int8Array(256); // 한 줄의 교차점
 let scr = null;                                        // 그라데이션 · 점묘를 찍어 두는 판
 const GLOW = new Map();                                // 빛 번짐 도트 그림 (크기 · 색 단계마다)
 const scratch = (w, h) => {
-  if (!scr || scr.c.width < w || scr.c.height < h) { const c = document.createElement('canvas'); c.width = Math.max(w, scr?.c.width || 0); c.height = Math.max(h, scr?.c.height || 0); const g = c.getContext('2d'); scr = { c, g, img: g.createImageData(c.width, c.height) }; }
-  const W = scr.c.width, d = scr.img.data;
-  for (let y = 0; y < h; y++) d.fill(0, y * W * 4, (y * W + w) * 4);
+  if (!scr || scr.c.width < w || scr.c.height < h) { const c = document.createElement('canvas'); c.width = Math.max(w, scr?.c.width || 0); c.height = Math.max(h, scr?.c.height || 0); const g = c.getContext('2d'); scr = { c, g, W: c.width, img: g.createImageData(c.width, c.height) }; scr.u = new Uint32Array(scr.img.data.buffer); }
+  const W = scr.W, d = scr.u;
+  for (let y = 0; y < h; y++) d.fill(0, y * W, y * W + w);
   return scr;
 };
+const rgba32 = (r, g, b, a) => ((a << 24) | (b << 16) | (g << 8) | r) >>> 0; // 칸 하나 = 수 하나 (작은 끝부터 읽는 기계 · PC는 모두 그렇다)
+const J8 = Float64Array.from({ length: 8 }, (_, i) => 0.8 + (0.4 * i) / 7);
+const seedAt = (x, y) => ((((Math.round(x) * 7 + Math.round(y) * 13) % 97) + 97) % 97) * 0.37; // 들쭉날쭉한 둘레의 씨: 세계 자리에 붙인다 (화면 자리로 정하면 걷는 동안 둘레가 부글거린다)
 const PROPS = ['lineWidth', 'lineCap', 'lineJoin', 'miterLimit', 'globalAlpha', 'globalCompositeOperation', 'font', 'textAlign', 'textBaseline', 'imageSmoothingEnabled', 'filter', 'shadowColor', 'shadowBlur', 'shadowOffsetX', 'shadowOffsetY', 'lineDashOffset', 'direction'];
 
 export class PixelCtx {
   constructor(ctx) {
     this.c = ctx; this.m = [1, 0, 0, 1, 0, 0]; this.ms = [];
     this.sub = []; this.cur = null; this.only = null; this.lazy = null; this.has = false; this.lx = 0; this.ly = 0; this.sx0 = 0; this.sy0 = 0; this.dash = false; this.pxFill = null;
+    this._fs = null; this._str = true; this._ss = null; // 마지막으로 정한 색 (같은 색을 또 정하지 않고 · 색 글자를 되묻지 않게 — 렉 줄이기)
   }
+  fresh() { this._fs = this._ss = null; this._str = true; } // 판 크기를 바꾸면 원래 판의 색이 처음으로 돌아간다
   get canvas() { return this.c.canvas; }
 
   // ───── 변환 (원래 판에도 그대로 건다) ─────
-  save() { this.ms.push(this.m.slice()); this.c.save(); }
-  restore() { if (this.ms.length) this.m = this.ms.pop(); this.c.restore(); }
+  save() { const m = this.m; this.ms.push([m[0], m[1], m[2], m[3], m[4], m[5]], this._fs, this._str, this._ss); this.c.save(); }
+  restore() { const q = this.ms; if (q.length) { this._ss = q.pop(); this._str = q.pop(); this._fs = q.pop(); this.m = q.pop(); } else this.fresh(); this.c.restore(); }
   setTransform(a, b, c, d, e, f) { if (typeof a === 'object') ({ a, b, c, d, e, f } = a); this.m = [a, b, c, d, e, f]; this.c.setTransform(a, b, c, d, e, f); }
   resetTransform() { this.setTransform(1, 0, 0, 1, 0, 0); }
   getTransform() { return this.c.getTransform(); }
@@ -101,14 +106,14 @@ export class PixelCtx {
   fill(rule) {
     const c = this.c;
     if (this.pxFill) { this.collect(rule === 'evenodd'); return this.gradSpans(); }
-    if (typeof c.fillStyle !== 'string') { if (rule) c.fill(rule); else c.fill(); return; }
+    if (!this._str) { if (rule) c.fill(rule); else c.fill(); return; }
     this.collect(rule === 'evenodd');
     this.emit();
   }
   collect(evenodd) { if (this.only) ellipseSpans(this.only.cx, this.only.cy, this.only.rx, this.only.ry); else polySpans(this.sub, evenodd, true); }
   stroke() {
-    const c = this.c;
-    if (typeof c.strokeStyle !== 'string' || this.dash) { c.stroke(); return; }
+    const c = this.c, ss = this._ss ?? c.strokeStyle;
+    if (typeof ss !== 'string' || this.dash) { c.stroke(); return; }
     this.real();
     const m = this.m, sc = Math.sqrt(Math.abs(m[0] * m[3] - m[1] * m[2])) || 1, lw = Math.max(1, c.lineWidth * sc), hw = lw / 2;
     const cap = c.lineCap, polys = [];
@@ -130,18 +135,25 @@ export class PixelCtx {
     SN = 0;
     for (const p of polys) polySpans([p], false, false);
     if (polys.length > 1) mergeAll(); // 겹친 곳을 덧칠하지 않게 (반투명 선)
-    const fs = c.fillStyle; c.fillStyle = c.strokeStyle;
+    const fs = this._fs ?? c.fillStyle; c.fillStyle = ss;
     this.emit();
     c.fillStyle = fs;
   }
   fillRect(x, y, w, h) {
     const c = this.c, m = this.m;
+    if (!this.pxFill && this._str && m[0] === 1 && m[3] === 1 && m[1] === 0 && m[2] === 0 && Number.isInteger(m[4]) && Number.isInteger(m[5])) { // 거의 모든 네모: 정수만큼 옮겨만 놓은 판 → 반올림해서 바로
+      if (w < 0) { x += w; w = -w; } if (h < 0) { y += h; h = -h; }
+      const ax = Math.round(x), ay = Math.round(y); let bw = Math.round(x + w) - ax, bh = Math.round(y + h) - ay;
+      if (bw === 0 && w >= 0.3) bw = 1; if (bh === 0 && h >= 0.3) bh = 1;
+      if (bw > 0 && bh > 0) c.fillRect(ax, ay, bw, bh);
+      return;
+    }
     if (this.pxFill) {
       if (this.glowSprite(x, y, w, h)) return;
       SN = 0; polySpans([[this.P(x, y), this.P(x + w, y), this.P(x + w, y + h), this.P(x, y + h)]], false, false);
       return this.gradSpans();
     }
-    if (typeof c.fillStyle !== 'string') { c.fillRect(x, y, w, h); return; }
+    if (!this._str) { c.fillRect(x, y, w, h); return; }
     if (Math.abs(m[1]) < 1e-9 && Math.abs(m[2]) < 1e-9) { // 돌리지 않았다: 칸에 맞춰 반올림 (얇아도 한 칸은 남긴다)
       const X0 = m[0] * x + m[4], X1 = m[0] * (x + w) + m[4], Y0 = m[3] * y + m[5], Y1 = m[3] * (y + h) + m[5];
       let ax = Math.round(Math.min(X0, X1)), bx = Math.round(Math.max(X0, X1)), ay = Math.round(Math.min(Y0, Y1)), by = Math.round(Math.max(Y0, Y1));
@@ -187,16 +199,16 @@ export class PixelCtx {
     const [xa, ya, xb, yb] = this.spanBox(), W = xb - xa, Hh = yb - ya + 1;
     if (W <= 0 || Hh <= 0 || W * Hh > 1200000) { SN = 0; return; }
     const sc = Math.sqrt(Math.abs(det)), span = gr.size() * sc, N = span < 10 ? 2 : span < 30 ? 3 : span < 90 ? 4 : 5;
-    const S = scratch(W, Hh), d = S.img.data, SW = S.c.width;
+    const S = scratch(W, Hh), d = S.u, SW = S.W, cols = new Uint32Array(N + 1);
+    for (let k = 0; k <= N; k++) { const q = gr.rgba(k, N); if (q) cols[k] = rgba32(q[0], q[1], q[2], q[3]); }
+    const A = gr.a, ring = gr.kind === 'r' && A[0] === A[3] && A[1] === A[4], gx = A[3], gy = A[4], g0 = A[2], gd = 1 / (A[5] - A[2] || 1e-6); // 동심원은 여기서 바로 셈한다
     for (let j = 0; j < SN * 3; j += 3) {
-      const y = SB[j], by = BAYER4[y & 3], py = y + 0.5;
-      for (let x = SB[j + 1]; x < SB[j + 2]; x++) {
-        const px = x + 0.5, tt = gr.t(ia * px + ic * py + ie, ib * px + id * py + iff);
-        const k = tt >= 1 ? N : Math.max(0, Math.min(N, Math.floor(tt * N + by[x & 3] - 0.5)));
-        const col = gr.rgba(k, N);
-        if (!col) continue;
-        const i = ((y - ya) * SW + (x - xa)) * 4;
-        d[i] = col[0]; d[i + 1] = col[1]; d[i + 2] = col[2]; d[i + 3] = col[3];
+      const y = SB[j], by = BAYER4[y & 3], py = y + 0.5, row = (y - ya) * SW - xa, x1 = SB[j + 2];
+      for (let x = SB[j + 1]; x < x1; x++) {
+        const px = x + 0.5, ux = ia * px + ic * py + ie, uy = ib * px + id * py + iff; let tt;
+        if (ring) { const qx = ux - gx, qy = uy - gy; tt = (Math.sqrt(qx * qx + qy * qy) - g0) * gd; if (tt < 0) tt = 0; } else tt = gr.t(ux, uy);
+        const k = tt >= 1 ? N : Math.max(0, Math.min(N, Math.floor(tt * N + by[x & 3] - 0.5))), q = cols[k];
+        if (q) d[row + x] = q;
       }
     }
     SN = 0;
@@ -248,7 +260,7 @@ export class PixelCtx {
     if (!(density > 0.01)) return;
     const m = this.m;
     const X = m[0] * x + m[2] * y + m[4], Y = m[1] * x + m[3] * y + m[5], RX = Math.abs(rx * m[0]), RY = Math.abs(ry * m[3]);
-    raggedSpans(X, Y, RX, RY);
+    raggedSpans(X, Y, RX, RY, seedAt(x, y));
     this.ditherSpans(color, density, RX > 2 && RY > 1 ? [X, Y, 1 / RX, 1 / RY] : null); // 고른 점묘 덩어리 대신 가운데는 짙고 가장자리로 갈수록 성겨진다
   }
   ditherPoly(pts, color, density) { if (!(density > 0.01)) return; SN = 0; polySpans([pts.map(([x, y]) => this.P(x, y))], false, false); this.ditherSpans(color, density); }
@@ -257,15 +269,12 @@ export class PixelCtx {
     const [xa, ya, xb, yb] = this.spanBox(), W = xb - xa, Hh = yb - ya + 1;
     if (W <= 0 || Hh <= 0 || W * Hh > 1200000) { SN = 0; return; }
     const [r, g2, b2, a2] = parseColor(color), A = Math.round(Math.min(1, a2) * 255), ox = Math.round(this.m[4]), oy = Math.round(this.m[5]);
-    const S = scratch(W, Hh), d = S.img.data, SW = S.c.width;
+    const S = scratch(W, Hh), d = S.u, SW = S.W, col = rgba32(r, g2, b2, A);
     for (let j = 0; j < SN * 3; j += 3) {
-      const y = SB[j], by = BAYER4[(((y - oy) % 4) + 4) % 4];
-      for (let x = SB[j + 1]; x < SB[j + 2]; x++) {
-        let dd = density;
-        if (fall) { const u = (x - fall[0]) * fall[2], v = (y - fall[1]) * fall[3], q = u * u + v * v; dd = density * Math.min(1.7, 1.9 * (1 - q)) * (0.8 + 0.4 * (((x * 73856093) ^ (y * 19349663)) & 7) / 7); } // 가장자리로 갈수록 옅게 (자리마다 조금씩 흔들어 둥근 띠가 보이지 않게)
-        if (by[(((x - ox) % 4) + 4) % 4] >= dd) continue;
-        const i = ((y - ya) * SW + (x - xa)) * 4; d[i] = r; d[i + 1] = g2; d[i + 2] = b2; d[i + 3] = A;
-      }
+      const y = SB[j], x1 = SB[j + 2], by = BAYER4[(y - oy) & 3], row = (y - ya) * SW - xa;
+      if (!fall) { for (let x = SB[j + 1]; x < x1; x++) if (by[(x - ox) & 3] < density) d[row + x] = col; continue; }
+      const v = (y - fall[1]) * fall[3], vv = 1 - v * v, hy = Math.imul(y - oy, 19349663), fx = fall[0], fk = fall[2]; // 가장자리로 갈수록 옅게 (자리마다 조금씩 흔들어 둥근 띠가 보이지 않게 · 흔드는 무늬도 세계에 붙인다)
+      for (let x = SB[j + 1]; x < x1; x++) { const u = (x - fx) * fk, q = 1.9 * (vv - u * u); if (by[(x - ox) & 3] < density * (q > 1.7 ? 1.7 : q) * J8[(Math.imul(x - ox, 73856093) ^ hy) & 7]) d[row + x] = col; }
     }
     SN = 0;
     S.g.putImageData(S.img, 0, 0, 0, 0, W, Hh);
@@ -275,7 +284,7 @@ export class PixelCtx {
   dashEllipse(x, y, rx, ry, color, on = 3, off = 2, phase = 0) {
     const m = this.m, cx = m[0] * x + m[2] * y + m[4], cy = m[1] * x + m[3] * y + m[5], RX = Math.abs(rx * m[0]), RY = Math.abs(ry * m[3]);
     if (RX < 1 || RY < 1) return;
-    const big = RX >= 8 && RY >= 4, amp = Math.min(4, Math.max(1.5, Math.min(RX, RY) * 0.14)), seed = ((Math.round(cx) * 7 + Math.round(cy) * 13) % 97) * 0.37; // 채움(raggedSpans)과 같은 들쭉날쭉한 둘레
+    const big = RX >= 8 && RY >= 4, amp = Math.min(4, Math.max(1.5, Math.min(RX, RY) * 0.14)), seed = seedAt(x, y); // 채움(raggedSpans)과 같은 들쭉날쭉한 둘레
     const n = Math.ceil(Math.PI * (RX + RY) * 1.5), per = on + off, ph = Math.floor(phase), c = this.c, fs = c.fillStyle;
     c.fillStyle = color;
     let lx = 1e9, ly = 1e9, k = 0;
@@ -284,7 +293,7 @@ export class PixelCtx {
   }
 
   // ───── 그대로 넘기는 것 ─────
-  drawImage(...a) { this.c.drawImage(...a); }
+  drawImage(im, a, b, c, d, e, f, g, h) { const n = arguments.length; if (n === 3) this.c.drawImage(im, a, b); else if (n === 5) this.c.drawImage(im, a, b, c, d); else this.c.drawImage(im, a, b, c, d, e, f, g, h); }
   fillText(...a) { this.c.fillText(...a); }
   strokeText(...a) { this.c.strokeText(...a); }
   measureText(t) { return this.c.measureText(t); }
@@ -302,11 +311,15 @@ export class PixelCtx {
 for (const k of PROPS) Object.defineProperty(PixelCtx.prototype, k, { get() { return this.c[k]; }, set(v) { this.c[k] = v; } });
 Object.defineProperty(PixelCtx.prototype, 'fillStyle', {
   get() { return this.pxFill || this.c.fillStyle; },
-  set(v) { if (v instanceof PxGrad) { this.pxFill = v; this.c.fillStyle = v.mid(); } else { this.pxFill = null; this.c.fillStyle = v; } },
+  set(v) {
+    if (typeof v === 'string') { this.pxFill = null; if (v !== this._fs) { this._fs = v; this._str = true; this.c.fillStyle = v; } return; } // 같은 색을 또 정하지 않는다
+    this._fs = null;
+    if (v instanceof PxGrad) { this.pxFill = v; this._str = true; this.c.fillStyle = v.mid(); } else { this.pxFill = null; this._str = typeof v !== 'object' || v === null; this.c.fillStyle = v; }
+  },
 });
 Object.defineProperty(PixelCtx.prototype, 'strokeStyle', {
   get() { return this.c.strokeStyle; },
-  set(v) { this.c.strokeStyle = v instanceof PxGrad ? v.mid() : v; },
+  set(v) { if (typeof v === 'string') { if (v !== this._ss) { this._ss = v; this.c.strokeStyle = v; } } else { this._ss = null; this.c.strokeStyle = v instanceof PxGrad ? v.mid() : v; } },
 });
 
 // 원 · 타원: 줄마다 칸 한가운데가 안에 드는 구간 (버퍼를 비우고 채운다)
@@ -315,10 +328,10 @@ export function edgeK(a, seed) {
   const n = Math.sin(a * 3 + seed) * 0.45 + Math.sin(a * 7 - seed * 1.7) * 0.3 + Math.sin(a * 13 + seed * 2.3) * 0.25;
   return n + (Math.sin(a * 23 + seed * 3.1) > 0.82 ? -0.9 : 0); // 가끔 깊게 파인 금
 }
-function raggedSpans(cx, cy, rx, ry) {
+function raggedSpans(cx, cy, rx, ry, seed) {
   ellipseSpans(cx, cy, rx, ry);
   if (rx < 8 || ry < 4) return;
-  const amp = Math.min(4, Math.max(1.5, Math.min(rx, ry) * 0.14)), seed = ((Math.round(cx) * 7 + Math.round(cy) * 13) % 97) * 0.37;
+  const amp = Math.min(4, Math.max(1.5, Math.min(rx, ry) * 0.14));
   for (let i = 0; i < SN * 3; i += 3) {
     const t = Math.max(-1, Math.min(1, (SB[i] + 0.5 - cy) / ry)), q = Math.asin(t), c = Math.sqrt(1 - t * t);
     SB[i + 1] -= Math.round(amp * edgeK(Math.PI - q, seed) * c); // 왼쪽 끝

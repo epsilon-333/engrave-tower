@@ -1,11 +1,11 @@
 // 15층 늪 마녀의 새 기술 이펙트 (sim/hag.js 의 'hg…' 사건 · k2Objs 의 hg 물건) · 2026-12-22
 // 가마솥 · 재료 개구리 · 늪 악어 · 저주 인형 · 큰 바늘 · 독버섯 · 파리지옥 · 약병은 tools/fx_hag.py 로 찍은 도트
-import { R, TAU, hs, px, bmp, blob, spr, pixels, lump, dith, ditherShape } from './fxkit.js';
+import { R, TAU, hs, px, bmp, blob, spr, pixels, lump, dith, ditherShape, noise } from './fxkit.js';
 import { GROUND_RY as GY } from '../sim/world.js';
 import { sfx } from '../audio.js';
 const G = ['#1c3410', '#3c6c1c', '#6ca82c', '#a4e03c', '#d8ff84', '#f8ffd8'], PU = ['#2c1034', '#5c2468', '#9848a0', '#d084d0', '#f4c8ec'], MU = ['#1e1a10', '#3a3418', '#5c5628', '#847c40'], GLS = ['#8cb0a8', '#d8f0e4'];
 const drops = (add, x, y, n, sp, up, P, z = 4) => { for (let i = 0; i < n; i++) { const a = Math.random() * TAU, v = sp * (0.25 + Math.random() * 0.75); add('drop', { x, y, z, vx: Math.cos(a) * v, vy: Math.sin(a) * v * 0.6, vz: up * (0.4 + Math.random() * 0.8), P, q: i, max: 0.5 + Math.random() * 0.6 }); } };
-const nz = (x, y, s, k) => { const X = x / s, Y = y / s, i = Math.floor(X), j = Math.floor(Y), f = X - i, h = Y - j, H = (a, b) => hs(a * 3.1 + b * 17.3, k), u = f * f * (3 - 2 * f), v = h * h * (3 - 2 * h); return (H(i, j) * (1 - u) + H(i + 1, j) * u) * (1 - v) + (H(i, j + 1) * (1 - u) + H(i + 1, j + 1) * u) * v; };
+const nz = noise;
 const drawC = (g, im, x, y, a = 1) => { g.globalAlpha = a; g.drawImage(im, R(x - im.width / 2), R(y - im.height / 2)); g.globalAlpha = 1; };
 // 독액이 왕관처럼 튀어 오른다 (여섯 장)
 const crown = (r, f, P = G, pk = '') => { const W = r * 2 + 20, H = R(r * 1.9) + 14, by = H - R(r * GY) - 4; return pixels(`hgcr${pk}${r}_${f}`, W, H, (x, y) => { const X = x - W / 2, u = f / 5, rr = r * (0.55 + u * 0.5), top = Math.sin((0.25 + u * 0.75) * Math.PI) * r * 1.1, a = X / rr; if (Math.abs(a) > 1.06) return null; const c = Math.sqrt(Math.max(0, 1 - a * a)); for (const s of [1, -1]) { const base = by + s * c * rr * GY, th = Math.asin(Math.max(-1, Math.min(1, a))) * s, h = top * (0.45 + 0.75 * Math.abs(Math.sin(th * 4.5 + s))), d = base - y; if (d < -1.5 || d > h) continue; const v = d / Math.max(1, h); if (v > 0.55 && nz(x, y + f * 3, 2.6, 4) < (v - 0.5) * 1.5 + u * 0.35) continue; return [v > 0.8 ? P[5] : v > 0.5 ? P[4] : s > 0 ? (v < 0.1 ? P[1] : P[3]) : P[2], 1]; } return null; }); };

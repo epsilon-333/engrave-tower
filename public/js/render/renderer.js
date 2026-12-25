@@ -23,8 +23,11 @@ import { spiritSprite } from './spirits.js';
 import { G } from '../data/maps/overworld.js';
 import { beastImg } from './beasts.js';
 import { getSprite, drawEchoGem } from './sprites.js';
-import { sprite, frames, atlas } from './assets.js';
-import { renderMap, hash } from './tiles.js';
+import { sprite, frames, atlas, warmArt, warmLook, warmStep } from './assets.js';
+import { waterTick } from './water.js';
+import { fxTick } from './fxkit.js';
+import { teleCircle, TELE_N } from './telefx.js';
+import { mapNow, mapStep, hash } from './tiles.js';
 import { ECHOES, AFFIXES } from '../data/monsters.js';
 import { ITEMS, OFF_LOOK, weaponCat } from '../data/items.js';
 import { SKILLS, ELEM } from '../data/skills.js';
@@ -305,6 +308,7 @@ export class Renderer {
     this.S = S; this.VW = Math.ceil(W / S) + 1; this.VH = Math.ceil(H / S) + 1; // 한 칸 더: 세계 판을 화면 픽셀 단위로 밀어 옮길 때(subX · subY) 가장자리가 비지 않게
     this.light.width = this.VW; this.light.height = this.VH;
     if (this.lo) { this.lo.width = this.VW; this.lo.height = this.VH; }
+    this.wg?.fresh(); this.lg?.fresh(); // 크기를 바꾸면 판의 색이 처음으로 돌아간다
   }
 
   // 세계 판의 좌표계: 세계 좌표 (카메라만큼 옮긴 1배 칸) · 화면 크기 그림(빛 판)을 카메라 자리에
@@ -322,6 +326,7 @@ export class Renderer {
   setWorld(w) {
     this.world = w;
     if (w.climb) this.fade = 0.5; // 탑의 층: 문을 지나면 어둠에서 밝아진다
+    { const ids = new Set(), bs = []; for (const L of w.climb?.waves || []) for (const s of L) ids.add(s.id); if (ids.has('climbQueen')) ids.add('slimeHalf'); for (const id of ids) { const a = MONSTER_ART[id]; if (!a?.sheet) continue; bs.push([a.base, a.tint]); for (const b of Object.values(a.big || {})) bs.push([b.base, a.tint]); } warmArt(bs); } // 이 층에 나올 것들의 그림을 뒤에서 미리 풀어 둔다
     this.applyZoom(w);
     this.chunks = null; this.mapCanvas = null; this.bigMap = false;
     if (w.map.outdoor) {
@@ -334,7 +339,7 @@ export class Renderer {
       }
       const hw = (this.VW || 640) / 2 + S, hh = (this.VH || 400) / 2 + S; // 처음 보이는 곳은 미리 다 그려 둔다
       for (let cy = Math.floor((w.player.y - hh) / S); cy <= Math.floor((w.player.y + hh) / S); cy++) for (let cx = Math.floor((w.player.x - hw) / S); cx <= Math.floor((w.player.x + hw) / S); cx++) this.chunkAt(w, cx, cy, true);
-    } else { this.mapCanvas = w.map.indoor ? renderInterior(w) : renderMap(w); this.mapCanvasNight = w.map.indoor ? renderInterior(w, true) : null; }
+    } else { this.mapCanvas = w.map.indoor ? renderInterior(w) : (this.mapOld = [], this.mapJob = null, mapNow(this, w)); this.mapCanvasNight = w.map.indoor ? renderInterior(w, true) : null; }
     this.fx = []; this.texts = []; this.parts = []; this.corpses = []; this.ambient = []; this.alerts.clear(); this.hpShow.clear(); this.healFx.clear(); this.squash.clear(); this.chestOpen.clear();
     this.fxRocks = []; this.decals = []; this.cfx = []; this.gfx = []; this.hfx = []; this.ffx = []; this.lofx = []; this.tfx = []; this.wfx = []; this.swfx = []; this.fmfx = []; kitFxReset(this); this.trail = []; this.rib = []; this.rhythmFx = []; // 층이 바뀌면 바닥 자국 · 보스 이펙트도 비운다 (2026-12-15)
     this.banner = null; this.fade = 1;
@@ -636,6 +641,7 @@ export class Renderer {
   }
   drawFrame(w, dt) {
     if (this.calmQueue?.length && !this.banner && !this.inCombat(w)) this.banner = this.calmQueue.shift();
+    waterTick(); fxTick(); if (this.mapJob) mapStep(this); else warmStep(); // 곧 바뀔 지도 · 보스의 칸 그림을 조금씩 미리
     const main = this.mainG, S = this.S, VW = this.VW, VH = this.VH;
     const p = w.player;
     const foc = this.camFocus?.t > 0 ? this.camFocus : null; if (foc) foc.t -= dt; // 보스 등장: 카메라가 보스를 비춘다
@@ -1521,6 +1527,7 @@ export class Renderer {
     const wind = e.windT > 0;
     if (art.glint && wind && e.mv && e.windT < 0.24 && e._gl !== e.mv) { e._gl = e.mv; e._glT = w.t; kitFxEvent(this, w, { t: 'rtGlint', id: e.id, x: e.x, y: e.y, r: 15, col: art.glint }); } // 치기 직전 무기 끝이 한 번 번쩍 (2026-12-24 사용자: 눈으로 보이게)
     const fuse = e.fuse > 0 || e.blinkT > 0; // blinkT: 보스 기술 깜박임 신호 (슬라임 왕 부풀기)
+    if (art.sheet && def.boss && !art.noLook && !art.tint && (e.bphase || 0) !== (e._wph || 0)) { e._wph = e.bphase || 0; if (e._wph) warmLook(art.base, SHEET_LOOKS[e._wph - 1] || ''); } // 단계가 바뀐 짙은 색 그림도 미리
     if (art.sheet && def.boss && e.hitFlash > 0 && w.t - (e._hfAt ?? -9) > 0.32) e._hfAt = w.t; // 큰 보스: 하얀 번쩍임은 0.3초에 한 번 · 아주 짧게 (빠른 무기로 치면 준비 자세가 하얗게 묻히던 것)
     const flash = (art.sheet && def.boss ? w.t - (e._hfAt ?? -9) < 0.05 : e.hitFlash > 0) ? true : ((wind && !art.glint && (!e.pose || e.windT < 0.22)) || fuse) && Math.floor(w.t * (fuse ? 30 : 20)) % 2 ? (fuse ? '#ffffff' : 'rgba(255,64,64,0.5)') : false; // 몸 기술: 준비 동작이 보이게 마지막 순간에만 번쩍
     // 그림이 없으면 투명해지지 않도록 고블린 그림으로 대체
@@ -1566,7 +1573,7 @@ export class Renderer {
     const still = (!art.sheet || art.mob) && !art.beast && !art.mimic ? sprite(frames(art.base, 'idle')[0]) : null, bb = still && bodyBox(still), bodyW = bb ? Math.min(bb.w, 22 + bb.w * 0.2) : 0, aw = bodyW ? bodyW * sc * 1.3 : w0;
     if ((def.elite || e.champion) && !(art.sheet && def.boss) && !e.nm) { g.fillStyle = e.outline ? hexA(e.outline, 0.16 + 0.08 * Math.sin(w.t * 4)) : `rgba(255,60,40,${0.18 + 0.1 * Math.sin(w.t * 4)})`; ellipse(g, e.x, e.y + 3, aw * 0.55, aw * 0.2); } // 숨은 스승은 종족 색
     else if (e.affix) { g.fillStyle = hexA(AFFIXES[e.affix].color, 0.25 + 0.1 * Math.sin(w.t * 5)); ellipse(g, e.x, e.y + 3, aw * 0.5, aw * 0.18); }
-    if (fuse) { const R = def.boom?.r || 30, fl = 0.5 + 0.5 * Math.sin(w.t * 30); this.dfill(e.x, e.y, R, R * 0.62, '#ff6a2a', 0.18 + 0.16 * fl); this.dline(e.x, e.y, R, R * 0.62, `rgba(255,${190 + 50 * fl | 0},140,0.95)`, w.t * 12, 3, 2); } // 폭탄의 터질 자리: 맨 원 대신 다른 예고처럼 점묘 + 도는 점선 테두리 (깜빡인다)
+    if (e.fuse > 0) { const im = teleCircle(def.boom?.r || 30, Math.max(0, Math.min(TELE_N - 1, Math.floor((1 - e.fuse / 0.55) * TELE_N))), e.id % 3); g.drawImage(im, Math.round(e.x - im.width / 2), Math.round(e.y - im.height / 2)); } // 폭탄의 터질 자리: 다른 예고와 같은 그림 (땅이 갈라지며 달아오른다)
     const ip = e.introT > 0 ? introPose(this, w, e) : this.digPose(w, e, dt); // 보스 등장: 떨어져 내린다 · 솟는다 · 모인다 / 땅 파고들기 · 튀어나오기
     this.shadow(e.x, e.y + 3, Math.max(5, (hop ? 18 : bodyW ? bodyW * 1.35 : art.shW || img.width) * sc * 0.32) * (ip ? Math.max(0.2, ip.shadow) : 1) * (hop ? 1 - hop.h * 0.035 : 1));
     if (art.ghost) g.globalAlpha = 0.65 + 0.15 * Math.sin(w.t * 3 + e.phase);
@@ -1624,7 +1631,7 @@ export class Renderer {
     if (e.st.poison && Math.random() < 0.15) this.parts.push({ x: e.x + (Math.random() - 0.5) * w0 * 0.6, y: e.y - h0 * 0.3, vx: 0, vy: -15, t: 0.5, max: 0.5, color: '#9be15d', g: -20 });
     if (e.st.bleed && Math.random() < 0.12) this.parts.push({ x: e.x + (Math.random() - 0.5) * w0 * 0.4, y: e.y - h0 * 0.5, vx: 0, vy: 10, t: 0.5, max: 0.5, color: '#c02030', g: 120 });
     e._top = e.y + 4 + FY - h0 + (big ? big.top : art.topPad || 0); // topPad: 칸 위쪽의 빈 자리 (팔을 들 자리) — 이름표가 머리 바로 위에
-    if (e.def?.boss && !big) e._vis = h0 * (1 - opaqueTop(img)); // 보스: 그림 속 몸의 실제 키 (광선이 가슴께에서 나가게)
+    if (e.def?.boss && !big) e._vis = h0 * (1 - opaqueTop((art.sheet && sprite(frames(art.base, 'idle')[0])) || img)); // 보스: 그림 속 몸의 실제 키 (광선이 가슴께에서 나가게 · 선 자세로 한 번만 잰다)
     // 체력바: 맞은 뒤 3초 동안만 (무리일 때 막대가 화면을 덮지 않게)
     if (e.hp < e.maxHp && (!def.elite || e.nm) && !e.champion) { // 다친 몬스터는 체력바를 계속 (2026-12-15 사용자: 맞고 3초 뒤 사라져 피가 찬 것처럼 보였다)
       const bw = Math.max(16, Math.round(w0 * 0.9));
@@ -4028,8 +4035,14 @@ export class Renderer {
     while (out.length > 2 && g.measureText(out + '…').width > maxW) out = out.slice(0, -1);
     return out.replace(/[\s·:,]+$/, '') + '…'; // 잘린 것을 알 수 있게
   }
+  // 글 폭 (그려 둔 글씨 그림에서 · 폭을 또 재지 않는다)
+  textW(s, n, color, outline = true, bold = false) { return this.textPic(s, n, color, outline, bold)._tw; }
   text(s, x, y, n, color, align = 'left', outline = true, bold = false) { // 한 번 그린 글씨(외곽선 포함)는 그림으로 저장해 다시 쓴다 (렉: 글씨마다 9번 쓰던 것)
     if (s == null || s === '') return;
+    const c = this.textPic(s, n, color, outline, bold), ax = align === 'center' ? c._tw / 2 : align === 'right' ? c._tw : 0;
+    this.g.drawImage(c, Math.round(x - ax) - c._ox, Math.round(y) - c._oy);
+  }
+  textPic(s, n, color, outline, bold) {
     const key = `${s}|${n}|${color}|${outline ? 1 : 0}|${bold ? 1 : 0}`;
     let c = TEXT_CACHE.get(key);
     if (!c) {
@@ -4043,9 +4056,8 @@ export class Renderer {
       c._ox = cx; c._oy = cy; c._tw = w - o * 2 - 2;
       if (TEXT_CACHE.size > 800) TEXT_CACHE.delete(TEXT_CACHE.keys().next().value);
       TEXT_CACHE.set(key, c);
-    }
-    const ax = align === 'center' ? c._tw / 2 : align === 'right' ? c._tw : 0;
-    this.g.drawImage(c, Math.round(x - ax) - c._ox, Math.round(y) - c._oy);
+    } else if (TEXT_CACHE.size > 500) { TEXT_CACHE.delete(key); TEXT_CACHE.set(key, c); } // 늘 쓰는 글이 피해 숫자에 밀려나지 않게
+    return c;
   }
   sx(x) { return (x - this.cx - (this.subX || 0)) * this.S; }
   sy(y) { return (y - this.cy - (this.subY || 0)) * this.S; }

@@ -5,6 +5,7 @@ import { moonGround } from './moonground.js';
 import { sunGround } from './sunground.js';
 import { TILE, T_WALL, T_CRACK } from '../sim/mapgen.js';
 import { TOMB, tombAt } from './tomb.js';
+import { lattice } from './fxkit.js';
 
 function hash(x, y, s = 0) {
   let h = (Math.imul(x, 374761393) + Math.imul(y, 668265263) + Math.imul(s, 1442695041)) | 0;
@@ -13,11 +14,7 @@ function hash(x, y, s = 0) {
 }
 const rnd = (x, y, s) => hash(x, y, s) / 4294967296;
 const sm = (t) => t * t * (3 - 2 * t);
-function noise(x, y, sc, salt) { // 값 노이즈 0~1
-  const fx = x / sc, fy = y / sc, x0 = Math.floor(fx), y0 = Math.floor(fy), u = sm(fx - x0), v = sm(fy - y0);
-  const a = rnd(x0, y0, salt), b = rnd(x0 + 1, y0, salt), c = rnd(x0, y0 + 1, salt), d = rnd(x0 + 1, y0 + 1, salt);
-  return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v;
-}
+const noise = lattice(rnd); // 값 노이즈 0~1 (x, y, 결 크기, 갈래)
 const hex = (h) => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
 const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map((b) => ((b + 0.5) / 16 - 0.5) * 0.02);
 
@@ -173,7 +170,7 @@ function groundLayer(world, T, W, H) {
   return px;
 }
 
-export function paintTowerGround(world, g) {
+export function* groundSteps(world, g) { // 칸 줄마다 쉬어 갈 수 있다
   const T = themeOf(world), { tw, th, tiles } = world, W = tw * TILE, H = th * TILE;
   const post = new Set(); for (const c of world.map.coils || []) for (const [i, j] of [[-1, -1], [0, -1], [-1, 0], [0, 0]]) post.add((c.y / TILE + j) * tw + c.x / TILE + i); // 전자석 기둥 밑은 바닥으로 그린다 (기둥은 따로 세운다 · render/magnetfx.js)
   const at = (x, y) => (x < 0 || y < 0 || x >= tw || y >= th ? T_WALL : post.has(y * tw + x) ? 0 : tiles[y * tw + x]);
@@ -184,7 +181,8 @@ export function paintTowerGround(world, g) {
   const put = (x, y, c, a = 1) => { if (x < 0 || y < 0 || x >= W || y >= H) return; const o = (y * W + x) * 4; if (a >= 1) { d[o] = c[0]; d[o + 1] = c[1]; d[o + 2] = c[2]; } else { d[o] += (c[0] - d[o]) * a; d[o + 1] += (c[1] - d[o + 1]) * a; d[o + 2] += (c[2] - d[o + 2]) * a; } d[o + 3] = 255; };
   const shade = (x, y, k) => { const o = (y * W + x) * 4; d[o] *= k; d[o + 1] *= k; d[o + 2] *= k; };
 
-  for (let ty = 0; ty < th; ty++) for (let tx = 0; tx < tw; tx++) {
+  yield;
+  for (let ty = 0; ty < th; ty++) { yield; for (let tx = 0; tx < tw; tx++) {
     const px0 = tx * TILE, py0 = ty * TILE;
     if (open(tx, ty)) {
       // 바닥 + 벽 가까이 그늘 (위 벽은 그림자를 길게 드리운다)
@@ -206,7 +204,8 @@ export function paintTowerGround(world, g) {
       }
     } else if (face(tx, ty)) wallFace(tx, ty, px0, py0);
     else wallMass(tx, ty, px0, py0);
-  }
+  } }
+  yield;
   // 작은 것: 칸마다 확률로 한두 개 (칸 안에서만 · 둘레가 바닥일 때)
   for (let ty = 0; ty < th; ty++) for (let tx = 0; tx < tw; tx++) {
     if (!open(tx, ty)) continue;

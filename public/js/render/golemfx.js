@@ -37,7 +37,7 @@ export const GolemFxMethods = {
   gChips(x, y, n, sp = 90) { if (this.gWater(x, y)) return this.gSplash(x, y, Math.ceil(n / 2), 80); for (let i = 0; i < n; i++) { const a = Math.random() * Math.PI * 2; this.parts.push({ x, y: y - 4, vx: Math.cos(a) * sp * (0.4 + Math.random()), vy: -50 - Math.random() * 80, t: 0.7, max: 0.7, color: (ashy(this.world) ? ['#94605a', '#6b413f', '#4c2f31'] : ['#c2ab91', '#9e8a78', '#63564f'])[i % 3], g: 300, chunk: true, floor: y + 2 + Math.sin(a) * 6 }); } },
   gCrack(x, y, n, len, life = 1.4) { // 깨진 땅: 판이 조각조각 갈라진 그림 한 장 (물 칸은 잘라 낸다 · 물 위면 물결)
     if (this.gWater(x, y)) { (this.gfx ||= []).push({ k: 'ripple', x, y, r: len, t: 1, max: 1 }, { k: 'ripple', x, y, r: len * 0.6, t: 0.8, max: 0.8 }); return; }
-    const r = Math.max(10, Math.min(56, R(len / 4) * 4)), im = onLand(this.world, crater('soil', r, (Math.random() * 3) | 0), x, y); if (im) (this.gfx ||= []).push({ k: 'crater', x, y, im, t: life, max: life }); },
+    const r = Math.max(10, Math.min(56, R(len / 4) * 4)), sd = (Math.random() * 3) | 0; (this.gfx ||= []).push({ k: 'crater', x, y, r, sd, im: onLand(this.world, crater('soil', r, sd), x, y), t: life, max: life }); },
   gPop(x, y, r, life = 0.42) { // 땅울림: 깨진 돌판이 안에서 바깥으로 차례로 솟았다 내려앉는다 (예고 원을 끝까지 채운다)
     for (let j = 0, d = r > 60 ? 26 : 20; d < r + 4; j++, d += 17) { const n = R(d * 0.24) + 3; for (let i = 0; i < n; i++) { const a = (i + (j & 1) * 0.5 + Math.random() * 0.4) / n * TAU, X = x + Math.cos(a) * d, Y = y + Math.sin(a) * d * 0.75; if (this.gWater(X, Y) || this.world?.wallAt?.(X, Y)) continue; (this.gfx ||= []).push({ k: 'pop', nat: true, x: X, y: Y, v: ((Math.random() * 3) | 0) * 2 + (X > x ? 1 : 0),  h: 9 + ((Math.random() * 4) | 0) * 2 - (j > 2 ? 2 : 0), dl: j * 0.055, t: life + j * 0.055, max: life + j * 0.055 }); } } },
   golemEvent(w, ev) {
@@ -85,7 +85,7 @@ export const GolemFxMethods = {
       const gr = f.k === 'crack' || f.k === 'crater' || f.k === 'ripple';
       if (gr !== !!ground) continue;
       f.t -= dt; const k = Math.max(0, f.t / f.max), u = 1 - k;
-      if (f.k === 'crater') { g.globalAlpha = Math.min(1, k * 2.4); mid(g, f.im, f.x, f.y + 1, Math.min(1, k * 2.4)); // 깨진 땅 (끝에 흐려진다)
+      if (f.k === 'crater') { if (f.im === undefined) f.im = onLand(this.world, crater('soil', f.r, f.sd), f.x, f.y); g.globalAlpha = Math.min(1, k * 2.4); mid(g, f.im, f.x, f.y + 1, Math.min(1, k * 2.4)); // 깨진 땅 (끝에 흐려진다)
       } else if (f.k === 'ripple') { // 물결: 물 위에 납작하게 퍼지는 점선 테 두 겹
         for (const [kk, col] of [[1, '#e8f8ff'], [0.65, '#9ccfe8']]) { const rr = f.r * (0.25 + u * 0.9) * kk, n = Math.max(8, R(rr * 2.2));
           g.fillStyle = col; g.globalAlpha = k * 0.85; for (let i = 0; i < n; i++) { if (i % 3 === 2) continue; const a = (i / n) * Math.PI * 2; g.fillRect(R(f.x + Math.cos(a) * rr), R(f.y + Math.sin(a) * rr * 0.42), 1, 1); } }

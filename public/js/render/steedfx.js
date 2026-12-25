@@ -1,19 +1,19 @@
 // 30층 뿔 기사의 이펙트 (sim/horn.js · sim/steed.js · sim/rites.js 의 'hs…' 사건 · k2Objs 의 hs 물건) · 2026-12-24 다시 씀
 // 눈으로 읽는 법: 땅에 두 줄 고랑이 달아오르며 뻗는다 = 그 길로 들이받는다 · 뿔 달린 그림자가 커진다 = 그 자리로 내리꽂는다 · 땅의 금이 안에서 바깥으로 붉어진다 = 그만큼 불이 번진다 · 땅에 칼바람 세 줄이 감긴다 = 둘레를 벤다
 //   불은 언제나 같은 지옥불이다: 끝이 찢겨 오르는 붉은 불혀(tongue) — 점선 · 맨 고리 · 별 모양 불덩이는 쓰지 않는다
-import { R, TAU, hs, px, blob, spr, pixels, lump, ditherShape, noise, cloud, CLOUD_N, crater, onLand, disc, mid, dith } from './fxkit.js';
+import { soft, R, TAU, hs, px, blob, spr, pixels, lump, ditherShape, noise, cloud, CLOUD_N, crater, onLand, disc, mid, dith } from './fxkit.js';
 import { GROUND_RY as GY } from '../sim/world.js';
 import { fireArcSprite, flareSprite } from './pxfx.js';
 import { sfx } from '../audio.js';
 const F = ['#3a0a12', '#7c1616', '#c8321a', '#f46a22', '#ffae3c', '#ffe48a', '#fffbe6'], K = ['#0e080c', '#221820', '#382830', '#543c42', '#7a5a58'], ASH = ['#16100f', '#2c2224', '#44363a', '#5e4c50', '#7e686a'], CP = ['#2a0a1a', '#5a1230', '#96203c', '#d04848', '#ff9a78', '#ffe4cc'];
 const nz = noise, FP = [F[1], F[2], F[3], F[4], F[5]], heat = (q) => q > 0.88 ? F[6] : q > 0.7 ? F[5] : q > 0.5 ? F[4] : q > 0.31 ? F[3] : q > 0.13 ? F[2] : F[1];
-const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
+const wrap = (a) => a - 6.283185307179586 * Math.round(a / 6.283185307179586);
 // 불혀 하나 (여덟 장 · 발은 아래에서 3칸 위): 아래가 뜨겁고 끝은 찢겨 떨어진다
-const tongue = (w, h, f, sd = 0) => { f = ((R(f) % 8) + 8) % 8; return pixels(`hsto${w}_${h}_${f}_${sd}`, w * 2 + 10, h + 8, (x, y) => {
+const tongue = (w, h, f, sd = 0) => { f = ((R(f) % 8) + 8) % 8; const key = `hsto${w}_${h}_${f}_${sd}`; return soft(key, () => pixels(key, w * 2 + 10, h + 8, (x, y) => {
   const v = 1 - (y - 4) / h; if (v < -0.05 || v > 1.05) return null;
   const ph = f / 8 * TAU, X = x + 0.5 - (w + 5) - (Math.sin(v * 3.6 - ph + sd * 2) * 0.45 + Math.sin(v * 7.5 - ph * 2 + sd) * 0.16) * w * v;
   const hw = w * (v < 0.2 ? Math.sqrt(Math.max(0, (v + 0.05) / 0.25)) : (1 - ((v - 0.2) / 0.85) ** 1.35)), n = nz(x + 60, y + f * h * 0.125 + sd * 31, 3.4, 5) - 0.5, q = 1 - Math.abs(X) / Math.max(0.5, hw) + n * 0.55;
-  if (q < 0.02 || (v > 0.5 && nz(x + 9, y * 0.8 + f * h * 0.16 + sd * 17, 4.2, 8) < (v - 0.5) * 0.75)) return null; return [heat(q - v * 0.44 - 0.02), 1]; }); };
+  if (q < 0.02 || (v > 0.5 && nz(x + 9, y * 0.8 + f * h * 0.16 + sd * 17, 4.2, 8) < (v - 0.5) * 0.75)) return null; return [heat(q - v * 0.44 - 0.02), 1]; }), () => { const L = []; for (const d of [0, 4, -4, 8, -8]) for (const e of [0, 1, 7, 2, 6, 4]) for (let s = 0; s < 4; s++) L.push(`hsto${w}_${h + d}_${(f + e) & 7}_${(sd + s) & 3}`); return L; }); };
 const lick = (g, x, y, w, h, f, sd = 0, a = 1) => { if (h < 5) return; const im = tongue(w, Math.max(6, R(h / 4) * 4), f, sd % 4); g.globalAlpha = a; g.drawImage(im, R(x - im.width / 2), R(y - im.height + 3)); g.globalAlpha = 1; };
 // 땅에서 확 솟는 불: 가운데 큰 혀 · 둘레 작은 혀 (u 0~1 · 솟았다가 바깥 것부터 꺼진다)
 const pyre = (g, x, y, w, h, u, t, sd = 0) => { const n = w > 26 ? 9 : w > 15 ? 7 : 5, L = []; for (let i = 0; i < n; i++) { const a = i / n * TAU + hs(i, sd) * 0.7, d = i ? 0.45 + 0.5 * hs(i, sd + 2) : 0; L.push([Math.cos(a) * d * w, Math.sin(a) * d * w * GY, d, i]); } L.sort((a, b) => a[1] - b[1]); for (const [dx, dy, d, i] of L) { const dl = d * 0.12, v = Math.max(0, Math.min(1, (u - dl) / (1 - dl))), up = v < 0.16 ? v / 0.16 : Math.max(0, 1 - ((v - 0.16) / (0.84 - d * 0.22)) ** 1.6); if (up <= 0) continue; const k = 1 - d * 0.5; lick(g, x + dx, y + dy, Math.max(3, R(w * 0.42 * k)), h * k * up * (0.85 + 0.3 * hs(i, sd + 5)), t * 16 + i * 3, i); } };

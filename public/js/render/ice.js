@@ -1,15 +1,14 @@
 // 얼음판 (w.frostIce · sim/ice.js): 눈사람 · 얼음 여왕이 얼린 바닥 — 밟으면 미끄러진다
 // 겹쳐도 한 장으로 이어진다: 테두리를 모두 먼저 깔고 속을 나중에 덮는다 · 속의 결은 세계 자리에 붙어 있다 (판마다 다시 시작하지 않는다)
-import { R, hs, pixels, px, TAU } from './fxkit.js';
+import { R, hs, pixels, px, TAU, tileField } from './fxkit.js';
 import { sfx } from '../audio.js';
 const C = ['#16305c', '#3a78b4', '#62a4da', '#8ec8f0', '#c4e8fc', '#ffffff'], T = 128;
 // 이어 붙는 결 한 장 (128칸마다 되풀이): 넓은 음영 · 비스듬한 빛 줄 · 실금 · 공기 방울
 let TEX = null;
-const lat = (x, y, s, k) => { const n = T / s, X = x / s, Y = y / s, i = Math.floor(X), j = Math.floor(Y), f = X - i, h = Y - j, H = (a, b) => hs(((a % n) + n) % n * 3.1 + ((b % n) + n) % n * 17.3, k), u = f * f * (3 - 2 * f), v = h * h * (3 - 2 * h); return (H(i, j) * (1 - u) + H(i + 1, j) * u) * (1 - v) + (H(i, j + 1) * (1 - u) + H(i + 1, j + 1) * u) * v; };
 function tex() {
-  if (TEX) return TEX; TEX = new Uint8Array(T * T);
+  if (TEX) return TEX; TEX = new Uint8Array(T * T); const [A1, A2, A5, A7] = [[32, 1], [16, 2], [16, 5], [32, 7]].map(([s, k]) => tileField(T, s, s, (a, b) => hs(a * 3.1 + b * 17.3, k)));
   for (let y = 0; y < T; y++) for (let x = 0; x < T; x++) {
-    const a = lat(x, y, 32, 1) * 0.65 + lat(x, y, 16, 2) * 0.35, b = lat(x, y, 16, 5), c = lat(x, y, 32, 7), g = ((x + y * 2 + a * 26) % 64 + 64) % 64; // 빛 줄: 64칸마다 비스듬히
+    const i = y * T + x, a = A1[i] * 0.65 + A2[i] * 0.35, b = A5[i], c = A7[i], g = ((x + y * 2 + a * 26) % 64 + 64) % 64; // 빛 줄: 64칸마다 비스듬히
     let q = a > 0.56 ? 3 : 2; if (g < 3 && b > 0.42) q = 5; else if (g > 5 && g < 7 && b > 0.5) q = 4; if (Math.abs(b - 0.5) < 0.012 && c > 0.52) q = 4; if (Math.abs(c - 0.47) < 0.008 && b < 0.6) q = 1; if (hs(x * 3.7 + 1, y * 1.9) > 0.996) q = 5;
     TEX[y * T + x] = q;
   }

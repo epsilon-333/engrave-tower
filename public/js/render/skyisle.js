@@ -1,13 +1,13 @@
 // 떠 있는 섬 (하늘 정원 51~60 · 별의 끝 91~100 · 2026-12-24): 섬 둘레와 밑동을 칸이 아니라 픽셀로 깎고, 하늘은 지도 밑에 깐다
 //   예전엔 허공을 16칸 네모로 잘라 그려 섬이 계단처럼 보이고 구름은 네모 셋이었다
-//   carveIsles(g, world) 는 지도를 그릴 때 한 번 · drawVoid(R, w, g, cx, cy) 는 장면마다 (지도보다 먼저)
+//   isleSteps(g, world) 는 지도를 그릴 때 한 번 (쉬어 가며) · drawVoid(R, w, g, cx, cy) 는 장면마다 (지도보다 먼저)
 import { TILE, T_LIQUID } from '../sim/mapgen.js';
-import { memo, pixels, dith, ditherShape, spr, bmp, TAU } from './fxkit.js';
+import { memo, pixels, dith, ditherShape, spr, bmp, TAU, lattice } from './fxkit.js';
 import { drawSpace } from './zonefx.js';
 
 const h2 = (x, y, s) => { let h = (Math.imul(x, 374761393) + Math.imul(y, 668265263) + Math.imul(s, 1442695041)) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
 // 이어지는 잡음 · P 를 주면 그 너비로 되풀이된다
-const vn = (x, y, s, k, PX = 0, PY = 0) => { const X = x / s, Y = y / s, i = Math.floor(X), j = Math.floor(Y), f = X - i, h = Y - j, u = f * f * (3 - 2 * f), v = h * h * (3 - 2 * h), mx = PX ? Math.round(PX / s) : 0, my = PY ? Math.round(PY / s) : 0, q = (a, m) => (m ? ((a % m) + m) % m : a), i0 = q(i, mx), i1 = q(i + 1, mx), j0 = q(j, my), j1 = q(j + 1, my); return (h2(i0, j0, k) * (1 - u) + h2(i1, j0, k) * u) * (1 - v) + (h2(i0, j1, k) * (1 - u) + h2(i1, j1, k) * u) * v; };
+const vn0 = lattice(h2), vn = (x, y, s, k, PX = 0, PY = 0) => { if (!PX && !PY) return vn0(x, y, s, k); const X = x / s, Y = y / s, i = Math.floor(X), j = Math.floor(Y), f = X - i, h = Y - j, u = f * f * (3 - 2 * f), v = h * h * (3 - 2 * h), mx = PX ? Math.round(PX / s) : 0, my = PY ? Math.round(PY / s) : 0, q = (a, m) => (m ? ((a % m) + m) % m : a), i0 = q(i, mx), i1 = q(i + 1, mx), j0 = q(j, my), j1 = q(j + 1, my); return (h2(i0, j0, k) * (1 - u) + h2(i1, j0, k) * u) * (1 - v) + (h2(i0, j1, k) * (1 - u) + h2(i1, j1, k) * u) * v; };
 const hex = (h) => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
 
 // 섬의 재질: rim 둘레 · lip 남쪽 풀 끝 · hi 북쪽 빛 · soil 흙 두 단 · rock 바위 다섯 단(어두운 것부터) · hang 늘어진 풀 · depth 밑동 깊이
@@ -18,12 +18,12 @@ const ISLE = {
 };
 const kind = (w) => (w.zone?.gimmick === 'space' ? 'space' : w.climb?.f === 55 ? 'storm' : 'day');
 
-export function carveIsles(g, world) {
-  const { tw, th, tiles } = world, W = tw * TILE, H = th * TILE, S = ISLE[kind(world)], C = { rim: hex(S.rim), lip: hex(S.lip), hi: hex(S.hi), soil: S.soil.map(hex), rock: S.rock.map(hex), hang: S.hang?.map(hex), vein: S.vein?.map(hex) };
+export function* isleSteps(g, world) { // 쉬어 가며 깎는다 (고래가 바닥을 무너뜨릴 때 예고하는 동안 미리)
+  yield; const { tw, th, tiles } = world, W = tw * TILE, H = th * TILE, S = ISLE[kind(world)], C = { rim: hex(S.rim), lip: hex(S.lip), hi: hex(S.hi), soil: S.soil.map(hex), rock: S.rock.map(hex), hang: S.hang?.map(hex), vein: S.vein?.map(hex) };
   const oc = (x, y) => (x < 0 || y < 0 || x >= tw || y >= th || tiles[y * tw + x] === T_LIQUID ? 0 : 1);
   const im = g.getImageData(0, 0, W, H), D = im.data, inn = new Uint8Array(W * H), mixed = [];
   // 섬의 안팎: 칸의 채움을 부드럽게 이어 붙이고 잡음으로 흔든다 (모서리가 둥글어진다)
-  for (let ty = 0; ty < th; ty++) for (let tx = 0; tx < tw; tx++) {
+  for (let ty = 0; ty < th; ty++) for (let tx = 0; tx < tw; tx++) { if (tx === 0 && ty % 4 === 0) yield;
     let s = 0; for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) s += oc(tx + i, ty + j);
     const x0 = tx * TILE, y0 = ty * TILE; if (s === 0 || s === 9) { if (s) for (let y = y0; y < y0 + TILE; y++) inn.fill(1, y * W + x0, y * W + x0 + TILE); continue; }
     mixed.push(x0, y0);
@@ -32,11 +32,13 @@ export function carveIsles(g, world) {
   }
   const at = (x, y) => (x < 0 || y < 0 || x >= W || y >= H ? 0 : inn[y * W + x]), put = (x, y, c) => { const o = (y * W + x) * 4; D[o] = c[0]; D[o + 1] = c[1]; D[o + 2] = c[2]; D[o + 3] = 255; };
   for (let i = 0; i < inn.length; i++) if (!inn[i]) D[i * 4 + 3] = 0;
+  yield;
   // 둘레: 북쪽 가장자리는 빛 · 옆은 어둡게 · 남쪽은 풀 끝이 밝다
   for (let m = 0; m < mixed.length; m += 2) for (let y = mixed[m + 1]; y < mixed[m + 1] + TILE; y++) for (let x = mixed[m]; x < mixed[m] + TILE; x++) { if (!at(x, y)) continue; const n = !at(x, y - 1), s = !at(x, y + 1), e = !at(x - 1, y) || !at(x + 1, y);
     if (s) put(x, y, C.lip); else if (n || e) put(x, y, C.rim); else if (!at(x, y - 2) || !at(x - 2, y)) put(x, y, C.hi); else if (!at(x, y + 2) && vn(x, 3, 3, 6) > 0.4) put(x, y, C.lip); else if (!at(x + 2, y)) { const o = (y * W + x) * 4; D[o] *= 0.82; D[o + 1] *= 0.82; D[o + 2] *= 0.86; } }
   // 밑동: 남쪽 끝에서 흙 · 바위가 내려온다 — 섬이 두꺼울수록 깊고 · 끝으로 갈수록 얕아진다
-  for (let x = 0; x < W; x++) for (let y = H - 2; y >= 0; y--) {
+  yield;
+  for (let x = 0; x < W; x++) for (let y = H - 2; y >= 0; y--) { if (y === 0 && x % 24 === 0) yield;
     if (!inn[y * W + x] || inn[(y + 1) * W + x]) continue;
     let run = 0; while (run < 60 && at(x, y - run)) run++; let dl = 0, dr = 0; const yy = Math.max(0, y - Math.min(5, run - 1)); while (dl < 22 && at(x - dl, yy)) dl++; while (dr < 22 && at(x + dr, yy)) dr++;
     const tap = Math.min(1, Math.min(dl, dr) / 20) ** 0.7, dep = Math.max(3, Math.round(S.depth * (0.3 + 0.7 * Math.min(1, run / 54)) * (0.22 + 0.78 * tap) * (0.45 + 0.6 * vn(x, y >> 5, 15, 3) + 0.34 * vn(x, y >> 5, 5, 4)))), hg = C.hang ? Math.round(vn(x, y >> 4, 2.4, 7) ** 2 * 8) : 0, so = 3 + Math.round(vn(x, 1, 6, 8) * 4);
@@ -48,6 +50,7 @@ export function carveIsles(g, world) {
       if (C.vein && Math.abs(vn(x, Y, 11, 12) - 0.5) < 0.022) { put(x, Y, C.vein[1]); continue; } put(x, Y, C.rock[Math.max(0, Math.min(4, t))]); }
     if (C.hang && h2(x, y >> 3, 31) > 0.965 && tap > 0.5) { const L = 5 + Math.floor(h2(x, y, 32) * 11); for (let d = 0; d < L; d++) { const X = x + Math.round(Math.sin(d * 0.5 + x) * 1.1), Y = y + dep + d; if (X >= 0 && X < W && Y < H && !at(X, Y)) put(X, Y, C.soil[d > L - 4 ? 0 : 1]); } } // 늘어진 뿌리
   }
+  yield;
   // 섬 곁을 떠도는 작은 바위
   for (let i = 0, n = 0; i < 90 && n < 13; i++) { const x = Math.floor(h2(i, 5, 41) * (W - 40)) + 20, y = Math.floor(h2(i, 6, 41) * (H - 50)) + 20, r = 4 + Math.floor(h2(i, 7, 41) * 6); let ok = true; for (const [a, b] of [[-r - 7, -r - 8], [r + 7, -r - 8], [-r - 7, r + 9], [r + 7, r + 9], [0, -r - 34]]) if (at(x + a, y + b) || (D[(Math.max(0, Math.min(H - 1, y + b)) * W + Math.max(0, Math.min(W - 1, x + a))) * 4 + 3])) ok = false; if (!ok) continue; n++;
     for (let X = -r - 1; X <= r + 1; X++) { const e = 1 - (X / (r + 1)) ** 2; if (e <= 0) continue; const top = -Math.round(2.4 * e ** 0.5 + vn(x + X, y, 4, 13) * 1.6), bot = Math.round((r * 1.25) * e * (0.6 + 0.7 * vn(x + X, y, 3, 14))); for (let Y = top; Y <= bot; Y++) { const a = vn(x + X, y + Y, 4, 15); put(x + X, y + Y, Y === bot || X === -r || X === r ? C.rock[0] : Y === top ? C.lip : Y < top + 2 && C.hang ? C.hang[1] : C.rock[Math.max(1, Math.min(4, (a > 0.55 ? 3 : 2) + (X < -r * 0.2 ? 1 : 0) - (Y > bot * 0.5 ? 1 : 0)))]); } } }

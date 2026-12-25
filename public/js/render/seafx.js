@@ -4,14 +4,14 @@
 //   도트(tools/fx_sea.py): 거대 아귀 · 크라켄 다리 · 유령선 · 삼지창
 import { R, TAU, hs, px, spr, blob, pixels, dith, noise, ditherShape, mid, splash, SPLASH_N, guideArrow } from './fxkit.js';
 import { N, ink, strip, lay, relief } from './water.js';
-import { crest, frontX, life, pocket, lungs } from './deep.js';
+import { crest, frontX, life, shafts, pocket, lungs } from './deep.js';
 import { airAt } from '../sim/wet.js';
 import { T_FLOOR, T_LIQUID } from '../sim/mapgen.js';
 import { SEA, sweepAt } from '../sim/sea.js';
 import { sfx } from '../audio.js';
 const GY = 0.62, TILE = 16, W = ['#081226', '#10305a', '#1a5284', '#2f86b4', '#74c4dc', '#c4f0f4', '#ffffff'], I = W.map((c) => ink(c)), NIGHT = '#050b1a', SHD = ink(NIGHT, 0.36);
 const WS = ['#10305a', '#1f5c90', '#4c9cc8', '#8cd0e4', '#c4f0f4', '#ffffff', '#ffffff'], VOL = ['#2a9cd8', '#8ce8ff', '#f4ffff'], GHO = ['#0a2428', '#14585c', '#2ca094', '#7ce8cc', '#dcfff4'], LURE = ['#d08c20', '#ffd050', '#fff6c0'];
-const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a)), ease = (u) => 1 - (1 - u) ** 2;
+const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), wrap = (a) => a - 6.283185307179586 * Math.round(a / 6.283185307179586), ease = (u) => 1 - (1 - u) ** 2;
 const boss = (w, id) => w.enemies.find((e) => e.id === id && !e.dead);
 const tipOf = (r, e) => r.bossTip?.(e) || { x: e.x + e.dir * 26, y: e.y - 40 };
 const floor = (w, x, y) => { const t = w.tiles[Math.floor(y / TILE) * w.tw + Math.floor(x / TILE)]; return t === T_FLOOR || t === T_LIQUID; };
@@ -167,7 +167,7 @@ const OBJS = {
   // 물에 잠긴 방: 흰 파도가 아래에서 밀려와 방을 덮는다 → 온통 짙푸르고 물고기가 돌아다닌다 · 방울 안만 마른 땅 그대로 → 물이 도로 빠진다 (render/deep.js)
   skFlood: { a(r, g, w, o) { const F = w.seaFlood; if (!F) return; const p = w.player, X = R(p.x) - 420, Y = R(p.y) - 270, WW = 840, H = 540, up = o.t > 1, u = Math.min(1, up ? o.el / 0.9 : o.t / 0.9), y0 = Y + H - 60 - (H - 40) * u * (2 - u), full = u >= 1, L = o.spots.filter((s) => s.t > 0).map((s) => ({ s, q: s.r * Math.min(1, s.el / 0.3) }));
       const cut = () => { g.beginPath(); if (!full) { g.moveTo(X, Y + H); for (let x = 0; x <= WW; x += 4) g.lineTo(X + x, R(y0 + frontX(X + x, w.t))); g.lineTo(X + WW, Y + H); g.closePath(); g.clip(); g.beginPath(); } g.rect(X, Y, WW, H); for (const { s, q } of L) { g.moveTo(s.x + q, s.y - 12); g.ellipse(s.x, s.y - 12, q, q * 0.86, 0, 0, TAU); } g.clip('evenodd'); };
-      g.save(); cut(); g.globalCompositeOperation = 'multiply'; g.fillStyle = '#7cb8f0'; g.fillRect(X, Y, WW, H); g.globalCompositeOperation = 'source-over'; g.fillStyle = 'rgba(10,60,150,0.34)'; g.fillRect(X, Y, WW, H); life(g, w, X, Y, WW, H, 1, () => true); g.restore();
+      g.save(); cut(); g.globalCompositeOperation = 'multiply'; g.fillStyle = '#7cb8f0'; g.fillRect(X, Y, WW, H); g.globalCompositeOperation = 'source-over'; g.fillStyle = 'rgba(10,60,150,0.34)'; g.fillRect(X, Y, WW, H); shafts(g, w.t, X, Y, WW, H); life(g, w, X, Y, WW, H, 1, () => true); g.restore();
       if (!full) crest(g, X, Y, WW, y0, w.t, up); for (const { s, q } of L) if (full || s.y - 12 - q > y0) pocket(g, s.x, s.y - 12, q, 0.86, w.t, s.t < 1.2);
       lungs(g, w); if (p.inWet && full) { const A = airAt(w, p); if (A) guideArrow(g, w, A.x, A.y, '#6cf0ff', '#ffffff'); } } },
   // 유령선: 물길이 먼저 푸르게 흐르고 → 배가 바닥을 가르며 지나간다

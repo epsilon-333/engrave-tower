@@ -2,10 +2,10 @@
 //   북쪽 둘레에는 왕관처럼 돌 칼날이 솟아 있고, 그 너머에 거대한 해가 떠 있다: 1단계 이지러진 해 → 2단계 개기일식 → 3단계 붉은 테 → 왕이 쓰러지면 해가 돌아온다
 //   sunGround(world, W, H) 는 바닥 색(한 번) · carveSun(g, world) 는 둘레와 밑동(지도를 그릴 때 한 번) · greatSun(r, w, g, …) 은 장면마다
 import { TILE, T_WALL } from '../sim/mapgen.js';
-import { pixels, slow, R, TAU, px } from './fxkit.js';
+import { pixels, slow, R, TAU, px, lattice } from './fxkit.js';
 
 const h2 = (x, y, s) => { let h = (Math.imul(x, 374761393) + Math.imul(y, 668265263) + Math.imul(s, 1442695041)) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
-const vn = (x, y, s, k) => { const X = x / s, Y = y / s, i = Math.floor(X), j = Math.floor(Y), f = X - i, h = Y - j, u = f * f * (3 - 2 * f), v = h * h * (3 - 2 * h); return (h2(i, j, k) * (1 - u) + h2(i + 1, j, k) * u) * (1 - v) + (h2(i, j + 1, k) * (1 - u) + h2(i + 1, j + 1, k) * u) * v; };
+const vn = lattice(h2);
 const hex = (h) => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
 export const SUNC = { st: ['#17151e', '#24212c', '#322e3b', '#403b4a', '#4e4859', '#5e576a', '#756d81', '#988fa2'], gd: ['#33230f', '#5f431f', '#8a672e', '#b58e44', '#e6c981'], ox: ['#08070d', '#100e18', '#1b1728'] };
 const ST = SUNC.st.map(hex), GD = SUNC.gd.map(hex), OX = SUNC.ox.map(hex), SQ = 0.62;

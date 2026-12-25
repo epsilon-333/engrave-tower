@@ -2,10 +2,10 @@
 //   바닥 = 높이를 셈해 왼쪽 위 빛으로 밝힌 분화구들 · 한가운데를 지나는 초승달 모양의 도끼 자국(달이 갈라져 밑으로 별이 비친다) · 둘레는 솟은 바위 턱
 //   moonGround(world, W, H) 는 바닥 색(한 번) · carveMoon(g, world) 는 둘레와 부서진 밑동(지도를 그릴 때 한 번) · brokenMoon() 은 뒤에 떠 있는 달의 나머지 반쪽
 import { TILE, T_WALL } from '../sim/mapgen.js';
-import { pixels, polyR } from './fxkit.js';
+import { pixels, polyR, lattice } from './fxkit.js';
 
 const h2 = (x, y, s) => { let h = (Math.imul(x, 374761393) + Math.imul(y, 668265263) + Math.imul(s, 1442695041)) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
-const vn = (x, y, s, k) => { const X = x / s, Y = y / s, i = Math.floor(X), j = Math.floor(Y), f = X - i, h = Y - j, u = f * f * (3 - 2 * f), v = h * h * (3 - 2 * h); return (h2(i, j, k) * (1 - u) + h2(i + 1, j, k) * u) * (1 - v) + (h2(i, j + 1, k) * (1 - u) + h2(i + 1, j + 1, k) * u) * v; };
+const vn = lattice(h2);
 const hex = (h) => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
 // 달돌 일곱 단 (어두운 것부터) · 갈라진 속 · 달빛
 export const MOONC = { st: ['#171a33', '#232746', '#30355a', '#3d436b', '#4d547f', '#66709a', '#8b95b8'], in: ['#05050f', '#0c0d22'], gl: ['#1e3f86', '#3f7fd4', '#8fd0ff', '#e6fbff'] };

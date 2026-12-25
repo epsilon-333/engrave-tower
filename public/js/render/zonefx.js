@@ -1,50 +1,64 @@
 // 탑 71~100층 구역 그리기 (sim/zone3.js · 2026-12-22): 바다 신전의 잠긴 물 · 사막의 모래 구덩이 · 모래폭풍 · 우주의 별하늘 · 별똥별 · 무중력
 import { brokenMoon } from './moonground.js';
 import { greatSun } from './sunground.js';
-import { R, TAU, hs, px, pixels, dith, ditherShape, blob, hexA, memo, guideArrow } from './fxkit.js';
+import { tileField, R, TAU, hs, px, pixels, dith, ditherShape, blob, hexA, memo, guideArrow, lattice } from './fxkit.js';
 import { TILE, T_WALL, T_CRACK, T_LIQUID } from '../sim/mapgen.js';
 import { sfx } from '../audio.js';
 import { airAt } from '../sim/wet.js';
-import { life, pocket, lungs } from './deep.js';
+import { life, shafts, pocket, lungs } from './deep.js';
 const canvas = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
 const h2 = (x, y, s) => { let h = (Math.imul(x, 374761393) + Math.imul(y, 668265263) + Math.imul(s, 1442695041)) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
 const sm = (t) => t * t * (3 - 2 * t);
-const noise = (x, y, sc, s, W = 0) => { const fx = x / sc, fy = y / sc, x0 = Math.floor(fx), y0 = Math.floor(fy), u = sm(fx - x0), v = sm(fy - y0), m = W ? Math.round(W / sc) : 0, q = (a) => (m ? ((a % m) + m) % m : a); const a = h2(q(x0), q(y0), s), b = h2(q(x0 + 1), q(y0), s), c = h2(q(x0), q(y0 + 1), s), d = h2(q(x0 + 1), q(y0 + 1), s); return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v; };
+const n0 = lattice(h2), noise = (x, y, sc, s, W = 0) => { if (!W) return n0(x, y, sc, s); const fx = x / sc, fy = y / sc, x0 = Math.floor(fx), y0 = Math.floor(fy), u = sm(fx - x0), v = sm(fy - y0), m = W ? Math.round(W / sc) : 0, q = (a) => (m ? ((a % m) + m) % m : a); const a = h2(q(x0), q(y0), s), b = h2(q(x0 + 1), q(y0), s), c = h2(q(x0), q(y0 + 1), s), d = h2(q(x0 + 1), q(y0 + 1), s); return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v; };
 
-// ── 물에 잠긴 곳: 칸의 깊이를 픽셀로 부드럽게 펴 두고, 물 높이(24단계)마다 한 장씩 그려 둔다
-const wetC = new WeakMap();
-function wetPic(w, tide) {
-  let C = wetC.get(w.map); const W = w.tw * TILE, H = w.th * TILE, lv = w.map.climb.wet.lv;
-  if (!C) { const F = new Float32Array(W * H).fill(-9); for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const t = w.tiles[((y / TILE) | 0) * w.tw + ((x / TILE) | 0)]; if (t === T_WALL || t === T_CRACK) continue; const fx = Math.max(0, x / TILE - 0.5), fy = Math.max(0, y / TILE - 0.5), x0 = fx | 0, y0 = fy | 0, u = fx - x0, v = fy - y0, x1 = Math.min(w.tw - 1, x0 + 1), y1 = Math.min(w.th - 1, y0 + 1); const a = lv[y0 * w.tw + x0], b = lv[y0 * w.tw + x1], c = lv[y1 * w.tw + x0], d = lv[y1 * w.tw + x1]; F[y * W + x] = a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v + (noise(x, y, 11, 3) - 0.5) * 0.05; } C = { F, P: new Map() }; wetC.set(w.map, C); }
-  const q = Math.round(tide * 60); let P = C.P.get(q);
-  if (!P) { P = canvas(W, H); const g = P.getContext('2d'), im = g.createImageData(W, H), D = im.data, th = 1 - q / 60;
-    for (let i = 0; i < C.F.length; i++) { const d = C.F[i] - th; if (d < 0) continue; const x = i % W, y = (i / W) | 0, k = i * 4, foam = d < 0.02, f2 = d > 0.034 && d < 0.046; const lit = foam || (f2 && noise(x, y, 6, 9) > 0.45); if (lit) { D[k] = 210; D[k + 1] = 244; D[k + 2] = 240; D[k + 3] = foam ? 255 : 150; continue; } const deep = d > 0.3 ? 2 : d > 0.12 ? (dith(x, y, (d - 0.12) / 0.18) ? 2 : 1) : d > 0.05 ? 1 : 0; const c = [[40, 162, 220, 142], [6, 98, 196, 154], [0, 58, 162, 162]][deep]; D[k] = c[0]; D[k + 1] = c[1]; D[k + 2] = c[2]; D[k + 3] = c[3]; }
-    g.putImageData(im, 0, 0); C.P.set(q, P); if (C.P.size > 12) C.P.delete(C.P.keys().next().value); }
-  return P;
+// ── 물에 잠긴 곳: 칸의 깊이를 픽셀로 부드럽게 펴 두고 · 지도를 128칸 판으로 나눠 화면에 보이는 판만 지금 물 높이로 그린다
+//    (예전엔 물 높이가 바뀔 때마다 지도 전체를 다시 그려 밀물 · 썰물 때 뚝뚝 끊겼다 · 물이 움직이는 동안엔 한 장면에 네 판씩 고친다)
+const wetC = new WeakMap(), WB = 128;
+const WCOL = [[40, 162, 220, 142], [6, 98, 196, 154], [0, 58, 162, 162]].map(([r, g, b, a]) => ((a << 24) | (b << 16) | (g << 8) | r) >>> 0), W_FOAM = ((255 << 24) | (240 << 16) | (244 << 8) | 210) >>> 0, W_LINE = ((150 << 24) | (240 << 16) | (244 << 8) | 210) >>> 0;
+function wetBlock(w, C, bx, by) { // 판 하나의 깊이 (처음 보일 때 한 번)
+  const W = w.tw * TILE, H = w.th * TILE, lv = w.map.climb.wet.lv, X0 = bx * WB, Y0 = by * WB, bw = Math.min(WB, W - X0), bh = Math.min(WB, H - Y0), F = new Float32Array(bw * bh).fill(-9); let top = -9;
+  for (let j = 0; j < bh; j++) for (let i = 0; i < bw; i++) { const x = X0 + i, y = Y0 + j, t = w.tiles[((y / TILE) | 0) * w.tw + ((x / TILE) | 0)]; if (t === T_WALL || t === T_CRACK) continue;
+    const fx = Math.max(0, x / TILE - 0.5), fy = Math.max(0, y / TILE - 0.5), x0 = fx | 0, y0 = fy | 0, u = fx - x0, v = fy - y0, x1 = Math.min(w.tw - 1, x0 + 1), y1 = Math.min(w.th - 1, y0 + 1), a = lv[y0 * w.tw + x0], b = lv[y0 * w.tw + x1], c = lv[y1 * w.tw + x0], d = lv[y1 * w.tw + x1];
+    const q = a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v + (noise(x, y, 11, 3) - 0.5) * 0.05; F[j * bw + i] = q; if (q > top) top = q; }
+  const B = { F, bw, bh, X0, Y0, top, q: null, P: null }; C.set(by * 4096 + bx, B); return B;
+}
+function wetPaint(B, q) {
+  B.q = q; const th = 1 - q / 60; if (B.top < th) { B.on = false; return; } B.on = true; const { F, bw, bh, X0, Y0 } = B;
+  if (!B.P) { B.P = canvas(bw, bh); B.g = B.P.getContext('2d'); B.im = B.g.createImageData(bw, bh); B.u = new Uint32Array(B.im.data.buffer); } const D = B.u; D.fill(0);
+  for (let j = 0, i = 0; j < bh; j++) for (let x = 0; x < bw; x++, i++) { const d = F[i] - th; if (d < 0) continue;
+    if (d < 0.02) { D[i] = W_FOAM; continue; } if (d > 0.034 && d < 0.046 && noise(X0 + x, Y0 + j, 6, 9) > 0.45) { D[i] = W_LINE; continue; }
+    D[i] = WCOL[d > 0.3 ? 2 : d > 0.12 ? (dith(X0 + x, Y0 + j, (d - 0.12) / 0.18) ? 2 : 1) : d > 0.05 ? 1 : 0]; }
+  B.g.putImageData(B.im, 0, 0);
+}
+function wetDraw(w, tide, t, X, Y, VW, VH) { // 보이는 판을 t 에 (t 의 왼쪽 위 = 세계의 X, Y)
+  let C = wetC.get(w.map); if (!C) wetC.set(w.map, (C = new Map())); const q = Math.round(tide * 60), x1 = Math.min(Math.ceil(w.tw * TILE / WB) - 1, Math.floor((X + VW) / WB)), y1 = Math.min(Math.ceil(w.th * TILE / WB) - 1, Math.floor((Y + VH) / WB)); let left = 4;
+  for (let by = Math.max(0, Math.floor(Y / WB)); by <= y1; by++) for (let bx = Math.max(0, Math.floor(X / WB)); bx <= x1; bx++) { const B = C.get(by * 4096 + bx) || wetBlock(w, C, bx, by); if (B.q == null || (B.q !== q && (left-- > 0 || Math.abs(B.q - q) > 2))) wetPaint(B, q); if (B.on) t.drawImage(B.P, B.X0 - X, B.Y0 - Y); }
 }
 // 물빛 그물(되풀이되는 128칸 무늬 여덟 장)
 const caustic = (f) => pixels('caustic' + f, 128, 128, (x, y) => { const p = (f / 8) * TAU, a = Math.sin((x / 128) * TAU * 3 + Math.sin((y / 128) * TAU * 2 + p) * 1.6 + Math.cos(p) * 0.6), b = Math.sin((y / 128) * TAU * 4 + Math.sin((x / 128) * TAU * 3 - p) * 1.5 + Math.sin(p) * 0.6), v = Math.abs(a + b), m = Math.sin((x / 128) * TAU * 2 - (y / 128) * TAU + p) + Math.sin((y / 128) * TAU * 3 + (x / 128) * TAU); return m < 0.35 ? null : v < 0.1 ? ['#b8f0ff', 0.6] : v < 0.2 ? ['#6cc4e8', 0.32] : null; });
 let tmp = null;
 function drawWet(r, w, g, cx, cy) {
-  const Z = w.climb.gz, P = wetPic(w, Z.tide), X = Math.floor(cx) - 1, Y = Math.floor(cy) - 1, VW = r.VW + 3, VH = r.VH + 3; if (!tmp || tmp.width !== VW || tmp.height !== VH) tmp = canvas(VW, VH);
-  const t = tmp.getContext('2d'); t.globalCompositeOperation = 'copy'; t.drawImage(P, -X, -Y); t.globalCompositeOperation = 'source-atop'; const C = caustic(Math.floor(w.t * 5) % 8), ox = -(((X - R(w.t * 5)) % 128) + 128) % 128, oy = -((Y % 128) + 128) % 128; for (let y = oy; y < VH; y += 128) for (let x = ox; x < VW; x += 128) t.drawImage(C, x, y);
-  t.globalCompositeOperation = 'destination-out'; for (const a of Z.airs) { t.beginPath(); t.ellipse(a.x - X, a.y - 8 - Y, 25, 20.8, 0, 0, TAU); t.fill(); } g.drawImage(tmp, X, Y); // 방울 안은 마른 땅 그대로
+  const Z = w.climb.gz, X = Math.floor(cx) - 1, Y = Math.floor(cy) - 1, VW = r.VW + 3, VH = r.VH + 3; if (!tmp || tmp.width !== VW || tmp.height !== VH) tmp = canvas(VW, VH);
+  const t = tmp.getContext('2d'); t.globalCompositeOperation = 'source-over'; t.clearRect(0, 0, VW, VH); wetDraw(w, Z.tide, t, X, Y, VW, VH); t.globalCompositeOperation = 'source-atop'; const C = caustic(Math.floor(w.t * 5) % 8), ox = -(((X - R(w.t * 5)) % 128) + 128) % 128, oy = -((Y % 128) + 128) % 128; for (let y = oy; y < VH; y += 128) for (let x = ox; x < VW; x += 128) t.drawImage(C, x, y);
+  shafts(t, w.t, X, Y, VW, VH, 0.21, X, Y); // 빛줄기는 물이 있는 자리에만 묻는다
+  t.globalCompositeOperation = 'destination-out'; for (const a of Z.airs) { if (a.x < X - 30 || a.x > X + VW + 30 || a.y < Y - 30 || a.y > Y + VH + 40) continue; t.beginPath(); t.ellipse(a.x - X, a.y - 8 - Y, 25, 20.8, 0, 0, TAU); t.fill(); } g.drawImage(tmp, X, Y); // 방울 안은 마른 땅 그대로
   const lv = w.map.climb.wet.lv, wet = (x, y) => { const i = Math.floor(y / TILE) * w.tw + Math.floor(x / TILE); return lv[i] > 1 - Z.tide + 0.06 && w.tiles[i] !== T_WALL; };
   life(g, w, X, Y, VW, VH, 1, (x, y) => wet(x, y) && !Z.airs.some((a) => Math.hypot(x - a.x, (y - a.y + 8) * 1.2) < 25));
-  for (const a of Z.airs) if (wet(a.x, a.y)) pocket(g, a.x, a.y - 8, 25 + Math.sin(w.t * 3), 0.83, w.t);
+  for (const a of Z.airs) if (a.x > X - 60 && a.x < X + VW + 60 && a.y > Y - 40 && a.y < Y + VH + 130 && wet(a.x, a.y)) pocket(g, a.x, a.y - 8, 25 + Math.sin(w.t * 3), 0.83, w.t);
 }
 // 공기방울이 새는 바닥 틈 (물이 빠져도 보인다)
-function drawVents(r, w, g) { for (const a of w.climb.gz.airs) { for (let i = 0; i < 9; i++) { const an = (i / 9) * TAU + 0.3; px(g, a.x + Math.cos(an) * 8 - 2, a.y + Math.sin(an) * 5 - 2, '#0a2028', 1, 6); px(g, a.x + Math.cos(an) * 8 - 1, a.y + Math.sin(an) * 5 - 2, i % 2 ? '#d88c78' : '#b86a68', 1, 4); px(g, a.x + Math.cos(an) * 8 - 1, a.y + Math.sin(an) * 5 - 2, '#f4bca0', 1, 2); } for (let i = 0; i < 9; i++) { const u = (w.t * 0.9 + i / 9) % 1; px(g, a.x + Math.sin(i * 2.3 + u * 5) * 4, a.y - u * 34, '#e8fffc', 1 - u, 1 + (i % 3)); } } }
+const ventI = () => memo('ventring', 28, 22, (g) => { for (let i = 0; i < 9; i++) { const an = (i / 9) * TAU + 0.3, x = 13 + Math.cos(an) * 8, y = 10 + Math.sin(an) * 5; px(g, x - 2, y - 2, '#0a2028', 1, 6); px(g, x - 1, y - 2, i % 2 ? '#d88c78' : '#b86a68', 1, 4); px(g, x - 1, y - 2, '#f4bca0', 1, 2); } });
+function drawVents(r, w, g) { for (const a of w.climb.gz.airs) { if (a.x < r.cx - 20 || a.x > r.cx + r.VW + 20 || a.y < r.cy - 20 || a.y > r.cy + r.VH + 50) continue; g.drawImage(ventI(), R(a.x) - 13, R(a.y) - 10); for (let i = 0; i < 9; i++) { const u = (w.t * 0.9 + i / 9) % 1; px(g, a.x + Math.sin(i * 2.3 + u * 5) * 4, a.y - u * 34, '#e8fffc', 1 - u, 1 + (i % 3)); } } }
 
 // ── 사막: 가운데로 흘러내리는 모래 구덩이 (여덟 장) · 폭풍은 흐르는 모래 결 무늬 두 겹
 const SD = ['#7a5428', '#96703a', '#b48a4c', '#cda664', '#e4c484'];
 const sinkPic = (r, f) => { const W = r * 2 + 2, H = R(W * 0.74); return pixels(`sink${r}|${f}`, W, H, (x, y) => { const dx = x - W / 2, dy = (y - H / 2) * 1.4, a = Math.atan2(dy, dx), d = Math.hypot(dx, dy) / r; if (d > 1) return null; if (d > 0.84 && !dith(x, y, (1 - d) / 0.16)) return null; const k = Math.sin(d * 26 + (f / 8) * TAU + Math.sin(a * 3 + d * 5) * 0.9); if (d < 0.13) return ['#2c1a0c', 1]; if (d < 0.2) return ['#4a3016', 1]; const base = d < 0.4 ? 0 : d < 0.62 ? 1 : 2; return [SD[Math.max(0, Math.min(4, base + (k > 0.55 ? 1 : k < -0.6 ? -1 : 0)))], 1]; }); };
-const stormPic = (s) => pixels('storm' + s, 256, 256, (x, y) => { const n = noise(x, y, 32, 40 + s, 256) * 0.55 + noise(x, y * 1, 8, 50 + s, 256) * 0.2 + noise(x * 1, ((y * 4) % 256), 64, 60 + s, 256) * 0.45; const v = (n - 0.52) * 3.2; if (v <= 0 || !dith(x, y, Math.min(0.8, v))) return null; return [v > 0.75 ? '#e8cc90' : v > 0.4 ? '#cda664' : '#a87e44', 0.75]; });
+const stormN = [], stormPic = (s) => pixels('storm' + s, 256, 256, (x, y) => { const F = (stormN[s] ??= [[32, 40], [8, 50], [64, 60]].map(([q, k]) => tileField(256, q, q, (a, b) => h2(a, b, k + s)))), i = y * 256 + x, n = F[0][i] * 0.55 + F[1][i] * 0.2 + F[2][(y * 4 & 255) * 256 + x] * 0.45; const v = (n - 0.52) * 3.2; if (v <= 0 || !dith(x, y, Math.min(0.8, v))) return null; return [v > 0.75 ? '#e8cc90' : v > 0.4 ? '#cda664' : '#a87e44', 0.75]; });
 function drawStorm(r, w, g, cx, cy) {
   const S = r.sandS; if (!S) return; const Z = w.climb.gz, k = Math.min(1, S.t / 0.6, (S.max - S.t) / 0.5) * (Z.lee ? 0.62 : 1) * (w.climb.boss ? 0.42 : 1), c = Math.cos(S.ang), s = Math.sin(S.ang), X = Math.floor(cx) - 1, Y = Math.floor(cy) - 1, el = S.max - S.t;
   g.globalAlpha = 0.28 * k; g.fillStyle = '#c09450'; g.fillRect(X, Y, r.VW + 3, r.VH + 3);
   for (const [i, v, a] of [[0, 330, 0.7], [1, 520, 0.85]]) { const P = stormPic(i), ox = -((((X - c * v * el) % 256) + 256) % 256), oy = -((((Y - s * v * el) % 256) + 256) % 256); g.globalAlpha = a * k; for (let y = oy; y < r.VH + 3; y += 256) for (let x = ox; x < r.VW + 3; x += 256) g.drawImage(P, R(X + x), R(Y + y)); }
-  g.globalAlpha = 1; for (let i = 0; i < 60; i++) { const v = 460 + hs(i, 1) * 260, L = 9 + hs(i, 2) * 18, x = X + ((((hs(i, 3) * (r.VW + 60) + c * v * el) % (r.VW + 60)) + r.VW + 60) % (r.VW + 60)) - 30, y = Y + ((((hs(i, 4) * r.VH + s * v * el) % r.VH) + r.VH) % r.VH); for (let j = 0; j < L; j += 2) px(g, x - c * j, y - s * j, j < 5 ? '#fff0c4' : '#dcb878', k * (1 - j / L), i % 4 ? 1 : 2); }
+  g.globalAlpha = 1; for (let i = 0; i < 60; i++) { const v = 460 + hs(i, 1) * 260, L = 9 + hs(i, 2) * 18, x = X + ((((hs(i, 3) * (r.VW + 60) + c * v * el) % (r.VW + 60)) + r.VW + 60) % (r.VW + 60)) - 30, y = Y + ((((hs(i, 4) * r.VH + s * v * el) % r.VH) + r.VH) % r.VH); const n = Math.ceil(L / 2) * 2, sz = i % 4 ? 1 : 2, im = memo(`sdstk${S.ang.toFixed(2)}|${n}|${sz}`, n * 2 + 6, n * 2 + 6, (q) => { for (let j = 0; j < n; j += 2) px(q, n + 3 - c * j, n + 3 - s * j, j < 5 ? '#fff0c4' : '#dcb878', 1 - j / n, sz); }); g.globalAlpha = k; g.drawImage(im, R(x) - n - 3, R(y) - n - 3); g.globalAlpha = 1; }
 }
 // ── 우주: 별하늘 (세 겹 시차 · 성운 · 먼 고리 행성) · 섬 밑동은 보랏빛 바위와 수정
 const SP = ['#04030a', '#070616', '#0b0a22', '#110f34', '#1a1646'];
@@ -53,7 +67,7 @@ const planet = () => pixels('planet3', 120, 84, (x, y) => { const X = x - 60, Y 
 export function drawSpace(r, w, g, cx, cy) {
   const X = Math.floor(cx), Y = Math.floor(cy), W = 720, H = 460, N = nebula(W, H);
   const sx = Math.max(1, (r.VW + 40) / W), sy = Math.max(1, (r.VH + 40) / H), q = Math.ceil(Math.max(sx, sy)); g.drawImage(N, X - R((cx * 0.06) % 20) - 10, Y - R((cy * 0.06) % 20) - 10, W * q, H * q);
-  for (const [n, sc, sd] of [[90, 0.12, 1], [46, 0.3, 5], [20, 0.55, 9]]) for (let i = 0; i < n; i++) { const span = r.VW + 20, vs = r.VH + 20, x = X - 10 + ((((hs(i, sd) * 4000 - cx * sc) % span) + span) % span), y = Y - 10 + ((((hs(i, sd + 1) * 4000 - cy * sc) % vs) + vs) % vs), tw = Math.sin(w.t * (1 + hs(i, 3) * 3) + i), c = ['#ffffff', '#c8d8ff', '#ffe0b8', '#e0b8ff'][i & 3]; if (sd === 1) px(g, x, y, c, tw > 0 ? 0.9 : 0.5); else { px(g, x, y, c, 1, sd === 9 ? 2 : 1); if (tw > 0.4) { const z = sd === 9 ? 3 : 2; for (let j = 1; j <= z; j++) for (const [a, b] of [[j, 0], [-j, 0], [0, j], [0, -j]]) px(g, x + a, y + b, c, 0.7 - j * 0.18); } } }
+  for (const [n, sc, sd] of [[90, 0.12, 1], [46, 0.3, 5], [20, 0.55, 9]]) for (let i = 0; i < n; i++) { const span = r.VW + 20, vs = r.VH + 20, x = X - 10 + ((((hs(i, sd) * 4000 - cx * sc) % span) + span) % span), y = Y - 10 + ((((hs(i, sd + 1) * 4000 - cy * sc) % vs) + vs) % vs), tw = Math.sin(w.t * (1 + hs(i, 3) * 3) + i), c = ['#ffffff', '#c8d8ff', '#ffe0b8', '#e0b8ff'][i & 3]; if (sd === 1) px(g, x, y, c, tw > 0 ? 0.9 : 0.5); else { px(g, x, y, c, 1, sd === 9 ? 2 : 1); if (tw > 0.4) { const z = sd === 9 ? 3 : 2; g.drawImage(memo(`spstar${c}|${z}`, z * 2 + 1, z * 2 + 1, (q) => { for (let j = 1; j <= z; j++) for (const [a, b] of [[j, 0], [-j, 0], [0, j], [0, -j]]) px(q, z + a, z + b, c, 0.7 - j * 0.18); }), R(x) - z, R(y) - z); } } }
   if (w.map.moon) { if (!(r._moonUp > w.t)) g.drawImage(brokenMoon(), X + R(-34 - (cx * 0.12) % 200 + Math.sin(w.t * 0.13) * 4), Y + R(-46 - (cy * 0.12) % 60 + Math.sin(w.t * 0.21) * 3)); return; } // 부서진 달 위: 뒤에 달의 나머지 반쪽이 떠 있다 (달이 떨어지는 동안엔 자리를 비운다)
   if (w.map.sun) return greatSun(r, w, g, cx, cy); // 별의 끝의 천문반: 뒤에 거대한 해 (100층)
   const PL = planet(), pxx = X + r.VW * 0.72 - (cx * 0.1) % 200, py = Y + 40 - (cy * 0.1) % 60; g.drawImage(PL, R(pxx), R(py));
