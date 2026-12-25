@@ -387,6 +387,7 @@ export class World {
   updateClimb() {
     const C = this.climb, p = this.player;
     zoneTick(this); introTick(this);
+    if (C.topT > 0) { if ((C.topT -= DT) <= 0) this.signals.push({ t: 'climbTop' }); return; }
     if (C.phase === 'fight' && !C.remote) {
       if (C.waveI < C.waves.length) {
         const alive = this.enemies.filter((e) => !e.dead && e.climb && !e.summoned).length;
@@ -417,7 +418,7 @@ export class World {
     C.doorsOpen = true;
     if (this.coop?.role === 'member') return; // 파티 등반: 문은 파티장이 고른다
     const doors = rollDoors({ ...C.run, f: C.f });
-    if (!doors.length) { this.signals.push({ t: 'climbTop' }); return; } // 꼭대기
+    if (!doors.length) { C.topT = C.topMax = 6.8; return; } // 꼭대기: 왕이 굳고 · 해가 돌아오고 · 새벽빛이 바닥을 쓸고 간 뒤에 끝난다 (render/eclipsefx.js 의 ending)
     const spots = doors.length === 1 ? [C.doorSpots[1]] : doors.length === 2 ? [C.doorSpots[0], C.doorSpots[2]] : C.doorSpots;
     doors.forEach((d, i) => {
       const R = REWARDS[d.kind] || { name: d.kind, desc: '' }, sp = spots[i];
@@ -2865,6 +2866,7 @@ export class World {
   }
   hurtPlayer(amount, type, attacker, opt = {}) {
     const p = this.player, d = this.d, f = this.f;
+    if (this.climb?.topT > 0) return; // 꼭대기의 마지막 장면
     this.hurtLanded = false; // 이번 공격이 정말 맞았나 (회피 · 막기 · 무적이면 false) — 밀려남 같은 몸 효과는 맞았을 때만
     if (attacker?.def?.name && this.climb) this.climb.lastBy = attacker.champion || attacker.def.name; // 등반 결산: 누구에게 쓰러졌나
     if (this.coTgt?.kind === 'merc') { this.mercHurt(this.coTgt, amount, type); return; } // 용병이 맞았다 (sim/mercs.js)

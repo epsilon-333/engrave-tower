@@ -944,7 +944,7 @@ export class Renderer {
     g.drawImage(this.lo, -Math.round(this.subX * S), -Math.round(this.subY * S), VW * S, VH * S); // 남은 몫만큼 화면 픽셀로 민다
     this.drawTexts(w, dt);
     drawBubbles(this, w);
-    this.drawHud(w, dt);
+    if (!(w.climb?.topT > 0)) this.drawHud(w, dt);
     if (this.fade > 0) { const g2 = this.g; g2.setTransform(1, 0, 0, 1, 0, 0); g2.fillStyle = `rgba(5,4,10,${Math.min(1, this.fade / 0.5)})`; g2.fillRect(0, 0, this.c.width, this.c.height); this.fade -= Math.min(dt, 0.05); }
     drawTrainHud(this, w);
 
@@ -958,6 +958,7 @@ export class Renderer {
       if (this.flash.t <= 0) this.flash = null;
       else { g.fillStyle = `rgba(${this.flash.color},${0.2 * this.flash.t / this.flash.max})`; g.fillRect(0, 0, this.c.width, this.c.height); }
     }
+    if (w.climb?.topT > 0) { const k = Math.min(1, (w.climb.topMax - w.climb.topT) / 0.4), bar = Math.round(this.c.height * 0.09 * k); g.fillStyle = '#000'; g.fillRect(0, 0, this.c.width, bar); g.fillRect(0, this.c.height - bar, this.c.width, bar); } // 꼭대기의 마지막 장면: 글과 단추를 걷는다
     if (this.ultName) {
       const un = this.ultName; un.t -= dt;
       if (un.t <= 0) this.ultName = null;
@@ -1726,7 +1727,7 @@ export class Renderer {
       return;
     }
     if (art.sheet && atlas[`${art.base}_death_anim_f0`]) { // 보스: 시트의 쓰러지는 장면 → 누운 채 4초 → 흐려진다
-      if (!c.sheet) { const big = art.base.startsWith('b_') || art.bigDie; c.sheet = true; c.t = c.max = big ? 5 : 2; if (big) this.shake = Math.max(this.shake, 8); } // 보통 몬스터 (얼음 오우거): 짧게 · 흔들림 없이
+      if (!c.sheet) { const big = art.base.startsWith('b_') || art.bigDie; c.sheet = true; c.t = c.max = art.lie || (big ? 5 : 2); if (big) this.shake = Math.max(this.shake, 8); } // 보통 몬스터 (얼음 오우거): 짧게 · 흔들림 없이
       c.t -= dt; const el = c.max - c.t, fr = frames(art.base, 'death'), img = sprite(fr[Math.min(fr.length - 1, Math.floor(el * (art.dieFps || 10)))], art.tint || '', false, c.dir < 0);
       if (!img) return;
       this.shadow(c.x, c.y + 3, (art.mob ? Math.min(44, bodyBox(img).w) * 1.3 : art.shW ? art.shW * 1.5 : img.width) * (art.px || 1) * 0.32);

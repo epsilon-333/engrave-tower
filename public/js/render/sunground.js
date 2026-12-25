@@ -63,7 +63,7 @@ export function sunGround(world, W, H) {
 }
 
 // 둘레의 돌 칼날: [가운데에서 잰 각, 높이, 반너비] — 왕관처럼 가운데로 갈수록 높다 (문 앞은 비운다)
-const SPIKE = [[-2.86, 20, 5], [-2.62, 30, 6], [-2.38, 42, 7], [-2.13, 58, 8], [-1.88, 76, 9], [-1.26, 76, 9], [-1.01, 58, 8], [-0.76, 42, 7], [-0.52, 30, 6], [-0.28, 20, 5]];
+export const SPIKE = [[-2.86, 20, 5], [-2.62, 30, 6], [-2.38, 42, 7], [-2.13, 58, 8], [-1.88, 76, 9], [-1.26, 76, 9], [-1.01, 58, 8], [-0.76, 42, 7], [-0.52, 30, 6], [-0.28, 20, 5]];
 export function carveSun(g, world) {
   const { tw, th, tiles } = world, W = tw * TILE, H = th * TILE, c = world.climb?.center || { x: W / 2, y: H / 2 }, im = g.getImageData(0, 0, W, H), D = im.data, inn = new Uint8Array(W * H);
   const oc = (x, y) => (x < 0 || y < 0 || x >= tw || y >= th || tiles[y * tw + x] === T_WALL ? 0 : 1);
@@ -108,11 +108,11 @@ export const warmSun = () => { pixels('gshalo', CW, CW, halo); pixels('gscoro0',
 // 하늘의 해가 얼마나 가려졌나 (0 온전한 해 → 1 개기일식) · 붉은 기운: 왕의 단계를 천천히 따라간다
 export function sunState(r, w) {
   const e = w.climb?.boss, S = (r._gsun ||= { map: null, cov: 0.4, red: 0, t: w.t }); if (S.map !== w.map) Object.assign(S, { map: w.map, cov: w.climb?.cleared ? 0 : 0.4, red: 0, t: w.t }); const dt = Math.max(0, Math.min(0.1, w.t - S.t)); S.t = w.t;
-  const ph = e ? Math.min(2, e.bphase || 0) : 0, gone = w.climb?.cleared || e?.dead, tc = gone ? 0 : ph ? 1 : 0.46 + 0.02 * Math.sin(w.t * 0.1), tr = gone || ph < 2 ? 0 : 1; S.cov += Math.max(-dt * 0.3, Math.min(dt * 0.36, tc - S.cov)); S.red += Math.max(-dt * 0.8, Math.min(dt * 0.6, tr - S.red)); return S;
+  const C = w.climb, ph = e ? Math.min(2, e.bphase || 0) : 0, gone = C?.cleared || (e?.dead && !(C.topT > C.topMax - 2.3)), tc = gone ? 0 : ph ? 1 : 0.46 + 0.02 * Math.sin(w.t * 0.1), tr = gone || ph < 2 ? 0 : 1; S.cov += Math.max(-dt * (gone ? (S.cov > 0.9 ? 0.2 : 0.95) : 0.3), Math.min(dt * 0.36, tc - S.cov)); /* 왕이 쓰러지면: 검은 해가 하늘에 닿은 뒤에 걷힌다 */ S.red += Math.max(-dt * 0.8, Math.min(dt * 0.6, tr - S.red)); return S;
 }
 export function greatSun(r, w, g, cx, cy) {
-  const c = w.climb?.center; if (!c) return; const S = sunState(r, w), mx = cx + r.VW / 2, my = cy + r.VH / 2, X = R(c.x + 8 + (mx - c.x - 8) * 0.5), Y = R(c.y - 226 + (my - c.y) * 0.42), H = CW / 2, tot = Math.max(0, Math.min(1, (S.cov - 0.93) / 0.07)), br = 1 + 0.03 * Math.sin(w.t * 0.9);
-  if (tot < 1) { g.globalAlpha = 1; g.drawImage(pixels('gshalo', CW, CW, halo), X - H, Y - H); }
+  const c = w.climb?.center; if (!c) return; const S = sunState(r, w), mx = cx + r.VW / 2, my = cy + r.VH / 2, X = R(c.x + 8 + (mx - c.x - 8) * 0.5), Y = R(c.y - 226 + (my - c.y) * 0.42), H = CW / 2, tot = Math.max(0, Math.min(1, (S.cov - 0.93) / 0.07)), br = 1 + 0.03 * Math.sin(w.t * 0.9); S.X = X; S.Y = Y;
+  if (tot < 1) { g.globalAlpha = 1 - tot; g.drawImage(pixels('gshalo', CW, CW, halo), X - H, Y - H); }
   if (tot > 0) { g.globalAlpha = tot; g.drawImage(pixels('gscoro0', CW, CW, coro(0)), X - H, Y - H); const RD = S.red > 0 ? slow('gscoro1', CW, CW, coro(1), 4) : (w.climb?.boss?.bphase === 1 && slow('gscoro1', CW, CW, coro(1), 1.5), null); if (RD) { g.globalAlpha = tot * S.red; g.drawImage(RD, X - H, Y - H); } g.globalAlpha = 1; for (const [i, a] of [0.7, 2.3, 3.5, 5.4].entries()) { const im = spurt(R(w.t * 5 + i * 3) % 8); g.save(); g.translate(R(X + Math.cos(a) * (SR - 5)), R(Y + Math.sin(a) * (SR - 5))); g.rotate(a + Math.PI / 2); g.globalAlpha = tot; g.drawImage(im, -23, -33); g.restore(); } }
   g.globalAlpha = 1; if (tot < 1) g.drawImage(pixels('gsdisc', SR * 2, SR * 2, disc), X - SR, Y - SR);
   const of = (1 - S.cov) * SR * 2.06, ox = R(-of * 0.83), oy = R(-of * 0.56); if (S.cov > 0.01) { g.save(); if (tot < 1) { g.beginPath(); g.arc(X, Y, SR + 0.5, 0, TAU); g.clip(); } g.drawImage(pixels('gsmoon', SR * 2, SR * 2, moonD), X - SR + ox, Y - SR + oy); g.restore(); }

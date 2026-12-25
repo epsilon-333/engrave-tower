@@ -146,6 +146,7 @@ function simRun(cid, seed) {
         if (s.t === 'climbDoor') next = s.next;
         else if (s.t === 'climbTop') next = 'top';
       }
+      if (w.climb.topT > 0) next = 'top'; // 꼭대기의 마지막 장면은 싸움 시간에 넣지 않는다
       { const fk = w.objects.find((o) => o.cgFake && w.t - (o.born || 0) > 2); if (fk) w.interact(fk); } // 45층: 가짜 문을 열어야 다시 일어난다
       if (w.climb.phase !== 'fight' && w.climb.doorsOpen && !next) { const d = w.objects.find((o) => o.kind === 'climbDoor'); if (d) w.interact(d); }
     }
