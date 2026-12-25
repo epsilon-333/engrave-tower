@@ -1,4 +1,10 @@
 [
+"Poison lingers where you left for 3s · 15% attack every 0.5s",
+"Venom smoke lingers where you leapt from for 2.5s · Slows · 10% attack every 0.5s · +1 poison stack",
+"A gust bursts where you left · 40% attack · Knockback",
+"A gust where you left · 50% attack · Knockback",
+"A venom bomb left behind bursts 0.5s later · 90% attack",
+"Scatters caltrops where you leapt from · 4s · Slows · 15% attack every 0.5s · +1 bleed stack",
 "Ink bursts where you left · 50% attack",
 "A wind glyph stays where you left; 1s later six wind blades burst out · 35% attack each",
 "A shadow stays where you left and draws enemies in · It bursts into ink as it fades · 50% attack",
@@ -392,11 +398,5 @@
 "Hand the village kids a wooden sword and they all say they're going to the tower. So I start them on push-ups. Most quit right there. Thank goodness",
 "Neighbor",
 "Village Jobs",
-"",
-"View Village Jobs",
-"Village general store",
-"Plant seeds in the village field and water them",
-"Return to the village",
-"Get back up in the village",
-"The village is safe"
+""
 ]

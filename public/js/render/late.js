@@ -12,7 +12,7 @@ export const late = (c, gen) => { const J = { c, gen, it: null, on: false }; if 
 // 곧 쓸 것을 한가할 때 미리 (gen 은 위와 같다 · 그림판 없이 셈만 해도 된다)
 export const soon = (gen) => { S.push({ c: {}, gen, it: null, on: false }); };
 // 장면 첫머리마다: 밀린 것을 이어 굽고 · 남으면 미리 구울 것을 조금
-export const lateTick = () => { ms = 0; for (const [L, cap] of [[Q, CAP], [S, 1.6]]) while (L.length && ms < cap) { const J = L[0]; let end = true; try { end = L === Q && !J.c._late ? true : run(J, cap - ms); } catch (e) { console.error('굽기', e); } if (!end) break; L.shift(); } };
+export const lateTick = () => { ms = 0; for (const [L, cap] of [[Q, CAP], [S, 1.6]]) while (L.length && ms < cap) { const J = L[0]; let end = true; try { end = L === Q && !J.c._late ? true : run(J, cap - ms); } catch (e) { console.error('late', e); } if (!end) break; L.shift(); } };
 // 아주 큰 함수는 처음 부를 때 브라우저가 옮기느라 3~10ms 멈칫한다 → 첫 싸움 전에 한 번씩 헛불러 둔다 (무엇을 읽든 곧바로 멈추는 빈 껍데기를 넘겨서 아무 일도 일어나지 않는다)
 const STOP = {}, no = () => { throw STOP; }, HUSK = new Proxy({}, { get: no, set: no, has: no });
 export function* warmCode(list) { for (const o of list) { const P = Object.getPrototypeOf(o); for (const k of ['origOp', 'corePerk', 'attack0', 'killEnemy', 'castSkillId0', 'useSkill', 'drawOfx', 'motionPose', 'aoeFxFull', 'drawProj', 'origFx']) { const f = P[k]; if (typeof f !== 'function') continue; try { f.call(HUSK, HUSK, HUSK, HUSK); } catch { /* 늘 여기로 온다 */ } yield; } } }

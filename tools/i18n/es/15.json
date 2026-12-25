@@ -1,4 +1,10 @@
 [
+"",
+"Tienda de la aldea",
+"Planta semillas en el campo de la aldea y riégalas",
+"Volver a la aldea",
+"Levantarte en la aldea",
+"La aldea está a salvo",
 "Inserta el núcleo de raza que recibiste en el Altar de Resonancia de la aldea (G) en la ranura Q. Con un núcleo insertado, usas la habilidad de ese grabado",
 "Maira",
 "Res. mág.",
@@ -189,6 +195,7 @@
 "",
 "Aliento de los muertos",
 "",
+"Capilla de los Muertos",
 "Mordecai, Rey de los Muertos",
 "Corona de los muertos",
 "",
@@ -391,12 +398,5 @@
 "",
 "",
 "",
-"",
-"",
-"",
-"",
-"",
-"",
-"",
-"El daño sube con la distancia: hasta +40% a 200 o más (baja linealmente cuanto más cerca"
+""
 ]

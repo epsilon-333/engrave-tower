@@ -1,4 +1,15 @@
 [
+"Hunter's Snare",
+"Hunter's Intuition",
+"Hunter's Spear",
+"Hunter's Mark",
+"Hunter's Volley",
+"Hunter's Bow",
+"Once per hunt, revive at 30% HP on death",
+"Cores won from hunting are how you grow stronger",
+"Survives by the hunt. Each hit restores 0.5% of max HP",
+"Survive by hunting. Heal 0.3% max health per enemy defeated",
+"Survive by hunting. Heal 0.5% max health per enemy defeated",
 "We hunt to eat. Not to brag",
 "When I finished the hunt, the chief handed me my race's Core, kept for this day",
 "After the hunt, he gave me my race's Core, the one he'd been keeping for the day I came of age",
@@ -387,16 +398,5 @@
 "Frostflower Sword",
 "Frostflower Slash",
 "Frostfield",
-"Frostcrown Isle",
-"Crystal mined from the Frostcrown Isle glacier. Very expensive on the Red Sand Isle",
-"West Gate Guard",
-"server save too",
-"server saving continues",
-"Couldn't read server save",
-"Load server progress",
-"Server: Lv",
-"The server has different progress",
-"Connecting to server · progress is kept",
-"Can't connect to the server. Try again later",
-"Saved on server"
+"Frostcrown Isle"
 ]

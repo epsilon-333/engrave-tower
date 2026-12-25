@@ -1,4 +1,11 @@
 [
+"Its body is boiling",
+"Your body grows heavy again",
+"Body first! Engravings second! No matter how strong your Engravings, slow legs end inside the red circle",
+"Frozen body moves and attacks slower",
+"Numb body takes 15% more damage",
+"Body Slam",
+"Looks the other way",
 "Tombstone",
 "Ring of Tombstones",
 "Six tombstones rise and topple outward · 80% attack · 0.6s stun",
@@ -391,12 +398,5 @@
 "Ebb and Flow",
 "Spray leaps from foes hit by the flood to the next foe · 25% attack",
 "Smuggler Tessa",
-"Contraband value ◆",
-"Contraband was seized",
-"Pushing Feather",
-"Pushing Gale",
-"Driving Gale Shot",
-"Shove Off",
-"Repelling Bulwark",
-"Repelling Wall"
+"Contraband value ◆"
 ]

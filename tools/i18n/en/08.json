@@ -1,4 +1,9 @@
 [
+"Five cracks race outward as you break free · 50% attack to foes on them",
+"Two shards fly from each enemy hit as they break · 25% attack each",
+"Times cleared",
+"You're up. The tower rang last night. You heard it too, I'd wager",
+"Lightning coils around every arrow drawn",
 "Fading Light",
 "Circle of Fading Light",
 "Ripple of Fading Light",
@@ -393,10 +398,5 @@
 "The ground cracks where you appear · 40% attack",
 "A cyclone where you appear · 80% attack",
 "Wind wings spread where you appear, shoving foes away · 50% attack",
-"Six wind blades where you appear · 35% attack each",
-"Eight knives fly out where you appear · 50% attack each · Binds the nearest enemy for 1.2s",
-"The horn blast rolls forward and shoves enemies back · 40% attack",
-"Five spirit soldiers rise to the call and charge forward in a line · 140% attack · Knockback",
-"Thunderbolt",
-"Leaf Wind"
+"Six wind blades where you appear · 35% attack each"
 ]

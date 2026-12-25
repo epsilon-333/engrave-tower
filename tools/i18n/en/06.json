@@ -1,4 +1,8 @@
 [
+"Talk to trader Niel · trade goods",
+"Trader Doro",
+"Talk to trader Doro · trade goods",
+"Trader Mathilde",
 "Trader Mira",
 "Trader Brin",
 "Trading post",
@@ -394,9 +398,5 @@
 "In extreme state",
 "Extreme: main stat",
 "",
-"Glyph of Extremes",
-"In extreme state all damage +22",
-"",
-"STR",
-"Strength"
+"Glyph of Extremes"
 ]

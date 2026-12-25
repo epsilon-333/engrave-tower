@@ -51,7 +51,6 @@
 "",
 "\"Cuando era joven había una ejecución al año. Ahora hay una cada seis días.\"",
 "",
-"\"¿Qué tal tu raptor? Súbete a su lomo y corre como el viento.\"",
 "",
 "\"Tu dragoncito crece rápido. Te ayudará escupiendo fuego.\"",
 "",
@@ -147,7 +146,7 @@
 "",
 "\"Esto es la capital, Aurelion. Tres reglas. El contrabando se confisca en la puerta, a los buscados se les arresta, y quien desenvaine contra los hombres del rey acaba en el patíbulo.\"",
 "",
-"\"Esto es Aurelion, la capital real. La sede del gremio y el puesto de mercenarios están a ambos lados de la plaza.\"",
+"\"Esto es la capital, Aurelion. El mercado está al sureste.\"",
 "",
 "\"Bienvenido a la capital. El contrabando se confisca en la puerta.\"",
 "",
@@ -398,5 +397,6 @@
 "Intercambia el sitio con un enemigo en 140. 0.25 s después estallan llamas donde ahora está él (donde estabas tú) (radio 36 · 110",
 "Unta tu arma de veneno durante 15 segundos. Los ataques básicos y habilidades de arma infligen un 20% de ataque como daño de veneno extra y 2 venenos",
 "Carga tu arma de rayos durante 15 segundos. Los ataques básicos y habilidades de arma infligen un 30% de ataque como daño de rayo extra y electrocutan. 30% de probabilidad de saltar a un enemigo cercano",
-"Prende fuego a tu arma durante 15 segundos. Los ataques básicos y habilidades de arma infligen un 40% de ataque como daño de fuego extra y 1 quemadura. Los arcos disparan flechas de fuego"
+"Prende fuego a tu arma durante 15 segundos. Los ataques básicos y habilidades de arma infligen un 40% de ataque como daño de fuego extra y 1 quemadura. Los arcos disparan flechas de fuego",
+"Envuelve tu arma en escarcha durante 15 segundos. Los ataques básicos y habilidades de arma infligen un 30% de ataque como daño de frío extra y 1 frío (4 congelan"
 ]

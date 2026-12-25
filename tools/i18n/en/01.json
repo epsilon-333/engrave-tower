@@ -1,5 +1,4 @@
 [
-"Wraps your weapon in frost for 15 seconds. Basic attacks and weapon skills deal 30% attack extra cold damage and 1 chill stack (4 stacks freeze",
 "A spirit king appears for 15 seconds and fights with its fists. If your bonded spirit is fire, wind or forest, that king comes; otherwise fire→wind→forest in turn. Wind blows enemies away, fire burns, forest binds with vines. Stronger with more spirit power",
 "Every 15 seconds for 4 seconds projectile damage -40",
 "Every 15 seconds attack speed +10",
@@ -378,6 +377,7 @@
 "",
 "",
 "{0} · Affinity increased",
+"",
 "",
 "",
 "",

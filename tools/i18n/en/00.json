@@ -51,7 +51,6 @@
 "",
 "\"When I was young there was one execution a year. Now it's one every six days.\"",
 "",
-"\"How's your raptor? Hop on its back and it runs like the wind.\"",
 "",
 "\"Your little dragon is growing fast. It'll breathe fire to help you.\"",
 "",
@@ -147,7 +146,7 @@
 "",
 "\"This is the capital, Aurelion. Three rules. Contraband is seized at the gate, the wanted are arrested, and draw a blade on the king's men and your head goes to the block.\"",
 "",
-"\"This is Aurelion, the royal capital. The guild hall and the mercenary post are on either side of the square.\"",
+"\"This is the capital, Aurelion. The market is to the southeast.\"",
 "",
 "\"Welcome to the capital. Contraband is seized at the gate.\"",
 "",
@@ -398,5 +397,6 @@
 "Swap places with an enemy within 140. 0.25s later, flames burst where it now stands (where you were) (radius 36 · 110",
 "Coats your weapon in poison for 15 seconds. Basic attacks and weapon skills deal 20% attack extra poison damage and 2 poison stacks",
 "Charges your weapon with lightning for 15 seconds. Basic attacks and weapon skills deal 30% attack extra lightning damage and shock. 30% chance to jump to one nearby enemy",
-"Sets your weapon on fire for 15 seconds. Basic attacks and weapon skills deal 40% attack extra fire damage and 1 burn stack. Bows shoot fire arrows"
+"Sets your weapon on fire for 15 seconds. Basic attacks and weapon skills deal 40% attack extra fire damage and 1 burn stack. Bows shoot fire arrows",
+"Wraps your weapon in frost for 15 seconds. Basic attacks and weapon skills deal 30% attack extra cold damage and 1 chill stack (4 stacks freeze"
 ]

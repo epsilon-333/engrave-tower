@@ -1,4 +1,6 @@
 [
+"",
+"Derrota a enemigos electrocutados y",
 "Cómo te atreves",
 "Caparazón",
 "",
@@ -210,6 +212,7 @@
 "Escudo de Espejo",
 "Placas de Escudo de Espejo",
 "Tajo de Espejo",
+"Las paredes de espejo hacen rebotar los proyectiles",
 "Los muros de espejo rebotan proyectiles · aparece tu sombra",
 "",
 "",
@@ -395,8 +398,5 @@
 "Hablar con el subastador Otto · casa de subastas",
 "Los guardias atacan",
 "Los guardias exigen impuestos",
-"Derrota a cinco guardias",
-"Cadena de Guardia",
-"Los guardias te persiguen",
-"Entrégaselo a un guardia como soborno: la infamia baja"
+"Derrota a cinco guardias"
 ]

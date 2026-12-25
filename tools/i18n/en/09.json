@@ -1,4 +1,9 @@
 [
+"Eight knives fly out where you appear · 50% attack each · Binds the nearest enemy for 1.2s",
+"The horn blast rolls forward and shoves enemies back · 40% attack",
+"Five spirit soldiers rise to the call and charge forward in a line · 140% attack · Knockback",
+"Thunderbolt",
+"Leaf Wind",
 "Brand",
 "Brand Runes",
 "A curse mist hangs around the brand for 3s · 15% attack every 0.5s",
@@ -93,6 +98,7 @@
 "Soar up (0.5s · untargetable) and land within 90 of your aim, dealing 50% within 30 as eight blade feathers fly in every direction (45% each · 1 bleed",
 "As the blades return, the ground splits five ways around you · 60% attack",
 "When morning comes, that door will open for me too",
+"When the blade flashes, he cuts · What he cut shatters a beat later · When the axe sticks in the ground, go all in · When he takes a guard, strike from behind",
 "Keen Quill",
 "Sharp Word",
 "Keen Eye",
@@ -392,11 +398,5 @@
 "Wide Breath",
 "Wide Judgment",
 "Wide Plague",
-"Wide Zero",
-"Wide Tremor",
-"Wide Feast",
-"Wide Cataclysm",
-"Wide Curse",
-"Wide Tremor",
-"Wide Landing"
+"Wide Zero"
 ]

@@ -1,4 +1,6 @@
 [
+"Shock Ring",
+"Defeat shocked enemies and",
 "How dare",
 "Carapace",
 "",
@@ -210,6 +212,7 @@
 "Mirror Shield",
 "Mirror Shield Plate",
 "Mirror Slash",
+"Mirror walls bounce projectiles",
 "Mirror walls bounce projectiles · your shadow appears",
 "Mirror Rampart",
 "Shadow in the Glass",
@@ -395,8 +398,5 @@
 "Talk to auctioneer Otto · auction house",
 "The guards attack",
 "The guards press for taxes",
-"Defeat five guards",
-"Guard Chain",
-"The guards are chasing you",
-"Hand it to a guard as a bribe: infamy goes down"
+"Defeat five guards"
 ]

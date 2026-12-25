@@ -1,4 +1,7 @@
 [
+"Cadena de Guardia",
+"Los guardias te persiguen",
+"Entrégaselo a un guardia como soborno: la infamia baja",
 "Dicen que si les pasas algo de dinero a los guardias, miran hacia otro lado",
 "Tambaleo",
 "Brioso",
@@ -146,6 +149,7 @@
 "Oro obtenido +20",
 "No tienes suficiente oro",
 "",
+"Oro guardado en el campamento",
 "Recuperaste todo tu oro",
 "Solo conservaste el 70% de tu oro",
 "Perdiste la mitad de tu oro",
@@ -394,9 +398,5 @@
 "El culto te recuerda · confianza del culto +1",
 "Capucha Negra de Cultista",
 "Látigo del Verdugo",
-"Comerciante Niel",
-"Habla con el comerciante Niel · mercancías",
-"Comerciante Doro",
-"Habla con el comerciante Doro · mercancías",
-"Comerciante Mathilde"
+"Comerciante Niel"
 ]

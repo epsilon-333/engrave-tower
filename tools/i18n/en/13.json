@@ -1,4 +1,10 @@
 [
+"I was reading the toad chapter. Sad ending. Everyone gets eaten",
+"Toad Hop",
+"Toad Hammer",
+"Thick Plate",
+"Thick Mirror",
+"Thick Shell",
 "Thick Ward",
 "Thick Shield",
 "Thick Scales",
@@ -392,11 +398,5 @@
 "A shade stays where you stood for 2s, luring foes · Bursts into feathers as it fades · 50% attack",
 "A shadow left behind blows seven darts, then bursts into venom · 60% attack per dart · +2 poison stacks · Burst: 90% attack",
 "The afterimage you left behind also lunges and stabs · 50% attack",
-"Leaves a trap where you leapt from · 15s · 150% attack · 2s root · +4 poison stacks · +2 bleed stacks",
-"Poison lingers where you left for 3s · 15% attack every 0.5s",
-"Venom smoke lingers where you leapt from for 2.5s · Slows · 10% attack every 0.5s · +1 poison stack",
-"A gust bursts where you left · 40% attack · Knockback",
-"A gust where you left · 50% attack · Knockback",
-"A venom bomb left behind bursts 0.5s later · 90% attack",
-"Scatters caltrops where you leapt from · 4s · Slows · 15% attack every 0.5s · +1 bleed stack"
+"Leaves a trap where you leapt from · 15s · 150% attack · 2s root · +4 poison stacks · +2 bleed stacks"
 ]

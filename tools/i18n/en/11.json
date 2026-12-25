@@ -1,4 +1,10 @@
 [
+"Stage · every stage",
+"",
+"Stage · on failure the stage stays, coins are lost, and half (rounded up) of ore and monster parts is returned",
+"stages higher",
+"Stage challenge",
+"Stage treasure",
 "stages easier difficulty, and the limit",
 "Stage grace",
 "",
@@ -233,6 +239,7 @@
 "Longer Chain",
 "Dungeon",
 "Dungeon boss",
+"Obtain the core that dungeon bosses rarely drop",
 "The first time you beat a dungeon boss, the reward is fat. Less after that. That's how the world works",
 "The first time you beat a dungeon boss, the reward is big. After that, it shrinks. That's how the world works",
 "There's always a dungeon-clearing job. It has an end, so it's clean. I like jobs with an end",
@@ -279,7 +286,6 @@
 "chunks fall (radius",
 "splits into chunks that rush at other enemies",
 "",
-"fill its belly with a chunk and it'll let you ride.\"",
 "Bulk",
 "Trap",
 "Twin Traps",
@@ -392,11 +398,5 @@
 "Bandit's",
 "Bandit Pass",
 "Bandit's Curved Blade",
-"Bandit's Hood",
-"Banner of Challenge",
-"Bell of Challenge",
-"",
-"",
-"An afterimage is left at the arrival point too and bursts with the first · 81% attack",
-"The arrival point also bursts after 1.5s · 180% attack · Three shooting stars hit the departure point"
+"Bandit's Hood"
 ]

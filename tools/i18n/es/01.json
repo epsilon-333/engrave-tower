@@ -1,5 +1,4 @@
 [
-"Envuelve tu arma en escarcha durante 15 segundos. Los ataques básicos y habilidades de arma infligen un 30% de ataque como daño de frío extra y 1 frío (4 congelan",
 "Aparece un rey espiritual durante 15 segundos y lucha con los puños. Si tu espíritu vinculado es de fuego, viento o bosque, viene ese rey; si no, fuego→viento→bosque por turnos. El viento aparta a los enemigos, el fuego quema, el bosque ata con enredaderas. Más fuerte con más poder espiritual",
 "Cada 15 segundos, durante 4 segundos, daño de proyectiles -40",
 "Cada 15 segundos velocidad de ataque +10",
@@ -322,6 +321,7 @@
 "span class=\"help\" data-tip=\"Los mercenarios llegan sin núcleos. Comparte núcleos mediante 「Registro → Regalo」 para que puedan usar habilidades. Crecen hasta tu nivel mientras escaláis juntos. Su nivel inicial depende del grado del gremio (Nv",
 "span class=\"help\" data-tip=\"Una ranura por tipo. Come con 「Comer」 o ponla en la ranura rápida (H) para comer en combate.\"",
 "span class=\"xp\" title=\"Puntos del códice",
+"",
 "",
 "",
 "",

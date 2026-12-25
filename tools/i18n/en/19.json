@@ -1,4 +1,12 @@
 [
+"Bulwark",
+"While the wall holds, getting hit reflects light at the nearest enemy · 60% attack · Once per 0.5s",
+"When the bulwark falls, iron shards burst out around you · 140% attack · 10% shield",
+"Defense",
+"Stat for defense · setup · control skills",
+"Armor",
+"Twin Globs",
+"Rattle Echo",
 "Slime bursts on every enemy a drop hits · 20% attack",
 "Shake the rattle six times, 0.3s apart: a skull mark on a random enemy within 120 (35% · 1 curse). When the same enemy gets three, the skull bursts (radius 40 · 90",
 "Drops freeze into icicles as they land · 30% attack · +1 chill stack",
@@ -390,13 +398,5 @@
 "Treasure chest",
 "Reward",
 "Reward ◆",
-"Claim reward",
-"Give reward",
-"",
-"Reward: gold",
-"",
-"Gem",
-"Gems · relics far more often",
-"A crown fragment with empty gem settings. Did it come from the fallen castle",
-"Pay ◆"
+"Claim reward"
 ]

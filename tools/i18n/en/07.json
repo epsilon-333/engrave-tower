@@ -1,4 +1,8 @@
 [
+"In extreme state all damage +22",
+"",
+"STR",
+"Strength",
 "Strength +10",
 "Strength +10%, stronger knockback",
 "Strength +{0}",
@@ -188,6 +192,7 @@
 "Long Frenzy",
 "Long Legion",
 "Long Shadow",
+"Step aside when the long shadow coils beneath you · Slip in under its chin when it spews water · Touch the dragon pearl before the dragon does to break it",
 "Long Shell",
 "Long Tail",
 "Long Call",
@@ -393,10 +398,5 @@
 "Broken crown",
 "Glass shards litter each burst spot for 3s · Slows · 12% attack every 0.5s · +1 bleed stack",
 "Ice spikes race out eight ways from where it shattered · 180% attack · 1.2s freeze",
-"Six stones fly in every direction as it breaks · 35% attack each",
-"Five cracks race outward as you break free · 50% attack to foes on them",
-"Two shards fly from each enemy hit as they break · 25% attack each",
-"Times cleared",
-"You're up. The tower rang last night. You heard it too, I'd wager",
-"Lightning coils around every arrow drawn"
+"Six stones fly in every direction as it breaks · 35% attack each"
 ]

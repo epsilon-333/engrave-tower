@@ -1,4 +1,10 @@
 [
+"View Village Jobs",
+"Village general store",
+"Plant seeds in the village field and water them",
+"Return to the village",
+"Get back up in the village",
+"The village is safe",
 "Socket the race core you received at the village's Resonance Altar (G) into slot Q. With a core socketed, you use that engraving's skill",
 "Maira",
 "M.Res",
@@ -189,6 +195,7 @@
 "Harvest of the Dead",
 "Breath of the Dead",
 "Dead Man's Cleaver",
+"Chapel of the Dead",
 "Mordecai, King of the Dead",
 "Crown of the Dead",
 "Bell of the Dead",
@@ -391,12 +398,5 @@
 "6% lava pillar on hit",
 "7% vines on hit",
 "7% gust on hit",
-"7% lightning on hit",
-"7% starlight on hit",
-"7% fire burst on hit",
-"7% arcane shards on hit",
-"7% bone spear on hit",
-"8% thorns on hit",
-"8% splash on hit",
-"Damage rises with distance: up to +40% at 200 or more (drops off linearly the closer you are"
+"7% lightning on hit"
 ]

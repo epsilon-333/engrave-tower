@@ -1,4 +1,10 @@
 [
+"ª etapa · cada etapa",
+"",
+"etapa · si falla, la etapa se mantiene, se pierden las monedas y se devuelve la mitad (redondeando hacia arriba) del mineral y las partes de monstruo",
+"etapas más arriba",
+"Desafío de etapa",
+"Tesoro de etapa",
 "etapas menos de dificultad, y el límite",
 "Gracia de etapa",
 "",
@@ -233,6 +239,7 @@
 "",
 "Mazmorra",
 "Jefe de mazmorra",
+"Consigue el núcleo que los jefes de mazmorra sueltan rara vez",
 "",
 "",
 "",
@@ -279,7 +286,6 @@
 " trozos caen (radio",
 "se parte en trozos que se lanzan contra otros enemigos",
 "",
-"llénale la panza con un trozo y te dejará montarlo.\"",
 "Tamaño",
 "Trampa",
 "",
@@ -392,11 +398,5 @@
 "del bandido",
 "Paso de los Bandidos",
 "Hoja curva del bandido",
-"Capucha del bandido",
-"Estandarte del desafío",
-"",
-"",
-"",
-"",
-""
+"Capucha del bandido"
 ]

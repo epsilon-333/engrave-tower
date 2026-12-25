@@ -1,6 +1,13 @@
 [
 "",
 "",
+"",
+"",
+"",
+"",
+"El daño sube con la distancia: hasta +40% a 200 o más (baja linealmente cuanto más cerca",
+"",
+"",
 "a los enemigos golpeados",
 "Rompe la armadura con cada golpe (defensa -5% por acumulación, máx. 5",
 "Tarea",
@@ -391,12 +398,5 @@
 "Gira durante 1.6 s golpeando todo alrededor · más fuerte en cada vuelta",
 "Se enrosca y rueda 90 hacia delante golpeando (80%), y 0.35 s después rueda de vuelta por el mismo camino (80%). Daño recibido -30 durante los 1.2 s de rodada",
 "Gira tres veces en amplios arcos, barriendo todo a tu alrededor. El último giro es el más fuerte (ataque 160% · 160% · 300",
-"",
-"Su cuerpo está hirviendo",
-"",
-"",
-"El cuerpo congelado se mueve y ataca más despacio",
-"El cuerpo entumecido recibe un 15% más de daño",
-"",
-"Mira hacia otro lado"
+""
 ]

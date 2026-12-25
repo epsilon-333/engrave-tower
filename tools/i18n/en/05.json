@@ -1,4 +1,7 @@
 [
+"Guard Chain",
+"The guards are chasing you",
+"Hand it to a guard as a bribe: infamy goes down",
 "They say if you slip the guards some money, they look the other way",
 "Stagger",
 "Brisk",
@@ -146,6 +149,7 @@
 "Gold gain +20",
 "Not enough gold",
 "",
+"Gold left at the camp",
 "Brought back all your gold",
 "Kept only 70% of your gold",
 "Lost half your gold",
@@ -394,9 +398,5 @@
 "The cult remembers you · cult's trust +1",
 "Cultist's Black Hood",
 "Hangman's Whip",
-"Trader Niel",
-"Talk to trader Niel · trade goods",
-"Trader Doro",
-"Talk to trader Doro · trade goods",
-"Trader Mathilde"
+"Trader Niel"
 ]

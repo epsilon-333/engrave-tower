@@ -1,4 +1,11 @@
 [
+"7% starlight on hit",
+"7% fire burst on hit",
+"7% arcane shards on hit",
+"7% bone spear on hit",
+"8% thorns on hit",
+"8% splash on hit",
+"Damage rises with distance: up to +40% at 200 or more (drops off linearly the closer you are",
 "The boulder bounces off to the next foe · 80% attack",
 "Each shuriken that hits ricochets to the next enemy · 25% attack",
 "to enemies hit",
@@ -391,12 +398,5 @@
 "Spins for 1.6s, hitting all around · grows stronger with each turn",
 "Curl up and roll 90 forward, striking (80%), then roll back along the same path 0.35s later (80%). Damage taken -30 during the 1.2s roll",
 "Spin three times in wide arcs, sweeping everything around you. The last spin is strongest (attack 160% · 160% · 300",
-"Spin a full turn and smash enemies away",
-"Its body is boiling",
-"Your body grows heavy again",
-"Body first! Engravings second! No matter how strong your Engravings, slow legs end inside the red circle",
-"Frozen body moves and attacks slower",
-"Numb body takes 15% more damage",
-"Body Slam",
-"Looks the other way"
+"Spin a full turn and smash enemies away"
 ]
