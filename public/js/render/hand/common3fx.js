@@ -222,7 +222,7 @@ export const Common3FxMethods = {
     const beat = 1 + Math.max(0, Math.sin(A * 18)) * 0.25, out = ease(cl(A / at)), hx = f.x - (f.x - p.x) * 0.25 * out, hyy = hy - out * 10;
     if (A < at + 0.05) { const s = 2.6 * beat; ditherShape(g, (q) => { const o = []; for (let i = 0; i <= 16; i++) { const t2 = i / 16 * TAU, x = 16 * Math.sin(t2) ** 3, y = -(13 * Math.cos(t2) - 5 * Math.cos(2 * t2) - 2 * Math.cos(3 * t2) - Math.cos(4 * t2)); o.push([hx + x * s * q / 16, hyy + y * s * q / 16]); } return o; }, BLOOD[1], 1, 1.4);
       g.fillStyle = hexA(BLOOD[2], 1); g.fillRect(R(hx - 1), R(hyy - 1), 1, 1); stampLine(g, [[f.x, hy], [hx, hyy + 2]], () => 1, BLOOD, 0.8 * out); return; }
-    this.finOnce(f, 's', () => { sfx('hitHeavy', { vol: 1, rate: 0.9 }); this.finChips(hx, hyy, BLOOD, 26, 170, 50); this.hitstop = Math.max(this.hitstop, 0.06); });
+    this.finOnce(f, 's', () => { sfx('hitHeavy', { vol: 1, rate: 0.9 }); this.finChips(hx, hyy, BLOOD, 26, 170, 50); });
     for (let j = 0; j < 9; j++) { const q = cl((A - at) / 0.6 - j * 0.05); if (q <= 0 || q >= 1) continue; drop(g, lerp(hx, p.x, q) + Math.sin(j * 2) * Math.sin(Math.PI * q) * 10, lerp(hyy, p.y - 8, q) - Math.sin(Math.PI * q) * 8, 1.5, BLOOD, a); } },
 
   // ── 발도 ──

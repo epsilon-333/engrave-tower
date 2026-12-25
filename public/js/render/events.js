@@ -73,18 +73,20 @@ export const EventMethods = {
       const tx = this.texts.find((q) => q.tid === ev.id && q.t > 0.35); if (tx) { tx.heavy = true; tx.pop = 0.14; }
     }
   },
-  addStop(v, id) {
-    if (v < 0.1) { const e = id != null ? this.world?.enemies?.find((x) => x.id === id) : null; if (e && !e.dead) { if (e.def?.boss) { const t = this.world.t; if (t - (e._hfAt ?? -9) < 0.5) return; e._hfAt = t; e.hitFreeze = Math.max(e.hitFreeze || 0, Math.min(0.045, v)); } else e.hitFreeze = Math.max(e.hitFreeze || 0, v * 1.6); } return; } // 보스는 0.5초에 한 번 · 아주 짧게만 (맞을 때마다 굳으면 빠른 무기 앞에서 싸움의 절반을 멈춰 있었다)
+  // 멈칫: 맞은 적만 잠깐 굳는다. 화면 전체가 멈추는 것은 셋뿐 — 딱 맞춰 받아쳤을 때 · 정예나 보스를 쓰러뜨렸을 때 · 보스의 단계가 바뀔 때(all), 그것도 0.07초까지
+  // 스킬마다 · 처치마다 화면을 0.1초 넘게 세우면 렉처럼 느껴진다 (2026-12-25 사용자: 렉이 너무 심해)
+  addStop(v, id, all = false) {
+    if (id != null || !all) { const e = id != null ? this.world?.enemies?.find((x) => x.id === id) : null; if (e && !e.dead) { if (e.def?.boss) { const t = this.world.t; if (t - (e._hfAt ?? -9) < 0.5) return; e._hfAt = t; e.hitFreeze = Math.max(e.hitFreeze || 0, Math.min(0.045, v)); } else e.hitFreeze = Math.max(e.hitFreeze || 0, v * 1.6); } return; } // 보스는 0.5초에 한 번 · 아주 짧게만 (맞을 때마다 굳으면 빠른 무기 앞에서 싸움의 절반을 멈춰 있었다)
     const now = performance.now() / 1000;
     if (this.hitstop <= 0 && now < (this._stopNext || 0)) return;
-    if (this.hitstop <= 0) this._stopNext = now + v + 0.5;
-    this.hitstop = Math.max(this.hitstop, v);
+    if (this.hitstop <= 0) this._stopNext = now + 1;
+    this.hitstop = Math.max(this.hitstop, Math.min(0.07, v));
   },
   consume(w) {
     let pend = null; // 등급 다듬기: 사건 하나가 만든 이펙트를 다음 사건으로 넘어가기 전에 등급에 맞춘다
     for (const ev of w.events) {
       if (pend) { this.tierPolish(w, pend); pend = null; }
-      if (ev.tier != null && TIER_EV.has(ev.t)) pend = { ev, parts: this.parts.length, fx: this.fx.length, al: this.anims.list.length, ag: this.anims.ground.length, px: this.anims.px.list.length, shake: this.shake, hitstop: this.hitstop, flash: this.flash };
+      if (ev.tier != null && TIER_EV.has(ev.t)) pend = { ev, parts: this.parts.length, fx: this.fx.length, al: this.anims.list.length, ag: this.anims.ground.length, px: this.anims.px.list.length, shake: this.shake, flash: this.flash };
       if (MARK_EV.has(ev.t)) this.groundMark(ev, ev.sk && !ev.foe ? skillClass(ev.sk) : null); // 땅에 남는 자국 (render/decals.js)
       if (this.lifeEvent(w, ev)) continue;
       if (this.chiefEvent(w, ev)) continue; // 가면 족장 (render/chieffx.js)
@@ -218,7 +220,7 @@ export const EventMethods = {
           { const lh = this.lastHit, now = performance.now() / 1000; // 마지막 한 대: 잠깐 멈추고 맞은 쪽으로 튕겨 날아간다
             if (lh && now - lh.t < 0.25 && Math.hypot(lh.x - ev.x, lh.y - ev.y) < 24) {
               const c = this.corpses[this.corpses.length - 1]; if (c && c.x === ev.x && c.y === ev.y && !ev.big) { const sp = lh.fin ? 230 : 150; c.vx = Math.cos(lh.a) * sp; c.vy = Math.sin(lh.a) * sp * 0.6; }
-              this.addStop(0.1); this.shake = Math.max(this.shake, lh.fin ? 4 : 2.5); this.lastHit = null;
+              this.shake = Math.max(this.shake, lh.fin ? 4 : 2.5); this.lastHit = null;
               for (let i = 0; i < 8; i++) { const a = lh.a + (Math.random() - 0.5) * 1.2, v = 90 + Math.random() * 120; this.parts.push({ x: ev.x, y: ev.y - 6, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 30, t: 0.35, max: 0.35, color: '#fff2c0', g: 200, glow: true, size: 1.5 }); }
               sfx('hitHeavy', { vol: 0.7, rate: 0.6 });
             } }
@@ -243,7 +245,7 @@ export const EventMethods = {
         case 'slimeHop': for (let i = 0; i < 5; i++) { const d = i % 2 ? 1 : -1; this.parts.push({ x: ev.x + d * (5 + Math.random() * 3), y: ev.y + 2, vx: d * (14 + Math.random() * 22), vy: -22 - Math.random() * 22, t: 0.35, max: 0.35, color: i < 2 ? '#c484ec' : '#8a4ac4', g: 190, chunk: true, floor: ev.y + 4, size: 1 }); } break; // 가시 슬라임 착지: 양옆으로 튀는 점액
         case 'strike': this.fx.push({ k: 'claw', ...ev, mob: w.enemies.find((e) => e.id === ev.id)?.defId, t: 0.2, max: 0.2 }); this.lunge.set(ev.id, { t: 0.14, ang: ev.ang }); break;
         case 'banner': this.banner = { text: ev.text, sub: ev.sub, t: ev.sub ? 3.5 : 2.5, color: ev.color }; sfx('levelup', { vol: 0.6 }); break;
-        case 'hitstop': this.addStop(ev.v); break;
+        case 'hitstop': this.addStop(ev.v, ev.id, ev.v >= 0.12); break;
         case 'deflect': sfx('hitArmor', { vol: 0.35, rate: 1.6 }); this.anims.px.add('impacts/hit-spark', ev.x, ev.y + 4, { scale: 0.7, max: 0.35, floor: 0, rot: Math.random() * 6.3 }); this.sparkBurst(ev.x, ev.y, ev.color || '#ffe8a0', 7); break; // 근접이 적 탄을 쳐냈다: 탄이 터지는 불똥만
         case 'bossHeal': { // 보스 회복: 몸이 초록빛으로 번쩍 · 초록 빛알이 솟는다 · 체력바에 되찾은 몫 (회복 의식은 크게)
           this.healFx.set(ev.id, { t: ev.big ? 1.2 : 0.6, max: ev.big ? 1.2 : 0.6, from: ev.from, to: ev.to });
@@ -543,7 +545,6 @@ export const EventMethods = {
       const born = P.splice(m.parts); for (const q of born) if (Math.random() < keep) P.push(q);
       for (let i = this.fx.length - 1; i >= m.fx; i--) { const k = this.fx[i].k; if (k === 'glow' || k === 'trail' || (k === 'ghost' && T === 1) || (k === 'ring' && i > m.fx)) this.fx.splice(i, 1); }
       this.shake = Math.max(m.shake, Math.min(this.shake, T === 1 ? 1.5 : 3));
-      this.hitstop = Math.max(m.hitstop, Math.min(this.hitstop, T === 1 ? 0.02 : 0.035));
       this.flash = m.flash;
       for (let i = m.px; i < A.px.list.length; i++) A.px.list[i].scale *= T === 1 ? 0.72 : 0.86;
       for (let i = m.al; i < A.list.length; i++) { const q = A.list[i]; if (q.r) q.r *= T === 1 ? 0.8 : 0.9; if (q.range) q.range *= T === 1 ? 0.9 : 0.95; } // 직접 그린 연출도 작게 (화살비 · 비전 균열 · 칼날)
@@ -552,7 +553,6 @@ export const EventMethods = {
     const hi = T >= 5, n1 = P.length;
     for (let i = m.parts; i < n1; i++) if (hi || i % 2 === 0) { const q = P[i], s = 1.25 + Math.random() * 0.5; P.push({ ...q, vx: q.vx * s, vy: q.vy * s, t: q.t * 1.3, max: q.max * 1.3 }); }
     if (this.shake > m.shake) this.shake = Math.min(16, this.shake * (hi ? 1.6 : 1.3));
-    if (this.hitstop > m.hitstop) this.hitstop = Math.min(0.14, this.hitstop + (hi ? 0.035 : 0.015));
     for (let i = m.px; i < A.px.list.length; i++) A.px.list[i].scale *= hi ? 1.22 : 1.1;
     const el = ev.elem, col = ELEM[el]?.color && el !== 'phys' ? ELEM[el].color : '#ffd890';
     { // 잔광: 높은 등급은 터진 자리에서 성질 빛의 불티가 천천히 떠올라 흩어지고(4등급 6 · 5등급 12) · 화면이 조금 더 흔들린다

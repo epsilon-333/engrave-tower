@@ -83,6 +83,9 @@ function lockedMsg(kind, id) {
 }
 const DEBUG = /^(localhost|127\.|192\.168\.|\[::1\])/.test(location.hostname) || new URLSearchParams(location.search).has('debug') || globalThis.__LAB === true;
 
+// 이미 숨은 것을 또 「숨김」으로 쓰면 그때마다 브라우저가 페이지 모양을 다시 셈한다 (장면마다 1ms · 렉) → 바뀔 때만 쓴다 (2026-12-25)
+{ const D = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'hidden'); if (D?.set) Object.defineProperty(HTMLElement.prototype, 'hidden', { ...D, set(v) { if (D.get.call(this) !== !!v) D.set.call(this, !!v); } }); }
+
 let save = loadSave();
 const titleEl = document.getElementById('title');
 // 타이틀 뒤 움직이는 숲 (2026-12-12 · 사용자 영상 0.7배속 · 되풀이): 화면이 바뀌어도(종족 고르기 · 로그인) 끊기지 않게 #title 밖에 하나만 둔다
@@ -96,7 +99,7 @@ const titleEl = document.getElementById('title');
   // 멈추지 않게 (2026-12-12 · 사용자): 타이틀이 숨었다 다시 보이거나 탭을 오가면 브라우저가 영상을 멈춘 채 둔다 · 되풀이 끝에서 디코더가 서기도 한다 → 1초마다 살핀다
   let lastT = -1, still = 0;
   setInterval(() => {
-    if (titleEl.hidden || document.hidden) { lastT = -1; still = 0; return; }
+    if (titleEl.hidden || document.hidden) { if (titleEl.hidden && !v.paused) v.pause(); lastT = -1; still = 0; return; }
     if (v.paused || v.ended) { go(); return; }
     if (v.readyState >= 2 && v.currentTime === lastT) { if (++still >= 2) { still = 0; v.currentTime = 0; go(); } } else still = 0;
     lastT = v.currentTime;
@@ -104,6 +107,8 @@ const titleEl = document.getElementById('title');
   v.addEventListener('ended', () => { v.currentTime = 0; go(); });
   v.addEventListener('stalled', () => { if (!titleEl.hidden) { v.load(); go(); } });
   document.addEventListener('visibilitychange', () => { if (!document.hidden && !titleEl.hidden) go(); });
+  // 게임에 들어가면 멈춘다: 안 보이는 뒤에서 영상을 계속 풀어 게임까지 느려졌다 (2026-12-25 사용자: 렉)
+  new MutationObserver(() => { if (titleEl.hidden) v.pause(); else go(); }).observe(titleEl, { attributes: true, attributeFilter: ['hidden'] });
 }
 const gameEl = document.getElementById('game');
 const canvas = document.getElementById('canvas');
@@ -233,6 +238,7 @@ function onlineBadge() {
 }
 let lastPP = null;
 function onlineTick(dt) {
+  if (!NET_ON) return; // 온라인이 꺼져 있으면 할 일이 없다
   if (!world || world.practice) { onlineBadge(); return; }
   const p = world.player, inWorld = world.zone?.id === 'world' && !world.pvp && world.state === 'play';
   const key = inWorld ? 'world' : coKey(); // 바깥 세계 · 파티 탑의 같은 층에서만 서로 보인다
@@ -4163,8 +4169,17 @@ function announceClassEng() {
   for (const id of L) { const sk = SKILLS[ENGRAVING_SKILLS[id]]; renderer.note(`각인 획득: ${ENGRAVINGS[id].name}${sk ? ` · 스킬 「${sk.name}」` : ''}`, '#e9b85c'); }
   if (L.length) writeSave(save);
 }
+// 1초에 120 · 144 · 240번 바뀌는 모니터: 바뀔 때마다 다 그리면 일이 두 배 · 네 배가 되어 오히려 끊긴다 → 60~90번만 고르게 그린다 (세계는 1초에 60번 움직이고 사이는 보간한다 · 2026-12-25 사용자: 렉)
+const pace = { last: 0, L: [], every: 1, n: 0 };
+function paced(ts) {
+  const d = ts - pace.last; pace.last = ts;
+  if (d > 1 && d < 60) pace.L.push(d);
+  if (pace.L.length >= 60) { const q = pace.L.sort((a, b) => a - b)[12]; pace.L = []; pace.every = Math.max(1, Math.floor(17.2 / q)); } // 가장 짧은 쪽의 간격 = 모니터의 박자
+  if (++pace.n < pace.every) return false;
+  pace.n = 0; return true;
+}
 function frame(ts) {
-  try { padTick(); tick(ts); updateVoyBar(); const pnow = performance.now(); politicsTick(Math.min(0.1, (pnow - (frame.pt || pnow)) / 1000)); frame.pt = pnow; } catch (err) { reportError(err); } // 한 번의 오류로 게임이 멈추지 않게 (대신 알린다)
+  if (paced(ts)) try { padTick(); tick(ts); updateVoyBar(); const pnow = performance.now(); politicsTick(Math.min(0.1, (pnow - (frame.pt || pnow)) / 1000)); frame.pt = pnow; } catch (err) { reportError(err); } // 한 번의 오류로 게임이 멈추지 않게 (대신 알린다)
   requestAnimationFrame(frame);
 }
 // 내 종족 성지가 잠긴 지역 안에 있고 성지는 열렸으면 그 성지 (마을 포탈로 오간다)

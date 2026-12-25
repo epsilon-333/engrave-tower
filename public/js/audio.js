@@ -70,13 +70,13 @@ const SYNTH = {
   cast: (t, v, rate) => { const o = ctx.createOscillator(), g = ctx.createGain(); o.type = 'sine'; o.frequency.setValueAtTime(320 * rate, t); o.frequency.exponentialRampToValueAtTime(980 * rate, t + 0.28); g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.16 * v, t + 0.05); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.34); o.connect(g); g.connect(sfxGain); o.start(t); o.stop(t + 0.36); whoosh(t, 0.3, 0.05 * v, 3000, 7000); },
   skill: (t, v, rate) => { whoosh(t, 0.22, 0.22 * v, 600 * rate, 3200 * rate); const o = ctx.createOscillator(), g = ctx.createGain(); o.type = 'triangle'; o.frequency.setValueAtTime(220 * rate, t); o.frequency.exponentialRampToValueAtTime(90 * rate, t + 0.18); g.gain.setValueAtTime(0.12 * v, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.2); o.connect(g); g.connect(sfxGain); o.start(t); o.stop(t + 0.22); },
 };
+let NOISE = null; // 잡음은 한 번만 만들어 두고 자리를 바꿔 가며 쓴다 (소리마다 수만 칸을 새로 만들던 것 · 렉)
 function whoosh(t, dur, vol, f0, f1) {
-  const len = Math.ceil(ctx.sampleRate * dur), buf = ctx.createBuffer(1, len, ctx.sampleRate), d = buf.getChannelData(0);
-  for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+  if (!NOISE || NOISE.sampleRate !== ctx.sampleRate) { NOISE = ctx.createBuffer(1, Math.ceil(ctx.sampleRate * 3), ctx.sampleRate); const d = NOISE.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
   const src = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain();
-  src.buffer = buf; f.type = 'bandpass'; f.Q.value = 1.2; f.frequency.setValueAtTime(f0, t); f.frequency.exponentialRampToValueAtTime(f1, t + dur);
+  src.buffer = NOISE; src.loop = true; f.type = 'bandpass'; f.Q.value = 1.2; f.frequency.setValueAtTime(f0, t); f.frequency.exponentialRampToValueAtTime(f1, t + dur);
   g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol, t + dur * 0.3); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-  src.connect(f); f.connect(g); g.connect(sfxGain); src.start(t); src.stop(t + dur + 0.02);
+  src.connect(f); f.connect(g); g.connect(sfxGain); src.start(t, Math.random() * 2.5); src.stop(t + dur + 0.02);
 }
 
 // 의식 소리 (2026-12-15 사용자: 강화 · 합치기 · 속성 · 뽑기에 소리) — 합성이라 파일이 없다

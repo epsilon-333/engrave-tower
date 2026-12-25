@@ -94,14 +94,20 @@ export const FxMethods = {
   },
   clipTiles(w, cx, cy, landOnly) {
     const g = this.g, T = this.TILE || 16, x0 = Math.max(0, Math.floor(cx / T) - 1), y0 = Math.max(0, Math.floor(cy / T) - 1), x1 = Math.min(w.tw - 1, Math.ceil((cx + this.VW) / T) + 1), y1 = Math.min(w.th - 1, Math.ceil((cy + this.VH) / T) + 1);
-    const ok = (tx, ty) => { const t = w.tiles[ty * w.tw + tx]; return landOnly ? t === 0 && !w.isWaterAt(tx * T + 8, ty * T + 8) : !(t === 1 || t === 3 || t === 4 || t === 5); };
-    g.save(); g.beginPath();
-    for (let ty = y0; ty <= y1; ty++) for (let tx = x0; tx <= x1; tx++) {
-      if (!ok(tx, ty)) continue;
-      let e = tx; while (e + 1 <= x1 && ok(e + 1, ty)) e++; // 가로로 이어진 칸은 한 덩어리로
-      g.rect(tx * T, ty * T, (e - tx + 1) * T, T); tx = e;
+    // 같은 칸을 보고 있으면 만들어 둔 길을 그대로 쓴다 (장면마다 칸 수백 개의 길을 두 번씩 새로 긋던 것 · 렉). 칸이 바뀌면(셔터 · 숨은 벽) 합이 달라져 새로 만든다
+    let h = 7; for (let ty = y0; ty <= y1; ty++) for (let i = ty * w.tw + x0, e = ty * w.tw + x1; i <= e; i++) h = (h * 31 + w.tiles[i] + 1) | 0;
+    const C = (this._clipC ||= [{}, {}])[landOnly ? 1 : 0], key = x0 + y0 * 4096 + x1 * 7e6 + y1 * 3e10;
+    if (C.w !== w || C.h !== h || C.key !== key) {
+      const ok = (tx, ty) => { const t = w.tiles[ty * w.tw + tx]; return landOnly ? t === 0 && !w.isWaterAt(tx * T + 8, ty * T + 8) : !(t === 1 || t === 3 || t === 4 || t === 5); }, P = new Path2D(), open = new Map(); // 위아래로 폭이 같은 줄은 한 덩어리로 (길이 짧을수록 자르기가 가볍다)
+      for (let ty = y0; ty <= y1 + 1; ty++) {
+        const now = new Map();
+        if (ty <= y1) for (let tx = x0; tx <= x1; tx++) { if (!ok(tx, ty)) continue; let e = tx; while (e + 1 <= x1 && ok(e + 1, ty)) e++; const q = tx * 4096 + e; now.set(q, open.get(q) ?? ty); tx = e; } // 가로로 이어진 칸은 한 덩어리로
+        for (const [q, y] of open) if (!now.has(q)) { const a = (q / 4096) | 0, e = q % 4096; P.rect(a * T, y * T, (e - a + 1) * T, (ty - y) * T); }
+        open.clear(); for (const [q, y] of now) open.set(q, y);
+      }
+      C.w = w; C.h = h; C.key = key; C.path = P;
     }
-    g.clip();
+    g.save(); g.clip(C.path);
   },
   drawFx(w, dt, ground = false, marks = null) {
     const g = this.g, p = w.player;

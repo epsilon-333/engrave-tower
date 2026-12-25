@@ -116,7 +116,7 @@ export const FinaleFxMethods = {
     if (A < 0.5) { g.fillStyle = hexA('#000000', 0.15 + 0.25 * drop); g.beginPath(); g.ellipse(x, f.y + 2, 12 + 14 * drop, 3 + 2 * drop, 0, 0, TAU); g.fill(); blade(yy, fade); }
     else {
       g.save(); g.beginPath(); g.rect(x - 60, f.y - 120, 120, 122); g.clip(); blade(f.y - 4, fade); g.restore();
-      this.finOnce(f, 'hit', () => { this.finChips(x, f.y, P, 16, 130, 50); this.addDecal?.('crater', x, f.y + 2, 14, 4); this.shake = Math.max(this.shake, 6); this.hitstop = Math.max(this.hitstop, 0.05); });
+      this.finOnce(f, 'hit', () => { this.finChips(x, f.y, P, 16, 130, 50); this.addDecal?.('crater', x, f.y + 2, 14, 4); this.shake = Math.max(this.shake, 6); });
       const k = cl((A - 0.5) / 0.08), c = Math.cos(f.ang) * 46, s = Math.sin(f.ang) * 32, a2 = 1 - cl((A - 0.55) / 0.35);
       if (a2 > 0) ditherShape(g, (sc) => [[x - c * k * sc, f.y - s * k], [x, f.y - 3 * sc], [x + c * k * sc, f.y + s * k], [x, f.y + 3 * sc]], P[2], a2, 1.8);
     }
@@ -297,7 +297,7 @@ export const FinaleFxMethods = {
       g.fillStyle = hexA(P[0], 1); disc(g, hx, hy, 9.5); g.fillStyle = hexA(P[1], 1); disc(g, hx, hy, 8); g.fillStyle = hexA(P[2], 1); disc(g, hx - 2, hy - 2, 4.5); g.fillStyle = '#ffffff'; disc(g, hx - 2.5, hy - 2.5, 2);
       if (Math.random() < 0.8) this.parts.push({ x: hx, y: hy, vx: -c * 40 + (Math.random() - 0.5) * 40, vy: -s * 40 + (Math.random() - 0.5) * 40, t: 0.4, max: 0.4, color: Math.random() < 0.5 ? P[2] : P[1], g: -10, glow: true, size: 1 });
       g.fillStyle = hexA('#000000', 0.3 * k); g.beginPath(); g.ellipse(f.x, f.y + 2, 4 + 14 * k, 2 + 5 * k, 0, 0, TAU); g.fill(); return; }
-    this.finOnce(f, 'h', () => { this.finChips(f.x, f.y - 4, P, 30, 200, 90); this.addDecal?.('crater', f.x, f.y + 2, 22, 5); this.finMark(f, f.x, f.y + 2, 26); this.shake = Math.max(this.shake, 9); this.hitstop = Math.max(this.hitstop, 0.06); this.flash = { color: '255,240,215', t: 0.12, max: 0.12 }; });
+    this.finOnce(f, 'h', () => { this.finChips(f.x, f.y - 4, P, 30, 200, 90); this.addDecal?.('crater', f.x, f.y + 2, 22, 5); this.finMark(f, f.x, f.y + 2, 26); this.shake = Math.max(this.shake, 9); this.flash = { color: '255,240,215', t: 0.12, max: 0.12 }; });
     const q = cl((A - f.fall) / 0.6); glint(g, f.x, f.y - 8, 26 * (1 - q), P[2]); if (q < 0.5) ringBand(g, f.x, f.y + 2, 20 + q * 70, 4, P, 1 - q * 2, f.seed);
   },
   fin_cross(g, f, A, u, w, ground) {
@@ -395,7 +395,7 @@ export const FinaleFxMethods = {
     const drawW = (yy, r, a) => { g.save(); g.globalAlpha = a; g.translate(R(f.x), R(yy)); g.rotate(r); g.scale(sc, sc); g.drawImage(img, -img.width / 2, -img.height / 2); g.restore(); };
     if (A >= 0.32 && A < f.at) for (let i = 1; i <= 3; i++) drawW(y - i * 14, rot, 0.2 / i);
     if (A >= f.at) { g.save(); g.beginPath(); g.rect(f.x - 80, f.y - 200, 160, 203); g.clip(); drawW(y, rot, fade); g.restore(); } else drawW(y, rot, fade);
-    if (A >= f.at) { this.finOnce(f, 'h', () => { this.finChips(f.x, f.y, f.P, 24, 160, 70); this.addDecal?.('crater', f.x, f.y + 2, 20, 5); this.shake = Math.max(this.shake, 10); this.hitstop = Math.max(this.hitstop, 0.07); for (let i = 0; i < 16; i++) { const s2 = i % 2 ? 1 : -1; this.parts.push({ x: f.x, y: f.y + 2, vx: s2 * (80 + Math.random() * 120), vy: -Math.random() * 10, t: 0.6, max: 0.6, color: '#a8946e', puff: true, size: 3, g: 0 }); } });
+    if (A >= f.at) { this.finOnce(f, 'h', () => { this.finChips(f.x, f.y, f.P, 24, 160, 70); this.addDecal?.('crater', f.x, f.y + 2, 20, 5); this.shake = Math.max(this.shake, 10); for (let i = 0; i < 16; i++) { const s2 = i % 2 ? 1 : -1; this.parts.push({ x: f.x, y: f.y + 2, vx: s2 * (80 + Math.random() * 120), vy: -Math.random() * 10, t: 0.6, max: 0.6, color: '#a8946e', puff: true, size: 3, g: 0 }); } });
       const k = cl((A - f.at) / 0.25); for (const s2 of [-1, 1]) { let X = f.x, Y = f.y + 2; for (let j = 0; j < 90 * k; j++) { X += s2; Y += Math.sin(j * 0.5 + f.seed) * 0.5; g.fillStyle = hexA('#140c08', 0.8 * fade); g.fillRect(R(X), R(Y) - (j % 7 === 0 ? 1 : 0), 1, 2); if (j % 9 === 4) px(g, X, Y - 1, hexA(f.P[1], 0.8 * fade)); } } }
   },
   fin_xcut(g, f, A, u, w, ground) {
@@ -445,7 +445,7 @@ export const FinaleFxMethods = {
         poly(g, [[x - wd - 0.8, y0], [x + wd + 0.8, y0], [x, y0 + dir * (L + 1)]], hexA(P[0], fade)); poly(g, [[x - wd, y0], [x + wd, y0], [x, y0 + dir * L]], hexA('#f4ece0', fade)); px(g, x - 1, y0 + dir, hexA('#ffffff', fade)); } };
     if (k > 0.4 && open < 1) { g.fillStyle = hexA('#0a0408', 0.55 * fade); g.beginPath(); g.ellipse(f.x, f.y, W * 0.9, Math.max(1, gap * 0.45), 0, 0, TAU); g.fill(); }
     jaw(1, f.y - gap * 0.55); jaw(-1, f.y + gap * 0.45);
-    if (A >= f.at) this.finOnce(f, 'h', () => { this.finChips(f.x, f.y, P, 14, 110, 30); this.shake = Math.max(this.shake, 6); this.hitstop = Math.max(this.hitstop, 0.05); });
+    if (A >= f.at) this.finOnce(f, 'h', () => { this.finChips(f.x, f.y, P, 14, 110, 30); this.shake = Math.max(this.shake, 6); });
   },
   fin_prism(g, f, A, u, w, ground) {
     if (ground) return;

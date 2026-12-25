@@ -164,7 +164,7 @@ export const AssassinFxMethods = {
     g.fillStyle = '#2a0a1a'; g.fillRect(R(x) - 3, R(y), 7, 1); g.fillStyle = '#ff3a5a'; g.fillRect(R(x), R(y) - 1, 1, 3); },
   fin_aPierce(g, f, A, u, w, ground) { // 등 뒤 그림자가 길게 꿰뚫는다: 칼이 몸을 지나 앞으로 튀어나온다
     if (ground) return; follow(f, w); if (A < f.at) return; const k = ease(cl((A - f.at) / 0.1)), a = 1 - cl((A - f.at - 0.25) / 0.3), sd = f.side, y = f.y - 9;
-    this.finOnce(f, 'h', () => { sfx('hitHeavy', { vol: 0.9, rate: 1.1 }); this.finChips(f.x - sd * 6, y, BLOOD, 18, 150, 40); this.hitstop = Math.max(this.hitstop, 0.06); });
+    this.finOnce(f, 'h', () => { sfx('hitHeavy', { vol: 0.9, rate: 1.1 }); this.finChips(f.x - sd * 6, y, BLOOD, 18, 150, 40); });
     const tip = f.x + sd * (-20 + 50 * k); stampLine(g, [[f.x - sd * 20, y], [tip, y]], (q) => 2.6 * (1 - q * 0.5), ['#0a0610', '#4a3a68', '#d8c8ff'], a);
     FX.outl(g, [[tip, y - 2], [tip + sd * 7, y], [tip, y + 2]], ['#0a0610', '#8a7aa8', '#ffffff'], a);
     for (let i = 0; i < 4; i++) { const q = i * 9; g.fillStyle = hexA(SHADOW[2], a * 0.5); g.fillRect(R(tip - sd * (12 + q)), R(y - 3 + (i % 2) * 6), 6, 1); } },
@@ -183,7 +183,7 @@ export const AssassinFxMethods = {
   fin_aTrapSet(g, f, A, u, w, ground) { if (!ground) return; const a = 1 - cl((A - 0.4) / 0.2), k = ease(cl(A / 0.2)); for (let i = 0; i < 5; i++) { const an = i * TAU / 5, d = 4 + k * (f.small ? 6 : 10); g.fillStyle = hexA(EARTH[2], a); g.fillRect(R(f.x + Math.cos(an) * d), R(f.y + Math.sin(an) * d * 0.5), 1, 1); } },
   fin_aJaws(g, f, A, u, w, ground) { // 쇠 이빨이 철컥 닫힌다
     if (ground) return; follow(f, w); const k = ease(cl(A / 0.08)), a = 1 - cl((A - 0.45) / 0.25), W2 = f.small ? 12 : 18;
-    this.finOnce(f, 's', () => { sfx('hitArmor', { vol: 0.8, rate: 0.8 }); this.finChips(f.x, f.y - 4, BLOOD, 8, 80, 40); this.hitstop = Math.max(this.hitstop, 0.04); });
+    this.finOnce(f, 's', () => { sfx('hitArmor', { vol: 0.8, rate: 0.8 }); this.finChips(f.x, f.y - 4, BLOOD, 8, 80, 40); });
     jaws(g, f.x, f.y - 3, W2, k, a); },
   fin_aTrapChain(g, f, A, u, w, ground) { // 덫에서 사슬이 튀어 적을 감아 끌어온다
     if (ground) return; const e = follow(f, w, 'id'), x2 = e ? e.x : f.x2, y2 = e ? e.y : f.y2, k = ease(cl(A / 0.15)), a = 1 - cl((A - f.max + 0.3) / 0.3);

@@ -29,8 +29,11 @@ export const HudMethods = {
     const g = this.g, u = this.u;
     g.setTransform(1, 0, 0, 1, 0, 0);
     // 이름표
-    for (const o of w.objects) if (o.npc && o._top != null && Math.abs(o.x - w.player.x) < 220) this.text(o.npc.name, this.sx(o.x), this.sy(o._top - 5), u, '#ffe8a8', 'center');
-    for (const o of w.objects) if (o.kind === 'waypoint' && o._top != null && Math.hypot(o.x - w.player.x, o.y - w.player.y) < 110) this.text(o.active ? `${o.name} 포탈` : '잠든 포탈', this.sx(o.x), this.sy(o._top - 5), u, o.active ? '#bfefff' : '#b0a8bc', 'center');
+    for (const o of this.nearObjs || w.objects) { // 화면 둘레의 물건만 (바깥 세계는 물건이 천 개 넘는다)
+      if (o._top == null) continue;
+      if (o.npc && Math.abs(o.x - w.player.x) < 220) this.text(o.npc.name, this.sx(o.x), this.sy(o._top - 5), u, '#ffe8a8', 'center');
+      else if (o.kind === 'waypoint' && Math.hypot(o.x - w.player.x, o.y - w.player.y) < 110) this.text(o.active ? `${o.name} 포탈` : '잠든 포탈', this.sx(o.x), this.sy(o._top - 5), u, o.active ? '#bfefff' : '#b0a8bc', 'center');
+    }
     if (w.mode === 'plaza' || w.practice) { // 허수아비 이름 · 초당 피해 (광장 · 연습 실험장)
       for (const e of w.enemies) if (e.tag && !e.dead && e._top != null) this.text(e.tag, this.sx(e.x), this.sy(e._top - 9), Math.max(1, u - 1), '#ffd8a0', 'center', true);
       if (w.title && w.mode === 'field' && !w.pvp) this.text(w.title.text, this.sx(w.player.x), this.sy(w.player.y - 34), Math.max(1, u - 1), w.title.color, 'center', true);
@@ -59,7 +62,9 @@ export const HudMethods = {
     }
     for (const al of w.allies) if (al.kind === 'merc' && al._top != null) this.text(al.name.split(' ')[0], this.sx(al.x), this.sy(al._top - 2), Math.max(1, u - 1), al.color || '#ffffff', 'center', true); // 용병 이름 (성은 빼고 짧게)
     { // 몬스터 이름 · 레벨: 정예 → 강화 개체 → 레벨 차례로 · 나에게 가까운 것부터 · 이미 적힌 글과 겹치면 적지 않는다
-      const my = w.b.level || 1, P = w.player, done = [], s1 = Math.max(1, u - 1), seen = (e) => !w.explored || w.explored[Math.floor(e.y / TILE) * w.tw + Math.floor(e.x / TILE)], near = w.enemies.filter((e) => !e.dead && e._top != null && seen(e)).sort((a, b) => Math.hypot(a.x - P.x, a.y - P.y) - Math.hypot(b.x - P.x, b.y - P.y));
+      const my = w.b.level || 1, P = w.player, done = [], s1 = Math.max(1, u - 1), seen = (e) => !w.explored || w.explored[Math.floor(e.y / TILE) * w.tw + Math.floor(e.x / TILE)], near = [];
+      for (const e of w.enemies) { if (e.dead || e._top == null) continue; const dx = e.x - P.x, dy = e.y - P.y; if (dx > 280 || dx < -280 || dy > 190 || dy < -190 || !seen(e)) continue; e._nd = dx * dx + dy * dy; near.push(e); } // 먼 몬스터는 먼저 거른다 (들판엔 오백 마리)
+      near.sort((a, b) => a._nd - b._nd);
       const put = (str, x, y, n, col, bold) => {
         const hw = [...str].reduce((q, ch) => q + (ch > '\u2e80' ? 11 : 6.5), 0) * n / 2, hh = 6 * n;
         if (done.some((r) => Math.abs(r[0] - x) < r[2] + hw && Math.abs(r[1] - y) < r[3] + hh)) return;

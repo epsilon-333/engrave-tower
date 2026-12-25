@@ -9,7 +9,7 @@ import { WCOMBO } from '../data/wcombo.js';
 export { hexA };
 import { opts } from '../settings.js';
 import { TILE, T_LIQUID, T_WALL, T_CRACK, T_BUILD, T_DEEP } from '../sim/mapgen.js';
-import { paintTile, drawOutdoorProp, renderChunk, CHUNK, drawRelic, drawSign, drawTurtle } from './outdoor.js';
+import { paintTile, drawOutdoorProp, renderChunk, chunkJob, CHUNK, drawRelic, drawSign, drawTurtle } from './outdoor.js';
 import { renderInterior, drawInteriorProp } from './interior.js';
 import { drawNode, drawDig, drawToolAt, swingAngle, drawFishing, drawSoil, drawCrop } from './lifefx.js';
 import { iconCanvas } from './icons.js';
@@ -385,7 +385,7 @@ export class Renderer {
 
   // 바깥 세계: 칸 하나와 이웃을 다시 그린다
   repaint(w, k) {
-    const x0 = k % w.tw, y0 = Math.floor(k / w.tw), S = CHUNK * TILE;
+    const x0 = k % w.tw, y0 = Math.floor(k / w.tw), S = CHUNK * TILE; this.chunkJob = null; // 그리던 조각은 바뀐 땅으로 다시
     for (let y = y0 - 1; y <= y0 + 1; y++) for (let x = x0 - 1; x <= x0 + 1; x++) {
       if (x < 0 || y < 0 || x >= w.tw || y >= w.th) continue;
       const c = this.chunks?.get(`${Math.floor(x / CHUNK)},${Math.floor(y / CHUNK)}`);
@@ -408,11 +408,14 @@ export class Renderer {
     this.chunkFresh = 0;
     const x0 = Math.floor(cx / S), y0 = Math.floor(cy / S), x1 = Math.floor((cx + this.VW) / S), y1 = Math.floor((cy + this.VH) / S);
     for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) { const c = this.chunkAt(w, x, y, true); if (c) g.drawImage(c, x * S, y * S); }
-    if (!this.chunkFresh && (this.chunkTurn = ((this.chunkTurn || 0) + 1) % 3) === 0) { // 미리 그리기는 세 프레임에 한 조각 (조각 하나가 5~7ms라 연달아 그리면 걷는 내내 버벅였다)
-      pre: for (let r = 1; r <= 2; r++) for (let y = y0 - r; y <= y1 + r; y++) for (let x = x0 - r; x <= x1 + r; x++) {
+    let J = this.chunkJob; if (J && (J.w !== w || J.map !== this.chunks || this.chunks.has(J.key) || Math.abs(J.cx - (x0 + x1) / 2) > 5 || Math.abs(J.cy - (y0 + y1) / 2) > 5)) J = this.chunkJob = null;
+    if (!this.chunkFresh) { // 둘레 조각을 미리: 한 장면에 두 줄씩만 (조각 하나를 한 번에 그리면 5~7ms라 걷는 내내 버벅였다)
+      if (!J) pre: for (let r = 1; r <= 2; r++) for (let y = y0 - r; y <= y1 + r; y++) for (let x = x0 - r; x <= x1 + r; x++) {
         if (x >= x0 - r + 1 && x <= x1 + r - 1 && y >= y0 - r + 1 && y <= y1 + r - 1) continue; // 이번 고리만
-        if (!this.chunks.has(`${x},${y}`) && this.chunkAt(w, x, y, true)) break pre;
+        if (x < 0 || y < 0 || x * CHUNK >= w.tw || y * CHUNK >= w.th || this.chunks.has(`${x},${y}`)) continue;
+        J = this.chunkJob = { ...chunkJob(w, x, y, this.decoBuckets.get(`${x},${y}`)), w, map: this.chunks, key: `${x},${y}` }; break pre;
       }
+      if (J && J.step(2)) { this.chunks.set(J.key, J.c); this.chunkJob = null; }
     }
     // 멀리 떨어진 조각은 버린다 (다시 오면 지금 땅 모습 그대로 다시 그린다)
     if (this.chunks.size > 180) {
@@ -619,6 +622,18 @@ export class Renderer {
     for (const i of idx) out.push(props[i]);
     return out;
   }
+  // 화면 둘레의 물건만: 바깥 세계는 물건이 천 개 넘어 장면마다 다 훑으면 렉이 난다 → 넉넉한 둘레를 열두 장면마다(또는 카메라가 움직였을 때) 다시 고른다
+  objsNear(w, cx, cy) {
+    const O = w.objects;
+    if (O.length < 160) return O;
+    let N = this.objNear;
+    if (!N || N.w !== w || N.n !== O.length || ++N.f > 12 || Math.abs(N.cx - cx) > 70 || Math.abs(N.cy - cy) > 70) {
+      const x0 = cx - 210, x1 = cx + this.VW + 210, y0 = cy - 210, y1 = cy + this.VH + 220, L = [];
+      for (let i = 0; i < O.length; i++) { const o = O[i]; if (o.x > x0 && o.x < x1 && o.y > y0 && o.y < y1) L.push(o); }
+      N = this.objNear = { w, n: O.length, f: 0, cx, cy, L };
+    }
+    return N.L;
+  }
   drawFrame(w, dt) {
     if (this.calmQueue?.length && !this.banner && !this.inCombat(w)) this.banner = this.calmQueue.shift();
     const main = this.mainG, S = this.S, VW = this.VW, VH = this.VH;
@@ -809,7 +824,8 @@ export class Renderer {
     // 엔티티 (y 정렬)
     const vis = (x, y) => x > cx - 48 && x < cx + VW + 48 && y > cy - 48 && y < cy + VH + 64;
     const list = [];
-    for (const o of w.objects) if (vis(o.x, o.y) && !o.veiled) list.push({ o, y: o.kind === 'gate' ? -1e9 : FLAT_OBJ.has(o.kind) ? -1e9 + 2 : o.sortY ?? o.y }); // 바닥에 납작한 것(캐낸 자리 · 덫)은 늘 사람 아래 // sortY: 처형대 위 사람처럼 바닥보다 높이 선 것
+    this.nearObjs = this.objsNear(w, cx, cy);
+    for (const o of this.nearObjs) if (vis(o.x, o.y) && !o.veiled) list.push({ o, y: o.kind === 'gate' ? -1e9 : FLAT_OBJ.has(o.kind) ? -1e9 + 2 : o.sortY ?? o.y }); // 바닥에 납작한 것(캐낸 자리 · 덫)은 늘 사람 아래 // sortY: 처형대 위 사람처럼 바닥보다 높이 선 것
     for (const dr of w.drops) list.push({ dr, y: dr.y });
     for (const e of w.enemies) if (vis(e.x, e.y)) list.push({ e, y: e.y });
     for (const c of this.corpses) list.push({ c, y: c.y });

@@ -301,7 +301,7 @@ export const ChiefMethods = {
         }
         if (mv.t > 0) return true;
         this.enemyArea(e, mv.cx, mv.cy, mv.r - 8, e.atk * S.k * mv.n, 'mag', null); // 예고 원 밖이면 안 맞는다(몸 둘레를 빼 준다 · 2026-12-13)
-        this.emit({ t: 'chiefSacBlast', x: mv.cx, y: mv.cy, r: mv.r, n: mv.n }); this.emit({ t: 'shake', v: 6 + mv.n }); this.emit({ t: 'hitstop', v: 0.12 });
+        this.emit({ t: 'chiefSacBlast', x: mv.cx, y: mv.cy, r: mv.r, n: mv.n }); this.emit({ t: 'shake', v: 6 + mv.n });
         e.mv = null; return true;
       }
     }

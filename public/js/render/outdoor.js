@@ -357,6 +357,20 @@ export function renderChunk(w, cx, cy, decoList) {
   return c;
 }
 
+// 화면 밖 조각을 미리 그릴 때: 한 번에 다 그리면(5~7ms) 걷는 내내 뚝뚝 끊긴다 → 몇 줄씩 여러 장면에 나눠 그린다. step(줄 수)이 참이면 c가 다 된 조각
+let PB2 = null;
+export function chunkJob(w, cx, cy, decoList) {
+  const ox = cx * CHUNK * TILE, oy = cy * CHUNK * TILE, pb = PB2 ||= new PixBuf(CHUNK * TILE, CHUNK * TILE, 0, 0), y1 = Math.min(w.th, (cy + 1) * CHUNK), x1 = Math.min(w.tw, (cx + 1) * CHUNK);
+  pb.ox = ox; pb.oy = oy; pb.d.fill(0); let y = cy * CHUNK;
+  return { cx, cy, c: null, step(rows) {
+    for (let n = 0; n < rows && y < y1; n++, y++) for (let x = cx * CHUNK; x < x1; x++) paintTile(pb, w, x, y, ox, oy);
+    if (y < y1) return false;
+    const c = this.c = document.createElement('canvas'); c.width = c.height = CHUNK * TILE; const g = c.getContext('2d'); g.imageSmoothingEnabled = false;
+    g.putImageData(pb.img, 0, 0); g.setTransform(1, 0, 0, 1, -ox, -oy); for (const d of decoList || []) drawDeco(g, d);
+    return true;
+  } };
+}
+
 // ───── 바닷속 바닥: 모래 물결 · 바위 · 해초 숲 · 산호 · 심해 · 물 밑에서 본 뭍(어두운 바위벽) ─────
 const SEA_PAL = {
   [SB.SAND]: ['#c8b48a', '#d6c49c', '#e8dcb8', '#a8946a'], [SB.DEEPSAND]: ['#a0927a', '#ae9e84', '#c4b498', '#827462'],

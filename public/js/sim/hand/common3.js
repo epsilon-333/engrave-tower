@@ -144,7 +144,7 @@ export const HAND_COMMON3 = {
         if (st >= 5) { // 일섬: 줄 위의 적이 굳고 · 칼을 넣으면 한꺼번에 갈라진다
           const L = w.enemies.filter((e) => AT(e) && hitTest(e, x1, y1, E.x, E.y, 15)); for (const e of L) w.stunE(e, stunK(e, 1.2));
           fin(w, 'cCIssen', { x: x1, y: y1, x2: E.x, y2: E.y, ids: L.map((e) => e.id), at: 0.9, dur: 1.5 });
-          w.cpLater(0.9, () => { w.emit({ t: 'hitstop', v: 0.12 }); w.emit({ t: 'shake', v: 6 }); for (const e of L) if (AT(e)) { w.skillHit(e, H(3), ctx); w.applyStatus(e, 'bleed', 3); } });
+          w.cpLater(0.9, () => { w.emit({ t: 'hitstop', v: 0.08 }); w.emit({ t: 'shake', v: 6 }); for (const e of L) if (AT(e)) { w.skillHit(e, H(3), ctx); w.applyStatus(e, 'bleed', 3); } });
         }
         fire(w, def, ctx);
         w.cpLater(op.delay, () => {
