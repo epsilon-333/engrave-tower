@@ -74,7 +74,7 @@ export const EventMethods = {
     }
   },
   addStop(v, id) {
-    if (v < 0.1) { const e = id != null ? this.world?.enemies?.find((x) => x.id === id) : null; if (e && !e.dead) e.hitFreeze = Math.max(e.hitFreeze || 0, v * 1.6); return; }
+    if (v < 0.1) { const e = id != null ? this.world?.enemies?.find((x) => x.id === id) : null; if (e && !e.dead) { if (e.def?.boss) { const t = this.world.t; if (t - (e._hfAt ?? -9) < 0.5) return; e._hfAt = t; e.hitFreeze = Math.max(e.hitFreeze || 0, Math.min(0.045, v)); } else e.hitFreeze = Math.max(e.hitFreeze || 0, v * 1.6); } return; } // 보스는 0.5초에 한 번 · 아주 짧게만 (맞을 때마다 굳으면 빠른 무기 앞에서 싸움의 절반을 멈춰 있었다)
     const now = performance.now() / 1000;
     if (this.hitstop <= 0 && now < (this._stopNext || 0)) return;
     if (this.hitstop <= 0) this._stopNext = now + v + 0.5;

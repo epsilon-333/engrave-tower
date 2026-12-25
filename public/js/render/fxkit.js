@@ -21,8 +21,10 @@ export function spr(g, base, i, x, y, ax, ay, { flip = 1, a = 1, tint = '', h = 
   g.globalAlpha = 1;
 }
 // 한 번 그려 두고 다시 쓰는 그림판 (넓은 장판 · 소용돌이를 매 장면 칸마다 찍지 않게)
-const MEMO = new Map();
-export function memo(key, w, h, draw) { let c = MEMO.get(key); if (!c) { c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); if (MEMO.size > 600) MEMO.delete(MEMO.keys().next().value); MEMO.set(key, c); } return c; }
+//   꽉 차면 오래 안 쓴 것부터 버린다 (자주 쓰는 것은 부를 때마다 뒤로 옮긴다 — 예전엔 먼저 그린 순서로 버려서 싸우는 도중에 늘 쓰는 불을 다시 그렸다)
+const MEMO = new Map(), CAP = 900;
+const used = (M, key, v, cap) => { if (M.size > cap * 0.6) { M.delete(key); M.set(key, v); } return v; }, keep = (M, key, v, cap) => { if (M.size > cap) M.delete(M.keys().next().value); M.set(key, v); return v; };
+export function memo(key, w, h, draw) { let c = MEMO.get(key); if (c) return used(MEMO, key, c, CAP); c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); return keep(MEMO, key, c, CAP); }
 // 칸마다 색을 정하는 그림: f(x, y) → [색, 알파] | null
 export function pixels(key, w, h, f) { return memo(key, w, h, (g) => { const im = g.createImageData(w, h), D = im.data, C = {}; for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const q = f(x, y); if (!q) continue; const c = (C[q[0]] ||= [parseInt(q[0].slice(1, 3), 16), parseInt(q[0].slice(3, 5), 16), parseInt(q[0].slice(5, 7), 16)]), i = (y * w + x) * 4; D[i] = c[0]; D[i + 1] = c[1]; D[i + 2] = c[2]; D[i + 3] = 255 * (q[1] ?? 1); } g.putImageData(im, 0, 0); }); }
 // 맞물린 사슬: 납작한 고리와 세운 고리가 번갈아 · 두 끝까지 빈틈 없이 (매달거나 끌고 다니는 것은 이것으로 잇는다)
@@ -30,8 +32,9 @@ export function chain(g, x1, y1, x2, y2, a = 1, C = ['#16161c', '#5a5a6a', '#9a9
 // 매끈한 원판 (굵은 몸을 이어 찍을 때 네모 계단이 지지 않게)
 // 넓은 그림을 한 장면에 몰아서 셈하지 않게: 줄마다 쉬어 가며 ms 만큼만 셈한다 → 다 되면 그림 · 아직이면 null (힘을 모으는 동안 미리 부른다)
 const JOBS = new Map();
-export const chunk = (key, gen, ms = 2.5) => { let J = JOBS.get(key); if (!J) { if (JOBS.size > 240) JOBS.delete(JOBS.keys().next().value); JOBS.set(key, (J = { it: gen(), v: null })); } if (J.v) return J.v; const t0 = performance.now(); do { const q = J.it.next(); if (q.done) { J.v = q.value; break; } } while (performance.now() - t0 < ms); return J.v; };
-export const slow = (key, w, h, f, ms) => chunk('px' + key, function* () { const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'), im = g.createImageData(w, h), D = im.data, C = {}; for (let y = 0; y < h; y++) { for (let x = 0; x < w; x++) { const q = f(x, y); if (!q) continue; const k = (C[q[0]] ||= [parseInt(q[0].slice(1, 3), 16), parseInt(q[0].slice(3, 5), 16), parseInt(q[0].slice(5, 7), 16)]), i = (y * w + x) * 4; D[i] = k[0]; D[i + 1] = k[1]; D[i + 2] = k[2]; D[i + 3] = 255 * (q[1] ?? 1); } if (y % 4 === 3) yield; } g.putImageData(im, 0, 0); return c; }, ms);
+export const chunk = (key, gen, ms = 2.5) => { let J = JOBS.get(key); if (!J) J = keep(JOBS, key, { it: gen(), v: null }, 300); if (J.v) return used(JOBS, key, J, 300).v; const t0 = performance.now(); do { const q = J.it.next(); if (q.done) { J.v = q.value; break; } } while (performance.now() - t0 < ms); return J.v; };
+//   다 구운 것은 pixels 도 같은 열쇠로 찾는다 (미리 구워 두기)
+export const slow = (key, w, h, f, ms) => chunk('px' + key, function* () { const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'), im = g.createImageData(w, h), D = im.data, C = {}; for (let y = 0; y < h; y++) { for (let x = 0; x < w; x++) { const q = f(x, y); if (!q) continue; const k = (C[q[0]] ||= [parseInt(q[0].slice(1, 3), 16), parseInt(q[0].slice(3, 5), 16), parseInt(q[0].slice(5, 7), 16)]), i = (y * w + x) * 4; D[i] = k[0]; D[i + 1] = k[1]; D[i + 2] = k[2]; D[i + 3] = 255 * (q[1] ?? 1); } if (y % 4 === 3) yield; } g.putImageData(im, 0, 0); return keep(MEMO, key, c, CAP); }, ms);
 export const disc = (r, c) => { const q = Math.max(1, R(r * 2) / 2), W = R(q * 2) + 2; return pixels(`disc${q}_${c}`, W, W, (x, y) => Math.hypot(x + 0.5 - W / 2, y + 0.5 - W / 2) <= q ? [c, 1] : null); };
 export const mid = (g, im, x, y, a = 1) => { g.globalAlpha = a; g.drawImage(im, R(x - im.width / 2), R(y - im.height / 2)); g.globalAlpha = 1; };
 const BAY = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];

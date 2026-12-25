@@ -1,40 +1,69 @@
-// 100층 일식의 왕 (sim/eclipse.js): 기술 열여덟 · 숨은 채 남지 않는다
+// 100층 일식의 왕 (sim/eclipse.js): 해를 등에 진 왕 — 해가 어디에 있느냐가 곧 기술이다 (등 뒤 · 하늘 · 발밑 · 잃음)
+// 해 가르기 · 꽂기 · 물러서라 · 홍염 다리 · 왕관의 칼날 · 타오르는 해 · 일식 걸음 · 해와 달 · 개기일식 · 왕의 그림자 · 꿰뚫기(2단계~) · 검은 해 강하 → 무릎 → 새벽(3단계)
 const root = new URL('../../public/js', import.meta.url).href;
+process.argv[2] = 'lib'; const { open } = await import('../bossfight/near.mjs');
 const { World } = await import(root + '/sim/world.js');
-World.prototype.riteDue = () => null; // 대표 기술은 rites.mjs 가 따로 본다
-const { computeBuild } = await import(root + '/sim/build.js');
-const { CLASSES } = await import(root + '/data/skills.js');
-const { ZONES } = await import(root + '/data/monsters.js');
+World.prototype.riteDue = () => null;
+const { MONSTERS } = await import(root + '/data/monsters.js');
+const { CORE_FROM } = await import(root + '/data/cores.js');
+const { ECL, ECL_KIT, inCast, dawnSafe } = await import(root + '/sim/eclipse.js');
 let fails = 0;
 const ok = (v, m) => { if (!v) { fails++; console.log('FAIL', m); } else console.log('ok  ', m); };
-const c = CLASSES.guardian;
+const R = Math.round, G = 0.62, hyp = (a, b) => Math.hypot(a.x - b.x, (a.y - b.y) / G);
 const idle = (w) => ({ moveX: 0, moveY: 0, aimX: w.player.x + 10, aimY: w.player.y, attack: false });
-const mk = (dx, ph = 0) => {
-  const b = computeBuild({ race: c.race, cls: 'guardian', level: 70, alloc: { vit: 30 }, engravings: {}, gear: { weapon: c.weapons[0], off: c.off } });
-  const w = new World({ build: b, mode: 'field', zoneId: ZONES[0].id, seed: 7 });
-  for (const o of w.enemies) o.dead = true; w.enemies = [];
-  const e = w.makeEnemy('lastKing', w.player.x + dx, w.player.y, { noAffix: true }); e.state = 'chase'; e.hp = e.maxHp = 1e9; e.speedMul = 0.0001; e.bphase = ph; w.enemies.push(e);
-  w.step(idle(w)); return { w, e };
+const mk = (x, y = 0, ph = 0, ex = -40, seed = 5) => {
+  const { w, boss: e } = open(100, seed), c = w.climb.center, p = w.player; for (let i = 0; i < 400 && (e.introT > 0 || w.bossIntro > 0); i++) { w.step(idle(w)); w.events.length = 0; }
+  e.hp = e.maxHp = 1e9; e.bphase = ph; e.speedMul = 0.0001; e.mv = null; e.windT = 0; e.k2Next = null; e.takeK = 1; e.invulnT = 0; w.k2Objs = []; e.x = c.x + ex; e.y = c.y; p.x = e.x + x; p.y = e.y + y; p.ccT = 0; p.kb = null; w.k2Rest = () => false; w.bossBackOff = () => false; w.d.dodge = 0; e.eclDid = { eclipse: true, fall: true }; return { w, e, p };
 };
-const fight = (dx, secs, ph = 0, hpK = 1) => {
-  const { w, e } = mk(dx, ph), moves = {}; let hurt = 0, held = 0, stuckMax = 0; e.hp = e.maxHp * hpK;
-  for (let f = 0; f < secs * 60; f++) {
-    const h0 = w.player.hp = w.d.maxHp; w.player.ccT = 0; w.player.bindT = 0; for (const m of w.enemies) if (m.summoner === e.id && f % 600 === 300) { m.hp = 0; w.killEnemy(m); }
-    if (!e.mv) { const a = Math.atan2(w.player.y - e.y, w.player.x - e.x); w.player.x = e.x + Math.cos(a) * dx; w.player.y = e.y + Math.sin(a) * dx; }
-    const before = e.mv; w.step(idle(w)); held = e.mv && e.mv === before && e.mv.k !== 'down' ? held + 1 : 0; stuckMax = Math.max(stuckMax, held); if (e.mv && e.mv !== before) moves[e.mv.k] = (moves[e.mv.k] || 0) + 1; if (w.player.hp < h0) hurt++;
-    w.events.length = 0;
-  }
-  return { w, e, moves, hurt, stuckMax };
-};
-const all = {};
-for (const [dx, ph] of [[40, 0], [40, 1], [40, 2], [120, 0], [120, 1], [120, 2], [200, 1], [200, 2]]) { const r = fight(dx, 45, ph); Object.assign(all, r.moves); ok(r.stuckMax < 600, `기술 하나가 10초 넘게 붙잡지 않는다 (${(r.stuckMax / 60).toFixed(1)}초)`); ok(r.hurt > 0, `거리 ${dx} · ${ph + 1}단계 맞는다 (${Object.keys(r.moves).join(' ')})`); ok(!r.e.kGone || r.e.mv, '숨은 채 남지 않는다'); ok(Number.isFinite(r.e.x + r.e.y), '자리가 숫자'); }
-const SK = ['slash', 'plunge', 'corona', 'arch', 'crown', 'eclipse', 'fall', 'shades', 'step', 'thrust', 'stars', 'twins', 'dawn', 'roll', 'pulse'];
-const miss = SK.filter((k) => !all[k]); ok(!miss.length, `기술이 모두 나온다 (빠짐: ${miss.join(' ') || '없음'})`);
-{ // 해의 눈: 가만히 있으면 안 맞고 · 움직이면 탄다 / 개기일식: 빛 안이면 안 맞고 · 어둠 속이면 맞는다 / 금환: 금빛 고리 위만 안전
-  const run = (k, ph, move) => { const { w, e } = mk(90, ph); let hurt = 0; w.k2Start(e, w.player, 'ecl', k); for (let i = 0; i < 60 * 12 && e.mv?.k === k; i++) { const h = w.player.hp = w.d.maxHp; const inp = move(w, e, i) || idle(w); w.step(inp); if (w.player.hp < h) hurt++; } return hurt; };
-  const pool = (w) => { const o = (w.k2Objs || []).find((q) => q.kind === 'ekDark'); if (o?.pools[0]) { w.player.x = o.pools[0].x; w.player.y = o.pools[0].y; } };
-  ok(run('eclipse', 1, pool) === 0, '개기일식: 빛 안은 안전하다'); ok(run('eclipse', 1, () => null) > 0, '개기일식: 어둠 속은 맞는다');
-}
-{ const { w, e } = mk(60, 2); w.k2Start(e, w.player, 'ecl', 'fall'); let dz = false; for (let i = 0; i < 60 * 9; i++) { w.player.hp = w.d.maxHp; w.step(idle(w)); if (e.mv?.k === 'dazed') dz = true; } ok(dz, '검은 해가 떨어지면 왕이 무릎을 꿇는다'); }
-{ const r = fight(120, 90, 2); ok(!r.e.kGone || r.e.mv, '숨은 채 남지 않는다'); }
-console.log(fails ? `${fails} FAIL` : 'ALL OK'); process.exit(fails ? 1 : 0);
+const obj = (M, k) => (M.w.k2Objs || []).filter((o) => o.kind === k && o.t > 0), go = (M, x, y, r = 4) => { const dx = x - M.p.x, dy = y - M.p.y, d = Math.hypot(dx, dy); return d > r ? { moveX: dx / d, moveY: dy / d } : {}; };
+// 기술 하나: 끝난 때 · 맞은 때 · 사건 (inp 는 걸음 · 구르기, f0 은 장면마다 살피기 · stay 면 이어지는 기술까지 본다)
+const one = (M, k, secs = 6, inp = () => ({}), f0 = null) => { const { w, e, p } = M; e.mv = null; const on = w.k2Start(e, p, 'ecl', k), mv = e.mv; let hits = 0, end = 0; const ev = {}, at = [], dmg = []; for (let f = 0; f < secs * 60; f++) { const h = p.hp = w.d.maxHp; e.mvCd = 9; e.k2Next = null; if (e.eclK) for (const q in e.eclK.cd) e.eclK.cd[q] = 99; w.d.dodge = 0; w.step({ ...idle(w), ...inp(f, mv) }); f0?.(f, mv); if (p.hp < h * 0.985) { hits++; at.push(+(f / 60).toFixed(2)); dmg.push((h - p.hp) / h); } for (const v of w.events) (ev[v.t] ||= []).push({ ...v, f }); w.events.length = 0; if (!end && e.mv !== mv) end = f / 60; } return { on, hits, end, ev, at, dmg }; };
+
+ok(MONSTERS.lastKing.boss, '100층 주인'); ok(Object.values(CORE_FROM).includes('lastKing'), '제 핵이 있다'); const SK = ECL_KIT.skills; ok(Object.keys(SK).length === 12, `고르는 기술 ${Object.keys(SK).length} (${Object.keys(SK).join(' ')}) · 이어지는 것 ${Object.keys(ECL_KIT.extra).join(' ')}`);
+{ // 싸움터 「일식의 왕좌」: 벽이 둘러 떨어지지 않는다 · 별똥별과 무중력은 없다
+  const { w, p } = mk(60); ok(w.map.sun, '일식의 왕좌'); let z = 0, fell = 0; for (let f = 0; f < 60 * 24; f++) { p.hp = w.d.maxHp; w.step({ ...idle(w), moveX: Math.cos((f / 360 | 0) * Math.PI / 2), moveY: Math.sin((f / 360 | 0) * Math.PI / 2) }); for (const v of w.events) if (v.t === 'starTele' || v.t === 'zeroG') z++; w.events.length = 0; if (p.down || w.state === 'fell') fell++; } ok(!z && !fell, '네 쪽 끝까지 걸어도 떨어지지 않는다'); }
+{ // 해 가르기: 버티는 시간이 매번 다르다 · 칼끝이 지나간 자리에 불길이 남는다 · 멀면 안 닿는다 · 3단계는 꽂기로 맺기도 한다
+  const T = new Set(); for (let s = 1; s < 9; s++) T.add(one(mk(56, 0, 1, -40, s), 'slash', 1.2).at[0]); ok(T.size > 1, `맞는 때가 매번 다르다 ${[...T].join(' ')}`);
+  const M = mk(56); let fire = 0, far = 0; const a = one(M, 'slash', 2.2, () => ({}), () => { fire = Math.max(fire, obj(M, 'ekFire').length); far = Math.max(far, hyp(M.p, M.e)); }); ok(a.hits >= 1 && fire >= 1 && far > 90, `맞고 밀려난다 (${R(far)}) · 불길 ${fire}`); ok(!one(mk(170), 'slash', 1.4).hits, '칼끝 밖은 안 닿는다');
+  let three = 0; for (let s = 1; s < 12; s++) three += one(mk(56, 0, 2, -40, s), 'slash', 3.4).ev.ekStab?.length ? 1 : 0; ok(three > 0 && three < 11, `3단계: 때로 꽂기로 맺는다 (${three}/11)`);
+  const N = mk(150); N.w.k2Objs = []; one(N, 'slash', 1.2); const o = obj(N, 'ekFire')[0]; N.p.x = o.x + Math.cos(o.a) * o.d; N.p.y = o.y + Math.sin(o.a) * o.d * G; let h = 0; for (let f = 0; f < 50; f++) { const q = N.p.hp = N.w.d.maxHp; N.e.mvCd = 9; N.e.mv = null; N.w.step(idle(N.w)); N.w.events.length = 0; if (N.p.hp < q * 0.985) h++; } ok(h >= 1, `남은 불길을 밟으면 탄다 (${h})`); }
+{ // 꽂기: 앞을 찍고 · 햇살이 단계만큼 번갈아 갈라진다 · 남은 불길도 함께 솟는다 · 줄 사이에 서면 산다
+  for (const ph of [0, 1, 2]) { const M = mk(150, 0, ph); let n = 0; const a = one(M, 'plunge', 4.4, () => ({}), () => { n = Math.max(n, obj(M, 'ekRays').length); }); const c = a.ev.ekStab?.length; ok(c === 1 && a.end > 0.6 + ECL.plunge.n[ph] * ECL.plunge.lag, `${ph + 1}단계 햇살 ${ECL.plunge.n[ph]}번 · ${a.end.toFixed(1)}초`); }
+  const M = mk(40), a = one(M, 'plunge', 2.4); ok(a.hits >= 1 && a.at[0] < 1.1, `찍힌 자리 ${a.at.join(' ')}`); const N = mk(120); one(N, 'slash', 1.0); const f0 = obj(N, 'ekFire').length, b = one(N, 'plunge', 2.4); ok(f0 >= 1 && b.ev.ekFirePop?.length >= 1, '남은 불길이 함께 솟는다');
+  const Q = mk(150); const g = one(Q, 'plunge', 2.4, () => { const o = obj(Q, 'ekRays').find((z) => !z.done); if (!o) return {}; const t = Math.atan2((Q.p.y - o.y) / G, Q.p.x - o.x), st = Math.PI * 2 / o.n, k = Math.round((t - o.a - st / 2) / st), q = o.a + st / 2 + k * st; return go(Q, o.x + Math.cos(q) * 150, o.y + Math.sin(q) * 150 * G, 3); }); ok(!g.hits, `줄 사이로 걸으면 산다 (${g.hits})`); }
+{ // 물러서라: 붙으면 손바닥으로 밀어낸다 · 덜 아프다 · 멀면 안 쓴다
+  const M = mk(28); let far = 0; const a = one(M, 'pulse', 1, () => ({}), () => { far = Math.max(far, hyp(M.p, M.e)); }); ok(a.hits === 1 && far > 120 && a.dmg[0] < 0.07, `밀려난 거리 ${R(far)} · 피해 ${(a.dmg[0] * 100).toFixed(0)}%`); ok(SK.pulse.when(null, null, null, 90) === 0, '멀면 안 쓴다'); }
+{ // 홍염 다리: 단계마다 셋 · 넷 · 다섯 · 서 있으면 맞고 옆으로 비켜 걸으면 거의 안 맞는다
+  for (const ph of [0, 1, 2]) { const M = mk(100, 0, ph), S = new Set(); const a = one(M, 'arch', 5, () => ({}), () => { for (const o of obj(M, 'ekArch')) S.add(o.id ?? o); }); ok(S.size === ECL.arch.n[ph] && a.hits >= 1, `${ph + 1}단계 다리 ${S.size} · 맞음 ${a.hits}`); }
+  const N = mk(100); const b = one(N, 'arch', 5, () => { const o = obj(N, 'ekArch').find((z) => !z.a2); if (!o) return {}; const L = Math.hypot(o.dx, o.dy), nx = -o.dy / L, ny = o.dx / L, s = (N.p.x - o.x) * nx + (N.p.y - o.y) * ny >= 0 ? 1 : -1; return { moveX: nx * s, moveY: ny * s }; }); ok(b.hits <= 1, `다리를 가로질러 비키면 산다 (${b.hits})`); }
+{ // 왕관의 칼날: 다섯이 에워싸고 하나씩 꿰뚫는다 · 번쩍할 때 옆으로 구르면 산다 · 3단계는 두 번 · 왕관으로 돌아간다
+  const M = mk(90); let n = 0, st = 0; const a = one(M, 'crown', 6, () => ({}), () => { const L = obj(M, 'ekBlade'); n = Math.max(n, L.length); st = Math.max(st, L.filter((o) => o.st === 'stuck').length); }); ok(n === 5 && a.hits >= 4 && st === 5 && !obj(M, 'ekBlade').length && a.ev.ekCrown?.length === 1, `다섯 · 맞음 ${a.hits} · 다 박히고 왕관으로 (${a.end.toFixed(1)}초)`); ok(one(mk(90, 0, 2), 'crown', 8).ev.ekStabFly?.length === 10, '3단계는 열 번');
+  const N = mk(90); let last = -99; const b = one(N, 'crown', 6, (f) => { const o = obj(N, 'ekBlade').find((z) => z.lk); if (!o) return {}; const d = f - last > 14; if (d) last = f; return { moveX: -Math.sin(o.a), moveY: Math.cos(o.a), dash: d }; }); ok(b.hits <= 1, `번쩍할 때 옆으로 비키면 산다 (${b.hits})`); }
+{ // 타오르는 해: 왕의 그림자 속만 멀쩡하다 · 단계마다 한 번씩 더 · 다 끝나면 해가 등 뒤로 돌아온다
+  for (const ph of [0, 1, 2]) { const M = mk(100, 0, ph), a = one(M, 'flare', 6.5); ok(a.ev.ekBlaze?.length === ECL.flare.n[ph] && a.hits >= 1 && !M.e.sunOff, `${ph + 1}단계 ${a.ev.ekBlaze?.length}번 · 서 있으면 ${a.hits}번 맞는다`); }
+  const N = mk(100, 0, 2); const b = one(N, 'flare', 6.5, () => { const o = obj(N, 'ekShadow')[0]; return o ? go(N, N.e.x + Math.cos(o.th) * 60, N.e.y + Math.sin(o.th) * 60 * G, 3) : {}; }); ok(!b.hits, `그늘로 걸어가 함께 돌면 산다 (${b.hits})`); ok(inCast({ x: N.e.x + 80, y: N.e.y }, N.e, 0) && !inCast({ x: N.e.x - 80, y: N.e.y }, N.e, 0), '그늘은 해의 반대쪽으로 진다'); }
+{ // 일식 걸음: 해가 삼켜 내 곁에 뱉고 곧바로 벤다 · 물러설 때는 저만치에 뱉는다 · 숨은 채 남지 않는다
+  const M = mk(200); let gone = 0, inv = 0, sl = false; const a = one(M, 'step', 3, () => ({}), () => { if (M.e.kGone) { gone++; if (M.e.invulnT > 0) inv++; } if (M.e.mv?.k === 'slash') sl = true; }); ok(gone > 14 && inv === gone && sl && a.hits >= 1 && !M.e.kGone, `숨은 ${(gone / 60).toFixed(1)}초 → 벤다 (맞음 ${a.at.join(' ')})`); ok(SK.step.when(null, null, null, 80) === 0, '가까우면 안 쓴다');
+  const N = mk(24); delete N.w.bossBackOff; N.w.eclPick = () => false; let d = 0, k = null; for (let f = 0; f < 60 * 20; f++) { N.p.hp = N.w.d.maxHp; N.e.mvCd = 9; if (N.e.mv?.k !== 'step') { N.p.x = N.e.x + 24; N.p.y = N.e.y; } N.w.step(idle(N.w)); N.w.events.length = 0; if (N.e.mv) k = N.e.mv.k; if (k === 'step' && !N.e.mv) { d = hyp(N.p, N.e); break; } } ok(k === 'step' && d > 100, `오래 붙어 있으면 해가 삼켜 저만치에 뱉는다 (${R(d)})`); }
+{ // 해와 달: 둘이 나를 사이에 두고 겹친다 · 겹치기 직전에 구르면 산다 · 2단계부터 엇갈려 한 번 더 · 3단계는 불씨 여덟
+  const a = one(mk(100), 'twins', 3.4), b = one(mk(100, 0, 1), 'twins', 4.4); ok(a.ev.ekTwinHit?.length === 1 && b.ev.ekTwinHit?.length === 2 && a.hits >= 1, `한 번 · 두 번 (맞음 ${a.at.join(' ')} / ${b.at.join(' ')})`);
+  const N = mk(100); let last = -99; const c = one(N, 'twins', 3.4, (f) => { const o = obj(N, 'ekTwin')[0]; if (!(o?.el >= ECL.twins.fly + ECL.twins.hold - 0.24)) return {}; const d = f - last > 20; if (d) last = f; return { moveX: -Math.sin(o.a), moveY: Math.cos(o.a), dash: d }; }); ok(!c.hits, `떨기를 멈추면 옆으로 구른다 (${c.hits} ${c.at.join(' ')})`); const Q = mk(140, 0, 2); let sp = 0, l2 = -99; one(Q, 'twins', 2.2, (f) => { const o = obj(Q, 'ekTwin')[0]; if (!(o?.el >= ECL.twins.fly + ECL.twins.hold - 0.24)) return {}; const d = f - l2 > 20; if (d) l2 = f; return { moveX: -Math.sin(o.a), moveY: Math.cos(o.a), dash: d }; }, () => { sp = Math.max(sp, Q.w.projs.filter((z) => z.hand === 'ekSpark').length); }); ok(sp >= 8, `3단계 불씨 ${sp}`); }
+{ // 개기일식: 빛 드는 웅덩이만 멀쩡하다 · 웅덩이는 옮겨 가고 3단계에는 하나씩 꺼진다
+  const a = one(mk(200, 40, 1), 'eclipse', 7); ok(a.ev.ekBite?.length === 2 && a.hits >= 1, `2단계 두 번 · 어둠에 서 있으면 맞는다 (${a.at.join(' ')})`); const N = mk(100, 0, 2); let left = 9; const b = one(N, 'eclipse', 9, () => { const o = obj(N, 'ekDark')[0]; if (!o) return {}; const L = o.P.filter((z) => z.tr > 0).sort((p, q) => hyp({ x: p.tx, y: p.ty }, N.p) - hyp({ x: q.tx, y: q.ty }, N.p)); left = Math.min(left, L.length); return go(N, L[0].tx, L[0].ty, 3); }); ok(!b.hits && b.ev.ekBite?.length === 3 && left === 1, `가까운 빛으로 걸으면 산다 (${b.hits}) · 마지막엔 ${left}곳`); ok(!N.e.sunOff && !obj(N, 'ekDark').length, '해가 돌아온다'); }
+{ // 왕의 그림자: 왕이 벨 때마다 한 박자 늦게 똑같이 벤다 · 정한 만큼 따라 하고 스민다 · 한 번에 하나
+  const M = mk(60, 0, 1); one(M, 'shades', 1.8); const o = obj(M, 'ekShade')[0]; ok(o && o.n === 2 && SK.shades.when(M.w, M.e) === 0, `그림자 하나 · 따라 할 몫 ${o?.n}`); const a = one(M, 'slash', 2.6), C = a.ev.ekCut || [], king = C.filter((v) => !v.dark).length, sh = C.filter((v) => v.dark); ok(king >= 1 && sh.length === 1 && sh[0].f - C[0].f > 20, `왕 ${king}번 · 그림자 한 번 (${((sh[0]?.f - C[0].f) / 60).toFixed(2)}초 뒤)`); const b = one(M, 'plunge', 4); ok(b.ev.ekStab?.some((v) => v.dark) && b.ev.ekSink?.length === 1 && !obj(M, 'ekShade').length, '꽂기도 따라 하고 땅으로 스민다'); }
+{ // 꿰뚫기: 왕이 길 끝까지 내지르고 · 뒤에 남은 해가 그 길을 굴러 온다 · 옆으로 구르면 산다
+  const M = mk(120, 0, 1), x0 = M.e.x, a = one(M, 'thrust', 2.4); ok(a.hits >= 1 && Math.abs(M.e.x - x0) > 120 && !M.e.sunOff, `맞음 ${a.at.join(' ')} · ${R(M.e.x - x0)}만큼 내달린다`); const N = mk(120, 0, 1); let last = -99; const b = one(N, 'thrust', 2.4, (f) => { const w1 = N.e.windT; if (w1 > 0.2 || w1 <= 0 && f - last > 40) return {}; const d = last < 0; if (d) last = f; return { moveY: 1, dash: d }; }); ok(!b.hits, `번쩍할 때 옆으로 구르면 산다 (${b.hits})`); ok(SK.thrust.when(M.w, M.e, M.p, 40) === 0, '붙어 있으면 안 쓴다'); }
+{ // 검은 해 강하 → 해를 잃고 무릎(×1.45) → 새벽: 조각 셋 · 조각 뒤가 멀쩡하다 · 빛이 왕에게 닿으면 해가 다시 뜬다
+  const M = mk(110, 0, 2); let tk = 0, dz = 0, sh = 0, lost = 0; const seq = []; const a = one(M, 'fall', 13, () => ({}), () => { const k = M.e.mv?.k; if (k && seq.at(-1) !== k) seq.push(k); if (k === 'dazed') { dz++; tk = Math.max(tk, M.e.takeK); } sh = Math.max(sh, obj(M, 'ekShard').length); if (M.e.sunLost) lost++; }); ok(seq.join('>') === 'fall>dazed>dawn' && Math.abs(dz / 60 - ECL.fall.daze) < 0.2 && tk === 1.45 && M.e.takeK === 1, `${seq.join(' → ')} · 무릎 ${(dz / 60).toFixed(1)}초 (×${tk})`); ok(sh === 3 && lost > 180 && !M.e.sunLost && !M.e.sunOff && a.ev.ekReborn?.length === 1, `조각 ${sh} · 해를 잃은 ${(lost / 60).toFixed(1)}초 → 다시 뜬다`); ok(a.hits >= 1, `서 있으면 맞는다 ${a.at.join(' ')}`);
+  const N = mk(110, 0, 2); let nova = null, dawn = 0; const b = one(N, 'fall', 13, () => { const q = obj(N, 'ekSun').find((z) => z.st); if (q && N.e.mv?.k === 'fall') { const d = Math.atan2(N.p.y - q.y, N.p.x - q.x); return { moveX: Math.cos(d), moveY: Math.sin(d), dash: true }; } const W = obj(N, 'ekDawn')[0], S = obj(N, 'ekShard'), s = W?.s ?? N.e.mv?.s; if (N.e.mv?.k === 'dawn' && S.length && s) { dawn++; const near = S.sort((x, y) => hyp(x, N.p) - hyp(y, N.p))[0]; return go(N, near.x - s * 14, near.y, 3); } return {}; }, () => { if (obj(N, 'ekShard').length) nova ||= true; }); ok(nova && dawn > 40 && b.hits <= 1, `달아나고 · 조각 뒤로 걸으면 산다 (${b.hits})`); ok(dawnSafe(N.w, { x: 0, y: 0 }, { s: 1, sh: [{ x: 100, y: 0 }] }, { x: 40, y: 0 }) && !dawnSafe(N.w, { x: 0, y: 200 }, { s: 1, sh: [{ x: 100, y: 0 }] }, { x: 140, y: 0 }), '그늘은 빛이 오는 반대쪽에 진다');
+  const Q = mk(110, 0, 2); Q.w.k2Start(Q.e, Q.p, 'ecl', 'fall'); for (let f = 0; f < 60; f++) { Q.p.hp = Q.w.d.maxHp; Q.w.step(idle(Q.w)); Q.w.events.length = 0; } Q.e.mv = null; Q.w.eclPick = () => false; let nv = 0; for (let f = 0; f < 60 * 5; f++) { Q.p.hp = Q.w.d.maxHp; Q.e.mvCd = 9; Q.w.step(idle(Q.w)); for (const v of Q.w.events) if (v.t === 'ekNova') nv++; Q.w.events.length = 0; } ok(nv === 1, '기술이 끊겨도 해는 떨어진다'); }
+{ // 단계가 바뀌면 그 단계의 큰 기술부터
+  for (const [ph, k] of [[1, 'eclipse'], [2, 'fall']]) { const { w, e } = mk(90, 0, ph); delete w.k2Rest; e.eclDid = null; e.mvCd = 0.05; let first = null; for (let f = 0; f < 120 && !first; f++) { w.player.hp = w.d.maxHp; w.step(idle(w)); w.events.length = 0; first = e.mv?.k; } ok(first === k, `${ph + 1}단계는 ${k}부터 (${first})`); } }
+{ // 마지막 장면: 왕이 쓰러지면 결산이 바로 뜨지 않고 해가 돌아오는 동안 기다린다 · 그동안 아무것에도 다치지 않는다
+  const { w, e, p } = mk(80); w.signals.length = 0; e.hp = 0; w.killEnemy(e); let top = 0, at = -1, bar = 0; for (let f = 0; f < 60 * 9 && at < 0; f++) { w.step(idle(w)); if (w.climb.topT > 0) { top++; const h = p.hp; w.hurtPlayer(9999, null); if (p.hp < h) bar++; } if (w.signals.some((s) => s.t === 'climbTop')) at = f; w.events.length = 0; } ok(top > 380 && at > 380 && !bar, `${(top / 60).toFixed(1)}초 뒤 꼭대기 (다친 횟수 ${bar})`); }
+{ // 모든 단계 · 거리에서 저 혼자 45초: 벽에 끼지 않고 · 멈추지 않고 · 숨거나 해를 잃은 채 남지 않는다
+  for (const [d, ph] of [[34, 0], [110, 0], [110, 1], [190, 2], [34, 2]]) { const { w, e, p } = mk(d, 0, ph, -40, 7 + d); delete w.k2Rest; delete w.bossBackOff; e.speedMul = 1; e.eclDid = null; let still = 0, mx = 0, bad = 0, hurt = 0, gone = 0, mg = 0, lost = 0, ml = 0; const seen = new Set();
+    for (let f = 0; f < 45 * 60; f++) { const h = p.hp = w.d.maxHp, a = Math.atan2(p.y - e.y, p.x - e.x); if (!(e.mv && ['flare', 'eclipse', 'fall', 'dawn'].includes(e.mv.k)) && f % 30 === 0) { const x = e.x + Math.cos(a) * d, y = e.y + Math.sin(a) * d; if (!w.blocked(x, y, 6)) { p.x = x; p.y = y; } } w.step(idle(w)); w.events.length = 0; if (e.mv) { seen.add(e.mv.k); still = 0; } else mx = Math.max(mx, ++still); if (!e.kGone && w.blocked(e.x, e.y, 4)) bad++; gone = e.kGone ? gone + 1 : 0; mg = Math.max(mg, gone); lost = e.sunOff && !e.sunLost && !obj({ w }, 'ekSun').length ? lost + 1 : 0; ml = Math.max(ml, lost); if (p.hp < h * 0.985) hurt++; }
+    ok(!bad && mx < 60 * 4 && mg < 120 && ml < 10 && hurt > 8 && seen.size >= (ph ? 6 : 5), `${ph + 1}단계 거리 ${d}: 기술 ${[...seen].join(' ')} · 쉼 ${(mx / 60).toFixed(1)}초 · 맞음 ${hurt} · 벽 ${bad} · 숨음 ${(mg / 60).toFixed(1)}초`); } }
+console.log(fails ? `${fails} FAILED` : 'ALL OK'); process.exit(fails ? 1 : 0);
