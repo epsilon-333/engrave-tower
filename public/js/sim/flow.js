@@ -108,6 +108,12 @@ export const FLOW = {
     chain: { wing: [['flail', [0.65, 0.8, 0.95], { wait: 0, free: true, when: (w, e, p, mv) => mv.won && GD(e, p) > 46 && GD(e, p) < 170 }], ['glyph', [0.4, 0.55, 0.7], { wait: 0, when: (w, e, p) => GD(e, p) > 90 }]], coffin: [['obel', [0.9, 1, 1], { wait: 0, free: true, when: (w, e, p, mv) => mv.won }], ['pyra', [0.4, 0.55, 0.7], { wait: 0, when: (w, e, p, mv) => !mv.won }]],
       flail: [['wing', [0.55, 0.7, 0.85], { wait: 0, when: (w, e, p) => GD(e, p) < 66 }]], mummy: [['curse', [0.55, 0.75, 0.9], { wait: 0.05 }]], ray: [['glyph', [0.35, 0.5, 0.65], { wait: 0.05 }]], glyph: [['flail', [0.3, 0.45, 0.6], { wait: 0, when: (w, e, p) => GD(e, p) < 160 }]], curse: [['flail', [0.4, 0.55, 0.7], { wait: 0, when: (w, e, p) => GD(e, p) < 160 }], ['pyra', [0.3, 0.45, 0.6], { wait: 0 }]] },
     rest: { boat: [2, 1.8, 1.6], obel: [1.15, 1, 0.9], pyra: [1, 0.9, 0.8], flail: 0.3 }, row: { boat: ['rest', 3], obel: ['rest', 3], pyra: ['rest', 3], flail: ['idle', 4] } },
+  // 95 달의 기사: 자루로 밀어낸 자리를 벤다 · 금을 피해 달아난 자리로 뛰어든다 · 맨손으로 도끼를 받자마자 내려찍는다 · 반달이 꺼지는 사이 뛰어오른다
+  //    도끼가 땅에 박히면 한참 뽑는다 (sim/moon.js pluck) · 어둠 속에서 다 베고 나면 도끼를 짚고 숨을 고른다
+  moon: { every: 2.4,
+    chain: { haft: [['cleave', [0.8, 0.9, 1], { wait: 0, free: true, when: (w, e, p, mv) => mv.won }], ['chop', [0.4, 0.5, 0.6], { wait: 0.05 }]], cleave: [['cut', [0.3, 0.4, 0.5], { wait: 0, when: (w, e, p) => GD(e, p) > 96 }], ['haft', [0.6, 0.75, 0.9], { wait: 0, when: (w, e, p) => GD(e, p) < 50 }]], cut: [['leap', [0.45, 0.6, 0.75], { wait: 0, when: (w, e, p) => GD(e, p) > 70 }], ['cleave', [0.45, 0.55, 0.65], { wait: 0, when: (w, e, p) => GD(e, p) <= 104 }]],
+      throw: [['chop', [0.5, 0.65, 0.8], { wait: 0, when: (w, e, p) => GD(e, p) < 180 }]], judge: [['leap', [0.5, 0.65, 0.8], { wait: 0 }]], guard: [['cut', [0.4, 0.5, 0.6], { wait: 0, when: (w, e, p, mv) => mv.ct == null }]] },
+    rest: { night: [1.2, 1.1, 1], judge: 0.5, cleave: 0.25, cut: 0.3 }, row: { night: ['rest', 7], judge: ['rest', 7] } },
 };
 
 const REST = {

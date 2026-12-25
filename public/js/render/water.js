@@ -22,6 +22,14 @@ export function strip(key, a, L, H, f, more = 0) {
     for (let x = Math.ceil(lo); x <= hi; x++) { const k = f(x * c + y * s, -x * s + y * c, x, y); if (k) B[j * WW + x - X0] = k; } }
   return { im: P.im, x: X0, y: Y0, P, w, h, put(x, y, k) { const i = Math.floor(x) - X0, j = Math.floor(y) - Y0; if (i >= 0 && j >= 0 && i < WW && j < P.im.height) B[j * WW + i] = k; }, done() { P.g.putImageData(P.D, 0, 0); return this; } };
 }
+// (0,0) 둘레의 땅을 거리와 각으로 훑는다: a 쪽을 가운데로 양옆 half 만큼 — f(땅 거리, a 에서 벗어난 각, x, y) → 색 (거리 · 각은 한 번 셈한 표에서 읽는다)
+const PR = 132, PW = PR * 2 + 1, PH = R(PR * 0.62) * 2 + 1; let PD = null, PA = null;
+export function polar(key, r, a, half, f) {
+  r = Math.min(PR, r); if (!PD) { PD = new Float32Array(PW * PH); PA = new Float32Array(PW * PH); for (let j = 0; j < PH; j++) for (let i = 0; i < PW; i++) { const x = i - PR, y = (j - (PH >> 1)) / 0.62; PD[j * PW + i] = Math.hypot(x, y); PA[j * PW + i] = Math.atan2(y, x); } }
+  a = Math.atan2(Math.sin(a), Math.cos(a)); const ry = Math.floor(r * 0.62), rx = Math.floor(r), P = pad(key, rx * 2 + 1, ry * 2 + 1), B = P.B, WW = P.im.width, all = half >= Math.PI;
+  for (let y = -ry; y <= ry; y++) { const m = Math.floor(Math.sqrt(Math.max(0, r * r - (y / 0.62) ** 2))), q = (y + (PH >> 1)) * PW + PR, o = (y + ry) * WW + rx; for (let x = -m; x <= m; x++) { let t = PA[q + x] - a; if (t > Math.PI) t -= Math.PI * 2; else if (t < -Math.PI) t += Math.PI * 2; if (!all && (t > half || t < -half)) continue; const c = f(PD[q + x], t, x, y); if (c) B[o + x] = c; } }
+  return { im: P.im, x: -rx, y: -ry, P, w: rx * 2 + 1, h: ry * 2 + 1, done() { P.g.putImageData(P.D, 0, 0); return this; } };
+}
 export const lay = (g, S, x, y, al = 1) => { if (!S.ok) { S.done(); S.ok = true; } g.globalAlpha = al; g.drawImage(S.im, 0, 0, S.w, S.h, R(x) + S.x, R(y) + S.y, S.w, S.h); g.globalAlpha = 1; };
 // 땅 칸 x0~x0+w · y0~y0+h 를 북쪽부터 훑는다: f(x, y, O) → 색 (높이는 O.z 에) · face(x, 꼭대기에서 내려온 칸, 낯의 높이) → 남쪽으로 뚝 떨어지는 낯의 색 · span(y) → [[왼, 오], …] 로 훑을 칸을 줄인다
 export function relief(key, x0, y0, w, h, top, f, face, span) {

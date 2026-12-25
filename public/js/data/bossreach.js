@@ -16,7 +16,7 @@ const REACH = {
   sea: { thrust: [0, 128], sweep: [0, 92], slam: [0, 190], javelin: [60, 250], geyser: [0, 236], part: [0, 260] },
   whp: { lash: [26, 140], crack: [0, 212], hook: [46, 200], swing: [36, 196], kick: [0, 52], whirl: [0, 190], tail: [0, 240], fan: [38, 230] },
   pha: { flail: [0, 172], wing: [0, 92], coffin: [0, 260], gaze: [0, 235] },
-  moon: { cleave: [0, 116], chop: [0, 125], wave: [0, 125], judge: [0, 225], pull: [0, 150], guard: [0, 90], spin: [0, 82], orbit: [0, 240], shatter: [0, 90], throw: [105, 330], stomp: [0, 150] },
+  moon: { cleave: [0, 116], chop: [0, 200], haft: [0, 56], leap: [0, 260], judge: [0, 225], guard: [0, 90], throw: [70, 330] },
   ecl: { slash: [0, 120], corona: [0, 235], thrust: [55, 235], dial: [0, 170], annular: [0, 220], pulse: [0, 66] },
 };
 const CLOSE = {
@@ -25,7 +25,7 @@ const CLOSE = {
   corpse: ['hook', 'upper', 'slam', 'breath', 'stomp', 'burst', 'eat'], necro: ['swipe', 'hands', 'order', 'boom', 'raise', 'giant'], storm: ['gust', 'screech', 'dash', 'dive', 'fan'],
   whale: ['tail', 'fount', 'push'], lode: ['palm', 'push', 'clap', 'rods', 'shards'], factory: ['punch', 'combo'],
   drg: ['bite', 'whip', 'dive'], sea: ['thrust', 'sweep', 'slam', 'geyser', 'part'], whp: ['kick', 'lash', 'whirl', 'burrow', 'crack'],
-  pha: ['wing', 'flail', 'coffin', 'pyra'], moon: ['cleave', 'spin', 'shatter', 'chop', 'pull', 'stomp', 'wave'], ecl: ['slash', 'pulse', 'plunge', 'annular', 'dial', 'corona'],
+  pha: ['wing', 'flail', 'coffin', 'pyra'], moon: ['haft', 'cleave', 'chop', 'guard'], ecl: ['slash', 'pulse', 'plunge', 'annular', 'dial', 'corona'],
 };
 export const reachOk = (kit, k, d) => { const r = REACH[kit]?.[k]; return !r || (d >= r[0] && d <= r[1]); };
 export const nearK = (kit, k, d) => (d < NEAR_D ? (CLOSE[kit]?.includes(k) ? 2.6 : 0.7) : 1);

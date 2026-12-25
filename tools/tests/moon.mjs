@@ -1,38 +1,57 @@
-// 95층 부서진 달의 기사 (sim/moon.js): 기술 열여섯 · 받아치기 자세의 앞과 뒤 · 숨은 채 남지 않는다
+// 95층 부서진 달의 기사 (sim/moon.js): 들고 · 멈추고 · 벤다 — 벤 자리는 한 박자 뒤에 깨진다
+// 초승달 베기 · 내려찍기 · 자루 치기 · 달을 등지고 뛰기 · 달금 · 도끼 던지기 · 반달 심판 · 받아치기 자세 · 그믐(2단계~) · 달 떨어뜨리기(3단계)
 const root = new URL('../../public/js', import.meta.url).href;
+process.argv[2] = 'lib'; const { open } = await import('../bossfight/near.mjs');
 const { World } = await import(root + '/sim/world.js');
-World.prototype.riteDue = () => null; // 대표 기술은 rites.mjs 가 따로 본다
-const { computeBuild } = await import(root + '/sim/build.js');
-const { CLASSES } = await import(root + '/data/skills.js');
-const { ZONES } = await import(root + '/data/monsters.js');
+World.prototype.riteDue = () => null;
+const { MONSTERS } = await import(root + '/data/monsters.js');
+const { CORE_FROM } = await import(root + '/data/cores.js');
+const { MOON, MOON_KIT, moonScar } = await import(root + '/sim/moon.js');
 let fails = 0;
 const ok = (v, m) => { if (!v) { fails++; console.log('FAIL', m); } else console.log('ok  ', m); };
-const c = CLASSES.guardian;
+const R = Math.round, G = 0.62, hyp = (a, b) => Math.hypot(a.x - b.x, (a.y - b.y) / G);
 const idle = (w) => ({ moveX: 0, moveY: 0, aimX: w.player.x + 10, aimY: w.player.y, attack: false });
-const mk = (dx, ph = 0) => {
-  const b = computeBuild({ race: c.race, cls: 'guardian', level: 70, alloc: { vit: 30 }, engravings: {}, gear: { weapon: c.weapons[0], off: c.off } });
-  const w = new World({ build: b, mode: 'field', zoneId: ZONES[0].id, seed: 7 });
-  for (const o of w.enemies) o.dead = true; w.enemies = [];
-  const e = w.makeEnemy('highPriest', w.player.x + dx, w.player.y, { noAffix: true }); e.state = 'chase'; e.hp = e.maxHp = 1e9; e.speedMul = 0.0001; e.bphase = ph; w.enemies.push(e);
-  w.step(idle(w)); return { w, e };
+const mk = (x, y = 0, ph = 0, ex = -40, seed = 5) => {
+  const { w, boss: e } = open(95, seed), c = w.climb.center, p = w.player; for (let i = 0; i < 400 && (e.introT > 0 || w.bossIntro > 0); i++) { w.step(idle(w)); w.events.length = 0; }
+  e.hp = e.maxHp = 1e9; e.bphase = ph; e.speedMul = 0.0001; e.mv = null; e.windT = 0; e.k2Next = null; e.takeK = 1; e.invulnT = 0; w.k2Objs = []; e.x = c.x + ex; e.y = c.y; p.x = e.x + x; p.y = e.y + y; p.ccT = 0; p.kb = null; w.k2Rest = () => false; w.bossBackOff = () => false; w.d.dodge = 0; e.moonDid = { night: true, fall: true }; return { w, e, p };
 };
-const fight = (dx, secs, ph = 0, hpK = 1) => {
-  const { w, e } = mk(dx, ph), moves = {}; let hurt = 0, held = 0, stuckMax = 0; e.hp = e.maxHp * hpK;
-  for (let f = 0; f < secs * 60; f++) {
-    const h0 = w.player.hp = w.d.maxHp; w.player.ccT = 0; w.player.bindT = 0; for (const m of w.enemies) if (m.summoner === e.id && f % 600 === 300) { m.hp = 0; w.killEnemy(m); }
-    if (!e.mv) { const a = Math.atan2(w.player.y - e.y, w.player.x - e.x); w.player.x = e.x + Math.cos(a) * dx; w.player.y = e.y + Math.sin(a) * dx; }
-    const before = e.mv; w.step(idle(w)); held = e.mv && e.mv === before && e.mv.k !== 'down' ? held + 1 : 0; stuckMax = Math.max(stuckMax, held); if (e.mv && e.mv !== before) moves[e.mv.k] = (moves[e.mv.k] || 0) + 1; if (w.player.hp < h0) hurt++;
-    w.events.length = 0;
-  }
-  return { w, e, moves, hurt, stuckMax };
-};
-const all = {};
-for (const [dx, ph] of [[40, 0], [40, 1], [40, 2], [120, 0], [120, 1], [120, 2], [200, 1], [200, 2]]) { const r = fight(dx, 70, ph); Object.assign(all, r.moves); ok(r.stuckMax < 600, `기술 하나가 10초 넘게 붙잡지 않는다 (${(r.stuckMax / 60).toFixed(1)}초)`); ok(r.hurt > 0, `거리 ${dx} · ${ph + 1}단계 맞는다 (${Object.keys(r.moves).join(' ')})`); ok(!r.e.kGone || r.e.mv, '숨은 채 남지 않는다'); ok(Number.isFinite(r.e.x + r.e.y), '자리가 숫자'); }
-const SK = ['cleave', 'chop', 'leap', 'wave', 'call', 'judge', 'pull', 'guard', 'spin', 'orbit', 'sigil', 'shatter', 'throw', 'night', 'fall', 'stomp'];
-const miss = SK.filter((k) => !all[k]); ok(!miss.length, `기술이 모두 나온다 (빠짐: ${miss.join(' ') || '없음'})`);
-{ // 받아치기 자세: 앞에서 맞으면 반격 · 등 뒤에서 맞으면 무너진다
-  const run = (behind) => { const { w, e } = mk(50), p = w.player; e.kGone = false; w.k2Start(e, p, 'moon', 'guard'); const d = e.dir; for (let i = 0; i < 40; i++) { p.hp = w.d.maxHp; w.step(idle(w)); } p.x = e.x + d * (behind ? -40 : 40); e.dir = d; w.step(idle(w)); e.hp -= 100; let hit = false; for (let i = 0; i < 40; i++) { const h = p.hp = w.d.maxHp; w.step(idle(w)); if (p.hp < h) hit = true; if (e.mv?.k === 'dazed') return 'dazed'; } return hit ? 'hit' : 'none'; };
-  ok(run(false) === 'hit', '앞에서 때리면 반격한다'); ok(run(true) === 'dazed', '등 뒤에서 때리면 자세가 무너진다');
-}
-{ const r = fight(120, 90, 2); ok(!r.e.kGone || r.e.mv, '숨은 채 남지 않는다'); }
-console.log(fails ? `${fails} FAIL` : 'ALL OK'); process.exit(fails ? 1 : 0);
+// 기술 하나: 끝난 때 · 맞은 때 · 사건 (inp 는 걸음 · 구르기, f0 은 장면마다 살피기)
+const one = (M, k, secs = 6, inp = () => ({}), f0 = null) => { const { w, e, p } = M; e.mv = null; const on = w.k2Start(e, p, 'moon', k), mv = e.mv; let hits = 0, end = 0; const ev = {}, at = [], dmg = []; for (let f = 0; f < secs * 60; f++) { const h = p.hp = w.d.maxHp; e.mvCd = 9; e.k2Next = null; if (e.moonK) for (const q in e.moonK.cd) e.moonK.cd[q] = 99; w.d.dodge = 0; w.step({ ...idle(w), ...inp(f, mv) }); f0?.(f, mv); if (p.hp < h * 0.985) { hits++; at.push(+(f / 60).toFixed(2)); dmg.push((h - p.hp) / h); } for (const v of w.events) (ev[v.t] ||= []).push({ ...v, f }); w.events.length = 0; if (!end && e.mv !== mv) end = f / 60; } return { on, hits, end, ev, at, dmg }; };
+const obj = (M, k) => (M.w.k2Objs || []).filter((o) => o.kind === k && o.t > 0), go = (M, x, y, r = 4) => { const dx = x - M.p.x, dy = y - M.p.y, d = Math.hypot(dx, dy); return d > r ? { moveX: dx / d, moveY: dy / d } : {}; };
+
+ok(MONSTERS.highPriest.boss, '95층 수호자'); ok(Object.values(CORE_FROM).includes('highPriest'), '제 핵이 있다'); ok(Object.keys(MOON_KIT.skills).filter((k) => k !== 'sig').length === 10, `기술 ${Object.keys(MOON_KIT.skills)}`);
+{ // 싸움터: 부서진 달 위 — 둘레는 허공 · 별똥별과 무중력은 없다
+  const { w } = mk(60); ok(w.map.moon && w.voidZone, '부서진 달 위'); let z = 0; for (let f = 0; f < 60 * 40; f++) { w.player.hp = w.d.maxHp; w.step(idle(w)); for (const v of w.events) if (v.t === 'starTele' || v.t === 'zeroG') z++; w.events.length = 0; } ok(!z, '별똥별 · 무중력이 안 온다'); }
+{ // 초승달 베기: 버티는 시간이 매번 다르다 · 벤 자리는 한 박자 뒤에 깨진다 · 그 자리만 비키면 산다
+  const T = new Set(), N = new Set(); for (let s = 1; s < 11; s++) { const a = one(mk(56, 0, 1, -40, s), 'cleave', 1.6); T.add(a.at[0]); N.add(a.ev.mkSwing?.length); } ok(T.size > 1, `맞는 때가 매번 다르다 ${[...T].join(' ')}`);
+  const M = mk(60); let st = null; const a = one(M, 'cleave', 1.7, () => ({}), () => { st ||= obj(M, 'mkSlit')[0]; }); ok(a.hits >= 1 && a.ev.mkPop?.length >= 1 && Math.abs(a.ev.mkPop[0].f - a.ev.mkSwing[0].f - MOON.scar * 60) < 4, `한 박자(${MOON.scar}초) 뒤에 깨진다`);
+  const h0 = moonScar(0, MOON.cleave.arc, MOON.cleave.len), h1 = moonScar(1.2, MOON.cleave.arc, MOON.cleave.len); ok(h0 > h1 && moonScar(1.4, MOON.cleave.arc, MOON.cleave.len) === 0, `가운데가 두껍고 끝은 가늘다 ${h0.toFixed(0)} → ${h1.toFixed(0)}`);
+  const Q = mk(150), far = one(Q, 'cleave', 1.7); ok(!far.hits, '날 끝 밖은 안 닿는다'); const c3 = one(mk(56, 0, 2), 'cleave', 4.2); ok(c3.ev.mkSwing?.length === 2 && c3.ev.mkChop?.length === 1, '3단계: 베고 · 되베고 · 내려찍는다'); }
+{ // 내려찍기: 앞 줄만 · 땅이 갈라져 달린다(3단계 세 갈래) · 도끼가 박혀 받는 피해가 는다
+  const M = mk(60); let pl = 0, tk = 0; const a = one(M, 'chop', 3, () => ({}), () => { if (M.e.mv?.k === 'pluck') { pl++; tk = Math.max(tk, M.e.takeK); } }); ok(a.hits >= 1 && pl > 50 && tk === 1.25 && M.e.takeK === 1, `맞음 ${a.at.join(' ')} · 뽑는 데 ${(pl / 60).toFixed(1)}초 (×${tk})`);
+  const N = mk(70), b = one(N, 'chop', 2.4, () => (N.e.windT > 0.02 && N.e.windT < 0.2 ? { moveX: 0, moveY: 1, dash: N.e.windT < 0.15 && N.e.windT > 0.13 } : { moveY: N.e.windT > 0 ? 0 : 1 })); ok(!b.hits, '번쩍할 때 옆으로 구르면 산다'); const K = mk(150, 0, 2); let n = 0; const c = one(K, 'chop', 2.4, () => ({}), () => { n = Math.max(n, obj(K, 'mkRift').length); }); ok(n === 3 && c.hits >= 1, `3단계 갈라짐 ${n}갈래 · 멀어도 닿는다`); }
+{ // 자루 치기: 붙어 있으면 날 끝 거리로 밀려난다 · 덜 아프다
+  const M = mk(28), a = one(M, 'haft', 0.9), D = hyp(M.p, M.e); ok(a.hits === 1 && D > 78 && a.dmg[0] < 0.06, `밀려난 거리 ${R(D)} · 피해 ${(a.dmg[0] * 100).toFixed(0)}%`); const N = mk(-28); ok(one(N, 'haft', 0.9).hits === 1 && N.p.x < N.e.x - 60, '왼쪽도'); ok(MOON_KIT.skills.haft.when(null, null, null, 90) === 0, '멀면 안 쓴다'); }
+{ // 달을 등지고 뛰기: 하늘에 멈춘 동안 무적 · 멈춘 순간의 내 자리로 떨어진다 · 곁은 안전하고 둘레가 뒤늦게 깨진다
+  const M = mk(120); let up = 0, h = 0; const a = one(M, 'leap', 3.2, () => ({}), () => { if (M.e.jumpH > 60) up++; h = Math.max(h, M.e.jumpH || 0); }); const L = a.ev.mkLand?.[0]; ok(a.hits >= 1 && up > 20 && h > 80 && L, `하늘에 ${(up / 60).toFixed(1)}초 · 맞음 ${a.at.join(' ')}`); ok(M.e.jumpH === 0 && !M.e.kGone, '땅으로 돌아온다');
+  const N = mk(120); let q = null; const b = one(N, 'leap', 3.2, () => { const o = obj(N, 'mkHang')[0]; if (o) q = o; if (!q) return {}; const S = obj(N, 'mkSlit')[0]; return S ? go(N, S.x + 16, S.y, 4) : { moveX: 1, dash: q.T - q.el < 0.12 && q.T - q.el > 0.09 }; }); ok(b.hits <= 1, `떨어질 때 구르고 곁으로 파고들면 거의 안 맞는다 (${b.hits})`); ok(one(mk(120, 0, 2), 'leap', 5).ev.mkLand?.length === 2, '3단계는 두 번'); }
+{ // 달금: 단계마다 하나 더 · 모두 한순간에 어긋난다 · 금에서 비키면 산다
+  for (const ph of [0, 1, 2]) { const M = mk(110, 0, ph); let n = 0, T = []; const a = one(M, 'cut', 2.6, () => ({}), () => { const L = obj(M, 'mkLine'); if (L.length > n) n = L.length; for (const o of L) if (o.done && !T.includes(o.i)) T.push(o.i); }); ok(n === ph + 1 && a.hits === 1 && a.ev.mkThud?.length === 1, `${ph + 1}단계 금 ${n}줄 · 맞음 ${a.at.join(' ')}`); }
+  const M = mk(110, 0, 2); const b = one(M, 'cut', 2.6, () => { const L = obj(M, 'mkLine').filter((o) => !o.done); if (!L.length) return {}; const near = (x, y) => Math.min(...L.map((o) => Math.abs(-(x - o.x) * Math.sin(o.a) + (y - o.y) * Math.cos(o.a)))); if (near(M.p.x, M.p.y) > 26) return {}; let bq = 0, bd = -1; for (let i = 0; i < 24; i++) { const q = i / 24 * Math.PI * 2, d = near(M.p.x + Math.cos(q) * 40, M.p.y + Math.sin(q) * 40); if (d > bd) { bd = d; bq = q; } } return { moveX: Math.cos(bq), moveY: Math.sin(bq) }; }); ok(!b.hits, '세 금 사이로 걸으면 산다'); }
+{ // 도끼 던지기: 나갔다 돌아온다 · 그동안 맨손(×1.2) · 2단계부터 지나온 길이 갈라진다
+  const M = mk(110); let tk = 0, h = 0, end = null; const a = one(M, 'throw', 3.4, () => ({}), () => { tk = Math.max(tk, M.e.takeK); const o = obj(M, 'mkAxe')[0]; if (o) { h = Math.max(h, Math.hypot(o.x - M.e.x, o.y - M.e.y)); end = o; } }); ok(a.hits >= 1 && tk === 1.2 && h > 140 && a.ev.mkCatch?.length === 1 && M.e.takeK === 1, `맞음 ${a.at.join(' ')} · 멀리 ${R(h)} · 받는다`); ok(!one(mk(110), 'throw', 3.4).ev.mkPop && one(mk(110, 0, 1), 'throw', 3.6).ev.mkPop?.length === 1, '2단계부터 돌아온 길이 깨진다');
+  const N = mk(110), b = one(N, 'throw', 3.4, () => { const o = obj(N, 'mkAxe')[0]; if (!o) return {}; const t = Math.atan2(o.y - N.e.y, o.x - N.e.x), u = Math.atan2(N.p.y - N.e.y, N.p.x - N.e.x), s = Math.sin(u - t) >= 0 ? 1 : -1, q = t + s * 1.0; return go(N, N.e.x + Math.cos(q) * 96, N.e.y + Math.sin(q) * 96, 3); }); ok(b.hits <= 1, `길에서 비켜 걸으면 덜 맞는다 (${b.hits})`); }
+{ // 반달 심판: 두 번(3단계 셋) · 번갈아 꺼진다 · 경계를 넘나들면 산다
+  const a = one(mk(90), 'judge', 4.6), H = a.ev.mkHalfHit; ok(H?.length === 2 && Math.abs(Math.cos(H[0].a) + Math.cos(H[1].a)) < 1e-6 && a.hits === 1, `두 번 · 반대쪽 · 서 있으면 한 번 맞는다 (${a.at.join(' ')})`); ok(one(mk(90, 0, 2), 'judge', 5.4).ev.mkHalfHit?.length === 3, '3단계 셋'); const M = mk(90); const b = one(M, 'judge', 4.6, () => { const o = obj(M, 'mkHalf').find((q) => !q.done); if (!o) return {}; const d = (M.p.x - o.x) * Math.cos(o.a) + (M.p.y - o.y) / G * Math.sin(o.a); return d > -14 ? { moveX: -Math.cos(o.a), moveY: -Math.sin(o.a) } : {}; }); ok(!b.hits, '걸어서 넘어갈 수 있다'); }
+{ // 받아치기 자세: 앞에서 치면 되받는다 · 등 뒤에서 치면 무너진다
+  const M = mk(50); const a = one(M, 'guard', 3.2, () => ({}), (f) => { if (f === 50) M.e.hp -= 10; }); ok(a.ev.mkClang?.length === 1 && a.hits >= 1, `앞에서 치면 되받는다 (${a.at.join(' ')})`); const N = mk(50); let dz = 0, tk = 0; const b = one(N, 'guard', 4, () => ({}), (f) => { if (f === 40) N.p.x = N.e.x - 46; if (f === 50) N.e.hp -= 10; if (N.e.mv?.k === 'dazed') { dz++; tk = Math.max(tk, N.e.takeK); } }); ok(b.ev.mkBreak?.length === 1 && !b.hits && dz > 80 && tk === 1.4, `등 뒤에서 치면 무너진다 ${(dz / 60).toFixed(1)}초 (×${tk})`); const Q = mk(50); let tk2 = 1; const c = one(Q, 'guard', 3, () => ({}), () => { tk2 = Math.min(tk2, Q.e.takeK); }); ok(!c.hits && tk2 === 0.25 && Q.e.takeK === 1, '안 치면 그냥 풀린다'); }
+{ // 그믐: 어둠 속에 숨어 돌다 멈추면 벤다 · 구르면 산다 · 끝나면 모습이 돌아온다
+  const M = mk(90, 0, 1); let gone = 0, inv = 0; const a = one(M, 'night', 8, () => ({}), () => { if (M.e.kGone) { gone++; if (M.e.invulnT > 0) inv++; } }); ok(gone > 60 && inv === gone && a.ev.mkDash?.length === 3 && a.ev.mkGlint?.length === 3 && a.hits >= 3, `숨은 ${(gone / 60).toFixed(1)}초 · 베기 ${a.ev.mkDash?.length} · 맞음 ${a.hits}`); ok(!M.e.kGone && !(M.e.invulnT > 0.25) && !obj(M, 'mkNight').length, '빛이 돌아온다'); ok(one(mk(90, 0, 2), 'night', 10).ev.mkDash?.length === 4, '3단계 네 번');
+  const N = mk(90, 0, 1); const b = one(N, 'night', 8, (f, mv) => { if (mv.st !== 'wait') return N.w.k2Objs.some((o) => o.kind === 'mkSlit' && !o.done) ? { moveX: -Math.sin(mv.ang || 0), moveY: Math.cos(mv.ang || 0) } : {}; const u = (N.w.k2Objs, N.e.mv?.el ?? 0) - (mv.at || 0), q = Math.atan2(N.p.y - N.e.y, N.p.x - N.e.x) + Math.PI / 2; return { moveX: Math.cos(q), moveY: Math.sin(q), dash: mv.T - u < 0.18 && mv.T - u > 0.15 }; }); ok(b.hits < 2, `번쩍할 때 옆으로 구르면 덜 맞는다 (${b.hits} < ${a.hits})`); }
+{ // 달 떨어뜨리기: 큰 그림자 밖으로 · 깨진 조각 여덟이 구른다 · 끝나면 무릎을 꿇는다 · 기사가 끊겨도 달은 떨어진다
+  const M = mk(90, 0, 2); let bo = 0, dz = 0; const a = one(M, 'fall', 6.2, () => ({}), () => { bo = Math.max(bo, obj(M, 'mkBoul').length); if (M.e.mv?.k === 'dazed') dz++; }); ok(a.ev.mkMoonHit?.length === 1 && a.hits >= 1 && bo === 8 && dz > 120, `맞음 ${a.at.join(' ')} · 조각 ${bo} · 무릎 ${(dz / 60).toFixed(1)}초`); const N = mk(90, 0, 2), b = one(N, 'fall', 3.2, () => { const o = obj(N, 'mkMoon')[0]; return o ? { moveX: 1, moveY: 0.5, dash: o.fall - o.el < 0.5 && o.fall - o.el > 0.47 } : {}; }); ok(!b.hits || b.at[0] > 2.95, `뛰어나가면 달은 피한다 (${b.at.join(' ')})`); const Q = mk(90, 0, 2); let d2 = 0; one(Q, 'fall', 3.4, () => ({}), (f) => { if (f === 60) { Q.e.mv = null; } if (Q.w.k2Objs.some((o) => o.kind === 'mkBoul')) d2 = 1; }); ok(d2, '기술이 끊겨도 달은 떨어진다'); }
+{ // 단계가 바뀌면 그 단계의 큰 기술부터
+  for (const [ph, k] of [[1, 'night'], [2, 'fall']]) { const { w, e } = mk(90, 0, ph); delete w.k2Rest; e.moonDid = null; e.mvCd = 0.05; let first = null; for (let f = 0; f < 120 && !first; f++) { w.player.hp = w.d.maxHp; w.step(idle(w)); w.events.length = 0; first = e.mv?.k; } ok(first === k, `${ph + 1}단계는 ${k}부터 (${first})`); } }
+{ // 모든 단계 · 거리에서 저 혼자 45초: 벽에 끼지 않고 · 멈추지 않고 · 숨은 채 남지 않는다
+  for (const [d, ph] of [[34, 0], [110, 0], [110, 1], [190, 2], [34, 2]]) { const { w, e, p } = mk(d, 0, ph, -40, 7 + d); delete w.k2Rest; delete w.bossBackOff; e.speedMul = 1; e.moonDid = null; let still = 0, mx = 0, bad = 0, hurt = 0, gone = 0, mg = 0; const seen = new Set(); p.buffs.skyWalk = { t: 999, max: 999, mods: {} }; for (let f = 0; f < 45 * 60; f++) { const h = p.hp = w.d.maxHp; const a = Math.atan2(p.y - e.y, p.x - e.x), D = Math.hypot(p.x - e.x, p.y - e.y), s = D > d + 8 ? -1 : D < d - 12 ? 1 : 0; w.step({ ...idle(w), moveX: Math.cos(a) * s, moveY: Math.sin(a) * s }); if (p.hp < h * 0.985) hurt++; if (e.mv) seen.add(e.mv.k); still = e.mv ? 0 : still + 1; mx = Math.max(mx, still); gone = e.kGone ? gone + 1 : 0; mg = Math.max(mg, gone); if (!Number.isFinite(e.x + e.y + p.x + p.y) || (!e.jumpH && w.blocked(e.x, e.y, 3)) || w.blocked(p.x, p.y, 2)) { if (!bad++) console.log('     벽', e.mv?.k, R(e.x - w.climb.center.x), R(e.y - w.climb.center.y), R(p.x - w.climb.center.x), R(p.y - w.climb.center.y)); } w.events.length = 0; } ok(!bad && mx < 180 && hurt > 5 && mg < 200, `거리 ${d} · ${ph + 1}단계: 맞음 ${hurt} · 쉼 ${(mx / 60).toFixed(1)}초 · 숨음 ${(mg / 60).toFixed(1)}초 · ${[...seen].join(' ')}`); } }
+console.log(fails ? `${fails} FAILED` : 'ALL OK'); process.exit(fails ? 1 : 0);

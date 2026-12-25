@@ -22,9 +22,9 @@ function base(tw, th) {
 }
 
 // 문 자리: 위쪽 벽에 붙은 작은 마당 (문 셋까지 나란히)
-function doorYard(M, cx, top) {
-  for (let y = top; y <= top + 4; y++) for (let x = cx - 9; x <= cx + 9; x++) if (M.inb(x, y) && x > 1 && x < M.tw - 2 && y > 1) M.t[M.idx(x, y)] = T_FLOOR;
-  return [-6, 0, 6].map((dx) => ({ x: cx + dx, y: top + 1 }));
+function doorYard(M, cx, top, half = 9) {
+  for (let y = top; y <= top + 4; y++) for (let x = cx - half; x <= cx + half; x++) if (M.inb(x, y) && x > 1 && x < M.tw - 2 && y > 1) M.t[M.idx(x, y)] = T_FLOOR;
+  return [-6, 0, 6].map((dx) => ({ x: cx + (Math.abs(dx) > half ? 0 : dx), y: top + 1 })); // 마당이 좁으면 모두 가운데로
 }
 
 function finish(M, zone, rng, f, kind, start, center, doors, extra = {}) {
@@ -88,6 +88,7 @@ function finish(M, zone, rng, f, kind, start, center, doors, extra = {}) {
     coils: extra.coils || null, // 자기장의 방: 전자석 기둥 넷 (70층 뇌철 군주 · render/magnetfx.js)
     crypt: extra.crypt || null, // 망자의 예배당: 바닥의 무덤 덮개 (50층 사령술사)
     nest: extra.nest || null, // 폭풍의 둥지: 굵은 나뭇가지를 엮은 큰 둥지 (55층 폭풍 새)
+    moon: extra.moon || null, // 부서진 달: 우주에 떠 있는 깨진 달 위 (95층 달의 기사 · render/moonground.js)
     climb: { kind, spawns, center, doors, dist, ...feats },
     journals, veil,
   };
@@ -232,16 +233,16 @@ function bossRoom(zone, rng, f, kind) {
     shift: (n, list) => { ((A.feats.shifts ||= {})[n] ||= []).push(...list); }, // 단계가 바뀔 때 바뀌는 칸
   };
   (ARENAS[bossId] || arenaRound)(A);
-  const start = { x: ix, y: th - 4 };
+  const start = { x: ix, y: th - (A.south || 4) };
   for (let y = Math.floor(cy); y <= start.y + 1; y++) for (let x = ix - 2; x <= ix + 2; x++) t[idx(x, y)] = T_FLOOR; // 들어오는 길 (물 · 용암 · 하늘 위로는 다리)
   const top = 6;
-  const doors = doorYard(M, ix, top);
+  const doors = doorYard(M, ix, top, A.yard);
   for (let y = top + 3; y <= cy; y++) for (let x = ix - 2; x <= ix + 2; x++) if (t[idx(x, y)] === T_WALL || (A.sky && t[idx(x, y)] === T_LIQUID)) t[idx(x, y)] = T_FLOOR;
   if (A.sky) skyAll(M);
   for (let y = A.lair.y - 1; y <= A.lair.y + 1; y++) for (let x = A.lair.x - 1; x <= A.lair.x + 1; x++) t[idx(x, y)] = T_FLOOR;
   if (A.feats.shifts) for (const k of Object.keys(A.feats.shifts)) A.feats.shifts[k] = A.feats.shifts[k].filter((i) => { const x = i % tw, y = (i / tw) | 0; return !(Math.abs(x - ix) <= 2 && (y >= cy || y <= top + 5)) && Math.hypot(x - A.lair.x, y - A.lair.y) > 2; });
-  const center = { x: ix, y: Math.floor(cy) };
-  return finish(M, zone, rng, f, kind, start, center, doors, { lair: A.lair, feats: A.feats, name: A.name, palace: A.palace, crypt: A.crypt, nest: A.nest, coils: A.coils, sky: A.sky, bare: A.bare });
+  const center = { x: ix, y: Math.floor(A.cy) };
+  return finish(M, zone, rng, f, kind, start, center, doors, { lair: A.lair, feats: A.feats, name: A.name, palace: A.palace, crypt: A.crypt, nest: A.nest, coils: A.coils, moon: A.moon, sky: A.sky, bare: A.bare });
 }
 
 // 기둥 넷이 있는 둥근 방 (예전 그대로 · 정해진 결투장이 없는 보스)
@@ -377,10 +378,9 @@ const ARENAS = {
     A.lair = { x: A.ix, y: Math.floor(A.cy) };
   },
   // 91~100 빛의 정상
-  highPriest(A) { // 부서진 달 (95층 달의 기사 · sim/moon.js): 트인 넓은 둥근 판 · 가에만 깨진 기둥 (갈라진 땅 · 돌아오는 도끼 · 구르는 달 조각이 지나간다)
-    A.name = '부서진 달';
-    A.ell(A.cx, A.cy, A.rx, A.ry, T_FLOOR, 0.03);
-    ringPillars(A, 8, 0.93, 0.7, Math.PI / 8);
+  highPriest(A) { // 부서진 달 (95층 달의 기사 · sim/moon.js): 우주에 떠 있는 깨진 달 위 · 기둥 하나 없이 트인 결투장 (둘레의 바위 턱 밖은 허공이지만 벽처럼 막힌다 · 그림은 render/moonground.js)
+    A.name = '부서진 달'; A.moon = true; A.yard = 3; A.cy -= 2; A.south = 7; A.lair = { x: A.ix, y: Math.floor(A.cy - A.ry * 0.3) }; // 남쪽엔 부서진 밑동이 보이게 자리를 남긴다
+    A.ell(A.cx, A.cy, A.rx, A.ry * 0.96, T_FLOOR, 0.03);
   },
   lastKing(A) { // 일식의 왕좌 (100층 일식의 왕 · sim/eclipse.js): 가장 넓은 둥근 판 · 가에만 기둥 · 왕좌 (해시계 · 금환 · 불벽이 방을 다 쓴다)
     A.name = '일식의 왕좌';

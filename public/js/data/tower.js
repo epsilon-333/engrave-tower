@@ -90,7 +90,7 @@ Object.assign(CLIMB_SIGS, {
   clockKeeper: { fresh: true, add: NO_ADD, names: {}, hint: '창을 던지면 맨손이다 · 해일은 왕의 등 뒤로 · 물이 차면 공기방울로', passives: [], phase2: { text: '바다가 방을 삼킨다', atk: 1.2, speed: 1.1 }, phase3: { text: '가라앉은 배가 떠오른다', atk: 1.25, speed: 1.15 }, looks: [] },
   archivist: { fresh: true, add: NO_ADD, names: {}, hint: '채찍은 끝이 가장 아프다 · 안으로 파고들어라 · 내려친 채찍이 땅에 박히면 몰아쳐라', passives: [], phase2: { text: '모래가 끓는다', atk: 1.2, speed: 1.1 }, phase3: { text: '거대한 전갈이 깨어난다', atk: 1.25, speed: 1.15 }, looks: [] },
   starReader: { fresh: true, add: NO_ADD, names: {}, hint: '바닥 글자는 켜진 차례대로 온다 · 저주는 관 곁에 버리면 관이 부서진다 · 가면의 빛을 오래 쬐면 금으로 굳는다', passives: [], phase2: { text: '태양의 배가 떠오른다', atk: 1.2, speed: 1.1 }, phase3: { text: '금 가면이 벌어진다', atk: 1.25, speed: 1.15 }, looks: [] },
-  highPriest: { fresh: true, add: NO_ADD, names: {}, hint: '도끼를 들고 멈추면 곧 내려친다 · 벤 자국은 한 박자 뒤에 터진다 · 받아치기 자세는 등 뒤에서 쳐라', passives: [], phase2: { text: '달빛이 꺼진다', atk: 1.2, speed: 1.1 }, phase3: { text: '달이 떨어진다', atk: 1.25, speed: 1.15 }, looks: [] },
+  highPriest: { fresh: true, add: NO_ADD, names: {}, hint: '날이 번쩍하면 벤다 · 벤 자리는 한 박자 뒤에 깨진다 · 도끼가 땅에 박히면 몰아쳐라 · 막아선 자세는 등 뒤에서 쳐라', passives: [], phase2: { text: '달빛이 꺼진다', atk: 1.2, speed: 1.1 }, phase3: { text: '달이 떨어진다', atk: 1.25, speed: 1.15 }, looks: [] },
   lastKing: { fresh: true, add: NO_ADD, names: {}, hint: '어둠이 덮이면 빛 드는 곳으로 · 해의 눈이 뜨이면 움직이지 마라 · 금빛 고리 위만 안전하다 · 검은 해를 버티면 왕이 무릎을 꿇는다', passives: [], phase2: { text: '해가 가려진다', atk: 1.2, speed: 1.1 }, phase3: { text: '검은 해가 내려온다', atk: 1.3, speed: 1.2 }, looks: [] },
 });
 // 보스 패시브: 이름 · 설명 (보스가 나올 때 보여 준다)
