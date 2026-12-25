@@ -147,6 +147,12 @@ class PixBuf {
   }
 }
 
+// 땅과 땅이 만나는 곳은 칸을 따라 네모나게 끊기지 않고 구불구불 파고든다 (2026-12-25)
+const SOFT = new Set([G.GRASS, G.TALL, G.FLOWER, G.FOREST, G.SAND, G.DIRT, G.ROCK, G.SNOW, G.BURNT, G.ASH, G.BLACKROCK, G.REDSAND, G.CRACKED, G.MUD, G.DEADGRASS, G.JUNGLE]);
+const softKind = (q) => (q === G.TALL || q === G.FLOWER ? G.GRASS : q);
+const softCols = (q) => { if (q === G.GRASS) return [PAL.grass[0], PAL.grass[1], '#548f35']; const p = GROUND_PAL[q] || PAL.grass; return [p[0], p[1], p[3]]; };
+const WU = new Float32Array(256), WV = new Float32Array(256), softBuf = new Map();
+
 // 칸 하나 그리기 (주변 칸을 보고 가장자리를 섞는다). ox, oy: 이 캔버스가 세계에서 시작하는 위치(px)
 export function paintTile(g, w, x, y, ox = 0, oy = 0) {
   const { tw, th } = w, m = w.map;
@@ -167,7 +173,7 @@ export function paintTile(g, w, x, y, ox = 0, oy = 0) {
   function liquid() {
     const lava = gr === G.LAVA, bog = gr === G.BOG, deep = t === T_DEEP;
     const pal = lava ? (deep ? PAL.lavaDeep : PAL.lava) : bog ? (deep ? PAL.bogDeep : PAL.bog) : deep ? PAL.deep : PAL.shallow;
-    P(blob > 0.5 ? pal[1] : pal[0], 0, 0, 16, 16);
+    baseFill(g, px, py, [pal[0], pal[1], pal[0]], deep ? 351 : 352, ox, oy);
     if (lava) { // 용암: 식은 껍질 사이로 밝은 금
       for (let i = 0; i < 3; i++) { const r = hash(x, y, 140 + i); P('#7a2a14', r % 12, (r >>> 4) % 13, 4 + (r >>> 8) % 3, 2); }
       for (let i = 0; i < 3; i++) { const r = hash(x, y, 150 + i); P(pal[2], r % 13, 1 + (r >>> 4) % 14, 3, 1); }
@@ -176,17 +182,50 @@ export function paintTile(g, w, x, y, ox = 0, oy = 0) {
       for (let i = 0; i < 2; i++) { const r = hash(x, y, 170 + i); P(pal[2], r % 12, 2 + (r >>> 4) % 12, 3, 1); }
     } else for (let i = 0; i < 2; i++) { const r = hash(x, y, 40 + i); P(pal[2], r % 11, 2 + (r >>> 4) % 12, 3 + (r >>> 9) % 4, 1); }
     const shore = (xx, yy) => { const tt = T(xx, yy); return tt !== T_DEEP && tt !== T_LIQUID && !(tt === T_FLOOR && (Gd(xx, yy) === G.ICE || Gd(xx, yy) === G.THIN || Gd(xx, yy) === G.OBSIDIAN)); };
-    if (deep) for (const [dx, dy, ex, ey, ew, eh] of [[0, -1, 0, 0, 16, 2], [0, 1, 0, 14, 16, 2], [-1, 0, 0, 0, 2, 16], [1, 0, 14, 0, 2, 16]]) if (T(x + dx, y + dy) === T_LIQUID) P((lava ? PAL.lava : bog ? PAL.bog : PAL.shallow)[0], ex, ey, ew, eh);
+    soften(gr);
     const foam = lava ? 'rgba(40,16,8,0.85)' : bog ? 'rgba(60,70,30,0.7)' : 'rgba(255,255,255,0.75)';
     for (const [dx, dy] of [[0, -1], [0, 1], [-1, 0], [1, 0]]) {
-      if (!shore(x + dx, y + dy)) continue;
+      if (!shore(x + dx, y + dy) || (T(x + dx, y + dy) === T_FLOOR && SOFT.has(Gd(x + dx, y + dy)))) continue;
       for (let i = 0; i < 16; i++) {
         const r = hash(x * 3 + dx, y * 3 + dy, i), len = 1 + (r % 3);
         if (dy === -1) P(foam, i, 0, 1, len); if (dy === 1) P(foam, i, 16 - len, 1, len);
         if (dx === -1) P(foam, 0, i, len, 1); if (dx === 1) P(foam, 16 - len, i, len, 1);
       }
     }
-    if (shore(x, y - 1)) P('rgba(0,0,0,0.18)', 0, 2, 16, 2);
+    if (shore(x, y - 1) && !(T(x, y - 1) === T_FLOOR && SOFT.has(Gd(x, y - 1)))) P('rgba(0,0,0,0.18)', 0, 2, 16, 2);
+  }
+
+  // 이 칸의 픽셀마다 조금 비틀린 자리의 땅을 본다 → 땅끼리는 크게 · 물가는 살짝(걸을 수 있는 자리와 어긋나 보이지 않게)
+  function soften(gg) {
+    const code = (xx, yy) => { const tt = T(xx, yy), q = Gd(xx, yy); return tt === T_DEEP || tt === T_LIQUID ? 100 + (q === G.LAVA ? 0 : q === G.BOG ? 1 : 2) * 2 + (tt === T_DEEP ? 1 : 0) : tt === T_FLOOR && SOFT.has(q) ? softKind(q) : -1; };
+    const me = code(x, y), near = []; if (me < 0) return;
+    for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) { const q = code(x + i, y + j); near.push(q < 0 ? me : q); }
+    if (near.every((q) => q === me)) return;
+    for (const [arr, s] of [[WU, 301], [WV, 337]]) { ACC.fill(0); noiseInto(px, py, 11, s, 0.65); noiseInto(px, py, 4, s + 5, 0.35); arr.set(ACC); }
+    softBuf.clear();
+    const at = (a, b) => near[(b < 0 ? 0 : b >= 16 ? 2 : 1) * 3 + (a < 0 ? 0 : a >= 16 ? 2 : 1)], put = (u, v, r, gc, b) => {
+      if (!g.pix) { P(`rgb(${r},${gc},${b})`, u, v); return; }
+      const X = px + u - g.ox, Y = py + v - g.oy; if (X < 0 || Y < 0 || X >= g.w || Y >= g.h) return;
+      const d = (Y * g.w + X) * 4; g.d[d] = r; g.d[d + 1] = gc; g.d[d + 2] = b;
+    };
+    const wetNear = near.some((q) => q >= 100), dryNear = near.some((q) => q < 100);
+    for (let v = 0; v < 16; v++) for (let u = 0; u < 16; u++) {
+      const o = v * 16 + u, r = hash(px + u, py + v, 311), wu = WU[o] - 0.5, wv = WV[o] - 0.5, a = u + wu * 16, b = v + wv * 16;
+      let q = wetNear ? at(a, b) : me;
+      if (q < 100) { const q2 = at(u + wu * 30 + (r % 3) - 1, v + wv * 30 + ((r >>> 3) % 3) - 1); if (q2 < 100) q = q2; }
+      else if (dryNear && q % 2 === 0) { // 물가: 땅에 닿는 물에 거품 줄 (용암은 식은 껍질 · 늪은 짙은 진흙)
+        const e = 1.6 + (r % 5) * 0.35, f = at(a - e, b) < 100 || at(a + e, b) < 100 || at(a, b - e) < 100 || at(a, b + e) < 100;
+        if (f) { const c = q === 100 ? [58, 26, 18] : q === 102 ? [62, 66, 36] : [226, 244, 248]; put(u, v, c[0], c[1], c[2]); continue; }
+      }
+      if (q === me) continue;
+      let im = softBuf.get(q);
+      if (!im) {
+        const W = q >= 100 && [PAL.lava, PAL.lavaDeep, PAL.bog, PAL.bogDeep, PAL.shallow, PAL.deep][q - 100];
+        im = new Uint8ClampedArray(1024); noisePixels(im, 16, 0, 0, px, py, W ? [W[0], W[1], W[0]] : softCols(q), W ? (q % 2 ? 351 : 352) : q === G.GRASS ? 1 : 2 + q); softBuf.set(q, im);
+      }
+      put(u, v, im[o * 4], im[o * 4 + 1], im[o * 4 + 2]);
+      if (q < 100 && r % 23 === 0) P((q === G.GRASS ? PAL.grass : GROUND_PAL[q] || PAL.grass)[2 + (r >>> 6) % 2], u, v);
+    }
   }
 
   function ground(gg) {
@@ -199,6 +238,7 @@ export function paintTile(g, w, x, y, ox = 0, oy = 0) {
         const r = hash(x, y, 60 + i), fx = 2 + r % 11, fy = 3 + (r >>> 4) % 10, col = ['#ffffff', '#ffe05a', '#ff9ac0', '#9ac8ff'][(r >>> 8) % 4];
         P('#3a7a2a', fx, fy + 1, 1, 2); P(col, fx - 1, fy, 3, 1); P(col, fx, fy - 1, 1, 3); P('#ffd040', fx, fy, 1, 1);
       }
+      soften(gg);
       if (gg === G.TALL) tuft(p[3], ['#4e8a30', '#86c652', '#b4e070']);
       return;
     }
@@ -262,11 +302,12 @@ export function paintTile(g, w, x, y, ox = 0, oy = 0) {
       if (gg === G.SNOW) { const r = hash(x, y, 93); P(pal[3], r % 12, (r >>> 4) % 12, 4, 1); }
       if (gg === G.REDSAND) { const r = hash(x, y, 96); P(pal[3], 0, 4 + r % 8, 16, 1); P(pal[2], 0, 3 + r % 8, 16, 1); } // 모래 물결
     }
+    if (SOFT.has(gg)) soften(gg);
     // 풀이 맞닿은 가장자리는 풀이 삐져나온다
     if (gg !== G.BRIDGE && gg !== G.STAIRS && !grassy(gg) && gg !== G.ICE && gg !== G.THIN && gg !== G.OBSIDIAN) {
       for (const [dx, dy] of [[0, -1], [0, 1], [-1, 0], [1, 0]]) {
         const ng = Gd(x + dx, y + dy);
-        if (!grassy(ng) || (T(x + dx, y + dy) !== T_FLOOR && T(x + dx, y + dy) !== T_BUILD)) continue;
+        if (!grassy(ng) || (SOFT.has(gg) && SOFT.has(ng) && T(x + dx, y + dy) === T_FLOOR) || (T(x + dx, y + dy) !== T_FLOOR && T(x + dx, y + dy) !== T_BUILD)) continue;
         const gc = GROUND_PAL[ng] || PAL.grass;
         for (let i = 0; i < 16; i++) {
           const r = hash(x * 5 + dx, y * 5 + dy, i), len = r % 4 === 0 ? 0 : 1 + (r % 3);
