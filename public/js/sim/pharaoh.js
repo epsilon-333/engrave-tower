@@ -18,7 +18,7 @@ export const PHARAOH = {
   mummy: { wind: 0.66, n: [2, 3, 3], wait: 1.1, every: 0.45, far: 92, r: 15, k: 0.8, hits: 3, hp: 0.012 },
   coffin: { wind: 0.44, far: 50, up: 0.22, pull: 1.15, f: [60, 65, 70], r: 15, lock: 0.75, k: 0.5, bk: 1.1, out: 84 },
   wing: { wind: 0.46, lock: 0.12, r: 86, arc: 2.7, k: 0.9, to: 128, n: [7, 9, 11], spread: 2.3, every: 0.045, spd: 240, fk: 0.7 },
-  boat: { wind: 0.8, t: 4.2, R: 250, every: 0.19, amp: 38, wave: 176, r: 29, fall: 0.62, k: 1.4, again: 1.5 },
+  boat: { wind: 0.7, t: 3.3, R: 250, every: 0.15, amp: 38, wave: 176, r: 29, fall: 0.62, k: 1.4, again: 1.5 },
   gaze: { wind: 0.9, t: 4.2, len: 250, arc: 0.6, turn: 0.95, full: 0.6, k: 1.7, stun: 0.9, daze: 3 },
 };
 const C = PHARAOH, G = 0.62, PI2 = Math.PI * 2; // G = GROUND_RY (서로 부르는 파일이라 처음에 읽지 못한다)
@@ -135,7 +135,7 @@ const SK = {
   boat: { cd: 26, cd0: 0, ph: 1, when: () => 3.4,
     start(w, e, p, mv) { did(e, 'boat'); mv.t = 30; mv.turn = true; w.emit({ t: 'npCall', id: e.id, x: e.x, y: e.y, dur: C.boat.wind }); return C.boat.wind; },
     tick(w, e, p, mv, el, ph) { const K = C.boat, end = K.wind + K.t + (ph > 1 ? K.again : 0) - 0.7; if (e.windT > 0) return true; if (!mv.on) { mv.on = true; show(w, mv, 'boat', 7, [4, 7]); SK.boat.sail(w, e, p.x < w.climb.center.x ? 1 : -1, 0); } if (ph > 1 && !mv.two && el > K.wind + K.again) { mv.two = true; SK.boat.sail(w, e, p.x < w.climb.center.x ? 1 : -1, 1); } return el < end; },
-    sail(w, e, dir, j) { const K = C.boat, A = w.climb.center, p = w.player, cx = clamp(p.x, A.x - 90, A.x + 90); w.k2Obj({ kind: 'npBoat', src: e, dir, j, x: cx - dir * K.R, y: p.y, z: 40, cx, T: K.t, nx: 0.35, n: 0, t: K.t, tick(_, o) { const u = (o.el || 0) / K.t, pl = w.player; o.x = cx + dir * (u * 2 - 1) * K.R; o.y += clamp(pl.y - o.y, -38 * DT, 38 * DT); o.z = 34 + 30 * Math.sin(Math.PI * Math.min(1, u)); o.nx -= DT; if (o.nx > 0 || o.t < 0.75) return; o.nx = K.every; o.n++;
+    sail(w, e, dir, j) { const K = C.boat, A = w.climb.center, p = w.player, cx = clamp(p.x, A.x - 90, A.x + 90); w.k2Obj({ kind: 'npBoat', src: e, dir, j, x: cx - dir * K.R, y: p.y, z: 40, cx, T: K.t, nx: 0.35, n: 0, t: K.t, tick(_, o) { const u = (o.el || 0) / K.t, pl = w.player; o.x = cx + dir * (u * 2 - 1) * K.R; o.y += clamp(pl.y - o.y, -58 * DT, 58 * DT); o.z = 34 + 30 * Math.sin(Math.PI * Math.min(1, u)); o.nx -= DT; if (o.nx > 0 || o.t < 0.75) return; o.nx = K.every; o.n++;
         const tx = o.x + dir * 20, ty = o.y + Math.sin((tx - cx) / K.wave * PI2 + j * Math.PI) * K.amp * 0.8; if (w.wallAt?.(tx, ty)) return; w.k2Obj({ kind: 'npDrop', src: e, x: tx, y: ty, x0: o.x, y0: o.y, z0: o.z + 46, r: K.r, fall: K.fall, sd: o.n, t: K.fall + 0.1, tick(_, z) { if (z.done || z.el < K.fall) return; z.done = true; w.k2Circle(e, z.x, z.y, K.r, K.k, 'burn', { capK: 0.8 }); w.emit({ t: 'npSunHit', x: z.x, y: z.y, r: K.r, sm: true }); } }); } }); w.emit({ t: 'npSail', x: cx - dir * K.R, y: p.y, dir }); } },
 
   // 가면의 시선 (3단계): 벌어진 가면의 빛이 천천히 나를 쫓는다 · 쬐는 만큼 발끝부터 금으로 굳는다 → 다 뿜으면 주저앉는다

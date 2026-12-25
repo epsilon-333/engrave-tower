@@ -108,7 +108,7 @@ const FX = {
   daze: { d(r, g, w, f, k) { const e = boss(w, f.id); if (!e || e.mv?.k !== 'dazed') return; const z = sz(e); for (let i = 0; i < 3; i++) { const b = w.t * 3.2 + i * TAU / 3; spr(g, 'sl_krs', R(w.t * 6) + i, e.x + Math.cos(b) * 21 * z, e.y - 32 * z + Math.sin(b) * 6, 10, 10); } } },
   // 갈라짐: 두 몸 사이로 늘어지다 끊기는 실
   strand: { d(r, g, w, f, k, u) { const A = boss(w, f.ids?.[0]), B = boss(w, f.ids?.[1]); if (!A || !B || A.jumpH > 4 || B.jumpH > 4) { f.t = 0; return; } for (let i = 0; i < 4; i++) { const y0 = -6 - i * 5, sag = 6 + 14 * u + i * 2, cut = Math.max(0, u - 0.35 - i * 0.08) * 1.3, m = 0.5 - cut; if (m <= 0.02) continue; for (const [P, Q] of [[A, B], [B, A]]) { const t = [0, m * 0.5, m].map((v) => [P.x + (Q.x - P.x) * v, P.y + (Q.y - P.y) * v + y0 + sag * 4 * v * (1 - v)]), h = 3.2 * k + 0.7; solid(g, [[t[0][0], t[0][1] - h * 1.6], [t[1][0], t[1][1] - h * 0.8], [t[2][0], t[2][1] - 1], [t[2][0], t[2][1] + 1], [t[1][0], t[1][1] + h * 0.8], [t[0][0], t[0][1] + h * 1.6]], i % 2 ? G.hi : G.mid, 1); } } } },
-  evolve: { d(r, g, w, f, k, u) { const e = boss(w, f.id) || f; for (let i = 0; i < 12; i++) { const b = i / 12 * TAU + u * 4, d = 26 + 40 * u; spr(g, 'sl_bal', i + w.t * 12, e.x + Math.cos(b) * d, e.y - 4 + Math.sin(b) * d * GY - 34 * Math.sin(Math.PI * u), 15, 22, { a: Math.min(1, k * 3) }); } } },
+  spill: { s: true, d(r, g, w, f) { const v = (f.max - f.t - f.dl) / (f.max - f.dl); if (v < 0) return; const x = f.x0 + (f.tx - f.x0) * v, y = f.y0 + (f.ty - f.y0) * v, h = Math.sin(v * Math.PI) * f.h + 14 * (1 - v); f.y = y; if (v > 0.93) { crownSplash(g, f.tx, f.ty, 9, 0.35, 0, 0, f.seed, 1); return; } spr(g, 'sl_bal', w.t * 13 + f.seed, x, y - h + 6, 15, 22); } }, // 튀어 올랐다 떨어지는 점액 덩이
 };
 const waveSegs = (o) => { const L = [], s = Math.sin(o.a), c = Math.cos(o.a), n = 9; for (let i = 0; i < n; i++) { const q = (i / (n - 1) - 0.5) * o.span; if (Math.abs(q - o.gap) < o.gapW / 2 + 6) continue; L.push([o.x - s * q, o.y + c * q, i]); } return L; };
 const ez = (v) => { const q = Math.max(0, Math.min(1, v)); return q * q * (3 - 2 * q); };
@@ -168,7 +168,7 @@ export const SLIME_FX = {
       case 'kjDrip': add('drip', T); return true;
       case 'kjDaze': add('daze', T); return true;
       case 'kjSplit': r.corpses?.push({ defId: 'climbQueen', x: ev.x, y: ev.y, dir: ev.dir || 1, splitFx: true, t: 0.45, max: 0.45 }); add('strand', { ...ev, max: 0.9 }); ring3(add, { ...ev, r: 40 }, 30, 16); drops(add, ev.x, ev.y - 6, 16, 150, 190); sfx('splash', { vol: 1, rate: 0.6 }); sfx('hitHeavy', { vol: 0.8, rate: 0.6 }); return true;
-      case 'kjEvolve': add('evolve', { ...ev, max: 1.2 }); ring3(add, { ...ev, r: 44 }, 26, 16, 0.7); sfx('gurgle', { vol: 1, rate: 0.5 }); return true;
+      case 'kjEvolve': for (let i = 0; i < 13; i++) { const a = i * 2.4 + Math.random() * 0.8, d = 34 + Math.random() * 56; add('spill', { x0: ev.x, y0: ev.y, y: ev.y, tx: ev.x + Math.cos(a) * d, ty: ev.y + Math.sin(a) * d * GY, h: 34 + Math.random() * 44, dl: 0.03 * i, max: 0.6 + Math.random() * 0.25 + 0.03 * i }); } ring3(add, { ...ev, r: 44 }, 26, 16, 0.7); sfx('gurgle', { vol: 1, rate: 0.5 }); return true;
     }
     return false;
   },

@@ -3,7 +3,7 @@
 // 쉬워지게는 하지 않는다(보정 1 아래 없음). 목표 = 5층 값 × (1 + 0.035 × (층 - 5)), 50층에서 멈춘다 → 30층은 5층의 약 1.9배.
 // node tools/bossdmg.mjs        재기만
 // FLOORS=65 node tools/bossdmg.mjs gen  그 층만
-// node tools/bossdmg.mjs gen    public/js/data/bossdmg.js 에 쓴다
+// node tools/bossdmg.mjs gen    public/js/data/bossdmg.js 에 쓴다 (나눠서 나란히 돌릴 때는 OUT=파일 로 따로 쓰고 합친다)
 import { writeFileSync } from 'node:fs';
 const root = new URL('../public/js/', import.meta.url).href;
 const { World } = await import(root + 'sim/world.js');
@@ -46,9 +46,9 @@ if (GEN) for (let round = 0; round < 3; round++) { // 세지면 작은 대도 2%
 if (GEN) rows = rows.map((r) => { out[r.f] = best[r.f].k; return best[r.f].r; });
 for (const r of rows) console.log(String(r.f).padStart(3), r.name.padEnd(12), '잰 값', r.v.toFixed(1) + '%', '목표', target(r.f, base).toFixed(1) + '%', '보정', out[r.f] || 1);
 if (GEN) {
-  writeFileSync(new URL('../public/js/data/bossdmg.js', import.meta.url), `// 탑 보스 피해를 층에 맞춘다 (2026-12-16 사용자: 30층 수호자가 5층과 비슷하게 때렸다)
+  writeFileSync(process.env.OUT || new URL('../public/js/data/bossdmg.js', import.meta.url), `// 탑 보스 피해를 층에 맞춘다 (2026-12-16 사용자: 30층 수호자가 5층과 비슷하게 때렸다)
 // 손으로 고치지 않는다: node tools/bossdmg.mjs gen 이 보스 층마다 실제로 맞아 보고 쓴다 (층 → 피해 배율)
 export const BOSS_DMG_K = ${JSON.stringify(out)};
 `);
-  console.log('썼다: public/js/data/bossdmg.js');
+  console.log('썼다: ' + (process.env.OUT || 'public/js/data/bossdmg.js'));
 }

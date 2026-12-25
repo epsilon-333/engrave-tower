@@ -101,7 +101,7 @@ export const FactoryFxMethods = {
       case 'fmStrikeTele': this.fmP({ k: 'strikeTele', x: ev.x, y: ev.y, r: ev.r, max: ev.dur, seed: S() }); return true;
       case 'fmStrike': this.fmP({ k: 'strike', x: ev.x, y: ev.y, r: ev.r, max: 0.3, seed: S() }); sfx('reaction', { vol: 0.5, rate: 1 }); return true;
       case 'fmBlast': this.fmP({ k: 'zap', x: ev.x, y: ev.y, r: ev.r, max: 0.5, seed: S() }); this.fmP({ k: 'zap', x: ev.x, y: ev.y, r: ev.r * 0.6, max: 0.4, seed: S() }); this.fmSparks(ev.x, ev.y, 20, 160, [VLT[3], VLT[2], '#ffffff']); sfx('hitHeavy', { vol: 1, rate: 0.5 }); return true;
-      case 'fmEvolve': this.fmP({ k: 'zap', x: ev.x, y: ev.y, r: 70, max: 0.6, seed: S() }); this.fmSparks(ev.x, ev.y - 10, 24, 140, [VLT[3], FIR[3], '#ffffff']); sfx('levelup', { vol: 0.8, rate: 0.6 }); return true;
+      case 'fmEvolve': this.fmP({ k: 'wiring', x: ev.x, y: ev.y, max: 1.1, seed: S() }); for (let i = 0; i < 4; i++) this.fmP({ k: 'smoke', x: ev.x - 6 + i * 5, y: ev.y - 26 - i * 4, max: 0.8 + i * 0.12, seed: S() }); this.fmSparks(ev.x, ev.y - 10, 24, 140, [VLT[3], FIR[3], '#ffffff']); sfx('levelup', { vol: 0.8, rate: 0.6 }); return true;
     }
     return false;
   },
@@ -135,7 +135,7 @@ export const FactoryFxMethods = {
         for (let s = 0; s < L; s++) { const v = s / L, x = x1 + (x2 - x1) * v, y = y1 + (y2 - y1) * v; for (let d = -4; d <= 4; d++) { const ad = Math.abs(d); px(g, x + nx * d, y + ny * d, ad < 2 ? RED[3] : ad < 3 ? RED[2] : RED[1], ad < 3 ? 1 : 0.6); } }
         for (let i = 0; i < 5; i++) px(g, x2 + (Math.random() - 0.5) * 8, y2 + (Math.random() - 0.5) * 6, RED[3], 1, 2); } }
     const L = this.fmfx; if (!L?.length) return;
-    const GR = new Set(['laserTele', 'spikeTele', 'gridTele', 'pressTele', 'missileTele', 'strikeTele', 'shutTele', 'oilArcG', 'press', 'zapTele', 'wire']);
+    const GR = new Set(['wiring', 'laserTele', 'spikeTele', 'gridTele', 'pressTele', 'missileTele', 'strikeTele', 'shutTele', 'oilArcG', 'press', 'zapTele', 'wire']);
     for (const f of this._one ? [this._one] : L) { if (!this._one && !ground && f.dz) continue;
       if (GR.has(f.k) !== !!ground) continue;
       if (f.wait > 0) { f.wait -= dt; continue; } f.t -= dt; const k = Math.max(0, f.t / f.max), u = 1 - k;
@@ -155,6 +155,7 @@ export const FactoryFxMethods = {
         case 'zapTele': { const e = w.enemies.find((z) => z.id === f.id); if (!e) { f.t = 0; break; } const n = 24; ditherShape(g, blob(e.x, e.y, f.r * 0.9, f.seed, 0.6, 18), VLT[1], 0.12 + u * 0.35, 1.05); // 바닥에 회로 고리가 그려진다 → 번쩍
           for (let i = 0; i < n; i++) { if (i / n > u * 1.2) break; const a = (i / n) * TAU, a2 = ((i + 1) / n) * TAU; const x1 = e.x + Math.cos(a) * f.r, y1 = e.y + Math.sin(a) * f.r * 0.6, x2 = e.x + Math.cos(a2) * f.r, y2 = e.y + Math.sin(a2) * f.r * 0.6;
             for (let s = 0; s <= 6; s++) for (let z = 0; z < 3; z++) px(g, x1 + (x2 - x1) * (s + z / 3) / 6, y1 + (y2 - y1) * (s + z / 3) / 6, VLT[2], 1, 2); if (i % 3 === 0) px(g, x1 - 1, y1 - 1, VLT[3], 1, 3); } break; }
+        case 'wiring': { const T = 16, X0 = Math.round(f.x / T) * T, Y0 = Math.round(f.y / T) * T, go = Math.min(1, u * 2.6), hot = u < 0.55 || (R(w.t * 26) & 1); for (let i = 0; i < 11; i++) { let x = X0, y = Y0, dir = i % 4; const n = 4 + Math.floor(hs(i, f.seed) * 5), m = Math.ceil(n * go); for (let j = 0; j < m; j++) { const h = hs(i * 13 + j, f.seed); if (j && h > 0.55) dir = (dir + (h > 0.78 ? 1 : 3)) % 4; const nx = x + [T, 0, -T, 0][dir], ny = y + [0, T, 0, -T][dir], hd = j === m - 1 && go < 1; if (!hot && j < n - 2) { x = nx; y = ny; continue; } g.globalAlpha = Math.min(1, k * 2.2); g.fillStyle = VLT[1]; g.fillRect(Math.min(x, nx) - 1, Math.min(y, ny) - 1, Math.abs(nx - x) + 3, Math.abs(ny - y) + 3); g.fillStyle = hd || u < 0.2 ? '#ffffff' : VLT[3]; g.fillRect(Math.min(x, nx), Math.min(y, ny), Math.abs(nx - x) + 1, Math.abs(ny - y) + 1); if (j === m - 1) { g.fillStyle = VLT[2]; g.fillRect(nx - 3, ny - 3, 7, 7); g.fillStyle = '#ffffff'; g.fillRect(nx - 1, ny - 1, 3, 3); } x = nx; y = ny; } } g.globalAlpha = 1; break; } // 바닥 이음새를 따라 뻗는 회로
         case 'zap': { mid(g, surge(f.r, Math.min(5, R(u * 6.5))), f.x, f.y, Math.min(1, k * 2.4)); const n = 8; for (let i = 0; i < n; i++) { const an = (i + hs(i, f.seed) * 0.7) / n * TAU, r0 = f.r * (0.2 + u * 0.4), r1 = f.r * (0.65 + 0.45 * u) * (0.8 + hs(i, f.seed + 2) * 0.3); circuit(g, f.x + Math.cos(an) * r0, f.y + Math.sin(an) * r0 * GRY, f.x + Math.cos(an) * r1, f.y + Math.sin(an) * r1 * GRY, f.seed + i + R(u * 5), Math.min(1, k * 1.8), 2); } break; }
         case 'laserTele': { const a = Math.min(1, u * 2); for (const l of f.lines) { const Lh = f.horiz ? f.rx : f.ry; for (let s = -Lh; s <= Lh; s += 3) { if ((R(s / 3) + R(u * 12)) % 3 === 0) continue; const x = f.horiz ? f.cx + s : f.cx + l, y = f.horiz ? f.cy + l : f.cy + s; // 붉은 점선 · 양끝 발사구
               px(g, x - 1, y - 1, RED[2], a, 2); for (const e of [-6, 6]) px(g, x + (f.horiz ? 0 : e), y + (f.horiz ? e : 0), RED[1], a * 0.7); }

@@ -21,6 +21,7 @@ const FX = {
   puff: { d(r, g, w, f, k, u) { for (let i = 0; i < 5; i++) { const a = i / 5 * TAU + f.seed, d = f.r * (0.2 + u * 0.8), im = lump('cmpf' + f.q, Math.max(3, R(f.r * (0.46 - u * 0.2) * (0.8 + hs(i, f.seed) * 0.4))), f.P, i); if (k > 0.35 || dith(i, R(u * 14), k * 2.6)) mid(g, im, f.x + Math.cos(a) * d, f.y - 5 - u * 12 + Math.sin(a) * d * 0.5, Math.min(1, k * 2.5)); } } },
   dust: { g: true, d(r, g, w, f, k, u) { const im = blob(f.x, f.y, f.r * (0.5 + u * 0.7), 3, GY, 16, 0.4); ditherShape(g, im, '#8a7a64', k * 0.75, 1.3); } }, // 박히며 깔리는 흙먼지
   bite: { d(r, g, w, f, k, u) { for (let i = 0; i < 11; i++) { const a = i / 11 * TAU + f.seed, n = 12 + Math.min(1, u * 5) * (20 + hs(i, f.seed) * 14); for (let j = 10 + u * 20; j < n + u * 8; j++) px(g, f.x + Math.cos(a) * j, f.y - 6 + Math.sin(a) * j * 0.75, j < n * 0.7 ? '#fff8ff' : V[4], k * 1.5, j < n * 0.7 ? 3 : 2); } } },
+  wild: { s: true, d(r, g, w, f) { const e = f.max - f.t - f.dl, L = f.max - f.dl; if (e < 0) return; const v = e / L, h = R(f.h * Math.min(1, v * 6) * Math.min(1, (1 - v) * 2.2) / 8) * 8; if (h < 8) return; mid(g, flame(R(h / 4.4) + 2, h, (R(w.t * 15) + f.q * 3) & 7), f.x + Math.sin(e * 9 + f.q) * 1.5, f.y - h / 2 + 2); if (h > 24 && f.q % 3 === 0) px(g, f.x + Math.sin(e * 7 + f.q) * 7, f.y - h - 6 - v * 30, V[4], 1 - v, 2); } }, // 들불: 한 포기씩 옮겨붙는다
   graze: { g: true, d(r, g, w, f, k) { for (let i = 0; i < 34; i++) { const v = i / 33, x = f.x + f.d * (v - 0.5) * 52, y = f.y + (hs(i, f.seed) - 0.5) * 2; px(g, x, y, '#140c10', Math.min(0.85, k * 1.8), Math.sin(v * Math.PI) > 0.5 ? 3 : 2); } } },
 };
 const bushUp = (a) => { const s = Math.sin(a ?? 0); return s < -0.38 ? 0 : s > 0.38 ? 2 : 1; }, BUSH_TIP = [[26, -23], [28, -11], [25, -1]]; // 대롱 끝 (위 · 앞 · 아래를 겨눌 때)
@@ -51,9 +52,10 @@ const SHOTS = {
   cmEmber(r, g, w, pr) { r.shadow?.(pr.x, pr.y + 10, 5); const a = Math.atan2(pr.vy, pr.vx), im = flame(6, 18, (R(w.t * 15) + pr.j) & 7); for (let j = 1; j < 5; j++) px(g, pr.x - Math.cos(a) * j * 5, pr.y - Math.sin(a) * j * 5 - j, V[4 - (j >> 1)], 0.9 - j * 0.18, 4 - (j >> 1)); mid(g, im, pr.x, pr.y - 4); },
 };
 export const MASK_FX = {
-  name: 'chief', pre: 'cm', fx: FX, objs: OBJS, shots: SHOTS,
+  name: 'chief', pre: 'cm', evolve: 'cmEvolve', fx: FX, objs: OBJS, shots: SHOTS,
   event(r, w, ev, add) {
     switch (ev.t) {
+      case 'cmEvolve': add('crack', { ...ev, r: 46, v: 1, max: 2.2 }); for (let i = 0; i < 26; i++) { const a = i * 2.4 + Math.random() * 0.7, d = 9 + 62 * Math.sqrt((i + 0.5) / 26); add('wild', { x: ev.x + Math.cos(a) * d, y: ev.y + 2 + Math.sin(a) * d * GY, h: (62 - d * 0.5) * (0.75 + Math.random() * 0.5), dl: d * 0.006, q: i, max: 0.75 + Math.random() * 0.4 }); } gobs(add, ev.x, ev.y - 20, 22, 110, 170, VP, 14); r.shake = Math.max(r.shake, 6); sfx('reaction', { vol: 1, rate: 0.55 }); sfx('hitHeavy', { vol: 0.9, rate: 0.6 }); return true;
       case 'cmCast': gobs(add, ev.x, ev.y - 30, 6, 40, 70, VP, 10); sfx('magnet', { vol: 0.4, rate: 0.8 }); return true;
       case 'cmPlant': add('crack', { ...ev, r: 24, v: 1, max: 1.8 }); add('dust', { ...ev, r: 26, max: 0.6 }); gobs(add, ev.x, ev.y, 9, 90, 120, WD); sfx('hitHeavy', { vol: 1, rate: 0.8 }); return true;
       case 'cmSpew': gobs(add, ev.x, ev.y, 8, 120, 80, VP, 8); sfx('steam', { vol: 0.8, rate: 0.9 }); return true;

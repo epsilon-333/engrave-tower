@@ -164,7 +164,7 @@ export const LODE_FX = {
       case 'ldPop': puffs(add, x, y, 6, 10, 8); bits(add, x, y - 14, 10, 110, 80); sfx('hitArmor', { vol: 0.8, rate: 0.6 }); return true;
       case 'ldStormOn': bits(add, x, y, 18, 160, 160); sfx('magnet', { vol: 1.1, rate: 0.5 }); return true;
       case 'ldStormWarn': sfx('magnet', { vol: 1, rate: 1.5 }); return true;
-      case 'ldEvolve': add('evolve', { ...ev, max: 1.2 }); add('wave', { x, y, r: 110, max: 0.6 }); puffs(add, x, y, 14, 40, 12, 50); bits(add, x, y, 30, 220, 220); r.flash = { color: '255,226,150', t: 0.12, max: 0.28 }; sfx('zap', { vol: 1.2, rate: 0.5 }); sfx('magnet', { vol: 1.2, rate: 0.6 }); return true;
+      case 'ldEvolve': add('evolve', { ...ev, max: 1.2 }); add('wave', { x, y, r: 110, max: 0.6 }); for (let i = 0; i < 9; i++) puffs(add, x + (Math.random() - 0.5) * 30, y + 2 + (Math.random() - 0.5) * 14, 1, 8 + Math.random() * 34, 7 + (i % 4) * 2, 20); bits(add, x, y, 30, 220, 220); r.flash = { color: '255,226,150', t: 0.12, max: 0.28 }; sfx('zap', { vol: 1.2, rate: 0.5 }); sfx('magnet', { vol: 1.2, rate: 0.6 }); return true;
     }
     return false;
   },

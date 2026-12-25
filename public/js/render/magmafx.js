@@ -89,10 +89,11 @@ const OBJS = {
 };
 const shell = (w, ev) => { const e = w.enemies.find((q) => q.id === ev.id); return e ? { x: e.x - e.dir * 4, y: e.y - 26 } : { x: ev.x, y: ev.y - 26 }; };
 export const MAGMA_FX = {
-  name: 'turtle', pre: 'mt', fx: FX, objs: OBJS,
+  name: 'turtle', pre: 'mt', evolve: 'mtEvolve', fx: FX, objs: OBJS,
   event(r, w, ev, add) {
     const { x, y } = ev, tip = () => r.bossTip(w.enemies.find((o) => o.id === ev.id)) || ev, live = (k) => (r.kfx?.turtle || []).find((f) => f.k === k && f.id === ev.id && f.t > 0);
     switch (ev.t) {
+      case 'mtEvolve': { const q = shell(w, ev); add('burnt', { x, y: y + 2, r: 56, max: 2.8 }); add('spurt', { x: q.x, y: q.y + 12, sy: 40, w: 16, max: 0.75 }); add('spurt', { x: q.x - 9, y: q.y + 14, sy: 40, w: 9, dl: 0.2, max: 0.85 }); add('spurt', { x: q.x + 10, y: q.y + 14, sy: 40, w: 10, dl: 0.3, max: 0.95 }); for (let i = 0; i < 12; i++) { const a = i * 2.4 + Math.random() * 0.8, d = 30 + 34 * Math.sqrt((i + 0.5) / 12); add('spurt', { x: x + Math.cos(a) * d, y: y + 2 + Math.sin(a) * d * GY, w: 4 + (i * 5) % 5, dl: 0.04 * i, max: 0.5 + 0.04 * i }); } slabs(add, q.x, q.y + 26, 18, 120, 260); gobs(add, q.x, q.y + 26, 26, 110, 270, LV, 26); ash(add, q.x - 8, q.y - 8, 16, 0.9); ash(add, q.x + 9, q.y - 14, 18, 1.1); r.shake = Math.max(r.shake, 7); sfx('reaction', { vol: 1, rate: 0.5 }); sfx('hitHeavy', { vol: 1, rate: 0.45 }); return true; }
       case 'mtCrust': add('crust', { x, y, r: ev.r, max: ev.dur }); sfx('crack', { vol: 0.35, rate: 1.1 }); return true;
       case 'mtShade': add('shade', { x, y, r: ev.r, max: ev.dur }); return true;
       case 'mtBoom': boom(add, x, y, ev.r, ev); sfx('hitHeavy', { vol: ev.r > 40 ? 1 : 0.7, rate: ev.r > 40 ? 0.45 : 0.7 }); sfx('crack', { vol: 0.5, rate: 0.75 }); return true;

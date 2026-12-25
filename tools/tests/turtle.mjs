@@ -1,6 +1,7 @@
 // 용암 거북 (25층 수호자 · sim/turtle.js): 거리마다 기술 · 여덟 기술 모두 · 화염구슬 나선 · 용암 가시 터져 방울 · 구르다 부딪히면 뒤집혀 버둥 · 등딱지 날기 · 돌 솟기
 const root = new URL('../../public/js', import.meta.url).href;
 const { World } = await import(root + '/sim/world.js');
+const { TURTLE } = await import(root + '/sim/turtle.js');
 const { computeBuild } = await import(root + '/sim/build.js');
 const { CLASSES } = await import(root + '/data/skills.js');
 const { ALL_ZONES } = await import(root + '/data/monsters.js');
@@ -24,7 +25,7 @@ const fight = (dx, secs, seed = 7, ph = 0, mixed = false) => {
     w.turtleTimers(e); if (!mixed) for (const q in e.turtleK.cd) e.turtleK.cd[q] = 99; // 먼저 있던 기술만 본다
     const before = e.mv; w.step(idle(w)); if (e.mv && e.mv !== before) moves[e.mv.k] = (moves[e.mv.k] || 0) + 1;
     for (const pr of w.projs) if (pr.skind === 'lavaOrb') orbMaxR = Math.max(orbMaxR, Math.hypot(pr.x - e.x, pr.y - e.y));
-    orbN = Math.max(orbN, w.projs.filter((pr) => pr.skind === 'lavaOrb' && pr.life > 4.15).length); drops += w.projs.filter((pr) => pr.skind === 'lavaDrop').length; // 구슬은 한 번에 나온 수
+    orbN = Math.max(orbN, w.projs.filter((pr) => pr.skind === 'lavaOrb' && pr.life > TURTLE.orbs.life - 0.05).length); drops += w.projs.filter((pr) => pr.skind === 'lavaDrop').length; // 구슬은 한 번에 나온 수
     const P = w.player; if (P.kb && !kb0 && e.mv?.k === 'bash') kb0 = { x: P.x, y: P.y }; if (kb0 && !P.kb) { push = Math.max(push, Math.hypot(P.x - kb0.x, P.y - kb0.y)); kb0 = null; }
     for (const v of w.events) if (v.t === 'turtleBreath' && (Math.sign(v.x - e.x) !== v.dir || Math.cos(v.ang) * v.dir < 0.6)) badBreath++;
     for (const v of w.events) (seen[v.t] ||= []).push(v); w.events.length = 0;
