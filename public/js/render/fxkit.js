@@ -5,7 +5,7 @@ import { sprite, frames } from './assets.js';
 import { hexA } from './color.js';
 import { T_LIQUID } from '../sim/mapgen.js';
 import { ditherShape } from './dither.js';
-import { late, lateTick, spent, spend } from './late.js';
+import { late, lateTick, spent, spend, before } from './late.js';
 export { ditherShape };
 export { hexA };
 export const R = Math.round, TAU = Math.PI * 2;
@@ -27,7 +27,7 @@ const MEMO = new Map(), CAP = 900;
 const used = (M, key, v, cap) => { if (M.size > cap * 0.6) { M.delete(key); M.set(key, v); } return v; }, keep = (M, key, v, cap) => { if (M.size > cap) M.delete(M.keys().next().value); M.set(key, v); return v; };
 export function memo(key, w, h, draw) { return bake(key, w, h, function* (g) { draw(g, w, h); }); }
 //   한 장면에 몰아 굽지 않는다 (render/late.js): 이 장면에 구울 만큼 구웠으면 빈 그림판을 먼저 받고 다음 장면에 채워진다 · draw 와 f 는 나중에 불러도 같은 그림이어야 한다
-const bake = (key, w, h, gen) => { let c = MEMO.get(key); if (c) return used(MEMO, key, c, CAP); c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'); keep(MEMO, key, c, CAP); late(c, () => gen(g)); if (c._late) { const m = /^(.*?)(\d+)$/.exec(key), q = m && +m[2] > 0 && MEMO.get(m[1] + (m[2] - 1)); if (q && q.width === w && q.height === h) c._like = q; } return c; };
+const bake = (key, w, h, gen) => { let c = MEMO.get(key); if (c) return used(MEMO, key, c, CAP); c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'); keep(MEMO, key, c, CAP); late(c, () => gen(g)); if (c._late) { const q = MEMO.get(before(key)); if (q && q !== c && q.width === w && q.height === h) c._like = q; } return c; };
 //   칸 배열(Uint32)에 바로 적는 그림: gen(B, w, h) 가 다 적으면 옮긴다 (칸마다 함수를 부르지 않아 네다섯 배 빠르다 · 색은 ink32)
 export const plate = (key, w, h, gen) => bake(key, w, h, function* (g) { const im = g.createImageData(w, h); yield* gen(new Uint32Array(im.data.buffer), w, h); g.putImageData(im, 0, 0); });
 export const ink32 = (h, a = 1) => ((R(a * 255) << 24) | (parseInt(h.slice(5, 7), 16) << 16) | (parseInt(h.slice(3, 5), 16) << 8) | parseInt(h.slice(1, 3), 16)) >>> 0;

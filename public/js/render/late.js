@@ -7,6 +7,10 @@ const CAP = 5, Q = [], S = []; let ms = 0, deep = 0;
 const run = (J, lim) => { if (J.on) return false; J.on = true; deep++; const t0 = performance.now(); let end = true; try { const it = (J.it ||= J.gen()); do { end = !!it.next().done; } while (!end && performance.now() - t0 < lim); } finally { deep--; J.on = false; ms += performance.now() - t0; if (end) J.c._late = J.c._like = null; } return end; };
 export const spent = () => ms;                                   // 이 장면에 굽느라 쓴 시간
 export const spend = (t) => { ms += t; };
+// 굽는 동안 대신 보여 줄 그림: 아직이면 그 앞 그림으로 거슬러 간다 · 여덟 장까지만 (어쩌다 서로를 가리켜도 게임이 멈추지 않는다)
+export const shown = (im) => { for (let i = 0; im && im._late && i < 8; i++) im = im._like; return im && !im._late ? im : null; };
+// 앞 장면의 열쇠: 끝이 세 자리까지의 장면 번호일 때만 — 긴 소수에서 1을 빼면 제자리로 돌아와 그림이 저 자신을 가리켰다 (2026-12-25 · 80층에서 게임이 통째로 멈추던 것)
+export const before = (key) => { const m = /^(.*[^\d.])(\d{1,3})$/.exec(key); return m && +m[2] > 0 ? m[1] + (m[2] - 1) : null; };
 export const settle = (c) => { const J = c._late; if (J) run(J, 1e9); };
 export const late = (c, gen) => { const J = { c, gen, it: null, on: false }; if (deep) { run(J, 1e9); return c; } if (ms < CAP && run(J, CAP - ms)) return c; c._late = J; Q.push(J); return c; };
 // 곧 쓸 것을 한가할 때 미리 (gen 은 위와 같다 · 그림판 없이 셈만 해도 된다)

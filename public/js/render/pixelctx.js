@@ -3,6 +3,7 @@
 // 이미지 · 글씨 · 무늬 채우기 · 점선은 원래 판에 그대로 맡기고, 그라데이션은 계단식 띠 + 바둑판 디더링으로 칠한다.
 // 칠할 구간은 하나의 정수 버퍼에 모아 다시 쓴다 (매번 작은 배열을 만들지 않아 멈칫하지 않게).
 import { BAYER4 } from './pxfx.js';
+import { shown } from './late.js';
 const TAU = Math.PI * 2;
 
 // ───── 다시 쓰는 버퍼들 ─────
@@ -293,7 +294,7 @@ export class PixelCtx {
   }
 
   // ───── 그대로 넘기는 것 ─────
-  drawImage(im, a, b, c, d, e, f, g, h) { if (im._late && this.live) { do im = im._like; while (im && im._late); if (!im) return; } /* 아직 굽는 중이면 바로 앞 장면을 (late.js) */ const n = arguments.length; if (n === 3) this.c.drawImage(im, a, b); else if (n === 5) this.c.drawImage(im, a, b, c, d); else this.c.drawImage(im, a, b, c, d, e, f, g, h); }
+  drawImage(im, a, b, c, d, e, f, g, h) { if (im._late && this.live) { im = shown(im); if (!im) return; } /* 아직 굽는 중이면 바로 앞 장면을 (late.js) */ const n = arguments.length; if (n === 3) this.c.drawImage(im, a, b); else if (n === 5) this.c.drawImage(im, a, b, c, d); else this.c.drawImage(im, a, b, c, d, e, f, g, h); }
   fillText(...a) { this.c.fillText(...a); }
   strokeText(...a) { this.c.strokeText(...a); }
   measureText(t) { return this.c.measureText(t); }
