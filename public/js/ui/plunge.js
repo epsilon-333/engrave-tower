@@ -1,6 +1,7 @@
 // 탑에서 떨어지는 장면 (2026-12-23 사용자): 하늘 층에서 떨어지면 죽지 않고 탑 바깥 들판으로 떨어진다
 //   0~1.4초 탑 벽을 스치며 구름 사이로 곤두박질 → 1.4~1.9초 구름바다를 뚫는다(그동안 바깥 세계를 연다) → 섬이 위에서 내려다보이며 확 다가온다
-//   섬은 진짜 지도(땅 · 나무 · 물)를 그대로 내려다본 것 · 끝나면 그 자리 하늘에서 쿵 떨어진다(world 쪽 p.drop) · 아무 키나 누르면 건너뛴다
+//   섬은 진짜 지도(땅 · 나무 · 물)를 그대로 내려다본 것 · 아무 키나 누르면 건너뛴다
+//   끝 장면은 게임 화면과 같은 자리 · 같은 크기로 맞춘다(land.aim): 땅이 다 다가오면 몸이 제 그림자 속으로 떨어지고 그대로 쿵 — 화면이 바뀐 뒤 한 번 더 떨어지지 않는다 (2026-12-25 사용자)
 import { pixels, dith, hs } from '../render/fxkit.js';
 import { sprite, frames } from '../render/assets.js';
 import { RACE_ART } from '../data/art.js';
@@ -104,10 +105,12 @@ export function playPlunge({ race, sfx, onWhite, onEnd }) {
     }
     g.putImageData(o, 0, 0);
   }
+  // 게임 화면에서 내가 있는 자리 [이 그림판의 x, y] 와 세계 한 칸이 이 그림판의 몇 점인지
+  function aim() { const A = land.aim?.(), q = Math.max(innerWidth / W, innerHeight / H); return A ? [(A.x - (innerWidth - W * q) / 2) / q, (A.y - (innerHeight - H * q) / 2) / q, A.s / q] : [160, 90, 0.84]; }
   function ground(k) { // 진짜 지도를 내려다본다
-    const m = land.map, z = 0.9 * Math.pow(15, k * k * 0.55 + k * 0.45), ang = 0.55 * (1 - k) ** 2, ca = Math.cos(ang) / z, sa = Math.sin(ang) / z, sx = land.x / TILE, sy = land.y / TILE, far = cl(1 - (z - 1) / 5), hz = [168, 200, 226];
+    const A = aim(), se = k * k * (3 - 2 * k), OX = mix(160, A[0], se), OY = mix(90, A[1], se), m = land.map, z = 0.9 * Math.pow(A[2] * TILE / 0.9, k * k * 0.55 + k * 0.45), ang = 0.55 * (1 - k) ** 2, ca = Math.cos(ang) / z, sa = Math.sin(ang) / z, sx = land.x / TILE, sy = land.y / TILE, far = cl(1 - (z - 1) / 5), hz = [168, 200, 226];
     for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
-      const dx = x - 160, dy = y - 90, wx = sx + dx * ca - dy * sa, wy = sy + dx * sa + dy * ca, jx = (nz(wx * 9 + 50, wy * 9) - 0.5) * 1.6, jy = (nz(wx * 9, wy * 9 + 70) - 0.5) * 1.6, tx = Math.floor(wx + jx), ty = Math.floor(wy + jy);
+      const dx = x - OX, dy = y - OY, wx = sx + dx * ca - dy * sa, wy = sy + dx * sa + dy * ca, jx = (nz(wx * 9 + 50, wy * 9) - 0.5) * 1.6, jy = (nz(wx * 9, wy * 9 + 70) - 0.5) * 1.6, tx = Math.floor(wx + jx), ty = Math.floor(wy + jy);
       let c, f = nz(wx * 14 + 9, wy * 14) * 0.7 + nz(wx * 3, wy * 3) * 0.5;
       if (tx < 1 || ty < 1 || tx >= m.tw - 1 || ty >= m.th - 1) { c = WATER3; f -= 0.1; } else { const i = ty * m.tw + tx, a = m.tiles[i]; c = a === T_LIQUID || a === T_DEEP ? WATER3 : PALS[m.ground[i]] || GRASS3; if (a === T_WALL) f -= 0.25; if (a === T_BUILD) c = PALS[G.STONE]; }
       let p = c[f > 0.74 ? 2 : f > 0.47 ? 1 : 0];
@@ -118,9 +121,9 @@ export function playPlunge({ race, sfx, onWhite, onEnd }) {
     g.putImageData(im, 0, 0);
     // 탑: 밑에서 꼭대기까지 켜켜이 (높은 켜일수록 가운데에서 멀어지며 커진다)
     const qx = land.tower.x / TILE - sx, qy = land.tower.y / TILE - 2 - sy, C = Math.cos(-ang) * z, S = Math.sin(-ang) * z, bx = qx * C - qy * S, by = qx * S + qy * C;
-    for (let s = 0; s < 30; s++) { const e = 1 + s * (0.012 + 0.05 * k), r = z * 2.7 * e * (1 - s * 0.012), X = Math.round(160 + bx * e), Y = Math.round(90 + by * e); g.fillStyle = s === 29 ? '#1c1814' : s % 7 === 6 ? '#b4aca0' : s % 2 ? '#8c8478' : '#7c7468'; g.fillRect(Math.round(X - r), Math.round(Y - r), Math.round(r * 2), Math.round(r * 2)); if (s === 29) { g.fillStyle = '#a49c90'; g.fillRect(Math.round(X - r) + 1, Math.round(Y - r) + 1, Math.max(1, Math.round(r * 2) - 2), Math.max(1, Math.round(r * 2) - 2)); g.fillStyle = '#78ffdc'; const q = Math.max(1, Math.round(r * 0.35)); g.fillRect(X - q, Y - q, q * 2, q * 2); } }
-    if (k > 0.55) { const r = (k - 0.55) * 34; g.fillStyle = 'rgba(16,28,20,0.75)'; for (let y = -r; y <= r; y++) for (let x = -r * 1.5; x <= r * 1.5; x++) if (Math.hypot(x / 1.5, y) + (nz(x * 9 + 60, y * 9 + 60) - 0.5) * 7 < r && dith(x + 200, y + 200, 0.5 + k * 0.4)) g.fillRect((160 + x) | 0, (122 - k * 16 + y) | 0, 1, 1); } // 땅에 비친 내 그림자
-    wind(1);
+    for (let s = 0; s < 30; s++) { const e = 1 + s * (0.012 + 0.05 * k), r = z * 2.7 * e * (1 - s * 0.012), X = Math.round(OX + bx * e), Y = Math.round(OY + by * e); g.fillStyle = s === 29 ? '#1c1814' : s % 7 === 6 ? '#b4aca0' : s % 2 ? '#8c8478' : '#7c7468'; g.fillRect(Math.round(X - r), Math.round(Y - r), Math.round(r * 2), Math.round(r * 2)); if (s === 29) { g.fillStyle = '#a49c90'; g.fillRect(Math.round(X - r) + 1, Math.round(Y - r) + 1, Math.max(1, Math.round(r * 2) - 2), Math.max(1, Math.round(r * 2) - 2)); g.fillStyle = '#78ffdc'; const q = Math.max(1, Math.round(r * 0.35)); g.fillRect(X - q, Y - q, q * 2, q * 2); } }
+    if (k > 0.5) { const u = (k - 0.5) * 2, r = mix(2, 7 * A[2], u), qx = OX + (1 - u) * 16, qy = OY + 3 * A[2] + (1 - u) * 22; g.fillStyle = `rgba(16,28,20,${0.35 + 0.4 * u})`; for (let y = -r; y <= r; y++) for (let x = -r * 1.6; x <= r * 1.6; x++) if (Math.hypot(x / 1.6, y) + (nz(x * 9 + 60, y * 9 + 60) - 0.5) * 2.4 < r) g.fillRect((qx + x) | 0, (qy + y) | 0, 1, 1); } // 땅에 비친 내 그림자: 떨어질수록 몸 밑으로 모인다
+    wind(1); return [OX, OY, A[2]];
   }
   function frame(now) {
     if (done) return;
@@ -129,7 +132,7 @@ export function playPlunge({ race, sfx, onWhite, onEnd }) {
   }
   function draw() {
     if (t < T_OPEN - 0.15) { sky(); if (t > T_DECK - 0.55) deck(cl((t - T_DECK + 0.55) / 0.55), 0); if (t > T_DECK - 0.35) body(mix(128, 160, cl((t - T_DECK + 0.35) / 0.6)) + Math.sin(t * 4.2) * 9 * cl((T_OPEN - 0.15 - t) / 0.5), 88 + Math.sin(t * 6.1) * 3, 2.2, 0.5 + t * 4.4); if (t > T_DECK + 0.1) open(); }
-    else { open(); const k = cl((t - T_OPEN + 0.15) / (T_END - T_OPEN + 0.15)); ground(k); const c = 1 - cl((t - T_OPEN + 0.15) / 0.6); if (c > 0) deck(c, 1 - c + 0.05); body(160 + Math.sin(t * 5) * 4 * (1 - k), 90 - 6 * (1 - k), mix(2.4, 1.4, k), 0.5 + t * 4.4); }
+    else { open(); const k = cl((t - T_OPEN + 0.15) / (T_END - T_OPEN + 0.15)); const [OX, OY, s1] = ground(k), c = 1 - cl((t - T_OPEN + 0.15) / 0.6), u = cl((k - 0.66) / 0.34); if (c > 0) deck(c, 1 - c + 0.05); body(OX + Math.sin(t * 5) * 4 * (1 - k), OY - 6 * (1 - k), mix(mix(2.4, 2.1, k), s1, u * u), 0.5 + t * 4.4); }
   }
   sfx?.('wave', { vol: 0.8, rate: 1.5 }); setTimeout(() => { if (!done) sfx?.('wave', { vol: 0.9, rate: 1.9 }); }, 1300);
   requestAnimationFrame(frame);

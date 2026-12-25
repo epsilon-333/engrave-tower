@@ -41,9 +41,11 @@ export function zoneTick(w) {
     // 몸이 다 허공에 나가야 떨어진다 (발밑 한 점만 보면 땅 위에 서 있는데 떨어졌다 · 2026-12-14) · 돌진 · 대시 · 도약 · 이동 스킬 중엔 허공을 지나가도 된다
     const onVoid = isVoid(w, p.x, p.y + 3) && isVoid(w, p.x - 4, p.y + 3) && isVoid(w, p.x + 4, p.y + 3) && isVoid(w, p.x, p.y);
     const air = p.airT > 0 || p.leap || p.dashT > 0 || p.down || p.rush || p.hop || p.soar || p.charging || (p.knockT > 0) || p.motion?.lock;
+    const fl = p.buffs.float, floats = fl && C.kind === 'fight'; p.floating = false; if (p.floatShow > 0) p.floatShow -= DT;
+    if (onVoid && floats && !p.skyFall && !p.buffs.skyWalk) { p.floating = true; const b = fl.t; fl.t -= DT; if (b > 3 && fl.t <= 3 || b > 2 && fl.t <= 2 || b > 1 && fl.t <= 1) w.emit({ t: 'floatLow', x: p.x, y: p.y }); if (fl.t <= 0) { delete p.buffs.float; p.floating = false; } } // 부양 물약: 허공 위에서만 줄어든다
     if (p.skyFall) skyFallTick(w);
     else if (!onVoid && w.tileAt(p.x, p.y + 3) === T_FLOOR) { Z.safe.x = p.x; Z.safe.y = p.y; }
-    else if (onVoid && !air && !p.buffs.skyWalk) playerFall(w); // 비행 주문서: 허공 위를 걷는다 · 동료도 // 구르기 · 도약 중에는 하늘을 건너갈 수 있다 (내려앉은 자리가 하늘이면 떨어진다)
+    else if (onVoid && !air && !p.buffs.skyWalk && !p.floating) playerFall(w); // skyWalk: 무중력(zone3.js) · 구르기 · 도약 중에는 하늘을 건너갈 수 있다 (내려앉은 자리가 하늘이면 떨어진다)
     if (Z.fallCd > 0) Z.fallCd -= DT;
     for (const al of w.allies) if (al.kind === 'merc' && al.hp > 0 && !p.buffs.skyWalk && !(al.dashT > 0) && isVoid(w, al.x, al.y + 3) && isVoid(w, al.x, al.y)) { // 용병도 허공에 나가면 떨어진다 · 이번 등반에서 빠진다
       w.emit({ t: 'skyFall', x: al.x, y: al.y, enemy: true }); w.emit({ t: 'text', x: al.x, y: al.y - 20, text: '추락!', color: '#bfe8ff' }); al.hp = 0; al.t = 0; al.fell = true; }

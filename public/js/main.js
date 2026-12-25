@@ -67,7 +67,8 @@ import { grantHidden, setHiddenSource } from './sim/hidden.js';
 import { HIDDEN_BY_ID, TEACHERS, HIDDEN_COUNTS, HIDDEN, hiddenEngId } from './data/hidden.js';
 import { JOURNEY, journeyNow, rewardText as journeyReward, GIVERS } from './data/journey.js';
 import { PROLOGUE, PRO_N, prologueNow, prologueIndex } from './data/prologue.js';
-import { TALKERS, TALKER_IDS, STATION_TALKER, BOND, THEO_PRICE, bondOf, bondTier, greetLine, chatLine, rumorLine, topicsFor, topicLine, giftDue, giftGold, talkOf, jobOffer, jobState, takeJob, jobProgress, jobDone, payJob, jobGoal, jobWhere } from './data/talk.js';
+import { refundRemoved } from './data/removed.js';
+import { SKY_GIFT, TALKERS, TALKER_IDS, STATION_TALKER, BOND, THEO_PRICE, bondOf, bondTier, greetLine, chatLine, rumorLine, topicsFor, topicLine, giftDue, giftGold, talkOf, jobOffer, jobState, takeJob, jobProgress, jobDone, payJob, jobGoal, jobWhere } from './data/talk.js';
 import { oathScore, newClimbSave, newRun } from './data/climb.js';
 import { createTutorial, createGuide, tutFlags, ctlText, firstEngState } from './ui/tutorial.js';
 import { createGuidebook } from './ui/guidebook.js';
@@ -827,6 +828,7 @@ function journeyTick(dt) {
   { // 머리 위 「!」 · 「?」: 지금 여정을 맡기는 사람 (튜토리얼 중에도 보인다)
     const J0 = save.npcJourney ? journeyNow(save) : null, G0 = J0 && J0.stage !== 'do' && GIVERS[J0.step.giver];
     world.questMarks = G0 ? { [G0.mark]: J0.stage === 'talk' ? '!' : '?', ...(G0.station ? { ['station:' + G0.station]: J0.stage === 'talk' ? '!' : '?' } : {}) } : null;
+    if (skyGiftDue()) (world.questMarks ||= {}).chief = '!';
     const jr = jobsReady(); // 일거리를 다 했으면 맡긴 사람 머리 위에 「?」
     if (jr.length) { world.questMarks ||= {}; for (const id of jr) for (const k of TALK_MARK[id] || []) world.questMarks[k] ||= '?'; }
   }
@@ -841,6 +843,7 @@ function journeyTick(dt) {
   if ((journeyT -= dt) > 0) return;
   journeyT = 0.5;
   if (world.zone?.id === 'world' && world.near?.kind === 'towerDoor' && !save.flags?.towerSeen) (save.flags ||= {}).towerSeen = 1;
+  if (skyGiftDue() && world.zone?.id === 'world' && !save.followWhere) { renderer.journey = { tag: '50층 기념', title: '촌장에게 말 걸기', hint: '50층을 넘은 사람에게 줄 것이 있다', target: journeyTarget(GIVERS.chief.to), canFollow: true }; return; } // 50층 기념 이야기가 먼저
   let J = journeyNow(save);
   const FW = save.followWhere; // 「어디서 얻나」에서 켠 따라가기: 여정보다 먼저 화살표
   let fwT = FW && world.zone?.id === 'world' ? journeyTarget(FW.to) : null;
@@ -892,7 +895,7 @@ const climbUi = createClimb({
   onDoor: (door) => { if (coRun?.role === 'host') netSend({ t: 'co', k: 'cfloor', door, f: (save.run?.f || 0) + 1 }); },
   showModal: (html, onClose) => showModal(html, onClose), closeModal: hideModal,
   modalOpen: () => !!modal || !panelEl.hidden,
-  banner: (b) => { renderer.banner = b; },
+  banner: (b) => { renderer.banner = b; }, note: (t) => renderer.note(t, '#bfe8ff'),
   floatText: (text, color) => { if (world) world.emit({ t: 'text', x: world.player.x, y: world.player.y - 28, text, color, big: true }); },
   sfx: (n, o) => sfx(n, o), music: (z) => startMusic(z, 'combat'), startLoop: () => startLoop(),
   save0: (now) => { writeSave(save); if (now) cloudSaveNow(save); },
@@ -909,11 +912,12 @@ const climbUi = createClimb({
 function fallOut(r) {
   returnTo = null;
   const land = () => {
-    enterWorld('fall');
-    const p = world.player; p.hp = Math.max(1, Math.round(world.d.maxHp * 0.3)); p.drop = { v: 380, h: 150, sky: true, hold: true };
+    enterWorld('fall'); renderer.banner = null; // 큰 글은 일어난 뒤 한 줄만
+    const p = world.player; p.hp = Math.max(1, Math.round(world.d.maxHp * 0.3)); p.drop = { v: 420, h: 12, sky: true, hold: true };
     p.fellNote = () => { renderer.banner = { text: `${r.f}층에서 떨어졌다`, sub: `가져온 부산물 ${r.keptN}개 · ◆ ${r.gold} · 다음 등반 ${r.next}층부터`, t: 4.5, color: '#bfe8ff' }; if (r.ups) renderer.note(`레벨 업! Lv ${save.level}`, '#ffd76a'); };
     const door = world.objects.find((o) => o.kind === 'towerDoor');
-    return { map: world.map, x: p.x, y: p.y, tower: { x: door.x, y: door.y } };
+    const aim = () => { const R = renderer, q = R.c.getBoundingClientRect(), s = R.S * q.width / R.c.width; return R.cx == null ? null : { x: q.left + (p.x - R.cx - (R.subX || 0)) * s, y: q.top + (p.y - 4 - R.cy - (R.subY || 0)) * s, s }; }; // 게임 화면에서 내 몸이 보이는 자리 (추락 장면의 끝을 여기에 맞춘다)
+    return { map: world.map, x: p.x, y: p.y, tower: { x: door.x, y: door.y }, aim };
   };
   return playPlunge({ race: save.race, sfx, onWhite: land, onEnd: () => { if (world?.player?.drop) world.player.drop.hold = false; } });
 }
@@ -1285,6 +1289,7 @@ function migrateSave(sv) {
   migrateBag(sv); // 핵 가방 (2026-12-05 · 작업대에서 합치기)
   if (!sv.stone2 && sv.bag?.spiritStone) { const g = sv.bag.spiritStone * STONE_PRICE; sv.gold = (sv.gold || 0) + g; delete sv.bag.spiritStone; sv.migrateNote = `정령석이 없어졌다 · 금화 ${g}`; } sv.stone2 = true; // 한 번만 (정령석은 속성 강화로 다시 쓴다) // 정령 뽑기를 없앴다 (2026-12-15 사용자)
   if (sv.mount) { sv.gold = (sv.gold || 0) + 700; sv.migrateNote = '탈것이 없어졌다 · 금화 700'; } delete sv.mount; // 탈것을 뺐다 (2026-12-25 · 길들일 때 준 짐승 고기 50 값)
+  { const g = refundRemoved(sv); if (g) sv.migrateNote = `${sv.migrateNote ? sv.migrateNote + ' · ' : ''}없어진 물건 값 · 금화 ${g}`; } // 부차 기능 정리 (2026-12-25)
   { // 족쇄 철퇴를 없앴다 (2026-12-11 · 사용자): 가진 것은 금화로 돌려주고 · 들고 있으면 맨손 · 용병이 들었으면 그 용병도 맨손
     const GONE = new Set(['shackleFlail', 'rustFlail', 'graveFlail', 'bogFlail', 'stormFlail']);
     for (const [id, rec] of Object.entries(sv.crafted || {})) if (rec?.type === 'flail') { GONE.add(id); delete sv.crafted[id]; }
@@ -2660,6 +2665,7 @@ function villageTalk(id, station = null) {
 const PANEL_OF = { altar: 'altar', library: 'codex', board: 'quest', shop: 'shop', store: 'trade', trainer: 'char' };
 // 맡기는 사람과 이야기: 처리했으면 true (after: 그 뒤에 할 일 · 예: 상점 창 열기)
 function giverTalk(gid, after) {
+  if (gid === 'chief' && skyGiftDue()) return skyGiftTalk();
   const J = save?.npcJourney ? journeyNow(save) : null, G = GIVERS[gid];
   if (!G) { after?.(); return false; }
   if (J && J.step.giver === gid && (J.stage === 'talk' || J.stage === 'report')) {
@@ -2692,6 +2698,22 @@ function giverTalk(gid, after) {
   return false;
 }
 function talkTo(id) { giverTalk(id); }
+// 50층을 깬 기념 (2026-12-25 사용자): 촌장이 허공과 부양 물약을 알려 주고 하나 준다 · 예전 저장도 한 번
+const skyGiftDue = () => !!save && !save.skyGift && (!!save.climb?.lords?.[5] || (save.climb?.best || 0) > 50);
+function skyGiftTalk() {
+  let i = 0; const G = GOODS.floatPotion;
+  const show = () => {
+    const last = i >= SKY_GIFT.length - 1; sfx('select', { vol: 0.4 });
+    showDlg({ who: 'chief', name: TALKERS.chief.name, text: SKY_GIFT[i], esc: 'ok', choices: last ? [['ok', '받는다', 'vt-ready'], ['go', '받고 마탑으로 가 보기']] : null,
+      card: last ? `<div class="dlg-card gift"><b>50층 기념 선물</b><div class="dq-title">${esc(G.name)} ×1</div><div class="dq-goal">${esc(G.desc)}</div><div class="dq-rew">마탑(마법사 성지) 가게 · ◆ ${buyPrice('floatPotion')}</div></div>` : '' }, (k) => {
+      if (!last) { i++; show(); return; }
+      save.skyGift = 1; (save.bag ||= {}).floatPotion = (save.bag.floatPotion || 0) + 1; // 가방이 가득 차 있어도 받는다
+      if (k === 'go') save.followWhere = { to: { kind: 'sanctum', race: 'wizard' }, label: G.name };
+      hideModal(); sfx('levelup', { vol: 0.6 }); renderer.banner = { text: `${G.name} ×1`, sub: '가방에서 마신다', t: 3.5, color: '#bfe8ff' }; writeSave(save);
+    });
+  };
+  show(); return true;
+}
 
 function handleSignals() {
   // 먼저 비워 둔다: 창을 띄우고 중간에 돌아가도 같은 신호가 다시 처리되지 않게

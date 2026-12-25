@@ -14,7 +14,7 @@ export const ACTS = [
   { n: 4, from: 31, to: 40, zone: 'frost', name: '서리 회랑', guardian: 'frostOgre', lord: 'climbWitch', rec: 28, color: '#9fe3ff' },
   { n: 5, from: 41, to: 50, zone: 'grave', name: '그림자 묘지', guardian: 'wraithLord', lord: 'engraveKing', rec: 37, color: '#c45cff' },
   // 51~100층: 탑의 기억 — 50층의 왕을 쓰러뜨리면 깨어나는 위쪽 구역 다섯 (풍경 · 몬스터 · 보스 · 구역 장치가 모두 새것)
-  { n: 6, from: 51, to: 60, zone: 'sky', name: '하늘 정원', guardian: 'stormHarpy', lord: 'skyWhale', rec: 44, color: '#bfe8ff', gimmick: '돌풍이 분다 · 가장자리 밖은 하늘' },
+  { n: 6, from: 51, to: 60, zone: 'sky', name: '하늘 정원', guardian: 'stormHarpy', lord: 'skyWhale', rec: 44, color: '#bfe8ff', gimmick: '돌풍이 분다 · 허공에 빠지면 탑 밖으로 떨어진다' },
   { n: 7, from: 61, to: 70, zone: 'mirror', name: '거울 미궁', guardian: 'shardQueen', lord: 'lodestorm', rec: 49, color: '#e6f3ff', gimmick: '거울 벽이 투사체를 튕긴다' },
   { n: 8, from: 71, to: 80, zone: 'clock', name: '바다 신전', guardian: 'foreman', lord: 'clockKeeper', rec: 54, color: '#7ce0dc', gimmick: '물에 잠기면 숨이 줄어든다 · 공기방울에서 숨을 채운다' },
   { n: 9, from: 81, to: 90, zone: 'library', name: '태양의 사막', guardian: 'archivist', lord: 'starReader', rec: 58, color: '#ffd888', gimmick: '모래 구덩이가 끌어당긴다 · 모래폭풍은 벽 뒤에서 피한다' },

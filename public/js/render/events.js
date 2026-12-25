@@ -210,7 +210,7 @@ export const EventMethods = {
           this.anims.curSkid = { type: 'skid', pts: [{ x: ev.x, y: ev.y + 4 }], ux, uy, t: 0, max: 1.1 }; this.anims.ground.push(this.anims.curSkid);
           sfx('dash', { vol: 0.6 }); break;
         }
-        case 'skyFall': { if (ev.enemy) this.skyFallMark = { x: ev.x, y: ev.y }; for (let i = 0; i < 6; i++) this.parts.push({ x: ev.x + (Math.random() - 0.5) * 10, y: ev.y + 2, vx: (Math.random() - 0.5) * 30, vy: 10 + Math.random() * 20, t: 0.5, max: 0.5, color: '#9a8a72', g: 200 }); sfx('dash', { vol: 0.5, rate: 0.6 }); break; } // 하늘로 떨어짐: 가장자리 흙이 같이 떨어진다
+        case 'skyFall': { if (ev.enemy) this.skyFallMark = { x: ev.x, y: ev.y }; sfx('dash', { vol: 0.5, rate: 0.6 }); break; } // 하늘로 떨어짐 (흙 부스러기 · 바람 줄기는 drawSkyFall이 몸과 함께 그린다)
         case 'death': {
           // 쓰러진다: 몸이 옆으로 넘어가 땅에 엎어지고(먼지) · 잠깐 누워 있다가 · 흙 속으로 가라앉는다 (반투명으로 흐려지지 않는다)
           const skyF = this.skyFallMark && Math.hypot(this.skyFallMark.x - ev.x, this.skyFallMark.y - ev.y) < 4; if (skyF) this.skyFallMark = null; // 하늘로 떨어진 몬스터: 넘어지지 않고 구름 아래로
@@ -295,6 +295,7 @@ export const EventMethods = {
         case 'crackHit': this.burst(ev.x, ev.y, '#a89880', 6, 60); this.shake = Math.max(this.shake, 1.5); sfx('crack', { vol: 0.6 }); break;
         case 'region':
           if (ev.vista && ev.first) break; // 전망대는 따로 연출
+          if (this.world?.player?.drop?.sky || this.world?.player?.lie) break; // 하늘에서 떨어지는 중: 지역 이름이 떨어지는 몸을 가린다
           this.banner = { text: ev.name, sub: [ev.lv ? `권장 Lv ${ev.lv[0]}~${ev.lv[1]}` : '', ev.first ? '새 장소 발견 · 도감 +2' : ''].filter(Boolean).join(' · '), t: ev.first ? 3 : 2.2, color: '#e8dcc0', region: true };
           if (ev.first) sfx('levelup', { vol: 0.4, rate: 1.2 });
           break;
@@ -753,6 +754,7 @@ export const EventMethods = {
       case 'farmPlant': this.sparkBurst(ev.x, ev.y - 2, '#9be15d', 5); sfx('drop', { vol: 0.35, rate: 1.2 }); return true;
       case 'farmWater': for (let i = 0; i < 6; i++) P({ x: ev.x + (rnd() - 0.5) * 10, y: ev.y - 6, vx: (rnd() - 0.5) * 20, vy: 10 + rnd() * 20, t: 0.4, max: 0.4, color: '#8ad0f0', g: 120 }); sfx('drop', { vol: 0.3, rate: 1.6 }); return true;
       case 'farmHarvest': this.burst(ev.x, ev.y - 4, '#9be15d', 12, 60); sfx('coin', { vol: 0.4, rate: 1.2 }); return true;
+      case 'floatLow': sfx('step', { vol: 0.5, rate: 2 }); return true; // 부양이 끝나 간다
       case 'potion': { // 물약: 병에서 올라오는 붉은 거품 몇 개
         for (let i = 0; i < 6; i++) this.parts.push({ x: ev.x + (Math.random() - 0.5) * 8, y: ev.y - 4, vx: (Math.random() - 0.5) * 8, vy: -24 - Math.random() * 14, t: 0.6, max: 0.6, color: ev.color || '#e04a4a', g: -6, bubble: true });
         sfx('echo', { vol: 0.4, rate: 1.5 });
@@ -786,9 +788,10 @@ export const EventMethods = {
         sfx('hitHeavy', { vol: ev.big ? 0.8 : 0.45, rate: ev.big ? 0.5 : 0.75 }); sfx('step', { vol: 0.6, rate: 0.6 });
         return true;
       }
-      case 'skyLand': { // 하늘에서 떨어져 박혔다: 땅이 갈라져 꺼지고 흙 · 풀 · 돌이 높이 튄다
-        for (let i = 0; i < 7; i++) { const a = i * 0.9 + rnd() * 0.5, L = 22 + rnd() * 26; this.anims.ground.push({ type: 'split', x1: ev.x, y1: ev.y + 4, x2: ev.x + Math.cos(a) * L, y2: ev.y + 4 + Math.sin(a) * L * 0.6, w: 10, elem: 'earth', big: false, t: 0, max: 5, seed: i * 31 + 7 }); }
-        for (let i = 0; i < 34; i++) { const s = rnd() < 0.5 ? -1 : 1; P({ x: ev.x + s * rnd() * 10, y: ev.y + 4 + rnd() * 4, vx: s * (30 + rnd() * 120), vy: -6 - rnd() * 22, t: 0.9, max: 0.9, color: ['#a89880', '#8a7a66', '#c4b498'][i % 3], g: 24, big: true }); }
+      case 'skyLand': { // 하늘에서 떨어져 박혔다: 땅이 꺼져 판째 갈라지고 돌판이 솟았다 내려앉는다 · 흙 · 풀 · 돌이 높이 튀고 먼지가 양옆으로 번진다
+        this.gCrack(ev.x, ev.y + 3, 0, 36, 7);
+        for (const [dx, dy, n, sp] of [[-22, 2, 26, 90], [22, 2, 26, 90], [-34, 0, 14, 60], [34, 0, 14, 60], [-15, -8, 12, 50], [15, -8, 12, 50]]) this.gDust(ev.x + dx, ev.y + dy, n, sp);
+        this.gChips(ev.x, ev.y + 4, 16, 120);
         for (let i = 0; i < 30; i++) P({ x: ev.x + (rnd() - 0.5) * 16, y: ev.y + 2, vx: (rnd() - 0.5) * 150, vy: -90 - rnd() * 130, t: 0.95, max: 0.95, color: ['#6a5e50', '#4a3a2c', '#5d9e3b', '#86c25a'][i % 4], g: 380, chunk: i % 3 === 0, floor: ev.y + 6 + rnd() * 10 });
         this.shake = Math.max(this.shake, 14); sfx('hitHeavy', { vol: 1, rate: 0.4 }); sfx('crack', { vol: 0.9, rate: 0.6 }); return true;
       }

@@ -49,7 +49,7 @@ import { STORY_ITEMS } from '../data/story.js';
 import { sfx } from '../audio.js';
 import { drawClimbObject } from './climbfx.js';
 import { drawTowerFloor, drawTowerOver, drawLightPillar, introPose } from './towerfx.js';
-import { drawVoid } from './skyisle.js';
+import { drawVoid, fallMask, FALL, isleSoil, floatFoot, floatPips } from './skyisle.js';
 
 export const FONT = 'Galmuri11, "Malgun Gothic", "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", sans-serif';
 export const GLOW = { mirrorShard: [16, '#e8f4ff'], lightShard: [18, '#ffe8a0'], starDust: [14, '#c8d8ff'], glowshroom: [26, '#5affd0'], candle: [30, '#ffb04a'], brazier: [46, '#ffa040'], ember: [18, '#ff7a2a'], crystalB: [22, '#7ad8ff'], crystalR: [22, '#ff5a2a'], glowPlant: [24, '#7af0ff'] };
@@ -856,7 +856,7 @@ export class Renderer {
       else if (it.p) {
         const sb = this.sblink, sp = sb && this.shadowBody(sb); // 암살자 그림자 이동: 가라앉기 · 숨기 · 솟기 (땅 위로 나온 만큼만 · 그림자에 잠긴 만큼 어둡게)
         if (sp) { if (sp.depth < 1) { g.save(); g.beginPath(); g.rect(p.x - 30, p.y - 60, 60, 64); g.clip(); g.translate(0, Math.round(sp.depth * 24)); g.filter = `brightness(${(1 - sp.dark * 0.85).toFixed(2)}) saturate(${(1 - sp.dark * 0.7).toFixed(2)})`; this.drawPlayer(w, p, dt); g.filter = 'none'; g.restore(); } }
-        else this.drawPlayer(w, p, dt); if (p.webT > 0) drawWeb(g, p.x, p.y, w.t, Math.min(1, p.webT * 3)); if (p.eating) { const k = Math.min(1, p.eating.t / p.eating.dur), bx = Math.round(p.x - 9), by = Math.round(p.y - 30); g.fillStyle = '#16121c'; g.fillRect(bx - 1, by - 1, 20, 4); g.fillStyle = p.eating.kind === 'drink' ? '#e05a6a' : '#e8b85c'; g.fillRect(bx, by, Math.round(18 * k), 2); } } // 먹는 중: 머리 위 진행 막대 // 거미줄에 묶였다: 몸에 감긴 실
+        else this.drawPlayer(w, p, dt); if (p.buffs.float) floatPips(g, w); if (p.webT > 0) drawWeb(g, p.x, p.y, w.t, Math.min(1, p.webT * 3)); if (p.eating) { const k = Math.min(1, p.eating.t / p.eating.dur), bx = Math.round(p.x - 9), by = Math.round(p.y - 30); g.fillStyle = '#16121c'; g.fillRect(bx - 1, by - 1, 20, 4); g.fillStyle = p.eating.kind === 'drink' ? '#e05a6a' : '#e8b85c'; g.fillRect(bx, by, Math.round(18 * k), 2); } } // 먹는 중: 머리 위 진행 막대 // 거미줄에 묶였다: 몸에 감긴 실
       else if (it.e) this.drawEnemy(w, it.e, dt);
       else if (it.o) this.drawObject(w, it.o, dt);
       else if (it.rk) this.drawTurtleRock(w, it.rk, dt);
@@ -1764,7 +1764,7 @@ export class Renderer {
     const el = c.max - c.t, g = this.g, sc = (art.scale || 1) * (L.scale || 1);
     const img = art.beast ? beastImg(art.beast, 'idle', 0, c.dir < 0, el < 0.08, tint) : sprite(frames(art.base, 'idle')[0], tint, el < 0.08, c.dir < 0);
     if (!img) return;
-    if (c.sky) { this.drawSkyFall(img, c.x, c.y, el / c.max, c.dir, sc); return; } // 하늘로 떨어짐: 허우적대며 작아져 구름 아래로
+    if (c.sky) { this.drawSkyFall(this.world, c, img, c.x, c.y, el / c.max, c.dir, sc); return; } // 하늘로 떨어짐: 허우적대며 작아져 구름 아래로
     const W = img.width * sc, H = img.height * sc, fallT = 0.28, sinkT = c.max - 0.75;
     // 넘어지기: 발을 축으로 뒤쪽(맞은 반대편)으로 90도 · 끝에 살짝 튄다
     const fk = Math.min(1, el / fallT), bounce = fk < 1 ? fk * fk : 1 + Math.sin(Math.min(1, (el - fallT) / 0.18) * Math.PI) * 0.06 * (1 - Math.min(1, (el - fallT) / 0.18));
@@ -1785,20 +1785,24 @@ export class Renderer {
     if (sink > 0 && sink < 1 && Math.random() < 0.6) this.parts.push({ x: c.x - c.dir * H * 0.5 + (Math.random() - 0.5) * H, y: ground - 1, vx: (Math.random() - 0.5) * 20, vy: -20 - Math.random() * 20, t: 0.35, max: 0.35, color: Math.random() < 0.5 ? '#6a5640' : '#8a7458', g: 300, chunk: true, floor: ground });
   }
 
-  // 하늘로 떨어지는 몸: 발이 미끄러져 휘청 → 몸이 기울며 아래로 빨려 들 듯 작아지고 빙글 돈다 · 바람 줄기가 위로 스쳐 간다
-  drawSkyFall(img, x, y, k, dir, sc = 1) {
-    const g = this.g, slip = Math.min(1, k / 0.18), fall = Math.max(0, (k - 0.18) / 0.82), e = fall * fall;
-    const size = sc * (1 - 0.85 * e), drop = 4 * slip + e * 46, ang = dir * (slip * 0.5 + e * Math.PI * 2.6);
-    const W = img.width * size, H = img.height * size;
-    if (fall < 1) { g.fillStyle = `rgba(20,30,50,${0.3 * (1 - fall)})`; ellipse(g, x, y + 3, 6 * (1 - fall), 2 * (1 - fall)); } // 가장자리에 남는 그림자 (몸이 멀어지며 작아진다)
-    if (size > 0.06) { g.save(); g.translate(Math.round(x), Math.round(y + drop - H * 0.5)); g.rotate(ang); g.drawImage(img, Math.round(-W / 2), Math.round(-H / 2), Math.round(W), Math.round(H)); g.restore(); }
-    if (fall > 0 && fall < 0.9 && Math.random() < 0.7) this.parts.push({ x: x + (Math.random() - 0.5) * 20, y: y + drop + 6, vx: 0, vy: -160 - Math.random() * 80, t: 0.18, max: 0.18, color: '#eef8ff', g: 0, line: true });
+  // 하늘로 떨어지는 몸: 발이 미끄러져 휘청 → 몸이 뒤집히며 점점 빠르게 떨어져 작아진다 · 흙 부스러기가 같이 떨어지고 바람 줄기가 위로 스친다
+  //   한 장에 모아 그린 뒤 앞쪽 섬이 가릴 만큼 지운다 (fallMask, render/skyisle.js) — 섬 북쪽에서 떨어지면 섬 뒤로 사라진다 · F 는 떨어지는 것마다 하나 (가릴 그림을 담아 둔다)
+  drawSkyFall(w, F, img, x, y, k, dir, sc = 1) {
+    const L = (this.fallLayer ||= Object.assign(document.createElement('canvas'), { width: FALL.w, height: FALL.h })), g = L.getContext('2d', { willReadFrequently: true }), X = FALL.ox, Y = FALL.oy;
+    if (!F.mask && this.mapCanvas) F.mask = fallMask(this.mapCanvas, w, x, y);
+    g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'source-over'; g.imageSmoothingEnabled = false; g.clearRect(0, 0, FALL.w, FALL.h);
+    const slip = Math.min(1, k / 0.16), fall = Math.max(0, (k - 0.16) / 0.84), e = fall * fall, size = sc * (1 - 0.8 * e), drop = 3 * slip + e * 128, W = Math.round(img.width * size), H = Math.round(img.height * size), hs = (n) => { const v = Math.sin(n * 91.7 + x) * 43758.5; return v - Math.floor(v); };
+    for (let i = 0; i < 9; i++) { const t = k - hs(i) * 0.12; if (t <= 0) continue; const s = t > 0.5 ? 1 : 2; g.fillStyle = isleSoil(w)[i % 3 ? 0 : 1]; g.fillRect(Math.round(X + (hs(i + 20) - 0.5) * 18 + (hs(i + 40) - 0.5) * 26 * t), Math.round(Y + 3 + t * 14 + t * t * (120 + hs(i + 60) * 90)), s, s); } // 가장자리 흙
+    if (fall > 0.05) for (let i = 0; i < 5; i++) { const q = (k * 5.5 + hs(i + 80)) % 1, len = Math.round(5 + 9 * fall); g.fillStyle = i & 1 ? '#ffffff' : '#d8ecff'; g.fillRect(Math.round(X + (hs(i + 90) - 0.5) * 30 * (1 - 0.5 * e)), Math.round(Y + drop - H * 0.5 + 16 - q * 44), 1, len); } // 바람 줄기
+    if (W > 1) { g.save(); g.translate(X, Math.round(Y + 4 + drop - H * 0.5)); g.rotate(dir * (slip * 0.4 + Math.round(e * 5.4 * 8 / Math.PI) * Math.PI / 8)); g.drawImage(img, Math.round(-W / 2), Math.round(-H / 2), W, H); g.restore(); }
+    if (F.mask) { g.globalCompositeOperation = 'destination-out'; g.drawImage(F.mask, 0, 0); }
+    this.g.drawImage(L, Math.round(x) - X, Math.round(y) - Y);
   }
   drawPlayer(w, p, dt) {
     if (w.t - (p.eatenAt ?? -9) < 0.1) return; // 삼켜져 있다 (바다의 왕)
     const g = this.g;
     if (p.skyDead) return; // 하늘로 떨어져 쓰러졌다: 가장자리에 다시 나타나지 않는다 (2026-12-14)
-    if (p.skyFall) { const art0 = RACE_ART[w.b.race], im = sprite(this.animFrame(art0.base, 'run', w.t, 16), art0.tint || '', false, p.dir < 0); if (im) this.drawSkyFall(im, p.skyFall.x, p.skyFall.y, Math.min(1, p.skyFall.t / p.skyFall.dur), p.skyFall.spin); return; } // 하늘로 떨어지는 중 (허우적대는 달리기 그림)
+    if (p.skyFall) { const art0 = RACE_ART[w.b.race], im = sprite(this.animFrame(art0.base, 'run', w.t, 16), art0.tint || '', false, p.dir < 0); if (im) this.drawSkyFall(w, p.skyFall, im, p.skyFall.x, p.skyFall.y, Math.min(1, p.skyFall.t / p.skyFall.dur), p.skyFall.spin); return; } // 하늘로 떨어지는 중 (허우적대는 달리기 그림)
     if (this.castGather && dt > 0) { // 시전 중: 둘레에서 손끝으로 빨려 드는 원소 알갱이 (끝으로 갈수록 빽빽하게)
       const cg = this.castGather; cg.t -= dt;
       if (cg.t <= 0 || !(p.castT > 0)) this.castGather = null;
@@ -1821,17 +1825,18 @@ export class Renderer {
     const img = sprite(name, art.tint || '', p.hitFlash > 0 ? '#ff6060' : false, p.dir < 0);
     const pose = this.playerPose(w, p);
     if (img && img.height < 26) pose.hy *= img.height / 26; // 키가 작은 종족은 손도 낮게
-    const lift = (p.air || 0) + pose.lift;
+    this.floatK = Math.max(0, Math.min(1, (this.floatK || 0) + (p.floating ? dt : -dt) * 6)); const fk = this.floatK; // 부양 물약: 허공 위에서는 조각구름을 밟고 떠 있다
+    const lift = (p.air || 0) + pose.lift + fk * (5 + Math.sin(w.t * 3) * 1.4);
     // 몸에 두르는 효과는 타원 대신 실루엣 테두리 빛 + 몸에서 피어오르는 입자로
     const rims = [];
     // 몸에 보이는 효과는 짧은 것만 (음식 · 개운함처럼 오래가는 효과는 왼쪽 위 목록에만). 천천히 숨 쉬듯, 입자는 가끔
-    const bf = Object.values(p.buffs || {}).find((x) => x.color && !x.persist && (x.max || x.t) <= 30);
+    const bf = Object.values(p.buffs || {}).find((x) => x.color && !x.persist && !x.hold && (x.max || x.t) <= 30);
     if (bf) { rims.push([bf.color, 0.3 + 0.06 * Math.sin(w.t * 2.5)]); if (dt > 0 && Math.random() < 0.06) this.parts.push({ x: p.x + (Math.random() - 0.5) * 12, y: p.y - Math.random() * 16 - lift, vx: 0, vy: -18 - Math.random() * 10, t: 0.6, max: 0.6, color: bf.color, g: -6, size: 1 }); }
     if (p.shield > 0) rims.push(['#a8d8ff', 0.38]);
     if (p.parryT > 0) rims.push(['#fff0b0', 0.6]);
     if (p.charging?.lvl >= 3) rims.push(['#ffe080', 0.45 + 0.1 * Math.sin(w.t * 6)]);
     if (this.rimFlash) { this.rimFlash.t -= dt; if (this.rimFlash.t <= 0) this.rimFlash = null; else rims.push([this.rimFlash.color, this.rimFlash.t / this.rimFlash.max]); }
-    this.shadow(p.x, p.y + 4, lift > 4 ? Math.max(3, 6 - lift / 8) : 6);
+    if (fk > 0) floatFoot(g, w, p.x, p.y + 6 - fk * 3 + Math.sin(w.t * 3)); if (!p.floating) this.shadow(p.x, p.y + 4, lift > 4 ? Math.max(3, 6 - lift / 8) : 6); // 하늘에는 그림자가 없다
     if (p.stealthT > 0) g.globalAlpha = 0.32 + 0.08 * Math.sin(w.t * 9);
     let gs = p.buffs?.dragonForm ? 1.2 : 1; // 거대화(giant)는 몸을 키우지 않는다 (2026-12-15 사용자: 공룡 수인만 커서 어색)
     let fallA = 1;

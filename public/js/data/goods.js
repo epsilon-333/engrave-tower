@@ -59,9 +59,10 @@ export const GOODS = {
   scroll_teleport: { name: '이동 주문서', cat: 'scroll', price: 50, desc: '바깥 세계에서 사용하면, 깨운 이동 포탈 가운데 한 곳으로 바로 간다.', use: { kind: 'teleport' }, icon: { t: 'scroll', c: ['#8a6aff'] } },
   scroll_light: { name: '빛의 주문서', cat: 'scroll', price: 25, desc: '읽으면 5분 동안 주위가 밝아진다. 어두운 던전이나 밤길을 다닐 때 유용하다.', use: { kind: 'buff', buff: 'scrollLight', t: 300, color: '#fff0a0', name: '빛의 주문서' }, icon: { t: 'scroll', c: ['#d8b830'] } },
   scroll_haste: { name: '바람의 주문서', cat: 'scroll', price: 35, desc: '읽으면 3분 동안 이동 속도 +25%.', use: { kind: 'buff', buff: 'scrollHaste', t: 180, mods: { moveSpeed: 1.25 }, color: '#bfffd0', name: '바람의 주문서' }, icon: { t: 'scroll', c: ['#3ab878'] } },
-  scroll_fly: { name: '비행 주문서', cat: 'scroll', price: 100, buy: 300, desc: '읽으면 3분 동안 허공 위를 걷는다.', use: { kind: 'buff', buff: 'skyWalk', t: 180, color: '#bfe8ff', name: '비행' }, icon: { t: 'scroll', c: ['#8ad8ff'] } },
   shadowScroll: { name: '그림자 두루마리', cat: 'scroll', price: 100, buy: 400, desc: '지도에서 밝힌 곳 아무 데로 그림자처럼 옮겨 간다.', use: { kind: 'shadowWarp' }, icon: { t: 'scroll', c: ['#5a3a7a'] } },
   scroll_reveal: { name: '탐색 주문서', cat: 'scroll', price: 60, desc: '읽으면 지금 있는 던전 층의 지도가 모두 드러난다. 바깥 세계에서는 둘레의 넓은 땅이 드러난다.', use: { kind: 'reveal' }, icon: { t: 'scroll', c: ['#c83a3a'] } },
+  // 부양 물약 (2026-12-25 사용자): 짧다 · 허공 위에 있는 동안만 줄어든다 · 수호자 · 주인 층에서는 효력이 없다 (sim/towerzone.js)
+  floatPotion: { name: '부양 물약', cat: 'potion', price: 100, buy: 300, desc: '마시면 허공에 15초 동안 떠 있을 수 있다. 시간은 허공 위에 있을 때만 줄어든다. 보스전에서는 효력이 없다.', use: { kind: 'float', t: 15 }, icon: { t: 'potion', c: ['#8ad8ff'], k: 2 } },
   // ── 물약 (가방에서 '마시기' · Z로 빨리 마시기 · 한 번 마시면 8초 뒤에 다시) ──
   soulCandle: { name: '혼의 촛불', cat: 'potion', price: 300, buy: 1000, desc: '쓰러진 동료를 모두 그 자리에서 일으킨다. 탑 안에서는 쓸 수 없다.', use: { kind: 'mercRevive' }, icon: { t: 'potion', c: ['#9ad8ff'] } },
   potion1: { name: '체력 포션', cat: 'potion', price: 20, buy: 50, desc: '마시면 체력을 30% 되찾는다.', use: { kind: 'potion', heal: 0.3 }, icon: { t: 'potion', c: ['#e04a4a'] } },
@@ -357,7 +358,7 @@ export const REINFORCE_STEP = 0.06, REINFORCE_ARMOR = 0.02, REINFORCE_GEAR = 0.1
 
 // ── 잡화점: 파는 것 · 시세 (1시간마다 종류별로 값이 오르내리고, 두 가지는 인기 상품 ×1.8) ──
 export const SHOP_STOCK = ['potion1', 'potion2', 'potion3', 'turnipSeed', 'wheatSeed', 'carrotSeed', 'potatoSeed', 'strawberrySeed', 'pumpkinSeed', 'worm'];
-export const SCROLL_SHOP = ['scroll_breath', 'scroll_return', 'scroll_teleport', 'scroll_light', 'scroll_haste', 'scroll_reveal', 'scroll_fly']; // 마탑에서 판다
+export const SCROLL_SHOP = ['scroll_breath', 'scroll_return', 'scroll_teleport', 'scroll_light', 'scroll_haste', 'scroll_reveal', 'floatPotion']; // 마탑에서 판다
 // 사는 값: buy가 있으면 그대로 (포션 50 · 500 · 1000, 2026-12-04 사용자) · 씨앗 · 그 밖은 원래 값 ×3
 export const buyPrice = (id) => (GOODS[id].buy ? GOODS[id].buy : GOODS[id].cat === 'seed' ? Math.round(CROPS[GOODS[id].crop].seedPrice * 1.5) : Math.max(3, GOODS[id].price * 3));
 const SELL_CATS = ['ore', 'gem', 'wood', 'forage', 'dig', 'fish', 'crop', 'junk', 'bait', 'seed'];

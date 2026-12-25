@@ -96,7 +96,7 @@ export function createClimb(ctx) {
     w.codexStart = same ? prev.codexStart : ctx.codexNow();
     w.player.hp = Math.max(1, Math.round((r.hpFrac ?? 1) * w.d.maxHp));
     if (r.res != null) w.player.res = r.res;
-    if (same) for (const k of ['skyWalk', 'scrollHaste', 'scrollLight', 'waterBreath']) if (prev.player.buffs[k]?.t > 0) w.player.buffs[k] = { ...prev.player.buffs[k] }; // 주문서는 층을 넘어가도 남은 시간만큼 (2026-12-15 사용자)
+    if (same && prev.player.buffs.float?.t > 0) { w.player.buffs.float = { ...prev.player.buffs.float }; if (fk !== 'fight' && w.voidZone) ctx.note?.('보스전에서는 부양 물약의 효력이 없다 · 남은 시간은 그대로'); } // 부양 물약은 다음 층까지 남은 만큼
     if (r.mercs?.length) w.addMercs(r.mercs); // 함께 오르는 용병 (쓰러진 용병은 다음 층에서 30%로 일어난다)
     ctx.setWorld(w, co);
     const rec = recLevel(f), low = S().level < rec;
@@ -128,8 +128,8 @@ export function createClimb(ctx) {
         c.lords[act.n] = (c.lords[act.n] || 0) + 1;
         if (first && act.n === 5) setTimeout(() => ctx.showModal(`<h2>사령술사가 쓰러졌다</h2>
           <p class="lvup">탑 한가운데의 빛이 다시 타오른다.</p>
-          <p>삼백 년 전 마지막 왕이 닫은 문 너머, 잠들어 있던 <b>탑의 기억</b>이 깨어난다. 오를수록 그날의 진실에 다가간다.</p>
-          <p class="muted">위쪽 탑이 열렸다</p>
+          <p>51층부터는 떠 있는 섬이다. 허공에 빠지면 탑 밖으로 떨어지고 등반이 끝난다.</p>
+          <p class="muted">바람결 마을 촌장이 허공에서 쓸 물약을 준비해 두었다</p>
           <div class="actions"><button data-close>계속</button></div>`), 1200); // 본편 끝 (50층)
         if (s.f < CLIMB_TOP) ctx.banner({ text: '체크포인트', sub: `${s.f + 1}층${first && act.n === 1 && !ctx.locked?.('oath') ? ' · 서약이 열렸다' : ''}`, t: 4, color: '#8ad8ff' });
       }

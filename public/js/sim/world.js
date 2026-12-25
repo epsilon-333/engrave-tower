@@ -936,7 +936,7 @@ export class World {
       if (R.decay && this.t - p.lastFight > 3 && !p.buffs.berserk) p.res = Math.max(0, p.res - R.decay * DT);
     }
     // 버프·시전·받아치기
-    for (const [k, bf] of Object.entries(p.buffs)) { bf.t -= DT; if (bf.t <= 0) delete p.buffs[k]; }
+    for (const [k, bf] of Object.entries(p.buffs)) { if (bf.hold) continue; /* 부양: 허공 위에서만 줄어든다 (towerzone.js) */ bf.t -= DT; if (bf.t <= 0) delete p.buffs[k]; }
     if (p.elemBonusT > 0) p.elemBonusT -= DT;
     if (p.parryT > 0) p.parryT -= DT;
     const cdRate = this.mod('cdRate');
@@ -2463,6 +2463,12 @@ export class World {
       if (p.hp >= this.d.maxHp) { say('체력이 가득하다'); return false; }
       if (!this._consumeNow) return this.startConsume('drink', EAT_T.potion, () => this.useItem(id));
       this.heal(this.d.maxHp * u.heal, 'potion'); p.potionCd = POTION_CD;
+      this.emit({ t: 'potion', x: p.x, y: p.y, color: g.icon.c[0] });
+    } else if (u.kind === 'float') { // 부양 물약: 못 쓰는 자리에서는 까닭을 알리고 닳지 않는다
+      const why = !this.voidZone ? '허공이 있는 층에서만 마신다' : this.climb?.kind !== 'fight' ? '보스전에서는 효력이 없다' : (p.buffs.float?.t || 0) > u.t - 1 ? '이미 떠오를 수 있다' : '';
+      if (why) { this.useWhy = why; say(why); return false; }
+      if (!this._consumeNow) return this.startConsume('drink', EAT_T.potion, () => this.useItem(id));
+      p.buffs.float = { t: u.t, max: u.t, hold: true, mods: {}, name: '부양', color: '#bfe8ff' }; p.floatShow = 2.5;
       this.emit({ t: 'potion', x: p.x, y: p.y, color: g.icon.c[0] });
     } else if (u.kind === 'mercRevive') {
       if (!this.reviveMercs()) { say('쓰러진 동료가 없다'); return false; }

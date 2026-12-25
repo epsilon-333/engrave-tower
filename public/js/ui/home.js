@@ -245,8 +245,8 @@ export function homeClick(hub, act, t) {
     case 'useItem': { // 물약 · 주문서: 귀환 · 이동은 창을 닫고 바로 옮겨 간다
       const w = hub.getWorld?.(), u = GOODS[id]?.use;
       if (!w || !u) return true;
-      if (w.useItem(id)) { if (u.kind === 'return' || u.kind === 'teleport') hub.onClose(); else hub.toast(`${GOODS[id].name}${u.kind === 'potion' ? '을(를) 마셨다' : u.kind === 'mercRevive' ? '을(를) 켰다' : '을(를) 읽었다'}`); }
-      else hub.toast(w.player.potionCd > 0 && u.kind === 'potion' ? `아직 마실 수 없다 (${Math.ceil(w.player.potionCd)}초)` : '지금은 쓸 수 없다');
+      if (w.useItem(id)) { if (u.kind === 'return' || u.kind === 'teleport') hub.onClose(); else hub.toast(`${GOODS[id].name}${u.kind === 'potion' || u.kind === 'float' ? '을(를) 마신다' : u.kind === 'mercRevive' ? '을(를) 켰다' : '을(를) 읽었다'}`); }
+      else hub.toast(w.player.potionCd > 0 && u.kind === 'potion' ? `아직 마실 수 없다 (${Math.ceil(w.player.potionCd)}초)` : u.kind === 'float' && w.useWhy || '지금은 쓸 수 없다');
       return true;
     }
     case 'quick': s.quickFood = s.quickFood === id ? null : id; hub.toast(s.quickFood ? `${GOODS[id].name} → 빠른 칸 (H로 먹기)` : '빠른 칸을 비웠다'); return true;
@@ -308,7 +308,7 @@ export function homeClick(hub, act, t) {
 // 가방 칸의 '먹기' · '빠른 칸' 버튼
 export function foodButtons(s, id) {
   const u = GOODS[id]?.use;
-  if (u) return `<div class="mvb"><button class="sm" data-act="useItem" data-id="${id}">${u.kind === 'potion' ? '마시기' : u.kind === 'mercRevive' ? '쓰기' : '읽기'}</button></div>`; // 물약 · 주문서
+  if (u) return `<div class="mvb"><button class="sm" data-act="useItem" data-id="${id}">${u.kind === 'potion' || u.kind === 'float' ? '마시기' : u.kind === 'mercRevive' ? '쓰기' : '읽기'}</button></div>`; // 물약 · 주문서
   if (!eatInfo(id)) return '';
   return `<div class="mvb"><button class="sm" data-act="eat" data-id="${id}">먹기</button>${parseDish(id) ? `<button class="sm ${s.quickFood === id ? 'on' : 'ghost'}" data-act="quick" data-id="${id}">H</button>` : ''}</div>`;
 }

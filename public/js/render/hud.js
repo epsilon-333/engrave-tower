@@ -289,6 +289,7 @@ export const HudMethods = {
       tips.push({ x: bxx, y: ry, w: lw + 3 * u, h: 10 * u, title: nm, color: bf.color || '#ffffff', left: bf.t, get lines() { // 설명은 마우스를 올렸을 때만 만든다
         const lines = modLines(bf.mods);
         if (!lines.length && sk?.desc) lines.push(sk.desc.replace(/\s*(마력|기력|분노|마나|기운|영혼)\s*\d+\.?$/, ''));
+        if (id === 'float') lines.push('허공 위에 있을 때만 줄어든다.', '보스전에서는 효력이 없다.');
         if (bf.persist) lines.push(id === 'meal' ? '음식 효과 · 새 음식을 먹으면 바뀐다' : id === 'rested' ? '잘 자고 일어난 효과 · 저녁 6시까지' : '오래가는 효과', '게임 시간으로 끝난다 (집을 드나들어도 이어진다)');
         return lines;
       } });
@@ -551,7 +552,7 @@ export const HudMethods = {
       this.text(`첫걸음 ${P.n}/${P.total} · ${P.name}`, x + 7 * u, y + 7 * u, tu, '#f0b848', 'left', false);
       const pw = Math.max(3, Math.floor((tw - 14 * u - (P.total - 1) * u) / P.total)), py = y + h - 4 * u;
       for (let i = 0; i < P.total; i++) { const on = i < P.n - 1, now = i === P.n - 1; g.fillStyle = on ? '#f0b848' : now ? (Math.floor(w.t * 2) % 2 ? '#f0b848' : '#8a6a30') : '#3a2a1a'; g.fillRect(Math.round(x + 7 * u + i * (pw + u)), Math.round(py), pw, Math.max(1, u)); }
-    } else this.text(`여정 ${J.n}/${J.total}${J.done ? ' · 완료' : ''}`, x + 7 * u, y + 7 * u, tu, J.done ? '#8fcf7a' : '#c8b88a', 'left', false);
+    } else this.text(J.n == null ? J.tag || '따라가기' : `여정 ${J.n}/${J.total}${J.done ? ' · 완료' : ''}`, x + 7 * u, y + 7 * u, tu, J.done ? '#8fcf7a' : '#c8b88a', 'left', false);
     let tx = x + 7 * u;
     if (kw) { // 키캡: 밝은 놋쇠 칸 + 어두운 글씨
       const ky = Math.round(y + 13 * u), kh = 12 * u;

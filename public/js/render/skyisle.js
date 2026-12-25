@@ -18,6 +18,7 @@ const ISLE = {
 };
 const kind = (w) => (w.zone?.gimmick === 'space' ? 'space' : w.climb?.f === 55 ? 'storm' : 'day');
 
+export const isleSoil = (w) => ISLE[kind(w)].soil; // 떨어질 때 같이 부서지는 흙 색
 export function* isleSteps(g, world) { // 쉬어 가며 깎는다 (고래가 바닥을 무너뜨릴 때 예고하는 동안 미리)
   yield; const { tw, th, tiles } = world, W = tw * TILE, H = th * TILE, S = ISLE[kind(world)], C = { rim: hex(S.rim), lip: hex(S.lip), hi: hex(S.hi), soil: S.soil.map(hex), rock: S.rock.map(hex), hang: S.hang?.map(hex), vein: S.vein?.map(hex) };
   const oc = (x, y) => (x < 0 || y < 0 || x >= tw || y >= th || tiles[y * tw + x] === T_LIQUID ? 0 : 1);
@@ -55,6 +56,33 @@ export function* isleSteps(g, world) { // 쉬어 가며 깎는다 (고래가 바
   for (let i = 0, n = 0; i < 90 && n < 13; i++) { const x = Math.floor(h2(i, 5, 41) * (W - 40)) + 20, y = Math.floor(h2(i, 6, 41) * (H - 50)) + 20, r = 4 + Math.floor(h2(i, 7, 41) * 6); let ok = true; for (const [a, b] of [[-r - 7, -r - 8], [r + 7, -r - 8], [-r - 7, r + 9], [r + 7, r + 9], [0, -r - 34]]) if (at(x + a, y + b) || (D[(Math.max(0, Math.min(H - 1, y + b)) * W + Math.max(0, Math.min(W - 1, x + a))) * 4 + 3])) ok = false; if (!ok) continue; n++;
     for (let X = -r - 1; X <= r + 1; X++) { const e = 1 - (X / (r + 1)) ** 2; if (e <= 0) continue; const top = -Math.round(2.4 * e ** 0.5 + vn(x + X, y, 4, 13) * 1.6), bot = Math.round((r * 1.25) * e * (0.6 + 0.7 * vn(x + X, y, 3, 14))); for (let Y = top; Y <= bot; Y++) { const a = vn(x + X, y + Y, 4, 15); put(x + X, y + Y, Y === bot || X === -r || X === r ? C.rock[0] : Y === top ? C.lip : Y < top + 2 && C.hang ? C.hang[1] : C.rock[Math.max(1, Math.min(4, (a > 0.55 ? 3 : 2) + (X < -r * 0.2 ? 1 : 0) - (Y > bot * 0.5 ? 1 : 0)))]); } } }
   g.putImageData(im, 0, 0);
+}
+
+// 떨어지는 몸을 가릴 섬 (2026-12-25 · 사용자: 떨어질 때 땅 위로 떨어진다): 떨어지는 자리보다 앞(남쪽)에 있는 땅은 몸을 가린다 · 뒤(북쪽) 섬의 밑동은 몸 뒤에 있다
+//   칸마다 아래로 내려가며 처음 만나는 땅의 윗가장자리를 찾고 그 아래를 모두 채운 그림 (한 번 떨어질 때 한 장)
+export const FALL = { w: 168, h: 260, ox: 84, oy: 96 };
+export function fallMask(map, w, x, y) {
+  const c = document.createElement('canvas'); c.width = FALL.w; c.height = FALL.h; const g = c.getContext('2d', { willReadFrequently: true });
+  const X0 = Math.round(x) - FALL.ox, Y0 = Math.round(y) - FALL.oy, foot = FALL.oy + 4, h = FALL.h - foot, D = map.getContext('2d', { willReadFrequently: true }).getImageData(X0, Y0 + foot, FALL.w, h).data, on = (i, j) => D[(j * FALL.w + i) * 4 + 3] > 0;
+  g.fillStyle = '#000';
+  for (let i = 0; i < FALL.w; i++) for (let j = 1; j < h; j++) {
+    if (!on(i, j) || w.tileAt(X0 + i, Y0 + foot + j) === T_LIQUID) continue;
+    let t = j; while (t > 1 && j - t < 7 && on(i, t - 1)) t--; // 둥글게 깎은 가장자리는 허공 칸으로 몇 점 나와 있다
+    g.fillRect(i, foot + t, 1, h - t); break;
+  }
+  return c;
+}
+
+// ── 부양 물약 (2026-12-25 사용자) ─────
+// 발밑: 몸을 받치는 조각구름 두 장 (번갈아 부푼다) · 머리 위: 깃털 다섯 = 남은 시간 (하나에 3초 · 다 된 깃털은 떨어져 날아간다)
+const PUFF = [['....aaa.......', '..aaabaaaa....', '.aabbbbabbaaa.', 'aabbbbbbbbbbca', '.cbbccbbbccbc.', '...cc...cc....'], ['......aaa.....', '....aabaaaa...', '.aaabbbbabbaa.', 'acbbbbbbbbbbaa', '.cbccbbbccbbc.', '....cc..cc....']];
+const PLUME = ['......a', '...aaca', '..aacab', '.aacab.', '.acab.b', '.cabb..', 'c.b....', 'c......'];
+const FP = { a: '#ffffff', b: '#cfeaff', c: '#86b6e0', d: '#3c5a86' }, FL = { a: '#ffe6dc', b: '#ffae96', c: '#dc6450', d: '#7a2c28' };
+export function floatFoot(g, w, x, y) { bmp(g, PUFF[Math.floor(w.t * 3) % 2], x, y, FP, 0.95); for (let i = 0; i < 3; i++) { const u = (w.t * 0.8 + i / 3) % 1; g.globalAlpha = 0.8 * (1 - u); g.fillStyle = '#e8f6ff'; g.fillRect(Math.round(x + (i - 1) * 5 + Math.sin(u * 6 + i) * 2), Math.round(y + 3 + u * 11), u < 0.5 ? 2 : 1, 1); } g.globalAlpha = 1; }
+export function floatPips(g, w) {
+  const p = w.player, F = p.buffs.float, on = p.floating || p.floatShow > 0; if (!on || !F) return;
+  const n = 5, k = F.t / F.max * n, low = F.t < 3.1, y = p.y - 38 + (low ? Math.sin(w.t * 34) : 0);
+  for (let i = 0; i < n; i++) { const f = k - i, x = p.x - (n - 1) * 4.5 + i * 9; if (f > 0) { for (const [a, b] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) bmp(g, PLUME, x + a, y + b, { a: '#16263c', b: '#16263c', c: '#16263c', d: '#16263c' }, 0.85); bmp(g, PLUME, x, y, low && Math.floor(w.t * 8) % 2 ? FL : FP); } else if (f > -0.22) { const u = -f / 0.22; bmp(g, PLUME, x + Math.sin(u * 7) * 3 + u * 6, y + u * 12, FP, 1 - u); } }
 }
 
 // ── 하늘 ─────
