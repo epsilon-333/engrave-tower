@@ -68,7 +68,7 @@ for (const k of ['burn', 'poison', 'chill', 'bleed']) { const w = W({ back: 'pIm
 // 지형: 늪 · 용암 · 아가미 · 깃털 발 (플래그가 서고 계산에 쓰인다)
 for (const [id, fl] of [['pBogWalk', 'bogWalk'], ['pFireFeet', 'lavaWalk'], ['pGills', 'gills'], ['pFeather', 'featherFall']]) ok(mk({ back: id }).flags.has(fl), `${id}: ${fl}`);
 { // 아가미: 물속 숨 최대 2배
-  const w = W({ back: 'pGills' }), w0 = W({}); for (const x of [w, w0]) { x.map.underwater = true; x.player.breath = null; x.updateWater({}); }
+  const w = W({ back: 'pGills' }), w0 = W({}); for (const x of [w, w0]) { x.seaFlood = { t: 9, air: 9, dmg: 0.05, spots: [] }; x.player.breath = null; x.updateWater({}); }
   ok(Math.abs(w.player.breathMax / w0.player.breathMax - 2) < 1e-6, `아가미: 숨 2배 (${w0.player.breathMax}→${w.player.breathMax})`);
   for (const x of [w, w0]) { x.player.breath = 0; x.player.drownT = 0; x.player.hp = x.d.maxHp; x.updateWater({}); }
   ok(Math.abs((w.d.maxHp - w.player.hp) / (w0.d.maxHp - w0.player.hp) - 0.5) < 1e-6, '아가미: 숨 막힘 피해 절반');

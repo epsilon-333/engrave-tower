@@ -147,11 +147,11 @@ export function lifeClick(hub, act, t) {
 }
 
 // ───── 도감: 물고기 ─────
-const WATER_NAME = { fresh: '호수 · 연못', river: '강', sea: '바다', bog: '늪', lava: '용암 (화염 낚싯대)', cave: '동굴 물', palace: '용궁' };
+const WATER_NAME = { fresh: '호수 · 연못', river: '강', sea: '바다', bog: '늪', lava: '용암 (화염 낚싯대)', cave: '동굴 물' };
 const BIOME_NAME = { plains: '시작 평원', meadow: '꽃바람 들판', forest: '이끼 숲', swamp: '독늪', ruins: '폐허 도시', graveyard: '그림자 묘지', snow: '서리 설원', mountains: '북쪽 바위산', volcano: '화산 지대', wasteland: '메마른 황야', jungle: '원시림', lake: '거울 호수', tower: '각인의 탑 둘레', coast: '바닷가' };
 export function fishCodex(s) {
   const rows = Object.entries(FISH).map(([id, f]) => {
-    const log = s.fishLog?.[id], where = `${f.water.map((w) => WATER_NAME[w]).join(' · ')}${f.biome ? ` (${f.biome.map((b) => BIOME_NAME[b]).join(' · ')})` : ''}${f.near === 'palace' ? ' · 용궁 가까이' : ''}`;
+    const log = s.fishLog?.[id], where = `${f.water.map((w) => WATER_NAME[w]).join(' · ')}${f.biome ? ` (${f.biome.map((b) => BIOME_NAME[b]).join(' · ')})` : ''}`;
     if (!log) return `<div class="li off fishrow"><span class="gi"></span><span>??? <small>박자 ${'★'.repeat(f.beat)}${'☆'.repeat(5 - f.beat)} · 사는 곳: ${where}</small></span></div>`;
     return `<div class="li on fishrow">${ico(id)}<span><b>${f.name}</b>${f.legend ? ' <em class="up">전설</em>' : ''} <small>박자 ${'★'.repeat(f.beat)}${'☆'.repeat(5 - f.beat)} · 잡은 수 ${log.n} · 최대 ${log.best}cm (${f.size[0]}~${f.size[1]}cm) · ${where} · ◆ ${f.price}</small></span></div>`;
   }).join('');

@@ -32,6 +32,10 @@ const b = computeBuild({ race: 'knight', level: 30, alloc: { str: 30 }, engravin
   ok(s.bag.floatPotion === 2 && s.bag.wood === 3 && !s.tools.shovel && s.tools.axe === 2 && !s.artifacts && s.knack.n.fish === 7 && !s.knack.got && !s.nodes.d3 && s.nodes.n4, '없앤 것만 치웠다');
   ok(codexPoints(s) === 3 + 4 + 3, `도감 점수는 그대로 ${codexPoints(s)}`);
   ok(refundRemoved(s) === 0 && codexPoints(s) === 10, '두 번 돌려주지 않는다');
+  const q = { gold: 0, bag: {}, abilities: { waterBlessing: true }, learned: ['dive', 'sweep'], effects: [{ id: 'waterBreath' }], codex: { kills: {}, places: { 'palace:용궁': 1 } }, zoneMemory: { seabed: {}, world: {} }, jobs: { eil: { dg: 'palace' }, gar: { kind: 'kill' } } }, was = codexPoints(q);
+  refundRemoved(q); ok(q.bag.pearl === 1 && !q.abilities && q.learned.length === 1 && !q.effects.length && !q.zoneMemory.seabed && !q.jobs.eil && q.jobs.gar && codexPoints(q) === was, '바닷속: 진주를 돌려주고 기술 · 기록만 치운다');
+  const { CORE_FROM } = await import(root + '/data/cores.js'), { MONSTERS } = await import(root + '/data/monsters.js');
+  const lost = Object.entries(CORE_FROM).filter(([, m]) => !MONSTERS[m] || MONSTERS[m].gone); ok(!lost.length, `없앤 몬스터에게 묶인 핵 ${lost.length} ${lost}`);
 }
 
 // 5) 여정을 맡기는 사람: 말 걸기 → 하기 → 알리기 (새 저장만)

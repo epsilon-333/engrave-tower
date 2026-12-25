@@ -765,7 +765,6 @@ export const EventMethods = {
         sfx(ev.elem === 'ice' ? 'freeze' : ev.elem === 'lightning' ? 'cast' : 'skill', { vol: 0.5, rate: 1.3 });
         return true;
       }
-      case 'waterBreath': for (let i = 0; i < 16; i++) P({ x: ev.x + (rnd() - 0.5) * 16, y: ev.y - rnd() * 8, vx: (rnd() - 0.5) * 10, vy: -30 - rnd() * 30, t: 1, max: 1, color: '#bfe8ff', g: -10, bubble: true }); sfx('drop', { vol: 0.5, rate: 0.8 }); return true;
       case 'splash': for (let i = 0; i < (ev.big ? 22 : 10); i++) P({ x: ev.x + (rnd() - 0.5) * 10, y: ev.y, vx: (rnd() - 0.5) * 70, vy: -50 - rnd() * 60, t: 0.6, max: 0.6, color: rnd() < 0.5 ? '#e8f8ff' : '#8ad0f0', g: 260 }); sfx('drop', { vol: ev.big ? 0.8 : 0.45, rate: ev.big ? 0.6 : 1.1 }); return true;
       case 'boatOn': case 'boatOff': for (let i = 0; i < 8; i++) P({ x: ev.x + (rnd() - 0.5) * 16, y: ev.y + 4, vx: (rnd() - 0.5) * 40, vy: -20 - rnd() * 20, t: 0.4, max: 0.4, color: '#e8f8ff', g: 200 }); sfx('step', { vol: 0.5, rate: 0.7 }); return true;
       case 'hopStart': for (let i = 0; i < 6; i++) P({ x: ev.x + (rnd() - 0.5) * 8, y: ev.y + 4, vx: (rnd() - 0.5) * 30, vy: -8 - rnd() * 10, t: 0.4, max: 0.4, color: '#a89880', g: 20, big: true }); sfx('dash', { vol: 0.4, rate: 1.3 }); return true;

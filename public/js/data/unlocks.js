@@ -10,7 +10,7 @@ export const UNLOCKS = [
   { f: 20, regions: ['ruins', 'jungle', 'volcano'], systems: ['farming', 'social'] },
   { f: 30, regions: ['wasteland', 'mountains'], systems: ['sailing', 'raid:golem'] },
   { f: 40, regions: ['snow', 'graveyard'], systems: ['raid:queen'] },
-  { f: 50, regions: ['canyon'], systems: ['oath', 'raid:dragon'], entrances: ['palace'] },
+  { f: 50, regions: ['canyon'], systems: ['oath', 'raid:dragon'] },
 ];
 
 export const SYSTEM_NAME = {

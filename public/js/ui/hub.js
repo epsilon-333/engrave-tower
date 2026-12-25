@@ -12,7 +12,7 @@ import { monsterWhere, whereText, towerOnly, echoSources } from '../data/where.j
 import { ITEMS, STYLES, WEAPON_SKILLS, weaponHands, WCAT_NAME, weaponCat, gearKind, swordKind, addItem, baseId } from '../data/items.js';
 import { MONSTERS, ECHOES, ZONES, TOWER_ZONES, ALL_ZONES } from '../data/monsters.js';
 import { WORLD_ZONE, ENTRANCES } from '../data/maps/overworld.js';
-import { LABY_ZONE, PALACE_ZONE } from '../data/maps/interiors.js';
+import { LABY_ZONE } from '../data/maps/interiors.js';
 import { computeBuild, encodeLoadout, decodeLoadout, SLOTS, SLOT_KEYS, fitEngravings, twoHandBonus, weaponFamily, FAMILY_NAME } from '../sim/build.js';
 import { condText, evalCond } from '../sim/conditions.js';
 import { TALKERS, TALKER_IDS, jobState, jobOffer, jobProgress, jobGoal, jobWhere } from '../data/talk.js';
@@ -53,7 +53,7 @@ import { skillScale, weaponStat, SKILL_PERKS, WEAPON_PERKS, CLASS_STATS } from '
 import { bagTab, tradeTab, forgeTab, lifeClick, fishCodex } from './life.js';
 import { whereTab } from './where.js';
 import { mountGearPreview } from './gearpreview.js';
-import { storageTab, cookTab, craftTab, fuseTab, learnTab, homeClick } from './home.js';
+import { storageTab, cookTab, craftTab, fuseTab, homeClick } from './home.js';
 
 import { markLinks, PASSIVE_LINK_TEXT } from '../data/passives.js';
 import { openTiers, tierName, tierText } from '../data/coreasc.js';
@@ -107,11 +107,11 @@ export class Hub {
     const s = this.s, b = computeBuild(toLoadout(s));
     this.b = b;
     // 그 집(시설)에서 연 창이면 그 시설의 탭 + 언제나 쓸 수 있는 탭(캐릭터 · 가방 · 도감)만 보인다
-    const tabs = [['char', '캐릭터'], ['skills', '스킬'], ['gear', '장비'], ['where', '어디서 얻나'], ['altar', '공명 제단'], ['shop', '대장간'], ['forge', '제작'], ['fuse', '핵 승급'], ['trade', '잡화점'], ['learn', '기술 배우기'], ['cook', '부엌'], ['storage', '보관함'], ['quest', '의뢰'], ['hunt', '관문 정보'], ['bag', '가방'], ['codex', '도감']]
+    const tabs = [['char', '캐릭터'], ['skills', '스킬'], ['gear', '장비'], ['where', '어디서 얻나'], ['altar', '공명 제단'], ['shop', '대장간'], ['forge', '제작'], ['fuse', '핵 승급'], ['trade', '잡화점'], ['cook', '부엌'], ['storage', '보관함'], ['quest', '의뢰'], ['hunt', '관문 정보'], ['bag', '가방'], ['codex', '도감']]
       .filter(([k]) => !this.allowed || this.allowed.includes(k));
     if (!tabs.some(([k]) => k === this.tab)) this.tab = tabs[0][0];
     // 왼쪽 세로 탭 (묶음별): 나 · 세계 · 시설 — 시설 탭은 그 시설에서 열었을 때만 보인다
-    const GROUPS = [['나', ['char', 'skills', 'gear', 'bag', 'altar']], ['세계', ['codex', 'quest', 'where', 'hunt']], ['시설', ['shop', 'forge', 'fuse', 'trade', 'learn', 'cook', 'storage']]];
+    const GROUPS = [['나', ['char', 'skills', 'gear', 'bag', 'altar']], ['세계', ['codex', 'quest', 'where', 'hunt']], ['시설', ['shop', 'forge', 'fuse', 'trade', 'cook', 'storage']]];
     const tabName = Object.fromEntries(tabs);
     const dot = (k) => `${k === 'char' && s.points ? ` <b class="dot" title="나눌 스탯 포인트 ${s.points}점">${s.points}</b>` : ''}${k === 'quest' && TALKER_IDS.some((id) => jobState(s, id) === 'ready') ? ' <b class="dot" title="다 한 일거리가 있다">!</b>' : ''}`;
     const rail = GROUPS.map(([gname, ks]) => { const list = ks.filter((k) => tabName[k]); return list.length ? `<div class="rail-g"><div class="rail-h">${gname}</div>${list.map((k) => `<button data-tab="${k}" class="${this.tab === k ? 'on' : ''}">${tabName[k]}${dot(k)}</button>`).join('')}</div>` : ''; }).join('');
@@ -135,7 +135,6 @@ export class Hub {
   tab_cook(s) { return cookTab(s, this); }
   tab_craft(s) { return craftTab(s, this); }
   tab_fuse(s) { return fuseTab(s, this); }
-  tab_learn(s, b) { return learnTab(s, this, b); }
   tab_skills(s, b) { return this.skillPanel(s, b); } // 스킬 (K): 제단에 가지 않아도 Q · E · R · F 를 본다
   tab_trade(s) { return tradeTab(s); }
   tab_forge(s) { return forgeTab(s); }
@@ -790,7 +789,6 @@ function codexGroups() {
     ...TOWER_ZONES.map((z) => ({ name: `각인의 탑 ${z.floor * 10 - 9}~${z.floor * 10}층 · ${z.name} (탑 전용)`, ids: [...z.pool] })),
     { name: `${WORLD_ZONE.name} · 들판과 동굴`, ids: [...WORLD_ZONE.pool, ...Object.values(ENTRANCES).map((d) => d.elite).filter(Boolean)] },
     { name: LABY_ZONE.name, ids: [...LABY_ZONE.pool, LABY_ZONE.elite] },
-    { name: PALACE_ZONE.name, ids: [...PALACE_ZONE.pool, PALACE_ZONE.elite] },
     { name: '각인의 탑 수호자 · 주인 (탑 전용)', ids: Object.keys(MONSTERS).filter((id) => towerOnly(id)) },
   ];
   const seen = new Set();

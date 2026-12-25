@@ -400,16 +400,6 @@ export const HudMethods = {
       this.text(gKeyCap(), tx - tw2 / 2 + 8 * u, ty, u, '#002030', 'center', false, true);
       this.text(label, tx + 7 * u, ty, u, '#e0f6ff', 'center', false);
     }
-    // 숨 (바닷속): 거품 열 개
-    if (w.map.underwater && p.breathMax && p.breath != null) {
-      const n = 10, k = p.breath / p.breathMax, full = Math.ceil(k * n - 0.001), bx0 = bx, by0 = ry + 8 * u;
-      this.text(p.buffs.waterBreath ? '숨 · 수중 호흡 중' : `숨 ${Math.ceil(p.breath)}초`, bx0, by0, Math.max(1, u - 1), k < 0.3 ? '#e8907c' : '#bfe8ff');
-      for (let i = 0; i < n; i++) {
-        const x = bx0 + 70 * u + i * 9 * u, y = by0, on = i < full, last = i === full - 1 && k * n % 1 < 0.35 && !p.buffs.waterBreath;
-        g.strokeStyle = on ? '#e0f6ff' : 'rgba(224,246,255,0.25)'; g.lineWidth = u; g.beginPath(); g.arc(x, y, (last ? 2.4 : 3) * u, 0, Math.PI * 2); g.stroke();
-        if (on) { g.fillStyle = 'rgba(160,220,255,0.35)'; g.beginPath(); g.arc(x, y, 2.5 * u, 0, Math.PI * 2); g.fill(); g.fillStyle = '#ffffff'; g.fillRect(x - u, y - 2 * u, u, u); }
-      }
-    }
     // 위쪽 가운데 글(결투 · 탑 시간, 정예 체력바)은 저장 안내 칩 아래에 둔다
     const topY = Math.max(46 * u, this.topSafe() + 9 * u);
     // 결투: 남은 시간 (30초 안쪽은 붉게)

@@ -23,7 +23,7 @@ export function newSave(race) {
     codex: { kills: {}, echoes: {}, reactions: {}, condSeen: {}, places: {} },
     story: newStory(),
     runs: 0, seed: (Date.now() % 1e9) | 0,
-    time: newClock(), effects: [], learned: [], abilities: {}, crafted: {}, chest: {}, bagCap: 30, dishLog: {}, quickFood: null,
+    time: newClock(), effects: [], learned: [], crafted: {}, chest: {}, bagCap: 30, dishLog: {}, quickFood: null,
     ...newLife(),
   };
 }
@@ -83,7 +83,7 @@ export function clearSave() {
 }
 
 export function toLoadout(s) {
-  return { welem: s.welem || {}, loadBonus: s.loadBonus || 0, bloodAwake: !!s.hidden?.bloodBlade, race: s.race, level: s.level, alloc: s.alloc, engravings: s.slots, gear: s.gear, skills: s.skills, cls: s.cls, engLv: s.engLv, coreLv: s.coreLv, sanctum: s.sanctum, reinforce: s.reinforce, learned: s.learned, abilities: s.abilities, spirit: s.race === 'elf' && s.spirits?.main ? { /* 정령은 엘프만 */ id: s.spirits.main, star: s.spirits.owned?.[s.spirits.main]?.star || 1, lv: spiritLevel(s.spirits.owned?.[s.spirits.main]?.xp) } : null, spirits2: s.cls === 'spiritcaller' ? (s.spirits?.extra || []).filter((id) => s.spirits.owned?.[id] && id !== s.spirits.main).slice(0, 2).map((id) => ({ id, star: s.spirits.owned[id].star || 1, lv: spiritLevel(s.spirits.owned[id].xp) })) : [], train: Object.fromEntries(Object.entries(s.story?.sanct || {}).map(([r, v]) => [r, v.train || 0])) };
+  return { welem: s.welem || {}, loadBonus: s.loadBonus || 0, bloodAwake: !!s.hidden?.bloodBlade, race: s.race, level: s.level, alloc: s.alloc, engravings: s.slots, gear: s.gear, skills: s.skills, cls: s.cls, engLv: s.engLv, coreLv: s.coreLv, sanctum: s.sanctum, reinforce: s.reinforce, learned: s.learned, spirit: s.race === 'elf' && s.spirits?.main ? { /* 정령은 엘프만 */ id: s.spirits.main, star: s.spirits.owned?.[s.spirits.main]?.star || 1, lv: spiritLevel(s.spirits.owned?.[s.spirits.main]?.xp) } : null, spirits2: s.cls === 'spiritcaller' ? (s.spirits?.extra || []).filter((id) => s.spirits.owned?.[id] && id !== s.spirits.main).slice(0, 2).map((id) => ({ id, star: s.spirits.owned[id].star || 1, lv: spiritLevel(s.spirits.owned[id].xp) })) : [], train: Object.fromEntries(Object.entries(s.story?.sanct || {}).map(([r, v]) => [r, v.train || 0])) };
 }
 
 // 사냥 결과 반영. keep = 잔향 보존 비율

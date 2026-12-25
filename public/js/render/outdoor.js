@@ -3,7 +3,6 @@
 import { PixelCtx } from './pixelctx.js';
 import { TILE, T_FLOOR, T_WALL, T_LIQUID, T_CRACK, T_BUILD, T_DEEP } from '../sim/mapgen.js';
 import { G } from '../data/maps/overworld.js';
-import { SB } from '../data/maps/seabed.js';
 import { hash, drawDeco } from './tiles.js';
 import { drawLandmark } from './landmarks.js';
 import { drawVillageProp } from './villageprops.js';
@@ -56,11 +55,6 @@ const caveImg = (kind) => bigImg(kind, 64, 40, (x, y) => {
   }
   return null;
 });
-let WHIRL = null; const whirlImgs = () => WHIRL || (WHIRL = Array.from({ length: 12 }, (_, f) => bigImg('whirl' + f, 64, 48, (x, y) => {
-  const dx = x + 0.5 - 32, dy = (y + 0.5 - 24) / 0.72, d = Math.hypot(dx, dy); if (d > 30) return null; if (d < 3.2) return '#061426';
-  const v = ((Math.atan2(dy, dx) / (Math.PI * 2) * 3 + Math.log(d) * 1.9 - f / 12) % 1 + 1) % 1, n = cobH(x, y, 9), edge = (d - 20) / 10; if (n < edge * 1.05) return null; // 바깥은 물에 녹는다
-  if (d < 6) return v < 0.35 ? '#1c4c78' : '#0c2440'; if (v < 0.1) return d > 24 ? '#a8dcf0' : '#e4f8ff'; if (v < 0.24) return '#84c4e4'; if (v < 0.5) return d < 14 ? '#1e5484' : '#3a86b8'; return d < 11 ? '#123a62' : d < 18 ? '#1c5a8c' : d < 24 ? '#28709f' : null;
-})));
 // 갈라진 땅: 큰 조각 사이로 가는 금이 이어진다
 function crackTile(P, tx, ty, pal) {
   for (let py = 0; py < 16; py++) for (let px = 0; px < 16; px++) {
@@ -163,7 +157,6 @@ export function paintTile(g, w, x, y, ox = 0, oy = 0) {
   const speck = (cols, n, salt) => { for (let i = 0; i < n; i++) { const r = hash(x, y, salt + i); P(cols[r % cols.length], r % 16, (r >>> 5) % 16, 1 + ((r >>> 9) & 1), 1); } };
   const blob = ((hash(x >> 2, y >> 2, 3) % 100) + (hash((x + 2) >> 2, (y + 1) >> 2, 3) % 100)) / 200;
 
-  if (m.underwater) { seabedTile(g, w, x, y, ox, oy); return; }
   if (t === T_DEEP || t === T_LIQUID) { liquid(); return; }
   if (t === T_WALL) { cliff(); return; }
   ground(gr);
@@ -369,49 +362,6 @@ export function chunkJob(w, cx, cy, decoList) {
     g.putImageData(pb.img, 0, 0); g.setTransform(1, 0, 0, 1, -ox, -oy); for (const d of decoList || []) drawDeco(g, d);
     return true;
   } };
-}
-
-// ───── 바닷속 바닥: 모래 물결 · 바위 · 해초 숲 · 산호 · 심해 · 물 밑에서 본 뭍(어두운 바위벽) ─────
-const SEA_PAL = {
-  [SB.SAND]: ['#c8b48a', '#d6c49c', '#e8dcb8', '#a8946a'], [SB.DEEPSAND]: ['#a0927a', '#ae9e84', '#c4b498', '#827462'],
-  [SB.ROCK]: ['#7a8088', '#868c94', '#a0a6ae', '#5c626a'], [SB.KELP]: ['#8e9264', '#9a9e70', '#b4b688', '#6e7248'],
-  [SB.CORAL]: ['#d4b49e', '#e0c2ac', '#f0d8c6', '#b4947e'], [SB.TRENCH]: ['#465060', '#505a6a', '#667080', '#323a48'],
-  [SB.LAKEBED]: ['#867858', '#928462', '#aa9c78', '#665a40'], [SB.WALL]: ['#222c3c', '#263244', '#2e3a4e', '#1a2232'],
-};
-function seabedTile(g, w, x, y, ox, oy) {
-  const m = w.map, tw = w.tw, th = w.th, px = x * TILE, py = y * TILE;
-  const T = (xx, yy) => (xx < 0 || yy < 0 || xx >= tw || yy >= th ? T_WALL : w.tiles[yy * tw + xx]);
-  const gr = m.ground[y * tw + x], t = T(x, y), h = hash(x, y, 31);
-  const P = g.pix ? (col, dx, dy, ww = 1, hh = 1) => g.rect(col, px + dx, py + dy, ww, hh) : (col, dx, dy, ww = 1, hh = 1) => { g.fillStyle = col; g.fillRect(px + dx, py + dy, ww, hh); };
-  if (t === T_WALL && T(x - 1, y) !== T_WALL && T(x + 1, y) !== T_WALL && T(x, y - 1) !== T_WALL && T(x, y + 1) !== T_WALL) { // 바닥 위 바위 덩이
-    const below = m.ground[Math.min(th - 1, y + 1) * tw + x];
-    baseFill(g, px, py, SEA_PAL[below] || SEA_PAL[SB.SAND], 23 + (below || 0), ox, oy);
-    P('rgba(0,0,0,0.28)', 1, 12, 14, 3);
-    const rows = [[5, 6], [3, 10], [2, 12], [1, 14], [1, 14], [1, 14], [2, 12], [2, 12], [3, 10], [4, 8]];
-    rows.forEach(([x0, w0], i) => { P('#1a2230', x0 - 1, 2 + i, w0 + 2, 1); });
-    rows.forEach(([x0, w0], i) => { P(i < 3 ? '#8a94a4' : i < 7 ? '#6a7484' : '#525a6a', x0, 2 + i, w0, 1); });
-    P('#a8b2c0', 4, 3, 3, 1); P('#5a7a4a', 9, 9, 3, 1); P('#7a5a8a', 3, 8, 2, 1);
-    return;
-  }
-  if (t === T_WALL) {
-    const cols = SEA_PAL[SB.WALL];
-    baseFill(g, px, py, cols, 17, ox, oy);
-    for (let i = 0; i < 4; i++) { const r = hash(x, y, 40 + i); P(cols[3], r % 15, (r >>> 5) % 15, 2, 1); }
-    if (T(x, y + 1) !== T_WALL) { P(cols[3], 0, 11, 16, 5); P('#56667e', 0, 10, 16, 1); for (let i = 0; i < 3; i++) { const r = hash(x, y, 50 + i); P('#6a7a50', r % 14, 12 + (r >>> 4) % 3, 2, 1); } } // 아래로 트인 면: 바위 벽
-    if (T(x, y - 1) !== T_WALL) P('#4e5e78', 0, 0, 16, 2);
-    if (h % 7 === 0) { P('#7a5a8a', 4 + h % 6, 6, 2, 2); P('#a87ab8', 5 + h % 6, 6, 1, 1); } // 따개비 · 말미잘
-    return;
-  }
-  const cols = SEA_PAL[gr] || SEA_PAL[SB.SAND];
-  baseFill(g, px, py, cols, 23 + gr, ox, oy);
-  if (gr === SB.SAND || gr === SB.DEEPSAND || gr === SB.CORAL) { // 모래 물결
-    for (let k = 0; k < 2; k++) { const yy = 3 + ((h >>> (k * 4)) % 11), xx = (h >>> (k * 3 + 8)) % 6; for (let i = 0; i < 7; i++) P(cols[3], xx + i, yy + (i % 3 === 1 ? -1 : 0), 1, 1); }
-  }
-  if (gr === SB.ROCK) for (let i = 0; i < 3; i++) { const r = hash(x, y, 60 + i); P(cols[3], r % 13, (r >>> 6) % 13, 3, 2); P(cols[2], r % 13, (r >>> 6) % 13, 2, 1); }
-  if (gr === SB.TRENCH && h % 5 === 0) P('#7a8aa0', h % 14, (h >>> 6) % 14, 1, 1);
-  if (T(x, y - 1) === T_WALL) { P('rgba(0,0,0,0.3)', 0, 0, 16, 3); P('rgba(0,0,0,0.15)', 0, 3, 16, 2); }
-  if (T(x - 1, y) === T_WALL) P('rgba(0,0,0,0.15)', 0, 0, 2, 16);
-  if (T(x + 1, y) === T_WALL) P('rgba(0,0,0,0.12)', 14, 0, 2, 16);
 }
 
 // ───── 큰 소품 ─────
@@ -664,10 +614,6 @@ export function drawOutdoorProp(g, pr, t, night, burntTrees) {
       const a = 0.45 + 0.35 * Math.sin(t * 1.4), rc = `rgba(190,140,255,${a})`;
       for (let i = 0; i < 4; i++) { R(g, rc, x + 5, by - 48 + i * 11, 4, 2); R(g, rc, x + W - 9, by - 48 + i * 11, 4, 2); }
       R(g, rc, cx - 8, by - 60, 16, 2); R(g, rc, cx - 1, by - 62, 2, 6);
-      return;
-    }
-    case 'whirlpool': { // 소용돌이 (용궁 입구): 감겨 드는 물결 열두 장
-      const L = whirlImgs(); g.drawImage(L[Math.floor(t * 12) % L.length], cx - 32, Math.round(by - H / 2) - 24);
       return;
     }
     case 'tower': {
@@ -984,14 +930,4 @@ export function drawSign(g, o) {
   shadowEllipse(g, x, y + 5, 6, 2);
   R(g, OL, x - 2, y - 14, 4, 19); R(g, '#7a5434', x - 1, y - 13, 2, 17);
   R(g, OL, x - 10, y - 20, 20, 9); R(g, '#b08a5a', x - 9, y - 19, 18, 7); R(g, '#8a6a3e', x - 7, y - 17, 14, 1); R(g, '#8a6a3e', x - 7, y - 15, 10, 1);
-}
-// 바닷가의 자라
-export function drawTurtle(g, o, t) {
-  const x = Math.round(o.x), y = Math.round(o.y) + 2, bob = Math.round(Math.sin(t * 2) * 1);
-  shadowEllipse(g, x, y + 4, 11, 3);
-  R(g, OL, x + 8, y - 8 + bob, 8, 7); R(g, '#7ab05a', x + 9, y - 7 + bob, 6, 5); R(g, OL, x + 13, y - 6 + bob, 1, 1);
-  g.fillStyle = OL; g.beginPath(); g.ellipse(x, y - 4, 11, 7, 0, Math.PI, 0); g.fill(); R(g, OL, x - 11, y - 4, 22, 3);
-  g.fillStyle = '#4a7a3a'; g.beginPath(); g.ellipse(x, y - 4, 10, 6, 0, Math.PI, 0); g.fill();
-  g.fillStyle = '#6a9a4a'; for (const [dx, dy] of [[-5, -6], [0, -8], [5, -6]]) g.fillRect(x + dx - 2, y + dy, 4, 3);
-  R(g, '#3a5a2a', x - 10, y - 3, 20, 2); R(g, '#7ab05a', x - 9, y - 1, 4, 2); R(g, '#7ab05a', x + 5, y - 1, 4, 2);
 }

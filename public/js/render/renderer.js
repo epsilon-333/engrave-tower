@@ -9,7 +9,7 @@ import { WCOMBO } from '../data/wcombo.js';
 export { hexA };
 import { opts } from '../settings.js';
 import { TILE, T_LIQUID, T_WALL, T_CRACK, T_BUILD, T_DEEP } from '../sim/mapgen.js';
-import { paintTile, drawOutdoorProp, renderChunk, chunkJob, CHUNK, drawRelic, drawSign, drawTurtle } from './outdoor.js';
+import { paintTile, drawOutdoorProp, renderChunk, chunkJob, CHUNK, drawRelic, drawSign } from './outdoor.js';
 import { renderInterior, drawInteriorProp } from './interior.js';
 import { drawNode, drawToolAt, swingAngle, drawFishing, drawSoil, drawCrop } from './lifefx.js';
 import { iconCanvas } from './icons.js';
@@ -37,7 +37,7 @@ import { RACE_ART, MONSTER_ART, NPC_ART, weaponArt, RACE_LOOK } from '../data/ar
 import { BOSS_PASSIVES } from '../data/tower.js';
 import { SkillAnims, drawMiasma, RARITY_ANIM, PAL, shadePal } from './skillanim.js';
 // 바닥에 납작하게 깔린 것: 사람 · 몬스터 아래에 그린다 (아래 끝 기준으로 줄 세우면 위쪽에 선 사람의 몸을 덮었다)
-export const FLAT_PROP = new Set(['hole', 'whirlpool']), FLAT_OBJ = new Set(['trap']);
+export const FLAT_PROP = new Set(['hole']), FLAT_OBJ = new Set(['trap']);
 const GLOW_SPR = new Map(); // glow 빛 그림 모음 (렉)
 export const PART_CAP = 200; // 한 화면 알갱이 상한 (렉)
 export const GROUND_MARKS = new Set(['rift', 'ink', 'cracks', 'scorch', 'scrape', 'rageCracks', 'ofxG']); // 그 가운데 땅에 새겨지는 것 (벽 · 물 · 허공에는 안 생긴다)
@@ -957,7 +957,7 @@ export class Renderer {
     }
     this.parts = this.parts.filter((q) => q.t > 0);
 
-    if (w.zone?.id === 'palace' || w.zone?.id === 'labyrinth' || w.zone?.id === 'seabed') this.drawAmbience(w, cx, cy, dt);
+    if (w.zone?.id === 'labyrinth') this.drawAmbience(w, cx, cy, dt);
     if (w.locks?.regions.size && w.map.regions) this.drawSeals(w, dt); // 해방되지 않은 지역: 보랏빛 안개
     if (w.mode === 'field' && !w.map.outdoor && !w.map.ship) { this.drawLight(w, cx, cy); this.drawFog(w, cx, cy); } // 바깥 세계는 화면을 가리지 않는다 (안 가 본 곳은 지도에서만)
 
@@ -1014,38 +1014,13 @@ export class Renderer {
     }
   }
 
-  // 용궁 · 미궁의 공기: 물속(물방울 · 물빛 · 빛줄기), 오래된 돌길(먼지)
+  // 미궁의 공기: 오래된 돌길의 먼지
   drawAmbience(w, cx, cy, dt) {
-    const g = this.g, VW = this.VW, VH = this.VH, t = w.t, sea = w.zone.id === 'palace' || w.zone.id === 'seabed';
-    const list = this.ambient ||= [];
-    if (list.length < (sea ? 46 : 30) && Math.random() < dt * (sea ? 14 : 8)) {
-      list.push(sea ? { x: cx + Math.random() * VW, y: cy + VH + 4, vy: -(10 + Math.random() * 16), r: Math.random() < 0.25 ? 2 : 1, ph: Math.random() * 6, life: 4 + Math.random() * 4 }
-        : { x: cx + Math.random() * VW, y: cy + Math.random() * VH, vy: -2 - Math.random() * 3, r: 1, ph: Math.random() * 6, life: 3 + Math.random() * 4, max: 7 });
-    }
-    if (sea) { // 위에서 비치는 빛줄기 (천천히 흔들린다)
-      g.save(); g.globalCompositeOperation = 'lighter';
-      for (let i = 0; i < 4; i++) {
-        const bx = cx + ((i * 97 + t * 6) % (VW + 120)) - 60, sway = Math.sin(t * 0.4 + i) * 10;
-        g.fillStyle = `rgba(120,220,255,${0.035 + 0.015 * Math.sin(t * 0.7 + i * 2)})`;
-        g.beginPath(); g.moveTo(bx + sway, cy); g.lineTo(bx + sway + 22, cy); g.lineTo(bx - 30, cy + VH); g.lineTo(bx - 70, cy + VH); g.closePath(); g.fill();
-      }
-      // 바닥에 일렁이는 물빛
-      g.fillStyle = 'rgba(150,235,255,0.05)';
-      for (let i = 0; i < 9; i++) {
-        const ox = cx + ((i * 71 + Math.sin(t * 0.3 + i) * 30) % VW + VW) % VW, oy = cy + ((i * 53 + t * 4) % VH);
-        ellipse(g, ox, oy, 14 + 6 * Math.sin(t + i), 5 + 2 * Math.cos(t * 1.3 + i));
-      }
-      g.restore();
-    }
+    const g = this.g, t = w.t, list = this.ambient ||= [];
+    if (list.length < 30 && Math.random() < dt * 8) list.push({ x: cx + Math.random() * this.VW, y: cy + Math.random() * this.VH, vy: -2 - Math.random() * 3, ph: Math.random() * 6, life: 3 + Math.random() * 4, max: 7 });
     for (const b of list) {
-      b.life -= dt; b.y += b.vy * dt; b.x += Math.sin(t * 2 + b.ph) * (sea ? 6 : 3) * dt;
-      if (sea) {
-        g.fillStyle = 'rgba(200,245,255,0.55)'; g.fillRect(Math.round(b.x) - b.r, Math.round(b.y), b.r * 2 + 1, 1); g.fillRect(Math.round(b.x) - b.r, Math.round(b.y) - b.r * 2, b.r * 2 + 1, 1);
-        g.fillRect(Math.round(b.x) - b.r - 1, Math.round(b.y) - b.r * 2 + 1, 1, b.r * 2 - 1 || 1); g.fillRect(Math.round(b.x) + b.r + 1, Math.round(b.y) - b.r * 2 + 1, 1, b.r * 2 - 1 || 1);
-        g.fillStyle = '#ffffff'; g.fillRect(Math.round(b.x) - b.r + 1, Math.round(b.y) - b.r * 2 + 1, 1, 1);
-      } else {
-        g.fillStyle = `rgba(255,226,170,${0.35 * Math.min(1, b.life, b.max - b.life)})`; g.fillRect(Math.round(b.x), Math.round(b.y), 1, 1);
-      }
+      b.life -= dt; b.y += b.vy * dt; b.x += Math.sin(t * 2 + b.ph) * 3 * dt;
+      g.fillStyle = `rgba(255,226,170,${0.35 * Math.min(1, b.life, b.max - b.life)})`; g.fillRect(Math.round(b.x), Math.round(b.y), 1, 1);
     }
     this.ambient = list.filter((b) => b.life > 0 && b.y > cy - 10);
   }
@@ -1882,7 +1857,6 @@ export class Renderer {
     }
     const busy = p.gather || p.fish, hideW = busy || p.swim || blink, offUp = !!w.b.offItem && (p.offShowT || 0) > w.t, hideMain = hideW || (offUp && w.b.offItem.slot === 'weapon'); // 두 무기: 평타는 오른손만 · 왼손으로 쓰는 스킬 동안은 왼손 무기만 (hideMain) // 헤엄칠 때는 무기를 들지 않는다 · 무적 깜빡임은 무기 · 방패도 함께 (몸만 사라져 칼이 떠 보이지 않게)
     if (p.boat) this.drawBoat(w, p.x, p.y, p.dir, p.moving, 'back');
-    if (w.map.underwater && dt > 0 && Math.random() < dt * 1.6) this.parts.push({ x: bx + p.dir * 3, y: by - 14, vx: (Math.random() - 0.5) * 6, vy: -26 - Math.random() * 14, t: 1.4, max: 1.4, color: '#e0f6ff', g: -6, bubble: true });
     const wart = weaponArt(w.b.weaponId, ITEMS);
     if (wart.shield && !hideW) this.drawShield(w, p, pose, bx, by, gs);
     else if (w.b.offItem && !hideW && (p.offShowT || 0) > w.t) this.drawOffhand(w, p, pose, bx, by, gs); // 왼손 도구: 평소엔 숨기고 쓸 때만 보인다 (p.offShowT)
@@ -3406,39 +3380,7 @@ export class Renderer {
       g.fillStyle = '#ffd27a'; g.fillRect(x + 9, y - 22, 2, 1); g.fillStyle = '#7ae87a'; g.fillRect(x + 9, y - 18, 2, 1);
       o._top = o.y - 28; return;
     }
-    if (o.kind === 'turtle') { drawTurtle(this.g, o, w.t); o._top = o.y - 12; return; }
     if (o.kind === 'boat') { if (!o.riding) this.drawBoat(w, o.x, o.y, o.dir || 1, false, 'all'); o._top = o.y - 12; return; }
-    if (o.kind === 'vent') { // 거품 구멍: 바위 틈에서 거품이 끊임없이 솟는다
-      const x = Math.round(o.x), y = Math.round(o.y);
-      g.fillStyle = '#1a1410'; g.beginPath(); g.ellipse(x, y + 1, 9, 4, 0, 0, Math.PI * 2); g.fill();
-      g.fillStyle = '#5a6474'; g.beginPath(); g.ellipse(x, y, 8, 3.4, 0, 0, Math.PI * 2); g.fill();
-      g.fillStyle = '#7a8494'; g.fillRect(x - 6, y - 2, 4, 1); g.fillStyle = '#0a1a28'; g.beginPath(); g.ellipse(x, y, 3, 1.4, 0, 0, Math.PI * 2); g.fill();
-      if (Math.random() < 0.4) this.parts.push({ x: x + (Math.random() - 0.5) * 4, y: y - 2, vx: (Math.random() - 0.5) * 6, vy: -30 - Math.random() * 20, t: 1.6, max: 1.6, color: '#e0f6ff', g: -8, bubble: true });
-      o._top = o.y - 10; return;
-    }
-    if (o.kind === 'palaceGate') { // 용궁의 문: 산호 아치 · 일렁이는 물빛
-      const x = Math.round(o.x), y = Math.round(o.y) + 6;
-      for (const s of [-1, 1]) { g.fillStyle = '#1a1410'; g.fillRect(x + s * 14 - 4, y - 34, 8, 34); g.fillStyle = '#e86a7a'; g.fillRect(x + s * 14 - 3, y - 33, 6, 33); g.fillStyle = '#ffb0b8'; g.fillRect(x + s * 14 - 3, y - 33, 2, 33); g.fillStyle = '#c84a5a'; for (let k = 0; k < 4; k++) g.fillRect(x + s * 14 - 3 + (k % 2) * 3, y - 28 + k * 7, 3, 2); }
-      g.fillStyle = '#1a1410'; g.beginPath(); g.ellipse(x, y - 34, 19, 8, 0, Math.PI, 0); g.fill(); g.fillStyle = '#ff8a6a'; g.beginPath(); g.ellipse(x, y - 34, 17, 6.5, 0, Math.PI, 0); g.fill();
-      const a = 0.5 + 0.3 * Math.sin(t * 2.4);
-      g.save(); g.globalCompositeOperation = 'lighter'; const gr = g.createLinearGradient(0, y - 34, 0, y); gr.addColorStop(0, `rgba(120,255,230,${0.2 * a})`); gr.addColorStop(1, `rgba(120,255,230,${0.55 * a})`); g.fillStyle = gr; g.fillRect(x - 11, y - 34, 22, 34); g.restore();
-      if (Math.random() < 0.3) this.parts.push({ x: x + (Math.random() - 0.5) * 18, y: y - Math.random() * 30, vx: 0, vy: -10, t: 1, max: 1, color: '#bfffee', g: 0, glow: true, size: 1 });
-      o._top = o.y - 36; return;
-    }
-    if (o.kind === 'skillStone') { // 옛 기술 석판: 선 돌판에 새긴 문양 (그 기술의 속성 색으로 빛난다, 배우면 빛이 잦아든다)
-      const x = Math.round(o.x), y = Math.round(o.y) + 4, sk = SKILLS[o.skill], learned = (w.b.available || []).includes(o.skill);
-      const col = ELEM[sk?.elem]?.color || ({ windStep: '#bfffd0', shadowStep: '#b89aff', vineSnare: '#7be38a', retreatShot: '#9be15d', leap: '#ffb066', harpoon: '#8ad8ff' })[o.skill] || '#e8dcc0';
-      g.fillStyle = 'rgba(0,0,0,0.3)'; ellipse(g, x, y + 1, 11, 3);
-      g.fillStyle = '#1a1410'; g.beginPath(); g.moveTo(x - 9, y + 1); g.lineTo(x - 8, y - 24); g.quadraticCurveTo(x, y - 31, x + 8, y - 24); g.lineTo(x + 9, y + 1); g.closePath(); g.fill();
-      g.fillStyle = '#7a7670'; g.beginPath(); g.moveTo(x - 8, y); g.lineTo(x - 7, y - 23); g.quadraticCurveTo(x, y - 29, x + 7, y - 23); g.lineTo(x + 8, y); g.closePath(); g.fill();
-      g.fillStyle = '#9a968e'; g.fillRect(x - 7, y - 22, 2, 21); g.fillStyle = '#5e5a54'; g.fillRect(x + 5, y - 22, 2, 21);
-      g.fillStyle = '#5a7a3a'; g.fillRect(x - 8, y - 3, 4, 3); g.fillRect(x + 4, y - 6, 3, 2); // 이끼
-      const a = learned ? 0.35 : 0.65 + 0.3 * Math.sin(t * 2.6 + x);
-      if (!learned) { g.save(); g.globalCompositeOperation = 'lighter'; const gr = g.createRadialGradient(x, y - 14, 1, x, y - 14, 16); gr.addColorStop(0, hexA(col, 0.4 * a)); gr.addColorStop(1, hexA(col, 0)); g.fillStyle = gr; g.fillRect(x - 16, y - 30, 32, 32); g.restore(); }
-      g.fillStyle = hexA(col, a); g.fillRect(x - 1, y - 21, 2, 12); g.fillRect(x - 4, y - 17, 8, 2); g.fillRect(x - 4, y - 11, 2, 2); g.fillRect(x + 2, y - 11, 2, 2); g.fillRect(x - 3, y - 23, 6, 1);
-      if (!learned && Math.random() < 0.08) this.parts.push({ x: x + (Math.random() - 0.5) * 10, y: y - 16, vx: 0, vy: -14, t: 0.8, max: 0.8, color: col, g: 0, glow: true, size: 1 });
-      o._top = o.y - 28; return;
-    }
     if (o.kind === 'leader') { drawLeader(this, w, o); return; }
     if (o.kind === 'resident') { drawResident(this, w, o, dt); return; }
     if (o.kind === 'trainBoard') { drawTrainBoard(g, o, t); return; }
@@ -3468,15 +3410,6 @@ export class Renderer {
       g.fillStyle = '#a8a49c'; g.fillRect(x - 15, y - 32, 30, 1);
       g.fillStyle = on ? `rgba(170,240,255,${a})` : '#4a4644'; g.fillRect(x - 2, y - 36, 4, 3); // 아치 가운데 돌 (깨어나면 빛난다)
       o._top = o.y - 34; return;
-    }
-    if (o.kind === 'waterSpirit') { // 물의 정령: 물빛 아가씨가 물가에 떠 있다 (몸은 반쯤 비친다)
-      const fr = frames('elf_f', 'idle'), img = sprite(fr[Math.floor(t * 5) % fr.length], 'hue-rotate(175deg) saturate(1.6) brightness(1.35)');
-      const bob = Math.sin(t * 2) * 2, x = Math.round(o.x), y = Math.round(o.y - 2 + bob);
-      g.fillStyle = 'rgba(80,160,220,0.25)'; ellipse(g, o.x, o.y + 5, 9, 3);
-      if (img) { g.save(); g.globalAlpha = 0.78; g.globalCompositeOperation = 'source-over'; g.drawImage(img, x - Math.round(img.width / 2), y + 4 - img.height); g.restore(); }
-      if (Math.random() < 0.25) this.parts.push({ x: o.x + (Math.random() - 0.5) * 12, y: o.y - Math.random() * 20, vx: 0, vy: 12, t: 0.6, max: 0.6, color: '#bfe8ff', g: 60, glow: true, size: 1 });
-      if (Math.random() < 0.06) this.parts.push({ x: o.x + (Math.random() - 0.5) * 14, y: o.y + 4, vx: 0, vy: -10, t: 1, max: 1, color: '#e0f6ff', g: -4, bubble: true });
-      o._top = o.y - 30; return;
     }
     if (o.kind === 'entrance') { o._top = o.y - 26; return; }
     if (o.kind === 'door') { o._top = o.y - 42; this.questMark(w, o, w.questMarks?.['house:' + o.house]); return; } // 집 안 사람이 맡길 일이 있으면 문 위에

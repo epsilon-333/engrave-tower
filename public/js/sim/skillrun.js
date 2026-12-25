@@ -212,17 +212,6 @@ export const SkillMethods = {
         this.emit({ t: 'enchant', x: p.x, y: p.y, elem: op.elem });
         break;
       }
-      case 'waterBreath': { // 저장에 남는다 (바닷속은 다른 세계라서)
-        if (this.persist && this.clock) {
-          const now = absMin(this.clock), i = this.persist.findIndex((e) => e.id === 'waterBreath');
-          if (i >= 0) this.persist.splice(i, 1);
-          this.persist.push({ id: 'waterBreath', name: '수중 호흡', mods: {}, color: '#7ad8ff', until: now + op.min, dur: op.min, src: 'skill' });
-          this.applyPersist();
-        } else p.buffs.waterBreath = { t: op.min, max: op.min, mods: {}, color: '#7ad8ff', name: '수중 호흡' };
-        this.emit({ t: 'waterBreath', x: p.x, y: p.y });
-        break;
-      }
-      case 'dive': this.tryDive(true); break;
       case 'buff': {
         const mods = { ...op.mods };
         if (op.scaleRes && mods.dmgMul) mods.dmgMul = 1 + (mods.dmgMul - 1) * (1 + ctx.spent / 100);
@@ -723,7 +712,8 @@ export const SkillMethods = {
     if (!def || p.cds[id] > 0) return;
     const surge = false; // (마력 폭주는 2026-11-19부터 0.1초마다 자원 +1 — sim/hidden.js hidTick)
     const fit = handFit(def, this.b).fit;
-    if (fit <= 0) { this.emit({ t: 'noRes', x: p.x, y: p.y, name: def.name, text: (CANT_TEXT[kindOf(def)] || '이 무기로는 쓸 수 없다') + ' · 보조무기로도 된다' }); p.cds[id] = 0.4; return; }    if (p.swim && !['dive', 'waterBreath'].includes(id)) { this.emit({ t: 'noRes', x: p.x, y: p.y, name: def.name, text: '헤엄치는 중에는 쓸 수 없다' }); p.cds[id] = 0.3; return; }
+    if (fit <= 0) { this.emit({ t: 'noRes', x: p.x, y: p.y, name: def.name, text: (CANT_TEXT[kindOf(def)] || '이 무기로는 쓸 수 없다') + ' · 보조무기로도 된다' }); p.cds[id] = 0.4; return; }
+    if (p.swim) { this.emit({ t: 'noRes', x: p.x, y: p.y, name: def.name, text: '헤엄치는 중에는 쓸 수 없다' }); p.cds[id] = 0.3; return; }
     if (def.needSpirit && !p.spirits.length) { this.emit({ t: 'noRes', x: p.x, y: p.y, name: '깃든 정령', text: '깃든 정령이 없다' }); p.cds[id] = 0.3; return; }
     // 계약한 정령이 없어도 쓴다 (정령 뽑기를 없앤 뒤 · summonFamiliar 가 바람 정령을 부른다 · 2026-12-16)
     { const why = this.skillNoTarget(def, id); if (why) { this.emit({ t: 'noRes', x: p.x, y: p.y, name: def.name, text: why }); p.cds[id] = 0.3; return; } } // 닿는 적이 없으면 자원 · 재사용을 쓰지 않는다 (2026-12-23 사용자)

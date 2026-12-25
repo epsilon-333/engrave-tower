@@ -8,8 +8,8 @@ import { NODES } from '../data/goods.js';
 // 자리를 지키는 사람 (가게 · 시설 · 관리) · 경비
 const POST = /altar|library|board|shop|store|trainer|merchant|inn|smith|portMaster|shipCaptain|trader|infoMerchant|broker|fence|forger|healer|pitBoss|recruiter|king|guildMaster|auctioneer|shipwright|mercCaptain|keeper|pino|exec|sage|priest|clerk|banker|cook|chef|tailor|jeweler|alchem/i;
 const GUARD = /guard|knight|soldier|rebel|sentry|captain|warrior|mercen/i;
-// 사람: 돌아다니는 NPC + 제자리 사람(가게 · 시설 주인 · 성지 수호자 · 자라 등) — 모두 때릴 수 있다
-const PERSON = new Set(['npc', 'station', 'merchant', 'sanctum', 'turtle']);
+// 사람: 돌아다니는 NPC + 제자리 사람(가게 · 시설 주인 · 성지 수호자) — 모두 때릴 수 있다
+const PERSON = new Set(['npc', 'station', 'merchant', 'sanctum']);
 export const isPerson = (o) => PERSON.has(o.kind) && !(o.kind === 'station' && !o.npc); // 사람 없는 시설(내 집 침대 · 보관함 · 부엌 · 작업대)은 가구 — 걸어 다니지 않는다
 export const roleOf = (o) => (GUARD.test(o.art || o.id || '') ? 'guard' : POST.test(o.art || o.id || '') ? 'post' : 'folk');
 const hashStr = (s) => { let h = 2166136261; for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619); return h >>> 0; };
@@ -20,15 +20,15 @@ const BARRACKS = /wallTower|castle|house_manor|house_guild|house_dojo/;
 export function initNpcLife(w) {
   w.npcInit = true;
   const m = w.map, npcs = w.objects.filter((o) => isPerson(o) && o.leaving == null && !o.home);
-  // 모든 사람(돌아다니던 NPC · 가게 · 시설 주인 · 성지 수호자 · 자라)이 두뇌를 가진다
+  // 모든 사람(돌아다니던 NPC · 가게 · 시설 주인 · 성지 수호자)이 두뇌를 가진다
   // 집 = 건물 소품의 문 앞 (아래 가운데)
   const free = (x, y) => { for (let r = 0; r <= 4; r++) for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) { if (Math.max(Math.abs(dx), Math.abs(dy)) !== r) continue; const xx = x + dx * TILE, yy = y + dy * TILE; if (!w.blocked(xx, yy, 5)) return { x: xx, y: yy }; } return null; }; // 문 앞의 걸을 수 있는 자리
   const houses = (m.props || []).filter((p) => HOUSE.test(p.kind)).map((p) => { const d = free((p.x + p.w / 2) * TILE, (p.y + p.h) * TILE + 8); return d && { kind: p.kind, ...d }; }).filter(Boolean);
   const nearest = (o, test, max) => { let best = null, bd = max * TILE; for (const h of houses) { if (test && !test.test(h.kind)) continue; const d = Math.hypot(h.x - o.x, h.y - o.y); if (d < bd) { bd = d; best = h; } } return best; };
   npcs.forEach((o, i) => {
     const seed = hashStr(`${o.kind}|${o.id || o.station || o.art}|${i}`);
-    o.home = { x: o.x, y: o.y }; o.role = o.kind === 'npc' ? roleOf(o) : o.kind === 'turtle' ? 'folk' : 'post'; o.seed = seed; o.act = 'idle';
-    o.homebody = o.kind === 'turtle' || o.kind === 'sanctum'; // 멀리 안 가는 사람 (바닷가 자라 · 성지 수호자)
+    o.home = { x: o.x, y: o.y }; o.role = o.kind === 'npc' ? roleOf(o) : 'post'; o.seed = seed; o.act = 'idle';
+    o.homebody = o.kind === 'sanctum'; // 멀리 안 가는 사람 (성지 수호자)
     if (String(o.id).startsWith('official_')) { o.role = 'post'; o.official = String(o.id).slice(9); o.nightWork = false; } // 고위 관계자: 저택 앞에서 일하고 · 저택에 들어가 자고 · 귀족끼리 어울린다
     // 밤에 장사하는 사람: 장물아비 · 위조꾼 · 정보상 · 떠돌이 상인 · 여관 · 술집, 그리고 상인 몇몇
     o.nightWork = !o.official && o.role === 'post' && (/fence|forger|infoMerchant|rumor|broker|innkeeper|tavern|bartender/i.test(`${o.art || ''} ${o.id || ''} ${o.station || ''}`) || o.kind === 'merchant' || rnd(seed, 14) < 0.15);

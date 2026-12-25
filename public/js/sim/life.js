@@ -199,10 +199,10 @@ function biomeAt(w, x, y) {
 }
 
 // ───── 낚시 ─────
-// 물 종류: 바다(섬 밖) · 늪 · 용암 · 호수(거울 호수 · 연못) · 강 · 동굴 물 · 용궁
+// 물 종류: 바다(섬 밖) · 늪 · 용암 · 호수(거울 호수 · 연못) · 강 · 동굴 물
 function waterType(w, k) {
   const m = w.map;
-  if (!m.outdoor) return w.zone?.id === 'palace' ? 'palace' : w.zone?.liquid === 'lava' ? 'lava' : w.zone?.liquid === 'water' || w.zone?.liquid === 'mist' ? 'cave' : null;
+  if (!m.outdoor) return w.zone?.liquid === 'lava' ? 'lava' : w.zone?.liquid === 'water' || w.zone?.liquid === 'mist' ? 'cave' : null;
   const g = m.ground[k];
   if (g === G.LAVA) return 'lava';
   if (g === G.BOG) return 'bog';
@@ -251,10 +251,9 @@ function startFishing(w, act) {
 }
 function pickFish(w, f) {
   const rng = w.rng, bk = biomeAt(w, f.bx, f.by);
-  const nearPalace = w.map.outdoor && w.map.entrances?.palace && Math.hypot(f.bx / TILE - w.map.entrances.palace.x, f.by / TILE - w.map.entrances.palace.y) < 16;
   const rareMul = (f.bait ? 1.4 : 1) * [1, 1.3, 2, 3.2][Math.min(4, f.tier) - 1] * (1 + w.modAdd('luck')) * (1 + 1.2 * (f.deep || 0)); // 음식 '행운' · 먼바다도 귀한 물고기를 부른다
   const night = w.night; // 밤에만 무는 물고기
-  const list = Object.entries(FISH).filter(([, d]) => d.water.includes(f.water) && (!d.biome || d.biome.includes(bk)) && (!d.near || nearPalace || f.water === 'palace') && (!d.time || (d.time === 'night') === night))
+  const list = Object.entries(FISH).filter(([, d]) => d.water.includes(f.water) && (!d.biome || d.biome.includes(bk)) && (!d.time || (d.time === 'night') === night))
     .map(([id, d]) => [id, d.w * (d.w <= 6 || d.beat >= 3 ? rareMul : 1)]);
   const junk = f.water === 'lava' || f.water === 'cave' ? [] : FISH_JUNK.map(([id, x]) => [id, x * (f.bait ? 0.5 : 1) * (1 - 0.7 * (f.deep || 0))]); // 먼바다엔 잡동사니가 적다
   return weighted(rng, [...list, ...junk]);

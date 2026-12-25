@@ -19,6 +19,13 @@ export function refundRemoved(sv) { // → 돌려준 금화
     c.old = (c.lore || []).length + relics * 2 + Object.keys(c.journals || {}).length * 2 + ['chiefMet', 'chiefHunt', 'chiefAltar'].filter((k) => f[k]).length + (f.chiefTower ? 2 : 0);
     delete c.lore; delete c.journals;
   }
+  // 바닷속 · 용궁 (물의 가호에 바친 진주는 돌려준다 · 찾은 곳의 도감 점수는 남긴다)
+  if (sv.abilities) { if (sv.abilities.waterBlessing) (sv.bag ||= {}).pearl = (sv.bag.pearl || 0) + 1; delete sv.abilities; }
+  if (sv.learned) sv.learned = sv.learned.filter((id) => id !== 'dive' && id !== 'waterBreath');
+  if (sv.effects) sv.effects = sv.effects.filter((e) => e.id !== 'waterBreath');
+  if (c?.places) for (const k of Object.keys(c.places)) if (/^(palace|seabed):/.test(k)) { delete c.places[k]; c.old = (c.old || 0) + 3; }
+  if (sv.zoneMemory) { delete sv.zoneMemory.seabed; delete sv.zoneMemory.palace; }
+  for (const [id, J] of Object.entries(sv.jobs || {})) if (J?.dg === 'palace') delete sv.jobs[id]; // 맡아 둔 용궁 정복은 끝낼 수 없다
   if (sv.story) { delete sv.story.items; delete f['open:ironGate']; delete f['open:rubble']; }
   for (const k of Object.keys(sv.nodes || {})) if (k[0] === 'd') delete sv.nodes[k];
   if (gold) sv.gold = (sv.gold || 0) + gold;

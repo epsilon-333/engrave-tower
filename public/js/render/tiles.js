@@ -110,7 +110,6 @@ function* mapSteps(world) {
   else if (world.map.sun) carveSun(og, world); // 별의 끝의 천문반 (100층)
   else if (z.liquid === 'void') yield* isleSteps(og, world); // 떠 있는 섬: 허공은 비워 두고(하늘은 지도 밑에 그린다) 둘레와 밑동을 깎는다
   else for (let y = 0; y < th; y++) for (let x = 0; x < tw; x++) if (at(x, y) === T_LIQUID) liquid(og, x * TILE, y * TILE, x, y, z, at);
-  if (world.map.palace) palaceStatic(og, world.map.palace);
   if (world.map.crypt) cryptStatic(og, world.map.crypt, at);
   if (world.map.nest) nestStatic(og, world.map.nest);
   if (z.gimmick) towerStatic(og, world, at, z);
@@ -217,34 +216,6 @@ function tombSlab(g, x0, y0, n, H, dot) {
   }
   RELIEF.forEach((row, j) => [...row].forEach((ch, i) => { if (ch === '.') return; const x = 6 + i * 2, y = 9 + Math.round(j * 1.35), q = y - cut - (x - W / 2) * sl; if ((broke && Math.abs(q) < 9) || noise(x + n * 9, y, 3, 4) > 0.78 - worn * 0.2) return; g.fillStyle = ch === 'w' ? SLAB[5] : ch === 'k' ? SLAB[1] : SLAB[0]; g.fillRect(x0 + x, y0 + y, 2, 1); }));
   if (broke) { const y = Math.round(y0 + cut); g.fillStyle = '#7c705c'; g.fillRect(x0 + 9, y, 9, 1); g.fillStyle = '#b4a888'; g.fillRect(x0 + 8, y - 1, 2, 1); g.fillRect(x0 + 17, y - 1, 2, 1); g.fillRect(x0 + 17, y + 1, 2, 1); }
-}
-
-// 용궁: 붉은 비단길(금빛 테 · 구름무늬)과 용왕의 옥좌
-function palaceStatic(g, p) {
-  const rug = ([x0, y0, x1, y1]) => {
-    const x = x0 * TILE + 3, y = y0 * TILE + 3, w = (x1 - x0 + 1) * TILE - 6, h = (y1 - y0 + 1) * TILE - 6;
-    g.fillStyle = '#1a0a0e'; g.fillRect(x - 1, y - 1, w + 2, h + 2);
-    g.fillStyle = '#7a1824'; g.fillRect(x, y, w, h);
-    g.fillStyle = '#9a2834'; g.fillRect(x + 2, y + 2, w - 4, h - 4);
-    g.fillStyle = '#e8c060'; g.fillRect(x + 3, y + 3, w - 6, 1); g.fillRect(x + 3, y + h - 4, w - 6, 1); g.fillRect(x + 3, y + 3, 1, h - 6); g.fillRect(x + w - 4, y + 3, 1, h - 6);
-    g.fillStyle = 'rgba(240,200,110,0.5)';
-    for (let yy = y + 9; yy < y + h - 8; yy += 14) for (let xx = x + 8; xx < x + w - 8; xx += 12) { g.fillRect(xx - 2, yy, 5, 1); g.fillRect(xx - 1, yy - 1, 1, 1); g.fillRect(xx + 1, yy - 1, 1, 1); g.fillRect(xx, yy + 1, 1, 1); }
-  };
-  for (const r of p.rugs) rug(r);
-  const tx = p.throne.x * TILE + 8, ty = p.throne.y * TILE + 8;
-  g.fillStyle = 'rgba(0,0,0,0.35)'; g.fillRect(tx - 15, ty + 12, 30, 4);
-  g.fillStyle = '#1a0a0e'; g.fillRect(tx - 14, ty - 16, 28, 30);
-  g.fillStyle = '#b8862e'; g.fillRect(tx - 13, ty - 15, 26, 28);               // 금빛 등받이
-  g.fillStyle = '#e8c060'; g.fillRect(tx - 11, ty - 13, 22, 2); g.fillRect(tx - 1, ty - 18, 2, 4); g.fillRect(tx - 4, ty - 17, 8, 2);
-  g.fillStyle = '#2a8a6a'; g.fillRect(tx - 2, ty - 10, 4, 4); g.fillStyle = '#8affd8'; g.fillRect(tx - 1, ty - 9, 1, 1); // 비취 구슬
-  g.fillStyle = '#7a1824'; g.fillRect(tx - 9, ty - 4, 18, 14);                 // 붉은 방석
-  g.fillStyle = '#a8303a'; g.fillRect(tx - 7, ty - 2, 14, 6);
-  for (const sx of [-1, 1]) {                                                   // 용머리 팔걸이
-    const ax = tx + sx * 13;
-    g.fillStyle = '#1a0a0e'; g.fillRect(ax - 3, ty - 2, 6, 12);
-    g.fillStyle = '#e8c060'; g.fillRect(ax - 2, ty - 1, 4, 10); g.fillRect(ax - 2 + sx, ty - 3, 4, 3);
-    g.fillStyle = '#2a8a6a'; g.fillRect(ax + sx, ty - 2, 1, 1);
-  }
 }
 
 function crackLines(g, px, py) {

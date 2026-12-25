@@ -1,12 +1,12 @@
 // 바람결의 섬: 하나로 이어진 넓은 세계 (800×600칸). 남쪽 「바람결 항구」 · 동쪽 「안개 부두」에서 배를 탄다. 마을에서 시작해 어디로든 걸어간다.
-// 지역마다 땅 · 높낮이 · 물 · 나무 · 몬스터가 다르고, 종족 성지 8곳과 안으로 들어가는 곳(동굴 · 구멍 · 던전 · 미궁 · 용궁)이 흩어져 있다.
+// 지역마다 땅 · 높낮이 · 물 · 나무 · 몬스터가 다르고, 종족 성지 8곳과 안으로 들어가는 곳(동굴 · 구멍 · 던전 · 미궁)이 흩어져 있다.
 //
 //      그림자 묘지        서리 설원 (마탑)        북쪽 바위산            화산 지대 (용의 둥지)
 //        (납골당)                                  (동굴 2)              ~ 용암 강 ~
 //            폐허 도시 (그림자 길드 · 잊힌 미궁)    각인의 탑 고원    거울 호수     메마른 황야 (투기장 · 구멍)
 //      이끼 숲 (세계수 · 이끼 동굴)                                   꽃바람 들판 (무너진 왕성)
 //   독늪 (가라앉은 사원)         시작 평원 (구멍)                              원시림 (거대 둥지 · 구멍)
-//                              바람결 마을                     ~ 남쪽 해안 ~  (자라)   ~ 바다 (용궁) ~
+//                              바람결 마을                     ~ 남쪽 해안 ~            ~ 바다 ~
 import { buildSanctumVillages } from './sanctvillage.js';
 import { TILE, T_FLOOR, T_WALL, T_LIQUID, T_CRACK, T_BUILD, T_DEEP } from '../../sim/mapgen.js';
 import { buildCapital, capInside } from './capital.js';
@@ -36,7 +36,7 @@ export const BIOMES = [
   { id: 'wasteland', lv: [28, 33], name: '메마른 황야', x: 402, y: 178, w: 1.05, ground: G.REDSAND, road: G.CRACKED, pool: ['desertScorpion', 'sandScorpion', 'hyena', 'orcRaider', 'sandWorm'], trees: 0.012, kinds: ['cactus'] },
   { id: 'jungle', lv: [20, 25], name: '원시림', x: 404, y: 292, w: 1.0, ground: G.JUNGLE, road: G.DIRT, pool: ['lizardWarrior', 'ironBeetle', 'raptor', 'jungleWasp', 'bigBeetle', 'venomSpitter'], trees: 0.27, kinds: ['jungle', 'jungle', 'palm'] },
   { id: 'lake', lv: [3, 8], name: '거울 호수', x: 318, y: 152, w: 0.55, ground: G.GRASS, road: G.DIRT, pool: ['waterSpirit', 'toad', 'leech', 'slime'], trees: 0.02, kinds: ['oak', 'birch'] },
-  { id: 'mistcoast', lv: [10, 15], name: '물안개 해안', x: 562, y: 382, w: 1.1, ground: G.GRASS, road: G.DIRT, pool: ['waterSpirit', 'toad', 'leech', 'spikeSlime'], trees: 0.03, kinds: ['palm', 'oak', 'willow'] },
+  { id: 'mistcoast', lv: [10, 15], name: '물안개 해안', x: 562, y: 382, w: 1.1, ground: G.GRASS, road: G.DIRT, pool: ['waterSpirit', 'toad', 'leech', 'spikeSlime', 'jellyfish'], trees: 0.03, kinds: ['palm', 'oak', 'willow'] },
   { id: 'canyon', lv: [45, 50], name: '고요한 협곡', x: 566, y: 112, w: 1.1, ground: G.CRACKED, road: G.ROCK, pool: ['watcherEye', 'rockGolem', 'sandWorm'], trees: 0.008, kinds: ['dead', 'cactus'] },
   { id: 'tower', name: '각인의 탑', x: 240, y: 172, w: 0.55, ground: G.GRASS, road: G.STONE, pool: ['bat'], trees: 0, kinds: ['oak'] },
 ];
@@ -53,7 +53,6 @@ export const ENTRANCES = {
   iceCave: { name: '얼음 동굴', theme: 'frost', prop: 'iceCaveMouth', elite: 'dgIceMatron', relic: 'wizard' },
   riftCave: { name: '균열 동굴', theme: 'rift', prop: 'lavaCave', elite: 'dgRiftWarden', relic: 'dragon' },
   labyrinth: { name: '잊힌 미궁', theme: 'labyrinth', prop: 'labyrinthGate', relic: 'assassin' },
-  palace: { name: '용궁', theme: 'palace', prop: 'whirlpool' },
   wasteHole: { name: '황야의 구멍', theme: 'rift', prop: 'hole', size: { tw: 96, th: 64 }, elite: 'orcWarlord', pool: ['sandScorpion', 'hyena', 'orcRaider'], relic: 'orc' },
   jungleHole: { name: '원시림의 구멍', theme: 'swamp', prop: 'hole', size: { tw: 96, th: 64 }, elite: 'raptorAlpha', pool: ['raptor', 'jungleWasp', 'bigBeetle'], relic: 'dino' },
   castleCrypt: { name: '왕성 지하 감옥', theme: 'grave', prop: 'cryptStairs', size: { tw: 96, th: 64 }, elite: 'fallenKnight', pool: ['goblin', 'shieldDemon', 'tinyCorpse'], relic: 'knight' },
@@ -299,19 +298,16 @@ export function buildOverworld(zone) {
     objects.push({ kind: 'entrance', id, ...at(x, y), label: `${ro(def.name)} ${kind === 'hole' ? '뛰어내리기' : '들어가기'}`, reusable: true });
     entrances[id] = { x, y }; safe.push({ x, y, r: 6 });
   }
-  // 바다 속 용궁: 남동쪽 바다의 작은 섬, 소용돌이 · 해변의 자라가 데려다 준다
+  // 남동쪽 바다의 작은 섬 (헤엄쳐 가면 보물 상자가 있다)
   let coast = null;
   for (let k = 0; k < 600; k++) { const x = Math.round(240 + (TW - 240) * k / 600), y = Math.round(180 + (TH + 12 - 180) * k / 600); if (T(x, y) === T_DEEP && bio(x, y) < 0) { coast = { x, y }; break; } }
   coast ||= { x: 420, y: 316 };
   const islet = { x: coast.x + 8, y: coast.y + 6 };
   for (let y = islet.y - 3; y <= islet.y + 3; y++) for (let x = islet.x - 4; x <= islet.x + 4; x++) if (inb(x, y) && ((x - islet.x) / 4) ** 2 + ((y - islet.y) / 2.8) ** 2 <= 1) set(x, y, T_FLOOR, G.SAND);
   for (let y = islet.y + 3; y <= islet.y + 5; y++) for (let x = islet.x - 1; x <= islet.x + 2; x++) if (inb(x, y)) set(x, y, T_DEEP, G.SAND);
-  props.push({ kind: 'whirlpool', x: islet.x - 1, y: islet.y + 3, w: 3, h: 3 });
-  objects.push({ kind: 'entrance', id: 'palace', ...at(islet.x, islet.y + 2), label: '소용돌이에 뛰어든다 (용궁)', reusable: true });
   const beach = { x: coast.x - 6, y: coast.y - 6 };
   for (let k = 0; k < 20 && !(T(beach.x, beach.y) === T_FLOOR && gr[I(beach.x, beach.y)] === G.SAND); k++) { beach.x--; beach.y--; }
-  objects.push({ kind: 'turtle', ...at(beach.x, beach.y), label: '바닷가의 자라와 이야기', reusable: true });
-  entrances.palace = islet; safe.push({ x: beach.x, y: beach.y, r: 6 });
+  safe.push({ x: beach.x, y: beach.y, r: 6 });
 
   // ───── 6-2) 항구 두 곳: 남쪽 「바람결 항구」(마을 남쪽 해안) · 동쪽 「안개 부두」(물안개 해안). 교역소 · 시세판 · 큰 배 ─────
   const ports = {};
@@ -545,7 +541,7 @@ export function buildOverworld(zone) {
     return !!reachMemo[s0];
   };
   const tile = (o) => [Math.floor(o.x / TILE), Math.floor(o.y / TILE)];
-  for (const o of objects) { if (o.id === 'palace') continue; const [x, y] = tile(o); ensure(x, y); }
+  for (const o of objects) { const [x, y] = tile(o); ensure(x, y); }
   reachMemo = null;
 
   // ───── 10) 성물 · 상자 · 몬스터 ─────
@@ -571,7 +567,7 @@ export function buildOverworld(zone) {
     }
     void best; // 작살 석판도 없앴다 (낚시 숙련으로 깨닫는다)
   }
-  { // 거울 호수의 물의 정령: 호숫가 길 끝, 물가에
+  { // 거울 호수 물가의 빈자리 (예전 물의 정령 자리 · 몬스터 무리가 서지 않는다)
     let best = null, bd = 1e9;
     for (let y = L.y - L.ry - 3; y <= L.y + L.ry + 3; y++) for (let x = L.x - L.rx - 6; x <= L.x + L.rx + 6; x++) {
       if (!inb(x, y) || t[I(x, y)] !== T_FLOOR || occupied[I(x, y)] || !seen[I(x, y)]) continue;
@@ -579,7 +575,7 @@ export function buildOverworld(zone) {
       const d = Math.hypot(x - (L.x - L.rx - 1), y - (L.y + 3));
       if (d < bd) { bd = d; best = { x, y }; }
     }
-    if (best) { objects.push({ kind: 'waterSpirit', ...at(best.x, best.y), label: '물의 정령과 이야기', reusable: true }); safe.push({ x: best.x, y: best.y, r: 8 }); }
+    if (best) safe.push({ x: best.x, y: best.y, r: 8 });
   }
   const chests = [{ x: island.x, y: island.y, rich: true }, { x: islet.x + 2, y: islet.y - 1, rich: true }];
   for (let a = 0; a < 20000 && chests.length < 60; a++) { // 상자는 드물게 (예전 56)

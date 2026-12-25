@@ -40,7 +40,7 @@ function pocketRim(g, x, cy, q, ry, t, low) { const n = R(q * 6);
   for (let i = 0; i < 14; i++) px(g, x + Math.cos(3.75 + i * 0.06) * q * 0.8, cy + Math.sin(3.75 + i * 0.06) * q * ry * 0.8, W1, 1, 3); for (let i = 0; i < 4; i++) px(g, x + Math.cos(5.2 + i * 0.05) * q * 0.8, cy + Math.sin(5.2 + i * 0.05) * q * ry * 0.8, W1, 1, 2);
 }
 export function lungs(g, w) {
-  const p = w.player; if (p.dead || p.breath == null || !p.breathMax || p.buffs.waterBreath) return; const k = p.breath / p.breathMax; if (!p.inWet && k > 0.98) return;
+  const p = w.player; if (p.dead || p.breath == null || !p.breathMax) return; const k = p.breath / p.breathMax; if (!p.inWet && k > 0.98) return;
   const n = 5, low = p.inWet && k < 0.35, y = p.y - 33 + (low ? Math.sin(w.t * 34) : 0);
   for (let i = 0; i < n; i++) { const f = Math.max(0, Math.min(1, k * n - i)), x = p.x - (n - 1) * 5 + i * 10 + 0.5; if (f <= 0) { for (const [a, b] of [[-3, 0], [3, 0], [0, -3], [0, 3]]) px(g, x + a - 1, y + b - 1, p.inWet && k <= 0 && Math.floor(w.t * 8) % 2 ? '#ff5a48' : '#0a1c38', 0.8, 2); continue; } const r = f > 0.66 ? 4 : f > 0.33 ? 3 : 2; px(g, x - r - 1, y - r + 1, DK, 0.9, r * 2 + 2); px(g, x - r + 1, y - r - 1, DK, 0.9, r * 2 - 1); if (low) { px(g, x - r + 1, y - r + 1, Math.floor(w.t * 8) % 2 ? '#ff6a5a' : '#ffb0a0', 1, r * 2 - 1); } bub(g, x, y, r); }
   if (p.inWet) for (let i = 0; i < 5; i++) { const u = (w.t * 0.9 + i * 0.2) % 1; bub(g, p.x + (p.dir || 1) * (4 + u * 5) + Math.sin(u * 9 + i) * 2, p.y - 13 - u * 24, 1 + (i % 2), (1 - u)); }

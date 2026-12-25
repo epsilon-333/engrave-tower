@@ -37,7 +37,7 @@ export const GOODS = {
   fireBloom: { name: '불꽃 꽃', cat: 'forage', price: 40, desc: '화산재 위에서 피는 붉은 꽃. 만지면 따뜻하다.', icon: { t: 'flower', c: ['#ff7a2a', '#ffe08a', '#c83a1a'] } },
   truffle: { name: '송로버섯', cat: 'forage', price: 70, desc: '숲의 땅속에 숨어 있는 귀한 버섯.', icon: { t: 'truffle', c: ['#4a3a30', '#7a6050', '#2a201a'] } },
   seaweed: { name: '해초', cat: 'forage', price: 4, desc: '물가에 떠밀려 오거나 낚싯바늘에 걸린다.', icon: { t: 'weed', c: ['#3a8a5a', '#6ac080', '#1e5a38'] } },
-  coral: { name: '산호 조각', cat: 'forage', price: 22, desc: '바다와 용궁에서 난다.', icon: { t: 'coral', c: ['#ff7a8a', '#ffc0c8', '#c83a5a'] } },
+  coral: { name: '산호 조각', cat: 'forage', price: 22, desc: '파도에 밀려온 붉은 산호. 바닷가에서 소라 껍데기를 줍다 보면 나온다.', icon: { t: 'coral', c: ['#ff7a8a', '#ffc0c8', '#c83a5a'] } },
   shell: { name: '소라 껍데기', cat: 'forage', price: 6, desc: '바닷가 모래에서 줍는다.', icon: { t: 'shell', c: ['#f0d8c0', '#ffffff', '#c89a7a'] } },
   // ── 땅에서 나온 것 · 미끼 ──
   worm: { name: '지렁이', cat: 'bait', price: 2, desc: '낚시 미끼. 물고기가 더 빨리 물고, 귀한 물고기가 낚일 확률도 오른다.', icon: { t: 'worm', c: ['#e88a8a', '#ffb8b0', '#a85a5a'] } },
@@ -67,7 +67,7 @@ export const GOODS = {
 
 // ── 물고기: 사는 물(water) · 지역(biome, 없으면 어디든) · 잘 걸리는 정도(w) · 크기(cm) · 값 ──
 // beat: 리듬 낚시의 난이도(1 쉬움 ~ 5 전설) · style: 박자 모양 (calm 고른 박 · dart 빠른 두 번 · erratic 엇박 · sink 쉬었다 몰아치기 · wave 길고 짧게)
-// water: fresh(호수 · 연못) · river(강) · sea(바다) · bog(늪) · lava(용암, 화염 낚싯대) · cave(동굴 물) · palace(용궁)
+// water: fresh(호수 · 연못) · river(강) · sea(바다) · bog(늪) · lava(용암, 화염 낚싯대) · cave(동굴 물)
 const F = (name, water, w, size, price, beat, style, icon, extra = {}) => ({ name, water, w, size, price, beat, style, icon, ...extra });
 export const FISH = {
   // 호수 · 연못
@@ -117,15 +117,15 @@ export const FISH = {
   sunfish: F('개복치', ['sea'], 2, [100, 250], 160, 4, 'calm', ['#a8b0b8', '#6a7280', '#e0e4ea'], { shape: 'sun' }),
   angler: F('아귀', ['sea'], 3, [40, 90], 90, 4, 'sink', ['#6a5a4a', '#3a2e24', '#ffe080'], { shape: 'angler' }),
   marlin: F('청새치', ['sea'], 1, [180, 350], 300, 5, 'dart', ['#3a5a9a', '#1a2a5a', '#d8e0f0'], { shape: 'marlin', legend: true }),
-  dragonCarp: F('용왕의 잉어', ['sea', 'palace'], 1, [60, 120], 400, 5, 'erratic', ['#e8483a', '#f0c040', '#fff0d0'], { near: 'palace', legend: true }),
+  dragonCarp: F('용왕의 잉어', ['sea'], 1, [60, 120], 400, 5, 'erratic', ['#e8483a', '#f0c040', '#fff0d0'], { legend: true }),
   // 동굴
   caveFish: F('눈먼 동굴어', ['cave'], 30, [10, 25], 18, 1, 'calm', ['#e8d8e8', '#b8a8c0', '#ffffff']),
-  glowJelly: F('빛 해파리', ['cave', 'palace'], 10, [10, 30], 50, 2, 'wave', ['#a8e8ff', '#5ac0e8', '#ffffff'], { shape: 'jelly' }),
+  glowJelly: F('빛 해파리', ['cave'], 10, [10, 30], 50, 2, 'wave', ['#a8e8ff', '#5ac0e8', '#ffffff'], { shape: 'jelly' }),
   axolotl: F('동굴 도롱뇽', ['cave'], 8, [15, 25], 60, 3, 'wave', ['#f0b8c8', '#d87a9a', '#ffe0e8'], { shape: 'axolotl' }),
   crystalShrimp: F('수정 새우', ['cave'], 8, [5, 12], 75, 3, 'erratic', ['#a8e8ff', '#5ac0e8', '#ffffff'], { shape: 'shrimp' }),
-  // 용궁
-  clownfish: F('흰동가리', ['palace'], 18, [8, 14], 35, 1, 'dart', ['#f08a2a', '#f08a2a', '#ffd0a0'], { shape: 'clown' }),
-  coralFish: F('산호어', ['palace'], 26, [15, 35], 45, 2, 'dart', ['#ff8a4a', '#ffffff', '#ffd0a0'], { shape: 'tall' }),
+  // 따뜻한 바다
+  clownfish: F('흰동가리', ['sea'], 8, [8, 14], 35, 1, 'dart', ['#f08a2a', '#f08a2a', '#ffd0a0'], { shape: 'clown' }),
+  coralFish: F('산호어', ['sea'], 8, [15, 35], 45, 2, 'dart', ['#ff8a4a', '#ffffff', '#ffd0a0'], { shape: 'tall' }),
   // 밤에만 문다
   moonTrout: F('달빛 송어', ['river'], 9, [30, 60], 70, 3, 'wave', ['#c8d0f0', '#6a7ab0', '#ffffff'], { time: 'night' }),
   glowCatfish: F('반딧불 메기', ['fresh'], 8, [40, 100], 80, 3, 'sink', ['#5a6a5a', '#2a3a2a', '#d8ff8a'], { time: 'night', shape: 'long' }),
@@ -255,11 +255,7 @@ export const NODES = {
   mushroom: { name: '버섯', tier: 0, hp: 1, drops: [['mushroom', 1, 2]], respawn: 200 },
   frostLily: { name: '서리 백합', tier: 0, hp: 1, drops: [['frostLily', 1, 1]], respawn: 300 },
   fireBloom: { name: '불꽃 꽃', tier: 0, hp: 1, drops: [['fireBloom', 1, 1]], respawn: 300 },
-  shell: { name: '소라 껍데기', tier: 0, hp: 1, drops: [['shell', 1, 1]], extra: [['pearl', 0.02]], respawn: 240 },
-  // 바닷속
-  clam: { name: '큰 조개', tier: 0, hp: 1, drops: [['shell', 1, 2]], extra: [['pearl', 0.12]], respawn: 300 },
-  coralNode: { name: '산호', tool: 'pickaxe', tier: 1, hp: 3, drops: [['coral', 1, 2]], extra: [['pearl', 0.03]], respawn: 360 },
-  kelp: { name: '해초', tier: 0, hp: 1, drops: [['seaweed', 2, 3]], respawn: 200 },
+  shell: { name: '소라 껍데기', tier: 0, hp: 1, drops: [['shell', 1, 1]], extra: [['pearl', 0.1], ['coral', 0.25]], respawn: 240 },
 };
 // 지역별로 놓이는 것 [종류, 가중치]
 export const BIOME_NODES = {
@@ -285,7 +281,6 @@ export const THEME_NODES = {
   rift: [['obsidian', 3], ['gold', 3], ['coal', 3], ['rock', 2]],
   grave: [['iron', 3], ['silver', 2], ['coal', 3], ['rock', 2]],
   labyrinth: [['iron', 3], ['silver', 3], ['gold', 2], ['rock', 2]],
-  palace: [['crystal', 2], ['silver', 2], ['shell', 3]],
 };
 
 // ── 대장간: 만들 수 있는 장비 (장비 정보는 items.js 의 forged) ──

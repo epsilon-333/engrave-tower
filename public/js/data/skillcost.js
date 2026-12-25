@@ -111,8 +111,6 @@ export const SKILL_COST = {
   enchantIce: [45],
   enchantLightning: [45],
   enchantPoison: [45],
-  waterBreath: [25],
-  dive: [25],
   wThrowTwin: [34],
   wThrowPin: [43],
   wThrowFan: [36],

@@ -2,7 +2,7 @@
 // 바깥 지역(권장 레벨) · 바깥 던전 · 미궁 · 왕궁 · 각인의 탑(층) · 레이드
 import { ZONES, ALL_ZONES, MONSTERS } from './monsters.js';
 import { BIOME_LIST, ENTRANCES } from './maps/overworld.js';
-import { LABY_ZONE, PALACE_ZONE } from './maps/interiors.js';
+import { LABY_ZONE } from './maps/interiors.js';
 import { ACTS } from './climb.js';
 
 let cache = null;
@@ -15,7 +15,7 @@ function build() {
     if (z) for (const id of en.pool || z.pool) add(id, { kind: 'dungeon', name: `${en.name} (던전)` });
     if (en.elite || z) add(en.elite || z.elite, { kind: 'dungeon', name: `${en.name} (던전 우두머리)` });
   }
-  for (const z of [LABY_ZONE, PALACE_ZONE]) for (const id of [...(z.pool || []), z.elite]) add(id, { kind: 'dungeon', name: z.name });
+  for (const z of [LABY_ZONE]) for (const id of [...(z.pool || []), z.elite]) add(id, { kind: 'dungeon', name: z.name });
   for (const a of ACTS) {
     const z = ALL_ZONES.find((x) => x.id === a.zone);
     for (const id of [...z.pool, z.elite]) add(id, { kind: 'tower', name: `각인의 탑 ${a.from}~${a.to}층`, tower: true });

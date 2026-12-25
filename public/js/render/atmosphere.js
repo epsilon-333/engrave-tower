@@ -72,12 +72,8 @@ export const AtmosMethods = {
     this.nightK = 0;
     if (!c || (!outdoor && !indoor)) return;
     let [r, gg, b] = skyColor(c.min), dk = darkness(c.min);
-    if (w.map.underwater) { // 바닷속: 푸른 물빛을 곱하고, 밤이면 더 깊게. 불빛(거품 구멍 · 빛나는 풀 · 해파리)은 늘 보인다
-      const dep = Math.min(1, (w.map.depth?.[Math.floor(w.player.y / TILE) * w.tw + Math.floor(w.player.x / TILE)] || 0) / 14);
-      r = r * (0.42 - dep * 0.18) + 20; gg = gg * (0.62 - dep * 0.2) + 34; b = b * (0.8 - dep * 0.18) + 46; dk = Math.max(0.55, dk);
-    }
     if (indoor) { r = 255 - (255 - r) * 0.5; gg = 255 - (255 - gg) * 0.5; b = 255 - (255 - b) * 0.42; dk *= 0.7; } // 집 안은 덜 어둡다 (등불 · 화로)
-    if (!w.map.underwater) { r = 255 - (255 - r) * 0.72; gg = 255 - (255 - gg) * 0.72; b = 255 - (255 - b) * 0.62; } // 밤: 화면을 탁하게 덮지 않게 어둠을 덜고 푸른 쪽은 조금 남긴다
+    r = 255 - (255 - r) * 0.72; gg = 255 - (255 - gg) * 0.72; b = 255 - (255 - b) * 0.62; // 밤: 화면을 탁하게 덮지 않게 어둠을 덜고 푸른 쪽은 조금 남긴다
     this.nightK = dk;
     if (r > 252 && gg > 252 && b > 252) return;
     const lg = this.lg, VW = this.VW, VH = this.VH, p = w.player, t = w.t;
@@ -131,10 +127,6 @@ export const AtmosMethods = {
         else if (pr.kind === 'mageTower' || pr.kind === 'worldTree' || pr.kind === 'dragonNest' || pr.kind === 'mausoleum') light(px, py - 30, 70, pr.kind === 'worldTree' ? '#8affb0' : pr.kind === 'dragonNest' ? '#ff8a40' : pr.kind === 'mausoleum' ? '#c45cff' : '#b0a0ff', 0.5 * L);
       }
       if (indoor) light(p.x, p.y - 6, 60, '#ffd8a0', 0.35 * L);
-      if (w.map.underwater) {
-        light(p.x, p.y - 6, 96, '#bfe8ff', 0.6); // 물속에서도 둘레는 보인다
-        for (const o of w.objects) { if (o.kind === 'vent') light(o.x, o.y - 6, 52 + Math.sin(t * 3 + o.x) * 4, '#a8f0ff', 0.75); else if (o.kind === 'palaceGate') light(o.x, o.y - 16, 110, '#7af0e0', 0.9); else if (o.kind === 'chest' && !o.opened && (!o.hidden || o.found)) light(o.x, o.y - 4, 26, '#ffe8a0', 0.5); }
-      }
       for (const d of this.glowDeco || []) if (inView(d.x, d.y, 40)) { const [rr, col] = GLOW[d.kind]; light(d.x, d.y - 3, rr * 1.4, col, 0.75 * L); }
       for (const [k] of w.burning || []) { const x = (k % w.tw) * TILE + 8, y = Math.floor(k / w.tw) * TILE + 8; light(x, y, 44 * fl(k), '#ff9040', 0.8 * L); }
       if (outdoor) { // 용암: 보이는 칸만 (두 칸마다 하나씩)

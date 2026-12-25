@@ -1,4 +1,4 @@
-// 집 · 생활 화면: 보관함(가방 ↔ 보관함) · 부엌(요리) · 작업대/대장간(무기 만들기) · 기술 배우기 · 먹기
+// 집 · 생활 화면: 보관함(가방 ↔ 보관함) · 부엌(요리) · 작업대/대장간(무기 만들기) · 먹기
 import { ceremony } from './ceremony.js';
 import { rAtkOf } from '../sim/rattack.js';
 import { esc, josa } from '../text.js';
@@ -6,10 +6,7 @@ import { GOODS, GOOD_CATS, BAG_START, BAG_UPGRADES, bagUsed, bagFits } from '../
 import { FOOD, FOOD_EFFECTS, KIND_NAME, cookPreview, registerDish, parseDish, dishName, dishEffectText, eatInfo, RECIPES } from '../data/cooking.js';
 import { WTYPES, WMATS, PART_FX, SYNERGY, craftCost, craftItem } from '../data/crafting.js';
 import { ITEMS, WEAPON_SKILLS, WCAT_NAME } from '../data/items.js';
-import { costTxt, usesCost, SKILLS, ROLE_COLOR, KIND_NAME as SKILL_KIND, handFit, fitText } from '../data/skills.js';
 import { SPIRITS } from '../data/spirits.js';
-import { LEARN, TABLET_BIOME_NAME } from '../data/learn.js';
-import { RACES } from '../data/races.js';
 import { iconURL } from '../render/icons.js';
 import { ENGRAVINGS } from '../data/engravings.js';
 import { GRADES } from '../data/stats.js';
@@ -116,26 +113,6 @@ export function craftTab(s, ui) {
     ${own ? `<section class="panel"><h3>만든 무기</h3><div class="tlist">${own}</div></section>` : ''}
     <section class="panel"><h3>조합 능력</h3><div class="list">${SYNERGY.map((x) => `<div class="li"><b>${x.name}</b> <small>${x.text}</small></div>`).join('')}</div></section>`;
 }
-
-// ───── 기술 배우기 (수련장: 무기술 · 서고: 마법) ─────
-export function learnTab(s, ui, b) {
-  const where = ui.station === 'codex' ? 'library' : 'dojo';
-  const ids = Object.keys(LEARN).filter((id) => LEARN[id].where === where && SKILLS[id]);
-  const resName = RACES[s.race].res.name;
-  const cards = ids.map((id) => {
-    const sk = SKILLS[id], L = LEARN[id], known = (s.learned || []).includes(id) || b.available.includes(id);
-    const fit = handFit(sk, b).fit, cost = sk.costAll ? `${resName} ${sk.costAll.min}+ 전부` : usesCost(sk) ? `${resName} ${costTxt(sk)}` : sk.gain ? `${resName} +${sk.gain}` : '';
-    const btn = known ? '<span class="muted">배움 ✔</span>' : s.level < L.lv ? `<span class="muted">Lv ${L.lv}부터</span>` : `<button class="sm" data-act="learn" data-id="${id}" ${s.gold >= L.gold ? '' : 'disabled'}>배우기 ◆ ${L.gold}</button>`;
-    return `<div class="skc ${known ? 'on' : ''}" style="--c:${ROLE_COLOR[sk.role]}"><div class="c-head"><b>${sk.name}</b><span class="role">${SKILL_KIND[sk.kind]}</span></div>
-      <div class="muted">재사용 ${sk.cd}초${cost ? ' · ' + cost : ''} · 지금 무기로: <b class="${fit <= 0 ? 'warn' : ''}">${fitText(fit)}</b></div><div class="c-sum">${esc(sk.desc)}</div><div class="c-act">${btn}</div></div>`;
-  }).join('');
-  const tablets = Object.entries(LEARN).filter(([, L]) => L.where === 'tablet').map(([id, L]) => `<span class="chip ${(s.learned || []).includes(id) ? 'on' : 'off'}">${(s.learned || []).includes(id) ? SKILLS[id].name : '???'} · ${TABLET_BIOME_NAME[L.biome]}</span>`).join('');
-  return `<section class="panel"><h3>${where === 'dojo' ? '교관 가르의 무기술' : '사서 에일의 마법'} </h3>
-      <p class="muted">${where === 'dojo' ? '"무기를 바꾸면 쓸 수 있는 기술도 바뀐다네. 지팡이로는 제대로 못 베고, 활 없이는 못 쏘지."' : '"마법은 지팡이나 마도서가 있으면 온전히 나오지만, 맨손이면 힘이 덜 실려요."'}</p>
-      <div class="skill-row">${cards}</div></section>
-    ${where === 'dojo' ? `<section class="panel"><h3>옛 기술 석판 </h3><div class="chips">${tablets}</div></section>` : ''}`;
-}
-
 
 // ───── 버튼 처리 (처리했으면 true) ─────
 // 작업대 · 핵 합치기 (2026-12-05): 한 줄 — [올릴 핵] + [재료 핵] → [결과]
@@ -292,13 +269,6 @@ export function homeClick(hub, act, t) {
       const rec = s.crafted?.[id]; s.items = s.items.filter((x) => x !== id); delete s.crafted[id];
       if (rec) { const g = WMATS[rec.mat].good; s.bag[g] = (s.bag[g] || 0) + 1; }
       hub.toast('무기를 녹여 재료 1개를 돌려받았다');
-      return true;
-    }
-    case 'learn': {
-      const L = LEARN[id];
-      if (!L || (s.learned || []).includes(id) || s.gold < L.gold || s.level < (L.lv || 1)) return true;
-      s.gold -= L.gold; (s.learned ||= []).push(id);
-      hub.toast(`「${SKILLS[id].name}」을(를) 배웠다! 캐릭터 창에서 장착한다`);
       return true;
     }
   }

@@ -13,7 +13,7 @@ const { DUNGEONS, DUNGEON_BOSSES } = await import(root + '/data/dungeons.js');
 const { BIOME_LIST, ENTRANCES } = await import(root + '/data/maps/overworld.js');
 const { PART_LIST } = await import(root + '/data/monsterparts.js');
 const { RAIDS } = await import(root + '/data/raid.js');
-const { LABY_ZONE, PALACE_ZONE } = await import(root + '/data/maps/interiors.js');
+const { LABY_ZONE } = await import(root + '/data/maps/interiors.js');
 const C = await import(root + '/data/cores.js');
 const { themeOf, themeStrict, textThemes } = await import(root + '/data/coreasc.js');
 const { MONSTER_ART } = await import(root + '/data/art.js');
@@ -29,7 +29,7 @@ for (const b of BIOME_LIST) for (const id of b.pool || []) put(id, b.lv?.[0]);
 for (const [k, en] of Object.entries(ENTRANCES)) { const d = DUNGEONS[k]; if (!d) continue; const z = ZONES.find((x) => x.id === en.theme); for (const id of en.pool || z?.pool || []) put(id, d.lv); put(d.boss, d.lv + 2); }
 for (const a of ACTS) { const z = ALL_ZONES.find((x) => x.id === a.zone); for (const id of z.pool) put(id, a.rec); put(z.elite, a.rec + 2); put(a.guardian, a.rec + 4); put(a.lord, a.rec + 9); }
 const RAIDB = new Set([...Object.values(RAIDS).map((r) => r.boss), 'fallenKnight', 'mirrorShade']); // 타락한 기사(정치 · 안 나온다) · 거울 그림자(소환체)도 // 레이드는 없앴다 (2026-12-13) — 레이드 보스의 핵은 다른 몬스터에게
-for (const z of [LABY_ZONE, PALACE_ZONE]) { for (const id of z.pool || []) put(id, z.rec); put(z.elite, z.rec + 2); }
+for (const z of [LABY_ZONE]) { for (const id of z.pool || []) put(id, z.rec); put(z.elite, z.rec + 2); }
 const powerOf = (m) => LV[m] ?? null;
 const gradeOf = (p) => 1 + POWER_CUT.filter((t) => p >= t).length;
 const PG = {}; for (const m of Object.keys(C.BASE_FROM).map((e) => C.BASE_FROM[e])) { const p = powerOf(m); if (p != null) PG[m] = gradeOf(p); }
@@ -156,7 +156,7 @@ for (const m of pool.filter((x) => !RAIDB.has(x) && !coresOf(x).length)) {
   if (give[0]) FROM[give[0]] = m;
 }
 // 12) 5등급 핵 중 이름으로 몬스터를 정한 것 (세기 5 몬스터 안에서 · 2026-12-13 사용자: 외형 · 이름 · 세기가 다 맞게)
-const PIN = { '좀먹은 심장': 'bookworm', '풍뎅이의 맥박': 'bookworm', '용궁의 왕관': 'dragonGuard', '얼어붙은 시간': 'timeBat', '얼어붙은 모래시계': 'hourglassSpirit', '얼어붙은 먹물': 'inkWraith', '잉크 왕관': 'inkWraith', '서고의 찬 숨': 'archiveKeeper', '타오르는 장': 'grimoire', '심판의 불길': 'wingedApostle', '망령의 성물함': 'engravedShade', '태엽 군단의 깃발': 'clockSoldier' };
+const PIN = { '좀먹은 심장': 'bookworm', '풍뎅이의 맥박': 'bookworm', '심해의 왕관': 'clockmaker', '얼어붙은 시간': 'timeBat', '얼어붙은 모래시계': 'hourglassSpirit', '얼어붙은 먹물': 'inkWraith', '잉크 왕관': 'inkWraith', '서고의 찬 숨': 'archiveKeeper', '타오르는 장': 'grimoire', '심판의 불길': 'wingedApostle', '망령의 성물함': 'engravedShade', '태엽 군단의 깃발': 'clockSoldier' };
 for (const [n, m] of Object.entries(PIN)) { const e = Object.keys(ENGRAVINGS).find((x) => ENGRAVINGS[x].name === n); if (!e || !MONSTERS[m]) { console.log('PIN 없음', n); continue; } if (!gOk(e, m)) console.log('PIN 세기 어긋남', n, m); else FROM[e] = m; }
 if (process.argv[2] === "nowhere") for (const e of Object.keys(FROM)) if (PG[FROM[e]] == null) console.log("나오지 않는 몬스터:", ENGRAVINGS[e].name, FROM[e]);
 const misfit = Object.keys(FROM).filter((e) => !fits(e, FROM[e]));

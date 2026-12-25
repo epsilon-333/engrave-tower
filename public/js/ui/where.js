@@ -4,7 +4,7 @@ import { GOODS, MONSTER_DROPS, NODES, BIOME_NODES, SHOP_STOCK, SCROLL_SHOP, FISH
 import { ITEMS } from '../data/items.js';
 import { MONSTERS, ZONES, ALL_ZONES } from '../data/monsters.js';
 import { ENTRANCES, BIOME_LIST } from '../data/maps/overworld.js';
-import { LABY_ZONE, PALACE_ZONE } from '../data/maps/interiors.js';
+import { LABY_ZONE } from '../data/maps/interiors.js';
 import { ACTS } from '../data/climb.js';
 import { RACE_SHOP, SANCTUMS } from '../data/sanctums.js';
 import { CLASSES } from '../data/skills.js';
@@ -20,7 +20,7 @@ function homesOf(mid) {
     if (z && (en.pool || z.pool).includes(mid)) out.push({ t: `${en.name} (던전)`, to: { kind: 'entrance', id: eid } });
     else if ((en.elite || z?.elite) === mid) out.push({ t: `${en.name} (던전 우두머리)`, to: { kind: 'entrance', id: eid } });
   }
-  for (const z of [LABY_ZONE, PALACE_ZONE]) if ([...(z.pool || []), z.elite].includes(mid)) out.push({ t: z.name });
+  for (const z of [LABY_ZONE]) if ([...(z.pool || []), z.elite].includes(mid)) out.push({ t: z.name });
   const fl = ACTS.filter((a) => { const z = ALL_ZONES.find((x) => x.id === a.zone); return z && (z.pool.includes(mid) || z.elite === mid); });
   if (fl.length) out.push({ t: `각인의 탑 ${fl.map((a) => `${a.from}~${a.to}층`).join(' · ')}`, to: { kind: 'towerDoor' } });
   return out.filter((x) => !SHELVED_NAMES.some((n) => x.t.includes(n)));

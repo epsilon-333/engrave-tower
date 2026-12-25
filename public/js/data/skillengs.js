@@ -1,6 +1,5 @@
 // 스킬 각인: 각인이 없던 스킬마다 각인 하나 (잔향을 모아 새긴다 — 몬스터 부산물 각인과 따로)
 // 패시브는 그 스킬의 느낌을 닮게, 숫자로 분명하게. 마무리(30레벨) 스킬은 영웅(4), 궁극기는 전설(5) — 궁극기는 그 종족만 쓴다(engravingSkillFor)
-// 물속 숨 · 잠수는 생활 기술이라 각인으로 주지 않는다
 
 const on = (event, chance, action, text) => ({ type: 'on', event, chance, action, text });
 const mul = (key, v, text) => ({ type: 'mul', key, v, text });

@@ -77,7 +77,7 @@ export const ENGRAVINGS = {
     recipe: { spore: 4, goo: 3 },
   },
   queenCrown: {
-    name: '용궁의 왕관', slot: 'head', grade: 4, load: 7, tags: ['poison'],
+    name: '심해의 왕관', slot: 'head', grade: 4, load: 7, tags: ['poison'],
     stats: { toxicity: 8, spi: 6, mag: 4 },
     effects: [
       { type: 'add', key: 'poisonCap', v: 10, text: '독 최대 중첩 +10' },

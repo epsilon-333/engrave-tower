@@ -80,7 +80,6 @@ import { GOODS, MONSTER_DROPS, bagFits, bagAdd } from '../data/goods.js';
 import { eatInfo, mealEffect, registerDish } from '../data/cooking.js';
 import { initLife, lifeAction, startAction, updateLife } from './life.js';
 import { MIN_PER_SEC, absMin, isNight } from './time.js';
-import { BREATH } from '../data/learn.js';
 import { buildCave1 } from '../data/maps/cave1.js';
 import { monsterStage, placeKey, STAGE_KILLS } from '../data/codex.js';
 
@@ -104,7 +103,7 @@ const CO_EV = new Set(['windup', 'telegraph', 'strike', 'emerge', 'fuse', 'summo
 // 파티 탑 (동료): 내 기술이 적에게 건 것 중 방장에게 넘길 것 (적의 행동은 방장의 세계가 정한다)
 const CO_SET = ['provokeT', 'silenceT', 'loseT', 'lureT', 'rooted'];
 let OW_CACHE = null;
-// 처음 만든 바깥 세계 지도 (바닷속 지도를 이것으로 만든다)
+// 처음 만든 바깥 세계 지도 
 export function overworldBase() { OW_CACHE ||= buildOverworld(WORLD_ZONE); return OW_CACHE; }
 function overworldMap(zone) {
   OW_CACHE ||= buildOverworld(zone);
@@ -527,7 +526,7 @@ export class World {
   }
   // 불이 붙는다: 그 둘레 칸 (투사체가 맞은 곳 · 날아가다 끝난 곳 · 불붙은 무기로 친 적의 발밑)
   igniteArea(x, y, r) {
-    if (!this.map.outdoor || this.map.underwater) return;
+    if (!this.map.outdoor) return;
     const p = this.player;
     for (let yy = y - r; yy <= y + r; yy += 8) for (let xx = x - r; xx <= x + r; xx += 8) {
       if ((xx - x) ** 2 + (yy - y) ** 2 > r * r || Math.hypot(xx - p.x, yy - p.y) < 15) continue;
@@ -630,14 +629,11 @@ export class World {
     if (this.rocks?.size && this.rockAt(px, py)) return true; // 용암 거북이 솟게 한 돌 (sim/turtle.js)
     const t = this.tileAt(px, py);
     if (mode === 'boat') return !this.isWaterAt(px, py, true);
-    if (t === T_DEEP && mode === 'swim' && this.map.outdoor && !this.map.underwater && this.groundAt(px, py) !== G.LAVA) return false;
+    if (t === T_DEEP && mode === 'swim' && this.map.outdoor && this.groundAt(px, py) !== G.LAVA) return false;
     return t === T_WALL || t === T_CRACK || t === T_BUILD || t === T_GATE || t === T_DEEP;
   }
   groundAt(px, py) { const g = this.map.ground; if (!g) return -1; const x = Math.floor(px / TILE), y = Math.floor(py / TILE); if (x < 0 || y < 0 || x >= this.tw || y >= this.th) return -1; return g[y * this.tw + x]; }
   isWaterAt(px, py, bridge = false) { const t = this.tileAt(px, py), gr = this.groundAt(px, py); return ((t === T_DEEP || t === T_LIQUID) && gr !== G.LAVA) || (bridge && gr === G.BRIDGE && t === T_FLOOR); }
-  // 깊은 물: 누구나 헤엄치고 잠수할 수 있다 (물의 가호 · 잠수 기술 · 수중 호흡은 더 오래 · 더 빨리)
-  get canSwim() { return true; }
-  get canDive() { return true; }
   wallAt(px, py) { if (this.rocks?.size && this.rockAt(px, py)) return true; const t = this.tileAt(px, py); return t === T_WALL || t === T_CRACK || t === T_BUILD || t === T_GATE; }
   // 싸울 상대인가: 살아 있고 보이며, 허수아비는 광장 · 연습장에서만 (바깥의 허수아비는 스킬이 노리지 않는다)
   targetable(e) { return !e.dead && !e.hidden && !e.under && !(e.feignT > 0) && (e.def.ai !== 'dummy' || this.mode === 'plaza' || !!this.practice); }
@@ -688,41 +684,20 @@ export class World {
       if (sx) { dx = 0; this.sealed(`${sx.name}: ${sx.text}`); }
       if (sy) { dy = 0; this.sealed(`${sy.name}: ${sy.text}`); }
     }
-    const mode = ent === p && this.map.outdoor && !this.map.underwater ? (p.boat ? 'boat' : this.canSwim ? 'swim' : null) : null;
+    const mode = ent === p && this.map.outdoor ? (p.boat ? 'boat' : 'swim') : null;
     const sky = this.voidZone && ent !== p && ent.def && ent.def.shape !== 'flyer' && !ent.pushT; // 하늘 정원: 걷는 적은 하늘(가장자리)로 스스로 걸어가지 않는다
     const off = (x, y) => sky && this.tileAt(x, y + 3) === T_LIQUID;
     if (!this.blocked(ent.x + dx, ent.y, r, mode) && !off(ent.x + dx, ent.y)) ent.x += dx;
     if (!this.blocked(ent.x, ent.y + dy, r, mode) && !off(ent.x, ent.y + dy)) ent.y += dy;
   }
-  // 물: 헤엄 · 배 · 바닷속 숨
+  // 물: 헤엄 · 배 · 탑의 물속 숨
   updateWater(inp) {
-    const p = this.player, surface = this.map.outdoor && !this.map.underwater;
+    const p = this.player, surface = this.map.outdoor;
     if (p.boat) { p.boat.x = p.x; p.boat.y = p.y; p.swim = false; }
     else p.swim = surface && this.tileAt(p.x, p.y) === T_DEEP && this.groundAt(p.x, p.y) !== G.LAVA;
-    if (p.swim && !this.canSwim) this.toShore('헤엄칠 수 없어 물가로 나왔다'); // 수중 호흡이 끝나면
     if (p.swim && !p.wasSwim) this.emit({ t: 'splash', x: p.x, y: p.y });
     p.wasSwim = p.swim;
-    if (this.wetTick(p)) return; // 탑의 물에 잠긴 곳 · 바다의 왕이 채운 물 (sim/wet.js)
-    if (!this.map.underwater) { p.breath = null; return; }
-    const inf = !!p.buffs.waterBreath || this.f.has('deepBreath'), max = ((this.b.abilities?.waterBlessing ? BREATH.blessing : this.b.available?.includes('dive') ? BREATH.dive : BREATH.free)) * this.mod('breath') * (this.f.has('gills') ? PASSIVE_FX.gillsBreath : 1); // 아가미: 숨 최대 +100% // 아무것도 없으면 숨이 짧다
-    p.breathMax = max; if (p.breath == null) p.breath = max;
-    const vent = this.objects.some((o) => o.kind === 'vent' && Math.hypot(o.x - p.x, o.y - p.y) < 24);
-    if (inf) p.breath = max;
-    else if (vent) p.breath = Math.min(max, p.breath + DT * 16);
-    else p.breath = Math.max(0, p.breath - DT);
-    if (p.breath <= 0) {
-      p.drownT = (p.drownT || 0) - DT;
-      if (p.drownT <= 0) { p.drownT = 1; this.hurtPlayer(this.d.maxHp * 0.08 * (this.f.has('gills') ? PASSIVE_FX.gillsDrown : 1), 'phys', null, { direct: true }); this.emit({ t: 'text', x: p.x, y: p.y - 26, text: '숨이 막힌다!', color: '#9fd8ff' }); }
-      if (p.hp < this.d.maxHp * 0.25 && !this.surfacing) { this.surfacing = true; this.signals.push({ t: 'surface', x: p.x, y: p.y, forced: true }); }
-    }
-  }
-  // 가장 가까운 뭍으로
-  toShore(text) {
-    const p = this.player;
-    for (let r = 8; r < 400; r += 8) for (let a = 0; a < 24; a++) {
-      const x = p.x + Math.cos(a / 24 * Math.PI * 2) * r, y = p.y + Math.sin(a / 24 * Math.PI * 2) * r;
-      if (!this.blocked(x, y, 4)) { p.x = x; p.y = y; p.swim = false; if (text) this.emit({ t: 'text', x, y: y - 24, text, color: '#bfe8ff' }); return; }
-    }
+    if (!this.wetTick(p)) p.breath = null; // 탑의 물에 잠긴 곳 · 바다의 왕이 채운 물 (sim/wet.js)
   }
   tryDisembark() {
     const p = this.player; let best = null;
@@ -736,23 +711,6 @@ export class World {
     this.emit({ t: 'boatOff', x: p.x, y: p.y });
     return true;
   }
-  // 잠수: 헤엄치거나 배에 타고 있거나, 바로 앞이 깊은 물이면 바닷속으로
-  tryDive(skill = false) {
-    const p = this.player, say = (text) => this.emit({ t: 'text', x: p.x, y: p.y - 26, text, color: '#bfe8ff' });
-    if (this.map.underwater) { if (skill) say('이미 물속이다'); return false; }
-    if (!this.map.outdoor) { say('여기서는 잠수할 수 없다'); return false; }
-    let x = p.x, y = p.y;
-    if (!p.swim && !p.boat) {
-      const fx = p.x + p.aimX * 20, fy = p.y + p.aimY * 20;
-      if (this.tileAt(fx, fy) !== T_DEEP || this.groundAt(fx, fy) === G.LAVA) { say('깊은 물 가까이에서 잠수할 수 있다'); return false; }
-      x = fx; y = fy;
-    }
-    if (!this.canDive) { say('물속에 들어갈 수 없다'); return false; }
-    this.emit({ t: 'splash', x, y, big: true });
-    this.signals.push({ t: 'dive', x, y });
-    return true;
-  }
-
   reveal(force) {
     const p = this.player;
     const cx = Math.floor(p.x / TILE), cy = Math.floor(p.y / TILE), R = this.map.outdoor ? 15 : 8; // 바깥은 눈에 보이는 만큼 지도에 남는다
@@ -978,12 +936,12 @@ export class World {
       this.move(p, p.dvx * DT, p.dvy * DT);
     } else {
       const aiming = this.f.has('aimSlow') && (inp.attack || p.atkCd > 0.05);
-      const water = p.boat ? 150 / Math.max(1, d.moveSpeed) : p.swim ? (this.b.abilities?.waterBlessing ? 0.8 : 0.55) : this.map.underwater ? 0.8 : p.inWet ? 0.86 : 1;
+      const water = p.boat ? 150 / Math.max(1, d.moveSpeed) : p.swim ? 0.55 : p.inWet ? 0.86 : 1;
       const spd = p.castT > 0 ? 0 : d.moveSpeed * this.mod('moveSpeed') * (p.boat ? 1 : 1 - slow) * (aiming ? d.aimSlow : 1) * (p.channel ? p.channel.spd ?? 0.5 : 1) * (p.charging ? 0.4 : 1) * (p.eating ? 0.35 : 1) * this.predatorSpeed(mx, my, ml) * water;
       if (p.slipT > 0) { p.slipT -= DT; const k = Math.min(1, DT * 2.4); p.slipVx = (p.slipVx ?? mx * spd) + (mx * spd - (p.slipVx ?? 0)) * k; p.slipVy = (p.slipVy ?? my * spd) + (my * spd - (p.slipVy ?? 0)) * k; this.move(p, p.slipVx * DT, p.slipVy * DT); } // 얼음판: 미끄러진다 (sim/frost.js)
       else { this.move(p, mx * spd * DT, my * spd * DT); p.slipVx = mx * spd; p.slipVy = my * spd; }
       p.walkVx = mx * spd; p.walkVy = my * spd; // 걸어서 가는 속도만 (보스 예측 사격용 · 대시 · 이동 스킬은 넣지 않는다)
-      if (inp.dash && p.boat && this.canSwim) { p.boat.riding = false; p.boat = null; this.emit({ t: 'splash', x: p.x, y: p.y }); } // 배에서 물로 뛰어든다
+      if (inp.dash && p.boat) { p.boat.riding = false; p.boat = null; this.emit({ t: 'splash', x: p.x, y: p.y }); } // 배에서 물로 뛰어든다
       else if (inp.dash && (p.boat || p.swim)) { /* 물 위에서는 대시가 없다 */ }
       else if (inp.dash && p.dashCharges > 0 && p.dashCd <= 0) {
         const dx = ml > 0 ? mx : p.aimX, dy = ml > 0 ? my : p.aimY;
@@ -1078,14 +1036,12 @@ export class World {
     }
     if (this.near && this.near.kind === 'node' && this.near.depleted) this.near = null;
     this.act = this.near || p.swim ? null : lifeAction(this); // 나무 · 밭 · 물가
-    if (!this.near && !this.act) this.waterAct = p.boat ? (this.canLand() ? '배에서 내리기' : null) : p.swim && this.canDive ? '잠수하기' : this.map.underwater ? '물 위로 떠오르기' : null;
+    if (!this.near && !this.act) this.waterAct = p.boat ? (this.canLand() ? '배에서 내리기' : null) : null;
     else this.waterAct = p.boat && this.canLand() ? '배에서 내리기' : null;
     if (inp.interact) {
       if (p.boat && this.canLand() && !this.near) this.tryDisembark();
       else if (this.near) this.interact(this.near);
       else if (this.act) startAction(this, this.act);
-      else if (p.swim) this.tryDive();
-      else if (this.map.underwater) this.signals.push({ t: 'surface', x: p.x, y: p.y });
     }
   }
 
@@ -1423,7 +1379,6 @@ export class World {
     }
     if (o.kind === 'portal') { this.state = 'done'; return; }
     if (o.kind === 'boat') { const p = this.player; p.boat = o; o.riding = true; p.x = o.x; p.y = o.y; p.swim = false; this.emit({ t: 'boatOn', x: o.x, y: o.y }); return; }
-    if (o.kind === 'palaceGate') { this.signals.push({ t: 'enterZone', entrance: 'palace', x: o.x, y: o.y }); return; }
     if (o.kind === 'node') { startAction(this, o); return; }
     if (o.kind === 'gate') { this.signals.push({ t: 'enterZone', zone: o.zone }); return; }
     if (o.kind === 'station' && o.station === 'bed') { this.signals.push({ t: 'sleep' }); return; }
@@ -1448,9 +1403,6 @@ export class World {
     if (o.kind === 'sanctum') { this.signals.push({ t: 'sanctum', race: o.race }); return; }
     if (o.kind === 'relic') { o.opened = true; this.emit({ t: 'ring', x: o.x, y: o.y - 14, r: 30, color: '#ffe8a8' }); this.signals.push({ t: 'relic', race: o.race, rid: o.rid }); return; }
     if (o.kind === 'sign') { this.signals.push({ t: 'sign', text: o.text }); return; }
-    if (o.kind === 'turtle') { this.signals.push({ t: 'turtle' }); return; }
-    if (o.kind === 'skillStone') { this.signals.push({ t: 'skillStone', skill: o.skill }); this.emit({ t: 'stoneRead', x: o.x, y: o.y, skill: o.skill }); return; }
-    if (o.kind === 'waterSpirit') { this.signals.push({ t: 'waterSpirit' }); return; }
     if (o.kind === 'leader') { this.signals.push({ t: 'sanctLeader', race: o.race }); return; }
     if (o.kind === 'resident') { // 주민: 말을 걸면 돌아보고 한마디 한다 (말풍선)
       const L = SANCT_LIFE[o.race], talk = [...L.talk]; // 사는 이야기 (다른 종족 소문은 뺐다 · 2026-12-14)
@@ -1989,7 +1941,7 @@ export class World {
   // 절벽 끝: 바라보는 쪽(아래 · 옆)으로 2~4칸 너머에 더 낮은 땅이 있으면 그 자리
   ledgeTarget(mx, my) {
     const m = this.map, p = this.player;
-    if (!m.outdoor || m.underwater || !m.level || p.swim || p.boat) return null;
+    if (!m.outdoor || !m.level || p.swim || p.boat) return null;
     let dx = 0, dy = 0;
     if (my > 0.75) dy = 1; else if (Math.abs(mx) > 0.75) dx = Math.sign(mx); else return null;
     const tw = this.tw, th = this.th, tx = Math.floor(p.x / TILE), ty = Math.floor(p.y / TILE), here = m.level[ty * tw + tx];
@@ -2278,7 +2230,7 @@ export class World {
     const sp = opt.weapon ? w.special : null;
     if (sp) { // 만든 무기: 밤 · 물속 · 얼어붙은 적에게 더 세다
       if (sp.night && this.night && this.map.outdoor) base *= sp.night;
-      if (sp.aquatic && (this.map.underwater || p.swim)) base *= sp.aquatic;
+      if (sp.aquatic && (p.inWet || p.swim)) base *= sp.aquatic;
       if (sp.frozen && (e.st.frozen > 0 || e.st.chill?.n >= 4)) base *= sp.frozen;
     }
     this.damageEnemy(e, base * (crit ? d.critDmg : 1) * charge + extra, type, { src: 'attack', crit, heavy, proj, dist: opt.dist, elem: opt.elem, pen: opt.pen });
@@ -2949,7 +2901,6 @@ export class World {
       return;
     }
     if (this.pvp) { this.state = 'pvpDown'; this.signals.push({ t: 'pvpDown' }); this.emit({ t: 'death', x: p.x, y: p.y, color: '#ff4040', big: true }); return; } // 결투: 쓰러져도 잃는 것은 없다
-    if (this.map.underwater && (p.breath ?? 1) <= 0) this.signals.push({ t: 'hiddenCount', key: 'drown' }); // 숨은 각인 「심해의 마녀」: 바닷속에서 숨이 막혀 쓰러졌다
     this.state = 'dead';
     this.emit({ t: 'death', x: p.x, y: p.y, color: '#ff4040', big: true });
   }

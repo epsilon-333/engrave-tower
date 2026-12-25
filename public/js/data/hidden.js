@@ -61,7 +61,7 @@ export const HIDDEN = [
     effects: [flag('soulThrall', '몬스터를 쓰러뜨리면 30% 확률로 그 영혼이 20초 동안 수하가 된다 (최대 3)')],
     skill: 'hSoulCall' },
   { id: 'seaWitch', title: '심해의 마녀', name: '가라앉은 숨', kind: 'taboo', color: '#5ac8ff',
-    cond: '바닷속에서 숨이 막혀 50번 쓰러진다', hint: '바다가 삼킨 숨',
+    cond: '바다 신전(71~80층)의 물속에서 숨이 50번 다한다', hint: '바다가 삼킨 숨',
     stats: { spi: 12, mag: 12 },
     effects: [flag('deepBreath', '물속에서 숨이 줄지 않는다 (숨 무한)'), mul('magAtk', 1.08, '마법 공격력 +8%')],
     skill: 'hBubble' },

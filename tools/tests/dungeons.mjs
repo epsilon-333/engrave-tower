@@ -2,7 +2,7 @@
 import { DUNGEONS } from '../../public/js/data/dungeons.js';
 const { MONSTER_CORES, coreOwner, rollCore } = await import(new URL('../../public/js/data/cores.js', import.meta.url).href);
 import { ENTRANCES } from '../../public/js/data/maps/overworld.js';
-import { LABY_ZONE, PALACE_ZONE, buildLabyrinth } from '../../public/js/data/maps/interiors.js';
+import { LABY_ZONE, buildLabyrinth } from '../../public/js/data/maps/interiors.js';
 import { MONSTERS, ZONES, ECHOES } from '../../public/js/data/monsters.js';
 import { ENGRAVINGS } from '../../public/js/data/engravings.js';
 import { MONSTER_ART } from '../../public/js/data/art.js';
@@ -14,7 +14,7 @@ import { World } from '../../public/js/sim/world.js';
 
 let ok = true;
 const fail = (m) => { ok = false; console.log('FAIL', m); };
-const zoneOf = (id) => { const en = ENTRANCES[id], base = en.theme === 'labyrinth' ? LABY_ZONE : en.theme === 'palace' ? PALACE_ZONE : ZONES.find((z) => z.id === en.theme); return { base, zone: { ...base, name: en.name, key: id, relic: en.relic, elite: en.elite || base.elite, pool: en.pool || base.pool, ...dungeonZone(id) } }; };
+const zoneOf = (id) => { const en = ENTRANCES[id], base = en.theme === 'labyrinth' ? LABY_ZONE : ZONES.find((z) => z.id === en.theme); return { base, zone: { ...base, name: en.name, key: id, relic: en.relic, elite: en.elite || base.elite, pool: en.pool || base.pool, ...dungeonZone(id) } }; };
 const bosses = new Set();
 for (const id of Object.keys(ENTRANCES)) {
   if (id === 'castleCrypt') continue; // 왕도 쪽은 건드리지 않는다 (정치 잠금)

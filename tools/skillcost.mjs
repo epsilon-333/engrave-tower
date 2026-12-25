@@ -5,14 +5,14 @@ import fs from 'node:fs';
 const root = new URL('../public/js', import.meta.url).href;
 const { SKILLS } = await import(root + '/data/skills.js');
 await import(root + '/data/origskills.js');
-const MOVE = new Set(['dash', 'teleport', 'leap', 'soar', 'behind', 'stealth', 'rewind', 'dive', 'waterBreath']);
+const MOVE = new Set(['dash', 'teleport', 'leap', 'soar', 'behind', 'stealth', 'rewind']);
 const AREA = new Set(['aoe', 'cone', 'zone', 'channel', 'chain', 'comboSpin', 'orbit', 'spread', 'detonate', 'blastSummons', 'bloodWhirl', 'shadowHands']);
 const GUARD = new Set(['buff', 'shield', 'parry', 'provoke', 'taunt', 'supHeal', 'supSpring', 'purify', 'supShield', 'enchant', 'bubble', 'hpToRes', 'spiritGuard', 'spiritEmpower', 'link', 'resMark']);
 const SUMMON = new Set(['summon', 'raiseSouls', 'summonSpirit', 'soulCall', 'kingDescend']);
 // 손으로 정한 것: [자원, 재사용(없으면 그대로)]
 const HAND = {
   o_stickyGlob: [28], // 끈적 방울: 가볍게 던지는 방울
-  hManaSurge: [40], waterBreath: [25], healSpring: [53, 22], // 회복의 샘은 오래 가는 장판이라 그대로
+  hManaSurge: [40], healSpring: [53, 22], // 회복의 샘은 오래 가는 장판이라 그대로
 };
 const GAIN = /resGain|resMark|hpToRes|gainPerKill|"absorb"/;
 const CC = /stun|silence|root|freeze|knock|pull|bind/;

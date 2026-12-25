@@ -419,10 +419,6 @@ export const SKILLS = {
     desc: '15초 동안 무기에 번개를 담는다. 평타 · 무기 기술이 공격력 30%만큼 번개 피해를 더 주고 감전. 30% 확률로 가까운 적 하나에게 한 번 더 튄다.', do: [{ op: 'enchant', elem: 'lightning', dur: 15, pow: 0.3 }] },
   enchantPoison: { general: true, name: '독 부여', role: '강화', cd: 16, cost: 15, scale: 'best', elem: 'poison', fx: 'enchant', aim: 'none', mo: 'power',
     desc: '15초 동안 무기에 독을 바른다. 평타 · 무기 기술이 공격력 20%만큼 독 피해를 더 주고 독 2중첩.', do: [{ op: 'enchant', elem: 'poison', dur: 15, pow: 0.2, stacks: 2 }] },
-  waterBreath: { general: true, name: '수중 호흡', role: '강화', cd: 30, cost: 20, scale: 'mag', fx: 'bubbleIn', aim: 'none', mo: 'cast',
-    desc: '3분 동안 물속에서 숨이 줄지 않는다. 그동안 깊은 물에서 헤엄치고, 헤엄치다가 G를 누르면 바닷속으로 내려간다.', do: [{ op: 'waterBreath', min: 180 }] },
-  dive: { general: true, name: '잠수', role: '이동', cd: 4, scale: 'phys', fx: 'splash', aim: 'none', mo: 'leap',
-    desc: '물가나 물 위에서 쓰면 물속으로 뛰어든다. 배우면 물속 숨이 8초 → 20초로 길어진다 (다 떨어지면 체력이 줄고 물 위로 떠오른다).', do: [{ op: 'dive' }] },
 };
 
 // 스킬 → 클래스·종족·배우는 레벨
@@ -509,7 +505,7 @@ const SKILL_KIND = {
   retreatShot: 'shoot', dartFan: 'shoot', pierceArrow: 'shoot', pushArrow: 'shoot', skyPiercer: 'shoot',
   harpoon: 'throw', rapidThrow: 'throw', greatAxe: 'throw', axeLegion: 'throw',
   riposte: 'parry', shieldCharge: 'shield', ironWall: 'shield', shieldBash: 'shield',
-  vineSnare: 'spell', waterBreath: 'spell', eFirePillar: 'spell', eFrostNova: 'spell', ePoisonBurst: 'spell', eMirrorWall: 'spell', eChainBolt: 'spell',
+  vineSnare: 'spell', eFirePillar: 'spell', eFrostNova: 'spell', ePoisonBurst: 'spell', eMirrorWall: 'spell', eChainBolt: 'spell',
 };
 const KIND_BY_NAME = [ // 몸 기술로 묶였지만 실제로는 무기가 하는 동작 · 마법
   ['shoot', /화살|사격|조준|질풍탄/],
@@ -545,8 +541,8 @@ export const GRADE_COST = { 1: 25, 2: 30, 3: 36, 4: 43, 5: 52 }; // 2026-12-15 �
 // 마법사 마법은 「원거리 대검」 (2026-12-15 사용자): 쿨 ×1.6 · 한 방 ×1.9
 export const WIZ_HEAVY = { cd: 1.6, dmg: 1.9 };
 export const wizHeavy = (def, b) => b?.race === 'wizard' && def?.kind === 'spell';
-// 모든 스킬은 자원을 쓴다 (2026-12-13 · 사용자): cost가 안 적힌 스킬(숨은 · 독창 일부)도 등급 값. 잠수 · 무기 능력 · 전부 쓰기(costAll)만 뺀다
-export const usesCost = (def) => !!def && !def.costAll && !def.weaponSkill && !def.noCost && def.name !== '잠수';
+// 모든 스킬은 자원을 쓴다 (2026-12-13 · 사용자): cost가 안 적힌 스킬(숨은 · 독창 일부)도 등급 값. 무기 능력 · 전부 쓰기(costAll)만 뺀다
+export const usesCost = (def) => !!def && !def.costAll && !def.weaponSkill && !def.noCost;
 export const gradeCost = (def, tier) => (usesCost(def) ? def.rc || GRADE_COST[tier] || def.cost || GRADE_COST[3] : 0); // 스킬마다 정한 값(rc)이 먼저
 export const costTxt = (def, grade) => (def?.rc ? `${def.rc}` : grade && GRADE_COST[grade] ? `${GRADE_COST[grade]}` : `${GRADE_COST[1]}~${GRADE_COST[5]}`);
 export const KIND_NAME = { strike: '일격', slash: '베기', smash: '내려찍기', thrust: '찌르기', shoot: '쏘기', throw: '던지기', spell: '마법', parry: '받아치기', shield: '방패', body: '몸' };

@@ -70,8 +70,10 @@ for (const [eid, mid] of Object.entries(CORE_MAP)) {
 }
 
 // 이름이 떨구는 몬스터와 어긋나던 것 · 20층 주인이 1등급만 주던 것을 손으로 바로잡는다 (2026-12-23 · coreassign을 다시 돌려도 남는다)
-const FIX_FROM = { frostFang: 'frostWolf', m_frostWolf: 'frostWolf', m_clockSoldier: 'coralCrab', eSkeletons: 'necroAcolyte', supRegen: 'swampQueen', toxicFlask: 'swampQueen', m_jellyfish: 'swampQueen',
-  demonHorn: 'chortShaman', emberHeart: 'salamander', leechFang: 'hyena', pKillBreath: 'raptor' };
+const FIX_FROM = { frostFang: 'frostWolf', m_frostWolf: 'frostWolf', m_clockSoldier: 'clockSoldier', eSkeletons: 'necroAcolyte', supRegen: 'swampQueen', toxicFlask: 'swampQueen', m_jellyfish: 'swampQueen',
+  demonHorn: 'chortShaman', emberHeart: 'salamander', leechFang: 'hyena', pKillBreath: 'raptor',
+  // 바닷속 · 용궁을 없애며 옮긴 핵 (2026-12-25)
+  m_seaSerpent: 'hourglassSpirit', wThrowPin: 'rockThrower', m_fallenKnight: 'wraithKnight', m_gearSpider: 'desertScorpion', rQuiet: 'iceShaman', m_dragonGuard: 'steamGolem', eBlizzard: 'frostWitch', queenCrown: 'clockmaker', pGills: 'jellyfish' };
 for (const [eid, mid] of Object.entries(FIX_FROM)) {
   const from = CORE_FROM[eid]; if (!from || !MONSTERS[mid] || from === mid) continue;
   const old = MONSTER_CORES[from]; old.splice(old.indexOf(eid), 1); if (!old.length) delete MONSTER_CORES[from];

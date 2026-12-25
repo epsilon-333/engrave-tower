@@ -6,7 +6,6 @@ import { WELEM, WELEM_IDS, ELEM_COST, rollElem, elemText } from './data/welem.js
 import { rAtkOf } from './sim/rattack.js';
 import { esc, josa } from './text.js';
 import { World, DT, overworldBase } from './sim/world.js';
-import { SEABED_ZONE, seabedMap } from './data/maps/seabed.js';
 import { ARENA_ZONE, ARENA_SETS, buildArena, spawnArenaSet, DUEL_ZONE, buildDuelArena } from './data/maps/arena.js';
 import { computeBuild, fitEngravings, SLOTS } from './sim/build.js';
 import { Renderer, CORE_COL } from './render/renderer.js';
@@ -20,13 +19,12 @@ import { newStory } from './data/story.js';
 import { codexPoints } from './data/codex.js';
 import { TILE, generateField } from './sim/mapgen.js';
 import { ENTRANCES, BIOME_LIST, OW } from './data/maps/overworld.js';
-import { LABY_ZONE, PALACE_ZONE, buildLabyrinth, buildPalace } from './data/maps/interiors.js';
+import { LABY_ZONE, buildLabyrinth } from './data/maps/interiors.js';
 import { HOUSES, buildHouse } from './data/maps/houses.js';
 import { cycleSeed, growPlot } from './sim/life.js';
 import { newClock, canSleep, sleepUntilMorning, absMin, clockText } from './sim/time.js';
 import { registerCrafted, craftItem, LOOT_RARITY, WTYPES } from './data/crafting.js';
 import { registerAllDishes, eatInfo } from './data/cooking.js';
-import { LEARN, ABILITIES } from './data/learn.js';
 import { CROPS } from './data/goods.js';
 import { GOODS, GOOD_CATS } from './data/goods.js';
 import { net, onNet, netSend, netConnect, netMap, netPos, netLerp } from './net.js';
@@ -38,7 +36,7 @@ import { RACES, RACE_MIGRATE, pointsAt } from './data/races.js';
 import { ITEMS, addItem, WCAT_NAME, weaponCat } from './data/items.js';
 import './data/weapons.js'; // 탑의 무기 100종을 장비 목록에 올린다
 import './data/towergear.js'; // 탑의 방어구 · 장신구 · 부적 30종
-import { CC_EXTRA, CLASSES, ENGRAVING_SKILLS, RACE_CLASSES, SKILLS, engravingSkillFor } from './data/skills.js';
+import { CLASSES, ENGRAVING_SKILLS, RACE_CLASSES, SKILLS, engravingSkillFor } from './data/skills.js';
 import { bagAdd, SCROLL_SHOP, buyPrice } from './data/goods.js';
 import { SPIRITS, SPIRIT_GRADES, SPIRIT_ELEMS, SPIRIT_STAR_MAX, STONE_PRICE, rollSpirit, addSpirit, spiritBuffText, spiritSpecialText, STONE_PRICE_CALLER, CALLER_RATES, spiritLevel, SPIRIT_LV_XP } from './data/spirits.js';
 import { spiritIconURL } from './render/spirits.js';
@@ -325,7 +323,6 @@ function duelOver(win, reason) {
   world.state = 'over';
   save.pvp ||= { win: 0, lose: 0 };
   if (reason !== 'net' && win !== null) save.pvp[win ? 'win' : 'lose']++;
-  checkCcMissions();
   writeSave(save);
   sfx(win ? 'levelup' : 'error', { vol: 0.6 });
   const why = win === null ? '시간이 다 됐다. 남은 체력이 같다.'
@@ -766,7 +763,6 @@ const guide = createGuide({ save: () => save, writeSave: () => writeSave(save), 
 // ───── 각인의 탑 100층 ─────
 function showTower() { climbUi.showTowerMenu(); }
 
-hub.onQuest = () => checkCcMissions();
 hub.did = (act) => { const n = (save.knack ||= { n: {} }).n; n[act] = (n[act] || 0) + 1; }; // 여정이 세는 것 (요리)
 hub.onCodex = () => { const ups = syncLevel(save); if (ups && world) { world.setBuild(buildNow()); renderer.levelUp(world, save.level, pointsAt(save.level) - pointsAt(save.level - ups)); } };
 
@@ -894,7 +890,7 @@ const climbUi = createClimb({
   beforeClimb: () => { if (world?.zone?.id === 'world') { save.zoneMemory ||= {}; save.zoneMemory.world = world.exportMemory(); } },
   partyLeader: () => isPartyLeader() && net.party.members.length > 1,
   awardHidden: (id) => awardHidden(id),
-  onEvent: (k, d) => { journeyEvent(k, d); if (k === 'cleared' && coRun?.role === 'host') netSend({ t: 'co', k: 'cclear', f: d.f }); if (k === 'cleared') { if (world?.player?.down) world.coRevive?.(0.3); checkCcMissions(); const gt = guildOnCleared(save, save.run, d.f, d.kind); if (gt) { renderer.note(gt, '#ffd76a'); writeSave(save); } } },
+  onEvent: (k, d) => { journeyEvent(k, d); if (k === 'cleared' && coRun?.role === 'host') netSend({ t: 'co', k: 'cclear', f: d.f }); if (k === 'cleared') { if (world?.player?.down) world.coRevive?.(0.3); const gt = guildOnCleared(save, save.run, d.f, d.kind); if (gt) { renderer.note(gt, '#ffd76a'); writeSave(save); } } },
 });
 
 // 하늘 층에서 떨어졌다: 추락 장면 → 탑 바깥 들판에 쿵 → 일어나면 결산 한 줄 (2026-12-23 사용자)
@@ -941,7 +937,7 @@ function awardHidden(id) {
   if (world) world.emit({ t: 'text', x: world.player.x, y: world.player.y - 34, text: `칭호 「${h.title}」`, color: h.color, big: true });
 }
 
-// 일부러 쌓는 것 (사람 쓰러뜨리기 · 바닷속 숨 막힘 · 피를 먹는 칼로 벤 주인): 다 차면 숨은 각인
+// 일부러 쌓는 것 (사람 쓰러뜨리기 · 바다 신전에서 숨이 다함 · 피를 먹는 칼로 벤 주인): 다 차면 숨은 각인
 function hiddenCount(key) {
   if (!save) return; // 저장이 없을 때 신호가 와도 멈추지 않게
   const c = ((save.hidden ||= {}).c ||= {}); c[key] = (c[key] || 0) + 1;
@@ -1301,7 +1297,7 @@ function migrateSave(sv) {
     if (g.acc1 && g.acc1 === g.acc2) { const two = `${g.acc1}#2`; if (sv.items.includes(two)) g.acc2 = two; else delete g.acc2; }
   }
   for (const [k, v] of Object.entries(newLife())) sv[k] ||= v;
-  sv.time ||= newClock(); sv.effects ||= []; sv.learned ||= []; sv.abilities ||= {}; sv.crafted ||= {}; sv.chest ||= {}; sv.bagCap ||= 30; sv.dishLog ||= {};
+  sv.time ||= newClock(); sv.effects ||= []; sv.learned ||= []; sv.crafted ||= {}; sv.chest ||= {}; sv.bagCap ||= 30; sv.dishLog ||= {};
   syncLevel(sv);
   sv.slots ||= {};
   if (!sv.noClass && sv.race && RACE_CLASSES(sv.race).length) { // 클래스가 없어졌다: 빈 칸을 채워 주던 클래스 스킬 대신, 가진 종족 각인을 빈 스킬 칸에 (예전에 쓰던 스킬부터 · 가벼운 것부터)
@@ -1363,41 +1359,6 @@ function enterHouse(id, door) {
   renderer.setWorld(world);
   renderer.banner = { text: HOUSES[id].name, sub: `${HOUSES[id].owner}의 집 · 아래쪽 문으로 나간다`, t: 2.2, color: '#f6dfae' };
   sfx('open', { vol: 0.5 });
-  startLoop();
-}
-// 바닷속: 물 위의 그 자리에서 내려가고, 떠오르면 그 자리 물 위로 (바깥 세계는 그대로 두고 다녀온다)
-let seaStash = null, seaChunks = null;
-function enterSeabed(x, y) {
-  const ow = world;
-  save.zoneMemory ||= {};
-  save.zoneMemory.world = ow.exportMemory();
-  seaStash = { world: ow };
-  keepMercs();
-  world = new World({ build: buildNow(), mode: 'field', zone: SEABED_ZONE, zoneId: 'seabed', seed: 91, map: seabedMap(overworldBase()), memory: save.zoneMemory.seabed, story: save.story, codex: save.codex, ...shared() });
-  world.player.x = x; world.player.y = y; world.player.hp = ow.player.hp; world.player.res = ow.player.res;
-  world.loot = ow.loot; world.discovered = ow.discovered; world.codexStart = ow.codexStart;
-  world.reveal(true);
-  if (seaChunks) { world._chunks = seaChunks.c; world._decoBuckets = seaChunks.d; }
-  renderer.setWorld(world);
-  seaChunks = { c: world._chunks, d: world._decoBuckets };
-  renderer.banner = { text: '바닷속', sub: world.player.buffs.waterBreath ? '수중 호흡: 숨이 줄지 않는다 · G로 떠오른다' : '숨이 다 떨어지기 전에 G로 떠오른다 · 거품 구멍에서 숨을 채운다', t: 3.4, color: '#7ad8ff' };
-  startMusic('palace');
-  sfx('drop', { vol: 0.7, rate: 0.6 });
-  startLoop();
-}
-function exitSeabed(x, y, forced) {
-  save.zoneMemory.seabed = world.exportMemory();
-  const sea = world, ow = seaStash?.world;
-  seaStash = null;
-  if (!ow) { enterWorld({ x, y: y - 24 }); return; }
-  world = ow;
-  world.player.x = x; world.player.y = y; world.player.hp = sea.player.hp; world.player.res = sea.player.res; world.player.dashT = 0;
-  world.signals.length = 0; world.events.length = 0;
-  world.setBuild(buildNow()); world.applyPersist();
-  renderer.setWorld(world);
-  renderer.banner = forced ? { text: '숨이 차서 물 위로 올라왔다', sub: '거품 구멍 가까이에 있으면 숨이 다시 찬다', t: 3, color: '#8ccfc9' } : null;
-  startMusic('plaza');
-  sfx('drop', { vol: 0.6, rate: 1.3 });
   startLoop();
 }
 function exitHouse() {
@@ -1485,7 +1446,7 @@ function showLifeIntro() {
 const memKeyOf = (id) => (id === 'mossCave' ? 'cave' : id); // 이끼 동굴은 탑의 1층과 같은 곳 (기억을 함께 쓴다)
 function interiorZone(id) {
   const def = ENTRANCES[id];
-  const base = def.theme === 'labyrinth' ? LABY_ZONE : def.theme === 'palace' ? PALACE_ZONE : ZONES.find((z) => z.id === def.theme);
+  const base = def.theme === 'labyrinth' ? LABY_ZONE : ZONES.find((z) => z.id === def.theme);
   return { base, zone: { ...base, name: def.name, key: id, relic: def.relic, elite: def.elite || base.elite, pool: def.pool || base.pool, ...dungeonZone(id, curInterior?.id === id && curInterior.hard) } }; // 던전 레벨 · 우두머리 (data/dungeons.js)
 }
 const dgDownText = (n, N) => (n >= N ? `지하 ${n}/${N}층 · 마지막 층: 우두머리의 방` : `지하 ${n}/${N}층 · 적이 더 강하고 핵이 더 잘 떨어진다`);
@@ -1495,7 +1456,7 @@ function enterInterior(id, depth = 0, carry = null, co = null) { // co: 파티 �
   if (save.zoneSeeds[id] == null) { save.zoneSeeds[id] = ((save.seed >>> 0) + [...id].reduce((a, c) => a * 31 + c.charCodeAt(0), 7) + Math.floor(Math.random() * 1e6)) >>> 0; writeSave(save); }
   const seed = co?.seed ?? (depth ? (save.zoneSeeds[id] + depth * 104729 + Math.floor(Math.random() * 1e6)) >>> 0 : save.zoneSeeds[id]);
   let map = null;                                                     // 이끼 동굴 1층은 직접 설계한 맵 (World가 만든다)
-  if (!(id === 'mossCave' && !depth)) map = !depth && def.theme === 'labyrinth' ? buildLabyrinth(zone, seed) : !depth && def.theme === 'palace' ? buildPalace(zone, seed) : generateField(zone, seed, depth, def.size || null);
+  if (!(id === 'mossCave' && !depth)) map = !depth && def.theme === 'labyrinth' ? buildLabyrinth(zone, seed) : generateField(zone, seed, depth, def.size || null);
   keepMercs();
   world = new World({ build: buildNow(), mode: 'field', zone, zoneId: base.id, seed, depth, map, memory: depth || co || DUNGEONS[id] ? null : save.zoneMemory[memKeyOf(id)], coop: co ? { role: co.role } : null, story: save.story, codex: save.codex, ...shared() });
   fieldMercs();
@@ -1570,7 +1531,6 @@ function showSanctum(race, tab = 'quest') {
   // 종족 상점
   overlay.querySelectorAll('[data-rgood]').forEach((b) => (b.onclick = () => { buyRaceGood(race, b.dataset.rgood, +b.dataset.n || 1); showSanctum(race, 'shop'); }));
   overlay.querySelectorAll('[data-ritem]').forEach((b) => (b.onclick = () => { buyRaceItem(race, b.dataset.ritem); showSanctum(race, 'shop'); }));
-  overlay.querySelectorAll('[data-ccbuy]').forEach((b) => (b.onclick = () => { const c = CC_EXTRA[b.dataset.ccbuy]; if (c?.buy && save.gold >= c.buy && !(save.learned || []).includes(b.dataset.ccbuy)) { save.gold -= c.buy; sfx('coin', { vol: 0.6 }); learnSkill(b.dataset.ccbuy, '기술서를 읽었다'); } showSanctum(race, 'shop'); }));
   // 수련
   on('trainGo', () => { hideModal(); if (!world.startTraining?.(race)) renderer.banner = { text: '지금은 수련할 수 없다', t: 1.6, color: '#c8b8a0' }; });
 }
@@ -1593,12 +1553,6 @@ function raceShopHtml(race) {
     <h4>이 땅의 물건</h4><div class="skill-row">${goods}</div>
     <h4>${S.name}의 무기</h4><div class="skill-row">${weapons || '<p class="muted">없음</p>'}</div>
 `;
-}
-// CC 기술서: 돈으로 사는 것 · 미션으로 얻는 것
-const ccMissionProgress = (c) => c.mission === 'quests' ? save.questsDone || 0 : c.mission === 'tower' ? save.climb?.best || 0 : c.mission === 'duel' ? save.pvp?.win || 0 : 0;
-function checkCcMissions() {
-  return; // 기술은 핵으로만
-  for (const [id, c] of Object.entries(CC_EXTRA)) if (c.mission && !(save.learned || []).includes(id) && ccMissionProgress(c) >= c.need) learnSkill(id, `미션 달성: ${c.how}`);
 }
 function buyRaceGood(race, id, n) {
   if (!(RACE_SHOP[race] || []).includes(id)) return;
@@ -1803,7 +1757,7 @@ function claimSanctQuest(race) {
   let tok = '';
   if (st.step >= SANCT_LIFE[race].quests.length && !st.token) { st.token = true; const T = SANCT_LIFE[race].token; if (T && !save.items.includes(T)) { save.items.push(T); tok = ` · 「${ITEMS[T].name}」`; } } // 이야기 의뢰를 모두 마치면 종족의 증표 (예전엔 친밀도 보상)
   writeSave(save); cloudSaveNow(save);
-  save.questsDone = (save.questsDone || 0) + 1; checkCcMissions(); // CC 기술 미션
+  save.questsDone = (save.questsDone || 0) + 1;
   renderer.banner = { text: `의뢰 완료 · ${d.title}`, sub: `골드 +${d.reward.gold}${coreTxt}${tok}${Object.keys(d.reward.goods || {}).length ? ' · ' + Object.entries(d.reward.goods).map(([id, n]) => `${GOODS[id]?.name} ${n}`).join(' · ') : ''}`, t: 3.4, color: SANCTUMS[race].color };
   sfx('levelup', { vol: 0.6 });
 }
@@ -1957,18 +1911,6 @@ function eatQuick() {
   if (!id) { slotShake('food'); return; } // 먹을 것이 없다: 음식 칸이 흔들린다
   world.eat(id);
 }
-// 옛 기술 석판 · 물의 정령 · 자라: 기술 배우기
-// 기술은 핵으로만 얻는다 (2026-12-13 · 사용자) — 잠수(헤엄 능력)만 사람에게 배운다
-function learnSkill(id, from) {
-  if (id !== 'dive') return false;
-  if ((save.learned ||= []).includes(id)) return false;
-  save.learned.push(id); writeSave(save);
-  world.setBuild(buildNow());
-  renderer.calmBanner({ text: `새 기술 「${SKILLS[id].name}」`, sub: `${from} · 캐릭터 창(C)에서 Q·E·R·F에 넣는다`, t: 4.5, color: '#9fe3ff' });
-  sfx('levelup', { vol: 0.7 });
-  return true;
-}
-
 // ───── 들판 · 던전의 동료 (2026-12-14 사용자): 탑 밖에서도 함께 다닌다. 쓰러지면 야영지 · 쉼터 · 혼의 촛불로 일어난다 ─────
 function keepDgSeen() { // 던전 1층에서 밝힌 곳은 다시 와도 밝다 (2026-12-14 사용자)
   if (!world?.dgSeen) return;
@@ -2411,25 +2353,6 @@ function showMerchant(zoneId) {
   render();
 }
 
-// 거울 호수의 물의 정령: 진주 하나를 바치면 물의 가호 (깊은 물에서 헤엄 · 잠수 · 긴 숨)
-function showWaterSpirit() {
-  const has = !!save.abilities?.waterBlessing, pearls = save.bag?.pearl || 0;
-  showModal(`<div class="talk"><div class="who">거울 호수의 물의 정령</div>
-    <p>${has ? '…물이 너를 기억한다. 깊은 곳도 두려워하지 마라.' : '…맑은 것을 지닌 자여. 바다가 품은 진주 하나를 내게 다오. 그러면 물이 너를 밀어내지 않으리라.'}</p></div>
-    ${has ? '' : `<p class="muted">${ABILITIES.waterBlessing.desc}</p><button id="givePearl" ${pearls ? '' : 'disabled'}>진주를 바친다 (가진 진주 ${pearls}개)</button>`}
-    <button data-close class="ghost">떠난다</button>`);
-  const b = document.getElementById('givePearl');
-  if (b) b.onclick = () => {
-    if (!(save.bag.pearl > 0)) return;
-    save.bag.pearl--; (save.abilities ||= {}).waterBlessing = true; writeSave(save);
-    hideModal();
-    world.setBuild(buildNow());
-    renderer.banner = { text: '물의 가호', sub: '깊은 물에서 헤엄치고, 헤엄치다 G로 바닷속에 들어간다 · 물속 숨 45초', t: 4.5, color: '#7ad8ff' };
-    world.emit({ t: 'waterBreath', x: world.player.x, y: world.player.y });
-    sfx('levelup', { vol: 0.7 });
-  };
-}
-
 // 사람과 이야기: 대사를 한 줄씩 넘기고, 끝나면 물건을 주고받고 사연이 나아간다
 // 말 걸기 (여정을 맡기는 사람 · data/journey.js GIVERS): 맡길 일이 있으면 맡기고, 끝낸 일이면 듣고 보상을 준다
 // ═══════ 대화 띠 (2026-12-10 · 사용자: 화면 아래 넓은 띠 · 왼쪽 큰 초상화 · 이름 · 글 · ▼) ═══════
@@ -2627,8 +2550,6 @@ function handleSignals() {
     if (s.t === 'raidClear') { raidClear(s); return; }
     if (s.t === 'coStairs') { if (coRun) netSend({ t: 'co', to: coRun.host, k: 'stairs' }); continue; }
     if (s.t === 'coDown') { renderer.banner = { text: '쓰러졌다', sub: '동료가 이 층을 깨면 다시 일어난다 · 모두 쓰러지면 탑 밖으로', t: 3.5, color: '#ff8a7a' }; sfx('error', { vol: 0.5 }); continue; }
-    else if (s.t === 'dive') { enterSeabed(s.x, s.y); return; }
-    else if (s.t === 'surface') { exitSeabed(s.x, s.y, s.forced); return; }
     else if (s.t === 'enterHouse') { enterHouse(s.house, { x: s.x, y: s.y }); return; }
     else if (s.t === 'exitHouse') { exitHouse(); return; }
     else if (s.t === 'enterZone' && s.entrance) {
@@ -2637,8 +2558,7 @@ function handleSignals() {
       const { zone: iz } = interiorZone(s.entrance), go = (hard = false) => {
         if (isHole && !s.jumped) { world.player.fallInto = null; world.jumpIntoHole(s.entrance, s.x, s.y); holeHard = hard; return; } // 구멍: 알림 → 「들어간다」 → 뛰어드는 동작 → 들어간다 (2026-12-14)
         if (world.zone?.id === 'world') save.zoneMemory.world = world.exportMemory();
-        if (world.zone?.id === 'seabed') { save.zoneMemory.seabed = world.exportMemory(); seaStash = null; }
-        curInterior = { id: s.entrance, x: s.x, y: s.y, hard }; if (isPartyLeader() && net.party.members.length > 1 && ENTRANCES[s.entrance]?.theme !== 'palace') startCoZone(s.entrance); else enterInterior(s.entrance); if (ENTRANCES[s.entrance]?.prop === 'hole') world.player.drop = { h: 170, v: 0 }; }; // 구멍: 위에서 떨어져 내린다
+        curInterior = { id: s.entrance, x: s.x, y: s.y, hard }; if (isPartyLeader() && net.party.members.length > 1) startCoZone(s.entrance); else enterInterior(s.entrance); if (ENTRANCES[s.entrance]?.prop === 'hole') world.player.drop = { h: 170, v: 0 }; }; // 구멍: 위에서 떨어져 내린다
       if (s.jumped) { go(holeHard); holeHard = false; return; }
       if (iz.dungeon) { // 던전: 들어가기 전에 우두머리 · 그곳에서만 나는 부산물 · 정복 기록을 보여 준다 (ui/dungeons.js)
         showModal(dungeonCardHtml(s.entrance, save, { go: save.level < iz.rec - 2 ? '그래도 들어간다' : '들어간다' }));
@@ -2664,12 +2584,6 @@ function handleSignals() {
       const lv1 = spiritLevel(o?.xp);
       if (o && lv1 > lv0) { world.setBuild(buildNow()); renderer.banner = { text: `${SPIRITS[s.id].name} Lv ${lv1}`, sub: '함께 싸운 정령이 자랐다 · 힘 +6%', t: 3, color: SPIRIT_GRADES[SPIRITS[s.id].grade].color }; sfx('levelup', { vol: 0.5, rate: 1.3 }); writeSave(save); }
     }
-    else if (s.t === 'skillStone') {
-      const sk = SKILLS[s.skill];
-      if (!learnSkill(s.skill, '옛 기술 석판을 읽었다')) showModal(`<h2>옛 기술 석판</h2><p class="lore">돌에 새겨진 기술: <b>${sk.name}</b></p><p>${esc(sk.desc)}</p><p class="muted">오래된 글귀일 뿐, 기술은 핵으로만 깨우친다.</p><button data-close>닫기</button>`);
-      return;
-    }
-    else if (s.t === 'waterSpirit') { showWaterSpirit(); return; }
     else if (s.t === 'waypointOpen') {
       const all = world.objects.filter((o) => o.kind === 'waypoint'), on = all.filter((o) => o.active).length;
       writeSave(save);
@@ -2702,20 +2616,6 @@ function handleSignals() {
       writeSave(save);
     }
     else if (s.t === 'sign') { showModal(`<h2>표지판</h2><p class="lore">${esc(s.text)}</p><button data-close>닫기</button>`); return; }
-    else if (s.t === 'turtle') {
-      showModal(`<div class="talk"><div class="who">바닷가의 자라</div><p>허허, 뭍의 손님이로군. 저 바다 밑에 용왕님의 궁전, 용궁이 있다오.</p><p>내 등에 타시겠소? 깊은 곳이라 만만치 않을 게요.</p></div>
-        ${(save.learned || []).includes('dive') ? '' : Object.keys(save.fishLog || {}).length >= LEARN.dive.fish ? '<p>…오호, 물고기를 꽤 아는 손님이구먼. 내가 숨 참고 물속에 드는 법을 알려 주지.</p><button id="learnDive">잠수를 배운다</button>' : `<p class="muted">"물고기를 ${LEARN.dive.fish}종쯤 낚아 본 손님이라면 물속에 드는 법을 알려 주겠소." (지금 ${Object.keys(save.fishLog || {}).length}종)</p>`}
-        <button id="rideTurtle">등에 탄다 (용궁으로)</button><button data-close class="ghost">다음에</button>`);
-      const ld = document.getElementById('learnDive');
-      if (ld) ld.onclick = () => { hideModal(); learnSkill('dive', '바닷가의 자라에게 배웠다 · 깊은 물에서 헤엄치고 G로 잠수'); };
-      document.getElementById('rideTurtle').onclick = () => {
-        hideModal();
-        const t = world.objects.find((o) => o.kind === 'turtle');
-        save.zoneMemory.world = world.exportMemory();
-        curInterior = { id: 'palace', x: t.x, y: t.y }; enterInterior('palace');
-      };
-      return;
-    }
     else if (s.t === 'enterZone') {
       if (world.zone?.id === 'world') { returnTo = s.from || 'tower'; save.zoneMemory.world = world.exportMemory(); }
       const z = ZONES.find((x) => x.id === s.zone);
@@ -4067,7 +3967,7 @@ function unlockTick() {
   const list = openedBetween(seen, best);
   save.unlockSeen = best; writeSave(save);
   if (!list.length) return;
-  const name = (kind, id) => kind === 'regions' ? BIOME_LIST.find((b) => b.id === id)?.name : kind === 'entrances' ? ENTRANCES[id]?.name || (id === 'palace' ? '용궁' : id) : SYSTEM_NAME[id];
+  const name = (kind, id) => kind === 'regions' ? BIOME_LIST.find((b) => b.id === id)?.name : kind === 'entrances' ? ENTRANCES[id]?.name || id : SYSTEM_NAME[id];
   const rows = list.map((u) => `<li><b>${u.f}층</b>: ${['regions', 'entrances', 'systems'].flatMap((k) => (u[k] || []).map((id) => esc(name(k, id) || id))).join(' · ')}</li>`).join('');
   sfx('levelup', { vol: 0.7 });
   showModal(`<h2>탑의 빛이 섬으로 퍼진다</h2><p>탑을 올라 새로 열렸다. 지도(M)에서 밝아진 곳으로 가 보자.</p><ul class="unlock-list">${rows}</ul><div class="actions"><button data-close>확인</button></div>`);
