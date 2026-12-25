@@ -355,8 +355,6 @@ export const EventMethods = {
         }
         case 'tauntLink': this.fx.push({ k: 'link', ...ev, color: ev.color || '#c45cff', t: 0.5, max: 0.5 }); break;
         case 'allyHurt': this.sparkBurst(ev.x, ev.y - 6, '#7ae8ff', 3); break;
-        case 'mountOn': sfx('dash', { vol: 0.6, rate: 0.7 }); this.burst(ev.x, ev.y + 2, '#9a8e7e', 10, 50); this.texts.push({ x: ev.x, y: ev.y - 30, text: '랩터에 올라탔다 · V로 내린다', color: '#9fe8b0', t: 1.4, vy: -10, vx: 0, label: true }); break;
-        case 'mountOff': sfx('step', { vol: 0.5 }); this.burst(ev.x, ev.y + 2, '#9a8e7e', 6, 40); break;
         case 'raptorLeap': sfx('dash', { vol: 0.7, rate: 0.85 }); for (let i = 0; i < 8; i++) this.parts.push({ x: ev.x + (Math.random() - 0.5) * 14, y: ev.y + 4, vx: (Math.random() - 0.5) * 40, vy: -20 - Math.random() * 20, t: 0.5, max: 0.5, color: '#9a8e7e', g: 80, dust: true, v: (Math.random() * 4) | 0 }); break;
         case 'lockOn': sfx('open', { vol: 0.25, rate: 1.8 }); break; // 자동 조준 표적은 그리지 않는다 (네 모서리 꺾쇠가 바닥의 노란 화살표처럼 보였다)
         case 'fall': this.fx.push({ k: 'fall', x: ev.x, y: ev.y, r: ev.r, kind: ev.kind, t: ev.dur, max: ev.dur }); break;

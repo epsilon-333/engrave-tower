@@ -8,14 +8,14 @@ export const UNLOCKS = [
   { f: 10, regions: ['forest', 'mistcoast', 'swamp'], systems: ['sanctum', 'spirit', 'coach'] },
   { f: 15, entrances: ['mossCave'] },
   { f: 20, regions: ['ruins', 'jungle', 'volcano'], systems: ['farming', 'social'] },
-  { f: 30, regions: ['wasteland', 'mountains'], systems: ['sailing', 'raid:golem'] }, // 탈것 · 랭킹은 처음부터 (2026-12-16 사용자)
+  { f: 30, regions: ['wasteland', 'mountains'], systems: ['sailing', 'raid:golem'] },
   { f: 40, regions: ['snow', 'graveyard'], systems: ['raid:queen'] },
   { f: 50, regions: ['canyon'], systems: ['oath', 'raid:dragon'], entrances: ['palace'] },
 ];
 
 export const SYSTEM_NAME = {
   fishing: '낚시', sanctum: '종족 성지', spirit: '정령 계약', farming: '농사', social: '동료 (파티 · 결투 · 길드)', coach: '역마차 (왕도행)',
-  mount: '탈것', sailing: '항해 · 섬', 'raid:golem': '레이드 · 고대 골렘', politics: '왕도 정치', 'raid:queen': '레이드 · 서리 여왕',
+  sailing: '항해 · 섬', 'raid:golem': '레이드 · 고대 골렘', politics: '왕도 정치', 'raid:queen': '레이드 · 서리 여왕',
   oath: '서약', rank: '랭킹', 'raid:dragon': '레이드 · 화룡왕',
 };
 

@@ -997,17 +997,15 @@ export class World {
       if (p.slipT > 0) { p.slipT -= DT; const k = Math.min(1, DT * 2.4); p.slipVx = (p.slipVx ?? mx * spd) + (mx * spd - (p.slipVx ?? 0)) * k; p.slipVy = (p.slipVy ?? my * spd) + (my * spd - (p.slipVy ?? 0)) * k; this.move(p, p.slipVx * DT, p.slipVy * DT); } // 얼음판: 미끄러진다 (sim/frost.js)
       else { this.move(p, mx * spd * DT, my * spd * DT); p.slipVx = mx * spd; p.slipVy = my * spd; }
       p.walkVx = mx * spd; p.walkVy = my * spd; // 걸어서 가는 속도만 (보스 예측 사격용 · 대시 · 이동 스킬은 넣지 않는다)
-      if (inp.mount) this.toggleMount();
       if (inp.dash && p.boat && this.canSwim) { p.boat.riding = false; p.boat = null; this.emit({ t: 'splash', x: p.x, y: p.y }); } // 배에서 물로 뛰어든다
       else if (inp.dash && (p.boat || p.swim)) { /* 물 위에서는 대시가 없다 */ }
       else if (inp.dash && p.dashCharges > 0 && p.dashCd <= 0) {
         const dx = ml > 0 ? mx : p.aimX, dy = ml > 0 ? my : p.aimY;
-        const blink = this.b.race === 'assassin' && !p.riding, bx = p.x, by = p.y;
+        const blink = this.b.race === 'assassin', bx = p.x, by = p.y;
         let bt = null;
         if (blink) bt = this.blinkDash(dx, dy, true); // 암살자: 대시가 그림자 이동
-        else { p.dashAt = this.t; p.dashT = 0.16; p.dvx = dx * 400 * (p.riding ? 1.5 : 1); p.dvy = dy * 400 * (p.riding ? 1.5 : 1); }
+        else { p.dashAt = this.t; p.dashT = 0.16; p.dvx = dx * 400; p.dvy = dy * 400; }
         if (blink) p.invuln = Math.max(p.invuln, BLINK_T.lock + 0.08); // 대시는 무적이 아니다 (2026-12-16 사용자 · 그림자로 가라앉는 암살자 순간이동만 그동안)
-        if (p.riding) this.emit({ t: 'raptorLeap', x: p.x, y: p.y });
         p.dashCharges--; if (p.dashRecharge <= 0) p.dashRecharge = d.dashCd * (1 - d.cdr);
         this.knack('dash');
         if (p.castT > 0) { p.castT = 0; p.castSkill = null; this.emit({ t: 'text', x: p.x, y: p.y - 20, text: '시전 취소', color: '#a8b0c0' }); }
@@ -1052,7 +1050,6 @@ export class World {
       if (!inp.wHeld || B.t >= BOW_DRAW.full + 0.5 || p.dead || this.rFam() !== 'bow') { p.bowDraw = null; if (!p.dead) this.bowRelease(Math.min(1, B.t / BOW_DRAW.full)); }
     }
     if (p.pendingDouble >= 0) { p.pendingDouble -= DT; if (p.pendingDouble < 0) this.attack(0.12); }
-    if (inp.attack && p.riding) { this.dismount(); p.atkCd = Math.max(p.atkCd, 0.25); }
     if (atkWant && p.atkCd <= 0 && p.castT <= 0 && !p.channel && !p.charging && !p.rush && !p.leap && !(p.windupT > 0) && !p.swim && !p.combo && !p.fallInto && !p.drop && !p.hop && !p.held && !p.flung) {
       const mom = this.mod('atkSpeed');
       p.atkCd = 1 / (this.b.weapon.speed * d.atkSpeed * mom * (this.b.race === 'knight' ? RACE_FX.knightAtkSpd : 1));
@@ -1862,7 +1859,6 @@ export class World {
     const p = this.player;
     let m = 1;
     for (const bf of Object.values(p.buffs)) if (bf.mods[key] && key !== 'lifesteal' && key !== 'reflect' && key !== 'pres') m *= bf.mods[key];
-    if (key === 'moveSpeed' && p.riding) m *= 1.75;
     return m;
   }
   modAdd(key) {
@@ -1880,17 +1876,6 @@ export class World {
   }
 
   // ═══════ 스킬 사용 ═══════
-  // 탈것 (공룡 수인 거대 둥지에서 길들인 랩터): 바깥 세계 · 섬에서만, 물 · 배 위는 안 된다
-  toggleMount() {
-    const p = this.player;
-    if (p.riding) { this.dismount(); return; }
-    { const lock = this.locks?.text('systems', 'mount'); if (lock) { this.sealed(`탈것: ${lock}`); return; } }
-    if (!this.mountKind) { this.emit({ t: 'text', x: p.x, y: p.y - 24, text: '탈것이 없다', color: '#a8b0c0' }); return; }
-    if (!this.map.outdoor || this.map.underwater || p.swim || p.boat || p.castT > 0 || p.channel) { this.emit({ t: 'text', x: p.x, y: p.y - 24, text: '여기서는 탈 수 없다', color: '#a8b0c0' }); return; }
-    p.riding = this.mountKind; this.emit({ t: 'mountOn', x: p.x, y: p.y });
-  }
-  dismount() { const p = this.player; if (!p.riding) return; p.riding = null; this.emit({ t: 'mountOff', x: p.x, y: p.y }); }
-
   // 구멍으로 뛰어든다 (알림에서 「들어간다」를 고른 뒤 · 2026-12-14): 끝나면 enterZone(jumped)
   jumpIntoHole(id, ox, oy) { const p = this.player; if (p.fallInto) return; p.fallInto = { t: 0, dur: 0.75, x0: p.x, y0: p.y, tx: ox, ty: oy - 14, id, ox, oy }; this.motion('leap', 0.4); this.emit({ t: 'hopStart', x: p.x, y: p.y }); }
   castSkillId(id, slot) { this.pHit = true; const tok = this.curTok = (this.tokN = (this.tokN || 0) + 1), n0 = this.projs.length; try { if (this.player.eating) return false; const P0 = this.player; if (P0.hop || P0.drop || P0.fallInto || P0.leap) return false; /* 뛰어내리는 · 도약하는 중엔 다른 기술을 못 쓴다 (돌진 · 연속베기가 먼저 돌아 공중에 멈춘 채 남던 버그) */ return this.castSkillId0(id, slot); } finally { for (let i = n0; i < this.projs.length; i++) if (this.projs[i].owner === 'p') this.projs[i].tok = tok; this.pHit = false; this.curTok = null; } } // 조준해서 쓴 스킬 한 번 = 표 하나
@@ -2879,7 +2864,6 @@ export class World {
     if (p.st.shock) amount *= 1.15; // 감전: 받는 피해 +15% (적과 같은 규칙)
     if (attacker?.st?.curse) amount *= Math.max(0.4, 1 - CURSE.deal * attacker.st.curse.n * (d.curseMul ?? 1)); // 저주: 중첩마다 그 적이 주는 피해 -3%
     if (this.climb?.stars?.length) amount *= zoneHitMul(this, attacker); // 별의 서고: 별자리 위의 적은 +20%
-    if (p.riding && amount > this.d.maxHp * 0.08 && !opt.direct) { this.dismount(); this.emit({ t: 'text', x: p.x, y: p.y - 24, text: '랩터에서 떨어졌다!', color: '#ffb0a0' }); }
     // 수호기사: 정면 공격은 25% 덜 받고 오러를 얻는다. 철벽 중에는 완전히 막는다
     let front = false;
     const fx = opt.fromX ?? attacker?.x, fy = opt.fromY ?? attacker?.y;

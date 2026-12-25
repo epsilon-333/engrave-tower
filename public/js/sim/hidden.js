@@ -65,9 +65,8 @@ export const HiddenMethods = {
   hidKill(e) {
     const H = this.hid; if (!H || this.practice || this.pvp || this.mode === 'plaza' || e.trainee || e.def?.ai === 'dummy' || e.npcRef) return;
     const p = this.player;
-    if (e.defId === 'myShadow') this.signals.push({ t: 'hiddenFeat', id: 'doppel' });
     if (e.legend) this.signals.push({ t: 'hiddenFeat', id: e.legend });
-    if (e === this.climb?.boss) { H.oozeKill = p.oozeT > 0 && !!p.st.poison; this.hidShadowRoll(e); }
+    if (e === this.climb?.boss) { H.oozeKill = p.oozeT > 0 && !!p.st.poison; }
     if (!e.summoned && !e.def?.boss) { H.souls.push(e.defId); if (H.souls.length > 6) H.souls.shift(); }
     if (this.f.has('soulThrall') && !e.summoned && !e.def?.boss && !e.def?.trial && this.rng.chance(0.3) && this.allies.filter((a) => a.thrall && a.t > 0).length < 3) this.hidRaise(e.defId, 20, this.skillAtk('phys') * 0.5, true, e.x, e.y);
     if (this.f.has('slaughter')) { p.hSlaughterN = Math.min(HID.slaughterMax, (p.hSlaughterN || 0) + 1); p.hSlaughterT = 5; }
@@ -203,16 +202,6 @@ export const HiddenMethods = {
     if (!H.steed && !owned('frostSteed') && bi === at('snow') && min >= 240 && min < 360 && (p.stillT || 0) >= 60) H.steed = spawn('frostSteed', 'frostSteed');
     if (!H.bell && !owned('bellWraith') && bi === at('graveyard') && min < 60) H.bell = spawn('bellWraith', 'bellWraith');
     if (H.bell && !H.bell.dead && min >= 60) { H.bell.dead = true; this.emit({ t: 'death', x: H.bell.x, y: H.bell.y, color: '#c8a8ff', defId: 'bellWraith' }); this.emit({ t: 'text', x: H.bell.x, y: H.bell.y - 24, text: '종소리가 그쳤다', color: '#c8a8ff' }); }
-  },
-  // 나의 그림자: 30층 이상의 주인을 쓰러뜨리면 드물게 (20%)
-  hidShadowRoll(boss) {
-    const C = this.climb;
-    if (!C || C.kind !== 'lord' || C.f < 30 || this.coop || owned('doppel') || !this.rng.chance(0.2)) return;
-    const e = this.makeEnemy('myShadow', boss.x, boss.y, { noAffix: true });
-    e.raceLook = this.b.race; e.climb = true; e.home = { x: boss.x, y: boss.y }; e.state = 'chase';
-    e.hp = e.maxHp = boss.maxHp * 0.5; e.atk = boss.atk * 0.9; e.scale = 1.1;
-    this.enemies.push(e); this.aggro(e);
-    this.emit({ t: 'banner', text: '나의 그림자', sub: '쓰러진 주인의 그림자에서 내가 걸어 나온다', color: '#a8a0c8' });
   },
 };
 

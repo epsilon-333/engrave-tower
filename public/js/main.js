@@ -1276,6 +1276,7 @@ function migrateSave(sv) {
   { const g = migrateCores(sv, (ex) => (ex.startsWith('hx_') ? hiddenEngId(ex.slice(3)) : null)); if (g) sv.migrateNote = `각인이 「핵」으로 바뀌었다 · 남은 잔향은 금화 ${g}(으)로 바꿨다`; } // 핵 (2026-12-03)
   migrateBag(sv); // 핵 가방 (2026-12-05 · 작업대에서 합치기)
   if (!sv.stone2 && sv.bag?.spiritStone) { const g = sv.bag.spiritStone * STONE_PRICE; sv.gold = (sv.gold || 0) + g; delete sv.bag.spiritStone; sv.migrateNote = `정령석이 없어졌다 · 금화 ${g}`; } sv.stone2 = true; // 한 번만 (정령석은 속성 강화로 다시 쓴다) // 정령 뽑기를 없앴다 (2026-12-15 사용자)
+  if (sv.mount) { sv.gold = (sv.gold || 0) + 700; sv.migrateNote = '탈것이 없어졌다 · 금화 700'; } delete sv.mount; // 탈것을 뺐다 (2026-12-25 · 길들일 때 준 짐승 고기 50 값)
   { // 족쇄 철퇴를 없앴다 (2026-12-11 · 사용자): 가진 것은 금화로 돌려주고 · 들고 있으면 맨손 · 용병이 들었으면 그 용병도 맨손
     const GONE = new Set(['shackleFlail', 'rustFlail', 'graveFlail', 'bogFlail', 'stormFlail']);
     for (const [id, rec] of Object.entries(sv.crafted || {})) if (rec?.type === 'flail') { GONE.add(id); delete sv.crafted[id]; }
@@ -2400,7 +2401,6 @@ addEventListener('keydown', (e) => {
   if (code === 'KeyJ' && world.state === 'play' && !world.practice) showQuestLog();
   if (code === 'KeyL' && world.state === 'play') guidebook.open(); // 모험 안내서
   if (code === 'KeyH' && world.state === 'play') eatQuick();
-  if (code === 'KeyV' && world.state === 'play') input.mount = true; // 탈것 타기 · 내리기
   if (code === 'KeyZ' && world.state === 'play') { if (!['potion1', 'potion2', 'potion3'].some((id) => save.bag?.[id] > 0)) slotShake('potion'); else world.quickPotion(); } // 물약 빨리 마시기 (없으면 칸이 흔들린다)
 });
 addEventListener('keyup', (e) => keys.delete(logicalKey(e.code) ?? e.code));
@@ -3273,10 +3273,10 @@ function enterIsland(id, carry = null) {
   startMusic(id === 'frost' ? 'frost' : id === 'sand' ? 'rift' : id === 'mist' ? 'cave' : 'plaza'); startLoop();
   writeSave(save);
 }
-// 세계에 들어갈 때마다 붙이는 것: 이름 위 지위 · 탈것 · 아기 용 · 연대기 비석 · 고위 관계자 · 성지의 새 시설
+// 세계에 들어갈 때마다 붙이는 것: 이름 위 지위 · 아기 용 · 연대기 비석 · 고위 관계자 · 성지의 새 시설
 function worldExtras(w) {
+  if (save.migrateNote) { const t = save.migrateNote; delete save.migrateNote; setTimeout(() => renderer.note(t, '#f0b848'), 1200); } // 예전 저장을 바꾼 것 한 줄 알림
   w.title = titleOf(save); lastTitle = w.title.text;
-  w.mountKind = save.mount ? 'raptor' : null;
   if (save.whelp && !w.allies.some((a) => a.whelp)) w.allies.push({ id: w.nextId++, kind: 'spirit', elem: 'fire', whelp: true, x: w.player.x + 12, y: w.player.y - 10, t: 1e9, max: 1e9, atk: w.skillAtk('best') * 0.35, cd: 1, phase: 0, dir: 1 });
   if (w.zoneId === 'world' && !w.objects.some((o) => o.kind === 'npc' && o.id === 'chief')) { // 촌장: 내 집 문 앞 (여정을 맡긴다 · data/journey.js GIVERS)
     const hd = w.objects.find((o) => o.kind === 'door' && o.house === 'home');
@@ -3371,7 +3371,7 @@ const UNIQ = {
   // 엘프 정령 교감소 · 기사 창 시합 · 오크 등급전(나중에 온라인 대전) · 언데드 강령 의식 · 용알 부화장은 없앴다 (2026-12-15 사용자 · 코드는 남김)
   wizard: { art: 'altar', label: '주문 연구실 · 주문서 만들기' },
   assassin: { art: 'broker', label: '그림자 길드 · 비밀 의뢰' },
-  dino: { art: 'dinoTamer', label: '공룡 길들이기 · 탈것' }, dragon: { art: 'res_dragon_0', label: '용족 대장장이 카스 · 핵 승급' },
+  dragon: { art: 'res_dragon_0', label: '용족 대장장이 카스 · 핵 승급' },
 };
 function sanctTalk(id) {
   const [, kind, race] = id.split('_');
@@ -3428,13 +3428,6 @@ function sanctTalk(id) {
       world.track = { x: s.x, y: s.y, name: save.contract.name };
       done(`표적: ${save.contract.name} · ${r.name}`);
     };
-    return;
-  }
-  if (race === 'dino') {
-    const need = 50; // 짐승 고기 50 (2026-12-15 사용자)
-    if (save.mount) { showModal(`<h2>공룡 길들이기</h2><p>"네 랩터는 잘 지내지? 등에 올라타면 바람처럼 달린다."</p><p class="muted">탈것: 랩터 · V · 이동 1.75배 · 공격하거나 세게 맞으면 내린다</p><div class="actions"><button data-close>고맙다</button></div>`); return; }
-    showModal(`<h2>공룡 길들이기</h2><p>"새끼 랩터 한 마리가 사람을 잘 따른다. 짐승 고기 ${need}덩이로 배를 채워 주면 너를 태워 줄 거다."</p><p class="muted">짐승 고기 ${save.bag.beastMeat || 0}개</p><div class="actions"><button id="tame" ${(save.bag.beastMeat || 0) >= need ? '' : 'disabled'}>고기를 준다</button><button data-close class="ghost">됐다</button></div>`);
-    document.getElementById('tame').onclick = () => { save.bag.beastMeat -= need; if (!save.bag.beastMeat) delete save.bag.beastMeat; save.mount = true; world.mountKind = 'raptor'; hideModal(); done('랩터를 길들였다 · V로 타고 내린다'); };
     return;
   }
   if (race === 'dragon' && kind === 'uniq') { openPanel('dragonFuse', true); return; } // 핵 합치기는 용의 둥지에서 (2026-12-15 사용자)
@@ -4216,7 +4209,7 @@ function tick(ts) {
         snapPrev(world);
         if (!paused && (input.s1 || input.s2 || input.s3 || input.s4)) skillPresses++; // 첫 각인 안내: 스킬 키를 눌러 봤나 (자원이 모자라도)
         world.step(paused ? IDLE_INPUT : input);
-        input.dash = false; input.interact = false; input.skill = false; input.s1 = false; input.s2 = false; input.s3 = false; input.s4 = false; input.wskill = false; input.mount = false;
+        input.dash = false; input.interact = false; input.skill = false; input.s1 = false; input.s2 = false; input.s3 = false; input.s4 = false; input.wskill = false;
         acc -= DT;
         if (world.signals.length) { handleSignals(); break; }
       }

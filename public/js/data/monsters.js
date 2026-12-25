@@ -244,7 +244,7 @@ Object.assign(MONSTERS, {
   wingedApostle: { name: '은하 나방', shape: 'flyer', pal: { a: '#9040a4' }, hp: 280, atk: 30, type: 'mag', speed: 96, ai: 'erratic', proj: { speed: 200, color: '#f0a0e8' }, moves: ['leap', 'fan'], r: 6, xp: 50, gold: 28, pres: 30, mres: 60, echo: { id: 'halo', rate: 0.4 } },
   starlightSpirit: { name: '별빛 정령', shape: 'flyer', pal: { a: '#fff0b0' }, hp: 220, atk: 28, type: 'mag', speed: 60, ai: 'ranged', range: 150, proj: { speed: 160, color: '#fff8d0' }, moves: ['spiral', 'retreat'], r: 6, xp: 46, gold: 26, pres: 20, mres: 80, echo: { id: 'dawn', rate: 0.4 } },
   cultShade: { name: '공허 사도', shape: 'humanoid', pal: { a: '#2a2034' }, hp: 300, atk: 32, type: 'mag', speed: 60, ai: 'chase', status: 'curse', moves: ['combo', 'leap'], r: 6, xp: 52, gold: 30, pres: 40, mres: 60, echo: { id: 'halo', rate: 0.4 } },
-  mirrorShade: { name: '거울 그림자', shape: 'humanoid', pal: { a: '#1a1a24' }, hp: 300, atk: 28, type: 'phys', speed: 80, ai: 'chase', r: 6, xp: 0, gold: 0, pres: 40, mres: 40, echo: { id: 'mirror', rate: 0 } }, // 거울 미궁: 20초 동안 내 평타를 따라 한다
+  mirrorShade: { gone: true, name: '거울 그림자', shape: 'humanoid', pal: { a: '#1a1a24' }, hp: 300, atk: 28, type: 'phys', speed: 80, ai: 'chase', r: 6, xp: 0, gold: 0, pres: 40, mres: 40, echo: { id: 'mirror', rate: 0 } }, // 거울 미궁: 20초 동안 내 평타를 따라 한다
   lightEater: { name: '별 먹는 이리', shape: 'quad', pal: { a: '#54489c' }, hp: 380, atk: 30, type: 'phys', speed: 84, ai: 'chase', eatsLight: true, moves: ['leap'], r: 7, xp: 54, gold: 30, pres: 50, mres: 50, echo: { id: 'dawn', rate: 0.45 } },
 });
 
@@ -347,7 +347,7 @@ export const MON_TRAIT = {
   rammer: ['goblinChief', 'orcRaider', 'ruinSentinel'],
   healer: ['vineSpirit', 'waterSpirit', 'petalSprite', 'starlightSpirit', 'necroAcolyte'],
   bomber: ['mossSlug', 'gasBloat', 'pumpkinFiend', 'frostSlug', 'tinyCorpse'],
-  stalker: ['shadeWraith', 'poisonSpider', 'mirrorShade', 'lightEater'],
+  stalker: ['shadeWraith', 'poisonSpider', 'lightEater'],
   carapace: ['bigBeetle', 'coralCrab', 'glassCrawler', 'gearSpider', 'yeti'],
 };
 for (const [t, ids] of Object.entries(MON_TRAIT)) for (const id of ids) if (MONSTERS[id]) MONSTERS[id].trait = t;

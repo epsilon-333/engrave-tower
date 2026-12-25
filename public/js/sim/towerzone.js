@@ -1,7 +1,7 @@
 // 탑 51~100층 구역 장치 · 새 보스 기술 · 보스 등장 연출 (world.js 가 부른다)
 // 구역 장치 (숫자로 분명하게):
 //  하늘 정원  돌풍: 8초마다 1초 예고 뒤 3칸 밀린다 (적도 밀린다) · 하늘(가장자리 · 구멍)에 떨어지면 탑 바깥 들판으로(등반 끝) (보통 몬스터는 떨어지면 죽는다)
-//  거울 미궁  거울 벽: 투사체가 한 번 튕긴다 (튕긴 뒤 피해 70%) · 두 번째 물결에 내 그림자(20초 · 내 공격력의 40%)와 적의 그림자 하나
+//  거울 미궁  거울 벽: 투사체가 한 번 튕긴다 (튕긴 뒤 피해 70%)
 //  태엽 시계탑 톱니 바닥: 위에 서면 1초에 1칸 실려 간다 (적도) · 시간의 종: 20초마다 3초 동안 적 30% 느려짐 · 내 쿨타임이 2배 빨리
 //  별의 서고  책장: 물결마다 옆으로 옮겨진다 (1초 예고) · 별자리 장판: 그 안에서 주는 피해 +20% (적도)
 //  빛의 정상  빛기둥(G): 30초 동안 둘레 6칸이 밝다 · 빛 안의 적은 받는 피해 +25%, 빛 밖(그림자)의 적은 -30% · 빛 먹는 표범는 기둥을 끈다
@@ -23,7 +23,7 @@ const flyer = (e) => e.def.shape === 'flyer' || e.soaring;
 export function zoneInit(w) {
   const C = w.climb, mc = w.map.climb || {}, g = w.zone?.gimmick;
   w.voidZone = w.zone?.liquid === 'void';
-  C.gz = { g, gustT: 6, bellT: BELL_EVERY - 6, beltMul: 1, beltMulT: 0, safe: { x: w.player.x, y: w.player.y }, hist: [], shadowDone: false, hz: [] };
+  C.gz = { g, gustT: 6, bellT: BELL_EVERY - 6, beltMul: 1, beltMulT: 0, safe: { x: w.player.x, y: w.player.y }, hist: [], hz: [] };
   C.belts = mc.belts || []; C.stars = mc.stars || []; C.shelves = mc.shelves || [];
   zone3Init(w, C.gz); // 71~100층 (sim/zone3.js)
   if (mc.pillars) for (const pl of mc.pillars) w.objects.push({ kind: 'lightPillar', x: pl.x * TILE + 8, y: pl.y * TILE + 12, litT: 0, label: '빛기둥 깨우기', reach: 24, reusable: true });
@@ -77,9 +77,6 @@ export function zoneTick(w) {
     }
     if (Z.bellOn > 0 && (Z.bellOn -= DT) <= 0) for (const e of w.enemies) if (e.bellSlow) { e.bellSlow = false; e.speedMul /= 0.7; }
   }
-  // 거울 그림자: 두 번째 물결에 한 번
-  if (fight && Z.g === 'mirror' && !Z.shadowDone && C.kind === 'fight' && C.waveI >= 2) { Z.shadowDone = true; spawnShadows(w); }
-  for (const e of w.enemies) if (e.lifeT > 0 && (e.lifeT -= DT) <= 0 && !e.dead) { e.dead = true; w.emit({ t: 'death', x: e.x, y: e.y, color: '#1a1a24', defId: e.defId, dir: e.dir }); }
   // 빛기둥
   for (const o of w.objects) if (o.kind === 'lightPillar' && o.litT > 0) {
     o.litT -= DT;
@@ -126,22 +123,6 @@ export function gustPush(w, ang, mul = 1) {
   w.emit({ t: 'gust', ang });
   w.knockPlayer(p.x - Math.cos(ang), p.y - Math.sin(ang), GUST_PUSH * mul, { ang }); // 밀려나는 것(넉백)이라 가장자리에서 멈춘다 — 떨어지는 건 제 발로 걸어 나갔을 때만
   for (const e of w.enemies) if (!e.dead && !e.def.boss && !flyer(e)) { e.pushT = 0.3; e.pvx = Math.cos(ang) * v; e.pvy = Math.sin(ang) * v; }
-}
-
-function spawnShadows(w) {
-  const p = w.player, C = w.climb;
-  const at = (x, y) => (w.blocked(x, y, 6) ? { x: p.x, y: p.y - 30 } : { x, y });
-  const a = w.rng.range(0, Math.PI * 2), sp = at(p.x + Math.cos(a) * 60, p.y + Math.sin(a) * 60);
-  const sh = w.makeEnemy('mirrorShade', sp.x, sp.y, { summoned: true });
-  sh.atk = w.skillAtk('any') * 0.4; sh.lifeT = 20; sh.noLoot = true; sh.state = 'chase'; sh.home = { x: sp.x, y: sp.y }; sh.mirrorRace = w.b.race; sh.champion = '내 그림자';
-  w.enemies.push(sh); w.aggro(sh);
-  const src = w.enemies.filter((e) => !e.dead && e.climb && !e.summoned && !e.def.boss);
-  if (src.length) { // 적의 그림자: 체력 절반 · 20초
-    const o = w.rng.pick(src), c = w.makeEnemy(o.defId, o.x + 14, o.y, { summoned: true });
-    c.hp = c.maxHp = c.maxHp * 0.5; c.lifeT = 20; c.noLoot = true; c.tintX = 'brightness(0.25) contrast(1.6) saturate(0)'; c.state = 'chase'; c.home = { x: o.x, y: o.y }; c.champion = `${o.def.name}의 그림자`;
-    w.enemies.push(c); w.aggro(c); w.emit({ t: 'blink', x1: o.x, y1: o.y, x2: c.x, y2: c.y });
-  }
-  void C;
 }
 
 // 책장: 물결마다 옆으로 옮긴다 (1초 예고 · 끝이 언제나 트여 있어 돌아갈 수 있다)

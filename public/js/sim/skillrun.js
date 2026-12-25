@@ -714,7 +714,6 @@ export const SkillMethods = {
 
   castSkillId0(id, slot) {
     const p = this.player;
-    if (p.riding) this.dismount();
     // 비상 중에 다시 누르면 바로 내리꽂는다
     const bid = skillBase(id); // def.base가 있으면 그 뼈대의 규칙을 따른다
     if (bid === 'soar' && p.airT > 0) { this.landSoar(); return; }

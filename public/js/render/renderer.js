@@ -1850,7 +1850,7 @@ export class Renderer {
       if (dt > 0 && Math.random() < 0.08) this.parts.push({ x: tx, y: ty + 1, vx: -p.dir * 4, vy: -1, t: 0.4, max: 0.4, color: '#8a7a66', g: 0, dust: true, v: (Math.random() * 4) | 0 });
       if (dt > 0 && Math.random() < 0.3) this.fx.push({ k: 'scrape', x: tx, y: ty + 1, t: 0.6, max: 0.6 });
     }
-    const busy = p.gather || p.fish, hideW = busy || p.swim || p.riding || blink, offUp = !!w.b.offItem && (p.offShowT || 0) > w.t, hideMain = hideW || (offUp && w.b.offItem.slot === 'weapon'); // 두 무기: 평타는 오른손만 · 왼손으로 쓰는 스킬 동안은 왼손 무기만 (hideMain) // 헤엄칠 때는 무기를 들지 않는다 · 무적 깜빡임은 무기 · 방패도 함께 (몸만 사라져 칼이 떠 보이지 않게)
+    const busy = p.gather || p.fish, hideW = busy || p.swim || blink, offUp = !!w.b.offItem && (p.offShowT || 0) > w.t, hideMain = hideW || (offUp && w.b.offItem.slot === 'weapon'); // 두 무기: 평타는 오른손만 · 왼손으로 쓰는 스킬 동안은 왼손 무기만 (hideMain) // 헤엄칠 때는 무기를 들지 않는다 · 무적 깜빡임은 무기 · 방패도 함께 (몸만 사라져 칼이 떠 보이지 않게)
     if (p.boat) this.drawBoat(w, p.x, p.y, p.dir, p.moving, 'back');
     if (w.map.underwater && dt > 0 && Math.random() < dt * 1.6) this.parts.push({ x: bx + p.dir * 3, y: by - 14, vx: (Math.random() - 0.5) * 6, vy: -26 - Math.random() * 14, t: 1.4, max: 1.4, color: '#e0f6ff', g: -6, bubble: true });
     const wart = weaponArt(w.b.weaponId, ITEMS);
@@ -1858,16 +1858,8 @@ export class Renderer {
     else if (w.b.offItem && !hideW && (p.offShowT || 0) > w.t) this.drawOffhand(w, p, pose, bx, by, gs); // 왼손 도구: 평소엔 숨기고 쓸 때만 보인다 (p.offShowT)
     if (pose.kind === 'fist' && !hideW) { const back = pose.punch > 0.05 && pose.offhand; this.fistAt(w, bx + p.dir * (back ? 3 : 1) * gs, by + (GUARD_Y[w.b.race] ?? -4) * gs, this.fistMetal(wart), p.dir); }
     if (pose.behind && !hideMain) this.drawWeapon(w, p, pose, bx, by, gs);
-    let rideY = 0;
-    if (p.riding) { // 탄 랩터: 달리면 달리기 동작, 서 있으면 숨쉬기 · 위로 들썩인다
-      const rmov = p.moving && p.dashT <= 0, rf = this.animFrame('raptor_mount', rmov ? 'run' : 'idle', rmov ? p.walkT * 1.4 : w.t, rmov ? 14 : 5);
-      const rimg = sprite(rf, '', p.hitFlash > 0 ? '#ff6060' : false, p.dir < 0);
-      const bounce = rmov ? Math.round(Math.abs(Math.sin(p.walkT * 9)) * 1.5) : 0;
-      if (rimg) g.drawImage(rimg, Math.round(p.x - rimg.width / 2 + p.dir * 2), Math.round(p.y + 6 - rimg.height - bounce));
-      rideY = 11 + bounce; // 엉덩이가 안장(발에서 7px 위)에 닿게 앉힌다 — 몸 그림은 발이 by+5
-    }
-    const sink = p.swim ? by - 7 : p.boat ? by - 1 : p.riding ? by - rideY : null; // 탄 사람의 다리는 랩터 몸에 가린다
-    if (sink != null) { g.save(); g.beginPath(); g.rect(bx - 30, by - 80, 60, sink - (by - 80)); g.clip(); if (p.riding) g.translate(0, -rideY); }
+    const sink = p.swim ? by - 7 : p.boat ? by - 1 : null; // 물 · 배 옆전에 다리가 가린다
+    if (sink != null) { g.save(); g.beginPath(); g.rect(bx - 30, by - 80, 60, sink - (by - 80)); g.clip(); }
     const admin = this.admin && !w.pvp; // 운영자: 종족 그림 대신 흰 사람 모습
     if (!blink && img && rims.length && !admin) {
       const [col, a] = rims[rims.length - 1];

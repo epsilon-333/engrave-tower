@@ -130,7 +130,7 @@ export const RAttackMethods = {
     const p = this.player, F = this.rFam(), R = R_ATK[F];
     if (!R || p.skillCd > 0) return;
     if (F === 'bow') { // 누르고 있는 동안 시위를 당긴다 (world.js · 놓으면 bowRelease)
-      if (p.bowDraw || p.castT > 0 || p.swim || p.combo || p.riding || p.atkCd > 0.3) return;
+      if (p.bowDraw || p.castT > 0 || p.swim || p.combo || p.atkCd > 0.3) return;
       this.breakStealth(); p.lastFight = this.t; p.bowDraw = { t: 0, tier: 0 }; return;
     }
     if (F === 'hammer' || F === 'shield') { // 누르고 있는 동안 (tickRHold)

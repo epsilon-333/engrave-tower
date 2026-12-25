@@ -235,14 +235,13 @@ for (const [fam, weapon] of Object.entries(WEAPON)) {
   const wx = trialWorld('sword', { weapon: 'ironLongsword' }); wx.player.hp = 0; wx.checkDeath(); for (let i = 0; i < 60 * 3; i++) wx.step(idle);
   ok(wx.state === 'play' && wx.signals.some((s) => s.t === 'trialDone' && !s.ok), '내가 쓰러지면 실패 · 죽지는 않는다');
 }
-// 10) 그림자 · 전설 몬스터
+// 10) 나의 그림자는 없앴다 (2026-12-25): 주인 뒤에 아무것도 나오지 않고 · 그 각인의 핵은 던전 우두머리가 떨군다
 {
   setHiddenSource(() => ({}));
-  const w = ready(mk(30)); w.rng.chance = () => true; const boss = w.climb.boss; w.killEnemy(boss);
-  const sh = w.enemies.find((e) => e.defId === 'myShadow' && !e.dead);
-  ok(sh && sh.raceLook === w.b.race && sh.climb, '30층 주인: 나의 그림자가 나온다');
-  if (sh) { w.killEnemy(sh); ok(w.signals.some((s) => s.t === 'hiddenFeat' && s.id === 'doppel'), '나의 그림자를 쓰러뜨리면 도플갱어'); }
-  const w2 = ready(mk(30)); w2.rng.chance = () => true; setHiddenSource(() => ({ doppel: 1 })); w2.killEnemy(w2.climb.boss); ok(!w2.enemies.some((e) => e.defId === 'myShadow'), '이미 얻었으면 그림자는 안 나온다'); setHiddenSource(() => ({}));
+  const w = ready(mk(30)); w.rng.chance = () => true; const n = w.enemies.length; w.killEnemy(w.climb.boss);
+  ok(w.enemies.filter((e) => !e.dead).length < n, '30층 주인 뒤에 나의 그림자가 나오지 않는다');
+  const { HIDDEN_FROM } = await import(root + '/data/cores.js'), { hiddenEngId } = await import(root + '/data/hidden.js');
+  ok(!!HIDDEN_FROM[hiddenEngId('doppel')], `「나를 이긴 나」의 핵은 ${HIDDEN_FROM[hiddenEngId('doppel')]}이(가) 떨군다`);
 }
 
 // 11) 전설 몬스터: 조건이 겹칠 때만 (바깥 세계)

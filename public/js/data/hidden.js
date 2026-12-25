@@ -1,6 +1,6 @@
 // 숨은 각인: 얻는 방법을 알려 주지 않는 아주 센 각인. 조건을 채우면 그 각인의 「증표」(잔향)를 받고 공명 제단에서 새긴다.
 // 얻으면 칭호가 붙는다 (히든 클래스 느낌). 조건 검사는 sim/hidden.js · 제단에는 증표를 가진 각인만 보인다 (나머지는 ???)
-// 갈래: feat 위업 · taboo 금기 · teacher 숨은 스승(40층 주인을 쓰러뜨린 무기 갈래마다 하나 · sim/teacher.js) · doppel 나의 그림자 · legend 전설 몬스터
+// 갈래: feat 위업 · taboo 금기 · teacher 숨은 스승(40층 주인을 쓰러뜨린 무기 갈래마다 하나 · sim/teacher.js) · doppel 핵으로만 얻는다 · legend 전설 몬스터
 // 이 파일은 다른 데이터를 가져오지 않는다 (skills · engravings · monsters 가 여기서 가져간다)
 
 const mul = (key, v, text) => ({ type: 'mul', key, v, text });
@@ -116,9 +116,9 @@ export const HIDDEN = [
     stats: { str: 12, vit: 12, pres: 6 },
     effects: [flag('burnSpread', '화상 걸린 적이 쓰러지면 둘레 적에게 화상 2중첩이 옮는다'), mul('burnMul', 1.25, '화상 피해 +25%')],
     skill: 'hLavaRift' },
-  // ── 나의 그림자 ──
+  // ── 던전 우두머리가 드물게 떨구는 핵으로만 (나의 그림자 몬스터는 2026-12-25에 없앴다) ──
   { id: 'doppel', title: '도플갱어', name: '나를 이긴 나', kind: 'doppel', color: '#a8a0c8',
-    cond: '30층 이상의 주인을 쓰러뜨린 뒤 드물게 나타나는 「나의 그림자」를 쓰러뜨린다', hint: '거울 너머의 나',
+    cond: '던전 우두머리가 드물게 떨구는 핵을 얻는다', hint: '거울 너머의 나',
     stats: { agi: 10, sen: 10, str: 6 },
     effects: [add('crit', 0.08, '치명타 +8%')],
     skill: 'hDoppel' },
@@ -230,7 +230,7 @@ export const TEACHERS = {
 };
 export const HIDDEN_COUNTS = { npcDown: [100, 'necro'], drown: [50, 'seaWitch'], bloodLords: [3, 'bloodBlade'] }; // 일부러 쌓는 것
 
-// 시련 · 그림자 · 전설 몬스터 (도감에 넣지 않는다: DUMMIES 에 붙인다)
+// 시련 · 전설 몬스터 (도감에 넣지 않는다: DUMMIES 에 붙인다)
 const T = (name, extra) => ({ name, shape: 'humanoid', hp: 1e9, atk: 20, type: 'phys', speed: 0, ai: 'trial', r: 7, xp: 0, gold: 0, pres: 0, mres: 0, echo: { id: 'goo', rate: 0 }, trial: true, ...extra }); // ai 'trial': 움직임은 sim/teacher.js 가 맡는다
 export const HIDDEN_MONSTERS = {
   tchSword: T('노검객', { pal: { a: '#c8ccd8' } }), tchHeavy: T('피 묻은 사슬의 챔피언', { pal: { a: '#a83a2a' }, r: 8 }),
@@ -238,7 +238,6 @@ export const HIDDEN_MONSTERS = {
   tchDagger: T('얼굴 없는 자', { pal: { a: '#3a2e48' } }), tchBow: T('노궁수', { pal: { a: '#5a8a4a' } }),
   tchTarget: T('움직이는 과녁', { ai: 'target', shape: 'dummy', pal: { a: '#c8a070', b: '#6a4a2a', c: '#f0e0b0', e: '#2a1a0a' } }),
   tchFist: T('태고의 포식자', { pal: { a: '#6a9a3a' }, r: 8 }), tchSpear: T('잠든 고룡', { pal: { a: '#d8501a' }, r: 8 }),
-  myShadow: { name: '나의 그림자', shape: 'humanoid', ghost: true, pal: { a: '#3a2e48' }, hp: 600, atk: 34, type: 'phys', speed: 78, ai: 'chase', raceLook: true, moves: ['combo', 'leap', 'combo'], r: 6, xp: 0, gold: 0, pres: 60, mres: 60, echo: { id: 'goo', rate: 0 }, elite: true },
   frostSteed: { name: '서리 백마', shape: 'quad', pal: { a: '#e8f4ff', b: '#9fc8e8', c: '#ffffff', e: '#3ab0ff' }, hp: 1600, atk: 30, type: 'phys', speed: 110, ai: 'chase', status: 'chill', moves: ['charge', 'stomp'], r: 9, xp: 0, gold: 200, pres: 60, mres: 60, echo: { id: 'goo', rate: 0 }, elite: true },
   bellWraith: { name: '종지기 망령', shape: 'flyer', ghost: true, pal: { a: '#c8a8ff', b: '#6a4a9a', c: '#ffffff', e: '#ffe066' }, hp: 1500, atk: 30, type: 'mag', speed: 60, ai: 'ranged', range: 140, proj: { speed: 150, color: '#c8a8ff', status: 'curse' }, moves: ['spiral', 'retreat'], r: 8, xp: 0, gold: 200, pres: 40, mres: 80, echo: { id: 'goo', rate: 0 }, elite: true },
 };
@@ -246,7 +245,6 @@ export const HIDDEN_ART = {
   // 스승: 플레이어와 같은 종족 캐릭터 그림 (RACE_ART) + 종족 상징색 외곽선 · 무기 갈래마다 크기와 명암을 조금씩 (sim/teacher.js teacherLook)
   tchSword: { teacherLook: true }, tchHeavy: { teacherLook: true }, tchMagic: { teacherLook: true }, tchScythe: { teacherLook: true },
   tchDagger: { teacherLook: true }, tchBow: { teacherLook: true }, tchFist: { teacherLook: true }, tchSpear: { teacherLook: true },
-  myShadow: { raceLook: true, ghost: true, tint: 'brightness(0.35) saturate(0.4) hue-rotate(220deg)' },
   frostSteed: { base: 'c_horse', tint: 'grayscale(0.7) brightness(1.55) hue-rotate(170deg) saturate(1.4)', scale: 1.3 },
   bellWraith: { beast: 'ghost', ghost: true, fly: true, tint: 'hue-rotate(40deg) saturate(1.6) brightness(1.2)', scale: 1.4 },
 };

@@ -57,7 +57,7 @@ for (const f of [52, 63, 72, 83, 94]) {
   if (g === 'wet') ok(!!w.map.climb.wet && w.climb.gz.airs.length >= 1 && seen.has('tideTurn'), `${f}층 물이 밀려왔다 빠진다 · 공기방울 ${w.climb.gz.airs?.length}`);
   if (g === 'sand') ok(w.climb.gz.sinks.length >= 1 && seen.has('stormOn'), `${f}층 모래폭풍 · 구덩이 ${w.climb.gz.sinks.length}`);
   if (g === 'space') ok(seen.has('starHit') && seen.has('zeroG'), `${f}층 별똥별 · 무중력`);
-  if (g === 'mirror') ok(w.climb.gz.shadowDone || w.climb.waveI < 2, `${f}층 거울 그림자`);
+  if (g === 'mirror') ok(!w.enemies.some((e) => e.defId === 'mirrorShade'), `${f}층 거울 미궁에 그림자가 나오지 않는다`);
 }
 // 하늘: 떨어지면 죽지 않고 등반이 끝난다 (state 'fell' → 탑 바깥 들판 · ui/plunge.js)
 {
