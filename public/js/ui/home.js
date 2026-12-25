@@ -222,7 +222,7 @@ export function homeClick(hub, act, t) {
     case 'useItem': { // 물약 · 주문서: 귀환 · 이동은 창을 닫고 바로 옮겨 간다
       const w = hub.getWorld?.(), u = GOODS[id]?.use;
       if (!w || !u) return true;
-      if (w.useItem(id)) { if (u.kind === 'return' || u.kind === 'teleport') hub.onClose(); else hub.toast(`${GOODS[id].name}${u.kind === 'potion' || u.kind === 'float' ? '을(를) 마신다' : u.kind === 'mercRevive' ? '을(를) 켰다' : '을(를) 읽었다'}`); }
+      if (w.useItem(id)) { if (u.kind === 'return' || u.kind === 'teleport') hub.onClose(); else hub.toast(`${GOODS[id].name}${u.kind === 'potion' || u.kind === 'float' ? '을(를) 마셨다' : u.kind === 'mercRevive' ? '을(를) 켰다' : '을(를) 읽었다'}`); }
       else hub.toast(w.player.potionCd > 0 && u.kind === 'potion' ? `아직 마실 수 없다 (${Math.ceil(w.player.potionCd)}초)` : u.kind === 'float' && w.useWhy || '지금은 쓸 수 없다');
       return true;
     }

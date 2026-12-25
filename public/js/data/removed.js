@@ -1,5 +1,5 @@
 // 없앤 것 (2026-12-25 사용자가 고른 부차 기능 열여섯): 예전 저장에 남은 것은 금화로 돌려준다 · 비행 주문서는 부양 물약으로
-export const REMOVED_GOODS = { scroll_breath: 90, scroll_light: 75, scroll_haste: 105, scroll_reveal: 180, clay: 5 };
+export const REMOVED_GOODS = { scroll_breath: 90, scroll_light: 75, scroll_haste: 105, scroll_reveal: 180, clay: 5, crabMeat: 18, serpentMeat: 20, crabClaw: 26, serpentScale: 28, dragonScale: 180 };
 const SWAP = { scroll_fly: 'floatPotion' };
 const RELIC_GOLD = 100, KNACK_GOLD = 300, SHOVEL_GOLD = [0, 0, 80, 310, 840]; // 유물 하나 · 깨달은 생활 숙련 하나 · 삽을 그 단계까지 올린 값
 const LIFE_KNACKS = ['lumber', 'miner', 'forager', 'digger', 'angler', 'farmer', 'cook', 'haggler', 'swimmer'];

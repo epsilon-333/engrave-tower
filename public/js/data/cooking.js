@@ -22,7 +22,7 @@ const F = (kind, heal, eff = null, p = 0) => ({ kind, heal, eff, p });
 export const FOOD = {
   turnip: F('veg', 8), wheat: F('grain', 6), carrot: F('veg', 8, 'speed', 1), potato: F('veg', 10, 'def', 1), strawberry: F('fruit', 6, 'haste', 1), pumpkin: F('veg', 16, 'def', 2), starflower: F('herb', 18, 'luck', 3),
   herb: F('herb', 6, 'regen', 1), mushroom: F('mush', 6, 'cdr', 1), berry: F('fruit', 4), frostLily: F('herb', 6, 'cdr', 2), fireBloom: F('herb', 6, 'atk', 2), truffle: F('mush', 14, 'regen', 2), seaweed: F('sea', 4, 'breath', 1),
-  beastMeat: F('meat', 12, 'atk', 1), crabMeat: F('meat', 10, 'def', 1), serpentMeat: F('meat', 10, 'breath', 1), frogLeg: F('meat', 7, 'speed', 1),
+  beastMeat: F('meat', 12, 'atk', 1), frogLeg: F('meat', 7, 'speed', 1),
 };
 const FISH_EFF = {
   carp: ['regen', 1], bluegill: ['haste', 1], goldfish: ['luck', 1], mirrorMinnow: ['cdr', 1], catfish: ['def', 1], snakehead: ['atk', 1], koi: ['regen', 2], sturgeon: ['def', 2], goldCarp: ['luck', 3],

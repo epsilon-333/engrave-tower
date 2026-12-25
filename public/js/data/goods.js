@@ -45,8 +45,6 @@ export const GOODS = {
   bone: { name: '오래된 뼈', cat: 'dig', price: 4, desc: '묘지의 땅에서 나온다.', icon: { t: 'bone', c: ['#e8e0cc', '#ffffff', '#a8a090'] } },
   // ── 고기 (몬스터가 떨어뜨린다 · 요리 재료) ──
   beastMeat: { name: '짐승 고기', cat: 'meat', price: 14, desc: '하이에나 · 랩터 · 서리 늑대에게서 얻는다. 구우면 힘이 난다.', icon: { t: 'meat', c: ['#c8504a', '#f0a0a0', '#f4ecd8'] } },
-  crabMeat: { name: '게살', cat: 'meat', price: 18, desc: '산호 게의 단단한 살. 먹으면 몸이 단단해진다.', icon: { t: 'meat', c: ['#f0a080', '#ffe0d0', '#e8603a'] } },
-  serpentMeat: { name: '바다뱀 살', cat: 'meat', price: 20, desc: '바다뱀의 살. 먹으면 물속에서 숨이 길어진다.', icon: { t: 'meat', c: ['#6ac8c0', '#c8f0e8', '#3a8a8a'] } },
   frogLeg: { name: '개구리 다리', cat: 'meat', price: 9, desc: '진흙 괴물 · 독침 개구리에게서 얻는다. 먹으면 몸이 가벼워진다.', icon: { t: 'meat', c: ['#8ab060', '#d8e8b0', '#5a7a3a'] } },
   // ── 잡동사니 ──
   oldBoot: { name: '낡은 장화', cat: 'junk', price: 1, desc: '누군가 잃어버린 장화. 물이 줄줄 샌다.', icon: { t: 'boot', c: ['#6a4a32', '#8a6a4a', '#3a2818'] } },
@@ -182,9 +180,7 @@ Object.assign(GOODS, {
   waspSting: PT('말벌 독침', 'sting', ['#e8c83a', '#fff4a0', '#5a4a10'], '독침 말벌', 18),
   beetleShell: PT('딱정벌레 껍질', 'shell', ['#3a6a5a', '#7ab0a0', '#1a3a30'], '거대 딱정벌레', 24),
   banditCloth: PT('도적의 두건', 'cloth', ['#5a5a6a', '#9a9aaa', '#2a2a36'], '도적', 18),
-  crabClaw: PT('산호 집게', 'claw', ['#ff7a5a', '#ffc0a8', '#a83a2a'], '산호 게', 26),
   jellyTentacle: PT('부풀이 촉수', 'tentacle', ['#ff9ad8', '#ffe0f4', '#a84a8a'], '물 부풀이', 26),
-  serpentScale: PT('바다뱀 비늘', 'scale', ['#3ab8b0', '#a8f0e8', '#1a6a6a'], '바다뱀', 28),
   wispEssence: PT('도깨비불 정수', 'flame', ['#7ae8ff', '#e8ffff', '#2a7ab8'], '밤에 떠도는 도깨비불', 22),
   // 우두머리
   chiefMask: PT('족장의 가면', 'mask', ['#c0302a', '#ff8a6a', '#5a1410'], '가면 족장', 90, true),
@@ -192,7 +188,6 @@ Object.assign(GOODS, {
   riftCore: PT('균열핵', 'core', ['#ffe14a', '#fff8c0', '#5a3a10'], '균열 수호자', 160, true),
   witchCrown: PT('서리 마녀의 왕관 조각', 'crown', ['#9fe3ff', '#ffffff', '#2a5aa8'], '서리 마녀', 180, true),
   graveLantern: PT('묘지기의 등불', 'lantern', ['#c45cff', '#f0c0ff', '#3a1a5a'], '묘지기', 200, true),
-  dragonScale: PT('용궁 비늘', 'scale', ['#2a8a9a', '#9af0ff', '#ffe14a'], '용궁 수문장', 180, true),
   lordHorn: PT('미궁 군주의 뿔', 'horn', ['#6a2a2a', '#ff8a4a', '#2a0e0e'], '미궁의 군주', 150, true),
   warlordTusk: PT('족장의 엄니', 'tusk', ['#f4ecc8', '#ffffff', '#c8a050'], '오크 족장', 130, true),
   alphaClaw: PT('우두머리 발톱', 'claw', ['#c8f07a', '#ffffff', '#3a8a2a'], '우두머리 랩터', 130, true),
@@ -212,14 +207,14 @@ export const MONSTER_DROPS = {
   skeleton: [['boneShard', 0.24]], boneGuard: [['boneShard', 0.3]], wraith: [['soulDust', 0.22]], necroAcolyte: [['soulDust', 0.25]],
   ghoul: [['rotFlesh', 0.22]], tinyCorpse: [['rotFlesh', 0.2]], sandScorpion: [['scorpionSting', 0.22]], hyena: [['hyenaFang', 0.22], ['beastMeat', 0.3]],
   orcRaider: [['orcTusk', 0.22]], raptor: [['raptorClaw', 0.22], ['beastMeat', 0.3]], jungleWasp: [['waspSting', 0.22]], bigBeetle: [['beetleShell', 0.22]],
-  bandit: [['banditCloth', 0.22]], coralCrab: [['crabClaw', 0.22], ['crabMeat', 0.3]], jellyfish: [['jellyTentacle', 0.22]], seaSerpent: [['serpentScale', 0.22], ['serpentMeat', 0.3]],
+  bandit: [['banditCloth', 0.22]], jellyfish: [['jellyTentacle', 0.22]],
   wisp: [['wispEssence', 0.35]],
   raidGolem: [['golemHeart', 1]], raidQueen: [['queenTear', 1]], raidDragon: [['dragonCrest', 1]],
   boarRunner: [['beastMeat', 0.35]], thornSprite: [['herb', 0.25]], vineSpirit: [['sporeSac', 0.25], ['herb', 0.2]], forestArcher: [['goblinTooth', 0.2]], swampTroll: [['poisonGland', 0.3], ['rotFlesh', 0.2]],
   ruinSentinel: [['ironOre', 0.3]], cultist: [['soulDust', 0.25]], wraithKnight: [['soulDust', 0.3]], boneArcher: [['boneShard', 0.3]], iceArcher: [['frostFang', 0.25]], yeti: [['beastMeat', 0.35], ['frostFang', 0.2]],
   rockThrower: [['stone', 0.5], ['ironOre', 0.15]], harpy: [['batWing', 0.3]], lavaLizard: [['emberDust', 0.3], ['salaTail', 0.2]], sandWorm: [['scorpionSting', 0.25]], venomSpitter: [['poisonGland', 0.3], ['frogLeg', 0.3]],
   goblinChief: [['chiefMask', 1]], swampQueen: [['giantHeart', 1]], riftGuard: [['riftCore', 1]], frostWitch: [['witchCrown', 1]], graveKeeper: [['graveLantern', 1]],
-  dragonGuard: [['dragonScale', 1]], labyrinthLord: [['lordHorn', 1]], orcWarlord: [['warlordTusk', 1]], raptorAlpha: [['alphaClaw', 1], ['beastMeat', 1]], fallenKnight: [['fallenCrest', 1]],
+  labyrinthLord: [['lordHorn', 1]], orcWarlord: [['warlordTusk', 1]], raptorAlpha: [['alphaClaw', 1], ['beastMeat', 1]], fallenKnight: [['fallenCrest', 1]],
 };
 
 // ── 도구: 단계(1~4)가 오를수록 세진다. 단계 1은 처음부터 가진다 ──
