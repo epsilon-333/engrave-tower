@@ -15,7 +15,7 @@ import { NPC_ART } from './data/art.js';
 import { Hub, renderRaceSelect } from './ui/hub.js';
 import { createIntro } from './intro/intro.js';
 import { padState, applyPad, padMenu } from './gamepad.js';
-import { grantDailyRaceCore, LAB, newSave, newLife, loadSave, writeSave, clearSave, toLoadout, applyRun, refreshQuests, progressQuests, setSaveHook, syncLevel, grantClassEngravings, grantRaceSkills, grantRaceMats, raceSkills, classEngravingFor, setStaleHook, onLocalSave, isStale, FIXED } from './save.js';
+import { grantDailyRaceCore, LAB, newSave, newLife, loadSave, writeSave, clearSave, toLoadout, applyRun, refreshQuests, setSaveHook, syncLevel, grantClassEngravings, grantRaceSkills, grantRaceMats, raceSkills, classEngravingFor, setStaleHook, onLocalSave, isStale, FIXED } from './save.js';
 import { JOURNALS, newStory } from './data/story.js';
 import { codexPoints } from './data/codex.js';
 import { TILE, generateField } from './sim/mapgen.js';
@@ -32,23 +32,21 @@ import { GOODS, SELL_BONUS, GOOD_CATS } from './data/goods.js';
 import { KNACKS, knackTick, hasKnack, newKnack } from './data/knacks.js';
 import { net, onNet, netSend, netConnect, netMap, netPos, netLerp } from './net.js';
 import { RAIDS, raidWeek, buildRaidArena } from './data/raid.js';
-import { SANCTUMS, SANCTUM_MAX, TIER_COST, PERK_TIER, TREASURE_TIER, SHARDS_PER_RELIC, sanctumBonusText, SANCT_LIFE, sanctState, affLevel, AFF_LV, AFF_NAME, AFF_REWARD, trainCap, trainSpec, OWN_TRAIN_CAP, OWN_TRAIN_EASE, GIFT_AFF, GIFTS_PER_DAY, TRAIN_AFF, TRAINS_PER_DAY, sanctQuestDef, FIND_NAME, RACE_SHOP } from './data/sanctums.js';
+import { SANCTUMS, SANCTUM_MAX, TIER_COST, PERK_TIER, TREASURE_TIER, SHARDS_PER_RELIC, sanctumBonusText, SANCT_LIFE, sanctState, trainCap, trainSpec, OWN_TRAIN_CAP, OWN_TRAIN_EASE, TRAINS_PER_DAY, sanctQuestDef, FIND_NAME, RACE_SHOP } from './data/sanctums.js';
 import { initCloud, cloudSave, cloudSaveNow, cloudDelete, onCloud, cloudLabel, cloud, isClaudePage, login, register, logout, errorText, relogin, setReconnectHandler, markStale, cloudFlushOnHide } from './cloud.js';
 import { ECHOES, ZONES, MONSTERS } from './data/monsters.js';
 import { RACES, RACE_MIGRATE, pointsAt } from './data/races.js';
-import { RACE_STORY } from './data/lore.js';
-import { ITEMS, WEAPON_SKILLS, addItem, WCAT_NAME, weaponCat } from './data/items.js';
+import { ITEMS, addItem, WCAT_NAME, weaponCat } from './data/items.js';
 import './data/weapons.js'; // 탑의 무기 100종을 장비 목록에 올린다
 import './data/towergear.js'; // 탑의 방어구 · 장신구 · 부적 30종
-import { CC_EXTRA, CLASSES, ENGRAVING_SKILLS, RACE_CLASSES, SKILLS, crossReq, crossOk, handFit, fitText, KIND_NAME, plainDesc, engravingSkillFor } from './data/skills.js';
-import { STAT_INFO } from './data/stats.js';
+import { CC_EXTRA, CLASSES, ENGRAVING_SKILLS, RACE_CLASSES, SKILLS, engravingSkillFor } from './data/skills.js';
 import { bagAdd, SCROLL_SHOP, buyPrice } from './data/goods.js';
 import { SPIRITS, SPIRIT_GRADES, SPIRIT_ELEMS, SPIRIT_STAR_MAX, STONE_PRICE, rollSpirit, addSpirit, spiritBuffText, spiritSpecialText, STONE_PRICE_CALLER, CALLER_RATES, spiritLevel, SPIRIT_LV_XP } from './data/spirits.js';
 import { spiritIconURL } from './render/spirits.js';
 import { getAutoAim, setAutoAim, getNpcAttack, setNpcAttack, opts, setOpt, KEY_ACTIONS, keyFor, keyLabel, logicalKey, bindKey, resetKeys } from './settings.js';
 import { witness, opinionText } from './sim/npclife.js';
 import { ENGRAVINGS } from './data/engravings.js';
-import { gainCore, coreName, coreMul, migrateCores, isRaceCore, migrateBag, MONSTER_CORES, CORE_GOLD } from './data/cores.js';
+import { gainCore, coreName, migrateCores, migrateBag, MONSTER_CORES, CORE_GOLD } from './data/cores.js';
 import { RACE_ART } from './data/art.js';
 import { unlockAudio, sfx, startMusic, setMusicMood, stopMusic, getVolume, setVolume } from './audio.js';
 import { PORTS, CARGO, CARGO_CAP, destName, buyPrice as portBuy, sellPrice as portSell, noteTrade, rememberPrices, cargoCount, SEA_EVENTS } from './data/trade.js';
@@ -1289,6 +1287,7 @@ function migrateSave(sv) {
   migrateBag(sv); // 핵 가방 (2026-12-05 · 작업대에서 합치기)
   if (!sv.stone2 && sv.bag?.spiritStone) { const g = sv.bag.spiritStone * STONE_PRICE; sv.gold = (sv.gold || 0) + g; delete sv.bag.spiritStone; sv.migrateNote = `정령석이 없어졌다 · 금화 ${g}`; } sv.stone2 = true; // 한 번만 (정령석은 속성 강화로 다시 쓴다) // 정령 뽑기를 없앴다 (2026-12-15 사용자)
   if (sv.mount) { sv.gold = (sv.gold || 0) + 700; sv.migrateNote = '탈것이 없어졌다 · 금화 700'; } delete sv.mount; // 탈것을 뺐다 (2026-12-25 · 길들일 때 준 짐승 고기 50 값)
+  delete sv.respawnAt; delete sv.contract; for (const st of Object.values(sv.story?.sanct || {})) { delete st.aff; delete st.gifts; delete st.giftDay; }
   { const g = refundRemoved(sv); if (g) sv.migrateNote = `${sv.migrateNote ? sv.migrateNote + ' · ' : ''}없어진 물건 값 · 금화 ${g}`; } // 부차 기능 정리 (2026-12-25)
   { // 족쇄 철퇴를 없앴다 (2026-12-11 · 사용자): 가진 것은 금화로 돌려주고 · 들고 있으면 맨손 · 용병이 들었으면 그 용병도 맨손
     const GONE = new Set(['shackleFlail', 'rustFlail', 'graveFlail', 'bogFlail', 'stormFlail']);
@@ -1346,7 +1345,6 @@ function enterWorld(at = null, first = false) {
   keepMercs();
   world = new World({ build: buildNow(), mode: 'field', zoneId: 'world', seed: 77, memory: save.zoneMemory.world, story: save.story, codex: save.codex, ...shared() });
   fieldMercs();
-  world.respawnPending = !at && !first;
   worldExtras(world);
   if (!save.villageMapped) { // 바람결 마을은 처음부터 지도에 (안 가 본 까만 칸이 아니게 · 2026-12-12 사용자)
     const V = OW.VILLAGE;
@@ -1537,31 +1535,28 @@ function enterInterior(id, depth = 0, carry = null, co = null) { // co: 파티 �
 }
 
 // 종족 성지: 수호자의 이야기 · 성물을 바쳐 축복을 쌓는다 (어느 종족이든, 내 종족의 성지는 1.5배)
-// 성지 창: 축복(성물) · 의뢰 · 친밀도 · 수련. 수호자는 축복, 우두머리는 의뢰, 수련장 안내판은 수련 쪽으로 연다
-const SANCT_TABS = [['quest', '의뢰'], ['aff', '친밀도'], ['story', '이야기']]; // 축복 · 수련은 없앴다 (2026-12-15 사용자)
+// 성지 창: 의뢰 · 그 성지만의 것 · 종족 상점
+const SANCT_TABS = [['quest', '의뢰']]; // 축복 · 수련 (2026-12-15) · 친밀도 · 이야기 (2026-12-25)는 없앴다 (사용자)
 const today = () => save.time?.day || 1;
 const bagTake = (id, n) => { save.bag[id] = (save.bag[id] || 0) - n; if (save.bag[id] <= 0) delete save.bag[id]; };
 function showSanctum(race, tab = 'quest') {
-  if (tab === 'bless' || tab === 'train') tab = 'quest';
+  if (['bless', 'train', 'aff', 'story'].includes(tab)) tab = 'quest';
   (save.flags ||= {})['sanct:' + race] = 1;
   const S = SANCTUMS[race], L = SANCT_LIFE[race], st = sanctState(save.story, race);
-  const lv = affLevel(st.aff), q = st.cur, def = q && sanctQuestDef(race, q.id);
+  const q = st.cur, def = q && sanctQuestDef(race, q.id);
   const dot = (k) => (k === 'quest' && (q?.done || (!q && st.step < L.quests.length)) ? ' <b class="dot">!</b>' : '');
   // 다른 종족의 성지에서는 그 종족의 기술을 배울 수 있다 · 마탑에서는 주문서를 판다
-  const tabs = [...SANCT_TABS, ...(race === 'wizard' ? [['scroll', '주문서']] : []), ...(race === 'orc' ? [['load', '부하 단련']] : []), ...(race === 'elf' ? [['elem', '속성 강화']] : []), ['shop', '종족 상점']];
+  const tabs = [...SANCT_TABS, ...(race === 'wizard' ? [['scroll', '주문서 · 물약']] : []), ...(race === 'orc' ? [['load', '부하 단련']] : []), ...(race === 'elf' ? [['elem', '속성 강화']] : []), ['shop', '종족 상점']];
   let html = `<h2>${S.name}</h2><p class="muted">${tab === 'bless' ? S.keeper : L.leader.name}${save.race === race ? ` · <b style="color:${S.color}">내 종족의 성지</b>` : ''}</p>
     <div class="tabs sanct-tabs">${tabs.map(([k, n]) => `<button class="${k === tab ? 'on' : ''}" data-st="${k}">${n}${dot(k)}</button>`).join('')}</div>`;
   if (tab === 'bless') html += blessHtml(race);
   else if (tab === 'quest') html += questHtml(race, st, q, def);
-  else if (tab === 'aff') html += affHtml(race, st, lv);
-  else if (tab === 'story') html += storyHtml(race);
-  else if (tab === 'learn') html += sanctLearnHtml(race, lv);
   else if (tab === 'scroll') html += scrollShopHtml();
   else if (tab === 'load') html += loadHtml();
   else if (tab === 'elem') html += elemHtml();
   else if (tab === 'spirit') html += spiritHtml();
-  else if (tab === 'shop') html += raceShopHtml(race, lv);
-  else html += trainHtml(race, st, lv);
+  else if (tab === 'shop') html += raceShopHtml(race);
+  else html += trainHtml(race, st, 2);
   html += '<button data-close class="mx" title="닫기">×</button>'; // 마을로 바로 가는 단추는 없앴다 · 성지 마을 안의 포탈로 (2026-12-14)
   showModal(html);
   const sh = document.getElementById('sanctHome');
@@ -1577,11 +1572,7 @@ function showSanctum(race, tab = 'quest') {
   on('sqDaily', () => { acceptSanctQuest(race, 'daily'); showSanctum(race, 'quest'); });
   on('sqClaim', () => { claimSanctQuest(race); showSanctum(race, 'quest'); });
   on('sqDrop', () => { st.cur = null; world.syncQuestThings?.(); writeSave(save); showSanctum(race, 'quest'); });
-  // 친밀도: 선물 · 오늘의 조각
-  overlay.querySelectorAll('[data-gift]').forEach((b) => (b.onclick = () => { giveGift(race, b.dataset.gift); showSanctum(race, 'aff'); }));
-  on('dailyShard', () => { st.shardDay = today(); gainShard(race); writeSave(save); renderer.banner = { text: `${L.leader.name}의 선물`, sub: `${S.relic} 조각 1개 (${save.shards?.[race] || 0} / ${SHARDS_PER_RELIC})`, t: 2.6, color: S.color }; showSanctum(race, 'aff'); });
   // 다른 종족 기술 배우기 · 주문서 사기
-  overlay.querySelectorAll('[data-learnx]').forEach((b) => (b.onclick = () => { learnCross(race, b.dataset.learnx); showSanctum(race, 'learn'); }));
   overlay.querySelectorAll('[data-scroll]').forEach((b) => (b.onclick = () => { buyScroll(b.dataset.scroll, +b.dataset.n || 1); showSanctum(race, 'scroll'); }));
   // 정령 계약: 정령석 사기 · 계약 1회 / 10회 · 함께하는 정령 고르기
   overlay.querySelectorAll('[data-pull]').forEach((b) => (b.onclick = () => { pullSpirits(+b.dataset.pull); showSanctum(race, 'spirit'); }));
@@ -1589,16 +1580,16 @@ function showSanctum(race, tab = 'quest') {
   overlay.querySelectorAll('[data-spx]').forEach((b) => (b.onclick = () => { const id = b.dataset.spx, L = (save.spirits.extra ||= []); save.spirits.extra = L.includes(id) ? L.filter((x) => x !== id) : [...L, id].slice(0, 2); writeSave(save); world.setBuild(buildNow()); showSanctum(race, 'spirit'); })); // 정령사: 셋까지 함께
   // 종족 상점
   overlay.querySelectorAll('[data-rgood]').forEach((b) => (b.onclick = () => { buyRaceGood(race, b.dataset.rgood, +b.dataset.n || 1); showSanctum(race, 'shop'); }));
-  overlay.querySelectorAll('[data-ritem]').forEach((b) => (b.onclick = () => { buyRaceItem(race, b.dataset.ritem, lv); showSanctum(race, 'shop'); }));
+  overlay.querySelectorAll('[data-ritem]').forEach((b) => (b.onclick = () => { buyRaceItem(race, b.dataset.ritem); showSanctum(race, 'shop'); }));
   overlay.querySelectorAll('[data-ccbuy]').forEach((b) => (b.onclick = () => { const c = CC_EXTRA[b.dataset.ccbuy]; if (c?.buy && save.gold >= c.buy && !(save.learned || []).includes(b.dataset.ccbuy)) { save.gold -= c.buy; sfx('coin', { vol: 0.6 }); learnSkill(b.dataset.ccbuy, '기술서를 읽었다'); } showSanctum(race, 'shop'); }));
   // 수련
   on('trainGo', () => { hideModal(); if (!world.startTraining?.(race)) renderer.banner = { text: '지금은 수련할 수 없다', t: 1.6, color: '#c8b8a0' }; });
 }
-// 종족 상점: 그 종족의 물건 + 그 종족 클래스의 무기 (다른 종족은 「친구」부터, 30% 비싸게)
+// 종족 상점: 그 종족의 물건 + 그 종족 클래스의 무기 (다른 종족은 30% 비싸게)
 const raceWeapons = (race) => Object.keys(ITEMS).filter((id) => ITEMS[id].cls && CLASSES[ITEMS[id].cls]?.race === race && ITEMS[id].price > 0);
 const raceItemPrice = (race, id) => Math.round(ITEMS[id].price * (save.race === race ? 1 : 1.3));
-function raceShopHtml(race, lv) {
-  const S = SANCTUMS[race], own = save.race === race, canW = own || lv >= 2;
+function raceShopHtml(race) {
+  const S = SANCTUMS[race], own = save.race === race;
   const goods = (RACE_SHOP[race] || []).filter((id) => GOODS[id]).map((id) => {
     const g = GOODS[id], p = buyPrice(id), have = save.bag?.[id] || 0;
     return `<div class="skc"><div class="c-head"><b>${g.name}</b><span class="role">${have}개 있음</span></div><div class="c-sum">${esc(g.desc || '')}</div>
@@ -1607,21 +1598,14 @@ function raceShopHtml(race, lv) {
   const weapons = raceWeapons(race).map((id) => {
     const it = ITEMS[id], p = raceItemPrice(race, id), has = save.items.includes(id);
     return `<div class="skc"><div class="c-head"><b>${it.name}</b><span class="role">${WCAT_NAME[it.cat] || ''}</span></div><div class="c-sum">${esc(it.bdesc || '')}</div>
-      <div class="c-act">${has ? '<span class="muted">가지고 있다 · 장비 창(I)에서 바꾼다</span>' : `<button class="sm" data-ritem="${id}" ${canW && save.gold >= p ? '' : 'disabled'}>◆ ${p}</button>`}</div></div>`;
+      <div class="c-act">${has ? '<span class="muted">가지고 있다 · 장비 창(I)에서 바꾼다</span>' : `<button class="sm" data-ritem="${id}" ${save.gold >= p ? '' : 'disabled'}>◆ ${p}</button>`}</div></div>`;
   }).join('');
-  return `<div class="talk"><p>「${S.name}의 물건이오. 이 땅에서만 구할 수 있지.」</p>${own ? '' : `<p class="muted">무기: 친밀도 「${AFF_NAME[2]}」부터 · 다른 종족 +30%</p>`}</div>
+  return `<div class="talk"><p>「${S.name}의 물건이오. 이 땅에서만 구할 수 있지.」</p>${own ? '' : `<p class="muted">다른 종족에게는 무기가 30% 비싸다</p>`}</div>
     <h4>이 땅의 물건</h4><div class="skill-row">${goods}</div>
     <h4>${S.name}의 무기</h4><div class="skill-row">${weapons || '<p class="muted">없음</p>'}</div>
 `;
 }
 // CC 기술서: 돈으로 사는 것 · 미션으로 얻는 것
-function ccBooksHtml() {
-  return Object.entries(CC_EXTRA).map(([id, c]) => {
-    const sk = SKILLS[id], has = (save.learned || []).includes(id), prog = c.mission ? ccMissionProgress(c) : null;
-    const act = has ? '<span class="muted">배웠다 · 캐릭터 창(C)에서 넣는다</span>' : c.buy ? `<button class="sm" data-ccbuy="${id}" ${save.gold >= c.buy ? '' : 'disabled'}>◆ ${c.buy}</button>` : `<span class="muted">미션 · ${c.how} (${Math.min(prog, c.need)}/${c.need})</span>`;
-    return `<div class="skc"><div class="c-head"><b>${sk.name}</b><span class="role">${c.buy ? '기술서' : '미션'}</span></div><div class="c-sum">${esc(sk.desc)} · 재사용 ${sk.cd}초</div><div class="c-act">${act}</div></div>`;
-  }).join('');
-}
 const ccMissionProgress = (c) => c.mission === 'quests' ? save.questsDone || 0 : c.mission === 'tower' ? save.climb?.best || 0 : c.mission === 'duel' ? save.pvp?.win || 0 : 0;
 function checkCcMissions() {
   return; // 기술은 핵으로만
@@ -1634,42 +1618,12 @@ function buyRaceGood(race, id, n) {
   if (!bagAdd(lifeOf(), id, n)) { renderer.banner = { text: '가방이 가득 찼다', t: 1.6, color: '#ffb0a0' }; return; }
   save.gold -= price; writeSave(save); sfx('coin', { vol: 0.6 });
 }
-function buyRaceItem(race, id, lv) {
+function buyRaceItem(race, id) {
   const p = raceItemPrice(race, id);
-  if (!raceWeapons(race).includes(id) || save.items.includes(id) || save.gold < p || (save.race !== race && lv < 2)) return;
+  if (!raceWeapons(race).includes(id) || save.items.includes(id) || save.gold < p) return;
   save.gold -= p; save.items.push(id); writeSave(save); sfx('coin', { vol: 0.6 });
   renderer.banner = { text: `${josa(ITEMS[id].name, '을', '를')} 샀다`, sub: '장비 창(I)에서 바꿔 든다', t: 2.4, color: SANCTUMS[race].color };
 }
-// 다른 종족의 기술: 스킬 종류에 맞는 능력치(마법 = 마력 · 활 · 던지기 = 민첩 · 나머지 = 근력) + 이 성지의 친밀도 「친구」 + 골드
-function sanctLearnHtml(race, lv) {
-  const b = buildNow(), resName = RACES[save.race].res.name;
-  const groups = Object.entries(CLASSES).filter(([, c]) => c.race === race).map(([cid, c]) => {
-    const cards = c.skills.filter(crossOk).map((id) => {
-      const sk = SKILLS[id], r = crossReq(sk), have = b.stats[r.stat] || 0, known = (save.learned || []).includes(id);
-      const okLv = (sk.unlock || 1) <= save.level, okStat = have >= r.need, okAff = lv >= r.aff, ok = okLv && okStat && okAff && save.gold >= r.gold;
-      const fit = handFit(sk, b).fit, cost = sk.costAll ? `${resName} ${sk.costAll.min}+ 전부` : sk.cost ? `${resName} ${sk.cost}` : sk.gain ? `${resName} +${sk.gain}` : '';
-      const cond = (good, text) => `<span class="${good ? '' : 'warn'}">${text}</span>`;
-      return `<div class="skc ${known ? 'on' : ''}"><div class="c-head"><b>${sk.name}</b>${sk.ult ? ' <span class="warn">궁극</span>' : ''}<span class="role">${KIND_NAME[sk.kind || 'body']}</span></div>
-        <div class="muted">재사용 ${sk.cd}초${cost ? ' · ' + cost : ''} · 지금 손에 든 것으로: <b class="${fit <= 0 ? 'warn' : ''}">${fitText(fit)}</b></div>
-        <div class="c-sum">${esc(plainDesc(sk))}</div>
-        <div class="muted">조건: ${cond(okStat, `${STAT_INFO[r.stat].name} ${have} / ${r.need}`)} · ${cond(okAff, `친밀도 「${AFF_NAME[r.aff]}」`)} · ${cond(okLv, `레벨 ${sk.unlock || 1}`)} · ${STAT_INFO[r.stat].name} ${r.full} 이상이면 온전한 힘 (아니면 85%)</div>
-        <div class="c-act">${known ? '<span class="muted">배움 ✔ · 캐릭터 창(C)에서 Q·E·R·F에 넣는다</span>' : `<button class="sm" data-learnx="${id}" ${ok ? '' : 'disabled'}>배우기 ◆ ${r.gold}</button>`}</div></div>`;
-    }).join('');
-    return cards ? `<h4>${esc(c.name)} <small>${esc(c.desc)}</small></h4><div class="skill-row">${cards}</div>` : '';
-  }).join('');
-  return `<div class="talk"><p>${esc(RACES[race].name)}의 기술을 배운다. 배운 기술은 <b>내 종족의 자원(${resName})</b>으로 쓴다. 쓰는 기술이면 ${josa(resName, '을', '를')} 쓰고, 모으는 기술이면 ${josa(resName, '이', '가')} 찬다.</p>
-    <p class="muted">맞지 않는 무기는 약하다 · 보조무기는 대장간에서</p></div>${groups}`;
-}
-function learnCross(race, id) {
-  return; // 기술은 핵으로만
-  const sk = SKILLS[id], r = crossReq(sk), b = buildNow(), st = sanctState(save.story, race);
-  if (!crossOk(id) || (save.learned || []).includes(id) || (b.stats[r.stat] || 0) < r.need || affLevel(st.aff) < r.aff || (sk.unlock || 1) > save.level || save.gold < r.gold) return;
-  save.gold -= r.gold; (save.learned ||= []).push(id);
-  writeSave(save); world.setBuild(buildNow());
-  renderer.banner = { text: `새 기술 「${sk.name}」`, sub: `${SANCTUMS[race].name}에서 배웠다 · 캐릭터 창(C)에서 Q·E·R·F에 넣는다`, t: 4, color: SANCTUMS[race].color };
-  sfx('levelup', { vol: 0.7 });
-}
-// 마탑의 주문서: 물속 숨 · 귀환 · 이동 · 빛 · 바람 · 탐색 (1회용, 가방에서 읽는다)
 // 부하 단련 (2026-12-15 사용자): 오크 성지에서 귀한 보석으로 각인 부하 한도를 1씩 올린다 · 오를수록 값이 크게 뛴다
 const LOAD_MAX = 5, LOAD_GEMS = ['ruby', 'sapphire', 'emerald'];
 const loadCost = (n) => ({ gems: 5 * 2 ** n, pearl: 2 * 2 ** n, gold: 5000 * 2 ** n }); // n = 지금 올린 수: 보석 각 5 · 10 · 20 · 40 · 80 · 진주 2 · 4 · 8 · 16 · 32 · 금화 5000 · 10000 · 20000 · 40000 · 80000 (2026-12-15 사용자)
@@ -1774,12 +1728,6 @@ function pullSpirits(n) {
   if (top.grade >= 2) renderer.banner = { text: `${SPIRIT_GRADES[top.grade].name}의 정령!`, sub: `${top.name}과(와) 계약했다`, t: 3, color: SPIRIT_GRADES[top.grade].color };
   sfx(top.grade >= 2 ? 'levelup' : 'echo', { vol: 0.6, rate: top.grade >= 3 ? 0.8 : 1.2 });
 }
-// 이야기: 이 종족의 사연과 다른 종족과의 사이 (원한 · 동맹)
-function storyHtml(race) {
-  const RS = RACE_STORY[race];
-  if (!RS) return '';
-  return `<div class="talk">${RS.history.map((p) => `<p>${esc(p)}</p>`).join('')}</div>`; // 종족 사이는 없앴다 (2026-12-14 사용자)
-}
 function blessHtml(race) {
   const S = SANCTUMS[race], own = save.race === race;
   const tier = save.sanctum?.[race] || 0, have = save.relics?.[race] || 0, shards = save.shards?.[race] || 0;
@@ -1807,7 +1755,6 @@ function offerRelic(race) {
   let sub = `${sanctumBonusText(race, nt, own)}`;
   if (nt === PERK_TIER) sub += ` · 은총: ${S.perk.text}`;
   if (nt === TREASURE_TIER && !save.items.includes(S.treasure)) { save.items.push(S.treasure); sub += ` · 보물 「${ITEMS[S.treasure].name}」을(를) 받았다 (대장간에서 장착)`; }
-  addAff(race, 10);
   writeSave(save); cloudSaveNow(save);
   world.setBuild(buildNow());
   hideModal();
@@ -1819,10 +1766,10 @@ function offerRelic(race) {
 function questHtml(race, st, q, def) {
   const S = SANCTUMS[race], L = SANCT_LIFE[race];
   // 우두머리의 말: 사이가 나쁜 종족이면 처음엔 차갑게, 아니면 날마다 다른 말 (다른 종족을 두고 하는 말도 섞인다)
-  const alv = affLevel(st.aff), pool = L.leader.lines.slice(0, alv + 1); // 다른 종족을 두고 하는 말은 뺐다 (2026-12-14)
+  const pool = L.leader.lines; // 다른 종족을 두고 하는 말은 뺐다 (2026-12-14)
   const say = `<div class="talk"><p>「${esc(pool[(today() + (st.step || 0)) % pool.length])}」</p></div>`;
   const prog = (d, q2) => d.kind === 'bring' ? `${GOODS[d.item]?.name || d.item} ${Math.min(d.n, save.bag[d.item] || 0)} / ${d.n} (가방)` : d.kind === 'find' ? `${FIND_NAME[d.look]} ${q2.progress || 0} / ${d.n}` : `${q2.progress || 0} / ${d.n}`;
-  const rew = (d) => [`골드 ${d.reward.gold}`, `친밀도 +${d.reward.aff}`, ...Object.entries(d.reward.goods || {}).map(([id, n]) => `${GOODS[id]?.name || id} ${n}개`)].join(' · ');
+  const rew = (d) => [`골드 ${d.reward.gold}`, ...Object.entries(d.reward.goods || {}).map(([id, n]) => `${GOODS[id]?.name || id} ${n}개`)].join(' · ');
   if (q && def) {
     const ready = q.done || (def.kind === 'bring' && (save.bag[def.item] || 0) >= def.n);
     return `${say}<div class="sq ${ready ? 'ready' : ''}" style="--c:${S.color}"><b>${esc(def.title)}</b><p>${esc(def.text)}</p><p class="muted">진행: <b>${prog(def, q)}</b> · 보상: ${rew(def)}</p>
@@ -1864,45 +1811,12 @@ function claimSanctQuest(race) {
   if (q.id === 'daily') { const ft = guildActivity(save, 'daily', save.level); if (ft) renderer.note(ft, '#ffd76a'); } // 길드 명성
   st.cur = null;
   world.syncQuestThings?.();
-  addAff(race, d.reward.aff);
+  let tok = '';
+  if (st.step >= SANCT_LIFE[race].quests.length && !st.token) { st.token = true; const T = SANCT_LIFE[race].token; if (T && !save.items.includes(T)) { save.items.push(T); tok = ` · 「${ITEMS[T].name}」`; } } // 이야기 의뢰를 모두 마치면 종족의 증표 (예전엔 친밀도 보상)
   writeSave(save); cloudSaveNow(save);
   save.questsDone = (save.questsDone || 0) + 1; checkCcMissions(); // CC 기술 미션
-  renderer.banner = { text: `의뢰 완료 · ${d.title}`, sub: `골드 +${d.reward.gold}${coreTxt} · 친밀도 +${d.reward.aff}${Object.keys(d.reward.goods || {}).length ? ' · ' + Object.entries(d.reward.goods).map(([id, n]) => `${GOODS[id]?.name} ${n}`).join(' · ') : ''}`, t: 3.4, color: SANCTUMS[race].color };
+  renderer.banner = { text: `의뢰 완료 · ${d.title}`, sub: `골드 +${d.reward.gold}${coreTxt}${tok}${Object.keys(d.reward.goods || {}).length ? ' · ' + Object.entries(d.reward.goods).map(([id, n]) => `${GOODS[id]?.name} ${n}`).join(' · ') : ''}`, t: 3.4, color: SANCTUMS[race].color };
   sfx('levelup', { vol: 0.6 });
-}
-// 친밀도: 오를 때마다 단계 보상
-function addAff(race, n) {
-  const st = sanctState(save.story, race), S = SANCTUMS[race], L = SANCT_LIFE[race];
-  const before = affLevel(st.aff);
-  st.aff = (st.aff || 0) + n;
-  const after = affLevel(st.aff);
-  for (let l = before + 1; l <= after; l++) {
-    let sub = l === 2 && race === save.race ? '' : AFF_REWARD[l]; // 내 종족의 무기는 처음부터 산다
-    if (l === 1 && !st.welcome) { st.welcome = true; save.gold += 150; for (const id of L.likes.slice(0, 2)) save.bag[id] = (save.bag[id] || 0) + 2; }
-    if (l === 4 && !st.token) { st.token = true; if (!save.items.includes(L.token)) save.items.push(L.token); sub = `종족의 증표 「${ITEMS[L.token].name}」`; }
-    renderer.banner = { text: `${S.name} · 친밀도가 올랐다`, sub, t: 4, color: S.color };
-    sfx('levelup', { vol: 0.7 });
-  }
-}
-function affHtml(race, st, lv) {
-  const S = SANCTUMS[race], L = SANCT_LIFE[race];
-  const next = AFF_LV[lv + 1], pct = next ? Math.round(((st.aff - AFF_LV[lv]) / (next - AFF_LV[lv])) * 100) : 100;
-  const giftsLeft = st.giftDay === today() ? GIFTS_PER_DAY - st.gifts : GIFTS_PER_DAY;
-  const gifts = L.likes.map((id) => `<button class="sm" data-gift="${id}" ${(save.bag[id] || 0) > 0 && giftsLeft > 0 ? '' : 'disabled'}>${GOODS[id]?.name || id} <small>${save.bag[id] || 0}개</small></button>`).join('');
-  return `<div class="aff"><div class="aff-bar" style="--c:${S.color}"><i style="width:${pct}%"></i></div>
-      <p>친밀도 <b style="color:${S.color}">${st.aff}${next ? ` / ${next}` : ''}</b></p></div>
-    <p class="muted">친밀도: 의뢰 +15~20 · 매일 의뢰 +8 · 선물 +${GIFT_AFF}</p>
-    <h4>좋아하는 것을 선물한다 <small>오늘 ${Math.max(0, giftsLeft)}번 남음</small></h4><div class="gift-row">${gifts}</div>`;
-}
-function giveGift(race, id) {
-  const st = sanctState(save.story, race), S = SANCTUMS[race];
-  if (st.giftDay !== today()) { st.giftDay = today(); st.gifts = 0; }
-  if (st.gifts >= GIFTS_PER_DAY || !(save.bag[id] > 0)) return;
-  bagTake(id, 1); st.gifts++;
-  addAff(race, GIFT_AFF);
-  writeSave(save);
-  if (!renderer.banner || renderer.banner.t < 1) renderer.banner = { text: `${josa(GOODS[id]?.name || '', '을', '를')} 선물했다`, sub: `${josa(SANCT_LIFE[race].leader.name, '이', '가')} 기뻐한다 · 친밀도 +${GIFT_AFF}`, t: 2.2, color: S.color };
-  sfx('open', { vol: 0.5, rate: 1.3 });
 }
 // 수련: 종족마다 방식이 다른 도전. 이기면 그 종족의 능력치가 한 단계 오르고, 다음 단계는 더 빡빡해진다
 const trainGold = (rank) => 20 + rank * 10;
@@ -1910,29 +1824,27 @@ function trainHtml(race, st, lv) {
   const S = SANCTUMS[race], own = save.race === race, cap = trainCap(lv, own), rank = st.train || 0, T = trainSpec(race, rank, own);
   const stat = Object.keys(S.unit).map((k) => ({ str: '근력', mag: '마력', agi: '민첩', vit: '체력', sen: '감각', spi: '정신', pres: '근력', mres: '마력' }[k])).join(' · ');
   const left = st.trainDay === today() ? TRAINS_PER_DAY - st.trainToday : TRAINS_PER_DAY;
-  const capNote = [lv < 2 ? '친밀도 「친구」가 되면 +5' : '', own ? `같은 종족이라 +${OWN_TRAIN_CAP}` : ''].filter(Boolean).join(' · ');
+  const capNote = [own ? `같은 종족이라 +${OWN_TRAIN_CAP}` : ''].filter(Boolean).join(' · ');
   return `<div class="sq" style="--c:${S.color}"><b>${T.name} · ${rank + 1}단계 도전</b><p>${esc(T.desc)}</p>
       ${own ? `<p class="lvup">같은 종족: ${OWN_TRAIN_EASE}단계 쉬운 난이도로 치르고, 한도가 ${OWN_TRAIN_CAP}단계 높다.</p>` : ''}
       <p>수련 단계 <b>${rank}</b> / ${cap}${capNote ? ` (${capNote})` : ''} · 단계마다 <b>${stat} +1</b> · 단계가 오를수록 어려워진다</p>
-      <p class="muted">이기면: 수련 단계 +1${rank >= cap ? ' (한도에 닿았다)' : ''} · 골드 +${trainGold(rank)} · 친밀도 +${TRAIN_AFF} (오늘 ${Math.max(0, left)}번 남음)</p></div>
+      <p class="muted">이기면: 수련 단계 +1${rank >= cap ? ' (한도에 닿았다)' : ''} · 골드 +${trainGold(rank)} (오늘 ${Math.max(0, left)}번 남음)</p></div>
     <button id="trainGo">수련장으로 가서 시작</button>`;
 }
 function finishTraining(s) {
   const race = s.race, st = sanctState(save.story, race), S = SANCTUMS[race], L = SANCT_LIFE[race];
   if (!s.ok) { renderer.banner = { text: '수련 실패', sub: `${s.why || ''} · ${L.train.kind === 'damage' ? `${s.dealt} / ${s.need}` : L.train.kind === 'keep' ? `타오른 화로 ${s.got} / ${s.n}` : `${s.got} / ${s.n}`} · 안내판에서 다시 도전할 수 있다`, t: 3, color: '#c8b8a0' }; return; }
-  const cap = trainCap(affLevel(st.aff), save.race === race), gold = trainGold(st.train || 0);
+  const cap = trainCap(2, save.race === race), gold = trainGold(st.train || 0);
   if (st.trainDay !== today()) { st.trainDay = today(); st.trainToday = 0; }
   const doneToday = save.trainDayAll === today(); // 수련으로 강해지는 것은 하루 한 번 (어느 성지든)
   const rankUp = (st.train || 0) < cap && !doneToday;
   if (rankUp) { st.train = (st.train || 0) + 1; save.trainDayAll = today(); }
   save.gold += gold;
-  const affOk = st.trainToday < TRAINS_PER_DAY;
   st.trainToday++;
-  if (affOk) addAff(race, TRAIN_AFF);
   writeSave(save);
   world.setBuild(buildNow());
   const stat = Object.keys(S.unit).map((k) => ({ str: '근력', mag: '마력', agi: '민첩', vit: '체력', sen: '감각', spi: '정신', pres: '근력', mres: '마력' }[k])).join(' · ');
-  renderer.banner = { text: `수련 성공 · ${L.train.name}`, sub: `${rankUp ? `수련 ${st.train}단계 · ${stat} +1 · 다음 단계는 더 어렵다` : doneToday ? '오늘은 이미 수련으로 강해졌다' : '수련 한도에 닿았다'} · 골드 +${gold}${affOk ? ` · 친밀도 +${TRAIN_AFF}` : ''}`, t: 3.6, color: S.color };
+  renderer.banner = { text: `수련 성공 · ${L.train.name}`, sub: `${rankUp ? `수련 ${st.train}단계 · ${stat} +1 · 다음 단계는 더 어렵다` : doneToday ? '오늘은 이미 수련으로 강해졌다' : '수련 한도에 닿았다'} · 골드 +${gold}`, t: 3.6, color: S.color };
   sfx('levelup');
 }
 // 성물 조각: 5개가 모이면 성물 하나가 된다
@@ -2860,13 +2772,6 @@ function handleSignals() {
       sfx('lore');
       showModal(`<h2>${j.title}</h2><p class="muted">${j.where}</p><div class="journal">${esc(j.text).replace(/\n/g, '<br>')}</div><button data-close>덮는다</button>`);
       return;
-    } else if (s.t === 'coach') { // 역마차: 반대쪽 끝(마을 ↔ 왕도 남문)으로
-      const c = world.coach, p = world.player; if (!c) return;
-      if (save.gold < 20) { renderer.banner = { text: '역마차', sub: '삯이 모자란다 (◆ 20)', t: 2, color: '#c8b8a0' }; return; }
-      const A = c.path[0], B = c.path[c.path.length - 1], toB = Math.hypot(p.x - A.x, p.y - A.y) < Math.hypot(p.x - B.x, p.y - B.y), T = toB ? B : A;
-      save.gold -= 20; writeSave(save); p.x = T.x + 14; p.y = T.y + 10; sfx('open', { vol: 0.5 });
-      renderer.banner = { text: '역마차', sub: toB ? '덜컹덜컹… 왕도 남문에 내렸다' : '덜컹덜컹… 바람결 마을에 내렸다', t: 2.6, color: '#e8dcc0' };
-      return;
     } else if (s.t === 'officialAttack') { // 고위 관계자를 그냥 때렸다
       const P = polOf(), now = officialNow(save, s.id); if (now && P.faction === now.side) { P.faction = null; P.rank = 0; P.traitor = Date.now(); addChronicle(`${heroName()}이(가) 자기 세력의 ${now.title}에게 칼을 겨눴다`); }
       startOfficialFight(s.id, { x: s.x, y: s.y });
@@ -3329,7 +3234,7 @@ function worldExtras(w) {
         if (home) putAt(o, home.x, home.y); else put(o, O.at[0], O.at[1] + 8);
       }
     }
-    // 성지마다 숙소(부활 지점) · 종족 대장간 · 고유 콘텐츠
+    // 성지마다 종족 대장간 · 고유 콘텐츠
     for (const [race, v] of Object.entries(ow.villages || {})) {
       const d = v.door; if (!d) continue;
       // 문 앞이 바다 · 호수면 반대쪽 · 옆쪽으로 (바닷가 성지에서 사람이 물 위에 서지 않게)
@@ -3347,23 +3252,14 @@ function worldExtras(w) {
         }
         w.objects.push({ ...o, x: s.x, y: s.y, reusable: true });
       };
-      put({ kind: 'npc', id: 'sanct_inn_' + race, art: 'innkeeper', label: `${SANCTUMS[race].name} 숙소 · 쉬기 · 부활 지점` }, -9, 14);
       put({ kind: 'npc', id: 'sanct_forge_' + race, art: 'smith', label: `${SANCTUMS[race].name} 종족 대장간` }, 9, 14);
       if (UNIQ[race]) put({ kind: 'npc', id: 'sanct_uniq_' + race, art: UNIQ[race].art, label: UNIQ[race].label }, 0, 17);
     }
-    if (save.respawnAt && w.respawnPending) { const v = ow.villages?.[save.respawnAt]; if (v?.door) { const s = freeSpot(w, v.door.x - 9 * TILE, v.door.y + 16 * TILE); w.player.x = s.x; w.player.y = s.y; w.reveal(true); } }
   }
   if (w.zoneId === 'nokt') {
     const put = (o, tx, ty) => { const s = freeSpot(w, tx * TILE + 8, ty * TILE + 8); w.objects.push({ ...o, x: s.x, y: s.y, reusable: true }); };
     put({ kind: 'chronicle', id: 'chronicle', label: '연대기 비석 읽기' }, 56, 46);
     for (const id of Object.keys(OFFICIALS)) { const O = OFFICIALS[id]; if (O.where !== 'nokt') continue; const now = officialNow(save, id); if (now) put({ kind: 'npc', id: 'official_' + id, art: O.king ? 'kaila' : id, label: `${O.title} ${now.name}${now.gen > 1 ? ` (${now.gen}대째)` : ''}` }, O.at[0], O.at[1]); }
-  }
-  // 비밀 의뢰 표적 · 용병 의뢰 대상이 이 세계에 있으면 세운다
-  const C = save.contract;
-  if (C && !C.done && C.zone === w.zoneId) {
-    const [e] = w.spawnGroup([[C.foe, 1, null]], C.x, C.y, C.lv, { idle: true });
-    e.champion = C.name; e.contract = true; e.hp = e.maxHp = e.maxHp * 4;
-    w.track = { x: C.x, y: C.y, name: C.name };
   }
 }
 let lastTitle = null;
@@ -3399,29 +3295,14 @@ function bindQuest(key, def, after) { const b = document.getElementById('kq_' + 
 // ── 성지 고유 콘텐츠 ──
 const UNIQ = {
   // 엘프 정령 교감소 · 기사 창 시합 · 오크 등급전(나중에 온라인 대전) · 언데드 강령 의식 · 용알 부화장은 없앴다 (2026-12-15 사용자 · 코드는 남김)
-  wizard: { art: 'altar', label: '주문 연구실 · 주문서 만들기' },
-  assassin: { art: 'broker', label: '그림자 길드 · 비밀 의뢰' },
   dragon: { art: 'res_dragon_0', label: '용족 대장장이 카스 · 핵 승급' },
 };
 function sanctTalk(id) {
   const [, kind, race] = id.split('_');
   const own = save.race === race, S = SANCTUMS[race];
   const done = (msg) => { renderer.banner = { text: msg, t: 2.6, color: '#f6dfae' }; writeSave(save); };
-  if (kind === 'inn') {
-    const cost = own ? 0 : 20;
-    showModal(`<h2>${esc(S.name)} 숙소</h2><p>"쉬어 가시오. 여기서 묵으면 쓰러져도 이 숙소에서 깨어나게 해 드리지."</p><p class="muted">${own ? '같은 종족은 공짜' : `하룻밤 ◆ ${cost}`}${save.respawnAt === race ? ' · 지금 이곳이 부활 지점' : ''}</p>${portGoldRow()}<div class="actions"><button id="innRest" ${save.gold >= cost ? '' : 'disabled'}>묵는다</button><button data-close class="ghost">됐다</button></div>`);
-    document.getElementById('innRest').onclick = () => { save.gold -= cost; save.respawnAt = race; world.player.hp = world.d.maxHp; save.zoneMemory.world = world.exportMemory(); hideModal(); done(`${S.name} 숙소에서 쉬었다 · 부활 지점이 되었다`); sfx('levelup', { vol: 0.4 }); };
-    return;
-  }
   if (kind === 'forge') { showRaceForge(race); return; }
   // 고유
-  if (race === 'wizard') {
-    const cost = own ? 20 : 40;
-    showModal(`<h2>마탑 주문 연구실</h2><p>"마력 수정 하나와 연구비면 주문서 한 장을 써 주지. 한 번 쓰면 사라지는 강한 마법이야."</p><p class="muted">마력 수정 ${save.bag.manaCrystal || 0}개 · 연구비 ◆ ${cost}${own ? ' (마법사 할인)' : ''}</p>${portGoldRow()}
-      <div class="soc-list">${SCROLL_SHOP.map((sid) => `<div class="soc-row"><span class="nm"><b>${esc(GOODS[sid].name)}</b></span><span class="muted">${esc(GOODS[sid].desc)}</span><span class="btns"><button class="sm" data-scroll="${sid}" ${(save.bag.manaCrystal || 0) >= 1 && save.gold >= cost ? '' : 'disabled'}>만든다</button></span></div>`).join('')}</div><div class="actions"><button data-close class="ghost">됐다</button></div>`);
-    overlay.querySelectorAll('[data-scroll]').forEach((b) => (b.onclick = () => { if (!bagAdd(lifeOf(), b.dataset.scroll, 1)) return; save.bag.manaCrystal--; if (!save.bag.manaCrystal) delete save.bag.manaCrystal; save.gold -= cost; sfx('reaction', { vol: 0.5 }); writeSave(save); sanctTalk(id); }));
-    return;
-  }
   if (race === 'knight') {
     const P = polOf(), dub = P.faction === 'aurelion' && P.rank >= 2 && !P.dubbed;
     showModal(`<h2>마상 창 시합장</h2><p>"말을 타고 창을 겨루는 오래된 시합이오. 이기면 상금과 명예를 얻지!"${dub ? ' 그리고… 그대는 서임식을 받을 자격이 있구려.' : ''}</p>
@@ -3443,21 +3324,6 @@ function sanctTalk(id) {
     const st = killQuest('ghost', def);
     showModal(`<h2>강령 의식</h2><p>"떠도는 영혼 하나가 묘지를 떠나지 못하고 있소. 그를 괴롭히던 망령 · 그림자 · 구울 · 해골을 쓰러뜨려 주면 편히 잠들 수 있을 거요."</p>${st || ''}<div class="actions">${st ? '' : questBtn('ghost', def)}<button data-close class="ghost">돌아선다</button></div>`);
     bindQuest('ghost', def, hideModal);
-    return;
-  }
-  if (race === 'assassin') {
-    const C = save.contract;
-    if (C && !C.done) { showModal(`<h2>그림자 길드 · 비밀 의뢰</h2><p>"표적은 아직 살아 있다. ${esc(C.name)}: ${esc(C.where)}. 화살표를 따라가라."</p><div class="actions"><button id="dropC" class="ghost">의뢰를 포기한다</button><button data-close>알겠다</button></div>`); document.getElementById('dropC').onclick = () => { save.contract = null; world.track = null; writeSave(save); hideModal(); }; return; }
-    showModal(`<h2>그림자 길드 · 비밀 의뢰</h2><p>"무소속 일감이 하나 있다. 섬 어딘가 숨어 있는 현상금 붙은 도적 두목. 죽여서 오면 넉넉히 주지. 왕국은 모르는 일이다."</p><div class="actions"><button id="takeC">받는다 (◆ ${150 + save.level * 6})</button><button data-close class="ghost">됐다</button></div>`);
-    document.getElementById('takeC').onclick = () => {
-      const ow = overworldBase(), regs = ow.regionInfo.filter((r) => r.lv && r.lv[0] <= save.level + 5), r = regs[Math.floor(Math.random() * regs.length)] || ow.regionInfo[0];
-      const s = freeSpot(world, r.x * TILE + 8 || world.player.x + 300, r.y * TILE + 8 || world.player.y);
-      save.contract = { zone: 'world', x: s.x, y: s.y, foe: 'bandit', lv: Math.max(5, save.level + 2), name: `현상금 표적 「${['붉은 손', '외눈 그락', '독사 벨', '칼날 미르'][Math.floor(Math.random() * 4)]}」`, where: r.name, reward: 150 + save.level * 6 };
-      writeSave(save); hideModal();
-      const [e] = world.spawnGroup([[save.contract.foe, 1, null]], s.x, s.y, save.contract.lv, { idle: true }); e.champion = save.contract.name; e.contract = true; e.hp = e.maxHp = e.maxHp * 4;
-      world.track = { x: s.x, y: s.y, name: save.contract.name };
-      done(`표적: ${save.contract.name} · ${r.name}`);
-    };
     return;
   }
   if (race === 'dragon' && kind === 'uniq') { openPanel('dragonFuse', true); return; } // 핵 합치기는 용의 둥지에서 (2026-12-15 사용자)
@@ -3933,12 +3799,12 @@ function skirmishWon(s) {
 let barkClock = 0;
 const BARK_TIPS = [
   '경비한테 돈을 쥐여 주면 못 본 척해 준다더군.', '사람을 함부로 때리면 경비가 몰려와. 조심해.', '녹타리스 중개인은 날마다 자리를 옮긴대.',
-  '왕도 모병관한테 가면 아우렐리온에 들 수 있지.', '어려운 사람한테 돈을 건네면 다들 알아준다네.', '역마차 타면 왕도 남문까지 금방이야. 삯은 ◆ 20.',
+  '왕도 모병관한테 가면 아우렐리온에 들 수 있지.', '어려운 사람한테 돈을 건네면 다들 알아준다네.',
   '상단 곁에 붙어 있으면 도적이 덤빌 때 돕게 될 거야.', '교단 의식 근처에 숨어 있으면 이상한 노래가 들린대.', '현상금이 붙으면 해골 군도로 도망가는 놈들이 많지.',
 ];
 const BARK_GAME = [ // 정치를 뺀 뒤의 말풍선 — 짧은 게임 팁 (2026-12-08)
-  '정예 몬스터는 핵을 잘 떨군다더군.', '바닥에 빨간 표시가 깔리면 구르는 게 상책이야.', '등급 · 단계가 같은 핵 둘을 작업대에 올리면 하나가 더 세진대.',
-  '탑에 오르기 전에 요리를 챙겨 가. 탑 안엔 쉴 곳이 없으니까.', '탑은 열 층마다 주인이 지킨다지.', '역마차 타면 왕도 남문까지 금방이야. 삯은 ◆ 20.',
+  '정예 몬스터는 핵을 잘 떨군다더군.', '바닥에 빨간 표시가 깔리면 구르는 게 상책이야.', '똑같은 핵 둘을 합치면 하나가 더 세진대.',
+  '탑에 오르기 전에 요리를 챙겨 가. 탑 안엔 쉴 곳이 없으니까.', '탑은 열 층마다 주인이 지킨다지.',
   '종족 성지에서 날마다 의뢰를 준다더군.',
 ];
 function barkTick(dt) {
@@ -3986,9 +3852,6 @@ function politicsTick(dt) {
     }
   }
   capitalTick(dt);
-  // 비밀 의뢰 표적을 쓰러뜨렸나
-  const C = save.contract;
-  if (C && !C.done && C.zone === w.zoneId && w.enemies.some((e) => e.contract && e.dead)) { C.done = true; save.contract = null; w.track = null; polGain({ gold: C.reward, infamy: 2 }); addChronicle(`${C.where}에 숨어 있던 ${C.name}이(가) 누군가에게 쓰러졌다`); renderer.banner = { text: '비밀 의뢰 완료', sub: `◆ ${C.reward} · 악명 +2`, t: 3, color: '#b89aff' }; }
   // 지위가 바뀌면 크게 알린다
   titleClock -= dt;
   if (titleClock <= 0 && isOpen(save, 'systems', 'politics')) {
@@ -4023,7 +3886,7 @@ function capitalTick(dt) {
   if (capExec.active && !w.objects.some((o) => o.id === 'cap_prisoner')) capStageSync();
   // 성 안으로 들어온 순간: 이름 알림 · 검문
   if (inside && !capWasIn) {
-    renderer.banner = { text: '왕도 아우렐리온', sub: '에드릭 왕국의 수도 · 귀족 거리 · 감옥 · 처형장 · 시장', t: 3, color: '#ffd76a' };
+    renderer.banner = { text: '왕도 아우렐리온', sub: '에드릭 왕국의 수도', t: 3, color: '#ffd76a' };
     const held = CONTRA.filter((k) => (save.bag[k] || 0) > 0);
     if (held.length && !modal && isOpen(save, 'systems', 'politics')) capContraband(held);
   }
@@ -4065,11 +3928,9 @@ const CAP_LINES = {
   cap_guard_w: ['"서문 밖으로 가면 각인의 탑이오."'], cap_guard_e: ['"동문 밖은 원시림과 안개 부두로 가는 길이오."'],
 };
 function capitalTalk(id) {
-  if (!isOpen(save, 'systems', 'politics')) { // 정치를 뺐다: 왕도 사람은 평범한 이야기만
-    const POLW = /녹타리스|반란|하수구|수배|현상|처형|밀수|세리|세금|간수|감옥|죄수|별을 읽은|또 하나의 도시|작위|공훈|화약|금고|포도주|비단/; // 정치 · 교역 이야기는 뺀다
-    const pool = id === 'cap_gate' ? ['"왕도 아우렐리온이오. 시장은 남동쪽이오."', '"서문 밖으로 가면 각인의 탑이오."'] : (CAP_LINES[id] || []).filter((l) => !POLW.test(l));
-    const nm = world.objects.find((o) => o.id === id)?.label?.replace(/[와과] 이야기.*/, '').replace(/ · .*/, '') || '왕도 사람';
-    showModal(`<h2>${esc(nm)}</h2><p>${pool.length ? pool[Math.floor(Math.random() * pool.length)] : '"좋은 하루요. 탑에 오른다니, 몸조심하시오."'}</p><div class="actions"><button data-close>고맙다</button></div>`);
+  if (!isOpen(save, 'systems', 'politics')) { // 정치를 뺐다: 남문 경비병 둘만 서 있다 (2026-12-25)
+    const L = { cap_guard_s1: '"왕도 아우렐리온이오. 서문 밖으로 가면 각인의 탑이오."', cap_guard_s2: '"동문 밖은 원시림과 안개 부두로 가는 길이오. 몸조심하시오."' };
+    showModal(`<h2>성문 경비병</h2><p>${L[id] || '"좋은 하루요."'}</p><div class="actions"><button data-close>고맙다</button></div>`);
     return true;
   }
   const P = polOf(), R = repOf(), done = () => { hideModal(); writeSave(save); };

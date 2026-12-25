@@ -60,14 +60,14 @@ export function sourcesOf(id) {
     const shops = [];
     if (SHOP_STOCK.includes(id)) shops.push({ t: '바람결 마을 잡화점 (토비)', how: `산다 · ◆ ${g.price}`, to: { kind: 'door', house: 'shop' } });
     if (SCROLL_SHOP.includes(id)) shops.push({ t: '마탑 (마법사 성지)', how: '성지 상점에서 산다', to: { kind: 'sanctum', race: 'wizard' } });
-    for (const [race, list] of Object.entries(RACE_SHOP)) if (list.includes(id)) shops.push({ t: `${SANCTUMS[race].name} 상점`, how: '성지 상점에서 산다 · 그 종족이 아니면 친밀도 「친구」부터', to: { kind: 'sanctum', race } });
+    for (const [race, list] of Object.entries(RACE_SHOP)) if (list.includes(id)) shops.push({ t: `${SANCTUMS[race].name} 상점`, how: '성지 상점에서 산다', to: { kind: 'sanctum', race } });
     if (shops.length) out.push(['가게', shops]);
     if (g.biome && !out.length) out.push(['그 땅', regionsOf(g.biome).map((b) => ({ t: regionLine([b]), how: '그 지역에서 나온다', to: { region: b.name } }))]);
   }
   const it = ITEMS[id];
   if (it) {
     if (it.treasure) return out; // 성지 축복을 없앤 뒤로 얻을 수 없다
-    else if (it.cls) out.push(['종족 상점', [{ t: `${SANCTUMS[CLASSES[it.cls]?.race]?.name || ''} 상점`, how: '그 종족이 아니면 친밀도 「친구」부터', to: { kind: 'sanctum', race: CLASSES[it.cls]?.race } }]]);
+    else if (it.cls) out.push(['종족 상점', [{ t: `${SANCTUMS[CLASSES[it.cls]?.race]?.name || ''} 상점`, how: '다른 종족에게는 30% 비싸다', to: { kind: 'sanctum', race: CLASSES[it.cls]?.race } }]]);
     else if (it.towerWeapon || it.towerGear) out.push(['각인의 탑', [{ t: '각인의 탑 안', how: '몬스터가 드물게 떨군다 · 높은 층일수록 높은 등급이 잘 나온다', to: { kind: 'towerDoor' } }]]);
     else if (it.forged) out.push(['대장간', [{ t: '바람결 마을 대장간 (브론)', how: '「제작」에서 재료로 만든다', to: { kind: 'door', house: 'forge' } }]]);
     else if (it.price > 0) out.push(['대장간', [{ t: '바람결 마을 대장간 (브론)', how: `산다 · ◆ ${it.price}`, to: { kind: 'door', house: 'forge' } }]]);

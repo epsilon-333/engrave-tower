@@ -102,7 +102,7 @@ export const AtmosMethods = {
     };
     const fl = (k) => 1 + Math.sin(t * 9 + k) * 0.05 + Math.sin(t * 23 + k * 3) * 0.03;
     if (L > 0) {
-      light(p.x, p.y - 6, p.buffs?.scrollLight ? 150 : 78, p.buffs?.scrollLight ? '#fff2c8' : '#d8d0c0', (p.buffs?.scrollLight ? 0.85 : 0.5) * L); // 내 둘레는 늘 조금 보인다 (빛의 주문서면 환히)
+      light(p.x, p.y - 6, 78, '#d8d0c0', 0.5 * L); // 내 둘레는 늘 조금 보인다 (빛의 주문서면 환히)
       if (p.buffs?.enchant) light(p.x, p.y - 8, 54, ELEM[p.buffs.enchant.elem]?.color || '#ffffff', 0.5 * L);
       for (const o of w.objects) {
         if (!inView(o.x, o.y, 140)) continue;
@@ -192,7 +192,7 @@ export const AtmosMethods = {
       lg.fillStyle = gr; lg.fillRect(x - cx - r, y - cy - r, r * 2, r * 2);
     };
     const flick = 1 + Math.sin(w.t * 9) * 0.02 + Math.sin(w.t * 23) * 0.015;
-    hole(p.x, p.y - 6, (p.buffs?.scrollLight ? 250 : 160) * flick); // 빛의 주문서: 더 넓게
+    hole(p.x, p.y - 6, 160 * flick); // 빛의 주문서: 더 넓게
     const inView = (x, y) => x > cx - 80 && x < cx + VW + 80 && y > cy - 80 && y < cy + VH + 80;
     const colored = [];
     for (const d of this.glowDeco) if (inView(d.x, d.y)) { const [r, c] = GLOW[d.kind]; hole(d.x, d.y - 3, r * (1 + Math.sin(w.t * 3 + d.x) * 0.08), 0.9); colored.push([d.x, d.y - 3, r * 0.8, c]); }

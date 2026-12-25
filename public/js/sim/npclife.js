@@ -48,42 +48,8 @@ export function initNpcLife(w) {
     o.mem = (w.npcMem[o.id || o.station || `${o.kind}${Math.round(o.x)}`] ||= { op: 0, knows: {} }); // 나에 대한 생각 (-100 ~ 100) · 알고 있는 내 행동
     if (o.mem.left) { o.away = true; o.reusable = false; o.gone = true; } // 녹타리스로 떠난 사람은 돌아오지 않는다
   });
-  // 역마차: 바깥 세계에서 마을 ↔ 왕도 남문 (길을 따라 · 나무를 피해서)
-  if (!w.coach && m.onPath && m.capital?.gates?.s && m.start && w.zone?.id === 'world') {
-    const path0 = roadPath(w, m.start, m.capital.gates.s), sx = m.start.x * TILE + 8, sy = m.start.y * TILE + 8; // 마차는 시작 자리에서 6칸 넘게 떨어진 길에서 기다린다 (처음 서는 자리와 겹치지 않게)
-    const k0 = path0 ? path0.findIndex((q) => Math.hypot(q.x - sx, q.y - sy) > 6 * TILE) : -1, path = k0 >= 0 && path0.slice(k0);
-    if (path && path.length > 20) {
-      const coach = { kind: 'coach', x: path[0].x, y: path[0].y, path, i: 0, dirn: 1, dir: 1, vy: 0, wait: 0, label: '역마차 타기 (마을 ↔ 왕도 · ◆ 20)', reusable: true, riders: [] };
-      w.objects.push(coach); w.coach = coach;
-      const d0 = (o) => Math.hypot(o.x - path[0].x, o.y - path[0].y), folk = npcs.filter((o) => o.role === 'folk' && d0(o) < 60 * TILE).sort((a, b) => d0(a) - d0(b));
-      if (folk.length) folk[0].traveler = true; // 마을 사람 하나가 가끔 역마차로 왕도에 다녀온다
-    }
-  }
 }
 
-// 역마차 길: 길(onPath)은 싸고, 길이 끊긴 곳은 마차가 지나갈 만큼 넓은 땅만 (나무 · 벽에서 떨어져서) 비싸게
-function roadPath(w, a, b) {
-  const tw = w.tw, th = w.th, on = w.map.onPath, ax = Math.floor(a.x), ay = Math.floor(a.y), bx = Math.floor(b.x), by = Math.floor(b.y);
-  const x0 = Math.max(1, Math.min(ax, bx) - 40), x1 = Math.min(tw - 2, Math.max(ax, bx) + 40), y0 = Math.max(1, Math.min(ay, by) - 40), y1 = Math.min(th - 2, Math.max(ay, by) + 40);
-  const busy = new Uint8Array(tw * th); // 모닥불 · 우물 · 표지판 같은 것 둘레 2칸은 피한다 (겹쳐 보이지 않게)
-  for (const o of w.objects) { if (o.kind === 'npc' || o.kind === 'coach' || o.kind === 'happening') continue; const ox = Math.floor(o.x / TILE), oy = Math.floor(o.y / TILE); for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) { const xx = ox + dx, yy = oy + dy; if (xx >= 0 && yy >= 0 && xx < tw && yy < th) busy[yy * tw + xx] = 1; } }
-  const clear = (x, y) => !busy[y * tw + x] && !w.blocked(x * TILE + 8, y * TILE + 8, 11);
-  const cost = (n) => { const x = n % tw, y = (n / tw) | 0; if (x < x0 || x > x1 || y < y0 || y > y1) return 0; if (on[n] && !busy[n] && !w.blocked(x * TILE + 8, y * TILE + 8, 9)) return 1; return clear(x, y) ? 6 : 0; };
-  const s = ay * tw + ax, e = by * tw + bx;
-  const dist = new Float32Array(tw * th).fill(1e9), prev = new Int32Array(tw * th).fill(-1);
-  const buckets = [[s]]; dist[s] = 0;
-  for (let c = 0; c < buckets.length && c < 40000; c++) {
-    const list = buckets[c]; if (!list) continue;
-    for (const k of list) {
-      if (dist[k] !== c) continue; if (k === e) { c = 1e9; break; }
-      const x = k % tw, y = (k / tw) | 0;
-      for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const n = (y + dy) * tw + x + dx, cc = cost(n); if (!cc) continue; const nd = c + cc; if (nd < dist[n]) { dist[n] = nd; prev[n] = k; (buckets[nd] ||= []).push(n); } }
-    }
-  }
-  if (prev[e] < 0) return null;
-  const out = []; for (let k = e; k !== s && k >= 0; k = prev[k]) out.push({ x: (k % tw) * TILE + 8, y: ((k / tw) | 0) * TILE + 8 }); out.push({ x: ax * TILE + 8, y: ay * TILE + 8 });
-  return out.reverse();
-}
 
 // ───────── 한 사람의 판단 ─────────
 const isDay = (min) => min >= 360 && min < 1080;
@@ -104,8 +70,6 @@ function choose(w, o, min) {
     fun: N.fun * 0.7 * (post && shift ? 0.3 : 1),
     wander: post ? 0.04 : 0.12 + rnd(o.seed, Math.floor(w.t)) * 0.1,
   };
-  if (o.traveler && w.coach && min >= 450 && min < 480 && !o.atCapital && rnd(o.seed, (w.clock?.day || 1) * 7) < 0.5) sc.travel = 2; // 어떤 날은 왕도에 다녀온다
-  if (o.atCapital && min >= 930) sc.travel = 2;
   // 사냥 · 마을 지키기 · 채집: 둘레를 3초마다 살핀다
   if ((o.scanT = (o.scanT || 0) - 1) <= 0) { o.scanT = 3; o.prey = findPrey(w, o); o.patch = o.gatherer ? findNode(w, o) : null; }
   if (o.prey && !o.prey.dead && o.hp > o.maxHp * 0.5) {
@@ -152,7 +116,6 @@ function start(w, o, act, min) {
     o.rebel = true; if (o.mem) o.mem.left = true;
     const a = rnd(o.seed, 77) * Math.PI * 2; o.goal = { x: o.x + Math.cos(a) * 20 * TILE, y: o.y + Math.sin(a) * 20 * TILE, then: 'gone' }; return;
   }
-  if (act === 'travel' && w.coach) { const c = w.coach, S = o.atCapital ? c.path[c.path.length - 1] : c.path[0]; o.goal = { x: S.x, y: S.y, then: 'idle', board: true }; return; }
   o.goal = { ...wanderTo(o.homebody ? 1.5 : o.role === 'post' ? 2 : 4), then: 'idle' };
 }
 // 하는 일을 하는 동안 욕구가 채워진다
@@ -191,7 +154,6 @@ export function updateNpcLife(w, DT0) {
   const p = w.player, min = w.clock?.min ?? 720;
   w.decayT = (w.decayT || 0) + DT;
   if (w.decayT >= 1) { const k = w.decayT; w.decayT = 0; for (const o of w.objects) if (o.mem && o.mem.op) { const d = Math.min(Math.abs(o.mem.op), k / 90); o.mem.op -= Math.sign(o.mem.op) * d; } } // 시간이 지나면 아주 조금씩 보통으로 돌아온다 (게임 1시간 ≈ 0.7)
-  updateCoach(w, DT, min);
   let li = 0;
   for (const o of w.objects) {
     if (!isPerson(o) || !o.home || o.leaving != null || o.gone) continue;
@@ -226,7 +188,7 @@ export function updateNpcLife(w, DT0) {
       if (!arrived && o.goal && o.goalT > 30) { if (Math.hypot(o.goal.x - o.x, o.goal.y - o.y) < 48) arrived = true; else if (o.goal.then === 'enterBed') { o.bedBad = true; o.goal = null; o.act = 'doze'; } else { o.goal = null; o.act = 'idle'; o.doT = 99; } } // 30초 넘게 못 가면 포기
       if (!o.goal) { o.goalT = 0; continue; }
       if (arrived && o.goal?.then === 'gone') { o.away = true; o.home = null; o.reusable = false; continue; } // 떠났다
-      if (arrived) { const g = o.goal; o.goal = null; o.goalT = 0; o.act = g.then || 'idle'; if (g.board) boardCoach(w, o); if (o.act === 'enterBed') goToBed(w, o); if (o.act === 'eatIn') o.away = true; } // 집에 들어가 먹는다
+      if (arrived) { const g = o.goal; o.goal = null; o.goalT = 0; o.act = g.then || 'idle'; if (o.act === 'enterBed') goToBed(w, o); if (o.act === 'eatIn') o.away = true; } // 집에 들어가 먹는다
       else o.act = 'walk';
     }
     if (o.doing === 'hunt' && o.prey && !o.prey.dead) huntTick(w, o, DT);
@@ -263,26 +225,6 @@ function step(w, o, tx, ty, sp, DT) {
   if (Math.hypot(o.x - ox, o.y - oy) < s * 0.3) { o.stuck = (o.stuck || 0) + DT; if (o.stuck > 1.2) { o.stuck = 0; if (l < 26) return true; if (o.goal?.then === 'enterBed') { o.bedBad = true; o.goal = null; o.act = 'doze'; return false; } o.goal = null; o.act = 'idle'; o.doT = 99; } } else o.stuck = 0; // 벽에 비벼 제자리면 막힌 것
   return false;
 }
-// 역마차: 08시 마을 출발 → 왕도 남문, 16시쯤 왕도 출발 → 마을 (길 위의 점을 하나씩 따라간다)
-function updateCoach(w, DT, min) {
-  const c = w.coach; if (!c) return;
-  const going = c.dirn > 0 ? min >= 480 && min < 900 : min >= 960 || min < 300;
-  const end = c.dirn > 0 ? c.path.length - 1 : 0;
-  c.moving = false;
-  if (!going) { if (c.i === 0 && c.dirn < 0) c.dirn = 1; if (c.i === c.path.length - 1 && c.dirn > 0) c.dirn = -1; return; }
-  if (c.i === end) {
-    for (const o of c.riders) { o.riding = null; o.away = false; o.atCapital = c.dirn > 0; o.x = c.x + 14; o.y = c.y + 8; o.act = 'idle'; o.goal = null; o.doing = null; }
-    c.riders = []; c.dirn = -c.dirn; return;
-  }
-  const t = c.path[c.i + c.dirn], dx = t.x - c.x, dy = t.y - c.y, l = Math.hypot(dx, dy), s = 38 * DT;
-  if (l <= s) { c.x = t.x; c.y = t.y; c.i += c.dirn; } else { c.x += dx / l * s; c.y += dy / l * s; }
-  // 보는 방향: 가로로 가면 옆모습, 세로로 가면 앞 · 뒷모습 (부드럽게 바꿔 깜빡이지 않게)
-  c.hx = (c.hx || 0) * 0.85 + dx * 0.15; c.hy = (c.hy || 0) * 0.85 + dy * 0.15;
-  if (Math.abs(c.hx) > 0.3) c.dir = c.hx > 0 ? 1 : -1;
-  c.vy = Math.abs(c.hy) > Math.abs(c.hx) * 1.3 ? (c.hy > 0 ? 1 : -1) : 0;
-  c.moving = true;
-}
-function boardCoach(w, o) { const c = w.coach; if (!c || Math.hypot(c.x - o.x, c.y - o.y) > 40) return; o.riding = c; o.away = true; c.riders.push(o); }
 
 // ───────── 사냥 · 채집 ─────────
 const PREY_SKIP = new Set(['townsfolk', 'royalGuard', 'treasureGoblin', 'mimic']);

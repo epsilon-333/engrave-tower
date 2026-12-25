@@ -1434,7 +1434,7 @@ export class World {
   }
   interact(o) {
     { // 해방되지 않은 체계 · 들어가는 곳
-      const lock = this.locks && (o.kind === 'boat' ? this.locks.text('systems', 'sailing') : o.kind === 'sanctum' ? this.locks.text('systems', 'sanctum') : o.kind === 'spirit' || o.kind === 'spiritKing' ? this.locks.text('systems', 'spirit') : o.kind === 'coach' ? this.locks.text('systems', 'coach') : o.kind === 'entrance' ? this.locks.text('entrances', o.id) : null);
+      const lock = this.locks && (o.kind === 'boat' ? this.locks.text('systems', 'sailing') : o.kind === 'sanctum' ? this.locks.text('systems', 'sanctum') : o.kind === 'spirit' || o.kind === 'spiritKing' ? this.locks.text('systems', 'spirit') : o.kind === 'entrance' ? this.locks.text('entrances', o.id) : null);
       if (lock) { this.sealed(lock); return; }
     }
     if (o.kind === 'portal') { this.state = 'done'; return; }
@@ -1455,7 +1455,6 @@ export class World {
     }
     if (o.kind === 'merchant') { this.signals.push({ t: 'merchant', zone: this.zone.id, depth: this.depth }); return; }
     if (o.kind === 'happening') { this.signals.push({ t: 'happening', id: o.hid }); return; }
-    if (o.kind === 'coach') { this.signals.push({ t: 'coach' }); return; } // 역마차 타기
     if (o.kind === 'npc' || o.kind === 'priceBoard' || o.kind === 'ladderUp' || o.kind === 'hiddenWay' || o.kind === 'chronicle') { this.signals.push({ t: 'npc', id: o.id }); return; }
     if (o.kind === 'entrance') {
       this.signals.push({ t: 'enterZone', entrance: o.id, x: o.x, y: o.y }); return;
@@ -2475,16 +2474,6 @@ export class World {
     } else if (u.kind === 'buff') {
       p.buffs[u.buff] = { t: u.t, max: u.t, mods: u.mods || {}, color: u.color, name: u.name };
       this.emit({ t: 'buff', x: p.x, y: p.y, color: u.color });
-    } else if (u.kind === 'reveal') {
-      const cx = Math.floor(p.x / TILE), cy = Math.floor(p.y / TILE), R = 45;
-      for (let i = 0; i < this.explored.length; i++) {
-        if (this.explored[i]) continue;
-        if (this.map.outdoor) { const x = i % this.tw, y = (i / this.tw) | 0; if ((x - cx) ** 2 + (y - cy) ** 2 > R * R) continue; }
-        this.explored[i] = 1; this.revealed.push(i);
-      }
-      this.revealed.push(-1);
-      say(this.map.outdoor ? '둘레의 땅이 지도에 드러났다' : '이 층의 지도가 드러났다', '#ffd8a0');
-      this.emit({ t: 'buff', x: p.x, y: p.y, color: '#ffd8a0' });
     } else { this.signals.push({ t: 'scroll', kind: u.kind, id }); return true; } // 귀환 · 이동
     if (--bag[id] <= 0) delete bag[id];
     this.signals.push({ t: 'save' });

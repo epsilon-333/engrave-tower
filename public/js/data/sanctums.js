@@ -61,24 +61,19 @@ export function sanctumBonusText(race, tier, own) {
   return Object.entries(st).map(([k, v]) => `${STAT_NAME[k]} +${v}`).join(' · ') || '없음';
 }
 
-// ───── 성지 마을: 우두머리 · 주민 · 날아다니는 것 · 전용 의뢰 · 친밀도 · 수련 ─────
-// 친밀도: 의뢰 · 선물 · 수련으로 오른다. 단계마다 보상이 하나씩 열린다
+// ───── 성지 마을: 우두머리 · 주민 · 날아다니는 것 · 전용 의뢰 · 수련 ─────
 // 종족 상점: 그 종족의 손을 거친 물건 (그 땅의 재료 · 약 · 주문서) + 그 종족 클래스의 무기
-// 다른 종족은 친밀도 「친구」부터 무기를 살 수 있고, 값은 30% 더 비싸다
+// 다른 종족에게는 무기가 30% 더 비싸다
 export const RACE_SHOP = {
-  wizard: ['manaCrystal', 'scroll_reveal', 'scroll_teleport', 'potion2', 'sapphire'],
+  wizard: ['manaCrystal', 'scroll_teleport', 'potion2', 'sapphire'],
   elf: ['herb', 'spiritStone', 'potion1', 'emerald', 'truffle'],
   knight: ['ironOre', 'potion2', 'potion3', 'silverOre', 'scroll_return'],
   orc: ['beastMeat', 'orcTusk', 'potion1', 'ironOre', 'hyenaFang'],
-  undead: ['bone', 'soulDust', 'boneShard', 'scroll_light', 'potion2'],
-  assassin: ['shadowScroll', 'poisonGland', 'scroll_haste', 'banditCloth', 'potion1', 'oldCoin'],
+  undead: ['bone', 'soulDust', 'boneShard', 'potion2'],
+  assassin: ['shadowScroll', 'poisonGland', 'banditCloth', 'potion1', 'oldCoin'],
   dino: ['beastMeat', 'raptorClaw', 'berry', 'waspSting', 'potion1'],
   dragon: ['obsidian', 'fireBloom', 'emberDust', 'ruby', 'magmaCore'],
 };
-export const AFF_LV = [0, 40, 110, 220, 380]; // 친구가 되기는 쉽지 않다 (예전 0 · 20 · 50 · 90 · 150)
-export const AFF_NAME = ['낯선 이', '아는 사이', '친구', '동료', '가족'];
-export const AFF_REWARD = [null, '환영 선물 (그 땅의 물건 · 골드 150)', '종족 상점에서 무기도 살 수 있다', '', '종족의 증표 (장신구)']; // 수련 · 성물은 없앴다 (2026-12-15) → 2단계는 다른 종족에게 무기를 파는 때
-export const affLevel = (pts) => { let l = 0; for (let i = 0; i < AFF_LV.length; i++) if ((pts || 0) >= AFF_LV[i]) l = i; return l; };
 // 수련 한도: 친밀도 「친구」부터 10단계. 내 종족의 성지는 5단계 더 (같은 핏줄이라 더 깊이 배운다)
 export const OWN_TRAIN_CAP = 5, OWN_TRAIN_EASE = 1;
 export const trainCap = (affLv, own = false) => (affLv >= 2 ? 10 : 5) + (own ? OWN_TRAIN_CAP : 0);
@@ -127,7 +122,7 @@ export function trainSpec(race, rank, own = false) {
   }
   return S;
 }
-export const GIFT_AFF = 2, GIFTS_PER_DAY = 2, TRAIN_AFF = 3, TRAINS_PER_DAY = 2;
+export const TRAINS_PER_DAY = 2;
 // 수련 단계마다 그 종족의 능력치(축복 한 단위와 같은 것)가 1씩 오른다
 export function trainStats(lo) {
   const out = {};
@@ -141,7 +136,7 @@ export function trainStats(lo) {
 // 성지 기록 (저장의 story.sanct[race])
 export function sanctState(story, race) {
   story.sanct ||= {};
-  return (story.sanct[race] ||= { aff: 0, step: 0, cur: null, train: 0, trainDay: -1, trainToday: 0, giftDay: -1, gifts: 0, shardDay: -1, welcome: false, token: false });
+  return (story.sanct[race] ||= { step: 0, cur: null, train: 0, trainDay: -1, trainToday: 0, giftDay: -1, gifts: 0, shardDay: -1, welcome: false, token: false });
 }
 
 // look: 찾는 물건 그림 · 과녁 그림, act: 주민이 하는 일, at: 성지 문 앞(가운데 아래)에서의 칸 위치

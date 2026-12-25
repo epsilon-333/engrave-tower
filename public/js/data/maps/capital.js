@@ -16,7 +16,9 @@ export function buildCapital(c) {
   const free = (x, y) => inb(x, y) && t[I(x, y)] === T_FLOOR && !occupied[I(x, y)];
   const streets = [];
   const paint = (xa, ya, xb, yb, g, street = true) => { for (let y = ya; y <= yb; y++) for (let x = xa; x <= xb; x++) if (free(x, y)) { gr[I(x, y)] = g; if (street) streets.push(I(x, y)); } };
-  const npc = (id, art, x, y, label, extra = {}) => objects.push({ kind: 'npc', id, art, ...at(x, y), label, reusable: true, ...extra });
+  // 정치를 뺀 뒤 왕도는 풍경 — 남문 경비병 둘만 남긴다 (2026-12-25 사용자)
+  const folk = (id) => !SHELVED.has('politics') || id === 'cap_guard_s1' || id === 'cap_guard_s2' || id === 'cap_guild' || id === 'cap_merc';
+  const npc = (id, art, x, y, label, extra = {}) => folk(id) && objects.push({ kind: 'npc', id, art, ...at(x, y), label, reusable: true, ...extra });
 
   // 1) 터 고르기: 성 안은 평평한 풀밭 (왕성 건물은 그대로)
   for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
@@ -114,7 +116,7 @@ export function buildCapital(c) {
   npc('cap_folk5', 'cap_folk5', 302, 279, '구경꾼 리스와 이야기');
   npc('cap_beggar', 'cap_beggar', 312, 285, '거지 노인과 이야기');
   // 처형대 위 집행인 (발을 처형대 위에 맞추고, 처형대보다 나중에 그린다)
-  objects.push({ kind: 'npc', id: 'cap_exec', art: 'cap_exec', x: 298 * 16 + 8, y: 271 * 16 + 4, sortY: 273 * 16 + 4, label: '집행인', reusable: true, onStage: true });
+  if (folk('cap_exec')) objects.push({ kind: 'npc', id: 'cap_exec', art: 'cap_exec', x: 298 * 16 + 8, y: 271 * 16 + 4, sortY: 273 * 16 + 4, label: '집행인', reusable: true, onStage: true });
   const stage = { x: 296 * 16 + 4, y: 271 * 16 + 4, sortY: 273 * 16 + 4 };
 
   // 8) 남동: 시장 — 좌판 열한 · 교역소 · 시세판 · 장사꾼
@@ -134,7 +136,7 @@ export function buildCapital(c) {
   ];
   for (const [sx, sy, goods, awn, who] of STALLS) {
     prop('stall', sx, sy, 3, 2, { goods, awn });
-    if (!who) continue;
+    if (!who || !folk(who[0])) continue;
     const [id, art, label, extra] = who;
     objects.push({ kind: 'npc', id, art, ...at(sx + 1, sy - 1), label, reusable: true, ...(extra || {}) });
   }
