@@ -54,6 +54,16 @@ P = Image.open(f'{OLD}/golem_pick.png'); K = [key(P, (i * 520 + 4, 4, i * 520 + 
 film('golem1', 4.5, CAVE, [Sp([k.resize((k.width * 2 // 3, k.height * 2 // 3), 0) if VERT else k], 540 if VERT else 400 + i * 560, 715 + i * 335 if VERT else 780, t0=.1 + i * .45, drop=90) for i, k in enumerate(K)])
 Q = Image.open(f'{OLD}/moss_golem.png'); L = [key(Q, b, 1) for b in ((4, 4, 300, 368), (620, 4, 930, 368))]
 film('golem2', 5.5, CAVE, [Sp(big([L[0]], 3 if VERT else 2), CX, CY + 60, drop=90, t0=.05)])
-film('oops1', 4, GRASS, [Sp(big(trim(was('frostWolf', 'run')), 20 if VERT else 14), CX, CY - 40, fps=9)])
+film('oops1', 4, GRASS, [Sp(big(trim(was('frostWolf', 'run')[4:8]), 21), CX, CY - 60 if VERT else 690, fps=4)])
 D = trim(was('rockGolem', 'death')); film('oops2', 5, CAVE, [Sp(big([D[0]] * 6 + D + [D[-1]] * 30, 16 if VERT else 11), CX, CY, fps=9, once=True)])
 film('fixed', 4, GRASS, [Sp(big(trim(now('frostWolf', 'run')), 18 if VERT else 12), CX if VERT else 600, 760, fps=10), Sp(big(trim(now('rockGolem', 'run')), 16 if VERT else 11), CX if VERT else 1330, 1300 if VERT else 760, fps=9)])
+# 나란히 비교용: 가운데 900×900 안에 넷을 크게 (edit.py의 vs가 가운데를 잘라 왼쪽 · 오른쪽에 놓는다)
+FOUR = [SIX[i] for i in (1, 2, 3, 6)]; AT4 = [(CX - 225 + i % 2 * 450, 500 + i // 2 * 370) for i in range(4)]; Z4 = 11
+film('vs_first', 14, CAVE, [Sp(big([first(n)], Z4), *AT4[i]) for i, (n, _) in enumerate(FOUR)])
+film('vs_redo', 8, CAVE, [Sp(big(trim(flat(m, 'run')), 9), *AT4[i], fps=8, t0=.1 + i * .12, drop=60) for i, (_, m) in enumerate(FOUR)])
+film('vs_now', 8, CAVE, [Sp(big(trim(now(n, 'run')), Z4), *AT4[i], fps=10, t1=2.4) for i, (n, _) in enumerate(FOUR)] + [Sp(big(trim(now(n, 'attack')), Z4), *AT4[i], fps=9, t0=2.4) for i, (n, _) in enumerate(FOUR)])
+def arrow(z): # 떨어진 다리를 가리키는 화살표
+    im = Image.new('RGBA', (9, 9), 0); [im.putpixel((x, y), (255, 200, 90, 255)) for y in range(9) for x in range(9) if (y < 4 and abs(x - 4) <= 4 - (3 - y) + 0 and y >= 0) or (y >= 4 and abs(x - 4) <= 1)]; return big([im], z)
+def wolf(f): return big(trim(f('frostWolf', 'run')[4:8]), 21)
+film('vs_wolf0', 6, GRASS, [Sp(wolf(was), CX, 690, fps=4), Sp(arrow(9), CX + 5, 830, t0=.3)])
+film('vs_wolf1', 6, GRASS, [Sp(wolf(now), CX, 690, fps=4)])
