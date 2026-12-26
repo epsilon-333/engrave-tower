@@ -9,7 +9,7 @@ const edge = (n) => { const a = []; for (let x = -n; x <= n; x += n) for (let y 
     .g{position:absolute;${V ? 'left:0;right:0;top:290px' : 'left:64px;top:52px'};font-size:${V ? 66 : 44}px;color:#ffc85a;text-shadow:${edge(4)}}
     .e{position:absolute;left:0;right:0;top:${V ? 760 : 360}px;color:#ffe9b8;font-size:${V ? 176 : 198}px;line-height:1.1}.e small{display:block;font-size:${V ? 55 : 55}px;color:#d8c8a8;margin-top:44px}`;
   for (const [i, c] of cuts.entries()) {
-    const f = `${OUT}/${String(i).padStart(2, '0')}.png`, body = c.c === 'END' ? `<div class="e">ARCHE<small>${['아르케 · 링크는 설명란에 있어요', 'Link in the description'][L]}</small></div>` : `${c.tag ? `<div class="g">${c.tag[L]}</div>` : ''}<div class="t">${c.t[L]}</div>`;
+    const f = `${OUT}/${String(i).padStart(2, '0')}.png`, body = c.c === 'END' ? `<div class="e">ARCHE<small>${['아르케', ''][L]}</small></div>` : `${c.tag ? `<div class="g">${c.tag[L]}</div>` : ''}<div class="t">${c.t[L]}</div>`;
     await pg.setContent(`<style>${css}</style>${body}`); await pg.evaluate(() => document.fonts.ready); await pg.waitForTimeout(60); await pg.screenshot({ path: f, omitBackground: true });
   }
   await b.close();

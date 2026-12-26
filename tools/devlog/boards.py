@@ -49,11 +49,11 @@ film('mobs1', 5, CAVE, [Sp(big(trim(flat(m, 'run')), 8), *AT[i], t0=i * .1, fps=
 film('mobs2', 7, CAVE, [Sp(big(trim(now(n, 'run')), 10), *AT[i], fps=10, t1=3.4) for i, (n, _) in enumerate(SIX)] + [Sp(big(trim(now(n, 'attack')), 10), *AT[i], fps=9, t0=3.4) for i, (n, _) in enumerate(SIX)])
 G = Image.open('art/source/sheet_moss_golem.webp').convert('RGB')
 def sheet(i): a = np.asarray(G.crop((i * 313 + 8, 8, i * 313 + 306, 306))).astype(int); m = np.abs(a - a[3, 3]).sum(2) > 40; o = np.dstack([a, m * 255]).astype('uint8'); return Image.fromarray(o)
-film('golem0', 4, CAVE, [Sp(big(trim([sheet(i) for i in range(4)]), 3), CX, CY, fps=5)])
+film('golem0', 5.5, CAVE, [Sp(big(trim([sheet(i) for i in range(4)]), 3), CX, CY, fps=5)])
 P = Image.open(f'{OLD}/golem_pick.png'); K = [key(P, (i * 520 + 4, 4, i * 520 + 516, 560), 1) for i in range(3)]
 film('golem1', 4.5, CAVE, [Sp([k.resize((k.width * 2 // 3, k.height * 2 // 3), 0) if VERT else k], 540 if VERT else 400 + i * 560, 715 + i * 335 if VERT else 780, t0=.1 + i * .45, drop=90) for i, k in enumerate(K)])
 Q = Image.open(f'{OLD}/moss_golem.png'); L = [key(Q, b, 1) for b in ((4, 4, 300, 368), (620, 4, 930, 368))]
-film('golem2', 4, CAVE, [Sp(big([L[0]], 3 if VERT else 2), CX, CY + 60, drop=90, t0=.05)])
+film('golem2', 5.5, CAVE, [Sp(big([L[0]], 3 if VERT else 2), CX, CY + 60, drop=90, t0=.05)])
 film('oops1', 4, GRASS, [Sp(big(trim(was('frostWolf', 'run')), 20 if VERT else 14), CX, CY - 40, fps=9)])
-D = trim(was('rockGolem', 'death')); film('oops2', 4, CAVE, [Sp(big([D[0]] * 6 + D + [D[-1]] * 30, 16 if VERT else 11), CX, CY, fps=9, once=True)])
+D = trim(was('rockGolem', 'death')); film('oops2', 5, CAVE, [Sp(big([D[0]] * 6 + D + [D[-1]] * 30, 16 if VERT else 11), CX, CY, fps=9, once=True)])
 film('fixed', 4, GRASS, [Sp(big(trim(now('frostWolf', 'run')), 18 if VERT else 12), CX if VERT else 600, 760, fps=10), Sp(big(trim(now('rockGolem', 'run')), 16 if VERT else 11), CX if VERT else 1330, 1300 if VERT else 760, fps=9)])

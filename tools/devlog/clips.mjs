@@ -12,8 +12,8 @@ const PX = [720, 315, 28], EYE = [[7, 10], [7, 11], [9, 10], [9, 11]]; // 편집
 const key = (pg, k, on) => pg.keyboard[on ? 'down' : 'up'](k);
 export const CLIPS = {
   // 첫날
-  d1pick: { port: 5301, page: '', secs: 3, warm: 0, css: 'body{zoom:.84}' },
-  d1hall: { port: 5301, page: '', secs: 6, warm: 0.3, enter: (pg) => day1(pg, '오크'), tick: async (pg, f) => { const at = { 4: ['KeyS', 1], 50: ['KeyD', 1], 74: ['KeyS', 0], 100: ['KeyD', 0], 190: ['KeyA', 1], 215: ['KeyW', 1], 300: ['KeyA', 0], 345: ['KeyW', 0] }[f]; if (at) await key(pg, ...at); } },
+  d1pick: { port: 5301, page: '', secs: 4, warm: 0, css: 'body{zoom:.84}' },
+  d1hall: { port: 5301, page: '', secs: 9, warm: 0.3, enter: (pg) => day1(pg, '오크'), tick: async (pg, f) => { const at = { 4: ['KeyS', 1], 50: ['KeyD', 1], 74: ['KeyS', 0], 100: ['KeyD', 0], 190: ['KeyA', 1], 215: ['KeyW', 1], 300: ['KeyA', 0], 345: ['KeyW', 0], 372: ['KeyD', 1], 480: ['KeyS', 1], 520: ['KeyD', 0] }[f]; if (at) await key(pg, ...at); } },
   d1fight: { port: 5301, page: '', secs: 7, warm: 0.5, enter: async (pg) => { await day1(pg, '오크');
     await pg.evaluate(() => { const w = __game.world, g = (w.objects || w.map.objects).find((o) => /gate/.test(JSON.stringify(o))); w.player.x = g.x; w.player.y = g.y + 14; }); await pg.waitForTimeout(300); await pg.keyboard.press('KeyE'); await pg.waitForTimeout(900); await click(pg, '들어|입장|출발|탐험'); await pg.waitForTimeout(900);
     await pg.evaluate(() => { const w = __game.world, p = w.player; const MW = (w.map.w || w.map.tw || w.tw) * 16, MH = (w.map.h || w.map.th || w.th) * 16, open = (x, y) => { let n = 0; for (let r = 20; r <= 100; r += 20) for (let k = 0; k < 16; k++) if (w.blocked(x + Math.cos(k * 0.393) * r, y + Math.sin(k * 0.393) * r * 0.8, 6)) n++; return n; }; let B = [1e9]; for (let y = 200; y < MH - 200; y += 16) for (let x = 340; x < MW - 340; x += 16) { const n = open(x, y); if (n < B[0]) B = [n, x, y]; } console.log('빈 자리', MW, MH, B.join(' ')); p.x = B[1]; p.y = B[2]; w.enemies.sort((a, b) => Math.hypot(a.x - p.x, a.y - p.y) - Math.hypot(b.x - p.x, b.y - p.y)).slice(0, 9).forEach((e, i) => { const g = i * 0.7, r = 44 + (i % 3) * 14; e.maxHp *= 2; e.hp = e.maxHp; e.x = p.x + Math.cos(g) * r; e.y = p.y + Math.sin(g) * r * 0.8; }); }); await pg.mouse.move(1140, 530); await pg.mouse.down(); },
@@ -30,7 +30,7 @@ export const CLIPS = {
   fuse2: { ...T.fuse2, text: 1 }, fuse3: { ...T.fuse3, text: 1 },
   st1: stage(1), st2: stage(2), st3: stage(3),
   golem: { ...T.golem, text: 1, zoom: 8, secs: 7, arg: { ...T.golem.arg, race: 'orc', w: 'avalancheAxe', e: [], ph: 0, mv: [[0.1, 'smash']], dx: 70, dy: 20 }, bot: { range: 60, skills: [9], every: 9999 } },
-  gate: walk(6, { race: 'knight', w: 'vowLong', x: 3845, y: 3085, min: 1130 }, [[9, 0, -1]], { zoom: 5 }),
+  gate: walk(9, { race: 'knight', w: 'vowLong', x: 3845, y: 3085, min: 1130 }, [[9, 0, -1]], { zoom: 5 }),
   floor0: floor(1, { f: 1, st: 1, race: 'orc', e: [], n: 0 }, {}, { zoom: 6, setup2: () => { const R = window.__game.renderer; R.drawPlayer = () => {}; } }),
   grass0: walk(1, { race: 'elf', x: 3440, y: 4470 }, [[9, 0, 0]], { zoom: 6, setup2: () => { const R = window.__game.renderer; R.drawPlayer = () => {}; window.__game.world.enemies.length = 0; } }),
   // 도트 편집기: 지워 둔 버섯 눈을 한 칸씩 다시 찍는다 (저장은 누르지 않는다)
