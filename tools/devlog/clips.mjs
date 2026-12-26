@@ -43,6 +43,6 @@ export const CLIPS = {
   // 버그: 가시 슬라임을 불렀는데 고블린
   bug: { port: 5306, page: 'lab.html?lab&debug', dom: false, secs: 5, warm: 0.4, zoom: 7, setup: () => { window.__lab.build({ race: 'elf', level: 10, coreLv: 1, slots: {} }); window.__lab.home(); }, ready: () => { window.__quiet(); const w = window.__game.world; w.player.x -= 40; w.player.y += 90; for (const e of w.enemies) e.x += 1e4; window.__lab.spawn('spikeSlime', 3); w.enemies.slice(-3).forEach((e, i) => { e.x = w.player.x + 60 + i * 26; e.y = w.player.y - 14 + (i % 2) * 26; e.hp = e.maxHp *= 9; }); } },
   // 같은 자리에서 지금: 가시 슬라임이 제대로 나온다
-  bugfix: walk(5, { race: 'elf', x: 3440, y: 4470 }, [[9, 0, 0]], { zoom: 7, setup2: () => { const w = window.__game.world; w.player.hp = 1e6; w.enemies.length = 0; window.__lab.spawn('spikeSlime', 3); w.enemies.slice(-3).forEach((e, i) => { e.x = w.player.x + 34 + i * 24; e.y = w.player.y - 14 + (i % 2) * 28; e.hp = e.maxHp *= 9; }); } }),
+  bugfix: walk(5, { race: 'elf', x: 3440, y: 4470 }, [[9, 0, 0]], { zoom: 7, setup2: () => { const w = window.__game.world; window.__game.renderer.drawPlayer = () => {}; w.player.hp = 1e6; w.enemies.length = 0; window.__lab.spawn('spikeSlime', 3); w.enemies.slice(-3).forEach((e, i) => { e.x = w.player.x + 34 + i * 24; e.y = w.player.y - 14 + (i % 2) * 28; e.hp = e.maxHp *= 9; }); } }),
   villagew: walk(6, { race: 'knight', w: 'vowLong', x: 3985, y: 5200, min: 560 }, [[2.6, 0, -1], [9, -1, -0.15]], { zoom: 3 }),
 };

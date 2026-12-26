@@ -29,7 +29,7 @@
   {"c":"fuse3","a":0.2,"d":1.8,"t":["",""]},
   {"c":"st3","a":6.3,"s":4,"d":2.5,"tag":["3단계","STAGE 3"],"t":["그다음은… 아직 비밀이에요.","What happens next? That's a secret for now."]},
   {"c":"bug","a":0,"d":5.0,"z":1.4,"x":40,"m":"calm","tag":["망한 것","FAIL"],"t":["물론 실패한 것도 많아요. 가시 슬라임을 소환했는데 고블린이 나오고,","Of course, plenty went wrong. I spawned a spike slime and got a goblin."]},
-  {"c":"vs_wolf0","a":0,"d":2.7,"tag":["망한 것","FAIL"],"t":["늑대는 걸을 때마다 다리가 떨어지고,","The wolf's legs kept falling off whenever it walked."]},
+  {"c":"oops1","a":0,"d":2.7,"tag":["망한 것","FAIL"],"t":["늑대는 걸을 때마다 다리가 떨어지고,","The wolf's legs kept falling off whenever it walked."]},
   {"c":"oops2","a":0,"d":3.1,"tag":["망한 것","FAIL"],"t":["골렘은 쓰러질 때마다 납작해졌어요.","And the golem turned into a pancake every time it fell."]},
   {"c":"bugfix","a":0.2,"d":3.2,"t":["물론 지금은 전부 고쳤습니다.","It's all fixed now."],"vs":{"c":"bug","a":0.8,"z":1.4,"x":40},"vt":[["망한 것","FAIL"],["지금","NOW"]],"z":1.4,"x":20},
   {"c":"gate","a":0.2,"d":2.6,"t":["이 탑은 총 100층으로 이루어져 있어요.","The tower has 100 floors."]},
@@ -42,7 +42,7 @@
   {"c":"isle0","a":0.3,"d":2.2,"tag":["10월 19일","OCT 19"],"t":["이틀 뒤에 만든 섬이에요.","The island, two days in."]},
   {"c":"villagew","a":0.2,"d":4.0,"t":["그 섬의 지금이에요.","That island now."],"vs":{"c":"isle0","a":0.3,"x":150},"vt":[["10월 19일","OCT 19"],["지금","NOW"]],"x":0},
   {"c":"mobs0","a":0.8,"d":2.2,"tag":["처음 그림","ORIGINAL"],"t":["몬스터는 이 그림으로 시작했고,","The monsters started as these."]},
-  {"c":"vs_now","a":0,"d":4.0,"t":["이제 온몸으로 걷고 때려요.","Now the whole body moves."],"vs":{"c":"vs_first","a":0},"vt":[["처음 그림","ORIGINAL"],["지금","NOW"]]},
+  {"c":"vs_now","a":0,"d":4.0,"t":["이제 온몸으로 걷고 때려요.","Now the whole body moves."],"vs":{"c":"vs_first","a":0,"y":62},"vt":[["처음 그림","ORIGINAL"],["지금","NOW"]],"y":62},
   {"c":"gate","a":0.4,"d":2.9,"fo":0.8,"t":["위층은 직접 올라가 보세요.","Climb the rest yourself."]},
   {"c":"END","a":0,"d":2.4,"t":["",""]}
  ],
@@ -52,17 +52,17 @@
   {"c":"golem1","a":1.4,"d":2.2,"tag":["버린 시안","REJECTED"],"t":["새로 만들었더니 너무 뚱뚱했고,","The new one was way too chubby."]},
   {"c":"golem2","a":0,"d":2.2,"tag":["버린 시안","REJECTED"],"t":["말렸더니 딴 몬스터가 됐어요.","Slimmed down, it was someone else."]},
   {"c":"golem0","a":0.4,"d":2.2,"tag":["원래 그림","ORIGINAL"],"t":["그래서 원래 그림을 그대로","So I took the original as it was"]},
-  {"c":"golem","a":1.0,"d":4.0,"m":"battle","t":["입체로 만들어 움직였어요.","and rebuilt it in 3D to move."],"x":90,"vs":{"c":"golem0","a":0},"vt":[["원래 그림","ORIGINAL"],["지금","NOW"]],"z":1.25,"y":80},
+  {"c":"golem","a":1.0,"d":4.0,"m":"battle","t":["입체로 만들어 움직였어요.","and rebuilt it in 3D to move."],"x":90,"vs":{"c":"golem0","a":0,"y":0},"vt":[["원래 그림","ORIGINAL"],["지금","NOW"]],"z":1.25,"y":80},
   {"c":"END","a":0,"d":2.4,"t":["",""]}
  ],
  "short3": [
-  {"c":"vs_wolf0","a":0,"d":2.2,"m":"calm","tag":["망한 것","FAIL"],"t":["늑대 다리가 자꾸 떨어졌어요.","My wolf's legs kept coming off."],"z":1},
+  {"c":"oops1","a":0,"d":2.2,"m":"calm","tag":["망한 것","FAIL"],"t":["늑대 다리가 자꾸 떨어졌어요.","My wolf's legs kept coming off."],"z":1},
   {"c":"mobs0","a":0,"d":2.3,"tag":["처음 그림","ORIGINAL"],"t":["몬스터는 이 그림들로 시작했어요.","The monsters started as these."]},
-  {"c":"vs_redo","a":0,"d":4.0,"t":["116마리를 새로 그렸는데,","I redrew 116 of them,"],"vs":{"c":"vs_first","a":0},"vt":[["처음 그림","ORIGINAL"],["새로 그린 것","REDRAWN"]]},
+  {"c":"vs_redo","a":0,"d":4.0,"t":["116마리를 새로 그렸는데,","I redrew 116 of them,"],"vs":{"c":"vs_first","a":0,"y":62},"vt":[["처음 그림","ORIGINAL"],["새로 그린 것","REDRAWN"]],"y":62},
   {"c":"mobs0","a":2.4,"d":2.2,"tag":["처음 그림","ORIGINAL"],"t":["처음 게 더 나아서,","but the originals were better,"]},
-  {"c":"vs_now","a":0,"d":4.0,"t":["다 버리고 이걸 움직이게 했어요.","so I animated those instead."],"vs":{"c":"vs_first","a":0},"vt":[["처음 그림","ORIGINAL"],["지금","NOW"]]},
+  {"c":"vs_now","a":0,"d":4.0,"t":["다 버리고 이걸 움직이게 했어요.","so I animated those instead."],"vs":{"c":"vs_first","a":0,"y":62},"vt":[["처음 그림","ORIGINAL"],["지금","NOW"]],"y":62},
   {"c":"pixel","a":0.3,"d":2.5,"z":1.15,"x":-34,"y":90,"t":["눈은 한 칸씩 직접 찍었고요.","I placed the eyes by hand."]},
-  {"c":"vs_wolf1","a":0,"d":4.0,"t":["늑대 다리도 붙였어요.","The wolf has its legs back."],"vs":{"c":"vs_wolf0","a":0},"vt":[["망한 것","FAIL"],["지금","NOW"]]},
+  {"c":"vs_wolf1","a":0,"d":4.0,"t":["늑대 다리도 붙였어요.","The wolf has its legs back."],"vs":{"c":"vs_wolf0","a":0,"y":62},"vt":[["망한 것","FAIL"],["지금","NOW"]],"y":62},
   {"c":"END","a":0,"d":2.4,"t":["",""]}
  ]
 }
